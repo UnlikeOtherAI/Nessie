@@ -9,7 +9,7 @@ import {
 
 import { campaignRoutes } from './mock-campaign-routes'
 import { AGENTS, DOCUMENTS, NOW_ISO, PICTURES, PICTURE_ART } from './mock-data'
-import { Refusal, json, parse, problem, route, type MockRoute } from './mock-http'
+import { Refusal, created, deleted, json, parse, problem, route, type MockRoute } from './mock-http'
 import { RECORD_ID, createState, nextId, type MockState, type Scenario } from './mock-state'
 
 /**
@@ -24,9 +24,9 @@ const ROOT = '/api/comms/newsletter'
 
 /** The Documents folders the pictures-folder picker can reach, by space. */
 const FOLDERS = [
-  { name: 'Newsletter pictures', pageId: DOCUMENTS.folder, path: 'Marketing › Newsletter pictures', spaceId: DOCUMENTS.space },
-  { name: 'Brand', pageId: DOCUMENTS.brandFolder, path: 'Marketing › Brand', spaceId: DOCUMENTS.space },
-  { name: 'Product photos', pageId: DOCUMENTS.photosFolder, path: 'Shop › Product photos', spaceId: DOCUMENTS.otherSpace },
+  { name: 'Newsletter pictures', pageId: DOCUMENTS.folder, path: 'Marketing', spaceId: DOCUMENTS.space },
+  { name: 'Brand', pageId: DOCUMENTS.brandFolder, path: 'Marketing', spaceId: DOCUMENTS.space },
+  { name: 'Product photos', pageId: DOCUMENTS.photosFolder, path: 'Shop', spaceId: DOCUMENTS.otherSpace },
 ]
 const SPACES = [{ id: DOCUMENTS.space, name: 'Marketing' }, { id: DOCUMENTS.otherSpace, name: 'Shop' }]
 const FILES = [{ id: PICTURES.beans, title: 'beans.png' }, { id: PICTURES.cafe, title: 'cafe.png' }]
@@ -72,13 +72,13 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
     if (state.templates.length >= NEWSLETTER_LIMITS.templatesPerTeam) throw new Refusal(409, 'NEWSLETTER_TEMPLATE_LIMIT')
     const template = { content: input.content, createdAt: NOW_ISO, id: nextId(state, '7'), name: input.name }
     state.templates = [...state.templates, template]
-    return template
+    return created(template)
   }),
   route('DELETE', new RegExp(`^${ROOT}/templates/([^/]+)$`), ({ body, params }) => {
     parse(CommsContactListDeleteInputSchema, body, 'Template delete')
     if (!state.templates.some((row) => row.id === params[0])) throw new Refusal(404, 'NEWSLETTER_TEMPLATE_NOT_FOUND')
     state.templates = state.templates.filter((row) => row.id !== params[0])
-    return null
+    return deleted()
   }),
   route('GET', new RegExp(`^${ROOT}/records/([^/]+)$`), ({ params }) =>
     (decodeURIComponent(params[0] ?? '') === RECORD_ID ? state.standing : { recent: [], skipped: [] })),
@@ -86,7 +86,7 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
     parse(CommsContactListDeleteInputSchema, body, 'Suppression delete')
     if (!state.standing.skipped.some((row) => row.id === params[0])) throw new Refusal(404, 'NOT_FOUND')
     state.standing = { ...state.standing, skipped: state.standing.skipped.filter((row) => row.id !== params[0]) }
-    return null
+    return deleted()
   }),
   route('GET', /^\/api\/comms\/contact-lists$/, () => ({ lists: state.lists })),
 ]
@@ -165,7 +165,7 @@ export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
       return answer instanceof Response ? answer : json(answer)
     } catch (error) {
       if (!(error instanceof Refusal)) throw error
-      return json({ code: error.code, message: `Refused: ${error.code}.` }, error.status)
+      return json({ code: error.code, details: error.details, message: `Refused: ${error.code}.` }, error.status)
     }
   }
 }

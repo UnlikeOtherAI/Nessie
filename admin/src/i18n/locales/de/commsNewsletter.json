@@ -173,7 +173,9 @@
     "testFailed": "The test could not be sent. Try again.",
     "unscheduleFailed": "It could not be unscheduled. Try again.",
     "loading": "Loading the lists, mailboxes and agents…",
-    "loadFailed": "The lists, mailboxes and agents could not be loaded."
+    "loadFailed": "The lists, mailboxes and agents could not be loaded.",
+    "noPostalAddress": "There is no postal address for the footer yet. Emails go out without one, but in most countries the law asks for it.",
+    "noPostalAddressLink": "Add it in Settings"
   },
   "send": {
     "title": "Send now?",
@@ -504,6 +506,18 @@
       "template": {
         "term": "Template",
         "meaning": "a saved email to start the next one from."
+      },
+      "leftOut": {
+        "term": "Left out",
+        "meaning": "people on the list the email does not go to: they unsubscribed, their mail bounced before, they have no email address, the CRM does not show them to you, or somebody else on the list has the same address."
+      },
+      "sending": {
+        "term": "Sending",
+        "meaning": "the email is going out. A long list takes a while; the campaign shows how far it has got."
+      },
+      "paused": {
+        "term": "Paused",
+        "meaning": "sending has stopped for now and carries on by itself: the mail provider asked for a pause, or the mailbox could not be reached."
       }
     }
   },
@@ -813,7 +827,7 @@
     "NEWSLETTER_AUDIENCE_NOT_READY": "The list changed while this was open, so who gets it is being worked out again.",
     "NEWSLETTER_CAMPAIGN_NOT_FOUND": "This campaign does not exist any more.",
     "NEWSLETTER_CONTENT_CONFLICT": "Somebody else changed the email while it was open here.",
-    "NEWSLETTER_LIST_NOT_FOUND": "That list does not exist any more. Choose another.",
+    "NEWSLETTER_LIST_NOT_FOUND": "The list does not exist any more.",
     "NEWSLETTER_NOBODY_TO_SEND_TO": "There is nobody to send this to.",
     "NEWSLETTER_NOT_DRAFT": "This campaign is no longer a draft, so it cannot be changed.",
     "NEWSLETTER_NOT_READY": "Something is still missing: check the list, the sender, the subject and the email.",
@@ -825,14 +839,19 @@
     "NEWSLETTER_TEMPLATE_LIMIT": "The team already keeps as many templates as it can. Delete one under New campaign first.",
     "NEWSLETTER_TEMPLATE_NOT_FOUND": "That template was deleted. Choose another starting point.",
     "NEWSLETTER_TEST_NO_ADDRESS": "Your account has no email address, so there is nowhere to send a test.",
-    "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "This link is not valid."
+    "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "This link is not valid.",
+    "NEWSLETTER_PICTURE_UNAVAILABLE": "A picture in the email is no longer in the pictures folder, so the email cannot go out. Open it in the builder, which shows which picture.",
+    "CRM_UNAVAILABLE": "The CRM could not be read just now, so who gets it is not known yet.",
+    "CRM_UPSTREAM_ERROR": "The CRM could not be read just now, so who gets it is not known yet.",
+    "CRM_UNAUTHORIZED": "The CRM would not let you read the people on this list. Check your access to the CRM."
   },
   "audience": {
     "starting": "Working out who gets it…",
     "reading": "Reading the list: {{looked}} of {{total}}",
     "failed": "Who gets it could not be worked out.",
     "nobodyLeft": "Nobody can get this email: everyone it could go to is left out.",
-    "nobodyOnList": "There is nobody to send this to."
+    "nobodyOnList": "There is nobody to send this to.",
+    "changed": "The list changed since it was first read, so it is read again before anything is sent."
   },
   "skipped": {
     "lead": "{{count, number}} people on the list are left out:",

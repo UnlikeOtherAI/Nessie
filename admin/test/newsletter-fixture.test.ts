@@ -45,7 +45,12 @@ test('a campaign’s recipients come in exactly the numbers its counts state, a 
   assert.equal(total('clicked'), strip.clicked)
   assert.equal(total('bounced'), strip.bounced)
   assert.equal(total('unsubscribed'), strip.unsubscribed)
+  assert.equal(total('unopened'), strip.unopened)
+  assert.ok(rows.some((row) => row.outcome === 'unsubscribed' && row.opens > 0),
+    'filters are facts: somebody who opened and then left is under Opened and Unsubscribed both')
   assert.equal(rows.filter((row) => row.outcome === 'failed').length, october.counts!.failed)
+  assert.deepEqual(rows.map((row) => row.email), rows.map((row) => row.email).sort((a, b) => a.localeCompare(b)),
+    'listed by email address')
   assert.deepEqual(recipientsFor(october), rows, 'the same campaign draws the same people')
 
   const first = NewsletterRecipientPageSchema.parse(recipientPage(rows, { filter: 'all', limit: 50 }))

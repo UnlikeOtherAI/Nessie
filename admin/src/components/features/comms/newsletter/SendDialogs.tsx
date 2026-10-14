@@ -41,7 +41,7 @@ export const SendDialog = ({ campaign, onClose, onSent }: {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const language = useSendLanguage()
-  const { retry, state } = useAudience(campaign.id)
+  const { changed, reread, retry, state } = useAudience(campaign.id)
   const send = useSendNewsletterCampaign()
   const [error, setError] = useState('')
   const audience = readyAudience(state)
@@ -51,15 +51,16 @@ export const SendDialog = ({ campaign, onClose, onSent }: {
     if (count === 0) return
     setError('')
     send.mutateAsync({ id: campaign.id, language }).then(onSent).catch((failure: unknown) => {
-      setError(refusal(failure, t('send.failed')))
-      // The list moved under the dialog: the count on the button is no longer the truth.
-      if (newsletterErrorCode(failure) === 'NEWSLETTER_AUDIENCE_NOT_READY') retry()
+      // The list moved under the dialog, or somebody else read it since: the count on the button is no longer
+      // the truth, so the dialog reads it again rather than stopping.
+      if (newsletterErrorCode(failure) === 'NEWSLETTER_AUDIENCE_NOT_READY') reread()
+      else setError(refusal(failure, t('send.failed')))
     })
   }
   return (
     <Dialog dismissDisabled={send.isPending} onClose={onClose} open title={t('send.title')}>
       <form className="grid gap-4 pt-3" onSubmit={submit}>
-        <AudiencePanel onRetry={retry} state={state} />
+        <AudiencePanel changed={changed} onRetry={retry} state={state} />
         {audience && count > 0 ? (
           <p className="text-sm text-[color:var(--tx)]">
             {campaign.resend
@@ -100,7 +101,7 @@ export const ScheduleDialog = ({ campaign, now, onClose, onScheduled, usualHour 
   const { i18n, t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const language = useSendLanguage()
-  const { retry, state } = useAudience(campaign.id)
+  const { changed, reread, retry, state } = useAudience(campaign.id)
   const schedule = useScheduleNewsletterCampaign()
   const [value, setValue] = useState(() => toLocalInput(new Date(now + 86_400_000).toISOString()))
   const [error, setError] = useState('')
@@ -115,8 +116,8 @@ export const ScheduleDialog = ({ campaign, now, onClose, onScheduled, usualHour 
     if (!iso || !inFuture || count === 0) return
     setError('')
     schedule.mutateAsync({ at: iso, id: campaign.id, language }).then(onScheduled).catch((failure: unknown) => {
-      setError(refusal(failure, t('schedule.failed')))
-      if (newsletterErrorCode(failure) === 'NEWSLETTER_AUDIENCE_NOT_READY') retry()
+      if (newsletterErrorCode(failure) === 'NEWSLETTER_AUDIENCE_NOT_READY') reread()
+      else setError(refusal(failure, t('schedule.failed')))
     })
   }
   return (
@@ -125,7 +126,7 @@ export const ScheduleDialog = ({ campaign, now, onClose, onScheduled, usualHour 
         <FormField error={value && !inFuture ? t('schedule.past') : undefined} help={help} label={t('schedule.when')}>
           <Input onChange={(event) => setValue(event.target.value)} type="datetime-local" value={value} />
         </FormField>
-        <AudiencePanel onRetry={retry} state={state} />
+        <AudiencePanel changed={changed} onRetry={retry} state={state} />
         {audience && count > 0 ? (
           <div className="grid gap-1 text-sm">
             {iso && inFuture ? (

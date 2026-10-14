@@ -166,7 +166,14 @@ mock's version untrue, and what the screens do instead.
   a second record with the same address), and only then its button, *Send to
   1,812 people*. Nobody to send to is said plainly and cannot be confirmed.
   Schedule adds that the audience is fixed now, and that people who join
-  before it goes out are who *Resend* is for.
+  before it goes out are who *Resend* is for. If the list moved after it was
+  read, the confirm takes the dialog back to reading it, and says why; a CRM
+  that could not be read is named, with *Try again*.
+- **A test needs no list**: *Send a test to my inbox* is there once the
+  sender, the subject and the email are. A picture that has left the
+  pictures folder stops a test or a send, and the sentence says so.
+- **No postal address** is a note under the rows, linking to Settings, not a
+  step that holds the send back.
 - **From is a mailbox and a name.** The address is one of the team mailboxes
   the person may send from; with none, the row says so and links to Admin ›
   Email addresses.
@@ -183,6 +190,8 @@ mock's version untrue, and what the screens do instead.
   list was left out and why.
 - **Recipients** are the server's pages: the strip and the search are its
   query, "Showing 50 of 1,812" is its total, *Show more* loads the next page.
+  A filter is a fact: somebody who opened and then left is under *Opened* and
+  *Unsubscribed* both, and rows come by email address.
   Two more outcomes exist while a send is going out: *Not sent yet* and
   *Could not be sent*, with the mail server's own words.
 - **Resend** is two steps: the choice and the subject, then — once the

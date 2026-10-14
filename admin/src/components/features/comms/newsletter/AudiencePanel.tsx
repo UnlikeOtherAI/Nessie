@@ -42,9 +42,26 @@ export const SkippedList = ({ lead, skipped }: { lead: string; skipped: Newslett
 /**
  * The step before a send is confirmed: the list being read, with how far, and
  * then nothing — the caller says who gets it in its own sentence. A read that
- * failed says so and offers the one way on. Nobody to send to is said plainly.
+ * failed says so and offers the one way on; one the CRM refused names the
+ * CRM, and counts nobody as left out for it. Nobody to send to is said
+ * plainly. After a send was refused because the list moved since it was read,
+ * the panel says why it is reading again.
  */
-export const AudiencePanel = ({ onRetry, state }: { onRetry: () => void; state: AudienceState }) => {
+export const AudiencePanel = ({ changed = false, onRetry, state }: {
+  changed?: boolean
+  onRetry: () => void
+  state: AudienceState
+}) => {
+  const { t } = useTranslation('commsNewsletter')
+  return (
+    <>
+      {changed ? <p className="text-sm text-[color:var(--tx2)]">{t('audience.changed')}</p> : null}
+      <AudienceStep onRetry={onRetry} state={state} />
+    </>
+  )
+}
+
+const AudienceStep = ({ onRetry, state }: { onRetry: () => void; state: AudienceState }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const locale = i18n.language

@@ -222,8 +222,18 @@ element is there is in
   starts the audience over (`restart`), repeats the request until `ready`
   while showing how far the list has been read, and then states the exact
   count and one line per reason people are left out. Nobody to send to
-  cannot be confirmed. The language the admin is showing the sender goes
-  with the send, the schedule and the test.
+  cannot be confirmed. A send or schedule refused with
+  `NEWSLETTER_AUDIENCE_NOT_READY` (the list moved since it was read, or
+  somebody else read it) takes the dialog back to the reading step and says
+  why, rather than stopping. A CRM that could not be read (`CRM_*`) is named
+  as such, with Try again, and counts nobody as left out. The language the
+  admin is showing the sender goes with the send, the schedule and the test.
+- **A test needs everything but a list**, since it goes to the person
+  asking; *Send a test to my inbox* is offered before a list is chosen. A
+  send, schedule or test refused with `NEWSLETTER_PICTURE_UNAVAILABLE` says
+  that a picture left the folder and that the builder shows which.
+- **An empty postal address is a note, not a step**: the setup page says the
+  footer will go without one and links to Settings.
 - **A resend is made, then sent.** The dialog's two counts are the report's
   `resendAudience`; Continue makes the campaign, whose own audience is then
   worked out like any other's before it is sent. Left there, it is an
@@ -231,8 +241,11 @@ element is there is in
 - **Numbers.** Every rate is a share of delivered emails
   (`newsletterDelivered`); a campaign that is still going out shows how far
   it has got and no rates. The recipients strip counts the whole send from
-  the campaign's `counts`; the rows, their total, the outcome filter and the
-  search are the route's.
+  the campaign's `counts`; the rows, their total, the filter and the search
+  are the route's. A filter is a fact, not the row's one outcome — somebody
+  who opened and then left is under Opened and under Unsubscribed both — so
+  the strip and the totals agree. Rows come by email address, and more load
+  forward only.
 - **Where it shows on other pages.** A person's record
   (`/comms/customers/…`) has a Newsletters section when newsletters skip an
   address of theirs or a campaign reached them, with the action that undoes

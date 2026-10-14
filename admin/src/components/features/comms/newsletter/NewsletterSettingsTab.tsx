@@ -173,7 +173,10 @@ export const NewsletterSettingsTab = () => {
               ))}
             </SettingsGroup>
             <SettingsGroup description={t('settings.pictures.help')} title={t('settings.pictures.title')}>
-              <SettingsRow description={stored.picturesFolder ? stored.picturesFolder.path : t('settings.pictures.none')}
+              {/* The folder's place is the space and the folders above it; its own name is beside it. */}
+              <SettingsRow description={stored.picturesFolder
+                ? [stored.picturesFolder.path, stored.picturesFolder.name].filter(Boolean).join(' › ')
+                : t('settings.pictures.none')}
                 layout="compact-action" title={t('settings.pictures.folder')}>
                 <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setChoosingFolder(true)}
                   type="button">

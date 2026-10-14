@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { newsletterMissingSteps, type NewsletterCampaign } from '@nessie/schemas'
 
 import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
@@ -73,6 +74,10 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
     supported && !list && !campaign.resend ? { ...campaign, listId: null } : campaign,
   )
   const ready = supported && missing.length === 0
+  // A test goes to the person asking, so it needs everything but a list.
+  const testable = newsletterMissingSteps(campaign).every((step) => step === 'recipients')
+  // Every footer carries the team's postal address; without one the email still goes, so this is a note, not a step.
+  const noAddress = settings.data !== undefined && !settings.data.postalAddress.trim()
   const subject = {
     id: campaign.id, listName: list?.name ?? null, resend: campaign.resend !== null, subject: campaign.subject,
   }
@@ -147,6 +152,14 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                 />
               )}
             </QueryState>
+            {noAddress ? (
+              <p className="text-sm text-[color:var(--tx2)]">
+                {t('setup.noPostalAddress')}{' '}
+                <Link className="text-[color:var(--lnk)] hover:underline" to="/comms/newsletter?tab=settings">
+                  {t('setup.noPostalAddressLink')}
+                </Link>
+              </p>
+            ) : null}
             {notice ? (
               <Notice role={notice.tone === 'danger' ? 'alert' : 'status'} tone={notice.tone}>{notice.text}</Notice>
             ) : null}
@@ -161,7 +174,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
                         : t('setup.ready', { count: list?.count ?? 0, list: list?.name ?? '' })}
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                <button className="admin-button admin-button-secondary" disabled={!campaign.hasContent || test.isPending}
+                <button className="admin-button admin-button-secondary" disabled={!testable || test.isPending}
                   onClick={sendTest} type="button">{t('setup.sendTest')}</button>
                 {scheduled ? unscheduleButton('') : (
                   <>

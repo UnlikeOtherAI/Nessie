@@ -86,7 +86,7 @@ export const SetupRows = ({
         )}
       </SettingsRow>
       <SettingsRow description={t('setup.senderHelp')} layout="stacked" title={t('setup.sender')}>
-        <div className="grid gap-3">
+        <div className="grid w-full gap-3">
           {offered.length === 0 ? (
             <p className="text-sm text-[color:var(--tx2)]">
               {t('setup.noSender')}{' '}

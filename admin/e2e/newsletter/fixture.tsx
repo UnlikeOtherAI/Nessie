@@ -35,9 +35,12 @@ import '../../src/styles.css'
  *                       /comms/newsletter/campaigns/<id>/content, /newsletter/unsubscribe/<token>,
  *                       /fixture/record (the record page's newsletter section)
  *   state=<a,b>         the states the API is in: empty (a team that has sent nothing), sending,
- *                       paused-limit, paused-mailbox, no-senders, empty-list (the ready draft's list holds
- *                       nobody), reading (the audience stays at its first slice), loading (reads never
- *                       answer), failing (reads fail), conflict (the builder's save answers a conflict)
+ *                       paused-limit, paused-mailbox, no-senders, no-address (no postal address for the
+ *                       footer), empty-list (the ready draft's list holds nobody), reading (the audience
+ *                       stays at its first slice), crm-down (the CRM does not answer the audience step),
+ *                       list-moved (the first send finds the list moved since it was read), picture-gone
+ *                       (send, schedule and test refuse a picture that left the folder), loading (reads
+ *                       never answer), failing (reads fail), conflict (the builder's save answers a conflict)
  *   help=0|1            the help rail closed or open to start
  *   designer=0|1        the builder's designer dock closed or open to start
  *   theme=<id>          a built-in theme; the product default, nessie, when absent

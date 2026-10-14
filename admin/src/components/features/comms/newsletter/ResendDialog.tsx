@@ -33,7 +33,7 @@ const SendResend = ({ draft, onClose, onPending, onSent }: {
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const language = useSendLanguage()
-  const { retry, state } = useAudience(draft.id)
+  const { changed, reread, retry, state } = useAudience(draft.id)
   const send = useSendNewsletterCampaign()
   const [error, setError] = useState('')
   const audience = readyAudience(state)
@@ -45,13 +45,13 @@ const SendResend = ({ draft, onClose, onPending, onSent }: {
     if (count === 0) return
     setError('')
     send.mutateAsync({ id: draft.id, language }).then(() => onSent(draft.id)).catch((failure: unknown) => {
-      setError(refusal(failure, t('send.failed')))
-      if (newsletterErrorCode(failure) === 'NEWSLETTER_AUDIENCE_NOT_READY') retry()
+      if (newsletterErrorCode(failure) === 'NEWSLETTER_AUDIENCE_NOT_READY') reread()
+      else setError(refusal(failure, t('send.failed')))
     })
   }
   return (
     <form className="grid gap-4 pt-3" onSubmit={submit}>
-      <AudiencePanel onRetry={retry} state={state} />
+      <AudiencePanel changed={changed} onRetry={retry} state={state} />
       {audience && count > 0 ? (
         <p className="text-sm text-[color:var(--tx)]">{t('send.bodyResend', { count, subject: draft.subject })}</p>
       ) : null}

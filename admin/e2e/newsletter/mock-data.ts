@@ -71,7 +71,7 @@ export const SENDERS: NewsletterSender[] = [
 export const SETTINGS: NewsletterSettings = {
   followUp: { byList: { [LIST.alumni]: AGENT.mia }, defaultAgentId: AGENT.scout },
   picturesFolder: {
-    name: 'Newsletter pictures', pageId: DOCUMENTS.folder, path: 'Marketing › Newsletter pictures', spaceId: DOCUMENTS.space,
+    name: 'Newsletter pictures', pageId: DOCUMENTS.folder, path: 'Marketing', spaceId: DOCUMENTS.space,
   },
   postalAddress: 'Acme Coffee s.r.o.\nVinohradská 12, 120 00 Praha 2',
 }

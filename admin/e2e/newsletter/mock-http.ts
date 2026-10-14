@@ -11,9 +11,16 @@ export type MockRoute = { handle: (request: MockRequest) => unknown; method: str
 
 export const route = (method: string, pattern: RegExp, handle: MockRoute['handle']): MockRoute => ({ handle, method, pattern })
 
-/** A route's "no", with the code the admin maps to its own sentence. */
+/** The codes the newsletter routes answer with beside their own: the CRM's, met while the audience is read. */
+type OtherCode = 'CRM_UNAVAILABLE' | 'NOT_FOUND' | 'VALIDATION_ERROR'
+
+/** A route's "no", with the code the admin maps to its own sentence, and the details the server adds to some. */
 export class Refusal extends Error {
-  constructor(readonly status: number, readonly code: NewsletterErrorCode | 'NOT_FOUND' | 'VALIDATION_ERROR') {
+  constructor(
+    readonly status: number,
+    readonly code: NewsletterErrorCode | OtherCode,
+    readonly details?: Record<string, unknown>,
+  ) {
     super(code)
   }
 }
@@ -43,3 +50,9 @@ export const json = (data: unknown, status = 200): Response =>
   new Response(JSON.stringify(status < 400 ? { data } : { error: data }), {
     headers: { 'content-type': 'application/json' }, status,
   })
+
+/** What a create answers: the new row, as 201. */
+export const created = (data: unknown): Response => json(data, 201)
+
+/** What a delete answers: nothing, as 204. */
+export const deleted = (): Response => new Response(null, { status: 204 })

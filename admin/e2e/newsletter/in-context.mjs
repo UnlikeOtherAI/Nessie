@@ -59,7 +59,8 @@ export const walkInContext = async (browser, width, shoot) => {
     if (path.startsWith('/api/comms/newsletter/suppressions/') && method === 'DELETE') {
       assert.deepEqual(request.postDataJSON(), { delete: true })
       known = { ...known, skipped: known.skipped.filter((row) => !path.endsWith(`/${row.id}`)) }
-      return json(route, null)
+      // A delete answers nothing, as the server's does.
+      return route.fulfill({ status: 204 })
     }
     if (path === '/api/comms/newsletter/campaigns') return json(route, { campaigns: [] })
     if (path === '/api/comms/newsletter/templates') return json(route, { templates: [] })

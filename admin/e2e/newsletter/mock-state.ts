@@ -28,6 +28,8 @@ export type MockState = {
   audiences: Map<string, number>
   campaigns: NewsletterCampaign[]
   lists: CommsContactList[]
+  /** Under `list-moved`: whether the list has already moved under a send once. */
+  moved: boolean
   recipients: Map<string, NewsletterRecipient[]>
   senders: NewsletterSender[]
   serial: number
@@ -41,8 +43,8 @@ export type MockState = {
 
 /** The switches a picture is taken under; each names one state a screen can be in. */
 export const SCENARIOS = [
-  'conflict', 'empty', 'empty-list', 'failing', 'loading', 'no-senders', 'paused-limit', 'paused-mailbox', 'reading',
-  'sending',
+  'conflict', 'crm-down', 'empty', 'empty-list', 'failing', 'list-moved', 'loading', 'no-address', 'no-senders',
+  'paused-limit', 'paused-mailbox', 'picture-gone', 'reading', 'sending',
 ] as const
 export type Scenario = (typeof SCENARIOS)[number]
 
@@ -65,10 +67,11 @@ export const createState = (scenario: ReadonlySet<Scenario>): MockState => {
     audiences: new Map(),
     campaigns: rows,
     lists: LISTS.map((list) => ({ ...list })),
+    moved: false,
     recipients: new Map(),
     senders: scenario.has('no-senders') ? [] : SENDERS,
     serial: 0,
-    settings: structuredClone(SETTINGS),
+    settings: { ...structuredClone(SETTINGS), ...(scenario.has('no-address') ? { postalAddress: '' } : {}) },
     standing: {
       recent: [
         { campaignId: CAMPAIGN.october, name: 'October hours', outcome: 'clicked', sentAt: '2026-10-01T07:30:00.000Z' },

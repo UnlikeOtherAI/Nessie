@@ -19,13 +19,21 @@ export type AudienceState =
  * asking, a slice a request, so this starts over once and then asks again
  * until the answer is `ready`. A null id reads nothing: the dialog is closed.
  */
-export const useAudience = (campaignId: string | null): { retry: () => void; state: AudienceState } => {
+export const useAudience = (campaignId: string | null): {
+  /** The send was refused because the list moved since it was read: this read is that second one. */
+  changed: boolean
+  /** Reads again after the list moved under the dialog (`NEWSLETTER_AUDIENCE_NOT_READY`). */
+  reread: () => void
+  retry: () => void
+  state: AudienceState
+} => {
   const { mutateAsync } = useResolveNewsletterAudience()
   // The mutation's functions are new on every render; the read loop must not restart with them.
   const resolve = useRef(mutateAsync)
   resolve.current = mutateAsync
   const [state, setState] = useState<AudienceState>({ audience: null, phase: 'resolving' })
   const [attempt, setAttempt] = useState(0)
+  const [changed, setChanged] = useState(false)
 
   useEffect(() => {
     if (!campaignId) return undefined
@@ -46,5 +54,6 @@ export const useAudience = (campaignId: string | null): { retry: () => void; sta
     return () => { live = false }
   }, [attempt, campaignId])
 
-  return { retry: () => setAttempt((count) => count + 1), state }
+  const retry = () => setAttempt((count) => count + 1)
+  return { changed, reread: () => { setChanged(true); retry() }, retry, state }
 }

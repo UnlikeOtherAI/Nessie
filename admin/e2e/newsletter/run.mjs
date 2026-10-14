@@ -11,8 +11,10 @@ import { walkInContext } from './in-context.mjs'
  * the home in each state, a draft, a scheduled campaign, one going out, a
  * report and its recipients, the builder, the public unsubscribe page, the
  * record page's section and every dialog — then the journeys a person makes:
- * a first send, a schedule taken back, a resend, a template deleted, the
- * settings changed, recipients searched, and an unsubscribe undone twice —
+ * a first send, a schedule taken back, a send that finds the list moved and
+ * reads it again, a test before a list is chosen, a picture that left its
+ * folder, a resend, a template deleted, the settings changed, recipients
+ * searched, and an unsubscribe undone twice —
  * and last the two places the newsletter appears on another section's page,
  * on the routed admin: a person's record and a contact list's door.
  * Each screen must render its headline without a page error; the mocked API
@@ -56,7 +58,9 @@ const SCREENS = [
   { dialog: 'cannot be taken back', name: 'dialog-send', open: 'Send…', query: page(DRAFT) },
   { dialog: 'Reading the list: 700 of 1,840', name: 'dialog-send-reading', open: 'Send…', query: page(DRAFT, 'state=reading') },
   { dialog: 'nobody to send this to', name: 'dialog-send-nobody', open: 'Send…', query: page(DRAFT, 'state=empty-list') },
+  { dialog: 'The CRM could not be read', name: 'dialog-send-crm-down', open: 'Send…', query: page(DRAFT, 'state=crm-down') },
   { dialog: 'who are on the list now', name: 'dialog-schedule', open: 'Schedule…', query: page(DRAFT) },
+  { headline: 'There is no postal address', name: 'draft-no-address', query: page(DRAFT, 'state=no-address') },
   { dialog: 'Preview', name: 'dialog-preview', open: 'Preview', query: page(DRAFT) },
   { headline: 'Sent to 400 of 1,812', name: 'sending', query: page(GOING_OUT, 'state=sending') },
   { headline: 'asked for a pause', name: 'sending-paused-limit', query: page(GOING_OUT, 'state=paused-limit') },
@@ -188,6 +192,36 @@ try {
       await tab.locator('main').getByRole('button', { name: 'Unschedule' }).first().click()
       await tab.locator('main').getByRole('button', { exact: true, name: 'Send…' }).waitFor({ timeout: 60_000 })
       assert.equal(await tab.getByRole('textbox', { name: 'Subject line' }).isDisabled(), false, 'a draft again')
+
+      // The list moved after it was read: the send goes back to reading it rather than stopping, then goes.
+      await open(tab, DRAFT, 'state=list-moved')
+      await see(tab, 'Check before sending')
+      await press(tab, 'Send…')
+      await inDialog(tab, 'cannot be taken back')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await inDialog(tab, 'The list changed since it was first read')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).waitFor({ timeout: 60_000 })
+      await shoot(tab, `dialog-send-list-moved-${width}.png`)
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await see(tab, 'Sent to 400 of 1,812')
+
+      // A test goes to the person asking, so it needs no list; a picture that left the folder stops it, and the send.
+      await open(tab, DRAFT)
+      await see(tab, 'Check before sending')
+      await tab.getByRole('combobox', { name: 'Recipients' }).selectOption({ label: 'Choose a list' })
+      await see(tab, 'Still needed: a list.')
+      await tab.getByRole('button', { name: 'Send a test to my inbox' }).click()
+      await see(tab, 'A test went to ondrej@acmecoffee.cz')
+      await shoot(tab, `flow-test-without-list-${width}.png`)
+      await open(tab, DRAFT, 'state=picture-gone')
+      await see(tab, 'Check before sending')
+      await tab.getByRole('button', { name: 'Send a test to my inbox' }).click()
+      await see(tab, 'A picture in the email is no longer in the pictures folder')
+      await press(tab, 'Send…')
+      await inDialog(tab, 'cannot be taken back')
+      await tab.getByRole('dialog').getByRole('button', { name: 'Send to 1,812 people' }).click()
+      await inDialog(tab, 'A picture in the email is no longer in the pictures folder')
+      await shoot(tab, `dialog-send-picture-gone-${width}.png`)
 
       // A resend to the people the October letter missed: the choice, then its own audience, then the send.
       await open(tab, OCTOBER)

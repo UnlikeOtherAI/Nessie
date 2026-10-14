@@ -11,10 +11,11 @@ import { TEAM, hash, seeded } from './mock-data'
 
 /**
  * The people a campaign went to, one row each, in exactly the numbers its
- * counts state — so the strip, the server's total and the rows agree — and
- * paged the way the route pages them. The same place in a list is the same
- * person in every campaign: somebody who left in May is the same record in
- * October.
+ * counts state, and listed as the route lists them: by email address, a page
+ * at a time forward, each filter a fact rather than the row's one outcome —
+ * somebody who opened and then left is under Opened and under Unsubscribed
+ * both, so the strip's counts and the server's totals agree. The same place in
+ * a list is the same person in every campaign.
  */
 
 const FIRST = ['Jana', 'Marek', 'Petra', 'Tomáš', 'Lucie', 'Martin', 'Eva', 'Jakub', 'Anna', 'Pavel', 'Hana', 'Ondřej',
@@ -36,8 +37,10 @@ export const personAt = (index: number): Pick<NewsletterRecipient, 'email' | 'na
   }
 }
 
-const fill = (outcome: NewsletterRecipientOutcome, count: number): NewsletterRecipientOutcome[] =>
-  Array<NewsletterRecipientOutcome>(Math.max(0, count)).fill(outcome)
+/** What became of one person, finer than the outcome a row shows: leaving is told apart by whether they opened. */
+type Fate = Exclude<NewsletterRecipientOutcome, 'unsubscribed'> | 'leftAfterOpening' | 'leftUnopened'
+
+const fill = (fate: Fate, count: number): Fate[] => Array<Fate>(Math.max(0, count)).fill(fate)
 
 export const recipientsFor = (campaign: NewsletterCampaign): NewsletterRecipient[] => {
   const counts = campaign.counts
@@ -45,38 +48,43 @@ export const recipientsFor = (campaign: NewsletterCampaign): NewsletterRecipient
   const random = seeded(hash(campaign.id) + 11)
   const sentAt = new Date(campaign.sentAt ?? campaign.updatedAt).getTime()
   const left = counts.unsubscribedAll + counts.unsubscribedList
-  const waiting = counts.recipients - counts.sent - counts.failed
-  const openedOnly = counts.opened - counts.clicked
-  const outcomes = [
-    ...fill('unsubscribed', left), ...fill('bounced', counts.bounced), ...fill('failed', counts.failed),
-    ...fill('clicked', counts.clicked), ...fill('opened', openedOnly), ...fill('waiting', waiting),
+  // Half of the people who left opened the email first; the rest left from the mail app's own button.
+  const leftAfterOpening = Math.min(Math.ceil(left / 2), Math.max(0, counts.opened - counts.clicked))
+  const fates = [
+    ...fill('leftAfterOpening', leftAfterOpening), ...fill('leftUnopened', left - leftAfterOpening),
+    ...fill('bounced', counts.bounced), ...fill('failed', counts.failed), ...fill('clicked', counts.clicked),
+    ...fill('opened', counts.opened - counts.clicked - leftAfterOpening),
+    ...fill('waiting', counts.recipients - counts.sent - counts.failed),
   ]
-  outcomes.push(...fill('unopened', counts.recipients - outcomes.length))
-  for (let index = outcomes.length - 1; index > 0; index -= 1) {
+  fates.push(...fill('unopened', counts.recipients - fates.length))
+  for (let index = fates.length - 1; index > 0; index -= 1) {
     const swap = Math.floor(random() * (index + 1))
-    const held = outcomes[index] ?? 'unopened'
-    outcomes[index] = outcomes[swap] ?? 'unopened'
-    outcomes[swap] = held
+    const held = fates[index] ?? 'unopened'
+    fates[index] = fates[swap] ?? 'unopened'
+    fates[swap] = held
   }
   let leavers = 0
-  return outcomes.map((outcome, index): NewsletterRecipient => {
-    const opens = outcome === 'clicked' ? 1 + Math.floor(random() * 4) : outcome === 'opened' ? 1 + Math.floor(random() * 2) : 0
-    const clicks = outcome === 'clicked' ? 1 + Math.floor(random() * 3) : 0
+  const rows = fates.map((fate, index): NewsletterRecipient => {
+    const opened = fate === 'clicked' || fate === 'opened' || fate === 'leftAfterOpening'
+    const opens = opened ? 1 + Math.floor(random() * (fate === 'clicked' ? 4 : 2)) : 0
+    const clicks = fate === 'clicked' ? 1 + Math.floor(random() * 3) : 0
     const hard = random() < 0.7
     const reasonPick = random()
-    const leaver = outcome === 'unsubscribed' ? leavers++ : 0
+    const leaving = fate === 'leftAfterOpening' || fate === 'leftUnopened'
+    const leaver = leaving ? leavers++ : 0
     return {
       ...personAt(index),
-      bounce: outcome === 'bounced' ? (hard ? 'hard' : 'soft') : null,
+      bounce: fate === 'bounced' ? (hard ? 'hard' : 'soft') : null,
       clicks,
-      failure: outcome === 'failed' ? '451 4.7.1 Temporary server error. Please try again later.'
-        : outcome === 'bounced' ? (hard ? '550 5.1.1 The email account does not exist.' : '452 4.2.2 Mailbox full.') : null,
+      failure: fate === 'failed' ? '451 4.7.1 Temporary server error. Please try again later.'
+        : fate === 'bounced' ? (hard ? '550 5.1.1 The email account does not exist.' : '452 4.2.2 Mailbox full.') : null,
       id: `80000000-${campaign.id.slice(-4)}-4000-8000-${String(index + 1).padStart(12, '0')}`,
-      lastActivityAt: opens > 0 || outcome === 'unsubscribed'
+      lastActivityAt: opens > 0 || leaving
         ? new Date(sentAt + Math.floor(random() * 72) * 3_600_000).toISOString() : null,
       opens,
-      outcome,
-      unsubscribe: outcome === 'unsubscribed'
+      // The worst news wins.
+      outcome: leaving ? 'unsubscribed' : fate,
+      unsubscribe: leaving
         ? {
             reason: reasonPick < 0.45 ? null
               : NEWSLETTER_UNSUBSCRIBE_REASONS[Math.floor((reasonPick - 0.45) / 0.55 * 5)] ?? 'other',
@@ -86,13 +94,23 @@ export const recipientsFor = (campaign: NewsletterCampaign): NewsletterRecipient
         : null,
     }
   })
+  return rows.sort((a, b) => a.email.localeCompare(b.email))
 }
 
-const matches = (row: NewsletterRecipient, filter: NewsletterRecipientQuery['filter']): boolean =>
-  filter === 'all' ? true : filter === 'opened' ? row.outcome === 'opened' || row.outcome === 'clicked'
-    : row.outcome === filter
+/** Whether a row is under a filter: by what is true of the person, not by the one word the row shows. */
+const matches = (row: NewsletterRecipient, filter: NewsletterRecipientQuery['filter']): boolean => {
+  switch (filter) {
+    case 'all': return true
+    case 'opened': return row.opens > 0
+    case 'clicked': return row.clicks > 0
+    case 'bounced': return row.bounce !== null
+    case 'unsubscribed': return row.unsubscribe !== null
+    // Delivered and never opened: not still waiting, not refused, not bounced.
+    case 'unopened': return row.opens === 0 && row.outcome !== 'waiting' && row.outcome !== 'failed' && row.bounce === null
+  }
+}
 
-/** One page of a campaign's recipients: the cursor is simply where the next page starts. */
+/** One page of a campaign's recipients: the cursor is where the next page starts, and there is no going back. */
 export const recipientPage = (
   rows: readonly NewsletterRecipient[], query: NewsletterRecipientQuery,
 ): NewsletterRecipientPage => {

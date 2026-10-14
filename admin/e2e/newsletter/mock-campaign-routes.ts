@@ -13,13 +13,14 @@ import {
   emptyNewsletterDocument,
   emptyNewsletterSkipped,
   newsletterMissingSteps,
+  newsletterPictureIds,
   type NewsletterCampaign,
   type NewsletterEmailDocument,
   type UiLanguage,
 } from '@nessie/schemas'
 
 import { NOW, NOW_ISO, freshCounts, reportFor, sendContextFor } from './mock-data'
-import { Refusal, parse, route, type MockRoute } from './mock-http'
+import { Refusal, created, deleted, parse, route, type MockRoute } from './mock-http'
 import { recipientPage } from './mock-recipients'
 import {
   nextId, readAudience, recipientsOf, settledAudience, summaryOf, type MockState, type Scenario,
@@ -65,10 +66,24 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
     state.campaigns = [campaign, ...state.campaigns]
     return campaign
   }
+  /** The email's pictures must still be files in the folder; `picture-gone` is the switch where one is not. */
+  const picturesThere = (campaign: NewsletterCampaign) => {
+    const pictureIds = newsletterPictureIds(campaign.content)
+    if (scenario.has('picture-gone') && pictureIds.length > 0) {
+      throw new Refusal(409, 'NEWSLETTER_PICTURE_UNAVAILABLE', { pictureIds })
+    }
+  }
   /** What Send and Schedule both require before anything is fixed (the standard's "Admission"). */
   const admit = (id: string | undefined, language: UiLanguage) => {
     const campaign = draft(id)
-    if (newsletterMissingSteps(campaign).length > 0) throw new Refusal(409, 'NEWSLETTER_NOT_READY')
+    const missing = newsletterMissingSteps(campaign)
+    if (missing.length > 0) throw new Refusal(409, 'NEWSLETTER_NOT_READY', { missing })
+    picturesThere(campaign)
+    // `list-moved`: somebody joined the list after it was read, once, so the first send finds the read stale.
+    if (scenario.has('list-moved') && !state.moved) {
+      state.moved = true
+      state.audiences.delete(campaign.id)
+    }
     const audience = settledAudience(state, campaign)
     if (!audience) throw new Refusal(409, 'NEWSLETTER_AUDIENCE_NOT_READY')
     if (audience.recipients === 0) throw new Refusal(409, 'NEWSLETTER_NOBODY_TO_SEND_TO')
@@ -86,7 +101,7 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
           : start.kind === 'campaign' ? structuredClone(find(start.campaignId).content)
             : structuredClone(state.templates.find((row) => row.id === start.templateId)?.content)
       if (!content) throw new Refusal(404, 'NEWSLETTER_TEMPLATE_NOT_FOUND')
-      return add({ content, listId: input.listId, name: input.name })
+      return created(add({ content, listId: input.listId, name: input.name }))
     }),
     route('GET', one(), ({ params }) => find(params[0])),
     route('PATCH', one(), ({ body, params }) => {
@@ -114,13 +129,13 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
       parse(CommsContactListDeleteInputSchema, body, 'Campaign delete')
       const campaign = draft(params[0])
       state.campaigns = state.campaigns.filter((row) => row.id !== campaign.id)
-      return null
+      return deleted()
     }),
     route('PUT', one('/content'), ({ body, params }) => {
       const input = parse(NewsletterContentWriteSchema, body, 'Email write')
       const campaign = draft(params[0])
       if (scenario.has('conflict') || input.baseRevision !== campaign.contentRevision) {
-        throw new Refusal(409, 'NEWSLETTER_CONTENT_CONFLICT')
+        throw new Refusal(409, 'NEWSLETTER_CONTENT_CONFLICT', { contentRevision: campaign.contentRevision })
       }
       const written = put({
         ...campaign, content: input.content, contentRevision: campaign.contentRevision + 1,
@@ -131,14 +146,15 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
     route('POST', one('/duplicate'), ({ body, params }) => {
       const input = parse(NewsletterDuplicateSchema, body, 'Duplicate')
       const source = find(params[0])
-      return add({
-        agentId: source.agentId, content: structuredClone(source.content), fromName: source.fromName,
-        listId: source.listId, name: input.name, previewText: source.previewText, sender: source.sender,
-        subject: source.subject,
-      })
+      return created(add({
+        content: structuredClone(source.content), fromName: source.fromName, listId: source.listId, name: input.name,
+        previewText: source.previewText, sender: source.sender, subject: source.subject,
+      }))
     }),
     route('POST', one('/audience'), ({ body, params }) => {
       const input = parse(NewsletterAudienceRequestSchema, body, 'Audience request')
+      // The people are read from the CRM as the person sending; `crm-down` is a CRM that does not answer.
+      if (scenario.has('crm-down')) throw new Refusal(503, 'CRM_UNAVAILABLE')
       const audience = readAudience(state, draft(params[0]), input.restart === true, scenario.has('reading'))
       if (!audience) throw new Refusal(404, 'NEWSLETTER_LIST_NOT_FOUND')
       return audience
@@ -171,24 +187,28 @@ export const campaignRoutes = (state: MockState, scenario: ReadonlySet<Scenario>
     route('POST', one('/test'), ({ body, params }) => {
       parse(NewsletterTestSchema, body, 'Test send')
       const campaign = find(params[0])
-      if (!campaign.sender) throw new Refusal(409, 'NEWSLETTER_SENDER_UNAVAILABLE')
+      // A test goes to the person asking, so it needs everything but a list.
+      const missing = newsletterMissingSteps(campaign).filter((step) => step !== 'recipients')
+      if (missing.length > 0) throw new Refusal(409, 'NEWSLETTER_NOT_READY', { missing })
+      picturesThere(campaign)
       return { sentTo: 'ondrej@acmecoffee.cz' }
     }),
     route('POST', one('/resend'), ({ body, params }) => {
       const input = parse(NewsletterResendSchema, body, 'Resend')
       const source = find(params[0])
       if (source.status !== 'sent') throw new Refusal(409, 'NEWSLETTER_NOT_SENT')
-      return add({
-        agentId: source.agentId, content: structuredClone(source.content), fromName: source.fromName,
-        listId: source.listId, name: `${source.name} (resend)`, previewText: source.previewText,
+      if (!state.lists.some((list) => list.id === source.listId)) throw new Refusal(404, 'NEWSLETTER_LIST_NOT_FOUND')
+      return created(add({
+        content: structuredClone(source.content), fromName: source.fromName, listId: source.listId,
+        name: `${source.name} (resend)`, previewText: source.previewText,
         resend: { newPeople: input.newPeople, of: source.id, unopened: input.unopened }, sender: source.sender,
         subject: input.subject,
-      })
+      }))
     }),
     route('GET', one('/report'), ({ params }) => {
       const campaign = find(params[0])
       if (campaign.status === 'sent') return reportFor(campaign, state.lists.find((list) => list.id === campaign.listId) ?? null)
-      if (campaign.status !== 'sending') throw new Refusal(409, 'NEWSLETTER_NOT_SENT')
+      // Nothing has come back from a campaign that has not gone out: its report is zeros, not a refusal.
       return {
         clicksTotal: 0, firstDay: Array.from({ length: 24 }, (_, hour) => ({ clicks: 0, hour, opens: 0 })), links: [],
         opensTotal: 0, resendAudience: { newPeople: 0, unopened: 0 }, skipped: emptyNewsletterSkipped(),
