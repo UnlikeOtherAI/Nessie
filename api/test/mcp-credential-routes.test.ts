@@ -142,6 +142,15 @@ test('credential route stores plaintext once and never exposes its opaque ref', 
     assert.equal(saved.body.includes('secret_mcp_server_minted'), false)
     assert.equal('credentialRef' in saved.json().data, false)
 
+    const foreignUser = await app.inject({
+      method: 'PUT', url: `/api/mcp/instances/${INSTANCE_ID}/credentials`,
+      payload: { principalType: 'user', principalId: '55555555-5555-4555-8555-555555555555',
+        secret: 'must-never-enter-vault' },
+    })
+    assert.equal(foreignUser.statusCode, 404, foreignUser.body)
+    assert.equal(foreignUser.json().error.code, 'MCP_CREDENTIAL_PRINCIPAL_NOT_FOUND')
+    assert.deepEqual(storedSecrets, [plaintext], 'recipient scope must be checked before the vault write')
+
     // The low-level route must validate the full auth contract before an API
     // key can be assigned to a shared principal. A method label alone cannot
     // turn a malformed or mismatched legacy row into a shared credential.

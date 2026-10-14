@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, channelInTeamWhere, projectInTeamWhere, NO_SELECTED_TEAM_ID } from '@nessie/db'
 import { UserStatusServiceError } from './user-status-errors.js'
 
@@ -9,7 +9,7 @@ export type StatusOwner = {
   userId: string
 }
 export const validateRuleTargets = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   owner: StatusOwner,
   input: {
     agentId: string | null
@@ -27,7 +27,7 @@ export const validateRuleTargets = async (
   const [channel, project, agent] = await Promise.all([
     input.channelId
       ? prisma.channel.findFirst({
-          where: { id: input.channelId, organizationId: owner.organizationId,
+          where: { id: input.channelId, organizationId: owner.organizationId, deletedAt: null,
             ...channelInTeamWhere(owner.teamId ?? NO_SELECTED_TEAM_ID) },
           select: { id: true },
         })

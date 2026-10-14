@@ -37,12 +37,14 @@ export type { RealtimeFanOutLogger } from './watermark.js'
 
 export const createRealtimeHub = async (input: {
   canAccessChannelEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     channelId: string
     organizationId: string
     teamId?: string
     userId: string
   }) => Promise<boolean>
   canAccessDashboardEvent?: (input: {
+    uoaIdentity?: UoaSessionIdentity
     dashboardId: string
     organizationId: string
     teamId?: string

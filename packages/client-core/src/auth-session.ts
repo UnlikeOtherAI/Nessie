@@ -256,7 +256,7 @@ export const getAccessTokenRenewalDelayMs = (
 // server re-validates membership of the full org/project/team triple.
 export type SwitchContextInput = {
   organizationId: string
-  projectId: string
+  projectId?: string
   teamId: string
 }
 
