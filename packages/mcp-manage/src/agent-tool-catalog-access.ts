@@ -38,6 +38,7 @@ export const loadAgentToolCatalogForActor = async (
   }
   const access = await resolveMcpUserAccess(prisma, organizationId, userId, teamId,
     liveRole)
+  if (access.organizationAuthorized === false) throw new Error('The requesting person’s live authority cannot be verified')
   return loadAgentToolCatalog(prisma, { organizationId, mcpReach: {
     userId, teamIds: access.teamIds, channelIds: access.channelIds, projectIds: access.projectIds,
   } })

@@ -61,4 +61,8 @@ dbTest('designer metadata preserves entitled connectors and denies sibling teams
   })
   assert.equal([...missing.togglable, ...missing.restricted].filter((row) => row.kind === 'connector').length, 0)
   assert.ok(missing.togglable.some((row) => row.key === 'web_search'))
+  await prisma.organization.update({ where: { id: seed.organization.id }, data: { externalOrgId: 'org-uoa' } })
+  await assert.rejects(loadAgentToolCatalogForActor(prisma, {
+    ...seed.actorContext, actor: { ...seed.actorContext.actor, roles: [] },
+  }), /live authority cannot be verified/)
 })

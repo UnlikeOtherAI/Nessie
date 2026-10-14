@@ -1,9 +1,8 @@
 import { Prisma } from '@prisma/client'
 
-/** Writers acquire source policy locks before page and attachment row locks. */
-export const lockKnowledgePageSourcePoliciesInTransaction = async (
+export const knowledgePageSourcePolicyAgentIdsInTransaction = async (
   tx: Prisma.TransactionClient, organizationId: string, pageId: string,
-): Promise<void> => {
+): Promise<string[]> => {
   const agents = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT DISTINCT a.id::text AS id FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
@@ -11,9 +10,18 @@ export const lockKnowledgePageSourcePoliciesInTransaction = async (
       OR EXISTS (SELECT 1 FROM agent_core_documents d WHERE d.page_id = p.id AND d.agent_id = a.id)
     WHERE p.id = ${pageId}::uuid AND p.organization_id = ${organizationId}::uuid ORDER BY id
   `)
-  for (const agent of agents) await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtextextended(${`${agent.id}:tool_policy`}, 0))
+  return agents.map((agent) => agent.id)
+}
+
+/** Writers acquire source policy locks before page and attachment row locks. */
+export const lockKnowledgePageSourcePoliciesInTransaction = async (
+  tx: Prisma.TransactionClient, organizationId: string, pageId: string,
+): Promise<string[]> => {
+  const agentIds = await knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)
+  for (const agentId of agentIds) await tx.$executeRaw(Prisma.sql`
+    SELECT pg_advisory_xact_lock(hashtextextended(${`${agentId}:tool_policy`}, 0))
   `)
+  return agentIds
 }
 
 /** Content-free version admission; terminal omission survives model changes and backfill. */
