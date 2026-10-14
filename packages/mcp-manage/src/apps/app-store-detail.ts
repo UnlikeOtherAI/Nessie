@@ -183,6 +183,7 @@ export const getStoreApp = async (
         organizationId,
         actorContext.actor.actorId,
         instance,
+        selectedTeamIdOf(actorContext.tenant),
       )
       const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
       return presentAppConnection(instance, appName, {

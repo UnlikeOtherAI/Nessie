@@ -7,7 +7,7 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { requireActingUserId, resolveRunTeamId } from './access.js'
 import { truncate } from './tool-output.js'
 
 export type ConnectorToolContext = {
@@ -22,7 +22,7 @@ export const buildConnectorContext = async (
 ): Promise<ConnectorToolContext> => {
   const userId = requireActingUserId(context)
   const organizationId = context.channel.organizationId
-  const access = await resolveMcpUserAccess(context.prisma, organizationId, userId)
+  const access = await resolveMcpUserAccess(context.prisma, organizationId, userId, resolveRunTeamId(context))
   return {
     // Catalog/instance writes must be attributed to the acting USER (FKs point
     // at the users table), not the assistant agent actor executing the run.

@@ -1,4 +1,3 @@
-import { isAdminActor } from '@nessie/schemas'
 import {
   canManageInstanceScope,
   createInstance,
@@ -8,11 +7,9 @@ import {
   healthcheckInstance,
   isManagedIntegrationCatalogEntry,
   isManagedIntegrationInstance,
-  listInstances,
   listInstancesVisibleToUser,
   MCP_INSTANCE_ERROR_CODES,
   refreshInstance,
-  resolveMcpUserAccess,
   storeInstanceSecret,
   testInstance,
   type McpInstanceRow,
@@ -27,6 +24,7 @@ import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { emitAuditEvent } from '../../services/audit.js'
 
 import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './shared.js'
+import { requestMcpAccess } from './instance-access.js'
 
 /**
  * Instances sub-registrar (plan §6,
@@ -113,18 +111,13 @@ export const registerMcpInstanceRoutes = (
   const { prisma, requireActorContext } = ctx
 
   const accessFor = (actorContext: AuthorizedActionContext): Promise<McpUserAccess> =>
-    resolveMcpUserAccess(
-      prisma,
-      actorContext.tenant.organizationId,
-      actorContext.actor.actorId,
-    )
+    requestMcpAccess(prisma, actorContext)
 
   const canManage = async (
     actorContext: AuthorizedActionContext,
     scopeType: string,
     scopeId: string,
   ): Promise<boolean> => {
-    if (isAdminActor(actorContext)) return true
     const access = await accessFor(actorContext)
     return canManageInstanceScope(
       access,
@@ -175,16 +168,12 @@ export const registerMcpInstanceRoutes = (
 
     // Owners see everything; everyone else sees their own user-scope installs
     // plus the shared-scope installs they can reach.
-    const instances = isAdminActor(actorContext)
-      ? await listInstances(prisma, actorContext.tenant.organizationId, {
-          scopeType,
-          scopeId: query.scopeId,
-        })
-      : (
+    const instances = (
           await listInstancesVisibleToUser(
             prisma,
             actorContext.tenant.organizationId,
             actorContext.actor.actorId,
+            await accessFor(actorContext),
           )
         ).filter(
           (instance) =>
@@ -265,6 +254,7 @@ export const registerMcpInstanceRoutes = (
         prisma,
         actorContext.tenant.organizationId,
         actorContext.actor.actorId,
+        await accessFor(actorContext),
       )
       if (!visible.some((row) => row.id === instance.id)) {
         return denyScope(reply)
@@ -375,9 +365,7 @@ export const registerMcpInstanceRoutes = (
       return reply
     }
     const access = await accessFor(actorContext)
-    const manageable =
-      isAdminActor(actorContext)
-      || canManageInstanceScope(
+    const manageable = canManageInstanceScope(
         access,
         actorContext.actor.actorId,
         instance.scopeType,
@@ -388,6 +376,7 @@ export const registerMcpInstanceRoutes = (
         prisma,
         actorContext.tenant.organizationId,
         actorContext.actor.actorId,
+        access,
       )
       if (!visible.some((row) => row.id === instance.id)) {
         return denyScope(reply)
@@ -408,7 +397,7 @@ export const registerMcpInstanceRoutes = (
       const result = await storeInstanceSecret(prisma, ctx.mcpSecretStore, {
         instance,
         userId: actorContext.actor.actorId,
-        access: isAdminActor(actorContext) ? { role: 'admin' } : access,
+        access,
         authMethod: catalogEntry.authMethod,
         authConfig: catalogEntry.authConfig,
         secret: body.secret,
