@@ -4,15 +4,16 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 93 distinct issue checkboxes: 57 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 92 issues remain open. Six GPT-6.1 Sol implementation agents are active in separate worktrees.
+- 94 distinct issue checkboxes: 58 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 93 issues remain open. Four GPT-6.1 Sol implementation agents are working; two UOA agents await stopping/restart with corrected workspace permissions. All retain separate worktrees.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
 - Implementation integration branch in each repository: `fix/sol-audit-integration-20261014`.
 - First source prerequisites integrated and pushed: MCP selected-team reach and the shared catalogue predicate (`a5bc9ddaf`, `da6a98c69`). Runtime verification and remaining N-11 credential-target containment are pending; no issue closed.
-- Current heavy-validation owner: N-workflow, concurrency one on Maxis with an exclusive Fedora PostgreSQL database; N-admin is queued next, then N-identity. Initial workflow/boundaries focused checks found failures being corrected; identity/admin have reported scoped lint passes, not full validation.
-- UOA task permission mismatch: both tasks remain in projectless sandboxes whose writable roots exclude their assigned repository. Specific Git/install/edit approvals succeeded, but did not change task permissions. No approval was pending in their latest direct reports; future out-of-root operations can still prompt. Full implementation authorization is already present.
+- Boundaries checkpoint `7a74cd57a` reviewed and integrated/pushed as `c6d75b467`; follow-up fixes and corrected runtime checks remain open. Integration alone closes no issue.
+- Current heavy-validation owner: N-identity at concurrency one; boundaries is next. N-admin released its compiler after passing focused unit/typecheck/Markdown checks and is running its headless HTTP fixture. Workflow bounded database tests continue. UOA Admin may run light focused checks without starting a competing compiler.
+- UOA task permission mismatch: both tasks remain in projectless sandboxes whose writable roots exclude their assigned repository. Latest app status confirms both are waiting on approval. User authorized restart with Full Access; stop messages remain pending. Preserve their dirty work and do not start duplicate writers until the old turns stop. Full implementation authorization is already present.
 
 The complete collected reports, including superseded observations and stated gaps, are preserved in [reviewer evidence](2026-10-14-astra-audit-evidence.json). Deduplication does not erase an original report. New findings receive new stable IDs; do not silently drop, renumber or mark them fixed.
 
@@ -113,6 +114,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Source: `api/src/routes/mcp/instances.ts`; `api/src/routes/mcp/credentials.ts`; `packages/mcp-manage/src/mcp-instances.ts:143`; `packages/mcp-manage/src/mcp-credentials.ts:111`.
   - Usability acceptance: Admin can manage selected-team apps and appropriate shared instances; listing cannot expose/delete sibling-team instances or credentials.
   - Closure evidence: agent commits `ce60debde`, `083a0e05b` reviewed and integrated/pushed as `a5bc9ddaf`, `da6a98c69`. Selected-team access and pre-vault rejection tests authored but not yet run. Review preserves own personal connections and legitimate organisation/system configuration; denies sibling-team reach. Focused runtime checks, remaining target containment and CI are pending.
+  - Follow-up integration: `f2e6c719b` source-reviewed and integrated/pushed as `63749fc39`; live roles enter scope construction before IDs are expanded. PA connector operations use current member authority. Owner's focused tests and worker rebuild are pending; integration checkout has no installed dependencies yet. No closure inferred from source review.
 
 - [ ] **N-12 — Workflow mutations use organisation-only authorization**
   - Priority / evidence: P1; Source-backed. Owner: N-workflow. Status: assigned; validation and implementation in progress.
@@ -163,46 +165,53 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-20 — Webhook callback bearer tokens escape request-log redaction**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/index.ts:90`; `worker/src/control/board-source-sync.ts:447`; `packages/board-source-jira/src/adapter.ts:415`.
   - Usability acceptance: Keep callback delivery/debugging useful without logging secrets; document rotation and edge-log exposure.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-21 — Board webhooks are blocked by ordinary session authentication**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/routes/board-sources/webhooks.ts:66`; `api/src/lib/global-auth-hook.ts:84`.
   - Usability acceptance: Real provider POST/HEAD callbacks work without a browser session while provider auth and rate limits remain enforced.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-22 — Board webhook parsing changes signed bytes**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/routes/board-sources/webhooks.ts:85`; `packages/board-source-linear/src/adapter.ts:407`.
   - Usability acceptance: Valid whitespace/newline payloads verify; altered bytes fail and duplicate delivery remains idempotent.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-23 — ZIP previews decompress fully before limiting output**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/lib/zip.ts`; `api/src/routes/knowledge-base-files.ts`.
   - Usability acceptance: Large legitimate text previews return bounded prefixes; compressed bombs cannot exhaust memory or block the API.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-24 — Malformed Ledger acknowledgements discard unaccepted voice reports**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/voice/ledger-gemini-live.ts:169`; `admin/src/facades/voice/voice-usage-outbox.ts:108`.
   - Usability acceptance: Retain and retry unacknowledged reports without duplicate acceptance; do not equate telemetry with customer billing.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-25 — Ledger client type casts malformed success JSON and masks protocol errors**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/voice/ledger-client.ts:106`; `api/src/services/voice/ledger-google-speech.ts:35`.
   - Usability acceptance: Null/invalid success bodies produce meaningful retryable failures instead of TypeError or invented success.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-26 — App connection tool grants commit outside settlement transaction**
-  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P2; Source-backed. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/app-connection-continuation.ts:72`; `packages/mcp-manage/src/agent-tool-policy-registry.ts:472`.
   - Usability acceptance: Grant and ready state settle together; interrupted setup recovers without losing valid permission choices.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-27 — Stale project form can restore public visibility**
   - Priority / evidence: P1; Source-backed. Owner: N-admin. Status: assigned; validation and implementation in progress.
@@ -265,16 +274,18 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-37 — Connector descriptor identity is reconstructed at four boundaries**
-  - Priority / evidence: P3; Maintainability. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P3; Maintainability. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/app-connection-request-presenter.ts:36`; `packages/mcp-manage/src/apps/app-agent-access.ts:73`; `packages/mcp-manage/src/agent-tool-policy-registry.ts:159`; `worker/src/run/mcp-registry-row.ts:67`.
   - Usability acceptance: Shared conversion preserves current grant fingerprints and tool availability across Apps, cards and execution.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-38 — Dashboard request boundary uses impossible never casts**
-  - Priority / evidence: P3; Maintainability. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P3; Maintainability. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/routes/dashboards.ts:178`.
   - Usability acceptance: Restore real request/reply typing without changing dashboard authorization or routes.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-39 — Oversized legacy routes have unrestricted lint exemptions**
   - Priority / evidence: P3; Maintainability observation. Owner: N-workflow. Status: assigned; validation and implementation in progress.
@@ -295,10 +306,11 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-42 — App recovery fixed batch may starve later requests or abort on one error**
-  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `App-connection recovery fixed batch of 200`; `architecture report`.
   - Usability acceptance: Older/newer requests progress fairly and one failure does not hide others; preserve live stuck records.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-43 — Designer tool metadata may be organisation-wide**
   - Priority / evidence: Source-backed by implementation owner; organisation-only catalogue returns sibling-team tool names/descriptions. Owner: N-boundaries with N-identity scope contract. Status: shared predicate prerequisite integrated in `da6a98c69`; catalogue consumer implementation and regressions pending.
@@ -307,33 +319,37 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-44 — Knowledge summaries accept quotes without verifying source text**
-  - Priority / evidence: Triage; Unverified exploit; validation gap reported. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; Unverified exploit; validation gap reported. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/knowledge-summary.ts`.
   - Usability acceptance: Keep supported verbatim citations and useful answers; reject fabricated quotes without deleting all output.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-45 — Model voice pa_send text may answer waiting cards as a human**
-  - Priority / evidence: Triage; Unverified exploit; call chain reported. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; Unverified exploit; call chain reported. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/message-create.ts:441`; `voice pa_send path`.
   - Usability acceptance: Model paraphrase is not approval; preserve ordinary voice handoffs and explicit human/card answers.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-46 — Streaming completion handling may lose or misclassify outcomes**
-  - Priority / evidence: Source-backed by implementation owner; EOF can return tool calls without valid completion and lose trailing frame. Owner: N-boundaries. Status: implementing; first focused tests failed, correction and rerun pending. Parent source review additionally requires ignoring same-chunk frames after `[DONE]` and validating every argument object before emitting completed tool events.
+  - Priority / evidence: Source-backed by implementation owner; EOF can return tool calls without valid completion and lose trailing frame. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/services/chat-tool-loop.ts`, `streamModelTurn`; exact lines to be recorded with fix commit.
   - Usability acceptance: Verify interrupted streams settle visibly and retries do not duplicate actions.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-47 — Voice tool replay identity needs consistency review**
-  - Priority / evidence: P2; implementation owner confirmed argument hash is compared without tool name. Owner: N-boundaries. Status: implementing; runtime regression pending.
+  - Priority / evidence: P2; implementation owner confirmed argument hash is compared without tool name. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `Voice tool call/replay paths`; `code-quality extended review`.
   - Usability acceptance: Exact retries stay idempotent without carrying authority across callers.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-48 — Agent cloning omits voiceName while copying speaking style**
-  - Priority / evidence: P3; Behavior confirmed; intended contract unresolved. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: P3; source-confirmed omission and voice standard requires both per-agent settings. Owner: N-identity. Status: implementing curated voice copy alongside speaking style; nontransferable personal consent stays excluded.
   - Source: `api/src/services/agent-management.ts:63`; `packages/team-admin/src/agent-create.ts:292`.
-  - Usability acceptance: Determine and document copy/reset policy before changing cloned agent voice behavior.
+  - Usability acceptance: Retain curated voice and speaking style in clones, preserving the existing prohibition on transferring personal provider/host consent; verify the actual clone result without adding UI.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-49 — Worker DM recipient selection checks local organisation membership**
@@ -343,34 +359,38 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-50 — Attachment HTTP cache may outlive revocation/account switch**
-  - Priority / evidence: Triage; Source cache policy confirmed; browser exposure unverified. Owner: N-boundaries + admin. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; Source cache policy confirmed; browser exposure unverified. Owner: N-boundaries + admin. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `api/src/routes/uploads.ts:29`.
   - Usability acceptance: Protect private bytes after sign-out/revocation while retaining normal preview/download; test legacy cached responses.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-51 — Chat attachment linking may override prior protected ownership**
-  - Priority / evidence: Source-backed by implementation owner; severity pending. Owner: N-boundaries. Status: implementing; runtime regression pending.
+  - Priority / evidence: Source-backed by implementation owner; severity pending. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `API attachment linking and knowledge/task download precedence`; `API security report`.
   - Usability acceptance: Allow intentional resharing only when authorized; do not misclassify an uploader sharing their own ordinary file.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-52 — Browser-cookie imports may cross selected-team scope**
-  - Priority / evidence: Triage; Unverified. Owner: N-identity. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Source-confirmed selected-team omission by implementation owner; runtime exploit not asserted. Owner: N-identity. Status: implementing route and stored-offer daemon rechecks; verification pending.
   - Source: `API security late report`; `browser import authorization`.
   - Usability acceptance: Preserve exact account/browser ownership and selected-team isolation without losing legitimate imports.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-53 — Agent-card credential placement needs tracing**
-  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; Unverified. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `API security late report`; `card credential handlers`. Connector placement must pass selected-team resolved access under the shared MCP contract; the dashboard failed-closed case is tracked separately as N-57.
   - Usability acceptance: Secrets remain in secure forms, excluded from model context and unintended recipients.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-54 — Board-source OAuth callback origin may mismatch**
-  - Priority / evidence: P2; source-backed by implementation owner. Owner: N-admin frontend and N-boundaries API. Status: implementing coordinated trusted-origin contract.
+  - Priority / evidence: P2; source-backed by implementation owner. Owner: N-admin frontend and N-boundaries API. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `admin/src/pages/project/settings/ConnectSourceDialog.tsx:117`; `api/src/routes/board-sources/callback-page.ts:17`. Admin expects its own origin while API posts to its own origin; hosted/local split origins do not complete the UI refresh.
   - Usability acceptance: Legitimate provider completion returns to correct opener; reject foreign origins without stranding setup. Start returns `{authorizeUrl, callbackOrigin, state}` and completion carries `{source:'nessie-board-source', ok, state}`; exact popup, origin and attempt must match before authorized refetch. Provider callback routes need public metadata while retaining state/provider verification. One shared configured admin-origin resolver must drive the callback target and existing MCP flow.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
 
 - [ ] **N-55 — Authenticated upload helpers may accept insufficiently constrained paths**
   - Priority / evidence: Unconstrained helper source confirmed; all traced consumers intend root-relative API paths, no remote exploit established. Owner: N-admin. Status: implementing shared input guard and compatibility tests.
@@ -385,10 +405,17 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **N-57 — Dashboard-source credential placement may omit selected-team authority**
-  - Priority / evidence: P2; implementation owner traced a failed-closed functional defect, not a demonstrated unauthorized write. Owner: N-boundaries. Status: implementing selected-team propagation and scoped source lookup.
+  - Priority / evidence: P2; implementation owner traced a failed-closed functional defect, not a demonstrated unauthorized write. Owner: N-boundaries. Status: partial checkpoint integrated; corrected verification and review follow-ups pending.
   - Source: `storeAgentCardSecrets` supplies `authority.teamId: null` to `dashboardSourceWhere`, whose selected-team requirement throws before the credential write; exact line anchor pending fix commit.
   - Usability acceptance: legitimate selected-team dashboard setup remains available while sibling-team placement is refused; preserve intended org/system-shared resources.
   - Closure evidence: pending call-chain validation, commit or falsification, focused tests, usability review and integration.
+  - Integration checkpoint: agent 7a74cd57a incorporated as c6d75b467. API focused run was 93/102; corrected rerun and issue-specific acceptance remain pending. See the progress log and boundary verification guide for limitations.
+
+- [ ] **N-58 — Shared local public-origin resolver drops the API port**
+  - Priority / evidence: P2; source and lightweight runtime reproduction confirmed by orchestrator. Owner: N-boundaries. Status: assigned for shared resolver correction and durable regression tests.
+  - Source: `api/src/lib/public-origin.ts`, local `resolvePublicOrigin` fallback; `api/test/public-origin.test.ts:341` currently asserts the faulty port omission. Fastify's `request.hostname` strips the port while its trust-scoped `host` retains it.
+  - Usability acceptance: Local OAuth callbacks and other advertised API URLs preserve default/custom worktree ports, including IPv6, without trusting spoofed forwarded headers or changing hosted configured-origin authority.
+  - Closure evidence: Maxis Fastify inject with `Host: localhost:5584` returned `hostname=localhost`, `host=localhost:5584` and current construction `http://localhost`. This is a reproduced URL-construction bug, not a completed browser OAuth test. Fix commit, real Fastify/trusted-proxy regressions and supported local callback journey remain pending.
 
 ## UnlikeOtherAuthenticator issues
 
@@ -519,7 +546,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-22 — Billing scheduler availability may depend incorrectly on Stripe deployment gates**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; owner reports source-confirmed deployment mismatch, parent validation pending. Owner: U-api. Status: implementation interrupted by permission blocker; no runtime verification.
   - Source: `API billing schedulers`; `Docs/deployment.md`.
   - Usability acceptance: Required background jobs progress in supported deployments without introducing needless always-on costs.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -567,7 +594,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-30 — Invite-link redemption may skip config and membership quotas**
-  - Priority / evidence: Triage; Unverified. Owner: U-api. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Triage; owner reports source-confirmed quota omission and suspended-membership restoration, parent validation pending. Owner: U-api. Status: implementation interrupted by permission blocker; no runtime verification.
   - Source: `API/src/services/team-invite-link.service.ts`; `email invite acceptance`.
   - Usability acceptance: All capacity/grant checks apply atomically while valid invites remain redeemable.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -591,9 +618,10 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-34 — PDF preview handling needs security/usability review**
-  - Priority / evidence: Triage; Unverified. Owner: U-admin. Status: assigned; validation and implementation in progress.
+  - Priority / evidence: Implementation owner reports premature object-URL revocation when `window.open` with `noopener` returns null. Owner: U-admin. Status: implementing; actual browser behavior and recovery verification pending.
   - Source: `Admin/Auth preview paths`; `architecture report`.
   - Usability acceptance: Authorized PDFs remain viewable/downloadable without unsafe active-content or cross-account exposure.
+  - Reviewed flow: a preview opened synchronously by the click may remain blank while protected bytes load; detach its opener immediately, avoid credentials in URLs, preserve blocked-popup retry/download, close only that owned preview on failure and retain the object URL until the viewer consumes it.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-35 — Admin logout revokes family but bearer remains valid until expiry**
@@ -624,6 +652,8 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 
 ## Progress log
 
+- 2026-10-14 20:35 UTC: Reviewed all six task states. UOA jobs still waiting on approval; no restart or replacement writer launched. Nessie live-role MCP prerequisite integrated/pushed as `63749fc39`; source review and whitespace checks passed, Markdown lint passed for 878 documents on Maxis. Focused tests/worker rebuild remain with identity's active compiler slot; integration dependencies are not installed. Queue is identity, boundaries, then workflow's final rebuild/gate. Workflow reports 45/46 API database cases with zero skips and the remaining fixture corrected, not rerun yet. Admin reports desktop journeys passed, phone/security completion still pending. Trello intermediate/ack schemas coordinated with authenticated opener completion; no unauthenticated credential write authorized. No new issue closure.
+- 2026-10-14: User requested UOA jobs restarted in their assigned folders with Full Access. Stop/handoff messages sent; both still report waitingOnApproval, so no duplicate writer was launched. Their dirty worktrees and histories are preserved. CLI resume supports explicit cwd/permissions, but the shared app-server control socket is unavailable and exposed desktop tools offer no interrupt. Restart awaits stopping those two stalled turns. Nessie implementation continues. Temporary generated protocol schemas remain untracked at `.codex-restart-schema/` because cleanup was rejected by automatic policy review; they are not product changes.
 - 2026-10-14: Paused twelve Astra reviews and audit heartbeat. Collected initial, expanded and pause reports.
 - 2026-10-14: Created two integration worktrees and six scoped Sol implementation worktrees from the pinned current main revisions. No source fixes accepted yet.
 - 2026-10-14: Re-read all twelve review histories after the user's late-findings request. Confirmed the additional MCP instance/credential team bypass and preserved attachment, cookie-import and card-credential hypotheses. All review tasks now stopped/idle or unloaded.
@@ -646,3 +676,10 @@ The original request for an exhaustive audit remains incomplete: enumeration is 
 - 2026-10-14 20:22 UTC: Workflow prerequisite closure passed; first focused gate exposed a new publication fixture missing its required project. Boundaries first focused run exposed dashboard placement, callback serialization, signed webhook/rate-limit and stream-completion regressions. No overall test pass recorded; owners are correcting failures. Parent sampled callback and stream source, requested terminal-marker/all-arguments-before-completion fixes, and verified `/settings/accounts` is a registered navigation doorway; tickets-tab browser evidence remains pending.
 - 2026-10-14 20:22 UTC: Resource snapshot: Maxis 22.6 GiB free; Fedora 5.9 GiB available, load about 2.9. Admin queued next for bounded prerequisites, focused render-free tests and HTTP-backed headless browser verification; identity follows. Four Nessie owners confirm no pending permission requests. UOA owners continue within actual tool permissions; their projectless sandbox mismatch is not resolved by implementation authorization alone.
 - 2026-10-14: Workflow owner reports corrected knowledge gate 11/11, team-admin 8/8 and worker 19/19 passed with zero skips on Maxis/exclusive database. API gate initially skipped 37 database cases because the new Turbo task lacked its environment/cache configuration; it is explicitly unverified pending the corrected rerun. API prerequisite compilation remains active; admin starts after release. Automatic historical retry recovery is restricted to original durable authority and zero materialized steps; parent requested consumer/idempotency evidence before acceptance.
+- 2026-10-14: Boundaries checkpoint `7a74cd57a` source-reviewed across webhook/origin/logging, ZIP, Ledger/outbox, stream, grants, attachments and credential-placement changes; integrated/pushed as `c6d75b467`. Agent reports initial API 93/102 passed with nine failures, admin unit task passed with zero skips; corrections are implemented but rerun pending. Markdown lint passes for 878 tracked documents. Two EOF-whitespace warnings are assigned back to the owner. No boundary issue closed.
+- 2026-10-14: Parent reproduced local public-origin port omission and added N-58. Review also found live MCP roles overwritten only after scope IDs were derived from local membership; owners are adding known live-role arguments before scope construction. N-51 version-ownership pre-read/claim atomicity requires a demonstrated writer invariant or concurrent-claim correction. These follow-ups are required before acceptance.
+- 2026-10-14: Workflow API build passed 36/36 tasks (31 cached), including rebuilt worker. Owner released heavy slot to N-admin. An accidental `--force` focused run would have recompiled dependencies; owner interrupted only that verification command and is checking its children before normal uncached-test/cached-prerequisite rerun. No durable product work was cancelled.
+- 2026-10-14: Existing `resolveLiveEntitlementDecision` background contract supplied by identity owner to workflow owner: use captured original UOA subject, current selected-team admission and current roles, distinguish unavailable from denial, and never opt into stored-identity fallback. Missing historical proof remains a required standing-grant dependency. Self-profile/background UOA migration and browser verification remain open.
+- 2026-10-14: N-admin reports Maxis Prisma generation, 80/80 focused unit cases, 11/11 Turbo typecheck tasks (10 cached) and 17/17 Markdown UI cases passed with zero test skips. It released the compiler to N-identity and is running the headless controlled HTTP fixture on its assigned 5584/5585 pair, without database/live providers. Browser result and pushed scoped commit remain pending. N-51 shared attachment ownership changes are being coordinated with the workflow-owned page-row lock to preserve copy/restore and deletion access semantics.
+- 2026-10-14: N-51 shared attachment transaction claim/locking and required knowledge version/copy/restore callers assigned to boundaries, preserving workflow's page-row-lock change. Existing `knowledgePageId` has drawer/access/transfer meaning and must not become an untested ownership shortcut. Stable lock order, historical versions and legitimate copies/restores need regression evidence. N-54 Trello fragment completion may still depend on unavailable cookie auth at the API origin; server/frontend owners are checking actual admission and a strictly authenticated opener handoff before closure.
+- 2026-10-14: Identity owner source-confirmed N-48 clone omission of `voiceName` beside retained speaking style and N-52 selected-team omission in import creation/read/delete and daemon offer rechecks. Scoped fixes authorized; clone retains curated voice configuration without transferring personal consent, imports preserve legitimate pending work and recovery. Tests and integration remain pending. Implementation heartbeat updated for 94 issues and current dependencies; Astra heartbeat remains PAUSED.

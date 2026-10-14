@@ -7,6 +7,7 @@ import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from '../mcp-instance-erro
 import { refreshInstance, testInstance } from '../mcp-instance-testing.js'
 import {
   createInstance,
+  mcpRoleFromRoles,
   deleteInstance,
   getInstance,
   type McpInstanceRow,
@@ -325,6 +326,7 @@ export const resolveConnection = async (
       ctx.actorContext.actor.actorId,
       existing,
       selectedTeamIdOf(ctx.actorContext.tenant),
+      mcpRoleFromRoles(ctx.actorContext.actor.roles),
     )
     if (!allowed) forbidden('You do not have access to this connected account')
     return existing
@@ -411,6 +413,7 @@ export const reconnectAppConnection = async (
     ctx.actorContext.actor.actorId,
     instance,
     selectedTeamIdOf(ctx.actorContext.tenant),
+    mcpRoleFromRoles(ctx.actorContext.actor.roles),
   )
   if (!allowed) forbidden('You do not have access to this connected account')
   return runConnectHandshake(ctx, entry, instance, { reauthorize: true })

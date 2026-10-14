@@ -6,7 +6,7 @@ import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/sche
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
-import { resolveMcpUserAccess } from './mcp-instances.js'
+import { mcpRoleFromRoles, resolveMcpUserAccess } from './mcp-instances.js'
 
 export type McpRunScopeContext = {
   agentKind: 'personal_assistant' | 'shared'
@@ -83,7 +83,8 @@ export const loadMcpRunScopeContext = async (
   }, entitlementDeps)
   if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
     accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
-  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId)
+  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId,
+    entitlements.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : undefined)
   const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
   const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
   return { ...base,

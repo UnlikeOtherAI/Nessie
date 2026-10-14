@@ -11,7 +11,6 @@ import {
 
 import {
   getAccessibleCatalogEntry,
-  isAdminUser,
 } from './mcp-catalog.js'
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
@@ -165,6 +164,10 @@ export type McpUserAccess = {
   /** The explicit data boundary, even for organisation administrators. */
   selectedTeamId?: string | null
 }
+
+export const mcpRoleFromRoles = (roles: readonly string[]): McpUserAccess['role'] =>
+  roles.find((role): role is Exclude<McpUserAccess['role'], null> =>
+    role === 'owner' || role === 'admin' || role === 'member' || role === 'viewer') ?? null
 
 export const resolveMcpUserAccess = async (
   prisma: PrismaClient,
@@ -386,9 +389,7 @@ export const createInstance = async (
   // contexts (the personal assistant) may carry no JWT roles.
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
-    const isAdmin =
-      isAdminActor(actorContext)
-      || (await isAdminUser(prisma, organizationId, actorContext.actor.actorId))
+    const isAdmin = isAdminActor(actorContext)
     if (!isAdmin) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.LOCKED,

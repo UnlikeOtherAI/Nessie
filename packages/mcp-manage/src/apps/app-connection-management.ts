@@ -5,6 +5,7 @@ import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schema
 import {
   canManageInstanceScope,
   resolveMcpUserAccess,
+  mcpRoleFromRoles,
   type McpUserAccess,
 } from '../mcp-instances.js'
 
@@ -31,6 +32,7 @@ export const canManageAppConnectionScope = async (
     actorContext.tenant.organizationId,
     actorContext.actor.actorId,
     selectedTeamIdOf(actorContext.tenant),
+    mcpRoleFromRoles(actorContext.actor.roles),
   )
   return canManageInstanceScope(access, actorContext.actor.actorId, scopeType, scopeId)
 }
