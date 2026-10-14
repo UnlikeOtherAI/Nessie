@@ -5,6 +5,7 @@ import { ApiClientError } from '@nessie/client-core'
 import type { EmailTriggerAccountReference } from '@nessie/schemas'
 import { useEmailReplyConsent, useEmailReplyConsentAction } from '../../../facades/triggers/email-reply-consent'
 import { useProjects } from '../../../facades/projects/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { fieldLabelClass } from './trigger-config'
 
@@ -30,7 +31,7 @@ export const EmailTriggerReplyConsentSection = ({ triggerId, senderAccount }: {
     <p className="text-sm text-[color:var(--tx2)]">{t('explanation')}</p>
     {permission.isPending ? <p>{t('loading')}</p> : null}
     {permission.error || action.error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
-      {t(conflict ? 'conflict' : 'failed')}
+      {conflict ? t('conflict') : formErrorMessage(action.error ?? permission.error, t('failed'))}
       {reviewUrl ? <Link className="ml-2 underline" to={reviewUrl}>{t('reviewExisting')}</Link> : null}</p> : null}
     {current ? <>
       <dl className="grid gap-2 text-sm">
