@@ -117,18 +117,19 @@ the provider's description as help, and the control the metadata implies.
 
 ## Settings disposition in this review
 
-Number details, team allocation, agent responsibility, outbound pause, release,
-country application/evidence and per-number destination restrictions are
-interactive. Smart Encoding and queue validity are interactive service settings
-with their affected numbers named. The selected number is an explicit sender;
-sender-selection features cannot silently replace it.
+Number details, incoming destination, outbound pause, release and country
+application/evidence are interactive. Acquisition uses the selected team;
+provider service settings and routing are automatic. The destination control
+offers Clients inbox and eligible agents with their shared icons. The selected
+number remains an explicit sender.
 
-Routing callbacks are Nessie-managed and their readiness is shown read-only.
-Geo permissions and Advanced Opt-Out identify the required Console operation.
-Messaging registration is a separate readiness state, not inferred from bundle
-approval. The backend establishes the selected number's service membership and
-resumable routing; arbitrary pool and account/subaccount administration remain
-outside this surface. No account balance is invented.
+International sending is enabled by support after verifying account-level geo
+permission and sender/destination requirements. The customer sees the support
+link, with no provider Console controls or registration form. Sender readiness
+remains separate from bundle approval. The backend establishes service membership,
+resumes propagation failures and catches up lost inbound callbacks as described
+in [automatic setup](sms-number-setup.md). Arbitrary pool and account/subaccount
+administration remain outside this surface. No account balance is invented.
 
 Budgets/rate limits, consent storage, message redaction, document retention,
 provider funding and account restrictions need their real backend contracts
