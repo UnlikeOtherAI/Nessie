@@ -23,7 +23,6 @@ export const recoverSmsInboundMessages = async (deps: SmsDomainDeps, numberId: s
     || !acquisition || number.allocations.length !== 1 || !['setup', 'active', 'paused'].includes(number.status)) {
     throw new SmsDomainError('NUMBER_UNAVAILABLE')
   }
-  await refreshSmsNumberReadiness(deps, numberId)
   const cursor = await deps.prisma.smsOperation.findFirst({ where: { numberId, kind: 'inbound_sync' },
     orderBy: { createdAt: 'desc' } })
   const checkedAt = (deps.now?.() ?? new Date()).toISOString()
@@ -94,6 +93,8 @@ export const sweepSmsInboundRecovery = async (deps: SmsDomainDeps, options: {
   }, orderBy: { updatedAt: 'asc' }, take: options.limit ?? 20, select: { id: true } })
   let recovered = 0
   for (const { id } of due) {
+    // Outbound verification can fail independently; incoming history must still recover.
+    try { await refreshSmsNumberReadiness(deps, id) } catch (error) { options.log?.(id, error) }
     try { await recoverSmsInboundMessages(deps, id); recovered++ } catch (error) { options.log?.(id, error) }
   }
   return { due: due.length, recovered }

@@ -5,6 +5,8 @@ import { smsConversationId, smsEndpointId } from './comms.mjs'
 /** A webhook's content-free event redraws the existing inbox before its polling interval. */
 export const verifySmsRealtime = async ({ page, origin, artifacts, control }) => {
   await control({ reset: true })
+  // This synthetic fixture needs a bearer, as the hosted activity socket does.
+  await page.addInitScript(() => localStorage.setItem('nessie.admin.token', 'sms-review-realtime'))
   await page.setViewportSize({ width: 1280, height: 900 })
   let socket, arrived = false
   let connected
