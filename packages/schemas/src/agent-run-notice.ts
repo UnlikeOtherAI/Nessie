@@ -12,6 +12,7 @@ export const AgentRunNoticeSchema = z.discriminatedUnion('key', [
   z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean() }),
   z.object({ ...envelope, key: z.literal('cancelled') }),
   z.object({ ...envelope, key: z.literal('approval_tool'), toolName: z.string() }),
+  z.object({ ...envelope, key: z.literal('email_review_closed'), outcome: z.literal('expired') }),
   z.object({ ...envelope, key: z.literal('approval_review'), toolName: z.string(), reason: z.string() }),
   z.object({ ...envelope, key: z.literal('approval_review_unavailable'), toolName: z.string() }),
   z.object({ ...envelope, key: z.literal('approval_review_unreliable'), toolName: z.string() }),

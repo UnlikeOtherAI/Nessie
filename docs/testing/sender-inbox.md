@@ -8,6 +8,13 @@ still apply to the sender projection; opening one reads its full email history.
 Lifecycle pills keep their shared mark bounded and their label on one line within
 the compact sender row.
 
+The **Unreplied** switch is an independent positive filter. Off shows both replied
+and unreplied conversations within the chosen status, assignment and mailbox
+filters. On requires an outstanding incoming reply (`oldestNeedsReplyAt`), before
+sender grouping and pagination. Turning it off removes that condition; it never
+means replied-only or changes the chosen status. The sender reader still shows
+the full chronological history. The URL retains `unreplied=true` across reloads.
+
 The sender reader uses the existing conversation doorway with a `sender` query
 parameter. It shows incoming emails, outbound replies and notes oldest first,
 opens at the bottom, follows new content while at the bottom, and preserves the
@@ -57,3 +64,8 @@ idempotency, responder changes with one durable wake, all-email snapshots, revok
 settlement. The local headless `test:e2e:comms-senders` journey verifies desktop
 and phone layouts, selection, chronological history, bottom following and draft
 persistence. Browser suites stay outside CI.
+
+`test:e2e:comms-unreplied` checks both switch states at 1280 and 390 pixels,
+including reload, opening a conversation and Back, and retaining the selected status. The sender PostgreSQL gate
+checks the same filter through the real list route, with mixed sender histories,
+replied-only senders, assignment and outstanding replies in another status.

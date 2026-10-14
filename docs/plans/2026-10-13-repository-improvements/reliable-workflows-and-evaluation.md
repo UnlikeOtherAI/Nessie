@@ -4,6 +4,11 @@ Status: research proposal awaiting an implementation decision. Inspected on **13
 
 ## Recommendation and scope
 
+The [trigger/workflow unification proposal](../2026-10-14-trigger-workflow-unification/overview.md)
+maps message intake (including every Clients provider), agent activation and
+the migration to explicit workflow actions. That proposal owns activation
+convergence; this document owns the shared evaluation and reliability metrics.
+
 Keep Nessie's PostgreSQL queue, existing agent executor, workflow engine and accounting authority. First make their existing evaluation evidence usable across retrieval, memory and workflow experiments. Then repair narrowly demonstrated ingestion/recovery gaps and expose their reasons through existing surfaces. There is no evidence here that a Temporal or Inngest migration would improve the current system enough to repay a second execution substrate.
 
 The smallest useful first phase is a versioned manifest/report contract, shared receipt extraction, and a small frozen evaluation set around the real executor: **4–6 engineering days**, including focused tests and review. Reuse the context-policy and mock-LLM machinery below. The first phase is deliberately a developer-facing, machine-only harness, with a documented command and report artifact. It does not enable policy learning, schedule evaluations, copy production conversations, or change a model automatically.

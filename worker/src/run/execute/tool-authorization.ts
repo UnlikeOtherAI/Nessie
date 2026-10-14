@@ -348,7 +348,7 @@ export const authorizeToolExecution = async (
     }) }
   }
 
-  const { policyDecision, boundaryReason, gmailDraftSendStandingAuthorized, structuralApprover, structuralContext } =
+  const { policyDecision, boundaryReason, structuralApprover, structuralContext } =
     await applyToolStandingConsent({
       prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId,
     })
@@ -494,7 +494,6 @@ export const authorizeToolExecution = async (
       executionArgs,
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
       ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
-      ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),
       toolActorContext,
     }
   }
@@ -504,7 +503,6 @@ export const authorizeToolExecution = async (
     ...(hostedEmailSend ? { hostedEmailSend } : {}),
     ...(disclosureShareAuthorized ? { disclosureShareAuthorized: true as const } : {}),
     executionArgs,
-    ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),
     toolActorContext,
   }
 }

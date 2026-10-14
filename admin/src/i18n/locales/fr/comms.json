@@ -317,6 +317,7 @@
     "stageCount": "{{count}} clients à cette étape",
     "expand": "Développer {{name}}",
     "collapse": "Réduire {{name}}",
+    "attentionCount": "Nouvelles conversations nécessitant votre attention : {{count}}",
     "reorderMailbox": "Déplacer {{label}}",
     "reorderInstructions": "Appuyez sur Espace pour sélectionner une boîte mail, déplacez-la avec les flèches, puis appuyez sur Espace pour la déposer. Échap annule le déplacement.",
     "reorderPosition": "{{label}}, position {{position}} sur {{total}}.",
@@ -544,7 +545,16 @@
     "accessUnavailable": "Impossible d’ajouter des agents à ce canal.",
     "changeError": "Impossible d’enregistrer la modification. Réessayez.",
     "openActivity": "Ouvrir l’activité des agents",
-    "anAgent": "L’agent"
+    "anAgent": "L’agent",
+    "emailIntro": "Les agents préparent des réponses pour {{label}}. Une personne doit appuyer sur Envoyer pour chaque e-mail.",
+    "emailModes": {
+      "on_request": "Sur demande",
+      "draft": "Brouillon"
+    },
+    "emailModeHelp": {
+      "on_request": "Lit et prépare des brouillons sur demande. Vérifiez l’e-mail et appuyez vous-même sur Envoyer.",
+      "draft": "Prépare des réponses aux nouveaux messages. Vérifiez chaque e-mail et appuyez vous-même sur Envoyer."
+    }
   },
   "agentLine": {
     "on": "Réponses automatiques activées · {{agent}}",
@@ -563,7 +573,17 @@
     "openChannel": "Ouvrir le canal",
     "activity": "Activité de l’agent",
     "noResponder": "Plus aucun agent ne répond sur ce canal, les réponses automatiques ne peuvent donc pas reprendre.",
-    "changed": "La conversation a changé. Vérifiez le dernier message et réessayez."
+    "changed": "La conversation a changé. Vérifiez le dernier message et réessayez.",
+    "emailOnRequest": "{{agent}} prépare des brouillons sur demande · une personne appuie sur Envoyer",
+    "emailOnDraft": "{{agent}} prépare des brouillons · une personne appuie sur Envoyer",
+    "emailWorking": "{{agent}} prépare un brouillon d’e-mail…",
+    "emailAwaitingApproval": "{{agent}} a préparé un e-mail à vérifier et envoyer",
+    "emailPausedByPerson": "Préparation des brouillons en pause",
+    "emailPausedLimit": "Préparation des brouillons en pause",
+    "emailLimitDetail": "La reprise prépare de nouveaux brouillons. Une personne doit toujours appuyer sur Envoyer pour chaque e-mail.",
+    "emailPausedAuthority": "Brouillons en pause : aucun gestionnaire de ce compte n’a autorisé l’agent",
+    "emailResume": "Reprendre les brouillons",
+    "emailNoResponder": "Plus aucun agent ne prépare de brouillons pour ce compte ; la préparation ne peut donc pas reprendre."
   },
   "attachments": {
     "image": "Photo",
@@ -605,7 +625,7 @@
       },
       "agents": {
         "title": "Des agents qui répondent",
-        "body": "Un agent lit les documents et les réponses enregistrées de votre équipe, puis aide à la demande, prépare des brouillons à approuver ou répond seul. Vous décidez pour chaque canal."
+        "body": "Les agents utilisent les documents et les réponses enregistrées de votre équipe pour aider sur demande ou préparer des réponses. Un e-mail attend toujours qu’une personne appuie sur Envoyer ; sur les autres canaux, vous pouvez autoriser les réponses automatiques."
       },
       "records": {
         "title": "À qui vous parlez",
@@ -627,7 +647,7 @@
       },
       "answer": {
         "title": "Décider qui répond",
-        "body": "Les membres de l’équipe répondent depuis la boîte de réception. Un agent peut aider aussi : il lit vos documents et vos réponses enregistrées, puis aide à la demande, prépare des brouillons à approuver ou répond seul.",
+        "body": "Les personnes répondent depuis la boîte de réception. Les agents peuvent préparer des e-mails qu’une personne vérifie et envoie ; sur les autres canaux, vous pouvez aussi autoriser les réponses automatiques.",
         "open": "Choisir qui répond sur {{channel}}",
         "docs": "Écrire ce que les agents doivent savoir",
         "replies": "Réponses enregistrées",
@@ -742,5 +762,12 @@
     "retry": "Réessayer l’instruction",
     "retryHelp": "Réessayez de récupérer cette instruction avant de la modifier.",
     "replyTarget": "E-mail auquel répondre"
+  },
+  "activityHistory": {
+    "work": "Travail",
+    "started": "Début",
+    "updated": "Dernière mise à jour {{date}}",
+    "noUpdates": "Aucune nouvelle de l’agent pour le moment.",
+    "open": "Ouvrir {{title}}"
   }
 }

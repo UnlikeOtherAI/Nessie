@@ -22,7 +22,8 @@ type BuildChannelRealtimeScopes = (input: {
 
 /** One scope descriptor for channel publishers and their subscribers. */
 export const buildChannelRealtimeScopes: BuildChannelRealtimeScopes = (input) =>
-  input.visibility !== 'public' || isDelegatedSystemDmChannelType(input.systemChannelType)
+  input.visibility !== 'public' || input.systemChannelType === 'client_channel'
+    || isDelegatedSystemDmChannelType(input.systemChannelType)
     ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
     : [
       { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) },
@@ -53,6 +54,7 @@ export const buildUserChannelRealtimeScopes = (
   const scopes: WsScope[] = []
 
   for (const channel of channels) {
+    if (channel.systemChannelType === 'client_channel') continue
     for (const scope of buildChannelRealtimeScopes({
       channelId: channel.channelId,
       organizationId: channel.organizationId,

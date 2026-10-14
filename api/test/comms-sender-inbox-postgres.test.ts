@@ -1,13 +1,79 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import Fastify from 'fastify'
 import { claimCommsReply, settleCommsReply, readCommsEmailCoverage, recoverCommsReply } from '@nessie/team-admin'
 import { loadCommsSenderList } from '../src/services/comms/sender-list.js'
 import { readCommsSender } from '../src/services/comms/sender-reader.js'
 import { requestCommsSenderReply } from '../src/services/comms/sender-request.js'
-import { actor, enableCommsMonitor, withFixture } from './comms-fixture.js'
+import { actor, commsRouteDeps, enableCommsMonitor, withFixture } from './comms-fixture.js'
+import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('only unreplied is a positive filter before sender grouping and preserves status and assignment', async () => {
+  await withFixture(async (fixture) => {
+    const { prisma, organizationId, teamId, endpointId, streamId, conversationId, memberId } = fixture
+    await enableCommsMonitor(fixture)
+    const at = new Date('2026-10-01T10:00:00Z')
+    const contact = await prisma.commsContact.create({ data: { organizationId, teamId } })
+    const identity = await prisma.commsContactIdentity.create({ data: {
+      organizationId, teamId, contactId: contact.id, provider: 'email', senderKey: 'mixed@example.test',
+      firstSeenAt: at, lastSeenAt: at,
+    } })
+    await prisma.commsStream.update({ where: { id: streamId }, data: { identityId: identity.id } })
+    await prisma.commsConversation.update({ where: { id: conversationId }, data: {
+      state: 'resolved', assignedUserId: memberId, latestMessageAt: at, oldestNeedsReplyAt: null,
+    } })
+    const seeded = []
+    for (const [index, state, unanswered] of [
+      [0, 'waiting_on_customer', true], [1, 'waiting_on_customer', false], [2, 'needs_reply', true],
+    ] as const) {
+      const row = await prisma.commsConversation.create({ data: {
+        organizationId, topic: `Reply filter ${index}`, state, assignedUserId: memberId,
+        latestMessageAt: new Date(at.getTime() + (index + 1) * 60_000),
+        oldestNeedsReplyAt: unanswered ? at : null,
+      } })
+      const senderContact = index === 0 ? contact : await prisma.commsContact.create({ data: { organizationId, teamId } })
+      const sender = index === 0 ? identity : await prisma.commsContactIdentity.create({ data: {
+        organizationId, teamId, contactId: senderContact.id, provider: 'email', senderKey: `filter-${index}@example.test`,
+        firstSeenAt: at, lastSeenAt: at,
+      } })
+      await prisma.commsStream.create({ data: { endpointId, identityId: sender.id,
+        externalStreamId: randomUUID(), customerAddress: sender.senderKey,
+        conversations: { create: { conversationId: row.id } } } })
+      seeded.push(row.id)
+    }
+    const app = Fastify()
+    registerCustomerCommsConversationRoutes(app, commsRouteDeps(fixture, memberId))
+    try {
+      const list = async (query: string) => {
+        const response = await app.inject({ method: 'GET', url: `/api/comms/conversations?view=mine&${query}` })
+        assert.equal(response.statusCode, 200, response.body)
+        return response.json().data.conversations as Array<{ id: string; conversationCount?: number }>
+      }
+      const ids = (rows: Array<{ id: string }>) => rows.map((row) => row.id).sort()
+      assert.deepEqual(ids(await list('')), [conversationId, ...seeded].sort())
+      assert.deepEqual(ids(await list('onlyUnreplied=false')), [conversationId, ...seeded].sort())
+      assert.deepEqual(ids(await list('onlyUnreplied=true')), [seeded[0], seeded[2]].sort(),
+        'an older unanswered message counts even in Waiting on customer')
+      const all = await list('groupBy=sender')
+      assert.equal(all.length, 3, 'off keeps the entirely replied sender')
+      assert.equal(all.find((row) => row.id === seeded[0])?.conversationCount, 2, 'off includes the resolved source')
+      const only = await list('groupBy=sender&onlyUnreplied=true')
+      assert.deepEqual(ids(only), [seeded[0], seeded[2]].sort())
+      assert.equal(only.find((row) => row.id === seeded[0])?.conversationCount, 1,
+        'only qualifying conversations are grouped')
+      assert.deepEqual(ids(await list('state=waiting_on_customer&onlyUnreplied=false')), seeded.slice(0, 2).sort())
+      assert.deepEqual(ids(await list('state=waiting_on_customer&onlyUnreplied=true')), [seeded[0]])
+      assert.deepEqual(ids(await list('state=open')), [...seeded].sort(), 'the open view includes replied and unreplied')
+      assert.deepEqual(ids(await list('onlyUnreplied=false')), [conversationId, ...seeded].sort(),
+        'switching off restores both kinds')
+    } finally {
+      await app.close()
+    }
+  })
+})
 
 databaseTest('sender projection groups before pagination and keeps its chronological history in the selected team', async () => {
   await withFixture(async (fixture) => {

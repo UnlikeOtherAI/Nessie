@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
+import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
@@ -14,8 +14,9 @@ import type { RunContext } from './types.js'
  * requirement is structural, stated here rather than in `PolicyRule` rows,
  * because the policy evaluator defaults to allow and seeds no rule for it.
  *
- * Explicit selected-email receipts always require review. Otherwise approval
- * is not required only when all four hold, checked in this order:
+ * Email always requires a human Send decision, including legacy `auto`
+ * grants. For other providers, approval is not required only when all four
+ * hold, checked in this order:
  *
  *  1. the agent's role on the channel is `auto`, and whoever set it still
  *     manages the channel and is an active member;
@@ -113,7 +114,7 @@ const roomImpliedScopes = async (
     { scopeId: endpoint.organizationId, scopeType: 'organization' },
     { scopeId: endpoint.teamId, scopeType: 'team' },
     ...(room ? [
-      { scopeId: room.projectId, scopeType: 'project' },
+      ...(room.projectId ? [{ scopeId: room.projectId, scopeType: 'project' }] : []),
       { scopeId: room.teamId, scopeType: 'team' },
       { scopeId: room.id, scopeType: 'channel' },
       ...room.agentBindings.map((binding) => ({ scopeId: binding.agentId, scopeType: 'agent' })),
@@ -142,15 +143,12 @@ const assess = async (
   )
   const ask = (reason: NonNullable<ClientsSendGateDecision['reason']>, extra: Partial<ClientsSendGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
-  const authorized = target.access.mode === 'auto' && (target.endpoint.provider === 'email'
-    ? await authorizeCommsMailboxAgent(prisma, {
-      endpointId: target.endpoint.id, agentId: context.agent.id, sending: true,
-    })
-    : await commsAgentRoleAuthorized(prisma, {
+  if (target.endpoint.provider === 'email') return ask('role_needs_approval')
+  const authorized = target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
     endpointId: target.endpoint.id,
     grantedByUserId: target.access.grantedByUserId,
     organizationId: target.endpoint.organizationId,
-  }))
+  })
   if (!authorized) return ask('role_needs_approval')
   if (token.e || input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')

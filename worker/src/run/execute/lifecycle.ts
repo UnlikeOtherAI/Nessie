@@ -91,6 +91,14 @@ export const releaseExecutorFence = (runId: string): void => {
 export const currentExecutorToken = (runId: string): string | null =>
   heldFence(runId)?.token ?? null
 
+/** New dispatches must not escape an execution that already released its claim. */
+export const invocationExecutorToken = (runId: string): string | null => {
+  const fence = executorFence.getStore()
+  if (!fence) return null
+  if (fence.runId !== runId || fence.token === null || fence.fenced) throw new RunFencedError(runId)
+  return fence.token
+}
+
 /**
  * Hand a run back mid-flight when this execution intentionally asks the queue
  * to retry it.

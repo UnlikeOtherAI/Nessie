@@ -9,21 +9,25 @@ type Draft = { mailboxAddress: string; to: string[]; cc?: string[]; bcc?: string
 
 /** The chat email card's fields, shared by frozen approvals and editable Clients replies. */
 export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, onCancel, onBodyChange,
-  attachments, replyContext }: {
+  attachments, replyContext, showHeading = true }: {
   draft?: Draft; loading: boolean; failed: boolean; pending: boolean; error: string | null
   onSend: () => void; onCancel: () => void; onBodyChange?: (body: string) => void
   attachments?: ReactNode; replyContext?: ReactNode
+  showHeading?: boolean
 }) => {
   const { t } = useTranslation('channels')
   const { t: common } = useTranslation('common')
   const { t: mail } = useTranslation('mailConnections')
-  const values: Record<string, AgentCardFieldValue> = draft ? { from: draft.mailboxAddress, to: draft.to.join(', '),
-    cc: draft.cc?.join(', ') ?? '', bcc: draft.bcc?.join(', ') ?? '', subject: draft.subject, body: draft.text } : {}
+  const reviewedDraft = failed ? undefined : draft
+  const values: Record<string, AgentCardFieldValue> = reviewedDraft ? {
+    from: reviewedDraft.mailboxAddress, to: reviewedDraft.to.join(', '),
+    cc: reviewedDraft.cc?.join(', ') ?? '', bcc: reviewedDraft.bcc?.join(', ') ?? '',
+    subject: reviewedDraft.subject, body: reviewedDraft.text } : {}
   const headers: PresentedAgentCardBlock[] = [
     { type: 'input', input: 'text', key: 'from', label: t('child.from') },
     { type: 'input', input: 'text', key: 'to', label: t('child.to') },
-    ...(draft?.cc?.length ? [{ type: 'input' as const, input: 'text' as const, key: 'cc', label: t('child.cc') }] : []),
-    ...(draft?.bcc?.length ? [{ type: 'input' as const, input: 'text' as const, key: 'bcc', label: t('child.bcc') }] : []),
+    ...(reviewedDraft?.cc?.length ? [{ type: 'input' as const, input: 'text' as const, key: 'cc', label: t('child.cc') }] : []),
+    ...(reviewedDraft?.bcc?.length ? [{ type: 'input' as const, input: 'text' as const, key: 'bcc', label: t('child.bcc') }] : []),
     { type: 'input', input: 'text', key: 'subject', label: t('child.subject') },
   ]
   const body: PresentedAgentCardBlock[] = [
@@ -33,22 +37,23 @@ export const MailDraftForm = ({ draft, loading, failed, pending, error, onSend, 
     quickChoiceKey: null, onChoiceChange: () => undefined, onQuickAnswer: () => undefined,
     onSecretChange: () => undefined }
   return <ChatCardShell testId="mail-draft-form" className="agent-card">
-    <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header>
+    {showHeading ? <header className="agent-card-header"><h3 className="agent-card-title">{t('child.emailToSend')}</h3></header> : null}
     <div className="agent-card-body">
-      {replyContext}
-      {draft ? <>
+      {reviewedDraft ? <>
+        {replyContext}
         <AgentCardBlocks {...shared} blocks={headers} disabled onValueChange={() => undefined} />
-        <AgentCardBlocks {...shared} blocks={body} disabled={pending || !onBodyChange}
+        <AgentCardBlocks {...shared} blocks={body} disabled={pending || loading || !onBodyChange}
           onValueChange={(_key, value) => onBodyChange?.(String(value))} />
       </> : null}
-      {attachments}
+      {reviewedDraft ? attachments : null}
       {loading ? <p role="status">{t('child.approvalGate.loadingFullEmail')}</p> : null}
       {failed ? <FormError>{t('child.approvalGate.emailUnavailable')}</FormError> : null}
       <FormError>{error}</FormError>
     </div>
     <footer className="agent-card-footer">
       <button className="admin-button admin-button-primary admin-button-compact" type="button"
-        disabled={!draft || !draft.text.trim() || pending} onClick={onSend}>{mail('compose.send')}</button>
+        disabled={!reviewedDraft || !reviewedDraft.text.trim() || loading || pending}
+        onClick={onSend}>{mail('compose.send')}</button>
       <button className="admin-button admin-button-secondary admin-button-compact" type="button"
         disabled={pending} onClick={onCancel}>{common('cancel')}</button>
     </footer>

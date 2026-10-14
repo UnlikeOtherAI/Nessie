@@ -185,11 +185,13 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     return undefined
   }
 
+  const clientsEndpointId = '22222222-2222-4222-8222-222222222222'
+  const clientsConversationId = '11111111-1111-4111-8111-111111111111'
   const gmailApproval = {
     action: 'tool.invoke', agentId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', channelId: ids.channel,
     createdAt: now, expiresAt: '2036-09-04T10:30:00.000Z', id: gmailApprovalId,
     reason: 'Review this exact Gmail message before it is sent.', requesterId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
-    resolution: null, resolutionNote: null, resolverId: null, status: 'pending', toolName: 'gmail_draft_send',
+    context: null, resolution: null, resolutionNote: null, resolverId: null, status: 'pending', toolName: 'gmail_draft_send',
   }
   const gmailApprovalPreview = {
     approvalId: gmailApprovalId, bcc: ['audit@example.com'], cc: ['team@example.com'],
@@ -247,7 +249,12 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/comms/contacts/counts') return json({ all: 0, suggestions: 0 })
     if (pathname === '/api/comms/overview/lifecycle') return json({ state: 'not_configured' })
     if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
-    if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
+    if (pathname === '/api/comms/endpoints') return json({ endpoints: clientsApproval ? [{
+      id: clientsEndpointId, teamId: ids.team, label: 'Support', address: 'support@example.test', provider: 'email',
+      mailboxConnectionId: null, status: 'active', canRead: true, canReply: true, canSync: false, canManage: false,
+      historyComplete: true, historyTruncated: false, activatedAt: now, health: 'healthy', syncHealthCode: 'healthy',
+      lastSyncAttemptAt: now, lastSyncedAt: now,
+    }] : [], availableMailboxes: [] })
     if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
     // A room opened by its address is read on its own until the channel list
@@ -299,7 +306,11 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
         at: now,
         byName: 'Alex Example',
         byUserId: ids.user,
-        values: body.values ?? {},
+        secrets: {},
+        values: body.actionKey === 'send' ? { ...body.values,
+          cc: String(body.values?.cc ?? '').split(',').map(value => value.trim()).filter(Boolean),
+          bcc: String(body.values?.bcc ?? '').split(',').map(value => value.trim()).filter(Boolean),
+        } : body.values ?? {},
       }
       if (body.actionKey === 'cancel') return json({ cardId: mailboxComposeCardId, status: 'dismissed' })
       if (body.actionKey === 'send') return json({ cardId: mailboxComposeCardId, status: 'sent' })
@@ -437,6 +448,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       gmailApprovalVisible = true
       gmailApproval.status = 'pending'
       gmailApproval.toolName = 'clients_reply'
+      gmailApproval.context = { commsEndpointId: clientsEndpointId, commsConversationId: clientsConversationId }
       doorwayVisible = true
     },
     showPendingGmailApproval: () => {

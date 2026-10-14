@@ -317,6 +317,7 @@
     "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
     "collapse": "Collapse {{name}}",
+    "attentionCount": "New conversations needing attention: {{count}}",
     "reorderMailbox": "Move {{label}}",
     "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
     "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
@@ -544,7 +545,16 @@
     "accessUnavailable": "Agents can't be added to this channel.",
     "changeError": "That change couldn't be saved. Try again.",
     "openActivity": "Open agent activity",
-    "anAgent": "The agent"
+    "anAgent": "The agent",
+    "emailIntro": "Agents prepare replies for {{label}}. A person must press Send for every email.",
+    "emailModes": {
+      "on_request": "On request",
+      "draft": "Draft"
+    },
+    "emailModeHelp": {
+      "on_request": "Reads and drafts when asked. Review the email and press Send yourself.",
+      "draft": "Prepares replies to new messages. Review each email and press Send yourself."
+    }
   },
   "agentLine": {
     "on": "Auto replies on · {{agent}}",
@@ -563,7 +573,17 @@
     "openChannel": "Open channel",
     "activity": "Agent activity",
     "noResponder": "No agent answers this channel any more, so auto replies can't resume.",
-    "changed": "The conversation changed. Check the latest message and try again."
+    "changed": "The conversation changed. Check the latest message and try again.",
+    "emailOnRequest": "{{agent}} drafts when asked · a person presses Send",
+    "emailOnDraft": "{{agent}} prepares drafts · a person presses Send",
+    "emailWorking": "{{agent}} is preparing an email draft…",
+    "emailAwaitingApproval": "{{agent}} prepared an email for you to review and send",
+    "emailPausedByPerson": "Drafting paused",
+    "emailPausedLimit": "Drafting paused",
+    "emailLimitDetail": "Resuming prepares new drafts. A person still presses Send for every email.",
+    "emailPausedAuthority": "Drafting paused: nobody who manages this account has authorized the agent",
+    "emailResume": "Resume drafting",
+    "emailNoResponder": "No agent drafts for this account any more, so drafting cannot resume."
   },
   "attachments": {
     "image": "Photo",
@@ -605,7 +625,7 @@
       },
       "agents": {
         "title": "Agents that answer",
-        "body": "An agent reads your team's documents and saved replies, then helps when asked, drafts for approval or replies on its own. You decide per channel."
+        "body": "Agents use your team’s documents and saved replies to help when asked or prepare replies. Email always waits for a person to press Send; other channels can reply automatically when you allow it."
       },
       "records": {
         "title": "Who you are talking to",
@@ -627,7 +647,7 @@
       },
       "answer": {
         "title": "Decide who answers",
-        "body": "People on the team answer from the Inbox. An agent can help too: it reads your documents and saved replies, then helps when asked, drafts for approval or replies on its own.",
+        "body": "People answer from the Inbox. Agents can prepare email replies for a person to review and send; on other channels, you can also allow automatic replies.",
         "open": "Choose who answers {{channel}}",
         "docs": "Write what agents should know",
         "replies": "Saved replies",
@@ -742,5 +762,12 @@
     "retry": "Retry instruction",
     "retryHelp": "Retry to recover this instruction before editing it.",
     "replyTarget": "Replying to this email"
+  },
+  "activityHistory": {
+    "work": "Work",
+    "started": "Started",
+    "updated": "Last update {{date}}",
+    "noUpdates": "No agent updates yet.",
+    "open": "Open {{title}}"
   }
 }

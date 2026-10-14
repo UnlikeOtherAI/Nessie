@@ -111,6 +111,7 @@ const reviewInThread = async (
     where: { id: channelId },
     select: { id: true, label: true, projectId: true, teamId: true },
   })
+  if (!channel.projectId) throw new Error('DOCUMENT_TRIGGER_PROJECT_REQUIRED')
   const thread = await ensureDocumentReviewThread(tx, {
     triggerId: input.trigger.id,
     pageId: input.page.id,
@@ -120,7 +121,7 @@ const reviewInThread = async (
   })
   await queueDocumentReviewRun(tx, {
     trigger: input.trigger,
-    channel,
+    channel: { ...channel, projectId: channel.projectId },
     threadId: thread.id,
     kickoff: renderDocumentReviewKickoff({
       facts: input.facts,

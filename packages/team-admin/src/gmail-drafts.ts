@@ -358,6 +358,9 @@ export const sendDraftForUser = async (
     },
   })
   if (!existing) throw new GmailDraftError('DRAFT_NOT_FOUND')
+  if (input.authorizeAgentSend && (input.holdMs || !await input.authorizeAgentSend())) {
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+  }
   if (input.connectionId && input.connectionId !== existing.connectionId) {
     throw new GmailDraftError('DRAFT_NOT_FOUND')
   }
@@ -375,14 +378,14 @@ export const sendDraftForUser = async (
       state: 'sending',
       // A validating send is not yet dispatchable. Recovery treats its stale
       // claim as a draft because it has not crossed the provider send boundary.
-      sendAfter: null,
+      sendAfter: null, heldHumanSendFingerprint: null,
       claimedAt: now,
     },
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
   const releaseValidation = () => prisma.gmailDraftAction.updateMany({
     where: { id: existing.id, state: 'sending', sendAfter: null, claimedAt: now },
-    data: { state: 'draft', sendAfter: null, claimedAt: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
   })
 
   let credential
@@ -430,7 +433,7 @@ export const sendDraftForUser = async (
     const sendAfter = new Date((deps.now?.() ?? new Date()).getTime() + input.holdMs)
     const published = await prisma.gmailDraftAction.updateMany({
       where: { id: existing.id, state: 'sending', sendAfter: null, claimedAt: now },
-      data: { sendAfter, claimedAt: null },
+      data: { sendAfter, claimedAt: null, heldHumanSendFingerprint: expected },
     })
     if (published.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
     const held = await prisma.gmailDraftAction.findUniqueOrThrow({
@@ -442,7 +445,7 @@ export const sendDraftForUser = async (
       action: toRecord(held),
     }
   }
-  return dispatchClaimedDraft(prisma, existing.id, deps, now)
+  return dispatchClaimedDraft(prisma, existing.id, deps, now, input.authorizeAgentSend)
 }
 
 export {
@@ -466,7 +469,7 @@ export const undoHeldSend = async (
       ownerUserId: input.userId,
       state: 'sending',
     },
-    data: { state: 'draft', sendAfter: null, claimedAt: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
   })
   if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
   const row = await prisma.gmailDraftAction.findUniqueOrThrow({

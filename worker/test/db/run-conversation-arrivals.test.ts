@@ -141,6 +141,8 @@ runDatabaseTest('a worker killed while appending reads the arrival once, after t
   assert.deepEqual(await messageChunks(h.prisma, started.runId), [], 'no chunk outlives the rolled-back append')
   const crashState = await h.loadCrashCheckpoint(h.prisma, started.runId)
   assert.ok(crashState && !JSON.stringify(crashState.messages).includes(BOB))
+  assert.equal(crashState.iterations, 1, 'drain keeps the settled iteration before the rolled-back arrival')
+  assert.equal(h.requests.length, 1, 'the draining attempt never starts a second inference')
 
   const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })

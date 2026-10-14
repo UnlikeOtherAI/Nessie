@@ -4,6 +4,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import {
   CommsAssigneeListResponseSchema,
   CommsConversationDetailSchema,
+  EmailDraftPreviewSchema,
   CommsConversationListResponseSchema,
   CommsMessageListResponseSchema,
   CommsEndpointListResponseSchema,
@@ -37,9 +38,10 @@ export type CommsReplyInput = {
   attachmentIds?: string[]
 }
 
-export const useCommsEndpoints = () => {
+export const useCommsEndpoints = (enabled = true) => {
   const api = useApiClient()
   return useQuery({
+    enabled,
     queryKey: customerCommsKeys.endpoints(),
     queryFn: async () => CommsEndpointListResponseSchema.parse(await api.get('/api/comms/endpoints')),
     refetchInterval: (query) => query.state.data?.endpoints.some((endpoint) =>
@@ -90,6 +92,7 @@ export const useCommsConversation = (id: string | undefined) => {
       const detail = CommsConversationDetailSchema.parse(await api.get(
         `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
       ))
+      void client.invalidateQueries({ queryKey: customerCommsKeys.accountAttention })
       client.setQueriesData<InfiniteData<CommsConversationListResponse>>(
         { queryKey: customerCommsKeys.conversationLists },
         (data) => withConversationUnread(data, detail.conversation.id, detail.conversation.unreadCount),
@@ -212,5 +215,16 @@ export const useStartSmsConversation = () => {
     // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
     onError: () => undefined,
     onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+  })
+}
+
+/** The exact pinned Inbox draft, without a channel-membership or cached-body fallback. */
+export const useCommsDraftApproval = (conversationId: string) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.draftApproval(conversationId),
+    queryFn: async () => EmailDraftPreviewSchema.parse(
+      await api.get(`/api/comms/conversations/${conversationId}/draft-approval`)),
+    placeholderData: undefined, gcTime: 0, staleTime: 0, retry: false,
   })
 }

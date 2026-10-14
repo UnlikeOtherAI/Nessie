@@ -29,6 +29,7 @@ const SELF_LINE =
 const GOOGLE_COMPOSE_LINE =
   '- To propose a Gmail reply, call mailbox_compose with source:"gmail", accountId and the thread reference.'
   + ' It posts the email form with Send, Edit and Cancel. Do not replace it with prose or a raw tool-approval panel.'
+  + ' The form is the draft suggestion; do not create or update a provider Gmail draft first.'
   + ' Human Send authorizes the edited email through Mail directly; do not send again or ask for a second approval.'
   + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
 

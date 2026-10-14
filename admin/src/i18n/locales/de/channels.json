@@ -1220,6 +1220,8 @@
     "cancelPartial": "⚠️ Dieser Lauf wurde abgebrochen. Die obige Antwort ist möglicherweise unvollständig. Senden Sie eine neue Nachricht, um fortzufahren.",
     "cancelEmpty": "⚠️ Dieser Lauf wurde abgebrochen, bevor er eine Antwort erstellt hat. Senden Sie eine neue Nachricht, um es erneut zu versuchen.",
     "approvalTool": "⚠️ Bevor ich {{toolName}} ausführen kann, brauche ich eine Genehmigung.",
+    "approvalEmail": "Die E-Mail ist zur Prüfung bereit. Wählen Sie Senden oder Abbrechen.",
+    "emailExpired": "Die E-Mail-Prüfung ist abgelaufen. Es wurde keine Nachricht gesendet.",
     "approvalReview": "Die automatische Prüfung verlangt eine Genehmigung vor der Ausführung von {{toolName}}: {{reason}}",
     "approvalTicket": "Bevor ich diesen Kommentar und seine Screenshots veröffentliche, brauche ich Ihre Genehmigung.",
     "access": "Warte auf Zugriff auf {{resourceRef}}, bevor {{operation}} ausgeführt wird. Der Auftrag behält diesen unerledigten Schritt bei und wird erst fortgesetzt, wenn die aktuelle Berechtigung überprüft wurde.",

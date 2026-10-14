@@ -27,9 +27,15 @@ export const parseChannelProjectIdFromPath = (pathname: string): string | undefi
 }
 /** An integrated conversation belongs to its owning workspace, including nested tools and replies. */
 export const channelConversationPath = (channel: {
-  id: string; projectId: string; dashboardId?: string | null
-}): string =>
-  channel.dashboardId
-    ? `/projects/${channel.projectId}/dashboards/${channel.dashboardId}/designer`
-    : `/channels/${channel.id}`
-
+  id: string; projectId: string | null; dashboardId?: string | null; scope?: string; clientsEndpointId?: string
+}): string => {
+  if (channel.scope === 'clients') {
+    if (!channel.clientsEndpointId) throw new Error('Clients activity has no owning account')
+    return `/comms/accounts/${channel.clientsEndpointId}/activity`
+  }
+  if (channel.dashboardId) {
+    if (!channel.projectId) throw new Error('Dashboard conversation has no owning project')
+    return `/projects/${channel.projectId}/dashboards/${channel.dashboardId}/designer`
+  }
+  return `/channels/${channel.id}`
+}

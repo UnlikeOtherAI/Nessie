@@ -1,4 +1,6 @@
-import { ChannelDecisionPolicySchema, ChannelIdSchema, type ChannelRecord } from '@nessie/schemas'
+import {
+  ChannelDecisionPolicySchema, ChannelIdSchema, isProjectOwnedChannelRecord, type ChannelRecord,
+} from '@nessie/schemas'
 import {
   ChannelDecisionPolicyError,
   ChannelSlugConflictError,
@@ -25,11 +27,16 @@ import { clampLimit, formatChannelRef, formatSection, truncate } from './tool-ou
 
 // The shared writes answer with the flat channel record; the assistant's
 // formatters read the nested channel/team shape.
-const toChannelRef = (channel: ChannelRecord) => ({
-  label: channel.label,
-  slug: channel.slug,
-  team: { name: channel.teamName, project: { name: channel.projectName } },
-})
+const toChannelRef = (channel: ChannelRecord) => {
+  if (!isProjectOwnedChannelRecord(channel)) {
+    throw new Error('Channel not found or insufficient permissions to manage it.')
+  }
+  return {
+    label: channel.label,
+    slug: channel.slug,
+    team: { name: channel.teamName, project: { name: channel.projectName } },
+  }
+}
 
 export const runChannelListTool = async (
   context: BuiltinToolRuntimeContext,

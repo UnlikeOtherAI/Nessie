@@ -66,6 +66,13 @@ The translation source check accepts i18next plural base keys when the English
 catalog has both `_one` and `_other` forms. Locale completeness and interpolation
 checks still apply to those forms; a single missing form does not satisfy the key.
 
+The worker `test:tool-authorization` Turbo gate covers the shared authorization
+fixture across main/delegated tools, policy review and executor/MCP dispatch.
+Its Prisma fake models owned invocation epochs, conditional lease/settlement
+writes and transaction rollback; returning a generic row for new SQL is not
+evidence of successful admission. The ordinary worker unit script remains the
+full family regression gate.
+
 ## CI with isolated databases
 
 CI runs the package suites as eight legs of the `test-legs` job, each on its
@@ -185,7 +192,7 @@ resources and timed out while unrelated suites were starting.
 
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
-- **CI's Turbo compile steps run at `TURBO_CONCURRENCY=2`, like the test job.** Every compiler uses the bounded 5 GiB allowance in [build and release](build-and-release.md#lint-gates-and-generation-ordering). Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiler itself has the package-specific 5 GiB heap allowance documented in [build and release](build-and-release.md#lint-gates-and-generation-ordering); keep it on both compilation and typechecking.
+- **CI's Turbo compile steps run at `TURBO_CONCURRENCY=2`, like the test job.** Every compiler uses the bounded 5 GiB allowance in [build and release](build-and-release.md#lint-gates-and-generation-ordering). Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiles within that allowance too: its build reads its dependencies' declarations, and its source-based typecheck is the largest compiler in the repository ([build and release](build-and-release.md#lint-gates-and-generation-ordering)).
 
 ## Turbo's cache in CI
 
@@ -257,6 +264,25 @@ Under any of them:
 - **Timestamps are `timestamp(3)` and Postgres *rounds* into them.** Back-to-back inserts tie on `created_at` (5 rapid inserts typically record ~3 distinct values), so a test that asserts an exact arrival order must set the order explicitly rather than race the clock. Rounding also puts a just-inserted `visible_at` up to ~0.5 ms in the *future* versus full-precision `now()`, so a row can be briefly invisible to a `visible_at <= now()` poller — real pollers loop, single-shot tests must seed an explicitly past `visibleAt`.
 
 ## Prisma fakes
+
+A shared scope fragment may move filters behind nested `AND`/`OR` or a nullable
+relation. Scope fakes must evaluate those clauses together rather than ignoring
+an unfamiliar wrapper or comparing only the previous flat field. Match SQL
+NULL behavior: `not: 'client_channel'` alone does not include a NULL system type.
+Keep positive selected-team/private-member cases beside sibling-team, foreign
+organization, private-nonmember and internal Clients directory negatives. The
+focused worker gate is `DATABASE_URL=… pnpm exec turbo run test:channel-scope
+--filter=@nessie/worker --concurrency=1`; it tests the fake and captured actual
+trigger/schedule directory predicates without running the entire worker suite.
+The same task with `--filter=@nessie/api` covers approvals and ordinary channel
+visibility. Its fixtures encode actual project ownership, legacy anchors,
+project-free Clients teams and membership relations, with an explicit selected
+team on each actor. A pinned Clients proposal can remain readable by its own
+approver even though ordinary channel discovery excludes its internal room;
+sibling-team and non-approver reads must remain denied. Fixture factories must
+also preserve supplied private context rather than silently replacing it with
+an empty value, or a disclosure test never exercises the payload it claims.
+
 
 **A cast Prisma fake is unityped, so a query it does not model fails as a runtime `TypeError` — extend the fake in the change that extends the query.** `as unknown as PrismaClient` silences the compiler, so a delegate or a nested relation the fake omits is `undefined` at call time, not a type error. Both shapes have shipped red to `main`: project avatars became a published attachment reference and `prisma.project.count` took five attachment-ACL tests down with `reading 'count'`; and `team.findMany`/`findFirst` returned flat rows while production read `team.project.organization.name` and `…organization.members[0].role`, which login wrapped as a 401 `EXTERNAL_AUTH_FAILED` so the shape mismatch never named itself. The rule follows the disclosure-sink one: the obligation sits on the *query*. Adding a counted reference, a `select`ed relation, or a new delegate means teaching the fake in the same commit — and a fake that honours `select` must honour the `where` beside it, or it widens the result set while it is at it. Prefer asserting the new case too (`api/test/attachment-unlinked-access.test.ts` had no project-avatar case at all).
 
