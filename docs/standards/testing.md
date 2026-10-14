@@ -267,6 +267,14 @@ organization, private-nonmember and internal Clients directory negatives. The
 focused worker gate is `DATABASE_URL=… pnpm exec turbo run test:channel-scope
 --filter=@nessie/worker --concurrency=1`; it tests the fake and captured actual
 trigger/schedule directory predicates without running the entire worker suite.
+The same task with `--filter=@nessie/api` covers approvals and ordinary channel
+visibility. Its fixtures encode actual project ownership, legacy anchors,
+project-free Clients teams and membership relations, with an explicit selected
+team on each actor. A pinned Clients proposal can remain readable by its own
+approver even though ordinary channel discovery excludes its internal room;
+sibling-team and non-approver reads must remain denied. Fixture factories must
+also preserve supplied private context rather than silently replacing it with
+an empty value, or a disclosure test never exercises the payload it claims.
 
 
 **A cast Prisma fake is unityped, so a query it does not model fails as a runtime `TypeError` — extend the fake in the change that extends the query.** `as unknown as PrismaClient` silences the compiler, so a delegate or a nested relation the fake omits is `undefined` at call time, not a type error. Both shapes have shipped red to `main`: project avatars became a published attachment reference and `prisma.project.count` took five attachment-ACL tests down with `reading 'count'`; and `team.findMany`/`findFirst` returned flat rows while production read `team.project.organization.name` and `…organization.members[0].role`, which login wrapped as a 401 `EXTERNAL_AUTH_FAILED` so the shape mismatch never named itself. The rule follows the disclosure-sink one: the obligation sits on the *query*. Adding a counted reference, a `select`ed relation, or a new delegate means teaching the fake in the same commit — and a fake that honours `select` must honour the `where` beside it, or it widens the result set while it is at it. Prefer asserting the new case too (`api/test/attachment-unlinked-access.test.ts` had no project-avatar case at all).
