@@ -10,6 +10,7 @@ import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
 import { sweepExpiredLocalInferenceTransport } from './local-inference-transport-sweep.js'
 import { sweepExpiredCustomerImports } from './comms/customer-import/cleanup.js'
+import { sweepExpiredImportSourceSessions } from './comms/import-sources/sessions.js'
 import { sweepExecutorPairingCodes } from '@nessie/executor-manage'
 import { executorPairingAudit } from './executor-pairing-audit.js'
 
@@ -113,7 +114,11 @@ const runLocalInferenceTransportSweep = async (
 
 export const runCustomerImportSweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
   try {
-    await withSweepLock(lockPool, 'api-maintenance:expired-customer-imports', () => sweepExpiredCustomerImports(prisma))
+    await withSweepLock(lockPool, 'api-maintenance:expired-customer-imports', async () => {
+      await sweepExpiredCustomerImports(prisma)
+      // The sign-ins an import read through lapse with it: their tokens are erased in the same pass.
+      await sweepExpiredImportSourceSessions(prisma)
+    })
   } catch { console.error('[customer-import-sweep] Failed to erase expired staging') }
 }
 

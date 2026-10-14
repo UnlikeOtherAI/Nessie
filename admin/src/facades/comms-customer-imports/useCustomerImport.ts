@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { CommsCustomerImportBatch } from '@nessie/schemas'
+import type { CommsCustomerImportBatch, CommsCustomerImportPeople } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { commsContactListKeys } from '../comms-contact-lists/keys'
 import { commsContactKeys } from '../comms-contacts/keys'
 import { commsCrmKeys } from '../comms-crm/keys'
 import { customerCommsKeys } from '../comms/keys'
@@ -56,6 +57,17 @@ export const useCustomerImport = ({ open, importId, scope, onBatchId }: {
     pause()
   }, [pause])
 
+  /** The person walked away before anything was written: drop the import without a word. */
+  const abandon = useCallback(() => {
+    generation.current++
+    busyRef.current = false
+    setBusy(false)
+    setBatch(null)
+    setStep('source')
+    setError('')
+    pause()
+  }, [pause])
+
   const accept = useCallback((next: CommsCustomerImportBatch) => {
     setBatch(next)
     if (next.state === 'completed' || (next.state === 'blocked' && next.counts.pending === 0)) {
@@ -63,6 +75,8 @@ export const useCustomerImport = ({ open, importId, scope, onBatchId }: {
       setStep('results')
       void Promise.all([
         cache.invalidateQueries({ queryKey: commsContactKeys.all }),
+        // The people an import adds may have joined a list: its count and its page move too.
+        cache.invalidateQueries({ queryKey: commsContactListKeys.all }),
         cache.invalidateQueries({ queryKey: commsCrmKeys.all }),
         cache.invalidateQueries({ queryKey: customerCommsKeys.all }),
       ])
@@ -170,7 +184,48 @@ export const useCustomerImport = ({ open, importId, scope, onBatchId }: {
     setStep(recoveredImportStep(next))
   }
 
-  return { api, batch, begin, busy, error, forget, pause, perform, remember, running, setError, setStep, step }
+  return {
+    abandon, api, batch, begin, busy, error, forget, pause, perform, remember, running, setError, setStep, step,
+  }
+}
+
+/**
+ * Every staged person of an import, for the review before anything is
+ * written. The server pages them; this asks for the pages one after another
+ * until it holds them all, because which rows are added is decided over the
+ * whole set. Owner-scoped and never cached past the dialog.
+ */
+export const useImportPeople = (scope: string, id: string, mappingHash: string, enabled: boolean) => {
+  const client = useApiClient()
+  const api = useMemo(() => customerImportApi(client), [client])
+  const query = useInfiniteQuery({
+    queryKey: customerImportKeys.people(scope, id, mappingHash),
+    initialPageParam: 0,
+    getNextPageParam: (page: CommsCustomerImportPeople) => page.nextCursor,
+    queryFn: ({ pageParam }) => api.people(id, pageParam),
+    enabled,
+    placeholderData: undefined,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  })
+  const { fetchNextPage, hasNextPage, isError, isFetchingNextPage } = query
+  useEffect(() => {
+    if (enabled && hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage()
+  }, [enabled, fetchNextPage, hasNextPage, isError, isFetchingNextPage])
+  const people = useMemo(() => query.data?.pages.flatMap((page) => page.people) ?? [], [query.data])
+  const first = query.data?.pages[0]
+  return {
+    addable: first?.addable ?? 0,
+    blank: first?.blank ?? 0,
+    /** Every page is in: the choice can be made over all of them. */
+    complete: query.isSuccess && !hasNextPage,
+    error: query.isError ? query.error : null,
+    people,
+    retry: () => { void (query.data ? fetchNextPage() : query.refetch()) },
+    total: first?.total ?? 0,
+  }
 }
 
 /** Receipt reads are owner-scoped, never previous-account placeholders or disk cache. */

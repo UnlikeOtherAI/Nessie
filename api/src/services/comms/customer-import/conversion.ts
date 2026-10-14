@@ -1,17 +1,23 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import type { CommsCustomerImportMapping, CommsCustomerImportProperty, CommsCustomerImportRow } from '@nessie/schemas'
+import { importPropertyTakesSeveralColumns, type CommsCustomerImportMapping, type CommsCustomerImportProperty,
+  type CommsCustomerImportRow } from '@nessie/schemas'
 import { normaliseCrmPhone } from '../contacts/normalise.js'
 import { CustomerImportError } from './errors.js'
 import type { CustomerImportSourceRow } from './parser.js'
 
 const empty = (value: unknown): boolean => value === null || value === undefined || value === ''
+const blank = (value: unknown): boolean => empty(value) || (typeof value === 'string' && !value.trim())
 const customProperty = (key: string, label: string): CommsCustomerImportProperty => ({
   key, label, type: 'text', providerType: 'text', writable: true, required: false, hasDefault: false,
   multi: false, identity: null, isName: false, maxLength: 4000, options: [],
 })
 export const importMappingHash = (mappings: CommsCustomerImportMapping[]): string =>
   createHash('sha256').update(JSON.stringify(mappings.slice().sort((a, b) => a.column - b.column))).digest('hex')
+
+/** A name split over several columns is one value: its parts, joined in column order. */
+const joinsColumns = (property: CommsCustomerImportProperty): boolean =>
+  importPropertyTakesSeveralColumns(property) && !property.multi
 
 /** Structural mapping validation never guesses a heading's meaning. */
 export const checkImportMapping = (
@@ -26,9 +32,11 @@ export const checkImportMapping = (
     seenColumns.add(mapping.column)
     if (mapping.destination.kind === 'ignore') continue
     const { key } = mapping.destination
-    if (seenProperties.has(key)) throw new CustomerImportError(400, 'DUPLICATE_MAPPING', 'Map each CRM property only once.')
-    seenProperties.add(key)
     const existing = properties.find((property) => property.key === key)
+    if (seenProperties.has(key) && !(mapping.destination.kind === 'existing' && existing && joinsColumns(existing))) {
+      throw new CustomerImportError(400, 'DUPLICATE_MAPPING', 'Map each CRM property only once.')
+    }
+    seenProperties.add(key)
     if (mapping.destination.kind === 'new') {
       if (existing) throw new CustomerImportError(400, 'PROPERTY_EXISTS', 'Choose the existing property rather than creating it again.')
       if (provider === 'deepcrm' && mapping.destination.label.length > 120) {
@@ -120,6 +128,10 @@ export const convertImportRow = (input: {
   row: CustomerImportSourceRow; mappings: CommsCustomerImportMapping[]; properties: CommsCustomerImportProperty[];
 }): ConvertedImportRow | CommsCustomerImportRow => {
   const values: Record<string, unknown> = {}, identities: ConvertedImportRow['identities'] = []
+  // The parts of each joined property, by column, whatever order the mappings arrive in.
+  const joined = new Map<string, {
+    property: CommsCustomerImportProperty; parts: Array<{ column: number; text: string }>
+  }>()
   try {
     for (const mapping of input.mappings) {
       if (mapping.destination.kind === 'ignore') continue
@@ -132,7 +144,16 @@ export const convertImportRow = (input: {
         ? 'The formula has no verifiable saved cached value; export plain values, save as XLSX, or ignore this column.'
         : 'The source cell contains a spreadsheet error.')
       const raw = input.row.values[mapping.column]
-      if (empty(raw) || (typeof raw === 'string' && !raw.trim())) {
+      if (destination.kind === 'existing' && joinsColumns(property)) {
+        const entry = joined.get(property.key) ?? { property, parts: [] }
+        if (!blank(raw)) entry.parts.push({ column: mapping.column, text: String(raw).trim() })
+        joined.set(property.key, entry)
+        // Keep the property's place among the values: the write arguments of a
+        // one-column name stay byte-identical to what they were before joining.
+        if (!(property.key in values)) values[property.key] = undefined
+        continue
+      }
+      if (blank(raw)) {
         if (property.isName || (property.required && !property.hasDefault)) issue(property, 'REQUIRED_VALUE', 'The required property is empty.')
         continue
       }
@@ -143,6 +164,15 @@ export const convertImportRow = (input: {
       if (property.identity) {
         for (const value of converted) identities.push({ kind: property.identity, value: String(value) })
       }
+    }
+    for (const { property, parts } of joined.values()) {
+      if (parts.length === 0) {
+        if (property.isName || (property.required && !property.hasDefault)) issue(property, 'REQUIRED_VALUE', 'The required property is empty.')
+        delete values[property.key]
+        continue
+      }
+      const full = parts.sort((a, b) => a.column - b.column).map((part) => part.text).join(' ')
+      values[property.key] = singleValue(full, property)
     }
     if (identities.length > 10) {
       const property = input.properties.find((property) => property.identity)
