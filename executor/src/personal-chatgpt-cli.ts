@@ -16,6 +16,7 @@ import { acquireOwnerStateLock } from './personal-admission-lock.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
 import { profileBackgroundConsent, setChatgptBackgroundConsent } from './chatgpt-background-consent.js'
 import { resolveChatgptLocalOperation } from './chatgpt-local-operation.js'
+import { windowsServiceReference, windowsServiceExecutorId } from './chatgpt-windows-service-authority.js'
 
 type Operation = ReturnType<typeof PersonalChatgptConsoleOperationSchema.parse>
 const usage = (): never => {
@@ -61,7 +62,8 @@ const launch = async (
 ): Promise<{ stopped: Promise<void> }> => {
   const command = executorChildCommand({ execPath: process.execPath, execArgv: process.execArgv,
     entry: process.argv[1]!, packaged: process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1' },
-  ['personal-chatgpt-credential', '--state-dir', stateDirectory,
+  ['personal-chatgpt-credential', windowsServiceExecutorId(stateDirectory) ? '--service-executor' : '--state-dir',
+    windowsServiceExecutorId(stateDirectory) ?? stateDirectory,
     '--profile-id', profileId, '--operation-id', operationId])
   let closed!: Promise<void>
   await new Promise<void>((done, reject) => {
@@ -121,9 +123,10 @@ const reconcile = async (store: ChatgptProfileStore, profile: ChatgptProfileReco
 /** Local public control only; OAuth URLs, codes, identities and tokens never use this channel. */
 export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> => {
   if (!['personal-chatgpt', 'personal-chatgpt-local'].includes(args[0] ?? '')) return false
-  if (args.length !== 4 || args[1] !== '--operation-stdin' || args[2] !== '--state-dir'
-    || !args[3] || !isAbsolute(args[3])) usage()
-  const stateDirectory = resolve(args[3]!)
+  if (args.length !== 4 || args[1] !== '--operation-stdin' || !args[3]) usage()
+  const service = args[2] === '--service-executor'
+  if (service ? process.platform !== 'win32' : args[2] !== '--state-dir' || !isAbsolute(args[3]!)) usage()
+  const stateDirectory = service ? windowsServiceReference(args[3]!) : resolve(args[3]!)
   const operation = await readOperation(stateDirectory, args[0] === 'personal-chatgpt-local')
   const store = new ChatgptProfileStore()
   let profiles: PersonalChatgptProfileStatus[] = []
