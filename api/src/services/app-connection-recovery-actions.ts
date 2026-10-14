@@ -32,13 +32,13 @@ export const submitAppConnectionRequestSecret = async (prisma: PrismaClient,
     }) : null
     if (!selected || !context.oauth.secretStore || !await canStartOAuthForInstance(client,
       context.actorContext.tenant.organizationId, context.actorContext.actor.actorId, selected, context.actorContext.tenant.teamId ?? '',
-      mcpRoleFromRoles(context.actorContext.actor.roles))) {
+      mcpRoleFromRoles(context.actorContext.actor.roles ?? []))) {
       refuse('This connection cannot accept a credential.')
     }
     if (['oauth2', 'none'].includes(selected.catalogEntry.authMethod)) refuse('Use the app’s sign-in flow instead.')
     const access = await resolveMcpUserAccess(client, context.actorContext.tenant.organizationId,
       context.actorContext.actor.actorId, context.actorContext.tenant.teamId ?? null,
-      mcpRoleFromRoles(context.actorContext.actor.roles))
+      mcpRoleFromRoles(context.actorContext.actor.roles ?? []))
     await storeInstanceSecret(tx, context.oauth.secretStore, { instance: selected,
       userId: context.actorContext.actor.actorId, access,
       authMethod: selected.catalogEntry.authMethod, authConfig: selected.catalogEntry.authConfig, secret })

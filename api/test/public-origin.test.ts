@@ -69,7 +69,7 @@ const USER_A = '00000000-0000-4000-8000-00000000000c'
 const publicResolver = async (): Promise<string[]> => ['93.184.216.34']
 
 const actorContext = {
-  actor: { actorType: 'user', actorId: USER_A },
+  actor: { actorType: 'user', actorId: USER_A, roles: ['member'] },
   tenant: { organizationId: ORG_A },
   actionContext: { requestId: 'req-public-origin-test' },
 } as unknown as AuthorizedActionContext
