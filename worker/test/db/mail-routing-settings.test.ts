@@ -2,15 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { mailAutomationSettings, mailSyncSettings } from '@nessie/team-admin'
-import { AuthorizedActionContextSchema, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
+import { AGENT_DESIGNER_BLUEPRINT, AGENT_DESIGNER_SLUG, mailAutomationSettings, mailSyncSettings } from '@nessie/team-admin'
+import { AuthorizedActionContextSchema, globalAgentHomeKey, TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { dispatchMailboxArrival } from '../../src/control/mailbox-arrivals.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { readMailArrivalRouting } from '../../src/control/mail-automation-routing.js'
 import { loadEmailArrivalOwner } from '../../src/control/comms-arrival-access.js'
 import { registerConnector, clearConnectors, type CommunicationsConnector } from '@nessie/comms-connect'
-import { sealSecret } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, parseEmailAccountToolArgs, sealSecret } from '@nessie/runtime'
 import { dispatchMailTool } from '../../src/run/mail-tool-dispatch.js'
+import { resolveDelegatedRequesterUserId, resolveIdentityDelegatedToolIds } from '../../src/run/delegated-identity.js'
+import { authorizeToolCall, resolveAgentTools } from '../../src/run/tool-policy.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -39,7 +41,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: mailbox.id, agentId: agent.id,
     organizationId: org.id, grantedByUserId: user.id } })
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorId: user.id, actorType: 'user', roles: ['admin'] },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } })
+    tenant: { organizationId: org.id, teamId: team.id },
+    actionContext: { requestId: randomUUID(), effectiveUserId: user.id } })
   const saved = await mailAutomationSettings({ prisma, encryptionKeyRing: 'synthetic-mail-settings-test-key-32' },
     { organizationId: org.id, teamId: team.id, userId: user.id, isManager: true }, actor,
     { id: mailbox.id, kind: 'mailbox' }, { defaultAction: agent.id, folderActions: {} },
@@ -152,7 +155,69 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   const helperGrant = await dispatchMailTool('email_account_clients_access',
     { ...helperRef, allowed: true }, context, '{}')
   assert.equal(helperGrant?.success, true, helperGrant?.output)
+  const designer = await prisma.agent.create({ data: { organizationId: org.id, name: 'Agent Designer',
+    systemSlug: AGENT_DESIGNER_SLUG, systemManaged: true, delegationMode: 'act_as_requesting_user',
+    agentKind: 'shared', surfacePolicy: 'dm_only' } })
+  const designerHome = { agentKind: 'shared' as const, organizationId: org.id, systemSlug: AGENT_DESIGNER_SLUG,
+    systemChannelType: 'system_agent', dmKey: globalAgentHomeKey({ organizationId: org.id,
+      slug: AGENT_DESIGNER_SLUG, userId: user.id }) }
+  const designerContext = { ...context, agentId: designer.id, agentKind: 'shared' as const }
+  const enabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+  const roles = (agentId: string, mode: 'on_request' | 'draft' | 'auto' | null, caller = context) => {
+    const requester = resolveDelegatedRequesterUserId({ interactive: true,
+      actorType: caller.actorContext.actor.actorType, actorId: caller.actorContext.actor.actorId,
+      effectiveUserId: caller.actorContext.actionContext.effectiveUserId })
+    assert.equal(requester, user.id, 'role configuration delegates from the live human requester')
+    const identityToolIds = resolveIdentityDelegatedToolIds(designerHome, requester)
+    const options = { liveRequester: requester !== null,
+      ...(caller.agentKind === 'shared' ? { identityToolIds } : {}) }
+    const policy = caller.agentKind === 'shared' ? AGENT_DESIGNER_BLUEPRINT.toolPolicy : {}
+    const tools = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, policy, null, caller.agentKind, options)
+    assert.ok(tools.allowedIds.has('email_account_clients_access'), 'the live caller has the actual role tool assembled')
+    assert.equal(authorizeToolCall('email_account_clients_access', enabled, BUILTIN_TOOL_DEFINITIONS,
+      null, null, caller.agentKind, options).allowed, true)
+    assert.equal(authorizeToolCall('email_account_clients_access', enabled, BUILTIN_TOOL_DEFINITIONS,
+      null, null, caller.agentKind, { ...options, liveRequester: false }).allowed, false,
+    'an unattended PA or Designer cannot use the same role setter')
+    const input = parseEmailAccountToolArgs('email_account_clients_access', { accountId: mailbox.id, agentId, mode })
+    return dispatchMailTool('email_account_clients_access', input, caller, 'Clients role')
+  }
+  const draft = await roles(agent.id, 'draft')
+  assert.equal(draft?.success, true, draft?.output)
+  assert.equal(JSON.parse(draft!.output).selectedAgent.mode, 'draft')
+  assert.equal((await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
+    context, 'legacy helper removal'))?.success, false, 'legacy helper removal cannot remove a responder')
+  const otherResponder = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
+    name: 'Other named responder', visibility: 'team', ownerUserId: user.id } })
+  const conflict = await roles(otherResponder.id, 'auto', designerContext)
+  assert.equal(conflict?.success, false, 'one primary responder is a shared UI/tool invariant')
+  assert.match(conflict!.output, /Incoming reader already answers this channel/)
+  assert.equal(await prisma.commsEndpointAgentAccess.count({ where: {
+    endpointId: endpoint.id, mode: { in: ['draft', 'auto'] } } }), 1)
+  assert.equal((await roles(agent.id, 'on_request'))?.success, true, 'only the explicitly named primary is demoted')
+  const automatic = await roles(otherResponder.id, 'auto', designerContext)
+  assert.equal(automatic?.success, true, automatic?.output)
+  assert.equal(JSON.parse(automatic!.output).selectedAgent.mode, 'auto')
+  assert.equal(JSON.parse(automatic!.output).automaticRepliesRequireCustomerWake, true)
+  assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToDisclosureChecks, true)
+  assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToReplyLimits, true)
+  assert.equal(JSON.parse(automatic!.output).incomingMailActions.inboxEffectiveAction, agent.id,
+    'automatic role reports the existing reader instead of silently changing its route')
+  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } }))
+    .mailAutomationSettings, beforeSync.mailAutomationSettings, 'named reply roles never rewrite incoming routing')
+
+  assert.equal((await roles(agent.id, 'draft'))?.success, false, 'a new primary cannot silently replace auto')
+  assert.equal((await roles(otherResponder.id, null))?.success, true, 'explicit removal names the exact agent')
+  assert.equal((await roles(agent.id, 'auto'))?.success, true)
+  assert.equal((await roles(agent.id, 'on_request'))?.success, true, 'restore the helper fixture for revocation checks')
+
   const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'Other team' } })
+  const foreignAgent = await prisma.agent.create({ data: { organizationId: org.id, teamId: otherTeam.id,
+    name: 'Foreign team agent', visibility: 'team', ownerUserId: user.id } })
+  assert.equal((await roles(foreignAgent.id, 'auto'))?.success, false, 'another team’s agent cannot answer this mailbox')
+  await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disabled' } })
+  assert.equal((await roles(agent.id, 'auto'))?.success, false, 'disabled mailbox cannot acquire automatic reply roles')
+  await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'active' } })
   const foreign = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
     { ...context, actorContext: AuthorizedActionContextSchema.parse({ ...actor,
       tenant: { ...actor.tenant, teamId: otherTeam.id } }) }, '{}')
@@ -165,6 +230,7 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     endpointId: endpoint.id, userId: user.id } } })
   const revoked = await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false }, context, '{}')
   assert.equal(revoked?.success, false, 'revoked channel management cannot remove helper access')
+  assert.equal((await roles(agent.id, 'auto'))?.success, false, 'revoked endpoint manager cannot configure a responder')
   const helperRole = await prisma.commsEndpointAgentAccess.findUniqueOrThrow({ where: {
     endpointId_agentId: { endpointId: endpoint.id, agentId: agent.id } } })
   assert.equal(helperRole.mode, 'on_request')
