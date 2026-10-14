@@ -193,3 +193,19 @@ new DTO. Other flag effects only select an unused fixture prebundle/build entry;
 no product behavior reads it. No production build or compiler ran for this
 journey. Final built-declaration/Turbo checks and integrated server admission
 proof remain queued; backend source belongs to the identity branch.
+
+## Existing realtime-gap client contract (N02)
+
+The bootstrap regression parses canonical realtime.gap SSE bytes through the
+actual stream reader, in fragmented chunks, for replay_truncated and
+replay_scope_missing. Neither marker carries an id or advances the previous
+replay watermark. The existing handler refreshes a mounted Infinity-fresh REST
+query and marks dormant queries stale using a real QueryClient/QueryObserver.
+Ordinary events do not bootstrap. API formatter tests cover the producing side
+separately; the Admin test no longer depends on a server file's source syntax.
+
+Maxis direct bootstrap/shared-stream/rotation tests passed (23 tests, zero
+skips). The unchanged shell still mounts the recovery hook (manual source
+inspection); no new UI or stream behavior was introduced. This is the client
+contract proof, not a live-server legacy replay or database authorization proof.
+Final integrated Turbo/typecheck and producing API gates remain separate.
