@@ -11,6 +11,7 @@ databaseTest('email source routes pass the actual requester and recheck live adm
   const h = await createAccountsHarness(prisma, registerEmailTriggerSetupRoutes)
   t.after(async () => { await h.close(); await prisma.$disconnect() })
   h.as('admin')
+  await prisma.agentBinding.create({ data: { agentId: h.ids.agentShared, channelId: h.ids.channel } })
   await prisma.teamMember.create({ data: { teamId: h.ids.team, userId: h.ids.users.admin } })
   await prisma.mailboxConnection.update({ where: { id: h.ids.mailboxShared }, data: { status: 'active' } })
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: h.ids.organizationId,
