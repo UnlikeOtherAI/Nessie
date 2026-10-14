@@ -266,6 +266,22 @@ pub use controls::{cleanup, host_barrier, host_check, inventory, protection, sta
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn assert_job_empty(job: &Owned) {
+        // Process wait and Job Object accounting are independent kernel
+        // observations. Require a fresh zero count, as managed run does.
+        let deadline = std::time::Instant::now() + Duration::from_secs(2);
+        loop {
+            let count = active(job.0).unwrap();
+            if count == 0 {
+                return;
+            }
+            assert!(
+                std::time::Instant::now() < deadline,
+                "job still owns {count} processes"
+            );
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
     fn suspended_fixture(marker: &std::path::Path) -> std::process::Child {
         let program = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap())
             .join("System32/WindowsPowerShell/v1.0/powershell.exe");
@@ -305,7 +321,7 @@ mod tests {
         assert!(!marker.exists());
         child.kill().unwrap();
         child.wait().unwrap();
-        assert_eq!(active(job.0).unwrap(), 0);
+        assert_job_empty(&job);
         assert!(!marker.exists());
     }
     #[test]
@@ -324,7 +340,7 @@ mod tests {
         assert!(resume(&child));
         assert!(child.wait().unwrap().success());
         assert!(marker.exists());
-        assert_eq!(active(job.0).unwrap(), 0);
+        assert_job_empty(&job);
     }
     #[test]
     fn unsigned_managed_entry_cannot_launch_even_a_harmless_command() {
