@@ -247,7 +247,9 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
       pageId: page.id, expectedVersionId: branched.latestVersion.id })
     const finalPage = await provider.getPage(scope.organizationId, page.id)
     assert(finalPage)
-    assert.equal((await readableKnowledgePage(provider, finalPage, reader))?.latestVersion?.id,
+    const publishedReader = await resolveDisclosureViewer(prisma, scope.organizationId, readerUser.id,
+      { teamId: scope.teamId })
+    assert.equal((await readableKnowledgePage(provider, finalPage, publishedReader))?.latestVersion?.id,
       branched.latestVersion.id)
     runIds.push(await replyFromPublishedDecision(pipeline, scope, seeded, page.id, branched.latestVersion.id))
     await assert.rejects(provider.updatePage(page.id, { organizationId: scope.organizationId,
