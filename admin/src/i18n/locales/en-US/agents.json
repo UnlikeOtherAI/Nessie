@@ -787,6 +787,10 @@
         "label": "Public comments",
         "description": "Read and answer public comments on the Facebook Pages and Instagram accounts this agent answers."
       },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Preparing newsletter campaigns and their emails, and reading what their recipients did."
+      },
       "calls": {
         "label": "Calls",
         "description": "Creating meeting links and calling a channel."

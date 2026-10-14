@@ -9,7 +9,7 @@ import {
   type NewsletterSendContext,
 } from '@nessie/schemas'
 
-import { newsletterCampaignNotFound, type NewsletterScope } from './newsletter-errors.js'
+import { newsletterCampaignNotFound, type NewsletterScope, type NewsletterTeamScope } from './newsletter-errors.js'
 
 /**
  * A campaign as its team reads it (docs/standards/newsletter.md → "Words"),
@@ -99,7 +99,7 @@ export const newsletterCampaignView = (row: NewsletterCampaignRow, now: Date = n
   }
 }
 
-export const newsletterCampaignWhere = (scope: NewsletterScope, id: string): Prisma.NewsletterCampaignWhereInput => ({
+export const newsletterCampaignWhere = (scope: NewsletterTeamScope, id: string): Prisma.NewsletterCampaignWhereInput => ({
   id,
   organizationId: scope.organizationId,
   teamId: scope.teamId,
@@ -107,7 +107,7 @@ export const newsletterCampaignWhere = (scope: NewsletterScope, id: string): Pri
 
 export const loadNewsletterCampaign = async (
   db: NewsletterDb,
-  scope: NewsletterScope,
+  scope: NewsletterTeamScope,
   id: string,
 ): Promise<NewsletterCampaignRow> => {
   const row = await db.newsletterCampaign.findFirst({
