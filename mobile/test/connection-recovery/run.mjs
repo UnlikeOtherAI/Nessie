@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const require = createRequire(resolve(root, 'admin/package.json'))
-const { chromium } = require('playwright')
+const { chromium } = require('@playwright/test')
 const runtime = process.env.NESSIE_RECOVERY_WEB_NODE_MODULES
 if (!runtime) throw new Error('Set NESSIE_RECOVERY_WEB_NODE_MODULES to the React Native Web preview runtime.')
 const webRequire = createRequire(resolve(runtime, '../package.json'))
