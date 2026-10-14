@@ -1001,7 +1001,9 @@ stale expected version, or completes first while the other writer waits. Retaine
 history and the published pointer are never reset to recover a conflict.
 
 Rule 5's known orphan memory remains its sole known human author's personal
-material. A trusted loader identifies the original vanished channel; a chosen
+material. A trusted loader identifies the original vanished channel using process-local
+object identity and an immutable field snapshot. Fabricated, cloned, serialized or
+changed lineage cannot carry that proof. A chosen
 read in that exact person's live turn may establish a source-bound sharing proof.
 All channel scopes and private authors remain on the sink. Another ordinary or
 assembled read of that channel invalidates the proof, as do unknown or foreign
