@@ -62,10 +62,12 @@
     "@prisma/client": "^6.17.1",
     "jmespath": "^0.16.0",
     "tldts": "^7.4.11",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "sanitize-html": "^2.17.7"
   },
   "devDependencies": {
     "@types/jmespath": "^0.15.2",
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.24",
+    "@types/sanitize-html": "^2.16.1"
   }
 }
