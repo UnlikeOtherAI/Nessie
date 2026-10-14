@@ -172,7 +172,8 @@ export const TriggerEditorDialog = ({
     [form.workflowInstallationId, workflowInstallations],
   )
 
-  const emailSave = useEmailTriggerSave({ onSaved, form, enabled: isEmail && mode === 'create', closeSaved: () => {
+  const emailSave = useEmailTriggerSave({ onSaved, form, enabled: isEmail && mode === 'create',
+    personalAssistant: selectedAgent?.agentKind === 'personal_assistant', closeSaved: () => {
     triggerDraft.clear(); setFormError(null); onClose()
   }, setError: setFormError })
   const isSubmitting =
