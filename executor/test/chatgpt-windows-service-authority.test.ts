@@ -3,9 +3,20 @@ import { createHash, generateKeyPairSync, randomUUID, verify } from 'node:crypto
 import test from 'node:test'
 import { canonicalExecutorJson, canonicalExecutorPayload } from '@nessie/schemas'
 import { WindowsServiceChatgptAuthority, windowsServiceReference, windowsServiceExecutorId,
-  type WindowsServiceOperation } from '../src/chatgpt-windows-service-authority.js'
+  requireChatgptServiceAuthority, type WindowsServiceOperation } from '../src/chatgpt-windows-service-authority.js'
 import { chatgptCompanionFingerprint } from '../src/chatgpt-companion-proof.js'
 import { ChatgptProfileRecordSchema } from '../src/chatgpt-profile-records.js'
+import { readChatgptPairingReference, matchingChatgptPairing, prepareChatgptPairingPrincipal,
+  renewChatgptProfileAuthority } from '../src/chatgpt-profile-authority.js'
+import { disconnectChatgptDelegation } from '../src/chatgpt-profile-disconnect.js'
+
+test('Windows personal authority refuses user-local state before any machine-key read', () => {
+  for (const reference of ['C:\\Users\\owner\\.nessie', 'fixture-only', '']) {
+    assert.throws(() => requireChatgptServiceAuthority(reference, 'win32'), /unavailable/u)
+  }
+  assert.doesNotThrow(() => requireChatgptServiceAuthority(windowsServiceReference(randomUUID()), 'win32'))
+  assert.doesNotThrow(() => requireChatgptServiceAuthority('/home/owner/.nessie', 'linux'))
+})
 
 const fixture = () => {
   const companion = generateKeyPairSync('ed25519')
@@ -52,6 +63,19 @@ const fixture = () => {
     changeAfter: (value: number) => { changePairingAfter = value },
     mutateContext: (value: typeof responseMutation) => { responseMutation = value } }
 }
+
+test('every Windows public authority entry refuses a local pairing before loading its nonexistent store', {
+  skip: process.platform !== 'win32',
+}, async () => {
+  const f = fixture()
+  const reference = 'C:\\nonexistent-fixture-pairing'
+  const refused = /chatgpt_owner_authority_unavailable/u
+  await assert.rejects(readChatgptPairingReference(reference), refused)
+  await assert.rejects(matchingChatgptPairing(reference, f.intent), refused)
+  await assert.rejects(prepareChatgptPairingPrincipal(reference, f.profile.profileId), refused)
+  await assert.rejects(renewChatgptProfileAuthority({ ...f, stateDirectory: reference }), refused)
+  await assert.rejects(disconnectChatgptDelegation(reference, f.profile), refused)
+})
 
 test('service delegation uses the interactive companion proof and public pairing only', async () => {
   const f = fixture()

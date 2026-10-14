@@ -70,8 +70,11 @@ pub(super) fn cleanup_before_launch() {
 
 pub fn inventory(nonce: &str) -> Result<(), NativeError> {
     crate::personal_state_context::require_release()?;
-    let _release = nessie_windows_common::release::load(PIN).map_err(|_| refused())?;
+    let release = nessie_windows_common::release::load(PIN).map_err(|_| refused())?;
     let root = crate::personal_state_context::protected_root()?;
+    let home = root.parent().and_then(|path| path.parent()).ok_or_else(refused)?;
+    let installed = nessie_windows_common::installed::verify(&release, home, PIN)
+        .map_err(|_| NativeError::new("EXECUTOR_INSTALLED_CUSTODY_UNVERIFIED"))?;
     let own = Process::open(std::process::id()).map_err(|_| refused())?;
     nessie_windows_common::process::interactive(&own).map_err(|_| refused())?;
     let mut frame = service_channel::call(
@@ -81,6 +84,7 @@ pub fn inventory(nonce: &str) -> Result<(), NativeError> {
         PIN,
     )
     .map_err(|_| refused())?;
+    installed.recheck().map_err(|_| NativeError::new("EXECUTOR_INSTALLED_CUSTODY_UNVERIFIED"))?;
     frame["root"] = serde_json::to_value(root).map_err(|_| refused())?;
     println!("{frame}");
     std::io::stdout().flush().map_err(|_| refused())?;

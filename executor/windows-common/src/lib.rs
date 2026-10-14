@@ -18,6 +18,10 @@ pub mod lease;
 #[cfg(windows)]
 pub mod process;
 #[cfg(windows)]
+pub mod installed;
+#[cfg(windows)]
+pub mod registry;
+#[cfg(windows)]
 pub mod release;
 pub mod runtime;
 #[cfg(windows)]

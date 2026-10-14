@@ -12,7 +12,8 @@ import { PersonalInferenceGuard } from './personal-inference-guard.js'
 import { createPersonalStateMutation } from './personal-state-mutation.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { ChatgptReceiptCustody } from './chatgpt-receipt-custody.js'
-import { WindowsServiceChatgptAuthority, windowsServiceExecutorId } from './chatgpt-windows-service-authority.js'
+import { WindowsServiceChatgptAuthority, windowsServiceExecutorId,
+  requireChatgptServiceAuthority } from './chatgpt-windows-service-authority.js'
 import { loadExecutorState } from './state-store.js'
 
 export const chatgptProfileIntent = (profile: ChatgptProfileRecord) => PersonalChatgptConnectIntentSchema.parse({
@@ -23,6 +24,7 @@ export const chatgptProfileIntent = (profile: ChatgptProfileRecord) => PersonalC
 export const disconnectChatgptDelegation = async (
   stateDirectory: string, profile: ChatgptProfileRecord,
 ): Promise<void> => {
+  requireChatgptServiceAuthority(stateDirectory)
   if (windowsServiceExecutorId(stateDirectory)) {
     return new WindowsServiceChatgptAuthority(stateDirectory).disconnect(profile)
   }

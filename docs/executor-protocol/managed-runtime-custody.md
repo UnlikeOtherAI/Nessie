@@ -220,3 +220,29 @@ requires native job clearance, then removes the local lease; an unknown native
 stop preserves both fences. Existing/read-only operations use a separate signed
 machine host check, so a service-owned daemon cannot infer permission from its
 different local profile directory. Older or unavailable service protocols refuse.
+Windows production personal controls also refuse a legacy absolute user pairing
+path before reading its machine state. Only the ephemeral service reference can
+prepare, delegate or disconnect personal authority. Portable signature fixtures
+explicitly inject both their in-memory API and state reader; neither is selected
+by a runtime environment flag or public operation.
+
+The signed interactive inventory checks installed launchers independently of
+live process inventory. It reads the actual owner's HKCU and both machine/user
+registry views, requires the exact virtual-service account and fixed service
+ImagePath, and pins signed service/tray files with administrator-protected v2
+releases whose manifest digests equal the selected release. The tray shipped
+beside that runtime is checked even without an autorun entry. Changed,
+unreadable, malformed or environment-expanded launch registrations refuse.
+Registrations are reread before the inventory ACK and their executable/release
+file pins remain held through the inventory lifetime.
+
+Registered Desktop handlers, known inactive per-user/machine Desktop binaries,
+and legacy CLI wrappers in persistent user/machine PATH, the process PATH or
+known npm locations conservatively block Windows personal activation. PATH
+expansion accepts only independently derived Windows directory, actual token
+home, protected ProgramFiles registration and owner shell-folder registrations;
+unknown variables, ambiguous relative search entries and unreadable locations
+refuse. Current independently versioned or user-writable Desktop releases do
+not qualify solely from publisher signature or matching disk hashes. This floor
+does not widen compatibility or update an installed service; a compatible signed
+installed candidate and exercised consumer evidence remain release prerequisites.
