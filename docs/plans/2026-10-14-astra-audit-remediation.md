@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 103 distinct issue checkboxes: 66 Nessie, 37 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 102 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
+- 104 distinct issue checkboxes: 67 Nessie, 37 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 103 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -479,6 +479,12 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Usability acceptance: a present assignee reference stays visibly assigned while canonical name hydration is pending; use localized neutral wording, restore the current authorized name when available, and preserve genuinely unassigned, delegated and provider-person cases. Never persist a duplicate identity to fix the label.
   - Closure evidence: source review complete; focused presentation checks, headless delayed-name recovery evidence, checkpoint/integration and required CI pending.
 
+- [ ] **N-67 — Main channel pane presents an empty conversation when channel lookup fails**
+  - Priority / evidence: P2; owner screenshot observation during controlled channel-directory 503; parent source confirmed missing prerequisite state propagation and null-channel Members action. Owner: N-admin. Status: assigned follow-up after cache checkpoint; not corrected or accepted yet.
+  - Source: `admin/src/components/features/channels/workspace/useChannelWorkspaceScope.ts` discards direct lookup query state; `ChannelWorkspace.tsx` renders conversation with absent activeChannel; `ChannelHeader.tsx` null type passes the non-DM Members predicate. Feed empty state must account for unresolved channel prerequisites.
+  - Usability acceptance: use the existing loading/error/retry presentation while the selected channel is unavailable, preserve draft and route, recover the real conversation after retry, and retain genuine empty-thread behavior. Do not report zero members or no messages as established data during failure.
+  - Closure evidence: controlled browser observation plus parent source review; exact route/direct-query reproduction, focused and headless recovery tests, reviewed checkpoint/integration and required CI pending.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -720,6 +726,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14 21:49 UTC: N-admin pushed coherent cache checkpoint 619d951c6: owner reports 54 cache/menu unit and two rendering tests plus full desktop/phone headless cache/retry/canonical-name/cross-account journey passed with zero skips; final Turbo/typecheck remains queued. Parent review pending. N-67 separately records main conversation false-empty/zero-members behavior observed during a channel-directory 503; parent traced missing channel prerequisite query state and null-channel header logic, assigned follow-up. Boundary reports worker focused gate 16 passed/zero failures/zero skips, knowledge 11 and admin seven passed; expanded 33-file API gate still running. No aggregate or closure claim. Tracker now has 104 unique issues, one closed and 103 open.
 
 - 2026-10-14 21:45 UTC: Reviewed boundary fixture f1b29881d and integrated/pushed as 1cd27876a; malformed newsletter arguments now have an explicit whole-turn/no-effects regression rather than the obsolete partial-execution expectation. Source-reviewed b2f5395eb document proof/team propagation and its route/sharing tests; integration remains dependent on the coherent identity/recovery follow-up. Identity de39f8535 adds stream termination without consuming unread replay rows and conditional legacy status adoption; parent requested final scope-specific outage and concurrent rule-edit proof. N-03 retirement inventory 68a18946e explicitly records remaining mirrors and is not a completed migration. UOA API 97dc0461 composed invalidation changes reviewed in part; real transaction/role/HTTP proof remains pending.
 
