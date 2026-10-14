@@ -191,3 +191,8 @@ broker. A bounded stdin-only operation admits the fixed authorization origin/pat
 and code flow, requires the actual interactive user and returns only public status.
 OAuth state and account hints never become process command-line arguments. Missing
 publisher or native context refuses browser launch without a shell fallback.
+
+macOS inventory also checks known installed app entrypoints against the exact
+signed current runtime manifest. A legacy Homebrew installation, whose launchd
+consumer starts Node directly, remains an explicit compatibility blocker until
+replaced; merely stopping its current process is insufficient.
