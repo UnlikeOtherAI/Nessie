@@ -53,7 +53,8 @@ export const runClientsAskTool = async (
       { type: 'input', key: 'answer', label: 'Answer to share with this customer', input: 'textarea',
         required: true, maxLength: 4000 },
     ], actions: [{ key: 'share_answer', label: 'Share answer', style: 'primary', submits: true }] })
-  const posted = await postAgentCard({ ...context, channel: destination, run: { ...context.run, threadId } }, runContext, {
+  const postingContext = { ...context, channel: destination, run: { ...context.run, threadId } }
+  const posted = await postAgentCard(postingContext, runContext, {
     card, expiresAt: null, respondentUserIds: [],
     destination: { channel: destination, threadId },
     afterCardCreated: async (tx, cardId) => {
