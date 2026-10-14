@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 99 distinct issue checkboxes: 63 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 98 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth passed its scoped validation, then resumed the same CLI task for parent review corrections; its work is not accepted as complete.
+- 100 distinct issue checkboxes: 63 Nessie, 37 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 99 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -565,7 +565,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
 - [ ] **U-18 — Shown-once credentials persist in mutation caches**
-  - Priority / evidence: P2; Source-backed; browser lifetime untested. Owner: U-admin. Status: checkpoint a63665a4 passed scoped validation; parent source review found delayed credential responses can restore a reveal after navigation. Same U-admin CLI task resumed for lifecycle/scope regression and correction. Parent integration/CI pending.
+  - Priority / evidence: P2; deferred-response rendered reproduction. Owner: U-admin. Status: parent source-reviewed correction 57455d4d adds committed scope/session generation guards to credential delivery. Owner reports 31 focused tests passed on Maxis, including navigation, unmount, sign-out and close/reopen, plus active reveal positives. Current checkpoint typecheck/build/headless revalidation and parent integration/CI remain pending; earlier full browser results apply to a63665a4.
   - Source: `Admin/src/features/admin/billing-admin-queries.ts:69`; `Admin/src/features/admin/admin-queries.ts:334`; `Admin/src/features/admin/DomainOverviewTab.tsx:36`.
   - Usability acceptance: Copy/reveal remains usable while intended dialog is open; close/navigation/sign-out remove plaintext and account caches.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
@@ -679,6 +679,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Usability acceptance: Validate known string keys and safe rendering; no model tools/privileged action were observed, so do not claim a demonstrated injection exploit.
   - Closure evidence: pending commit, focused checks and host, usability review, integration and required CI. A disproved hypothesis needs cited counterevidence instead.
 
+- [ ] **U-37 — Delayed Admin sign-in restores an explicitly cleared session**
+  - Priority / evidence: P2; implementation owner reproduced with deferred rendered tests, parent source-confirmed unconditional completion after awaited validation. Owner: U-admin. Status: correction 57455d4d source-reviewed; focused tests pass on Maxis, final validation and integration pending.
+  - Source: `Admin/src/features/auth/admin-session.ts` completeSignIn; `Admin/src/features/auth/admin-session.test.tsx`; shared `Admin/src/utils/use-async-delivery-scope.ts`.
+  - Failure: validation starts, the session is explicitly cleared or its provider unmounts, then the old response writes the bearer and authenticated state. This is distinct from expiry handling and remote bearer revocation in U-15/U-35.
+  - Usability acceptance: explicit logout/unmount invalidates the pending completion; a fresh login remains possible and unchanged-owner StrictMode replay still completes normally. No automatic restoration of the abandoned session.
+  - Closure evidence: owner reports 31 focused tests across this correction and U-18, lint and whitespace passed on Maxis. Parent reviewed generation/active-owner guards and negative/positive regressions. Final typecheck/build/headless journey, coherent integration and required CI remain outstanding.
+
 ## Cross-cutting release and coverage gates
 
 - [ ] G-01 — Reconcile every issue against all twelve reports and any late messages; retain unverified and disproved dispositions.
@@ -694,6 +701,12 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14 21:36 UTC: Source-reviewed worker fixture correction 6de6f8098 and protected-access correction e731dc0b9, integrated/pushed as a0abba6de and 531dbc122. The caller now validates original human proof/live role and selected-team MCP reach; positive local Designer group grants remain covered. Boundary latest API gate is 158 passed/eight failed/zero skipped; knowledge 11 and client-voice/admin seven passed. Remaining fixtures/contracts are being corrected and no aggregate pass is claimed. Identity backend checkpoint 4e40ffdf4 is pushed but awaits parent review and API/worker validation. N-02 document SSE connection proof/team propagation was explicitly assigned to boundaries, reusing identity's canonical canAccessOrganizationEvent before the existing page entitlement gate; identity retains user/thread/WS/replay ownership.
+
+- 2026-10-14 21:36 UTC: UOA Admin correction 57455d4d is pushed and its CLI session 82722 exited zero. Parent reviewed the runtime diff and deferred-response tests. Owner reports 31 focused tests plus lint/whitespace passed on Maxis; typecheck/build/headless revalidation is queued, so the previous 12-journey pass is not evidence for this newer checkpoint. U-37 records separately the reproduced late sign-in restoration after explicit clearing. U-18 now has committed scope/session guards and active-reveal positive tests. Tracker has 100 issues, one accepted closure and 99 open.
+
+- 2026-10-14 21:36 UTC: Parent reviewed UOA API purpose credentials, exact-organisation grants/profile provenance, transaction-scoped invalidation ordering and tenant RLS source. Real application-role PostgreSQL/HTTP tests and complete writer coverage remain required. U-01 rollout review found online family migration occurs immediately, while the documented deploy ordering describes compatibility before draining old readers; queued a precise correction request through supported codex queue to the running API task. Require no-traffic/gated old-revision drain or a genuine compatibility phase before any old-reader-incompatible family conversion; no production gate/rotation performed. API remains active in session 92420 and queued for compilation. Heavy owners remain workflow and boundaries; neither release inferred from test failure.
 
 - 2026-10-14 21:35 UTC: Identity schema prerequisite 4a4127cfa reviewed/integrated/pushed as 12cc91c71. Optional selectableTeams on both current-account and signed-in-account DTOs carries team-only metadata; admin notified. Backend project-optional switching remains pending its own checkpoint and runtime proof. Parent Markdown 881 documents and whitespace checks passed. Boundaries reports headless synthetic Trello exchange through the real callback/authenticated completion passed, including cleared fragment, trusted Accounts/tickets fallback, no page errors and inspected Connected screenshot; this is not live-provider verification. API/admin/knowledge gate continues while the released agent-access caller correction remains assigned to boundaries.
 
