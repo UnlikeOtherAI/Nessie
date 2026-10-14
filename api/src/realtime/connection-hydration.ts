@@ -9,6 +9,7 @@ import {
   type UserSseConnection,
 } from './notification-delivery.js'
 import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
+import type { RealtimeGapReason } from './sse-frames.js'
 
 /**
  * Reading a registered connection up to the head of the log, from its own
@@ -81,8 +82,13 @@ const finishThreadHydration = async (connection: ThreadSseConnection,
 }
 
 const finishUserHydration = async (connection: UserSseConnection,
-  entitled: (scopes: WsScope[]) => Promise<boolean>, recoverMissingScope: () => Promise<boolean>): Promise<void> => {
-  while (connection.pending.length > 0) {
+  entitled: (scopes: WsScope[]) => Promise<boolean>, recovery: {
+    requestGap: (reason: RealtimeGapReason) => Promise<boolean>
+    write: (event: RealtimeReplayEvent) => void
+    finish: () => Promise<boolean>
+    stop: () => boolean
+  }): Promise<void> => {
+  while (connection.hydrating) {
     const batch = connection.pending
     connection.pending = []
     batch.sort((left, right) => (left.id < right.id ? -1 : 1))
@@ -94,20 +100,16 @@ const finishUserHydration = async (connection: UserSseConnection,
 
       const scopes = replayScopes(connection, event)
       if (scopes.length === 0) {
-        if (!await recoverMissingScope()) {
-          connection.pending = []
-          connection.hydrating = false
-          return
-        }
-      } else if (await entitled(scopes)) connection.response.write(formatUserSseEvent(event))
+        if (!await recovery.requestGap('replay_scope_missing')) return
+      } else if (await entitled(scopes)) recovery.write(event)
       else if (connection.authorityInterrupted) {
-        connection.hydrating = false
+        recovery.stop()
         return
       }
       connection.lastEventId = event.id
     }
+    if (!await recovery.finish()) return
   }
-  connection.hydrating = false
 }
 
 export const createConnectionHydration = (input: {
@@ -120,6 +122,55 @@ export const createConnectionHydration = (input: {
   canAdmitUser?: (connection: UserSseConnection) => Promise<boolean>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
+
+  const createUserRecovery = (connection: UserSseConnection) => {
+    let reason: RealtimeGapReason | undefined
+    let cursorBeforeGap = connection.lastEventId
+    const held: RealtimeReplayEvent[] = []
+    const stop = (): false => {
+      if (reason) connection.lastEventId = cursorBeforeGap
+      connection.authorityInterrupted = true
+      connection.pending = []
+      connection.hydrating = false
+      connection.response.end?.()
+      return false
+    }
+    const requestGap = async (next: RealtimeGapReason): Promise<boolean> => {
+      if (!await input.canAdmitUser?.(connection)) return stop()
+      connection.authorityInterrupted = false
+      if (!reason) cursorBeforeGap = connection.lastEventId
+      reason ??= next
+      return true
+    }
+    return {
+      requestGap, stop,
+      write: (event: RealtimeReplayEvent): void => {
+        if (reason) held.push(event)
+        else connection.response.write(formatUserSseEvent(event))
+      },
+      finish: async (): Promise<boolean> => {
+        if (reason) {
+          if (!await input.canAdmitUser?.(connection)) return stop()
+          const eligible: RealtimeReplayEvent[] = []
+          for (const event of held) {
+            if (!input.canDeliverUser || await input.canDeliverUser(connection, replayScopes(connection, event))) {
+              eligible.push(event)
+            } else if (connection.authorityInterrupted) return stop()
+          }
+          // A late live event queued during any awaited admission joins this
+          // batch before bootstrap begins. The final boundary has no awaits.
+          if (connection.pending.length > 0) return true
+          connection.hydrating = false
+          connection.response.write(formatRealtimeGapEvent(reason))
+          for (const event of eligible) connection.response.write(formatUserSseEvent(event))
+          return true
+        }
+        if (connection.pending.length === 0) connection.hydrating = false
+        return true
+      },
+    }
+  }
+  const userRecoveries = new WeakMap<UserSseConnection, ReturnType<typeof createUserRecovery>>()
 
   /** Caller sets `hydrating` before calling and owns the error. */
   const hydrateThreadConnection = async (connection: ThreadSseConnection): Promise<void> => {
@@ -155,20 +206,8 @@ export const createConnectionHydration = (input: {
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
-    let gapSent = false
-    const signalGap = async (reason: 'replay_truncated' | 'replay_scope_missing'): Promise<boolean> => {
-      if (!await input.canAdmitUser?.(connection)) {
-        connection.authorityInterrupted = true
-        connection.pending = []
-        connection.hydrating = false
-        connection.response.end?.()
-        return false
-      }
-      connection.authorityInterrupted = false
-      if (!gapSent) connection.response.write(formatRealtimeGapEvent(reason))
-      gapSent = true
-      return true
-    }
+    const recovery = createUserRecovery(connection)
+    userRecoveries.set(connection, recovery)
     const backlog = await input.transport.listRealtimeEventsAfter({
       afterEventId: connection.lastEventId,
       channelIds: [...connection.channelIds],
@@ -182,12 +221,11 @@ export const createConnectionHydration = (input: {
 
       const scopes = replayScopes(connection, event)
       if (scopes.length === 0) {
-        if (!await signalGap('replay_scope_missing')) return
+        if (!await recovery.requestGap('replay_scope_missing')) return
       } else if (!input.canDeliverUser || await input.canDeliverUser(connection, scopes)) {
-        connection.response.write(formatUserSseEvent(event))
+        recovery.write(event)
       } else if (connection.authorityInterrupted) {
-        connection.pending = []
-        connection.hydrating = false
+        recovery.stop()
         return
       }
       connection.lastEventId = event.id
@@ -201,11 +239,11 @@ export const createConnectionHydration = (input: {
       // `id > watermark`, so a later reconnect will not return them either.
       // The frame carries no `id:` — it is not an event and must not move that
       // watermark — and the client answers it by re-reading over REST.
-      if (!await signalGap('replay_truncated')) return
+      if (!await recovery.requestGap('replay_truncated')) return
     }
 
     await finishUserHydration(connection, (scopes) =>
-      input.canDeliverUser?.(connection, scopes) ?? Promise.resolve(true), () => signalGap('replay_scope_missing'))
+      input.canDeliverUser?.(connection, scopes) ?? Promise.resolve(true), recovery)
   }
 
   /**
@@ -254,8 +292,11 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
-        await finishUserHydration(connection, (scopes) =>
-          input.canDeliverUser?.(connection, scopes) ?? Promise.resolve(true))
+        const recovery = userRecoveries.get(connection) ?? createUserRecovery(connection)
+        if (await recovery.requestGap('replay_unavailable')) {
+          await finishUserHydration(connection, (scopes) =>
+            input.canDeliverUser?.(connection, scopes) ?? Promise.resolve(true), recovery)
+        }
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },
           'realtime backlog re-read after LISTEN recovery failed for a connection',

@@ -66,7 +66,8 @@ export const formatLiveUserSseEvent = (message: WsEventMessage) =>
  */
 export const REALTIME_GAP_EVENT = 'realtime.gap'
 
-export const formatRealtimeGapEvent = (reason: 'replay_truncated' | 'replay_scope_missing' = 'replay_truncated') =>
+export type RealtimeGapReason = 'replay_truncated' | 'replay_scope_missing' | 'replay_unavailable'
+export const formatRealtimeGapEvent = (reason: RealtimeGapReason = 'replay_truncated') =>
   `event: ${REALTIME_GAP_EVENT}\ndata: ${JSON.stringify({ reason })}\n\n`
 
 // The last frame a draining replica writes to an SSE stream. `retry:` resets

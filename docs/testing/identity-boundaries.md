@@ -38,6 +38,12 @@ existing `realtime.gap` frame per hydration asks the client to bootstrap over
 REST, with no replay id or historical payload. Backlog and pending/live batches
 share that signal. Denial or outage closes the transport and retains recovery
 position. Unrelated explicitly scoped rows may advance normally.
+The gap is emitted after backlog and late pending rows drain, at the atomic
+boundary that reopens live delivery. Typed frames after a missing-scope row are
+held until that bootstrap can be authorized; a final outage preserves the
+earlier cursor. LISTEN read-failure recovery uses the same pending admission
+and accurate `replay_unavailable` gap reason, without forwarding unclassified
+payloads. Client semantics continue to depend only on `realtime.gap`.
 Voice reply polling forwards the selected team and original
 UOA assertion into both ordinary message-read lanes.
 
