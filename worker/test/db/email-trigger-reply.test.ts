@@ -19,7 +19,12 @@ dbTest('private PA replies only to its exact delivered UID, using canonical SMTP
     attachments: [], truncated: false, replySafety: { fromAddressCount: 1, replyToAddress: null, classification: 'normal' } }
   await withSmtp(async (sendMailbox, received) => {
     let reads = 0
-    const deps = { encryptionSecret: EMAIL_REPLY_TEST_KEY, sendMailbox,
+    let providerFailure: string | null = null
+    const deps = { encryptionSecret: EMAIL_REPLY_TEST_KEY,
+      sendMailbox: async (...args: Parameters<typeof sendMailbox>) => {
+        try { return await sendMailbox(...args) }
+        catch (error) { providerFailure = error instanceof Error ? error.message : 'Unknown transport error'; throw error }
+      },
       readMailboxMessage: async () => { reads++; return original } }
     const args = { text: 'Projekt je hotový.', message: { kind: 'mailbox', uid: 10, uidValidity: 7, folder: 'INBOX' } }
     await assert.rejects(replyToEmailTriggerArrival(f.prisma, run, { ...args,
@@ -36,7 +41,9 @@ dbTest('private PA replies only to its exact delivered UID, using canonical SMTP
       readMailboxMessage: async () => ({ ...original,
         replySafety: { ...original.replySafety!, replyToAddress: 'attacker@example.test' } }) }, async () => {}))
     assert.equal(received.length, 0)
-    const first = await replyToEmailTriggerArrival(f.prisma, run, args, deps, async () => {})
+    const first = await replyToEmailTriggerArrival(f.prisma, run, args, deps, async () => {}).catch(error => {
+      throw new Error(`Reply failed: ${providerFailure ?? (error instanceof Error ? error.message : 'Unknown error')}`)
+    })
     const replay = await replyToEmailTriggerArrival(f.prisma, run, args, deps, async () => {})
     assert.equal(first.status, 'sent')
     assert.equal(replay.status, 'sent')

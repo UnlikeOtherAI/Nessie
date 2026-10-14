@@ -13,6 +13,7 @@ export const emailReplyConsentFlow = async (browser, { name, options }) => {
       '60000000-0000-4000-8000-000000000011')
     await section.getByRole('button', { name: 'Review reply permission', exact: true }).click()
     await section.getByText('Awaiting your review', { exact: true }).waitFor()
+    assert.equal(await section.getByText('Ends', { exact: true }).count(), 0, 'pending is never presented as indefinite')
     await section.getByText('business@example.test', { exact: true }).waitFor()
     await section.getByText('hello@deepwater.test', { exact: true }).waitFor()
     await section.getByText('Saved instructions', { exact: true }).click()
@@ -23,6 +24,9 @@ export const emailReplyConsentFlow = async (browser, { name, options }) => {
     await section.getByRole('combobox', { name: 'Allow for' }).selectOption('10m')
     await section.getByRole('button', { name: 'Allow automatic replies', exact: true }).click()
     await section.getByText('Allowed', { exact: true }).waitFor()
+    await section.getByText('Ends', { exact: true }).waitFor()
+    assert.equal(await section.getByText('Until I stop it', { exact: true }).count(), 0,
+      'the selected ten-minute permission has an actual expiry')
     await page.screenshot({ path: resolve(SHOTS, `email-reply-allowed-${options.viewport.width}.png`) })
     await section.getByRole('button', { name: 'Stop automatic replies', exact: true }).click()
     await section.getByText('Stopped', { exact: true }).waitFor()
