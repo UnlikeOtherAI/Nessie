@@ -1,5 +1,5 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
-import { mcpInstanceReachWhere } from '@nessie/db'
+import { isSelectedTeam, mcpInstanceReachWhere } from '@nessie/db'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
 import { type PrismaClient } from '@prisma/client'
@@ -165,7 +165,8 @@ export type McpUserAccess = {
   selectedTeamId?: string | null
 }
 
-export const mcpRoleFromRoles = (roles: readonly string[]): McpUserAccess['role'] => {
+export const mcpRoleFromRoles = (roles: readonly string[] | undefined): McpUserAccess['role'] => {
+  if (!roles) return null
   if (roles.includes('owner')) return 'owner'
   if (roles.includes('admin')) return 'admin'
   if (roles.includes('member')) return 'member'
@@ -202,7 +203,7 @@ export const resolveMcpUserAccess = async (
   ])
   const role = liveRole !== undefined ? liveRole
     : membership && !membership.deactivatedAt ? membership.role : null
-  if (isAdminRole(role) && selectedTeamId) {
+  if (isAdminRole(role) && isSelectedTeam(selectedTeamId)) {
     const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([
       prisma.team.findMany({
         where: { id: selectedTeamId, project: { organizationId } }, select: { id: true },

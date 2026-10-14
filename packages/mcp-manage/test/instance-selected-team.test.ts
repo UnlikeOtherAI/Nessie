@@ -8,6 +8,7 @@ test('known-role admission agrees with admin gates regardless of role order and 
   assert.equal(mcpRoleFromRoles(['owner', 'member']), 'owner')
   assert.equal(mcpRoleFromRoles(['member', 'admin']), 'admin')
   assert.equal(mcpRoleFromRoles([]), null)
+  assert.equal(mcpRoleFromRoles(undefined), null)
   assert.equal(mcpRoleFromRoles(['unrecognized-role']), null)
 })
 
