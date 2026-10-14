@@ -24,8 +24,9 @@ export const emailTriggerReplyConsent = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, triggerId: string,
   command?: ConsentCommand, deps?: ResolveLiveEntitlementsDeps,
 ) => {
-  if (command?.kind === 'approve' && (actor.actor.actorType !== 'user'
-    || actor.actionContext.agentCredentialId || actor.actionContext.agentId)) throw new EmailTriggerReplyError()
+  const canApprove = actor.actor.actorType === 'user'
+    && !actor.actionContext.agentCredentialId && !actor.actionContext.agentId
+  if (command?.kind === 'approve' && !canApprove) throw new EmailTriggerReplyError()
   const owner = await requireEmailReplyOwner(prisma, actor, deps)
   const where = { organizationId: owner.organizationId, teamId: owner.teamId, ownerUserId: owner.userId, triggerId }
   if (!command) {
@@ -120,5 +121,5 @@ export const emailTriggerReplyConsent = async (
         : !names || emailReplyScopeHash(names.scope) !== row.scopeHash ? 'unavailable'
           : row.approvedAt ? 'active' : 'pending' })
   }
-  return EmailTriggerReplyConsentViewSchema.parse({ requests, canApprove: true })
+  return EmailTriggerReplyConsentViewSchema.parse({ requests, canApprove })
 }
