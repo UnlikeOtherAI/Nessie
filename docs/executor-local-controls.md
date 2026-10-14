@@ -25,6 +25,12 @@ credential clearance. Windows service-owned connections refuse until their
 separate authenticated custody adapter is available. Native controls alone do
 not activate Windows or macOS without managed launch inventory and barriers.
 
+Removing a team refuses while its ChatGPT sign-in or protected cleanup remains
+active. Disconnect it through that same team's ChatGPT dialog first. The CLI
+holds the shared personal-start fence through pairing sign-off and deletion and
+rechecks pairing after a waiting sign-in acquires the fence, so removal cannot
+strand a credential actor by deleting its machine authority mid-cleanup.
+
 Both standalone apps package `packages/executor-console`. Windows hosts it in
 the tray's local Tauri webview; macOS hosts the identical document in WKWebView.
 Only the bundled local page gets the native configuration bridge. The Mac

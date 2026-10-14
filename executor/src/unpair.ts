@@ -6,12 +6,14 @@ import { executorApi } from './api-client.js'
 import { acquireExecutorDaemonLease } from './daemon-lease.js'
 import { pairingSignature } from './pairing-code.js'
 import { loadExecutorState } from './state-store.js'
+import { acquireChatgptPairingRetirement } from './chatgpt-pairing-retirement.js'
 
 export type UnpairResult = { status: 'removed'; signedOff: boolean }
 
 const unpairDependencies = {
   acquireExecutorDaemonLease,
   loadExecutorState,
+  acquireChatgptPairingRetirement,
   signOff: (origin: string, body: unknown) => executorApi.pairing(origin, 'sign-off', body),
   remove: (directory: string) => rm(directory, { recursive: true, force: true }),
   report: (message: string) => { process.stderr.write(message) },
@@ -29,7 +31,7 @@ const unpairDependencies = {
  * the home directory or a filesystem root, whatever `--state-dir` says.
  */
 export const createUnpair = (overrides: Partial<typeof unpairDependencies> = {}) => {
-  const { acquireExecutorDaemonLease, loadExecutorState, signOff, remove, report } = {
+  const { acquireExecutorDaemonLease, loadExecutorState, acquireChatgptPairingRetirement, signOff, remove, report } = {
     ...unpairDependencies, ...overrides,
   }
   return async (stateDir: string): Promise<UnpairResult> => {
@@ -44,8 +46,10 @@ export const createUnpair = (overrides: Partial<typeof unpairDependencies> = {})
       throw error
     })
     let signedOff = false
+    let personal: Awaited<ReturnType<typeof acquireChatgptPairingRetirement>> | undefined
     try {
       const state = await loadExecutorState(directory)
+      personal = await acquireChatgptPairingRetirement(new URL(state.apiBaseUrl).origin, state.executorId)
       const payload = { executorId: state.executorId, timestamp: new Date().toISOString() }
       try {
         await signOff(state.apiBaseUrl, {
@@ -58,7 +62,9 @@ export const createUnpair = (overrides: Partial<typeof unpairDependencies> = {})
       }
       // Removed while the lease is held, so no daemon can start in between.
       await remove(directory)
-    } finally { await lease.release() }
+    } finally {
+      try { await personal?.release() } finally { await lease.release() }
+    }
     return { status: 'removed', signedOff }
   }
 }

@@ -164,6 +164,9 @@ export const runPersonalChatgptCli = async (args: string[]): Promise<boolean> =>
         // One console/start handoff across pairings. Reload selected scope
         // while held so concurrent CLI/desktop starts cannot create two logins.
         starting = await acquireOwnerStateLock(store.directory, 'profile-start.lock')
+        // A concurrent removal may have completed while this controller waited.
+        // Never create even public login state from a retired pairing.
+        await matchingChatgptPairing(stateDirectory, operation.intent)
       }
       const scoped = await store.scoped(operation.intent)
       if (operation.intent.profileId && scoped.length !== 1) {
