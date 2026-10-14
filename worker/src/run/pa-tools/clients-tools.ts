@@ -12,6 +12,7 @@ import {
   CommsMailboxReplyError,
   CommsMetaReplyError,
   commsAgentRoleAuthorized,
+  hasOpenCommsQuestion,
   commsReplyLimit,
   findAgentChannelRole,
   handOverCommsConversation,
@@ -214,6 +215,10 @@ export const runClientsReplyTool = async (
     where: { clientRequestId: idempotencyKey }, select: { id: true },
   })
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
+  const questionTarget = { conversationId: token.c, agentId: context.agentId, endpointId: target.channel.endpointId }
+  if (!replayed && await hasOpenCommsQuestion(context.prisma, questionTarget)) {
+    throw new Error('Wait for the colleague to explicitly share the answer on the customer question card.')
+  }
   if (args.attachmentIds?.length && target.channel.provider !== 'email') {
     throw new Error('File attachments through this tool require an email channel.')
   }
@@ -230,7 +235,8 @@ export const runClientsReplyTool = async (
       expectedSendFenceRevision: token.f,
       inReplyToMessageId: token.m,
       author: { kind: 'agent' as const, agentId: context.agentId },
-      authorize: () => roleStillAuthorized(context, target.channel),
+      authorize: async () => await roleStillAuthorized(context, target.channel)
+        && !await hasOpenCommsQuestion(context.prisma, questionTarget),
       authorizeDraftSend: () => hasDispatchedClientsDraftApproval(context, input),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {

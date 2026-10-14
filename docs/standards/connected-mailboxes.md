@@ -925,3 +925,58 @@ and create their canonical triggers. Do not infer that author from the mailbox
 creator or manufacture a grant/trigger backfill. Previously recorded arrivals
 are not replayed as new mail; verification uses a fresh arrival, or a person
 explicitly asks the agent to inspect an already received message in chat.
+
+## Customer questions in a project channel
+
+**Clients → Channels → the email account → Agents → Ask colleagues in** owns
+the question target. Off is the default. A current account manager can select
+one standard project channel in the selected team which they can read and the
+named responder already belongs to. The adjacent link opens that same channel;
+the existing Email Trigger's Clients source doorway leads to this account setup.
+The live PA or Agent Designer uses the same `email_account_clients_access`
+writer: read its named agent's `questionChannels`, then set `questionChannelId`
+to an eligible ID (or null to disable). Omission preserves the target; legacy
+`allowed` remains helper-only and cannot be combined with a target. Roles,
+incoming readers and the existing primary responder are never changed silently.
+
+Ensure the responder has `clients_ask` enabled. This ordinary shared builtin is enabled by default unless its agent policy denies it. Readback reports the current per-agent default/enable/disable verdict; an explicit denial links to the agent’s existing Access → Tools control. It is available only inside the
+existing Clients tool family. An exact `clients.reply` customer wake can use its
+current `clients_read` receipt to ask the configured channel. No generic channel
+or card tool is granted. The server-authored card names the receiving mailbox,
+customer, question and original message, with one answer field and **Share
+answer**. This explicit human action releases only the submitted words for that
+customer. Ordinary replies, incidental channel chatter and model-authored cards
+never release content. Static card labels follow the viewer's language; customer
+and colleague words stay unchanged.
+
+Answer release is deliberately human-only: the existing viewer-scoped AgentCard
+response route requires a signed-in human, permitted browser origin and fresh
+team authority. No general card-response, disclosure or approval MCP verb is
+introduced. Assistants can configure the manager-owned target and ask the bounded
+question; they cannot manufacture a colleague's intentional release.
+
+The durable binding includes the endpoint, stream, exact recipient and inbound
+message, current conversation/send fence and role configuration revision.
+Grantor, monitor and answerer UOA reads are prepared before locks and revalidated
+with the same receipts under the canonical Clients locks. Current team access,
+manager grant, role, channel availability and agent binding must still stand.
+Unavailability is retryable and grants nothing. Newer customer input or another
+receipt-changing decision invalidates the old question; old cards remain as
+history and a current customer wake may ask a fresh question.
+
+Sharing atomically claims the card, writes an internal Clients note and queues
+the existing `comms.agent.wake`. Its fresh customer-purpose run reads the note
+with a new `clients_read` receipt and answers through `clients_reply`. It does
+not resume the original document/tool checkpoint or import project history.
+Original protected provenance stays on that run and the question card's
+destination-relative basis; only the intentionally submitted answer is released.
+Any arbitrary private/project source read by the answering run still requires
+disclosure approval. A matching open question blocks premature replies; its post
+and answer advance the normal send fence. Thread serialization retains a quick
+answer behind the original turn, and the existing durable send claims, role,
+customer-purpose boundary, reply limits and SMTP receipts remain authoritative.
+Sharing confirms **answer shared / agent resuming**, never email delivery.
+
+This adds no trigger engine: Clients-owned Inbox intake remains the customer
+wake. A generic selected Inbox reader still suppresses that Clients wake. See
+[focused verification](../testing/clients-questions.md).

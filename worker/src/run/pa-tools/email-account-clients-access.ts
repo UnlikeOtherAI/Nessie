@@ -14,7 +14,7 @@ export const runEmailAccountClientsAccessTool = async (
   const member = await resolveLiveActingMember(context)
   const accountId = String(args.accountId)
   const legacyHelper = args.allowed !== undefined
-  const changing = legacyHelper || args.mode !== undefined
+  const changing = legacyHelper || args.mode !== undefined || args.questionChannelId !== undefined
   if (!isAdminRole(member.role)) throw new Error('Only an account manager can configure Clients agent roles.')
   const mailbox = await context.prisma.mailboxConnection.findFirst({ where: {
     id: accountId, organizationId: member.organizationId, teamId: member.teamId, ownerUserId: null,
@@ -49,9 +49,12 @@ export const runEmailAccountClientsAccessTool = async (
     if (!current && !candidates.agents.some((agent) => agent.agentId === agentId)) {
       throw new Error('Choose an eligible shared agent from this Clients channel’s candidates.')
     }
-    const mode = legacyHelper ? args.allowed ? 'on_request' : null : CommsAgentModeSchema.nullable().parse(args.mode)
+    const mode = legacyHelper ? args.allowed ? 'on_request' : null
+      : args.mode !== undefined ? CommsAgentModeSchema.nullable().parse(args.mode) : current?.mode
+    if (mode === undefined) throw new Error('Add this agent to Clients before configuring its question channel.')
     await setCommsEndpointAgentAccess(context.prisma, { organizationId: member.organizationId,
       endpointId: endpoint.id, agentId, actorUserId: member.userId, mode,
+      ...(args.questionChannelId !== undefined ? { questionChannelId: args.questionChannelId as string | null } : {}),
       authorize: async (tx, locked) => {
         if (locked.teamId !== member.teamId) return false
         const role = await findAgentChannelRole(tx, { endpointId: endpoint.id, agentId })
@@ -61,7 +64,8 @@ export const runEmailAccountClientsAccessTool = async (
     })
   }
   const [access, candidates] = await Promise.all([
-    listCommsEndpointAgents(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id }),
+    listCommsEndpointAgents(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id,
+      viewerUserId: member.userId }),
     listCommsEndpointAgentCandidates(context.prisma, { organizationId: member.organizationId, endpointId: endpoint.id,
       teamId: member.teamId, viewerUserId: member.userId }),
   ])
@@ -79,6 +83,10 @@ export const runEmailAccountClientsAccessTool = async (
     outputPreview: JSON.stringify({ enrolled: true, accountId, endpointId: endpoint.id, status: endpoint.status,
       settingsUrl: `/comms/accounts/${endpoint.id}`, agents: access.agents, candidates: candidates.agents,
       requiredTools: ['clients_list', 'clients_read', 'clients_reply'], replyTool: 'clients_reply',
+      questionTool: 'clients_ask', questionToolRequiresConfiguredBoundChannel: true,
+      questionToolDefaultEnabled: true,
+      ...(selectedAgent ? { questionToolPolicy: selectedAgent.questionToolPolicy,
+        questionToolSettingsUrl: `/admin/agents/${selectedAgent.agentId}?tab=access` } : {}),
       helperRepliesRequireHumanApproval: true, automaticRepliesRequireCustomerWake: true, incomingMailActions,
       automaticRepliesSubjectToDisclosureChecks: true, automaticRepliesSubjectToReplyLimits: true,
       allowedModes: ['on_request', 'draft', 'auto'],

@@ -539,7 +539,14 @@
     "accessUnavailable": "Na tento kanál nelze přidat agenty.",
     "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openActivity": "Otevřít aktivitu agentů",
-    "anAgent": "Agent"
+    "anAgent": "Agent",
+    "questionChannelFor": "Zeptat se kolegů v · {{agent}}",
+    "questionOff": "Neptat se v projektovém kanálu",
+    "questionHelp": "Kolegové mohou sdílet odpověď pro uvedeného zákazníka. Agent pak pokračuje v odpovědi.",
+    "questionOpen": "Otevřít kanál pro dotazy",
+    "questionUnavailable": "Uložený kanál pro dotazy už není dostupný.",
+    "questionToolDisabled": "Dotazy kolegům jsou pro tohoto agenta vypnuté. Zapněte nástroj pro dotazy v",
+    "questionTools": "Nástrojích agenta"
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",

@@ -163,7 +163,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
       slug: AGENT_DESIGNER_SLUG, userId: user.id }) }
   const designerContext = { ...context, agentId: designer.id, agentKind: 'shared' as const }
   const enabled = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
-  const roles = (agentId: string, mode: 'on_request' | 'draft' | 'auto' | null, caller = context) => {
+  const roles = (agentId: string, mode: 'on_request' | 'draft' | 'auto' | null, caller = context,
+    questionChannelId?: string | null) => {
     const requester = resolveDelegatedRequesterUserId({ interactive: true,
       actorType: caller.actorContext.actor.actorType, actorId: caller.actorContext.actor.actorId,
       effectiveUserId: caller.actorContext.actionContext.effectiveUserId })
@@ -179,12 +180,29 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
     assert.equal(authorizeToolCall('email_account_clients_access', enabled, BUILTIN_TOOL_DEFINITIONS,
       null, null, caller.agentKind, { ...options, liveRequester: false }).allowed, false,
     'an unattended PA or Designer cannot use the same role setter')
-    const input = parseEmailAccountToolArgs('email_account_clients_access', { accountId: mailbox.id, agentId, mode })
+    const input = parseEmailAccountToolArgs('email_account_clients_access', { accountId: mailbox.id, agentId, mode,
+      ...(questionChannelId !== undefined ? { questionChannelId } : {}) })
     return dispatchMailTool('email_account_clients_access', input, caller, 'Clients role')
   }
   const draft = await roles(agent.id, 'draft')
   assert.equal(draft?.success, true, draft?.output)
   assert.equal(JSON.parse(draft!.output).selectedAgent.mode, 'draft')
+  const questionProject = await prisma.project.create({ data: { organizationId: org.id,
+    teamId: team.id, name: 'Customer questions' } })
+  const questionChannel = await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id,
+    projectId: questionProject.id, label: 'Questions', agentBindings: { create: { agentId: agent.id } } } })
+  const targeted = await roles(agent.id, 'draft', context, questionChannel.id)
+  assert.equal(targeted?.success, true, targeted?.output)
+  assert.equal(JSON.parse(targeted!.output).selectedAgent.questionChannelId, questionChannel.id)
+  assert.equal(JSON.parse(targeted!.output).selectedAgent.questionChannels[0].id, questionChannel.id)
+  assert.equal(JSON.parse(targeted!.output).questionToolPolicy, 'default')
+  assert.equal(JSON.parse(targeted!.output).questionToolDefaultEnabled, true)
+  await prisma.agent.update({ where: { id: agent.id }, data: { toolPolicy: { mailbox_read: true, clients_ask: false } } })
+  const disabledQuestion = await roles(agent.id, 'draft', context, questionChannel.id)
+  assert.equal(JSON.parse(disabledQuestion!.output).questionToolPolicy, 'disabled')
+  assert.equal(JSON.parse(disabledQuestion!.output).questionToolSettingsUrl, `/admin/agents/${agent.id}?tab=access`)
+  assert.equal((await roles(agent.id, 'draft', context, randomUUID()))?.success, false,
+    'a target must be a current same-team project channel to which the named agent belongs')
   assert.equal((await dispatchMailTool('email_account_clients_access', { ...helperRef, allowed: false },
     context, 'legacy helper removal'))?.success, false, 'legacy helper removal cannot remove a responder')
   const otherResponder = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
@@ -198,6 +216,10 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   const automatic = await roles(otherResponder.id, 'auto', designerContext)
   assert.equal(automatic?.success, true, automatic?.output)
   assert.equal(JSON.parse(automatic!.output).selectedAgent.mode, 'auto')
+  await prisma.agentBinding.create({ data: { channelId: questionChannel.id, agentId: otherResponder.id } })
+  const designerTarget = await roles(otherResponder.id, 'auto', designerContext, questionChannel.id)
+  assert.equal(designerTarget?.success, true, designerTarget?.output)
+  assert.equal(JSON.parse(designerTarget!.output).selectedAgent.questionChannelId, questionChannel.id)
   assert.equal(JSON.parse(automatic!.output).automaticRepliesRequireCustomerWake, true)
   assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToDisclosureChecks, true)
   assert.equal(JSON.parse(automatic!.output).automaticRepliesSubjectToReplyLimits, true)

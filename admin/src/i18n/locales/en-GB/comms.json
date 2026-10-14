@@ -531,7 +531,14 @@
     "accessUnavailable": "Agents can't be added to this channel.",
     "changeError": "That change couldn't be saved. Try again.",
     "openActivity": "Open agent activity",
-    "anAgent": "The agent"
+    "anAgent": "The agent",
+    "questionChannelFor": "Ask colleagues in · {{agent}}",
+    "questionOff": "Do not ask a project channel",
+    "questionHelp": "Colleagues can share an answer for the named customer. The agent then resumes the reply.",
+    "questionOpen": "Open question channel",
+    "questionUnavailable": "The saved question channel is no longer available.",
+    "questionToolDisabled": "Asking colleagues is disabled for this agent. Enable its question tool in",
+    "questionTools": "Agent tools"
   },
   "agentLine": {
     "on": "Auto replies on · {{agent}}",

@@ -72,7 +72,7 @@ export const registerAgentCardRoutes = (
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
       return reply;
     }
-    if (card.mailCompose && body.actionKey === 'send') {
+    if (card.mailCompose && body.actionKey === 'send' || card.clientsQuestionCard) {
       if (!deps.requireUserActor(actorContext, reply)
         || !requireMailMutationRequest(request, reply, deps)) return reply;
     }
