@@ -34,7 +34,16 @@ export const createInstalledAutomationJourney = (server: InstalledChatgptServer,
       return { triggerId: trigger.id, threadId }
     }
     if (input.operation === 'automation-result') {
-      const triggerId = roots.get(input.runId)
+      let triggerId = roots.get(input.runId)
+      if (!triggerId && server.resumed) {
+        const original = await server.prisma.run.findFirst({ where: { id: input.runId,
+          trigger: { name: 'Private fixture schedule',
+            agent: { ownerUserId: server.publicScope.ownerUserId, visibility: 'private', systemManaged: false } },
+          thread: { channel: { organizationId: server.publicScope.organizationId, teamId: server.publicScope.teamId } },
+        }, select: { triggerId: true } })
+        triggerId = original?.triggerId ?? undefined
+        if (triggerId) roots.set(input.runId, triggerId)
+      }
       if (!triggerId) throw new Error('Run is outside this installed fixture')
       return waitForInstalledFixture(async () => {
         const run = await server.prisma.run.findFirstOrThrow({ where: { id: input.runId, triggerId,
@@ -59,6 +68,14 @@ export const createInstalledAutomationJourney = (server: InstalledChatgptServer,
           authorizationRevision: pin.personalAuthority.origin.authorizationRevision,
           backgroundConsentRevision: pin.personalAuthority.origin.backgroundConsentRevision, deploymentCalls: 0 }
       }, input.timeoutMs)
+    }
+    if (!triggers.has(input.triggerId) && server.resumed) {
+      const original = await server.prisma.agentTrigger.findFirst({ where: { id: input.triggerId,
+        name: 'Private fixture schedule',
+        agent: { ownerUserId: server.publicScope.ownerUserId, visibility: 'private', systemManaged: false },
+        targetChannel: { organizationId: server.publicScope.organizationId, teamId: server.publicScope.teamId },
+      }, select: { id: true } })
+      if (original) triggers.add(original.id)
     }
     if (!triggers.has(input.triggerId)) throw new Error('Automation is outside this installed fixture')
     const url = `/api/triggers/${input.triggerId}`

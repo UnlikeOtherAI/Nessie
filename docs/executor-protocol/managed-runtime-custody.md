@@ -125,3 +125,7 @@ process handle, session-zero service/SYSTEM token, executable identity and
 pinned publisher, then rechecks the connected server generation. A lookalike
 user-owned pipe cannot receive the request. It returns public authority only;
 credential activation still requires the remaining machine custody barrier.
+
+Both service attestation responses reread the exact paired executor, origin,
+connection epoch and machine key before returning public authority. A concurrent
+unpair or replacement cannot publish an authority from the superseded pairing.

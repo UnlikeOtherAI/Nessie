@@ -148,7 +148,16 @@ export const createInstalledJourneyOperations = (server: InstalledChatgptServer)
         hostId: selected.hostId }
     }
     if (input.operation === 'send') {
-      const threadId = agents.get(input.agentId)
+      let threadId = agents.get(input.agentId)
+      if (!threadId && server.resumed) {
+        const original = await prisma.thread.findFirst({ where: {
+          channel: { organizationId: scope.organizationId, teamId: scope.teamId,
+            agentBindings: { some: { agentId: input.agentId, agent: { ownerUserId: scope.ownerUserId,
+              visibility: 'private', systemManaged: false } } } },
+        }, orderBy: { createdAt: 'asc' }, select: { id: true } })
+        threadId = original?.id
+        if (threadId) agents.set(input.agentId, threadId)
+      }
       if (!threadId) throw new Error('Agent is outside this fixture namespace')
       if (!streams.has(threadId)) streams.set(threadId, await collectInstalledThreadStream(server, threadId))
       const result = z.object({ message: z.object({ id }) }).parse(await server.ownerRequest({ method: 'POST',

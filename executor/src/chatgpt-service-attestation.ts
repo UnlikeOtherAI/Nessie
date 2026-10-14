@@ -43,6 +43,12 @@ export const runChatgptServiceAttestation = async (args: string[]): Promise<bool
   if (!state.connectionEpoch) throw new Error('chatgpt_service_pairing_unavailable')
   const base = { executorId: state.executorId, connectionEpoch: state.connectionEpoch,
     observedAt: new Date().toISOString(), nonce: randomOAuthValue() }
+  const assertPairingCurrent = async () => {
+    const current = await loadExecutorState(args[3]!)
+    if (current.executorId !== state.executorId || current.apiBaseUrl !== state.apiBaseUrl
+      || current.connectionEpoch !== state.connectionEpoch || current.machinePublicKey !== state.machinePublicKey
+      || current.machinePrivateKey !== state.machinePrivateKey) throw new Error('chatgpt_service_pairing_fenced')
+  }
   if (operation.operation === 'prepare') {
     const keyBytes = Buffer.from(operation.publicKey, 'base64url')
     const publicKey = createPublicKey({ format: 'der', type: 'spki', key: keyBytes })
@@ -64,6 +70,7 @@ export const runChatgptServiceAttestation = async (args: string[]): Promise<bool
       || digest !== createHash('sha256').update(canonicalExecutorJson(authority)).digest('hex')) {
       throw new Error('chatgpt_service_challenge_fenced')
     }
+    await assertPairingCurrent()
     process.stdout.write(`${JSON.stringify(challenge)}\n`)
   } else {
     const request = { ...base, challengeId: operation.challengeId, digest: operation.digest,
@@ -76,6 +83,7 @@ export const runChatgptServiceAttestation = async (args: string[]): Promise<bool
       || Date.parse(delegated.expiresAt) <= Date.now() || Date.parse(delegated.expiresAt) > Date.now() + 15 * 60_000) {
       throw new Error('chatgpt_service_delegation_fenced')
     }
+    await assertPairingCurrent()
     process.stdout.write(`${JSON.stringify(delegated)}\n`)
   }
   return true

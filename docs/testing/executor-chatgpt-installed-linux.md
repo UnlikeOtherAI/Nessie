@@ -206,3 +206,12 @@ provider usage remained unknown. Normal controller close drained its native
 children and stopped API/worker; the original DB, receipt metadata and public
 operation traces remain intact. This completes the installed Linux mock milestone,
 not real OpenAI login, Windows/macOS activation, background use or the full plan.
+# Long installed journeys
+
+The owner session rotates through the real refresh-cookie endpoint before its
+access token expires. A failed endpoint reports only its HTTP status and bounded
+domain code, never the response message or private inputs. Explicit resume reads
+the original scoped private agent, schedule and run records without reseeding or
+editing them. Closing the companion drains native children and closes its input
+reader; database and original accounting evidence remain intact.
+
