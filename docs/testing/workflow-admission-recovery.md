@@ -4,7 +4,9 @@ Use an exclusive migrated database, `TZ=UTC`, and the deterministic hosted test
 encryption ring documented in the testing standard. Run:
 
 ```sh
-pnpm exec turbo run test:workflow-recovery --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/team-admin --filter=@nessie/knowledge --concurrency=1
+pnpm exec turbo run test:workflow-recovery \
+  --filter=@nessie/api --filter=@nessie/worker \
+  --filter=@nessie/team-admin --filter=@nessie/knowledge --concurrency=1
 ```
 
 The API leg follows the worker leg on the same database. Both task definitions
@@ -24,7 +26,8 @@ a lost approval-delivery lease, exact publication versus a real concurrent draft
 writer, same-version publication replay, document/spreadsheet version writers,
 and waiting for active maintenance during shutdown. It also checks that an older
 missing-proof queued run cannot block a later eligible run, that claim failures
-are isolated per approval intent, and that recovery cannot stop the expiry timer.
+are isolated per approval intent, and that recovery cannot stop the expiry
+timer.
 
 ## Human flows and intended behavior
 
@@ -52,10 +55,13 @@ same-version publication make replay safe. Draft saves and publication share a
 page row lock; a concurrent edit may wait for publication, and an already newer
 draft causes a publication conflict rather than publishing unapproved content.
 
-Missing historical workflow proof receives an explicit retry deadline. Never-tried ready work is ordered before known proof gaps, even at a retry
+Missing historical workflow proof receives an explicit retry deadline.
+Never-tried ready work is ordered before known proof gaps, even at a retry
 deadline, so a legacy backlog beyond one scan batch continues making progress.
-A newly authorized proof must clear its retry deadline to rejoin ready FIFO work.
-Eligible ready work retains FIFO order; postponed proof gaps do not block it. Approval
+A newly authorized proof must clear its retry deadline to rejoin ready FIFO
+work.
+Eligible ready work retains FIFO order; postponed proof gaps do not block it.
+Approval
 expiry and publication cleanup have an independent timer and cluster lock from
 workflow/effect recovery, and an individual effect claim/read failure does not
 stop the rest of its batch.
@@ -75,7 +81,8 @@ service runs can be reconstructed from their structural service identity.
 Malformed release jobs are repaired and reannounced without deleting work;
 valid dead jobs retain their failure semantics. Maintenance releases withheld
 runs after an interrupted terminal transition and retries old identity-mismatch
-failures only when they have no materialized steps, so it cannot replay completed
+failures only when they have no materialized steps, so it cannot replay
+completed
 workflow effects. This new admission rechecks the original actor against live
 UOA team membership and roles, or current local membership, and captures those
 current roles without substituting an operator or stored identity.
@@ -104,16 +111,28 @@ or a service identity.
 The master checklist is owned by the orchestrator. These issue entries remain
 unchecked here until integration and verification are recorded there.
 
-- [ ] N-12: canonical selected-team predicates applied to workflow mutations and installation channel writes.
-- [ ] N-13: scheduled workflow listing uses the canonical installation team predicate.
-- [ ] N-14: decisions durably schedule retryable effects; historical missing DeepCRM presser proof remains a blocker.
-- [ ] N-15: provider exact-version contract and writer/publication row lock close the approval race.
-- [ ] N-16: queued releases and malformed-job recovery use captured starter context; legacy absent human proof remains a blocker.
-- [ ] N-17: retries and operator continuations preserve execution identity separately from operator attribution.
-- [ ] N-18: admitted pending work reserves concurrency capacity under the installation lock.
+- [ ] N-12: canonical selected-team predicates applied to workflow mutations and
+  installation channel writes.
+- [ ] N-13: scheduled workflow listing uses the canonical installation team
+  predicate.
+- [ ] N-14: decisions durably schedule retryable effects; historical missing
+  DeepCRM presser proof remains a blocker.
+- [ ] N-15: provider exact-version contract and writer/publication row lock
+  close the approval race.
+- [ ] N-16: queued releases and malformed-job recovery use captured starter
+  context; legacy absent human proof remains a blocker.
+- [ ] N-17: retries and operator continuations preserve execution identity
+  separately from operator attribution.
+- [ ] N-18: admitted pending work reserves concurrency capacity under the
+  installation lock.
 - [ ] N-19: manual workflow trigger dispatch uses the shared overlap admission.
-- [ ] N-39: broad oversized-file lint exemptions remain maintenance debt; owned workflow route files have no such exemption. Approval delivery was separated coherently as part of this fix, rather than mechanically moving unrelated routes.
-- [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited active-sweep barrier.
+- [ ] N-39: broad oversized-file lint exemptions remain maintenance debt; owned
+  workflow route files have no such exemption. Approval delivery was separated
+  coherently as part of this fix, rather than mechanically moving unrelated
+  routes.
+- [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited
+  active-sweep barrier.
+
 Queue starvation belongs to N-16, approval failure isolation to N-14, and the
 maintenance shutdown barrier to N-41. N-42 concerns app-connection recovery
 and is tracked separately by its owner.
@@ -122,10 +141,27 @@ and is tracked separately by its owner.
 
 Validation runs on Windows Maxis with bounded sequential compilers and focused
 tests. PostgreSQL runs in the existing Fedora `liveness-pg` service, in the
-exclusive `nessie_audit_workflow_20261014` database through a private loopback SSH
-tunnel. No existing database or role was reset. Schema generation, fresh forward
-migrations and the worker/dependency build have passed. The corrected publication
-gate has passed all 11 cases, team-admin all 8, and worker all 19 with no skips.
-The API database gate and final changed-source verification are still pending.
-The API gate also covers [document creation and move recovery](knowledge-creation-recovery.md).
-No UI or native code changed; browser and native validation were not run.
+exclusive `nessie_audit_workflow_20261014` database through a private loopback
+SSH
+tunnel. No existing database or role was reset. At `b7b1b1a9d`, Prisma
+generation
+and all 606 migrations passed; API/worker dependency compilation passed 36/36
+(30 cached). The uncached gate passed knowledge 15/15 and worker 19/19, with no
+skips. API passed 92/93 with no skips; the sole failure was a newly added
+backlog
+fixture missing required continuation fields. After correcting only that
+fixture,
+the narrow approval gate passed 12/12 at `773d0fdce`, with no skips and all 35
+prerequisite builds cached. This covers the corrected fifty-intent real-tick
+backlog case. These are separate run results, not a claim of a rerun of the
+unchanged full gate. Changed-source ESLint, test discovery and whitespace
+passed.
+
+The API gate also covers [document creation and move
+recovery](knowledge-creation-recovery.md).
+Historical fresh/already-repaired migration orders, requester revocation and
+selected-team proof, queued backlog beyond one batch, pending reservation text
+spoofing, same-version publication, owner deletion during policy wait, receipt
+GET/POST commit/rollback barriers and active maintenance shutdown all passed.
+No UI or native code changed in this tranche; browser/native verification and
+the final integrated PR remain the owning orchestrator's work.
