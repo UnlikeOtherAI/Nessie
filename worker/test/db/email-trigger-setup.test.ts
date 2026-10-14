@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { configureEmailTrigger, mailAutomationSettings } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { runDatabaseTest } from './support.js'
@@ -9,12 +10,14 @@ import { runDatabaseTest } from './support.js'
 runDatabaseTest('the live PA setup writer stamps an exact watch and preserves legacy notifications and account routing', async t => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `email-setup-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  let userId: string | undefined
   t.after(async () => {
     await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.delete({ where: { id: user.id } })
+    if (userId) await prisma.user.delete({ where: { id: userId } })
     await prisma.$disconnect()
   })
+  const user = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Email setup fixture' } })
+  userId = user.id
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Selected team anchor' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected team' } })
@@ -65,4 +68,40 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     await assert.rejects(runEmailTriggerSetupTool(refused as BuiltinToolRuntimeContext, input, false), /live private/)
   }
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: agent.id } }), 2)
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: organization.id, userId: user.id } }, data: { role: 'admin' } })
+  const shared = await prisma.mailboxConnection.create({ data: { organizationId: organization.id,
+    teamId: team.id, ownerUserId: null, createdByUserId: user.id, address: 'shared@example.test',
+    username: 'shared@example.test', imapHost: 'imap.example.test', imapPort: 993,
+    smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
+  const reader = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
+    ownerUserId: user.id, name: 'Shared reader', visibility: 'team', toolPolicy: { mailbox_read: true } } })
+  await prisma.mailboxConnectionAgentAccess.create({ data: { connectionId: shared.id, agentId: reader.id,
+    organizationId: organization.id, grantedByUserId: user.id } })
+  const viewer = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: true }
+  const deps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
+  const policy = { version: 1, teams: { [team.id]: { defaultAction: 'none',
+    folderActions: { INBOX: 'none', Sent: 'none' }, routingTriggerIds: {} } } }
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: policy } })
+  await assert.rejects(mailAutomationSettings(deps, viewer, actor, { id: shared.id, kind: 'mailbox' },
+    { defaultAction: reader.id, folderActions: {} },
+    async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Sent', name: 'Sent', excluded: true }],
+    async () => ({}), { agentId: reader.id, name: 'Reader', prompt: 'Review',
+      source: { version: 1, account: { kind: 'mailbox', id: shared.id } } }), /Inbox has an explicit action/)
+  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })).mailAutomationSettings, policy)
+  assert.equal(await prisma.agentTrigger.count({ where: { agentId: reader.id } }), 0)
+  const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: organization.id,
+    teamId: team.id, provider: 'email', externalAccountId: shared.id, mailboxConnectionId: shared.id,
+    label: 'Shared support', address: shared.address, status: 'active', monitorUserId: user.id } })
+  await prisma.commsEndpointGrant.create({ data: { endpointId: endpoint.id, userId: user.id,
+    role: 'manager', grantedByUserId: user.id } })
+  const genericPolicy = { version: 1, teams: { [team.id]: { defaultAction: reader.id,
+    folderActions: { Sent: 'none' }, routingTriggerIds: { [reader.id]: randomUUID() } } } }
+  await prisma.mailboxConnection.update({ where: { id: shared.id }, data: { mailAutomationSettings: genericPolicy } })
+  await assert.rejects(configureEmailTrigger(deps, viewer, actor, reader.id, {
+    account: { kind: 'mailbox', id: shared.id }, name: 'Customer replies', instructions: '', replyBehavior: 'draft',
+  }), /Inbox has a generic reader/)
+  assert.equal(await prisma.commsEndpointAgentAccess.count({ where: { endpointId: endpoint.id } }), 0)
+  assert.deepEqual((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })).mailAutomationSettings,
+    genericPolicy, 'Clients setup does not clear routing to make its reply role appear effective')
 })

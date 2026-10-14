@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { AgentTriggerRecordSchema } from './team-records.js'
+import { MailAutomationActionSchema, MailAutomationDefaultActionSchema } from './mail-automation-settings.js'
 
 /** A registered account reference; never an address or a credential supplied by a model. */
 export const EmailTriggerAccountRefSchema = z.object({
@@ -32,12 +33,19 @@ export const ClientsEmailTriggerSourceSchema = z.object({
   source: z.literal('clients_email'), endpointId: z.string().uuid(), agentId: z.string().uuid(),
   accountId: z.string().uuid(), label: z.string(), mode: z.enum(['draft', 'auto']),
   status: z.enum(['active', 'read_only']), settingsUrl: z.string(),
+  receivesInbox: z.boolean(),
 })
 export type ClientsEmailTriggerSource = z.infer<typeof ClientsEmailTriggerSourceSchema>
 
+export const EmailTriggerIncomingActionsSchema = z.object({
+  defaultAction: MailAutomationDefaultActionSchema, inboxFolderAction: MailAutomationActionSchema,
+  inboxEffectiveAction: MailAutomationActionSchema, inboxReaderHasTrigger: z.boolean(),
+})
 export const EmailTriggerSetupResultSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('trigger'), trigger: AgentTriggerRecordSchema }),
-  z.object({ kind: z.literal('clients'), source: ClientsEmailTriggerSourceSchema }),
+  z.object({ kind: z.literal('trigger'), trigger: AgentTriggerRecordSchema,
+    incomingMailActions: EmailTriggerIncomingActionsSchema }),
+  z.object({ kind: z.literal('clients'), source: ClientsEmailTriggerSourceSchema,
+    incomingMailActions: EmailTriggerIncomingActionsSchema }),
 ])
 export type EmailTriggerSetupResult = z.infer<typeof EmailTriggerSetupResultSchema>
 
@@ -48,6 +56,7 @@ export const EmailTriggerSetupOptionsSchema = z.object({
     currentReader: z.object({ agentId: z.string().uuid(), name: z.string() }).optional(),
     clientsResponder: z.object({ agentId: z.string().uuid(), name: z.string(), mode: z.enum(['draft', 'auto']) }).optional(),
     explicitFolderCount: z.number().int().min(0),
+    incomingMailActions: EmailTriggerIncomingActionsSchema,
   })),
   correspondents: z.array(z.object({ account: EmailTriggerAccountRefSchema, label: z.string() })),
 })

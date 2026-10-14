@@ -10,8 +10,9 @@ import { ensurePersonalAssistantHomeInTransaction } from './personal-assistant-h
 import { mapTriggerRecord } from './trigger-core.js'
 import { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 import { mailAutomationSettings, type MailAutomationDependencies, type MailAutomationViewer } from './mail-automation-settings.js'
-import { emailTriggerAgent, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
+import { emailTriggerAgent, emailTriggerIncomingActions, readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from './email-trigger-sources.js'
 import { EmailTriggerSetupError } from './email-trigger-conflicts.js'
+import { prepareEmailTriggerAuthority } from './email-trigger-authority.js'
 
 const unavailable = () => new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE',
   'This agent or registered email account is not available in your selected team.', 404)
@@ -25,8 +26,12 @@ export const configureEmailTrigger = async (
   const input = EmailTriggerSetupSchema.parse(raw)
   if (actor.actor.actorType !== 'user' || actor.actor.actorId !== viewer.userId
     || actor.tenant.organizationId !== viewer.organizationId || actor.tenant.teamId !== viewer.teamId) throw unavailable()
+  const readAuthority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
+  const freshViewer = await readAuthority.viewer(deps.prisma)
+  if (!freshViewer) throw unavailable()
+  viewer = freshViewer
   const agent = await emailTriggerAgent(deps.prisma, viewer, agentId)
-  const choices = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId)
+  const choices = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor, readAuthority)
   const account = choices?.accounts.find(row => row.account.kind === input.account.kind && row.account.id === input.account.id)
   if (!agent || !choices || !account) throw unavailable()
   const personalAssistant = agent.agentKind === 'personal_assistant'
@@ -42,14 +47,34 @@ export const configureEmailTrigger = async (
     if (!account.clientsEndpointId || input.senderAccount) throw unavailable()
     if (input.instructions) throw new EmailTriggerSetupError('EMAIL_TRIGGER_CLIENTS_INSTRUCTIONS',
       'Clients replies use this agent’s saved instructions. Change them on its Instructions tab.')
+    const authority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
     await setCommsEndpointAgentAccess(deps.prisma, { organizationId: viewer.organizationId,
       endpointId: account.clientsEndpointId, agentId, mode: input.replyBehavior === 'draft' ? 'draft' : 'auto',
-      actorUserId: viewer.userId, authorize: async (tx, endpoint) => endpoint.teamId === viewer.teamId
-        && await authorizeCommsEndpointReader(tx as unknown as typeof deps.prisma, endpoint.id, viewer.userId) === 'allowed' })
-    const source = (await readClientsEmailTriggerSources(deps.prisma, viewer, agentId))
+      actorUserId: viewer.userId, readerAuthority: authority.decision,
+      beforeEndpointLock: async tx => {
+        await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
+      }, authorize: async (tx, endpoint) => {
+        const client = tx as unknown as typeof deps.prisma
+        const currentViewer = await authority.viewer(client)
+        if (!currentViewer?.isManager || endpoint.teamId !== viewer.teamId) return false
+        if (await authorizeCommsEndpointReader(client, endpoint.id, viewer.userId, authority.decision) !== 'allowed') return false
+        const mailbox = await tx.mailboxConnection.findFirst({ where: { id: input.account.id,
+          organizationId: viewer.organizationId, teamId: viewer.teamId, ownerUserId: null, status: 'active' },
+        select: { mailAutomationSettings: true } })
+        if (!mailbox) return false
+        const incoming = emailTriggerIncomingActions(mailbox.mailAutomationSettings, viewer.teamId)
+        if (incoming.inboxEffectiveAction !== 'none' && (incoming.inboxEffectiveAction !== agentId
+          || incoming.inboxReaderHasTrigger)) throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
+          'Inbox has a generic reader. Change Incoming mail actions before enabling this Clients reply behavior.')
+        return true
+      } })
+    const source = (await readClientsEmailTriggerSources(deps.prisma, viewer, agentId, actor))
       .find(row => row.endpointId === account.clientsEndpointId)
     if (!source) throw unavailable()
-    return { kind: 'clients', source }
+    const refreshed = await readEmailTriggerSetupOptions(deps.prisma, viewer, agentId, actor)
+    const incomingMailActions = refreshed?.accounts.find(row => row.account.id === input.account.id)?.incomingMailActions
+    if (!incomingMailActions) throw unavailable()
+    return { kind: 'clients', source, incomingMailActions }
   }
   if (!account.readerEligible || (personalAssistant && !account.personal)) throw unavailable()
   const source = EmailTriggerSourceSchema.parse({ version: 1, account: input.account,
@@ -66,17 +91,22 @@ export const configureEmailTrigger = async (
       { config: { path: ['mailboxRouting', 'teamId'], equals: viewer.teamId } },
     ] }, orderBy: { createdAt: 'desc' } })
     if (!trigger) throw unavailable()
-    return { kind: 'trigger', trigger: mapTriggerRecord(trigger) }
+    return { kind: 'trigger', trigger: mapTriggerRecord(trigger), incomingMailActions: {
+      defaultAction: saved.defaultAction, inboxFolderAction: saved.folderActions['INBOX'] ?? 'inherit',
+      inboxEffectiveAction: saved.folderActions['INBOX'] && saved.folderActions['INBOX'] !== 'inherit'
+        ? saved.folderActions['INBOX'] : saved.defaultAction, inboxReaderHasTrigger: true } }
   }
   // The PA watch is independent of the root reader. It never rewrites legacy
   // notifications, folder choices or Clients roles. Dispatch owns precedence.
   const capture = captureScheduledLaunchOrigin({ actorContext: actor,
     ledgerSigningConfigured: loadLedgerIdentitySettings() !== null })
   if (capture.kind !== 'captured') throw unavailable()
+  const writeAuthority = await prepareEmailTriggerAuthority(deps.prisma, viewer, actor)
   return deps.prisma.$transaction(async tx => {
     if (input.account.kind === 'mailbox') {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${input.account.id}::uuid FOR UPDATE`
+    if (!await writeAuthority.viewer(tx as unknown as typeof deps.prisma)) throw unavailable()
     const locked = input.account.kind === 'mailbox'
       ? await tx.mailboxConnection.findFirst({ where: { id: input.account.id, organizationId: viewer.organizationId,
         ownerUserId: viewer.userId, teamId: null, status: 'active' }, select: { mailAutomationSettings: true } })
@@ -91,6 +121,11 @@ export const configureEmailTrigger = async (
     if (policy?.defaultAction && policy.defaultAction !== 'none' && policy.defaultAction !== agentId) {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_READER_CONFLICT',
         'This mailbox already has another incoming reader. Change that decision in its mailbox settings first.')
+    }
+    const incoming = emailTriggerIncomingActions(locked.mailAutomationSettings, viewer.teamId)
+    if (incoming.inboxEffectiveAction !== 'none' && incoming.inboxEffectiveAction !== agentId) {
+      throw new EmailTriggerSetupError('EMAIL_TRIGGER_INBOX_OVERRIDE',
+        'Inbox already has another reader. Change Incoming mail actions before setting up this private watch.')
     }
     const target = input.targetChannelId || input.targetThreadId ? input
       : await ensurePersonalAssistantHomeInTransaction(tx, { agentId,
@@ -130,6 +165,7 @@ export const configureEmailTrigger = async (
         authorUserId: viewer.userId, createdByUserId: viewer.userId,
         launchOrigin: capture.launchOrigin as unknown as Prisma.InputJsonValue,
       } as Prisma.InputJsonValue } })
-    return { kind: 'trigger' as const, trigger: mapTriggerRecord(stamped) }
+    return { kind: 'trigger' as const, trigger: mapTriggerRecord(stamped),
+      incomingMailActions: emailTriggerIncomingActions(locked.mailAutomationSettings, viewer.teamId) }
   })
 }
