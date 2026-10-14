@@ -114,7 +114,8 @@ export const KnowledgeDocumentPane = ({
           }}
           onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
-          publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError || !reviewedVersion?.body}
+          publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError
+            || typeof reviewedVersion?.body !== 'string'}
           spaceName={spaceName}
         />
       )}

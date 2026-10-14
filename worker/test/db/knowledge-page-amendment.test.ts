@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
+import { Readable } from 'node:stream'
 import {
   canReadKnowledgePageVersion, createNativeKnowledgeProvider, readableKnowledgePage,
   searchNativePagesHybrid, loadSpaceViewer,
+  findTransferBasisRefusal,
 } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import { dispatchKbTool } from '../../src/run/kb-tool-dispatch.js'
@@ -97,6 +99,64 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert(!JSON.stringify(projected).includes('Secret comet'))
     assert.equal(canReadKnowledgePageVersion(amended.latestVersion, reader), false)
     assert.equal(canReadKnowledgePageVersion(amended.latestVersion, owner), true)
+    const exportRefusal = await prisma.$transaction(tx => findTransferBasisRefusal(tx, {
+      organizationId: scope.organizationId, pageIds: [page.id], targetSpace: space,
+    }))
+    assert.equal(exportRefusal?.reason, 'unknown_author', 'current source reading never invents missing release consent')
+
+    const markdown = Buffer.from('# Published file\n\nA public file reference.\n')
+    const attachment = await prisma.attachment.create({ data: {
+      filename: 'source.md', mime: 'text/markdown', kind: 'file', storageKey: `fixture/${scope.organizationId}`,
+      organizationId: scope.organizationId, uploaderId: scope.userId, sizeBytes: BigInt(markdown.byteLength),
+    } })
+    const fileProvider = createNativeKnowledgeProvider(prisma, {
+      readMarkdownAttachment: async id => id === attachment.id ? Readable.from([markdown]) : null,
+    })
+    const duplicate = await fileProvider.createPage({ authorId: scope.agentId, authorType: 'agent',
+      attachmentId: attachment.id, createdBy: scope.agentId, kind: 'file', title: 'Unpublished private duplicate.md',
+      organizationId: scope.organizationId, projectId: scope.projectId, teamId: scope.teamId, spaceId: space.id,
+      basisScopes: [{ scopeType: 'channel', scopeId: privateSource.id }],
+      disclosureSources: [{ sourceChannelId: privateSource.id, sourceAuthorUserId: null }],
+    })
+    const ownerPublishedSink = createConsumedSourceSink()
+    const ownerPublished = { ...context, consumedSources: ownerPublishedSink }
+    const publishedList = await invoke('kb_list', { spaceId: space.id, publishedOnly: true }, ownerPublished)
+    assert(publishedList.includes(page.id))
+    assert(!publishedList.includes(duplicate.id), 'unpublished Markdown duplicates are not discovered')
+    assert(!publishedList.includes('Private changed title'))
+    const publishedRead = await invoke('kb_page_read', { pageId: page.id, publishedOnly: true }, ownerPublished)
+    assert(publishedRead.includes('Public baseline'))
+    assert(!publishedRead.includes('private-label'))
+    assert(!publishedRead.includes('Private changed title'))
+    assert(!publishedRead.includes(amended.latestVersion.id))
+    const search = await invoke('kb_search', { query: 'orbital', publishedOnly: true }, ownerPublished)
+    assert(search.includes(page.id))
+    assert(!search.includes('Private changed title'))
+    assert.match(await invoke('kb_search', { query: 'comet', publishedOnly: true }, ownerPublished), /No knowledge/)
+    assert.equal(ownerPublishedSink.privateConversationSources().length, 0)
+    assert(!ownerPublishedSink.admittedVersions!().some(source => source.id === amended.latestVersion?.id))
+
+    const publicAttachment = await prisma.attachment.create({ data: {
+      filename: 'public-reference.md', mime: 'text/markdown', kind: 'file',
+      storageKey: `fixture/public/${scope.organizationId}`, organizationId: scope.organizationId,
+      uploaderId: scope.userId, sizeBytes: BigInt(markdown.byteLength),
+    } })
+    const publicFileProvider = createNativeKnowledgeProvider(prisma, {
+      readMarkdownAttachment: async id => id === publicAttachment.id ? Readable.from([markdown]) : null,
+    })
+    const publicFile = await publicFileProvider.createPage({
+      authorId: scope.userId, authorType: 'user', attachmentId: publicAttachment.id, createdBy: scope.userId,
+      kind: 'file', title: 'Public reference.md', organizationId: scope.organizationId,
+      projectId: scope.projectId, teamId: scope.teamId, spaceId: space.id,
+    })
+    const publishedFile = await publicFileProvider.publishPage({
+      actorUserId: scope.userId, organizationId: scope.organizationId, pageId: publicFile.id,
+    })
+    assert(publishedFile?.publishedVersionId)
+    const fileList = await invoke('kb_list', { spaceId: space.id, publishedOnly: true }, ownerPublished)
+    assert(fileList.includes(publicFile.id))
+    assert(fileList.includes('kind=file, status=published'))
+    assert(fileList.includes(publishedFile.publishedVersionId))
 
     const viewer = await loadSpaceViewer(prisma, scope.organizationId,
       { actorType: 'user', actorId: readerUser.id }, { teamId: scope.teamId })
@@ -133,6 +193,11 @@ runDatabaseTest('actual KB dispatch amends the same published page and preserves
     assert.equal(branched.publishedVersionId, published.publishedVersionId)
     assert.deepEqual(branched.latestVersion.disclosureSources, [])
     assert.equal(publicSink.privateConversationSources().length, 0)
+    const fullMetadataSink = createConsumedSourceSink()
+    const fullRead = await invoke('kb_page_read', { pageId: page.id }, { ...context, consumedSources: fullMetadataSink })
+    assert(fullRead.includes('Private changed title'))
+    assert(fullMetadataSink.privateConversationSources().some(source => source.sourceChannelId === privateSource.id),
+      'ordinary full metadata reading records the private historical basis even after a clean published-base branch')
     assert(!publicSink.admittedVersions!().some(source => source.id === amended.latestVersion?.id),
       'the hidden pending version never entered this amendment context')
     assert.match(await invoke('kb_publish_request', { pageId: page.id }, publicContext), /ready for human review/)
