@@ -21,8 +21,18 @@ export const openInstalledChatgptServer = async () => {
   const database = assertInstalledFixtureDatabase(process.env.DATABASE_URL)
   const fixtureId = randomUUID()
   let deploymentCalls = 0
-  const spy = createServer((_request, response) => {
+  const wireCalls = new Map<string, number>()
+  const forbidden = (kind: string, stack?: string[]) => {
     deploymentCalls++
+    wireCalls.set(kind, (wireCalls.get(kind) ?? 0) + 1)
+    if (wireCalls.get(kind) === 1) process.stdout.write(`CHATGPT_INSTALLED_FIXTURE ${JSON.stringify({
+      operation: 'forbidden-wire', kind, ...(stack ? { stack } : {}),
+    })}\n`)
+  }
+  const spy = createServer((request, response) => {
+    const path = request.url?.split('?')[0]
+    const known = ['/v1/chat/completions', '/v1/responses', '/v1/embeddings', '/v1/models']
+    forbidden(known.includes(path ?? '') ? path! : 'other_provider_endpoint')
     response.writeHead(503, { 'content-type': 'application/json' })
     response.end(JSON.stringify({ error: { code: 'DEPLOYMENT_PROVIDER_FORBIDDEN' } }))
   })
@@ -48,7 +58,9 @@ export const openInstalledChatgptServer = async () => {
   globalThis.fetch = async (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
     if (url.origin !== INSTALLED_API_ORIGIN && url.origin !== providerOrigin) {
-      deploymentCalls++
+      // Locations only: no URL, headers, request body or credential contents.
+      forbidden('external_fetch', new Error().stack?.split('\n').filter(frame => frame.trim().startsWith('at '))
+        .slice(1, 5))
       throw new Error('External deployment request forbidden in installed fixture')
     }
     return originalFetch(input, init)
@@ -122,6 +134,7 @@ export const openInstalledChatgptServer = async () => {
         ownerUserId: owner.id },
       assertNoDeploymentCalls: () => { if (deploymentCalls !== 0) throw new Error('Deployment provider was reached') },
       deploymentCalls: () => deploymentCalls,
+      wireCalls: () => Object.fromEntries(wireCalls),
       close,
     }
   } catch (error) {

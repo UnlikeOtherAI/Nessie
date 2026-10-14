@@ -155,7 +155,12 @@ const actor = async (args: string[]): Promise<void> => {
       process.kill(process.pid, 'SIGKILL')
       await new Promise<never>(() => undefined)
     }
-    const answer = 'Installed fixture answer.'
+    // The closed installed journey scripts a main reply then its mandatory
+    // completion review. Sequence is a wire fixture, never prompt matching.
+    const posts = (await readFile(events, 'utf8')).split('\n').filter(event => event === 'post').length
+    assert.ok(posts <= 2, 'Unexpected fixture provider POST')
+    const answer = posts === 1 ? 'Installed fixture answer.'
+      : JSON.stringify({ needsFollowUp: false, reason: 'The fixture request is complete.' })
     const messages = [{ type: 'response.output_text.delta', delta: answer },
       { type: 'response.completed', response: { id: 'installed-fixture-response', model: 'gpt-6.1-sol',
         status: 'completed', output: [{ id: 'installed-fixture-message', type: 'message', role: 'assistant',

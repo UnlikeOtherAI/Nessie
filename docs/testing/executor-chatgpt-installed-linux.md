@@ -58,13 +58,13 @@ Operations are closed JSON objects (all IDs UUIDs):
 - `accepted`: `messageId`, optional timeout. Waits durable original acceptance and
   returns original attempt/run/reservation IDs without decrypting its prompt.
 - `answer`: `messageId`, `expectedAnswer`, optional timeout. Asserts persisted and
-  streamed exact fixture answer, one original attempt, confirmed original root
-  usage, personal-plan ledger attribution and zero Nessie fee/deployment calls.
+  streamed exact fixture answer, the main and mandatory completion-review attempts, each confirmed against its original root
+  reservation, personal-plan ledger attribution and zero Nessie fee/deployment calls.
 - `unknown`: `messageId`, optional timeout. Asserts the original reservation stays
   unknown, no invented actual counters or usage ledger, and no second attempt.
 - `disconnected`: `executorId`, `profileId`, optional timeout. Waits actual server
   delegation/host revocation after installed CLI disconnect.
-- `status`: bounded public attempt states and deployment-call count.
+- `status`: bounded public attempt states and typed wire-call counts, including failed evidence.
 - `close`: closes streams, worker and server while preserving database evidence.
 
 Root drives restart/reconnect/disconnect using the same installed actor and private
@@ -110,3 +110,11 @@ with zero personal provider requests; the corrected controller uses `serve`.
 DNF reported invalidating a pre-existing `dnf5daemon-server` offline transaction
 during candidate installation. It requires rescheduling separately; the fixture
 does not initiate a system upgrade.
+
+The candidate scripts two successful POST responses: the main answer and a JSON
+completion-review decision. It uses call sequence, never prompt/intent matching.
+Accounting joins each attempt's original reservation to its exact ledger invocation
+ID and requires personal funding and zero fee for both. A crashed main retains
+exactly one attempt and no invented counters. The rejecting wire spy publishes
+only fixed endpoint categories or source stack locations for external fetches;
+no URL, headers, body, tokens or prompt bytes reach the controller transcript.
