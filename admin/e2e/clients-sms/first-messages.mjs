@@ -28,7 +28,7 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     dialog = page.getByRole('dialog', { name: 'Text a customer', exact: true })
     assert.equal(await dialog.getByLabel(/^Mobile number/).inputValue(), '+447700900321')
     assert.equal(await dialog.getByLabel(/^Message/).inputValue(), 'Ahoj')
-    assert.ok(await dialog.getByText('+447700900123', { exact: true }).isVisible())
+    assert.ok(await dialog.getByText('+44 7700 900123', { exact: true }).isVisible())
     await page.screenshot({ path: join(artifacts, 'first-text-empty-account-' + width + '.png'), fullPage: true })
     const sending = page.waitForRequest((request) => request.method() === 'POST'
       && new URL(request.url()).pathname === '/api/comms/sms/conversations')
