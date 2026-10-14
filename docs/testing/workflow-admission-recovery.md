@@ -121,4 +121,5 @@ tunnel. No existing database or role was reset. Schema generation, fresh forward
 migrations and the worker/dependency build have passed. The corrected publication
 gate has passed all 11 cases, team-admin all 8, and worker all 19 with no skips.
 The API database gate and final changed-source verification are still pending.
+The API gate also covers [document creation and move recovery](knowledge-creation-recovery.md).
 No UI or native code changed; browser and native validation were not run.
