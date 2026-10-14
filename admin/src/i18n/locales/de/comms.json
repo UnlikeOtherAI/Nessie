@@ -742,7 +742,9 @@
     "noCredit": "Das Team hat nicht genug Prepaid-Guthaben für diese SMS. Laden Sie Guthaben auf und versuchen Sie es erneut.",
     "billingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server nicht eingerichtet, daher wurde nichts gesendet.",
     "unavailable": "Diese Nummer kann gerade nicht an dieses Ziel senden, daher wurde nichts gesendet.",
-    "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut."
+    "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "existingSaved": "Für diesen Kunden gibt es bereits eine Unterhaltung. Nichts wurde gesendet; Ihre Nachricht ist hier gespeichert.",
+    "openExisting": "Unterhaltung öffnen"
   },
   "sender": {
     "conversations": "{{count}} Unterhaltungen",

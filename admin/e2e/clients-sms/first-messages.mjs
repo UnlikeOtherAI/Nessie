@@ -39,7 +39,8 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     assert.equal(await dialog.getByLabel(/^Mobile number/).inputValue(), '+447700900321')
     assert.equal(await dialog.getByLabel(/^Message/).inputValue(), 'Ahoj')
     assert.ok(await dialog.getByText('+44 7700 900123', { exact: true }).isVisible())
-    await page.screenshot({ path: join(artifacts, 'first-text-empty-account-' + width + '.png'), fullPage: true })
+    await page.screenshot({ path: join(artifacts, 'first-text-empty-account-' + width + '.png'),
+      fullPage: true, animations: 'disabled' })
     const sending = page.waitForRequest((request) => request.method() === 'POST'
       && new URL(request.url()).pathname === '/api/comms/sms/conversations')
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
@@ -67,7 +68,8 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     assert.ok(await dialog.getByText(account.address, { exact: true }).isVisible())
     assert.ok(await dialog.getByRole('button', { name: 'Attach files', exact: true }).isVisible())
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    await page.screenshot({ path: join(artifacts, 'first-email-empty-account-' + width + '.png'), fullPage: true })
+    await page.screenshot({ path: join(artifacts, 'first-email-empty-account-' + width + '.png'),
+      fullPage: true, animations: 'disabled' })
     const emailSent = page.waitForRequest((request) => request.method() === 'POST'
       && new URL(request.url()).pathname === '/api/comms/email/conversations')
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
@@ -79,6 +81,29 @@ export const verifyFirstMessages = async ({ page, origin, artifacts, control }) 
     await page.waitForURL('**/comms/conversations/*')
     assert.equal(new URL(page.url()).searchParams.get('endpoint'), account.id)
   }
+  const startPath = '**/api/comms/sms/conversations'
+  let existingAttempts = 0
+  await page.route(startPath, async (route) => {
+    existingAttempts += 1
+    await route.fulfill({ json: { ok: true, data: { conversationId: smsConversationId,
+      existing: true, messageId: null, deliveryState: null } } })
+  })
+  await page.goto(origin + '/comms/inbox?view=all&endpoint=' + smsEndpointId)
+  await page.getByRole('button', { name: 'New text message', exact: true }).click()
+  const existingDialog = page.getByRole('dialog', { name: 'Text a customer', exact: true })
+  await existingDialog.getByLabel(/^Mobile number/).fill('+447700900321')
+  await existingDialog.getByLabel(/^Message/).fill('Keep this draft')
+  await existingDialog.getByRole('button', { name: 'Send', exact: true }).click()
+  await existingDialog.getByText(/Nothing was sent; your message is saved here/).waitFor()
+  assert.equal(await existingDialog.getByRole('button', { name: 'Send', exact: true }).isEnabled(), false)
+  await existingDialog.getByRole('link', { name: 'Open conversation', exact: true }).click()
+  await page.waitForURL('**/comms/conversations/' + smsConversationId + '*')
+  assert.equal(existingAttempts, 1)
+  await page.goto(origin + '/comms/inbox?view=all&endpoint=' + smsEndpointId)
+  await page.getByRole('button', { name: 'New text message', exact: true }).click()
+  assert.equal(await page.getByRole('dialog').getByLabel(/^Message/).inputValue(), 'Keep this draft')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
+  await page.unroute(startPath)
   const numberPath = origin + '/api/sms/numbers/fabd48a1-edf1-4c02-8d96-149f39809735/pause'
   const number = async () => (await (await page.request.get(origin + '/api/sms/directory')).json()).data.numbers
     .find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')

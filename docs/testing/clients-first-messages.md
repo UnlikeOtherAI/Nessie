@@ -9,6 +9,9 @@ Email asks for one recipient, subject, words and optional files. SMS asks for
 an international mobile number and words. The shared form keeps its draft and
 send key in the existing selected-team/account draft store. Success opens the
 conversation while retaining its account filter. It never sends on opening.
+An SMS recipient with an existing conversation keeps the compose draft and
+gets an explicit link to that conversation; the form never implies a text was
+sent or takes over someone else's conversation.
 
 First SMS uses the existing SMS send/credit/destination checks. New number
 allocations grant their creator the initial manager role. Original allocators

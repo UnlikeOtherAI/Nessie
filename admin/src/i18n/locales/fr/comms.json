@@ -742,7 +742,9 @@
     "noCredit": "L’équipe n’a pas assez de crédit prépayé pour ce SMS. Ajoutez du crédit, puis réessayez.",
     "billingUnavailable": "Les SMS prépayés ne sont pas configurés sur ce serveur Nessie : rien n’a été envoyé.",
     "unavailable": "Ce numéro ne peut pas envoyer vers cette destination pour le moment : rien n’a été envoyé.",
-    "failed": "Le SMS n’a pas pu être envoyé. Réessayez."
+    "failed": "Le SMS n’a pas pu être envoyé. Réessayez.",
+    "existingSaved": "Une conversation existe déjà avec ce client. Rien n’a été envoyé ; votre message est enregistré ici.",
+    "openExisting": "Ouvrir la conversation"
   },
   "sender": {
     "conversations": "{{count}} conversations",

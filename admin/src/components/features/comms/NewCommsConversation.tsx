@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { MessageSquarePlus } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsEndpoint } from '@nessie/schemas'
@@ -39,6 +39,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const lane = isEmail ? 'newEmail' : 'newSms'
   const start = isEmail ? email : sms
   const [initial] = useState(emptyDraft)
+  const [existingConversation, setExistingConversation] = useState('')
   const draft = useDraft<FirstDraft>(draftKey('comms-first-message', sender.id), {
     initial, revive: reviveDraft,
     isEmpty: (value) => !value.to && !value.subject && !value.body && !value.attachments?.length,
@@ -46,6 +47,7 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
   const files = useCommsReplyFiles(draft)
   const sending = useRef(false)
   const edit = (field: 'to' | 'subject' | 'body', value: string) => {
+    setExistingConversation('')
     draft.setDraft((current) => ({ ...current, [field]: value }))
     if (start.error) start.reset()
   }
@@ -58,6 +60,10 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
       await draft.flush()
       const result = isEmail ? await email.mutateAsync({ ...input, subject: draft.draft.subject,
         attachmentIds: files.attachmentIds }) : await sms.mutateAsync(input)
+      if (result.existing && !result.messageId) {
+        setExistingConversation(result.conversationId)
+        return
+      }
       await draft.clear(); draft.setDraft(emptyDraft()); files.clearStaged(); close()
       void navigate(`/comms/conversations/${encodeURIComponent(result.conversationId)}`
         + `?endpoint=${encodeURIComponent(sender.id)}`)
@@ -95,10 +101,14 @@ const FirstMessageForm = ({ sender, senders, choose, close, busy, onBusy }: {
     <FormError>{start.error ? t(code === 'SEND_KEY_REUSED' ? 'newEmail.changed'
       : isEmail && ['NOT_FOUND', 'FORBIDDEN', 'REPLY_UNAVAILABLE'].includes(code) ? 'newEmail.unavailable'
         : !isEmail && smsRefusals[code] ? smsRefusals[code] : lane + '.failed') : ''}</FormError>
+    {existingConversation && <p role="status">{t('newSms.existingSaved')} <Link className="admin-link"
+      onClick={close} to={`/comms/conversations/${encodeURIComponent(existingConversation)}`
+        + `?endpoint=${encodeURIComponent(sender.id)}`}>{t('newSms.openExisting')}</Link></p>}
     <FormActions>
       <button className="admin-button admin-button-secondary" disabled={busy} onClick={close}
         type="button">{t(lane + '.cancel')}</button>
       <button className="admin-button admin-button-primary" disabled={busy || filesNotReady || !sender.canReply
+        || Boolean(existingConversation)
         || !draft.draft.to.trim() || !draft.draft.body.trim() || (isEmail && !draft.draft.subject.trim())}
         type="submit">{t(lane + '.send')}</button>
     </FormActions>
