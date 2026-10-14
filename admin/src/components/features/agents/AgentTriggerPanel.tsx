@@ -33,6 +33,7 @@ import {
   getScheduleSummary,
   getTriggerHealthMessage,
 } from '../triggers/trigger-presentation'
+import { useChannels } from '../../../facades/channels/hooks'
 import { useTriggerRegistry } from '../triggers/useTriggersPageState'
 import { agentDisplayName } from './agent-display-name'
 import { useDashboardTriggers } from '../../../facades/dashboards/conversation'
@@ -346,6 +347,10 @@ const AgentScheduleEditor = ({ agent, channelId, threadId, trigger, email, onClo
   onClose: () => void
 }) => {
   const registry = useTriggerRegistry()
+  const channels = useChannels()
+  // Do not seed a draft from the registry's temporary empty channel list:
+  // target reconciliation would erase this conversation before its read finishes.
+  if (channels.isLoading || channels.isError) return <QueryState query={channels}>{() => null}</QueryState>
   return <TriggerEditorDialog
         agents={[agent, ...registry.agents.filter(candidate => candidate.id !== agent.id)]}
         channels={registry.channels}
