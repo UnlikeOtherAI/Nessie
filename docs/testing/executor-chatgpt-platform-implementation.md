@@ -130,3 +130,18 @@ Both artifacts are read-only and explicitly marked DO-NOT-INSTALL. Browser evide
 is durable under `C:/Users/ondre/.nessie/testing/chatgpt-integrated-68c7` on Maxis.
 All verification servers and native test children have stopped normally. Original
 Linux databases and mock-only packages remain preserved outside worktrees.
+
+The full executor suite exposed ordinary MCP cancellation asking for the stricter
+personal custody-release proof. Cancellation now uses the recorded process
+generation to signal the visible tree; releasing a personal lease still needs
+positive proof. Linux process scans also tolerate an unrelated task exiting with
+`ESRCH`, while other unreadable entries still invalidate the scan. Fedora checks
+at `d8b5870db` passed MCP253 (five platform skips), cancellation53 and personal
+inference60, plus executor typecheck and scoped ESLint. MCP passed twice after
+the repair. No timeout or custody verdict was weakened.
+
+The focused backend gate includes the ordinary signed-message embedding
+regression alongside private-source omission. Public channels without a DM key
+produce a false private-source predicate rather than SQL NULL, preserving queued
+projection writes and sweeps. Agent contract tests cover the refined create
+schema, one shared Designer draft/binding and the supported `max` effort.
