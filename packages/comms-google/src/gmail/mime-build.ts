@@ -21,6 +21,7 @@ export type OutboundMessage = {
   /** RFC 5322 `In-Reply-To` / `References` for a reply into an existing thread. */
   inReplyTo?: string
   references?: string[]
+  autoSubmitted?: 'auto-replied'
   attachments?: OutboundAttachment[]
 }
 
@@ -145,6 +146,7 @@ export const buildRawMessage = (message: OutboundMessage): string => {
     `Subject: ${encodeHeaderValue(message.subject)}`,
     'MIME-Version: 1.0',
   ]
+  if (message.autoSubmitted) headers.push('Auto-Submitted: auto-replied')
   if (message.inReplyTo) {
     headers.push(`In-Reply-To: ${formatMessageId('In-Reply-To', message.inReplyTo)}`)
   }

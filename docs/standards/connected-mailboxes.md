@@ -1,5 +1,9 @@
 # A connected mailbox is somebody else's store
 
+Private PA sender-scoped automatic replies use the existing Email received trigger and its owner
+permission review; see [email trigger replies](email-trigger-replies.md). Ordinary send approval and
+Clients responder authority remain separate.
+
 Authoritative standard, in the shape [`AGENTS.md`](../../AGENTS.md) points to:
 `AGENTS.md` carries the one-line invariant and links here; **this file is the
 rule**. Its companion is [`agent-email.md`](agent-email.md) â€” the *hosted*

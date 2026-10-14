@@ -437,6 +437,11 @@ export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 export { mailAutomationSettings } from './mail-automation-settings.js'
 
 export { mailSyncSettings } from './mail-sync-settings.js'
-export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions, readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
+export * from './email-trigger-reply-consent.js'
+export * from './email-trigger-reply-authority.js'
+export * from './email-trigger-reply-dispatch-authority.js'
+export * from './email-trigger-reply.js'
+export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions,
+  readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
 export { configureEmailTrigger } from './email-trigger-setup.js'
 export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
