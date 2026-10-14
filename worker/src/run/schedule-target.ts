@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
+import { channelReferenceProjectSelect, qualifiedChannelLabel, type ChannelReferenceSource } from './channel-reference.js'
+import { formatChannelRef } from './pa-tools/tool-output.js'
 import { getChannelSlug, getScopedChannelSlug, parseScopedChannelTarget, toChannelSlug } from './channel-slugs.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -30,18 +32,17 @@ type ResolvedTarget = {
   threadId: string
 }
 
-type ChannelTargetRow = {
+type ChannelTargetRow = ChannelReferenceSource & {
   id: string
   label: string
   slug: string | null
   team: {
     name: string
-    project: { name: string }
   } | null
 }
 
 const formatChannelTarget = (channel: ChannelTargetRow): string =>
-  `#${channel.label} (${channel.team?.project.name ?? 'Unknown project'} / ${channel.team?.name ?? 'Unknown team'})`
+  formatChannelRef(channel)
   + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
 
 const resolveNamedChannelTarget = async (
@@ -68,12 +69,8 @@ const resolveNamedChannelTarget = async (
       id: true,
       label: true,
       slug: true,
-      team: {
-        select: {
-          name: true,
-          project: { select: { name: true } },
-        },
-      },
+      ...channelReferenceProjectSelect,
+      team: { select: { name: true } },
     },
   })
 
@@ -81,7 +78,7 @@ const resolveNamedChannelTarget = async (
     ? candidates.filter(
         (channel) =>
           getChannelSlug(channel) === scopedTarget.channelSlug
-          && toChannelSlug(channel.team?.project.name ?? '') === scopedTarget.projectSlug,
+          && toChannelSlug(channel.project?.name ?? '') === scopedTarget.projectSlug,
       )
     : candidates
 
@@ -128,7 +125,7 @@ export const resolveScheduleTarget = async (
             { id: target },
           ],
         },
-        select: { id: true, label: true },
+        select: { id: true, label: true, ...channelReferenceProjectSelect },
       })
     : await resolveNamedChannelTarget(context, target, userId)
 
@@ -147,6 +144,6 @@ export const resolveScheduleTarget = async (
     throw new Error(`Channel "${channel.label}" has no thread to post into yet.`)
   }
 
-  return { channelId: channel.id, label: `#${channel.label}`, threadId: thread.id }
+  return { channelId: channel.id, label: `#${qualifiedChannelLabel(channel)}`, threadId: thread.id }
 }
 
