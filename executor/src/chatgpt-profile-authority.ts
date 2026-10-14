@@ -11,7 +11,8 @@ import { signExecutorDaemonPayload } from './daemon-signature.js'
 import { loadExecutorState, type ExecutorLocalState } from './state-store.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
-import { chatgptCompanionFingerprint, signChatgptCompanionProof, type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
+import { chatgptCompanionFingerprint, signChatgptCompanionProof,
+  type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
 import { WindowsServiceChatgptAuthority, windowsServiceExecutorId,
   type WindowsServicePairing } from './chatgpt-windows-service-authority.js'
 
@@ -20,7 +21,8 @@ export { chatgptCompanionFingerprint, type ChatgptCompanionKey } from './chatgpt
 const refuse = (): never => { throw new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable') }
 export type ChatgptPairingReference = ExecutorLocalState | WindowsServicePairing
 export const readChatgptPairingReference = async (reference: string): Promise<ChatgptPairingReference> =>
-  windowsServiceExecutorId(reference) ? new WindowsServiceChatgptAuthority(reference).read() : loadExecutorState(reference)
+  windowsServiceExecutorId(reference) ? new WindowsServiceChatgptAuthority(reference).read()
+    : loadExecutorState(reference)
 
 export const validateChatgptPairingState = (
   state: ExecutorLocalState, intent: PersonalChatgptConnectIntent,
@@ -51,7 +53,9 @@ export const chatgptPreparationPublicKey = (state: ExecutorLocalState): string =
 export const prepareChatgptPairingPrincipal = async (
   stateDirectory: string, profileId: string,
 ) => {
-  if (windowsServiceExecutorId(stateDirectory)) return new WindowsServiceChatgptAuthority(stateDirectory).principal(profileId)
+  if (windowsServiceExecutorId(stateDirectory)) {
+    return new WindowsServiceChatgptAuthority(stateDirectory).principal(profileId)
+  }
   const state = await loadExecutorState(stateDirectory)
   if (!state.connectionEpoch) return refuse()
   const apiOrigin = new URL(state.apiBaseUrl).origin

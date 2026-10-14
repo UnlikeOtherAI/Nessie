@@ -14,7 +14,7 @@ pub const MAX_JOB_ARGUMENT_LENGTH: usize = 32_767;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
     PersonalChatgptBrowser,
-    /// Run one program — a coding agent — inside a Job Object that kills the
+    /// Run one program â€” a coding agent â€” inside a Job Object that kills the
     /// whole tree when the helper exits, passing stdio through and exiting
     /// with the program's own code. The argv after `--` is the program and its
     /// arguments, exactly as given.
@@ -23,6 +23,9 @@ pub enum Command {
     ManagedCustodyInstall,
     ManagedInventoryBarrier(String),
     ManagedHostBarrier(String),
+    ManagedHostCheck,
+    ManagedProtectionStatus,
+    ManagedProtectionCleanup,
     ManagedProtectionRevoke(String),
     ManagedProtectionClear(String),
     TerminalRun(Vec<String>),
@@ -65,7 +68,7 @@ fn is_absolute_path(value: &str) -> bool {
 }
 
 /// The state directory is named on argv because the helper has to be able to
-/// *create* it — there is no descriptor to inherit for a path that does not
+/// *create* it â€” there is no descriptor to inherit for a path that does not
 /// exist yet. It is the supervisor's own state root, never a workspace path and
 /// never a secret, and the response echoes nothing back.
 fn state_path(value: &str) -> Result<String, NativeError> {
@@ -98,6 +101,11 @@ fn job_argv(values: &[String]) -> Result<Vec<String>, NativeError> {
 pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
     match arguments {
         [command] if command == "personal-chatgpt-browser" => Ok(Command::PersonalChatgptBrowser),
+        [command] if command == "managed-host-check" => Ok(Command::ManagedHostCheck),
+        [command] if command == "managed-protection-status" => Ok(Command::ManagedProtectionStatus),
+        [command] if command == "managed-protection-cleanup" => {
+            Ok(Command::ManagedProtectionCleanup)
+        }
         [command] if command == "managed-custody-install" => Ok(Command::ManagedCustodyInstall),
         [command, separator, rest @ ..] if command == "managed-runtime" && separator == "--" => {
             Ok(Command::ManagedRuntime(if rest.is_empty() {

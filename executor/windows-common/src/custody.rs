@@ -31,6 +31,11 @@ pub struct Record {
 pub enum RuntimeKind {
     Guarded,
     MachineAttestation,
+    ServiceDaemon,
+    ServiceControl,
+    UserDaemon,
+    PublicController,
+    Credential,
 }
 
 #[derive(Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -41,6 +46,8 @@ pub enum RuntimeKind {
     deny_unknown_fields
 )]
 pub enum Operation {
+    Status,
+    HostCheck,
     Register {
         child_pid: u32,
         job_name: String,
@@ -54,6 +61,9 @@ pub enum Operation {
         epoch: String,
     },
     Clear {
+        epoch: String,
+    },
+    Recover {
         epoch: String,
     },
     Release {
@@ -72,6 +82,7 @@ pub fn valid_nonce(value: &str) -> bool {
 }
 pub fn validate(operation: &Operation) -> Result<(), String> {
     let valid = match operation {
+        Operation::Status | Operation::HostCheck => true,
         Operation::Register {
             child_pid,
             job_name,
@@ -89,7 +100,9 @@ pub fn validate(operation: &Operation) -> Result<(), String> {
         | Operation::Release { nonce }
         | Operation::HostAcquire { nonce }
         | Operation::HostRelease { nonce } => valid_nonce(nonce),
-        Operation::Revoke { epoch } | Operation::Clear { epoch } => valid_nonce(epoch),
+        Operation::Revoke { epoch } | Operation::Clear { epoch } | Operation::Recover { epoch } => {
+            valid_nonce(epoch)
+        }
     };
     if valid {
         Ok(())

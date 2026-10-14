@@ -182,6 +182,22 @@ fn run(command: &Command) -> Result<(), NativeError> {
                 Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
             }
         }
+        Command::ManagedHostCheck
+        | Command::ManagedProtectionStatus
+        | Command::ManagedProtectionCleanup => {
+            #[cfg(windows)]
+            {
+                match command {
+                    Command::ManagedHostCheck => managed_windows::host_check(),
+                    Command::ManagedProtectionStatus => managed_windows::status(),
+                    _ => managed_windows::cleanup(),
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                Err(NativeError::new("EXECUTOR_NATIVE_UNSUPPORTED_PLATFORM"))
+            }
+        }
         Command::ManagedProtectionRevoke(epoch) | Command::ManagedProtectionClear(epoch) => {
             #[cfg(windows)]
             {
@@ -328,6 +344,9 @@ fn reject(command: Option<&Command>, error: &NativeError) {
         | Some(Command::VerifyServiceContext)
         | Some(Command::ManagedInventoryBarrier(_))
         | Some(Command::ManagedHostBarrier(_))
+        | Some(Command::ManagedHostCheck)
+        | Some(Command::ManagedProtectionStatus)
+        | Some(Command::ManagedProtectionCleanup)
         | Some(Command::ManagedProtectionRevoke(_))
         | Some(Command::ManagedProtectionClear(_))
         | Some(Command::PersonalStateContext)

@@ -35,7 +35,9 @@ fn trusted(sid: &str) -> bool {
     // SYSTEM, Administrators, and service SIDs. No interactive account can
     // own or rewrite a personal-eligible release. Administrators remain the
     // stated OS trust boundary, never a credential-authority substitute.
-    matches!(sid, "S-1-5-18" | "S-1-5-32-544") || sid.starts_with("S-1-5-80-")
+    matches!(sid, "S-1-5-18" | "S-1-5-32-544")
+        || crate::service_channel::account_sid(r"NT SERVICE\TrustedInstaller")
+            .is_ok_and(|trusted| trusted == sid)
 }
 fn secure(handle: HANDLE) -> Result<(), String> {
     let mut owner = std::ptr::null_mut();

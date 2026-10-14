@@ -8,7 +8,8 @@ import { canonicalExecutorJson, ExecutorChatgptContextSchema, ExecutorChatgptDel
 import { packagedRuntimeDirectory } from './runtime-integrity.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 import { randomOAuthValue } from './chatgpt-oauth-provider.js'
-import { chatgptCompanionFingerprint, signChatgptCompanionProof, type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
+import { chatgptCompanionFingerprint, signChatgptCompanionProof,
+  type ChatgptCompanionKey } from './chatgpt-companion-proof.js'
 import type { ChatgptProfileRecord } from './chatgpt-profile-records.js'
 
 const PREFIX = 'windows-service:'
@@ -55,12 +56,15 @@ export const callWindowsServiceAuthority: WindowsServiceTransport = async (execu
         resolve(JSON.parse(output.toString('utf8')) as unknown)
       } catch { reject(new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable')) }
     }
-    const timer = setTimeout(() => finish(new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable')), 15000)
+    const timer = setTimeout(() => finish(
+      new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable')), 15000)
     child.once('error', error => finish(error))
     child.stdin.once('error', error => finish(error))
     child.stdout.on('data', (chunk: Buffer) => {
       output = Buffer.concat([output, chunk])
-      if (output.length > 128 * 1024) finish(new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable'))
+      if (output.length > 128 * 1024) {
+        finish(new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable'))
+      }
     })
     child.once('close', code => finish(code === 0 ? undefined
       : new PersonalInferenceProtectionError('chatgpt_owner_authority_unavailable')))
@@ -70,7 +74,8 @@ export const callWindowsServiceAuthority: WindowsServiceTransport = async (execu
 
 export class WindowsServiceChatgptAuthority {
   readonly executorId: string
-  constructor(reference: string, private readonly options: { transport?: WindowsServiceTransport; now?: () => number } = {}) {
+  constructor(reference: string,
+    private readonly options: { transport?: WindowsServiceTransport; now?: () => number } = {}) {
     this.executorId = windowsServiceExecutorId(reference) ?? refuse()
   }
   private get now(): () => number { return this.options.now ?? Date.now }
@@ -79,7 +84,9 @@ export class WindowsServiceChatgptAuthority {
   }
   private pairing(value: unknown): WindowsServicePairing {
     const pairing = WindowsServicePairingSchema.parse(value)
-    if (pairing.executorId !== this.executorId || new URL(pairing.apiBaseUrl).origin !== pairing.apiBaseUrl) return refuse()
+    if (pairing.executorId !== this.executorId || new URL(pairing.apiBaseUrl).origin !== pairing.apiBaseUrl) {
+      return refuse()
+    }
     return pairing
   }
   async read(): Promise<WindowsServicePairing> { return this.pairing(await this.call({ operation: 'pairing' })) }
@@ -105,7 +112,8 @@ export class WindowsServiceChatgptAuthority {
   }
   async principal(profileId: string) {
     const pairing = await this.read()
-    const reply = z.object({ pairing: WindowsServicePairingSchema, challenge: ExecutorChatgptDelegationChallengeSchema })
+    const reply = z.object({ pairing: WindowsServicePairingSchema,
+      challenge: ExecutorChatgptDelegationChallengeSchema })
       .strict().parse(await this.call({ operation: 'scope', profileId: z.string().uuid().parse(profileId) }))
     if (canonicalExecutorJson(reply.pairing) !== canonicalExecutorJson(pairing)) return refuse()
     const challenge = this.challenge(reply.challenge, pairing, profileId, pairing.machinePublicKeyFingerprint)
@@ -115,14 +123,20 @@ export class WindowsServiceChatgptAuthority {
   async renew(input: { intent: PersonalChatgptConnectIntent; profile: ChatgptProfileRecord; key: ChatgptCompanionKey }):
   Promise<ExecutorChatgptContext> {
     const pairing = await this.matching(input.intent)
-    if (input.profile.profileId !== input.intent.profileId || input.profile.publicKey !== input.key.publicKey) return refuse()
+    if (input.profile.profileId !== input.intent.profileId || input.profile.publicKey !== input.key.publicKey) {
+      return refuse()
+    }
     const fingerprint = chatgptCompanionFingerprint(input.key)
-    const reply = z.object({ pairing: WindowsServicePairingSchema, challenge: ExecutorChatgptDelegationChallengeSchema })
-      .strict().parse(await this.call({ operation: 'prepare', profileId: input.profile.profileId, publicKey: input.key.publicKey }))
+    const reply = z.object({ pairing: WindowsServicePairingSchema,
+      challenge: ExecutorChatgptDelegationChallengeSchema }).strict().parse(await this.call({ operation: 'prepare',
+      profileId: input.profile.profileId, publicKey: input.key.publicKey }))
     if (canonicalExecutorJson(reply.pairing) !== canonicalExecutorJson(pairing)) return refuse()
     const challenge = this.challenge(reply.challenge, pairing, input.profile.profileId, fingerprint)
-    if (challenge.principal.organizationId !== input.intent.organizationId || challenge.principal.teamId !== input.intent.teamId
-      || input.profile.principal && !samePersonalInferenceCustodian(input.profile.principal, challenge.principal)) return refuse()
+    if (challenge.principal.organizationId !== input.intent.organizationId
+      || challenge.principal.teamId !== input.intent.teamId
+      || input.profile.principal && !samePersonalInferenceCustodian(input.profile.principal, challenge.principal)) {
+      return refuse()
+    }
     // Recheck before proof delivery as well as after confirmation. A replacement
     // pairing never receives the original companion's response.
     await this.unchanged(pairing)
@@ -144,7 +158,8 @@ export class WindowsServiceChatgptAuthority {
   }
   async disconnect(profile: ChatgptProfileRecord): Promise<void> {
     const pairing = await this.matching({ version: 1, kind: 'personal-chatgpt-connect', apiOrigin: profile.apiOrigin,
-      executorId: profile.executorId, organizationId: profile.organizationId, teamId: profile.teamId, profileId: profile.profileId })
+      executorId: profile.executorId, organizationId: profile.organizationId,
+      teamId: profile.teamId, profileId: profile.profileId })
     const reply = z.object({ disconnected: z.literal(true), pairing: WindowsServicePairingSchema }).strict()
       .parse(await this.call({ operation: 'disconnect', profileId: profile.profileId, serverOrigin: profile.apiOrigin,
         organizationId: profile.organizationId, teamId: profile.teamId }))

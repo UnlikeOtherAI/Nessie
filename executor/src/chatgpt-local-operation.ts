@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { PersonalChatgptConsoleOperationSchema, PersonalChatgptLocalOperationSchema,
   type PersonalChatgptConnectIntent } from '@nessie/schemas'
 import { ChatgptProfileStore } from './chatgpt-profile-store.js'
-import { prepareChatgptPairingPrincipal, matchingChatgptPairing, readChatgptPairingReference } from './chatgpt-profile-authority.js'
+import { prepareChatgptPairingPrincipal, matchingChatgptPairing,
+  readChatgptPairingReference } from './chatgpt-profile-authority.js'
 import { PersonalInferenceProtectionError } from './personal-inference-paths.js'
 
 /** The desktop supplies neither paths nor owner/team claims in its public operation. */

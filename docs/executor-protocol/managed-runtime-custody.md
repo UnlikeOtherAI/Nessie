@@ -165,18 +165,35 @@ pairing directory; unpair, process death, transport EOF and installer removal
 cannot erase its owner-bound fences. Inventory publishes the durable fence before
 the nonce-framed native ACK. `release\n` ends the inventory hold, not protection.
 Release-build Job Object/ConPTY launches acquire service-wide host leases; their
-release requires an independent full managed-job membership observation. Unknown,
-old, other-owner and session-zero Node runtimes conservatively block activation.
-Only fixed machine-attestation CLI work may launch through a foreign owner fence,
-and its caller must be the actual service/SYSTEM session-zero account.
+release requires an independent full managed-job membership observation. Every
+raw launch consumer also uses the shared held machine lease and read-only
+`managed-host-check`; existing MCP sessions cannot borrow a transient lease as
+clearance. Unknown, old, other-owner and elevated runtimes block activation.
+Native-derived fixed v2 virtual-service daemon/control work is eligible only
+with the same pinned creation record, complete job evidence and machine host
+consumers. SYSTEM is admitted only for fixed machine attestation; it does not
+substitute for the virtual service's ordinary runtime or the credential owner.
+
+Windows inventory reports a stable `machineEpoch` separately from its fresh
+nonce. Repeated preflight/credential probes reuse one owner fence and retain
+separate observer holds. `managed-protection-status` exposes only that owner's
+epoch/revocation projection. A completed observer releases its hold; process
+absence can recover a dead hold without erasing the protection epoch.
 
 Revoke records the exact owner/epoch durably. Clear is a separate signed native
 interactive-owner operation: it pins the actual user root, verifies null public
 guard protection and absence of credentials, companion keys and abandoned secret
 drafts without reading them, then asks the service to prove every owner managed
-job and unknown credential-capable runtime gone. A still-live controller cannot
-claim clearance. Provider usage and receipt settlement do not constitute this
-proof. Shared platform consumers and a signed installed candidate still require
+job and unknown credential-capable runtime gone. Proven token-free v2 daemons
+can remain, but credential actors, public controllers, unknown native helpers
+and extra arbitrary job members refuse clearance. The tray hands cleanup to a
+standalone signed helper after EOF and the native parent's complete job exit,
+and retries recovery at startup. The fixed native launcher also reconciles an
+abandoned preflight before publishing another child. Recovery proves both owner
+file deletion and process/job clearance atomically at the service; null local
+guard metadata or controller EOF alone never removes a fence. Provider usage
+and receipt settlement do not constitute this proof. Shared platform consumers
+and a signed installed candidate still require
 integration verification before Windows personal authentication is eligible;
 unsigned tests or the existing older installed service supply no such evidence.
 

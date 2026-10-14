@@ -9,7 +9,6 @@ use nessie_windows_common::{
     service_channel,
 };
 use std::{
-    io::{Read, Write},
     os::windows::{ffi::OsStrExt, io::AsRawHandle, process::CommandExt},
     process::Command,
     time::Duration,
@@ -88,6 +87,9 @@ pub fn release_host(nonce: &str) -> Result<(), NativeError> {
 }
 fn job(name: &str, owner: &str) -> Result<Owned, NativeError> {
     let service = service_channel::service_account_sid().map_err(|_| refused())?;
+    job_with_service(name, owner, &service)
+}
+fn job_with_service(name: &str, owner: &str, service: &str) -> Result<Owned, NativeError> {
     let acl = format!("D:P(A;;GA;;;{owner})(A;;0x00000004;;;{service})(A;;GA;;;SY)");
     let acl: Vec<u16> = std::ffi::OsStr::new(&acl)
         .encode_wide()
@@ -160,6 +162,12 @@ pub fn run(arguments: &[String]) -> Result<i32, NativeError> {
     crate::personal_state_context::require_release()?;
     let release = nessie_windows_common::release::load(PIN).map_err(|_| refused())?;
     let own = Process::open(std::process::id()).map_err(|_| refused())?;
+    if own.session != 0
+        && !own.elevated
+        && nessie_windows_common::process::interactive(&own).is_ok()
+    {
+        controls::cleanup_before_launch();
+    }
     let parent = parent_process()?;
     let name = format!("Global\\NessieCustody-{}", nonce()?);
     let job = job(&name, &own.sid)?;
@@ -199,12 +207,22 @@ pub fn run(arguments: &[String]) -> Result<i32, NativeError> {
                 child_pid: child.id(),
                 job_name: name,
                 release_digest: release.digest.clone(),
-                kind: if own.session == 0
-                    && arguments.first().map(String::as_str) == Some("personal-chatgpt-service")
-                {
-                    RuntimeKind::MachineAttestation
-                } else {
-                    RuntimeKind::Guarded
+                kind: match (own.session, arguments.first().map(String::as_str)) {
+                    (0, Some("personal-chatgpt-service")) => RuntimeKind::MachineAttestation,
+                    (0, Some("serve")) => RuntimeKind::ServiceDaemon,
+                    (
+                        0,
+                        Some(
+                            "pair" | "pairing-start" | "pairing-status" | "pairing-confirm"
+                            | "pairing-cancel" | "configure" | "connect" | "describe" | "unpair",
+                        ),
+                    ) => RuntimeKind::ServiceControl,
+                    (_, Some("serve")) => RuntimeKind::UserDaemon,
+                    (_, Some("personal-chatgpt" | "personal-chatgpt-local")) => {
+                        RuntimeKind::PublicController
+                    }
+                    (_, Some("personal-chatgpt-credential")) => RuntimeKind::Credential,
+                    _ => RuntimeKind::Guarded,
                 },
             },
             PIN,
@@ -241,104 +259,73 @@ pub fn run(arguments: &[String]) -> Result<i32, NativeError> {
     drop(job);
     Ok(code)
 }
-pub fn inventory(nonce: &str) -> Result<(), NativeError> {
-    crate::personal_state_context::require_release()?;
-    let _release = nessie_windows_common::release::load(PIN).map_err(|_| refused())?;
-    let root = crate::personal_state_context::protected_root()?;
-    let own = Process::open(std::process::id()).map_err(|_| refused())?;
-    nessie_windows_common::process::interactive(&own).map_err(|_| refused())?;
-    let mut frame = service_channel::call(
-        &Operation::Inventory {
-            nonce: nonce.into(),
-        },
-        PIN,
-    )
-    .map_err(|_| refused())?;
-    frame["root"] = serde_json::to_value(root).map_err(|_| refused())?;
-    println!("{frame}");
-    std::io::stdout().flush().map_err(|_| refused())?;
-    let mut release = [0_u8; 8];
-    if std::io::stdin().read_exact(&mut release).is_err() || &release != b"release\n" {
-        return Err(refused());
-    }
-    let reply = service_channel::call(
-        &Operation::Release {
-            nonce: nonce.into(),
-        },
-        PIN,
-    )
-    .map_err(|_| refused())?;
-    if reply["released"] != true {
-        return Err(refused());
-    }
-    Ok(())
-}
-
-pub fn host_barrier(nonce: &str) -> Result<(), NativeError> {
-    crate::personal_state_context::require_release()?;
-    let _release = nessie_windows_common::release::load(PIN).map_err(|_| refused())?;
-    let reply = service_channel::call(
-        &Operation::HostAcquire {
-            nonce: nonce.into(),
-        },
-        PIN,
-    )
-    .map_err(|_| refused())?;
-    if reply["acquired"] != true {
-        return Err(refused());
-    }
-    println!(
-        "{}",
-        serde_json::json!({"status":"verified","protocolVersion":1,"nonce":nonce})
-    );
-    std::io::stdout().flush().map_err(|_| refused())?;
-    let mut release = [0_u8; 8];
-    if std::io::stdin().read_exact(&mut release).is_err() || &release != b"release\n" {
-        return Err(refused());
-    }
-    let reply = service_channel::call(
-        &Operation::HostRelease {
-            nonce: nonce.into(),
-        },
-        PIN,
-    )
-    .map_err(|_| refused())?;
-    if reply["released"] != true {
-        return Err(refused());
-    }
-    Ok(())
-}
-
-pub fn protection(epoch: &str, clear: bool) -> Result<(), NativeError> {
-    crate::personal_state_context::require_release()?;
-    let _release = nessie_windows_common::release::load(PIN).map_err(|_| refused())?;
-    let own = Process::open(std::process::id()).map_err(|_| refused())?;
-    nessie_windows_common::process::interactive(&own).map_err(|_| refused())?;
-    let _pins = if clear {
-        Some(crate::personal_state::verify_windows_deletion()?)
-    } else {
-        None
-    };
-    let operation = if clear {
-        Operation::Clear {
-            epoch: epoch.into(),
-        }
-    } else {
-        Operation::Revoke {
-            epoch: epoch.into(),
-        }
-    };
-    let reply = service_channel::call(&operation, PIN).map_err(|_| refused())?;
-    if reply[if clear { "cleared" } else { "revoked" }] != true {
-        return Err(refused());
-    }
-    println!("{reply}");
-    Ok(())
-}
+#[path = "managed_windows_controls.rs"]
+mod controls;
+pub use controls::{cleanup, host_barrier, host_check, inventory, protection, status};
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn suspended_fixture(marker: &std::path::Path) -> std::process::Child {
+        let program = std::path::PathBuf::from(std::env::var_os("SystemRoot").unwrap())
+            .join("System32/WindowsPowerShell/v1.0/powershell.exe");
+        Command::new(program)
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                &format!(
+                    "Set-Content -LiteralPath '{}' -Value 'started'",
+                    marker.display().to_string().replace('\'', "''")
+                ),
+            ])
+            .creation_flags(CREATE_SUSPENDED | CREATE_NO_WINDOW)
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap()
+    }
+    #[test]
+    fn kernel_creation_gate_retains_suspension_and_refusal_cannot_execute_child() {
+        let directory = tempfile::tempdir().unwrap();
+        let marker = directory.path().join("must-not-run");
+        let owner = Process::open(std::process::id()).unwrap();
+        let name = format!("Global\\NessieCustody-{}", nonce().unwrap());
+        let job = job_with_service(&name, &owner.sid, &owner.sid).unwrap();
+        let mut child = suspended_fixture(&marker);
+        assert_eq!(
+            unsafe { AssignProcessToJobObject(job.0, child.as_raw_handle() as HANDLE) },
+            1
+        );
+        assert_eq!(active(job.0).unwrap(), 1);
+        let created = Process::open(child.id()).unwrap();
+        assert!(created.alive());
+        std::thread::sleep(Duration::from_millis(50));
+        assert!(!marker.exists());
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert_eq!(active(job.0).unwrap(), 0);
+        assert!(!marker.exists());
+    }
+    #[test]
+    fn child_executes_only_after_explicit_native_resume_inside_the_job() {
+        let directory = tempfile::tempdir().unwrap();
+        let marker = directory.path().join("started");
+        let owner = Process::open(std::process::id()).unwrap();
+        let name = format!("Global\\NessieCustody-{}", nonce().unwrap());
+        let job = job_with_service(&name, &owner.sid, &owner.sid).unwrap();
+        let mut child = suspended_fixture(&marker);
+        assert_eq!(
+            unsafe { AssignProcessToJobObject(job.0, child.as_raw_handle() as HANDLE) },
+            1
+        );
+        assert!(!marker.exists());
+        assert!(resume(&child));
+        assert!(child.wait().unwrap().success());
+        assert!(marker.exists());
+        assert_eq!(active(job.0).unwrap(), 0);
+    }
     #[test]
     fn unsigned_managed_entry_cannot_launch_even_a_harmless_command() {
         assert!(run(&["--version".into()]).is_err());
