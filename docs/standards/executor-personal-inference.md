@@ -46,6 +46,17 @@ local protection fence. Fresh server dispatch must still revalidate live authori
 
 ## One OS-account admission guard
 
+Ordinary stdio-MCP cancellation signals the generation-checked visible process
+tree before closing the transport. The transport records birth identity even
+without a personal admission lease. This operational teardown is not positive
+credential-custody evidence: releasing a personal host lease still requires
+`stopTree` to prove termination. POSIX process-group and process-table sweeps
+retain an unknown verdict because escaped, reparented descendants may remain.
+Linux `/proc` scans treat both `ENOENT` and `ESRCH` as an enumerated process
+having exited during the scan; other read failures invalidate the table. An
+unrelated task exiting must not suppress generation-checked cancellation of
+the live visible tree, and this handling supplies no positive custody verdict.
+
 `PersonalInferenceGuard` uses the canonical owner-private
 `~/.nessie/personal-inference` directory. Every packaged daemon registers; host
 terminal/coding and custom stdio-MCP admissions register under the same exclusive

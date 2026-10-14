@@ -160,7 +160,11 @@ const posixControl = (
       let incomplete = false
       await Promise.all(names.map(async (name) => {
         const stat = procStat(await readFile(`/proc/${name}/stat`, 'utf8').catch((error: unknown) => {
-          if ((error as NodeJS.ErrnoException).code !== 'ENOENT') incomplete = true
+          const code = (error as NodeJS.ErrnoException).code
+          // Linux may retain the proc entry after the task exits: reading its
+          // stat then fails with ESRCH rather than ENOENT. Both mean that this
+          // enumerated process is gone, not that the whole table is unreadable.
+          if (code !== 'ENOENT' && code !== 'ESRCH') incomplete = true
           return ''
         }))
         if (stat) rows.set(Number(name), stat)
