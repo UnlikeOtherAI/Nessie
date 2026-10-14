@@ -194,6 +194,9 @@ try {
   h.state.saved[0].deliveryErrorCode = 'PREPAID_UNAVAILABLE'
   await h.page.reload()
   await recovery.getByText(h.copy.recovery.smsBillingNotSent, { exact: true }).waitFor()
+  assert.equal(await recovery.getByRole('link', { name: h.copy.recovery.contactSupport, exact: true })
+    .getAttribute('href'), 'mailto:support@nessie.works')
+  assert.equal(await recovery.getByRole('link', { name: h.copy.recovery.addCredits, exact: true }).count(), 0)
   assert.equal(await recovery.getByText(h.copy.recovery.smsCreditsNotSent, { exact: true }).count(), 0,
     'historical unavailable billing never asserts a confirmed shortage')
   await h.page.goto(`${ADMIN_URL}/comms/inbox?endpoint=${h.ids.endpoint}`)

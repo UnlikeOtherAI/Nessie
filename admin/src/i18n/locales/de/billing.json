@@ -383,10 +383,11 @@
     "retry": "Erneut versuchen",
     "back": "Zurück zur Arbeit",
     "smsCreditsNotSent": "Nachricht nicht gesendet: Dein Team hatte nicht genug Credits.",
-    "smsBillingNotSent": "Nachricht nicht gesendet: Die Abrechnung war nicht verfügbar. Prüfe vor einem erneuten Versuch das Credits deines Teams.",
+    "smsBillingNotSent": "Nachricht nicht gesendet: Die Abrechnung konnte nicht bestätigt werden. Versuche es erneut oder kontaktiere den Support.",
     "smsManagerNext": "Lade Credits auf und sende deine Nachricht dann erneut.",
     "smsMemberNext": "Bitte die Abrechnungsverantwortlichen, Credits aufzuladen, und sende deine Nachricht dann erneut.",
-    "addCredits": "Credits aufladen"
+    "addCredits": "Credits aufladen",
+    "contactSupport": "Support kontaktieren"
   },
   "region": {
     "title": "Abrechnungsregion",

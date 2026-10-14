@@ -19,7 +19,9 @@ const MemberSmsFunding = () => {
 }
 
 /** The same credit refusal in a chat and in the Designer, with UOA-owned authority. */
-export const BillingRecoveryNotice = ({ message, sms = false }: { message?: string; sms?: boolean } = {}) => {
+export const BillingRecoveryNotice = ({ message, sms = false, unconfirmedSms = false }: {
+  message?: string; sms?: boolean; unconfirmedSms?: boolean
+} = {}) => {
   const { t } = useTranslation('billing')
   const capability = useUoaBillingCapability()
   const location = useLocation()
@@ -28,7 +30,10 @@ export const BillingRecoveryNotice = ({ message, sms = false }: { message?: stri
     <Notice tone="warning" role="alert">
       <div className="grid gap-2" data-testid="billing-recovery">
         <p>{message ?? t(sms ? 'recovery.smsCreditsNotSent' : 'recovery.creditsExhausted')}</p>
-        {capability.isError ? (
+        {unconfirmedSms ? (
+          <a className="admin-button admin-button-secondary max-w-full whitespace-normal justify-self-start"
+            href="mailto:support@nessie.works">{t('recovery.contactSupport')}</a>
+        ) : capability.isError ? (
           <>
             <p>{t('recovery.unavailable')}</p>
             <button className="admin-button admin-button-secondary justify-self-start" type="button"
