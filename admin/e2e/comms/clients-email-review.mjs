@@ -33,7 +33,7 @@ try {
           toolName: 'clients_reply', status: 'pending' } } }
       await context.route('**/api/comms/endpoints', route => fixture.respond({ fulfill: options => {
         const body = JSON.parse(options.body)
-        body.data.endpoints = scenario === 'unknown' ? [] : body.data.endpoints.map(endpoint =>
+        body.data.endpoints = body.data.endpoints.map(endpoint =>
           endpoint.id === fixture.ids.endpoint ? { ...endpoint,
             provider: scenario === 'facebook' ? 'facebook' : 'email' } : endpoint)
         return route.fulfill({ ...options, body: JSON.stringify(body) })
@@ -65,7 +65,9 @@ try {
         id: approvalId, action: 'tool.invoke', agentId: null, channelId: roomId, createdAt: '2026-10-14T07:00:00Z',
         expiresAt: '2036-10-14T07:00:00Z', status, toolName: 'clients_reply', requesterId: fixture.ids.user,
         reason: 'Review this exact reply', resolution: null, resolverId: null, resolutionNote: null,
-        context: { commsEndpointId: fixture.ids.endpoint, commsConversationId: fixture.ids.conversation,
+        context: { commsEndpointId: scenario === 'unknown'
+          ? '99999999-9999-4999-8999-999999999991' : fixture.ids.endpoint,
+          commsConversationId: fixture.ids.conversation,
           headline: 'Review this reply', audience: 'Casey Morgan' },
       }))
       await context.route(`**/api/approvals/${approvalId}/resolve`, route => {
