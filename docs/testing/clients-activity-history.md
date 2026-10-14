@@ -21,8 +21,10 @@ remain intact.
 
 The DataTable opens that exact thread through the existing ChannelWorkspace.
 History has the shared bottom PaginationFooter and its own scoped size
-preference. URL page state survives reload and Back. Legacy `?thread=` links
-replace themselves with the canonical thread path. A kickoff-only thread says
+preference. URL page state survives reload and Back. The history row carries
+that pagination state into its exact thread URL, so
+the shared Back resolver can restore it after a full document reload too.
+Legacy `?thread=` links replace themselves with the canonical thread path. A kickoff-only thread says
 **No agent updates yet.** The same wording describes an empty history: work
 may have started before its first reviewable update. Neither state invites a send.
 
