@@ -223,17 +223,17 @@ export const listOrganizationPresence = async (
   prisma: PrismaClient,
   organizationId: string,
   teamId = NO_SELECTED_TEAM_ID,
-  userIds?: string[],
+  allowedUserIds?: string[],
 ): Promise<OrgPresenceEntry[]> => {
   const now = Date.now()
   const [rows, statuses] = await Promise.all([
     prisma.userTeamPresence.findMany({ where: { organizationId, teamId,
-      ...(userIds ? { userId: { in: userIds } } : {}) } }),
+      ...(allowedUserIds ? { userId: { in: allowedUserIds } } : {}) } }),
     prisma.userStatus.findMany({
       where: {
         organizationId,
         teamId,
-        ...(userIds ? { userId: { in: userIds } } : {}),
+        ...(allowedUserIds ? { userId: { in: allowedUserIds } } : {}),
         OR: [{ isActive: true }, { schedules: { some: { enabled: true } } }],
       },
       include: { schedules: true, rules: true },

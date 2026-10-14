@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import Fastify from 'fastify'
+import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 
 import { registerMcpInstanceRoutes } from '../src/routes/mcp/instances.js'
 
@@ -29,6 +30,12 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     update: 0,
   }
   const prisma = {
+    teamMember: { findMany: async ({ where }: { where: { teamId: string } }) => {
+      assert.equal(where.teamId, NO_SELECTED_TEAM_ID, 'no selected team means no team reach')
+      return []
+    } },
+    channelMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => ({
         integratedProducts: [{ slug: 'deep-water' }],
