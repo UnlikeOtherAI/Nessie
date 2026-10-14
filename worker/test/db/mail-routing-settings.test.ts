@@ -197,7 +197,8 @@ databaseTest('shared incoming actions wake their granted agent once and recheck 
   assert.equal(JSON.parse(targeted!.output).selectedAgent.questionChannels[0].id, questionChannel.id)
   assert.equal(JSON.parse(targeted!.output).questionToolPolicy, 'default')
   assert.equal(JSON.parse(targeted!.output).questionToolDefaultEnabled, true)
-  await prisma.agent.update({ where: { id: agent.id }, data: { toolPolicy: { mailbox_read: true, clients_ask: false } } })
+  await prisma.agent.update({ where: { id: agent.id },
+    data: { toolPolicy: { mailbox_read: true, clients_ask: false } } })
   const disabledQuestion = await roles(agent.id, 'draft', context, questionChannel.id)
   assert.equal(JSON.parse(disabledQuestion!.output).questionToolPolicy, 'disabled')
   assert.equal(JSON.parse(disabledQuestion!.output).questionToolSettingsUrl, `/admin/agents/${agent.id}?tab=access`)
