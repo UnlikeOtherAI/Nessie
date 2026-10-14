@@ -178,7 +178,9 @@ export const runNewsletterCampaignCreateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = CreateInput.parse(input)
-  const body = NewsletterCampaignCreateSchema.parse({ listId: args.listId ?? null, name: args.name, start: startOf(args) })
+  const body = NewsletterCampaignCreateSchema.parse({
+    listId: args.listId ?? null, name: args.name, start: startOf(args),
+  })
   const { member, scope } = await resolveNewsletterPerson(context)
   try {
     const campaign = await createNewsletterCampaign(context.prisma, scope, body)

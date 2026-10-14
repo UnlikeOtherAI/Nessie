@@ -99,7 +99,10 @@ export const newsletterCampaignView = (row: NewsletterCampaignRow, now: Date = n
   }
 }
 
-export const newsletterCampaignWhere = (scope: NewsletterTeamScope, id: string): Prisma.NewsletterCampaignWhereInput => ({
+export const newsletterCampaignWhere = (
+  scope: NewsletterTeamScope,
+  id: string,
+): Prisma.NewsletterCampaignWhereInput => ({
   id,
   organizationId: scope.organizationId,
   teamId: scope.teamId,
