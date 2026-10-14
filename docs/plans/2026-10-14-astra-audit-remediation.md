@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 104 distinct issue checkboxes: 67 Nessie, 37 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 103 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
+- 105 distinct issue checkboxes: 68 Nessie, 37 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 104 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed a further correction checkpoint; final validation and acceptance remain pending.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -485,6 +485,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Usability acceptance: use the existing loading/error/retry presentation while the selected channel is unavailable, preserve draft and route, recover the real conversation after retry, and retain genuine empty-thread behavior. Do not report zero members or no messages as established data during failure.
   - Closure evidence: controlled browser observation plus parent source review; exact route/direct-query reproduction, focused and headless recovery tests, reviewed checkpoint/integration and required CI pending.
 
+- [ ] **N-68 — Late document-save acknowledgement discards newer edits or closes another editor**
+  - Priority / evidence: P2; source-confirmed by owner and parent, rendered deferred-response reproduction pending. Owner: N-admin, coordinated with N-workflow N-60 receipt contract. Status: assigned within the existing document-recovery tranche.
+  - Source: `admin/src/components/features/knowledge/PageEditor.tsx:197` awaits onSubmit then unconditionally clears the draft; fields/location/cancel remain usable while pending. `useKnowledgeMutations.ts:94` captures an editor, awaits create/update, then navigates/closes without checking current editor ownership or the current authored snapshot. Create-mode `KnowledgeEditorPane` also reuses its editor across draft scopes.
+  - Failure: a delayed save can acknowledge an older submitted snapshot while newer words or another editor are current, then clear/close that newer work. This differs from N-60 duplicate creation after lost response/remount.
+  - Usability acceptance: preserve edits made during save and unrelated draft destinations; only clear, close or navigate for the still-owning editor and unchanged submitted snapshot. A successful create receipt binds later edits to that same page; an unknown create outcome must resolve its original receipt before applying changed content. Preserve ordinary successful saves, cancel/reopen and explicit retries without freezing all typing or cancelling/deleting durable work.
+  - Closure evidence: pending deferred-acknowledgement tests for create/edit, new text, scope change/cancel/reopen and unchanged success; local headless recovery evidence, scoped checkpoint, parent integration and required CI.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -726,6 +733,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14 22:22 UTC: Added N-68 after parent confirmed the late-save ownership/snapshot defect reported by N-admin. Existing PageEditor clears after awaited submission and provider savePage closes/navigates unconditionally, despite editable fields and possible editor changes. Assigned deferred-ACK regression and correction to N-admin in the N60/N62 recovery tranche; workflow notified that original create receipts must be resolved before applying changed words. Browser reproduction and implementation pending. Tracker now105unique issues, one accepted closure and104open.
 
 - 2026-10-14 22:20 UTC: Boundary owner confirmed11MCP probe tests passed with zero skips and19cached build prerequisites, covering selected-team/sibling/default chains and existing binding/lifecycle races. No compiler started or slot acquired; API receipt/recovery/EOF regressions and changed-worker rebuild remain pending. UOA API merged reviewed parent frontend changes in pushedf738037f after6ebf78f5, retaining additive architecture sections. It is refreshing workspace links without build scripts; no acknowledgement of compiler startup and no compiled/database pass inferred.
 
