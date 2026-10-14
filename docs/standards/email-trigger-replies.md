@@ -65,7 +65,9 @@ unrelated goals, browser/machine state or foreign tool context. It holds only
 the exact arrival read, reply and read-only project document operations. Project
 reads must name a project-visible space or page in the reviewed project; private
 spaces and other projects are refused before content is fetched. Only published
-project-visible document versions are admitted. Private conversation or private
+project-visible document versions are admitted. The space catalogue also names
+only currently readable project-visible spaces of that exact reviewed project;
+personal, agent-owned, restricted and unrelated space names remain withheld. Private conversation or private
 mail provenance is excluded even inside the selected project's space. Current
 owning-team/shared-mail provenance can accompany an actually read published
 document of that project; it never authorizes other team or mailbox reads. A

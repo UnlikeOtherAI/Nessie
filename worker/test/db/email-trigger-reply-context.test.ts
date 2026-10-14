@@ -127,6 +127,23 @@ dbTest('actual PA setup confines an approved arrival despite old private history
     agentKind: 'personal_assistant', channel: context.channel, runContext: context,
     consumedSources: context.consumedSources, run: { id: run.id, threadId: f.thread.id,
       principalUserId: f.owner.id, originatingUserId: f.owner.id, interactive: false } } as BuiltinToolRuntimeContext
+  const personalSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: f.project.id, teamId: f.team.id, userId: f.owner.id, visibility: 'private',
+    name: 'SECRET_PERSONAL_SPACE_NAME', createdBy: f.owner.id } })
+  const unrelatedProject = await f.prisma.project.create({ data: { organizationId: f.org.id,
+    teamId: f.team.id, name: 'Other project' } })
+  const unrelatedSpace = await f.prisma.knowledgeSpace.create({ data: { organizationId: f.org.id,
+    projectId: unrelatedProject.id, teamId: f.team.id, name: 'SECRET_OTHER_PROJECT_SPACE_NAME',
+    createdBy: f.owner.id } })
+  const catalogue = await runKbListTool(builtin, {})
+  assert(catalogue.outputPreview.includes(space.id))
+  assert(!catalogue.outputPreview.includes('SECRET_'))
+  assert.equal(await emailReplyReadRefusal(f.prisma, context.emailTriggerReply, 'kb_list', {}), null)
+  for (const outsideSpace of [personalSpace, unrelatedSpace]) {
+    const refused = await runKbListTool(builtin, { spaceId: outsideSpace.id })
+    assert.equal(refused.outputPreview, 'You do not have access to this knowledge space.')
+    assert(!refused.outputPreview.includes(outsideSpace.name))
+  }
   const read = await runKbPageReadTool(builtin, { pageId: page.id })
   assert.match(read.outputPreview, /Approved project decision from shared mail/)
   const listed = await runKbListTool(builtin, { spaceId: space.id })
