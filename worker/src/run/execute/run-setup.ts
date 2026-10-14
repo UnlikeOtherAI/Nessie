@@ -92,7 +92,9 @@ export const prepareRunExecution = async (
 ): Promise<RunExecutionSetup> => {
   context.mailAutomation = await isUnattendedMailAutomation(deps, payload, context)
   context.emailTriggerReply = await loadEmailReplyConfinement(deps.prisma, context, payload) ?? undefined
-  if (!context.emailTriggerReply) await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
+  if (!context.emailTriggerReply) {
+    await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
+  }
   // The reader needs nothing tool admission decides, and tool admission never
   // reads the sink the reader's window is checked against, so the UOA read
   // runs beside the whole of it.
