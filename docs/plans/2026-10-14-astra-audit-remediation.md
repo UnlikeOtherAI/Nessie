@@ -557,6 +557,7 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
+  - Upgrade evidence57d95a7b integratedbb5b7c5a: real PostgreSQL pinned200-migration baseline plus6 current migrations passed, preserving legacy identity/membership/avatar with no invented exact-org provenance/outbox revisions; pronoun constraint and first atomic event verified. Separate lifecycle/refusal validation remains pending; this does not establish full113-writer acceptance.
   - Priority / evidence: P1; Source-backed. Owner: U-api. Status: cumulative API source through b95098a6 reviewed and integrated/pushed with the Admin series. Pinned focused evidence is recorded below; corrected default harness at5de6df8c now passes2661tests across397files with3existing domain-role skips and Auth assets/SSR build PASS. Real PostgreSQL race/upgrade coverage, combined acceptance and required CI remain pending.
   - Source: `API/src/services/domain-secret.service.ts:127`; `API/src/routes/auth/token-exchange.ts:225`; `API/src/services/token-signing.service.ts:31`; `API/src/services/refresh-token.service.ts:208`.
   - Usability acceptance: Replace secret claim with non-secret identity, test refresh and relying products, and plan exposure cleanup/rotation without silently breaking sign-in.
@@ -892,3 +893,8 @@ The earlier [progress log](2026-10-14-astra-audit-progress-history.md) is preser
 - Identity focused profile/account gate still active at9ddb; N03 mirror writers/retirement/avatar mutation dependency open.105uniqueissues2closures103open remain.
 
 - UOA f725 build evidence2d6494cc integrated40188f51 and valid erased-identity fixturec8983e3c integratedf264a6b8. Parent reviewed the fixture clears fields required by the unchanged lifecycle constraint; no production guard changes. Owner now reports upgrade-only gate first, then refusal and original lifecycle regression under the prospectively reassigned slot. No new runtime pass yet.
+
+## Legacy upgrade verified
+
+- UOA57d95a7b ->bb5b7c5a reviewed/integrated/pushed: legacy authority upgrade passed on owned PostgreSQL16. Four dependency-refusal cases passed; live financial responsibility was refused correctly, then release fixture lacked required metadata. Correction5b9c347f ->6ed0e0af supplies releasedAt/releasedByUserId and strengthens the existing25-member lifecycle test with contiguous directory revisions and terminal organisation.deleted cursor. New refusal/lifecycle/source-guard run active, no final result yet.
+- API single slot reserved through this bounded correction tranche after fresh Maxis27GiBfree0%CPU/Fedora7193MiBavailable/load0.29. Identity remains the other owner for frozen9dd8 API typecheck; focused42/42 zero skips passed. Admin final evidence is complete and integrated; workflow N39 source-only.
