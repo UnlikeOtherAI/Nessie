@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { type AuthorizedActionContext } from '@nessie/schemas'
 import { loadAgentToolCatalog, type AgentToolCatalog } from '@nessie/team-admin'
-import { resolveMcpUserAccess } from './mcp-instances.js'
+import { resolveMcpUserAccess, mcpRoleFromRoles } from './mcp-instances.js'
 
 /** Member-safe connector metadata follows the same selected-team reach as Apps. */
 export const loadAgentToolCatalogForActor = async (
@@ -13,7 +13,7 @@ export const loadAgentToolCatalogForActor = async (
   const teamId = actorContext.tenant.teamId
   if (!userId || !teamId) return loadAgentToolCatalog(prisma, { organizationId })
   const access = await resolveMcpUserAccess(prisma, organizationId, userId, teamId,
-    actorContext.actor.actorType === 'user' ? (isAdminActor(actorContext) ? 'admin' : 'member') : undefined)
+    actorContext.actor.actorType === 'user' ? mcpRoleFromRoles(actorContext.actor.roles) : undefined)
   return loadAgentToolCatalog(prisma, { organizationId, mcpReach: {
     userId, teamIds: access.teamIds, channelIds: access.channelIds, projectIds: access.projectIds,
   } })
