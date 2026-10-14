@@ -40,7 +40,8 @@ databaseTest('Gmail exact human receipt fences standing grants, provider dispatc
     }
     const team = await prisma.team.findUniqueOrThrow({ where: { id: endpoint.teamId } })
     const channel = await prisma.channel.create({ data: { organizationId, projectId: team.projectId,
-      teamId: endpoint.teamId, label: 'Gmail approval', type: 'standard', visibility: 'private' } })
+      teamId: endpoint.teamId, label: 'Gmail approval', slug: `gmail-approval-${randomUUID()}`,
+      type: 'standard', visibility: 'private' } })
     const thread = await prisma.thread.create({ data: { channelId: channel.id } })
     const parked = await prisma.run.create({ data: { agentId, threadId: thread.id, status: 'waiting_approval' } })
     const continued = await prisma.run.create({ data: { agentId, threadId: thread.id,
