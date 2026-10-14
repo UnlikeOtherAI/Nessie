@@ -179,3 +179,9 @@ claim clearance. Provider usage and receipt settlement do not constitute this
 proof. Shared platform consumers and a signed installed candidate still require
 integration verification before Windows personal authentication is eligible;
 unsigned tests or the existing older installed service supply no such evidence.
+
+Compiled macOS and Windows executor children use the same native creator as their
+desktop/service entrypoint, including credential actors and coding bridges. Loader
+arguments or a different bundled entry refuse creation. macOS admission and
+writer claims use the native microsecond process generation; rounded `ps` birth
+times cannot identify a credential owner or clear its retained claims.
