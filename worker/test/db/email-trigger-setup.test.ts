@@ -26,7 +26,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     agentKind: 'personal_assistant', systemManaged: true, delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
   const makeMailbox = (address: string) => prisma.mailboxConnection.create({ data: {
     organizationId: organization.id, ownerUserId: user.id, createdByUserId: user.id,
-    address, username: address, imapHost: 'imap.example.test', imapPort: 993,
+    label: address, address, username: address, imapHost: 'imap.example.test', imapPort: 993,
     smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
   const account = await makeMailbox('receiving@example.test')
   const correspondent = await makeMailbox('correspondent@example.test')
@@ -75,7 +75,7 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: organization.id, userId: user.id } }, data: { role: 'admin' } })
   const shared = await prisma.mailboxConnection.create({ data: { organizationId: organization.id,
-    teamId: team.id, ownerUserId: null, createdByUserId: user.id, address: 'shared@example.test',
+    teamId: team.id, ownerUserId: null, createdByUserId: user.id, label: 'Shared email', address: 'shared@example.test',
     username: 'shared@example.test', imapHost: 'imap.example.test', imapPort: 993,
     smtpHost: 'smtp.example.test', smtpPort: 465, status: 'active' } })
   const reader = await prisma.agent.create({ data: { organizationId: organization.id, teamId: team.id,
