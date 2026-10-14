@@ -24,7 +24,7 @@ runDatabaseTest('takeover reconciles exact confirmed receipts idempotently witho
   } })
   await h.prisma.runInvocation.create({ data: {
     id: invocationId, rootRunId: started.runId, runId: started.runId, executorToken: randomUUID(),
-    kind: 'inference', state: 'confirmed', actualTokens: 25, actualCalls: 1, actualToolCalls: 0, actualActiveMs: 40,
+    kind: 'inference', state: 'confirmed', settledAt: new Date(), actualTokens: 25, actualCalls: 1, actualToolCalls: 0, actualActiveMs: 40,
   } })
   const input = { rootRunId: started.runId, runId: started.runId, includeAnonymous: true, executorToken: token }
   await assertPhysicalRunResumeSettled(h.prisma, input)
@@ -68,7 +68,7 @@ runDatabaseTest('unknown dispatch evidence keeps full liability across repeated 
   } })
   await h.prisma.runInvocation.create({ data: {
     id: invocationId, rootRunId: started.runId, runId: started.runId, executorToken: randomUUID(),
-    kind: 'inference', state: 'closed_unknown', actualTokens: 0, actualCalls: 0,
+    kind: 'inference', state: 'closed_unknown', settledAt: new Date(), actualTokens: 0, actualCalls: 0,
     actualToolCalls: 0, actualActiveMs: 0,
   } })
   const input = { rootRunId: started.runId, runId: started.runId, includeAnonymous: true, executorToken: token }
@@ -93,7 +93,7 @@ runDatabaseTest('invalid and foreign receipts never release a takeover reservati
     await h.prisma.runInvocation.create({ data: {
       id: invocationId, rootRunId: invalid === 'foreign-root' ? foreign.runId : started.runId,
       runId: invalid === 'foreign-run' ? foreign.runId : started.runId, executorToken: randomUUID(),
-      kind: invalid === 'kind' ? 'tool' : 'inference', state: 'confirmed',
+      kind: invalid === 'kind' ? 'tool' : 'inference', state: 'confirmed', settledAt: new Date(),
       actualTokens: invalid === 'overage' ? 200 : 25, actualCalls: 1, actualToolCalls: 0,
       actualActiveMs: invalid === 'incomplete' ? null : 40,
     } })
