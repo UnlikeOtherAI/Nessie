@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:route-size-boundaries": "node --test --test-concurrency=1 --import tsx test/route-size-boundaries.test.ts test/agent-avatar.test.ts test/agent-binding-teams.test.ts test/agent-todo-create-routes.test.ts test/personal-inference-agent-create.test.ts test/knowledge-base-routes.test.ts test/knowledge-shares.test.ts test/knowledge-creation-recovery.test.ts test/knowledge-multi-user-workflow.test.ts",
     "test:audit-boundary-recovery": "node --test --test-concurrency=1 --import tsx test/app-connection-recovery-authority.test.ts test/designer-catalog-reach.test.ts test/spreadsheet-sharing.test.ts",
     "test:approval-effect-recovery": "node --test --test-concurrency=1 --import tsx test/approval-resume.test.ts",
     "test:uoa-profile-consumers": "node --test --test-concurrency=1 --import tsx test/current-self-profile.test.ts test/auth-accounts-route.test.ts test/auth-me-authority.test.ts test/auth-display-name.test.ts test/auth-uoa-directory.test.ts test/uoa-avatar.test.ts test/uoa-team-member-avatar.test.ts",
