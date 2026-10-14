@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, personalAssistantHomeKey } from '@nessie/schemas'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
+import { ensurePersonalAssistantHome } from '../src/personal-assistant-home.js'
 
 export const EMAIL_REPLY_TEST_KEY = 'email-trigger-reply-isolated-test-key'
 export const emailReplyFixture = async (t: TestContext) => {
@@ -33,10 +34,9 @@ export const emailReplyFixture = async (t: TestContext) => {
   const agent = await prisma.agent.create({ data: { name: 'Personal Assistant', organizationId: org.id,
     agentKind: 'personal_assistant', systemManaged: true,
     delegationMode: 'act_as_requesting_user', surfacePolicy: 'dm_only' } })
-  const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
-    teamId: team.id, label: 'Your assistant', slug: `pa-${randomUUID()}`, systemChannelType: 'personal_assistant',
-    dmKey: personalAssistantHomeKey({ organizationId: org.id, teamId: team.id, userId: owner.id }),
-    members: { create: { userId: owner.id } } } })
+  const home = await ensurePersonalAssistantHome(prisma, { organizationId: org.id,
+    agentId: agent.id, teamId: team.id, userId: owner.id })
+  const channel = await prisma.channel.findUniqueOrThrow({ where: { id: home.channelId } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const mailbox = await prisma.mailboxConnection.create({ data: { organizationId: org.id, ownerUserId: owner.id,
     createdByUserId: owner.id, address: 'business@example.test', label: 'Business', username: 'synthetic',
