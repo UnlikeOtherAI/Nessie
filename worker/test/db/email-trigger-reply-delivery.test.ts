@@ -44,6 +44,8 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
       payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: f.org.id } } })
     await dispatchEventTriggers(f.prisma, TriggerEventDispatchJobPayloadSchema.parse(event.payload),
       { encryptionSecret: EMAIL_REPLY_TEST_KEY, readHeaders: imap.readHeaders })
+    await dispatchEventTriggers(f.prisma, TriggerEventDispatchJobPayloadSchema.parse(event.payload),
+      { encryptionSecret: EMAIL_REPLY_TEST_KEY, readHeaders: imap.readHeaders })
     assert.equal(await f.prisma.runThreadPendingMessage.count({ where: { threadId: f.thread.id } }), 2)
     const chat = await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'user', userId: f.owner.id,
       content: 'Keep this ordinary private conversation separate.' } })
@@ -60,6 +62,10 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
       const run = await f.prisma.run.findUniqueOrThrow({ where: { id: runId } })
       assert.equal(run.principalUserId, null)
       assert.equal(run.triggerId, id)
+      await f.prisma.run.update({ where: { id: runId }, data: { principalUserId: f.other.id } })
+      await assert.rejects(prepareEmailTriggerReplyDispatch(f.prisma, { runId, agentId: f.agent.id,
+        threadId: f.thread.id, organizationId: f.org.id, interactive: false }))
+      await f.prisma.run.update({ where: { id: runId }, data: { principalUserId: null } })
       const job = await f.prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:batch:${runId}` } })
       const payload = RunExecuteJobPayloadSchema.parse(job.payload)
       assert.equal(payload.actorContext.actionContext.purpose, EMAIL_TRIGGER_REPLY_PURPOSE)
@@ -80,6 +86,7 @@ dbTest('canonical setup and trusted IMAP delivery drain each approved arrival al
         queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
       const setup = await prepareRunExecution(deps, payload, context, { deepWaterHandoffGuard: guard,
         isHandoffTurn: false, prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: null } })
+      assert.ok(!JSON.stringify(setup.initialMessages).includes(chat.content))
       const builtin = { prisma: f.prisma, agentId: f.agent.id, agentKind: 'personal_assistant',
         actorContext: payload.actorContext, channel: context.channel, runContext: context,
         consumedSources: context.consumedSources, atRestEncryptionKeyRing: EMAIL_REPLY_TEST_KEY,
