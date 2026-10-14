@@ -8,8 +8,9 @@ import { buildSnippet, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
 /**
  * One MIME parser, shared by ingest and by the outbound builder's round-trip
  * assertions. Everything a message says about itself is untrusted display data:
- * the only value here that participates in a routing or authorization decision
- * is nothing at all — the SES receipt envelope decides that (see ses-events.ts).
+ * SES admission uses its verified receipt envelope (see ses-events.ts).
+ * Connected-provider reply scopes inspect these headers as correspondence facts;
+ * a From address never establishes a human identity or grants permission.
  */
 
 export type ParsedAttachment = {
@@ -26,6 +27,7 @@ export type ParsedEmail = {
   inReplyTo: string | null
   references: string[]
   fromAddress: string | null
+  fromAddressCount: number
   fromName: string | null
   replyToAddress: string | null
   toAddresses: string[]
@@ -75,15 +77,17 @@ export const parseInboundEmail = async (
 
   const header = (name: string): string | undefined => {
     const value: unknown = parsed.headers.get(name.toLowerCase())
-    if (value === undefined || value === null) return undefined
     if (typeof value === 'string') return value
     // Structured headers (Content-Type, Auto-Submitted with params) arrive as
     // `{ value, params }`; only the bare value participates in classification.
-    if (typeof value === 'object' && !Array.isArray(value) && 'value' in value) {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value) && 'value' in value) {
       const inner = (value as { value: unknown }).value
-      return typeof inner === 'string' ? inner : undefined
+      if (typeof inner === 'string') return inner
     }
-    return undefined
+    // Mailparser gives list headers structured shapes too. Classification
+    // needs their header facts, rather than silently treating them as absent.
+    const line = parsed.headerLines.find(entry => entry.key === name.toLowerCase())?.line
+    return line === undefined ? undefined : line.slice(line.indexOf(':') + 1).trim()
   }
 
   const sanitized = sanitizeEmailHtml(parsed.html || null)
@@ -108,6 +112,8 @@ export const parseInboundEmail = async (
     }),
     date: parsed.date ?? null,
     fromAddress: normalizeAddress(parsed.from?.value?.[0]?.address ?? undefined),
+    fromAddressCount: parsed.headerLines.filter(line => line.key === 'from').length === 1
+      ? parsed.from?.value?.length ?? 0 : 0,
     fromName: firstAddressName(parsed.from),
     htmlBody: sanitized.html || null,
     inReplyTo: normalizeMessageId(parsed.inReplyTo ?? undefined),

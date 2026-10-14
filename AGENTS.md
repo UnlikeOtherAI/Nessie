@@ -307,6 +307,9 @@ before changing role gates or their UI and assistant mirrors.
 Connected-mail inspection, exact-UID mark-as-read and quiet unattended mail outcomes follow
 [connected mailboxes](docs/standards/connected-mailboxes.md#unattended-mail-outcomes-and-read-disposition).
 
+Owner-scoped private PA automatic replies, their Email received permission review and exact-arrival
+`email_trigger_reply` tools follow [email trigger replies](docs/standards/email-trigger-replies.md).
+
 Mail reader formatting, received-file access and the headless `test:e2e:mail-reader`
 journey follow [connected mailboxes](docs/standards/connected-mailboxes.md#reading-formatting-and-received-files).
 
