@@ -3,6 +3,7 @@ import { NewsletterPublicUnsubscribeRequestSchema, NewsletterPublicUnsubscribeSc
 import {
   isNewsletterAssetMime,
   readNewsletterAsset,
+  readNewsletterLink,
   readNewsletterUnsubscribe,
   recordNewsletterClick,
   recordNewsletterOpen,
@@ -62,15 +63,17 @@ export const registerNewsletterPublicRoutes = (app: FastifyInstance, deps: Route
     sendApiError(reply, 404, 'NEWSLETTER_UNSUBSCRIBE_LINK_INVALID', 'This link is not valid')
   const recipientOf = (token: string): string | null => verifyNewsletterRecipientToken(token, authSecret)
 
-  app.get<{ Params: { file: string } }>('/api/newsletter/o/:file', { config: { public: true } }, async (request, reply) => {
-    const recipientId = request.params.file.endsWith('.gif') ? recipientOf(request.params.file.slice(0, -4)) : null
-    if (!recipientId) return gone(reply)
-    // A HEAD is somebody checking the address, not a reader's mail app showing the email.
-    const outcome = request.method === 'GET' ? await recordNewsletterOpen(prisma, recipientId) : 'uncounted'
-    if (outcome === 'missing') return gone(reply)
-    // Never cached: the next time the email is opened must ask again to be counted.
-    return reply.header('content-type', 'image/gif').header('cache-control', 'no-store').send(PIXEL)
-  })
+  app.get<{ Params: { file: string } }>(
+    '/api/newsletter/o/:file',
+    // No HEAD: a request that only asks whether the picture is there is not a reader's mail app showing it.
+    { config: { public: true }, exposeHeadRoute: false },
+    async (request, reply) => {
+      const recipientId = request.params.file.endsWith('.gif') ? recipientOf(request.params.file.slice(0, -4)) : null
+      if (!recipientId || await recordNewsletterOpen(prisma, recipientId) === 'missing') return gone(reply)
+      // Never cached: the next time the email is opened must ask again to be counted.
+      return reply.header('content-type', 'image/gif').header('cache-control', 'no-store').send(PIXEL)
+    },
+  )
 
   app.get<{ Params: { index: string; token: string } }>(
     '/api/newsletter/c/:token/:index',
@@ -79,7 +82,11 @@ export const registerNewsletterPublicRoutes = (app: FastifyInstance, deps: Route
       const recipientId = recipientOf(request.params.token)
       if (!recipientId || !/^\d{1,4}$/.test(request.params.index)) return gone(reply)
       // The place in the campaign's own link table is all a request can name: this is not a redirector.
-      const url = await recordNewsletterClick(prisma, recipientId, Number(request.params.index))
+      // A link checker's HEAD is told where the link leads and is not counted as somebody pressing it.
+      const index = Number(request.params.index)
+      const url = request.method === 'GET'
+        ? await recordNewsletterClick(prisma, recipientId, index)
+        : await readNewsletterLink(prisma, recipientId, index)
       if (!url) return gone(reply)
       return reply.code(302).header('location', url).header('cache-control', 'no-store').send()
     },

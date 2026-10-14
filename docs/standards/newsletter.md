@@ -35,6 +35,15 @@ A list member is a CRM record by reference
   they are counted in `audienceProgress.skipped` and shown before the send is
   confirmed. No worker reads the CRM: DeepCRM answers a person, and a queue
   job is not one.
+- **An audience is its reader's.** `audienceProgress.byUserId` names who the
+  people were read as, and a send is admitted only on the audience its own
+  sender read: a colleague who presses Send works it out again as themselves
+  (`NEWSLETTER_AUDIENCE_NOT_READY` until they have). Asking as somebody else,
+  under a CRM the team has since changed, or with `{ restart: true }` starts
+  it over; changing the campaign's list drops it.
+- **A CRM that cannot be reached is not a list of unreadable people.** The
+  request answers the CRM's failure (`CRM_UNAVAILABLE`), what was read stays
+  read, and nobody is counted as skipped for it.
 - **A scheduled campaign goes to the people who were on the list when it was
   scheduled.** Its audience is fixed then, by the person who scheduled it.
   Somebody who joins later is who *Resend › joined since* is for. Unscheduling
@@ -100,6 +109,17 @@ sent email keeps showing what was sent, and a mail app needs no session. A
 logo that is not a raster image is left out and the team's name is written
 instead.
 
+Naming the folder is what lets its pictures be shown to the world, so the
+person naming it must be able to open it, and it must be a folder of the
+team's own Documents (`NEWSLETTER_PICTURES_FOLDER_NOT_FOUND` otherwise). A
+picture is a `file` page directly in that folder whose current version is a
+PNG, JPEG, GIF or WebP (`findNewsletterPictures`); a page anywhere else is
+never copied to a public address, and an email that names one is refused
+whole (`NEWSLETTER_PICTURE_UNAVAILABLE`, with the page ids) rather than sent
+with a hole in it. A copy is made once per version of a file (`sourceKey`
+`page:<page>:<version>`, or `logo:<sha256>`) and shared by every campaign
+that shows it.
+
 ## Sending
 
 - **Through the team's own mailbox.** The sender is a team
@@ -108,12 +128,25 @@ instead.
   team already reads mail. A mailbox is offered (`GET …/newsletter/senders`)
   when it belongs to the selected team, is active, and the caller may send
   from it.
+- **Who may send from a mailbox is the rule mail already has.**
+  `listNewsletterSenders` is its one statement here: an active mailbox of the
+  selected team whose member the person is, as `mailboxForActor` reads one;
+  and once that mailbox is enrolled as a Clients channel, only somebody the
+  channel grants (`CommsEndpointGrant`) while the channel is switched on for
+  sending, as `requireCommsDispatchClaim` requires of a reply. A campaign
+  cannot name a mailbox its writer may not use, and a send is checked again
+  for whoever presses it (`NEWSLETTER_SENDER_UNAVAILABLE`). A newsletter does
+  not go through `dispatchMailboxSendAction`: that is a conversation's reply
+  under a conversation's claim.
 - **Admission is one transaction.** Send and Schedule require a draft with
   nothing missing (`newsletterMissingSteps`), an audience that is `ready` and
   not empty, and a usable sender. They fix `sendContext` — the footer's
   language, the team's name and postal address, the picture and logo
   addresses, and the link table — set the status, and enqueue
-  `newsletter.send`.
+  `newsletter.send` (once, under `newsletter-send:<campaignId>`; Schedule
+  enqueues nothing). Every refusal is answered before a picture is copied,
+  and the transaction admits only the content revision the context was built
+  from.
 - **One recipient, one message, at most once.** The worker claims a batch of
   `pending` recipients (`FOR UPDATE SKIP LOCKED` → `sending`, `claimedAt`),
   renders each one's copy, and sends them over one SMTP session. A row moves
@@ -161,6 +194,24 @@ for totals, the first day and the link table), the recipient's own counters,
 and the campaign's unique counts, in one transaction. Mail apps that fetch
 pictures ahead of the reader count as opens; the report says so.
 
+- **A person counts once.** The campaign's `openedCount`, `clickedCount` and
+  unsubscribe counts move only the first time a recipient does the thing. A
+  second pixel load within a minute of the last is the same look and writes
+  nothing. A first click is also a first open: somebody who presses a link
+  has the email open even when their mail app shows no pictures, so
+  `opened` is never less than `clicked`.
+- **Only a reader counts.** A `HEAD` is told where a link leads and is not a
+  click; the pixel has no `HEAD` at all. A copy that never reached a mail
+  server (`pending`, `failed`, `bounced`) counts nothing.
+- **One lock order.** A recording transaction takes the recipient's row and
+  then its campaign's. Anything else that writes both in one transaction —
+  the sender settling a delivery — takes them in that order, or the two can
+  wait on each other.
+- **One-click is a form.** A mail app's own unsubscribe posts
+  `List-Unsubscribe=One-Click` as `application/x-www-form-urlencoded` or
+  `multipart/form-data` (RFC 8058); the unsubscribe route alone takes either,
+  and leaves the list the email was sent to.
+
 ## Leaving, and coming back
 
 `NewsletterSuppression` is the team's skip list, by address: `unsubscribed`
@@ -169,12 +220,24 @@ from one list (`scopeKey` the list's id) or from every newsletter (`all`), or
 page offers *Subscribe again*, which removes the row; so does the record page
 for somebody on the team.
 
+Asking twice changes nothing but a reason given late, and widening from the
+list to everything moves the person from one of the campaign's counts to the
+other. A campaign whose list has since been deleted has no "this list" left,
+so leaving it stops every newsletter. *Subscribe again* is the person's own
+undo: it lifts their stops for that list and for everything, and the
+campaign no longer counts them as lost; a stop they asked for on another
+list, and a bounce, stay. Somebody on the team lifting a row
+(`DELETE …/newsletter/suppressions/:id`) changes the skip list only: what a
+campaign recorded of its recipient stands.
+
 ## Follow-up
 
 A campaign's follow-up agent is told what recipients did in batches, not once
-per open: counting an open, a click or an unsubscribe enqueues
-`newsletter.follow-up` for the campaign with a delay and a window-bucketed
-key, and that job fires the internal event `newsletter.activity`
+per open: counting an open, a click or a first unsubscribe enqueues
+`newsletter.follow-up` for the campaign ten minutes out, under
+`newsletter-follow-up:<campaignId>:<ten-minute window>`, so everything in a
+window is one job; nothing is enqueued when no agent follows up. That job
+fires the internal event `newsletter.activity`
 ([internal events](internal-events.md)) for the effective agent with what
 happened since `followUpCursorAt` — who clicked which link, who opened, who
 left and why — then moves the cursor, in one transaction. An email the agent
@@ -200,6 +263,18 @@ and a campaign of another team answers `NEWSLETTER_CAMPAIGN_NOT_FOUND`. Any
 member of the team may write, schedule and send to the team's lists, through
 a mailbox they may send from. Refusals carry a `NEWSLETTER_*` code
 (`NEWSLETTER_ERROR_CODES`) the admin maps to its own sentence.
+
+An agent may be put in charge of following up — on a campaign, a list or by
+default — when the Clients channel picker would offer it to the person
+choosing (`listCommsEndpointAgentCandidates`): an ordinary shared agent of
+the team that the whole team sees and that person can see working. Anything
+else is `NEWSLETTER_AGENT_NOT_ALLOWED`; a choice already made is not asked
+again of the next person who edits beside it.
+
+The report's recipients are filtered by fact, not by the outcome shown on
+the row, so each filter's rows add up to the campaign's own count of it:
+somebody who opened and then left is under both. They are paged by address,
+which is unique on a send and never changes.
 
 ## Verification
 

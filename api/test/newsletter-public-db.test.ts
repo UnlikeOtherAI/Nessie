@@ -58,8 +58,8 @@ dbTest('an open is counted once a look, and a person once a campaign', async (t)
   // A mail app and its proxies ask for the picture in bursts: within the minute it is the same look.
   for (let burst = 0; burst < 4; burst += 1) assert.equal((await open(f, jana)).statusCode, 200)
   assert.deepEqual([(await row(f, jana)).openCount, await events(f, campaign.id, 'open')], [1, 1])
-  // Somebody checking the address is not a reader.
-  assert.equal((await open(f, campaign.recipient('r2').id, 'HEAD')).statusCode, 200)
+  // Somebody only checking that the address is there is not a reader.
+  assert.equal((await open(f, campaign.recipient('r2').id, 'HEAD')).statusCode, 404)
   assert.equal((await row(f, campaign.recipient('r2').id)).openCount, 0)
 
   // Opened again later: another look by the same person. The total moves; the unique count does not.
@@ -111,6 +111,12 @@ dbTest('a click is counted and leads to its place in the campaign’s own link t
   assert.deepEqual(await counts(f, campaign.id), { clicked: 1, opened: 1, unsubscribedAll: 0, unsubscribedList: 0 })
   const links = await f.prisma.newsletterEvent.groupBy({ by: ['linkIndex'], where: { campaignId: campaign.id }, _count: { _all: true } })
   assert.deepEqual(links.map((entry) => [entry.linkIndex, entry._count._all]).sort(), [[0, 1], [1, 2]])
+
+  // A link checker asking where a link leads is told, and is not somebody pressing it.
+  const checked = await f.app.inject({ method: 'HEAD', url: `/api/newsletter/c/${f.token(campaign.recipient('r3').id)}/1` })
+  assert.deepEqual([checked.statusCode, checked.headers.location], [302, 'https://acme.test/order'])
+  assert.equal((await row(f, campaign.recipient('r3').id)).clickCount, 0)
+  assert.equal(await events(f, campaign.id, 'click'), 3)
 
   // Somebody who opened it first is still one opener after clicking.
   const marek = campaign.recipient('r2').id

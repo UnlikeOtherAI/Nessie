@@ -38,7 +38,7 @@ export type NewsletterAudienceLimits = {
 }
 
 /** Under the eight seconds a person waits for one answer, with room for the last step to finish. */
-export const NEWSLETTER_AUDIENCE_LIMITS: NewsletterAudienceLimits = { budgetMs: 5_000, copy: 500, read: 24 }
+export const NEWSLETTER_AUDIENCE_LIMITS: NewsletterAudienceLimits = { budgetMs: 5_000, copy: 500, read: 16 }
 
 export type NewsletterAudienceDeps = {
   contacts: ContactServiceDeps

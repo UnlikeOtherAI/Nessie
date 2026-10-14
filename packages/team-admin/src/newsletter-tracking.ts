@@ -25,9 +25,10 @@ import { NEWSLETTER_ALL_LISTS, addNewsletterSuppression } from './newsletter-sup
  * here is reached with a session, and nothing here says more than the email's
  * own holder already knows.
  *
- * Rows are taken in one order, the recipient's and then its campaign's, which
- * is the order the sender settles a delivery in. Two transactions that both
- * follow it cannot wait on each other.
+ * Rows are taken in one order, the recipient's and then its campaign's.
+ * Anything else that writes both in one transaction — the sender settling a
+ * delivery — takes them in that order too, so the two never wait on each
+ * other.
  */
 
 /** Opens come in bursts from a mail app and its proxies; a second one this soon is the same look. */
@@ -99,6 +100,25 @@ export const recordNewsletterOpen = async (
   return 'counted'
 })
 
+/** Where a place in the campaign's link table leads: a web address the email itself carried, or nothing. */
+const linkAt = (recipient: Held, linkIndex: number): string | null => {
+  const url = newsletterCampaignSendContext(recipient.campaign)?.links[linkIndex]?.url
+  return url && /^https?:\/\//i.test(url) ? url : null
+}
+
+/** Where a counted link leads, for a request that only asks (a HEAD) and so counts nothing. */
+export const readNewsletterLink = async (
+  db: NewsletterDb,
+  recipientId: string,
+  linkIndex: number,
+): Promise<string | null> => {
+  const recipient = await db.newsletterRecipient.findUnique({
+    where: { id: recipientId },
+    include: { campaign: { select: campaignFacts } },
+  })
+  return recipient ? linkAt(recipient, linkIndex) : null
+}
+
 /**
  * Counts a click and answers where it leads: that place in the campaign's
  * link table and nowhere else, or nothing for a place the table does not
@@ -112,8 +132,8 @@ export const recordNewsletterClick = async (
   now: Date = new Date(),
 ): Promise<string | null> => prisma.$transaction(async (tx) => {
   const recipient = await holdRecipient(tx, recipientId)
-  const url = recipient ? newsletterCampaignSendContext(recipient.campaign)?.links[linkIndex]?.url : undefined
-  if (!recipient || !url || !/^https?:\/\//i.test(url)) return null
+  const url = recipient ? linkAt(recipient, linkIndex) : null
+  if (!recipient || !url) return null
   if (!wasSent(recipient)) return url
   await tx.newsletterRecipient.update({
     where: { id: recipient.id },
