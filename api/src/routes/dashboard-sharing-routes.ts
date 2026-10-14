@@ -20,7 +20,6 @@ export const registerDashboardSharingRoutes = (
 ): void => {
   const { contextFor, sendDashboardError } = context
 
-
   // Freeze the current moment. A snapshot is what makes a widget quotable:
   // it pins the spec and the exact dataset so a later edit or a retention
   // sweep cannot change what somebody quoted into a conversation.
@@ -130,4 +129,5 @@ export const registerDashboardSharingRoutes = (
       if (sendDashboardError(reply, error)) return reply
       throw error
     }
-  })}
+  })
+}

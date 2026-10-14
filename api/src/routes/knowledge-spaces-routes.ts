@@ -29,7 +29,6 @@ export const registerKnowledgeSpacesRoutes = (
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessSpace, filterReadablePages, buildDisclosureViewer } = access
 
-
   app.get('/api/knowledge-base/spaces', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -270,4 +269,5 @@ export const registerKnowledgeSpacesRoutes = (
     })
     const readablePages = await filterReadablePages(viewer, pages)
     return createApiResponse(readablePages.map((page) => attachPageEnvelope(page, decision)))
-  })}
+  })
+}

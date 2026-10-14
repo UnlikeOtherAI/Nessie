@@ -28,7 +28,6 @@ export const registerAgentConfigurationRoutes = (
 ): void => {
   const { prisma, realtimeHub, requireActorContext, isAgentAccessibleToActor } = deps
 
-
   app.put('/api/agents/:agentId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {

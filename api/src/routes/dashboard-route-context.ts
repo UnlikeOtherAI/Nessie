@@ -23,8 +23,6 @@ export type DashboardRouteDeps = RouteDeps & {
   credentials: Parameters<typeof setSourceCredential>[2]
 }
 
-
-
 const sendDashboardError = (reply: Parameters<typeof sendApiError>[0], error: unknown): boolean => {
   if (error instanceof z.ZodError) {
     // A malformed widget definition is an author error, not a server fault.

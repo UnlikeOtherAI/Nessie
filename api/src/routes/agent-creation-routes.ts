@@ -31,7 +31,6 @@ export const registerAgentCreationRoutes = (
 ): void => {
   const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
-
   app.post('/api/agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {

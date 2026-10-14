@@ -28,7 +28,6 @@ export const registerAgentActivityRoutes = (
 ): void => {
   const { prisma, requireActorContext, requireOrgAdmin, isAgentAccessibleToActor, createAgentVisibilityScope } = deps
 
-
   // This is intentionally a count-only owner surface. The Members tree needs
   // to signal dormant private automation without turning private agents into
   // an organization-browsable directory.
