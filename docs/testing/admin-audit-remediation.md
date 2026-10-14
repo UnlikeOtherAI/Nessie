@@ -311,3 +311,26 @@ local-photo regression passed 18 cases, zero skips. The affected 390px headless
 case injects stale directory URL/attachment fields and verifies zero requests for
 either; its profile/account screenshots were inspected. Prior unrelated rendered
 journeys were not repeated. Built-declaration verification remains coordinated.
+
+
+## Final integrated Admin validation
+
+Maxis validated frozen source 585cc92f106d6cab9c808343e8b915181b5b8556,
+parent 34386bf4f plus the scoped UOA self-avatar correction (original 6103c164f).
+The serial Turbo gates used concurrency 1, a 5 GiB Node heap and TZ=UTC:
+
+- test:audit-admin on @nessie/admin: 182 passed, zero skips; 10 tasks succeeded, 3 cache hits, 53.262 seconds.
+- test on @nessie/admin: 2,650 passed, zero skips; 10 tasks succeeded, 9 cache hits, 27.547 seconds.
+- typecheck on @nessie/admin: all 11 tasks succeeded, 4 cache hits, 69.604 seconds.
+
+Changed schema, database declarations, client-core, spreadsheet, runtime,
+mock-LLM and Admin compiler inputs actually ran; unchanged dependency results
+used the shared cache. DATABASE_URL was exported only as a frontend dummy;
+these results claim no PostgreSQL or live-provider coverage. Server receipt and
+identity authorization verification belongs to the respective owner gates.
+Prior headless rendered evidence remains scoped as recorded above.
+All three sessions exited zero. The assigned worktree had no remaining child
+processes or listeners on its fixed ports, and its compiler lease was explicitly
+released. This evidence-only follow-up changes no tested runtime source and
+requires no repeat compilation or browser journey. Final CI/PR acceptance and
+worktree/branch cleanup remain with the parent integration owner.
