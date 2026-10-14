@@ -87,7 +87,13 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000086')
     assert.equal(updated.body.targetChannelId, '60000000-0000-4000-8000-000000000002')
     assert.deepEqual(updated.body.config.filter, { connectionId: '60000000-0000-4000-8000-000000000081' })
-    assert.deepEqual(updated.body.config.emailSource,
+    assert.equal(Object.hasOwn(updated.body.config, 'emailSource'), false,
+      'the generic Edit request cannot author the protected email source')
+    const readback = await page.evaluate(() => window.__emailTriggerReadback)
+    assert.equal(readback.id, '60000000-0000-4000-8000-000000000086')
+    assert.equal(readback.targetChannelId, updated.body.targetChannelId)
+    assert.deepEqual(readback.config.filter, updated.body.config.filter)
+    assert.deepEqual(readback.config.emailSource,
       { version: 1, account: { kind: 'mailbox', id: '60000000-0000-4000-8000-000000000081' } })
     await page.getByText('Nessie / #engineering', { exact: false }).first().waitFor()
     await snapshot(page, 'email-shared-edit-readback', width)

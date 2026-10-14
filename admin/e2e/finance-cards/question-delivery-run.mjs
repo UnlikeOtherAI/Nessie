@@ -19,6 +19,7 @@ export const runQuestionDeliveryChecks = async ({ browser, shot }) => {
         const card = page.getByTestId('customer-question')
         await card.getByText(messages[locale][index], { exact: false }).waitFor()
         await card.getByText('book-customer@example.test', { exact: true }).waitFor()
+        await card.getByText('PK0426', { exact: true }).waitFor()
         assert.equal(await card.getByRole('button', { name: /Share answer|Sdílet odpověď/ }).count(), 0)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
         assert.deepEqual(await page.evaluate(() => window.__financePosts), [])
