@@ -677,7 +677,9 @@ that acts as the machine's own user, and these rules follow from that:
   "The executor page").
 
 Both built-in servers, the session host and the agent guard are dispatched by
-`executor/src/builtin-mcp-cli.ts`.
+`executor/src/builtin-mcp-cli.ts`, before the entry loads the daemon's
+commands (`cli.ts`): each loads only its own modules, because a host and its
+guard start for every session and agent.
 
 ## Verifying
 
