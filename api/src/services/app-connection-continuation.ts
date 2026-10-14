@@ -76,9 +76,8 @@ export const settleAppConnectionRequest = async (
       const granted = await getAppConnectionRequestPresenter(
         tx as unknown as PrismaClient, state.data.actorContext, requestId,
       )
-      if (granted?.status === 'ready') {
-        await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
-      }
+      if (granted?.status !== 'ready') throw new Error('App connection grants did not pass readiness verification')
+      await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'ready' } })
     })
   }
   if (realtime) await announceAppConnectionRequest(realtime, requestId)

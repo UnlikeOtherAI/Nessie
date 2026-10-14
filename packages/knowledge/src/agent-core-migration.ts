@@ -1,3 +1,4 @@
+import { lockAttachmentOwnershipInTransaction } from '@nessie/db'
 import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { createHash } from 'node:crypto'
 
@@ -61,6 +62,9 @@ export const migrateAgentCoreDocuments = async (
   }))
 
   return prisma.$transaction(async (tx) => {
+    // Two-file core updates take the whole attachment set in UUID order, the
+    // same order a multi-file chat claim takes, before locking any one draft.
+    await lockAttachmentOwnershipInTransaction(tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId))
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
     `)
@@ -231,6 +235,9 @@ export const updateAgentCoreDocuments = async (
   }))
 
   return prisma.$transaction(async (tx) => {
+    // Two-file core updates take the whole attachment set in UUID order, the
+    // same order a multi-file chat claim takes, before locking any one draft.
+    await lockAttachmentOwnershipInTransaction(tx, input.organizationId, input.drafts.map((draft) => draft.attachmentId))
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`${input.agentId}:tool_policy`}, 0))
     `)
