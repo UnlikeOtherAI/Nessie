@@ -4,8 +4,8 @@ Last reconciled: 2026-10-14. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- 96 distinct issue checkboxes: 60 Nessie, 36 UnlikeOtherAuthenticator.
-- 1 accepted closure (U-25, fixed upstream and integrated); 95 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
+- 97 distinct issue checkboxes: 61 Nessie, 36 UnlikeOtherAuthenticator.
+- 1 accepted closure (U-25, fixed upstream and integrated); 96 issues remain open. Six GPT-6.1 Sol implementation assignments have separate worktrees, including two restarted UOA history forks with verified Full Access. UOA Admin/Auth completed its current CLI turn and awaits its queued validation slot; its work is not accepted as complete.
 - All twelve Astra reviewers have stopped/are idle or unloaded; the five-minute audit heartbeat remains PAUSED.
 - No production exploit probes or credential rotations have been performed. Initial reports are primarily source inspection; the limited module checks are labeled.
 - Audit baselines: Nessie `f7978419beaf57238ce4e94847940776360c2f40`; UOA `0bd21cb71d9b429a0b521b9443a2354a68e5130d`.
@@ -439,6 +439,13 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
   - Implementation direction: Reuse existing idempotency primitives where suitable; agree a scoped operation identity and payload fingerprint across API and persisted scoped drafts. Server ownership is workflow/knowledge; frontend ownership stays admin. This is separate from N-31's acknowledged-create/publish-failure recovery.
   - Closure evidence: pending scoped commits, atomic/replay/conflict and cross-scope tests, headless lost-response/remount recovery, parent integration and required CI.
 
+- [ ] **N-61 — Core-document stale update can commit partial writes before staged-file cleanup**
+  - Priority / evidence: P2; Source-confirmed by parent and boundary owner; concurrent runtime reproduction pending. Owner: N-boundaries, preserving N-workflow page/publication locks. Status: correction and focused regressions assigned.
+  - Source: `packages/knowledge/src/agent-core-migration.ts:updateAgentCoreDocuments` inserts versions and advances roles, then returns stale from inside the transaction when a later compare-and-swap fails. `agent-core-write.ts` treats stale as failure and deletes staged attachments. Native human core editing/restoration is permitted by `native-version-writer.ts`.
+  - Usability acceptance: Both core documents update atomically or neither changes; a stale/conflicting edit keeps prior documents and bytes readable. Human editing and restore stay available. No committed attachment may be removed by failure cleanup.
+  - Implementation direction: Lock existing mapped pages in stable order before attachment claims, reload mappings after locks, throw on any post-write compare-and-swap loss and translate stale only after rollback. Coordinate lock order with N-51 and exact publication with N-15.
+  - Closure evidence: pending scoped commits, deterministic second-role conflict/rollback and concurrent native-writer tests, retained-byte evidence, integration and required CI.
+
 ## UnlikeOtherAuthenticator issues
 
 - [ ] **U-01 — User access tokens contain live domain backend bearer**
@@ -673,6 +680,8 @@ Each writer owns a dedicated `.worktrees/sol-audit-fixes-<scope>-20261014` check
 The original request for an exhaustive audit remains incomplete: enumeration is not inspection. The implementation pass fixes/triages the reported issues; it must not claim that every repository file has been reviewed. Source report coverage includes thousands of enumerated paths with only subsets read in depth. Native consumers, some provider/invitation/lifecycle paths, migrations and end-to-end adversarial model flows remain explicit audit gaps unless a relevant fix validates them.
 
 ## Progress log
+
+- 2026-10-14: Boundary owner confirmed native human core writers are reachable and the core post-write stale return is not a rollback. Added N-61 and authorized a cohesive mapped-page/attachment lock order plus internal rollback result, with second-role conflict and native-writer regressions. This supersedes the earlier unresolved review question; runtime proof remains pending. Tracker now has 97 issues, one accepted closure and 96 open.
 
 - 2026-10-14: N-admin final Maxis typecheck passed 11/11 tasks (10 cached, 39.9 seconds, concurrency one) and final headless rerun passed after fixture corrections. No owned compiler/browser/dev server remains; coherent checkpoint is being pushed. Its slot explicitly returned to boundaries. Latest reported load: Maxis 24.9 GiB free/18% CPU; Fedora 7.3 GiB available/load 0.08. UOA Admin/Auth remains ready for the next slot.
 - 2026-10-14: Added N-60 after source-confirming create-response loss/remount duplicate-document recovery; assigned API/knowledge to workflow and draft persistence/UI to admin, following their current checkpoints. Tracker is now 96 issues with one accepted closure. UOA Admin/Auth CLI session 56848 exited successfully after pushing `a826e4da` and `93d5c46d` alongside its earlier checkpoint/integration merge; owner reports 34 Admin, 56 Auth and 5 translation tests passed, with 12 browser journeys discovered but not run. Its builds/browser verification await an explicitly allocated slot and same-ID Full Access CLI resume. UOA API remains running and reports U3 profile/provenance routes drafted; U1 purpose-bound grants and writer-ordered invalidation remain unimplemented dependencies.
