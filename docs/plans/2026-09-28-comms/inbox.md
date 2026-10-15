@@ -22,6 +22,17 @@ an assigned conversation. Refusal/outage is explicit, never a copied-name
 fallback. Genuine no-IdP names remain locally owned. The source cutover and
 pending consumer verification are tracked in
 [identity retirement](../2026-10-14-uoa-identity-retirement.md).
+
+**Human message author contract (2026-10-15):** `CommsMessage.authorLabel` is
+already nullable. Detail, cursor history and admitted sender feeds must resolve
+human authors with the original viewer's historical-display authority, retain
+`authorUserId` and all message facts under canonical null, and never fall back
+to a stored `authorLabel` snapshot. Customer/provider labels and product-agent
+names keep their own authority. Timeline grouping uses stable human IDs;
+null display is rendered by the existing unknown-author presentation. The
+`CommsLatestMessage` content preview has no author identity fields, so this
+cutover adds neither author data nor new preview UI. Source integration and
+verification are tracked in the identity retirement plan.
 The existing Inbox owner slot classifies a person by `assignedUserId`, before
 agent automation; canonical null uses the localized unknown-user caption and
 neutral shared avatar. The reader header's assignee control uses the same
