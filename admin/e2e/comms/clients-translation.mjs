@@ -238,6 +238,11 @@ try {
         sourceLanguage: 'en',
         targetLanguage: 'vi',
       })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByText('Thanks Casey. I will send the plan.', { exact: true }).waitFor()
+      await page.getByText('Sent to customer in Vietnamese', { exact: true }).waitFor()
+      assert.equal(await page.getByText(clientReply, { exact: true })
+        .getAttribute('data-clamped'), 'true')
       await assertPage(page)
       await page.screenshot({ path: join(shots, `conversation-${width}.png`), fullPage: true })
       process.stdout.write(`PASS conversation round trip ${width}px\n`)
