@@ -704,131 +704,7 @@ The completed implementation, replay/URL race corrections, retained failure and 
 
 ## Clients historical assignee presentation
 
-Prerequisite Identity 0237eff4a / parent b4dbdc515 keeps the existing nullable
-assignedUserLabel contract and stable assignedUserId after admitted historical
-display lookup. The owning surfaces remain the Clients Inbox row's assignee
-slot and the conversation reader header's assignee picker; the existing row
-link is the in-context doorway. No screen, roster source or action is added.
-
-queueRowOwner now gives a retained human ID priority over answering/helping
-agents even when its canonical label is null. Text/title uses the shared
-localized unknown-user label; raw nullable names go to UserAvatar, with image
-resolution suppressed immediately for null. This also removes an already
-resolved picture when the same holder's admitted name becomes null. The
-picker's current roster options, selected-ID checks, permission gates and
-claim/assign/unassign ID/revision payloads are unchanged. A former assignee
-remains displayed but is not introduced as a selectable roster entry.
-
-ACK inspection found no identity cache insertion: existing useCommsMutation
-ignores ACK display data and invalidates list/detail queries. Comms queries
-remain outside the persisted-query allowlist. Neither path needs a cache-policy
-change, fallback or new authority. Other Clients author/preview/roster work is
-outside this slice, as is Agent Store.
-
-The focused unit gate is Admin test:comms-assignee-people, selecting only
-comms-channel-presentation.test.ts. Its authored regressions cover null-named
-human priority across agent states, multilingual/local names, absent-ID stale
-labels, genuine agent/help and unassigned distinctions. The authored local
-headless fixture uses the actual list/detail hooks, CommsQueueRow and
-CommsAssigneePicker at 1280/390 for named/null holders, a same-ID named-to-null
-transition, current eligible options and stable assignment/unassignment writes;
-it supplies copied ACK labels to prove they do not become presentation data.
-Changed-file lint and whitespace checks pass. Unit/typecheck and Vite/browser
-execution await explicit shared-resource allocation; no runtime proof is
-claimed at this source checkpoint.
-
-Before runtime allocation, harness review tightened evidence/resource handling:
-every Clients assignee run creates a unique run-* directory under its existing
-external evidence root, so reruns retain earlier failures. Browser startup is
-inside the server's try/finally, and nested cleanup stops Vite even if browser
-startup or close fails. Per-context cleanup remains in place. Source lint and
-whitespace checks pass; no server, browser, unit or compiler was started for
-this correction. The Admin gate signpost shares the existing related people
-paragraph in AGENTS.md instead of increasing its line count.
-
-### Clients focused gate and initial browser fixture correction
-
-On clean frozen 9df0582e891ed91db7d0b66fc72acbe764b0643c, tree
-8ec187d477a8b52721ca4068a3ffc8288a4b94cc identical to parent 6f806b397,
-Admin test:comms-assignee-people ran exactly comms-channel-presentation.test.ts:
-7 tests passed, zero skips/failures, 10 Turbo tasks succeeded, 9 cached,
-1.693 seconds, exit zero. Serial Admin typecheck passed all 11 tasks,
-10 cached, 32.988 seconds, exit zero; Admin actually ran. Both used Maxis,
-normal Turbo dependencies, concurrency 1, a 5 GiB heap, TZ=UTC and an exported
-frontend dummy DATABASE_URL; no PostgreSQL or live UOA coverage is claimed.
-Source remained frozen throughout both gates and the subsequent browser run.
-
-The single allocated four-case browser run stopped at its first 1280 named
-case: the fixture displayed its read-failure alert instead of the assignee.
-The inspected screenshot is retained under external
-comms-assignee-people/run-dHjXvU/1280-named-failure.png; gate logs are preserved
-under the same evidence root with the gate-9df0582e8 prefix. Own Vite health
-was 200 with @vite/client before the failure. This was a fixture protocol
-error: open is a list filter, while the DTO's actual state must be needs_reply
-(or another declared conversation state). Only that fixture DTO value was
-corrected; the request's open filter and production source are unchanged.
-
-After the failed run, both runner/browser sessions ended and the owned-process
-and gate-window ancestry audit found zero compiler/test/Vite/browser children,
-zero descendants of scoped shells and zero listeners on 5584/5585. The slot
-was explicitly released before source repair. No subsequent headless, unit,
-typecheck or earlier suite was rerun at this correction checkpoint; browser
-verification awaits a fresh explicit allocation. The held UOA reservation
-and unrelated processes were untouched.
-
-The corrected browser-only retry froze fead3cf10ec7e6b7c7a36505ec89b9ab46465414,
-tree b7497689603f05718d6cc7b90ee029d6501ee426 identical to parent 27e013883.
-Its unique run-b48qVR retained the 1280 named resting, same-ID canonical-null
-and failure screenshots; all three were inspected. The name and portrait
-retired correctly on null and the picker visibly offered Assign to me, the
-eligible person and Unassigned. The run stopped before mutation because its
-eligible-person selector incorrectly anchored the accessible name at the
-visible label. Avatar/presence accessibility content precedes that label.
-The harness now matches the eligible person's name anywhere in its accessible
-name, as the established Clients presence journey does; production code is
-unchanged. Both old failure directories remain preserved. Own Vite again
-returned 200 with @vite/client. After runner exit, the owned command-line and
-browser-window ancestry audit returned zero children, zero descendants of
-scoped shells and zero 5584/5585 listeners; the slot was released before this
-selector repair. No browser rerun or unit/typecheck repeat occurred at this
-correction checkpoint. The original 7-test/11-task typecheck passes remain
-recorded; four-case browser completion still awaits explicit reallocation.
-
-### Clients completed browser verification
-
-The final allocated browser-only run froze clean
-26844f9b3b123984cde255ea8f79a1d593887f9f, tree
-e1bd656ca97795e79027581227676f840385d281 identical to the integrated parent.
-All four named/null cases passed at 1280/390, exit zero. Own Vite health was
-200 with @vite/client; the documented source aliases ran the fixture without
-a production bundle. All ten new screenshots in external
-comms-assignee-people/run-5NsM7A were inspected: named/null resting holders and
-menus at both widths, plus both same-ID named-to-null transitions. The menu
-is the existing popover on desktop and bottom sheet on phone. Neither
-previous failed run was overwritten or removed.
-
-The run verified the retained human slot with an answering agent attached,
-localized unknown-user captions, immediate removal of a resolved picture on
-canonical null and no new avatar request for that null holder. A retained
-former holder was not offered as a roster option, Unassigned was not falsely
-selected, and current eligible people and Assign to me remained available.
-Choosing the eligible person or Assign to me used the existing PATCH endpoint
-with the selected stable ID and expectedRevision 7; a retained null-named
-holder was not mistaken for a claimable unassigned conversation. Unassigned
-then sent null with revision 8 and restored the genuine agent owner slot.
-Copied ACK labels never appeared; the real hooks reread list/detail data.
-
-The runner and browser/Vite children exited. The final command-line/ancestry
-audit found zero owned worktree children and zero 5584/5585 listeners. Its
-time-window candidates included platform MCP helpers; their commands and
-parent chains were inspected, attributed to Codex connector launchers and
-left untouched. No owned test/compiler/browser descendant remained, and the
-browser slot was explicitly released. Only evidence changes followed.
-The previously passing 7-test focused gate and 11-task Admin typecheck were
-not repeated for either harness-only correction. These controlled frontend
-fixtures do not establish live UOA, API/entitlement or PostgreSQL coverage.
-Other Clients author/preview/roster work, Agent Store and wider N03 remain
-outside this completed consumer slice.
+The completed source, frozen unit/typecheck gates, retained fixture failures and successful four-case browser evidence are fully preserved unchanged in [Clients assignee history](history/admin-clients-assignee-20261015.md). Other Clients scopes remain separate.
 
 ## Clients human message avatar presentation
 
@@ -907,4 +783,136 @@ people at this checkpoint; it cannot pass merely by coordinating all reads.
 Mixed-phase screenshots are authored in addition to named and fully refreshed
 null views. Only after these assertions does the harness release history and
 perform a final full refresh, checking stable existing IDs and action counts.
-No runtime checks have run for this connected-boundary correction.
+The bounded runtime results for this connected-boundary correction follow.
+
+### Combined Clients message verification
+
+All checks froze clean bdd9143ac9b95e34d28924652fda0fd5254d3978, tree
+d74d5f680e553c16cce388020627ed01629dec7b identical to parent 15945c438.
+The exact-one-file test:comms-message-people gate passed 4/4 pure tests, zero
+skips/failures, all 10 Turbo tasks successful, 8 cached, 4.027 seconds, exit
+zero. Client-core's dependency build actually ran. The separate local-only
+test:ui:comms-message-people gate passed all 4 render tests, zero skips,
+10 tasks successful, 9 cached, 4.009 seconds, exit zero. Serial Admin typecheck
+passed all 11 tasks, 9 cached, 38.287 seconds, exit zero; client-core and Admin
+actually ran. Commands used Maxis, normal Turbo dependencies, concurrency 1,
+a 5 GiB heap, TZ=UTC and an exported frontend dummy DATABASE_URL. The UI
+render gate was local, outside CI. No source changed while any gate ran.
+
+The single allocated headless journey passed both 1280/390 named-to-null
+transitions, exit zero. All 12 screenshots in external
+comms-message-people/run-WhUDom were inspected: named, mixed-held and final
+null states for the actual CommsTimeline and sender real-query/shared
+readOnly-group fixture at both widths. This does not claim full sender
+composer/page coverage. The mixed checkpoint proved that an earlier-history
+GET was still pending and its raw cache retained 3 named human projections,
+while the sender cache held 4 named and 3 canonical-null person projections.
+Both rendered neutral names/avatars with no old picture or new null-avatar
+request before releasing that history read. Body/message IDs, same-ID and
+distinct-ID grouping, notes and nonhuman distinctions remained intact.
+Existing action counts stayed stable after the final refresh; no mutation
+was issued. Full retained logs use the gate-bdd9143ac prefix in that evidence
+root. These controlled HTTP fixtures establish no PostgreSQL/live-UOA proof.
+
+The in-run startup fetch confirmed Vite HTML containing @vite/client. A
+separate manual health probe happened after the successful runner had already
+closed Vite and was refused; it is not reported as a captured HTTP 200.
+Runner/browser/Vite sessions exited and the final owned-worktree command-line
+count and 5584/5585 listener count were zero. Time-window candidates included
+unrelated Codex MCP helpers and later node/Turbo chains started over two
+minutes after the headless run ended; these were not this run's children and
+were left untouched. The owned compiler/browser slot was explicitly released
+before this evidence-only update. No old assignee/call suite, native task,
+production bundle or UOA work was run.
+
+## Announcement confirmation people
+
+Reviewed prerequisite e73b520d5 / parent 9698b4fef makes confirmation-status
+displayName nullable while retaining each subject/local-user ID and receipt
+facts. The owning surface and doorway remain AnnouncementConfirmationControl
+inside the announcement message and its existing View confirmations button.
+No extra roster enumeration, avatar, surface or status group is added.
+
+The single production consumer's inline Person type now accepts string|null,
+and its existing list renders userDisplayLabel for canonical null. The shared
+localized Unknown user caption replaces blank text. IDs, group sizes, receipt
+timestamps, eligible/live intersection, visibility-driven Seen, acknowledgment
+and manual reminder authority/actions stay in their existing paths. Reminder
+ACKs contain queued counts only; no copied person data enters the status query.
+
+The authored exact-one-file local-only UI gate
+test:ui:announcement-confirmation-people mounts the actual control and its
+query, opens View confirmations, refreshes named data to null for the same
+three IDs and compares unchanged DTO facts/group counts. It then checks the
+same reminder POST/body and queued/pending behavior. It is a UI test excluded
+from the ordinary unit/CI runner. The authored headless entry
+test:e2e:announcement-confirmation-people plans four named/null cases at
+1280/390, named-to-null refreshes, retained group IDs/counts, one visible Seen,
+one acknowledgment and one reminder action with unchanged message ID/body.
+Runs use unique external directories and nested browser/server/context
+cleanup; startup status 200 plus @vite/client is captured explicitly.
+
+Source lint/whitespace checks pass; no UI-test/compiler/server/browser task has
+run for this checkpoint. Runtime allocation and combined review remain
+pending. The successful Clients proof was not repeated: its completed assignee
+section is preserved exactly in linked history to keep this active guide
+within its size limit. Clients message proof and its archived call history
+remain unchanged. No broad announcement/audit suite or UOA/Store work is added.
+
+### Announcement UI fixture timer correction
+
+The first allocated UI gate froze clean ed0f5a072e9943eeb42a563bb1f18fc8ac1dc8e4,
+tree 8f65d49bf896a41eb4b2cdf87975724c757990ea identical to parent db09adc4d.
+Its one actual-consumer test printed an assertion pass (1038.254 ms), but the
+runner did not exit, so this is not a completed green gate. The original log
+is retained externally as announcement-confirmation-people/gate-ed0f5a072-ui.log.
+Admin typecheck and the browser journey did not start.
+
+Source inspection of the installed TanStack implementation identified the
+fixture's browser mutation GC timers: mutation observer removal schedules the
+default five-minute timeout, while MutationCache.clear clears its sets without
+destroying those timers. The fixture had set query gcTime to Infinity only.
+It now also sets mutation gcTime to Infinity, preserving normal unmount/cache
+cleanup without a blanket process force-exit or product change.
+
+Before repair, the exact owned PNPM wrapper/task and descendant worktree
+ancestry were verified and saved as gate-ed0f5a072-owned-hang.json. Only that
+ephemeral test tree was stopped; the interrupted runner exited 1. Follow-up
+inventory found zero recorded-tree survivors, zero owned worktree children
+and zero listeners on 5584/5585. The slot was explicitly released before the
+test-only correction. Unrelated processes and the held UOA reservation were
+untouched. No runtime retry occurred at this correction checkpoint; source
+lint/whitespace checks pass and fresh review/allocation precede a rerun.
+
+### Completed announcement consumer verification
+
+The corrected allocation froze clean e42b1330de5b1a6a09333c410de947314bd03013,
+tree acbd8f3cdf07a90d04d38033cf784aee4f2b1f35 identical to parent d7f9fa662.
+The one-case local-only actual-consumer UI gate passed with zero skips and
+exited normally: all 10 Turbo tasks successful, 9 cached, 4.249 seconds,
+exit zero. The mutation timer correction fixed fixture cleanup without a
+forced process exit. Serial Admin typecheck passed all 11 tasks, 10 cached,
+35.346 seconds, exit zero; Admin actually ran. Both used Maxis, normal Turbo
+dependencies, concurrency 1, a 5 GiB heap, TZ=UTC and an exported frontend
+dummy DATABASE_URL. Source stayed frozen through every check.
+
+All four authored named/null headless cases passed at 1280/390, exit zero.
+All ten screenshots in external announcement-confirmation-people/run-fekTUk
+were inspected: status, named-to-null refresh and reminded/acknowledged states.
+The existing View confirmations doorway rendered three honest groups with
+the same stable subject IDs and counts. Null names used Unknown user while
+reminder markers remained. Each case issued one visibility-driven Seen, one
+acknowledgment and one manual reminder POST to the same message ID with the
+same empty bodies. Queued feedback, pending-reminder button removal and the
+disabled acknowledged control remained intact. The run's health.json records
+HTTP 200 and @vite/client startup verification. Controlled API fixtures are
+not PostgreSQL or live UOA/eligibility proof.
+
+Logs use the gate-e42b1330d prefix under that external evidence root. The
+original interrupted ed0 timer-hang log and owned-tree diagnostic remain
+preserved. No old Clients/call suite, broad announcement/audit suite, native
+task or UOA work was repeated. After normal runner/browser/Vite exit, the
+scoped command-line, gate-window and ancestry audit reported zero owned
+children, zero scoped-shell descendants and zero listeners on 5584/5585.
+The compiler/browser slot was explicitly released before this evidence-only
+commit; unrelated processes and the held UOA reservation were untouched.

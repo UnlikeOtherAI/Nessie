@@ -296,7 +296,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
-Clients assignee/message labels, announcement confirmations and invitation alert display use `test:comms-assignee-display`, `test:comms-message-display`, `test:announcement-confirmation-display` and `test:invitation-alert-display` through Turbo with exported `DATABASE_URL`, `TZ=UTC` and the CI test ring; see [identity retirement](docs/plans/2026-10-14-uoa-identity-retirement.md).
+Clients assignee/message labels, announcement confirmations and invitation alert display use `test:comms-assignee-display`, `test:comms-message-display`, `test:announcement-confirmation-display` and `test:invitation-alert-display` through Turbo with exported `DATABASE_URL`, `TZ=UTC` and the CI test ring; see [identity retirement](docs/plans/2026-10-14-uoa-identity-retirement.md). Announcement nullable-name consumers use local-only `test:ui:announcement-confirmation-people` through Turbo and headless `test:e2e:announcement-confirmation-people`; see [consumer verification](docs/testing/admin-audit-remediation.md#announcement-confirmation-people).
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 

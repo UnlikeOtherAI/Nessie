@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }
-type Person = { id: string; displayName: string; seenAt: string | null;
+type Person = { id: string; displayName: string | null; seenAt: string | null;
   acknowledgedAt: string | null; reminderSent: boolean;
   reminderPending: boolean; reminderError: string | null }
 type ConfirmationStatus = { canRemind: boolean; acknowledged: Person[];
@@ -101,7 +102,7 @@ export const AnnouncementConfirmationControl = ({
                   <h4 className="font-semibold">{label} ({people.length})</h4>
                   {people.length ? <ul className="list-disc pl-5">
                     {people.map((person) => <li key={person.id}>
-                      {person.displayName}{person.reminderSent ? t('overhaul.reminded') : ''}
+                      {userDisplayLabel(person.displayName)}{person.reminderSent ? t('overhaul.reminded') : ''}
                       {person.reminderError ? ` · ${t('overhaul.reminderSendFailed')}` : ''}
                     </li>)}
                   </ul> : <p className="text-[color:var(--tx3)]">{t('overhaul.nobody')}</p>}
