@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import { Pill } from '../../../primitives/Pill'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
@@ -48,8 +49,8 @@ const SessionRow = ({ actions, now, pending, session }: SessionRowProps) => {
         <span className="block truncate text-xs text-[color:var(--tx3)]">
           {session.ticket.href && session.ticket.title ? <>
             <Link className="text-[color:var(--lnk)] hover:underline" to={session.ticket.href}>{session.ticket.title}</Link>
-            {' · '}{t('sessions.ticketAuthor', { author: session.ticket.author })}
-          </> : t('sessions.ticketHidden', { author: session.ticket.author })}
+            {' · '}{t('sessions.ticketAuthor', { author: userDisplayLabel(session.ticket.author) })}
+          </> : t('sessions.ticketHidden', { author: userDisplayLabel(session.ticket.author) })}
         </span>
       ) : null}
     </Row>
