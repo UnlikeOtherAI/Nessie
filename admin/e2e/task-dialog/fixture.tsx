@@ -1,6 +1,7 @@
 import { BackProbe } from './back-fixture'
 import { createFixtureComment, createFixtureComments } from './comments-fixture'
 import { applyDelegatedFixture } from './delegated-fixture'
+import { applyTicketPeopleFixture, ticketPeopleName } from './people-fixture'
 import { applyOverflowFixture } from './overflow-fixture'
 import { AgentDocumentFixture } from './document-fixture'
 import { createChecklistFixture } from './checklist-fixture'
@@ -46,7 +47,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'settings' || scenario === 'columns' || scenario === 'types' || scenario === 'ticket') {
+if (params.has('people') || scenario === 'settings' || scenario === 'columns' || scenario === 'types' || scenario === 'ticket') {
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
   } catch {
@@ -259,6 +260,7 @@ const users = [
   { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: PERSON },
   { displayName: 'Jana Nováková', email: 'jana@example.test', id: COLLEAGUE },
 ]
+applyTicketPeopleFixture(params, task, users)
 const agents = [{
   id: AGENT, lastActivityAt: T0, name: 'Perf agent', role: 'performance investigator',
   status: 'idle', systemManaged: false, visibility: 'team',
@@ -300,7 +302,8 @@ const get = async (path: string) => {
   if (route === `/api/projects/${PROJECT}/boards/${OTHER_BOARD}/labels`) return { labels: otherBoardLabels }
   if (route === `/api/projects/${PROJECT}/sources`) return []
   if (route === `/api/projects/${PROJECT}/sources/${SOURCE}`) {
-    return { connectionOwnerDisplayName: 'Ondřej Rafaj', id: SOURCE, provider: 'linear', writeMode }
+    return { connectionOwnerDisplayName: params.has('people') ? ticketPeopleName(params) : 'Ondřej Rafaj',
+      id: SOURCE, provider: 'linear', writeMode }
   }
   if (route === `/api/tasks/${TASK}/comments`) return { comments, nextCursor: null, total: comments.length }
   if (route === `/api/tasks/${TASK}/attachments`) return { attachments }

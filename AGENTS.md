@@ -147,6 +147,8 @@ Existing Admin standing/session labels use the focused `test:machine-attribution
 see [Admin audit verification](docs/testing/admin-audit-remediation.md#machine-access-human-attribution).
 Admitted DM people and nullable PA presence use Admin `test:dm-people` through Turbo;
 see [DM people verification](docs/testing/admin-audit-remediation.md#admitted-dm-people-and-nullable-pa-presence).
+Ticket assignee/source-owner presentation uses Admin `test:ticket-people` through Turbo;
+see [ticket people verification](docs/testing/admin-audit-remediation.md#ticket-assignee-and-source-owner-presentation).
 Machine-access historical attribution and the shared person projector use
 `test:machine-access-people` through Turbo with an exclusive migrated `DATABASE_URL`;
 see [machine access](docs/standards/ticket-work-machine-access.md).
