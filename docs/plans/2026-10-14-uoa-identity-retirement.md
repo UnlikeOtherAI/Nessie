@@ -194,3 +194,13 @@ The legacy trigger machine-access helper has no confirmed production renderer;
 its server fixture is not UI reachability evidence. Existing Computers policy
 and coding-session surfaces remain the intended consumers. Wider background
 notices, profile/hierarchy writers and migration acceptance remain open.
+
+The next DM/PA contract checkpoint adds transient minimal human participant
+display to the existing channel record and permits nullable PA presence names
+and mention labels. Stable channel, member, binding, agent and principal IDs
+remain the identity; a missing name must not drop a PA participant or select
+a stored DM label, directory name or raw subject. Existing local no-IdP
+presentation stays explicit. Reader projection, Admin consumers and durable
+query-snapshot exclusion are dependent work still pending at this contract
+checkpoint. Stored channel-label writers and their later migration remain open;
+this contract does not clear historical rows or grant background authority.
