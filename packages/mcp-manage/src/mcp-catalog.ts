@@ -31,7 +31,7 @@ export { isUniqueViolation }
  * Apps catalogue service.
  *
  * Spec: `docs/external-tool-integration.md` §2,
- * `docs/plans/2026-05-30-mcp-store-publishing-approval.md`.
+ * `docs/done/2026-05-30-mcp-store-publishing-approval.md`.
  *
  * `McpCatalogEntry` rows are installable MCP-server definitions. Every entry is
  * created `private` + `draft`, owned by its author (`ownerUserId`):

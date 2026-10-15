@@ -142,7 +142,7 @@ brings a list the reader can see up to date.
 - The branch keeps `revealed: number | null` in state (it is unmounted when
   the row closes, so a reopen starts afresh while the query cache survives,
   the contract in
-  [2026-09-28-sidebar-menu-component.md](2026-09-28-sidebar-menu-component.md)
+  [2026-09-28-sidebar-menu-component.md](../plans/2026-09-28-sidebar-menu-component.md)
   → "Children that load later"). Until the reader presses Load more, `limit`
   is `initialTreeReveal(rows, now)` computed from the first settled answer
   and held (a `useRef` of `Date.now()` on mount is enough; do not recompute

@@ -580,7 +580,7 @@ and upstream load are readable even from refusals.
 
 **The organisation's palette follows the address.** This is the deliberate
 exception to "the sign-in screen is instance state, not tenant state"
-(`docs/plans/2026-09-05-organisation-custom-theme.md` §4.3). That rule holds
+(`docs/done/2026-09-05-organisation-custom-theme.md` §4.3). That rule holds
 because the shared login cannot know whose visitor it has, and one tenant must
 not choose it for the rest — neither is true of a hostname that names the
 organisation and reaches only its own address. `app.nessie.works` stays neutral

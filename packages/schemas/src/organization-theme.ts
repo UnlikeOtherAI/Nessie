@@ -4,7 +4,7 @@ import { alpha, contrastRatio, hexToOklch, hueDistance, set, solve } from './col
 
 /**
  * An organisation's own colour scheme
- * (docs/plans/2026-09-05-organisation-custom-theme.md).
+ * (docs/done/2026-09-05-organisation-custom-theme.md).
  *
  * An administrator authors four seeds; the other forty-eight colour tokens are
  * derived here. Not a token-by-token editor — coherence between tokens is the

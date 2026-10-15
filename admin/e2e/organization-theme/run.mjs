@@ -1,5 +1,5 @@
 // The organisation's own colour scheme, end to end
-// (docs/plans/2026-09-05-organisation-custom-theme.md §11).
+// (docs/done/2026-09-05-organisation-custom-theme.md §11).
 //
 // What this proves that a unit test cannot: the derived palette actually
 // repaints the real shell — rail, sidebar, header, cards — because the preview

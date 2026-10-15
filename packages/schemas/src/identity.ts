@@ -121,7 +121,7 @@ export const UserPreferencesSchema = z.object({
   // id, not an organisation id, because the preference is account-level and
   // follows the person into every organisation they belong to. It resolves to
   // the built-in default (Nessie) in one that has no palette.
-  // docs/plans/2026-09-05-organisation-custom-theme.md §5.1
+  // docs/done/2026-09-05-organisation-custom-theme.md §5.1
   theme: ThemeChoiceSchema.optional(),
   fontScale: z.enum(['small', 'medium', 'large']).optional(),
   // Where an agent's conversations and a documents hierarchy are listed.
@@ -130,7 +130,7 @@ export const UserPreferencesSchema = z.object({
   // menu on the left instead: conversations under the agent's row, and the
   // Finder's Tree. Absent reads as `classic`. Account-level like `theme`, so
   // it follows the person into every organisation they belong to.
-  // docs/plans/2026-09-29-navigation-style-preference.md
+  // docs/done/2026-09-29-navigation-style-preference.md
   navigationStyle: z.enum(['classic', 'tree']).optional(),
   // Which agent setup a person last used: `simple` asks a few questions and
   // picks the rest, `advanced` shows every option. Absent reads as `simple`.

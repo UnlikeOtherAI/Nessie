@@ -926,7 +926,7 @@ source privacy, failure behavior and verification.
 the list under the agent's row in the Channels menu instead, and the page
 draws neither the column nor the section; the sidebar's **Show more** that led
 here is gone, replaced by an in-place **Load more**
-([the navigation style plan](2026-09-29-navigation-style-preference.md)).
+([the navigation style plan](../done/2026-09-29-navigation-style-preference.md)).
 Everything below describes Classic.
 
 An agent DM lists every conversation held in it beside the one on screen, so a

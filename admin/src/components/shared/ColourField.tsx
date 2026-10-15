@@ -5,7 +5,7 @@ import { Input } from './FormControls'
 
 /**
  * One colour, entered two ways
- * (docs/plans/2026-09-05-organisation-custom-theme.md §7.3).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §7.3).
  *
  * The OS picker for choosing, a hex box for pasting the value a brand guide
  * gives you — both bound to the same string. `onChange` only ever fires with a
