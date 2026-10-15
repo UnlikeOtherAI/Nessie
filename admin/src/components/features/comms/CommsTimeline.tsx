@@ -10,7 +10,6 @@ import { useCommsChatScroll } from './useCommsChatScroll'
 import { CommsMessageGroup } from './CommsMessageGroup'
 import { buildTimeline, timelineDayLabel } from './timeline-groups'
 import { useCommsCrmSuggestions } from '../../../facades/comms/crm-suggestions'
-import { Notice } from '../../primitives/Notice'
 
 /**
  * The conversation's messages, oldest first, as day-separated author runs
@@ -140,20 +139,19 @@ export const CommsTimeline = ({
             translation={translation}
           />
         ))}
-        {crmSuggestions.data?.reviewStatus === 'pending' ? (
-          <Notice role="status" tone="neutral">{t('crmSuggestions.checkPending')}</Notice>
-        ) : null}
         {crmSuggestions.isError || crmSuggestions.data?.reviewStatus === 'deferred' ? (
-          <Notice role={crmSuggestions.isError ? 'alert' : undefined} tone="warning">
-            {t('crmSuggestions.checkDeferred')}{' '}
-            <button className="underline" disabled={crmSuggestions.retry.isPending}
+          // A small line, because it carries a remedy; a review in progress says nothing.
+          <p className="text-center text-xs text-[color:var(--tx3)]" role={crmSuggestions.isError ? 'alert' : undefined}>
+            {t('crmSuggestions.checkDeferred')}
+            <span aria-hidden="true"> · </span>
+            <button className="text-[color:var(--lnk)] underline" disabled={crmSuggestions.retry.isPending}
               onClick={() => crmSuggestions.retry.mutate(undefined)} type="button">
               {t('crmSuggestions.retry')}
             </button>
             {crmSuggestions.retry.isError ? (
-              <span className="ml-1" role="alert">{t('crmSuggestions.retryFailed')}</span>
+              <span className="ml-1 text-[color:var(--danger-text)]" role="alert">{t('crmSuggestions.retryFailed')}</span>
             ) : null}
-          </Notice>
+          </p>
         ) : null}
         </div>
       </div>
