@@ -188,8 +188,11 @@ only the folders whose choice differs from their default: Same as whole mailbox
 Trash. **Different for a folder… Add** lists the remaining folders; adding one
 saves nothing until its action is chosen. Each choice saves when it is made,
 through the same writer, and choosing a folder's default again removes its
-explicit entry. There is no separate Save. A failed write shows the saved
-choice again with the shared form error.
+explicit entry. There is no separate Save: every choice, and the recovery
+poll interval when its field is left (or Enter, or a pause), goes through
+`useAutosave` with one `SaveStatus` line per section. A refused write draws the
+saved value back; an interval outside 1–1440 waits, its rule shown in red,
+until it holds.
 
 ## Setup tools and verification
 
