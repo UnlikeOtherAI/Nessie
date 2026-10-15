@@ -11,6 +11,17 @@ agent a message reaches and when; and what they wrote is kept — in the chat
 when it was said there, and always in the agent's thought process, at the
 point it was read or with the reason it was not.
 
+> **Amended 2026-10-15** by
+> [the UI simplification](2026-10-15-clients-ui-simplification.md) §6c. The
+> bubble's reply control is gone (the bubble carries Pause and Stop only); the
+> main chat's composer shows a slim "Fin is answering in a thread · Open
+> thread" row over the plain "Message" placeholder; the thought composer is
+> "Message Fin" with one line, "Fin reads this at its next step · kept in its
+> thought process", and no audience note or files refusal; a steer the run
+> never read says "Fin didn't read this" with no reason and no "Send to the
+> chat". The standards — [working-run messages](../standards/working-run-messages.md)
+> and the design system's "Steering a working run" — state what is built.
+
 This plan sits beside two pieces of work and does not repeat them:
 
 - [PR #1180](https://github.com/UnlikeOtherAI/Nessie/pull/1180),

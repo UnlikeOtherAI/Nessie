@@ -662,19 +662,35 @@ rules.
 - **A single on/off setting is a `Switch`.** A checkbox is for picking items
   out of a set — row selection, a multi-pick list, a checklist, a consent tick
   in a submitted form — never for one setting that is on or off.
-- **A switch saves when it is pressed.** Pressing a switch — or a checkbox
-  picking an existing thing's settings — is the change; there is no Save to
-  press after it. It sends only what it moved: its own field, or the saved
-  record with only that switch moved, so a half-typed field beside it never
-  rides along, and fields a person types keep their Save. Presses on one
-  record go one request at a time, merged while one is in flight
-  (`admin/src/hooks/usePatchQueue.ts`), because the routes merge into the
-  stored row by reading it first. A refused save draws the switch back to what
-  the server holds and says why beside it. A list of switches with a header
-  switch (the agent's Tools and apps, every section) moves the whole list in
-  one save. Three places keep a Save: a dialog, where the person may still
-  Cancel the lot; a form creating something that does not exist yet; and an
-  assistant's switching, which waits for the person to apply it.
+- **Settings save as they change; nothing needs a Save button.** Pressing a
+  switch, choosing from a select, adding a chip, picking a colour is the
+  change; a typed field saves when the person leaves it, presses Enter in a
+  single-line field, or stops typing for a moment, and what they typed is
+  flushed when the control leaves the screen. Every such write goes through
+  `admin/src/hooks/useAutosave.ts` (one request in flight, later changes
+  merged into the next, a refusal handed back so the control draws back to
+  what the server holds) and the screen shows one `SaveStatus` line
+  (`components/shared/SaveStatus.tsx`): nothing, "Saving…", "Saved" for a
+  moment, or "Couldn't save · Retry". There is no Save, no Discard, no
+  "Unsaved changes" note and no leave guard. An endpoint that takes the whole
+  object is sent the current object; a revision guard sends the last revision
+  read and a refusal reloads the live values and says "Updated by someone
+  else just now"; a change that would make the object invalid (a ladder with
+  no level on, a reply language the client does not speak) is held with its
+  rule shown inline and sent once it holds. A document, an agent's
+  instructions and a dashboard layout autosave the same way, and a version
+  is minted when the person publishes, leaves, or stops for ten minutes —
+  never per keystroke. A one-field rename is inline: press the name, type,
+  Enter. What keeps a button is named for what it does and never "Save":
+  creating something that does not exist yet (Create, Add, Connect, Publish,
+  Send, Schedule); entering a secret, which is submitted and verified whole
+  (Change password, Connect HubSpot); an irreversible or consented act (the
+  billing region, a purchase, a transfer of ownership, a deletion, showing
+  something to everyone); editing text others have already read, which is an
+  edit mode with Save and Cancel (a posted message, a comment); an
+  assistant's proposal, which the person applies (Apply); a review the server
+  drives (a CRM confirmation, a curation check); and the end of a gesture
+  (Use photo on a crop).
 - **A group's home is the page its sidebar entry is named for**, and its other
   destinations are link rows under it. Each of those pages draws a Back to the
   home in its header on a wide layout (`AdminContentFrame.useHome`), because
@@ -759,17 +775,18 @@ at least a 44px target. The close control reserves its own space beside a
 shrinkable title. Inline form choices pass the existing `TabBar.touchTarget`
 option, as do billing and usage filters. Desktop geometry is unchanged.
 
-### Long messages fold unless being read
+### Only older messages fold
 
 Message text taller than 400px is folded to 240px behind a fade, with
-"Show all" / "Show less" below (`CollapsibleMessageText`). The one exception
-is a message the viewer watched arrive — one that appeared after the
-conversation's history loaded (`useWatchedArrivals`) — which stays whole until
-anyone writes after it, including the viewer's own optimistic send; then it
-folds with an animation. A conversation opened or reloaded shows every long
-message folded, the last one included, without animating. Reduced motion skips
-the transition. Cards and attachments never fold. `pnpm --filter
-@nessie/admin test:e2e:collapsible-messages` pins it.
+"Show all" / "Show less" below (`CollapsibleMessageText`) — but only an
+older message. The newest message in a conversation never folds, and nothing
+collapses while it is on screen: a message drawn whole stays whole when
+somebody writes after it, the viewer's own send included, and folds the next
+time the conversation is opened. A conversation opened or reloaded draws its
+older long messages folded without animating; the height animates only when
+the person toggles it. Reduced motion skips the transition. Cards and
+attachments never fold. `pnpm --filter @nessie/admin
+test:e2e:collapsible-messages` pins it.
 
 ### Steering a working run
 
@@ -778,24 +795,22 @@ Where a person writes to a working agent is drawn from one predicate
 [tech-and-run-budgets.md](tech-and-run-budgets.md) → "A message reaches a
 working run"), and every piece reuses a part that already exists:
 
-- **The bubble's third media control.** Before Pause and Stop the thinking
-  bubble carries a reply control in the same `.admin-run-stop-button` frame —
-  lucide's `Reply` glyph at 12px in the 22px frame, 26px under a mouse and
-  44px under a finger. Its name says where it goes: "Reply to Fin's thread"
-  under a compact marker, "Message Fin" for a run answering where the composer
-  is. It is drawn only where the surface has a composer the viewer may send
-  from. Three finger-sized controls leave a phone's compact marker no room
-  for its ticker, so there it takes a second row with one ticker line.
+- **The bubble carries Pause and Stop, and nothing else.** The composer
+  already on screen is how a person writes to the run, and a compact marker's
+  thread opens from the root row it hangs under, so the bubble has no reply
+  control of its own. A compact marker is one line at every width.
 - **The line under the viewer's own message is message meta.** "Fin reads this
   at its next step" or "Fin will see this after it finishes" sits under the
   body of the viewer's own newest message in the exchange, in the row's muted
   `text-xs` meta colour (`ChannelMessageRow`'s `steeringNote`), and goes when
   the run's 👀 lands on the row or the run ends. It is never under somebody
   else's message and leaves nothing behind.
-- **A link above the composer, not in its placeholder.** When the main chat's
-  composer says the agent is answering in a thread, the thread's link is a
-  slim accent row above the composer, like the reply panel's "Also send to"
-  row, because a placeholder vanishes on the first keystroke.
+- **A row above the composer, not in its placeholder.** When the agent of a
+  one-on-one room is answering in a thread, a slim row above the main chat's
+  composer says "Fin is answering in a thread · Open thread" — muted words and
+  an accent link that opens the thread with the caret in its composer, like
+  the reply panel's "Also send to" row — and the placeholder is the plain
+  "Message", because a placeholder vanishes on the first keystroke.
 - **A person in the thought process.** A message the run read is a person's
   row in the dialog's timeline (`ThoughtPersonRow`): their `UserAvatar` at
   24px, their name, their words, on the `--panel-soft` tint with a `--sep`
@@ -803,12 +818,12 @@ working run"), and every piece reuses a part that already exists:
   carries "Jump to message" at the end of its name line. A thought steer not
   read yet is the same row with a dashed `--border-strong` frame, its state
   under the words — the bubble's dots and "Fin reads this at its next step",
-  or the reason the run ended first with one secondary compact "Send to the
-  chat", which becomes "Sent to the chat".
-- **Who can read it, beside the composer.** In a room anyone else can open,
-  the dialog's footer status row carries "Everyone who can open Fin's thought
-  process can read this" at its end, wrapping under the status at phone width
-  rather than truncating, for as long as the composer is there.
+  or, once the run ended first, "Fin didn't read this" and nothing to press.
+- **The thought composer is named like the chat's.** Its placeholder is
+  "Message Fin", and the dialog's footer status row carries one short line at
+  its end, "Fin reads this at its next step · kept in its thought process",
+  wrapping under the status at phone width, for as long as the composer is
+  there — nothing else around it. A pasted or dropped file is not picked up.
 - **The record stays reachable from what the run posted.** An agent's message
   that records the run that posted it (`metadata.postedByRunId`, read by
   `posted-run.ts`) — its reply, or the notice it left when it was stopped,

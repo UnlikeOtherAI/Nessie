@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import type { ThreadMessageRecord } from '../src/lib/api-client'
 import {
-  isSharedRoom,
   steeringReach,
   steeringSubLineMessage,
   steersFromThoughtProcess,
@@ -82,12 +81,6 @@ test('the thought process takes a steer from the stored requester while the run 
   assert.equal(steersFromThoughtProcess(run(null), undefined, true), false)
 })
 
-test('a room is shared unless it is a DM whose only person is the viewer', () => {
-  assert.equal(isSharedRoom(dm), false)
-  assert.equal(isSharedRoom(shared), true)
-  assert.equal(isSharedRoom({ ...dm, users: [{ id: ME }, { id: ANNA }] }), true)
-  assert.equal(isSharedRoom({ ...dm, channel: { type: 'standard' } }), true)
-})
 
 const message = (id: string, userId: string | null, extra: Partial<ThreadMessageRecord> = {}): ThreadMessageRecord => ({
   content: id, createdAt: '2026-10-12T10:00:00.000Z', id, role: userId ? 'user' : 'assistant',
