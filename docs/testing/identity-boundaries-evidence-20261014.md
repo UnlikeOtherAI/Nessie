@@ -20,6 +20,25 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | 6c4660553 (exact Git tree of reviewed parent 85032ef02) | Machine-access/shared historical people: 22/22 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 4 cached, 5m36.396s. API typecheck: 36/36 passed, 4 cached, 5m39.466s. Both gates compiled the required changed dependency chain; source remained frozen. |
 | aac330978 (exact Git tree of reviewed parent 946098204) | DM/PA participant display: API 27/27 and schemas 2/2 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 4 cached, 5m10.01s. API typecheck: 35/36 passed, 4 cached, 5m12.441s; three branded-ID Set lookup type errors in the new channel projector. |
 | 363d99101 | API typecheck: 36/36 passed, 35 cached, 37.815s after explicitly typing the DM lookup as Set<string>. This is a type-only correction; the preceding 29 passing runtime cases were not repeated. |
+| 2a3295cff (exact Git tree of reviewed parent 8f80070d7; tree fb3c6f91927ed2b369a5c309616b2c276ca69ac8) | Ticket/source display: API 30/30 and team-admin 3/3 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 31 cached, 1m53.153s. API typecheck: 36/36 passed, 31 cached, 1m37.855s. Source remained frozen through both gates. |
+
+The ticket/source gate passed ordinary canonical/null/former/target-404 names,
+original viewer proof and task/source provenance checks, private-agent
+concealment and per-projection owner deduplication. The unchanged default worker
+mode, local no-IdP display, neutral committed acknowledgements without external
+profile I/O, sanitized optional metadata failure and MCP refusal/retryable-outage
+cases passed. The real PostgreSQL fixture retained its old local User name and
+task assignment/title while returning canonical null presentation. Existing task,
+comment, attachment and private-work route cases passed in the same focused gate.
+
+No fixture failed and no failed records or schemas were deleted or reset. Owned
+compiler/test process inventory was empty before explicit slot release; the
+intentional SSH helper and exclusive database remain available. Only the API and
+team-admin focused tasks and API typecheck ran; no broad worker/native/DM/machine
+suite was repeated. The Admin owner's separate controlled rendered-flow evidence
+and pending owner-specific checks are in [the Admin ledger](admin-audit-remediation.md).
+Raw task/source profile joins, worker/background consumers, writers and migration
+remain explicitly open N03 work; these 33 passing cases do not retire them.
 
 The DM/PA focused runtime gate verifies canonical/null/target-404 people,
 original proof and channel membership, refusal/outage, deduplication, group

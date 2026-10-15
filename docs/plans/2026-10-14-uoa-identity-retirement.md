@@ -234,5 +234,9 @@ The shared raw `projectTaskInclude` assignee/owner profile joins and
 `board-source-structure` owner profile join remain inventoried violations for
 their remaining worker/raw-mapper consumers. This interactive projection does
 not claim those joins, writers, copies or migration retired. No separate reviewer
-DTO was found in the bounded ticket seams. Focused runtime/compiler and dependent
-Admin picker/null/cache verification remain pending for this source checkpoint.
+DTO was found in the bounded ticket seams. The combined focused gate passed
+30 API and 3 team-admin cases with zero skips on 2a3295cff, whose Git tree equals
+reviewed parent 8f80070d7; API typecheck passed 36/36 tasks. The same Admin owner
+records the separate picker/null/cache/rendered-flow checks in its evidence
+ledger. Neither that UI proof nor this server pass accepts the remaining raw
+joins, background/writer paths, duplicate stores or migration.
