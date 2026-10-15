@@ -80,12 +80,63 @@ expiry and maintenance shutdown. Worker covers overlap, step completion and
 authoring; team-admin covers trigger creation and type availability. It does
 not load the deferred document-creation or reorder tests.
 
-New-tree compilation, focused tests, upgrade verification and required CI are
-pending parent review/allocation. No runtime, compiler or test was started while
-assembling this checkpoint. Historical proof is contextual only: the old
+Historical proof is contextual only: the old
 `b7b1b1a9d` gate passed worker 19/19 and API 92/93; the sole incomplete approval
 backlog fixture was corrected and its scoped gate passed 12/12 at `773d0fdce`.
 Those runs do not establish a pass on this reconstructed main-based tree.
+
+## Combined delivery verification, 2026-10-15
+
+Parent-reviewed source `826ba8af8507afc605962dce9140680ef5aaf675`, tree
+`4b72f86fd56a24f5020128dcd1830e0a6ed520d8`, combines this Workflow batch with
+the separately owned N-42 sweep-fairness batch. Source stayed frozen throughout
+the following allocated sequential checks on local Windows Maxis. Compilers
+used concurrency one and the 5 GiB heap bound; normal prerequisite chains stayed
+intact. API `tsconfig.json` includes production `src` only.
+
+| Check | Actual result | Turbo tasks | Cached | Elapsed |
+| --- | --- | --- | --- | --- |
+| `test:workflow-delivery`, API | 66 passed, zero failed/skipped/cancelled | 38/38 combined | 31 | 4m18.824s combined |
+| `test:workflow-delivery`, worker | 19 passed, zero failed/skipped/cancelled | Included above | Included above | Included above |
+| `test:workflow-delivery`, team-admin | 8 passed, zero failed/skipped/cancelled | Included above | Included above | Included above |
+| `test:app-recovery-sweep`, API | 2 passed, zero failed/skipped/cancelled | 36/36 | 35 | 2m21.829s |
+| `typecheck`, API and normal `^typecheck` | Passed | 36/36 | 9 | 7m11.331s |
+
+The two subsequent commands were
+`pnpm exec turbo run test:app-recovery-sweep --filter=@nessie/api --concurrency=1`
+and `pnpm exec turbo run typecheck --filter=@nessie/api --concurrency=1`.
+Worker `dist` was rebuilt through the first gate's normal `^build`.
+
+Prisma generation (6.19.3) and all 604 migrations passed in the new exclusive
+`nessie_recovery_delivery_20261015` database on Fedora's existing `liveness-pg`
+service, reached through an owned loopback SSH tunnel. `DATABASE_URL`, `TZ=UTC`
+and the public CI test encryption ring were exported for the gates. The retained
+606-migration audit database and previous failed records/schemas were untouched.
+Database coverage included fresh/already-repaired authority migrations, real
+workflow queue and approval recovery, requester revocation, and a real app
+continuation beyond 200 retained requests despite independent failures. The
+counts above include structural unit cases; they are not all database tests.
+
+After success, a read-only inventory found 604 completed migrations, zero failed
+migrations, zero organisations/workflow runs/approvals/app requests and zero
+retained migration-test schemas in the new database. Successful fixture teardown
+performed its normal scoped cleanup; no failed product item was manually changed.
+All verification children exited, the owned SSH tunnel closed and its 55452
+listener disappeared. The new database remains available for inspection.
+
+Raw logs are outside the disposable worktree under
+`C:/Users/ondre/.codex/audit-evidence/workflow-20261014/`:
+
+| Log | SHA-256 |
+| --- | --- |
+| `826ba8af8-delivery-prisma.log` | `4aed61ab10032513fe6c5e7e1b4ce92597b75582484d5b2c6fbbee7824c7bccf` |
+| `826ba8af8-delivery-migrations.log` | `e5d103599072ea845916c5eeb024881ca6a1398e1ceae83559e22c3a4fe04131` |
+| `826ba8af8-workflow-delivery.log` | `b77c0c888304eb63ea9857611392f2df0cc4c8fd0e924e8649fceda4765b2a9f` |
+| `826ba8af8-app-recovery-sweep.log` | `99adaa9a0c9c4f52306f4690bc71c48d8a0fc8a54294b3724d860fa5b2d76896` |
+| `826ba8af8-api-typecheck.log` | `6893c0f69105bfd7b9cf32d2c54e1a2c9b45bf41e5b30fbfb23b5b297f359fa1` |
+
+Required CI and parent acceptance remain pending. No broader/default suite,
+browser/native/UOA test or production deployment was run in this allocation.
 
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
