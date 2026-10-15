@@ -92,7 +92,8 @@ dbTest('a known communications-only CC still gets a CRM card and does not inheri
     assert.equal(outboundCards[0]?.sourceKind, 'cc')
     assert.equal(outboundCards[0]?.displayName, 'zoe@example.test')
     const fencedMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
-      streamId: stream.id, kind: 'inbound', body: 'Jessica will join.', occurredAt: new Date() } })
+      streamId: stream.id, kind: 'inbound', body: 'Jessica will join.',
+      ccAddresses: ['fenced@example.test'], occurredAt: new Date() } })
     const oldGeneration = randomUUID()
     await prisma.commsCrmMessageReview.create({ data: { messageId: fencedMessage.id,
       status: 'pending', reviewGeneration: oldGeneration } })
@@ -109,7 +110,7 @@ dbTest('a known communications-only CC still gets a CRM card and does not inheri
     }, { messageId: fencedMessage.id, contextProvided: true,
       reviewGeneration: oldGeneration })
     assert.equal(await prisma.commsCrmMessageSuggestion.count({ where: {
-      messageId: fencedMessage.id } }), 0, 'stale Jev work cannot persist model proposals')
+      messageId: fencedMessage.id } }), 0, 'stale Jev work cannot persist model or CC proposals')
     const fenced = await prisma.commsCrmMessageReview.findUniqueOrThrow({
       where: { messageId: fencedMessage.id } })
     assert.equal(fenced.status, 'unavailable')

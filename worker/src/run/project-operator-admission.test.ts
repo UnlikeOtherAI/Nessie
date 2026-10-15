@@ -258,7 +258,10 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
       'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings', 'project_delete',
       'email_trigger_setup_read', 'email_trigger_setup',
-      'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
+      'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke',
+      'clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
+      'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
+      'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
     [...live, 'agent_design_discover', 'app_connect_request'].sort(),
