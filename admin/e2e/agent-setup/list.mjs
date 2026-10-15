@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict'
+import { expectEventually, fixtureState } from './harness.mjs'
+
+const AGENT_ID = '71000000-0000-4000-8000-000000000005'
+
+const routerLocation = (page) => page.evaluate(() => {
+  const { pathname, search } = window.__agentSetupRouter.state.location
+  return `${pathname}${search}`
+})
+
+export const listCases = async ({ open, close, shoot, viewport }) => {
+  const page = await open('scenario=list')
+  const radio = (name) => page.getByRole('radio', { exact: true, name })
+  const row = (name) => page.getByRole('row').filter({ hasText: name })
+  await row('Shared Helper').waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Message', exact: true }).count(), 0)
+  assert.equal(await page.getByRole('table').count(), 1, 'one list, no appended built-in section')
+  assert.equal((await fixtureState(page)).listReads.some((path) => path.includes('listTab=built-in')), false)
+  await shoot(page, 'agents-shared')
+
+  for (const [tab, name, scope] of [
+    ['Mine', 'My Helper', 'mine'], ['Built-in', 'Built-in Helper', 'built-in'],
+  ]) {
+    await radio(tab).click()
+    await row(name).waitFor()
+    assert.equal(await radio(tab).getAttribute('aria-checked'), 'true')
+    assert.equal(new URL(`http://fixture${await routerLocation(page)}`).searchParams.get('scope'), scope)
+    assert.equal(await row('Shared Helper').count(), 0)
+    await shoot(page, `agents-${scope}`)
+    await row(name).click()
+    await expectEventually(() => routerLocation(page), `/admin/agents/${AGENT_ID}?tab=settings`, 'row opens settings')
+    await page.locator('[data-testid="agent-tab-settings"]').waitFor()
+    await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
+    await row(name).waitFor()
+    assert.equal(await radio(tab).getAttribute('aria-checked'), 'true', 'Back restores selected list')
+  }
+
+  // The shared header places secondary links beside New agent on wide screens;
+  // on phones its More menu preserves both destinations without clipping.
+  for (const [name, path] of [['Agent Store', '/admin/agent-store'], ['Automations', '/admin/automations']]) {
+    const link = page.getByRole('link', { name, exact: true })
+    if (await link.count() === 0 || !await link.first().isVisible()) {
+      await page.getByRole('button', { name: 'More actions', exact: true }).click()
+      await page.getByRole('menuitem', { name, exact: true }).click()
+    } else {
+      if (viewport.width >= 1280) {
+        const parent = page.locator('header .page-header-row')
+        assert.equal(await parent.getByRole('button', { name: 'New agent', exact: true }).isVisible(), true)
+      }
+      await link.first().click()
+    }
+    await expectEventually(() => routerLocation(page), path, `${name} header doorway`)
+    await page.evaluate(() => window.__agentSetupRouter.navigate(-1))
+    await row('Built-in Helper').waitFor()
+  }
+  await close(page)
+
+  const empty = await open('scenario=list&scope=built-in&empty=built-in')
+  await expectEventually(() => fixtureState(empty).then((state) => state.listReads.length > 0), true, 'empty built-in read')
+  assert.equal(await empty.getByRole('radio', { name: 'Built-in', exact: true }).getAttribute('aria-checked'), 'true')
+  assert.equal(await empty.getByRole('row').filter({ hasText: 'Helper' }).count(), 0)
+  await shoot(empty, 'agents-built-in-empty')
+  await close(empty)
+}

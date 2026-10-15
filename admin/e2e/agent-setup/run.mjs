@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
+import { listCases } from './list.mjs'
 import { levelsCases } from './levels.mjs'
 import { newAgentCases } from './new-agent.mjs'
 import { settingsCases } from './settings.mjs'
@@ -48,7 +49,9 @@ try {
     context.setDefaultNavigationTimeout(180_000)
     const harness = createHarness(context, viewport)
     try {
-      if (process.argv.includes('--personal-only')) {
+      if (process.argv.includes('--list-only')) {
+        await listCases(harness)
+      } else if (process.argv.includes('--personal-only')) {
         await personalCreationCases(harness)
       } else {
         if (!process.argv.includes('--context-only')) {
