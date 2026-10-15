@@ -707,10 +707,6 @@
     "saving": "Ukládání…",
     "saveSecretError": "Tajemství se nepodařilo uložit.",
     "approvalGate": {
-      "approveAction": "Schválit akci",
-      "rejectAction": "Zamítnout akci",
-      "approveTitle": "Schválit tuto akci?",
-      "rejectTitle": "Zamítnout tuto akci?",
       "pageWaiting": "Čeká stránka na zveřejnění.",
       "todoWaiting": "Čeká šablona úkolů na schválení.",
       "agentWaiting": "Agent čeká, než bude moci spustit {{tool}}.",
@@ -731,9 +727,7 @@
       "loadingFullEmail": "Načítání celého e-mailu k odeslání…",
       "emailUnavailable": "Celý e-mail už nelze přečíst. Nelze jej schválit.",
       "approvalUnavailable": "Podrobnosti schválení už nejsou dostupné.",
-      "decision": "Rozhodnutí o schválení",
       "approve": "Schválit",
-      "reject": "Zamítnout",
       "stopEmailAsking": "Před odesláním e-mailu se už neptat",
       "durationAria": "Jak dlouho se neptat",
       "saveRuleError": "Pravidlo se nepodařilo uložit",
@@ -741,10 +735,7 @@
       "alwaysApproved": "Schváleno — už se nebudu ptát",
       "alwaysApprove": "Schválit a už se neptat",
       "gmailRuleDescription": "Přidá pravidlo do Připojených účtů: agent může odesílat z tohoto účtu Gmail bez potvrzení. Neplatí pro plány ani automatizace.",
-      "approveResume": "Agent může pokračovat a zopakovat přesně navrženou akci.",
-      "rejectEnd": "Tím se běh ukončí; agent tuto akci nespustí.",
       "cancel": "Zrušit",
-      "resolving": "Vyřizování…",
       "statusPending": "Čeká na vyřízení",
       "statusApproved": "Schváleno",
       "statusRejected": "Zamítnuto",
@@ -758,7 +749,8 @@
       "screenshotLoading": "Načítání snímku obrazovky…",
       "screenshotUnavailable": "Snímek obrazovky není dostupný. Komentář nelze schválit.",
       "ticketDraftLoading": "Načítání přesného komentáře…",
-      "ticketDraftUnavailable": "Tento návrh není dostupný nebo skončilo oprávnění k práci. Připravte nový návrh."
+      "ticketDraftUnavailable": "Tento návrh není dostupný nebo skončilo oprávnění k práci. Připravte nový návrh.",
+      "send": "Odeslat"
     },
     "documentStream": {
       "errBudget": "Běh dosáhl limitu a dokument se neuložil.",
