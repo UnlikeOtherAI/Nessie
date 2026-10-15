@@ -142,6 +142,17 @@ role/title, optional start/end dates and preference. Concurrent and repeated
 affiliations are allowed. End affiliation sets an end date, preserving its
 record and links. Unlink cannot clear a required person or the last business/
 location. Date ordering is validated.
+
+The CRM person's Affiliations tab reads every mapped person-affiliation relation
+in the selected team, then reads the linked native records with the viewer's CRM
+permissions. It shows the business and location, title, role and date range,
+grouped as current, upcoming and past. A past end date never removes the record
+or its link. The tab offers Add affiliation and each position opens its native
+record for correction. An inaccessible record's values are never rendered; a
+partial read is stated instead of presenting the visible subset as complete.
+The agent's affiliation create action accepts optional title, role, location
+and calendar start/end dates. It permits another period or role for the same
+person and business, while refusing an exact duplicate of the same position.
 The Clients agent affiliation tool checks the exact person-business pair and
 refuses a current duplicate; the manual CRM relationship surface still permits
 distinct concurrent roles when a person intentionally records them.

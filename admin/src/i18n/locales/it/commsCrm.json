@@ -713,6 +713,20 @@
     "openDirectory": "Apri elenco record",
     "endDate": "Data di fine",
     "endAffiliation": "Termina affiliazione",
+    "affiliationHistory": {
+      "current": "Posizioni attuali",
+      "upcoming": "Posizioni future",
+      "past": "Posizioni passate",
+      "title": "Titolo: {{value}}",
+      "role": "Ruolo: {{value}}",
+      "period": "{{start}} – {{end}}",
+      "unknown": "Data sconosciuta",
+      "present": "Oggi",
+      "incomplete": "Alcune posizioni non sono state caricate. Riprova per vedere tutta la cronologia.",
+      "open": "Apri affiliazione: {{name}}",
+      "empty": "Nessuna posizione registrata. Aggiungi un’affiliazione per collegare questa persona a un’azienda o una sede.",
+      "unconfigured": "Configura il profilo delle affiliazioni CRM per registrare le posizioni."
+    },
     "objectDefinition": {
       "singular": "Nome al singolare",
       "plural": "Nome al plurale",

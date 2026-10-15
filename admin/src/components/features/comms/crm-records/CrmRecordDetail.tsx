@@ -23,6 +23,7 @@ import { CrmRecordForm } from './CrmRecordForm'
 import { CrmRelatedRecords } from './CrmRelatedRecords'
 import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 import { CrmAssignedChannels } from './CrmAssignedChannels'
+import { CrmPersonAffiliations } from './CrmPersonAffiliations'
 
 export const CrmRecordDetail = ({ below, kind }: {
   /** What another part of Clients knows about this record, drawn under its own details. */
@@ -201,6 +202,13 @@ export const CrmRecordDetail = ({ below, kind }: {
                               ) : null}
                               {below?.(detail.record.id)}
                             </div>
+                          ) : section.value === 'affiliations' && role === 'person' && catalog.data ? (
+                            <CrmPersonAffiliations
+                              key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.record.id}`}
+                              catalog={catalog.data}
+                              schema={detail.schema}
+                              record={detail.record}
+                            />
                           ) : catalog.data ? (
                             <CrmRelatedRecords
                               key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.schema.objectId}:${detail.record.id}:${section.value}`}

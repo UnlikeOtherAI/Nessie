@@ -77,17 +77,25 @@ test('affiliation tools carry exact CRM records and stale-check versions', async
   const pair = { provider: 'hubspot', personId: 'contact-5', businessId: 'company-9' }
   await runClientsIdentityTool('clients_affiliation_prepare', context as never, pair)
   await runClientsIdentityTool('clients_affiliation_create', context as never,
-    { ...pair, authorityVersion: 'rev-7', schemaVersion: 'schema-4', title: 'Director' })
+    { ...pair, authorityVersion: 'rev-7', schemaVersion: 'schema-4', title: 'Director',
+      role: 'Board member', locationId: 'office-1', startDate: '2024-01-01', endDate: '2025-12-31' })
   await runClientsIdentityTool('clients_affiliation_confirm', context as never,
     { provider: 'hubspot', continuation: 'sealed-continuation' })
   assert.deepEqual(calls.map((call) => call.action), [
     { operation: 'affiliation_prepare', ...pair },
     { operation: 'affiliation_create', ...pair, authorityVersion: 'rev-7',
-      schemaVersion: 'schema-4', title: 'Director' },
+      schemaVersion: 'schema-4', title: 'Director', role: 'Board member',
+      locationId: 'office-1', startDate: '2024-01-01', endDate: '2025-12-31' },
     { operation: 'affiliation_confirm', provider: 'hubspot', continuation: 'sealed-continuation' },
   ])
   await assert.rejects(runClientsIdentityTool('clients_affiliation_create', context as never,
     { ...pair, authorityVersion: 'rev-7' }))
+  await assert.rejects(runClientsIdentityTool('clients_affiliation_create', context as never,
+    { ...pair, authorityVersion: 'rev-7', schemaVersion: 'schema-4',
+      startDate: '2026-04-31' }))
+  await assert.rejects(runClientsIdentityTool('clients_affiliation_create', context as never,
+    { ...pair, authorityVersion: 'rev-7', schemaVersion: 'schema-4',
+      startDate: '2026-09-01', endDate: '2026-08-31' }))
   assert.equal(calls.length, 3, 'a create without its live schema version never reaches API')
 })
 

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 import {
   CommsContactAgentOperationSchema, CommsContactAssignInputSchema,
-  type CommsContactAgentRequest,
+  ClientCalendarDateSchema, type CommsContactAgentRequest,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -16,9 +16,12 @@ const Assign = CommsContactAssignInputSchema.omit({ requestId: true }).extend({
   contactId: z.string().uuid(), identityId: z.string().uuid(),
 }).strict()
 const AffiliationPair = z.object({ provider: z.enum(['deepcrm', 'hubspot']),
-  personId: z.string().min(1).max(200), businessId: z.string().min(1).max(200) }).strict()
+  personId: z.string().min(1).max(200), businessId: z.string().min(1).max(200),
+  locationId: z.string().min(1).max(200).optional() }).strict()
 const AffiliationCreate = AffiliationPair.extend({ authorityVersion: z.string().min(1),
-  schemaVersion: z.string().min(1), title: z.string().trim().min(1).max(200).optional() }).strict()
+  schemaVersion: z.string().min(1), title: z.string().trim().min(1).max(200).optional(),
+  role: z.string().trim().min(1).max(200).optional(),
+  startDate: ClientCalendarDateSchema.optional(), endDate: ClientCalendarDateSchema.optional() }).strict()
 const AffiliationConfirm = z.object({ provider: z.enum(['deepcrm', 'hubspot']),
   continuation: z.string().min(1).max(100_000) }).strict()
 

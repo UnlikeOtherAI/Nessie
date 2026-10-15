@@ -713,6 +713,20 @@
     "openDirectory": "Abrir lista de registros",
     "endDate": "Fecha de fin",
     "endAffiliation": "Finalizar afiliación",
+    "affiliationHistory": {
+      "current": "Puestos actuales",
+      "upcoming": "Próximos puestos",
+      "past": "Puestos anteriores",
+      "title": "Cargo: {{value}}",
+      "role": "Función: {{value}}",
+      "period": "{{start}} – {{end}}",
+      "unknown": "Fecha desconocida",
+      "present": "Actualidad",
+      "incomplete": "No se pudieron cargar algunos puestos. Vuelve a intentarlo para ver el historial completo.",
+      "open": "Abrir afiliación: {{name}}",
+      "empty": "Todavía no hay puestos registrados. Añade una afiliación para vincular a esta persona con una empresa o ubicación.",
+      "unconfigured": "Configura el perfil de afiliaciones del CRM para registrar puestos."
+    },
     "objectDefinition": {
       "singular": "Nombre en singular",
       "plural": "Nombre en plural",
