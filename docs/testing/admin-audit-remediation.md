@@ -398,3 +398,23 @@ stable-ID conversation doorway is invoked once. Two settled post-change images
 were inspected; the exact pre-fix failure screenshot remains in external evidence.
 Changed-file lint and whitespace checks passed. No unrelated UI journey or
 compiler was rerun; integrated compiler/backend acceptance remains pending.
+
+
+## Combined historical-author validation
+
+Maxis froze a1b995530d36b405a3b9f974d4d41caca8bae35a, whose tree exactly
+matches parent 72b086e57 including historical-author backend and held-open
+drawer consumers. Serial bounded Turbo verification completed:
+
+- test:audit-admin plus thread-activity-cache.test.ts passthrough: 194 passed, zero skips; 10 tasks succeeded, 0 cache hits, 36.683 seconds.
+- Admin typecheck: all 11 tasks succeeded, 7 cache hits, 39.431 seconds; changed client-core, sign-in surface and Admin checks actually ran.
+
+The installed Turbo CLI was invoked directly through Node to preserve its
+passthrough separator after the pnpm/PowerShell wrapper rejected the initial
+command before starting a task. Source inputs were unchanged. Both jobs used
+concurrency 1, a 5 GiB Node heap, TZ=UTC and an exported frontend dummy
+DATABASE_URL; no PostgreSQL/live-provider coverage is claimed. The ordinary
+unit suite and unchanged headless journeys were not rerun. Previously recorded
+affected author/drawer rendering evidence remains separate.
+Both sessions exited zero; owned child/listener counts were zero and the
+compiler reservation was explicitly released. This note changes evidence only.
