@@ -184,3 +184,47 @@ The complete failed CI proof remains outside the worktree at
 SHA-256 `38cfe732e80c73d93924dd2b252f7237dbcac97f99f631cb016b515fd318b3ec`.
 The initial zero-byte raw capture is retained separately. Original failed
 database fixtures, older logs, schema and owned tunnel remain preserved.
+
+## CI worker knowledge fixture corrections
+
+The same CI run's worker unit job `116429739464` passed 2502/2505 cases.
+Its three failing draft-write cases reached the canonical append writer but
+lacked `knowledgePage.aggregate` in their fake. That fake now asserts the exact
+space/root/live-sibling `where` and `_max: {position:true}`, returns maximum
+position seven, and verifies that ticket-bound, default-task and delegated-PA
+pages append at position eight. Original task and user-access/agent-authorship
+assertions remain intact.
+
+Worker database job `116429739477` passed 495/498, with two failures and one
+skip. Both publication races timed out while their observer waited for the old
+`FOR UPDATE` spelling. The canonical writer now uses `FOR NO KEY UPDATE`; both
+spellings conflict as required with the existing competing writers. The
+observer matches only the complete page/organization lock query, verifies its
+parameters and signals immediately before the real database lock. The existing
+20-second transaction timeout, `pg_blocking_pids` check, refusal handler,
+winner, published pointer and version assertions are unchanged. No production
+deadlock or production-code defect is established by those timeouts.
+
+The publication cases opt into success-only cleanup in their existing shared
+email-reply fixture. The hook is registered before setup, failed rows and known
+organization/user IDs remain available, and Prisma always disconnects. Other
+existing consumers keep their prior cleanup mode. No existing database rows
+were changed during this source-only correction.
+
+Proposed narrow normal-chain gates, unrun pending explicit allocation:
+
+```sh
+pnpm exec turbo run test:documents-worker-write --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run test:documents-publication-lock --filter=@nessie/worker --concurrency=1
+```
+
+The first uses three full anchored test names; the second runs the two real
+PostgreSQL race orderings. Both retain `^build`, the standard exported
+database/UTC/test-ring environment, cache bypass and 5 GiB limit. They do not
+repeat the earlier Documents, provider, typecheck, browser, native or UOA gates.
+
+Complete original CI logs remain outside the worktree in the same external
+evidence directory: `ci-38737215589-116429739464-complete.log`, SHA-256
+`5275f76403b7bc98c4133c10046d0a1d246c38b4cde094e2b5562dde8d60e737`,
+and `ci-38737215589-116429739477-complete.log`, SHA-256
+`33d33fe3f2d9f84f39fd0cf83f8166c2fe49d8c02c40548e7fafd6c9d013054d`.
