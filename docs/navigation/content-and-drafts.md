@@ -214,10 +214,12 @@ answers. The audit and limits are recorded in
 ## 15. Drafts — **built** (step 12)
 
 Nothing in the admin asks a person "discard changes?" about their own draft. The one
-exception is an agent's form — New agent and an agent's Instructions and
-Settings — where `AgentLeaveGuard` asks (Stay / Discard changes) before a
-person leaves with unsaved changes, by product decision on 2026-10-10; the
-draft is still persisted underneath.
+exception is New agent (and an agent's Skills tab), where `AgentLeaveGuard`
+asks (Stay / Discard changes) before a person leaves with unsaved changes, by
+product decision on 2026-10-10; the draft is still persisted underneath. An
+existing agent's Instructions and Settings save as they change
+(docs/standards/design-system.md → "Settings save as they change") and keep no
+draft.
 Leaving a screen is safe because the draft is already persisted. One
 primitive, `admin/src/navigation/useDraft.ts`, is the only way a surface holds
 unsent state.
@@ -245,9 +247,9 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   | channel and DM composers, both info drawers | `draft:composer:<channelId>` |
   | reply-thread composer (panel + Threads inbox) | `draft:reply:<rootMessageId>` |
   | message inline edit | `draft:message-edit:<messageId>` |
-  | task dialog | `draft:task:<taskId \| new>` |
-  | task checklist result | `draft:task-checklist:<taskId>` |
-  | an agent's page and New agent (one agent form) | `draft:agent-designer:<agentId \| new>` |
+  | new-task dialog (an open ticket saves as it changes) | `draft:task:<new \| new-ticket \| new-in:epicId>` |
+  | a ticket checklist's first title and next step | `draft:task-checklist:<taskId>` |
+  | New agent (an existing agent saves as it changes) | `draft:agent-designer:new` |
   | Agent Designer conversation and unsent prompt | `draft:agent-designer-chat:<agentId \| new>` |
   | knowledge page editor | `draft:kb-page:<pageId \| new>` |
   | trigger editor | `draft:trigger:<triggerId \| new>`, or its doorway's own (`agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |

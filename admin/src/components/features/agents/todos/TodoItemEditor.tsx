@@ -90,6 +90,7 @@ export const TodoItemEditor = ({
   templateModeLocked = false,
 }: TodoItemEditorProps) => {
   const { t } = useTranslation('agents')
+  const { t: common } = useTranslation('common')
   // A limit is worth a line only once it is close.
   const counter = (length: number, max: number) =>
     length >= max * 0.8 ? t('todos.editor.counter', { length, max }) : undefined
@@ -357,7 +358,7 @@ export const TodoItemEditor = ({
         {editing ? (
           <FormActions>
             <SaveStatus
-              error={conflict ? t('autosave.conflict', { ns: 'common' }) : failure}
+              error={conflict ? common('autosave.conflict') : failure}
               onRetry={conflict ? undefined : autosave.retry}
               state={conflict ? 'failed' : autosave.state}
             />
