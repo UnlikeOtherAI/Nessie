@@ -336,5 +336,11 @@
       "privateMaterial": "Remove private person, customer or team information.",
       "uncertain": "Clarify the instructions or supply missing evidence, then check again."
     }
+  },
+  "autosave": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "failed": "Couldn’t save.",
+    "retry": "Retry"
   }
 }

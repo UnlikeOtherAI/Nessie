@@ -336,5 +336,11 @@
       "privateMaterial": "Entfernen Sie private Informationen über Personen, Kunden oder Teams.",
       "uncertain": "Präzisieren Sie die Anweisungen oder ergänzen Sie fehlende Belege und prüfen Sie erneut."
     }
+  },
+  "autosave": {
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "failed": "Konnte nicht gespeichert werden.",
+    "retry": "Erneut versuchen"
   }
 }
