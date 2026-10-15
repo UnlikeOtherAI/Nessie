@@ -28,7 +28,7 @@ try {
       timezoneId: 'UTC', reducedMotion: 'reduce' })
     const page = await context.newPage(), errors = [], writes = [], avatarReads = []
     let holder = HOLDER, label = mode === 'null' ? null : 'Žofie Černá 🍵', revision = 7
-    const conversation = () => ({ id: CONVERSATION, topic: 'A delivery question', state: 'open', endpointId: ENDPOINT,
+    const conversation = () => ({ id: CONVERSATION, topic: 'A delivery question', state: 'needs_reply', endpointId: ENDPOINT,
       provider: 'email', customerLabel: 'Customer question', contactId: null, customerSeed: 'customer',
       pictureUrl: null, latestMessage: null, latestDelivery: null, assignedUserId: holder, assignedUserLabel: label,
       latestMessageAt: null, oldestNeedsReplyAt: null, resolutionOutcome: null,
