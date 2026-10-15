@@ -51,7 +51,7 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
   for (const [name, path] of [['Agent Store', '/admin/agent-store'], ['Automations', '/admin/automations']]) {
     const link = page.getByRole('link', { name, exact: true })
     if (await link.count() === 0 || !await link.first().isVisible()) {
-      await page.getByRole('button', { name: 'More actions', exact: true }).click()
+      await page.getByRole('button', { name: 'More page actions', exact: true }).click()
       await page.getByRole('menuitem', { name, exact: true }).click()
     } else {
       if (viewport.width >= 1280) {
