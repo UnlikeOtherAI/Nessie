@@ -1,51 +1,88 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { MailAutomationSettings as Settings } from '@nessie/schemas'
+import type { MailAutomationAction, MailAutomationSettings as Settings } from '@nessie/schemas'
 import { useMailAutomationSettings, useSetMailAutomationSettings } from '../../../facades/accounts/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { ContextMenu } from '../../overlays/ContextMenu'
+import { useContextMenu } from '../../overlays/useContextMenu'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
-import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
+import { FormError } from '../../shared/FormActions'
 import { MailActionChoice } from './MailActionChoice'
 
-const FolderActions = ({ accountId, initial }: { accountId: string; initial: Settings }) => {
+type Folder = Settings['folders'][number]
+const rowClass = 'grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]'
+
+/** What a folder does when nobody chose for it: follow the whole mailbox, or — Junk, Sent, Trash — nothing. */
+const folderDefault = (folder: Folder): MailAutomationAction => folder.excluded ? 'none' : 'inherit'
+
+/**
+ * The whole mailbox's reader, then only the folders that differ from it. Each
+ * choice saves when it is made; choosing a folder's default again removes it.
+ */
+const FolderActions = ({ accountId, settings }: { accountId: string; settings: Settings }) => {
   const { t } = useTranslation('settingsConnections')
-  const [settings, setSettings] = useState(initial)
   const write = useSetMailAutomationSettings(accountId)
-  return <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); write.mutate(settings) }}>
-    <label className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+  const addMenu = useContextMenu()
+  const addAnchor = useRef<HTMLButtonElement>(null)
+  // Folders picked with Add before their first choice saves them.
+  const [added, setAdded] = useState<string[]>([])
+  const shown = write.isPending && write.variables ? write.variables : settings
+  const disabled = !settings.canManage || write.isPending
+  const save = (defaultAction: Settings['defaultAction'], folderActions: Settings['folderActions']) =>
+    write.mutate({ ...settings, defaultAction, folderActions })
+  const listed = shown.folders.filter(folder => folder.id in shown.folderActions || added.includes(folder.id))
+  const unlisted = shown.folders.filter(folder => !listed.includes(folder))
+  const chooseFolder = (folder: Folder, action: MailAutomationAction) => {
+    setAdded(current => current.filter(id => id !== folder.id))
+    const saved = folder.id in shown.folderActions
+    if (action === folderDefault(folder)) {
+      if (saved) save(shown.defaultAction, Object.fromEntries(Object.entries(shown.folderActions)
+        .filter(([id]) => id !== folder.id)))
+    } else if (shown.folderActions[folder.id] !== action) {
+      save(shown.defaultAction, { ...shown.folderActions, [folder.id]: action })
+    }
+  }
+  return <div className="grid gap-2">
+    <div className={rowClass}>
       <span className="text-sm font-medium">{t('mailAutomation.default')}</span>
-      <MailActionChoice value={settings.defaultAction} inherit={false} label={t('mailAutomation.default')}
-        agents={initial.agents} disabled={!initial.canManage || write.isPending}
-        onChange={(defaultAction) => { if (defaultAction !== 'inherit') setSettings({ ...settings, defaultAction }) }} />
-    </label>
-    <div className="divide-y divide-[color:var(--border)]">
-      {initial.folders.map((folder) => <label key={folder.id}
-        className="grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-        <span className="min-w-0 break-words text-sm">{folder.name}</span>
-        <MailActionChoice value={settings.folderActions[folder.id] ?? (folder.excluded ? 'none' : 'inherit')}
-          label={folder.name} agents={initial.agents} disabled={!initial.canManage || write.isPending}
-          onChange={(action) => setSettings({ ...settings,
-            folderActions: { ...settings.folderActions, [folder.id]: action } })} />
-      </label>)}
+      <MailActionChoice value={shown.defaultAction} inherit={false} label={t('mailAutomation.default')}
+        agents={settings.agents} disabled={disabled}
+        onChange={(defaultAction) => {
+          if (defaultAction !== 'inherit' && defaultAction !== shown.defaultAction) save(defaultAction, shown.folderActions)
+        }} />
     </div>
+    {listed.length ? <div className="divide-y divide-[color:var(--sep)] border-t border-[color:var(--sep)]">
+      {listed.map((folder) => <div className={rowClass} key={folder.id}>
+        <span className="min-w-0 break-words text-sm">{folder.name}</span>
+        <MailActionChoice value={shown.folderActions[folder.id] ?? folderDefault(folder)}
+          label={folder.name} agents={settings.agents} disabled={disabled}
+          onChange={(action) => chooseFolder(folder, action)} />
+      </div>)}
+    </div> : null}
+    {settings.canManage && unlisted.length ? <div className={rowClass}>
+      <span className="text-sm text-[color:var(--tx2)]">{t('mailAutomation.differentForFolder')}</span>
+      <button aria-expanded={Boolean(addMenu.anchor)} aria-haspopup="menu" disabled={write.isPending} ref={addAnchor}
+        className="admin-button admin-button-secondary min-h-11! justify-self-start sm:justify-self-end"
+        onClick={(event) => addMenu.openFor(event.currentTarget)} type="button">
+        {t('mailAutomation.add')}
+      </button>
+      <ContextMenu anchor={addMenu.anchor} label={t('mailAutomation.differentForFolder')} onClose={addMenu.close}
+        items={unlisted.map((folder) => ({ kind: 'item', id: folder.id, label: folder.name,
+          onSelect: () => setAdded(current => [...current, folder.id]) }))}
+        placement="bottom-end" returnFocusRef={addAnchor} />
+    </div> : null}
     <p className="text-sm text-[color:var(--tx2)]">{t('mailAutomation.permissionHint')}</p>
-    {initial.clientsResponder ? <p className="text-sm text-[color:var(--tx2)]">
-      {t('mailAutomation.clientsResponder', { name: initial.clientsResponder.name })}{' '}
-      <Link className="text-[color:var(--lnk)] hover:underline" to={initial.clientsResponder.settingsUrl}>
+    {settings.clientsResponder ? <p className="text-sm text-[color:var(--tx2)]">
+      {t('mailAutomation.clientsResponder', { name: settings.clientsResponder.name })}{' '}
+      <Link className="text-[color:var(--lnk)] hover:underline" to={settings.clientsResponder.settingsUrl}>
         {t('mailAutomation.manageClients')}
       </Link>
     </p> : null}
-    {initial.canManage ? <FormActions>
-      <button className="admin-button admin-button-primary min-h-11!" disabled={write.isPending} type="submit">
-        {t('mailSync.save')}
-      </button>
-    </FormActions> : null}
     <FormError>{write.isError ? formErrorMessage(write.error, t('mailSync.saveError')) : null}</FormError>
-    <FormSuccess>{write.isSuccess ? t('mailSync.saved') : null}</FormSuccess>
-  </form>
+  </div>
 }
 
 /** One settings surface from the mailbox, personal accounts and Email addresses. */
@@ -55,7 +92,7 @@ export const MailAutomationSettings = ({ accountId }: { accountId: string }) => 
   const query = useMailAutomationSettings(accountId)
   return <Section title={t('mailAutomation.title')} description={t('mailAutomation.description')}>
     <QueryState query={query} loadingLabel={t('accountPage.loading')} errorLabel={t('accountPage.loadError')}>
-      {() => query.data ? <FolderActions key={`${accountId}:${teamId}`} accountId={accountId} initial={query.data} /> : null}
+      {() => query.data ? <FolderActions key={`${accountId}:${teamId}`} accountId={accountId} settings={query.data} /> : null}
     </QueryState>
   </Section>
 }

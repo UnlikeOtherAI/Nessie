@@ -817,12 +817,14 @@
   },
   "mailAutomation": {
     "title": "Acciones de carpetas",
-    "description": "Elige qué agente lee el correo nuevo. Heredar usa el valor predeterminado del buzón. Las notificaciones existentes y las respuestas de Clientes conservan sus ajustes separados.",
+    "description": "Elige qué agente lee el correo nuevo. Correo no deseado, Enviados y Papelera se omiten salvo que configures una carpeta de otra forma.",
     "default": "Todo el buzón",
-    "inherit": "Heredar",
+    "inherit": "Igual que todo el buzón",
     "none": "Sin acción",
     "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian.",
     "clientsResponder": "Las respuestas de Clientes se configuran por separado para {{name}}. Elegir un agente para el correo entrante le asigna los mensajes nuevos de esa carpeta. Sin acción conserva las respuestas de Clientes configuradas.",
-    "manageClients": "Gestionar respuestas de Clientes"
+    "manageClients": "Gestionar respuestas de Clientes",
+    "differentForFolder": "Distinto para una carpeta…",
+    "add": "Añadir"
   }
 }

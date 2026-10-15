@@ -817,12 +817,14 @@
   },
   "mailAutomation": {
     "title": "Folder actions",
-    "description": "Choose which agent reads new email. Inherit uses the whole-mailbox default. Existing notifications and Clients replies keep their separate settings.",
+    "description": "Choose which agent reads new email. Junk, Sent and Trash are skipped unless you set a folder differently.",
     "default": "Whole mailbox",
-    "inherit": "Inherit",
+    "inherit": "Same as whole mailbox",
     "none": "No action",
     "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged.",
     "clientsResponder": "Clients replies are separately configured for {{name}}. Selecting an incoming agent sends that folder’s new mail to the agent instead. No action leaves the configured Clients replies in place.",
-    "manageClients": "Manage Clients replies"
+    "manageClients": "Manage Clients replies",
+    "differentForFolder": "Different for a folder…",
+    "add": "Add"
   }
 }

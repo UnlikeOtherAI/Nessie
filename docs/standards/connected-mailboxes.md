@@ -160,8 +160,8 @@ Clients and uses the signed receipt from `clients_read`. Its generic incoming
 wake is not a customer reply wake, so `clients_reply` requires human approval;
 project-channel material also crosses the existing disclosure approval gate.
 For customer intake through Clients, Inbox must resolve to No action
-in Incoming mail actions: choose Inbox No action, or Inbox Inherit with Whole
-mailbox No action. A selected incoming reader takes that arrival and suppresses
+in Incoming mail actions: choose Inbox No action, or Inbox Same as whole mailbox
+with Whole mailbox No action. A selected incoming reader takes that arrival and suppresses
 the Clients wake. A named reply role does not override that incoming reader.
 Role read/set returns saved root, Inbox and
 effective Inbox action. A PA or Designer must inspect the routing and obtain the
