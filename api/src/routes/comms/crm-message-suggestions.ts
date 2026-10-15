@@ -5,15 +5,19 @@ import {
   CommsCrmSuggestionDecisionInputSchema,
   CommsCrmSuggestionDecisionResponseSchema,
   CommsCrmSuggestionListResponseSchema,
+  CommsCrmSuggestionReconcileInputSchema,
 } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { createSuggestionRecord, confirmSuggestionRecord } from '../../services/comms/crm-message-suggestion-actions.js'
+import { createSuggestionRecord, confirmSuggestionRecord,
+  reconcileSuggestionRecord } from '../../services/comms/crm-message-suggestion-actions.js'
 import { enqueueConversationSuggestionReviews, listConversationSuggestions,
   suggestionActionReason, suggestionConversation, suggestionView } from '../../services/comms/crm-message-suggestions.js'
 import { createCrmRecordService } from '../../services/comms/crm-records/service.js'
+import { createCrmRelationService } from '../../services/comms/crm-records/relations.js'
+import { createCrmAuthorityAccess } from '../../services/comms/crm-records/access.js'
 import { loadVisibleCustomerAuthority } from '../../services/comms/customer-authority-access.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
@@ -24,9 +28,11 @@ const ConversationParams = z.object({ id: z.string().uuid() }).strict()
 const SuggestionParams = z.object({ id: z.string().uuid() }).strict()
 
 export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const crm = createCrmRecordService({ prisma: deps.prisma,
+  const crmDeps = { prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing })
+    deepCrm: deepCrmConnectionFor(deps), encryptionKeyRing: deps.encryptionKeyRing }
+  const crm = createCrmRecordService(crmDeps)
+  const profile = { relations: createCrmRelationService(crmDeps), access: createCrmAuthorityAccess(crmDeps) }
   const actorFor = (request: FastifyRequest, reply: FastifyReply, mutation: boolean) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)
@@ -70,7 +76,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
     const scope = await suggestionConversation(deps.prisma, actor, params.id)
     if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     let reviewStatus: 'pending' | 'done' | 'deferred' = 'deferred'
-    try { reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, actor, crm,
+    try { reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, actor, crm, profile,
       params.id, scope.teamId) }
     catch (error) { app.log.warn({ error }, 'CRM message review could not be queued') }
     return createApiResponse(CommsCrmSuggestionListResponseSchema.parse({
@@ -85,7 +91,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
     if (!actor || !params) return reply
     const scope = await suggestionConversation(deps.prisma, actor, params.id)
     if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
-    const reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, actor, crm,
+    const reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, actor, crm, profile,
       params.id, scope.teamId, true)
     return createApiResponse(CommsCrmSuggestionListResponseSchema.parse({
       suggestions: await listConversationSuggestions(deps.prisma, actor, params.id, scope.teamId),
@@ -168,5 +174,21 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
           continuation: result.continuation } : {}),
       }))
     } catch (error) { await publish(current); return handleError(reply, error) }
+  })
+
+  app.post('/api/comms/crm-suggestions/:id/reconcile', async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(SuggestionParams, request.params, reply, 'params')
+    const body = parseInput(CommsCrmSuggestionReconcileInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    const found = await rowFor(actor, params.id)
+    if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Suggestion not found')
+    try {
+      const row = await reconcileSuggestionRecord(deps.prisma, crm, actor, found.row, body.recordId)
+      await publish(row)
+      return createApiResponse(CommsCrmSuggestionDecisionResponseSchema.parse({
+        state: 'done', suggestion: await responseFor(actor, row),
+      }))
+    } catch (error) { return handleError(reply, error) }
   })
 }

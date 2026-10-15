@@ -211,3 +211,72 @@ export const confirmSuggestionRecord = async (prisma: PrismaClient, crm: Suggest
       continuation: null, continuationStage: null,
       decidedByUserId: actor.actor.actorId, decidedAt: new Date() } }) }
 }
+
+const matches = (expected: unknown, actual: unknown): boolean => {
+  if (Array.isArray(expected)) return Array.isArray(actual)
+    && expected.every((item) => actual.some((candidate) => matches(item, candidate)))
+  if (typeof expected === 'string') {
+    if (typeof actual === 'string') return expected.trim().toLowerCase() === actual.trim().toLowerCase()
+    return Array.isArray(actual) && actual.some((item) => matches(expected, item))
+  }
+  if (expected && typeof expected === 'object' && !Array.isArray(expected)) {
+    if (!actual || typeof actual !== 'object' || Array.isArray(actual)) return false
+    return Object.entries(expected).every(([key, value]) =>
+      matches(value, (actual as Record<string, unknown>)[key]))
+  }
+  return expected === actual
+}
+
+/** A user names a provider record; a live read must prove this exact proposal reached it. */
+export const reconcileSuggestionRecord = async (prisma: PrismaClient, crm: SuggestionCrmService,
+  actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion, recordId: string) => {
+  if (row.status !== 'unknown') throw new CrmRecordError(409, 'CRM_SUGGESTION_NOT_UNKNOWN')
+  const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
+    organizationId: row.organizationId, teamId: row.teamId } } })
+  if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
+  const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
+  if (row.kind === 'person' && row.providerRecordId) {
+    if (!row.businessRecordId || !mapping.success || !mapping.data.objects.affiliation
+      || !mapping.data.objects.person || !mapping.data.objects.business) {
+      throw new CrmRecordError(409, 'CRM_AFFILIATION_MODEL_UNCONFIGURED')
+    }
+    const affiliation = await crm.get(actor, { provider: authority.provider, teamId: row.teamId,
+      kind: 'objects', objectId: mapping.data.objects.affiliation }, recordId)
+    const person = affiliation.record.values.person
+    const business = affiliation.record.values.business
+    if (!matches({ objectId: mapping.data.objects.person, recordId: row.providerRecordId }, person)
+      || !matches({ objectId: mapping.data.objects.business, recordId: row.businessRecordId }, business)) {
+      throw new CrmRecordError(409, 'CRM_RECONCILIATION_MISMATCH')
+    }
+  } else {
+    if (row.kind === 'contact_point' && recordId !== row.targetRecordId) {
+      throw new CrmRecordError(409, 'CRM_RECONCILIATION_MISMATCH')
+    }
+    const { schema, record } = await crm.get(actor, scopeFor(row, authority.provider, mapping), recordId)
+    if (row.kind !== 'contact_point' && !matches(row.displayName, record.displayName)) {
+      throw new CrmRecordError(409, 'CRM_RECONCILIATION_MISMATCH')
+    }
+    const values = row.kind === 'contact_point'
+      ? row.values && typeof row.values === 'object' && !Array.isArray(row.values)
+        ? row.values as Record<string, unknown> : {}
+      : writeValues(row, schema)
+    for (const [key, value] of Object.entries(values)) {
+      if (key === schema.nameField || key === 'name') continue
+      const typed = schema.fields.filter((field) => field.type === key && !field.readOnly)
+      const fieldKey = schema.fields.some((field) => field.key === key) ? key
+        : typed.length === 1 ? typed[0]!.key : key
+      if (!matches(value, record.values[fieldKey])) {
+        throw new CrmRecordError(409, 'CRM_RECONCILIATION_MISMATCH')
+      }
+    }
+  }
+  const needsAffiliation = row.kind === 'person' && Boolean(row.businessRecordId) && !row.providerRecordId
+  const changed = await prisma.commsCrmMessageSuggestion.updateMany({ where: {
+    id: row.id, status: 'unknown', providerRecordId: row.providerRecordId,
+  }, data: { status: needsAffiliation ? 'open' : 'created',
+    providerRecordId: needsAffiliation ? recordId : row.providerRecordId ?? recordId,
+    continuation: null, continuationStage: null,
+    decidedByUserId: actor.actor.actorId, decidedAt: new Date() } })
+  if (changed.count !== 1) throw new CrmRecordError(409, 'CRM_SUGGESTION_CHANGED')
+  return prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: row.id } })
+}
