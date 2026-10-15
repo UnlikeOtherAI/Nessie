@@ -96,9 +96,8 @@ export const createEntitlementGate = <TKey extends string>(
 }
 
 const canAccessLocalTeam = async (prisma: PrismaClient, input: {
-  organizationId: string; teamId?: string; userId: string
+  organizationId: string; teamId: string; userId: string
 }): Promise<boolean> => {
-  if (!input.teamId) return false
   const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
     project: { organizationId: input.organizationId } }, select: { id: true } })
   if (!team) return false
@@ -124,9 +123,7 @@ export const createRealtimeDeliveryEntitlements = (
   canAccessDocumentOrganization: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
     const live = await resolveLiveEntitlements(prisma, input)
-    if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
-    if (live.kind !== 'local') return false
-    return canAccessLocalTeam(prisma, input)
+    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
   },
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
   // A connection does not carry its selected team yet, so an agent's events
