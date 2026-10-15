@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { initializeLocalization } from '../src/i18n/i18n'
 
 import { catalogText } from './support/localization-assertions.js'
 import {
@@ -22,6 +23,18 @@ const translate = (key: string, values?: Record<string, string | number>): strin
 }
 
 const trigger = { id: '11111111-0000-4000-8000-000000000001', name: 'Pick up tickets' }
+await initializeLocalization()
+
+test('canonical standing-policy names stay exact and null uses neutral presentation', () => {
+  for (const authorName of ['Žofie Černá 🍵', '李明', null]) {
+    const author = authorName ?? 'Unknown user'
+    assert.equal(standingAccessStateLine({ authorName, status: 'preparing', suspendedReason: null }, translate),
+      `Nothing runs here until ${author} confirms it.`)
+    assert.match(standingAccessStateLine({ authorName, status: 'suspended', suspendedReason: null }, translate)!,
+      new RegExp(`${author} confirms again`))
+    assert.ok(standingAccessEndCopy({ authorName, trigger }, translate).body.includes(`${author} must set up access`))
+  }
+})
 
 test('standing-access status codes resolve through localized catalog labels', () => {
   assert.equal(translate(STANDING_ACCESS_STATE.live.key), 'Live')
