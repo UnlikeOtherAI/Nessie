@@ -10,6 +10,9 @@ import { verifySkillSaveOwnership } from './save-ownership.mjs'
 
 const output = resolve(process.env.PLATFORM_SKILLS_SCREENSHOT_DIRECTORY ?? 'e2e/platform-skills/screenshots')
 const home = '/admin/advanced/skills'
+const saveOwnershipOnly = process.env.PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY === '1'
+const publicationAccessOnly = process.env.PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY === '1'
+assert(!(saveOwnershipOnly && publicationAccessOnly), 'Choose one focused Skills journey')
 const server = await startAdmin({ reuseExisting: process.env.PLATFORM_SKILLS_REUSE_SERVER === '1' })
 const browser = await launchBrowser()
 try {
@@ -44,52 +47,54 @@ try {
       assert.deepEqual(errors, [], name)
     }
     try {
-      await open('/admin/advanced/tools')
-      await visible(page.getByRole('link', { name: 'Skills', exact: true })).click()
-      await row('Browser automation').waitFor()
-      assert.equal(new URL(page.url()).pathname, home)
-      await shoot('library')
-      await action('Import skills')
-      const importDialog = page.getByRole('dialog')
-      await importDialog.getByLabel('Repository commit', { exact: true }).fill('c'.repeat(40))
-      await importDialog.getByRole('button', { name: 'Preview skills', exact: true }).click()
-      await importDialog.getByText('Imported guidance', { exact: true }).click()
-      await importDialog.getByText('Source and license', { exact: true }).waitFor()
-      await shoot('import-preview')
-      state.failNext = 400
-      await importDialog.getByRole('button', { name: 'Import unpublished skills', exact: true }).click()
-      await importDialog.getByText('Could not import these skills. Check the commit and try again.', { exact: true }).waitFor()
-      assert.equal(await importDialog.getByLabel('Repository commit', { exact: true }).inputValue(), 'c'.repeat(40))
-      await importDialog.getByRole('button', { name: 'Import unpublished skills', exact: true }).click()
-      await importDialog.waitFor({ state: 'hidden' })
-      assert.equal(state.skills.find(item => item.slug === 'import-fixture').publishedReleaseId, null)
-      await action('Manage categories')
-      let categoryDialog = page.getByRole('dialog')
-      await categoryDialog.getByLabel('New category', { exact: true }).fill('Editorial')
-      await categoryDialog.getByRole('button', { name: 'Add category', exact: true }).click()
-      const createdCategory = categoryDialog.getByRole('group', { name: 'Editorial', exact: true })
-      await createdCategory.getByLabel('Name', { exact: true }).fill('Editorial guidance')
-      await createdCategory.getByRole('button', { name: 'Save details', exact: true }).click()
-      await categoryDialog.getByRole('group', { name: 'Editorial guidance', exact: true }).waitFor()
-      await shoot('categories')
-      await categoryDialog.getByRole('group', { name: 'Editorial guidance', exact: true })
-        .getByRole('button', { name: 'Archive', exact: true }).click()
-      await categoryDialog.getByRole('group', { name: 'Editorial guidance', exact: true }).waitFor({ state: 'hidden' })
-      await categoryDialog.getByRole('button', { name: 'Close', exact: true }).last().click()
-      await page.getByLabel('Search skills', { exact: true }).fill('Browser')
-      await visible(page.getByLabel('Category', { exact: true })).selectOption({ label: 'Browser' })
-      await row('Browser automation').waitFor()
-      await visible(page.getByRole('button', { name: 'Next page', exact: true })).click()
-      await row('Browser guidance 31').waitFor()
-      await shoot('skills-page2')
-      await visible(page.getByRole('button', { name: 'Previous page', exact: true })).click()
-      await row('Browser automation').waitFor()
-      assert(state.calls.some(call => call.path.includes('query=Browser')))
-      await open(`${home}/${id(1)}`)
-      await row('SKILL.md').waitFor()
-      await shoot('bundle')
-      await verifySkillSaveOwnership({ page, state, action, shoot })
-      if (process.env.PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY === '1') continue
+      if (!publicationAccessOnly) {
+        await open('/admin/advanced/tools')
+        await visible(page.getByRole('link', { name: 'Skills', exact: true })).click()
+        await row('Browser automation').waitFor()
+        assert.equal(new URL(page.url()).pathname, home)
+        await shoot('library')
+        await action('Import skills')
+        const importDialog = page.getByRole('dialog')
+        await importDialog.getByLabel('Repository commit', { exact: true }).fill('c'.repeat(40))
+        await importDialog.getByRole('button', { name: 'Preview skills', exact: true }).click()
+        await importDialog.getByText('Imported guidance', { exact: true }).click()
+        await importDialog.getByText('Source and license', { exact: true }).waitFor()
+        await shoot('import-preview')
+        state.failNext = 400
+        await importDialog.getByRole('button', { name: 'Import unpublished skills', exact: true }).click()
+        await importDialog.getByText('Could not import these skills. Check the commit and try again.', { exact: true }).waitFor()
+        assert.equal(await importDialog.getByLabel('Repository commit', { exact: true }).inputValue(), 'c'.repeat(40))
+        await importDialog.getByRole('button', { name: 'Import unpublished skills', exact: true }).click()
+        await importDialog.waitFor({ state: 'hidden' })
+        assert.equal(state.skills.find(item => item.slug === 'import-fixture').publishedReleaseId, null)
+        await action('Manage categories')
+        let categoryDialog = page.getByRole('dialog')
+        await categoryDialog.getByLabel('New category', { exact: true }).fill('Editorial')
+        await categoryDialog.getByRole('button', { name: 'Add category', exact: true }).click()
+        const createdCategory = categoryDialog.getByRole('group', { name: 'Editorial', exact: true })
+        await createdCategory.getByLabel('Name', { exact: true }).fill('Editorial guidance')
+        await createdCategory.getByRole('button', { name: 'Save details', exact: true }).click()
+        await categoryDialog.getByRole('group', { name: 'Editorial guidance', exact: true }).waitFor()
+        await shoot('categories')
+        await categoryDialog.getByRole('group', { name: 'Editorial guidance', exact: true })
+          .getByRole('button', { name: 'Archive', exact: true }).click()
+        await categoryDialog.getByRole('group', { name: 'Editorial guidance', exact: true }).waitFor({ state: 'hidden' })
+        await categoryDialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+        await page.getByLabel('Search skills', { exact: true }).fill('Browser')
+        await visible(page.getByLabel('Category', { exact: true })).selectOption({ label: 'Browser' })
+        await row('Browser automation').waitFor()
+        await visible(page.getByRole('button', { name: 'Next page', exact: true })).click()
+        await row('Browser guidance 31').waitFor()
+        await shoot('skills-page2')
+        await visible(page.getByRole('button', { name: 'Previous page', exact: true })).click()
+        await row('Browser automation').waitFor()
+        assert(state.calls.some(call => call.path.includes('query=Browser')))
+        await open(`${home}/${id(1)}`)
+        await row('SKILL.md').waitFor()
+        await shoot('bundle')
+        await verifySkillSaveOwnership({ page, state, action, shoot })
+        if (saveOwnershipOnly) continue
+      }
       await open(`${home}/${id(1)}`)
       await row('SKILL.md').waitFor()
       state.reviewState = 'blocked'
@@ -242,7 +247,10 @@ try {
       throw error
     } finally { await context.close() }
   }
-  console.log(`Real Skills router, shell, authoring, history, publication and access journeys passed: ${output}`)
+  const scope = saveOwnershipOnly ? 'introduction and save ownership'
+    : publicationAccessOnly ? 'authoring, history, publication and access'
+      : 'introduction, save ownership, authoring, history, publication and access'
+  console.log(`Real Skills ${scope} journey passed: ${output}`)
 } finally {
   await browser.close()
   if (process.env.PLATFORM_SKILLS_KEEP_SERVER !== '1') await stopProcess(server)
