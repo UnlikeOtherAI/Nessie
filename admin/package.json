@@ -11,6 +11,8 @@
     "test:call-readers": "node scripts/run-tests.mjs unit test/call-reader-admission.test.ts test/read-query-cache.test.ts test/shared-event-stream.test.ts",
     "test:comms-assignee-people": "node scripts/run-tests.mjs unit test/comms-channel-presentation.test.ts",
     "test:ui:comms-message-people": "node scripts/run-tests.mjs ui test/comms-message-author-render.test.ts",
+    "test:ui:announcement-confirmation-people": "node scripts/run-tests.mjs ui test/announcement-confirmation-people.test.tsx",
+    "test:e2e:announcement-confirmation-people": "node e2e/audit-remediation/announcement-confirmation-people.mjs",
     "test:comms-message-people": "node scripts/run-tests.mjs unit test/comms-message-grouping.test.ts",
     "test:e2e:comms-message-people": "node e2e/audit-remediation/comms-message-people.mjs",
     "test:e2e:comms-assignee-people": "node e2e/audit-remediation/comms-assignee-people.mjs",

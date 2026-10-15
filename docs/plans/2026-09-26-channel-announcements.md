@@ -21,6 +21,13 @@ confirmation/reminder authority. Bound names come from the existing original
 current-viewer UOA roster; genuine local no-IdP names remain locally owned.
 The nullable consumer and verification status are tracked in
 [identity retirement](2026-10-14-uoa-identity-retirement.md).
+The existing confirmation control renders canonical null through the shared
+localized unknown-user caption, without adding an avatar or roster entry.
+Receipt IDs, group counts, seen/acknowledgment handling and reminder controls
+are unchanged. Focused local-only UI verification is
+`test:ui:announcement-confirmation-people` through Turbo; the bounded headless
+doorway is `test:e2e:announcement-confirmation-people`, separate from the full
+announcement suite. See [Admin evidence](../testing/admin-audit-remediation.md#announcement-confirmation-people).
 
 - `ChannelMember.role` grants no administrative standing. UOA-bound requests already make a fresh subject-asserted `/org/me` read for the organisation role in `request-admission.ts`. Extend that same response to retain the verified `org.team_roles` map for the duration of the request. Resolve the channel team's exact external id and compare its role to `owner`/`admin`. No paged roster, persistent team-role copy, or fallback to a stale projection is an authority. A UOA refusal is 403; an unavailable verifier is 503 and grants nothing. An install without an IdP uses its local org/team roles.
 - Only standard, non-system channels can use either setting. Mandatory **and every confirmation-required post** require public visibility for their full org/team audience. Reject protected/private selection while the mandatory flag or any active confirmation obligation remains. DMs and system channels keep their existing rules.
