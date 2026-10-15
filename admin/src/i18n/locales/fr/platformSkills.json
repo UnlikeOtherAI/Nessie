@@ -8,7 +8,6 @@
   "defaultCategory": "Guides du produit",
   "cancel": "Annuler",
   "saving": "Enregistrement…",
-  "saveDetails": "Enregistrer les détails",
   "writeInstructions": "Rédiger les instructions",
   "saveError": "Impossible d’enregistrer la compétence.",
   "loadError": "Impossible de charger les compétences.",
@@ -25,7 +24,6 @@
   "publish": "Publier la compétence",
   "unpublish": "Retirer la publication",
   "conflict": "Cette compétence a changé. Actualisez avant d’enregistrer ; votre modification est conservée.",
-  "detailsSaved": "Détails enregistrés. Publiez la compétence lorsqu’elle est prête.",
   "versionSaved": "Version enregistrée. Publiez la compétence lorsqu’elle est prête.",
   "publishedNotice": "Compétence publiée. Les agents peuvent charger ces instructions.",
   "withdrawWarning": "Les agents perdront l’accès à cette compétence, y compris aux versions publiées précédemment. Vous pourrez la publier à nouveau.",
@@ -128,5 +126,7 @@
   "endorsementHelp": "L’approbation concerne les instructions et les informations actuelles. Toute modification demande une nouvelle approbation.",
   "licenseNotices": "Licence et mentions",
   "distribution": "Version distribuée",
-  "reloadLatest": "Recharger la dernière version"
+  "reloadLatest": "Recharger la dernière version",
+  "creating": "Création…",
+  "detailRequired": "Une compétence doit avoir un nom et une description."
 }
