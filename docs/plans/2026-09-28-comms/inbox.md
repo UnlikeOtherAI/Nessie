@@ -22,6 +22,16 @@ an assigned conversation. Refusal/outage is explicit, never a copied-name
 fallback. Genuine no-IdP names remain locally owned. The source cutover and
 pending consumer verification are tracked in
 [identity retirement](../2026-10-14-uoa-identity-retirement.md).
+The existing Inbox owner slot classifies a person by `assignedUserId`, before
+agent automation; canonical null uses the localized unknown-user caption and
+neutral shared avatar. The reader header's assignee control uses the same
+presentation without inventing a roster choice for a retained former assignee.
+Current roster eligibility, assignment/claim permissions and ID/revision-based
+actions remain unchanged. Mutation acknowledgements supply no display data:
+the existing list/detail invalidation rereads those admitted surfaces.
+Focused Admin verification is `test:comms-assignee-people` through Turbo with
+`DATABASE_URL` exported, and local headless `test:e2e:comms-assignee-people`;
+see [the audit evidence](../../testing/admin-audit-remediation.md#clients-historical-assignee-presentation).
 
 The user asked for the Inbox to work like Respond.io's: a compact
 conversation list with message previews, a one-row conversation header, chat
