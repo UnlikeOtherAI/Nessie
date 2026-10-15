@@ -27,8 +27,8 @@ import type { RouteDeps } from './types.js'
 export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
-  const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>) =>
-    ticketDisplayViewer(prisma, access.actorContext)
+  const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>, presentation: 'read' | 'committed' = 'committed') =>
+    ticketDisplayViewer(prisma, access.actorContext, presentation)
   // Content-free, on the ticket's project's team; a projectless ticket repaints no board.
   const announce = async (organizationId: string, taskId: string, projectId: string | null): Promise<void> => {
     const teamId = projectId ? await projectOwningTeamId(prisma, projectId) : null
@@ -45,7 +45,7 @@ export const registerTaskAttachmentRoutes = (app: FastifyInstance, deps: RouteDe
       return reply
     }
     return createApiResponse(TaskAttachmentListSchema.parse({ attachments:
-      await projectTicketAttachments(prisma, result.attachments, display(access)) }))
+      await projectTicketAttachments(prisma, result.attachments, display(access, 'read')) }))
   })
 
   app.post('/api/tasks/:taskId/attachments', async (request, reply) => {
