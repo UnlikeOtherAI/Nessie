@@ -209,7 +209,7 @@ const walk = async (browser, width) => {
     await phone.getByText('Choose the person or business this detail belongs to.').waitFor()
     await knownPhone.getByText('Add to person: Casey Morgan').waitFor()
     await address.getByText('New location: 18 Market Street, Bristol').waitFor()
-    await address.getByText('Address: 18 Market Street, Bristol, UK').waitFor()
+    await address.getByText('18 Market Street, Bristol, UK').waitFor()
     await business.getByText('New business: Harbour Expansion Ltd').waitFor()
     assert.equal(await jessica.getByText('Business: Harbour Holdings').count(), 1)
     assert.equal(await jessica.getByRole('button', { name: 'Always' }).count(), 0,
