@@ -7,8 +7,8 @@ do not create duplicate jobs. Mailbox sync adds a separate one-time Cc review
 when the sent-message copy reveals Cc recipients after the initial send.
 The owning surface is the Clients conversation: proposals sit immediately after
 the source message, including one card per distinct Cc email address. A Cc
-identity known only to communications still receives a CRM proposal; an
-active assignment to this team's current CRM person suppresses it. Cc alone
+identity known only to communications still receives a CRM proposal; a local
+assignment alone cannot suppress one without a live exact-email check. Cc alone
 never implies employment at the sender's company. The Cc proposal remains
 message-scoped and is never bound to the sender's or recipient's contact.
 Before offering Create, the signed-in reader searches the selected CRM's live
