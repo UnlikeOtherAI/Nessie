@@ -187,6 +187,63 @@ Original CI bytes are retained outside the disposable worktree at
 The sibling `-plain.log` strips terminal control characters for inspection;
 the raw file is the original evidence. Required CI recovery remains pending.
 
+## CI authoring-consumer fixture corrections
+
+The same CI run had two additional actual failures:
+
+- Job `116392445128`, API shard 1/3, test 1165: `a branch survives create,
+  update, install and the run snapshot` returned null from normal run creation.
+  Its actor named only an organisation, so its installation had no selected
+  team. The fixture now creates a real owner and selected team before its
+  unchanged create/update/install/start roundtrip.
+- Job `116392445653`, API shard 2/3, test 1228: `W0 write gate: plaintext in a
+  reference binding is rejected` reported a missing rejection at the update
+  assertion. Its installation was likewise unbound; selected-team lookup
+  returned null before secret validation. The shared secrets fixture now
+  creates a real owner and selected team, so the normal update reaches the
+  existing secret write gate. Plaintext/config rejection and redaction
+  assertions remain intact.
+
+These are fresh fixture corrections; production authorization, installation
+selection and secret validation are unchanged. Both affected fixture lifecycles
+register teardown before database writes, preallocate/report known IDs, retain
+rows after setup/assertion failure, delete only after all assertions succeed,
+and always disconnect Prisma. Successful deletion is transactional and scoped
+to the fixture's own organisation/user and recorded execution jobs.
+
+The old graph-validation file exceeded 500 lines. Generic graph validation,
+classifier validation and the mutation roundtrip now have separate cohesive
+test files, sharing the original graph builders and validation issue collector
+in `api/test/support/workflow-graph-fixture.ts`. Static TypeScript AST comparison
+preserved all 56 assertion calls and all 32 named cases/subcases across the
+original graph and secrets tests; every resulting file is below 500 lines.
+The moved classifier/generic validation logic is otherwise unchanged.
+
+The bounded API delivery gate now includes the affected consumer files. The
+minimal proposed additional gate, pending allocation, is:
+
+```sh
+pnpm exec turbo run test:workflow-authoring-recovery --filter=@nessie/api --concurrency=1
+```
+
+It selects the one branch roundtrip and all three secrets cases because those
+three share the corrected fixture. It keeps normal `^build`, uncached results
+and the exclusive database/TZ/encryption-ring environment. Together with the
+one-case worker completion gate above, this verifies five affected cases
+without repeating the previous 95 tests. Neither gate has run for these
+corrections; no runtime, compiler or database process was started during repair.
+
+Original raw logs remain under the external evidence directory recorded above:
+
+| Log | Bytes | SHA-256 |
+| --- | --- | --- |
+| `ci-38726106675-api-116392445128-raw.log` | 877,911 | `6dcc44eed6fd2a4bb6d05ee4539972b0201cb3c1023c4778532ea7c031d0cbed` |
+| `ci-38726106675-api-116392445653-raw.log` | 931,115 | `847c1e0e25f2484a52f1920432a7729bdd3e6e9177769d177950b5b3c2861da1` |
+
+Sibling `-plain.log` files strip terminal control characters. Required aggregate
+CI Test recovery and parent acceptance remain pending; no other CI leg was
+cancelled or rerun during this repair.
+
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
 are excluded. Browser and native inputs are unchanged. Parent owns integration,
