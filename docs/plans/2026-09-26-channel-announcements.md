@@ -2,6 +2,14 @@
 
 ## Outcome
 
+The confirmation-status response keeps each stable receipt subject/local-user
+key and its seen, acknowledgement and reminder facts when a current roster
+member has no display name; `displayName` is then null. It uses the existing
+complete ACTIVE roster intersected with the frozen receipt audience, so new
+members are not added and departed members are not shown. The owning surface
+is the announcement's confirmation panel, reached through its inline
+`AnnouncementConfirmationControl`; that consumer must support nullable names.
+
 An admin can mark a standard channel read-only. Members can read it; only an organisation owner/admin, or an owner/admin of that channel's team, can post. A second, independent setting marks a public standard channel mandatory. Each eligible admin-authored message then creates a durable in-app alert for every active person in the channel's scope. Push bypasses channel mute and the ordinary-message push preference, while respecting the global push switch, focus mode, quiet hours, operating-system permission and provider availability. The durable alert is the notification guarantee.
 
 In a read-only channel, the admin composer also offers a per-message **Requires confirmation** checkbox, using the same inline checkbox pattern as **Also send to #channel** in the reply composer. When checked, the post shows an **Acknowledge** button. Its message action opens a confirmation-status panel in place of the reply thread: people who acknowledged, people who saw it but have not acknowledged, and people who have not seen it. The original sender can press **Remind unconfirmed**; each currently eligible recipient who has not clicked Acknowledge gets an individual direct message authored by that sender with a link to the exact announcement. Reminders are manual, not scheduled.

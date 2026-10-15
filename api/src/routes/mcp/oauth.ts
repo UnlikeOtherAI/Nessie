@@ -1,9 +1,11 @@
 import { announceAppConnectionRequest } from '../../services/app-connection-announce.js'
 import { settleAppConnectionRequest } from '../../services/app-connection-continuation.js'
 import { createHash } from 'node:crypto'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   canStartOAuthForInstance,
+  mcpRoleFromRoles,
   completeOAuth,
   connectingOAuthRequestWhere,
   createPgOAuthStateStore,
@@ -272,6 +274,8 @@ export const registerMcpOAuthRoutes = (
       actorContext.tenant.organizationId,
       actorContext.actor.actorId,
       instance,
+      selectedTeamIdOf(actorContext.tenant),
+      mcpRoleFromRoles(actorContext.actor.roles),
     )
     if (!allowed) {
       sendApiError(

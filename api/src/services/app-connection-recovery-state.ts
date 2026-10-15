@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { canStartOAuthForInstance, resolveCredentialRef } from '@nessie/mcp-manage'
+import { selectedTeamIdOf } from '@nessie/db'
+import { canStartOAuthForInstance, mcpRoleFromRoles, resolveCredentialRef } from '@nessie/mcp-manage'
 import { extractTriggerLaunchOrigin, isJsonRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -33,7 +34,8 @@ export const getAppConnectionRecoveryState = async (
   const instance = await prisma.mcpServerInstance.findFirst({
     where: { id: request.mcpInstanceId, organizationId },
   })
-  if (!instance || !await canStartOAuthForInstance(prisma, organizationId, userId, instance)) return null
+  if (!instance || !await canStartOAuthForInstance(prisma, organizationId, userId, instance,
+    selectedTeamIdOf(actor.tenant), mcpRoleFromRoles(actor.actor.roles))) return null
   const currentRef = await resolveCredentialRef(prisma, instance.id, { userId, organizationId })
   const failure = await prisma.mcpCredentialFailure.findUnique({
     where: { instanceId_credentialRef: { instanceId: instance.id, credentialRef: request.recoveryCredentialRef } },

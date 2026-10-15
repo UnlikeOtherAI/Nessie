@@ -994,6 +994,9 @@ importers:
       '@nessie/board-sources':
         specifier: workspace:*
         version: link:../board-sources
+      '@nessie/db':
+        specifier: workspace:*
+        version: link:../db
       '@nessie/mcp-client':
         specifier: workspace:*
         version: link:../mcp-client

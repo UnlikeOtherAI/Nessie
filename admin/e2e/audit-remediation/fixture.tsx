@@ -14,6 +14,8 @@ import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocumentWindowPage } from '../../src/pages/DocumentWindowPage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { AnnouncementConfirmationPeople } from './announcement-confirmation-people-fixture'
+import { InvitationPeople } from './invitation-people-fixture'
 import '../../src/styles.css'
 
 const ID = '10000000-0000-4000-8000-000000000001'
@@ -68,7 +70,9 @@ createRoot(document.getElementById('root')!).render(<QueryClientProvider client=
   <AuthSessionContext.Provider value={session}><ApiClientProvider client={client}>
     <MemoryRouter initialEntries={[`/documents/${SPACE}/${EXISTING}`]}><LocalBackProvider><ToastProvider>
       <main className="h-screen overflow-auto p-6">
-        {mode === 'late-ack' ? <LateAcknowledgement /> : mode === 'document' ? <Routes>
+        {mode === 'invitation-people' ? <InvitationPeople />
+          : mode === 'announcement-confirmation-people' ? <AnnouncementConfirmationPeople />
+          : mode === 'late-ack' ? <LateAcknowledgement /> : mode === 'document' ? <Routes>
           <Route path="/documents/:spaceId/:pageId" element={<DocumentWindowPage />} />
         </Routes> : <KnowledgeProvider spaceId={SPACE}><CreationControls /></KnowledgeProvider>}
       </main>

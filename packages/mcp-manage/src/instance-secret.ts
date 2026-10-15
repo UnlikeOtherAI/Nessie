@@ -9,6 +9,7 @@ import {
 import { isValidatedMcpApiKeyAuth } from './auth-apply.js'
 import {
   canManageInstanceScope,
+  canAccessInstanceScope,
   type McpInstanceRow,
   type McpUserAccess,
 } from './mcp-instances.js'
@@ -48,7 +49,7 @@ export const storeInstanceSecret = async (
   input: {
     instance: Pick<McpInstanceRow, 'id' | 'scopeType' | 'scopeId'>
     userId: string
-    access: Pick<McpUserAccess, 'role'>
+    access: Pick<McpUserAccess, 'role'> & Partial<McpUserAccess>
     authMethod: string
     authConfig: unknown
     secret: string
@@ -58,6 +59,10 @@ export const storeInstanceSecret = async (
   const secret = input.secret.trim()
   if (!secret) {
     throw new Error('Secret value must not be empty')
+  }
+  if (!canAccessInstanceScope(input.access, input.userId, input.instance.scopeType, input.instance.scopeId)) {
+    throw new McpCredentialError(MCP_CREDENTIAL_ERROR_CODES.USER_SCOPE_MISMATCH,
+      'This connector is outside your selected team or personal scope.')
   }
 
   // OAuth is always a delegation from one human being. Only a deliberate API

@@ -5,7 +5,7 @@ import { selectedTeamIdOf } from '@nessie/team-admin'
 
 import { loadCatalogLocks } from '../mcp-catalog-effective-lock.js'
 import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locking.js'
-import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
+import { listInstancesVisibleToUser, mcpRoleFromRoles, resolveMcpUserAccess } from '../mcp-instances.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
 import { canManageEntry, isSuperAdminUser, type McpCatalogEntryRow } from '../mcp-catalog.js'
@@ -126,6 +126,7 @@ export const getStoreApp = async (
     organizationId,
     actorContext.actor.actorId,
     selectedTeamIdOf(actorContext.tenant),
+    mcpRoleFromRoles(actorContext.actor.roles),
   )
   const visibleInstances = await listInstancesVisibleToUser(
     prisma,
@@ -183,6 +184,8 @@ export const getStoreApp = async (
         organizationId,
         actorContext.actor.actorId,
         instance,
+        selectedTeamIdOf(actorContext.tenant),
+        mcpRoleFromRoles(actorContext.actor.roles),
       )
       const [canDisconnect, reconnectAllowed] = await Promise.all([canManage, canReconnect])
       return presentAppConnection(instance, appName, {

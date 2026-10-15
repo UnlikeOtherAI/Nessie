@@ -1,4 +1,5 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import { isSelectedTeam, mcpInstanceReachWhere } from '@nessie/db'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
 import { type PrismaClient } from '@prisma/client'
@@ -10,7 +11,6 @@ import {
 
 import {
   getAccessibleCatalogEntry,
-  isAdminUser,
 } from './mcp-catalog.js'
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
@@ -161,6 +161,18 @@ export type McpUserAccess = {
   teamIds: string[]
   channelIds: string[]
   projectIds: string[]
+  /** The explicit data boundary, even for organisation administrators. */
+  selectedTeamId?: string | null
+  /** False when a bound caller supplied no current human authority. */
+  organizationAuthorized?: boolean
+}
+
+export const mcpRoleFromRoles = (roles: readonly string[] | undefined): McpUserAccess['role'] => {
+  if (!roles) return null
+  if (roles.includes('owner')) return 'owner'
+  if (roles.includes('admin') || roles.includes('lead')) return 'admin'
+  if (roles.includes('member')) return 'member'
+  return roles.includes('viewer') ? 'viewer' : null
 }
 
 export const resolveMcpUserAccess = async (
@@ -168,49 +180,96 @@ export const resolveMcpUserAccess = async (
   organizationId: string,
   userId: string,
   selectedTeamId?: string | null,
+  liveRole?: McpUserAccess['role'],
 ): Promise<McpUserAccess> => {
-  const scoped = selectedTeamId !== undefined
-  const [membership, teams, channels, projects] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, deactivatedAt: true },
-    }),
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  const bound = Boolean(organization && organization.externalOrgId !== null)
+  // Local mode owns its current membership; a bound organisation owns no local role mirror.
+  const membership = organization && !bound ? await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
+    select: { role: true, deactivatedAt: true },
+  }) : null
+  const role = bound ? liveRole ?? null : membership && !membership.deactivatedAt ? membership.role : null
+  if (!organization || role === null) {
+    return { role: null, teamIds: [], projectIds: [], channelIds: [],
+      selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
+  }
+  const [teams, channels, projects] = await Promise.all([
     prisma.teamMember.findMany({
-      where: { userId, ...(scoped ? { teamId: selectedTeamId || { in: [] } } : {}),
+      where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
       select: { teamId: true },
     }),
     prisma.channelMember.findMany({
       where: { userId, channel: { organizationId,
-        ...(scoped ? channelInTeamWhere(selectedTeamId || '') : {}) } },
+        ...channelInTeamWhere(selectedTeamId || '') } },
       select: { channelId: true },
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId,
-        ...(scoped ? projectInTeamWhere(selectedTeamId || '') : {}) } },
+        ...projectInTeamWhere(selectedTeamId || '') } },
       select: { projectId: true },
     }),
   ])
+  if (isAdminRole(role) && isSelectedTeam(selectedTeamId)) {
+    const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([
+      prisma.team.findMany({
+        where: { id: selectedTeamId, project: { organizationId } }, select: { id: true },
+      }),
+      prisma.project.findMany({
+        where: { organizationId, ...projectInTeamWhere(selectedTeamId) }, select: { id: true },
+      }),
+      prisma.channel.findMany({
+        where: { organizationId, ...channelInTeamWhere(selectedTeamId) }, select: { id: true },
+      }),
+    ])
+    return { role, selectedTeamId, organizationAuthorized: true, teamIds: ownedTeams.map((row) => row.id),
+      projectIds: ownedProjects.map((row) => row.id), channelIds: ownedChannels.map((row) => row.id) }
+  }
   return {
-    role: membership && !membership.deactivatedAt ? membership.role : null,
+    role,
     teamIds: teams.map((t) => t.teamId),
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
+    selectedTeamId: selectedTeamId ?? null,
+    organizationAuthorized: true,
   }
 }
 
 /**
- * Owners and admins manage every connector scope in their organisation.
+ * Owners and admins manage reachable connector scopes inside the selected team.
  * Other members manage their own user scope.
  */
 export const canManageInstanceScope = (
-  access: Pick<McpUserAccess, 'role'>,
+  access: Pick<McpUserAccess, 'role'> & Partial<McpUserAccess>,
   userId: string,
   scopeType: McpServerScopeType | string,
   scopeId: string,
 ): boolean => {
+  if (access.organizationAuthorized === false) return false
+  if (!canAccessInstanceScope(access, userId, scopeType, scopeId)) return false
   if (isAdminRole(access.role)) return true
   return scopeType === 'user' && scopeId === userId
+}
+
+export const canAccessInstanceScope = (
+  access: Partial<McpUserAccess>,
+  userId: string,
+  scopeType: string,
+  scopeId: string,
+): boolean => {
+  if (access.organizationAuthorized === false) return false
+  switch (scopeType) {
+    case 'user': return scopeId === userId
+    case 'organization':
+    case 'system': return true
+    case 'team': return access.teamIds?.includes(scopeId) ?? false
+    case 'project': return access.projectIds?.includes(scopeId) ?? false
+    case 'channel': return access.channelIds?.includes(scopeId) ?? false
+    default: return false
+  }
 }
 
 /**
@@ -225,17 +284,11 @@ export const listInstancesVisibleToUser = async (
   access?: McpUserAccess,
 ): Promise<McpInstanceRow[]> => {
   const resolved = access ?? (await resolveMcpUserAccess(prisma, organizationId, userId))
+  if (resolved.organizationAuthorized === false) return []
   return prisma.mcpServerInstance.findMany({
     where: {
       organizationId,
-      OR: [
-        { scopeType: 'user', scopeId: userId },
-        { scopeType: 'organization' },
-        { scopeType: 'system' },
-        { scopeType: 'team', scopeId: { in: resolved.teamIds } },
-        { scopeType: 'channel', scopeId: { in: resolved.channelIds } },
-        { scopeType: 'project', scopeId: { in: resolved.projectIds } },
-      ],
+      ...mcpInstanceReachWhere({ userId, ...resolved }),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
@@ -350,13 +403,11 @@ export const createInstance = async (
   // Admin lock: members cannot install a locked connector (or the same
   // endpoint re-registered under another name) — locked for this organisation
   // by the entry's flag or by the organisation's own row. Owners/admins are
-  // exempt. The role check is DB-authoritative because worker-derived actor
-  // contexts (the personal assistant) may carry no JWT roles.
+  // exempt. Interactive callers supply their admitted role, and the personal
+  // assistant resolves a live member before constructing this actor context.
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
-    const isAdmin =
-      isAdminActor(actorContext)
-      || (await isAdminUser(prisma, organizationId, actorContext.actor.actorId))
+    const isAdmin = isAdminActor(actorContext)
     if (!isAdmin) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.LOCKED,
