@@ -10,6 +10,8 @@ export const CommsCrmSuggestionSchema = z.object({
   companyName: z.string().nullable(),
   businessRecordId: z.string().nullable(),
   targetKind: z.enum(['person', 'business']).nullable().optional(),
+  targetRecordId: z.string().nullable().optional(),
+  targetDisplayName: z.string().nullable().optional(),
   sourceKind: z.enum(['message', 'cc']),
   sourceText: z.string().nullable(),
   values: z.record(z.unknown()),

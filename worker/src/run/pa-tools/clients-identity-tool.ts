@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import {
   CommsContactAgentOperationSchema, CommsContactAssignInputSchema,
+  CommsCrmSuggestionDecisionInputSchema,
   ClientCalendarDateSchema, type CommsContactAgentRequest,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -23,6 +24,11 @@ const AffiliationCreate = AffiliationPair.extend({ authorityVersion: z.string().
   role: z.string().trim().min(1).max(200).optional(),
   startDate: ClientCalendarDateSchema.optional(), endDate: ClientCalendarDateSchema.optional() }).strict()
 const AffiliationConfirm = z.object({ provider: z.enum(['deepcrm', 'hubspot']),
+  continuation: z.string().min(1).max(100_000) }).strict()
+const SuggestionList = z.object({ conversationId: z.string().uuid() }).strict()
+const SuggestionDecision = z.object({ suggestionId: z.string().uuid(),
+  decision: CommsCrmSuggestionDecisionInputSchema }).strict()
+const SuggestionConfirm = z.object({ suggestionId: z.string().uuid(),
   continuation: z.string().min(1).max(100_000) }).strict()
 
 const requestIdFor = (runId: string, toolCallId: string): string => {
@@ -60,6 +66,15 @@ const operation = (toolName: string, args: Record<string, unknown>,
     })
     case 'clients_affiliation_confirm': return CommsContactAgentOperationSchema.parse({
       operation: 'affiliation_confirm', ...AffiliationConfirm.parse(args),
+    })
+    case 'clients_crm_suggestions': return CommsContactAgentOperationSchema.parse({
+      operation: 'suggestions_list', ...SuggestionList.parse(args),
+    })
+    case 'clients_crm_suggestion_decide': return CommsContactAgentOperationSchema.parse({
+      operation: 'suggestion_decide', ...SuggestionDecision.parse(args),
+    })
+    case 'clients_crm_suggestion_confirm': return CommsContactAgentOperationSchema.parse({
+      operation: 'suggestion_confirm', ...SuggestionConfirm.parse(args),
     })
     default: throw new Error('Unknown Clients identity operation.')
   }

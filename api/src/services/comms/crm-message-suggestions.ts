@@ -28,16 +28,18 @@ export const suggestionConversation = async (prisma: PrismaClient, actor: Author
 }
 
 const view = (row: CommsCrmMessageSuggestion, canAct: boolean,
-  actionReason: CommsCrmSuggestion['actionReason'], actorUserId: string): CommsCrmSuggestion => {
+  actionReason: CommsCrmSuggestion['actionReason'], actorUserId: string,
+  canManage = false, targetDisplayName: string | null = null): CommsCrmSuggestion => {
   const values = row.values && !Array.isArray(row.values) && typeof row.values === 'object'
     ? row.values as Record<string, unknown> : {}
   return CommsCrmSuggestionSchema.parse({
     id: row.id, messageId: row.messageId, kind: row.kind, displayName: row.displayName,
     companyName: row.companyName, businessRecordId: row.businessRecordId,
     targetKind: row.targetKind === 'person' || row.targetKind === 'business' ? row.targetKind : null,
+    targetRecordId: row.targetRecordId, targetDisplayName,
     sourceKind: row.sourceKind, sourceText: row.sourceText, values,
     status: row.status, canAct: canAct && row.status === 'open' && !row.continuation, actionReason,
-    canCancel: row.status === 'open' && !row.providerRecordId && !row.continuation,
+    canCancel: canManage && row.status === 'open' && !row.providerRecordId && !row.continuation,
     canAlways: false, autoCreateEnabled: false, createdAutomatically: false,
     ...(canAct && row.continuation && row.confirmationMessage && row.decidedByUserId === actorUserId
       ? { confirmation: { message: row.confirmationMessage, continuation: row.continuation } } : {}),
@@ -191,9 +193,9 @@ export const enqueueConversationSuggestionReviews = async (
 
 export const listConversationSuggestions = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
-  conversationId: string, teamId: string,
+  crm: SuggestionCrmService, conversationId: string, teamId: string,
 ) => {
-  const [rows, configuredAuthority, authority] = await Promise.all([
+  const [rows, configuredAuthority, authority, scope] = await Promise.all([
     prisma.commsCrmMessageSuggestion.findMany({ where: { organizationId: actor.tenant.organizationId,
       teamId, conversationId, supersededAt: null },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 300 }),
@@ -202,11 +204,27 @@ export const listConversationSuggestions = async (
     select: { id: true, provider: true, connectionRef: true,
       providerAccountId: true, profileModel: true } }),
     loadVisibleCustomerAuthority(prisma, actor, teamId),
+    suggestionConversation(prisma, actor, conversationId),
   ])
-  return rows.map((row) => {
-    const reason = suggestionActionReason(row, configuredAuthority, Boolean(authority))
-    return view(row, Boolean(authority) && !['needs_target', 'unsupported', 'crm_changed']
+  const canManage = Boolean(scope?.access.permissions.canManage)
+  return Promise.all(rows.map(async (row) => {
+    const reason = suggestionActionReason(row, configuredAuthority, Boolean(authority) && canManage)
+    let targetDisplayName: string | null = null
+    if (row.kind === 'contact_point' && row.targetRecordId && row.targetKind
+      && configuredAuthority && suggestionAuthorityMatches(row, configuredAuthority)) {
+      const mapping = ClientProfileMappingSchema.safeParse(configuredAuthority.profileModel)
+      const targetKind = row.targetKind === 'person' ? 'contacts' : 'businesses'
+      const objectId = mapping.success ? mapping.data.objects[row.targetKind] : null
+      if (objectId) {
+        try {
+          const target = await crm.get(actor, { provider: configuredAuthority.provider,
+            teamId, kind: targetKind, objectId }, row.targetRecordId)
+          targetDisplayName = target.record.displayName
+        } catch { /* The provider remains authoritative; never invent a target label. */ }
+      }
+    }
+    return view(row, canManage && Boolean(authority) && !['needs_target', 'unsupported', 'crm_changed']
       .includes(reason ?? ''),
-      reason, actor.actor.actorId)
-  })
+      reason, actor.actor.actorId, canManage, targetDisplayName)
+  }))
 }

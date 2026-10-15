@@ -6,6 +6,8 @@ import type { AuthorizedActionContext, CrmObject } from '@nessie/schemas'
 import { createSuggestionRecord, preflightSuggestionRecord,
   reconcileSuggestionRecord, restoreDefinitiveRefusal } from '../src/services/comms/crm-message-suggestion-actions.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
+import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from
+  '../src/services/comms/crm-message-suggestion-decisions.js'
 import type { SuggestionCrmService } from '../src/services/comms/crm-message-suggestions.js'
 import { suggestionView } from '../src/services/comms/crm-message-suggestions.js'
 
@@ -52,6 +54,16 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     const conversation = await prisma.commsConversation.create({ data: {
       organizationId: org.id, topic: 'Customer email', state: 'needs_reply',
     } })
+    const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: org.id,
+      teamId: team.id, provider: 'email', label: 'Shared', externalAccountId: suffix,
+      address: `shared-${suffix}@example.test` } })
+    const managerGrant = await prisma.commsEndpointGrant.create({ data: {
+      endpointId: endpoint.id, userId: actor.actor.actorId, role: 'manager',
+      grantedByUserId: actor.actor.actorId,
+    } })
+    await prisma.commsStream.create({ data: { endpointId: endpoint.id,
+      externalStreamId: suffix, customerAddress: 'casey@example.test',
+      conversations: { create: { conversationId: conversation.id } } } })
     const message = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
       kind: 'inbound', body: 'Jessica, our colleague, will join. Our office is at 10 Oak Road.',
       occurredAt: new Date() } })
@@ -147,6 +159,32 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     const affiliationPending = await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({
       where: { id: uncertain.id } })
     assert.equal(suggestionView(affiliationPending, true, null, actor.actor.actorId).canCancel, false)
+    const agentCrm = { ...crm,
+      write: async () => ({ state: 'confirmation' as const,
+        message: 'Confirm creating Maya', continuation: 'agent-confirm-token' }),
+      confirm: async () => ({ state: 'done' as const, recordId: 'maya-1' }),
+    } as SuggestionCrmService
+    const agentSuggestion = await make({ kind: 'person', displayName: 'Maya', values: { name: 'Maya' } })
+    const shared = { prisma, crm: agentCrm, publish: async () => undefined }
+    const blocked = await make({ kind: 'person', displayName: 'Blocked', values: { name: 'Blocked' } })
+    await prisma.commsEndpointGrant.update({ where: { id: managerGrant.id },
+      data: { role: 'responder' } })
+    await assert.rejects(decideCrmMessageSuggestion(shared, actor, blocked.id,
+      { action: 'create' }), { code: 'CRM_SUGGESTION_NOT_AUTHORIZED' })
+    await assert.rejects(decideCrmMessageSuggestion(shared, actor, blocked.id,
+      { action: 'cancel' }), { code: 'CRM_SUGGESTION_NOT_AUTHORIZED' })
+    await prisma.commsEndpointGrant.update({ where: { id: managerGrant.id },
+      data: { role: 'manager' } })
+    const originRun = randomUUID()
+    const agentDecision = await decideCrmMessageSuggestion(shared, actor,
+      agentSuggestion.id, { action: 'create' }, originRun)
+    assert.equal(agentDecision.state, 'confirmation')
+    await assert.rejects(confirmCrmMessageSuggestion(shared, actor, agentSuggestion.id,
+      'agent-confirm-token', originRun), { code: 'CRM_CONFIRMATION_REQUIRES_PERSON' })
+    const agentConfirmed = await confirmCrmMessageSuggestion(shared, actor,
+      agentSuggestion.id, 'agent-confirm-token', randomUUID())
+    assert.equal(agentConfirmed.state, 'done')
+    assert.equal(agentConfirmed.suggestion.status, 'created')
     const rejected = await make({ kind: 'business', displayName: 'Rejected', values: {} })
     await prisma.commsCrmMessageSuggestion.update({ where: { id: rejected.id }, data: {
       status: 'unknown', continuation: 'stale', continuationStage: 'record',
