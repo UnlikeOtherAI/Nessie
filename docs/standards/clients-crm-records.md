@@ -143,9 +143,10 @@ affiliations are allowed. End affiliation sets an end date, preserving its
 record and links. People lists open the position for correction and offer Add
 affiliation; they do not offer generic Link or Unlink controls for its required
 person, business or location relationships. The affiliation form shows the
-linked person, business or location, role, title and dates. Its provider-required
-record name is generated from the selected person on creation, never requested
-as a second editable identity field. Recording a past position does not require
+linked person, business or location, role, title and dates. Its editable record
+name starts with the selected person's name alone; changing that label does not
+rename the linked person. Agent creation accepts an optional affiliation name
+and uses the same default. Recording a past position does not require
 opening More fields. Unlink cannot clear a required
 person or the last business/location. Date ordering is validated.
 

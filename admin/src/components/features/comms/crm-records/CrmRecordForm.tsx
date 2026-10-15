@@ -84,18 +84,18 @@ export const CrmRecordForm = ({
   const changed = draft.draft
   const setChanged = draft.setDraft
   const affiliation = recordFormShape(schema) === 'affiliation'
-  const changedValues: Record<string, unknown> = affiliation
-    ? Object.fromEntries(Object.entries(changed).filter(([key]) => key !== schema.nameField)) : changed
-  const person = ClientRecordReferenceSchema.safeParse(changedValues.person ?? record?.values.person)
-  const generatedName = person.success
+  const person = ClientRecordReferenceSchema.safeParse(changed.person ?? record?.values.person)
+  const suggestedName = person.success
     ? person.data.displayName?.trim() || person.data.recordId : ''
+  const nameValue = Object.hasOwn(changed, schema.nameField)
+    ? changed[schema.nameField] : record?.values[schema.nameField] ?? suggestedName
   const [openPicker, setOpenPicker] = useState<string | null>(null)
   const [invalidKeys, setInvalidKeys] = useState<string[]>([])
   const action = useCrmAction(schema, (result) => {
     draft.clear({})
     onSaved?.()
-    if (result.recordId) onCreated?.(result.recordId, affiliation ? generatedName
-      : typeof changed[schema.nameField] === 'string' ? changed[schema.nameField] as string : '')
+    if (result.recordId) onCreated?.(result.recordId,
+      typeof nameValue === 'string' ? nameValue : '')
   })
   const frozen = action.pending || action.result?.state === 'confirmation'
   useEffect(() => {
@@ -103,7 +103,8 @@ export const CrmRecordForm = ({
   }, [frozen, onPendingChange])
   const layout = recordFormLayout(schema, record, initialValues)
   const valueOf = (field: CrmField): unknown =>
-    Object.hasOwn(changed, field.key) ? changed[field.key] : record?.values[field.key]
+    field.key === schema.nameField && affiliation ? nameValue
+      : Object.hasOwn(changed, field.key) ? changed[field.key] : record?.values[field.key]
   const editable = (field: CrmField): boolean =>
     !field.readOnly &&
     !record?.redactedKeys.includes(field.key) &&
@@ -111,7 +112,7 @@ export const CrmRecordForm = ({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (frozen || Object.keys(changedValues).length === 0) return
+    if (frozen || Object.keys(changed).length === 0) return
     // Every required field is checked, not only the ones touched: a record
     // without its name would otherwise travel to the CRM to be refused there.
     const fields = [...layout.primary, ...layout.more.flatMap((group) => group.fields)]
@@ -119,7 +120,6 @@ export const CrmRecordForm = ({
       .filter((field) => editable(field) && (Object.hasOwn(changed, field.key) || (!record && fieldRequired(field))))
       .filter((field) => !clientFieldValueValid({ ...field, required: fieldRequired(field) }, valueOf(field)))
       .map((field) => field.key)
-    if (affiliation && !record && !generatedName && !invalid.includes('person')) invalid.push('person')
     setInvalidKeys(invalid)
     if (invalid.length > 0) return
     void action.run({
@@ -128,7 +128,7 @@ export const CrmRecordForm = ({
       body: {
         authorityVersion: schema.authorityVersion,
         schemaVersion: schema.schemaVersion,
-        values: affiliation && !record ? { ...changedValues, [schema.nameField]: generatedName } : changedValues,
+        values: affiliation && !record ? { ...changed, [schema.nameField]: nameValue } : changed,
         ...(record ? { version: record.version } : {}),
       },
     })
@@ -188,7 +188,7 @@ export const CrmRecordForm = ({
         ) : null}
         <button
           className="admin-button admin-button-primary"
-          disabled={frozen || Object.keys(changedValues).length === 0}
+          disabled={frozen || Object.keys(changed).length === 0}
           type="submit"
         >
           {t(

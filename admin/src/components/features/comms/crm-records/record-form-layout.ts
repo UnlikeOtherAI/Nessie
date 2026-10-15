@@ -64,9 +64,6 @@ export const recordFormLayout = (
     record?.values[field.key] != null || initialValues?.[field.key] != null
   const shown = schema.fields.filter((field) => {
     if (SYSTEM_KEYS.has(field.key) || field.type === 'unsupported') return false
-    // An affiliation is the selected person, workplace, role and dates. Its
-    // provider-required primary label is generated on create, not edited here.
-    if (shape === 'affiliation' && field.key === schema.nameField) return false
     // A field the CRM owns is read, never asked for: it is shown only where
     // there is something to read.
     if (field.readOnly) return editing && valued(field)

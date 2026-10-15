@@ -36,7 +36,8 @@ const walk = async (browser, provider, width) => {
   page.on('pageerror', (error) => errors.push(String(error)))
   const recordPath = (role, id) => `${adminUrl}/comms/records/${provider}/${fixture.ids.team}`
     + `/${fixture.objects[role]}/${id}`
-  const label = 'Casey Morgan'
+  const personLabel = 'Casey Morgan'
+  const label = 'Casey M.'
   try {
     await page.goto(recordPath('person', 'person-1'), { waitUntil: 'domcontentloaded' })
     await section(page, 'Affiliations')
@@ -47,11 +48,14 @@ const walk = async (browser, provider, width) => {
     await section(page, 'People')
     await page.getByRole('button', { name: 'Add affiliation', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Add affiliation' })
-    assert.equal(await dialog.getByLabel(/^Name\s*\*?$/).count(), 0,
-      'A position must not ask for a second editable person name')
     const person = dialog.getByRole('group', { name: /^Person\s*\*?$/ })
     await person.getByRole('button', { name: 'Choose a record', exact: true }).click()
-    await person.getByRole('button', { name: 'Casey Morgan', exact: true }).click()
+    await person.getByRole('button', { name: personLabel, exact: true }).click()
+    const name = dialog.getByLabel(/^Name\s*\*?$/)
+    assert.equal(await name.inputValue(), personLabel,
+      'The editable affiliation name should start with the person, without the business')
+    await capture(page, `${provider}-${width}-affiliation-default`)
+    await name.fill(label)
     await dialog.getByLabel('Role', { exact: true }).fill('Operations manager')
     await dialog.getByLabel('Job title', { exact: true }).fill('Director')
     await dialog.getByLabel('Start date', { exact: true }).fill('2024-01-01')
@@ -69,6 +73,8 @@ const walk = async (browser, provider, width) => {
     assert(created, 'The affiliation record was not created')
     assert.equal(created.values.person.recordId, 'person-1')
     assert.equal(created.values.name, label)
+    assert.equal(fixture.records.get(fixture.objects.person).get('person-1').displayName, personLabel,
+      'Editing the affiliation label must not silently rename the linked person')
     assert.equal(created.values.business.recordId, 'second-business')
     assert.equal(created.values.role, 'Operations manager')
     assert.equal(created.values.title, 'Director')
@@ -83,7 +89,7 @@ const walk = async (browser, provider, width) => {
     await capture(page, `${provider}-${width}-business-people`)
 
     fixture.add('location', 'office-1', { name: 'London office' })
-    const personRef = { objectId: fixture.objects.person, recordId: 'person-1', displayName: 'Casey Morgan' }
+    const personRef = { objectId: fixture.objects.person, recordId: 'person-1', displayName: personLabel }
     const businessRef = { objectId: fixture.objects.business, recordId: 'second-business',
       displayName: 'Harbour Holdings' }
     fixture.add('affiliation', 'current-adviser', { name: 'Concurrent adviser', person: personRef,

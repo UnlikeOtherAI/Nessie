@@ -145,7 +145,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'clients',
     description: 'Record that this CRM person works at this CRM business as an affiliation. Use the exact '
-      + 'provider, record IDs and authority/schema versions from clients_affiliation_prepare. Optional title, '
+      + 'provider, record IDs and authority/schema versions from clients_affiliation_prepare. The editable '
+      + 'affiliation name defaults to the person’s name; the business is a separate relationship. Optional title, '
       + 'role, location and start/end dates describe this position. Concurrent roles and past periods are allowed; '
       + 'an exact duplicate is refused. '
       + 'A stale version is refused; prepare again. If the CRM asks for '
@@ -156,6 +157,7 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       provider: { type: 'string', enum: ['deepcrm', 'hubspot'] },
       personId: { type: 'string' }, businessId: { type: 'string' },
       authorityVersion: { type: 'string' }, schemaVersion: { type: 'string' },
+      name: { type: 'string', description: 'Optional affiliation record name; defaults to the person name.' },
       title: { type: 'string', description: 'Optional job title.' },
       role: { type: 'string', description: 'Optional role.' },
       locationId: { type: 'string', description: 'Optional CRM location record ID.' },

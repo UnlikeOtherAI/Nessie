@@ -302,7 +302,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
         || action.schemaVersion !== schema.schemaVersion) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
       const result = await crm.write(sponsor, affiliation, { operation: 'create',
         authorityVersion: action.authorityVersion, schemaVersion: action.schemaVersion,
-        values: { name: `${person.record.displayName} at ${business.record.displayName}`.slice(0, 200),
+        values: { name: action.name ?? person.record.displayName.slice(0, 200),
           person: { objectId: mapping.objects.person, recordId: action.personId,
             displayName: person.record.displayName },
           business: { objectId: mapping.objects.business, recordId: action.businessId,
