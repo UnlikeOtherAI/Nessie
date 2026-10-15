@@ -382,3 +382,37 @@ existing dependency chain, max 5120 MiB, TZ=UTC and explicit frontend dummy
 DATABASE_URL, after parent review/freeze and a new allocation. Prior browser,
 unit and renderer evidence remains preserved without repeats. No runtime,
 install, database, provider or manual CI action was performed for this checkpoint.
+
+## Verified fixture type correction
+
+The normal Admin typecheck passed on frozen
+9ea65af8594b1a9b093ce097c9dd4bf9234466a9 (tree
+59d024c143146d0c768925be00804824ca053067): exit 0, 11/11 tasks successful,
+10 dependency cache hits, 34.562 seconds. Admin's compiler actually ran
+(cache miss ba3cd19c792537b8). The command was
+`pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1`, on Maxis
+with normal prerequisites/cache, max 5120 MiB, TZ=UTC and the explicit frontend
+dummy DATABASE_URL. No separate build, install, generation, database operation,
+browser, unit or renderer gate ran. Existing browser/unit/UI evidence and both
+CI failures remain preserved.
+
+Raw evidence under
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/`:
+
+| Artifact | SHA256 |
+| --- | --- |
+| gate-9ea65af85-typecheck.log | FF09839110A6D110862451D8A1817851C3DC97B01FAE4A5D0337CF700E79BD02 |
+| gate-9ea65af85-observed-processes.json | 6BD078AF34EA4D3EDA9788494B1A558B91DF68BE2B08F4F5C52A00CD43BC517D |
+| gate-9ea65af85-release.json | BC0172C3489737801D4C3959BF7740F85343722AFC90DF96A09E958FFD9E3242 |
+| gate-9ea65af85-release-followup.json | 507A7B2C1AC0F01C4F44EC6275D636E4E1FCC14A7DCC9ADA8A0511E02EDC7113 |
+
+The full gate-9ea65af85-manifest.json hashes all four raw files and lengths;
+its SHA256 is EED08D8F56A040386579A589B2E3B7F73902E34BD664164A8CF2F90382DEBF80.
+Release at 21:01:04Z confirmed all observed compiler/wrapper PIDs
+61084/42600/63080/34980/24204/65780 and parent 63836 gone, with zero owned
+command-line roots/recursive descendants and zero 5584/5585 listeners.
+The gate-window audit retained conhost 20236 (parent 49216), PowerShell 34316
+and its conhost 56064/node 64028 (parent 67620); the 21:01:14Z followup
+confirmed all six gone. PID creation times remain in the raw inventories.
+Nothing was killed or cleaned; unrelated processes, tunnels and UOA state were
+untouched. This evidence-only guide update followed explicit runtime release.

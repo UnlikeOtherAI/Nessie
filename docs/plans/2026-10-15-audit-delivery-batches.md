@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Unit8/8, renderer6/6 and initial7fcd typecheck11tasks accepted; full1280/390 browser journey passed onf217,14PNGs inspected/all18hashes verified. CI38805436008 actual Test116666101946 passed, but Type Check found four unbranded fixture IDs and an invalid local provider enum. Reviewed/pushed9ea65af85/tree59d024c14 corrects the fixture with existing schema parsers and local-bootstrap; normal Admin typecheck is allocated, result pending | Corrected fixture typecheck, all twelve required current-head checks including the actual delivery Test aggregate, same-turn merge, automatic actual three-image publication/Hetzner step and main ancestry |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Unit8/8, renderer6/6 and full1280/390 browser journey accepted;14PNGs inspected/all18hashes verified. After CI fixture typing failure, reviewed9ea65af85/tree59d024c14 passed normal Admin typecheck11/11tasks,10cached,34.562s with actual Admin compiler execution. All four new evidence hashes verified and runtime released21:01:04Z/followup21:01:14Z. DeliveryCI38806356037 pending; Desktop38806355926 passed | All twelve required current-head checks including the actual delivery Test aggregate, same-turn merge, automatic actual three-image publication/Hetzner step and main ancestry |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
@@ -31,10 +31,11 @@ verification passed and every allocation ended with explicit all-child release.
 The earlier runner line-wrap correction preserved behavior. The subsequent
 typed fixture correction retains the literal IDs and corrects local auth to its
 existing schema contract; it does not alter product source or browser assertions.
-The initial typecheck predates that fixture declaration, so it does not establish
-current fixture typing. Only the failed normal Admin typecheck is allocated after
-parent review, clean pushed freeze, prior all-child release and fresh combined
-Maxis/Fedora capacity. Retain passing browser/unit/renderer proof without repeats.
+The initial typecheck predates that fixture declaration; the corrected frozen9ea
+now has its own normal Admin typecheck pass after parent review, clean pushed
+freeze, prior all-child release and fresh combined Maxis/Fedora capacity.
+Parent verified the new raw evidence and final release. Passing browser/unit/
+renderer proof was retained without repeats; no further runtime is allocated.
 Original fixture and CI failures remain in the
 [delivery guide](../testing/admin-mutations-delivery.md). Prior broad passes
 remain evidence for their original trees. Already-identical N-59
