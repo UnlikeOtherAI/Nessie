@@ -285,3 +285,4 @@ export * from './app-curation.js'
 export * from './crm-option-style.js'
 
 export * from './knowledge-body-disclosure.js'
+export * from './autosave-versions.js'

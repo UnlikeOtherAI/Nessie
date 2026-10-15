@@ -6,7 +6,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   KnowledgeConflictError,
+  KnowledgePageRevisionConflictError,
   type CreatePageInput,
+  type UpdatePageInput,
   KnowledgePageRecord,
   KnowledgeProvider,
   KnowledgeSpaceRecord,
@@ -491,6 +493,38 @@ test('knowledge search honors an explicit keyword mode even with a query present
 
   assert.equal(response.statusCode, 200)
   assert.deepEqual(searchCalls, ['searchPages'])
+  await app.close()
+})
+
+test('an autosaving editor states its intent, records changes only, and reloads on a stale revision', async () => {
+  const intents: Array<UpdatePageInput['versionIntent'] | 'absent'> = []
+  let nextRevision = 3
+  const { app, auditLogs } = makeApp('allow', {
+    getPage: async () => makePage({ revision: 3 }),
+    updatePage: async (_pageId, input) => {
+      if (input.expectedRevision === 1) throw new KnowledgePageRevisionConflictError(3)
+      intents.push(input.versionIntent ?? 'absent')
+      assert.equal('version' in input, false, 'the wire flag never reaches the writer')
+      return makePage({ revision: nextRevision })
+    },
+  })
+  const patch = (payload: Record<string, unknown>, ifMatch = '"3"') => app.inject({
+    method: 'PATCH', url: `/api/knowledge-base/pages/${pageId}`, headers: { 'if-match': ifMatch }, payload,
+  })
+
+  assert.equal((await patch({ body: '# Same', version: false })).statusCode, 200)
+  assert.equal(auditLogs.length, 0, 'an autosave that changed nothing records nothing')
+  nextRevision = 4
+  assert.equal((await patch({ body: '# Typed', version: false })).statusCode, 200)
+  assert.equal((await patch({ body: '# Typed', version: true })).statusCode, 200)
+  assert.equal((await patch({ title: 'Renamed' })).statusCode, 200)
+  assert.deepEqual(intents, ['autosave', 'autosave', 'version', 'absent'])
+  assert.equal(auditLogs.filter((entry) => entry['action'] === 'kb.page.updated').length, 3)
+
+  const stale = await patch({ body: '# Stale', version: false }, '"1"')
+  assert.equal(stale.statusCode, 409)
+  const refusal = stale.json() as { error: { details?: { currentRevision?: number } } }
+  assert.equal(refusal.error.details?.currentRevision, 3)
   await app.close()
 })
 

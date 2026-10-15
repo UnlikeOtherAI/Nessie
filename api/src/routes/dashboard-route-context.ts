@@ -99,8 +99,9 @@ export const createDashboardRouteContext = (deps: DashboardRouteDeps) => {
   const applyAndPublish = async (
     context: NonNullable<Awaited<ReturnType<typeof contextFor>>>,
     input: Parameters<typeof applyDashboardDelta>[1],
+    options?: Parameters<typeof applyDashboardDelta>[2],
   ) => {
-    const result = await applyDashboardDelta(context, input)
+    const result = await applyDashboardDelta(context, input, options)
     if (!result.replayed) {
       await realtimeHub.publishWs([{ kind: 'dashboard', dashboardId: result.dashboard.id }], {
         event: 'dashboard.updated',

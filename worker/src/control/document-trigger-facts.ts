@@ -51,12 +51,22 @@ export const loadWatchedPage = (prisma: PrismaClient, organizationId: string, pa
 
 type VersionRow = { id: string; versionNumber: number; authorType: string; authorId: string; createdAt: Date }
 
-/** The version a window brings the agent up to: the newest saved one, or the page's published one. */
+/**
+ * The version a window brings the agent up to: the newest saved one, or the
+ * page's published one. A person's autosaves replace their open version while
+ * they type (knowledge `version-collapse.ts`); the window closing seals it
+ * first, under the same page row lock those saves take, so the version the
+ * agent reads — and the marker its next wake starts from — is never replaced.
+ */
 export const loadTargetVersion = async (
   prisma: PrismaClient,
   page: Pick<WatchedPage, 'id' | 'publishedVersionId'>,
   fireOn: DocumentTriggerFireOn,
 ) => {
+  await prisma.knowledgePage.updateMany({
+    where: { id: page.id, openVersionId: { not: null } },
+    data: { openVersionId: null },
+  })
   const select = {
     id: true,
     versionNumber: true,
@@ -65,8 +75,13 @@ export const loadTargetVersion = async (
     _count: { select: { basisScopes: true, disclosureSources: true } },
   } as const
   if (fireOn === 'publish') {
-    return page.publishedVersionId
-      ? prisma.knowledgePageVersion.findFirst({ where: { id: page.publishedVersionId, pageId: page.id }, select })
+    // Read after the seal: an instruction file republishes as its owner types.
+    const sealed = await prisma.knowledgePage.findUnique({
+      where: { id: page.id }, select: { publishedVersionId: true },
+    })
+    const publishedVersionId = sealed?.publishedVersionId ?? null
+    return publishedVersionId
+      ? prisma.knowledgePageVersion.findFirst({ where: { id: publishedVersionId, pageId: page.id }, select })
       : null
   }
   return prisma.knowledgePageVersion.findFirst({ where: { pageId: page.id }, orderBy: { versionNumber: 'desc' }, select })

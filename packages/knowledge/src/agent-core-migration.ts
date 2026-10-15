@@ -8,6 +8,7 @@ import { KnowledgeConflictError } from './errors.js'
 import { markdownProjectionForAttachment, indexVersionChunks, getMutablePage, type NativeKnowledgeProviderOptions } from './native-version-writer.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { CORE_DOCUMENT_ROLES, coreDocumentFilename } from './agent-core-contract.js'
+import { isCollapsibleVersion, releaseCollapsedVersion, supersededAttachment } from './version-collapse.js'
 import type {
   AgentCoreDocumentUpdateInput,
   AgentCoreDocumentUpdateResult,
@@ -391,9 +392,25 @@ export const updateAgentCoreDocuments = async (
     })
     if (prepared.some((entry) => entry === null)) return { kind: 'stale' }
     const pageIds: string[] = []
+    const releasedAttachmentIds: string[] = []
     for (const entry of prepared) {
       if (!entry) continue
       const { draft, mapping, previous } = entry
+      // Claim the published pointer before anything moves under it.
+      const claimed = await tx.knowledgePage.updateMany({
+        where: { id: mapping.pageId, publishedVersionId: previous.id },
+        data: { revision: { increment: 1 } },
+      })
+      if (claimed.count !== 1) throw new CoreDocumentStaleRollback()
+      // Inside the quiet window a person's edits replace the published version
+      // they wrote last; a run that pinned it keeps it, so it is never replaced.
+      const collapses = input.versionIntent !== undefined && await isCollapsibleVersion(tx, {
+        author: { id: input.authorId, type: input.authorType },
+        latest: previous,
+        page: mapping.page,
+        republishes: true,
+      })
+      if (collapses) await releaseCollapsedVersion(tx, previous)
       await bindCoreAttachment(tx, draft.attachmentId, mapping.pageId, input.organizationId)
       const version = await tx.knowledgePageVersion.create({ data: {
         attachmentId: draft.attachmentId,
@@ -404,20 +421,28 @@ export const updateAgentCoreDocuments = async (
         pageId: mapping.pageId,
         sourceContentHash: draft.projection.sourceContentHash,
         trust: input.trust ?? (input.authorType === 'agent' ? 'inferred' : 'explicitly_confirmed'),
-        versionNumber: previous.versionNumber + 1,
+        versionNumber: collapses ? previous.versionNumber : previous.versionNumber + 1,
       } })
       await persistVersionDisclosure(tx, {
         disclosure: mergeVersionDisclosure(previous, undefined),
         organizationId: input.organizationId,
         versionId: version.id,
       })
-      const advanced = await tx.knowledgePage.updateMany({
-        where: { id: mapping.pageId, publishedVersionId: previous.id },
-        data: { publishedVersionId: version.id, revision: { increment: 1 }, status: 'published' },
+      await tx.knowledgePage.update({
+        where: { id: mapping.pageId },
+        data: {
+          openVersionId: input.versionIntent === 'autosave' ? version.id : null,
+          publishedVersionId: version.id,
+          status: 'published',
+        },
       })
-      if (advanced.count !== 1) throw new CoreDocumentStaleRollback()
       await indexVersionChunks(tx, options, mapping.page, version)
-      if (options.onPagePublished) {
+      if (collapses) {
+        const released = await supersededAttachment(tx, previous.attachmentId)
+        if (released) releasedAttachmentIds.push(released)
+      }
+      // A replacement continues the publication already announced for this sitting.
+      if (!collapses && options.onPagePublished) {
         await options.onPagePublished(tx, {
           actorUserId: input.authorType === 'user' ? input.authorId : null,
           organizationId: input.organizationId,
@@ -429,7 +454,7 @@ export const updateAgentCoreDocuments = async (
       }
       pageIds.push(mapping.pageId)
     }
-    return { kind: 'updated', pageIds }
+    return { kind: 'updated', pageIds, releasedAttachmentIds }
   }).catch((error: unknown) => {
     if (error instanceof CoreDocumentStaleRollback) return { kind: 'stale' } as const
     throw error
