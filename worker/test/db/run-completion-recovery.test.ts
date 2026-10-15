@@ -21,18 +21,39 @@ import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { runDatabaseTest } from './support.js'
 
-runDatabaseTest('completion commit survives a follow-up fault and replays without duplication', async () => {
+runDatabaseTest('completion commit survives a follow-up fault and replays without duplication', async (t) => {
   const connectionString = process.env['DATABASE_URL']!
   const prisma = new PrismaClient()
   const pool = new Pool({ connectionString, max: 5 })
   const realtimeChannel = `completion_recovery_${randomUUID().replaceAll('-', '')}`
   const realtime = new PgRealtimeTransport(pool, connectionString, realtimeChannel)
   const ids = {
+    organization: randomUUID(),
     user: randomUUID(),
+    mentionedUser: randomUUID(),
+    run: randomUUID(),
     message: randomUUID(),
+    workflowRun: null as string | null,
   }
+  let successful = false
+  t.after(async () => {
+    try {
+      if (!successful) console.error('Retained completion recovery fixture:', ids)
+      else await prisma.$transaction(async (tx) => {
+        await tx.queueJob.deleteMany({ where: { idempotencyKey: `workflow-run:start:${ids.workflowRun}` } })
+        await tx.organization.deleteMany({ where: { id: ids.organization } })
+        await tx.user.deleteMany({ where: { id: { in: [ids.user, ids.mentionedUser] } } })
+      })
+    } catch (error) {
+      console.error('Retained completion recovery fixture after cleanup failure:', ids)
+      throw error
+    } finally {
+      const closed = await Promise.allSettled([realtime.close(), pool.end(), prisma.$disconnect()])
+      for (const result of closed) if (result.status === 'rejected') throw result.reason
+    }
+  })
   const organization = await prisma.organization.create({
-    data: { name: `completion recovery ${randomUUID()}` },
+    data: { id: ids.organization, name: `completion recovery ${randomUUID()}` },
   })
   const project = await prisma.project.create({
     data: { name: 'p', organizationId: organization.id },
@@ -59,6 +80,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
   })
   const mentionedUser = await prisma.user.create({
     data: {
+      id: ids.mentionedUser,
       displayName: 'Mentioned One',
       email: `completion-mentioned-${randomUUID()}@example.test`,
     },
@@ -78,7 +100,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     },
   })
   const run = await prisma.run.create({
-    data: { agentId: agent.id, status: 'pending', threadId: thread.id },
+    data: { id: ids.run, agentId: agent.id, status: 'pending', threadId: thread.id },
   })
   const task = await prisma.task.create({
     data: { agentId: agent.id, organizationId: organization.id, runId: run.id },
@@ -142,6 +164,8 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
   })
   const workflowRun = await startWorkflowRunForActor(prisma, actorContext, workflowInstallation.id, {})
   assert.ok(workflowRun)
+  ids.workflowRun = workflowRun.id
+  // This fresh fixture has consumed its canonical start job before its child completes.
   await prisma.workflowRun.update({
     where: { id: workflowRun.id }, data: { startedAt: new Date(), status: 'running' },
   })
@@ -252,228 +276,218 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     },
   })
 
-  try {
-    await withRunExecutorFence(run.id, async () => {
-      assert.equal((await claimRunForExecution(prisma, run.id)).claimed, true)
-      await completeRunExecution(
-        { ...baseDeps, prisma: commitAckLostPrisma } as ExecutionDependencies,
-        payload,
-        context,
-        {
-          planId: plan.id,
-          rootStepId: rootStep.id,
-        },
-        {
-          invocations: [],
-          iterations: 2,
-          memories: [],
-          responseText: '@Mentioned One, one durable answer.',
-          toolCallsUsed: 1,
-        },
-      )
-    })
+  await withRunExecutorFence(run.id, async () => {
+    assert.equal((await claimRunForExecution(prisma, run.id)).claimed, true)
+    await completeRunExecution(
+      { ...baseDeps, prisma: commitAckLostPrisma } as ExecutionDependencies,
+      payload,
+      context,
+      {
+        planId: plan.id,
+        rootStepId: rootStep.id,
+      },
+      {
+        invocations: [],
+        iterations: 2,
+        memories: [],
+        responseText: '@Mentioned One, one durable answer.',
+        toolCallsUsed: 1,
+      },
+    )
+  })
 
-    const committed = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
-    assert.equal(committed.status, 'completed')
-    assert.equal(
-      terminalTransactionCalls,
-      2,
-      'the lost acknowledgement is resolved through one verification transaction',
-    )
-    assert.equal(
-      topLevelDecisionReads,
-      0,
-      'run and follow-up are not read independently across snapshots',
-    )
-    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).status, 'idle')
-    assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
-    assert.equal(
-      await prisma.taskEvent.count({ where: { eventType: 'run.failed', taskId: task.id } }),
-      0,
-      'a lost COMMIT acknowledgement does not enter the generic failure path',
-    )
-    const followupRow = await prisma.queueJob.findUniqueOrThrow({
-      where: { idempotencyKey: `run-completion-followup:${run.id}` },
-    })
-    const followup = RunCompletionFollowupJobPayloadSchema.parse(followupRow.payload)
+  const committed = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
+  assert.equal(committed.status, 'completed')
+  assert.equal(
+    terminalTransactionCalls,
+    2,
+    'the lost acknowledgement is resolved through one verification transaction',
+  )
+  assert.equal(
+    topLevelDecisionReads,
+    0,
+    'run and follow-up are not read independently across snapshots',
+  )
+  assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).status, 'idle')
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
+  assert.equal(
+    await prisma.taskEvent.count({ where: { eventType: 'run.failed', taskId: task.id } }),
+    0,
+    'a lost COMMIT acknowledgement does not enter the generic failure path',
+  )
+  const followupRow = await prisma.queueJob.findUniqueOrThrow({
+    where: { idempotencyKey: `run-completion-followup:${run.id}` },
+  })
+  const followup = RunCompletionFollowupJobPayloadSchema.parse(followupRow.payload)
 
-    let memoryFailureInjected = false
-    const transientMemoryPrisma = new Proxy(prisma, {
-      get(target, property) {
-        if (property === '$executeRaw') {
-          return async (query: { values?: unknown[] }, ...values: unknown[]) => {
-            if (
-              !memoryFailureInjected
-              && Array.isArray(query.values)
-              && query.values.includes(`memory-run-consolidate:${run.id}`)
-            ) {
-              memoryFailureInjected = true
-              throw new Error('injected memory enqueue failure')
-            }
-            return (target.$executeRaw as unknown as (
-              query: unknown,
-              ...rawValues: unknown[]
-            ) => Promise<number>).apply(target, [query, ...values])
+  let memoryFailureInjected = false
+  const transientMemoryPrisma = new Proxy(prisma, {
+    get(target, property) {
+      if (property === '$executeRaw') {
+        return async (query: { values?: unknown[] }, ...values: unknown[]) => {
+          if (
+            !memoryFailureInjected
+            && Array.isArray(query.values)
+            && query.values.includes(`memory-run-consolidate:${run.id}`)
+          ) {
+            memoryFailureInjected = true
+            throw new Error('injected memory enqueue failure')
           }
+          return (target.$executeRaw as unknown as (
+            query: unknown,
+            ...rawValues: unknown[]
+          ) => Promise<number>).apply(target, [query, ...values])
         }
-        return Reflect.get(target, property, target)
-      },
-    })
-    await assert.rejects(
-      executeRunCompletionFollowup(
-        { ...baseDeps, prisma: transientMemoryPrisma } as ExecutionDependencies,
-        followup,
-      ),
-      /injected memory enqueue failure/,
-    )
+      }
+      return Reflect.get(target, property, target)
+    },
+  })
+  await assert.rejects(
+    executeRunCompletionFollowup(
+      { ...baseDeps, prisma: transientMemoryPrisma } as ExecutionDependencies,
+      followup,
+    ),
+    /injected memory enqueue failure/,
+  )
 
-    let injected = false
-    const faultingRealtime = {
-      publishSse: realtime.publishSse.bind(realtime),
-      publishWs: async (...args: Parameters<PgRealtimeTransport['publishWs']>) => {
-        if (!injected && args[1].event === 'run.updated') {
-          injected = true
-          throw new Error('injected post-answer publish fault')
-        }
-        return realtime.publishWs(...args)
-      },
-    }
-    await assert.rejects(
-      executeRunCompletionFollowup(
-        { ...baseDeps, realtimeTransport: faultingRealtime } as ExecutionDependencies,
-        followup,
-      ),
-      /injected post-answer publish fault/,
-    )
-
-    // A new run may start before redelivery. The follow-up must not write idle
-    // again over this newer ownership state.
-    await prisma.run.create({
-      data: { agentId: agent.id, status: 'running', threadId: thread.id },
-    })
-    await prisma.agent.update({ data: { status: 'executing' }, where: { id: agent.id } })
-    await executeRunCompletionFollowup(baseDeps, followup)
-    await executeRunCompletionFollowup(baseDeps, followup)
-
-    assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
-    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
-    assert.equal(
-      (await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).status,
-      'executing',
-    )
-    assert.equal((await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).status, 'completed')
-    assert.equal(
-      (await prisma.planStep.findUniqueOrThrow({ where: { id: rootStep.id } })).status,
-      'completed',
-    )
-    assert.equal(
-      (await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: workflowStep.id } })).status,
-      'completed',
-    )
-    assert.equal(
-      (await prisma.workflowRun.findUniqueOrThrow({ where: { id: workflowRun.id } })).status,
-      'running',
-    )
-    assert.equal(
-      await prisma.queueJob.count({
-        where: {
-          idempotencyKey: `workflow-run:continue:${workflowRun.id}:${workflowStep.id}`,
-        },
-      }),
-      1,
-      'replay after the later realtime fault does not duplicate the continuation',
-    )
-    const continuation = await prisma.queueJob.findUniqueOrThrow({
-      where: { idempotencyKey: `workflow-run:continue:${workflowRun.id}:${workflowStep.id}` },
-    })
-    assert.deepEqual((continuation.payload as { actorContext: unknown }).actorContext, actorContext,
-      'the continuation retains the authority captured by the original workflow start')
-    const eventRows = await prisma.realtimeEvent.findMany({
-      where: { idempotencyKey: { startsWith: `run-completion:${organization.id}:` } },
-    })
-    const streamRows = await prisma.threadStreamEvent.findMany({
-      where: { idempotencyKey: { startsWith: `run-completion:${organization.id}:` } },
-    })
-    assert.equal(eventRows.filter((event) => event.eventType === 'message.new').length, 1)
-    assert.equal(eventRows.filter((event) => event.eventType === 'run.updated').length, 1)
-    assert.equal(streamRows.filter((event) => event.eventName === 'stream.done').length, 1)
-    assert.equal(
-      await prisma.userAlert.count({
-        where: { messageId: followup.delivery.kind === 'message' ? followup.delivery.messageId : '' },
-      }),
-      1,
-      'mention persistence is replay-idempotent',
-    )
-    assert.equal(eventRows.filter((event) => event.eventType === 'alert.created').length, 1)
-    assert.equal(
-      await prisma.queueJob.count({
-        where: { idempotencyKey: `memory-run-consolidate:${run.id}` },
-      }),
-      1,
-    )
-    assert.equal(
-      await prisma.queueJob.count({ where: { idempotencyKey: `push:reply:${run.id}` } }),
-      1,
-      'a redelivery after all follow-ups completed does not duplicate the reply push',
-    )
-
-    const uncertainRun = await prisma.run.create({
-      data: { agentId: agent.id, status: 'pending', threadId: thread.id },
-    })
-    const uncertainTask = await prisma.task.create({
-      data: {
-        agentId: agent.id,
-        organizationId: organization.id,
-        runId: uncertainRun.id,
-      },
-    })
-    const unavailableReadPrisma = new Proxy(prisma, {
-      get(target, property) {
-        if (property === '$transaction') {
-          return async () => { throw new Error('injected uncertain transaction') }
-        }
-        if (property === 'run') {
-          return {
-            findUnique: async () => { throw new Error('injected readback outage') },
-          }
-        }
-        return Reflect.get(target, property, target)
-      },
-    })
-    await withRunExecutorFence(uncertainRun.id, async () => {
-      assert.equal((await claimRunForExecution(prisma, uncertainRun.id)).claimed, true)
-      await assert.rejects(
-        commitSuccessfulRun(
-          unavailableReadPrisma,
-          {
-            agentId: agent.id,
-            completedAt: new Date(),
-            runId: uncertainRun.id,
-            taskId: uncertainTask.id,
-          },
-          async () => undefined,
-        ),
-        (error: unknown) => {
-          assert.ok(error instanceof QueueRetryAfterError)
-          assert.ok(error.delayMs > 0)
-          return true
-        },
-      )
-    })
-    assert.equal(
-      (await prisma.run.findUniqueOrThrow({ where: { id: uncertainRun.id } })).status,
-      'running',
-      'an unavailable commit readback leaves the run retryable',
-    )
-    assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
-  } finally {
-    await realtime.close()
-    await prisma.queueJob.deleteMany({
-      where: { idempotencyKey: `workflow-run:start:${workflowRun.id}` },
-    })
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [actorUser.id, mentionedUser.id] } } })
-    await pool.end()
-    await prisma.$disconnect()
+  let injected = false
+  const faultingRealtime = {
+    publishSse: realtime.publishSse.bind(realtime),
+    publishWs: async (...args: Parameters<PgRealtimeTransport['publishWs']>) => {
+      if (!injected && args[1].event === 'run.updated') {
+        injected = true
+        throw new Error('injected post-answer publish fault')
+      }
+      return realtime.publishWs(...args)
+    },
   }
+  await assert.rejects(
+    executeRunCompletionFollowup(
+      { ...baseDeps, realtimeTransport: faultingRealtime } as ExecutionDependencies,
+      followup,
+    ),
+    /injected post-answer publish fault/,
+  )
+
+  // A new run may start before redelivery. The follow-up must not write idle
+  // again over this newer ownership state.
+  await prisma.run.create({
+    data: { agentId: agent.id, status: 'running', threadId: thread.id },
+  })
+  await prisma.agent.update({ data: { status: 'executing' }, where: { id: agent.id } })
+  await executeRunCompletionFollowup(baseDeps, followup)
+  await executeRunCompletionFollowup(baseDeps, followup)
+
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
+  assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: run.id } })).status, 'completed')
+  assert.equal(
+    (await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).status,
+    'executing',
+  )
+  assert.equal((await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).status, 'completed')
+  assert.equal(
+    (await prisma.planStep.findUniqueOrThrow({ where: { id: rootStep.id } })).status,
+    'completed',
+  )
+  assert.equal(
+    (await prisma.workflowStepRun.findUniqueOrThrow({ where: { id: workflowStep.id } })).status,
+    'completed',
+  )
+  assert.equal(
+    (await prisma.workflowRun.findUniqueOrThrow({ where: { id: workflowRun.id } })).status,
+    'running',
+  )
+  assert.equal(
+    await prisma.queueJob.count({
+      where: {
+        idempotencyKey: `workflow-run:continue:${workflowRun.id}:${workflowStep.id}`,
+      },
+    }),
+    1,
+    'replay after the later realtime fault does not duplicate the continuation',
+  )
+  const continuation = await prisma.queueJob.findUniqueOrThrow({
+    where: { idempotencyKey: `workflow-run:continue:${workflowRun.id}:${workflowStep.id}` },
+  })
+  assert.deepEqual((continuation.payload as { actorContext: unknown }).actorContext, actorContext,
+    'the continuation retains the authority captured by the original workflow start')
+  const eventRows = await prisma.realtimeEvent.findMany({
+    where: { idempotencyKey: { startsWith: `run-completion:${organization.id}:` } },
+  })
+  const streamRows = await prisma.threadStreamEvent.findMany({
+    where: { idempotencyKey: { startsWith: `run-completion:${organization.id}:` } },
+  })
+  assert.equal(eventRows.filter((event) => event.eventType === 'message.new').length, 1)
+  assert.equal(eventRows.filter((event) => event.eventType === 'run.updated').length, 1)
+  assert.equal(streamRows.filter((event) => event.eventName === 'stream.done').length, 1)
+  assert.equal(
+    await prisma.userAlert.count({
+      where: { messageId: followup.delivery.kind === 'message' ? followup.delivery.messageId : '' },
+    }),
+    1,
+    'mention persistence is replay-idempotent',
+  )
+  assert.equal(eventRows.filter((event) => event.eventType === 'alert.created').length, 1)
+  assert.equal(
+    await prisma.queueJob.count({
+      where: { idempotencyKey: `memory-run-consolidate:${run.id}` },
+    }),
+    1,
+  )
+  assert.equal(
+    await prisma.queueJob.count({ where: { idempotencyKey: `push:reply:${run.id}` } }),
+    1,
+    'a redelivery after all follow-ups completed does not duplicate the reply push',
+  )
+
+  const uncertainRun = await prisma.run.create({
+    data: { agentId: agent.id, status: 'pending', threadId: thread.id },
+  })
+  const uncertainTask = await prisma.task.create({
+    data: {
+      agentId: agent.id,
+      organizationId: organization.id,
+      runId: uncertainRun.id,
+    },
+  })
+  const unavailableReadPrisma = new Proxy(prisma, {
+    get(target, property) {
+      if (property === '$transaction') {
+        return async () => { throw new Error('injected uncertain transaction') }
+      }
+      if (property === 'run') {
+        return {
+          findUnique: async () => { throw new Error('injected readback outage') },
+        }
+      }
+      return Reflect.get(target, property, target)
+    },
+  })
+  await withRunExecutorFence(uncertainRun.id, async () => {
+    assert.equal((await claimRunForExecution(prisma, uncertainRun.id)).claimed, true)
+    await assert.rejects(
+      commitSuccessfulRun(
+        unavailableReadPrisma,
+        {
+          agentId: agent.id,
+          completedAt: new Date(),
+          runId: uncertainRun.id,
+          taskId: uncertainTask.id,
+        },
+        async () => undefined,
+      ),
+      (error: unknown) => {
+        assert.ok(error instanceof QueueRetryAfterError)
+        assert.ok(error.delayMs > 0)
+        return true
+      },
+    )
+  })
+  assert.equal(
+    (await prisma.run.findUniqueOrThrow({ where: { id: uncertainRun.id } })).status,
+    'running',
+    'an unavailable commit readback leaves the run retryable',
+  )
+  assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
+  successful = true
 })
