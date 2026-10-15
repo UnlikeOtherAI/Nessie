@@ -238,6 +238,7 @@ try {
       await page.getByText('This client’s language settings changed.').waitFor({ timeout: 15_000 })
       assert.equal(await page.getByRole('radio', { name: /Translation-assisted handling/ }).isChecked(), true,
         'A live update must not erase the unsaved draft')
+      await page.getByRole('button', { name: 'Keep my edits' }).scrollIntoViewIfNeeded()
       await page.screenshot({ path: join(shots, `client-policy-changed-${width}.png`), fullPage: true })
       await page.getByRole('button', { name: 'Keep my edits' }).click()
       await page.getByRole('button', { name: 'Save client languages' }).click()
