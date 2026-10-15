@@ -126,8 +126,7 @@
     "seats": "Sièges",
     "notBilled": "Non facturé — aperçu uniquement",
     "close": "Fermer",
-    "notConnected": "Pas encore relié à la facturation",
-    "save": "Enregistrer"
+    "notConnected": "Pas encore relié à la facturation"
   },
   "addons": {
     "title": "Abonnements et modules",
@@ -198,12 +197,10 @@
     "loadError": "Les quotas de stockage sont indisponibles. Réessayez.",
     "used": "{{used}} stockés sur {{limit}}",
     "unlimited": "stockage illimité",
-    "scopeLabel": "Portée du stockage",
-    "selectScope": "Choisir une portée",
     "limitLabel": "Limite en Go (laisser vide pour illimité)",
-    "saving": "Enregistrement…",
-    "save": "Enregistrer la limite de stockage",
-    "saveError": "Impossible d’enregistrer la limite de stockage. Réessayez."
+    "saveError": "Impossible d’enregistrer la limite de stockage. Réessayez.",
+    "limitFor": "Limite en Go pour {{scope}}",
+    "limitInvalid": "Saisissez un nombre de Go, ou laissez vide pour illimité."
   },
   "budgets": {
     "heldRunsTitle": "Exécutions en attente",
@@ -225,12 +222,10 @@
     "loading": "Chargement des budgets de crédits…",
     "loadError": "Les budgets de crédits sont indisponibles. Réessayez.",
     "empty": "Aucun budget de crédits pour cette équipe.",
-    "edit": "Modifier",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer le budget de crédits",
     "deleteBody": "Ce budget ne s’appliquera plus. Le travail payant suivra les autres budgets de crédits.",
     "newTitle": "Nouveau budget de crédits",
-    "editTitle": "Modifier le budget de crédits",
     "scopeLabel": "Portée",
     "projectLabel": "Projet",
     "selectProject": "Choisir un projet",
@@ -241,11 +236,7 @@
     "warnLabel": "Avertir à %",
     "degradeProvider": "Fournisseur de secours",
     "degradeModel": "Modèle de secours",
-    "saving": "Enregistrement…",
-    "save": "Enregistrer le budget",
-    "cancel": "Annuler",
     "saveError": "Impossible d’enregistrer le budget de crédits. Réessayez.",
-    "saved": "Budget de crédits mis à jour.",
     "limit": "{{amount}} crédits",
     "spentHeld": "{{spent}} dépensés · {{held}} réservés",
     "remaining": "{{amount}} restants",
@@ -270,7 +261,10 @@
       "unlimited": "Aucun plafond pour cette portée"
     },
     "openConversation": "Ouvrir la conversation",
-    "replaceLegacy": "Remplacer par un plafond appliqué"
+    "add": "Ajouter le budget",
+    "modeFor": "Règle pour {{budget}}",
+    "limitFor": "Plafond de crédits pour {{budget}}",
+    "legacyHint": "Ce budget utilise une ancienne règle. Choisissez-en une pour la remplacer."
   },
   "cycles": {
     "view": "Voir les cycles de facturation",

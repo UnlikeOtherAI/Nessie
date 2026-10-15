@@ -127,8 +127,7 @@
     "seats": "Místa",
     "notBilled": "Neúčtuje se — pouze náhled",
     "close": "Zavřít",
-    "notConnected": "Zatím není připojeno k fakturaci",
-    "save": "Uložit"
+    "notConnected": "Zatím není připojeno k fakturaci"
   },
   "addons": {
     "title": "Předplatná a doplňky",
@@ -199,12 +198,10 @@
     "loadError": "Úložné kvóty nejsou dostupné. Zkuste to znovu.",
     "used": "Uloženo {{used}} z {{limit}}",
     "unlimited": "neomezené úložiště",
-    "scopeLabel": "Rozsah úložiště",
-    "selectScope": "Vyberte rozsah",
     "limitLabel": "Limit v GB (prázdné znamená bez limitu)",
-    "saving": "Ukládání…",
-    "save": "Uložit limit úložiště",
-    "saveError": "Limit úložiště se nepodařilo uložit. Zkuste to znovu."
+    "saveError": "Limit úložiště se nepodařilo uložit. Zkuste to znovu.",
+    "limitFor": "Limit v GB pro {{scope}}",
+    "limitInvalid": "Zadejte počet GB, nebo pole nechte prázdné pro neomezené úložiště."
   },
   "budgets": {
     "heldRunsTitle": "Pozdržená spuštění",
@@ -226,12 +223,10 @@
     "loading": "Načítání kreditových rozpočtů…",
     "loadError": "Kreditové rozpočty nejsou dostupné. Zkuste to znovu.",
     "empty": "Pro tento tým nejsou nastaveny kreditové rozpočty.",
-    "edit": "Upravit",
     "delete": "Smazat",
     "deleteTitle": "Smazat kreditový rozpočet",
     "deleteBody": "Tento rozpočet přestane platit. Placené úlohy se budou řídit ostatními kreditovými rozpočty.",
     "newTitle": "Nový kreditový rozpočet",
-    "editTitle": "Upravit kreditový rozpočet",
     "scopeLabel": "Rozsah",
     "projectLabel": "Projekt",
     "selectProject": "Vyberte projekt",
@@ -242,11 +237,7 @@
     "warnLabel": "Varovat při %",
     "degradeProvider": "Záložní poskytovatel",
     "degradeModel": "Záložní model",
-    "saving": "Ukládání…",
-    "save": "Uložit rozpočet",
-    "cancel": "Zrušit",
     "saveError": "Kreditový rozpočet se nepodařilo uložit. Zkuste to znovu.",
-    "saved": "Kreditový rozpočet byl aktualizován.",
     "limit": "{{amount}} kreditů",
     "spentHeld": "{{spent}} využito · {{held}} rezervováno",
     "remaining": "{{amount}} zbývá",
@@ -271,7 +262,10 @@
       "unlimited": "Bez limitu v tomto rozsahu"
     },
     "openConversation": "Otevřít konverzaci",
-    "replaceLegacy": "Nahradit vynuceným limitem"
+    "add": "Přidat rozpočet",
+    "modeFor": "Pravidlo pro {{budget}}",
+    "limitFor": "Limit kreditů pro {{budget}}",
+    "legacyHint": "Tento rozpočet používá starší pravidlo. Vyberte nové, které jej nahradí."
   },
   "cycles": {
     "view": "Zobrazit fakturační období",
