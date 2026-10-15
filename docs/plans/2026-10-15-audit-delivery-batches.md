@@ -307,6 +307,36 @@ consumer runtime checks follow its explicit release and fresh capacity.
 Existing original-tree proofs are retained without being claimed as proof of
 the newly assembled batch. PR1337 production promotion is confirmed above;
 the third PR requires complete server and consumer verification.
+## Fourth batch: callback and upstream protocol boundaries
+
+The existing Boundaries owner will assemble N20–N25 in its original owned tree
+on `fix/sol-audit-boundary-protocol-delivery-20261015`, starting from exact third
+delivery head `a4841bde081e2a04b030d0e38da864191bc2a5ea`. This is source/light work
+only until parent review, a pushed combined freeze and a fresh resource allocation.
+Preserve all original branches and databases. The batch joins callback URL
+redaction, public provider callback admission with raw signed bytes, bounded ZIP
+preview inflation, and strict Ledger response/usage acknowledgement handling.
+Include the existing Admin voice outbox and every affected typed sender in the
+Ledger contract; no visible UI or unrelated voice/identity refactor is requested.
+
+Reconcile the already-authored canonical fixes and focused regressions against
+this base instead of copying the full boundary snapshot. Preserve current
+provider authentication/rate limits, logs needed for diagnostics, download/list
+behavior, durable queued reports and exact acknowledgement ownership. Parent
+inspection found that the remaining global-auth-hook diff is unrelated UOA
+credential error mapping, so do not import that file wholesale. Include only
+callback prerequisites actually absent from the delivery base. N26/N37 recovery
+authority and other U3-dependent changes remain outside this batch.
+
+Provide the complete producer/consumer source, scoped tests/tasks, rollout
+limitations and self-review as a pushed checkpoint. Select minimal normal Turbo
+checks after assembly; do not run the original broad boundary gate or claim its
+old frozen results cover this tree. Code delivery does not rotate earlier exposed
+callback tokens or prove a live provider integration. No compiler, database,
+browser or provider execution is allocated now. PR1341 CI/green merge retains
+priority; this fourth batch cannot open until its dependencies and local checks
+are accepted. No whole issue closure follows source extraction.
+
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin
