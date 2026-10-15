@@ -26,7 +26,8 @@ export const projectChannelParticipantDisplays = async (
   })
   if (channels.length !== records.length) throw new HistoricalPeopleReadError(503)
   const byId = new Map(channels.map((channel) => [channel.id, channel]))
-  const humanDmIds = new Set(records.filter((record) => record.type === 'dm' && !record.systemChannelType && !record.dashboardId
+  const humanDmIds = new Set<string>(records.filter((record) => record.type === 'dm'
+    && !record.systemChannelType && !record.dashboardId
     && (record.dmUserId || record.isGroupDm)).map((record) => record.id))
   for (const channel of channels) {
     if (humanDmIds.has(channel.id) && !channel.members.some((member) => member.userId === viewer.userId)) {
