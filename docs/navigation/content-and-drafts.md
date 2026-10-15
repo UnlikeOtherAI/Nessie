@@ -288,15 +288,17 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   debounced flush would bury the history their version panels exist for. A new
   knowledge document's primary action publishes the created page in the same
   submit flow; **Save as draft** is the secondary action. Editing an existing
-  page continues to use **Save version**. The **trigger editor** decides when
-  automation fires, so re-arming a live schedule on every keystroke is not a
-  save. All four still buffer locally, so nothing is lost.
-- **Cancel on a saved trigger edit discards that local edit.** It calls the same
-  draft primitive's `clear()` before closing, so reopening starts from the saved
-  name, instructions, destination and other fields. A later Save cannot carry
-  canceled values. Passive Close, Escape and navigation retain the draft;
-  unfinished creates retain their draft when canceled as before. None of these
-  closing actions updates or re-arms the saved trigger.
+  page continues to use **Save version**. A **trigger editor** create keeps
+  **Create trigger** for the same reason as any create. All of them still
+  buffer locally, so nothing is lost.
+- **A saved trigger saves as it changes.** Its Edit has no Save or Cancel:
+  `useTriggerEditAutosave` sends the whole trigger through `useAutosave` when a
+  select, switch or choice changes, and when a typed field is left, Enter is
+  pressed or typing pauses, so a live schedule re-arms once per committed field
+  and never per keystroke; only a person's own change saves. The dialog shows
+  one `SaveStatus` line and Close, which sends what was just typed and calls
+  `clear()`, so reopening reads the saved trigger. A create keeps its local
+  draft when closed, as before.
 - **A draft is written from a person's edit, never from a mount effect.** The
   agent form (`useAgentDesigner`, behind an agent's page and New agent) mirrors
   its reducer into the draft and once did so on mount,

@@ -1,10 +1,7 @@
 {
   "title": "Automatic replies",
-  "explanation": "Only replies to this registered correspondent, from your receiving account, in the original email thread. No CC, BCC, forwarding or new emails. Changes to the saved instructions require a new review.",
   "loading": "Loading permission…",
   "failed": "Permission could not be checked or saved. Try again.",
-  "from": "From",
-  "onlyReplyTo": "Only reply to",
   "project": "Project information",
   "noProject": "No additional project information",
   "state": "Permission",
@@ -16,14 +13,16 @@
   "durationforever": "Until I stop it",
   "allow": "Allow automatic replies",
   "stop": "Stop automatic replies",
-  "prepare": "Review reply permission",
   "none": "Automatic replies are off.",
-  "pending": "Awaiting your review",
   "active": "Allowed",
   "expired": "Expired",
   "revoked": "Stopped",
   "unavailable": "Needs a new review",
   "conflict": "Stop the existing permission before allowing another reply watch for this sender.",
   "reviewExisting": "Review existing permission",
-  "expires": "Ends"
+  "expires": "Ends",
+  "scope": "{{agent}} will reply to {{sender}} from {{account}}, in the same email thread. It never copies anyone in or starts new emails.",
+  "asked": "{{agent}} asked to reply automatically to {{sender}}.",
+  "allowRequest": "Allow",
+  "decline": "Decline"
 }

@@ -51,7 +51,7 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
     "Read a knowledge page's text. The result pins a versionId and returns a "
     + 'nextOffset when more text remains; pass both back to continue without mixing revisions. '
     + 'Publication retains source restrictions. A person can review and share the exact published body '
-    + 'with its project from the document’s Review published sharing control. Agents cannot approve this release.',
+    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.',
   parameters: {
     type: 'object',
     properties: {

@@ -58,9 +58,6 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
-  'components/features/accounts/MailSyncSettings.tsx':
-    'The polling interval form renders write.isError in an inline FormError beneath Save; '
-    + 'the headless account journey verifies the failed-save message.',
   'components/features/task-sets/TaskSetItemEditor.tsx':
     'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
   'components/features/comms/CommsQueue.tsx':

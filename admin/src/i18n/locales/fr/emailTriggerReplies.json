@@ -1,10 +1,7 @@
 {
   "title": "Réponses automatiques",
-  "explanation": "Réponses uniquement à ce correspondant enregistré, depuis votre compte de réception, dans le fil d’origine. Aucune copie, copie cachée, transmission ou nouvel e-mail. Une modification des consignes nécessite un nouvel examen.",
   "loading": "Chargement de l’autorisation…",
   "failed": "L’autorisation n’a pas pu être vérifiée ou enregistrée. Réessayez.",
-  "from": "De",
-  "onlyReplyTo": "Répondre uniquement à",
   "project": "Informations du projet",
   "noProject": "Aucune information supplémentaire du projet",
   "state": "Autorisation",
@@ -16,14 +13,16 @@
   "durationforever": "Jusqu’à mon arrêt",
   "allow": "Autoriser les réponses automatiques",
   "stop": "Arrêter les réponses automatiques",
-  "prepare": "Examiner l’autorisation",
   "none": "Les réponses automatiques sont désactivées.",
-  "pending": "En attente de votre examen",
   "active": "Autorisé",
   "expired": "Expiré",
   "revoked": "Arrêté",
   "unavailable": "Nouvel examen nécessaire",
   "conflict": "Arrêtez d’abord l’autorisation existante pour ce correspondant.",
   "reviewExisting": "Examiner l’autorisation existante",
-  "expires": "Fin"
+  "expires": "Fin",
+  "scope": "{{agent}} répondra à {{sender}} depuis {{account}}, dans le même fil d’e-mails. Personne n’est jamais mis en copie et aucun nouvel e-mail n’est commencé.",
+  "asked": "{{agent}} demande à répondre automatiquement à {{sender}}.",
+  "allowRequest": "Autoriser",
+  "decline": "Refuser"
 }
