@@ -14,6 +14,8 @@
     }
   },
   "scripts": {
+    "test:documents-worker-write": "node --test --test-name-pattern=\"^(?:kb_draft_write binds a newly created page to its ticket via taskId|kb_draft_write defaults taskId to null on a new page when not supplied|a delegating personal assistant writes with user access but agent authorship)$\" --test-concurrency=1 --import tsx src/run/pa-tools/knowledge-write.test.ts",
+    "test:documents-publication-lock": "node --test --test-concurrency=1 --import tsx test/db/knowledge-publication-lock.test.ts",
     "test:newsletter-overlap": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/newsletter-overlap.test.ts",
     "test:workflow-completion-recovery": "node --test --test-concurrency=1 --import tsx test/db/run-completion-recovery.test.ts",
     "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/db/workflow-overlap.test.ts test/db/workflow-step-finish.test.ts test/db/run-completion-recovery.test.ts test/workflows.test.ts test/workflow-authoring-tools.test.ts",
