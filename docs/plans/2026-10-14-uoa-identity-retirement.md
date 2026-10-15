@@ -204,3 +204,14 @@ presentation stays explicit. Reader projection, Admin consumers and durable
 query-snapshot exclusion are dependent work still pending at this contract
 checkpoint. Stored channel-label writers and their later migration remain open;
 this contract does not clear historical rows or grant background authority.
+
+The dependent reader source now shares one admitted list/single-channel
+projection, resolving actual DM members and PA principal references under the
+channel's original organization/current original viewer proof. Canonical-null
+and target-404 people keep stable references; PA presences are not dropped.
+Bound human/group-DM labels are current or neutral; generic mutation ACKs omit
+the participant projection and use neutral labels without external profile I/O.
+Local no-IdP and product-owned agent presentation remain explicit. The focused
+API/schema gate and real PostgreSQL fixture are authored but not yet run.
+Admin consumers, cache merge and existing snapshot-exclusion regressions remain
+dependent verification; stored-label writers/migration remain open.

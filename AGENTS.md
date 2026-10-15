@@ -150,6 +150,9 @@ see [DM people verification](docs/testing/admin-audit-remediation.md#admitted-dm
 Machine-access historical attribution and the shared person projector use
 `test:machine-access-people` through Turbo with an exclusive migrated `DATABASE_URL`;
 see [machine access](docs/standards/ticket-work-machine-access.md).
+DM and PA participant presentation uses `test:dm-participant-display` through
+Turbo on API and schemas with an exclusive migrated `DATABASE_URL`; see
+[identity boundaries](docs/testing/identity-boundaries.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 

@@ -140,3 +140,37 @@ outcome. Original-organization mismatch remains forbidden, and read responses
 keep their refusal/unavailability errors. Message edit/delete registration lives
 in the cohesive `thread-message-mutations.ts` module, preserving the existing
 URLs, gates and announcements while keeping source files within the size cap.
+
+The existing channel list and admitted single-channel reader share transient
+DM/PA participant presentation. Actual channel-member references determine human
+DM participants; the channel's original organization and current original viewer
+proof determine UOA display. A null or target-only 404 keeps stable person and
+PA binding/agent/principal IDs. An unknown counterpart never becomes the viewer
+or a stale roster/stored-label fallback. Own-PA presentation remains Personal
+Assistant; its missing owner name cannot become a fabricated mention token.
+Agent portraits and agent names remain product-owned.
+
+Interactive bound DM labels derive from canonical human names and product-owned
+group agents, with generic conversation labels when unresolved. Generic bound
+human/group-DM mutation/tool acknowledgements carry neutral labels and omit
+`directMessageParticipants`; the mapper uses organization-binding metadata and
+does not perform external profile reads. Consumers preserve a fresher canonical
+projection when merging such an acknowledgement. Omission never authorizes a
+bound consumer to revive a roster/email/stored-label copy. Explicit arrays,
+including empty arrays, null names and false image availability are authoritative
+presentation. Local no-IdP labels and names remain local. Stored DM-label writers
+and their eventual migration remain separately open.
+
+Run `test:dm-participant-display` through Turbo on API and schemas with the
+exclusive migrated database, `TZ=UTC` and hosted test encryption ring. The gate
+is authored, not yet executed at this source checkpoint. It includes canonical/
+nullable/404/refusal/outage/local/group fixtures, real PostgreSQL retained labels
+and history plus neutral generic ACK, existing channel visibility/PA and DM
+flows, recency and the focused shared contracts. The new PostgreSQL fixture
+cleans up only on success, retains stable IDs on failure and always disconnects.
+Admin owns the existing sidebar/header/PA consumers and channel snapshot
+exclusion/old-hydrate regressions; source alone does not establish rendered proof.
+The channel list derives `isGroupDm` from the shared structural key reader, just
+like the single-record mapper. Its focused regression calls the actual list
+producer with a group key, proving canonical/null participant labels and stable
+IDs without supplying a precomputed group flag to the display projector.

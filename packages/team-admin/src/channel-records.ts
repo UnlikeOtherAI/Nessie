@@ -333,17 +333,28 @@ export const mapChannelRecord = async (
     uoaTeamRoles: viewer.actorContext?.actionContext.uoaTeamRoles,
     localTeamRole: localTeamMember?.role,
   })
+  const dmUserId = resolveDmUserId(channel, userId)
+  const groupDm = isGroupDm(channel)
+  const humanDm = channel.type === 'dm' && !channel.systemChannelType && !channel.dashboardId && (dmUserId || groupDm)
+  const sourceOrganization = humanDm && !organization
+    ? await prisma.organization.findUnique({ where: { id: channel.organizationId }, select: { externalOrgId: true } })
+    : organization
+  // Generic mutation/tool acknowledgements carry product facts, never a copied
+  // bound person's name. Interactive reads add current participant presentation.
+  const label = humanDm && sourceOrganization?.externalOrgId !== null
+    ? groupDm ? 'Group' : 'Direct Message'
+    : channel.label
 
   return {
     defaultThreadId: parseThreadId(defaultThreadId),
     id: parseChannelId(channel.id),
     dashboardId: channel.dashboardId,
-    label: channel.label,
+    label,
     slug: channel.slug,
     type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,
-    dmUserId: resolveDmUserId(channel, userId),
-    isGroupDm: isGroupDm(channel),
+    dmUserId,
+    isGroupDm: groupDm,
     visibility: channel.visibility,
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
