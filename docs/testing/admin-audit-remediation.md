@@ -498,3 +498,12 @@ truncation. No page exceptions or document overflow occurred in passing runs.
 Changed-file lint and whitespace checks passed. Controlled HTTP/callback proof
 does not claim live UOA, database or server authorization coverage. Vite/browser
 children ended and owned ports 5584/5585 had no listeners.
+
+The exact three-file Admin gate is `test:machine-attribution`, using the existing
+unit-only run-tests runner. Export DATABASE_URL and TZ=UTC, then invoke
+`pnpm exec turbo run test:machine-attribution --filter=@nessie/admin --concurrency=1`.
+It retains the normal `^build` prerequisite and dependency caches, passes those
+two environment variables and disables caching of the test result. It does not
+append these files to the ordinary full suite or audit gate. This command is
+prepared configuration; execution and the subsequent Admin typecheck await an
+explicit compiler allocation. Its frontend tests do not claim database coverage.
