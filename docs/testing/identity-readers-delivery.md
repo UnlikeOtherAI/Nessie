@@ -62,9 +62,10 @@ the current local member row, including the assertion that nothing was deleted.
 
 The first allocated combined-tree attempt stopped during a prerequisite build;
 its exact failed-run evidence is below. Earlier audit evidence belongs to its
-original frozen trees and does not validate this assembly. The changed worker
-connector context's build remains pending: no running embedded worker has been
-updated here. Preserve both retained databases and all failed fixtures.
+original frozen trees and does not validate this assembly. The reviewed corrected
+tree subsequently passed the focused gate, actual worker build and API
+production-source typecheck recorded below. Preserve both retained databases
+and all failed fixtures. No running server or embedded worker was started here.
 
 Source self-review checked that the full principal guard and product predicates
 accompany the Postgres case, all additions preserve stable action/receipt keys,
@@ -98,8 +99,8 @@ For a reused worktree, run the normal
 `pnpm --filter @nessie/api prisma:generate` prerequisite against its frozen
 source schema before normal Turbo builds. This generates only the local client;
 it does not replace the exact read-only database migration preflight or authorize
-a database migration/reset. Generation and a fresh gate remain pending parent
-review and a new allocation after the failed attempt below.
+a database migration/reset. Generation waited for parent review and a new
+allocation after the failed attempt below; the successful rerun is recorded later.
 
 Read-only preflight of the released `nessie_documents_delivery_20261015`
 database on Fedora's existing `liveness-pg`, through retained SSH port 55456,
@@ -193,8 +194,8 @@ and revocation defeat stale owner/null/omitted actor claims, and bound UOA
 owner/member demotion and absent/null standing are tested with a bound
 organisation whose local-role accessor fails if called. Scope, list and OAuth
 denial assertions remain; no test is weakened to accept the stale-owner write.
-This correction is source-only pending parent review and a new runtime freeze;
-Prisma generation, test execution and API typecheck have not been retried.
+At this source checkpoint, runtime waited for parent review and a new freeze;
+the later allocated generation, test and typecheck results follow below.
 
 Self-review confirmed the shared resolver is the authority-selection owner;
 the management presenter/write still reuse it, current local demotion cannot
@@ -212,6 +213,73 @@ has SHA-256
 `D17537DB3354141C93658A63F1EA7B9499BBD555C0788411B854ED076476D3EB`.
 The prior failed local/CI artifacts, released allocation, retained databases
 and tunnels are unchanged.
+
+## Successful corrected-tree verification — 2026-10-15 UTC
+
+After parent review and a fresh sole Maxis allocation, source
+`68394420c3f2da750d905ca4d73ee27b16f7049c`, tree
+`694af79f114f9f3bd96d734cb21dd8d130f38823`, was clean and pushed before
+runtime and remained unchanged throughout it. The existing exact 605-migration
+read-only preflight above was retained; no database schema change intervened.
+The same released isolated database and SSH 55456 were reused. UTC, exported
+`DATABASE_URL`, hosted test encryption ring, concurrency 1 and 5120 MiB heaps
+were applied through the normal package/Turbo commands.
+
+| Stage | Actual result |
+| --- | --- |
+| `pnpm --filter @nessie/api prisma:generate` | Exit 0, `14:12:06.6050946Z`–`14:12:13.5652555Z`; generated Prisma Client 6.19.3 from the frozen source schema. |
+| Focused API + MCP `test:identity-readers-delivery` | Exit 0, `14:12:41.4386107Z`–`14:15:56.9899618Z`; Turbo 37/37 successful, 28 cached, 3m14.934s. |
+| Normal API `typecheck` with `^typecheck` intact | Exit 0, `14:16:11.7821086Z`–`14:22:30.8145809Z`; Turbo 36/36 successful, 4 cached, 6m18.365s. |
+
+The generated-client DMMF explicitly contains `DisclosureGrant.knowledgeVersionId`,
+`teamId`, `contentHash`, `basisHash` and the version/audience unique selector.
+This repairs the stale local generated artifact; no production-source workaround,
+database migration or reset was used.
+
+The focused MCP gate executed **75/75 passing** tests (27,871.0934ms),
+including the unchanged actual stale-owner disconnect refusal and every local
+and bound authority case. API executed **14/14 passing** tests
+(36,803.6912ms): eight pinned fake-HTTP invitation cases, three announcement
+producer/parser cases, typed-401 classification, and both real-Postgres consumer
+cases. The actual recovery case took 15,365.0354ms; the registered selected-team
+credential GET/PUT/DELETE case took 4,576.8859ms. Total **89 passed, 0 failed,
+0 skipped, 0 filtered**, with no test-name filter. These are scoped fake-provider
+and database results, not live UOA/provider evidence.
+
+The gate's normal `^build` performed an **actual cache-miss worker build**
+(`19707b99c10e7a0b`) in this owned worktree, using the bounded production
+`tsc -p tsconfig.build.json`, before API tests began. It was not built again.
+The subsequent API check covers production `src/**/*.ts`/`src/**/*.d.ts`
+and the normal dependency typechecks; it does not claim static typing of API
+test fixtures. No browser, Admin, native, old broad suite, call-start or held
+U3 execution ran in this allocation. Admin rendered-consumer proof remains
+with the parent before delivery.
+
+At `14:23:18.7511335Z`, before writing this evidence, the parent received
+ALL-CHILD release. Recorded gate root 46168 and typecheck root 65460,
+PowerShell/pnpm/node/Turbo/cmd/compiler/conhost ancestry, PID creation times
+and owned-path engine/runtime searches had **remaining `[]`**. SSH 55446
+(PID 35564) and 55456 (PID 50340) remained listening with their original
+command lines. No allocation is retained. Both databases and earlier failed
+fixtures/logs are preserved; successful tests used their normal scoped fixture
+lifecycle, with no manual cleanup or alteration of failed rows.
+
+Raw artifacts remain outside the checkout in the same evidence directory:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `prisma-generate-68394420c.log` | `CAC02E6C48BB07109279EF80C7E6FB1363B1F243108E0956CCD82090221FBB7B` |
+| `prisma-verified-68394420c.json` | `1BB407E35396B7CBD38082CA4B8D7EB610BE638B0CB542A4D0D1CF85FF4F7482` |
+| `gate-68394420c.log` | `976F7D7E0DC3728709AAA78DE2488F044719BF71E866419B55112E5D9755F42B` |
+| `api-typecheck-68394420c.log` | `7C5FE98034812432E968918825BEF59F55D9942DDAFABC4FF333C4DCD17013BC` |
+| `release-68394420c.json` | `4CC2B0EBB2119346C710B8A6641ECB3E8056381C015291AC327BDDB3F152AAEB` |
+| `run-68394420c-summary.json` | `BBBAF3491B3F897963C3EBAD5B132ED71408BD32116722D997EE73B7ABFC0184` |
+
+Evidence self-review matched package totals, worker build provenance and
+production-source typecheck scope to the retained raw logs, and retained the
+earlier failed attempts without relabelling them as passes. Only this guide
+changes after the runtime freeze; generated artifacts stay untracked. Source,
+test cases and database schemas were not edited during verification.
 
 ## Deferred call-start dependency
 
