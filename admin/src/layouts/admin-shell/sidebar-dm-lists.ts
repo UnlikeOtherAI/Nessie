@@ -137,7 +137,7 @@ export const resolvePeopleDirectory = (
   // An admitted counterpart may no longer be in the broad team directory.
   const known = new Set(people.map((person) => person.id))
   const counterparts = channels.filter(isUserDmChannel).flatMap((channel) => channel.dmUserId ? [channel.dmUserId] : [])
-  for (const id of [...canonicalPeople.keys(), ...counterparts]) {
+  for (const id of [...canonicalPeople.keys(), ...(me.auth?.providerType === 'uoa' ? counterparts : [])]) {
     if (known.has(id)) continue
     known.add(id)
     people.push({ id, label: missingNameLabel })
