@@ -367,3 +367,14 @@ disconnect. Run `pnpm exec turbo run test:comms-message-display
 `TZ=UTC` and the CI test encryption ring exported; normal `^build` prerequisites
 and disabled test caching apply. This gate and production source typecheck are
 **unexecuted**: no compiler/test/server allocation exists for this tranche.
+
+Subsequent allocation on frozen `b2ecbb58f` (exact tree of reviewed parent
+`7228ba4c5`) passed all six message-display tests with zero skips, including
+the actual 201-message PostgreSQL detail/history/sender regression. Turbo
+reported 36/36 successful tasks, four cached, 4m46.507s. The serial production
+API typecheck passed 36/36 tasks, four cached, 5m33.141s; it does not typecheck
+test files. Exact logs/hashes, source and scope are in
+[the evidence ledger](../testing/identity-boundaries-evidence-20261014.md#clients-human-message-author-get-verification--2026-10-15).
+The sole slot was explicitly released after an ownership-scoped child-process
+check; no server, previous suite or UOA action was started. Admin consumer
+verification remains separate, and wider identity retirement remains incomplete.
