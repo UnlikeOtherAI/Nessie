@@ -69,6 +69,13 @@ const until = async (satisfied: () => boolean, timeoutMs = 5_000): Promise<void>
   assert.ok(satisfied(), 'condition not reached in time')
 }
 
+/** `until` with no timer of its own, for a test that holds every timer still; the deadline only bounds a failure. */
+const untilUntimed = async (satisfied: () => boolean, timeoutMs = 30_000): Promise<void> => {
+  const deadline = performance.now() + timeoutMs
+  while (!satisfied() && performance.now() < deadline) await new Promise((resolve) => setImmediate(resolve))
+  assert.ok(satisfied(), 'condition not reached without a timer')
+}
+
 const IDLE = { admission: null, attempt: null, dispatchFence: null }
 
 const host = async (t: TestContext, fetchImpl: OllamaFetch = ollama([])) => {
@@ -91,16 +98,14 @@ const host = async (t: TestContext, fetchImpl: OllamaFetch = ollama([])) => {
   return { nessie, session }
 }
 
-test('an attempt_available push starts a claim within 100 ms, signed for this connection', async (t) => {
-  const { nessie, session } = await host(t)
-  let claimingAt = 0
-  const claimOnce = session.loop.claimOnce.bind(session.loop)
-  session.loop.claimOnce = () => { claimingAt = Date.now(); return claimOnce() }
+test('an attempt_available push starts a claim with every timer held still, signed for this connection', async (t) => {
+  const { nessie } = await host(t)
+  // From here no timer fires, so a claim that waited for one — a poll, a debounce, a retry — never comes.
+  // What the push does start is its own coordinator's file work, then the request, however busy the machine.
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const pushedAt = Date.now()
   nessie.current.push({ type: 'attempt_available', hostId: HOST_ID, resourceId: RESOURCE_ID })
-  await until(() => nessie.requestsOf('claim').length === 2)
-  // The host reacts at once; what follows is its own coordinator's file work, then the request.
-  assert.ok(claimingAt - pushedAt < 100, `claim started after ${claimingAt - pushedAt} ms`)
+  await untilUntimed(() => nessie.requestsOf('claim').length === 2)
   const claim = nessie.requestsOf('claim')[1]!
   t.diagnostic(`push to claim request: ${claim.at - pushedAt} ms`)
   assert.equal(claim.signed, true)
