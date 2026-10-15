@@ -299,3 +299,21 @@ an unassigned conversation or replaced from an older cached label. Assignment
 eligibility/roster reads, Clients message authors, latest-message snapshots,
 announcement audiences and background producers are outside this cutover and
 remain open. No UOA action, stored-copy cleanup or schema migration is included.
+
+The focused producer regression in
+`api/test/comms-assignee-display-postgres.test.ts` registers the actual Clients
+list/detail routes and shared API error handler over an exclusive PostgreSQL
+fixture. Only the historical-display transport is stubbed: canonical null must
+retain the assigned ID, row, revision, topic and manager action; provider refusal
+and outage must produce sanitized 403/503 envelopes. A second read after failure
+proves no assignment was lost; the same fixture then verifies genuine local
+no-IdP names without another external read. Failed fixtures retain all allocated
+IDs/rows; successful fixtures clean up and every run disconnects.
+
+Run only `pnpm exec turbo run test:comms-assignee-display --filter=@nessie/api
+--concurrency=1` with the exclusive migrated `DATABASE_URL`, `TZ=UTC` and the
+hosted CI test encryption ring exported. This named gate includes the seven
+helper cases and one producer case, uses normal `^build` prerequisites, and
+disables test-result caching. It does not select ordinary package suites or UI.
+The gate is authored and unexecuted pending resource allocation; neither source
+inspection nor an absent-database skip is accepted as PostgreSQL evidence.
