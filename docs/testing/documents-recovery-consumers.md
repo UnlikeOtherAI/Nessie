@@ -140,6 +140,10 @@ The inspected recovered-page screenshot also exposed a missing fixture read:
 the real attachment panel uses GET `/api/knowledge-base/pages/:id/attachments`
 and expects AttachmentRecord[]. That explicit GET now returns the fixture's
 empty attachment array; unexpected-request assertions remain strict.
+The allowlist is limited to page IDs actually owned by this fixture's page map.
+The targeted standalone case waits for the real panel's writable empty text,
+checks that it read the intended existing page and captures its empty state;
+this covers the omission without repeating the 1280 creation/publication steps.
 
 `DOCUMENTS_RECOVERY_CASES=1280:standalone,390:all` selects the failed/unfinished
 1280 standalone journey and previously unrun 390 matrix, avoiding a repeat of
