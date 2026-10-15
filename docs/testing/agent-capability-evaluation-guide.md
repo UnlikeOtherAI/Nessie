@@ -336,6 +336,9 @@ delivery evidence separate from the controlled [email responder gate](clients-em
   produces a fresh Clients wake. The agent reads it and sends one physical
   correctly threaded reply without another Send click; concurrent presses and
   retries do not duplicate notes, wakes or emails.
+- [ ] A retained issuer-denied answer whose empty automatic recovery failed
+  before context admission resumes itself after repair, preserving both failed
+  runs and the original answer; no Restart, Share answer or Send is repeated.
 - [ ] The narrow shared-answer reply retains signed exact-conversation customer-wake authority
   and reply limits. The original project/private provenance remains durable;
   arbitrary material still needs disclosure review. A fresh wake may use the

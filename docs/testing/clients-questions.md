@@ -75,6 +75,15 @@ and actual SMTP once/replay with original recipient and RFC thread headers.
 The readable original card exposes safe delivery state; only actual sent
 settlement says sent. No pending question or arbitrary disclosure gains authority.
 
+The same gate covers the retained pre-manifest failure: the original issuer
+denial and its failed server-bound recovery remain immutable, concurrent
+maintenance claims one replacement, and the real queued payload passes
+`loadRunContext`, `prepareRunExecution` and context-controller admission before
+the exact answer sends once over SMTP. An ordinary copied restart or interactive
+run cannot use this exception. Existing context, physical invocation, tool
+effect, checkpoint, different failure, revoked target or newer customer message
+refuses replacement without an outbound row.
+
 For focused card rendering, use the existing headless finance-card command with
 `--permission-only` for navigation and `--question-delivery-only` for delivery
 status, with its documented preview entry enabled. The latter verifies readable
