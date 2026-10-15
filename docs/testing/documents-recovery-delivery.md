@@ -3,9 +3,9 @@
 This server tranche starts at first-batch checkpoint `826ba8af8507afc605962dce9140680ef5aaf675`.
 It combines N51 attachment ownership, N61 atomic core updates, N63 native source
 lock ordering, N60/N62/N68 receipt/CAS contracts and bounded N02 document-stream
-recovery. Historical donor test results do
-not establish acceptance of this newly assembled tree. Runtime gates remain
-unrun pending integration review and resource allocation.
+recovery. Historical donor test results do not establish acceptance of this
+newly assembled tree. Initial assembled-tree results and the remaining focused
+correction are recorded below; there is no aggregate passing runtime claim.
 
 ## API and schema dependency note for the Admin consumer
 
@@ -59,5 +59,62 @@ access using the connection's original assertion and selected team. User/thread
 replay and their admission remain unchanged. Denial or authority outage ends
 the old document lane so existing reconnect/REST catch-up can recover without
 a later event.
-No runtime, compiler, database or browser operation was performed to assemble
-this source checkpoint. Parent integration owns combined verification and PRs.
+The source was assembled without runtime operations. Parent integration owns
+combined verification and PRs.
+
+## Initial delivery-tree verification and retained failure
+
+Frozen checkpoint `0e5be6be6a916a461d0f8876f45061f26db457e6`, tree
+`baad07504985e9e6c61cc935fac73140a7858e70`, was verified on Maxis with the new
+isolated Fedora PostgreSQL database `nessie_documents_delivery_20261015` through
+the preserved owned loopback forwarding on 55446. Earlier databases were not
+reset or migrated. Prisma generation passed and the database's migration table
+confirmed all 605 immutable migrations applied.
+
+- The serial `test:documents-recovery` gate passed knowledge 10/10, API 36/37,
+  with zero skips. Turbo reported 36/37 tasks successful, eight cached,
+  7m9.071s. The sole failure was the stale publication revision response: HTTP
+  400 generic mutation failure instead of HTTP 409 page revision conflict.
+- The separately allocated API production-source typecheck passed 36/36 tasks,
+  eight cached, 7m11.462s. This is not a static typecheck claim for test files.
+- The new receipt/publication/provenance/body-sharing combination, existing body
+  disclosure admission, receipt commit/rollback, attachment and native/core
+  ordering, append/reorder, document original-proof/TTL/EOF, sharing and replica
+  cases passed. Those cases were not repeated after this scoped correction.
+
+The owning mutation mapper now recognizes only
+`KnowledgePageRevisionConflictError` and uses the existing revision-conflict
+response helper, including `details.currentRevision`. Other conflict, inference,
+Prisma and generic error mappings are unchanged. Update and move callers keep
+their existing explicit revision catches/messages. Required expectedVersionId,
+version-mismatch refusal, publication attribution and body sharing are unchanged.
+The original failing assertion remains and additionally checks currentRevision.
+
+The proposed narrow follow-up (unrun until explicitly allocated) is:
+
+```sh
+pnpm exec turbo run test:documents-publication-cas --filter=@nessie/api --concurrency=1
+```
+
+It selects only the exact failing publication case, retains normal `^build` and
+the database/UTC/test-ring environment, and does not rerun the 47-case gate.
+
+All raw evidence is outside disposable worktrees at
+`C:/Users/ondre/.codex/audit-evidence/documents-delivery-20261015/`:
+`prisma-generate-0e5be6be6.log`, `prisma-migrate-0e5be6be6.log`,
+`migration-count-0e5be6be6.log`, `documents-tests-0e5be6be6.log`,
+`documents-api-typecheck-0e5be6be6.log` and `release-0e5be6be6.json`.
+The test log SHA-256 is
+`6ce36abe395339171473d30149d049f13cde82b898d84a7d23c585df7382a801`;
+the typecheck log SHA-256 is
+`dcda9498e33f72be5f87965528101b1cef19b1759e5a7bc66d79061e61594919`.
+The failed fixture remains in that isolated database: organization
+`ca3922f4-22e9-4cc4-8ac8-c2f8e58ffe02`, user
+`dd500aea-af4b-4edd-975b-bd9dbb3f1f73`, project
+`dad25ef9-b1e4-4642-9159-e233b2379bb0`, team
+`9c13ab22-be94-4616-927a-257359fab983`, space
+`5a594352-d7c0-4dd4-9b49-921fdb93a9fc`. No failed record was cancelled, deleted,
+or manually repaired. Before editing the mapper, both runners exited and a
+scoped process/recursive-ancestry check found zero owned verification children;
+the sole compiler slot was explicitly released. The database and owned SSH
+tunnel remain preserved. No browser, native, UOA or unrelated suite ran.
