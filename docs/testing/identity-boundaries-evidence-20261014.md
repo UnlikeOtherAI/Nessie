@@ -390,3 +390,36 @@ ALL-CHILD slot release; no server was started. No failed data/schema was reset
 or deleted; the database/tunnel and unrelated processes remain. Realtime/push
 copied caller/channel presentation, shared/background membership authority and
 stored-copy retirement remain open. This pass does not close N03.
+
+## N-11 selected-team credential targets — authored checkpoint
+
+The directly relevant `mcp-credential-routes`, `mcp-credential-audit` and managed
+instance fixtures do not prove selected-team org-shared credential principal
+containment: their actors have no selected team. The earlier foreign-user
+pre-vault rejection and no-team instance tests are not acceptance evidence for
+sibling user/team/project/channel/agent targets in a selected team.
+
+`api/test/mcp-credential-selected-team-postgres.test.ts` now authors one focused
+registered GET/PUT/DELETE PostgreSQL fixture for the existing integrated
+`credentialPrincipalAccess` guard. The local org owner belongs to both fixture
+teams/projects/channels but selects team A. A real org-shared instance has
+overrides for own-user, same-team user/team/project/channel/agent and own-org
+configuration, plus matching sibling-team targets. List must return only the
+authorized set without vault refs; every sibling PUT/DELETE must be 404 before
+vault writes or any override/audit changes. Authorized PUT/DELETE and retained
+sibling rows are checked against the real database. All principal/access
+predicates use PostgreSQL, not a fake that returns selected IDs regardless of
+the actual `where`. Only the secret vault and rate-limit counter backend are
+fakes; no provider or UOA operation is called or claimed.
+
+All fixture IDs are allocated before setup. A failed run logs and preserves its
+records; only fully successful execution cleans up its own catalogue, agents,
+organization and people, and every path disconnects. No existing failed data or
+schema is removed/reset. The exact gate is `pnpm exec turbo run
+test:mcp-credential-targets --filter=@nessie/api --concurrency=1`, with normal
+`^build`, exported exclusive migrated `DATABASE_URL`, `TZ=UTC` and CI test ring;
+test caching is disabled. This checkpoint is **unexecuted** pending parent
+review/allocation: no compiler/test/server/browser job has started and no
+PostgreSQL result is claimed. There is no production change or new authority;
+production should change only for a concrete failure this scoped proof reveals.
+This does not close N-11 or the wider identity/UOA retirement.

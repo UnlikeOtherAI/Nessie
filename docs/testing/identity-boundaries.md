@@ -75,6 +75,21 @@ and live UOA roster. Bound tenants never fall back to a stale local roster.
 MCP credential override principals are limited to live selected-team people,
 agents, channels and projects, checked before any secret-store write.
 
+The focused N-11 principal-target gate is `pnpm exec turbo run
+test:mcp-credential-targets --filter=@nessie/api --concurrency=1`, with an
+exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted CI test encryption
+ring exported. It selects only the registered credential-route PostgreSQL
+fixture, using normal `^build` prerequisites and no cached test result. An
+organization owner belonging to both teams stands in one selected team and
+manages an org-shared API-key instance: list/PUT/DELETE must retain own-user,
+same-team user/team/project/channel/agent and own-org configuration, while
+sibling targets are refused before vault/override/delete/audit effects. All
+resource predicates run against PostgreSQL; the secret vault and rate-limit
+counter backend alone are fakes. The fixture cleans up only on success, logs
+all preallocated IDs on failure and always disconnects. No UOA/runtime or
+production typecheck proof is implied by authoring this test; its execution
+status is recorded in the evidence ledger.
+
 The wider identity migration is incomplete: existing UOA profile mirrors,
 membership projections, hierarchy labels and background consumers still need
 API-backed adapters and a data migration. The boundary fixes do not make those
