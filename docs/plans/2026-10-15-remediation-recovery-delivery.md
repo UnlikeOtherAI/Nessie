@@ -76,8 +76,9 @@ normal `^build`, the 5 GiB compiler bound and uncached database tests. API follo
 the worker gate on the same database. The API gate selects workflow admission,
 selected-team/reference/continuation controls, fresh/already-repaired migration
 orders, requester revocation, real backlog recovery ticks, approval delivery,
-expiry and maintenance shutdown. Worker covers overlap, step completion and
-authoring; team-admin covers trigger creation and type availability. It does
+expiry and maintenance shutdown. Worker covers overlap, step completion,
+completion-follow-up replay and authoring; team-admin covers trigger creation
+and type availability. It does
 not load the deferred document-creation or reorder tests.
 
 Historical proof is contextual only: the old
@@ -137,6 +138,111 @@ Raw logs are outside the disposable worktree under
 
 Required CI and parent acceptance remain pending. No broader/default suite,
 browser/native/UOA test or production deployment was run in this allocation.
+
+## CI completion-consumer fixture correction
+
+PR #1335 CI run `38726106675`, job `116392445061` (worker database shard 1/2),
+failed test 327, `completion commit survives a follow-up fault and replays
+without duplication`. The assertion expected the injected post-answer publish
+fault but parent-workflow continuation first refused missing durable starter
+authority. This was a real TAP failure, distinct from expected PostgreSQL errors
+elsewhere in that log.
+
+The completion fixture directly inserted a human workflow run with neither
+captured execution authority nor a server-authored start job; its installation
+also had no selected team. The fixture now assigns its real selected team and
+starts through `startWorkflowRunForActor` with the existing seeded owner's actor
+context. It then represents the consumed start job and running workflow before
+exercising completion. The follow-up must use that original captured authority.
+All injected faults and existing completion/replay assertions remain; an added
+assertion checks the continuation's original authority. Production authority
+checks and historical recovery behavior are unchanged.
+
+Teardown is registered before the first database write. Organisation, user,
+child-run and message IDs are preallocated for diagnostics; the canonical start
+adds its generated workflow-run ID when available. Setup or assertion failure
+prints those known IDs and retains fixture rows. Only a flag set after every
+assertion allows transactional scoped deletion. Realtime, pool and Prisma
+closure always start and settle in `finally`, including partial setup and
+cleanup failure. The running/consumed state setup belongs only to this freshly
+started fixture; it does not repair any retained product item.
+
+The full bounded worker gate now includes this affected consumer so future
+workflow admission changes cannot omit it. The minimal proposed verification,
+pending parent resource allocation, is only:
+
+```sh
+pnpm exec turbo run test:workflow-completion-recovery --filter=@nessie/worker --concurrency=1
+```
+
+It runs this one actual database case through normal `^build`, with uncached
+results and the same exclusive database/TZ/encryption-ring environment. No test,
+compiler or database process was started while preparing this correction; the
+previous 95-test pass applies only to the frozen source recorded above.
+
+Original CI bytes are retained outside the disposable worktree at
+`C:/Users/ondre/.codex/audit-evidence/workflow-20261014/ci-38726106675-worker-db1-116392445061-raw.log`
+(621,261 bytes), SHA-256
+`dc019246bee9418388494659352e04c59a331ec57cdd4d8a9e3b40c78c3fbba4`.
+The sibling `-plain.log` strips terminal control characters for inspection;
+the raw file is the original evidence. Required CI recovery remains pending.
+
+## CI authoring-consumer fixture corrections
+
+The same CI run had two additional actual failures:
+
+- Job `116392445128`, API shard 1/3, test 1165: `a branch survives create,
+  update, install and the run snapshot` returned null from normal run creation.
+  Its actor named only an organisation, so its installation had no selected
+  team. The fixture now creates a real owner and selected team before its
+  unchanged create/update/install/start roundtrip.
+- Job `116392445653`, API shard 2/3, test 1228: `W0 write gate: plaintext in a
+  reference binding is rejected` reported a missing rejection at the update
+  assertion. Its installation was likewise unbound; selected-team lookup
+  returned null before secret validation. The shared secrets fixture now
+  creates a real owner and selected team, so the normal update reaches the
+  existing secret write gate. Plaintext/config rejection and redaction
+  assertions remain intact.
+
+These are fresh fixture corrections; production authorization, installation
+selection and secret validation are unchanged. Both affected fixture lifecycles
+register teardown before database writes, preallocate/report known IDs, retain
+rows after setup/assertion failure, delete only after all assertions succeed,
+and always disconnect Prisma. Successful deletion is transactional and scoped
+to the fixture's own organisation/user and recorded execution jobs.
+
+The old graph-validation file exceeded 500 lines. Generic graph validation,
+classifier validation and the mutation roundtrip now have separate cohesive
+test files, sharing the original graph builders and validation issue collector
+in `api/test/support/workflow-graph-fixture.ts`. Static TypeScript AST comparison
+preserved all 56 assertion calls and all 32 named cases/subcases across the
+original graph and secrets tests; every resulting file is below 500 lines.
+The moved classifier/generic validation logic is otherwise unchanged.
+
+The bounded API delivery gate now includes the affected consumer files. The
+minimal proposed additional gate, pending allocation, is:
+
+```sh
+pnpm exec turbo run test:workflow-authoring-recovery --filter=@nessie/api --concurrency=1
+```
+
+It selects the one branch roundtrip and all three secrets cases because those
+three share the corrected fixture. It keeps normal `^build`, uncached results
+and the exclusive database/TZ/encryption-ring environment. Together with the
+one-case worker completion gate above, this verifies five affected cases
+without repeating the previous 95 tests. Neither gate has run for these
+corrections; no runtime, compiler or database process was started during repair.
+
+Original raw logs remain under the external evidence directory recorded above:
+
+| Log | Bytes | SHA-256 |
+| --- | --- | --- |
+| `ci-38726106675-api-116392445128-raw.log` | 877,911 | `6dcc44eed6fd2a4bb6d05ee4539972b0201cb3c1023c4778532ea7c031d0cbed` |
+| `ci-38726106675-api-116392445653-raw.log` | 931,115 | `847c1e0e25f2484a52f1920432a7729bdd3e6e9177769d177950b5b3c2861da1` |
+
+Sibling `-plain.log` files strip terminal control characters. Required aggregate
+CI Test recovery and parent acceptance remain pending; no other CI leg was
+cancelled or rerun during this repair.
 
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
