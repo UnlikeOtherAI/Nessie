@@ -1007,4 +1007,4 @@ resource blocks follow [personal-assistant tools](docs/standards/personal-assist
 
 Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
-Provider callback bytes, bounded ZIP previews, exact Ledger acknowledgements, transactional connection grants and their focused `test:audit-boundaries` and `test:audit-boundary-recovery` gates follow [integration boundary verification](docs/testing/audit-boundaries.md).
+Provider callback bytes, bounded ZIP previews, exact Ledger acknowledgements, transactional connection grants and their focused `test:audit-boundaries`, `test:audit-boundary-recovery` and `test:app-recovery-sweep` gates follow [integration boundary verification](docs/testing/audit-boundaries.md).
