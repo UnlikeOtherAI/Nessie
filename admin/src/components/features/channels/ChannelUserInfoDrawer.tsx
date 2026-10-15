@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useOpenDm } from '../../../facades/channels/hooks'
 import { useThreadMessages, useThreadStream } from '../../../facades/threads/hooks'
-import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
+import type { AgentRecord, ChannelRecord, ThreadMessageRecord, UserRecord } from '../../../lib/api-client'
 import type { AvatarSources } from '../../shared/UserAvatar'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
@@ -17,7 +17,7 @@ import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelComposer } from './ChannelComposer'
 import { ChannelMessageFeed } from './ChannelMessageFeed'
 import { buildFeedItems } from './channel-feed'
-import { messageUserDetails, type MessageUserIdentity } from './channel-participants'
+import { currentMessageUserIdentity, messageUserDetails, type MessageUserIdentity } from './channel-participants'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { channelComposerDraftKey } from './composer-draft'
 import { useChannelComposer } from './useChannelComposer'
@@ -27,6 +27,7 @@ import { useResearchComposerButton } from '../deep-water/useResearchComposerButt
 
 type ChannelUserInfoDrawerProps = {
   agents: AgentRecord[]
+  authorMessages?: readonly ThreadMessageRecord[]
   meAvatar: AvatarSources
   meDisplayName: string
   meUserId: string
@@ -49,6 +50,7 @@ const toAvatarSources = (
 
 export const ChannelUserInfoDrawer = ({
   agents,
+  authorMessages,
   meAvatar,
   meDisplayName,
   meUserId,
@@ -67,8 +69,8 @@ export const ChannelUserInfoDrawer = ({
       return null
     }
 
-    return messageUserDetails(target, users)
-  }, [target, users])
+    return messageUserDetails(currentMessageUserIdentity(target, authorMessages ?? []), users)
+  }, [authorMessages, target, users])
 
   useEffect(() => {
     if (!target) {

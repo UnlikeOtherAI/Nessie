@@ -29,6 +29,20 @@ export const messageUserIdentity = (
   return { ...(message.userId === meUserId ? meAvatar : {}), displayName: fallbackName, id: message.userId }
 }
 
+/** A selected drawer stays on the same person while admitted author presentation refreshes. */
+export const currentMessageUserIdentity = (
+  target: MessageUserIdentity,
+  messages: readonly ThreadMessageRecord[],
+): MessageUserIdentity => {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    const message = messages[index]
+    if (message?.role === 'user' && message.userId === target.id && message.author?.id === target.id) {
+      return { ...message.author, id: target.id }
+    }
+  }
+  return target
+}
+
 /** Canonical historical identities cannot be replaced by an older directory projection. */
 export const messageUserDetails = (target: MessageUserIdentity, users: UserRecord[]) => {
   const fullUser = users.find((entry) => entry.id === target.id)
