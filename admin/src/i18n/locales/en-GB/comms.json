@@ -265,6 +265,7 @@
     "verifyRecord": "Confirm matching record",
     "verifyFailed": "Could not verify that record. Check the link and try again.",
     "setUp": "Set up customer records",
+    "checkSettings": "Check CRM settings",
     "outcomeUnknown": "This may have been created. Review the CRM record before trying again.",
     "reason": {
       "crm_not_configured": "Connect a CRM for this team before adding this detail.",
@@ -274,6 +275,7 @@
       "unsupported": "This detail cannot be added to the current CRM record.",
       "confirmation_pending": "Another person is confirming this addition. This card will update when they finish.",
       "crm_changed": "This team's CRM changed. Recheck the message before creating a record.",
+      "identity_lookup_unavailable": "We couldn't check this CC address against the CRM. Check the email mapping or connection, then recheck.",
       "outcome_unknown": "This may have been created. Review the CRM record before trying again."
     },
     "noAccess": "You cannot change customer records for this conversation.",
