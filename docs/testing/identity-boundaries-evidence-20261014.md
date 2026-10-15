@@ -352,3 +352,41 @@ compiler/test command lines and observed wrapper/descendant PIDs before explicit
 ALL-CHILD slot release; no server was started. No database fixture was created,
 deleted or reset. The database/tunnel remain. Broader N03 identity-authority,
 background, moderation-purpose and migration dependencies remain open.
+
+## Shared call-start result minimization verification — 2026-10-15
+
+Frozen source `651d47d43cb04a783f405f09e7d77b91174475ec`, tree
+`c582adfb7247c35cce05c20892b215fd56033d39`, exactly matches reviewed parent
+`8c4eed5af`. The allocated serial Maxis Windows run used normal Turbo prerequisite
+chains, concurrency one, maximum 5 GiB Node heaps, exported `DATABASE_URL`,
+`TZ=UTC` and the hosted CI test ring. The existing exclusive 606-migration
+identity database and SSH port 55456 were retained; the new test uses a scoped
+Prisma fake and creates no database fixture.
+
+| Check | Result | Turbo tasks | Cached | Time |
+| --- | --- | --- | --- | --- |
+| `test:call-start-facts --filter=@nessie/team-admin --concurrency=1` | 1/1 test, zero skips/failures/cancellations | 17/17 | 16 | 10.424s |
+| `typecheck --filter=@nessie/api --concurrency=1` | Pass; shared package, worker and API compiler tasks executed | 36/36 | 31 | 1m35.398s |
+
+The actual start/provider/transaction/queue producer ran over a scoped fake.
+It refused a starter or nested invitee/participant profile relation, retained
+scalar invitation order and call/provider/time/room/revision facts, rechecked
+organization/channel membership inside the transaction and enqueued the same
+timeout and per-invite ring facts. Case duration was 1.8814 ms; test runtime
+was 8,935.8553 ms. This is not PostgreSQL, live provider or UOA evidence.
+Production typecheck includes no test-file static typing. No earlier call suite,
+broad test, UI/browser/native suite or UOA action was repeated.
+
+Durable raw logs under `C:/Users/ondre/.codex/audit-evidence/identity-20261014/`:
+
+- `call-start-facts-651d47d43.log`, SHA256
+  `90D5A00F649748C6D342FCA30FE20E7298881B9D3D53C416F228F603269CA665`.
+- `call-start-facts-typecheck-651d47d43.log`, SHA256
+  `9841111DEFB02061A0F4EF5878A26F9C1144012A7704813A2707F0FC91443E16`.
+
+Both sessions exited zero. Owned node/pnpm/Turbo/compiler/test command lines and
+observed wrapper ancestry were absent from the process inventory before explicit
+ALL-CHILD slot release; no server was started. No failed data/schema was reset
+or deleted; the database/tunnel and unrelated processes remain. Realtime/push
+copied caller/channel presentation, shared/background membership authority and
+stored-copy retirement remain open. This pass does not close N03.

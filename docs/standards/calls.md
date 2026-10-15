@@ -34,8 +34,12 @@ through normal Turbo `^build`, with exported `DATABASE_URL`, `TZ=UTC` and the
 hosted test ring. It exercises the actual start producer with a scoped Prisma
 fake, rejects profile relation selection and retains scalar invite order,
 membership rechecks and timeout/ring job payloads. It is not PostgreSQL or live
-provider proof. This new gate and affected production typecheck are unexecuted
-pending resource allocation; prior call suites are not a required repeat.
+provider proof. On frozen `651d47d43` (exact reviewed parent `8c4eed5af` tree),
+the focused case passed 1/1 with zero skips and API-filtered production typecheck
+passed 36/36 tasks, covering the shared/REST/worker dependency chain. Tests are
+outside that production typecheck. Exact logs and scope are in
+[the identity ledger](../testing/identity-boundaries-evidence-20261014.md#shared-call-start-result-minimization-verification--2026-10-15);
+prior call suites were not repeated.
 
 The existing Admin incoming/caller dialogs, banner and call hooks must read
 the admitted DTO before presenting copied incoming-event person/DM-caption

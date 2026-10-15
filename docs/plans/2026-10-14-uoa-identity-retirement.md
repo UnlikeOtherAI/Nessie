@@ -575,8 +575,15 @@ database fixture and makes no network/provider/UOA call. Run only
 --concurrency=1` with normal `^build`, exported `DATABASE_URL`, `TZ=UTC` and CI
 ring. Relevant production-source typecheck must cover the shared package and
 its REST/worker consumers; API-filtered Turbo typecheck includes that dependency
-closure. Both checks are **unexecuted**, pending allocation. No prior call gate
-was repeated, and no compiler/browser/server job was started for this checkpoint.
+closure. Subsequent allocated checks passed on frozen `651d47d43` (exact reviewed
+parent `8c4eed5af` tree): 1/1 focused case with zero skips, Turbo 17/17 tasks,
+16 cached, 10.424s; API production typecheck 36/36 tasks, 31 cached, 1m35.398s.
+The shared package, worker and API compiler tasks actually executed. Test files
+are outside production typecheck. This is scoped-fake proof, not PostgreSQL or
+live provider/UOA verification. No prior call gate, browser or server ran; the
+compiler slot was released with an empty owned process inventory. Exact scope
+and external logs/hashes are in
+[the ledger](../testing/identity-boundaries-evidence-20261014.md#shared-call-start-result-minimization-verification--2026-10-15).
 
 This removes unused query data, not background identity authority. Realtime
 publisher and call-ring-dispatch copied caller/channel presentation, shared
