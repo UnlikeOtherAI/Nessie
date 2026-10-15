@@ -67,7 +67,7 @@ export const DmPeople = () => {
       <output aria-label="Channel labels">{channels.map((channel) => channel.label).join(' | ')}</output>
       <output aria-label="Last action">{action}</output>
       <section aria-label="Personal Assistant feed">
-        <ChannelMessageFeed readOnly agentById={agentMap} agentMap={agentMap}
+        <ChannelMessageFeed readOnly channelId={null} agentById={agentMap} agentMap={agentMap}
           feedItems={[{ kind: 'message', message }]} editingContent="" editingMessageId={null}
           isPersonalAssistantConversation={false} meAvatar={{}} meDisplayName="Current self" meUserId={SELF}
           optimisticMessages={[]} pendingMessages={[]} personalAssistantPresences={[presence, own]}
