@@ -208,6 +208,7 @@
     "share": "Partager ce texte avec le projet",
     "stop": "Arrêter le partage du texte",
     "loadError": "Le texte publié n’a pas pu être chargé.",
-    "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez."
+    "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez.",
+    "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié."
   }
 }

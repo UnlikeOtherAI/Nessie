@@ -208,6 +208,7 @@
     "share": "Share this body with project",
     "stop": "Stop sharing this body",
     "loadError": "The published body could not be reviewed.",
-    "failed": "Sharing could not be changed. Review the current version and try again."
+    "failed": "Sharing could not be changed. Review the current version and try again.",
+    "stale": "This review is no longer current. Close it and review the published body again."
   }
 }

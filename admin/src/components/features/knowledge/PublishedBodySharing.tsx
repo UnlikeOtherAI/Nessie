@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
-import { usePublishedBodyDisclosure } from '../../../facades/knowledge/body-disclosure-hooks'
-import { toFormErrors } from '../../../facades/forms/form-errors'
+import { publishedBodyReviewIsStale, usePublishedBodyDisclosure } from '../../../facades/knowledge/body-disclosure-hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
 import { DocumentBody } from './DocumentBody'
@@ -38,7 +38,8 @@ export const PublishedBodySharing = ({ page }: { page: KnowledgePageRecord }) =>
             {t('bodySharing.shared')}
           </p> : null}
           {error ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">
-            {toFormErrors(error).formError ?? t('bodySharing.failed')}
+            {publishedBodyReviewIsStale(error) ? t('bodySharing.stale')
+              : formErrorMessage(error, t('bodySharing.failed'))}
           </p> : null}
           <div className="flex flex-wrap justify-end gap-2 pt-4">
             <button className="admin-button admin-button-secondary" disabled={pending}
