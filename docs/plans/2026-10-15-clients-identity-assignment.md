@@ -69,6 +69,9 @@ stays with the model; code only checks structural facts and authorization.
 Agent writes are attributed to the agent and sponsor, not disguised as a
 human click. A scheduled run without a live authorized requester cannot use
 the human's CRM visibility.
+SMS manager authority and email manager/monitor authority are prepared before
+the assignment transaction and rechecked with current channel roles and grants
+under its locks. Social channels use the current manager grant and membership.
 
 ## Pairing and correction
 
