@@ -52,7 +52,8 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
   const link = summary?.recordLink ?? null
   const canAct = contact?.canAct ?? false
   const blocking = contact ? standingEndpoint([contact], manages) : null
-  const standing = canAct ? undefined : blocking ? t('contact.standing', { endpoint: blocking }) : t('contact.standingAny')
+  const standing = canAct ? undefined
+    : blocking ? t('contact.linkStanding', { endpoint: blocking }) : t('contact.linkStandingAny')
   // When they last wrote is all a network tells us; a customer never gets a presence mark.
   const lastActive = conversation.data ? customerLastActiveAt(conversation.data) : null
   const lastActiveLine = lastActive ? (

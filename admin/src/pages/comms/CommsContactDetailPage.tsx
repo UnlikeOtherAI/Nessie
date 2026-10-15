@@ -76,6 +76,8 @@ export const CommsContactDetailPage = () => {
   const blocking = contact ? standingEndpoint([contact], manages) : null
   const standing = !contact || contact.canAct ? undefined
     : blocking ? t('contact.standing', { endpoint: blocking }) : t('contact.standingAny')
+  const linkStanding = !contact || contact.canAct ? undefined
+    : blocking ? t('contact.linkStanding', { endpoint: blocking }) : t('contact.linkStandingAny')
   const teamName = teams.length > 1 ? teams.find((team) => team.id === contact?.teamId)?.name : undefined
   const channels = contact ? contactEndpointCount(contact.channels) : 0
   // A phone's header row is the name's; the face stays on wider layouts.
@@ -137,6 +139,7 @@ export const CommsContactDetailPage = () => {
                       identity={identity}
                       teamId={contact.teamId}
                       key={identity.id}
+                      linkStanding={linkStanding}
                       onAssign={() => open({ assign: identity.id })}
                       onMoveOut={setMoving}
                       only={contact.identities.length === 1}

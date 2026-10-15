@@ -322,7 +322,9 @@
     },
     "mergedFrom": "Opened from a contact that was merged into this one",
     "standing": "Only a manager of {{endpoint}} can merge contacts",
-    "standingAny": "Only a manager of this contact's channels can merge contacts"
+    "standingAny": "Only a manager of this contact's channels can merge contacts",
+    "linkStanding": "Only a manager of {{endpoint}} can link addresses",
+    "linkStandingAny": "Only a manager of this contact's channels can link addresses"
   },
   "create": {
     "title": "Add contact",

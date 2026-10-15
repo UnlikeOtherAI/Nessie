@@ -17,7 +17,9 @@ to and the business the message named — beside **Someone else…**, which open
 the shared record picker; pressing a chip adds with that target at once. A
 row that cannot be acted on shows one muted sentence in place of Add, with
 Recheck where rechecking is the remedy. An added row collapses to "… · added";
-a cancelled one leaves the block. A Cc
+a cancelled one leaves the block. Once every proposal of a message is added or
+cancelled the block folds to one muted line — "6 details added" or "3 added ·
+1 not added" — with **Show** to unfold it. A Cc
 identity known only to communications still receives a CRM proposal; a local
 assignment alone cannot suppress one without a live exact-email check. Cc alone
 never implies employment at the sender's company. The Cc proposal remains
