@@ -142,7 +142,9 @@ role/title, optional start/end dates and preference. Concurrent and repeated
 affiliations are allowed. End affiliation sets an end date, preserving its
 record and links. People lists open the position for correction and offer Add
 affiliation; they do not offer generic Link or Unlink controls for its required
-person, business or location relationships. Unlink cannot clear a required
+person, business or location relationships. The affiliation form shows its
+start and end dates alongside role and title, so recording a past position does
+not require opening More fields. Unlink cannot clear a required
 person or the last business/location. Date ordering is validated.
 
 The CRM person's Affiliations tab reads every mapped person-affiliation relation
