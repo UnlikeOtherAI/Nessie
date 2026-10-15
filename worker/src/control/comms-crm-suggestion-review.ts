@@ -187,21 +187,23 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
     const address = String(candidate.values.email)
     return address !== message.stream!.customerAddress.toLowerCase()
   })
-  for (const candidate of cc) {
-    if (knownValue(known, candidate)) continue
-    // A local channel assignment is not proof that the selected CRM still
-    // contains the address. The signed-in reader checks the live CRM by email.
-    const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
-      organizationId, teamId, conversationId: message.conversationId,
-      messageId: message.id,
-      candidateKey: candidateKey(candidate, authority), ...pin(authority),
-      kind: candidate.kind, displayName: candidate.displayName, companyName: null,
-      businessRecordId: null,
-      sourceKind: 'cc', sourceText: candidate.sourceText,
-      values: candidate.values as Prisma.InputJsonValue,
-    }], skipDuplicates: true })
-    changed ||= created.count > 0
+  const persistCc = async (store: Pick<PrismaClient, 'commsCrmMessageSuggestion'>) => {
+    for (const candidate of cc) {
+      if (knownValue(known, candidate)) continue
+      // Only a live CRM email lookup can establish that this CC is known.
+      const created = await store.commsCrmMessageSuggestion.createMany({ data: [{
+        organizationId, teamId, conversationId: message.conversationId,
+        messageId: message.id,
+        candidateKey: candidateKey(candidate, authority), ...pin(authority),
+        kind: candidate.kind, displayName: candidate.displayName, companyName: null,
+        businessRecordId: null,
+        sourceKind: 'cc', sourceText: candidate.sourceText,
+        values: candidate.values as Prisma.InputJsonValue,
+      }], skipDuplicates: true })
+      changed ||= created.count > 0
+    }
   }
+  if (!payload.contextProvided) await persistCc(deps.prisma)
   if (payload.contextProvided && (!payload.reviewGeneration
     || message.crmReview?.reviewGeneration !== payload.reviewGeneration)) {
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
@@ -259,10 +261,12 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
       await tx.commsCrmMessageReview.createMany({ data: [{ messageId: message.id,
         status: 'pending' }], skipDuplicates: true })
       const claimed = await tx.commsCrmMessageReview.updateMany({ where: {
-        messageId: message.id, reviewGeneration: null, status: { not: 'done' },
+        messageId: message.id, reviewGeneration: null,
+        ...(!payload.force ? { status: { not: 'done' } } : {}),
       }, data: { status: 'done', reviewedAt: new Date(), lastError: null } })
       if (claimed.count !== 1) return false
     }
+    if (payload.contextProvided) await persistCc(tx)
     for (const candidate of candidates) {
       if (!message.body.includes(candidate.sourceText) || knownValue(knownFor(candidate), candidate)) continue
       const linkedBusiness = businessRecordId && companyName && candidate.companyName
