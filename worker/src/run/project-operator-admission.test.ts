@@ -269,7 +269,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   // Designer discovery also needs a live requester, but never opens the PA arm.
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
   for (const toolId of [...live, ...sharedOnly]) {
-    // The Personal Assistant's arm opens on the schedules it fires too: not for these.
+    // Each tool opens only on its own live-requester agent arm.
     assert.equal(allowed(toolId, { liveRequester: true }, null,
       sharedOnly.includes(toolId) ? 'shared' : 'personal_assistant'), true, toolId)
     if (sharedOnly.includes(toolId)) {
@@ -277,7 +277,8 @@ test('standing work and account discovery run only on a live person\'s turn, on 
     }
     assert.deepEqual(
       authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant', {}),
-      { allowed: false, reason: 'live_requester_required' },
+      { allowed: false, reason: sharedOnly.includes(toolId)
+        ? 'shared_agent_only' : 'live_requester_required' },
       toolId,
     )
     // An identity arm cannot turn a captured requester into a live person.
