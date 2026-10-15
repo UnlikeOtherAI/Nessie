@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { userDisplayLabel } from '../../../lib/user-display-label'
+import { QueryState } from '../../shared/QueryState'
 
 type OwnReceipt = { eligible: boolean; seen: boolean; acknowledged: boolean }
 type Person = { id: string; displayName: string | null; seenAt: string | null;
@@ -89,9 +90,9 @@ export const AnnouncementConfirmationControl = ({
       </button>
       {open ? (
         <div className="admin-card mt-2 grid gap-3 p-3" role="region" aria-label={t('overhaul.confirmationStatus')}>
-          {status.isLoading ? <p>{t('overhaul.loadingConfirmationStatus')}</p> : null}
-          {status.isError ? <p role="alert">{t('overhaul.confirmationUnavailable')}</p> : null}
-          {status.data ? (
+          <QueryState className="py-2" errorLabel={t('overhaul.confirmationUnavailable')}
+            loadingLabel={t('overhaul.loadingConfirmationStatus')} query={status}>
+          {() => status.data ? (
             <>
               {([
                 [t('overhaul.acknowledged'), status.data.acknowledged],
@@ -123,6 +124,7 @@ export const AnnouncementConfirmationControl = ({
               {remind.isError ? <p role="alert">{t('overhaul.remindersFailed')}</p> : null}
             </>
           ) : null}
+          </QueryState>
         </div>
       ) : null}
     </div> : null}

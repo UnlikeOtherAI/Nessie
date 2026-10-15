@@ -61,8 +61,10 @@ popup/origin/attempt match triggers authorized refetch; Trello's intermediate
 token additionally requires a Trello attempt and is submitted by the
 bearer-bearing opener. The popup receives a bounded result acknowledgement
 without credentials. Success, denial, replay rejection and all four doorways
-are exercised; no real provider tokens are used. The server half must be
-integrated before this new protocol can work against a real installation.
+are exercised; no real provider tokens are used. The server callback changes
+are integrated; [boundary evidence](audit-boundaries-evidence-20261015.md#limits-and-retained-artifacts)
+records the synthetic Trello exchange through the real callback. Neither
+fixture establishes live-provider or production callback behavior.
 
 Evidence defaults to `~/.nessie/testing/admin-audit-20261014`, outside the
 worktree; `ADMIN_AUDIT_EVIDENCE_DIR` can choose another durable directory.
@@ -827,92 +829,111 @@ production bundle or UOA work was run.
 
 ## Announcement confirmation people
 
-Reviewed prerequisite e73b520d5 / parent 9698b4fef makes confirmation-status
-displayName nullable while retaining each subject/local-user ID and receipt
-facts. The owning surface and doorway remain AnnouncementConfirmationControl
-inside the announcement message and its existing View confirmations button.
-No extra roster enumeration, avatar, surface or status group is added.
+Completed nullable-person source, timer correction and verification are preserved intact in [announcement history](history/admin-announcement-people-20261015.md). The separate invitation/refetch-error follow-up remains below.
 
-The single production consumer's inline Person type now accepts string|null,
-and its existing list renders userDisplayLabel for canonical null. The shared
-localized Unknown user caption replaces blank text. IDs, group sizes, receipt
-timestamps, eligible/live intersection, visibility-driven Seen, acknowledgment
-and manual reminder authority/actions stay in their existing paths. Reminder
-ACKs contain queued counts only; no copied person data enters the status query.
+### Invitation display and refetch-error admission follow-up
 
-The authored exact-one-file local-only UI gate
-test:ui:announcement-confirmation-people mounts the actual control and its
-query, opens View confirmations, refreshes named data to null for the same
-three IDs and compares unchanged DTO facts/group counts. It then checks the
-same reminder POST/body and queued/pending behavior. It is a UI test excluded
-from the ordinary unit/CI runner. The authored headless entry
-test:e2e:announcement-confirmation-people plans four named/null cases at
-1280/390, named-to-null refreshes, retained group IDs/counts, one visible Seen,
-one acknowledgment and one reminder action with unchanged message ID/body.
-Runs use unique external directories and nested browser/server/context
-cleanup; startup status 200 plus @vite/client is captured explicitly.
+The invitation home remains the existing Alerts bell and `/alerts`, sharing
+AlertRow and the existing acceptance hook. Nullable canonical team/organisation
+labels use the existing localized team noun or generic invitation caption;
+null inviter uses the existing anonymous branch. Stable invitation,
+organisation and team IDs, expiry, mark-read and acceptance navigation remain
+unchanged. The acceptance hook accepts its actual three-ID target instead of
+requiring presentation fields from the switcher's pending-invitation DTO.
+Named switcher labels retain their existing output.
 
-Source lint/whitespace checks pass; no UI-test/compiler/server/browser task has
-run for this checkpoint. Runtime allocation and combined review remain
-pending. The successful Clients proof was not repeated: its completed assignee
-section is preserved exactly in linked history to keep this active guide
-within its size limit. Clients message proof and its archived call history
-remain unchanged. No broad announcement/audit suite or UOA/Store work is added.
+The bell previously rendered retained successful query data after a later
+403/503. It now uses the same QueryState error/retry branch as `/alerts`, so
+cached invitation people and Accept are hidden until a successful read.
+Announcement status had the same distinct gap: its error sentence appeared
+beside cached groups and reminder actions. Its status body now also uses
+QueryState. Neither change deletes cached facts, rewrites metadata or changes
+authorization, cache policy, invitation membership or the separate own
+announcement Seen/acknowledgment path.
 
-### Announcement UI fixture timer correction
+Authored focused gates: `test:invitation-people` covers alert exclusion from
+durable read-cache serialization/hydration, current canonical-null retention
+and rejection of a late prior-recipient API response. Local-only
+`test:ui:invitation-people` covers the actual row's named/null captions and
+metadata/Accept preservation. `test:e2e:invitation-people` uses the real bell,
+query and acceptance navigation at 1280/390, with named/null and targeted
+403/503→Retry recovery cases. Session switching is recorded by the fixture;
+it does not contact a real IdP. Acceptance bodies and destination IDs, one
+mark-read and absence of unintended writes are asserted.
 
-The first allocated UI gate froze clean ed0f5a072e9943eeb42a563bb1f18fc8ac1dc8e4,
-tree 8f65d49bf896a41eb4b2cdf87975724c757990ea identical to parent db09adc4d.
-Its one actual-consumer test printed an assertion pass (1038.254 ms), but the
-runner did not exit, so this is not a completed green gate. The original log
-is retained externally as announcement-confirmation-people/gate-ed0f5a072-ui.log.
-Admin typecheck and the browser journey did not start.
+The existing local-only `test:ui:announcement-confirmation-people` has a
+separate refusal case checking cached raw facts, hidden groups/reminders and
+Retry recovery. Run the existing headless command with
+`ANNOUNCEMENT_REFUSAL_ONLY=1` for only the two targeted 1280/390 refusal cases;
+each also checks own acknowledgment remains available and subsequent actions
+keep the same message ID and bodies. Do not repeat the completed four-case
+named/null matrix in linked history for this follow-up. Its prior evidence remains valid;
+the newly identified refetch-error gap is open pending these focused checks.
 
-Source inspection of the installed TanStack implementation identified the
-fixture's browser mutation GC timers: mutation observer removal schedules the
-default five-minute timeout, while MutationCache.clear clears its sets without
-destroying those timers. The fixture had set query gcTime to Infinity only.
-It now also sets mutation gcTime to Infinity, preserving normal unmount/cache
-cleanup without a blanket process force-exit or product change.
+Changed-source ESLint and whitespace checks pass. No invitation unit/UI gate,
+new announcement refusal gate, typecheck or browser run has executed at this
+source checkpoint. Combined source review and explicit runtime allocation
+must precede those checks. All UI gates remain local-only; no broad suites,
+native builds, background UOA work or production actions are included.
 
-Before repair, the exact owned PNPM wrapper/task and descendant worktree
-ancestry were verified and saved as gate-ed0f5a072-owned-hang.json. Only that
-ephemeral test tree was stopped; the interrupted runner exited 1. Follow-up
-inventory found zero recorded-tree survivors, zero owned worktree children
-and zero listeners on 5584/5585. The slot was explicitly released before the
-test-only correction. Unrelated processes and the held UOA reservation were
-untouched. No runtime retry occurred at this correction checkpoint; source
-lint/whitespace checks pass and fresh review/allocation precede a rerun.
+### Invitation navigation fixture correction
 
-### Completed announcement consumer verification
+On frozen e43cbb15c (tree abfb76e61c000f2f7b68313b932ab3ddf8035e0d),
+invitation unit 2/2, invitation UI 5/5, announcement UI 2/2 and Admin
+typecheck 11/11 passed, zero skips. Turbo times were 3.77/2.68/4.497/34.961s;
+cached task counts were 8/9/9/9 respectively. All exited zero on Maxis with
+the allocated concurrency/heap/env discipline. The first 1280 named browser
+case reached null refresh, mark-read, acceptance and `/channels`, then failed
+the unexpected-request assertion: the fixture omitted GET `/api/hosts/address`.
+All three screenshots in invitation-people/run-uglntZ were inspected; its
+health.json records 200 and @vite/client. Logs use gate-e43cbb15c prefixes.
+The failed run remains evidence, not a completed browser gate. Announcement
+headless did not start. Fresh scoped descendants/listeners were all zero and
+the slot was explicitly released before repair (gate-e43cbb15c-release.json).
+The fixture now returns the actual `{ url: null }` no-team-address contract
+and asserts that navigation reads the accepted team ID exactly once. This
+removes reliance on the production helper swallowing the prior fixture 404;
+it changes no product code. Review/fresh allocation precede a browser retry.
 
-The corrected allocation froze clean e42b1330de5b1a6a09333c410de947314bd03013,
-tree acbd8f3cdf07a90d04d38033cf784aee4f2b1f35 identical to parent d7f9fa662.
-The one-case local-only actual-consumer UI gate passed with zero skips and
-exited normally: all 10 Turbo tasks successful, 9 cached, 4.249 seconds,
-exit zero. The mutation timer correction fixed fixture cleanup without a
-forced process exit. Serial Admin typecheck passed all 11 tasks, 10 cached,
-35.346 seconds, exit zero; Admin actually ran. Both used Maxis, normal Turbo
-dependencies, concurrency 1, a 5 GiB heap, TZ=UTC and an exported frontend
-dummy DATABASE_URL. Source stayed frozen through every check.
+### Completed invitation and refetch-error browser verification
 
-All four authored named/null headless cases passed at 1280/390, exit zero.
-All ten screenshots in external announcement-confirmation-people/run-fekTUk
-were inspected: status, named-to-null refresh and reminded/acknowledged states.
-The existing View confirmations doorway rendered three honest groups with
-the same stable subject IDs and counts. Null names used Unknown user while
-reminder markers remained. Each case issued one visibility-driven Seen, one
-acknowledgment and one manual reminder POST to the same message ID with the
-same empty bodies. Queued feedback, pending-reminder button removal and the
-disabled acknowledged control remained intact. The run's health.json records
-HTTP 200 and @vite/client startup verification. Controlled API fixtures are
-not PostgreSQL or live UOA/eligibility proof.
+The browser-only allocation froze clean d0993d5b2f7754583ce99ec448f227fa419c3f9d,
+tree 8e24f99e545f3ef885bfda7c7c7700d622962abf, identical to reviewed parent
+4585219f2. All six invitation cases passed (named/null/refusal at 1280/390),
+exit zero, with all 18 screenshots inspected in invitation-people/run-7W5miZ.
+Each preserved alert 85000000-0000-4000-8000-000000000001, one mark-read body
+containing that ID, and acceptance of invite-cross-org with exactly
+organizationId inviting-org and teamId inviting-team. The recorded session
+target matched; navigation read inviting-team's address exactly once and
+landed on `/channels`. Named-to-null refresh removed copied labels without
+removing Accept. Refusal cases exercised both 403 and 503: cached people and
+Accept disappeared, Retry stayed reachable, no writes occurred while refused,
+and successful Retry restored the row before null refresh and acceptance.
 
-Logs use the gate-e42b1330d prefix under that external evidence root. The
-original interrupted ed0 timer-hang log and owned-tree diagnostic remain
-preserved. No old Clients/call suite, broad announcement/audit suite, native
-task or UOA work was repeated. After normal runner/browser/Vite exit, the
-scoped command-line, gate-window and ancestry audit reported zero owned
-children, zero scoped-shell descendants and zero listeners on 5584/5585.
-The compiler/browser slot was explicitly released before this evidence-only
-commit; unrelated processes and the held UOA reservation were untouched.
+Only the two announcement refusal cases ran (1280/390), exit zero, using
+ANNOUNCEMENT_REFUSAL_ONLY=1. All 14 screenshots were inspected in
+announcement-confirmation-people/run-5QBCSS. Both 403 and 503 hid cached groups,
+people and reminders while own acknowledgment stayed enabled. Retry restored
+the admitted status. Subsequent null refresh preserved subject-a/b/c and the
+three group counts of one. Each case issued one visible Seen, one reminder
+and one acknowledgment to message 84000000-0000-4000-8000-000000000001, all
+with unchanged empty bodies; queued/pending and disabled acknowledgment states
+remained correct. Both journeys reported no unexpected requests or page errors.
+
+Both runs captured HTTP 200 and @vite/client in health.json; results.json
+retains target IDs/actions. Logs use gate-d0993d5b2 prefixes. Runs were serial,
+headless on Maxis, fixed 5584/5585, max 5 GiB, TZ=UTC and exported frontend
+dummy DATABASE_URL. Controlled API responses and recorded session switching
+are not live UOA, PostgreSQL or backend authorization proof. Passing 2+5+2
+unit/UI gates and typecheck were not repeated for the browser-fixture-only
+correction. The original run-uglntZ failure and completed four-case announcement
+nullable evidence remain intact; no earlier Clients/calls/native suite ran.
+
+After normal browser/Vite exit, a fresh scoped command-line/recursive-ancestry
+and gate-window inventory found zero owned loaded children, zero gate-window
+candidates and zero listeners on 5584/5585 (gate-d0993d5b2-release.json).
+The sole slot was explicitly released before this evidence/history-only edit;
+unrelated processes and the blocked UOA reservation were untouched. The older
+Announcement confirmation people section, including timer correction and
+completed nullable verification, moved intact to linked history with its
+original owning anchor retained here. The refetch-error gap is now verified.

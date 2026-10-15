@@ -56,6 +56,7 @@ const describeAlert = (
   }
   if (alert.kind === 'team_invitation') {
     if (!alert.metadata) return translate('alertRow.teamInvitation')
+    if (alert.metadata.teamName === null && !alert.metadata.orgName) return translate('alertRow.teamInvitation')
     // The organisation is part of the name, not decoration: this row is often
     // the only place a cross-organisation invitation is offered, and "General"
     // on its own does not say which organisation invited you.

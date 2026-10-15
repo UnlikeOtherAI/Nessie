@@ -337,7 +337,7 @@ deployment/provisioning or invitation acceptance.
 API typecheck covers production `src` only, not static typing of test files.
 No earlier Clients/announcement suite, ordinary broad suite, UI/native suite,
 writer/reconciliation operation or UOA action was repeated. Admin's existing
-shared invitation row/label nullable rendering remains separately verified;
+shared invitation row/label nullable rendering requires separate verification;
 the writer's copied payload fields and eventual storage retirement remain open.
 
 Durable raw logs under `C:/Users/ondre/.codex/audit-evidence/identity-20261014/`:
