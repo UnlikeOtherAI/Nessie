@@ -184,6 +184,20 @@ keep screenshots outside the checkout. Each run creates a unique subdirectory
 and reports its path; existing evidence in the parent is preserved. UI changes
 still receive targeted headless visual verification.
 
+- **UI tests must never run in CI.** This includes React component-rendering
+  tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
+  and native UI automation. Keep them out of GitHub Actions and any scripts
+  CI invokes. The admin's ordinary `test` command must remain unit-only;
+  run relevant UI suites locally and headless when verifying UI changes.
+  See [the testing standard](#browser-usability-evaluations).
+- Every UI change must be visually verified using Playwright before considering the work complete.
+- Admin form races, Markdown image provenance, document-window actions and browser cache boundaries use `test:audit-admin` through Turbo and local headless `test:e2e:audit-admin`; team-only picker and account-switch doorways use `test:e2e:audit-teams`; see [admin remediation verification](../testing/admin-audit-remediation.md).
+- Instance announcement dismissal and desktop title-bar hit targets follow [announcements](../announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
+- Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](../testing/platform-skills-ui.md).
+- Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
+- Always run Playwright headless unless the user explicitly requests otherwise.
+- This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
+
 **A suite's servers are never `detached` on Windows.** There `detached` means
 no console at all, so every console program the server starts without
 `windowsHide` gets a new, visible one: Vite's `net use` probe at startup opened
