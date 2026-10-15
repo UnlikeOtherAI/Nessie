@@ -43,7 +43,7 @@ registered GET), three announcement producer/parser cases with scoped Prisma
 fakes, one real-Postgres registered GET/PUT/DELETE credential regression, and
 the existing actual PostgreSQL app-connection recovery consumer case plus its
 typed-401 classification test.
-The latter selects team A while its owner belongs to A and B, checks all seven
+The credential-principal case selects team A while its owner belongs to A and B, checks all seven
 allowed and five sibling principal targets, retained rows, secret-reference
 nondisclosure, exact audit writes and zero vault writes on denied mutations.
 The MCP gate covers selected-team role/reach, credential selection, app
