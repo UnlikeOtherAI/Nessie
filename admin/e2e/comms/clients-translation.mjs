@@ -222,9 +222,9 @@ try {
     const { contactWrites, context, fixture, page } = await createTranslationPage(width, height)
     try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`, { waitUntil: 'domcontentloaded' })
-      await page.getByText('AI translation may be used', { exact: true }).waitFor()
-      await page.getByText('A shared language is required', { exact: true }).waitFor()
-      await page.getByLabel('A shared language is required').check()
+      await page.getByText('Translation-assisted handling', { exact: true }).waitFor()
+      await page.getByText('Shared language required', { exact: true }).waitFor()
+      await page.getByRole('radio', { name: /Shared language required/ }).check()
       await page.getByRole('button', { name: 'Save client languages' }).click()
       await page.getByText('Saved', { exact: true }).waitFor()
       assert.equal(contactWrites.at(-1).handling, 'shared_language_required')
