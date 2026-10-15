@@ -3,8 +3,9 @@
 This scoped N-29 delivery starts from reviewed main
 ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a and extracts the completed seam from
 canonical c8143275750a2919003a4db9362b6a501fb43cff. Overall N-29 remains open.
-This new assembled tree is UNRUN; historical broad audit passes are not proof
-for it. No backend, schema, endpoint or grant changes are included.
+The initial assembly was unrun at source review; the allocated verification
+below applies to the corrected frozen source. Historical broad audit passes
+are not proof for it. No backend, schema, endpoint or grant changes are included.
 
 ## Existing home and boundary
 
@@ -44,7 +45,7 @@ state remain the direct dependencies. No alternate boundary logic is added.
 
 Use normal Turbo prerequisites/cache, concurrency 1, max 5120 MiB, TZ=UTC and
 an explicitly exported frontend dummy DATABASE_URL. No PostgreSQL proof is
-implied. Proposed minimal gates:
+implied. Allocated minimal gates:
 
 1. `pnpm exec turbo run test:live-entitlements --filter=@nessie/admin --concurrency=1`
    runs six focused cases plus three existing me-identity cases (nine unit cases). The extracted
@@ -86,9 +87,9 @@ processes, PID creation times, wrappers, gate-window candidates and fixed
 listeners before reporting explicit runtime release or editing evidence.
 
 Source/light syntax, lint, discovery, layering and whitespace checks are not
-unit/UI/compiler/browser passes. No install, build, compiler, test, server,
-database, migration, UOA or provider operation has run for this assembly. The
-existing Documents, identity, Skills and mutations runners are unchanged.
+unit/UI/compiler/browser passes. At the initial source-review checkpoint no
+runtime gate had run. The existing Documents, identity, Skills and mutations
+runners are unchanged.
 
 Source checks passed: scoped ESLint includes every changed production/test/
 fixture file and the .mjs runner; node --check, staged whitespace checks,
@@ -115,5 +116,50 @@ then installs a new token/current team and valid query content before releasing
 the first. It requires exactly one boundary call/reset, zero commits, the new
 session unchanged and its admitted query data intact. This correction changes
 only the existing helper, focused unit file and guide. Expected focused unit
-count increases from eight to nine; all unit/UI/compiler/browser checks remain
-UNRUN pending parent review/freeze and a separate allocation.
+count increases from eight to nine. Runtime verification followed parent
+review, source freeze and a separate allocation as recorded below.
+
+## Allocated verification results — 15 October 2026
+
+All four gates passed on Maxis against clean, pushed source
+08023123344a5975149f35f73fa0a829cec30df8, tree
+d1feb94d48f6762c3059c06e49505c2290ba0f83. Gates ran serially with the settings
+above, existing dependencies and normal Turbo prerequisites/cache. No install,
+generation, separate build, database, UOA or live-provider operation ran.
+
+- Unit: 9 passed, zero failed/skipped/cancelled; 10 successful Turbo tasks,
+  9 cached, 1.601 seconds (test duration 993.3365 ms).
+- Local renderer: 1 passed, zero failed/skipped/cancelled; 10 successful Turbo
+  tasks, 9 cached, 6.711 seconds (test duration 6124.9688 ms).
+- Normal Admin typecheck: 11 successful tasks, 10 cached, 35.92 seconds.
+  Admin's compiler executed; dependency cache hits are not new build evidence.
+- Headless browser: both 1280 and 390 passed restoration after StrictMode
+  replay, unchanged refresh without generation retirement/project refetch,
+  then authenticated owner-to-member revocation. Each finished with four
+  project reads, an empty persisted project list and zero page errors.
+  Health returned HTTP 200 with @vite/client present.
+
+All six PNGs were opened and visually inspected: restored and unchanged states
+show the previously entitled project; revoked states show member access and no
+project at both widths. This is a controlled local HTTP fixture using the real
+providers and hooks, not a whole-product or live-backend/UOA acceptance claim.
+
+Evidence lives outside the worktree at
+`C:\Users\ondre\.nessie\testing\live-entitlements-delivery-20261015`.
+The fresh browser directory is `run-zkiTOp`. Raw logs use the
+`gate-080231233-` prefix: unit.log, ui.log, typecheck.log and browser.log.
+The manifest records exact byte lengths and SHA-256 for all four logs, baseline,
+observed PID/parent/creation-time inventory, both release audits, six PNGs,
+health.json and results.json:
+
+`gate-080231233-manifest.json` — 4496 bytes; SHA-256
+`612416c2a4a2a7505c7625c8a0b863725f1d649951c5a8925456744462f86e34`.
+
+Baseline was captured at 21:55:47Z. The 21:57:51Z recursive owned-process,
+observed-PID and listener audit found all owned runtimes gone and ports
+5584/5585 empty; its gate-window inventory retained one transient console
+wrapper. The 21:59:38Z follow-up found that wrapper and its parent gone too,
+with observedRemaining, previousGateWindowRemaining, owned and listeners all
+empty. No process was killed to obtain release. The first audit is preserved.
+Only this evidence guide changed after runtime release. Overall N-29 remains
+open; these results establish only the scoped live-entitlement delivery.
