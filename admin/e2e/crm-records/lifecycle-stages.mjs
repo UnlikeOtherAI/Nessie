@@ -48,13 +48,19 @@ try {
         return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`
       })
       assert.equal(await editor.locator('input[type=color]').first().inputValue(), initialColour)
-      const iconBox = await editor.getByRole('button', { name: 'Change icon for Lead', exact: true }).boundingBox()
-      const nameBox = await editor.getByRole('button', { name: 'Lead', exact: true }).boundingBox()
-      const swatchBox = await editor.locator('input[type=color]').first().boundingBox()
-      const hexBox = await editor.locator('input').nth(1).boundingBox()
-      assert(Math.abs(iconBox.x + iconBox.width / 2 - swatchBox.x - swatchBox.width / 2) < 1,
-        'The colour swatch is not directly underneath its icon')
-      assert(Math.abs(nameBox.x - hexBox.x) < 1, 'The colour value is not directly underneath the stage name')
+      // One row per stage: icon, name, colour swatch, remove — and no hex box or repeated name.
+      const boxes = await Promise.all([
+        editor.getByRole('button', { name: 'Change icon for Lead', exact: true }),
+        editor.getByRole('button', { name: 'Lead', exact: true }),
+        editor.getByLabel('Colour for Lead', { exact: true }),
+        editor.getByRole('button', { name: 'Remove Lead', exact: true }),
+      ].map((control) => control.boundingBox()))
+      const middles = boxes.map((box) => box.y + box.height / 2)
+      assert(middles.every((middle) => Math.abs(middle - middles[0]) < 2), 'A stage is not one row')
+      assert(boxes.every((box, index) => index === 0 || box.x > boxes[index - 1].x),
+        'The row is not icon, name, swatch, remove')
+      assert.equal(await editor.locator('input:not([type=color])').count(), 0, 'A hex box is still drawn')
+      assert.equal(await editor.getByText('Lead', { exact: true }).count(), 1, 'The stage name is repeated')
       await page.screenshot({ path: join(shots, `${provider}-${width}-editor.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Lead', exact: true }).click()
       await editor.getByLabel('Stage name', { exact: true }).fill('Trial')
@@ -64,7 +70,7 @@ try {
       await page.screenshot({ path: join(shots, `${provider}-${width}-icons.png`), fullPage: true })
       await icons.getByRole('button', { name: 'Star', exact: true }).click()
       await icons.waitFor({ state: 'hidden' })
-      await editor.locator('input[type=color]').first().fill('#123456')
+      await editor.getByLabel('Colour for Trial', { exact: true }).fill('#123456')
       await editor.getByRole('button', { name: 'Remove Customer', exact: true }).click()
       await editor.getByRole('button', { name: 'Add stage', exact: true }).click()
       await editor.getByRole('button', { name: 'New stage', exact: true }).click()
@@ -85,7 +91,8 @@ try {
       assert.equal(await select.locator('option:checked').textContent(), 'Lifecycle stage: Trial')
       if (width === 1280) {
         const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
-        assert.equal(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count(), 0)
+        assert.equal(await menu.getByRole('button', { name: 'Lifecycle', exact: true }).count(), 1,
+          'Only the Inbox folds its stages under Lifecycle; Contacts keeps them under Records')
         const records = menu.getByRole('button', { name: 'Expand records', exact: true })
         await records.waitFor()
         assert.equal(await records.getAttribute('aria-expanded'), 'false')
