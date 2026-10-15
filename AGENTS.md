@@ -265,6 +265,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+Workflow admission, durable approval delivery and maintenance shutdown use the focused `test:workflow-delivery` Turbo gate with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](docs/plans/2026-10-15-remediation-recovery-delivery.md).
+
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](docs/testing/executor-chatgpt-backend.md).

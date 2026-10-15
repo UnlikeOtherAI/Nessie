@@ -886,3 +886,16 @@ once connector steps exist.
 **C21 · A typed mapper.** JMESPath is chosen for authorability and determinism at
 the cost of static typing. If connector output schemas prove reliable in S3.3,
 revisit assignability checking then.
+
+## Admission and recovery contract
+
+All manual, trigger and retry admissions share the installation overlap lock.
+Running work and admitted pending work reserve capacity; withheld queued work
+does not. The run stores its server-captured execution actor context separately
+from retry/operator attribution. Releases and step continuations use that
+context, and the maintenance sweep recovers a release interrupted after a
+terminal transition. Installation/run mutations, channel retargets, trigger
+creation and scheduled listings enforce the canonical selected-team predicates.
+
+See [focused workflow recovery verification](2026-10-15-remediation-recovery-delivery.md)
+for the dedicated-database gate and legacy authority-proof limitations.

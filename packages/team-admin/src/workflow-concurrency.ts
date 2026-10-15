@@ -20,6 +20,8 @@
  */
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { loadWorkflowExecutionActorContext } from './workflow-execution-context.js'
 
 export type WorkflowOverlapPolicy = 'parallel' | 'queue' | 'skip'
 
@@ -36,6 +38,21 @@ export const DEFAULT_WORKFLOW_CONCURRENCY: WorkflowConcurrencyConfig = {
 export const WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT = 10
 
 export const WORKFLOW_OVERLAP_SKIP_REASON = 'skipped_overlap'
+
+/** Missing historical authority waits for a retry without blocking eligible queued work. */
+export const queuedWorkflowEligibilityWhere = (now = new Date()): Prisma.WorkflowRunWhereInput => ({
+  status: 'pending',
+  startedAt: null,
+  executionAdmittedAt: null,
+  OR: [{ executionRecoveryRetryAt: null }, { executionRecoveryRetryAt: { lte: now } }],
+})
+
+/** Untested work precedes known proof gaps even when their retry is due this tick. */
+export const queuedWorkflowOrderBy: Prisma.WorkflowRunOrderByWithRelationInput[] = [
+  { executionRecoveryRetryAt: { sort: 'asc', nulls: 'first' } },
+  { createdAt: 'asc' },
+  { id: 'asc' },
+]
 
 const OVERLAP_POLICIES: ReadonlySet<string> = new Set(['parallel', 'queue', 'skip'])
 
@@ -69,6 +86,13 @@ export const isWorkflowConcurrencyConfig = (
       ((value as Record<string, unknown>)['limit'] as number) >= 1)) &&
     ((value as Record<string, unknown>)['onOverlap'] === undefined ||
       OVERLAP_POLICIES.has((value as Record<string, unknown>)['onOverlap'] as string)))
+
+export const workflowCapacityWhere: Prisma.WorkflowRunWhereInput = {
+  OR: [
+    { status: 'running' },
+    { status: 'pending', executionAdmittedAt: { not: null } },
+  ],
+}
 
 type PrismaLike = PrismaClient | Prisma.TransactionClient
 
@@ -124,7 +148,7 @@ export const admitWorkflowRunUnderOverlap = async (
   const active = await tx.workflowRun.count({
     where: {
       installationId: input.installationId,
-      status: 'running',
+      ...workflowCapacityWhere,
     },
   })
 
@@ -146,7 +170,7 @@ export const admitWorkflowRunUnderOverlap = async (
       installationId: input.installationId,
       status: 'pending',
       startedAt: null,
-      summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` },
+      executionAdmittedAt: null,
     },
   })
   return withheld < WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT
@@ -163,7 +187,7 @@ export const admitWorkflowRunUnderOverlap = async (
 export const releaseNextQueuedWorkflowRun = async (
   tx: Prisma.TransactionClient,
   installationId: string,
-): Promise<{ id: string } | null> => {
+): Promise<{ id: string; actorContext: AuthorizedActionContext } | null> => {
   const installation = await tx.workflowInstallation.findUnique({
     where: { id: installationId },
     select: { concurrency: true },
@@ -174,29 +198,41 @@ export const releaseNextQueuedWorkflowRun = async (
   }
 
   const active = await tx.workflowRun.count({
-    where: { installationId, status: 'running' },
+    where: { installationId, ...workflowCapacityWhere },
   })
   if (active >= concurrency.limit) {
     return null
   }
 
-  const next = await tx.workflowRun.findFirst({
+  const candidates = await tx.workflowRun.findMany({
     where: {
       installationId,
-      status: 'pending',
-      startedAt: null,
-      summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` },
+      ...queuedWorkflowEligibilityWhere(),
     },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    orderBy: queuedWorkflowOrderBy,
+    take: WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT,
     select: { id: true },
   })
-  if (!next) {
-    return null
+  for (const next of candidates) {
+    let actorContext: AuthorizedActionContext
+    try {
+      actorContext = await loadWorkflowExecutionActorContext(tx, next.id)
+    } catch {
+      // Preserve missing proof and FIFO among eligible work. A retry timestamp
+      // excludes this record next tick, so even a legacy backlog beyond the
+      // current queue ceiling eventually reaches every eligible candidate.
+      await tx.workflowRun.update({ where: { id: next.id }, data: {
+        executionRecoveryRetryAt: new Date(Date.now() + 60_000),
+        errorMessage: 'Queued workflow execution authority is unavailable.',
+      } })
+      console.error('[workflow-overlap] queued starter authority unavailable', next.id)
+      continue
+    }
+    const claimed = await tx.workflowRun.updateMany({
+      where: { id: next.id, status: 'pending', startedAt: null, executionAdmittedAt: null },
+      data: { summary: null, executionAdmittedAt: new Date(), executionRecoveryRetryAt: null, errorMessage: null },
+    })
+    if (claimed.count > 0) return { ...next, actorContext }
   }
-
-  const claimed = await tx.workflowRun.updateMany({
-    where: { id: next.id, status: 'pending', startedAt: null },
-    data: { summary: null },
-  })
-  return claimed.count > 0 ? next : null
+  return null
 }

@@ -220,6 +220,7 @@ runDatabaseTest('W22/W25: audit rows carry the acting caller; retry keeps the or
       startedByActorId: seed.memberId,
       startedByActorType: 'user',
       status: 'failed',
+      executionActorContext: member,
     },
   })
 
