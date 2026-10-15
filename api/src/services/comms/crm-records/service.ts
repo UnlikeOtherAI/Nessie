@@ -16,7 +16,8 @@ import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { createCrmAuthorityAccess } from './access.js'
-import { customerViewer, type DeepCrmConnection } from '../customer-provider-resolution.js'
+import { customerViewer, resolveCustomerProvider, type DeepCrmConnection } from
+  '../customer-provider-resolution.js'
 import { CrmRecordError, validateCrmValues, type CrmProviderMutation } from './provider.js'
 import { resolveCrmRecordProvider } from './resolution.js'
 import { resolveCrmAuthorityProvider } from './resolution.js'
@@ -186,6 +187,28 @@ export const createCrmRecordService = (deps: {
     return result
   }
   return {
+    async findExactEmail(actor: AuthorizedActionContext, scope: CrmScope,
+      email: string): Promise<string[]> {
+      const authority = await authorityFor(actor, scope)
+      const personObjectId = readProfileMapping(authority)?.objects.person
+      if (!personObjectId || scope.kind !== 'contacts') {
+        throw new CrmRecordError(409, 'CRM_EMAIL_LOOKUP_UNAVAILABLE')
+      }
+      const schema = await schemaFor(actor, { ...scope, objectId: personObjectId }, authority)
+      const emailFields = schema.fields.filter((field) => field.type === 'email' && !field.readOnly)
+      const searchedField = authority.provider === 'hubspot' ? 'email' : authority.emailAttribute
+      if (schema.objectId !== personObjectId || !searchedField
+        || emailFields.length !== 1 || emailFields[0]?.key !== searchedField
+        || authority.provider === 'deepcrm' && schema.objectType !== authority.objectType
+        || authority.provider === 'hubspot' && personObjectId !== '0-1') {
+        throw new CrmRecordError(409, 'CRM_EMAIL_LOOKUP_UNAVAILABLE')
+      }
+      const provider = await resolveCustomerProvider({ authority,
+        viewer: customerViewer(actor, actor.actionContext.requestId),
+        secretResolver: deps.secretResolver, deepCrm: deps.deepCrm })
+      const matches = await provider.findByIdentity({ email })
+      return matches.map((record) => record.key.recordId)
+    },
     async list(
       actor: AuthorizedActionContext,
       kind: CrmRecordKind,
