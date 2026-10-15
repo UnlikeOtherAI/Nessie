@@ -189,9 +189,9 @@ sign-ins or browser/network-transport tests.
 
 ### N-60 recorded server scenarios
 
-All source anchors below refer to
-`api/test/knowledge-creation-recovery.test.ts`; their existing test bodies are
-unchanged between the two recorded executions.
+The source anchors below refer to
+`api/test/knowledge-creation-recovery.test.ts` at recorded checkpoint
+`9b2977ae8`; those test bodies are unchanged between the two recorded executions.
 
 - Line 63, commit outcome: a creation transaction pauses in its version hook;
   concurrent receipt GET waits on the same scoped lock, then returns the
@@ -254,19 +254,30 @@ explicit-position-or-append branches in
 One specifically requested assertion was absent from the recorded runs:
 explicit **same-folder reorder**, rather than an explicit-position move into a
 new parent. A minimum deterministic case is now authored at
-`api/test/knowledge-creation-recovery.test.ts:220`. It appends normally, reorders
+`api/test/knowledge-move-reorder.test.ts:8`. It appends normally, reorders
 inside that folder with an explicit position, then submits a stale move to a
 different folder and checks the selected destination, position, revision,
 version identity and body remain intact. It is **unrun**, not passing evidence.
 No product code, live failed record or original authority proof was changed.
+The setup moved coherently into
+`api/test/support/knowledge-creation-fixture.ts`. It registers teardown before
+database setup, preallocates/reports scoped IDs, retains rows on failure and
+cleans them only after an explicit successful finish. Cleanup is transactional;
+Prisma disconnect and app close always start in `finally`, including partial
+setup failure. Existing assertions remain intact; their lifecycle now marks
+success explicitly instead of deleting failure evidence unconditionally.
 
-For parent allocation, the existing `test:route-size-boundaries` Turbo task can
-select only this case using Node's allowed `--test-name-pattern` environment
-option (`^explicit.same-folder.reorder`). The uncached task explicitly passes
-through `NODE_OPTIONS`; no loose environment mode or new test task is needed.
-Keep the documented database/TZ/ring and heap/concurrency bounds. Other names
-are intentionally filtered, not missing database coverage. Acceptance requires
-the new case to actually pass, not merely a successful command with zero cases.
-No passing suite needs to be repeated for this reconciliation.
+The one-case gate for parent allocation is:
+
+```sh
+pnpm exec turbo run test:knowledge-move-reorder --filter=@nessie/api --concurrency=1
+```
+
+Its node command invokes only `knowledge-move-reorder.test.ts` with
+`--test-name-pattern=^explicit.same-folder.reorder`. It retains normal `^build`,
+database/TZ/ring environment and `cache: false`; neither `NODE_OPTIONS` filtering
+nor loose environment mode is needed. Keep the documented heap/concurrency
+bounds. Acceptance requires the new case to actually pass (one case, no database
+skip). The earlier passing 45-case suite is not loaded or repeated.
 Final combined acceptance/CI and any additional browser claim remain outside
 this server evidence update.
