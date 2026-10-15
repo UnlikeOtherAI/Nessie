@@ -1,4 +1,5 @@
-import type { CommsCrmAuthority, CommsCrmMessageSuggestion, PrismaClient } from '@prisma/client'
+import { Prisma, type CommsCrmAuthority, type CommsCrmMessageSuggestion,
+  type PrismaClient } from '@prisma/client'
 import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '@nessie/db'
 import {
@@ -82,13 +83,35 @@ export const suggestionActionReason = (row: CommsCrmMessageSuggestion,
   return null
 }
 
-export const ccSuggestionEmail = (row: CommsCrmMessageSuggestion): string | null => {
-  if (row.kind !== 'person' || row.sourceKind !== 'cc') return null
+export const personSuggestionEmail = (row: CommsCrmMessageSuggestion): string | null => {
+  if (row.kind !== 'person') return null
   const values = row.values && typeof row.values === 'object' && !Array.isArray(row.values)
     ? row.values as Record<string, unknown> : {}
-  const source = normaliseCrmEmail(row.sourceText)
   const proposed = normaliseCrmEmail(typeof values.email === 'string' ? values.email : null)
-  return source && source === proposed ? source : null
+  if (!proposed || !row.sourceText) return null
+  // The model may suggest fields, but only verbatim message or envelope
+  // evidence may put an email on a new CRM person.
+  return row.sourceKind === 'cc'
+    ? normaliseCrmEmail(row.sourceText) === proposed ? proposed : null
+    : row.sourceText.toLowerCase().includes(proposed) ? proposed : null
+}
+
+export const personSuggestionHasEmailValue = (row: CommsCrmMessageSuggestion): boolean =>
+  row.kind === 'person' && row.values !== null && typeof row.values === 'object'
+    && !Array.isArray(row.values) && typeof (row.values as Record<string, unknown>).email === 'string'
+
+/** The row lock uses one normalized email across CC and message proposals. */
+export const competingPersonEmail = async (store: Pick<PrismaClient, '$queryRaw'>,
+  row: CommsCrmMessageSuggestion, email: string): Promise<boolean> => {
+  const matches = await store.$queryRaw<{ id: string }[]>(Prisma.sql`
+    SELECT id FROM comms_crm_message_suggestions
+    WHERE id <> ${row.id}::uuid AND organization_id = ${row.organizationId}::uuid
+      AND team_id = ${row.teamId}::uuid AND authority_id = ${row.authorityId}::uuid
+      AND kind = 'person' AND lower(btrim(values ->> 'email')) = ${email}
+      AND (status IN ('unknown', 'created')
+        OR (status = 'open' AND (continuation IS NOT NULL OR provider_record_id IS NOT NULL)))
+    LIMIT 1`)
+  return matches.length > 0
 }
 
 /** One current CRM card per sender, read as the viewer. No CRM copy is stored. */
@@ -252,23 +275,18 @@ export const listConversationSuggestions = async (
   }
   const presented = await Promise.all(rows.map(async (row) => {
     let ccReason: CommsCrmSuggestion['actionReason'] = null
-    if (row.status === 'open' && row.sourceKind === 'cc' && canManage && authority
+    if (row.status === 'open' && row.kind === 'person' && canManage && authority
       && configuredAuthority && suggestionAuthorityMatches(row, configuredAuthority)) {
-      const email = ccSuggestionEmail(row)
+      const email = personSuggestionEmail(row)
       try {
-        if (!email) throw new Error('Cc email is missing')
-        const matches = await crm.findExactEmail(actor, { provider: configuredAuthority.provider,
-          teamId, kind: 'contacts' }, email)
-        if (matches.length) return null // The selected CRM already knows this exact email.
-        const competing = await prisma.commsCrmMessageSuggestion.findFirst({ where: {
-          id: { not: row.id }, organizationId: row.organizationId, teamId,
-          authorityId: row.authorityId, sourceKind: 'cc', kind: 'person',
-          sourceText: { equals: email, mode: 'insensitive' },
-          OR: [{ status: { in: ['unknown', 'created'] } },
-            { status: 'open', continuation: { not: null } },
-            { status: 'open', providerRecordId: { not: null } }],
-        }, select: { id: true } })
-        if (competing) ccReason = 'identity_in_progress'
+        if (email) {
+          const matches = await crm.findExactEmail(actor, { provider: configuredAuthority.provider,
+            teamId, kind: 'contacts' }, email)
+          if (matches.length) return null // The selected CRM already knows this exact email.
+          if (await competingPersonEmail(prisma, row, email)) ccReason = 'identity_in_progress'
+        } else if (row.sourceKind === 'cc' || personSuggestionHasEmailValue(row)) {
+          ccReason = 'identity_lookup_unavailable'
+        }
       } catch { ccReason = 'identity_lookup_unavailable' }
     }
     const reason = ccReason ?? (row.kind === 'location' && row.businessRecordId && linkedAddressWritable === false

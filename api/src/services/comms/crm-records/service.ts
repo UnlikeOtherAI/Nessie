@@ -24,6 +24,12 @@ import { resolveCrmAuthorityProvider } from './resolution.js'
 import { readProfileMapping } from './access.js'
 import { validateProfileValues } from './profile-values.js'
 
+/** A delegated DeepCRM search may hide an existing row; its native unique
+ * constraint must still reject a duplicate create across record ACLs. */
+export const crmEmailHasGlobalUniqueness = (provider: 'deepcrm' | 'hubspot',
+  field: { config?: Record<string, unknown> } | undefined): boolean =>
+  provider === 'hubspot' || field?.config?.nativeUnique === true
+
 export type CrmScope = {
   kind: CrmRecordKind
   provider: 'deepcrm' | 'hubspot'
@@ -199,6 +205,7 @@ export const createCrmRecordService = (deps: {
       const searchedField = authority.provider === 'hubspot' ? 'email' : authority.emailAttribute
       if (schema.objectId !== personObjectId || !searchedField
         || emailFields.length !== 1 || emailFields[0]?.key !== searchedField
+        || !crmEmailHasGlobalUniqueness(authority.provider, emailFields[0])
         || authority.provider === 'deepcrm' && schema.objectType !== authority.objectType
         || authority.provider === 'hubspot' && personObjectId !== '0-1') {
         throw new CrmRecordError(409, 'CRM_EMAIL_LOOKUP_UNAVAILABLE')
