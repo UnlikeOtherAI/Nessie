@@ -33,10 +33,11 @@
   "picker": {
     "open": "Uložené odpovědi",
     "empty": "Žádné publikované odpovědi.",
-    "unavailable": "Tato odpověď již není dostupná. Obnovte seznam a vyberte jinou."
+    "unavailable": "Tato odpověď již není dostupná. Obnovte seznam a vyberte jinou.",
+    "slashTip": "Tip: při psaní napište / a vyhledáte je",
+    "saveDraft": "Uložit napsaný text jako odpověď…"
   },
   "save": {
-    "open": "Uložit jako odpověď",
     "title": "Uložit koncept odpovědi",
     "name": "Název odpovědi",
     "body": "Odpověď",

@@ -33,10 +33,11 @@
   "picker": {
     "open": "Risposte salvate",
     "empty": "Nessuna risposta pubblicata trovata.",
-    "unavailable": "Questa risposta non è più disponibile. Aggiorna l’elenco e scegline un’altra."
+    "unavailable": "Questa risposta non è più disponibile. Aggiorna l’elenco e scegline un’altra.",
+    "slashTip": "Suggerimento: digita / mentre scrivi per cercarle",
+    "saveDraft": "Salva ciò che hai scritto come risposta…"
   },
   "save": {
-    "open": "Salva come risposta",
     "title": "Salva bozza di risposta",
     "name": "Titolo della risposta",
     "body": "Risposta",
