@@ -93,6 +93,8 @@ verify persistence, authority checks, and the review job.
 | Unknown provider outcome | [Reconcile](screenshots/1280-outcome-unknown.png) | [Reconcile](screenshots/390-outcome-unknown.png) |
 | Wrong record, then verified record | [Refused](screenshots/1280-record-verification-failed.png) · [Verified](screenshots/1280-record-verified.png) | [Refused](screenshots/390-record-verification-failed.png) · [Verified](screenshots/390-record-verified.png) |
 | No CRM configured | [Setup link](screenshots/1280-crm-not-configured.png) | [Setup link](screenshots/390-crm-not-configured.png) |
+| CC address already being added from another message | [Wait and recheck](screenshots/1280-cc-identity-in-progress.png) | [Wait and recheck](screenshots/390-cc-identity-in-progress.png) |
+| CC address lookup unavailable | [Check CRM and recheck](screenshots/1280-cc-lookup-unavailable.png) | [Check CRM and recheck](screenshots/390-cc-lookup-unavailable.png) |
 
 `Always` is withheld in both widths because the available UOA CRM delegation is
 interactive. The UI journey asserts it is absent. An unattended, scoped, and
