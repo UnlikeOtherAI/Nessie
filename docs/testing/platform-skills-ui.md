@@ -64,6 +64,15 @@ Covered navigation layers cannot complete another editor's save. Screenshots
 cover these states at both supported viewport sizes. This is mounted-editor
 acknowledgement recovery; reload/unknown-outcome creation receipts are a separate
 server contract and are not claimed for Platform Skills.
+Set `PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY=1` to run the remaining authoring,
+history, publication and access checks from a fresh fixture, without replaying
+the introduction or save-ownership checks. The focused modes are mutually
+exclusive; leaving both unset runs the full journey. Each success message names
+only the scope that actually ran. Publication/access mode uses the normal
+fixture's existing bundle, document tree and version history; it does not depend
+on the ownership journey's writes. Controlled transport checks establish browser
+behavior, not live UOA authorization, PostgreSQL mutation or provider behavior.
+
 It verifies the Advanced doorway; catalogue filters and continuation;
 opening a percent-encoded spaced/Unicode Markdown reference; real Back and
 reload; preserving words after a 409; moving a document; history continuation

@@ -6,6 +6,32 @@ resolved. This replaces the earlier requirement to wait for all assignments and
 open one final PR per repository. The [canonical tracker](2026-10-14-astra-audit-remediation.md)
 retains every issue and acceptance gap; extracting a batch does not close it.
 
+## Current follow-up: independent Skills publication and access verification
+
+After Ondrej challenged the blanket stall, parent checked only the remaining
+Skills browser journey and its producers/consumers. Its controlled local-superuser
+transport and existing Skills route/facade contracts allow independent browser
+verification; this supplies no live UOA, PostgreSQL or provider acceptance.
+Reviewed/pushed841ca4cf77747959d5a9f2341195336fac7eeebb, tree
+a92acc4919cec066447698cd954f6b2ab71dba6d, on
+`fix/sol-audit-skills-verification-20261015` starts from main0d15000da.
+Only the runner and guide change: an explicit publication/access mode skips the
+accepted introduction/save-ownership portion, while success messages name actual
+scope. Original remaining assertions and default full behavior are preserved.
+Node syntax and diff checks passed. Canonical integrates the same runner with
+targeted documentation, preserving its later identity fixtures.
+
+The existing Admin owner START ACKed the exact clean/pushed tree in its original
+worktree on `fix/sol-audit-skills-admin-verification-20261015`, with zero prior
+owned runtime roots and5584/5585 listeners. Prior ALL-CHILD releases and fresh
+19:52:21Z combined capacity preceded the sole browser allocation. Run only the
+unrun1280/390 authoring/history/publication/access portion with normal Vite,
+headless/max5120, existing dependencies and unique external evidence. No install,
+build, DB, UOA, passed-suite repeat or production source change is allocated.
+Stop on first failure; preserve logs/screenshots and release owned children.
+Results and final release are pending. All six prior PRs remain delivered; this
+follow-up does not close whole issues or accept broader canonical runtime.
+
 ## First delivery: workflow and continuation recovery
 
 Base: `3dfeb83bcd9004f288f56a52ee5dca3c453eef5c` on Nessie main. Existing owners
