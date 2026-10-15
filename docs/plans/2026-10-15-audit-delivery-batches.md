@@ -130,9 +130,12 @@ corrected named custody case passed within59 service tests, zero failed/ignored/
 filtered. This automatic CI proof resolves the native acceptance requirement;
 the local Maxis attempt remains blocked before Cargo and is not a local pass.
 Full raw hash and original failure are in the native test guide. Main
-CI38769527024 is pending. Automatic Deploy38769526780 and38772661154 completed
-successfully but skipped actual publication/deployment; production is not yet
-confirmed. Follow the next automatic verified promotion. Preserve the branch and
+CI38769527024 succeeded. Automatic Deploy38769526780 and38772661154 completed
+successfully but skipped actual publication/deployment. The subsequent automatic
+Deploy38773891919 failed its verified-revision gate after an operation-aborted
+timeout; publication and deployment were skipped, so production is unconfirmed.
+The bounded source-only diagnosis below preserves the next automatic promotion
+as the recovery path. Preserve the branch and
 failure evidence. The chronological checkpoints below retain their original scope.
 
 Current delivery: [PR #1341](https://github.com/UnlikeOtherAI/Nessie/pull/1341)
@@ -422,6 +425,16 @@ Deploy38773248500 succeeded with publication/deployment skipped, so actual
 production remains pending. No fourth local gate is repeated. The separate fifth
 verification below belongs to Workflow. The submitted body is preserved as
 `.codex-pr-boundary-body.md`.
+
+At17:05 UTC the existing Boundary owner received a separate SOURCE/LIGHT
+diagnosis of Deploy38773891919/job116556430020, from exact main27c96 in its same
+owned tree/new `fix/sol-audit-deploy-recovery-20261015` branch. The gate timed out
+roughly ten seconds after starting; this alone does not establish a source bug.
+Preserve the complete raw failure and inspect the existing timeout/retry contract
+before proposing a bounded correction. Trusted main/ancestor/identical-tree,
+image artifacts and exact-SHA/no-rollback checks remain mandatory. No manual
+dispatch, retry, publication, production SSH or second runtime is authorized.
+Workflow retains the sole Nessie runtime allocation for the fifth batch.
 
 Parent accepted pushed source checkpoint
 `dd3b00da4ff6a56508d44cb0fa738f403d6710bf`, tree
