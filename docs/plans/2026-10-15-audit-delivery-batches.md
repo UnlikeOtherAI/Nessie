@@ -234,6 +234,19 @@ Admin owner received the corrected2unit and still-unrun localUI/type/browser
 allocation at exact01169, with the same serial limits and release requirements.
 No result from this new allocation is claimed yet; backend proof is retained.
 
+That corrected freeze passed2unit/7localUI/Admin typecheck11/11. The first
+invitation browser case then timed out before any control rendered; its blank
+failure screenshot and health200/@viteclient were inspected, with zero completed
+browser cases. Parent verified the three successful logs, failed browser log,
+zero-owned/listener release and all-gone wrapper followup. No production cause
+was established from the original incomplete startup evidence.
+Reviewed diagnostic-onlye47f09d9ef03bca65301ab8a04ecf1d50be8115c preserves
+selectors/timeouts/assertions and now retains page/console/request/root/Vite
+failure details. Parent fast-forwarded/pushed it; after fresh14:36:51Z combined
+capacity, the same Admin owner received a browser-only allocation at exacte47.
+Run invitation6, stop first failure, and proceed to unrun announcement4+refusal2
+only if green. Do not repeat passing unit/UI/type/backend gates.
+
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
