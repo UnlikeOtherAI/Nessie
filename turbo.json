@@ -363,6 +363,7 @@
     "test:route-size-boundaries": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "passThroughEnv": ["NODE_OPTIONS"],
       "cache": false
     },
     "@nessie/api#test:workflow-recovery": {
