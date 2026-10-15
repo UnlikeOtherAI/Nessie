@@ -166,6 +166,9 @@ export const assignContactIdentity = async (
       revision: replay.resultRevision,
       target: await assignmentView(deps, actor, replay) }
   }
+  // Refuse an unauthorized write before asking the CRM whether a target
+  // exists. The commit transaction below checks the grants again under lock.
+  await deps.prisma.$transaction((tx) => requireContactManager(tx, actor, [source.id], admission))
   const target = input.target ? await visibleTarget(deps, actor, source.teamId, input.target) : null
   const authority = target?.authority ?? await loadVisibleCustomerAuthority(deps.prisma, actor, source.teamId)
   if (!authority) throw new ContactActionError(409, 'CRM_UNAVAILABLE', 'Choose a CRM for this team first')

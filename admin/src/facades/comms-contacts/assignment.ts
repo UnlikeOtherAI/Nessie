@@ -20,14 +20,14 @@ export type AssignmentTarget = CommsContactAssignmentKey
 export const useAssignmentBusinesses = (teamId: string, query: string, enabled: boolean) => {
   const api = useApiClient()
   const identity = useCrmIdentity()
-  return useInfiniteQuery({
+  return useInfiniteQuery<ReturnType<typeof CrmDirectorySchema.parse>>({
     queryKey: [...commsCrmKeys.recordDirectory(identity, 'businesses'), 'assignment', teamId, query],
     enabled: enabled && Boolean(teamId && query.trim()),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     queryFn: async ({ pageParam }) => {
       const params = new URLSearchParams({ teamId, query: query.trim(), limit: '10' })
-      if (pageParam) params.set('cursor', pageParam)
+      if (pageParam) params.set('cursor', String(pageParam))
       return CrmDirectorySchema.parse(await api.get(`/api/comms/crm-records/businesses?${params}`))
     },
   })

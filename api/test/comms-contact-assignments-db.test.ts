@@ -13,13 +13,15 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const prisma = new PrismaClient()
 test.after(async () => { await prisma.$disconnect() })
 
-const recordProvider = (kind: 'contacts' | 'businesses', hidden: Set<string>): CrmRecordProvider => {
+const recordProvider = (kind: 'contacts' | 'businesses', hidden: Set<string>,
+  reads: string[] = []): CrmRecordProvider => {
   const unused = async (): Promise<never> => { throw new Error('Unexpected CRM mutation') }
   return {
     schema: async () => ({ objectId: kind === 'contacts' ? '0-1' : '0-2',
       objectType: kind, nameField: 'name', schemaVersion: 'test', fields: [] }),
     list: async () => ({ records: [], nextCursor: null }),
     get: async (id) => {
+      reads.push(id)
       if (hidden.has(id)) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
       return { id, displayName: `${kind === 'contacts' ? 'Person' : 'Business'} ${id}`,
         version: '1', values: {}, redactedKeys: [] }
@@ -121,8 +123,9 @@ dbTest('individual person and business assignments preserve siblings, retry rece
 dbTest('assignment refuses stale state, hidden records, nonmanagers, foreign teams and authority switches', async () => {
   const seed = await seedContacts(prisma)
   const hidden = new Set(['hidden'])
+  const reads: string[] = []
   const api = contactsApp(prisma, seed, stubCrm(), async ({ kind }) =>
-    recordProvider(kind === 'businesses' ? 'businesses' : 'contacts', hidden))
+    recordProvider(kind === 'businesses' ? 'businesses' : 'contacts', hidden, reads))
   try {
     const authority = await seed.authority(seed.teamA, 'deepcrm')
     const email = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'Jana <jana@example.test>' })
@@ -132,6 +135,7 @@ dbTest('assignment refuses stale state, hidden records, nonmanagers, foreign tea
     const person = { kind: 'person', provider: 'deepcrm', recordId: 'p1' }
     api.as(seed.responder.id)
     assert.equal((await request(1, null, person)).statusCode, 403)
+    assert.deepEqual(reads, [], 'a nonmanager cannot probe whether a CRM target exists')
     api.as(seed.outsider.id)
     assert.equal((await request(1, null, person)).statusCode, 404)
     assert.equal((await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=person&provider=deepcrm&recordId=p1`)).statusCode, 404)
