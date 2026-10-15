@@ -355,7 +355,7 @@
   "messages": {
     "inbound": "Customer",
     "outbound": "Reply",
-    "note": "Internal note",
+    "note": "Note",
     "unknownAuthor": "Unknown sender",
     "unsent": "This message was unsent.",
     "sentFrom": "Sent from {{provider}}",
@@ -518,7 +518,7 @@
     "needsReply": "Needs a reply",
     "copyText": "Copy text",
     "messageActions": "Message actions",
-    "noteLabel": "Internal note · {{author}} · {{time}}"
+    "noteLabel": "Note · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "From {{from}} → {{to}}",
