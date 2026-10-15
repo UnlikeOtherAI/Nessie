@@ -121,7 +121,7 @@ export const readCacheScope = (baseUrl: string, me: MeResponse): string => JSON.
     membership.organizationId,
     membership.role,
     membership.projects.map((project) => [
-      project.projectId, project.teams.map((team) => team.teamId).sort(),
+      project.projectId, project.teams.map((team) => [team.teamId, team.organizationWide ?? false]).sort(),
     ]).sort(),
   ]).sort(),
 ])
