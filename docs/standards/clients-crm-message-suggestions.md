@@ -11,16 +11,22 @@ identity known only to communications still receives a CRM proposal; a local
 assignment alone cannot suppress one without a live exact-email check. Cc alone
 never implies employment at the sender's company. The Cc proposal remains
 message-scoped and is never bound to the sender's or recipient's contact.
-Before offering Create, the signed-in reader searches the selected CRM's live
-person email field for that exact Cc address. A matching person suppresses the
+Before offering Create for any proposed person with a sourced email, whether
+from Cc or message text, the signed-in reader searches the selected CRM's live
+person email field for that exact address. A message-extracted email must appear
+in its verbatim evidence span; a model-only address cannot be written. A matching person suppresses the
 open proposal; a missing or unreadable mapping leaves it visible with
 `identity_lookup_unavailable` and Recheck, without a Create action. The write
 path repeats the lookup before its claim and immediately before the provider
 call, so a stale card cannot create a duplicate. Name or company similarity
 never establishes this match. A provider search hit whose email is hidden
-also blocks Create; it cannot be treated as proof of absence. A short
-database-only lock reserves that email
-across all open message cards in the selected CRM before a provider call;
+also blocks Create; it cannot be treated as proof of absence. DeepCRM record
+search is subject to human row visibility. Email Create is therefore offered
+only if the mapped live DeepCRM email attribute is natively unique, so the
+provider rejects an entirely hidden matching record as `DUPLICATE_FOUND`.
+Without that global constraint, the card shows `identity_lookup_unavailable`.
+A short database-only lock reserves the normalized email across Cc and
+message-text cards in the selected CRM before a provider call;
 another card shows `identity_in_progress` until the first is reconciled,
 confirmed or found live. The lock never holds a transaction through the
 provider call.

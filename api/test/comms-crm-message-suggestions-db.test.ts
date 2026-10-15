@@ -151,6 +151,27 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     assert.equal(writes.length, staleWrites, 'a stale direct Create cannot duplicate the CRM person')
     assert.equal((await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: cc.id } })).status,
       'open')
+    const mentioned = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
+      kind: 'inbound', body: 'Maya <maya@example.test> will join.', occurredAt: new Date() } })
+    const mentionedPerson = await make({ kind: 'person', displayName: 'Maya',
+      values: { email: 'maya@example.test' }, sourceKind: 'message',
+      sourceText: mentioned.body, messageId: mentioned.id })
+    const knownMentionViews = await listConversationSuggestions(prisma, actor, knownCcCrm,
+      conversation.id, team.id)
+    assert.equal(knownMentionViews.some((item) => item.id === mentionedPerson.id), false,
+      'a message-mentioned exact email already in CRM is not a new person')
+    await assert.rejects(decideCrmMessageSuggestion({ prisma, crm: knownCcCrm,
+      publish: async () => undefined }, actor, mentionedPerson.id, { action: 'create' }),
+    { code: 'CRM_EMAIL_ALREADY_EXISTS' })
+    const invented = await make({ kind: 'person', displayName: 'Maya',
+      values: { email: 'invented@example.test' }, sourceKind: 'message',
+      sourceText: mentioned.body, messageId: mentioned.id })
+    const unverifiedViews = await listConversationSuggestions(prisma, actor, crm,
+      conversation.id, team.id)
+    assert.equal(unverifiedViews.find((item) => item.id === invented.id)?.actionReason,
+      'identity_lookup_unavailable')
+    await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, invented),
+      { code: 'CRM_EMAIL_LOOKUP_UNAVAILABLE' })
     const unreadableCcCrm = { ...crm,
       findExactEmail: async (): Promise<string[]> => { throw new Error('CRM unavailable') },
     } as SuggestionCrmService
@@ -162,6 +183,18 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     assert.equal(unreadableViews.find((item) => item.id === cc.id)?.canCancel, true)
     await assert.rejects(preflightSuggestionRecord(prisma, unreadableCcCrm, actor,
       { ...cc, displayName: 'Maya' }), { code: 'CRM_EMAIL_LOOKUP_UNAVAILABLE' })
+    const hiddenCc = await make({ kind: 'person', displayName: 'hidden@example.test',
+      values: { email: 'hidden@example.test' }, sourceKind: 'cc',
+      sourceText: 'hidden@example.test' })
+    const hiddenRecordCrm = { ...crm, findExactEmail: async () => [],
+      write: async () => { throw new CrmRecordError(409, 'CRM_DUPLICATE_FOUND') },
+    } as SuggestionCrmService
+    await assert.rejects(decideCrmMessageSuggestion({ prisma, crm: hiddenRecordCrm,
+      publish: async () => undefined }, actor, hiddenCc.id, { action: 'create', name: 'Hidden' }),
+    { code: 'CRM_DUPLICATE_FOUND' })
+    assert.equal((await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({
+      where: { id: hiddenCc.id } })).status, 'open',
+    'a hidden provider duplicate cannot be marked created or left unknown')
     const unknownCc = await prisma.commsCrmMessageSuggestion.update({ where: { id: cc.id },
       data: { status: 'unknown' } })
     await assert.rejects(createSuggestionRecord(prisma, knownCcCrm, actor, unknownCc),
@@ -199,6 +232,40 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     releaseWrite()
     assert.equal((await firstCcCreate).state, 'done')
     assert.equal(ccWrites, 1, 'different message cards cannot create the same email concurrently')
+    const ninaMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
+      kind: 'inbound', body: 'Nina <nina@example.test> will join.', occurredAt: new Date() } })
+    const ninaPerson = await make({ kind: 'person', displayName: 'Nina',
+      values: { email: 'nina@example.test' }, sourceKind: 'message',
+      sourceText: ninaMessage.body, messageId: ninaMessage.id })
+    const ninaCcMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
+      kind: 'inbound', body: 'Nina copied.', occurredAt: new Date() } })
+    const ninaCc = await make({ kind: 'person', displayName: 'nina@example.test',
+      values: { email: 'nina@example.test' }, sourceKind: 'cc',
+      sourceText: 'nina@example.test', messageId: ninaCcMessage.id })
+    let releaseNina!: () => void
+    let enteredNina!: () => void
+    const ninaWriting = new Promise<void>((resolve) => { enteredNina = resolve })
+    const ninaRelease = new Promise<void>((resolve) => { releaseNina = resolve })
+    let ninaWrites = 0
+    const slowNina = { ...crm, write: async () => {
+      ninaWrites += 1
+      enteredNina()
+      await ninaRelease
+      return { state: 'done' as const, recordId: 'nina-created' }
+    } } as SuggestionCrmService
+    const ninaDeps = { prisma, crm: slowNina, publish: async () => undefined }
+    const firstNinaCreate = decideCrmMessageSuggestion(ninaDeps, actor, ninaPerson.id,
+      { action: 'create' })
+    await ninaWriting
+    const ninaPending = await listConversationSuggestions(prisma, actor, crm,
+      conversation.id, team.id)
+    assert.equal(ninaPending.find((item) => item.id === ninaCc.id)?.actionReason,
+      'identity_in_progress')
+    await assert.rejects(decideCrmMessageSuggestion(ninaDeps, actor, ninaCc.id,
+      { action: 'create', name: 'Nina' }), { code: 'CRM_EMAIL_CREATION_IN_PROGRESS' })
+    releaseNina()
+    assert.equal((await firstNinaCreate).state, 'done')
+    assert.equal(ninaWrites, 1, 'message and CC cards reserve the same email')
     const staleConfirmation = await make({ kind: 'person', displayName: 'zoe@example.test',
       values: { email: 'zoe@example.test' }, sourceKind: 'cc', sourceText: 'zoe@example.test' })
     const awaitingCc = await prisma.commsCrmMessageSuggestion.update({ where: {
