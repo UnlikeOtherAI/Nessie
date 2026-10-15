@@ -209,3 +209,9 @@ match PlatformSkillsPage, shared editor Save version/Cancel/Document title
 match PageEditor, and Markdown source matches the existing Markdown editor.
 The responsive helper already opens More page actions for overflow. No new
 surface or runtime check was added for this locator inspection.
+
+Before the History screenshot, the fixture now awaits the actual Versions
+radiogroup's current `vN` option from the saved page, asserts it is checked and
+waits for both selected/current rendered version bodies to contain the exact
+fixture words. The result records that current version number. This proves
+the owning history read rendered after the real saves, beyond its dialog shell.
