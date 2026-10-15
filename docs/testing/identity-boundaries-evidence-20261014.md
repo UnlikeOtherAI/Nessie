@@ -17,6 +17,7 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | d2f766728 | Narrow recovery: 5/7 passed, two setup failures, zero skips. Supplying the project reference exposed the standard-channel slug requirement. The complete handoff read fake removed the optional-display TypeError notices. |
 | b59c30d1b | Narrow recovery: 7/7 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 9.38s. Both real PostgreSQL author cases and all five handoff cases passed. API typecheck: 36/36 passed, 31 cached, 1m36.926s. |
 | 9c5aacd7a (reviewed agent-card source ccb2f9091 merged with parent 9aff8ab29) | Agent-card people: 28/28 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 1m11.637s. API typecheck: 36/36 passed, 35 cached, 45.416s, including the actual API compiler. |
+| 6c4660553 (exact Git tree of reviewed parent 85032ef02) | Machine-access/shared historical people: 22/22 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 4 cached, 5m36.396s. API typecheck: 36/36 passed, 4 cached, 5m39.466s. Both gates compiled the required changed dependency chain; source remained frozen. |
 
 The expanded gate passed deferred compatible/incompatible cold-read,
 repeated-refusal and exact verified-recovery regressions. Compatible cold
@@ -45,8 +46,27 @@ showing canonical/null presentation. Existing chat-answer, choice, browser-field
 and model-replacement flows passed in the same 28-case run. No earlier message,
 profile or full identity suite was repeated. Source stayed frozen during both
 gates, and all owned compiler/test processes ended before the slot was released.
-Rendered-card verification remains pending; these are server/runtime and
-compiler results only. Wider N03 writer/migration/background retirement remains open.
+That checkpoint supplied server/runtime and compiler results only. Subsequent
+rendered-card proof is recorded separately in the Admin ledger linked below.
+Wider N03 writer/migration/background retirement remains open.
+
+The subsequent 22-case gate verifies the extracted shared resolver on existing
+message/card authority fixtures, plus trigger author/ended-by, executor policy
+list and ticket-session attribution. Original viewer proof, exact organization,
+nullable/canonical/former/target-404 names, refusal/outage, bounded deduplication,
+stable owner keys and local no-IdP behavior passed. The new real PostgreSQL case
+retains stale local names and original policy IDs/state/digest while returning
+canonical null; existing historical policy/session HTTP routes also passed.
+No fixture failed, so the failure-retention path was not exercised by this run.
+Its source retains failed records and logs stable IDs, with unconditional client
+disconnect. No failed records or schemas were reset or deleted.
+
+The compiler/test process inventory was empty before explicit slot release;
+the intentional SSH database helper and exclusive database remain available.
+The 75/103/156-case broad gates and native/UI suites were not repeated. Admin's
+separate controlled HTTP/headless card and Computers presentation evidence is in
+[the Admin ledger](admin-audit-remediation.md); it is distinct from these server
+authority and PostgreSQL checks. The legacy trigger setup renderer stays retired.
 
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity
