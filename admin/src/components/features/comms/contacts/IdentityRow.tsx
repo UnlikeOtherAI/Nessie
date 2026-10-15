@@ -40,16 +40,20 @@ export const identityRecordPath = (identity: CommsContactIdentity, teamId: strin
  * opens the link dialog; Unlink sits in the row's menu and acts at once,
  * because linking again undoes it. Identities are created by traffic.
  */
-export const IdentityRow = ({ contactId, identity, onAssign, onMoveOut, only, revision, standing, teamId }: {
+export const IdentityRow = ({
+  contactId, identity, linkStanding, onAssign, onMoveOut, only, revision, standing, teamId,
+}: {
   contactId: string
   identity: CommsContactIdentity
+  /** Why the reader may not link this address, when they may not. */
+  linkStanding: string | undefined
   onAssign: (identity: CommsContactIdentity) => void
   onMoveOut: (identity: CommsContactIdentity) => void
   /** The contact's only identity cannot leave it. */
   only: boolean
   /** The contact revision this row was read at; Unlink is refused if it moved on. */
   revision: number
-  /** Why the reader may not act, when they may not. */
+  /** Why the reader may not move this address out, when they may not. */
   standing: string | undefined
   teamId: string
 }) => {
@@ -109,7 +113,7 @@ export const IdentityRow = ({ contactId, identity, onAssign, onMoveOut, only, re
       trailing={(
         <>
           <button className="admin-button admin-button-secondary admin-button-compact"
-            disabled={Boolean(standing) || unlink.isPending} onClick={() => onAssign(identity)} title={standing}
+            disabled={Boolean(linkStanding) || unlink.isPending} onClick={() => onAssign(identity)} title={linkStanding}
             type="button">
             {t(assignment ? 'assignment.change' : 'assignment.assign')}
           </button>
@@ -132,8 +136,8 @@ export const IdentityRow = ({ contactId, identity, onAssign, onMoveOut, only, re
                 kind: 'item' as const,
                 id: 'unlink',
                 label: t('assignment.unlink'),
-                disabled: Boolean(standing) || unlink.isPending,
-                disabledReason: standing,
+                disabled: Boolean(linkStanding) || unlink.isPending,
+                disabledReason: linkStanding,
                 onSelect: () => void removeLink(),
               }] : []),
               {

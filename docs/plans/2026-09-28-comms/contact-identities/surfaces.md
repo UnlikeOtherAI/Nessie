@@ -461,6 +461,7 @@ load-bearing en-GB strings:
 | `contact.record` / `.link` / `.change` / `.unlink` / `.openHubSpot` | CRM record · Link CRM record · Change record · Unlink · Open in HubSpot |
 | `contact.mergedFrom` | Opened from a contact that was merged into this one |
 | `contact.standing` | Only a manager of {endpoint} can merge contacts |
+| `contact.linkStanding` / `.linkStandingAny` | Only a manager of {endpoint} can link addresses · Only a manager of this contact's channels can link addresses |
 
 Aria: the table carries `label="Contacts"`; each suggestion row is a `group`
 named by both sides; the dismiss icon carries its full sentence; provider

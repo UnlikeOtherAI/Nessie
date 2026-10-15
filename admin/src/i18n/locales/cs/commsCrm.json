@@ -326,7 +326,9 @@
     },
     "mergedFrom": "Otevřeno z kontaktu, který byl sloučen do tohoto",
     "standing": "Kontakty může sloučit jen správce účtu {{endpoint}}",
-    "standingAny": "Kontakty může sloučit jen správce kanálů tohoto kontaktu"
+    "standingAny": "Kontakty může sloučit jen správce kanálů tohoto kontaktu",
+    "linkStanding": "Adresy může propojovat jen správce účtu {{endpoint}}",
+    "linkStandingAny": "Adresy může propojovat jen správce kanálů tohoto kontaktu"
   },
   "create": {
     "title": "Přidat kontakt",
