@@ -233,12 +233,15 @@ export const renderClientsConversation = async (
   const names = await authorNames(prisma, ordered)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
+  const observedIdentityIds = [...new Set(conversation.streams.flatMap(({ stream: item }) =>
+    item.identityId ? [item.identityId] : []))]
   const lines = [
     `Conversation ${conversation.id} with the customer ${customerName(stream, channel.provider)} `
       + `on ${channelName(channel)}.`,
     `State: ${STATE_WORDS[conversation.state]}. Handled by: ${handler}.`,
-    stream.identityId ? `Observed identityId: ${stream.identityId}. Use clients_identity_lookup on a person’s request `
-      + 'before changing its CRM assignment.' : 'This stream has no observed identity to assign yet.',
+    observedIdentityIds.length ? `Observed identityIds: ${observedIdentityIds.join(', ')}. Use `
+      + 'clients_identity_lookup on a person’s request before changing a CRM assignment.'
+      : 'This conversation has no observed identity to assign yet.',
     `Reply window: ${windowWords(channel.provider, latestInbound?.occurredAt ?? null, input.now)}.`,
     `Messages: the latest ${ordered.length} of ${total}, oldest first.`,
     CLIENTS_CUSTOMER_TEXT_NOTICE,

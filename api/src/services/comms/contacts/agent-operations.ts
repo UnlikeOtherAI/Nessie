@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
-import type { CommsContactAgentRequest, AuthorizedActionContext } from '@nessie/schemas'
+import { ClientRecordReferenceSchema,
+  type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { openSecret, sealSecret } from '@nessie/runtime'
 import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized,
   findAgentChannelRole, smsAgentGrantAuthorized } from '@nessie/team-admin'
@@ -10,6 +11,7 @@ import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
 import { visibleCommsTeamIds } from '../access.js'
 import { createCrmRecordService } from '../crm-records/service.js'
 import { createCrmProfileSetupService } from '../crm-records/profile-setup.js'
+import { createCrmRelationService } from '../crm-records/relations.js'
 import { CrmRecordError } from '../crm-records/provider.js'
 import type { RouteDeps } from '../../../routes/types.js'
 import { assignContactIdentity, identityAssignmentViews } from './assignment.js'
@@ -138,6 +140,9 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const profiles = createCrmProfileSetupService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const relations = createCrmRelationService({ prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
   return async (request: CommsContactAgentRequest): Promise<unknown> => {
     const sponsor = await sponsorFor(deps, request)
     const teamId = sponsor.tenant.teamId!
@@ -228,13 +233,48 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
         crm.get(sponsor, { kind: 'objects', ...scope, objectId: mapping.objects.business }, action.businessId),
         crm.schema(sponsor, affiliation),
       ])
+      if (catalog.authorityVersion !== schema.authorityVersion) {
+        throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
+      }
+      const personRelations = mapping.relations.affiliation_person ?? []
+      if (personRelations.length === 0) throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
+      const today = new Date().toISOString().slice(0, 10)
+      let existingAffiliation: { id: string; name: string } | null = null
+      for (const relationId of personRelations) {
+        let cursor: string | undefined
+        for (let pageNumber = 0; pageNumber < 20; pageNumber += 1) {
+          const page = await relations.list(sponsor, scope, mapping.objects.person, action.personId, {
+            relationId, direction: 'to', limit: 100, ...(cursor ? { cursor } : {}),
+          })
+          for (const linked of page.records) {
+            if (linked.objectId !== mapping.objects.affiliation) {
+              throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
+            }
+            const candidate = await crm.get(sponsor, affiliation, linked.recordId)
+            if (candidate.record.redactedKeys.includes('business')) {
+              throw new CrmRecordError(409, 'CRM_RELATION_CHECK_INCOMPLETE')
+            }
+            const referenced = ClientRecordReferenceSchema.safeParse(candidate.record.values.business)
+            if (referenced.success && referenced.data.objectId === mapping.objects.business
+              && referenced.data.recordId === action.businessId
+              && (!candidate.record.values.end_date || String(candidate.record.values.end_date) >= today)) {
+              existingAffiliation = { id: candidate.record.id, name: candidate.record.displayName }
+            }
+          }
+          if (!page.nextCursor) break
+          cursor = page.nextCursor
+          if (pageNumber === 19) throw new CrmRecordError(409, 'CRM_RELATION_CHECK_INCOMPLETE')
+        }
+      }
       if (action.operation === 'affiliation_prepare') return {
         provider: action.provider, person: { id: person.record.id, name: person.record.displayName,
           objectId: mapping.objects.person },
         business: { id: business.record.id, name: business.record.displayName,
           objectId: mapping.objects.business },
         authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
+        existingAffiliation,
       }
+      if (existingAffiliation) throw new CrmRecordError(409, 'CRM_AFFILIATION_EXISTS')
       if (action.authorityVersion !== schema.authorityVersion
         || action.schemaVersion !== schema.schemaVersion) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
       const result = await crm.write(sponsor, affiliation, { operation: 'create',

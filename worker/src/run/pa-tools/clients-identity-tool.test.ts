@@ -128,3 +128,10 @@ test('a customer wake, another team and a non-interactive run never reach the AP
     assert.equal(calls.length, 0)
   }
 })
+
+test('an organisation-wide room can use its explicitly selected team', async () => {
+  const { calls, context } = fixture({ channel: { organizationId: parseOrganizationId(ORGANIZATION),
+    owningTeamId: null } })
+  await runClientsIdentityTool('clients_identity_lookup', context as never, { query: 'test@example.com' })
+  assert.equal(calls[0]?.actorContext.tenant.teamId, TEAM)
+})

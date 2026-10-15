@@ -64,8 +64,9 @@ const operation = (toolName: string, args: Record<string, unknown>,
 
 export const runClientsIdentityTool = async (toolName: string,
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>): Promise<{ outputPreview: string }> => {
-  const teamId = context.channel.owningTeamId
-  if (!context.run.interactive || !teamId || context.actorContext.tenant.teamId !== teamId
+  const selectedTeamId = context.actorContext.tenant.teamId
+  const teamId = context.channel.owningTeamId ?? selectedTeamId
+  if (!context.run.interactive || !selectedTeamId || !teamId || selectedTeamId !== teamId
     || context.actorContext.actionContext.purpose === 'clients.reply') {
     throw new Error('A person must request this identity change in the selected Clients team.')
   }
