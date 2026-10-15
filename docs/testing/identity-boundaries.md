@@ -131,6 +131,9 @@ of a nullable name. No canonical author profile is added to durable realtime
 events or product records. Existing message-query persistence exclusions must
 continue to exclude these DTOs. Run `test:message-author-authority` through Turbo
 with an exclusive migrated database and the hosted test encryption ring.
+For fixture-only recovery, `test:message-author-recovery` runs just the two
+PostgreSQL author cases and five handoff atomicity cases through the same Turbo
+dependency chain; it supplements the broader gate rather than replacing it.
 Optional post-commit display unavailability returns the committed product facts
 with a neutral author reference; it cannot turn a saved send/run into an unknown
 outcome. Original-organization mismatch remains forbidden, and read responses
