@@ -1,10 +1,19 @@
 import { invalidateThreadReadProjections } from './read-invalidation'
+import type { ThreadMessageRecord } from '@nessie/client-core'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
+
+type ActivityMessage = {
+  id: string
+  content: string
+  createdAt: string
+  author?: Pick<NonNullable<ThreadMessageRecord['author']>, 'displayName'> | null
+  agentId?: string
+}
 
 export type ThreadActivity = {
   rootMessageId: string
@@ -20,8 +29,8 @@ export type ThreadActivity = {
   threadAgentId: string | null
   channelId: string
   channelLabel: string
-  root: { id: string; content: string; createdAt: string; author?: { displayName: string }; agentId?: string }
-  latestReply: { id: string; content: string; createdAt: string; author?: { displayName: string }; agentId?: string }
+  root: ActivityMessage
+  latestReply: ActivityMessage
   replyCount: number
   unread: boolean
 }

@@ -20,6 +20,23 @@ const activity = (input: {
   ...input,
 })
 
+test('read markers retain nullable canonical root/reply authors and product history', () => {
+  const base = activity({ rootMessageId: 'root-null-name', threadId: 'thread-author', unread: true })
+  const item = { ...base, root: { ...base.root, author: { displayName: null } },
+    latestReply: { ...base.latestReply, author: { displayName: 'Bývalý člen 🍵' } } }
+  const cache: InfiniteData<ThreadActivityResponse> = {
+    pageParams: [undefined], pages: [{ hasMore: false, items: [item], unreadTotal: 1 }],
+  }
+  const result = markThreadActivityReadInCache(cache, { rootMessageId: item.rootMessageId, threadId: item.threadId })
+  const updated = result?.pages[0]?.items[0]
+  assert.equal(updated?.root, item.root)
+  assert.equal(updated?.root.author?.displayName, null)
+  assert.equal(updated?.latestReply, item.latestReply)
+  assert.equal(updated?.latestReply.author?.displayName, 'Bývalý člen 🍵')
+  assert.equal(updated?.root.content, 'Root')
+  assert.equal(updated?.unread, false)
+})
+
 test('marks one cached inbox card read without clearing its pages', () => {
   const unread = activity({ rootMessageId: 'root-unread', threadId: 'thread-1', unread: true })
   const alreadyRead = activity({ rootMessageId: 'root-read', threadId: 'thread-2', unread: false })
