@@ -122,6 +122,14 @@ First-batch production delivery is confirmed: Deploy38740280214 completed all th
 
 ## Third batch: independent identity readers and product boundaries
 
+The second batch [PR #1337](https://github.com/UnlikeOtherAI/Nessie/pull/1337)
+merged at 13:45:35 UTC as `ebfd3482f90b85f453907d5354579090f1dca64b` after
+all twelve required checks succeeded on exact reviewed head `4a0120f0c`.
+CI38741624204 and Desktop38741624265 both succeeded. Main CI38745448485 and
+Desktop38745448707 are running; automatic Deploy38745448532 is pending.
+Production promotion remains unconfirmed. No manual deployment or cleanup was performed. Original branches and
+failed evidence remain, and no whole audit issue is closed by this batch.
+
 Parent reviewed Identity `71fe86eb2`, held its missing MCP authority dependency,
 then accepted corrections `0dacfbd16` and `62bcb82de`. The completed backend is
 integrated and pushed on `fix/sol-audit-identity-delivery-20261015` at
