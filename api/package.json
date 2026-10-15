@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx test/app-connection-request-presenter.test.ts test/protected-mcp-tool-grants.test.ts",
     "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx test/invitation-alert-display.test.ts test/public-origin.test.ts test/mcp-managed-instance-routes.test.ts",
     "test:mcp-credential-targets": "node --test --test-concurrency=1 --import tsx test/mcp-credential-selected-team-postgres.test.ts",
     "test:invitation-alert-display": "node --test --test-concurrency=1 --import tsx test/invitation-alert-display.test.ts",

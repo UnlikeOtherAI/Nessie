@@ -168,6 +168,35 @@ Tests, compilers, builds, installation, generation, databases and servers remain
 unallocated until parent review of a clean pushed freeze, prior all-child release
 and fresh combined Maxis/Fedora capacity. All Nessie runtime slots remain released.
 
+The owner subsequently pushed source freeze
+`84192ee6bd93053dcd07c072701c78dc749af984`, tree
+`54e0a82ea2a0627374b564bf371c37942ba11801`, directly atop the reviewed main
+`7951897749ead23e79833cfa56e5cf9d60d0e5fe`. Parent reviewed all14 paths:
+six production paths, two test files, three package manifests, one Turbo task
+and two documentation paths. The shared helper is the exact recorded blob.
+Independent suffix comparisons confirm the complete presenter reader/signature,
+policy batch transaction, Apps access body and worker registry/scope reader match
+main. The separate canonical entitlement/transaction changes were not extracted.
+
+Seven new descriptor test groups cover exact configured names, malformed names,
+the fixed legacy digest, namespaced annotations, all five descriptor inputs,
+stale/denied grants and historic metadata. The existing request-card case now
+checks configured-name precedence and stale-description refusal. Existing Apps,
+protected-grant and worker consumer tests are selected without altering them.
+The task retains normal `^build`, disables test caching and uses serial file
+execution. Owner static ESLint/diff/Markdown/discovery checks passed; tests,
+compilers and builds remain unrun and are not inferred from those checks.
+
+Parent integrates the reviewed test/task additions and
+[delivery guide](../testing/connector-descriptor-delivery.md) into canonical,
+whose descriptor implementation already exists, preserving its later contracts.
+The additional `focused-gates.md` signpost belongs to the newer main documentation
+and remains in the delivery tree; canonical uses this plan's guide link.
+The next gate is a sole Boundary runtime allocation after fresh combined capacity
+and release checks, on exact84192ee6/tree54e0a82e. The required worker build must
+be established from the normal prerequisite graph. Broader canonical execution
+and issue-level acceptance remain open.
+
 ### Delivered next-stage component: N-38 dashboard request typing
 
 The complete source, acceptance and production record is preserved in the
