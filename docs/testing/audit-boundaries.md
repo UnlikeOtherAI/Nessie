@@ -183,3 +183,14 @@ The narrow `test:audit-boundary-recovery` Turbo task covers recovery authority,
 Designer catalogue scope, and spreadsheet sharing with `DATABASE_URL` exported.
 The sharing lane fixture reconnects after denial because the refused transport
 ends; granting access does not revive the old socket.
+
+The original N42 batch fairness and per-request error isolation criterion has a
+narrow `test:app-recovery-sweep` Turbo gate on `@nessie/api`; export the exclusive
+migrated `DATABASE_URL` and the hosted test encryption ring as for the main
+boundary gate. It includes the existing 201-item deterministic traversal and a
+PostgreSQL scenario with 200 retained requests, two injected independent read
+failures, and a later real checkpoint continuation. The next normal sweep must
+retry every retained request without duplicating the completed continuation.
+The database fixture scopes only its candidate reads to its two organisations;
+it keeps the production eligibility predicates, ID ordering and batch size.
+No stuck product records are deleted or repaired to make the sweep progress.
