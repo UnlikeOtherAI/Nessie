@@ -247,6 +247,16 @@ capacity, the same Admin owner received a browser-only allocation at exacte47.
 Run invitation6, stop first failure, and proceed to unrun announcement4+refusal2
 only if green. Do not repeat passing unit/UI/type/backend gates.
 
+The diagnostic attempt retained the concrete bootstrap exception:
+applyMeResponse is not a function. The invitation fixture inherited a sparse
+Documents session but mounts the real FocusModeProvider/useSessionMe consumer.
+After explicit zero-owned/listener/gate-window release, reviewedb7d97a92fe03560d99c7a15cc40b467ed86fc223
+adds fixture-local me state and its stable setter as the required callback.
+The real provider/query remains mounted; shared Documents, production, selectors,
+timeouts and strict assertions remain unchanged. Parent integrated/pushed it,
+verified the diagnostic/raw/release hashes, and allocated only the browser
+journeys again after fresh14:40:10Z capacity. Existing passing gates are retained.
+
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
