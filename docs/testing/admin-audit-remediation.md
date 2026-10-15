@@ -334,3 +334,48 @@ processes or listeners on its fixed ports, and its compiler lease was explicitly
 released. This evidence-only follow-up changes no tested runtime source and
 requires no repeat compilation or browser journey. Final CI/PR acceptance and
 worktree/branch cleanup remain with the parent integration owner.
+
+
+## Nullable historical message authors (N03 continuation)
+
+The existing feed, reply/root fetches, author doorway and author drawer preserve
+an explicit human author ID with a canonical null name. That name renders the
+existing neutral label rather than the viewer or an older users-directory name.
+Canonical labels remain exact in every language; no label text is classified.
+The shared avatar interprets avatarAvailable structurally: false suppresses URL,
+attachment, cached image and BFF sources immediately; true permits a canonical
+image even when the name is null. Undefined availability and genuinely absent
+optimistic author metadata retain local no-IdP behavior. The drawer keeps the
+embedded canonical identity instead of reviving directory name/image/profile
+fields; the reactor memo lets authoritative null replace a stale directory label.
+The reduced thread-activity root/reply author type derives nullable displayName
+from the shared message contract and leaves product history/read markers intact.
+
+There is no new message persistence path or redaction policy. Thread reads in
+facades/threads/queries.ts use ordinary in-memory QueryClient entries. The only
+Admin query snapshot writer, createTeamQueryState/createReadQueryCache, projects
+through read-cache-policy.ts's existing explicit allowlist. It excludes
+threadKeys.messages, threadKeys.message, threadKeys.repliesOf and thread activity
+along with all message bodies. The focused persist/hydrate regression proves
+canonical author presentation never reaches that file, unsupported old message
+snapshots cannot replace current history, allowed product directories survive,
+and live product content/timestamps/message and author IDs are not rewritten.
+
+Maxis focused author/cache/avatar/activity checks passed 31 cases, zero skips;
+two actual reactor-hook UI cases passed, zero skips. Changed-file lint passed.
+The headless historical-authors journey uses the real ChannelMessageFeed,
+MessageAuthorAvatar, shared UserAvatar and ChannelUserInfoDrawer with a data
+router and controlled HTTP responses. At 1280/390 it verifies an unnamed active
+author with an image, immediate image revocation without stale URL/attachment
+reads or another BFF read, exact non-English historical labels, preserved local
+images, stale-directory refusal in the drawer, and the same stable-ID author
+entry point. Six feed/drawer cases passed; only the two active cases were repeated
+for positive image screenshots and the final BFF-read assertion. Eight settled
+screenshots were inspected in the external historical-authors evidence folder.
+The fixture's denied conversation is controlled transport evidence, not a live
+API authorization claim. The existing UI suites remain local and headless.
+
+Source prerequisite is identity acfee1a64; backend historical-reader integration
+and actual built-declaration/Turbo gates are separate pending verification. The
+prior 585cc integrated gate above predates this author-consumer continuation and
+is not claimed for these new runtime edits. No compiler lease was used here.

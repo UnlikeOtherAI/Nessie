@@ -176,6 +176,61 @@ test('snapshots exclude private content, membership decisions and malformed reco
   queryClient.clear()
 })
 
+test('message feed, single, reply and activity records keep canonical authors only in live memory', () => {
+  const { cache, queryClient, storage } = harness()
+  const message = { id: 'message', userId: 'stable-author', threadId: 'room', role: 'user',
+    content: 'Product history remains intact', createdAt: '2026-10-15T00:00:00Z',
+    author: { id: 'stable-author', displayName: 'Canonical current name', avatarAvailable: true,
+      avatarUrl: 'https://canonical.example/avatar.png', avatarAttachmentId: 'canonical-attachment' } }
+  const pages = { pages: [{ data: [message], meta: { hasMore: false, nextCursor: null } }], pageParams: [undefined] }
+  const entries = [
+    [threadKeys.messages('room'), pages],
+    [threadKeys.message('room', 'message'), { message }],
+    [threadKeys.repliesOf('room', 'root'), pages],
+    [threadKeys.activity(), { pages: [{ items: [{ root: message, latestReply: message,
+      rootMessageId: message.id, threadId: message.threadId, unread: true }] }], pageParams: [undefined] }],
+  ] as const
+  queryClient.setQueryData(projectKeys.all, [project], { updatedAt: NOW })
+  for (const [key, data] of entries) queryClient.setQueryData(key, data, { updatedAt: NOW })
+  cache.flush()
+  const raw = storage.getItem(READ_CACHE_KEY)!
+  assert.equal(JSON.parse(raw).entries.length, 1, 'The existing policy persists no message bodies')
+  for (const forbidden of ['Canonical current name', 'canonical.example', 'canonical-attachment', 'stable-author']) {
+    assert.equal(raw.includes(forbidden), false)
+  }
+  for (const [key, data] of entries) assert.equal(queryClient.getQueryData(key), data,
+    'Serialization must not rewrite or remove product history, content, timestamps or stable IDs in memory')
+  assert.equal(message.author.displayName, 'Canonical current name')
+  cache.stop(); queryClient.clear()
+})
+
+test('unsupported legacy message snapshots cannot replace current product history or restore author profiles', () => {
+  const storage = createStore(), queryClient = client()
+  const key = threadKeys.messages('room')
+  const current = { pages: [{ data: [{ id: 'message', userId: 'stable-author',
+    content: 'Current product history', createdAt: '2026-10-15T00:00:00Z',
+    author: { id: 'stable-author', displayName: null, avatarAvailable: false } }] }], pageParams: [undefined] }
+  const old = { pages: [{ data: [{ ...current.pages[0]!.data[0]!, author: {
+    id: 'stable-author', displayName: 'Old mirrored name', avatarUrl: 'https://mirror.example/photo.png',
+  } }] }], pageParams: [null] }
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: [
+    { key, data: old, updatedAt: NOW }, { key: projectKeys.all, data: [project], updatedAt: NOW },
+  ] }))
+  queryClient.setQueryData(key, current, { updatedAt: NOW })
+  const cache = createReadQueryCache({
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
+  })
+  cache.activate('account-a')
+  assert.equal(queryClient.getQueryData(key), current, 'Current admitted product history is preserved')
+  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project])
+  const raw = storage.getItem(READ_CACHE_KEY)!
+  assert.equal(raw.includes('Old mirrored name'), false)
+  assert.equal(raw.includes('mirror.example'), false)
+  assert.equal(current.pages[0]!.data[0]!.author.id, 'stable-author')
+  assert.equal(current.pages[0]!.data[0]!.author.displayName, null)
+  cache.stop(); queryClient.clear()
+})
+
 test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {
   const agentId = '33333333-3333-4333-8333-333333333333'
   const channelId = '44444444-4444-4444-8444-444444444444'

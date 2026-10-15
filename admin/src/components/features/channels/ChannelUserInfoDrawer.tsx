@@ -17,7 +17,8 @@ import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelComposer } from './ChannelComposer'
 import { ChannelMessageFeed } from './ChannelMessageFeed'
 import { buildFeedItems } from './channel-feed'
-import { type MessageUserIdentity } from './channel-participants'
+import { messageUserDetails, type MessageUserIdentity } from './channel-participants'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { channelComposerDraftKey } from './composer-draft'
 import { useChannelComposer } from './useChannelComposer'
 import { useChannelMessageActions } from './useChannelMessageActions'
@@ -38,8 +39,9 @@ type ChannelUserInfoDrawerProps = {
 const emptyMentions: MentionEntity[] = []
 
 const toAvatarSources = (
-  user: MessageUserIdentity | UserRecord,
+  user: MessageUserIdentity,
 ): AvatarSources => ({
+  avatarAvailable: user.avatarAvailable,
   avatarAttachmentId: user.avatarAttachmentId ?? undefined,
   avatarUrl: user.avatarUrl ?? undefined,
   userId: user.id,
@@ -65,16 +67,7 @@ export const ChannelUserInfoDrawer = ({
       return null
     }
 
-    const fullUser = users.find((entry) => entry.id === target.id)
-    return {
-      ...target,
-      activeStatus: fullUser?.activeStatus,
-      avatarAttachmentId: fullUser?.avatarAttachmentId ?? target.avatarAttachmentId,
-      avatarUrl: fullUser?.avatarUrl ?? target.avatarUrl,
-      email: fullUser?.email,
-      role: fullUser?.role,
-      displayName: fullUser?.displayName ?? target.displayName,
-    }
+    return messageUserDetails(target, users)
   }, [target, users])
 
   useEffect(() => {
@@ -182,10 +175,11 @@ export const ChannelUserInfoDrawer = ({
   }
 
   const activeStatus = user.activeStatus?.activeNow ? user.activeStatus : null
+  const displayName = userDisplayLabel(user.displayName)
 
   return (
     <>
-      <Sheet onClose={onClose} open side="right" size="md" title={t('userInfo.title', { name: user.displayName })}>
+      <Sheet onClose={onClose} open side="right" size="md" title={t('userInfo.title', { name: displayName })}>
         <div
           className={[
             'admin-chat-surface flex h-full w-full min-h-0 flex-col',
@@ -207,7 +201,7 @@ export const ChannelUserInfoDrawer = ({
                 />
                 <div className="min-w-0">
                   <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
-                    {user.displayName}
+                    {displayName}
                   </h2>
                   {user.email ? (
                     <div className="truncate text-xs text-[color:var(--tx3)]">
@@ -291,7 +285,7 @@ export const ChannelUserInfoDrawer = ({
               mentionEntities={emptyMentions}
               mentionRef={mentionRef}
               message={message}
-              placeholder={t('userInfo.messagePlaceholder', { name: user.displayName })}
+              placeholder={t('userInfo.messagePlaceholder', { name: displayName })}
               onChangeMessage={setMessage}
               onInsertAtSign={() => mentionRef.current?.insertAtSign()}
               onInsertEmoji={insertEmoji}
