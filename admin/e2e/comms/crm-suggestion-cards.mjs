@@ -279,7 +279,7 @@ const walk = async (browser, width) => {
     await capture(page, `${width}-business-created`, businessId)
 
     fixture.suggestions.set(jessicaId, { ...fixture.suggestions.get(jessicaId), status: 'open',
-      canAct: false, canCancel: false, actionReason: 'confirmation_pending', confirmation: null })
+      canAct: false, canCancel: false, actionReason: 'confirmation_pending', confirmation: undefined })
     await page.reload()
     await jessica.getByText('Another person is confirming this addition.').waitFor()
     assert.equal(await jessica.getByRole('button', { name: 'Create' }).count(), 0)
