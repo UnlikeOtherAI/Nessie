@@ -28,7 +28,14 @@ existing Computers consumers.
 machine-attribution fixtures, existing historical policy/session routes and the
 message/card authority fixtures affected by extracting their shared historical
 person resolver to `@nessie/team-admin`. Runtime, compiler and rendered-flow
-verification remain pending for this source checkpoint. Background trigger/edit
+verification remain pending for this source checkpoint.
+
+The machine-attribution PostgreSQL fixture cleans up only after all assertions
+pass. Failure retains its records and reports stable fixture/organization/policy/
+principal/executor IDs; even seed failure disconnects the database client. No
+credential or upstream profile content belongs in that diagnostic output.
+
+Background trigger/edit
 notices still read legacy labels and require their separate accepted authority
 and writer-retirement work; this interactive cutover does not accept them.
 
