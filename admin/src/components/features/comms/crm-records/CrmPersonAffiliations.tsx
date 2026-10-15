@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { crmProfilesBase } from '../../../../facades/comms-crm/profiles'
+import { commsCrmKeys } from '../../../../facades/comms-crm/keys'
 import { crmRecordPath, crmScopeBase, useCrmIdentity } from '../../../../facades/comms-crm/records'
 import { Row, RowList } from '../../../shared/RowList'
 import { QueryState } from '../../../shared/QueryState'
@@ -38,8 +39,8 @@ const useAffiliations = (catalog: CrmCatalog, schema: CrmObject, personId: strin
   const objectId = catalog.mapping?.objects.affiliation
   const relationIds = catalog.mapping?.relations.affiliation_person ?? []
   return useQuery({
-    queryKey: ['comms-crm', 'person-affiliations', identity, catalog.authorityId,
-      catalog.authorityVersion, catalog.schemaVersion, schema.objectId, personId, relationIds],
+    queryKey: commsCrmKeys.personAffiliations(identity, catalog.authorityId,
+      catalog.authorityVersion, catalog.schemaVersion, schema.objectId, personId, relationIds),
     enabled: Boolean(objectId && relationIds.length),
     placeholderData: undefined,
     queryFn: async (): Promise<{ records: Affiliation[]; incomplete: boolean }> => {

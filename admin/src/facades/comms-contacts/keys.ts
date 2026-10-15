@@ -13,4 +13,6 @@ export const commsContactKeys = {
   search: (teamId: string, query: string) => ['comms-contacts', 'search', teamId, query] as const,
   suggestions: (teamId: string, status: string, page: number, limit: number) =>
     ['comms-contacts', 'suggestions', teamId, status, page, limit] as const,
+  recordAssignments: (identity: string | undefined, key: unknown) =>
+    ['comms-contacts', 'record-assignments', identity, key] as const,
 }
