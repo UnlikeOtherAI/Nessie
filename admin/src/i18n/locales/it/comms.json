@@ -277,7 +277,7 @@
       "confirmation_pending": "Un'altra persona sta confermando questa aggiunta. La scheda si aggiornerà al termine.",
       "crm_changed": "Il CRM di questo team è cambiato. Ricontrolla il messaggio prima di creare un record.",
       "identity_lookup_unavailable": "Il CRM non ha potuto confermare che questa email sia nuova. Controlla la connessione e le impostazioni del campo email, poi ricontrolla il messaggio.",
-      "identity_in_progress": "Questo indirizzo in copia è già in fase di aggiunta da un altro messaggio. Ricontrollalo al termine.",
+      "identity_in_progress": "Questo indirizzo e-mail è già in fase di aggiunta da un altro messaggio. Ricontrollalo al termine.",
       "outcome_unknown": "Il record potrebbe essere stato creato. Controlla il CRM prima di riprovare."
     },
     "noAccess": "Non puoi modificare le schede clienti per questa conversazione.",

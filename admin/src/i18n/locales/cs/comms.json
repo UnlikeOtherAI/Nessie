@@ -278,7 +278,7 @@
       "confirmation_pending": "Přidání potvrzuje jiný uživatel. Karta se po dokončení aktualizuje.",
       "crm_changed": "CRM tohoto týmu se změnilo. Před vytvořením záznamu znovu zkontrolujte zprávu.",
       "identity_lookup_unavailable": "CRM nemohlo potvrdit, že je tento e-mail nový. Zkontrolujte připojení a nastavení e-mailového pole a znovu ověřte zprávu.",
-      "identity_in_progress": "Tato e-mailová adresa v kopii se již přidává z jiné zprávy. Po dokončení ji znovu zkontrolujte.",
+      "identity_in_progress": "Tato e-mailová adresa se již přidává z jiné zprávy. Po dokončení ji znovu zkontrolujte.",
       "outcome_unknown": "Záznam mohl být vytvořen. Než to zkusíte znovu, zkontrolujte CRM."
     },
     "noAccess": "Záznamy zákazníků pro tuto konverzaci nemůžete měnit.",
