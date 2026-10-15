@@ -1660,7 +1660,6 @@ model Organization {
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
-  commsTranslationPolicy CommsTranslationPolicy?
   commsContactJudgements CommsContactJudgement[]
   commsMetaPageConnections CommsMetaPageConnection[]
   commsMetaComments CommsMetaComment[]
@@ -2927,6 +2926,7 @@ model Team {
   newsletterSettings NewsletterSettings?
   newsletterAssets NewsletterAsset[]
   commsContactIdentities CommsContactIdentity[]
+  commsTranslationPolicy CommsTranslationPolicy?
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
   name                     String
