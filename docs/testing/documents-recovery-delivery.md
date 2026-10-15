@@ -211,7 +211,7 @@ organization/user IDs remain available, and Prisma always disconnects. Other
 existing consumers keep their prior cleanup mode. No existing database rows
 were changed during this source-only correction.
 
-Proposed narrow normal-chain gates, unrun pending explicit allocation:
+Narrow normal-chain gates, executed under the separate allocation recorded below:
 
 ```sh
 pnpm exec turbo run test:documents-worker-write --filter=@nessie/worker --concurrency=1
@@ -228,3 +228,45 @@ evidence directory: `ci-38737215589-116429739464-complete.log`, SHA-256
 `5275f76403b7bc98c4133c10046d0a1d246c38b4cde094e2b5562dde8d60e737`,
 and `ci-38737215589-116429739477-complete.log`, SHA-256
 `33d33fe3f2d9f84f39fd0cf83f8166c2fe49d8c02c40548e7fafd6c9d013054d`.
+
+## Corrected worker fixture verification
+
+Both gates ran serially on frozen checkpoint
+`3d696d91854702960426f8b8d8c7a43dd237cf30`, tree
+`7e720f004f4367128ddf50e7a9d55937c6c658eb`, exactly matching reviewed parent
+`576022f9fc10beb2cb8495b29ece6f1a55f0a163` by tree and zero diff. Local
+compilation and tests ran on Maxis; real PostgreSQL ran in the preserved isolated
+Fedora Documents database through owned loopback forwarding on 55446. A read-only
+preflight confirmed 605 applied migrations, zero unfinished migrations and the
+receipt/version tables. No migration, reset, new database or global queue repair
+was performed. Both commands used normal `^build`, concurrency one, max 5120 MiB,
+exported `DATABASE_URL`, UTC and the CI encryption ring.
+
+- The three full anchored draft-write cases passed, zero failures, skips or
+  cancellations. Fourteen other registered cases were filtered out. The unit
+  runner took 3949.8912ms; Turbo completed 33/33 tasks, 28 cached, in 31.854s.
+  The exact aggregate scope and highest-sibling position, task/default behavior
+  and delegated user access with agent authorship assertions all passed.
+- Both real publication race orderings passed, zero failures, skips or
+  cancellations. Amendment-first took 4441.8671ms and publication-first
+  4295.0209ms; runner 10912.3808ms. Turbo completed 33/33 tasks, 32 cached, in
+  11.892s. The original real blocking, conflict, winner, published pointer and
+  retained version assertions passed without increasing either timeout.
+
+Raw logs remain outside disposable worktrees in the existing evidence directory:
+
+- `documents-worker-write-3d696d918.log`, SHA-256
+  `5f3bcde8563524856b3a7138505d0cc96b12749c5d6239aa09a3ee1cd823b12c`.
+- `documents-publication-lock-3d696d918.log`, SHA-256
+  `6524557a209950f4a03fd2848c73af40919ccbca43a4428900365930c570aea3`.
+- `worker-compatibility-3d696d918.log` and `release-worker-3d696d918.json`.
+
+Both runners exited zero. A scoped Node/Turbo/pnpm and command-wrapper inventory
+plus recursive ancestry check found zero owned verification processes. The sole
+compiler/PostgreSQL slot was explicitly released before editing this evidence.
+Baseline SSH PID 35564 still owns loopback 55446. Successful fixtures cleaned up
+only their own rows; the previous failed fixtures and raw CI/local logs remain
+untouched. No prior passing provider/Admin/Documents gate, broader worker suite,
+typecheck, browser, native or UOA verification was repeated. These five targeted
+passes resolve the specific fixture failures; final CI/PR acceptance remains
+integration work.
