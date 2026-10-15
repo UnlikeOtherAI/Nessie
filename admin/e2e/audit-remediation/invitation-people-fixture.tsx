@@ -25,8 +25,10 @@ const BellDoorway = () => {
 export const InvitationPeople = () => {
   const outer = useAuthSession()
   const context = useTeamContentContext()
+  const [me, applyMeResponse] = useState(outer.me)
   const [target, setTarget] = useState<{ organizationId: string; teamId: string } | null>(null)
-  const session = { ...outer, readCurrentToken: () => 'audit-fixture', refreshAccessToken: async () => 'audit-fixture',
+  const session = { ...outer, me, applyMeResponse,
+    readCurrentToken: () => 'audit-fixture', refreshAccessToken: async () => 'audit-fixture',
     switchUoaTeam: async (next: { organizationId: string; teamId: string }) => { setTarget(next) },
   } as never
   return <AuthSessionContext.Provider value={session}><ApiClientProvider>

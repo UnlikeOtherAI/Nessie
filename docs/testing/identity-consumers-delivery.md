@@ -159,3 +159,34 @@ The gate-window inventory retained short-lived null-command-line PowerShell
 gone. Nothing was killed, and no retained tunnel, database or UOA state changed.
 Runtime was released before these harness/documentation edits. Passing gates
 are retained; no compiler or unit/UI repeat is needed for failure diagnostics.
+
+## Diagnostic browser attempt and fixture-session correction
+
+The browser-only attempt at e47f09d9ef03bca65301ab8a04ecf1d50be8115c,
+tree c73c39773f804a4715ac34200770e4743fca205d, again stopped at the first
+1280/named bell lookup, with zero completed cases. The retained diagnostic
+JSON identifies the actual bootstrap exception: `applyMeResponse is not a
+function`. Console errors and failed requests were empty; body/root were empty;
+Vite reported ready in 383 ms. Health remained HTTP 200 with @vite/client.
+Evidence directory: `C:/Users/ondre/.nessie/testing/admin-audit-20261014/invitation-people/run-hbYweA`.
+
+The real FocusModeProvider calls useSessionMe, whose effect applies the initial
+session response immediately. The invitation fixture inherited the sparse
+Documents session, which has no applyMeResponse callback. Its correction owns
+local `me` state initialized from the outer fixture session and supplies the
+stable state setter as applyMeResponse. The real focus/session query remains
+mounted. Shared Documents session/modes, production code, selectors, timeouts,
+strict action assertions and the accepted-team switch recording are unchanged.
+
+| File | SHA256 |
+| --- | --- |
+| gate-e47f09d9e-invitation.log | D0A75C6C286C9AA24F50C698434D3FA63AB255677763F83DA6A38CD9914B5521 |
+| gate-e47f09d9e-release.json | ABEA09B6315887175C3DAC10997AE665DC2750587E42DE07A6BF3467759F5195 |
+| run-hbYweA/1280-named-failure.json | 7D31BF18C620BD3568E52D02EDB6B2A21D2C6541FCF8415E36ECC45BBB8DF6FC |
+| run-hbYweA/1280-named-failure.png | CA34CD78D92328321E9349004009DE5172CDA586C5779C5033C2A8508B5D4264 |
+| run-hbYweA/health.json | 91E4CE2D9BDCF19CE8601E692E67F1BE091D28749BE5D8E1E69408B5BFC478CA |
+
+The release audit at 14:38:15Z found no owned process/recursive descendant,
+5584/5585 listener or gate-window candidate. Runtime was released before the
+fixture correction. No retained database/tunnel/UOA state changed; announcements
+remain unrun. Existing unit/UI/typecheck passes are retained without repeats.
