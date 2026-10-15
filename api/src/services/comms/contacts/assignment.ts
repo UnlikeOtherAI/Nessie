@@ -200,8 +200,19 @@ export const assignContactIdentity = async (
     if (live.mergedIntoId) throw contactMerged(live.mergedIntoId)
     if (live.revision !== input.expectedRevision) throw contactChanged()
     const previous = await currentForIdentity(tx, identityId)
-    if (!sameKey(assignmentKey(previous), input.expectedTarget)) {
+    const sourceLink = await activePersonLink(tx, live.id, authority.id)
+    const inherited = !previous && sourceLink
+      ? { kind: 'person' as const, provider: authority.provider, recordId: sourceLink.providerRecordId }
+      : null
+    const currentKey = previous ? assignmentKey(previous) : inherited
+    if (!sameKey(currentKey, input.expectedTarget)) {
       throw new ContactActionError(409, 'CONTACT_ASSIGNMENT_CHANGED', 'Assignment changed; reload it')
+    }
+    if (sameKey(currentKey, input.target)) {
+      await requireContactManager(tx, actor, [live.id], admission)
+      return { contactId: live.id, identityId, revision: live.revision,
+        target: target ? { kind: target.kind, provider: authority.provider, recordId: target.recordId,
+          objectId: target.objectId, label: target.label, status: 'ready' as const } : null }
     }
     if (previous?.kind && previous.provider !== authority.provider && input.target) {
       throw new ContactActionError(409, 'CRM_AUTHORITY_CHANGED',
@@ -225,7 +236,6 @@ export const assignContactIdentity = async (
       }
     }
     await requireContactManager(tx, actor, [...new Set([live.id, destination.id])], admission)
-    const sourceLink = await activePersonLink(tx, live.id, authority.id)
     const count = await tx.commsContactIdentity.count({ where: { contactId: live.id } })
     const sourceMatches = target?.kind === 'person'
       && sourceLink?.providerRecordId === target.recordId
@@ -337,11 +347,46 @@ export const assignmentView = async (deps: ContactServiceDeps, actor: Authorized
 
 export const identityAssignmentViews = async (deps: ContactServiceDeps,
   actor: AuthorizedActionContext, identityIds: string[]) => {
-  const rows = await deps.prisma.commsContactIdentityAssignment.findMany({
+  if (identityIds.length === 0) return new Map<string, CommsContactAssignment | null>()
+  const [rows, identities] = await Promise.all([
+    deps.prisma.commsContactIdentityAssignment.findMany({
     where: { identityId: { in: identityIds }, revokedAt: null }, include: { authority: true },
+    }),
+    deps.prisma.commsContactIdentity.findMany({ where: { id: { in: identityIds } },
+      select: { id: true, contactId: true } }),
+  ])
+  const views = new Map<string, CommsContactAssignment | null>(await Promise.all(rows.map(async (row) =>
+    [row.identityId, await assignmentView(deps, actor, row)] as const)))
+  const missing = identities.filter((row) => !views.has(row.id))
+  if (missing.length === 0) return views
+  const links = await deps.prisma.commsContactRecordLink.findMany({
+    where: { contactId: { in: missing.map((row) => row.contactId) }, revokedAt: null,
+      authority: { teamId: actor.tenant.teamId, organizationId: actor.tenant.organizationId } },
+    include: { authority: true }, orderBy: { linkedAt: 'desc' },
   })
-  return new Map(await Promise.all(rows.map(async (row) => [row.identityId,
-    await assignmentView(deps, actor, row)] as const)))
+  const byContact = new Map(links.map((link) => [link.contactId, link]))
+  const inherited = new Map<string, CommsContactAssignment | null>()
+  for (const { contactId } of missing) {
+    if (inherited.has(contactId)) continue
+    const link = byContact.get(contactId)
+    if (!link) { inherited.set(contactId, null); continue }
+    const base = { kind: 'person' as const, provider: link.authority.provider,
+      recordId: link.providerRecordId, objectId: link.recordType }
+    try {
+      const provider = await crmProviderFor(deps, actor, link.authority, 'person')
+      const [schema, record] = await Promise.all([provider.schema(), provider.get(link.providerRecordId)])
+      inherited.set(contactId, record
+        ? { ...base, objectId: schema.objectId, label: record.displayName, status: 'ready' }
+        : { ...base, label: null, status: 'restricted' })
+    } catch (error) {
+      inherited.set(contactId, { ...base, label: null,
+        status: error instanceof CrmRecordError && (error.status === 403 || error.status === 404)
+          ? 'restricted' : error instanceof CustomerProviderError && error.code === 'UNAUTHORIZED'
+            ? 'restricted' : 'unavailable' })
+    }
+  }
+  for (const row of missing) views.set(row.id, inherited.get(row.contactId) ?? null)
+  return views
 }
 
 export const listIdentitiesForTarget = async (deps: ContactServiceDeps,
