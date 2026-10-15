@@ -225,6 +225,7 @@
     "card": "Sugerencia de registro de cliente para {{name}}",
     "fromCc": "En copia de este correo",
     "ccPerson": "Añadir una persona para {{email}}",
+    "possiblePerson": "Posible persona: {{name}}",
     "kind": {
       "person": "Nueva persona: {{name}}",
       "business": "Nueva empresa: {{name}}",

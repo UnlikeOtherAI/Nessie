@@ -226,6 +226,7 @@
     "card": "Návrh záznamu zákazníka pro {{name}}",
     "fromCc": "V kopii tohoto e-mailu",
     "ccPerson": "Přidat osobu pro {{email}}",
+    "possiblePerson": "Možná osoba: {{name}}",
     "kind": {
       "person": "Nová osoba: {{name}}",
       "business": "Nová firma: {{name}}",
