@@ -645,6 +645,11 @@ when one changes, the same turn updates it, not this section.
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
   before writing code here.
+- **Clients sender identities are assigned one address or number at a time.**
+  The contact, conversation and CRM record share one typed assignment flow;
+  an agent acts through the same writer with a live sponsoring manager.
+  Read [`docs/standards/comms-contacts.md`](docs/standards/comms-contacts.md)
+  before changing these routes or tools.
 - **Accounts are one list, one grant and one explanation.** `GET /api/accounts`
   projects the stores that hold logins into one row with one status mapper;
   the one grant write fans out to the table that already decides, through its

@@ -137,6 +137,9 @@ const run = async () => {
     const { context, page } = await createCommsPage(browser, fixture, 1280, 900)
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
     try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
       await page.getByText('casey@acme.example').first().waitFor()
@@ -261,6 +264,11 @@ const run = async () => {
       } finally { await wrongTeam.context.close() }
       assert.deepEqual(errors, [])
       process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)
+    } catch (error) {
+      await capture(page, 'failure').catch(() => undefined)
+      process.stderr.write(`Visible page: ${(await page.locator('body').innerText().catch(() => '')).slice(0, 2000)}\n`)
+      process.stderr.write(`Browser errors: ${errors.join('\n')}\n`)
+      throw error
     } finally { if (context.pages().length) await context.close() }
   } finally { await browser.close(); await admin.stop() }
 }
