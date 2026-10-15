@@ -943,6 +943,8 @@ before writing code here.
 
 ## Provider-linked calls + ringing
 
+Interactive call-reader admission uses Admin `test:call-readers` through Turbo and the local headless `test:e2e:call-readers` journey; see [calls](docs/standards/calls.md).
+
 Calls are provider links (Meet/Jitsi/Teams), never an embedded media surface;
 realtime publishes one message per audience, and push never carries an
 external meeting URI. `meeting_link_create` and `call_start` are PA-only

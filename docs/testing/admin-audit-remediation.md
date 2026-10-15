@@ -697,3 +697,57 @@ Source stayed frozen during each runner. After the final gate the worktree was
 clean, owned child count and 5584/5585 listener count were zero, and all compiler
 and test children plus the allocation were explicitly released. This follow-up
 changes evidence only; wider N03 attribution remains open.
+
+## N03 interactive call readers
+
+The owning surfaces remain the app-wide IncomingCallProvider dialog and the
+existing channel caller dialog/banner. Their doorways are incoming user-scoped
+events, the existing internal incomingCall/acceptCall navigation intents and
+the channel Call/Join controls. No additional screen or identity store is added.
+The nullable contract prerequisite is Identity de80de31c / parent b164c5af7.
+
+Bound live and replay incoming frames are reduced synchronously for ordering
+and terminal tombstones, then held out of presentation and sound until the
+current channel-call GET supplies an admitted caller and caption. A separate
+admitted action never advances the SSE cursor again. Per-call incoming event
+IDs fence superseded reads, including equal revisions; unrelated newer call
+facts do not invalidate an otherwise valid admission. URL intent reads also
+check that incoming generation before publishing. Account, selected-team
+generation and session are checked before presentation and late callbacks.
+The existing quiet-hours, focus, local event behavior and meeting actions stay
+in their original paths. The nullable caller uses the shared unknown user
+label. Null names no longer remove the channel Join banner; caller invite rows
+use the same label and the caller caption comes from its admitted CallRecord.
+
+Bound start/cancel ACKs retain structural success but never enter the call
+query as display data. They await the existing invalidation/refetch before
+caller presentation; null/refused reads clear old data. Local ACK behavior is
+preserved. The persisted-query allowlist is unchanged, with an explicit
+memory/legacy-hydration exclusion regression for call people.
+
+Maxis local headless verification passed all 26 focused cases with the actual
+provider, shared SSE fanout, dialogs, useChannelCall hooks and CallBanner:
+named/null incoming and caller/banner at 1280/390; 403/404/503/null admission;
+terminal-vs-read and same-revision superseding reads; account/team/session
+changes; real Last-Event-ID replay; terminal incoming/accept URL intents and
+superseding URL reads; late accept/decline session completions; focus/quiet
+hours and local no-IdP behavior. The suite checks no copied event/ACK caption
+or stale avatar request, no pre-admission sound/dialog, and stable meeting URI
+and action IDs. HTTP/render barriers settle delayed completions before race
+assertions. Ringtone evidence uses an AudioContext stub, not physical audio.
+Harness corrections supplied the real event envelope/caller ID, used existing
+localized text and activated fixture controls behind a modal directly.
+All eight settled incoming/caller screenshots were inspected. A four-case
+caller-only follow-up closes the existing dialog to expose the banner; its
+four additional screenshots were inspected at both widths. The close selector
+was narrowed to the existing labelled header control after the two Close
+buttons made the initial screenshot-only assertion ambiguous. Evidence lives
+outside the worktree under admin-audit-20261014/call-readers. Changed-file
+lint/whitespace passed; browser/Vite children and 5584/5585 listeners are zero.
+
+The focused unit gate is Admin test:call-readers (exactly call-reader-admission,
+read-query-cache and shared-event-stream); the browser entry is
+test:e2e:call-readers and stays outside CI. Unit/typecheck results are pending
+the shared compiler allocation. Controlled API/session fixtures do not prove
+live UOA, server admission or background publisher/push storage; those remain
+separate work. Wider N03 remains open.

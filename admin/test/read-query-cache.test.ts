@@ -18,6 +18,7 @@ import { organizationKeys } from '../src/facades/organization/keys.js'
 import { teamKeys } from '../src/facades/team/keys.js'
 import { channelKeys } from '../src/facades/channels/keys.js'
 import { boardSourceKeys } from '../src/facades/board-sources/keys.js'
+import { callKeys } from '../src/facades/calls/keys.js'
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -165,6 +166,34 @@ test('ticket metadata is redacted and source-owner reads are excluded from seria
   for (const key of sources) assert.equal(restored.queryClient.getQueryData(key), undefined)
   assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical source owner'), false)
   restored.cache.stop(); restored.queryClient.clear()
+})
+
+test('call people remain in memory and legacy call hydration cannot replace an admitted read', () => {
+  const { cache, queryClient, storage } = harness(save())
+  const key = callKeys.forChannel('channel')
+  const call = { id: 'call', channelId: 'channel', channelName: 'Product room',
+    startedById: 'person', startedByDisplayName: 'Canonical caller',
+    invites: [{ userId: 'invitee', displayName: 'Canonical invitee' }],
+    participants: [{ userId: 'participant', displayName: 'Canonical participant' }] }
+  queryClient.setQueryData(key, call, { updatedAt: NOW })
+  cache.flush()
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical caller'), false)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical invitee'), false)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical participant'), false)
+  assert.equal(queryClient.getQueryData(key), call)
+  cache.stop()
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: [
+    { key, data: call, updatedAt: NOW },
+  ] }))
+  const current = { ...call, startedByDisplayName: null, invites: [], participants: [] }
+  const fresh = client()
+  fresh.setQueryData(key, current, { updatedAt: NOW })
+  const restored = createReadQueryCache({ queryClient: fresh, storage: () => storage,
+    project: projectCachedRead, now: () => NOW })
+  restored.activate('account-a')
+  assert.equal(fresh.getQueryData(key), current)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical caller'), false)
+  restored.stop(); fresh.clear(); queryClient.clear()
 })
 
 test('a live cache scope change cannot persist the previous entitlement content under the new scope', () => {
