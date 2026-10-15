@@ -331,6 +331,9 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       // Opening the conversation reads it, as the API's read marker does.
       conversation = { ...conversation, unreadCount: 0 }
     }
+    if (pathname === `/api/comms/conversations/${ids.conversation}/crm-suggestions` && method === 'GET') {
+      return json(route, { suggestions: [], reviewStatus: 'done' })
+    }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
         ...conversation, sendFenceRevision: 1,
