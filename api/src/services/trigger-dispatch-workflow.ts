@@ -10,7 +10,8 @@ import {
   type AuthorizedActionContext,
   type WorkflowRunExecuteJobPayload,
 } from '@nessie/schemas'
-import { resolveInstallationPinnedGraph } from '@nessie/team-admin'
+import { admitWorkflowRunUnderOverlap, parseWorkflowConcurrency, withWorkflowOverlapLock,
+  WORKFLOW_OVERLAP_SKIP_REASON, resolveInstallationPinnedGraph } from '@nessie/team-admin'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   type DispatchTriggerResult,
@@ -60,6 +61,10 @@ export const dispatchWorkflowTrigger = async (
       dedupeKey: input.dedupeKey,
       triggerId: input.trigger.id,
     })
+    if (!existing && await prisma.agentTriggerDelivery.findFirst({
+      where: { triggerId: input.trigger.id, dedupeKey: input.dedupeKey, status: 'skipped_overlap' },
+      select: { id: true },
+    })) return { kind: 'rejected', reason: 'skipped_overlap' }
     if (existing?.workflowRunId) {
       return {
         kind: 'queued',
@@ -100,7 +105,7 @@ export const dispatchWorkflowTrigger = async (
   const normalizedPayload = normalizePayload(input.payload)
 
   try {
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await withWorkflowOverlapLock(prisma, installation.id, async (tx) => {
       const delivery = await tx.agentTriggerDelivery.create({
         data: {
           payload: normalizedPayload,
@@ -116,6 +121,18 @@ export const dispatchWorkflowTrigger = async (
         },
       })
 
+      const current = await tx.workflowInstallation.findUnique({
+        where: { id: installation.id }, select: { concurrency: true },
+      })
+      const admission = await admitWorkflowRunUnderOverlap(tx, {
+        concurrency: parseWorkflowConcurrency(current?.concurrency), installationId: installation.id,
+      })
+      if (admission.kind === 'skip') {
+        await tx.agentTriggerDelivery.update({ where: { id: delivery.id },
+          data: { status: 'skipped_overlap', errorMessage: WORKFLOW_OVERLAP_SKIP_REASON } })
+        await tx.agentTrigger.update({ where: { id: input.trigger.id }, data: { lastFiredAt: new Date() } })
+        return null
+      }
       const pinnedGraph = await resolveInstallationPinnedGraph(tx, installation.id)
 
       const workflowRun = await tx.workflowRun.create({
@@ -131,8 +148,12 @@ export const dispatchWorkflowTrigger = async (
           input: (input.payload && typeof input.payload === 'object' && !Array.isArray(input.payload)
             ? (input.payload as Record<string, unknown>)
             : { payload: input.payload ?? null }) as Prisma.InputJsonValue,
+          ...(admission.kind === 'withhold' ? { summary: `${WORKFLOW_OVERLAP_SKIP_REASON}:queued` } : {}),
           startedByActorType: actorContext.actor.actorType,
           startedByActorId: actorContext.actor.actorId,
+          executionActorContext: actorContext as Prisma.InputJsonValue,
+          admissionActorContext: actorContext as Prisma.InputJsonValue,
+          executionAdmittedAt: admission.kind === 'admit' ? new Date() : null,
         },
       })
 
@@ -140,7 +161,7 @@ export const dispatchWorkflowTrigger = async (
         actorContext,
         workflowRunId: workflowRun.id,
       }
-      await enqueueQueueJob(tx, {
+      if (admission.kind === 'admit') await enqueueQueueJob(tx, {
         idempotencyKey: `workflow-run:start:${workflowRun.id}`,
         payload: jobPayload,
         topic: 'workflow.run.execute',
@@ -169,6 +190,7 @@ export const dispatchWorkflowTrigger = async (
       return { completedDelivery, workflowRun }
     })
 
+    if (!result) return { kind: 'rejected', reason: 'skipped_overlap' }
     return {
       kind: 'queued',
       delivery: mapTriggerDeliveryRecord(result.completedDelivery),
@@ -186,6 +208,10 @@ export const dispatchWorkflowTrigger = async (
         dedupeKey: input.dedupeKey,
         triggerId: input.trigger.id,
       })
+      if (!existing && await prisma.agentTriggerDelivery.findFirst({
+        where: { triggerId: input.trigger.id, dedupeKey: input.dedupeKey, status: 'skipped_overlap' },
+        select: { id: true },
+      })) return { kind: 'rejected', reason: 'skipped_overlap' }
       if (existing?.workflowRunId) {
         const latestTrigger = await input.loadTrigger()
         if (!latestTrigger) {

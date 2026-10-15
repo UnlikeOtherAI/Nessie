@@ -396,8 +396,8 @@ export const buildApp = async (
     buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
     realtimeHub,
   }, fileService)
-  app.addHook('onClose', () => {
-    stopApiMaintenance()
+  app.addHook('onClose', async () => {
+    await stopApiMaintenance()
   })
 
   // The hub and the drain flag travel with the app because a drain has to reach

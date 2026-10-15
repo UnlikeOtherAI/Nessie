@@ -265,6 +265,8 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](docs/plans/2026-10-15-remediation-recovery-delivery.md).
+
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](docs/testing/executor-chatgpt-backend.md).
@@ -316,7 +318,7 @@ Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 `DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
 
 Newsletter campaigns, sending, tracking and the email builder follow
-[newsletter](docs/standards/newsletter.md#verification): `test:newsletter`
+[newsletter](docs/standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
 through Turbo with `DATABASE_URL` exported, and the local headless
 `test:e2e:newsletter` screens and journeys.
 
@@ -977,6 +979,8 @@ resource blocks follow [personal-assistant tools](docs/standards/personal-assist
 
 Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
+
+App-connection continuation fairness uses `test:app-recovery-sweep` through Turbo with an exclusive migrated `DATABASE_URL`; see [recovery sweep verification](docs/testing/app-recovery-sweep.md).
 
 Knowledge publication races, owner-memory sharing proofs and automatic-email
 prompt admission use `test:source-provenance` through Turbo with an exclusive

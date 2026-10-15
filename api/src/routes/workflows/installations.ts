@@ -430,6 +430,7 @@ export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: R
 
   // Who set it up, recorded as an agent trigger records it; it grants nothing.
   const trigger = await createWorkflowTrigger(prisma, installationId, body, {
+    actorContext,
     ...(actorContext.actor.actorType === 'user' ? { authorUserId: actorContext.actor.actorId } : {}),
   })
   if (!trigger) {

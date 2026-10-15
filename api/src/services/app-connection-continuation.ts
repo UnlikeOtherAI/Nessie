@@ -145,11 +145,22 @@ export const settleAppConnectionRequest = async (
 export const sweepAppConnectionContinuations = async (
   prisma: PrismaClient, realtime?: CardSweepDeps,
 ): Promise<void> => {
-  const requests = await prisma.agentAppConnectionRequest.findMany({
-    where: { continuationRunId: null, OR: [
-      { resumeState: { not: Prisma.DbNull }, originRun: { status: 'waiting_input' } },
-      { status: { in: ['connecting', 'awaiting_grant'] }, mcpInstance: { lifecycleState: 'active' } },
-    ] }, select: { id: true }, take: 200,
-  })
-  for (const request of requests) await settleAppConnectionRequest(prisma, request.id, realtime)
+  let cursor: string | undefined
+  let firstError: unknown
+  do {
+    const requests = await prisma.agentAppConnectionRequest.findMany({
+      where: { continuationRunId: null, ...(cursor ? { id: { gt: cursor } } : {}), OR: [
+        { resumeState: { not: Prisma.DbNull }, originRun: { status: 'waiting_input' } },
+        { status: { in: ['connecting', 'awaiting_grant'] }, mcpInstance: { lifecycleState: 'active' } },
+      ] }, select: { id: true }, orderBy: { id: 'asc' }, take: 200,
+    })
+    for (const request of requests) {
+      try { await settleAppConnectionRequest(prisma, request.id, realtime) }
+      catch (error) { firstError ??= error }
+    }
+    cursor = requests.length === 200 ? requests[requests.length - 1]?.id : undefined
+  } while (cursor)
+  // Other requests recover even when one fails; retain the failure for the
+  // sweep's existing diagnostics and retry rather than cancelling live work.
+  if (firstError) throw firstError
 }

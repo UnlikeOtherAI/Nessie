@@ -1,3 +1,4 @@
+import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import type { AuthorizedActionContext, WorkflowRunExecuteJobPayload } from '@nessie/schemas'
@@ -45,6 +46,7 @@ export const startWorkflowRunForActor = async (
       where: {
         id: installationId,
         organizationId: actorContext.tenant.organizationId,
+        ...workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
         active: true,
         status: { in: ['active', 'draft'] },
       },
@@ -52,7 +54,7 @@ export const startWorkflowRunForActor = async (
     })
     if (!installation) return null
 
-    await validateWorkflowRunReferences(tx, installation.organizationId, input)
+    await validateWorkflowRunReferences(tx, installation.organizationId, selectedTeamIdOf(actorContext.tenant), input)
     const admission = await admitWorkflowRunUnderOverlap(tx, {
       concurrency: parseWorkflowConcurrency(installation.concurrency),
       installationId: installation.id,
@@ -79,6 +81,9 @@ export const startWorkflowRunForActor = async (
           : {}),
         startedByActorType: actorContext.actor.actorType,
         startedByActorId: actorContext.actor.actorId,
+        executionActorContext: actorContext as Prisma.InputJsonValue,
+        admissionActorContext: actorContext as Prisma.InputJsonValue,
+        executionAdmittedAt: admission.kind === 'admit' ? new Date() : null,
       },
     })
 

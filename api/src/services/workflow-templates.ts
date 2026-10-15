@@ -1,3 +1,4 @@
+import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   createWorkflowTemplateForActor,
@@ -197,12 +198,14 @@ export const updateWorkflowInstallation = async (
     prisma,
     actorContext.tenant.organizationId,
     input.channelId,
+    selectedTeamIdOf(actorContext.tenant),
   )
 
   const existing = await prisma.workflowInstallation.findFirst({
     where: {
       id: installationId,
       organizationId: actorContext.tenant.organizationId,
+        ...workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
     },
     select: {
       id: true,

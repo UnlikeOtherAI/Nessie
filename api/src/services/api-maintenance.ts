@@ -1,10 +1,13 @@
+import { sweepWorkflowExecutionIdentityFailures } from './workflow-execution-recovery.js'
+import { createMaintenanceTimers } from './maintenance-timers.js'
 import { sweepAppConnectionContinuations } from './app-connection-continuation.js'
 import type { PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
-import { cleanupTicketCommentPublications } from '@nessie/team-admin'
+import { cleanupTicketCommentPublications, sweepQueuedWorkflowRuns } from '@nessie/team-admin'
 import { withSweepLock, type SweepLockPool } from '@nessie/db'
 
 import { sweepExpiredAgentCards } from './agent-card-sweep.js'
+import { sweepApprovalEffects } from './approval-effect-delivery.js'
 import { sweepExpiredApprovals } from './approvals.js'
 import { sweepStalePushSurfacePresence } from './push-surface-presence.js'
 import { sweepExpiredUoaSessionCredentials } from './refresh-session-management.js'
@@ -32,6 +35,7 @@ import { executorPairingAudit } from './executor-pairing-audit.js'
  * its DELETE takes.
  */
 const APPROVAL_SWEEP_LOCK = 'api-maintenance:expired-approvals'
+const RECOVERY_SWEEP_LOCK = 'api-maintenance:workflow-approval-recovery'
 const AGENT_CARD_SWEEP_LOCK = 'api-maintenance:expired-agent-cards'
 const REFRESH_CREDENTIAL_SWEEP_LOCK = 'api-maintenance:expired-uoa-session-credentials'
 const PUSH_SURFACE_SWEEP_LOCK = 'api-maintenance:stale-push-surface-presence'
@@ -51,6 +55,22 @@ const runApprovalSweep = async (
   } catch {
     console.error('[approval-sweep] Failed to sweep expired approvals')
   }
+}
+
+/** Recovery holds a different lock/timer, so failed effects never delay expiry. */
+const runRecoverySweep = async (prisma: PrismaClient, lockPool: SweepLockPool): Promise<void> => {
+  try {
+    await withSweepLock(lockPool, RECOVERY_SWEEP_LOCK, async () => {
+      const sweeps: Array<readonly [string, () => Promise<void>]> = [
+        ['workflow queue', () => sweepQueuedWorkflowRuns(prisma)],
+        ['workflow identity', () => sweepWorkflowExecutionIdentityFailures(prisma)],
+        ['approval effects', () => sweepApprovalEffects(prisma)],
+      ]
+      for (const [label, sweep] of sweeps) {
+        try { await sweep() } catch { console.error('[recovery-sweep] failed', label) }
+      }
+    })
+  } catch { console.error('[recovery-sweep] Failed to acquire recovery sweep lock') }
 }
 
 export const runRefreshCredentialSweep = async (
@@ -136,35 +156,15 @@ export const startApiMaintenance = (
   lockPool: SweepLockPool,
   cardRealtime: CardSweepRealtime,
   fileService?: FileService,
-): (() => void) => {
-  const approvalInterval = setInterval(() => {
-    void runApprovalSweep(prisma, lockPool, fileService, cardRealtime)
-  }, 60_000)
-  const agentCardInterval = setInterval(() => {
-    void runAgentCardSweep(prisma, lockPool, cardRealtime)
-  }, 60_000)
-  const refreshCredentialInterval = setInterval(() => {
-    void runRefreshCredentialSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const pushSurfaceInterval = setInterval(() => {
-    void runPushSurfaceSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const localInferenceInterval = setInterval(() => {
-    void runLocalInferenceTransportSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  const customerImportInterval = setInterval(() => {
-    void runCustomerImportSweep(prisma, lockPool)
-  }, 60_000)
-  const pairingCodeInterval = setInterval(() => {
-    void runExecutorPairingCodeSweep(prisma, lockPool)
-  }, 5 * 60_000)
-  return () => {
-    clearInterval(pairingCodeInterval)
-    clearInterval(customerImportInterval)
-    clearInterval(agentCardInterval)
-    clearInterval(approvalInterval)
-    clearInterval(refreshCredentialInterval)
-    clearInterval(pushSurfaceInterval)
-    clearInterval(localInferenceInterval)
-  }
+): (() => Promise<void>) => {
+  const timers = createMaintenanceTimers()
+  timers.every(60_000, () => runApprovalSweep(prisma, lockPool, fileService, cardRealtime))
+  timers.every(60_000, () => runRecoverySweep(prisma, lockPool))
+  timers.every(60_000, () => runAgentCardSweep(prisma, lockPool, cardRealtime))
+  timers.every(5 * 60_000, () => runRefreshCredentialSweep(prisma, lockPool))
+  timers.every(5 * 60_000, () => runPushSurfaceSweep(prisma, lockPool))
+  timers.every(5 * 60_000, () => runLocalInferenceTransportSweep(prisma, lockPool))
+  timers.every(60_000, () => runCustomerImportSweep(prisma, lockPool))
+  timers.every(5 * 60_000, () => runExecutorPairingCodeSweep(prisma, lockPool))
+  return timers.stop
 }
