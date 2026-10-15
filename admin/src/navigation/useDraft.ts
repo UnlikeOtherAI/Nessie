@@ -1,3 +1,4 @@
+import { readStored, removeStored, writeStored } from '../lib/draft-storage'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import i18n from '../i18n/i18n'
@@ -52,9 +53,16 @@ export type UseDraftOptions<T> = {
 
 export type UseDraftResult<T> = {
   draft: T
+  /** Read the live buffer after an asynchronous acknowledgement, not a prior render. */
+  readDraft: () => T
   setDraft: (next: T | ((current: T) => T)) => void
-  /** Write the buffer now and, when a server lane exists, send it now. */
-  flush: () => Promise<void>
+  /**
+   * Write the buffer now and, when a server lane exists, send it now.
+   * Creation recovery alone requests requireLocal: verify a nonempty write
+   * by reading it back, or reject before the server lane without losing words.
+   * Ordinary drafts retain their in-memory fallback when storage is blocked.
+   */
+  flush: (options?: { requireLocal?: boolean }) => Promise<void>
   /**
    * A successful send/save: forget the stored draft and go back to `initial`.
    *
@@ -89,33 +97,6 @@ const signatureOf = (value: unknown): string => {
     // A draft that cannot be serialized cannot be stored either; a stable
     // sentinel keeps the diff honest instead of throwing on every keystroke.
     return '__unserializable__'
-  }
-}
-
-// Private mode, a full quota and a browser with site data blocked all throw
-// here rather than returning null, so every access is guarded.
-const readStored = (key: string): unknown => {
-  try {
-    const raw = window.localStorage.getItem(key)
-    return raw === null ? null : (JSON.parse(raw) as unknown)
-  } catch {
-    return null
-  }
-}
-
-const writeStored = (key: string, value: unknown): void => {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value))
-  } catch {
-    // Nothing to do: the draft still lives in memory for this mount.
-  }
-}
-
-const removeStored = (key: string): void => {
-  try {
-    window.localStorage.removeItem(key)
-  } catch {
-    // Same as above — a store we cannot write is a store we cannot clear.
   }
 }
 
@@ -176,20 +157,23 @@ export const useDraft = <T,>(
 
   // Writes the buffer under whichever key it belongs to. Signature-diffed, so
   // a re-render that changes nothing never touches storage.
-  const persistLocal = useCallback((targetKey: string | null, value: T) => {
+  const persistLocal = useCallback((targetKey: string | null, value: T, verify = false): boolean => {
     if (!targetKey) {
-      return
+      return false
     }
     const signature = signatureOf(value)
-    if (signature === storedSignatureRef.current) {
-      return
+    if (!verify && signature === storedSignatureRef.current) {
+      return true
     }
-    storedSignatureRef.current = signature
     if (isDraftEmpty(value)) {
-      removeStored(targetKey)
-      return
+      // A creation operation reference makes its recovery draft nonempty.
+      if (verify || !removeStored(targetKey)) return false
+      storedSignatureRef.current = signature
+      return true
     }
-    writeStored(targetKey, value)
+    if (!writeStored(targetKey, value)) return false
+    storedSignatureRef.current = signature
+    return true
   }, [isDraftEmpty])
 
   const sendToServer = useCallback(
@@ -321,11 +305,18 @@ export const useDraft = <T,>(
     },
     [scheduleLanes],
   )
+  const readDraft = useCallback(() => draftRef.current, [])
 
-  const flush = useCallback(async () => {
+  const flush = useCallback(async (flushOptions?: { requireLocal?: boolean }) => {
     cancelLocalTimer()
     cancelServerTimer()
-    persistLocal(keyRef.current, draftRef.current)
+    const required = flushOptions?.requireLocal === true
+    if (required && !isCurrentTeamContent(contextRef.current)) {
+      throw new DOMException('The content context changed', 'AbortError')
+    }
+    if (!persistLocal(keyRef.current, draftRef.current, required) && required) {
+      throw new Error(i18n.t('draft.saveFailed', { ns: 'common' }))
+    }
     await sendToServer(draftRef.current, 'flush')
   }, [persistLocal, sendToServer])
 
@@ -357,5 +348,5 @@ export const useDraft = <T,>(
     [persistLocal],
   )
 
-  return { clear, draft, flush, isSaving, restored, revision, saveError, setDraft }
+  return { clear, draft, flush, isSaving, readDraft, restored, revision, saveError, setDraft }
 }
