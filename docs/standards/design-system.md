@@ -662,19 +662,35 @@ rules.
 - **A single on/off setting is a `Switch`.** A checkbox is for picking items
   out of a set — row selection, a multi-pick list, a checklist, a consent tick
   in a submitted form — never for one setting that is on or off.
-- **A switch saves when it is pressed.** Pressing a switch — or a checkbox
-  picking an existing thing's settings — is the change; there is no Save to
-  press after it. It sends only what it moved: its own field, or the saved
-  record with only that switch moved, so a half-typed field beside it never
-  rides along, and fields a person types keep their Save. Presses on one
-  record go one request at a time, merged while one is in flight
-  (`admin/src/hooks/usePatchQueue.ts`), because the routes merge into the
-  stored row by reading it first. A refused save draws the switch back to what
-  the server holds and says why beside it. A list of switches with a header
-  switch (the agent's Tools and apps, every section) moves the whole list in
-  one save. Three places keep a Save: a dialog, where the person may still
-  Cancel the lot; a form creating something that does not exist yet; and an
-  assistant's switching, which waits for the person to apply it.
+- **Settings save as they change; nothing needs a Save button.** Pressing a
+  switch, choosing from a select, adding a chip, picking a colour is the
+  change; a typed field saves when the person leaves it, presses Enter in a
+  single-line field, or stops typing for a moment, and what they typed is
+  flushed when the control leaves the screen. Every such write goes through
+  `admin/src/hooks/useAutosave.ts` (one request in flight, later changes
+  merged into the next, a refusal handed back so the control draws back to
+  what the server holds) and the screen shows one `SaveStatus` line
+  (`components/shared/SaveStatus.tsx`): nothing, "Saving…", "Saved" for a
+  moment, or "Couldn't save · Retry". There is no Save, no Discard, no
+  "Unsaved changes" note and no leave guard. An endpoint that takes the whole
+  object is sent the current object; a revision guard sends the last revision
+  read and a refusal reloads the live values and says "Updated by someone
+  else just now"; a change that would make the object invalid (a ladder with
+  no level on, a reply language the client does not speak) is held with its
+  rule shown inline and sent once it holds. A document, an agent's
+  instructions and a dashboard layout autosave the same way, and a version
+  is minted when the person publishes, leaves, or stops for ten minutes —
+  never per keystroke. A one-field rename is inline: press the name, type,
+  Enter. What keeps a button is named for what it does and never "Save":
+  creating something that does not exist yet (Create, Add, Connect, Publish,
+  Send, Schedule); entering a secret, which is submitted and verified whole
+  (Change password, Connect HubSpot); an irreversible or consented act (the
+  billing region, a purchase, a transfer of ownership, a deletion, showing
+  something to everyone); editing text others have already read, which is an
+  edit mode with Save and Cancel (a posted message, a comment); an
+  assistant's proposal, which the person applies (Apply); a review the server
+  drives (a CRM confirmation, a curation check); and the end of a gesture
+  (Use photo on a crop).
 - **A group's home is the page its sidebar entry is named for**, and its other
   destinations are link rows under it. Each of those pages draws a Back to the
   home in its header on a wide layout (`AdminContentFrame.useHome`), because
