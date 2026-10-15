@@ -4,7 +4,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CrmObject } from '@nessie/schemas'
 import { createSuggestionRecord, preflightSuggestionRecord,
-  reconcileSuggestionRecord } from '../src/services/comms/crm-message-suggestion-actions.js'
+  reconcileSuggestionRecord, restoreDefinitiveRefusal } from '../src/services/comms/crm-message-suggestion-actions.js'
+import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
 import type { SuggestionCrmService } from '../src/services/comms/crm-message-suggestions.js'
 import { suggestionView } from '../src/services/comms/crm-message-suggestions.js'
 
@@ -23,7 +24,8 @@ const schema = (kind: CrmObject['kind'], objectId: string): CrmObject => ({
     field('person', 'reference'), field('business', 'reference')] : objectId === 'location'
     ? [field('name', 'text'), field('address', 'location')] : objectId === 'address'
       ? [field('name', 'text'), field('address', 'location'), { ...field('entity', 'reference'),
-        targetObjectIds: ['business'] }] : [field('name', 'text')],
+        targetObjectIds: ['business'] }] : objectId === 'business'
+        ? [field('name', 'text'), field('phones', 'phone', true)] : [field('name', 'text')],
 })
 
 dbTest('CRM suggestions create a first-name person with affiliation, a composite address, and update a phone',
@@ -70,9 +72,13 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
       },
     } as unknown as SuggestionCrmService
     const make = (input: { kind: string; displayName: string; values: Record<string, unknown>;
-      businessRecordId?: string; companyName?: string; targetRecordId?: string }) =>
+      businessRecordId?: string; companyName?: string; targetRecordId?: string;
+      targetKind?: 'person' | 'business' }) =>
       prisma.commsCrmMessageSuggestion.create({ data: { organizationId: org.id, teamId: team.id,
         conversationId: conversation.id, messageId: message.id, candidateKey: randomUUID(),
+        authorityId: authority.id, authorityProvider: authority.provider,
+        authorityConnectionRef: authority.connectionRef,
+        authorityProviderAccountId: authority.providerAccountId,
         sourceKind: 'message', sourceText: message.body, ...input } })
     t.after(async () => {
       await prisma.organization.delete({ where: { id: org.id } })
@@ -99,12 +105,18 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     assert.deepEqual(writes[3]?.values.entity, { objectId: 'business', recordId: 'harbour-1',
       displayName: 'Harbour Holdings' })
     const phone = await make({ kind: 'contact_point', displayName: '+442222222222',
-      values: { phone: '+442222222222' }, targetRecordId: 'casey-1' })
+      values: { phone: '+442222222222' }, targetKind: 'person', targetRecordId: 'casey-1' })
     const updatedPhone = await createSuggestionRecord(prisma, crm, actor, phone)
     assert.equal(updatedPhone.row.status, 'created')
     assert.equal(writes[4]?.operation, 'update')
     assert.deepEqual(writes[4]?.values.phones, ['+441111111111', '+442222222222'])
     assert.equal(writes.length, 5)
+    const businessPhone = await make({ kind: 'contact_point', displayName: '+443333333333',
+      values: { phone: '+443333333333' }, targetKind: 'business', targetRecordId: 'harbour-1' })
+    const updatedBusiness = await createSuggestionRecord(prisma, crm, actor, businessPhone)
+    assert.equal(updatedBusiness.row.status, 'created')
+    assert.equal(writes[5]?.scope, 'business')
+    assert.equal(writes[5]?.operation, 'update')
     assert.equal(authority.teamId, team.id)
     const invalid = await make({ kind: 'location', displayName: 'Missing address', values: {} })
     await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, invalid),
@@ -135,4 +147,25 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     const affiliationPending = await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({
       where: { id: uncertain.id } })
     assert.equal(suggestionView(affiliationPending, true, null, actor.actor.actorId).canCancel, false)
+    const rejected = await make({ kind: 'business', displayName: 'Rejected', values: {} })
+    await prisma.commsCrmMessageSuggestion.update({ where: { id: rejected.id }, data: {
+      status: 'unknown', continuation: 'stale', continuationStage: 'record',
+      confirmationMessage: 'Stale prompt', decidedByUserId: actor.actor.actorId,
+    } })
+    assert.equal(await restoreDefinitiveRefusal(prisma, rejected.id,
+      new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')), true)
+    const restored = await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: rejected.id } })
+    assert.equal(restored.status, 'open')
+    assert.equal(restored.continuation, null)
+    assert.equal(restored.confirmationMessage, null)
+    await prisma.commsCrmMessageSuggestion.update({ where: { id: rejected.id },
+      data: { status: 'unknown' } })
+    assert.equal(await restoreDefinitiveRefusal(prisma, rejected.id,
+      new CrmRecordError(502, 'CRM_UPSTREAM_ERROR')), false)
+    assert.equal((await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: rejected.id } })).status,
+      'unknown', 'ambiguous provider failures cannot trigger a duplicate create')
+    await prisma.commsCrmAuthority.update({ where: { id: authority.id },
+      data: { connectionRef: 'a-different-crm-account' } })
+    await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, phone),
+      { code: 'CRM_AUTHORITY_CHANGED' }, 'a switched CRM cannot interpret an old provider record ID')
   })

@@ -54,4 +54,34 @@ dbTest('a known communications-only CC still gets a CRM card and does not inheri
     assert.equal(jessica.displayName, 'Jessica')
     assert.equal(jessica.companyName, null)
     assert.equal((await prisma.commsCrmMessageReview.findUnique({ where: { messageId: message.id } }))?.status, 'done')
+    const authority = await prisma.commsCrmAuthority.create({ data: { organizationId: org.id,
+      teamId: team.id, provider: 'deepcrm', connectionRef: 'new-current-crm' } })
+    await executeCommsCrmSuggestionReview({ prisma, ledgerSigningConfigured: false,
+      decisionClient: {} as never,
+      decide: async () => ({ anythingNew: { choice: 'new' } }) as never,
+      extract: async () => [{ kind: 'person', displayName: 'Jessica', companyName: null,
+        sourceText: 'My colleague Jessica may join.', values: { name: 'Jessica' } }],
+    }, { messageId: message.id, force: true })
+    const currentCards = await prisma.commsCrmMessageSuggestion.findMany({ where: {
+      messageId: message.id, supersededAt: null },
+    })
+    assert.equal(currentCards.length, 2, 'recheck replaces old connection proposals')
+    assert.ok(currentCards.every((card) => card.authorityId === authority.id))
+    assert.equal((await prisma.commsCrmMessageSuggestion.count({ where: { messageId: message.id,
+      supersededAt: { not: null } } })), 2)
+    const outbound = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
+      streamId: stream.id, kind: 'outbound', deliveryState: 'sent', authorUserId: randomUUID(),
+      body: 'Our office is at 10 Oak Road.', ccAddresses: ['zoe@example.test'], occurredAt: new Date() } })
+    await executeCommsCrmSuggestionReview({ prisma, ledgerSigningConfigured: false,
+      decisionClient: {} as never,
+      decide: async () => ({ anythingNew: { choice: 'new' } }) as never,
+      extract: async () => [{ kind: 'location', displayName: 'Office', companyName: null,
+        subject: 'business',
+        sourceText: 'Our office is at 10 Oak Road.', values: { address: { line1: '10 Oak Road' } } }],
+    }, { messageId: outbound.id, knownBusinessCard: { displayName: 'Office', redactedKeys: [],
+      values: { address: { line1: '10 oak road', city: 'London' } } } })
+    const outboundCards = await prisma.commsCrmMessageSuggestion.findMany({ where: { messageId: outbound.id } })
+    assert.equal(outboundCards.length, 1, 'matching structured address is already known')
+    assert.equal(outboundCards[0]?.sourceKind, 'cc')
+    assert.equal(outboundCards[0]?.displayName, 'zoe@example.test')
   })

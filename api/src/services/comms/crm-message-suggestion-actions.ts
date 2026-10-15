@@ -3,15 +3,37 @@ import { ClientProfileMappingSchema, type AuthorizedActionContext,
   type CrmObject } from '@nessie/schemas'
 
 import { CrmRecordError, validateCrmValues } from './crm-records/provider.js'
-import type { SuggestionCrmService } from './crm-message-suggestions.js'
+import { suggestionAuthorityMatches, type SuggestionCrmService } from './crm-message-suggestions.js'
 
 type DecisionResult =
   | { state: 'done'; row: CommsCrmMessageSuggestion }
   | { state: 'confirmation'; row: CommsCrmMessageSuggestion; message: string; continuation: string }
 
+/** Only an explicit refusal known to have made no mutation can reopen a claimed card. */
+const definitiveRefusals = new Set([
+  'CRM_FIELD_REQUIRED', 'CRM_FIELD_VALUE_INVALID', 'CRM_FIELD_NOT_WRITABLE',
+  'CRM_SCHEMA_CHANGED', 'CRM_AUTHORITY_CHANGED', 'CRM_RECORD_CHANGED',
+  'CRM_UNAUTHORIZED', 'CRM_SCOPE_NOT_FOUND', 'CRM_RECORD_NOT_FOUND',
+  'CRM_REFERENCE_INVALID', 'CRM_REFERENCE_CHANGED', 'CRM_MODEL_INCOMPLETE',
+  'CRM_AFFILIATION_MODEL_UNCONFIGURED', 'CRM_ADDRESS_MODEL_UNCONFIGURED',
+  'CRM_ADDRESS_LINK_UNAVAILABLE', 'CRM_CONTACT_POINT_TARGET_REQUIRED',
+  'CRM_CONTACT_POINT_NOT_WRITABLE', 'CRM_CONTACT_POINT_OCCUPIED',
+  'CRM_CONFIRMATION_INVALID', 'CRM_CONFIRMATION_CHANGED', 'CRM_NOT_CONFIGURED',
+])
+
+export const restoreDefinitiveRefusal = async (prisma: PrismaClient, id: string,
+  error: unknown): Promise<boolean> => {
+  if (!(error instanceof CrmRecordError) || !definitiveRefusals.has(error.code)) return false
+  const changed = await prisma.commsCrmMessageSuggestion.updateMany({ where: { id, status: 'unknown' },
+    data: { status: 'open', continuation: null, continuationStage: null,
+      confirmationMessage: null, decidedByUserId: null } })
+  return changed.count === 1
+}
+
 const scopeFor = (row: CommsCrmMessageSuggestion, provider: 'deepcrm' | 'hubspot',
   mapping: ReturnType<typeof ClientProfileMappingSchema.safeParse>) => {
-  const role = row.kind === 'business' ? 'business' : row.kind === 'location'
+  const role = row.kind === 'business' || row.kind === 'contact_point' && row.targetKind === 'business'
+    ? 'business' : row.kind === 'location'
     ? row.businessRecordId ? 'address' : 'location' : 'person'
   const mapped = mapping.success ? mapping.data.objects[role] : undefined
   return { provider, teamId: row.teamId,
@@ -110,10 +132,11 @@ export const preflightSuggestionRecord = async (prisma: PrismaClient, crm: Sugge
   const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
+  if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   const scope = scopeFor(row, authority.provider, mapping)
   if (row.kind === 'contact_point') {
-    if (!row.targetRecordId) throw new CrmRecordError(409, 'CRM_CONTACT_POINT_TARGET_REQUIRED')
+    if (!row.targetRecordId || !row.targetKind) throw new CrmRecordError(409, 'CRM_CONTACT_POINT_TARGET_REQUIRED')
     const { schema, record } = await crm.get(actor, scope, row.targetRecordId)
     validateCrmValues(schema, contactPointValues(row, schema, record), record)
     return
@@ -173,11 +196,12 @@ export const createSuggestionRecord = async (prisma: PrismaClient, crm: Suggesti
   const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
+  if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   const scope = scopeFor(row, authority.provider, mapping)
   if (row.continuation) throw new CrmRecordError(409, 'CRM_CONFIRMATION_PENDING')
   if (row.kind === 'contact_point') {
-    if (!row.targetRecordId) throw new CrmRecordError(409, 'CRM_CONTACT_POINT_TARGET_REQUIRED')
+    if (!row.targetRecordId || !row.targetKind) throw new CrmRecordError(409, 'CRM_CONTACT_POINT_TARGET_REQUIRED')
     const { schema, record } = await crm.get(actor, scope, row.targetRecordId)
     const result = await crm.write(actor, scope, { operation: 'update', recordId: record.id,
       version: record.version, authorityVersion: schema.authorityVersion,
@@ -232,6 +256,7 @@ export const confirmSuggestionRecord = async (prisma: PrismaClient, crm: Suggest
   const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
+  if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   const scope = row.continuationStage === 'affiliation' && mapping.success && mapping.data.objects.affiliation
     ? { provider: authority.provider, teamId: row.teamId, kind: 'objects' as const,
@@ -288,6 +313,7 @@ export const reconcileSuggestionRecord = async (prisma: PrismaClient, crm: Sugge
   const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
+  if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   if (row.kind === 'person' && row.providerRecordId) {
     if (!row.businessRecordId || !mapping.success || !mapping.data.objects.affiliation
