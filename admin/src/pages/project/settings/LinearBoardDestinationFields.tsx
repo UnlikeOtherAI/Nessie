@@ -7,10 +7,15 @@ import { useCanModifyProject } from '../../../facades/projects/administration'
 import { projectBoardName } from '../../../components/features/projects/board-name-presentation'
 import type { LinearDestinationDraft } from './linear-board-draft'
 
-/** The same destination choice for All, General and each provider project. */
-export const LinearBoardDestinationFields = ({ value, onChange, projects, sourceId, label, disabled }: {
+/**
+ * The same destination choice for All, General and each provider project. A
+ * pick is a finished change; a typed board name is `typed` until the field is
+ * left (`onCommit`), so the setup can save each the way it should.
+ */
+export const LinearBoardDestinationFields = ({ value, onChange, onCommit, projects, sourceId, label, disabled }: {
   value: LinearDestinationDraft
-  onChange: (value: LinearDestinationDraft) => void
+  onChange: (value: LinearDestinationDraft, typed?: boolean) => void
+  onCommit?: () => void
   projects: readonly ProjectRecord[]
   sourceId: string
   label: string
@@ -42,8 +47,8 @@ export const LinearBoardDestinationFields = ({ value, onChange, projects, source
       </Select>
     </FormField>
     <FormField className="min-w-0" label={t('linearBoards.boardName', { name: label })}>
-      <Input disabled={disabled || !canModify} maxLength={120} value={value.name}
-        onChange={event => onChange({ ...value, name: event.target.value })} />
+      <Input disabled={disabled || !canModify} maxLength={120} onBlur={onCommit} value={value.name}
+        onChange={event => onChange({ ...value, name: event.target.value }, true)} />
     </FormField>
   </div>
 }

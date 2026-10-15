@@ -1,11 +1,12 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChoiceGroup } from '../../../components/shared/ChoiceGroup'
-import { FormActions, FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { Input, Textarea } from '../../../components/shared/FormControls'
 import { FormField } from '../../../components/shared/FormField'
 import { Section } from '../../../components/shared/PageBody'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { useUpdateProject } from '../../../facades/projects/hooks'
+import { useAutosave } from '../../../hooks/useAutosave'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { ProjectDeleteSection } from './ProjectDeleteSection'
 import { ProjectPictureField, type ProjectPicture } from './ProjectPictureField'
@@ -19,21 +20,29 @@ type ProjectGeneralSectionProps = {
   project: ProjectRecord
 }
 
+type ProjectPatch = Partial<ProjectPicture> & {
+  description?: string | null
+  name?: string
+  visibility?: ProjectVisibility
+}
+
 const VISIBILITIES: ProjectVisibility[] = ['public', 'protected']
 
 /**
  * Settings › General: what the project is called, what it is for and its
  * picture — what the project's old edit dialog held — and who outside it may
- * see it, which the API always accepted and no screen offered. Deleting the
- * project closes the section.
+ * see it. Deleting the project closes the section.
  *
- * One Save for the form, and only what changed is sent. A person who may not
- * change the project sees every field, disabled; the page's own line says who
- * can (plan R9).
+ * Everything saves as it changes (docs/standards/design-system.md → "Settings
+ * save as they change"): the name when it is left or Enter is pressed, the
+ * description when typing rests, the picture when it is chosen, the visibility
+ * when it is picked — and then a line says what that means. Only what differs
+ * from the project is sent. A person who may not change the project sees every
+ * field, disabled; the page's own line says who can (plan R9).
  */
 export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSectionProps) => {
   const { t } = useTranslation('projects')
-  const updateProject = useUpdateProject()
+  const { mutateAsync: updateProject } = useUpdateProject()
   const savedVisibility: ProjectVisibility = project.visibility ?? 'public'
   const [name, setName] = useState(project.name)
   const [description, setDescription] = useState(project.description ?? '')
@@ -42,56 +51,69 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
     avatarEmoji: project.avatarEmoji,
   })
   const [visibility, setVisibility] = useState<ProjectVisibility>(savedVisibility)
-  const [uploading, setUploading] = useState(false)
+  // The visibility this visit began with: a change of it is followed by what it means.
+  const [openedVisibility] = useState(savedVisibility)
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
+  const latest = useRef(project)
+  latest.current = project
 
-  // "Saved." acknowledges and then clears itself, so it never reads as a
-  // standing status line.
-  useEffect(() => {
-    if (!saved) return
-    const id = window.setTimeout(() => setSaved(false), 2500)
-    return () => window.clearTimeout(id)
-  }, [saved])
-
-  const trimmedName = name.trim()
-  const trimmedDescription = description.trim()
-  const changes = {
-    ...(trimmedName !== project.name ? { name: trimmedName } : {}),
-    ...(trimmedDescription !== (project.description ?? '')
-      ? { description: trimmedDescription || null }
-      : {}),
-    ...(picture.avatarAttachmentId !== project.avatarAttachmentId
-      || picture.avatarEmoji !== project.avatarEmoji
-      ? picture
-      : {}),
-    ...(visibility !== savedVisibility ? { visibility } : {}),
-  }
-  const changed = Object.keys(changes).length > 0
-  const busy = uploading || updateProject.isPending
-  const disabled = !canModify || updateProject.isPending
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!canModify || !trimmedName || !changed) return
-    setError(null)
-    try {
-      await updateProject.mutateAsync({ projectId: project.id, ...changes })
-      setSaved(true)
-    } catch (cause) {
-      setError(projectChangeRefusal(cause))
+  const autosave = useAutosave<ProjectPatch>(async (patch) => {
+    const stored = latest.current
+    const changes: ProjectPatch = {
+      ...(patch.name !== undefined && patch.name !== stored.name ? { name: patch.name } : {}),
+      ...(patch.description !== undefined && patch.description !== (stored.description ?? null)
+        ? { description: patch.description } : {}),
+      ...(patch.avatarAttachmentId !== undefined ? { avatarAttachmentId: patch.avatarAttachmentId } : {}),
+      ...(patch.avatarEmoji !== undefined ? { avatarEmoji: patch.avatarEmoji } : {}),
+      ...(patch.visibility && patch.visibility !== (stored.visibility ?? 'public')
+        ? { visibility: patch.visibility } : {}),
     }
+    if (Object.keys(changes).length === 0) return
+    await updateProject({ projectId: stored.id, ...changes })
+    // A retried choice shows what it saved.
+    if (changes.visibility) setVisibility(changes.visibility)
+    if (changes.avatarAttachmentId !== undefined || changes.avatarEmoji !== undefined) {
+      setPicture({
+        avatarAttachmentId: changes.avatarAttachmentId ?? null,
+        avatarEmoji: changes.avatarEmoji ?? null,
+      })
+    }
+  }, (patch, cause) => {
+    setError(projectChangeRefusal(cause))
+    // A refused choice goes back to what the project holds; typed words stay for Retry.
+    const stored = latest.current
+    if (patch.visibility) setVisibility(stored.visibility ?? 'public')
+    if (patch.avatarAttachmentId !== undefined || patch.avatarEmoji !== undefined) {
+      setPicture({ avatarAttachmentId: stored.avatarAttachmentId, avatarEmoji: stored.avatarEmoji })
+    }
+  })
+  const { flush, retry, save, saveAfterRest, state } = autosave
+  const disabled = !canModify
+  const nameMissing = !name.trim()
+
+  const commitName = () => {
+    // An empty name is held, with its rule on the field.
+    if (canModify && !nameMissing) save({ name: name.trim() })
   }
 
   return (
     <>
-      <form className="grid gap-6" noValidate onSubmit={(event) => void submit(event)}>
+      <div className="grid gap-6">
+        <div className="-mb-5 flex min-h-5 justify-end">
+          <SaveStatus error={error} onRetry={retry} state={state} />
+        </div>
         <Section title={t('projectSettings.nameAndDescription')}>
-          <FormField label={t('common.name')} required>
+          <FormField
+            error={canModify && nameMissing ? t('projectSettings.nameRequired') : undefined}
+            label={t('common.name')}
+            required
+          >
             <Input
               autoComplete="off"
               disabled={disabled}
-              onChange={(event) => { setName(event.target.value); setError(null) }}
+              onBlur={commitName}
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => { if (event.key === 'Enter') commitName() }}
               value={name}
             />
           </FormField>
@@ -102,7 +124,11 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
             <Textarea
               disabled={disabled}
               maxLength={500}
-              onChange={(event) => setDescription(event.target.value)}
+              onBlur={flush}
+              onChange={(event) => {
+                setDescription(event.target.value)
+                saveAfterRest({ description: event.target.value.trim() || null })
+              }}
               placeholder={t('editDialog.descriptionPlaceholder')}
               rows={2}
               value={description}
@@ -116,8 +142,10 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
         >
           <ProjectPictureField
             disabled={disabled}
-            onBusyChange={setUploading}
-            onChange={setPicture}
+            onChange={(next) => {
+              setPicture(next)
+              save(next)
+            }}
             picture={picture}
           />
         </Section>
@@ -126,7 +154,10 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
           <ChoiceGroup<ProjectVisibility>
             label={t('createDialog.visibility')}
             labelHidden
-            onChange={setVisibility}
+            onChange={(next) => {
+              setVisibility(next)
+              save({ visibility: next })
+            }}
             options={VISIBILITIES.map((value) => ({
               description: t(`projectSettings.visibility.${value}Description`),
               disabled: disabled,
@@ -136,25 +167,13 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
             value={visibility}
             variant="card"
           />
-          {visibility !== savedVisibility ? (
+          {visibility !== openedVisibility ? (
             <p className="text-sm text-[color:var(--tx2)]" role="status">
               {t(`projectSettings.visibility.${visibility}Consequence`)}
             </p>
           ) : null}
         </Section>
-
-        <FormError>{error ?? undefined}</FormError>
-        <FormSuccess>{saved ? t('boardSettings.saved') : undefined}</FormSuccess>
-        <FormActions>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={!canModify || !trimmedName || !changed || busy}
-            type="submit"
-          >
-            {updateProject.isPending ? t('common.saving') : t('editDialog.saveChanges')}
-          </button>
-        </FormActions>
-      </form>
+      </div>
 
       <ProjectDeleteSection canModify={canModify} project={project} />
     </>

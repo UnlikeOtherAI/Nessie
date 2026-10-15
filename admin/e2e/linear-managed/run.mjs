@@ -35,8 +35,9 @@ try {
     const { context, page, errors } = await open(browser, width, fixtures)
     try {
       await page.goto(`${ADMIN_URL}${sourcePath}`)
-      await page.getByRole('button', { name: 'Save Linear boards', exact: true }).waitFor()
-      const save = page.getByRole('button', { name: 'Save Linear boards', exact: true })
+      // The first setup makes boards, so it is the one thing with a button; later changes save themselves.
+      await page.getByRole('button', { name: 'Create Linear boards', exact: true }).waitFor()
+      const save = page.getByRole('button', { name: 'Create Linear boards', exact: true })
       await page.getByLabel('Nessie project for Long development project name').selectOption(extra.dev)
       assert.equal(await page.getByText('Future planned work', { exact: true }).count(), 0)
       assert.equal(await page.getByText('Archived project', { exact: true }).count(), 0)
@@ -51,7 +52,8 @@ try {
       assert.equal(await page.getByLabel('Nessie project for Long development project name').inputValue(), extra.dev)
       await shot(page, `save-refused-${width}`)
       await save.click()
-      await page.getByText('Linear boards saved.', { exact: true }).waitFor()
+      await page.getByText('Saved', { exact: true }).waitFor()
+      await save.waitFor({ state: 'detached' })
       const call = fixtures.calls.filter(call => call.path.endsWith('/linear-boards') && call.method === 'PUT').at(-1)
       assert.deepEqual(call.body.projectIds, ['active'])
       assert.deepEqual(call.body.projectRoutes.map(route => route.externalProjectId), ['active'])
@@ -71,6 +73,16 @@ try {
       assert.equal(await page.getByLabel('Board name for All').inputValue(), 'Everything visible')
       assert.equal(await page.getByLabel('Board name for Long development project name').inputValue(), 'Product delivery')
       assert.equal(await page.getByLabel('Board name for Earlier completed release').isDisabled(), true)
+      // A configured setup has no Save: what a change does is said first, and a typed name saves when left.
+      assert.equal(await page.getByRole('button', { name: /^(Save|Create) Linear boards$/ }).count(), 0)
+      await page.getByText('Each change applies at once', { exact: false }).waitFor()
+      const puts = () => fixtures.calls.filter(call => call.path.endsWith('/linear-boards') && call.method === 'PUT')
+      await page.getByLabel('Board name for All').fill('Everything we can see')
+      await page.getByLabel('Board name for All').blur()
+      await page.waitForFunction(() => document.body.innerText.includes('Saved'))
+      assert.equal(puts().length, 1, 'one write for the renamed board')
+      assert.equal(puts()[0].body.aggregate.name, 'Everything we can see')
+      assert.equal(puts()[0].body.aggregate.boardId, extra.all, 'the stored board is renamed, never created again')
       await noOverflow(page); await shot(page, 'returning-390')
       assert.deepEqual(errors, [])
     } finally { await context.close() }
@@ -86,12 +98,12 @@ try {
       } else if (mode === 'loading') {
         await page.getByText('Loading Linear projects…').waitFor()
         await shot(page, 'loading-390'); fixtures.release()
-        await page.getByRole('button', { name: 'Save Linear boards', exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Create Linear boards', exact: true }).waitFor()
       } else {
         await page.getByText('Could not load Linear setup.', { exact: false }).waitFor()
         await shot(page, 'unavailable-390'); fixtures.recover()
         await page.getByRole('button', { name: 'Retry', exact: true }).click()
-        await page.getByRole('button', { name: 'Save Linear boards', exact: true }).waitFor()
+        await page.getByRole('button', { name: 'Create Linear boards', exact: true }).waitFor()
       }
       await noOverflow(page); assert.deepEqual(errors, [])
     } finally { fixtures.release(); await context.close() }

@@ -31,8 +31,7 @@
     "photo": "Foto",
     "uploadPhoto": "Subir foto",
     "uploadFailed": "No se pudo subir la foto del proyecto",
-    "saveFailed": "No se pudo actualizar el proyecto",
-    "saveChanges": "Guardar cambios"
+    "saveFailed": "No se pudo actualizar el proyecto"
   },
   "membersDialog": {
     "changeFailed": "No se pudo realizar el cambio.",
@@ -300,7 +299,6 @@
     "unarchive": "Restaurar del archivo",
     "restoreStatus": "Restaurar ({{status}})",
     "close": "Cerrar",
-    "saveChanges": "Guardar cambios",
     "createTask": "Crear tarea",
     "priority": {
       "label": "Prioridad",
@@ -344,7 +342,8 @@
     "typeLeavesEpic": "Saldrá de «{{title}}»",
     "typeLeavesEpicAndSprint": "Saldrá de «{{title}}» y de su sprint",
     "typeLeavesSprint": "Saldrá de su sprint",
-    "assigneeNotLinked": "No se pudo confirmar la asignación: esta cuenta no está vinculada a la fuente. Comprueba la persona asignada y elige una persona vinculada o pide al propietario de la conexión que revise Configuración → Fuentes → Personas."
+    "assigneeNotLinked": "No se pudo confirmar la asignación: esta cuenta no está vinculada a la fuente. Comprueba la persona asignada y elige una persona vinculada o pide al propietario de la conexión que revise Configuración → Fuentes → Personas.",
+    "titleRequired": "Una tarea necesita un título. Hasta entonces conserva el anterior."
   },
   "comments": {
     "connectionOwner": "la persona propietaria de la conexión",
@@ -400,27 +399,24 @@
     "loading": "Cargando la lista de comprobación…",
     "loadError": "No se pudo cargar la lista de comprobación.",
     "empty": "Esta tarea todavía no tiene una lista de comprobación.",
-    "saved": "Guardado.",
     "saveError": "No se pudo guardar la lista.",
     "completeStep": "Completar {{title}}",
     "resultFor": "Resultado de {{title}}",
     "resultPlaceholder": "¿Qué descubriste?",
-    "saving": "Guardando…",
-    "saveResult": "Guardar resultado",
     "title": "Título de la lista",
     "create": "Crear lista",
-    "saveTitle": "Guardar título",
     "newStep": "Nuevo paso",
     "addStep": "Añadir paso",
     "editStep": "Editar paso",
     "stepTitle": "Título del paso",
     "instructions": "Instrucciones",
-    "saveStep": "Guardar paso",
     "moveUp": "Subir {{title}}",
     "moveDown": "Bajar {{title}}",
     "removeStep": "Eliminar {{title}}",
     "remove": "Eliminar",
-    "removeChecklist": "Eliminar lista vacía"
+    "removeChecklist": "Eliminar lista vacía",
+    "titleRequired": "Una lista necesita un título. Hasta entonces conserva el anterior.",
+    "stepTitleRequired": "Un paso necesita un título. Hasta entonces conserva el anterior."
   },
   "taskDescription": {
     "title": "Descripción",
@@ -595,8 +591,6 @@
     "watchersTell": "Avisar",
     "watchersPlaceholder": "Escribe un nombre",
     "watchersAgentHint": "Los agentes empiezan a trabajar desde el menú de la columna: «Empezar a trabajar con un agente…» en una columna del tablero.",
-    "watchersSaving": "Guardando…",
-    "watchersSave": "Guardar observadores",
     "stage": {
       "todo": "Por hacer",
       "in_progress": "En curso",
@@ -680,7 +674,8 @@
       "teamNameManaged": "El proveedor de inicio de sesión gestiona el nombre del equipo.",
       "membershipManaged": "El proveedor de inicio de sesión gestiona la pertenencia al proyecto.",
       "generic": "No se han podido guardar los cambios del proyecto. Inténtalo de nuevo."
-    }
+    },
+    "nameRequired": "Un proyecto necesita un nombre. Hasta entonces conserva el anterior."
   },
   "sourceSettings": {
     "signInError": "No se pudo iniciar el inicio de sesión",
@@ -785,10 +780,6 @@
     "general": "General",
     "generalHelp": "El destino de las tareas de todo el equipo sin un proyecto activo asignado. La importación de proyectos seleccionados excluye las tareas fuera de la selección.",
     "allHelp": "Muestra las mismas tareas de estos tableros. Cada persona solo ve las tareas a las que tiene acceso.",
-    "saveHelp": "Al guardar, estos destinos se aplican a las tareas ya reflejadas y termina el trabajo cuyos permisos de proyecto cambian. Se conservan las copias históricas.",
-    "save": "Guardar tableros de Linear",
-    "saving": "Guardando…",
-    "saved": "Tableros de Linear guardados.",
     "saveError": "No se pudieron guardar los tableros de Linear.",
     "invalidMove": "Esta tarea no puede usar este estado de Linear.",
     "moveHelp": "Solo se pueden elegir estados actuales del flujo de esta tarea en Linear.",
@@ -799,7 +790,12 @@
       "inactive": "Un proyecto de Linear ya no está en curso. Actualiza la lista de proyectos.",
       "publicationPending": "Finaliza o descarta las publicaciones de capturas pendientes antes de cambiar los destinos.",
       "permission": "Necesitas permiso para gestionar todos los proyectos de destino de este equipo."
-    }
+    },
+    "create": "Crear tableros de Linear",
+    "creating": "Creando…",
+    "createHelp": "Al crear los tableros empieza la importación del trabajo de Linear. Después puedes cambiar cada destino.",
+    "changeHelp": "Cada cambio se aplica al momento: las tareas ya reflejadas pasan a los nuevos destinos y termina el trabajo cuyos permisos de proyecto cambian. Se conservan las copias históricas.",
+    "held": "Aún no se ha guardado: elige al menos un proyecto de Linear, da a cada tablero un nombre y un proyecto, y usa cada tablero una sola vez."
   },
   "fieldSettings": {
     "duplicateOption": "«{{label}}» ya es una opción de {{name}}.",
