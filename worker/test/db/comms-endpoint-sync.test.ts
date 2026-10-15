@@ -87,7 +87,7 @@ databaseTest('read-only endpoint intake requires the named live manager on each 
         providerCalls += 1
         await prisma.commsEndpointGrant.deleteMany({ where: { endpointId, userId } })
         assert.equal(await deps.authorizeRead?.(), 'denied')
-        return { importedThreads: 0, importedMessages: 0,
+        return { importedThreads: 0, importedMessages: 0, createdIdentityIds: [],
           historyComplete: false, historyTruncated: false }
       }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
     }, { endpointId })
@@ -164,7 +164,7 @@ databaseTest('a partial live page queues immediate continuation', async () => {
         kind: 'local' as const, organizationId, userId,
       } }),
       syncMailbox: (async () => ({
-        importedThreads: 25, importedMessages: 25,
+        importedThreads: 25, importedMessages: 25, createdIdentityIds: [],
         historyComplete: false, historyTruncated: false,
         nextCursor: 'stable-provider-page', continuationNeeded: true,
       })) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
@@ -191,7 +191,7 @@ databaseTest('shared folder pagination keeps its exact allocation and never repl
       syncMailbox: (async (_db, input) => {
         assert.equal(input.folder, scope.folder)
         assert.deepEqual(input.uidRange, { uidFrom: 200, uidUntil: 320, uidValidity: 7 })
-        return { importedThreads: 25, importedMessages: 25, historyComplete: false,
+        return { importedThreads: 25, importedMessages: 25, createdIdentityIds: [], historyComplete: false,
           historyTruncated: false, nextCursor: 'opaque-range-cursor', continuationNeeded: true }
       }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
     }, { endpointId, ...scope })
