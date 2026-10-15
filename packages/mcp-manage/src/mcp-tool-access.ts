@@ -6,7 +6,7 @@ import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/sche
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
-import { resolveMcpUserAccess } from './mcp-instances.js'
+import { mcpRoleFromRoles, resolveMcpUserAccess } from './mcp-instances.js'
 
 export type McpRunScopeContext = {
   agentKind: 'personal_assistant' | 'shared'
@@ -66,12 +66,13 @@ export const loadMcpRunScopeContext = async (
   const organizationId = actorContext.tenant.organizationId
   if (!base.effectiveUserId) {
     const [channels, projects] = await Promise.all([
-      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId,
+      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId, deletedAt: null,
         ...channelInTeamWhere(base.teamId) }, select: { id: true } }) : [],
-      base.teamId && base.projectId ? prisma.project.findMany({ where: { id: base.projectId, organizationId,
+      base.teamId && base.projectId ? prisma.project.findMany({ where: {
+        id: base.projectId, organizationId, deletedAt: null,
         ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
     ])
-    return { ...base, authorizedOrganization: true,
+    return { ...base, authorizedOrganization: channels.length > 0,
       accessibleTeamIds: channels.length > 0 && base.teamId ? [base.teamId] : [],
       accessibleProjectIds: channels.length > 0 ? projects.map(project => project.id) : [],
       accessibleChannelIds: channels.map(channel => channel.id) }
@@ -83,7 +84,8 @@ export const loadMcpRunScopeContext = async (
   }, entitlementDeps)
   if (entitlements.kind === 'denied') return { ...base, authorizedOrganization: false,
     accessibleTeamIds: [], accessibleProjectIds: [], accessibleChannelIds: [] }
-  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId)
+  const access = await resolveMcpUserAccess(prisma, organizationId, base.effectiveUserId, base.teamId,
+    entitlements.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : undefined)
   const teams = entitlements.kind === 'uoa' ? [...entitlements.teamIds] : access.teamIds
   const inSelectedTeam = base.teamId !== null && teams.includes(base.teamId)
   return { ...base,

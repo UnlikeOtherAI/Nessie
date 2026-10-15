@@ -255,3 +255,39 @@ selection and waiting-run continuation use the same connector lifecycle and
 explicit tool-grant writers; see [Xero](xero.md). Connection-card changes publish
 `app.connection.updated` after commit on the requesting person's WebSocket
 lane, and its presenter rechecks current access before exposing any action.
+
+## Selected-team management boundary
+
+Low-level instance, OAuth and credential writes share `resolveMcpUserAccess`
+with the Apps surface. Callers pass the selected team; a missing team grants no
+team, project or channel reach. Organisation administrators manage resources
+inside that team only. Their role never bypasses scope containment. Personal
+connections stay with their owning person; organisation/system connector
+configuration retains its organisation control-plane reach.
+
+`canStartOAuthForInstance` takes the selected team as its fifth argument.
+Interactive callers also pass the admitted role as its sixth argument, through
+`mcpRoleFromRoles`. `resolveMcpUserAccess` first reads the organisation binding.
+In genuine unbound local mode it always reads current active membership, even
+when an actor carries an owner role or null/omitted standing; missing or
+deactivated local membership grants no reach. In a bound organisation it uses
+the admitted live role before deriving scope IDs and never reads a local role
+mirror: assigning a role after a stale local admin expanded the IDs is too late.
+Delegated PA connector tools use `resolveLiveActingMember` before this read.
+A bound delegated caller without a current role has no connector reach, including
+personal or organisation scopes. Autonomous catalogue metadata retains its
+existing restricted entries, but requires an active selected-team channel; its
+product-owned scope never becomes a human administrator role.
+`storeInstanceSecret` takes the complete resolved access and refuses an
+unreachable instance before writing to the vault. Narrow credential placement
+does not substitute for instance reach.
+
+The Designer's existing protected-access grant and inspect verbs resolve the
+original run person's live authority before any grant transaction. Bound
+selected-team admission comes from UOA; genuine local mode additionally checks
+current membership in the selected team. Their instance list receives that
+exact team and normalized current role, with project/channel reach intersected
+with product membership. Managing a team's connectors never lets the Designer
+grant another person's private connection or an unjoined private room's tools.
+The focused CI correction and retained failure evidence are described in
+[identity CI verification](../testing/identity-ci-correction.md).

@@ -45,6 +45,8 @@ const refusal = async (promise: Promise<unknown>): Promise<string> => {
 
 runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepCRM by team and group', async () => {
   const seed = await seedDeepCrmTeam()
+  let passed = false
+  let outsiderId: string | null = null
   try {
     const { prisma } = seed
     const owner = contextFor(prisma, seed, seed.ownerId)
@@ -87,17 +89,29 @@ runDatabaseTest('the Designer grants a DeepCRM group in one call and reads DeepC
 
     // A member who cannot see the team's connector cannot grant it, as for any connector.
     const outsider = await prisma.user.create({ data: { displayName: 'Outsider', email: `outsider-${randomUUID()}@example.test` } })
+    outsiderId = outsider.id
     await prisma.organizationMember.create({ data: { organizationId: seed.organizationId, userId: outsider.id, role: 'owner' } })
     try {
       const refused = await refusal(runAgentToolAccessSetTool(contextFor(prisma, seed, outsider.id), {
         agentId: seed.agentId, enabled: true, toolRegistryEntryIds: [id('crm_record_delete')],
       }))
       assert.equal(refused, 'This connection is outside your accessible scope.')
+      passed = true
     } finally {
-      await prisma.organizationMember.deleteMany({ where: { userId: outsider.id } })
-      await prisma.user.delete({ where: { id: outsider.id } })
+      if (passed) {
+        await prisma.organizationMember.deleteMany({ where: { userId: outsider.id } })
+        await prisma.user.delete({ where: { id: outsider.id } })
+      }
     }
   } finally {
-    await seed.cleanup()
+    if (passed) await seed.cleanup()
+    else {
+      console.error('Retained failing DeepCRM Designer fixture', {
+        organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId,
+        channelId: seed.channelId, threadId: seed.threadId, agentId: seed.agentId,
+        instanceId: seed.instanceId, runId: seed.runId, ownerId: seed.ownerId, outsiderId,
+      })
+      await seed.prisma.$disconnect()
+    }
   }
 })

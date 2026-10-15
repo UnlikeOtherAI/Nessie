@@ -79,9 +79,18 @@ test('no secret / none method leaves the transport untouched', () => {
 
 test('owners and admins manage the same connector scopes', () => {
   for (const role of ['owner', 'admin'] as const) {
-    for (const scopeType of ['user', 'organization', 'project', 'team', 'channel', 'system']) {
-      assert.equal(canManageInstanceScope({ role }, 'u1', scopeType, 'any'), true, `${role}/${scopeType}`)
+    const access = { role, teamIds: ['team-a'], projectIds: ['project-a'], channelIds: ['channel-a'] }
+    for (const [scopeType, scopeId] of [
+      ['user', 'u1'], ['organization', 'org'], ['system', 'system'],
+      ['project', 'project-a'], ['team', 'team-a'], ['channel', 'channel-a'],
+    ]) {
+      assert.equal(canManageInstanceScope(access, 'u1', scopeType, scopeId), true, `${role}/${scopeType}`)
     }
+    for (const scopeType of ['project', 'team', 'channel']) {
+      assert.equal(canManageInstanceScope(access, 'u1', scopeType, 'sibling'), false)
+      assert.equal(canManageInstanceScope({ role }, 'u1', scopeType, 'unknown'), false)
+    }
+    assert.equal(canManageInstanceScope(access, 'u1', 'user', 'another-user'), false)
   }
 })
 

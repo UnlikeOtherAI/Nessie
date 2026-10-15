@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx test/uoa-org-me-readers.test.ts test/uoa-org-me.test.ts",
     "test:source-provenance": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/builtin-email-trigger-tools.test.ts",
     "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/disclosure-reply-basis.test.ts",
