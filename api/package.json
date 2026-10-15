@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:comms-message-display": "node --test --test-concurrency=1 --import tsx test/comms-message-display.test.ts test/comms-message-display-postgres.test.ts",
     "test:knowledge-move-reorder": "node --test --test-concurrency=1 --test-name-pattern=^explicit.same-folder.reorder --import tsx test/knowledge-move-reorder.test.ts",
     "test:app-recovery-sweep": "node --test --test-concurrency=1 --import tsx test/app-connection-sweep-boundary.test.ts test/app-connection-sweep-postgres.test.ts",
     "test:comms-assignee-display": "node --test --test-concurrency=1 --import tsx test/comms-assignee-display.test.ts test/comms-assignee-display-postgres.test.ts",
