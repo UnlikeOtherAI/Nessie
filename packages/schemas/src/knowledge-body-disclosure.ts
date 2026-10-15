@@ -16,10 +16,10 @@ export const ShareKnowledgeBodyDisclosureSchema = KnowledgeBodyDisclosureReviewS
 export const isProjectPublishedBodySharingHome = (page: {
   kind: string; status: string; projectId?: string; publishedVersionId: string | null
   visibility?: string; sensitivityTier?: string; privateToAgentId?: string | null
-  userId?: string | null; deletedAt?: string | null
+  userId?: string | null; deletedAt?: string | Date | null
 }, space: {
   projectId: string; visibility: string; sensitivityTier: string; ownerAgentId: string | null
-  ownerUserId?: string | null; userId?: string | null; privateToAgentId?: string | null; deletedAt?: string | null
+  ownerUserId?: string | null; userId?: string | null; privateToAgentId?: string | null; deletedAt?: string | Date | null
 } | null): boolean => Boolean(space && page.kind === 'document' && page.status !== 'archived'
   && page.publishedVersionId && page.projectId === space.projectId
   && page.visibility === 'project' && page.sensitivityTier === 'normal'
