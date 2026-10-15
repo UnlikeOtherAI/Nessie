@@ -126,10 +126,13 @@ The second batch [PR #1337](https://github.com/UnlikeOtherAI/Nessie/pull/1337)
 merged at 13:45:35 UTC as `ebfd3482f90b85f453907d5354579090f1dca64b` after
 all twelve required checks succeeded on exact reviewed head `4a0120f0c`.
 CI38741624204 and Desktop38741624265 both succeeded. Main CI38745448485 and
-Desktop38745448707 were started; main CI remains running without observed failures.
+Desktop38745448707 subsequently succeeded.
 Initial Deploy38745448532 completed successfully with image publication and actual
 deployment skipped. Follow the automatic promotion after the verification gate.
-Production promotion remains unconfirmed. No manual deployment or cleanup was performed. Original branches and
+Automatic Deploy38749816184 subsequently succeeded at exact merged
+ebfd3482f90b85f453907d5354579090f1dca64b, with all three actual image publications
+and the Hetzner deployment step successful. Parent verified that SHA on main;
+second-batch production delivery is confirmed. No manual deployment or cleanup was performed. Original branches and
 failed evidence remain, and no whole audit issue is closed by this batch.
 
 Parent reviewed Identity `71fe86eb2`, held its missing MCP authority dependency,
@@ -193,7 +196,35 @@ the sole new allocation for normal Prisma generation, the focused API/MCP gate
 with actual worker prerequisite build, then API production-source typecheck.
 All run serially/concurrency1/max5120MiB. No database migration/reset is allocated;
 both databases and tunnels remain. Admin waits for release and fresh capacity.
-Corrected-tree behavioral and compiler outcomes remain pending.
+The corrected tree subsequently passed MCP75/API14, zero fail/skip/filter,
+normal worker prerequisite build and API production-source typecheck36/36
+(4 cached,6m18.365s). Parent verified all six raw hashes and exact results,
+including both PostgreSQL consumers, and the explicit14:23:18Z ALL-CHILD release
+with no remaining observed roots/wrappers; SSH55446/55456 remain intact.
+Evidence-onlyf7addea876a4e87152c1259c5f123775222fe409 was reviewed and
+fast-forwarded/pushed on the parent delivery branch; source/tests remain683.
+The shared local-authority correction must also enter final canonical source
+reconciliation so later extraction cannot restore the older resolver.
+
+After fresh14:25:58Z combined capacity, the existing Admin owner received the
+sole Nessie runtime allocation at exactf7/tree8ad809ee54b899b55463345b7169299264004911.
+Require clean/pushed STARTACK before normal2unit/7local-render/Admin typecheck,
+then invitation6 and announcement4+refusal2 headless cases at1280/390, serially,
+concurrency1/max5120MiB/fixed5584–5585. Capture in-run health, actual action/request
+proof and all screenshots, then explicit child/listener release. No Admin pass
+is claimed yet, and no third PR opens before accepted consumer proof.
+
+The first Admin unit gate at exactf7 stopped1pass/1fail with no skips;
+UI/type/browser stages did not start. Parent verified the failed raw hash and
+explicit zero-child/listener release. The copied test expected immediate disk
+retirement from activate, which only admits projected hydration on this base;
+normal flush owns serialization and broader immediate retirement stays held.
+Admin alone has a source-only test correction: retain current-null object
+identity before and after flush and the strict no-copied-label disk assertion
+after it. Align query updatedAt with the fixed fixture clock to exercise fresh
+allowlist projection rather than silently rejecting stale fixture rows.
+Production/cache policy and the prior-recipient refusal case stay unchanged.
+Review/push the checkpoint before any fresh allocation; backend proof remains valid.
 
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
@@ -221,8 +252,8 @@ parent reviews and integrates the backend prerequisite. No new UI or unrelated
 people modes. The reviewed combined backend allocation is recorded above;
 consumer runtime checks follow its explicit release and fresh capacity.
 Existing original-tree proofs are retained without being claimed as proof of
-the newly assembled batch. PR1337 automatic production promotion remains under
-supervision; the third PR requires complete server and consumer verification.
+the newly assembled batch. PR1337 production promotion is confirmed above;
+the third PR requires complete server and consumer verification.
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin
