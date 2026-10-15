@@ -103,6 +103,7 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
     ? new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', year: 'numeric',
       timeZone: 'UTC' }).format(new Date(`${value}T00:00:00Z`)) : ''
   const status = (item: Affiliation) => {
+    if (item.redactedKeys.includes('start_date') || item.redactedKeys.includes('end_date')) return 'unknown'
     const start = visibleText(item, 'start_date')
     const end = visibleText(item, 'end_date')
     return end && end < today ? 'past' : start && start > today ? 'upcoming' : 'current'
@@ -110,7 +111,7 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
   const rows = [...(list.data?.records ?? [])].sort((a, b) =>
     visibleText(b, 'start_date').localeCompare(visibleText(a, 'start_date'))
     || a.name.localeCompare(b.name))
-  const groups = (['current', 'upcoming', 'past'] as const).map((key) => ({
+  const groups = (['current', 'upcoming', 'past', 'unknown'] as const).map((key) => ({
     key, records: rows.filter((item) => status(item) === key),
   })).filter((group) => group.records.length)
   const details = (item: Affiliation) => {
@@ -120,7 +121,8 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
     const end = visibleText(item, 'end_date')
     return [title && t('profiles.affiliationHistory.title', { value: title }),
       role && t('profiles.affiliationHistory.role', { value: role }),
-      (start || end) && t('profiles.affiliationHistory.period', {
+      !item.redactedKeys.includes('start_date') && !item.redactedKeys.includes('end_date')
+      && (start || end) && t('profiles.affiliationHistory.period', {
         start: start ? date(start) : t('profiles.affiliationHistory.unknown'),
         end: end ? date(end) : t('profiles.affiliationHistory.present'),
       })].filter(Boolean).join(' · ')

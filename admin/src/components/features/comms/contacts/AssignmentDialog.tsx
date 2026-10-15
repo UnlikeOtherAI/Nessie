@@ -10,6 +10,7 @@ import { useAssignmentBusinesses, useAssignmentLocations, useAssignContactIdenti
 import { useContact } from '../../../../facades/comms-contacts/hooks'
 import { useCustomerAuthorities, useCustomers } from '../../../../facades/comms-crm/hooks'
 import { useCrmCatalog } from '../../../../facades/comms-crm/profiles'
+import { crmRecordPath } from '../../../../facades/comms-crm/records'
 import { Dialog } from '../../../shared/Dialog'
 import { Input } from '../../../shared/FormControls'
 import { Row, RowList } from '../../../shared/RowList'
@@ -205,10 +206,16 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
               {active.assignment ? (
                 <p className="text-sm text-[color:var(--tx2)]">
                   {active.assignment.status === 'ready' && active.assignment.label
-                    ? t(active.assignment.kind === 'business' ? 'assignment.currentBusiness'
-                      : active.assignment.kind === 'location' ? 'assignment.currentLocation'
-                        : 'assignment.currentPerson',
-                    { name: active.assignment.label }) : t(`assignment.${active.assignment.status}`)}
+                    ? <Link className="text-[color:var(--lnk)] hover:underline" to={crmRecordPath({
+                      kind: active.assignment.kind === 'person' ? 'contacts'
+                        : active.assignment.kind === 'business' ? 'businesses' : 'objects',
+                      provider: active.assignment.provider, teamId: contact.teamId,
+                      objectId: active.assignment.objectId,
+                    }, active.assignment.recordId)}>
+                      {t(active.assignment.kind === 'business' ? 'assignment.currentBusiness'
+                        : active.assignment.kind === 'location' ? 'assignment.currentLocation'
+                          : 'assignment.currentPerson', { name: active.assignment.label })}
+                    </Link> : t(`assignment.${active.assignment.status}`)}
                 </p>
               ) : null}
             </div>

@@ -72,7 +72,8 @@ const currentForIdentity = (tx: Tx, identityId: string) =>
 
 /** Remote entitlement reads finish before the transaction locks any contact. */
 const prepareAgentStanding = async (deps: ContactServiceDeps, actor: AuthorizedActionContext,
-  admission: ContactAssignmentAdmission | undefined, contactIds: string[]): Promise<AgentStanding | undefined> => {
+  admission: ContactAssignmentAdmission | undefined, teamId: string,
+  contactIds: string[]): Promise<AgentStanding | undefined> => {
   if (!admission) return undefined
   const identities = await deps.prisma.commsContactIdentity.findMany({
     where: { contactId: { in: contactIds } },
@@ -83,7 +84,7 @@ const prepareAgentStanding = async (deps: ContactServiceDeps, actor: AuthorizedA
   return new Map(await Promise.all(endpointIds.map(async (endpointId) => [endpointId,
     await prepareCommsAgentEndpointAuthority(deps.prisma, {
       endpointId, organizationId: actor.tenant.organizationId,
-      teamId: actor.tenant.teamId, agentId: admission.agentId,
+      teamId, agentId: admission.agentId,
     }),
   ] as const)))
 }
@@ -190,7 +191,7 @@ export const assignContactIdentity = async (
   }
   // Refuse an unauthorized write before asking the CRM whether a target
   // exists. The commit transaction below checks the grants again under lock.
-  const preflightStanding = await prepareAgentStanding(deps, actor, admission, [source.id])
+  const preflightStanding = await prepareAgentStanding(deps, actor, admission, source.teamId, [source.id])
   await deps.prisma.$transaction((tx) => requireContactManager(tx, actor, [source.id],
     admission, preflightStanding))
   const target = input.target ? await visibleTarget(deps, actor, source.teamId, input.target) : null
@@ -201,7 +202,7 @@ export const assignContactIdentity = async (
       authorityId: authority.id, providerRecordId: target.recordId, revokedAt: null,
       contact: { organizationId: source.organizationId, teamId: source.teamId, mergedIntoId: null },
     }, select: { contactId: true }, take: 3 }) : []
-  const commitStanding = await prepareAgentStanding(deps, actor, admission,
+  const commitStanding = await prepareAgentStanding(deps, actor, admission, source.teamId,
     [...new Set([source.id, ...possibleDestinations.map((row) => row.contactId)])])
   return withCustomerAuthorityLock(deps.prisma, source, async (tx) => {
     const committed = await tx.commsContactIdentityAssignment.findUnique({

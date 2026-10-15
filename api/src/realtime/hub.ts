@@ -147,6 +147,7 @@ export const createRealtimeHub = async (input: {
       response,
       scopes: request.scopes,
       teamId: request.teamId,
+      uoaIdentity: request.uoaIdentity,
       userId: request.userId,
     }
 
