@@ -338,13 +338,18 @@ try {
     await settled(page)
     await page.screenshot({ path: shot('02-description-editing.png') })
     uploads.hold = false
-    // Done returns to the rendered draft; nothing is saved until Save changes.
+    // Done returns to the excerpt and saves what is still waiting: there is no Save button.
     await editor.click()
     await page.keyboard.press('End')
     await page.keyboard.type(' Draft line.')
     await dialog.getByRole('button', { name: 'Done' }).click()
     assert.match(await dialog.getByTestId('task-description-read').innerText(), /Draft line\./)
-    assert.equal((await calls(page)).filter((call) => call.method === 'PATCH').length, 0)
+    await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.method === 'PATCH'))
+    const described = (await calls(page)).filter((call) => call.method === 'PATCH')
+    assert.equal(described.length, 1, 'one write for the description')
+    assert.match(String(described[0].body.detail), /Draft line\./)
+    assert.deepEqual(Object.keys(described[0].body), ['detail'], 'the description is written alone')
+    assert.equal(await dialog.getByRole('button', { name: /^Save/ }).count(), 0, 'an open ticket has no Save button')
     await page.close()
   }
 
@@ -407,13 +412,17 @@ try {
     await page.keyboard.press('Escape')
     await page.getByRole('listbox', { name: 'Labels' }).waitFor({ state: 'hidden' })
     await dialog.waitFor()
-    await dialog.getByRole('button', { name: 'Save changes' }).click()
-    await page.waitForFunction(() => window.taskDialogCalls.some((call) => call.method === 'PATCH'))
-    const saved = (await calls(page)).find((call) => call.method === 'PATCH')
+    // Each pick and each removal writes the set; the last write is the set shown.
+    await page.waitForFunction(() => {
+      const writes = window.taskDialogCalls.filter((call) => call.method === 'PATCH')
+      return writes.at(-1)?.body?.labelIds?.length === 2
+    })
+    const saved = (await calls(page)).filter((call) => call.method === 'PATCH').at(-1)
     assert.deepEqual(saved.body.labelIds, [
       '50000000-0000-4000-8000-000000000001',
       '50000000-0000-4000-8000-000000000003',
-    ], 'labelIds ride the save')
+    ], 'labelIds are written as they change')
+    assert.deepEqual(Object.keys(saved.body), ['labelIds'], 'a label change writes the labels alone')
     await page.close()
   }
 

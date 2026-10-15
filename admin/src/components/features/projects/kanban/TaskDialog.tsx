@@ -14,14 +14,12 @@ import { useProjectBoards } from '../../../../facades/boards/hooks'
 import {
   type CreateTaskInput,
   type TaskRecord,
-  type UpdateTaskInput,
-  useAssignTask,
   useCreateTask,
-  useMoveTask,
   useTransitionTask,
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { isArchivedStatus } from './kanban-config'
 import { TaskDialogActions } from './TaskDialogActions'
 import { TaskDialogMeta } from './TaskDialogMeta'
@@ -34,9 +32,9 @@ import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import { taskHierarchyRefusal, type TaskHierarchyRefusal } from './task-hierarchy-errors'
 import { taskAssignmentError } from './task-assignment-errors'
-import { displayedTaskAssignee, taskAssignmentWasEdited, type TaskDraft } from './task-dialog-draft'
+import { displayedTaskAssignee, type TaskDraft } from './task-dialog-draft'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
-import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
+import { useTaskDialogAutosave } from './useTaskDialogAutosave'
 import { TabBar } from '../../../primitives/TabBar'
 
 type TaskDialogTab = 'details' | 'checklist'
@@ -80,9 +78,8 @@ export const TaskDialog = ({
   const pickDestination = !task && !projectId
   const destination = useTicketDestination(open && pickDestination)
   const createTask = useCreateTask()
-  const moveTask = useMoveTask()
+  // Unarchive only: an open ticket's fields save through `useTaskDialogAutosave`.
   const updateTask = useUpdateTask()
-  const assignTask = useAssignTask()
   const transition = useTransitionTask()
 
   // Custom fields belong to the project, which for an existing task is the
@@ -139,15 +136,16 @@ export const TaskDialog = ({
     [parentTaskId, task, taskColumnId],
   )
 
-  // Drafts (docs/navigation/overview.md → "Drafts"): a task draft is keyed by the task,
-  // so dismissing this dialog — by Escape, the scrim or the close cross — keeps
-  // the words instead of asking whether to discard them. A ticket whose
+  // Drafts (docs/navigation/overview.md → "Drafts"): a new ticket's draft is
+  // kept, so dismissing this dialog — by Escape, the scrim or the close cross —
+  // keeps the words instead of asking whether to discard them. A ticket whose
   // destination is chosen here keeps a draft of its own: one begun on a board
   // carries that board's labels, which mean nothing on another board. So does
-  // a new ticket of an epic, which a plain *New task* must never reopen.
+  // a new ticket of an epic, which a plain *New task* must never reopen. An
+  // open ticket keeps none: each field saves as it is finished.
   const taskDraft = useDraft<TaskDraft>(
-    open
-      ? draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new'))
+    open && !task
+      ? draftKey('task', pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')
       : null,
     { initial: baseline },
   )
@@ -177,6 +175,16 @@ export const TaskDialog = ({
     (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
     [setDraft],
   )
+  const autosave = useTaskDialogAutosave({ draft: taskDraft.draft, patchDraft, task, taskColumnId })
+  // An open ticket starts from what it holds each time it is opened.
+  const { reset: resetAutosave } = autosave
+  const openedRef = useRef({ baseline, taskColumnId })
+  openedRef.current = { baseline, taskColumnId }
+  useEffect(() => {
+    if (!open || !task?.id) return
+    setDraft(openedRef.current.baseline)
+    resetAutosave(openedRef.current.baseline, openedRef.current.taskColumnId ?? null)
+  }, [open, resetAutosave, setDraft, task?.id])
   const hierarchy = useTaskDialogHierarchy({
     projectId: fieldsProjectId,
     homeBoardId,
@@ -197,17 +205,14 @@ export const TaskDialog = ({
     if (!isEdit || !hasExplicitTaskTab) resetDialogTabRef.current('details')
   }, [hasExplicitTaskTab, isEdit, open, task?.id])
 
-  const pending =
-    createTask.isPending
-    || updateTask.isPending
-    || assignTask.isPending
-    || moveTask.isPending
-    || transition.isPending
+  // A field's own save never holds the dialog: it carries on after Close.
+  const pending = createTask.isPending || updateTask.isPending || transition.isPending
 
   // Still gates the footer's own Close button; the shell's close paths are
-  // gated by `dismissDisabled`.
+  // gated by `dismissDisabled`. What was typed and not yet sent goes first.
   const handleClose = () => {
     if (pending) return
+    autosave.finish()
     onClose()
   }
 
@@ -231,6 +236,7 @@ export const TaskDialog = ({
   // the default board rather than the one the dialog shows.
   const canSubmit = title.trim().length > 0 && !pending && (!pickDestination || destination.ready)
 
+  /** Creates the ticket. An open ticket has nothing to submit: Enter in its title saves the title. */
   const handleSubmit = async () => {
     setError(null)
     setFieldRefusal(null)
@@ -241,58 +247,30 @@ export const TaskDialog = ({
     try {
       const assigneeUserId = assignee?.kind === 'user' ? assignee.id : null
       const assigneeAgentId = assignee?.kind === 'agent' ? assignee.id : null
-      if (isEdit && task) {
-        // `labelIds` rides only when it changed: it is a replace-set, and
-        // sending an untouched one would undo a label a colleague just added.
-        const update: UpdateTaskInput = {
-          id: task.id,
-          title: trimmedTitle,
-          purpose: trimmedPurpose || null,
-          detail: trimmedDetail || null,
-          priority,
-          dueDate: fromDateInputValue(due),
-          ...(changedFieldValues(task.fieldValues ?? {}, fieldValues)
-            ? { fieldValues: fieldValuesPatch(task.fieldValues ?? {}, fieldValues) }
-            : {}),
-          ...(sameIds(baseline.labelIds, labelIds) ? {} : { labelIds }),
-          ...(typeId === baseline.typeId ? {} : { typeId }),
-          ...(draftParentId === baseline.parentTaskId ? {} : { parentTaskId: draftParentId }),
-        }
-        await updateTask.mutateAsync(update)
-        if (taskAssignmentWasEdited(task, assigneeTouched, { assigneeUserId, assigneeAgentId })) {
-          await assignTask.mutateAsync({ id: task.id, assigneeUserId, assigneeAgentId })
-        }
-        if (columnId && columnId !== taskColumnId) {
-          // A column is part of this edit draft, so an external/source-owned
-          // rejection leaves every unsaved field in place for correction.
-          await moveTask.mutateAsync({ id: task.id, columnId })
-        }
-      } else {
-        const create: CreateTaskInput = {
-          title: trimmedTitle,
-          purpose: trimmedPurpose || undefined,
-          detail: trimmedDetail || undefined,
-          projectId: fieldsProjectId ?? undefined,
-          // Only meaningful together with the project it belongs to.
-          ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
-          // An epic is created into no sprint (H8): the board's active one stays behind.
-          iterationId: hierarchy.draftIsEpic ? undefined : iterationId || undefined,
-          priority,
-          dueDate: fromDateInputValue(due),
-          assigneeUserId: assigneeUserId ?? undefined,
-          assigneeAgentId: assigneeAgentId ?? undefined,
-          ...(labelIds.length > 0 ? { labelIds } : {}),
-          ...(typeId ? { typeId } : {}),
-          ...(draftParentId ? { parentTaskId: draftParentId } : {}),
-          ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
-        }
-        // Created first, then announced: an optional call short-circuits its
-        // arguments, so awaiting the create inside `onCreated?.(…)` never
-        // created anything for a caller with no `onCreated` — the board's New
-        // task and Add ticket.
-        const created = await createTask.mutateAsync(create)
-        onCreated?.(created)
+      const create: CreateTaskInput = {
+        title: trimmedTitle,
+        purpose: trimmedPurpose || undefined,
+        detail: trimmedDetail || undefined,
+        projectId: fieldsProjectId ?? undefined,
+        // Only meaningful together with the project it belongs to.
+        ...(fieldsProjectId && homeBoardId ? { boardId: homeBoardId } : {}),
+        // An epic is created into no sprint (H8): the board's active one stays behind.
+        iterationId: hierarchy.draftIsEpic ? undefined : iterationId || undefined,
+        priority,
+        dueDate: fromDateInputValue(due),
+        assigneeUserId: assigneeUserId ?? undefined,
+        assigneeAgentId: assigneeAgentId ?? undefined,
+        ...(labelIds.length > 0 ? { labelIds } : {}),
+        ...(typeId ? { typeId } : {}),
+        ...(draftParentId ? { parentTaskId: draftParentId } : {}),
+        ...(pendingAttachmentIds.length > 0 ? { attachmentIds: pendingAttachmentIds } : {}),
       }
+      // Created first, then announced: an optional call short-circuits its
+      // arguments, so awaiting the create inside `onCreated?.(…)` never
+      // created anything for a caller with no `onCreated` — the board's New
+      // task and Add ticket.
+      const created = await createTask.mutateAsync(create)
+      onCreated?.(created)
       taskDraft.clear()
       onClose()
     } catch (cause) {
@@ -332,7 +310,7 @@ export const TaskDialog = ({
     <Dialog
       dismissDisabled={pending}
       initialFocusRef={titleRef}
-      onClose={onClose}
+      onClose={handleClose}
       open={open}
       size="xl"
       title={isEdit ? t('taskDialog.details') : t('taskDialog.newTask')}
@@ -354,16 +332,26 @@ export const TaskDialog = ({
         className={dialogTab === 'checklist' ? 'hidden' : 'task-dialog-form'}
         onSubmit={(event) => {
           event.preventDefault()
-          if (canSubmit) void handleSubmit()
+          if (!isEdit && canSubmit) void handleSubmit()
         }}
       >
         {/* Three groups: DOM order is the phone order (short controls, then
             long content), grid placement is the desktop layout — ui.md §5.2. */}
         <div className="task-dialog-head">
-          <FormField label={t('taskDialog.title')} required>
+          <FormField
+            error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired') : undefined}
+            label={t('taskDialog.title')}
+            required
+          >
             <Input
               autoComplete="off"
+              onBlur={isEdit ? autosave.commitTitle : undefined}
               onChange={(event) => patchDraft({ title: event.target.value })}
+              onKeyDown={(event) => {
+                if (!isEdit || event.key !== 'Enter') return
+                event.preventDefault()
+                autosave.commitTitle()
+              }}
               placeholder={t('taskDialog.titlePlaceholder')}
               ref={titleRef}
               value={title}
@@ -372,7 +360,8 @@ export const TaskDialog = ({
 
           <FormField label={t('taskDialog.excerpt')}>
             <Textarea
-              onChange={(event) => patchDraft({ purpose: event.target.value })}
+              onBlur={isEdit ? autosave.flush : undefined}
+              onChange={(event) => (isEdit ? autosave.type : patchDraft)({ purpose: event.target.value })}
               placeholder={t('taskDialog.excerptPlaceholder')}
               rows={2}
               value={purpose}
@@ -388,12 +377,12 @@ export const TaskDialog = ({
           destination={destination}
           draft={{ assignee, due, fieldValues, labelIds, parentTaskId: draftParentId, priority, typeId }}
           fieldsProjectId={fieldsProjectId}
-          fieldRefusal={fieldRefusal}
+          fieldRefusal={isEdit ? autosave.fieldRefusal : fieldRefusal}
           hierarchy={hierarchy}
           homeBoardId={homeBoardId}
           isEdit={isEdit}
-          onLeave={onClose}
-          patchDraft={patchDraft}
+          onLeave={handleClose}
+          patchDraft={isEdit ? autosave.change : patchDraft}
           pending={pending}
           pickDestination={pickDestination}
           task={task}
@@ -405,7 +394,8 @@ export const TaskDialog = ({
             canEdit={canEdit}
             createMode={!isEdit}
             key={task?.id ?? 'new'}
-            onChange={(markdown) => patchDraft({ detail: markdown })}
+            onChange={(markdown) => (isEdit ? autosave.type : patchDraft)({ detail: markdown })}
+            onDone={isEdit ? autosave.flush : undefined}
             onPendingAttachment={(attachmentId) =>
               setDraft((current) => ({
                 ...current,
@@ -461,6 +451,9 @@ export const TaskDialog = ({
           onClose={handleClose}
           onRestore={() => void handleStatus('inbox')}
           onUnarchive={() => void handleUnarchive()}
+          saveStatus={isEdit ? (
+            <SaveStatus error={autosave.status.error} onRetry={autosave.status.onRetry} state={autosave.status.state} />
+          ) : null}
           task={isEdit ? task : null}
         />
       </form>
