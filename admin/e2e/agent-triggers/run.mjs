@@ -6,6 +6,7 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { emailDestinationMembershipJourneys, emailReceivedJourneys } from './email-received-run.mjs'
 import { emailReplyConsentFlow } from './email-reply-consent-run.mjs'
+import { emailEditDraftJourneys } from './email-edit-draft-run.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
 import { socialCommentForm } from './social-comments-run.mjs'
@@ -136,6 +137,10 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--email-cancel-only')) {
+      await emailEditDraftJourneys(browser, { name, options })
+      continue
+    }
     if (process.argv.includes('--email-membership-only')) {
       await emailDestinationMembershipJourneys(browser, { name, options })
       continue

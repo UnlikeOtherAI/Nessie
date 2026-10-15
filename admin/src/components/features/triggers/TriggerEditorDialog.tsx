@@ -201,6 +201,12 @@ export const TriggerEditorDialog = ({
     onClose()
   }
 
+  // Cancel abandons a saved edit; passive dismissal and unfinished creates keep their drafts.
+  const handleCancel = () => {
+    if (mode === 'edit') triggerDraft.clear()
+    handleClose()
+  }
+
   const closeSaved = () => {
     triggerDraft.clear()
     setFormError(null)
@@ -434,7 +440,7 @@ export const TriggerEditorDialog = ({
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
             submitting={isSubmitting}
             saveBlocked={emailSave.readBlocked}
-            mode={mode} managedEmailSource={isEmail && mode === 'create'} onClose={handleClose} />
+            mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleCancel} />
       </form>
     </Dialog>
   )
