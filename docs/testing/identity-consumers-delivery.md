@@ -6,7 +6,7 @@ This source slice starts at reviewed parent
 [identity reader delivery](identity-readers-delivery.md): nullable invitation
 display under original-recipient authority and nullable confirmation names
 under the existing roster/receipt rules. Historical donor passes belong to
-their original trees; this assembled consumer tree remains unrun.
+their original trees; assembled-tree verification is recorded below.
 
 ## Homes and contracts
 
@@ -80,7 +80,38 @@ This assembly uses only scoped consumer changes from db09adc4d/56468eb5e,
 bcadd2e89's complete alert fixture and accepted final invitation/refusal fixture
 corrections. The five-line presentation helper is included without unrelated
 profile consumers. Source/light checks and final hashes are reported with the
-checkpoint. No compiler, unit/UI test, browser/server, database, native or UOA
-operation has run on this assembled tree. Runtime acceptance requires a fresh
+checkpoint. Runtime acceptance requires a fresh
 parent-coordinated allocation; prior Documents/Skills and old people suites do
 not need repeating for this slice.
+
+## Preserved first consumer gate and bounded correction
+
+The normal Turbo unit gate at f7addea876a4e87152c1259c5f123775222fe409
+failed with one pass and one failure of two cases, zero skips, exit 1.
+The late-prior-recipient API case passed. The cache case preserved the current
+canonical-null object during activation, then incorrectly expected activation
+to rewrite the old stored snapshot immediately. Current activation projects
+hydration only; flush/stop own snapshot writes. Immediate on-activate legacy
+snapshot retirement belongs to the separate held cache-retirement dependency
+and is neither included nor claimed here.
+
+The test-only correction keeps the strict current-object identity assertion
+immediately after activation, invokes the existing flush writer, retains the
+no-copied-inviter disk assertion, and reasserts current-object identity. One
+fixed timestamp now drives cache.now, stored snapshot.updatedAt and explicit
+setQueryData updatedAt for both rows. This keeps the rows fresh so the initial
+serialization assertion exercises projection rather than passing on age alone.
+The second unit case and production cache/policy remain unchanged.
+
+Raw evidence lives outside the checkout at
+`C:/Users/ondre/.nessie/testing/identity-consumers-delivery/`:
+
+- `gate-f7addea87-unit.log`, SHA256
+  `8B819983691A302AF918EB9C90F512DB08B566AD7A200FA7562241C2CD32E77B`.
+- `gate-f7addea87-release.json`, SHA256
+  `03BE9F4190FBDB4821A65B14379B6C9A11CF0507E3472B231A368DC1ECAF9761`:
+  owned processes, listeners and gate-window candidates all zero.
+
+The chain stopped at this failure. UI, typecheck and browser gates remain unrun;
+no backend gate was repeated. The correction receives source/light checks only
+before parent review and a fresh runtime allocation.
