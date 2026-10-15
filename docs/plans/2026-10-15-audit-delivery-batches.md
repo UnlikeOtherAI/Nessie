@@ -122,6 +122,22 @@ First-batch production delivery is confirmed: Deploy38740280214 completed all th
 
 ## Third batch: independent identity readers and product boundaries
 
+Current delivery: [PR #1341](https://github.com/UnlikeOtherAI/Nessie/pull/1341)
+is open and attached at a4841bde081e2a04b030d0e38da864191bc2a5ea,
+tree2b789a27d6e89a9b0c474bb5b9bf47e734c2744d. Its61paths contain the complete
+reviewed server/consumer scope. All local acceptance is complete: backend89
+cases/actual worker build/API typecheck; Admin2unit/7localUI/typecheck; and
+headless invitation6, announcement4named/null and2refusal cases. Owner inspected
+all42PNGs; parent verified all52artifact hashes, sampled four desktop/phone
+states and checked health/requests/actions. Runtime explicitly released with
+zero owned descendants/listeners/gate-window candidates. Evidence-only28a0 and
+the final scope clarification preserve sourceb7 and all original failures.
+Controlled HTTP, provider fakes and isolated PostgreSQL do not prove live UOA.
+Final-head CI38754282407 and Desktop38754282332 are pending. Merge after all
+twelve required checks pass, then confirm automatic production promotion.
+No additional local run or third-branch push is needed without a concrete failure.
+The chronology below retains earlier holds and failed attempts.
+
 The second batch [PR #1337](https://github.com/UnlikeOtherAI/Nessie/pull/1337)
 merged at 13:45:35 UTC as `ebfd3482f90b85f453907d5354579090f1dca64b` after
 all twelve required checks succeeded on exact reviewed head `4a0120f0c`.
