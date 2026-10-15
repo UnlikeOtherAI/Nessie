@@ -21,6 +21,30 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | aac330978 (exact Git tree of reviewed parent 946098204) | DM/PA participant display: API 27/27 and schemas 2/2 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 4 cached, 5m10.01s. API typecheck: 35/36 passed, 4 cached, 5m12.441s; three branded-ID Set lookup type errors in the new channel projector. |
 | 363d99101 | API typecheck: 36/36 passed, 35 cached, 37.815s after explicitly typing the DM lookup as Set<string>. This is a type-only correction; the preceding 29 passing runtime cases were not repeated. |
 | 2a3295cff (exact Git tree of reviewed parent 8f80070d7; tree fb3c6f91927ed2b369a5c309616b2c276ca69ac8) | Ticket/source display: API 30/30 and team-admin 3/3 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 31 cached, 1m53.153s. API typecheck: 36/36 passed, 31 cached, 1m37.855s. Source remained frozen through both gates. |
+| 269da1aa9 (exact Git tree of reviewed parent d5ea98ea5; tree af9d283e8e96cb527d57fd22e1cdafb3e777fa08) | Call person display: API 11/11 and schemas 1/1 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 4 cached, 4m43.286s. API typecheck: 36/36 passed, 4 cached, 4m56.72s. Both gates used the normal required dependency chain with source frozen. |
+
+The call gate passed canonical/null/former/target-404 names, original-org/viewer
+provenance, deduplication, viewer refusal and retryable outage. Pure API mapping
+has no User profile joins; bound human/group-DM captions are structurally neutral
+and product/local captions remain intact. Committed display performs no external
+profile read; optional metadata failure retains accepted product facts with a
+neutral caption, while known foreign scope stays forbidden.
+
+Both real PostgreSQL HTTP cases passed: admission refusal precedes profile I/O,
+the admitted GET uses original proof, replaced proof is denied, and a real cancel
+acknowledgement does not depend on profile availability. Caller/participant/
+invite IDs, revision/action facts, original start time and meeting URI are kept;
+legacy User names and stored DM labels are unchanged. Genuine local no-IdP GET
+and acknowledgement names passed. Existing call state/idempotency/race and signed
+invite-action regressions plus the nullable incoming-event contract also passed.
+
+No fixture failed and no failed records or schemas were deleted/reset. All owned
+compiler/test processes ended before explicit slot release; the intentional SSH
+helper and exclusive 606-migration database remain available. No earlier broad,
+worker-runtime, native, DM or machine gate was repeated. Admin incoming attempt,
+scope/revision/ring and rendered evidence is separately owned and recorded in
+[the Admin ledger](admin-audit-remediation.md). Shared call-start, realtime/push
+profile copies and their background-writer retirement remain explicitly open.
 
 The ticket/source gate passed ordinary canonical/null/former/target-404 names,
 original viewer proof and task/source provenance checks, private-agent
