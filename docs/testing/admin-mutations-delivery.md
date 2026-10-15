@@ -4,7 +4,8 @@ This independent batch starts at reviewed main
 7e97acb58148869db62f5602a33d3acbeabf96ba. It extracts only N-27, N-28, N-32,
 N-33, N-35 and N-36 from reviewed integration
 cb0ef99402cc647dbbbcc333fdbe27bd38f3a669. Historical broad Admin passes belong
-to their original frozen trees; this assembled main-based batch is unrun.
+to their original frozen trees. The source assembly was initially unrun;
+its subsequent focused results and retained failure are recorded below.
 
 ## Existing homes and behavior
 
@@ -88,9 +89,9 @@ close on exit. Inspect every produced PNG and audit all owned descendants,
 wrappers, PID creation times, gate-window candidates and fixed listeners before
 recording runtime release and editing evidence. Stop at the first failure.
 
-No unit/UI/typecheck/browser/server/build/install/database operation has run on
-this assembled tree. Source/light verification and dependency review precede
-parent review, exact freeze and a fresh sole runtime allocation. No old full
+At the initial source-only checkpoint, no unit/UI/typecheck/browser/server/build/
+install/database operation had run. Source/light verification and dependency
+review preceded parent review, exact freeze and the sole runtime allocation. No old full
 suite, Skills, Documents, Clients, native, UOA or provider acceptance is claimed.
 
 Scoped ESLint passed for all changed TypeScript/test/fixture files. Node syntax
