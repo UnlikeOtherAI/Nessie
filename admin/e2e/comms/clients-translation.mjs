@@ -203,7 +203,7 @@ try {
   }
 
   for (const [width, height] of viewports) {
-    const { context, fixture, page } = await createTranslationPage(width, height)
+    const { context, errors, fixture, page } = await createTranslationPage(width, height)
     try {
       const url = `${adminUrl}/comms/conversations/${fixture.ids.conversation}`
       await page.goto(url, { waitUntil: 'domcontentloaded' })
@@ -250,6 +250,11 @@ try {
       await assertPage(page)
       await page.screenshot({ path: join(shots, `conversation-${width}.png`), fullPage: true })
       process.stdout.write(`PASS conversation round trip ${width}px\n`)
+    } catch (error) {
+      await page.screenshot({ path: join(shots, `conversation-failed-${width}.png`), fullPage: true })
+      process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 5_000)}\n`)
+      process.stderr.write(`${errors.join('\n')}\n`)
+      throw error
     } finally {
       await context.close()
     }
