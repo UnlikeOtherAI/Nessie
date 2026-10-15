@@ -876,3 +876,33 @@ startup or close fails. Per-context cleanup remains in place. Source lint and
 whitespace checks pass; no server, browser, unit or compiler was started for
 this correction. The Admin gate signpost shares the existing related people
 paragraph in AGENTS.md instead of increasing its line count.
+
+### Clients focused gate and initial browser fixture correction
+
+On clean frozen 9df0582e891ed91db7d0b66fc72acbe764b0643c, tree
+8ec187d477a8b52721ca4068a3ffc8288a4b94cc identical to parent 6f806b397,
+Admin test:comms-assignee-people ran exactly comms-channel-presentation.test.ts:
+7 tests passed, zero skips/failures, 10 Turbo tasks succeeded, 9 cached,
+1.693 seconds, exit zero. Serial Admin typecheck passed all 11 tasks,
+10 cached, 32.988 seconds, exit zero; Admin actually ran. Both used Maxis,
+normal Turbo dependencies, concurrency 1, a 5 GiB heap, TZ=UTC and an exported
+frontend dummy DATABASE_URL; no PostgreSQL or live UOA coverage is claimed.
+Source remained frozen throughout both gates and the subsequent browser run.
+
+The single allocated four-case browser run stopped at its first 1280 named
+case: the fixture displayed its read-failure alert instead of the assignee.
+The inspected screenshot is retained under external
+comms-assignee-people/run-dHjXvU/1280-named-failure.png; gate logs are preserved
+under the same evidence root with the gate-9df0582e8 prefix. Own Vite health
+was 200 with @vite/client before the failure. This was a fixture protocol
+error: open is a list filter, while the DTO's actual state must be needs_reply
+(or another declared conversation state). Only that fixture DTO value was
+corrected; the request's open filter and production source are unchanged.
+
+After the failed run, both runner/browser sessions ended and the owned-process
+and gate-window ancestry audit found zero compiler/test/Vite/browser children,
+zero descendants of scoped shells and zero listeners on 5584/5585. The slot
+was explicitly released before source repair. No subsequent headless, unit,
+typecheck or earlier suite was rerun at this correction checkpoint; browser
+verification awaits a fresh explicit allocation. The held UOA reservation
+and unrelated processes were untouched.
