@@ -307,6 +307,22 @@ consumer runtime checks follow its explicit release and fresh capacity.
 Existing original-tree proofs are retained without being claimed as proof of
 the newly assembled batch. PR1337 production promotion is confirmed above;
 the third PR requires complete server and consumer verification.
+### Third-batch current CI correction
+
+At15:09 UTC the exacta484 CI38754282407 had three failing test jobs. Runtime's
+reader-policy assertion detected the direct invitation `/org/me` reader;
+worker unit had five DeepCRM/managed-connector failures and worker database had
+one Designer group-grant failure. Full raw logs and hashes are retained in the
+canonical progress entry. Existing Identity owns this source/light correction
+from a484, preserving the accepted683 authority rules, current selected-team
+boundaries and all original success/refusal assertions. Diagnose shared reader
+compatibility rather than merely exempting the new caller. Fixture corrections
+must model the actual contract; any product defect needs its owning source fix.
+Parent review and a new pushed freeze precede fresh capacity and minimal checks.
+No runtime allocation or passing-suite repeat is authorized by this assignment.
+Fourth-batch assembly may continue on a484, but its integration must include the
+accepted third-batch correction before final verification and PR delivery.
+
 ## Fourth batch: callback and upstream protocol boundaries
 
 The existing Boundaries owner will assemble N20–N25 in its original owned tree
