@@ -14,7 +14,7 @@ const ID = '10000000-0000-4000-8000-000000000001'
 const EXISTING = '73000000-0000-4000-8000-000000000050'
 const cases = (process.env.DOCUMENTS_RECOVERY_CASES ?? '1280:all,390:all').split(',').map((entry) => {
   const [width, phase] = entry.split(':')
-  assert(['1280', '390'].includes(width) && ['all', 'standalone'].includes(phase), 'Unknown Documents case')
+  assert(['1280', '390'].includes(width) && ['all', 'standalone', 'history'].includes(phase), 'Unknown Documents case')
   return { width: Number(width), phase }
 })
 const now = '2026-10-15T12:00:00Z'
@@ -143,6 +143,7 @@ try {
       await shot('published-body-shared')
       publicationProof = { expectedVersionId, originalActor }
       }
+      if (phase !== 'history') {
       const attachmentsResponse = page.waitForResponse((response) => response.request().method() === 'GET'
         && new URL(response.url()).pathname === `/api/knowledge-base/pages/${EXISTING}/attachments`)
       await open('document')
@@ -160,7 +161,11 @@ try {
         hold: () => { holdDocument = true; held = null },
         release: () => { holdDocument = false; held?.(); held = null },
         waitFor: { held: () => waitFor(() => Boolean(held), 'existing save held'), ready: waitFor } })
-      await page.getByRole('button', { name: 'History', exact: true }).click()
+      } else {
+        await open('document')
+        await page.getByRole('button', { name: 'Edit document', exact: true }).waitFor()
+      }
+      await page.getByRole('button', { name: 'Version history', exact: true }).click()
       const history = page.getByRole('dialog', { name: 'Version history', exact: true })
       await history.waitFor()
       await shot('standalone-history')
