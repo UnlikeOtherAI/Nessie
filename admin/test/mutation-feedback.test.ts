@@ -61,8 +61,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/accounts/MailSyncSettings.tsx':
     'The polling interval form renders write.isError in an inline FormError beneath Save; '
     + 'the headless account journey verifies the failed-save message.',
-  'components/features/task-sets/TaskSetItemEditor.tsx':
-    'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
   'components/features/comms/CommsQueue.tsx':
     'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
