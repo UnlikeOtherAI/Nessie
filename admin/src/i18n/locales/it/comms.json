@@ -581,6 +581,7 @@
     "activity": "Attività dell'agente",
     "noResponder": "Nessun agente risponde più su questo canale, quindi le risposte automatiche non possono riprendere.",
     "changed": "La conversazione è cambiata. Controlla l'ultimo messaggio e riprova.",
+    "languageRequired": "Questo cliente richiede un operatore che parli una delle sue lingue.",
     "emailOnRequest": "{{agent}} prepara bozze su richiesta · una persona preme Invia",
     "emailOnDraft": "{{agent}} prepara bozze · una persona preme Invia",
     "emailWorking": "{{agent}} sta preparando una bozza di email…",
