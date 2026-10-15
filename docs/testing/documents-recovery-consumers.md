@@ -194,8 +194,18 @@ change was made.
 
 PagePreview's compact history action sets title to Version history; the shared
 screen-bar descriptor uses that title as accessibilityLabel. The fixture now
-uses that real accessible name. `DOCUMENTS_RECOVERY_CASES=1280:history,390:all`
-selects only the remaining 1280 History check and unrun 390 matrix, then Skills
-when allocated. Scoped/recursive/gate-window cleanup and listener counts were
+uses that real accessible name. `DOCUMENTS_RECOVERY_CASES=1280:standalone,390:all`
+keeps History in its prior real save context and selects the unfinished 1280
+standalone journey plus unrun 390 matrix, then Skills when allocated.
+The standalone journey is not a completed passing gate; repeating that coherent
+journey is required to reach History, without repeating the 1280 creation matrix.
+Scoped/recursive/gate-window cleanup and listener counts were
 all zero before repair (`gate-efec46b0c-browser-release.json`); the sole slot
 was explicitly released. No runtime retry has run on this fixture-only change.
+
+The remaining History dialog uses Dialog's existing Close accessible name.
+Narrow source checks also confirm Skills-only New document and Edit actions
+match PlatformSkillsPage, shared editor Save version/Cancel/Document title
+match PageEditor, and Markdown source matches the existing Markdown editor.
+The responsive helper already opens More page actions for overflow. No new
+surface or runtime check was added for this locator inspection.
