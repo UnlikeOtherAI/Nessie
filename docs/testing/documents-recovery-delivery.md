@@ -90,7 +90,7 @@ their existing explicit revision catches/messages. Required expectedVersionId,
 version-mismatch refusal, publication attribution and body sharing are unchanged.
 The original failing assertion remains and additionally checks currentRevision.
 
-The proposed narrow follow-up (unrun until explicitly allocated) is:
+The narrow follow-up, completed under a separate allocation as recorded below, is:
 
 ```sh
 pnpm exec turbo run test:documents-publication-cas --filter=@nessie/api --concurrency=1
@@ -118,3 +118,36 @@ or manually repaired. Before editing the mapper, both runners exited and a
 scoped process/recursive-ancestry check found zero owned verification children;
 the sole compiler slot was explicitly released. The database and owned SSH
 tunnel remain preserved. No browser, native, UOA or unrelated suite ran.
+
+## Corrected one-case verification
+
+The mapper correction was reviewed at `1f1765cbf`. The sole corrected case ran
+on combined checkpoint `3ad2d301d77a93d7dda5bad74e8c3564a932b40f`, tree
+`2e51d75453741c737d1cc544c49da35f2edf60fb`. Backend runtime was identical to
+the reviewed correction; the combined tree also contained the accepted Admin
+consumer source and first-batch fixture corrections. No Admin runtime was run
+as part of this backend allocation.
+
+The full anchored selector executed exactly one case: one passed, zero failed,
+zero skipped or cancelled. The other six registered cases in the file were
+filtered out, not repeated or counted as passing. The case took 7657.1286ms,
+the runner 11434.1471ms. Turbo completed 36/36 tasks, 34 cached, in 20.952s,
+at concurrency one and max 5120 MiB. The normal worker dependency build ran
+successfully under its changed first-batch fixture/package hash. The preserved
+605-migration Documents database, UTC and test encryption ring were used.
+
+The selected regression retained strict expectedVersionId publication, stale
+revision HTTP 409 and currentRevision details, stale-version refusal and
+same-version single-announcement behavior. Combined with the separately recorded
+knowledge 10/10 and API 36 passing cases, this resolves the sole initial runtime
+failure. It is not a claim that the entire 47-case gate was run again.
+
+The external raw log is
+`C:/Users/ondre/.codex/audit-evidence/documents-delivery-20261015/documents-publication-cas-3ad2d301d.log`,
+SHA-256 `82cb6109324c7bcdb359dd3df6feae05c04a19a7388dfc5a2a4377cae4840670`.
+The same directory holds `release-3ad2d301d.json`: runner exited zero, scoped
+verification process and recursive ancestry counts were zero, and the compiler
+slot was explicitly released before this evidence edit. Baseline SSH PID 35564
+still owns loopback forwarding on 55446. The older failed fixture and every
+original log remain untouched. No full gate, typecheck, Admin, browser, native,
+UOA or unrelated verification ran under the one-case allocation.
