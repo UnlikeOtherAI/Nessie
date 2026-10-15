@@ -127,20 +127,27 @@ test('a host starts in its unit when systemd-run takes it, and detached when it 
       runUnit: async (file, args) => { calls.push({ file, args }); return ok(file === 'systemd-run' ? '' : '4242\n') },
     }), { mode: 'unit', pid: 4242 })
     assert.equal(calls[0]?.file, 'systemd-run')
-    assert.ok(calls[0]!.args.includes(`nessie-coding-${SESSION}`))
+    const unitOf = (args: string[]): string => args[args.indexOf('--unit') + 1]!
+    const first = unitOf(calls[0]!.args)
+    assert.match(first, new RegExp(`^nessie-coding-${SESSION}-[0-9a-f]{8}$`, 'u'))
     assert.deepEqual(calls[1], {
-      file: 'systemctl', args: ['--user', 'show', '--property=MainPID', '--value', `nessie-coding-${SESSION}.service`],
+      file: 'systemctl', args: ['--user', 'show', '--property=MainPID', '--value', `${first}.service`],
     })
     assert.ok(existsSync(paths.hostLog), 'the log exists owner-only before systemd opens it')
     assert.equal(existsSync(join(dir, 'ran')), false, 'a started unit is not also spawned')
 
     // A systemd-run that timed out may have started the unit: the unit is asked before a second host starts.
-    const timedOut = (mainPid: string) => async (file: string) => (
-      file === 'systemd-run' ? { status: 'timeout' as const, stdout: '' } : ok(mainPid)
-    )
+    const timedOut = (mainPid: string) => async (file: string, args: string[]) => {
+      calls.push({ file, args })
+      return file === 'systemd-run' ? { status: 'timeout' as const, stdout: '' } : ok(mainPid)
+    }
     assert.deepEqual(await spawnCodingSessionHost(input, { userManager: () => manager, runUnit: timedOut('4243\n') }),
       { mode: 'unit', pid: 4243 })
     assert.equal(existsSync(join(dir, 'ran')), false)
+    // Each start names a unit of its own: the last host's, not yet collected, can never refuse the next.
+    const second = unitOf(calls[2]!.args)
+    assert.notEqual(second, first)
+    assert.deepEqual(calls[3]!.args.at(-1), `${second}.service`)
 
     const ran = async (): Promise<string> => {
       const deadline = Date.now() + 20_000
@@ -169,10 +176,13 @@ test('a closing host stops only its own unit, and only when it has one', async (
   const run = async (_file: string, args: string[]) => { calls.push(args); return { status: 'ok' as const, stdout: '' } }
   assert.equal(await stopOwnUserUnit({}, run), false)
   assert.equal(await stopOwnUserUnit({ [CODING_SESSION_UNIT_ENV]: 'sshd' }, run), false)
+  // Only a name a bridge mints: the session's id and the start's own suffix.
+  assert.equal(await stopOwnUserUnit({ [CODING_SESSION_UNIT_ENV]: `nessie-coding-${SESSION}` }, run), false)
   assert.deepEqual(calls, [])
   if (process.platform === 'linux') {
-    const stopped = await stopOwnUserUnit({ [CODING_SESSION_UNIT_ENV]: `nessie-coding-${SESSION}` }, run)
-    if (stopped) assert.deepEqual(calls[0], ['--user', 'stop', '--no-block', `nessie-coding-${SESSION}.service`])
+    const unit = `nessie-coding-${SESSION}-0a1b2c3d`
+    const stopped = await stopOwnUserUnit({ [CODING_SESSION_UNIT_ENV]: unit }, run)
+    if (stopped) assert.deepEqual(calls[0], ['--user', 'stop', '--no-block', `${unit}.service`])
   }
 })
 
