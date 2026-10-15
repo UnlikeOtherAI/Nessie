@@ -158,7 +158,9 @@ Agent-card waiting respondents, press resolvers and chat-answer labels now
 reuse that original-thread display reader in source. The card query retains
 only the resolver's stable ID; waiting/action eligibility remains based on its
 unchanged respondent IDs. Missing canonical names use the existing neutral card
-states without a mirrored-name or subject fallback. This follow-on source's
-focused runtime/compiler and rendered-card verification remain pending; earlier
-message-author proofs do not cover it. Other historical/person readers and all
-listed writer/migration/background-authority dependencies remain open.
+states without a mirrored-name or subject fallback. Its focused server gate
+passed 28/28 cases with zero skips on 9c5aacd7a, including a real PostgreSQL
+legacy-row fixture and existing card flows; API typecheck passed 36/36 tasks.
+Rendered-card verification remains pending; earlier message-author browser
+proofs do not cover it. Other historical/person readers and all listed
+writer/migration/background-authority dependencies remain open.
