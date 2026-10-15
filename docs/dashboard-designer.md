@@ -130,6 +130,13 @@ without exposing its prior data.
 Every agent or HTTP mutation is a validated closed dashboard delta with a
 mutation id and the revision it started from. A conditional revision claim,
 child changes, delta record, and version snapshot commit in one transaction.
+A person's layout saves from edit mode keep every part of that but the extra
+row: inside ten quiet minutes they collapse into one `DashboardVersion`, which
+moves up to each new revision instead of being followed by another, so
+history reads one version per sitting rather than one per drag. Leaving edit
+mode seals it (`POST /api/dashboards/:id/versions`), and so do ten quiet
+minutes and a write by anyone else, each read from stored rows so every API
+replica agrees (`packages/dashboard/src/services/dashboard-layout-versions.ts`).
 Retried mutation ids replay safely; a different stale write returns a visible
 revision conflict and makes no partial change. Widget kinds, labels, bindings,
 layout, locks, filters, executive insights, source-note visibility, and
@@ -137,15 +144,14 @@ presentation styling are all therefore updated in place on one persistent
 dashboard rather than producing replacement artifacts.
 
 The dashboard page subscribes to those committed revisions and renders the
-current layout while viewing. A manual arrangement holds its own draft and
-starting revision until saved. **Follow changes** briefly outlines changed
+current layout while viewing. In edit mode the layout saves at the end of each
+drag or resize, sending `If-Match` with the revision it was edited from; a
+save the dashboard has moved past is refused, the live layout is reloaded and
+the one status line says "Updated by someone else just now". **Done** only
+leaves edit mode; there is no unsaved arrangement to keep or discard. **Follow changes** briefly outlines changed
 widgets and scrolls the dashboard's content to the first change; it can be turned
 off and respects reduced motion. Initial load and replay of an unchanged revision
 do not move the reader.
-The layout draft persists its starting revision across reloads as well, so
-resuming an older manual arrangement cannot silently replace later agent work.
-An older draft without a saved revision keeps the arrangement and requires the
-existing conflict choice before overwriting it.
 
 ## Internal reporting and recurring work
 

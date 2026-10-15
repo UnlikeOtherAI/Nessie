@@ -110,6 +110,13 @@ export const UpdateAgentBodySchema = z.object({
   todosEnabled: z.boolean().optional(),
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
+  /**
+   * `systemPrompt`/`speakingStyle` edits are autosaves: inside ten quiet
+   * minutes they replace the `AGENTS.md`/`personality.md` version the same
+   * person wrote last. `true` seals that version — what leaving the
+   * Instructions tab sends, with or without a last edit.
+   */
+  instructionsVersion: z.literal(true).optional(),
 }).strict()
 
 

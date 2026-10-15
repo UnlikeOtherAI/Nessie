@@ -217,6 +217,7 @@ export type {
   TextQuoteAnchor,
 } from './annotations/types.js'
 export type {
+  AddedFileVersion,
   CreatePageInput,
   CreateSpaceInput,
   KnowledgeAuthorType,
@@ -253,6 +254,7 @@ export type {
   UpdateSpaceInput,
 } from './types.js'
 export { KnowledgePageRevisionConflictError } from './types.js'
+export type { VersionIntent } from './version-collapse.js'
 export {
   classifyUpload,
   DOCX_MIME,

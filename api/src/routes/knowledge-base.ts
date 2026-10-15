@@ -87,10 +87,12 @@ export const registerKnowledgeBaseRoutes = (
     // taking the last write (docs/navigation/overview.md → "Drafts").
     const ifMatch = readIfMatchRevision(request)
     if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
+    const { version, ...update } = body
     let page: KnowledgePageRecord | null
     try {
       page = await provider.updatePage(pageId, {
-        ...body,
+        ...update,
+        ...(version === undefined ? {} : { versionIntent: version ? 'version' as const : 'autosave' as const }),
         ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
         organizationId: actorContext.tenant.organizationId,
         authorId: actorContext.actor.actorId,
@@ -113,7 +115,8 @@ export const registerKnowledgeBaseRoutes = (
       })
     }
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
-    await emitAuditEvent(prisma, {
+    // An autosave that changed nothing leaves the revision alone and records nothing.
+    if (page.revision !== existingPage.revision) await emitAuditEvent(prisma, {
       actorContext,
       action: 'kb.page.updated',
       resourceType: 'knowledge_page',
