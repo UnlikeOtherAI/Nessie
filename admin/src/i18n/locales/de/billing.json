@@ -73,34 +73,27 @@
       "auto_top_up_paused": "Die automatische Aufladung wurde angehalten."
     },
     "fundingRequestSending": "Wird gesendet…",
-    "fundingRequestDelivered": "Die Abrechnungsverantwortlichen wurden benachrichtigt.",
+    "fundingRequestDelivered": "Die Abrechnungsverantwortlichen wissen jetzt Bescheid.",
     "fundingRequestNotDelivered": "Die Benachrichtigung konnte nicht zugestellt werden. Bitte wende dich an die Teamadministration.",
-    "fundingRequestFailed": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut."
+    "fundingRequestFailed": "Die Anfrage konnte nicht gesendet werden. Bitte versuche es erneut.",
+    "about": "etwa {{credits}} Credits",
+    "askForCredits": "Credits anfragen"
   },
   "buy": {
     "redirecting": "Weiterleitung…",
     "buyAmount": "{{amount}} kaufen",
     "offers": "Angebote",
-    "offerTerms": "Preis: {{price}} · Sie erhalten {{credits}}",
-    "regionOfferTerms": "{{price}} ergibt ≈{{credits}} (≈ {{usd}})",
+    "offerTerms": "{{price}} — {{credits}}",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Keine verfügbaren Angebote",
-    "unavailable": "Nicht verfügbar"
+    "unavailable": "Nicht verfügbar",
+    "rate": "Heutiger Kurs: {{unit}} ≈ {{credits}} Credits"
   },
   "autoTopUp": {
     "title": "Automatische Aufladung",
-    "threshold": "Aufladen unter",
-    "notSet": "Nicht festgelegt",
-    "monthlyCap": "Monatslimit",
-    "chargedThisMonth": "Diesen Monat berechnet",
-    "capRemaining": "Verbleibendes Limit",
-    "paymentMethod": "Zahlungsmethode",
+    "chargedThisMonth": "Diesen Monat berechnet: {{amount}}",
     "options": "Optionen für automatische Aufladung",
-    "selected": "Ausgewählt",
-    "refillPrice": "Aufladebetrag",
-    "refillCredits": "Gutgeschriebene Credits",
-    "regionThreshold": "{{value}} (≈{{credits}})",
-    "regionCredits": "≈{{credits}}"
+    "option": "Wenn die Credits unter {{threshold}} fallen, {{price}} aufladen ({{credits}}). Höchstens {{cap}} pro Monat."
   },
   "cancellation": {
     "close": "Schließen",
@@ -377,7 +370,6 @@
   "recovery": {
     "creditsExhausted": "Für die nächste Antwort reichen die Credits nicht aus.",
     "manage": "Credits verwalten",
-    "viewUsage": "Credits ansehen",
     "member": "Eine abrechnungsverantwortliche Person kann Credits hinzufügen.",
     "unavailable": "Der Abrechnungszugriff kann gerade nicht geprüft werden.",
     "retry": "Erneut versuchen",
@@ -393,22 +385,23 @@
     "title": "Abrechnungsregion",
     "loading": "Abrechnungsregion wird geladen…",
     "loadFailed": "Die Abrechnungsregion konnte nicht geladen werden.",
-    "explanation": "Wählen Sie, wo diese Organisation abgerechnet wird. Preise für Telefonnummern und SMS-Gebühren sind in ihrer Währung.",
+    "explanation": "Credits, Telefonnummern und SMS werden in dieser Währung berechnet.",
     "creationHelp": "Preise und Gebühren werden in {{currency}} berechnet. Das lässt sich später nicht ändern.",
     "names": {
       "UK": "Vereinigtes Königreich",
       "US": "Vereinigte Staaten",
       "EUROPE": "Europa"
     },
-    "save": "Speichern",
-    "confirmTitle": "Abrechnungsregion festlegen",
-    "confirmBody": "Die Abrechnungsregion kann später nicht geändert werden. Preise und Gebühren dieser Organisation werden in {{currency}} berechnet.",
-    "confirm": "Auf {{region}} festlegen",
-    "cancel": "Abbrechen",
-    "fixed": "Die Abrechnungsregion kann nicht geändert werden.",
     "managerChooses": "Inhaber oder Administratoren der Organisation wählen die Abrechnungsregion.",
     "unsetTitle": "Abrechnungsregion wählen",
-    "unsetBody": "Die Organisation wurde erstellt, aber ihre Abrechnungsregion konnte nicht festgelegt werden. Wählen Sie sie unten aus."
+    "unsetBody": "Die Organisation wurde erstellt, aber ihre Abrechnungsregion konnte nicht festgelegt werden. Wählen Sie sie unten aus.",
+    "permanent": "Das lässt sich später nicht ändern.",
+    "billIn": {
+      "UK": "In Pfund abrechnen (GBP)",
+      "US": "In US-Dollar abrechnen (USD)",
+      "EUROPE": "In Euro abrechnen (EUR)"
+    },
+    "billedIn": "Abrechnung in {{currency}}"
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Wählen Sie zuerst die Abrechnungsregion dieser Organisation.",

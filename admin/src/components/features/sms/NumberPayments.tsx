@@ -1,42 +1,53 @@
 import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { smsMoney } from '../../../facades/sms/display'
+import { useSmsPaymentsQuote } from '../../../facades/sms/payment'
+import { Section } from '../../shared/PageBody'
+import { RowList } from '../../shared/RowList'
 import { NumberPayment } from './NumberPayment'
-import { WizardActions, WizardFooter } from './WizardActions'
+import { WizardActions } from './WizardActions'
+
+const noneBegun: ReadonlySet<string> = new Set()
 
 /**
- * Paying for the numbers just chosen: one payment per number, as billing takes it, stacked. A single number is the
- * ordinary payment screen; several are rows that each pay on their own, with one Done once every row has settled.
+ * Paying for numbers, one payment per number as billing takes it: one line saying so, then one row per number
+ * that pays, settles and refreshes on its own. In Add number a Done follows once every row has settled, and a
+ * lone number opens its page as soon as it is added; elsewhere (a number's own page) the row is all there is.
  */
-export const NumberPayments = ({ operationIds, active, notice, onNumber, onAll, onCancelled, begun }: {
-  operationIds: string[]; active: boolean; notice?: ReactNode
+export const NumberPayments = ({ operationIds, active = true, notice, onNumber, onAll, onCancelled,
+  begun = noneBegun }: {
+  operationIds: string[]; active?: boolean; notice?: ReactNode
   /** Payments whose purchase began in this session. */
-  begun: ReadonlySet<string>
+  begun?: ReadonlySet<string>
   /** One number was paid for and added: its page. */
-  onNumber: (numberId: string) => void
+  onNumber?: (numberId: string) => void
   /** Several have settled. */
-  onAll: () => void
+  onAll?: () => void
   /** Every payment ended without a number: back to choosing. */
-  onCancelled: () => void
+  onCancelled?: () => void
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const [settled, setSettled] = useState<Record<string, string | null>>({})
   const settle = useCallback((operationId: string, numberId: string | null) => setSettled((current) =>
     current[operationId] === numberId ? current : { ...current, [operationId]: numberId }), [])
-  if (operationIds.length === 1) return <>{notice}
-    <NumberPayment operationId={operationIds[0]!} active={active} onDone={onNumber} onCancelled={onCancelled}
-      begun={begun.has(operationIds[0]!)} /></>
+  const quote = useSmsPaymentsQuote(operationIds)
+  const single = operationIds.length === 1
   const done = operationIds.every((id) => id in settled)
-  const added = operationIds.some((id) => settled[id])
-  return <div className="grid gap-6">
-    {notice}
-    {/* Each row keeps its own actions beside it; the footer holds only the one Done. */}
-    <WizardFooter.Provider value={undefined}>
-      {operationIds.map((id) => <NumberPayment key={id} operationId={id} active={active} onSettled={settle}
-        begun={begun.has(id)} />)}
-    </WizardFooter.Provider>
-    <WizardActions active={active}>
-      {done && <button type="button" className="admin-button admin-button-primary"
-        onClick={added ? onAll : onCancelled}>{t(added ? 'done' : 'chooseNumber')}</button>}
-    </WizardActions>
-  </div>
+  const added = operationIds.map((id) => settled[id]).filter((id): id is string => Boolean(id))
+  const finish = !added.length ? onCancelled : single ? onNumber && (() => onNumber(added[0]!)) : onAll
+  return <Section title={t('payment.title', { count: operationIds.length })}>
+    <div className="grid min-w-0 gap-4">
+      {notice}
+      {quote && <p className="text-sm text-[color:var(--tx2)]">{t('payment.summary', { count: operationIds.length,
+        price: smsMoney(quote.amount, quote.currency, i18n.resolvedLanguage) })}</p>}
+      <RowList>
+        {operationIds.map((id) => <NumberPayment key={id} operationId={id} active={active} begun={begun.has(id)}
+          onSettled={settle} onOpen={single ? onNumber : undefined} />)}
+      </RowList>
+    </div>
+    {done && finish && <WizardActions active={active}>
+      <button type="button" className="admin-button admin-button-primary" onClick={finish}>
+        {t(added.length ? 'done' : 'chooseNumber')}</button>
+    </WizardActions>}
+  </Section>
 }

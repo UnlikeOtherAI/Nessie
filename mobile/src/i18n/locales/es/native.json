@@ -52,8 +52,8 @@
     "update": "Actualizar"
   },
   "connection": {
-    "title": "No se puede conectar",
-    "description": "Comprueba tu conexión a Internet e inténtalo de nuevo.",
+    "title": "No se puede conectar con Nessie",
+    "description": "Comprueba tu conexión o vuelve a intentarlo en un minuto.",
     "retry": "Reintentar",
     "retrying": "Conectando…"
   }

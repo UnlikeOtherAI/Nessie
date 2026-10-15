@@ -142,7 +142,8 @@ try {
   // A failed capability read must be recoverable from the return screen itself.
   const web = await fixtureContext(browser)
   web.state.capabilityError = true
-  await web.page.goto(`${ADMIN_URL}/admin/billing?uoa_billing=checkout_complete`)
+  // A fresh Vite transforms every module on the first load; on a busy machine that outlasts 30 s.
+  await web.page.goto(`${ADMIN_URL}/admin/billing?uoa_billing=checkout_complete`, { timeout: 300_000 })
   const notice = web.page.getByTestId('uoa-billing-checkout-return')
   await notice.getByText('Stav platby teď nemůžeme ověřit.', { exact: false }).waitFor()
   web.state.capabilityError = false
@@ -170,10 +171,13 @@ try {
   await web.page.keyboard.press('Escape')
   await web.page.getByRole('button', { name: new RegExp(manager.automatic_top_up.display_status) }).click()
   const auto = web.page.getByRole('dialog')
-  await auto.getByText(manager.automatic_top_up.options[0].label, { exact: true }).click()
+  await auto.locator('label:has(input[type="radio"])').first().click()
+  // Each option is one sentence carrying UOA's threshold, refill charge, refill credits and monthly cap.
   for (const option of manager.automatic_top_up.options.slice(0, 1)) {
-    for (const field of ['threshold', 'refill_payment_amount', 'refill_credits_received', 'monthly_cap']) {
-      assert.ok((await auto.innerText()).includes(option[field].display))
+    const text = await auto.innerText()
+    assert.ok(text.includes(new Intl.NumberFormat('cs').format(Number(option.threshold.credits))), text)
+    for (const field of ['refill_payment_amount', 'refill_credits_received', 'monthly_cap']) {
+      assert.ok(text.includes(option[field].display), `${field}: ${text}`)
     }
   }
   await web.page.waitForTimeout(350)
@@ -240,8 +244,9 @@ try {
     'synthetic-purchase-123', 'synthetic-purchase-123',
   ])
   assert.ok(native.state.purchaseStatusReads.every((read) => read.locale === 'cs'))
+  // The capability and the billing region carry no words, so they are the two reads without a locale.
   assert.ok(native.state.billingRequests
-    .filter((url) => url.pathname !== '/api/billing/capability')
+    .filter((url) => !['/api/billing/capability', '/api/billing/region'].includes(url.pathname))
     .every((url) => url.searchParams.get('locale') === 'cs'))
   await native.page.waitForTimeout(2000)
   assert.equal(native.state.purchaseStatusReads.length, 2, 'a confirmed status stops the timer')
@@ -377,8 +382,9 @@ try {
     await prompt.press('Enter')
     const recovery = designer.page.getByTestId('billing-recovery').filter({ visible: true })
     await recovery.waitFor()
-    const destination = canManage ? '/admin/billing' : '/settings/usage'
-    assert.equal(await recovery.getByRole('link').getAttribute('href'), destination)
+    // A manager is sent to add credits; a member is never sent to a page they cannot act on.
+    if (canManage) assert.equal(await recovery.getByRole('link').getAttribute('href'), '/admin/billing')
+    else assert.equal(await recovery.getByRole('link').count(), 0)
     await designer.page.waitForTimeout(350)
     await designer.page.screenshot({
       path: resolve(output, `designer-credit-${canManage ? 'manager' : 'member'}-notice-phone.png`), fullPage: true,

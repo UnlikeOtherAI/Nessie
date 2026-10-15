@@ -38,17 +38,16 @@ try {
   await address.getByLabel(/^Country/).selectOption('GB')
   await address.getByRole('button', { name: 'Save address', exact: true }).click()
   await address.waitFor({ state: 'hidden' })
-  // The priced button on the naming step is the acceptance of the price; there is no separate consent checkbox.
-  await dialog.getByRole('button', { name: 'Next', exact: true }).click()
-  await dialog.getByLabel('+447700900124', { exact: true }).fill('Paid browser support')
-  assert.equal(await dialog.getByRole('checkbox').count(), 0)
+  // The priced button beside the chosen numbers is the acceptance of the price; there is no consent checkbox.
+  await dialog.getByLabel('Name for +447700900124 (optional)', { exact: true }).fill('Paid browser support')
+  assert.equal(await dialog.getByRole('checkbox', { name: /consent|agree|accept/i }).count(), 0)
   await dialog.getByRole('button', { name: /^Add 1 number · / }).click()
   await dialog.getByRole('heading', { name: 'Pay for this number', exact: true }).waitFor()
   const operationId = new URL(page.url()).searchParams.get('operation')
   assert.ok(operationId)
   assert.deepEqual(await evidence(), { purchases: 0, payments: 1 })
   await page.reload()
-  await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
+  await dialog.getByRole('button', { name: 'Pay', exact: true }).waitFor()
   await page.screenshot({ path: join(artifacts, 'actual-payment-before-purchase.png'), fullPage: true })
   assert.deepEqual(await evidence(), { purchases: 0, payments: 1 })
   // Registered before payment completes: with one team the assignment follows the purchase at once.

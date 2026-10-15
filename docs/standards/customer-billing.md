@@ -99,10 +99,12 @@ action can start newly authorized owed work while retaining the earlier failure.
   check is retried on foreground and every 60 seconds until authorization can
   be established; successful capability reads are not polled on that interval.
   Billing-manager purchase choices use accessible radio cards that visibly
-  show each offer's display-ready price, credits, description, and availability
-  reason. Before automatic top-up setup opens consent, each UOA-defined option
-  visibly shows its exact threshold, refill charge, refill credits, and monthly
-  cap; these option terms remain distinct from the current-settings summary.
+  show each offer's display-ready price and credits as one line, its
+  description, and its availability reason. Before automatic top-up setup opens
+  consent, each UOA-defined option is one visible sentence carrying its
+  threshold, refill charge, refill credits and monthly cap, followed by one
+  button; the only current-settings figure, "Charged this month", appears once
+  automatic top-up is on.
   `/admin/billing` (Credits and billing) is the customer billing surface, and
   a person's own `/settings/usage` (Usage) is the same screen's member
   projection; both contain only these UOA-authored models.
@@ -229,8 +231,9 @@ should replace it when UOA offers one. The rule and its routes are in
 
 The Agent Designer carries a Ledger-classified credit refusal as the typed
 `CREDITS_EXHAUSTED` reason. Its recovery notice uses the UOA billing capability
-to send billing managers to Credits and billing and other members to their own
-Usage projection. The Designer's `BUDGET_EXCEEDED` response remains a separate
+to send billing managers to Credits and billing; other members get the sentence
+and one "Ask for credits" button (below), never a link to a page they cannot act
+on. The Designer's `BUDGET_EXCEEDED` response remains a separate
 operational budget state; a generic provider HTTP 402 is never treated as
 customer credit exhaustion. New-agent creation keeps its manual Configure
 doorway available when the Designer cannot reply.
@@ -246,10 +249,14 @@ reopening the conversation. Historical `PREPAID_UNAVAILABLE` failures say only
 that billing could not be confirmed and offer the support contact; they never
 claim a confirmed credit shortage or suggest another purchase as the fix.
 The first-message form retains its confirmed shortage with its saved draft.
-Billing managers see Add credits; regular members can use UOA's current enabled
-funding-request action in place, with delivered, undelivered and failed outcomes,
-or open their own credit view. Missing or disabled source actions cannot create
-a request. The same request component serves the billing page. Returning from
+Billing managers see Add credits. Regular members see the sentence and one
+"Ask for credits" button, which relays UOA's current enabled funding-request
+action in place (`BillingFundingRequest`): delivered, the button becomes "Your
+billing manager has been told."; undelivered or failed, it says so and stays to
+ask again. Without the action a member is told who adds credits, and no link
+sends them to a credits page they cannot act on. Missing or disabled source
+actions cannot create a request. The same request component serves the billing
+page. Returning from
 billing keeps the saved reply and never sends it automatically.
 The reply composer saves its attempt key and text before dispatch, then saves a
 definite refusal before enabling another send. With local draft storage available,
@@ -353,10 +360,13 @@ an owner or admin with `BILLING_ORG_MANAGER_REQUIRED`; Nessie relays those codes
 (`uoaBillingRefusal`) and says them in its own words.
 
 The choice lives on Admin › Credits and billing as `BillingRegionChoice`,
-rendered from UOA's display model: unset and `can_set`, the three regions with
-the detected one chosen, one Save and a confirmation that names the currency;
-set, the region as plain text with no edit control; unset without `can_set`,
-who chooses it. The same component is the doorway wherever an SMS price or
+rendered from UOA's display model: unset and `can_set`, one button per region —
+"Bill in pounds (GBP)", "Bill in US dollars (USD)", "Bill in euros (EUR)", the
+detected one primary — under "Credits, phone numbers and texts are charged in
+this currency." and "This can't be changed later."; one press sets it, with no
+Save and no confirmation, because the irreversible choice is the button and the
+sentence above it says so. Set, the section is gone and "Billed in EUR" sits
+beside the balance; unset without `can_set`, who chooses it. The same component is the doorway wherever an SMS price or
 purchase waits for a region (`BILLING_REGION_REQUIRED`). AI usage stays USD in
 every region.
 
@@ -416,18 +426,25 @@ top-up's checkout, and the setup and update of an automatic reload
 (`CREDITS_PROTOCOL_PATHS`, `api/src/services/uoa-billing-client.ts`), so a UK or
 Europe organisation's offers and reload options come in GBP or EUR, each
 carrying UOA's live `credit_rate`. UOA reads the header on the credits read
-alone; each action picks a frozen option from that read. Buy credits renders the
-offers from UOA's own figures (`creditOfferTerms`,
-`admin/src/facades/billing/credit-offers.ts`): "€50.00 buys ≈57,320 credits
-(≈ US$57.32)", with UOA's rate line stated once, because those credits are fixed
-only when the checkout is created. Automatic top-up renders a reload option the
-same way (`reloadOptionTerms`): its threshold as UOA's `threshold_value` beside
-about the credits it is ("€10.00 (≈11,464 credits)"), because UOA compares the
-balance's value with it; its refill price and monthly cap in their currency;
-about the credits a refill buys; and UOA's rate line. The monthly figures above
-the options are the consented option's, in its currency. Nessie computes none
-of these. A USD offer or option reads exactly as before ("Price: US$20.00 ·
-receive 20,000 credits"). A checkout UOA refuses while it can read no rate is
+alone; each action picks a frozen option from that read. A GBP or EUR
+organisation sees no dollar figure. Buy credits renders the offers from UOA's
+own figures (`creditOfferTerms`, `admin/src/facades/billing/credit-offers.ts`):
+its price, then about the credits it buys — "€50.00 — about 57,300 credits" —
+because those credits are fixed only when the checkout is created; "about" is
+UOA's credits to three significant figures (`aboutCredits`). Today's rate is
+said once, under the offers, in credits: "Today's rate: €1 ≈ 1,146 credits"
+(`creditOfferRate`). UOA's offer rate carries USD per unit and its fixed
+credits per USD and nothing in credits, so that figure is their product — the
+arithmetic UOA's own `credits_per_unit` is — and the rounding and this product
+are the only display changes Nessie makes to UOA's figures; it converts no
+money into credits of its own. Automatic top-up renders each reload option as
+one sentence (`reloadOptionSentence`): "When credits fall below €10.00, add
+€50.00 (about 57,300 credits). At most €200.00 a month." — the threshold is
+UOA's `threshold_value`, because UOA compares the balance's value with it.
+"Charged this month" appears only once automatic top-up is on. A USD offer or
+option reads in exact credits ("US$20.00 — 20,000 credits"; "When credits fall
+below 5,000, add US$20.00 (20,000 credits). At most US$100.00 a month.").
+A checkout UOA refuses while it can read no rate is
 relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such, once:
 every hosted billing action and the automatic top-up's select and disable
 render their own refusal, so their hooks keep the app-wide toast out of it. The
@@ -435,13 +452,15 @@ browser journey is `test:e2e:billing-region-credits`.
 
 **Credits valued in the region currency** (credits protocol 2.3.0). Charges
 stay in credits; these are UOA's display values, and Nessie computes none of
-them. For a GBP or EUR region, Credits and billing shows the balance's
-`credit_balance.value.label` under the balance ("€42.18 left", or "€1.20 owed"),
-each recent entry's `value` beside its credits, signed by its direction
-("+20,000 credits · +€17.45"), and `region_rate.display` ("1 EUR ≈ 1,146
-credits") beside UOA's own credits-to-dollars line. Each appears only when UOA
-sends it, and only for a region currency other than USD
-(`regionCurrencyValue`, `admin/src/facades/billing/credit-offers.ts`): a USD
-organisation's values are its credits at 1,000 per dollar, so it gets no new
-lines. The model-level estimate ("1,000 credits ≈ 240 replies") stays in
+them. For a GBP or EUR region, Credits and billing leads with the balance's
+`credit_balance.value.label` ("€42.18 left", or "€1.20 owed") and about its
+credits beside it ("(about 48,300 credits)"), and shows each recent entry's
+`value` beside its credits, signed by its direction ("+20,000 credits ·
++€17.45"). Neither UOA's credits-to-dollars line nor `region_rate.display`
+stands beside a balance in the region currency; today's rate is said in Buy
+credits. Each value appears only when UOA sends it, and only for a region
+currency other than USD (`regionCurrencyValue`,
+`admin/src/facades/billing/credit-offers.ts`): a USD organisation's values are
+its credits at 1,000 per dollar, so its balance stays in exact credits with
+UOA's credits-to-dollars line. The model-level estimate ("1,000 credits ≈ 240 replies") stays in
 credits.
