@@ -76,8 +76,9 @@ normal `^build`, the 5 GiB compiler bound and uncached database tests. API follo
 the worker gate on the same database. The API gate selects workflow admission,
 selected-team/reference/continuation controls, fresh/already-repaired migration
 orders, requester revocation, real backlog recovery ticks, approval delivery,
-expiry and maintenance shutdown. Worker covers overlap, step completion and
-authoring; team-admin covers trigger creation and type availability. It does
+expiry and maintenance shutdown. Worker covers overlap, step completion,
+completion-follow-up replay and authoring; team-admin covers trigger creation
+and type availability. It does
 not load the deferred document-creation or reorder tests.
 
 Historical proof is contextual only: the old
@@ -137,6 +138,45 @@ Raw logs are outside the disposable worktree under
 
 Required CI and parent acceptance remain pending. No broader/default suite,
 browser/native/UOA test or production deployment was run in this allocation.
+
+## CI completion-consumer fixture correction
+
+PR #1335 CI run `38726106675`, job `116392445061` (worker database shard 1/2),
+failed test 327, `completion commit survives a follow-up fault and replays
+without duplication`. The assertion expected the injected post-answer publish
+fault but parent-workflow continuation first refused missing durable starter
+authority. This was a real TAP failure, distinct from expected PostgreSQL errors
+elsewhere in that log.
+
+The completion fixture directly inserted a human workflow run with neither
+captured execution authority nor a server-authored start job; its installation
+also had no selected team. The fixture now assigns its real selected team and
+starts through `startWorkflowRunForActor` with the existing seeded owner's actor
+context. It then represents the consumed start job and running workflow before
+exercising completion. The follow-up must use that original captured authority.
+All injected faults and existing completion/replay assertions remain; an added
+assertion checks the continuation's original authority. Production authority
+checks and historical recovery behavior are unchanged.
+
+The full bounded worker gate now includes this affected consumer so future
+workflow admission changes cannot omit it. The minimal proposed verification,
+pending parent resource allocation, is only:
+
+```sh
+pnpm exec turbo run test:workflow-completion-recovery --filter=@nessie/worker --concurrency=1
+```
+
+It runs this one actual database case through normal `^build`, with uncached
+results and the same exclusive database/TZ/encryption-ring environment. No test,
+compiler or database process was started while preparing this correction; the
+previous 95-test pass applies only to the frozen source recorded above.
+
+Original CI bytes are retained outside the disposable worktree at
+`C:/Users/ondre/.codex/audit-evidence/workflow-20261014/ci-38726106675-worker-db1-116392445061-raw.log`
+(621,261 bytes), SHA-256
+`dc019246bee9418388494659352e04c59a331ec57cdd4d8a9e3b40c78c3fbba4`.
+The sibling `-plain.log` strips terminal control characters for inspection;
+the raw file is the original evidence. Required CI recovery remains pending.
 
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work

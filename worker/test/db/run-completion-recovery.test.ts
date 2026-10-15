@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
 import { PgRealtimeTransport, QueueRetryAfterError } from '@nessie/runtime'
+import { startWorkflowRunForActor } from '@nessie/team-admin'
 import {
   RunCompletionFollowupJobPayloadSchema,
   type RunExecuteJobPayload,
@@ -103,6 +104,18 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       type: 'message',
     },
   })
+  const actorContext: RunExecuteJobPayload['actorContext'] = {
+    actor: { actorId: ids.user, actorType: 'user', roles: ['owner'] },
+    actionContext: {
+      channelId: channel.id,
+      projectId: project.id,
+      requestId: `completion-recovery-${randomUUID()}`,
+      taskId: task.id,
+      teamId: team.id,
+      threadId: thread.id,
+    },
+    tenant: { organizationId: organization.id, teamId: team.id },
+  }
   const workflowTemplate = await prisma.workflowTemplate.create({
     data: {
       createdByActorId: ids.user,
@@ -122,19 +135,18 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       createdByActorId: ids.user,
       createdByActorType: 'user',
       organizationId: organization.id,
+      teamId: team.id,
       workflowTemplateId: workflowTemplate.id,
       workflowTemplateVersion: 1,
     },
   })
-  const workflowRun = await prisma.workflowRun.create({
-    data: {
-      installationId: workflowInstallation.id,
-      organizationId: organization.id,
-      startedAt: new Date(),
-      startedByActorId: ids.user,
-      startedByActorType: 'user',
-      status: 'running',
-    },
+  const workflowRun = await startWorkflowRunForActor(prisma, actorContext, workflowInstallation.id, {})
+  assert.ok(workflowRun)
+  await prisma.workflowRun.update({
+    where: { id: workflowRun.id }, data: { startedAt: new Date(), status: 'running' },
+  })
+  await prisma.queueJob.update({
+    where: { idempotencyKey: `workflow-run:start:${workflowRun.id}` }, data: { status: 'done' },
   })
   const workflowStep = await prisma.workflowStepRun.create({
     data: {
@@ -157,18 +169,7 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     },
   })
   const payload = {
-    actorContext: {
-      actor: { actorId: ids.user, actorType: 'user' },
-      actionContext: {
-        channelId: channel.id,
-        projectId: project.id,
-        requestId: `completion-recovery-${randomUUID()}`,
-        taskId: task.id,
-        teamId: team.id,
-        threadId: thread.id,
-      },
-      tenant: { organizationId: organization.id, teamId: team.id },
-    },
+    actorContext,
     agentId: agent.id,
     interactive: true,
     messageId: ids.message,
@@ -382,6 +383,11 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       1,
       'replay after the later realtime fault does not duplicate the continuation',
     )
+    const continuation = await prisma.queueJob.findUniqueOrThrow({
+      where: { idempotencyKey: `workflow-run:continue:${workflowRun.id}:${workflowStep.id}` },
+    })
+    assert.deepEqual((continuation.payload as { actorContext: unknown }).actorContext, actorContext,
+      'the continuation retains the authority captured by the original workflow start')
     const eventRows = await prisma.realtimeEvent.findMany({
       where: { idempotencyKey: { startsWith: `run-completion:${organization.id}:` } },
     })
@@ -462,6 +468,9 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
     assert.equal(await prisma.message.count({ where: { threadId: thread.id } }), 1)
   } finally {
     await realtime.close()
+    await prisma.queueJob.deleteMany({
+      where: { idempotencyKey: `workflow-run:start:${workflowRun.id}` },
+    })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: { in: [actorUser.id, mentionedUser.id] } } })
     await pool.end()
