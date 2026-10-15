@@ -290,9 +290,22 @@ const walk = async (browser, width) => {
     await address.getByText('18 Market Street, Bristol · added').waitFor()
     assert.equal(fixture.writes.at(-1).id, addressId)
     await business.getByRole('button', { name: 'Add', exact: true }).click()
-    await business.getByText('Harbour Expansion Ltd · added').waitFor()
+    // Every detail settled: the block folds to one line saying what happened.
+    const folded = block(page).getByText('6 details added', { exact: true })
+    await folded.waitFor()
     assert.equal(fixture.writes.at(-1).id, businessId)
+    assert.equal(await page.locator('[data-crm-suggestion]').count(), 0, 'A settled block keeps its rows folded')
+    await captureAt(page, `${width}-all-added-folded`, folded)
+    await block(page).getByRole('button', { name: 'Show' }).click()
+    await business.getByText('Harbour Expansion Ltd · added').waitFor()
     await capture(page, `${width}-all-added`)
+    await block(page).getByRole('button', { name: 'Hide' }).click()
+    await folded.waitFor()
+    fixture.suggestions.set(addressId, { ...fixture.suggestions.get(addressId), status: 'cancelled' })
+    await page.reload()
+    const someNotAdded = block(page).getByText('5 added · 1 not added', { exact: true })
+    await someNotAdded.waitFor()
+    await captureAt(page, `${width}-some-not-added-folded`, someNotAdded)
 
     fixture.suggestions.set(jessicaId, { ...fixture.suggestions.get(jessicaId), status: 'open',
       canAct: false, canCancel: false, actionReason: 'confirmation_pending', confirmation: undefined })
@@ -361,7 +374,7 @@ const walk = async (browser, width) => {
     assert.equal(await cc.getByRole('button', { name: 'Add', exact: true }).count(), 0)
     await capture(page, `${width}-cc-recheck`)
     assert.deepEqual(errors, [])
-    console.log(`PASS CRM suggestion rows ${width}px: found block, CC name, owner chips, someone else, `
+    console.log(`PASS CRM suggestion rows ${width}px: found block, CC name, owner chips, someone else, settled fold, `
       + 'confirmation, add, dismiss, cannot-add sentences, recheck, deferred review, unknown outcome')
   } catch (error) {
     await page.screenshot({ path: join(shots, `${width}-failure.png`), fullPage: true }).catch(() => undefined)
