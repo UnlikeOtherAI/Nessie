@@ -32,7 +32,9 @@ test('both private mail-send approvals use one frozen-draft preview contract', (
   assert.match(gate, /<MailboxSendApprovalPreview draft=\{mailDraft\.data\}/)
   // There is no second surface to keep in step any more: an approval is
   // answered on its card, so the frozen draft has exactly one renderer.
-  assert.match(gate, /disabled=\{resolve\.isPending \|\| \(resolution === 'approved' && !canApprove\)\}/)
+  assert.match(gate, /disabled=\{resolve\.isPending \|\| !canApprove\}/)
+  // An email is sent by the button that says so; anything else is approved.
+  assert.match(gate, /t\(isMailSend \? 'child\.approvalGate\.send' : 'child\.approvalGate\.approve'\)/)
   assert.match(hooks, /active: boolean/)
   assert.match(hooks, /removeQueries\(\{ queryKey: approvalKeys\.mailSendDraft\('gmail_draft_send', input\.id\) \}\)/)
   assert.doesNotMatch(gate, /inputSummary.*gmail_draft_send/)

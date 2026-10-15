@@ -31,7 +31,9 @@ const FRAME_WIDTH: Record<Width, number> = { desktop: M.width + M.pagePadding * 
  * phone's), the selected block's settings — or the email's style — on the
  * right, and the designer beside that. Below `lg` the two side panels are
  * sheets opened from the bar under the canvas: a phone has room for the email
- * and nothing else.
+ * and nothing else. Below `2xl` the same happens while the designer is open:
+ * four columns would leave the email a thumbnail, so the designer takes the
+ * panels' room and the bar under the canvas brings them back as sheets.
  */
 export const BuilderLayout = ({
   campaignName, designer, initialDesignerOpen, onDone, onPreview, onReload, onRetry, onSaveTemplate, saveState, subject,
@@ -63,6 +65,7 @@ export const BuilderLayout = ({
   const width: Width = viewport.atLeast.md ? chosenWidth : 'phone'
   // Open from the start only where four columns have room; narrower screens get the Open button.
   const [designerOpen, setDesignerOpen] = useState(initialDesignerOpen ?? viewport.atLeast['2xl'])
+  const panels = wide && (!designerOpen || viewport.atLeast['2xl'])
 
   // Beside the panels the area can be narrower than the email; it is then shown smaller
   // rather than cut off, since a cropped email cannot be laid out.
@@ -117,7 +120,7 @@ export const BuilderLayout = ({
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader actions={actions} backLabel={t('builder.back')} flowOwnsBack onBack={onDone} title={campaignName} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        {wide ? (
+        {panels ? (
           <aside aria-label={t('builder.panelLabel')}
             className="flex w-72 shrink-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)]">
             <div className="border-b border-[color:var(--sep)] px-4 py-2">
@@ -180,7 +183,7 @@ export const BuilderLayout = ({
               <Puck.Preview />
             </div>
           </div>
-          {wide ? null : (
+          {panels ? null : (
             <div className="flex items-center gap-2 border-t border-[color:var(--sep)] p-3">
               <button className="admin-button admin-button-primary" onClick={() => setSheet('blocks')} type="button">
                 {t('builder.addBlock')}
@@ -191,7 +194,7 @@ export const BuilderLayout = ({
             </div>
           )}
         </div>
-        {wide ? (
+        {panels ? (
           <aside aria-label={selectedName ?? t('builder.style.title')}
             className="w-72 shrink-0 overflow-y-auto border-l border-[color:var(--sep)] bg-[color:var(--panel)]">
             {settings}
@@ -201,7 +204,7 @@ export const BuilderLayout = ({
           {designer(() => setDesignerOpen(false))}
         </DesignerAssistantDock>
       </div>
-      {wide ? null : (
+      {panels ? null : (
         <Sheet onClose={() => setSheet(null)} open={sheet !== null} side="bottom" size="md"
           title={sheet === 'blocks' ? t('builder.addBlock') : selectedName ?? t('builder.style.title')}>
           <div className="max-h-[70dvh] overflow-y-auto rounded-t-xl bg-[color:var(--panel)]">

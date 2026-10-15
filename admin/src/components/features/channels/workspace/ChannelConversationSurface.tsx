@@ -247,11 +247,12 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
   const callerName = activeCall?.startedByDisplayName ?? null
   const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
-  // The main chat's steering: its composer's promise, the bubbles' reply control,
-  // the line under the viewer's own message and what a run's thought process takes.
+  // The main chat's steering: its composer's promise, the row pointing at a
+  // run's thread, the line under the viewer's own message and what a run's
+  // thought process takes.
   const steering = useFeedSteering({
     activeChannel, activeThreadId, agents: boundAgents, canPost: canPostHere, currentUserId: me.user.id,
-    exchangeRootId: null, focusComposer: () => composer.mentionRef.current?.focus(),
+    exchangeRootId: null,
     idlePlaceholder: composePlaceholder, jumpHere: search.jumpToMessage,
     messages: feedItems.flatMap((item) => (item.kind === 'message' ? [item.message] : [])),
     openThread: replyThread.openThread, pending: pendingMessages, users: channelUsers,

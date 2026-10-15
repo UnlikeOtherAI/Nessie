@@ -518,7 +518,12 @@ with seven tools that edit the email open in the browser
 (`POST /api/comms/newsletter/designer/chat`, `NEWSLETTER_DESIGNER_TOOLS`):
 `email_set`, `email_insert_block`, `email_update_block`,
 `email_move_block`, `email_remove_block`, `email_set_style` and
-`email_set_subject`. The person's Done saves what it made.
+`email_set_subject`. The person's Done saves what it made. It opens on its
+own only at the widest breakpoint (`2xl`), where four columns have room;
+narrower, a person opens it from the bar over the canvas, and while it is
+open the Blocks and Style panels give it their room and come back as the
+sheets the phone layout uses, so the email never shrinks to a thumbnail
+beside it (`BuilderLayout.tsx`).
 
 - **The request carries the email**: the conversation, the document as it is
   on the canvas, the subject and preview text, and the team's pictures by id

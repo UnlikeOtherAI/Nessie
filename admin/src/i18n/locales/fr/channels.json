@@ -705,10 +705,6 @@
     "saving": "Enregistrement…",
     "saveSecretError": "Impossible d’enregistrer ce secret.",
     "approvalGate": {
-      "approveAction": "Approuver l’action",
-      "rejectAction": "Refuser l’action",
-      "approveTitle": "Approuver cette action ?",
-      "rejectTitle": "Refuser cette action ?",
       "pageWaiting": "Une page attend d’être publiée.",
       "todoWaiting": "Un modèle de tâches attend une approbation.",
       "agentWaiting": "L’agent attend avant de lancer {{tool}}.",
@@ -729,9 +725,7 @@
       "loadingFullEmail": "Chargement de l’e-mail complet…",
       "emailUnavailable": "L’e-mail complet n’est plus accessible. Il ne peut pas être approuvé.",
       "approvalUnavailable": "Les détails d’approbation ne sont plus disponibles.",
-      "decision": "Décision d’approbation",
       "approve": "Approuver",
-      "reject": "Refuser",
       "stopEmailAsking": "Ne plus demander avant d’envoyer un e-mail",
       "durationAria": "Durée sans demande",
       "saveRuleError": "Impossible d’enregistrer la règle",
@@ -739,10 +733,7 @@
       "alwaysApproved": "Approuvé — je ne demanderai plus",
       "alwaysApprove": "Approuver sans redemander",
       "gmailRuleDescription": "Ajoute une règle dans Comptes connectés : cet agent peut envoyer depuis ce compte Gmail sans confirmation. Ne s’applique jamais aux planifications ni aux automatisations.",
-      "approveResume": "L’agent peut reprendre et réessayer exactement l’action proposée.",
-      "rejectEnd": "Cela termine l’exécution en attente ; l’agent ne lancera pas cette action.",
       "cancel": "Annuler",
-      "resolving": "Traitement…",
       "statusPending": "En attente",
       "statusApproved": "Approuvée",
       "statusRejected": "Refusée",
@@ -756,7 +747,8 @@
       "screenshotLoading": "Chargement de la capture d’écran…",
       "screenshotUnavailable": "Capture indisponible. Le commentaire ne peut pas être approuvé.",
       "ticketDraftLoading": "Chargement du commentaire exact…",
-      "ticketDraftUnavailable": "Ce brouillon est indisponible ou l’accès au travail a pris fin. Préparez un nouveau brouillon."
+      "ticketDraftUnavailable": "Ce brouillon est indisponible ou l’accès au travail a pris fin. Préparez un nouveau brouillon.",
+      "send": "Envoyer"
     },
     "documentStream": {
       "errBudget": "Le budget du traitement a été atteint avant l’enregistrement du document.",
@@ -1260,28 +1252,15 @@
     "seesAfterFinish": "{{agent}} le verra une fois le travail terminé",
     "composer": {
       "afterFinish": "Écrire à {{agent}} — ce message sera lu une fois le travail terminé",
-      "inThread": "{{agent}} répond dans un fil. Répondez-y pour modifier le travail en cours",
-      "openThread": "Répondre dans le fil de {{agent}}",
-      "thought": "Orienter {{agent}} — ce message sera lu à la prochaine étape"
-    },
-    "reply": {
-      "message": "Écrire à {{agent}}",
-      "thread": "Répondre dans le fil de {{agent}}"
+      "inThread": "{{agent}} répond dans un fil",
+      "openThread": "Ouvrir le fil",
+      "thought": "Écrire à {{agent}}"
     },
     "thought": {
-      "audience": "Toute personne pouvant ouvrir le raisonnement de {{agent}} peut lire ceci",
-      "finished": "{{agent}} a terminé avant de lire ceci",
       "jump": "Aller au message",
-      "noFiles": "Le raisonnement n’accepte que du texte. Envoyez les fichiers dans le chat.",
-      "notSteerable": "Le travail de {{agent}} est terminé ; envoyez plutôt ceci dans le chat",
-      "paused": "Le travail de {{agent}} a été mis en pause avant la lecture de ce message",
-      "sendToChat": "Envoyer dans le chat",
-      "sendToChatFailed": "Impossible de l’envoyer dans le chat.",
-      "sendingToChat": "Envoi…",
-      "sentToChat": "Envoyé dans le chat",
       "agentAuthor": "Agent",
-      "stopped": "Le travail de {{agent}} a été arrêté avant la lecture de ce message",
-      "suspended": "{{agent}} attend une approbation et n’a pas lu ceci"
+      "note": "{{agent}} lira ceci à la prochaine étape · conservé dans son raisonnement",
+      "notRead": "{{agent}} n’a pas lu ceci"
     }
   }
 }
