@@ -114,8 +114,9 @@ rows. No stuck product item was cancelled, deleted, or manually repaired to
 make progress. Both scenarios passed without altering selected-team, original
 actor, live-proof, or prepared-receipt rules. No production code change was
 needed for this follow-up; source and fixtures are in `a93046500` and
-`499c8d4db`. The authored test's shared-current API typecheck remains assigned
-to integration; no separate compiler or broad test suite was run here.
+`499c8d4db`. The API typecheck includes production source only, not these test files. This
+follow-up changed no production source and ran no separate compiler or broad
+test suite; its two focused runtime cases provide the test evidence.
 
 After completion, the runner exited successfully and an exact-worktree process
 check found no owned Node compiler, test, or server children. The compiler slot
