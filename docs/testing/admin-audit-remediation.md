@@ -867,3 +867,12 @@ it supplies copied ACK labels to prove they do not become presentation data.
 Changed-file lint and whitespace checks pass. Unit/typecheck and Vite/browser
 execution await explicit shared-resource allocation; no runtime proof is
 claimed at this source checkpoint.
+
+Before runtime allocation, harness review tightened evidence/resource handling:
+every Clients assignee run creates a unique run-* directory under its existing
+external evidence root, so reruns retain earlier failures. Browser startup is
+inside the server's try/finally, and nested cleanup stops Vite even if browser
+startup or close fails. Per-context cleanup remains in place. Source lint and
+whitespace checks pass; no server, browser, unit or compiler was started for
+this correction. The Admin gate signpost shares the existing related people
+paragraph in AGENTS.md instead of increasing its line count.

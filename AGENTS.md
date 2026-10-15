@@ -148,8 +148,7 @@ see [Admin audit verification](docs/testing/admin-audit-remediation.md#machine-a
 Admitted DM people and nullable PA presence use Admin `test:dm-people` through Turbo;
 see [DM people verification](docs/testing/admin-audit-remediation.md#admitted-dm-people-and-nullable-pa-presence).
 Ticket assignee/source-owner presentation uses Admin `test:ticket-people` through Turbo;
-see [ticket people verification](docs/testing/admin-audit-remediation.md#ticket-assignee-and-source-owner-presentation).
-Clients historical assignee presentation uses Admin `test:comms-assignee-people` through Turbo and local headless `test:e2e:comms-assignee-people`; see [Clients assignee verification](docs/testing/admin-audit-remediation.md#clients-historical-assignee-presentation).
+see [ticket people verification](docs/testing/admin-audit-remediation.md#ticket-assignee-and-source-owner-presentation). Clients historical assignee presentation uses Admin `test:comms-assignee-people` through Turbo and local headless `test:e2e:comms-assignee-people`; see [Clients assignee verification](docs/testing/admin-audit-remediation.md#clients-historical-assignee-presentation).
 Machine-access historical attribution and the shared person projector use
 `test:machine-access-people` through Turbo with an exclusive migrated `DATABASE_URL`;
 see [machine access](docs/standards/ticket-work-machine-access.md).

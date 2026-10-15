@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -12,12 +12,16 @@ const HOLDER = '81000000-0000-4000-8000-000000000002'
 const OTHER = '81000000-0000-4000-8000-000000000003'
 const ENDPOINT = '81000000-0000-4000-8000-000000000004'
 const AGENT = '81000000-0000-4000-8000-000000000005'
-const output = resolve(homedir(), '.nessie/testing/admin-audit-20261014/comms-assignee-people')
+const evidenceRoot = resolve(homedir(), '.nessie/testing/admin-audit-20261014/comms-assignee-people')
+await mkdir(evidenceRoot, { recursive: true })
+const output = await mkdtemp(resolve(evidenceRoot, 'run-'))
+console.log(`Evidence: ${output}`)
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="teal"/></svg>'
-const server = await startAdmin({ reuseExisting: false }), browser = await launchBrowser()
+const server = await startAdmin({ reuseExisting: false })
+let browser
 const results = []
 try {
-  await mkdir(output, { recursive: true })
+  browser = await launchBrowser()
   assert((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
   for (const width of [1280, 390]) for (const mode of ['named', 'null']) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
@@ -126,4 +130,7 @@ try {
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
   console.log(`${results.length} focused Clients assignee cases passed`)
-} finally { await browser.close(); await stopProcess(server) }
+} finally {
+  try { await browser?.close() }
+  finally { await stopProcess(server) }
+}
