@@ -86,7 +86,9 @@ export const ccSuggestionEmail = (row: CommsCrmMessageSuggestion): string | null
   if (row.kind !== 'person' || row.sourceKind !== 'cc') return null
   const values = row.values && typeof row.values === 'object' && !Array.isArray(row.values)
     ? row.values as Record<string, unknown> : {}
-  return normaliseCrmEmail(typeof values.email === 'string' ? values.email : row.sourceText)
+  const source = normaliseCrmEmail(row.sourceText)
+  const proposed = normaliseCrmEmail(typeof values.email === 'string' ? values.email : null)
+  return source && source === proposed ? source : null
 }
 
 /** One current CRM card per sender, read as the viewer. No CRM copy is stored. */
@@ -186,21 +188,31 @@ export const enqueueConversationSuggestionReviews = async (
       catch {
         await prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
           create: { messageId: message.id, status: 'unavailable',
-            lastError: 'crm_context_unavailable' },
-          update: { status: 'unavailable', lastError: 'crm_context_unavailable' } })
+            lastError: 'crm_context_unavailable', reviewGeneration: randomUUID() },
+          update: { status: 'unavailable', lastError: 'crm_context_unavailable',
+            reviewGeneration: randomUUID() } })
         continue
       }
     }
-    const idempotencyKey = `comms-crm-suggestion-review:${message.id}:viewer:${origin.userId}:${
-      force ? randomUUID() : Math.floor(Date.now() / 3_600_000)}`
-    const inserted = await enqueueQueueJob(prisma, { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
-      idempotencyKey,
-      payload: { messageId: message.id, origin, contextProvided: true, force, ...card }, maxAttempts: 12 })
-    if (inserted) runnable += 1
-    else {
-      const job = await prisma.queueJob.findUnique({ where: { idempotencyKey }, select: { status: true } })
-      if (job && ['pending', 'processing'].includes(job.status)) runnable += 1
+    if (!force && message.crmReview?.status === 'pending' && message.crmReview.reviewGeneration) {
+      const job = await prisma.queueJob.findUnique({ where: {
+        idempotencyKey: `comms-crm-suggestion-review:${message.id}:viewer:${
+          message.crmReview.reviewGeneration}` }, select: { status: true } })
+      if (job?.status === 'pending' || job?.status === 'processing') runnable += 1
+      // Exhausted work needs an explicit Retry, never a fresh job each poll.
+      if (job) continue
     }
+    const reviewGeneration = randomUUID()
+    const idempotencyKey = `comms-crm-suggestion-review:${message.id}:viewer:${reviewGeneration}`
+    await prisma.$transaction(async (tx) => {
+      await tx.commsCrmMessageReview.upsert({ where: { messageId: message.id },
+        create: { messageId: message.id, status: 'pending', reviewGeneration },
+        update: { status: 'pending', reviewGeneration, lastError: null } })
+      await enqueueQueueJob(tx, { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC, idempotencyKey,
+        payload: { messageId: message.id, origin, contextProvided: true,
+          reviewGeneration, force, ...card }, maxAttempts: 12 })
+    })
+    runnable += 1
   }
   return runnable ? 'pending' : 'deferred'
 }
@@ -248,6 +260,15 @@ export const listConversationSuggestions = async (
         const matches = await crm.findExactEmail(actor, { provider: configuredAuthority.provider,
           teamId, kind: 'contacts' }, email)
         if (matches.length) return null // The selected CRM already knows this exact email.
+        const competing = await prisma.commsCrmMessageSuggestion.findFirst({ where: {
+          id: { not: row.id }, organizationId: row.organizationId, teamId,
+          authorityId: row.authorityId, sourceKind: 'cc', kind: 'person',
+          sourceText: { equals: email, mode: 'insensitive' },
+          OR: [{ status: { in: ['unknown', 'created'] } },
+            { status: 'open', continuation: { not: null } },
+            { status: 'open', providerRecordId: { not: null } }],
+        }, select: { id: true } })
+        if (competing) ccReason = 'identity_in_progress'
       } catch { ccReason = 'identity_lookup_unavailable' }
     }
     const reason = ccReason ?? (row.kind === 'location' && row.businessRecordId && linkedAddressWritable === false
@@ -270,7 +291,7 @@ export const listConversationSuggestions = async (
       }
     }
     return view(row, canManage && Boolean(authority) && !['needs_target', 'unsupported',
-      'crm_changed', 'identity_lookup_unavailable']
+      'crm_changed', 'identity_lookup_unavailable', 'identity_in_progress']
       .includes(reason ?? ''),
       reason, actor.actor.actorId, canManage, targetDisplayName)
   }))

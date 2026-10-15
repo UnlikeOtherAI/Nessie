@@ -202,15 +202,19 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
     }], skipDuplicates: true })
     changed ||= created.count > 0
   }
+  if (payload.contextProvided && (!payload.reviewGeneration
+    || message.crmReview?.reviewGeneration !== payload.reviewGeneration)) {
+    if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
+    return
+  }
   if (!payload.force && message.crmReview?.status === 'done'
     && (!payload.contextProvided || message.crmReview.contextReviewedAt)) {
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
     return
   }
   if (!payload.origin && deps.ledgerSigningConfigured) {
-    await deps.prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
-      create: { messageId: message.id, status: 'pending', lastError: 'identity_deferred' },
-      update: { status: 'pending', lastError: 'identity_deferred' } })
+    await deps.prisma.commsCrmMessageReview.createMany({ data: [{ messageId: message.id,
+      status: 'pending', lastError: 'identity_deferred' }], skipDuplicates: true })
     if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
     return
   }
@@ -244,70 +248,84 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
     ? await extractCandidates(deps, { message: message.body, organizationId, teamId,
       messageId: message.id, origin, knownCard: payload.knownCard,
       knownBusinessCard: payload.knownBusinessCard, companyName }) : []
-  for (const candidate of candidates) {
-    if (!message.body.includes(candidate.sourceText) || knownValue(knownFor(candidate), candidate)) continue
-    const linkedBusiness = businessRecordId && companyName && candidate.companyName
-      && normalized(candidate.companyName) === normalized(companyName)
-      ? { companyName, businessRecordId } : { companyName: null, businessRecordId: null }
-    const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
-      organizationId, teamId, conversationId: message.conversationId,
-      messageId: message.id,
-      contactId: message.kind === 'inbound' && candidate.kind === 'contact_point'
-        && candidate.subject === 'sender' ? contactId : null,
-      candidateKey: candidateKey(candidate, authority), ...pin(authority),
-      kind: candidate.kind, displayName: candidate.displayName,
-      targetKind: candidate.kind === 'contact_point' && candidate.subject === 'business'
-        && linkedBusiness.businessRecordId ? 'business'
-        : candidate.kind === 'contact_point' && candidate.subject === 'sender'
-          && message.kind === 'inbound' && personAssignment ? 'person' : null,
-      targetRecordId: candidate.kind === 'contact_point' && message.kind === 'inbound'
-        && candidate.subject === 'sender'
-        ? personAssignment?.providerRecordId ?? null
+  const persisted = await deps.prisma.$transaction(async (tx) => {
+    if (payload.contextProvided) {
+      const claimed = await tx.commsCrmMessageReview.updateMany({ where: {
+        messageId: message.id, status: 'pending', reviewGeneration: payload.reviewGeneration,
+      }, data: { status: 'done', reviewedAt: new Date(), contextReviewedAt: new Date(),
+        lastError: null } })
+      if (claimed.count !== 1) return false
+    }
+    for (const candidate of candidates) {
+      if (!message.body.includes(candidate.sourceText) || knownValue(knownFor(candidate), candidate)) continue
+      const linkedBusiness = businessRecordId && companyName && candidate.companyName
+        && normalized(candidate.companyName) === normalized(companyName)
+        ? { companyName, businessRecordId } : { companyName: null, businessRecordId: null }
+      const created = await tx.commsCrmMessageSuggestion.createMany({ data: [{
+        organizationId, teamId, conversationId: message.conversationId,
+        messageId: message.id,
+        contactId: message.kind === 'inbound' && candidate.kind === 'contact_point'
+          && candidate.subject === 'sender' ? contactId : null,
+        candidateKey: candidateKey(candidate, authority), ...pin(authority),
+        kind: candidate.kind, displayName: candidate.displayName,
+        targetKind: candidate.kind === 'contact_point' && candidate.subject === 'business'
+          && linkedBusiness.businessRecordId ? 'business'
+          : candidate.kind === 'contact_point' && candidate.subject === 'sender'
+            && message.kind === 'inbound' && personAssignment ? 'person' : null,
+        targetRecordId: candidate.kind === 'contact_point' && message.kind === 'inbound'
+          && candidate.subject === 'sender'
+          ? personAssignment?.providerRecordId ?? null
+          : candidate.kind === 'contact_point' && candidate.subject === 'business'
+            ? linkedBusiness.businessRecordId : null,
+        ...linkedBusiness,
+        sourceKind: 'message', sourceText: candidate.sourceText,
+        values: candidate.values as Prisma.InputJsonValue,
+      }], skipDuplicates: true })
+      changed ||= created.count > 0
+      if (created.count === 0 && linkedBusiness.businessRecordId) {
+        const updated = await tx.commsCrmMessageSuggestion.updateMany({ where: {
+          messageId: message.id, candidateKey: candidateKey(candidate, authority), status: 'open', companyName: null,
+        }, data: linkedBusiness })
+        changed ||= updated.count > 0
+      }
+      const identifiedTarget = candidate.kind === 'contact_point' && candidate.subject === 'sender'
+        && message.kind === 'inbound' && personAssignment
+        ? { targetKind: 'person', targetRecordId: personAssignment.providerRecordId, contactId }
         : candidate.kind === 'contact_point' && candidate.subject === 'business'
-          ? linkedBusiness.businessRecordId : null,
-      ...linkedBusiness,
-      sourceKind: 'message', sourceText: candidate.sourceText,
-      values: candidate.values as Prisma.InputJsonValue,
-    }], skipDuplicates: true })
-    changed ||= created.count > 0
-    if (created.count === 0 && linkedBusiness.businessRecordId) {
-      const updated = await deps.prisma.commsCrmMessageSuggestion.updateMany({ where: {
-        messageId: message.id, candidateKey: candidateKey(candidate, authority), status: 'open', companyName: null,
-      }, data: linkedBusiness })
-      changed ||= updated.count > 0
+          && linkedBusiness.businessRecordId
+          ? { targetKind: 'business', targetRecordId: linkedBusiness.businessRecordId } : null
+      if (created.count === 0 && identifiedTarget) {
+        const updated = await tx.commsCrmMessageSuggestion.updateMany({ where: {
+          messageId: message.id, candidateKey: candidateKey(candidate, authority), status: 'open',
+          targetRecordId: null,
+        }, data: identifiedTarget })
+        changed ||= updated.count > 0
+      }
     }
-    const identifiedTarget = candidate.kind === 'contact_point' && candidate.subject === 'sender'
-      && message.kind === 'inbound' && personAssignment
-      ? { targetKind: 'person', targetRecordId: personAssignment.providerRecordId, contactId }
-      : candidate.kind === 'contact_point' && candidate.subject === 'business'
-        && linkedBusiness.businessRecordId
-        ? { targetKind: 'business', targetRecordId: linkedBusiness.businessRecordId } : null
-    if (created.count === 0 && identifiedTarget) {
-      const updated = await deps.prisma.commsCrmMessageSuggestion.updateMany({ where: {
-        messageId: message.id, candidateKey: candidateKey(candidate, authority), status: 'open',
-        targetRecordId: null,
-      }, data: identifiedTarget })
-      changed ||= updated.count > 0
+    const open = await tx.commsCrmMessageSuggestion.findMany({ where: {
+      messageId: message.id, status: 'open', supersededAt: null,
+    }, select: { id: true, authorityId: true, authorityProvider: true,
+      authorityConnectionRef: true, authorityProviderAccountId: true } })
+    const staleIds = open.filter((row) => row.authorityId !== (authority?.id ?? null)
+      || row.authorityProvider !== (authority?.provider ?? null)
+      || row.authorityConnectionRef !== (authority?.connectionRef ?? null)
+      || row.authorityProviderAccountId !== (authority?.providerAccountId ?? null)).map((row) => row.id)
+    if (staleIds.length) {
+      const retired = await tx.commsCrmMessageSuggestion.updateMany({ where: {
+        id: { in: staleIds }, status: 'open',
+      }, data: { status: 'cancelled', supersededAt: new Date() } })
+      changed ||= retired.count > 0
     }
+    if (!payload.contextProvided) {
+      await tx.commsCrmMessageReview.upsert({ where: { messageId: message.id },
+        create: { messageId: message.id, status: 'done', reviewedAt: new Date() },
+        update: { status: 'done', reviewedAt: new Date(), lastError: null } })
+    }
+    return true
+  }, { timeout: 15000 })
+  if (!persisted) {
+    if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
+    return
   }
-  const open = await deps.prisma.commsCrmMessageSuggestion.findMany({ where: {
-    messageId: message.id, status: 'open', supersededAt: null,
-  }, select: { id: true, authorityId: true, authorityProvider: true,
-    authorityConnectionRef: true, authorityProviderAccountId: true } })
-  const staleIds = open.filter((row) => row.authorityId !== (authority?.id ?? null)
-    || row.authorityProvider !== (authority?.provider ?? null)
-    || row.authorityConnectionRef !== (authority?.connectionRef ?? null)
-    || row.authorityProviderAccountId !== (authority?.providerAccountId ?? null)).map((row) => row.id)
-  if (staleIds.length) {
-    const retired = await deps.prisma.commsCrmMessageSuggestion.updateMany({ where: {
-      id: { in: staleIds }, status: 'open',
-    }, data: { status: 'cancelled', supersededAt: new Date() } })
-    changed ||= retired.count > 0
-  }
-  await deps.prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
-    create: { messageId: message.id, status: 'done', reviewedAt: new Date(),
-      ...(payload.contextProvided ? { contextReviewedAt: new Date() } : {}) },
-    update: { status: 'done', reviewedAt: new Date(), lastError: null,
-      ...(payload.contextProvided ? { contextReviewedAt: new Date() } : {}) } })
   if (changed) await publish(deps, { organizationId, teamId, conversationId: message.conversationId })
 }
