@@ -52,13 +52,14 @@ export const createLiveMeResponseApplier = (input: {
     if (!pendingBoundary && isSameMeResponse(current, nextMe)) return
     const request = ++revision
     const token = input.readCurrentToken()
+    const isFresh = () => request === revision && token === input.readCurrentToken()
+      && current === input.readCurrentMe()
     const boundary = pendingBoundary
-      ? pendingBoundary.then(() => input.beforeApply({ me: nextMe }))
+      ? pendingBoundary.then(() => isFresh() ? input.beforeApply({ me: nextMe }) : undefined)
       : input.beforeApply({ me: nextMe })
     pendingBoundary = boundary
     try { await boundary } finally { if (pendingBoundary === boundary) pendingBoundary = null }
-    if (request !== revision || token !== input.readCurrentToken()
-      || current !== input.readCurrentMe()) return
+    if (!isFresh()) return
     input.commit(nextMe)
   }
 }

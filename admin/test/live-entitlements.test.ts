@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
+import { parseTeamId } from '@nessie/schemas'
 import { createLiveMeResponseApplier, createSessionQueryBoundary } from '../src/providers/auth-session-query-reset'
 import { readCacheScope, projectCachedRead } from '../src/providers/read-cache-policy'
 import { createReadQueryCache, READ_CACHE_KEY } from '../src/lib/read-query-cache'
@@ -81,6 +82,44 @@ test('a later live echo wins while an earlier entitlement reset is still waiting
   await Promise.all([earlier, later])
   assert.equal(current, newest)
   assert.deepEqual(commits, ['owner'])
+})
+
+test('a queued old-session echo cannot reset content admitted after switching credentials and team', async () => {
+  let current = makeMe(), token = 'old-token'
+  let release!: () => void
+  let boundaryCalls = 0, resets = 0, commits = 0
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })
+  const boundary = createSessionQueryBoundary({
+    readCurrentMe: () => current, cacheScope: (me) => readCacheScope('https://app.example', me),
+    resetTenantQueries: async () => {
+      resets += 1
+      client.clear()
+      if (resets === 1) await new Promise<void>((done) => { release = done })
+    },
+  })
+  const apply = createLiveMeResponseApplier({
+    readCurrentMe: () => current, readCurrentToken: () => token,
+    beforeApply: (payload) => { boundaryCalls += 1; return boundary.beforeApply(payload) },
+    commit: (next) => { current = next; commits += 1 },
+  })
+  try {
+    const first = apply(makeMe('member'))
+    const second = apply(makeMe())
+    assert.equal(boundaryCalls, 1, 'the second echo waits behind the first reset')
+    const switched = makeMe()
+    switched.context.teamId = parseTeamId('10000000-0000-4000-8000-000000000003')
+    switched.memberships![0]!.projects[0]!.teams[0]!.teamId = switched.context.teamId
+    current = switched; token = 'new-token'
+    const admitted = [{ ...project, name: 'Valid new team content' }]
+    client.setQueryData(projectKeys.all, admitted)
+    release()
+    await Promise.all([first, second])
+    assert.equal(boundaryCalls, 1, 'stale queued work never enters the new session boundary')
+    assert.equal(resets, 1)
+    assert.equal(commits, 0)
+    assert.equal(current, switched)
+    assert.equal(client.getQueryData(projectKeys.all), admitted)
+  } finally { client.clear() }
 })
 
 test('organizationWide membership changes belong to the existing entitlement scope', async () => {
