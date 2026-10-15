@@ -18,6 +18,7 @@ import {
   AgentNameRoleFields,
   AgentTodosSetting,
 } from './AgentConfigFields'
+import { AgentSaveLine } from './AgentSaveLine'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -99,8 +100,8 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
 /**
  * Settings: how the agent is set up, in the groups New agent's Advanced uses —
  * who it is, what runs it, who may use it — then who owns it and deleting it.
- * The form fields save with Instructions through the page's one Save; a switch
- * saves as it is pressed.
+ * Everything saves as it changes: a choice when it is made, a name when it is
+ * left, a switch when it is pressed.
  *
  * Whoever may change the agent chooses a level, with the exact model, effort
  * folded under More options; a built-in agent, or one a person may
@@ -116,6 +117,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
   return (
     <PageBody>
       <div className="agent-form-terse settings-content-stack">
+        <AgentSaveLine form={form} />
         {builtIn ? <BuiltInAgentNote /> : null}
         <SettingsGroup title={setupT('advancedForm.identity')}>
           <div className="settings-group-inset">

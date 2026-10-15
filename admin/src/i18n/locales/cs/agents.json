@@ -470,11 +470,6 @@
         "nameAndModel": "Pro vytvoření agenta zadejte název a vyberte model.",
         "name": "Pro vytvoření agenta zadejte název.",
         "model": "Pro vytvoření agenta vyberte model."
-      },
-      "save": {
-        "nameAndModel": "Pro uložení změn zadejte název a vyberte model.",
-        "name": "Pro uložení změn zadejte název.",
-        "model": "Pro uložení změn vyberte model."
       }
     },
     "localOllamaPrefix": "Chcete-li tohoto agenta spouštět místně, připojte Ollamu na svém počítači v části"
