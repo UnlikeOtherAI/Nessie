@@ -25,6 +25,7 @@
 // commit whose own main run failed is never verified through a branch.
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
+import { githubRequest } from './deploy-gate-request.mjs'
 
 export const DEPLOY_BRANCH = 'main'
 export const CI_WORKFLOW_NAME = 'CI'
@@ -209,22 +210,6 @@ export function decideDeployGate({
     sourceSha: verified.sourceSha,
     verifiedBy: verified.verifiedBy,
   }
-}
-
-const githubRequest = async (path) => {
-  const api = process.env.GITHUB_API_URL ?? 'https://api.github.com'
-  const token = process.env.GITHUB_TOKEN
-  if (!token) throw new Error('GITHUB_TOKEN is required to resolve the deploy gate')
-  const response = await fetch(`${api}${path}`, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!response.ok) throw new Error(`GitHub API ${path} returned ${response.status}`)
-  return response.json()
 }
 
 // The tree route and the already-live check only ever narrow what ships or

@@ -86,6 +86,23 @@ completion arriving late walks back from the tip to the commit it can prove,
 never past what is live. A push or a manual dispatch carries no CI run, so an
 empty listing there is still a stall.
 
+**Metadata request deadlines recover within the gate.** Each read-only GitHub
+API request keeps its 10-second deadline, including response-body consumption.
+A deadline timeout gets at most three attempts with 250 ms and 500 ms pauses
+and a fresh deadline per attempt. Exhaustion names the API path and attempt
+limit; it never supplies metadata or makes a commit eligible. HTTP errors,
+invalid JSON, cancellation and other transport errors are not retried. Existing
+optional-read behavior remains unchanged; required branch/history/main-CI reads
+still fail the gate on exhaustion. The two-minute gate job limit is unchanged.
+
+On 2026-10-15 Deploy `38773891919` failed during metadata collection after
+10.318 seconds, before publication or deployment. Its old error omitted the
+endpoint, so it establishes a request deadline failure but cannot identify which
+required read timed out. Deploy has no scheduled retry: a subsequent main push
+or completed main CI run wakes the same gate again. This request recovery does
+not dispatch another workflow or retry any publication or remote command.
+Focused regressions live in `scripts/deploy-gate.test.mjs`.
+
 **Manual:** use **Run workflow** for `Deploy` from `main`. It uses the same CI
 gate and does not promote the UI-selected revision or bypass a
 failed/cancelled CI run; unlike an automatic wake-up it ships even when the
