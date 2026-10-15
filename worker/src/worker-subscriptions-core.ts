@@ -364,7 +364,7 @@ subscribe(
   { signal: abortSignal },
 )
 
-registerContentIndexingSubscriptions(deps, ledgerSigningConfigured)
+registerContentIndexingSubscriptions(deps, ledgerSigningConfigured, decisionClient)
 // Automatic team access: the same enablement flag reaches handlers and sweeps.
 // docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md
 const automaticMembershipEnabled = config.automaticMembership.enabled

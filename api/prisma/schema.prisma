@@ -12732,6 +12732,7 @@ model CommsStream {
 
 model CommsConversation {
   questions CommsQuestion[]
+  crmSuggestions CommsCrmMessageSuggestion[]
   id                      String                 @id @default(uuid()) @db.Uuid
   organizationId          String                 @map("organization_id") @db.Uuid
   topic                   String
@@ -12835,6 +12836,8 @@ model CommsMessage {
   /// entries — a kind, and once its bytes are kept the `Attachment` linked by
   /// `commsMessageId` (`[{ "kind": "image", "attachmentId": "…" }]`).
   attachmentSummary  Json?             @map("attachment_summary") @db.JsonB
+  /// MIME Cc headers on shared email; source transport evidence for review.
+  ccAddresses        Json?             @map("cc_addresses") @db.JsonB
   /// The customer unsent it.
   providerDeletedAt  DateTime?         @map("provider_deleted_at")
   noReplyNeededAt    DateTime?         @map("no_reply_needed_at")
@@ -12844,12 +12847,29 @@ model CommsMessage {
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   stream CommsStream? @relation(fields: [streamId], references: [id], onDelete: Restrict)
   translations CommsMessageTranslation[]
+  crmSuggestions CommsCrmMessageSuggestion[]
+  crmReview CommsCrmMessageReview?
 
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
   @@index([replyClaimId])
   @@index([replySettlementId])
   @@map("comms_messages")
+}
+
+/// Idempotent model review receipt; absence of candidates is still a result.
+model CommsCrmMessageReview {
+  messageId String @id @map("message_id") @db.Uuid
+  status String @default("pending")
+  reviewedAt DateTime? @map("reviewed_at")
+  contextReviewedAt DateTime? @map("context_reviewed_at")
+  lastError String? @map("last_error")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  message CommsMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([status, updatedAt])
+  @@map("comms_crm_message_reviews")
 }
 
 // Append-only record of decisions that change response ownership or authority.
@@ -13166,9 +13186,54 @@ model CommsContact {
   mergesAsMerged   CommsContactMerge[]      @relation("CommsContactMergeMerged")
   activities       CommsActivity[]
   languagePolicy   CommsContactLanguagePolicy?
+  crmMessageSuggestions CommsCrmMessageSuggestion[]
 
   @@index([organizationId, teamId, mergedIntoId])
   @@map("comms_contacts")
+}
+
+/// A proposal extracted from one immutable Clients message. CRM remains the
+/// authority for records; this row is bounded review evidence, not a profile.
+model CommsCrmMessageSuggestion {
+  id                   String   @id @default(uuid()) @db.Uuid
+  organizationId       String   @map("organization_id") @db.Uuid
+  teamId               String   @map("team_id") @db.Uuid
+  conversationId       String   @map("conversation_id") @db.Uuid
+  messageId            String   @map("message_id") @db.Uuid
+  contactId            String?  @map("contact_id") @db.Uuid
+  candidateKey         String   @map("candidate_key")
+  kind                 String
+  displayName          String   @map("display_name")
+  companyName          String?  @map("company_name")
+  businessRecordId     String?  @map("business_record_id")
+  targetRecordId       String?  @map("target_record_id")
+  targetKind           String?  @map("target_kind")
+  authorityId          String?  @map("authority_id") @db.Uuid
+  authorityProvider    CommsCrmProvider? @map("authority_provider")
+  authorityConnectionRef String? @map("authority_connection_ref")
+  authorityProviderAccountId String? @map("authority_provider_account_id")
+  supersededAt         DateTime? @map("superseded_at")
+  sourceKind           String   @map("source_kind")
+  sourceText           String?  @map("source_text")
+  values               Json     @db.JsonB
+  status               String   @default("open")
+  providerRecordId     String?  @map("provider_record_id")
+  continuation         String?
+  continuationStage    String?  @map("continuation_stage")
+  confirmationMessage  String?  @map("confirmation_message")
+  confirmationOriginRunId String? @map("confirmation_origin_run_id") @db.Uuid
+  decidedByUserId      String?  @map("decided_by_user_id") @db.Uuid
+  decidedAt            DateTime? @map("decided_at")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      CommsMessage      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  contact      CommsContact?     @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  @@unique([messageId, candidateKey])
+  @@index([organizationId, teamId, conversationId, status])
+  @@map("comms_crm_message_suggestions")
 }
 
 /// The team's explicit opt-in and exact model for AI translation. There is no

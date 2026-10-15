@@ -39,6 +39,7 @@ databaseTest('shared folder arrivals reuse the granted responder and current fol
       const scope = { folder, uidFrom: 210, uidUntil: 211, uidValidity: 7, automationExcluded: true }
       let providerCalls = 0
       await syncEnrolledCommsEndpoint({ prisma: fixture.prisma, encryptionSecret: META_WORKER_ENCRYPTION,
+        realtimeTransport: { publishWs: async () => undefined },
         syncMailbox: async () => { providerCalls += 1; throw new Error('Excluded folders must stop before body reads') },
       }, { endpointId: fixture.endpointId, ...scope })
       assert.equal(providerCalls, 0, 'provider structural Spam/Junk placement defaults to no action')

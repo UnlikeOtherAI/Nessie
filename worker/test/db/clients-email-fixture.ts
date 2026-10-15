@@ -68,6 +68,7 @@ export const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withC
         onEligibleInbound: async (tx, arrival) => { await queueClientsReplyRun(tx, arrival) } })
       let result: Awaited<ReturnType<typeof syncCommsMailboxEndpoint>> | undefined
       await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: META_WORKER_ENCRYPTION,
+        realtimeTransport: { publishWs: async () => undefined },
         syncMailbox: async (database, input, deps) => {
           result = await syncCommsMailboxEndpoint(database, input, { ...deps, ...provider })
           return result

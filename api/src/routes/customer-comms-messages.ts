@@ -8,11 +8,13 @@ import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage, parseCommsMessageCursor } from '../services/comms/message-page.js'
 import type { RouteDeps } from './types.js'
+import { registerCommsCrmMessageSuggestionRoutes } from './comms/crm-message-suggestions.js'
 
 const ParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const QuerySchema = z.object({ before: z.string().min(1).max(500).optional() }).strict()
 
 export const registerCustomerCommsMessageRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  registerCommsCrmMessageSuggestionRoutes(app, deps)
   app.get('/api/comms/conversations/:id/messages', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
