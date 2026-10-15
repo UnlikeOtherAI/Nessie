@@ -141,6 +141,9 @@ role/title, optional start/end dates and preference. Concurrent and repeated
 affiliations are allowed. End affiliation sets an end date, preserving its
 record and links. Unlink cannot clear a required person or the last business/
 location. Date ordering is validated.
+The Clients agent affiliation tool checks the exact person-business pair and
+refuses a current duplicate; the manual CRM relationship surface still permits
+distinct concurrent roles when a person intentionally records them.
 
 Hours retain IANA zone, local weekday intervals, unknown/closed/24-hour states,
 overnight end-day offsets and dated full-local-day exceptions. An exception
