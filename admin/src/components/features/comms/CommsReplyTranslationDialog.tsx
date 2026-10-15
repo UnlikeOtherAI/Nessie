@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CommsReplyTranslationSource, CommsTranslationResult } from '@nessie/schemas'
 
 import { useTranslateReply } from '../../../facades/comms/translation'
 import { FormActions, FormError } from '../../shared/FormActions'
@@ -21,7 +22,7 @@ export const CommsReplyTranslationDialog = ({
   conversationId: string
   languages: string[]
   onClose: () => void
-  onSend: (translatedBody: string) => void
+  onSend: (translated: { body: string; source: CommsReplyTranslationSource }) => void
   open: boolean
   pending: boolean
   preferredLanguage: string | null
@@ -30,11 +31,13 @@ export const CommsReplyTranslationDialog = ({
   const translate = useTranslateReply(conversationId)
   const [targetLanguage, setTargetLanguage] = useState(preferredLanguage ?? languages[0] ?? '')
   const [translatedBody, setTranslatedBody] = useState('')
+  const [result, setResult] = useState<CommsTranslationResult | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
     if (!open) return
     setTargetLanguage(preferredLanguage ?? languages[0] ?? '')
     setTranslatedBody('')
+    setResult(null)
     setError('')
   }, [body, languages, open, preferredLanguage])
   const prepare = async () => {
@@ -43,6 +46,7 @@ export const CommsReplyTranslationDialog = ({
     try {
       const result = await translate.mutateAsync({ body, targetLanguage })
       setTranslatedBody(result.body)
+      setResult(result)
     } catch {
       setError(t('translation.translateFailed'))
     }
@@ -84,8 +88,15 @@ export const CommsReplyTranslationDialog = ({
               {translate.isPending ? t('translation.translating') : t('translation.translateReply')}
             </button>
           ) : (
-            <button className="admin-button admin-button-primary" disabled={!translatedBody.trim() || pending}
-              onClick={() => onSend(translatedBody)} type="button">
+            <button className="admin-button admin-button-primary" disabled={!translatedBody.trim() || pending || !result}
+              onClick={() => result && onSend({
+                body: translatedBody,
+                source: {
+                  body,
+                  sourceLanguage: result.sourceLanguage,
+                  targetLanguage: result.targetLanguage,
+                },
+              })} type="button">
               {pending ? t('translation.sending') : t('translation.sendTranslated')}
             </button>
           )}

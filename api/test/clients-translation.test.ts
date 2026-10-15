@@ -7,6 +7,7 @@ import { createModelClient } from '@nessie/runtime'
 
 import { routeCommsRespondersByLanguage } from '../src/services/comms/language-routing.js'
 import { translateCommsMessage } from '../src/services/comms/translation.js'
+import { CommsReplyFailure, rememberTranslationSource } from '../src/services/comms/reply.js'
 
 const prismaFor = (input: {
   handling: 'translation_allowed' | 'shared_language_required'
@@ -109,4 +110,58 @@ test('a second exact message translation is served from the durable cache', asyn
   assert.equal(second.body, 'Hello')
   assert.equal(first.sourceLanguage, 'und')
   assert.equal(second.sourceLanguage, 'und')
+})
+
+test('a reviewed translated reply retains the operator-language source beside the sent body', async () => {
+  let write: Record<string, unknown> | null = null
+  const prisma = {
+    commsMessage: {
+      updateMany: async (input: Record<string, unknown>) => {
+        write = input
+        return { count: 1 }
+      },
+    },
+  } as unknown as PrismaClient
+  const source = {
+    body: 'Thanks Casey. I will send the plan.',
+    sourceLanguage: 'en',
+    targetLanguage: 'vi',
+  }
+  const result = await rememberTranslationSource(prisma, 'conversation-1', {
+    attachmentIds: [],
+    body: 'Cảm ơn Casey. Tôi sẽ gửi kế hoạch.',
+    expectedRevision: 1,
+    expectedSendFenceRevision: 1,
+    idempotencyKey: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    inReplyToMessageId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    streamId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    translationSource: source,
+  }, { messageId: 'message-1', deliveryState: 'sent' })
+  assert.equal(result.messageId, 'message-1')
+  assert.ok(write)
+  assert.deepEqual(write.data, {
+    translationSourceBody: source.body,
+    translationSourceLanguage: source.sourceLanguage,
+    translationTargetLanguage: source.targetLanguage,
+  })
+})
+
+test('a replay cannot replace the retained operator-language source', async () => {
+  const prisma = {
+    commsMessage: { updateMany: async () => ({ count: 0 }) },
+  } as unknown as PrismaClient
+  await assert.rejects(() => rememberTranslationSource(prisma, 'conversation-1', {
+    attachmentIds: [],
+    body: 'Cảm ơn Casey.',
+    expectedRevision: 1,
+    expectedSendFenceRevision: 1,
+    idempotencyKey: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    inReplyToMessageId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    streamId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    translationSource: { body: 'Changed', sourceLanguage: 'en', targetLanguage: 'vi' },
+  }, { messageId: 'message-1' }), (error: unknown) => {
+    assert.ok(error instanceof CommsReplyFailure)
+    assert.equal(error.code, 'SEND_KEY_REUSED')
+    return true
+  })
 })

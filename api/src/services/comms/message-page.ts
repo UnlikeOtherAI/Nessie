@@ -100,5 +100,11 @@ export const serializeCommsMessageRows = async (
       attachments: attachments.get(message.id) ?? [],
       deletedByCustomer: message.providerDeletedAt !== null,
       deliveryErrorCode: message.deliveryErrorCode,
+      translationSource: message.translationSourceBody
+        && message.translationSourceLanguage && message.translationTargetLanguage ? {
+          body: message.translationSourceBody,
+          sourceLanguage: message.translationSourceLanguage,
+          targetLanguage: message.translationTargetLanguage,
+        } : null,
     }))
 }

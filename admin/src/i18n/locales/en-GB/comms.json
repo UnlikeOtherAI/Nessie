@@ -840,6 +840,8 @@
     "showTranslation": "Show translation",
     "translating": "Translating…",
     "translatedFrom": "Translated from {{language}}",
+    "customerWroteIn": "Customer wrote in {{language}}",
+    "sentToClientIn": "Sent to customer in {{language}}",
     "unknownLanguage": "Unknown language",
     "translateFailed": "This message could not be translated. Try again.",
     "translateReply": "Translate reply",

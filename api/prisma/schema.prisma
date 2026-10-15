@@ -12814,6 +12814,10 @@ model CommsMessage {
   replyCoverage      Json?             @map("reply_coverage") @db.JsonB
   kind               CommsMessageKind
   body               String
+  /// The operator-language draft retained when `body` is a reviewed translation sent to the client.
+  translationSourceBody     String? @map("translation_source_body")
+  translationSourceLanguage String? @map("translation_source_language")
+  translationTargetLanguage String? @map("translation_target_language")
   authorUserId       String?           @map("author_user_id") @db.Uuid
   /// The agent that wrote an outbound message or a note.
   authorAgentId      String?           @map("author_agent_id") @db.Uuid
