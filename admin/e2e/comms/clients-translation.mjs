@@ -239,6 +239,8 @@ try {
         targetLanguage: 'vi',
       })
       await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByText(operatorTranslation, { exact: true }).first().waitFor()
+      await page.getByText('Customer wrote in Vietnamese', { exact: true }).first().waitFor()
       await page.getByText('Thanks Casey. I will send the plan.', { exact: true }).waitFor()
       await page.getByText('Sent to customer in Vietnamese', { exact: true }).waitFor()
       assert.equal(await page.getByText(clientReply, { exact: true })
