@@ -6,6 +6,53 @@ resolved. This replaces the earlier requirement to wait for all assignments and
 open one final PR per repository. The [canonical tracker](2026-10-14-astra-audit-remediation.md)
 retains every issue and acceptance gap; extracting a batch does not close it.
 
+## Delivery priority and next-stage plan
+
+Ondrej's current priority is to merge completed work before starting the next
+remediation stage. Finish coherent deliveries and their production evidence;
+then use the remaining dependency and acceptance gaps below as the next-stage
+plan. The N-56 counterevidence review was set aside for this delivery priority.
+No new audit or rejected UOA execution is part of this stage.
+
+| Completed-work delivery | Current state | Remaining delivery gate |
+| --- | --- | --- |
+| Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
+| Skills verification PR1347 | All twelve required checks passed on3da2cb4f8; merged as7ae3684ae at20:13:18Z | Main CI and automatic actual three-image publication/Hetzner deployment; the initial skipped wake is not production delivery |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Existing Admin owner assembling completed fixes on7e97acb58 in its original worktree, branch fix/sol-audit-admin-mutations-delivery-20261015 | Parent review of the exact producer/consumer diff, clean pushed freeze, focused checks on that assembled source, then all twelve required CI checks and automatic deployment |
+
+The Admin batch covers stale project visibility, model/unknown remote images,
+rapid board bindings, discarded patch rollback, announcement embed CSP and
+newsletter edit/undo serialization. N-28 includes its direct ChannelMessageBody
+human-author guard so legitimate human image sharing remains usable. Preserve
+the exact structural author relationship and existing main contract; no new
+UOA reader, grant or profile consumer belongs in this extraction.
+The owner is preparing source and focused fixtures only. Runtime is not
+allocated. Prior broad passes remain evidence for their original trees; use
+only the minimal still-missing unit/render/browser/type checks after review,
+prior all-child release and fresh combined capacity. Already-identical N-59
+production source and its passing checks are outside this batch.
+
+After these deliveries, reconcile the remaining completed canonical changes
+against actual main, component by component. Deliver additional independent
+groups with their complete producer/consumer dependencies; record precise
+holds for anything that cannot be extracted coherently. A partial checkpoint
+or old passing tree is not evidence that the complete canonical branch can ship.
+
+| Next-stage work | Prerequisite and expected result |
+| --- | --- |
+| Remaining canonical acceptance | Identify the actual remaining source delta after delivery, retain later contracts, and run the missing changed-component checks; include a normal worker build when worker inputs change. Broader combined runtime remains unrun. |
+| Identity/profile and membership retirement | Accepted matching upstream endpoints and migration/writer/invalidation contracts must precede dependent consumer cutover. Preserve stable product references and genuine local installations. |
+| Agent Store moderation display | The product decision is approved; implement and accept the technical purpose, reviewer-entitlement and organisation-policy contract before its consumer. Organisation ownership/operator status is not substitute authority. |
+| Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
+| Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
+
+The UOA execution restriction remains in force throughout. This plan does not
+resume, rephrase or indirectly run the rejected work. Existing owners retain
+their ownership; any future runtime allocation needs the same explicit release,
+fresh combined capacity and exact-source freeze. Update this document after
+each accepted merge/promotion, and close a whole finding only against its own
+acceptance evidence. Cleanup remains deferred until final delivery.
+
 ## Current follow-up: independent Skills publication and access verification
 
 After Ondrej challenged the blanket stall, parent checked only the remaining
@@ -60,6 +107,16 @@ F78B45EB3DDAFE0C08724B051314B02671CF891619947A3FCD4B20C150AAB57F)
 and `.codex-skills-ci-38798098591-build.log` (SHA256
 83DEA679147E529CE97F7FCD0CCD37FBAA4261937FFEF07BB6D23B176670DCDF).
 No browser, unit, typecheck or build was repeated locally for this docs-only correction.
+
+All twelve required checks subsequently passed on exact3da2cb4f8:
+CI38799299161 and DesktopCI38799299231, including aggregate Test116644977222.
+PR1347 merged in the same turn at20:13:18Z as
+7ae3684ae47ce9c641bc7cffc1c521253d15ddbb. Parent fetched main and verified the
+merge as exact origin/main and an ancestor. MainCI38800179472 is running.
+Initial automatic Deploy38800179451 passed gate116646860887 but skipped
+actual publication116646987536 and Hetzner116646989085. Production remains
+pending; follow the subsequent automatic promotion without manual dispatch.
+The actual submitted Skills body records this merge and skipped wake.
 
 ## First delivery: workflow and continuation recovery
 
