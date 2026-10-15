@@ -114,7 +114,7 @@ Project-optional billing admission and null-safe root proof use `test:run-billin
 Workflow admission, durable approval effects and exact-version publication use `test:workflow-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see [workflow recovery verification](docs/testing/workflow-admission-recovery.md).
 Approval-effect fixture corrections use the narrower `test:approval-effect-recovery` gate with the same database and environment; see the same guide.
 Route responsibility refactors use `test:route-size-boundaries` through Turbo with an exclusive migrated database; the enforced cap and focused gate follow [route size boundaries](docs/standards/route-size-boundaries.md).
-Document creation receipts, guarded publication and omitted-position moves use the same gate; see [document write recovery](docs/testing/knowledge-creation-recovery.md).
+Document creation receipts, guarded publication and omitted-position moves use the same gate; the isolated `test:knowledge-move-reorder` case and recorded evidence follow [workflow recovery verification](docs/testing/workflow-admission-recovery.md).
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
 `test:run-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see
@@ -148,7 +148,7 @@ see [Admin audit verification](docs/testing/admin-audit-remediation.md#machine-a
 Admitted DM people and nullable PA presence use Admin `test:dm-people` through Turbo;
 see [DM people verification](docs/testing/admin-audit-remediation.md#admitted-dm-people-and-nullable-pa-presence).
 Ticket assignee/source-owner presentation uses Admin `test:ticket-people` through Turbo;
-see [ticket people verification](docs/testing/admin-audit-remediation.md#ticket-assignee-and-source-owner-presentation).
+see [ticket people verification](docs/testing/admin-audit-remediation.md#ticket-assignee-and-source-owner-presentation). Clients historical assignee presentation uses Admin `test:comms-assignee-people` through Turbo and local headless `test:e2e:comms-assignee-people`; see [Clients assignee verification](docs/testing/admin-audit-remediation.md#clients-historical-assignee-presentation).
 Machine-access historical attribution and the shared person projector use
 `test:machine-access-people` through Turbo with an exclusive migrated `DATABASE_URL`;
 see [machine access](docs/standards/ticket-work-machine-access.md).
@@ -296,9 +296,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
-Clients historical assignee labels use `test:comms-assignee-display` through
-Turbo with `DATABASE_URL`, `TZ=UTC` and the CI test encryption ring exported;
-see [the identity retirement plan](docs/plans/2026-10-14-uoa-identity-retirement.md).
+Clients historical assignee labels use `test:comms-assignee-display` through Turbo with `DATABASE_URL`, `TZ=UTC` and the CI test encryption ring exported; see [the identity retirement plan](docs/plans/2026-10-14-uoa-identity-retirement.md).
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
@@ -306,12 +304,7 @@ see [the identity retirement plan](docs/plans/2026-10-14-uoa-identity-retirement
 
 - Private automation permission controls use the local headless `@nessie/admin test:e2e:personal-automation` journey; see [personal inference verification](docs/testing/executor-personal-inference.md).
 
-- **UI tests must never run in CI.** This includes React component-rendering
-  tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
-  and native UI automation. Keep them out of GitHub Actions and any scripts
-  CI invokes. The admin's ordinary `test` command must remain unit-only;
-  run relevant UI suites locally and headless when verifying UI changes.
-  See [the testing standard](docs/standards/testing.md).
+- UI tests stay local, and every UI change gets targeted headless Playwright visual verification; follow [browser usability evaluations](docs/standards/testing.md#browser-usability-evaluations).
 
 - Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
 
@@ -323,14 +316,8 @@ see [the identity retirement plan](docs/plans/2026-10-14-uoa-identity-retirement
 - Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](docs/testing/mail-arrival-events.md).
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](docs/testing/linear-managed-boards-ui.md).
-- Every UI change must be visually verified using Playwright before considering the work complete.
-- Admin form races, Markdown image provenance, document-window actions and browser cache boundaries use `test:audit-admin` through Turbo and local headless `test:e2e:audit-admin`; team-only picker and account-switch doorways use `test:e2e:audit-teams`; see [admin remediation verification](docs/testing/admin-audit-remediation.md).
-- Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.
-- Platform Skills uses the shared Documents browser/editor/history; its opt-in preview flag and headless journey follow [the platform Skills UI guide](docs/testing/platform-skills-ui.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](docs/standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](docs/standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
-- Use Playwright (`mcp__plugin_playwright`, or a local Playwright script) to load `http://localhost:<admin port>/<path>` — 5455 unless this worktree set `NESSIE_ADMIN_PORT` — screenshot the affected page, and confirm the feature renders correctly.
-- Always run Playwright headless unless the user explicitly requests otherwise.
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   Executor ChatGPT source contracts and OS-user-wide credential/host admissions follow [personal executor inference](docs/standards/executor-personal-inference.md); account activation requires verified runtime compatibility and interactive-user context.
@@ -342,7 +329,6 @@ see [the identity retirement plan](docs/plans/2026-10-14-uoa-identity-retirement
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
 - Agent failure replies and versioned run stop/approval/access notices persist typed keys; the client translates conversation rows, previews and copy actions in the viewer's language. See [localization](docs/standards/localization.md) and [conversation verification](docs/testing/conversation-actions.md).
-- This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records
 navigation follow [client CRM records](docs/standards/clients-crm-records.md#lifecycle-stages).
@@ -1011,4 +997,4 @@ resource blocks follow [personal-assistant tools](docs/standards/personal-assist
 
 Common Email received setup and its live PA/Designer tools use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
-Provider callback bytes, bounded ZIP previews, exact Ledger acknowledgements, transactional connection grants and their focused `test:audit-boundaries` and `test:audit-boundary-recovery` gates follow [integration boundary verification](docs/testing/audit-boundaries.md).
+Provider callback bytes, bounded ZIP previews, exact Ledger acknowledgements, transactional connection grants and their focused `test:audit-boundaries`, `test:audit-boundary-recovery` and `test:app-recovery-sweep` gates follow [integration boundary verification](docs/testing/audit-boundaries.md).

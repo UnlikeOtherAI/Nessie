@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:knowledge-move-reorder": "node --test --test-concurrency=1 --test-name-pattern=^explicit.same-folder.reorder --import tsx test/knowledge-move-reorder.test.ts",
+    "test:app-recovery-sweep": "node --test --test-concurrency=1 --import tsx test/app-connection-sweep-boundary.test.ts test/app-connection-sweep-postgres.test.ts",
     "test:comms-assignee-display": "node --test --test-concurrency=1 --import tsx test/comms-assignee-display.test.ts test/comms-assignee-display-postgres.test.ts",
     "test:call-person-display": "node --test --test-concurrency=1 --import tsx test/call-person-display.test.ts test/call-state-machine.test.ts test/call-action-response.test.ts",
     "test:dm-participant-display": "node --test --test-concurrency=1 --import tsx test/channel-participant-display.test.ts test/channel-last-message.test.ts test/channel-visibility-reads.test.ts test/personal-assistant-presence.test.ts test/channel-dms.test.ts",
