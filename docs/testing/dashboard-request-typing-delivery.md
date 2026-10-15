@@ -40,7 +40,7 @@ request/reply doubles. That unchanged suite runs through type-erasing `tsx`;
 API production typecheck includes `src` only. No new tests merely mirror removed
 casts, and the passing N-39 suites are not rerun for this annotation change.
 
-## Acceptance still required
+## Acceptance path
 
 Source lint, diff checks and exact intended-transformation comparison are light
 checks, not a TypeScript acceptance pass. Parent review, integration and a frozen
@@ -72,8 +72,8 @@ was **not reached**: no API compiler execution or cached API acceptance occurred
 Read-only inspection confirmed that the checked-in Prisma schema declares this
 field while `node_modules/.prisma/client/schema.prisma` does not. Both source
 schema and prerequisite source are unchanged by this batch. No generation,
-installation, bypass, source repair or rerun followed; API acceptance remains
-pending a separately authorized prerequisite correction and fresh allocation.
+installation, bypass, source repair or rerun followed that allocation; acceptance
+then awaited separately authorized prerequisite correction and fresh capacity.
 
 Raw artifacts remain outside the worktree under
 `C:/Users/ondre/.codex/audit-evidence/dashboard-typing-delivery-20261015/`:
@@ -93,3 +93,48 @@ descendants or owned listeners remained. A 22:41:07.9477024 UTC follow-up
 confirmed recursive exit with PID-reuse guards. Baseline SSH 35564/50340 and
 their original creation identities and 55446/55456 listeners remained intact.
 The parent received explicit all-child release before this evidence-only edit.
+
+## Authorized generated-prerequisite retry — 2026-10-15
+
+A fresh sole allocation returned this worktree to the same frozen `1736bad7a`
+checkpoint/tree above in a detached checkout, retaining the failed-attempt
+evidence branch. Before generation, the entire physical worktree-owned client
+was copied outside the checkout: **18 files, 90,092,867 bytes**, each copy's size
+and SHA-256 checked. The backup directory is
+`prisma-client-before-retry-20261015T2246` in the same external evidence area.
+Its 2,750-byte manifest has SHA-256
+`9fcef984e1f8cb01395c716d3bed87f5583883aa1c29f0935e040db6e38b8eff`.
+
+Normal `pnpm prisma:generate` ran **once**, serially, with a nonconnecting dummy
+database URL: exit 0, Prisma 6.19.3, generation time 2.66s. The diagnosed field
+now matches the source declaration including its optional JSON type and database
+mapping. An initial literal-spacing comparison rejected Prisma's column
+alignment and stopped its wrapper before typecheck; that artifact is retained.
+Whitespace-normalized declaration comparison confirmed compatibility, without
+repeating generation or changing source. No database connection was made.
+
+The same normal API typecheck then **passed**, exit 0: **36/36 successful tasks,
+30 cached, 2m26.607s**. The API compiler actually executed after cache miss
+`ddc9eaa429127280`, using the 5120 MiB bound and normal prerequisites. Compiler
+PID 56240, parent wrapper 68560, created 23:47:25.308721 +01:00, was observed
+and later exited. Tracked source stayed unchanged throughout; these compiler
+results are not unit/browser, database, live-provider or deployment evidence.
+
+Separate retry artifacts preserve the first failure intact:
+
+- `retry-20261015T2246-generation.log`: 670 bytes; SHA-256
+  `9adfcb4be045b9b2cf36615e125a0d1822ed3fb6a5d71173b7c9c9c349f86aa8`.
+- `retry-20261015T2246-api-typecheck.log`: 16,162 bytes; SHA-256
+  `28e293156d5cd8cbca507b462bb8eade405791eef49a2b4af3347983b95ef037`.
+- `retry-20261015T2246-release.json`: 1,303 bytes; SHA-256
+  `6f5f3192492eb55b7be9c3cc2c21867b51878f490005db89055cb702d8168a8f`.
+
+`retry-20261015T2246-artifacts.manifest.json` lists sizes/hashes for all 13
+generation, compiler, compatibility, backup-manifest and process-proof files.
+At 22:48:35.3484586 UTC all 17 observed process identities had exited: zero owned
+roots/wrappers, observed or recursive descendants, new engines or owned
+listeners remained. The transient follow-up was also empty. Baseline SSH
+35564/50340 retained their creation identities and 55446/55456 listeners. The
+parent received explicit all-child release before returning to the retained
+evidence branch and making this documentation-only update. Parent delivery
+remains frozen at `1736bad7a`; no PR, source repair or extra verification ran.

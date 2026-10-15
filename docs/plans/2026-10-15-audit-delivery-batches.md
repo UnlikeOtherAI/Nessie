@@ -19,7 +19,7 @@ No new audit or rejected UOA execution is part of this stage.
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
 | N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks on exact080231233/tree d1feb94d4. MainCI38814901650 and automaticDeploy38816071922 succeeded; actual admin/app/web publication jobs116701040591/116701040620/116701040885 passed, and Hetzner116702423504 Deploy prebuilt images succeeded22:24:58Z on exact7b02. Parent fetched exact main and verified deployed ancestry | None; retain initial skipped Deploy38814901637 and accepted local/CI evidence without polling or rerunning |
-| N-38 dashboard request typing | Reviewed and frozen1736bad7a/tree d5960d3a9 from main7b02; local typecheck stopped in team-admin because its generated Prisma client predates the checked-in CommsMessage.ccAddresses field; API compiler never reached. Failure evidence and all-child release accepted; deliveryCI38818032376 running, Desktop38818032387 passed; no PR yet | Restore the normal generated prerequisite under a fresh sole-owner allocation, then the same focused API typecheck, current-head CI/merge/actual promotion |
+| N-38 dashboard request typing, [PR1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) | Open/attached at frozen1736bad7a/tree d5960d3a9 from main7b02. Local normal API typecheck accepted36/36 after restoring the normal generated prerequisite; initial failure retained. All-child release confirmed; deliveryCI38818032376 still awaits three API shards/aggregate Test, Desktop38818032387 passed | All12 current-head checks plus actual parent delivery aggregate Test, then merge and automatic actual promotion |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -98,8 +98,8 @@ direct dependency/registrar/test paths checked stayed byte-identical to main.
 The parent delivery branch `fix/sol-audit-dashboard-typing-integration-20261015`
 is pushed at the same freeze. Canonical already retains the typed source;
 the guide is integrated without replacing its later route contracts.
-Owner source ESLint/Markdown and parent diff checks passed. Runtime acceptance
-remains unrun. Any compiler allocation still requires the prior explicit
+Owner source ESLint/Markdown and parent diff checks passed. At source review,
+runtime acceptance was unrun. Any compiler allocation requires the prior explicit
 releases, fresh combined Maxis/Fedora capacity and sole-Nessie-owner rules.
 No unchanged N-39 tests, browser suites, database or provider work is needed.
 This establishes the extraction's source scope, not N-38 acceptance or closure.
@@ -152,6 +152,31 @@ The generation and typecheck have separate new logs; the first failure remains
 intact. The same one-owner, bounded-heap and explicit-release requirements apply.
 No database operation, migration, source correction, installation, separate
 build or passing-suite repeat is authorized. The UOA reservation is unchanged.
+
+The owner START ACKed exact clean detached1736 at22:44:32Z after preserving the
+old generated client:18 files/90,092,867bytes. Parent independently matched every
+backup file and its2,750-byte manifest SHA
+`9fcef984e1f8cb01395c716d3bed87f5583883aa1c29f0935e040db6e38b8eff`.
+Normal generation ran once and passed at22:45:11Z. An intervening literal-spacing
+guard stopped on Prisma's formatting; its false result remains preserved and
+the normalized field declarations match. No second generation or source change
+occurred. The same normal API typecheck passed36/36 tasks,30cached,2m26.607s,
+with actual API compiler cache missddc9eaa429127280 and the normal5GiB bound.
+
+Parent accepted all13 final artifact sizes/hashes and manifest SHA
+`5d0dfa1da8db4a00996990d767a389b2f9d9fd730b00ee84fbbe9cf3149f58f7`.
+Explicit all-child release22:48:35Z and follow-up22:48:46Z confirm all17 observed
+identities gone, owned/recursive/new-engine/listener sets empty and original
+tunnels intact. Reviewed owner checkpointdbf0fc6b637b948f53967ed57b042eb75702683a
+changes only the focused guide, with all four production blobs unchanged.
+Parent integrated that evidence canonically and opened/attached PR1354 from the
+unchanged delivery freeze; the actual tenth submitted body is preserved in
+`.codex-pr-dashboard-typing-body.md`. Local compiler acceptance is complete.
+At submission, the parent CI still had three API shards running and no aggregate
+Test; the displayed required Test failure came from owner run38817915766/job
+116710476311 on the same SHA. It is not the parent delivery aggregate result.
+All12 required checks and actual parent Test remain the merge gate. No extra
+runtime is allocated and no whole finding or overall remediation is closed.
 
 ### Delivered next-stage component: N-29 live entitlement cache reset
 
