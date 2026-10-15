@@ -20,15 +20,21 @@ chains were retained. Source review confirmed all Workflow runtime blobs match
 the already reviewed canonical implementation except the narrow entry-point
 shutdown/export changes; tests and four migrations retain their reviewed blobs.
 Main's publication/UOA/Admin behavior and the N42 pre-sweep implementation remain.
-The parent alone will open the PR after accepting the new-tree verification.
+[PR #1335](https://github.com/UnlikeOtherAI/Nessie/pull/1335) is open and attached
+at `ca866c5eb23867b848a4ed810e11ae3c133166af`. Its final commit only records
+the verified source evidence; production and test code remain identical to 826.
+Required CI on that final commit is pending; merge only when green.
 
-Workflow holds the sole Nessie runtime allocation, concurrency one/max5GiB, after
-explicit child release and fresh Maxis28.0GiB free/0%CPU plus Fedora7001MiB
-available/load2.14/2.84/2.28. It must acknowledge a clean, pushed, frozen matching
-tree before sequential Workflow delivery, N42 sweep and affected API production
-typecheck gates. Preserve its retained database/failed fixtures; use isolated
-gate state if migration histories differ, never reset retained state. No test
-pass is claimed at allocation. The blocked UOA reservation remains unreassigned.
+The frozen source passed Workflow 93/93 (API66, worker19, team-admin8), N42
+2/2 including the real database case beyond 200 requests, and normal API
+production-source typecheck36/36. Tests had zero failures/skips/cancellations.
+Parent verified the actual totals and all five raw log hashes in the delivery
+branch's scoped evidence document. The new isolated database applied all604
+migrations; retained606 database and failed fixtures were preserved. Gates ran
+sequentially on Maxis with Fedora PostgreSQL, concurrency one/max5GiB, after
+explicit release and fresh combined load. Workflow explicitly released all
+children and closed its owned55452 tunnel/listener. All Nessie heavy slots are
+now released; the blocked UOA reservation remains unreassigned.
 
 - Workflow branch: `fix/sol-audit-workflow-delivery-20261015`.
 - Boundaries branch: `fix/sol-audit-continuation-delivery-20261015`.
