@@ -210,11 +210,13 @@ export const listConversationSuggestions = async (
   return Promise.all(rows.map(async (row) => {
     const reason = suggestionActionReason(row, configuredAuthority, Boolean(authority) && canManage)
     let targetDisplayName: string | null = null
-    if (row.kind === 'contact_point' && row.targetRecordId && row.targetKind
+    if (row.kind === 'contact_point' && row.targetRecordId
+      && (row.targetKind === 'person' || row.targetKind === 'business')
       && configuredAuthority && suggestionAuthorityMatches(row, configuredAuthority)) {
       const mapping = ClientProfileMappingSchema.safeParse(configuredAuthority.profileModel)
       const targetKind = row.targetKind === 'person' ? 'contacts' : 'businesses'
-      const objectId = mapping.success ? mapping.data.objects[row.targetKind] : null
+      const objectId = mapping.success ? row.targetKind === 'person'
+        ? mapping.data.objects.person : mapping.data.objects.business : null
       if (objectId) {
         try {
           const target = await crm.get(actor, { provider: configuredAuthority.provider,
