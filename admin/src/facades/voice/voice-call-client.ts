@@ -252,7 +252,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       failCall('Call usage could not be saved on this device. End the call and free browser storage before retrying.')
       return
     }
-    void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report).then(() => undefined) }, context)
+    void drainUsageOutbox({ send: (report) => deps.api.reportUsage(report) }, context)
   }
 
   const openSocket = (accessToken: string, websocketUrl: string): Promise<void> =>
@@ -472,7 +472,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
           if (!stored) publish({ phase: 'failed', error: 'Call usage could not be saved on this device. Free browser storage before retrying.' })
         }
         await drainUsageOutbox({
-          send: (report) => deps.api.reportUsage(report).then(() => undefined),
+          send: (report) => deps.api.reportUsage(report),
         }, context).catch(() => undefined)
 
         try {

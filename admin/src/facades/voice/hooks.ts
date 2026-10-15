@@ -95,7 +95,7 @@ export const useVoiceCall = () => {
    */
   useEffect(() => {
     void drainUsageOutbox({
-      send: (report) => api.reportUsage(report).then(() => undefined),
+      send: (report) => api.reportUsage(report),
     }).catch(() => undefined)
     void drainTranscriptOutbox({
       send: (entry) =>

@@ -118,7 +118,7 @@ export const DEFAULT_GEMINI_LIVE_WEBSOCKET_URL =
 export const mintVoiceCredential = async (
   input: LedgerCallInput & { deviceId: string },
 ): Promise<LedgerVoiceCredential> => {
-  const payload = await postLedgerJson<unknown>({
+  const payload = await postLedgerJson({
     ...input,
     path: '/v1/gemini/live-token',
     body: { deviceId: input.deviceId },
@@ -153,7 +153,7 @@ export const relayVoiceUsage = async (
   input: LedgerUsageRelayInput,
 ): Promise<LedgerUsageRelayResult> => {
   const path = `/v1/gemini/live-sessions/${encodeURIComponent(input.ledgerSessionId)}/usage`
-  const body = await postLedgerJson<Record<string, unknown>>({
+  const payload = await postLedgerJson({
     ...input,
     path,
     body: {
@@ -166,10 +166,12 @@ export const relayVoiceUsage = async (
     systemComponent: 'voice-call',
     acceptedStatuses: [409],
   })
-  return {
-    acceptedSequence:
-      typeof body['acceptedSequence'] === 'number' ? body['acceptedSequence'] : input.sequence,
-    duplicate: body['duplicate'] === true,
-    complete: body['complete'] === true,
+  const body = payload && typeof payload === 'object' && !Array.isArray(payload)
+    ? payload as Record<string, unknown> : {}
+  if (!Number.isSafeInteger(body['acceptedSequence']) || body['acceptedSequence'] !== input.sequence
+    || typeof body['duplicate'] !== 'boolean' || typeof body['complete'] !== 'boolean'
+    || (input.complete && body['complete'] !== true)) {
+    throw new LedgerVoiceError('VOICE_LEDGER_RESPONSE_INVALID', 'Ledger did not acknowledge this usage report.')
   }
+  return { acceptedSequence: input.sequence, duplicate: body['duplicate'], complete: body['complete'] }
 }

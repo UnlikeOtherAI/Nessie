@@ -1,0 +1,6 @@
+/** Callback path credentials must never enter request/access diagnostics. */
+export const redactRequestLogUrl = (url: string): string =>
+  url.replace(/(\/api\/board-sources\/webhooks\/[^/?#]+\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/(\/api\/devices\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/(\/api\/newsletter\/(?:c|assets|unsubscribe)\/)[^/?#]+/gi, '$1[REDACTED]')
+    .replace(/([?&])(?:token|code|state)=[^&#]*/gi, (match, separator: string) => separator + match.slice(separator.length).split('=')[0] + '=[REDACTED]')
