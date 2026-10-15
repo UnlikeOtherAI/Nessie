@@ -125,3 +125,48 @@ inspected and in-run 200/@vite/client verification. Its existing setup and
 ownership-only early-exit coverage, raw log hash, provider limitations and
 explicit resource release are recorded in the linked consumer guide; the
 later full Skills publication/access matrix was not repeated.
+
+## Focused publication and access verification, 2026-10-15
+
+The still-unrun authoring/history/publication/access scope subsequently passed
+on Maxis in headless Chrome at both default widths, 1280 and touch-enabled 390,
+using exact source 841ca4cf77747959d5a9f2341195336fac7eeebb (tree
+a92acc4919cec066447698cd954f6b2ab71dba6d). The normal
+`pnpm --filter @nessie/admin test:e2e:platform-skills` command exited 0 with
+PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY=1; save-ownership mode was unset.
+No introduction/save-ownership assertion was repeated. The success label names
+only authoring, history, publication and access.
+
+The run exercised blocked/unavailable content checks, Unicode/spaced reference
+navigation and Back/reload, retained edits after 400/409, document relocation,
+history pagination and restore, root placement before publish, raw releaseId
+and unpublished receipts, folder creation/rename/move/archive, exact-version
+endorsement, new bundle/SKILL.md creation, live fixture access revocation,
+empty state, and owner/admin/member direct-route denial without platform reads.
+Expected synthetic 400/409/403 responses appear in console output. Page-error
+and horizontal-overflow assertions passed. All 24 PNGs were individually
+inspected, including the phone's stacked history diff and accessible controls.
+
+Admin ran through normal Vite on fixed ports 5584/5585 with a 5120 MiB heap
+bound. The independent in-run health capture returned HTTP 200 with @vite/client.
+Raw log creation/last-write timestamps span 19:53:38.430–19:55:35.029Z
+(116.599 seconds of log capture, not per-case timing).
+Evidence is preserved outside the worktree at
+`C:/Users/ondre/.codex/audit-evidence/skills-publication-access-20261015/run-7358faa2cddc46dd9adbb7284e064416/`.
+
+| Artifact | SHA256 |
+| --- | --- |
+| stdout-stderr.log | 8FA4758ABB3605B5B5A6AC0431D23077FF5926CA901CC76B4130218C05C1119B |
+| health.json | 3EB01C8ED699DA69E42FC95C5C0C928A91B1FE268386A466D8D1378BD76DE1D2 |
+| release.json | AC486D33D41512405BF57B978539BF07750FD403A8FEF0BAFD36C138B6C988B9 |
+| manifest.json | 89E539C25D39176874180920F4DA662F1756C22F7994751D019596BD3823D1DF |
+
+The manifest hashes every PNG and raw evidence file. Explicit all-child release
+at 19:55:54Z checked worktree command-line roots, recursive descendants and
+gate-window browser/server/wrapper processes with PID/creation-time fields;
+all were empty, as were 5584/5585 listeners. Nothing was killed or manually
+cleaned. Runtime was released before this evidence-only documentation change.
+Existing branches and old evidence remain intact. No install, compiler,
+typecheck, unit suite, production build, database/migration or live UOA/provider
+operation ran. Controlled local-superuser transport proves browser behavior;
+it does not establish live UOA, PostgreSQL or provider acceptance.
