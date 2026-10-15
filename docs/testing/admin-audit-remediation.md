@@ -961,3 +961,22 @@ new announcement refusal gate, typecheck or browser run has executed at this
 source checkpoint. Combined source review and explicit runtime allocation
 must precede those checks. All UI gates remain local-only; no broad suites,
 native builds, background UOA work or production actions are included.
+
+### Invitation navigation fixture correction
+
+On frozen e43cbb15c (tree abfb76e61c000f2f7b68313b932ab3ddf8035e0d),
+invitation unit 2/2, invitation UI 5/5, announcement UI 2/2 and Admin
+typecheck 11/11 passed, zero skips. Turbo times were 3.77/2.68/4.497/34.961s;
+cached task counts were 8/9/9/9 respectively. All exited zero on Maxis with
+the allocated concurrency/heap/env discipline. The first 1280 named browser
+case reached null refresh, mark-read, acceptance and `/channels`, then failed
+the unexpected-request assertion: the fixture omitted GET `/api/hosts/address`.
+All three screenshots in invitation-people/run-uglntZ were inspected; its
+health.json records 200 and @vite/client. Logs use gate-e43cbb15c prefixes.
+The failed run remains evidence, not a completed browser gate. Announcement
+headless did not start. Fresh scoped descendants/listeners were all zero and
+the slot was explicitly released before repair (gate-e43cbb15c-release.json).
+The fixture now returns the actual `{ url: null }` no-team-address contract
+and asserts that navigation reads the accepted team ID exactly once. This
+removes reliance on the production helper swallowing the prior fixture 404;
+it changes no product code. Review/fresh allocation precede a browser retry.
