@@ -115,4 +115,23 @@ dbTest('a known communications-only CC still gets a CRM card and does not inheri
     assert.equal(fenced.status, 'unavailable')
     assert.equal(fenced.reviewedAt, null)
     assert.equal(fenced.contextReviewedAt, null)
+    const arrivalMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
+      streamId: stream.id, kind: 'inbound', body: 'Ravi will join.', occurredAt: new Date() } })
+    await executeCommsCrmSuggestionReview({ prisma, ledgerSigningConfigured: false,
+      decisionClient: {} as never,
+      decide: async () => {
+        await prisma.commsCrmMessageReview.upsert({ where: { messageId: arrivalMessage.id },
+          create: { messageId: arrivalMessage.id, status: 'pending', reviewGeneration: randomUUID() },
+          update: { status: 'pending', reviewGeneration: randomUUID() } })
+        return { anythingNew: { choice: 'new' } } as never
+      },
+      extract: async () => [{ kind: 'person', displayName: 'Ravi', companyName: null,
+        sourceText: 'Ravi will join.', values: { name: 'Ravi' } }],
+    }, { messageId: arrivalMessage.id })
+    assert.equal(await prisma.commsCrmMessageSuggestion.count({ where: {
+      messageId: arrivalMessage.id } }), 0, 'arrival cannot overwrite a newer viewer review')
+    const arrivalReview = await prisma.commsCrmMessageReview.findUniqueOrThrow({
+      where: { messageId: arrivalMessage.id } })
+    assert.equal(arrivalReview.status, 'pending')
+    assert.equal(arrivalReview.reviewedAt, null)
   })
