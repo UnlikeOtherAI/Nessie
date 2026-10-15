@@ -77,3 +77,31 @@ Compiler, tests, package installation, database, Vite, browser and native work
 remain unrun. Source review/light checks are recorded with the commit report;
 runtime acceptance requires the parent-coordinated allocation after the backend
 owner releases its slot. No earlier people suite needs repeating for this batch.
+
+## Integrated unit, rendering and type verification
+
+The allocation froze clean 37200527abbc64bfd983b275e5c97a5d0a157243,
+tree 05bc7d93cd545cdfecc2df1a97e6829c489cfcfc, exact reviewed parent.
+On Maxis, the focused Admin unit task passed 38/38 with zero skips (10 Turbo
+tasks, 9 cached, 4.923 seconds, exit zero). The local-only three-file rendering
+task passed 9/9 with zero skips (10 tasks, 9 cached, 13.969 seconds, exit zero).
+Admin typecheck passed all 11 tasks, 10 cached, 34.52 seconds, exit zero;
+the changed Admin compiler ran. Normal dependency chains, concurrency one,
+max 5120 MiB, TZ=UTC and an exported frontend dummy DATABASE_URL were used.
+These are frontend checks, not PostgreSQL or live UOA authority proof.
+
+Raw logs live outside the checkout under the OS-home
+`.nessie/testing/documents-recovery-delivery`, named
+`gate-37200527a-admin-{unit,ui,typecheck}.log`. SHA-256 values:
+
+- Unit: `353297724448A747A81453E4DCE7D71E22E3BE7E53903FA1A6455B0DBE5CEC3A`.
+- UI: `E4A606F35939EBB5F31F52910B41CD27D1311887EFD4242BCA4DC9FE95E83FC4`.
+- Typecheck: `652E7D48E123909461426022C2F42D690D7718B58DC10BCAC6DDCE64F435F957`.
+
+After normal exits, the scoped command-line/recursive-ancestry and gate-window
+inventory reported zero owned loaded children, zero gate-window candidates and
+zero listeners on 5584/5585 (`gate-37200527a-admin-release.json`). The sole
+compiler slot was explicitly released before this evidence-only change.
+Browser/Vite/mock API, Platform Skills headless and native work remain unrun;
+the next bounded browser allocation requires fresh parent load coordination.
+Original evidence and the blocked UOA reservation remain untouched.
