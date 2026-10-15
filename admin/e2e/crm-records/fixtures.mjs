@@ -204,7 +204,8 @@ export const createCrmFixture = (provider) => {
       if (!fields[kind]) return route.fulfill({ status: 404, body: '{}' })
       if (parts.length === 5)
         return json(route, {
-          records: [
+          records: records[kind].displayName.toLowerCase().includes(
+            (url.searchParams.get('query') ?? '').toLowerCase()) ? [
             {
               ...records[kind],
               provider,
@@ -213,7 +214,7 @@ export const createCrmFixture = (provider) => {
               authorityId: 'fixture-authority',
               authorityVersion: String(revision),
             },
-          ],
+          ] : [],
           scopes: [{ teamId: base.ids.team, status: 'ready', nextCursor: null }],
           nextCursor: null,
         })
