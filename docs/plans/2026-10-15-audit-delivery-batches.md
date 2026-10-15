@@ -622,10 +622,17 @@ so its aggregate failure is not a concrete source failure or accepted pass.
 All twelve required current-head checks passed, including delivery aggregate
 Test116585764342. Parent merged the same turn at18:03:56Z as
 8feafbf3fa06eea1d23e81021b9d35b9eb54a261 and verified that exact fetched main.
-MainCI38782516458/Desktop38782516429 started. Initial automaticDeploy38782516436
+MainCI38782516458 completed SUCCESS. Initial automaticDeploy38782516436
 completed overallSUCCESS with actual Publish116586203976 and Hetzner116586204755
-SKIPPED, so production confirmation remains pending. Follow subsequent automatic
-actual publication/deployment and main ancestry; no manual workflow action.
+SKIPPED; that run remains historical evidence, not production proof.
+Subsequent automaticDeploy38786855846 completed SUCCESS on exact8fe.
+Actual app116601095567/admin116601095596/web116601095598 publication jobs and
+Publish verified CI image steps succeeded. Hetzner116602549156 completed its
+actual Deploy prebuilt images step at18:42:58Z. Parent fetched and verified the
+deployed8fe as exact origin/main. PR1345 is production-confirmed; all six submitted
+PRs are delivered. No further completed-batch polling or passing-suite repeat.
+No manual workflow action was used; the remaining identity/UOA dependencies below
+and broader canonical combined runtime acceptance remain open.
 All Nessie runtime allocations are released.
 No original45-case/63-case/protocol36/browser/native/provider repeat or
 PostgreSQL mutation coverage is claimed. Canonical combined acceptance remains pending.
