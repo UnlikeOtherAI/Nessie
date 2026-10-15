@@ -20,6 +20,7 @@ export const useSetPersonalAutomationAuthorization = (triggerId: string) => {
   return useMutation({ mutationFn: (input: { authorize: boolean; expectedRevision: number }) =>
     api.post<{ authorized: boolean; revision: number }>(
       `/api/triggers/${triggerId}/personal-inference-authorization`, input),
-  onSuccess: () => { void queries.invalidateQueries({ queryKey: triggerKeys.personalAuthorization(triggerId) }) },
+  // Settled only once the status is read again, so the switch never shows the old state in between.
+  onSuccess: () => queries.invalidateQueries({ queryKey: triggerKeys.personalAuthorization(triggerId) }),
   })
 }
