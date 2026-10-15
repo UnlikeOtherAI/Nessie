@@ -4,7 +4,7 @@ import { ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
 import { openSecret, sealSecret } from '@nessie/runtime'
 import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized,
-  findAgentChannelRole, smsAgentGrantAuthorized } from '@nessie/team-admin'
+  findAgentChannelRole, smsAgentGrantAuthorized, teamScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
@@ -12,6 +12,7 @@ import { visibleCommsTeamIds } from '../access.js'
 import { createCrmRecordService } from '../crm-records/service.js'
 import { createCrmProfileSetupService } from '../crm-records/profile-setup.js'
 import { createCrmRelationService } from '../crm-records/relations.js'
+import { createCrmAuthorityAccess } from '../crm-records/access.js'
 import { CrmRecordError } from '../crm-records/provider.js'
 import type { RouteDeps } from '../../../routes/types.js'
 import { assignContactIdentity, identityAssignmentViews } from './assignment.js'
@@ -19,6 +20,9 @@ import { contactEndpoints, contactStandings } from './access.js'
 import { createContactServiceDeps } from './deps.js'
 import { ContactActionError, contactNotFound } from './errors.js'
 import { publishContactChange } from './realtime.js'
+import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from '../crm-message-suggestion-decisions.js'
+import { enqueueConversationSuggestionReviews, listConversationSuggestions,
+  suggestionConversation } from '../crm-message-suggestions.js'
 
 const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
   'This agent cannot manage that identity in the selected team.')
@@ -37,6 +41,9 @@ const toolFor = (operation: CommsContactAgentRequest['action']['operation']): st
     case 'affiliation_prepare': return 'clients_affiliation_prepare'
     case 'affiliation_create': return 'clients_affiliation_create'
     case 'affiliation_confirm': return 'clients_affiliation_confirm'
+    case 'suggestions_list': return 'clients_crm_suggestions'
+    case 'suggestion_decide': return 'clients_crm_suggestion_decide'
+    case 'suggestion_confirm': return 'clients_crm_suggestion_confirm'
   }
 }
 
@@ -129,6 +136,31 @@ const authorizedAgentEndpoints = async (prisma: PrismaClient,
   return true
 }
 
+const authorizedAgentConversation = async (prisma: PrismaClient,
+  request: CommsContactAgentRequest, sponsor: AuthorizedActionContext,
+  conversationId: string): Promise<boolean> => {
+  if (!await suggestionConversation(prisma, sponsor, conversationId)) return false
+  const links = await prisma.commsConversationStream.findMany({ where: { conversationId },
+    select: { stream: { select: { endpoint: { select: {
+      id: true, organizationId: true, teamId: true, provider: true, status: true,
+    } } } } } })
+  if (!links.length) return false
+  for (const link of links) {
+    const endpoint = link.stream.endpoint
+    if (endpoint.organizationId !== sponsor.tenant.organizationId
+      || endpoint.teamId !== sponsor.tenant.teamId || endpoint.status === 'disconnected') return false
+    const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: request.agentId })
+    if (!role) return false
+    const check = endpoint.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
+    if (!await check(prisma, { endpointId: endpoint.id, grantedByUserId: role.grantorUserId,
+      organizationId: sponsor.tenant.organizationId })) return false
+    if (endpoint.provider === 'email' && !await authorizeCommsMailboxAgent(prisma, {
+      endpointId: endpoint.id, agentId: request.agentId,
+    })) return false
+  }
+  return true
+}
+
 /** One API-owned execution path for both the internal route and embedded worker. */
 export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
@@ -144,10 +176,40 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
   const relations = createCrmRelationService({ prisma: deps.prisma,
     secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
     deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const crmAccess = createCrmAuthorityAccess({ prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const publishSuggestion = async (row: { organizationId: string; teamId: string;
+    conversationId: string }) => {
+    await deps.realtimeHub.publishWs([teamScope(row.organizationId, row.teamId)], {
+      event: 'comms.updated', data: { conversationId: row.conversationId },
+    }).catch(() => undefined) // A missed hint cannot undo a committed CRM decision.
+  }
   return async (request: CommsContactAgentRequest): Promise<unknown> => {
     const sponsor = await sponsorFor(deps, request)
     const teamId = sponsor.tenant.teamId!
     const { action } = request
+    if (action.operation === 'suggestions_list') {
+      if (!await authorizedAgentConversation(deps.prisma, request, sponsor, action.conversationId)) {
+        throw forbidden()
+      }
+      const reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, sponsor, crm,
+        { relations, access: crmAccess }, action.conversationId, teamId)
+      return { reviewStatus, suggestions: await listConversationSuggestions(deps.prisma, sponsor, crm,
+        action.conversationId, teamId) }
+    }
+    if (action.operation === 'suggestion_decide' || action.operation === 'suggestion_confirm') {
+      const suggestion = await deps.prisma.commsCrmMessageSuggestion.findFirst({ where: {
+        id: action.suggestionId, organizationId: sponsor.tenant.organizationId, teamId,
+      }, select: { conversationId: true } })
+      if (!suggestion || !await authorizedAgentConversation(deps.prisma, request, sponsor,
+        suggestion.conversationId)) throw forbidden()
+      const shared = { prisma: deps.prisma, crm, publish: publishSuggestion }
+      return action.operation === 'suggestion_decide'
+        ? decideCrmMessageSuggestion(shared, sponsor, action.suggestionId, action.decision, request.runId)
+        : confirmCrmMessageSuggestion(shared, sponsor, action.suggestionId,
+          action.continuation, request.runId)
+    }
     if (action.operation === 'crm_search') {
       const directory = await crm.list(sponsor,
         action.kind === 'person' ? 'contacts' : action.kind === 'business' ? 'businesses' : 'objects',

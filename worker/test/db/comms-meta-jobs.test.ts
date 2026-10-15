@@ -34,6 +34,7 @@ test.after(async () => { await rm(await storageDir, { recursive: true, force: tr
 
 const jobDeps = async (fixture: WorkerMetaFixture, client: ReturnType<typeof fakeWorkerMetaClient>['client'] | null) => ({
   prisma: fixture.prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client,
+  realtimeTransport: { publishWs: async () => undefined },
   fileService: createFileService({
     prisma: fixture.prisma,
     storage: getStorage({ provider: 'filesystem', localPath: await storageDir }),

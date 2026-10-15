@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { AuthorizedActionContextSchema } from './access-context.js'
 import { CommsContactAssignInputSchema } from './comms-contacts.js'
 import { ClientCalendarDateSchema } from './clients-opening-hours.js'
+import { CommsCrmSuggestionDecisionInputSchema } from './comms-crm-suggestions.js'
 
 const Uuid = z.string().uuid()
 
@@ -27,6 +28,11 @@ export const CommsContactAgentOperationSchema = z.discriminatedUnion('operation'
     startDate: ClientCalendarDateSchema.optional(), endDate: ClientCalendarDateSchema.optional() }).strict(),
   z.object({ operation: z.literal('affiliation_confirm'),
     provider: z.enum(['deepcrm', 'hubspot']), continuation: z.string().min(1).max(100_000) }).strict(),
+  z.object({ operation: z.literal('suggestions_list'), conversationId: Uuid }).strict(),
+  z.object({ operation: z.literal('suggestion_decide'), suggestionId: Uuid,
+    decision: CommsCrmSuggestionDecisionInputSchema }).strict(),
+  z.object({ operation: z.literal('suggestion_confirm'), suggestionId: Uuid,
+    continuation: z.string().min(1).max(100_000) }).strict(),
 ]).superRefine((value, context) => {
   if (value.operation === 'identity_lookup' && !value.identityId && !value.query) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'Provide an identityId or query.' })
