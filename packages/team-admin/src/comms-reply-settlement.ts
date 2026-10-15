@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { ClientsEmailReplyCoverageSchema } from '@nessie/schemas'
 import { settleCommsReplySource } from './comms-reply-source-settlement.js'
+import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 
 type Resolution = 'sent' | 'dispatching' | 'delivery_unknown' | 'failed'
 
@@ -98,6 +99,7 @@ export const settleCommsReply = async (
   if (input.deliveryState === 'dispatching' || input.deliveryState === 'delivery_unknown') return
 
   if (input.deliveryState === 'sent') {
+    await queueCommsCrmSuggestionReview(tx, outbound.id)
     await tx.commsMessage.updateMany({
       where: {
         kind: 'inbound',

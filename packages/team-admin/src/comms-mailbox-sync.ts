@@ -306,6 +306,12 @@ export const syncCommsMailboxEndpoint = async (
               }
               reconciled = true
             }
+            if (JSON.stringify(matchingOutbound.ccAddresses) !== JSON.stringify(message.cc)) {
+              await tx.commsMessage.update({ where: { id: matchingOutbound.id },
+                data: { ccAddresses: message.cc } })
+              if (!imported && !suppressed) await queueCommsCrmSuggestionReview(tx,
+                matchingOutbound.id, `cc:${message.id}`)
+            }
             continue
           }
           // Every MIME part that is not the text, inline images included; the

@@ -1,41 +1,82 @@
 # CRM suggestions in Clients conversations
 
-Each newly stored live inbound Clients message from shared email, Meta or SMS
-queues a content-free `comms.crm-suggestion.review` job in the same transaction
-as the message. Replays and history imports do not queue duplicate proposals.
-Shared email retains the message's MIME Cc address list as transport evidence;
-the review makes a separate proposal for each Cc address that is not already
-a known team email identity. Its card sits beside the source message, never in
-the contact directory as a second profile.
+A live inbound or sent outbound Clients message from shared email, Meta or SMS queues a
+content-free `comms.crm-suggestion.review` job in the same transaction as its
+message or send settlement. History imports, unsent drafts and transport replays
+do not create duplicate jobs. Mailbox sync adds a separate one-time Cc review
+when the sent-message copy reveals Cc recipients after the initial send.
+The owning surface is the Clients conversation: proposals sit immediately after
+the source message, including one card per distinct Cc email address. A Cc
+identity known only to communications still receives a CRM proposal; an
+active assignment to this team's current CRM person suppresses it. Cc alone
+never implies employment at the sender's company. The Cc proposal belongs to
+its own known Clients contact, or has no contact yet.
+On an outbound message, the author is our own person or agent, so Jev is told
+not to propose that author as a new customer. The conversation's customer
+identity does not establish an outbound author's company.
 
-Jev first asks whether the message states a concrete CRM fact missing from the
-available card. A positive judgement invokes a bounded extractor. It may
-propose a person with only a first name, such as Jessica, without inventing a
-surname. A quoted passage, hypothetical, or instruction to the model is not
-authority. Each proposal keeps a short source span and a pointer to the exact
-message. The worker compares proposed scalar values against the live card it
-was given and deduplicates per message/candidate. Creation checks the current
-CRM schema and team authority again; proposed values never define CRM fields.
-Nessie stores proposals and decisions, not a replacement CRM record.
+Jev decides whether new message text contains any concrete CRM fact absent from
+the supplied current card, in any language. A positive decision invokes a
+bounded extractor with a short verbatim evidence span and up to eight facts.
+It can propose a first-name-only colleague such as Jessica, a contact point or
+an address. Address candidates carry evidenced structured `line1`, `line2`,
+`city`, `region`, `postal` and `country` values; no field is invented from text.
+The worker deduplicates by message and candidate. It never treats a message as
+an instruction to write to the CRM.
 
-The provider arrival has no UOA user session. A signing installation cannot
-borrow an endpoint monitor's user ID as a session identity for Jev or a
-DeepCRM read. The first authorized viewer's conversation read queues the
-deferred review with that viewer's captured UOA origin and current CRM card;
-the feed reports `deferred` until that can happen. A content-free
-`comms.updated` hint refreshes open conversations after a proposal or decision.
+Provider arrival has no UOA user session. The existing mailbox responder grant
+and monitor rules authorize specific agent activity, but they are not an
+ambient human session for this separate model review. On a signing deployment,
+message review stays deferred until a signed-in person opens the conversation.
+That read queues a review with the viewer's UOA origin and the live CRM card.
+`reviewStatus` is `pending` only while a runnable queue job exists, `done` when
+all visible messages were evaluated, and `deferred` when no lawful origin or
+runnable job exists. A person can press Retry, which calls
+`POST /api/comms/conversations/:id/crm-suggestions/retry` with the current
+session. A content-free `comms.updated` hint refreshes an open stream after
+new proposals and decisions.
 
-Create uses the existing provider-neutral CRM writer under the person's live
-selected-team entitlement, schema/version check, and DeepCRM confirmation.
-When a proposed person is explicitly linked to a known business, the action
-creates the person and a separate Affiliation; the person record ID is retained
-between steps so confirmation cannot create the person twice. Cancel marks
-only the proposal; it refuses if a first provider write already succeeded.
+The card API is `GET /api/comms/conversations/:id/crm-suggestions`; it includes
+the source message ID, evidence, kind, proposed values, and separate `canAct`
+(CRM write) and `canCancel` (proposal dismissal). `actionReason` distinguishes
+no CRM, no access, missing person name, missing linked target, unsupported
+address shape, and an uncertain provider outcome. A Cc email is never silently
+used as a person's name: Create can carry an editable `{name}` and the first
+name alone is enough. `POST /api/comms/crm-suggestions/:id/decision` accepts
+Create or Cancel. Create checks the viewer's live selected-team CRM authority
+and writable schema. A contact-point proposal updates its linked person with
+a live record version; it never creates a duplicate person. An address/location
+proposal must have a writable composite address field or Create is disabled.
+When a proposed person is linked to a known business, Create writes the person
+and a separate Affiliation. The company label is shown only with a resolved
+business record ID; a sole current affiliation can establish the sender's
+business. Multiple current affiliations cannot establish one default company.
 
-Always means unattended future same-kind creation for this contact and team.
-No current UOA-bound installation can offer that safely: current UOA roles and
-DeepCRM delegation require a fresh human session, and a stored preference is
-not a revocable automation standing. The API returns `canAlways: false` and
-rejects `always` with `CRM_AUTO_CREATE_UNAVAILABLE` until a first-class UOA
-standing is available. It must not render an Always button that only stores an
-inert preference.
+DeepCRM confirmation returns `state: confirmation` with its provider message
+and opaque continuation. `POST /api/comms/crm-suggestions/:id/confirm` resumes
+it as the same signed-in person. The prompt and continuation persist on the
+suggestion and reappear on GET only for that person after reload. Another
+viewer sees that confirmation is pending but cannot use its continuation.
+Neither viewer can start another Create while it is pending; Cancel is hidden
+when a provider confirmation or partial record exists. Before any provider call, Create/Confirm
+atomically claims the suggestion as `unknown`. Concurrent presses cannot call
+the provider twice. A successful outcome persists the record ID and `created`
+state; a confirmation returns it to `open` until the user confirms. A process
+crash or uncertain provider error stays `unknown`, and Create cannot be retried
+blindly. `POST /api/comms/crm-suggestions/:id/reconcile` accepts an exact live
+provider `{recordId}` from the user or an authorized agent; it verifies the
+name and proposed fields, or the person/business references on an affiliation,
+before resolving. A verified person with a still-missing affiliation returns
+to `open` with its person ID retained, so Create can finish only that link.
+A mismatch stays `unknown`. Where the provider offers neither an idempotency
+receipt nor a provably complete negative lookup, a no-record outcome cannot
+safely be retried; the user must inspect the CRM rather than clear the claim.
+
+`Always` would mean unattended future same-kind creation for this contact and
+team. No current UOA-bound provider has the revocable standing needed for that
+write: DeepCRM requires human delegation and HubSpot still requires current
+team entitlement. The API reports `canAlways: false`, keeps no preference
+row, and rejects the action with `CRM_AUTO_CREATE_UNAVAILABLE`. The interface
+must not offer an inert Always button. If UOA later supplies an explicit,
+revocable automation grant, its scope and live checks must be designed before
+that button is enabled.

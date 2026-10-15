@@ -321,6 +321,7 @@ const importCustomer = async (
         skipDuplicates: true,
       })
       stored += created.count
+      if (created.count > 0 && !history) await queueCommsCrmSuggestionReview(tx, await storedId(event))
       if (created.count > 0 && hasPendingCommsAttachment(attachments)) {
         await queueCommsAttachmentSync(tx, {
           messageId: await storedId(event), reason: 'arrival', sources: event.attachmentUrls,

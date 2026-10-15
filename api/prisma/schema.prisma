@@ -12862,6 +12862,7 @@ model CommsCrmMessageReview {
   messageId String @id @map("message_id") @db.Uuid
   status String @default("pending")
   reviewedAt DateTime? @map("reviewed_at")
+  contextReviewedAt DateTime? @map("context_reviewed_at")
   lastError String? @map("last_error")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -13186,7 +13187,6 @@ model CommsContact {
   activities       CommsActivity[]
   languagePolicy   CommsContactLanguagePolicy?
   crmMessageSuggestions CommsCrmMessageSuggestion[]
-  crmSuggestionPreferences CommsCrmSuggestionPreference[]
 
   @@index([organizationId, teamId, mergedIntoId])
   @@map("comms_contacts")
@@ -13211,10 +13211,10 @@ model CommsCrmMessageSuggestion {
   sourceText           String?  @map("source_text")
   values               Json     @db.JsonB
   status               String   @default("open")
-  createdAutomatically Boolean  @default(false) @map("created_automatically")
   providerRecordId     String?  @map("provider_record_id")
   continuation         String?
   continuationStage    String?  @map("continuation_stage")
+  confirmationMessage  String?  @map("confirmation_message")
   decidedByUserId      String?  @map("decided_by_user_id") @db.Uuid
   decidedAt            DateTime? @map("decided_at")
   createdAt            DateTime @default(now()) @map("created_at")
@@ -13227,23 +13227,6 @@ model CommsCrmMessageSuggestion {
   @@unique([messageId, candidateKey])
   @@index([organizationId, teamId, conversationId, status])
   @@map("comms_crm_message_suggestions")
-}
-
-/// Explicit future auto-create choice, scoped to one Clients contact and kind.
-model CommsCrmSuggestionPreference {
-  contactId       String   @map("contact_id") @db.Uuid
-  teamId          String   @map("team_id") @db.Uuid
-  kind            String
-  enabled         Boolean  @default(true)
-  updatedByUserId String   @map("updated_by_user_id") @db.Uuid
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
-
-  contact CommsContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
-
-  @@id([contactId, kind])
-  @@index([teamId, enabled])
-  @@map("comms_crm_suggestion_preferences")
 }
 
 /// The team's explicit opt-in and exact model for AI translation. There is no
