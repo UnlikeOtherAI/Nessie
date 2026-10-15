@@ -1,4 +1,5 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import { isSelectedTeam, mcpInstanceReachWhere } from '@nessie/db'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
 import { type PrismaClient } from '@prisma/client'
@@ -10,7 +11,6 @@ import {
 
 import {
   getAccessibleCatalogEntry,
-  isAdminUser,
 } from './mcp-catalog.js'
 import { findApplicableLock } from './mcp-catalog-endpoint-lock.js'
 import {
@@ -161,6 +161,16 @@ export type McpUserAccess = {
   teamIds: string[]
   channelIds: string[]
   projectIds: string[]
+  /** The explicit data boundary, even for organisation administrators. */
+  selectedTeamId?: string | null
+}
+
+export const mcpRoleFromRoles = (roles: readonly string[] | undefined): McpUserAccess['role'] => {
+  if (!roles) return null
+  if (roles.includes('owner')) return 'owner'
+  if (roles.includes('admin')) return 'admin'
+  if (roles.includes('member')) return 'member'
+  return roles.includes('viewer') ? 'viewer' : null
 }
 
 export const resolveMcpUserAccess = async (
@@ -168,34 +178,52 @@ export const resolveMcpUserAccess = async (
   organizationId: string,
   userId: string,
   selectedTeamId?: string | null,
+  liveRole?: McpUserAccess['role'],
 ): Promise<McpUserAccess> => {
-  const scoped = selectedTeamId !== undefined
   const [membership, teams, channels, projects] = await Promise.all([
     prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
       select: { role: true, deactivatedAt: true },
     }),
     prisma.teamMember.findMany({
-      where: { userId, ...(scoped ? { teamId: selectedTeamId || { in: [] } } : {}),
+      where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
       select: { teamId: true },
     }),
     prisma.channelMember.findMany({
       where: { userId, channel: { organizationId,
-        ...(scoped ? channelInTeamWhere(selectedTeamId || '') : {}) } },
+        ...channelInTeamWhere(selectedTeamId || '') } },
       select: { channelId: true },
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId,
-        ...(scoped ? projectInTeamWhere(selectedTeamId || '') : {}) } },
+        ...projectInTeamWhere(selectedTeamId || '') } },
       select: { projectId: true },
     }),
   ])
+  const role = liveRole !== undefined ? liveRole
+    : membership && !membership.deactivatedAt ? membership.role : null
+  if (isAdminRole(role) && isSelectedTeam(selectedTeamId)) {
+    const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([
+      prisma.team.findMany({
+        where: { id: selectedTeamId, project: { organizationId } }, select: { id: true },
+      }),
+      prisma.project.findMany({
+        where: { organizationId, ...projectInTeamWhere(selectedTeamId) }, select: { id: true },
+      }),
+      prisma.channel.findMany({
+        where: { organizationId, ...channelInTeamWhere(selectedTeamId) }, select: { id: true },
+      }),
+    ])
+    return { role, selectedTeamId, teamIds: ownedTeams.map((row) => row.id),
+      projectIds: ownedProjects.map((row) => row.id), channelIds: ownedChannels.map((row) => row.id) }
+  }
   return {
-    role: membership && !membership.deactivatedAt ? membership.role : null,
+    role,
     teamIds: teams.map((t) => t.teamId),
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
+    selectedTeamId: selectedTeamId ?? null,
   }
 }
 
@@ -204,13 +232,31 @@ export const resolveMcpUserAccess = async (
  * Other members manage their own user scope.
  */
 export const canManageInstanceScope = (
-  access: Pick<McpUserAccess, 'role'>,
+  access: Pick<McpUserAccess, 'role'> & Partial<McpUserAccess>,
   userId: string,
   scopeType: McpServerScopeType | string,
   scopeId: string,
 ): boolean => {
+  if (!canAccessInstanceScope(access, userId, scopeType, scopeId)) return false
   if (isAdminRole(access.role)) return true
   return scopeType === 'user' && scopeId === userId
+}
+
+export const canAccessInstanceScope = (
+  access: Partial<McpUserAccess>,
+  userId: string,
+  scopeType: string,
+  scopeId: string,
+): boolean => {
+  switch (scopeType) {
+    case 'user': return scopeId === userId
+    case 'organization':
+    case 'system': return true
+    case 'team': return access.teamIds?.includes(scopeId) ?? false
+    case 'project': return access.projectIds?.includes(scopeId) ?? false
+    case 'channel': return access.channelIds?.includes(scopeId) ?? false
+    default: return false
+  }
 }
 
 /**
@@ -228,14 +274,7 @@ export const listInstancesVisibleToUser = async (
   return prisma.mcpServerInstance.findMany({
     where: {
       organizationId,
-      OR: [
-        { scopeType: 'user', scopeId: userId },
-        { scopeType: 'organization' },
-        { scopeType: 'system' },
-        { scopeType: 'team', scopeId: { in: resolved.teamIds } },
-        { scopeType: 'channel', scopeId: { in: resolved.channelIds } },
-        { scopeType: 'project', scopeId: { in: resolved.projectIds } },
-      ],
+      ...mcpInstanceReachWhere({ userId, ...resolved }),
     },
     orderBy: [{ createdAt: 'desc' }],
   })
@@ -350,13 +389,11 @@ export const createInstance = async (
   // Admin lock: members cannot install a locked connector (or the same
   // endpoint re-registered under another name) — locked for this organisation
   // by the entry's flag or by the organisation's own row. Owners/admins are
-  // exempt. The role check is DB-authoritative because worker-derived actor
-  // contexts (the personal assistant) may carry no JWT roles.
+  // exempt. Interactive callers supply their admitted role, and the personal
+  // assistant resolves a live member before constructing this actor context.
   const lock = await findApplicableLock(prisma, organizationId, catalogEntry)
   if (lock) {
-    const isAdmin =
-      isAdminActor(actorContext)
-      || (await isAdminUser(prisma, organizationId, actorContext.actor.actorId))
+    const isAdmin = isAdminActor(actorContext)
     if (!isAdmin) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.LOCKED,

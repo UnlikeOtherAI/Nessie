@@ -28,7 +28,7 @@ test('only an API key may become a shared instance credential', async () => {
         return 'secret_should_not_exist'
       },
     }, {
-      access: { role: 'owner' },
+      access: { role: 'owner', channelIds: ['channel-1'] },
       authMethod: 'oauth2',
       authConfig: { method: 'oauth2' },
       instance,
@@ -57,7 +57,7 @@ test('an authorized manager may deliberately share an API key', async () => {
   const result = await storeInstanceSecret(prisma, {
     put: async () => 'secret_shared_key',
   }, {
-    access: { role: 'owner' },
+    access: { role: 'owner', channelIds: ['channel-1'] },
     authMethod: 'api_key',
     authConfig: { method: 'api_key', headerName: 'X-API-Key', valuePrefix: '' },
     instance,
@@ -86,7 +86,7 @@ test('a method label alone cannot promote a shared credential', async () => {
         return 'secret_should_not_exist'
       },
     }, {
-      access: { role: 'owner' },
+      access: { role: 'owner', channelIds: ['channel-1'] },
       authMethod: 'api_key',
       authConfig: { method: 'bearer' },
       instance,

@@ -14,6 +14,17 @@ import { findThreadForUser } from './message-read-state.js'
 
 export class AnnouncementAccessUnavailableError extends Error {}
 
+/** View confirmations: presentation never replaces the stable receipt subject/user key. */
+export type AnnouncementConfirmationPerson = {
+  id: string
+  displayName: string | null
+  seenAt: string | null
+  acknowledgedAt: string | null
+  reminderSent: boolean
+  reminderPending: boolean
+  reminderError: string | null
+}
+
 const loadConfirmation = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -119,6 +130,7 @@ export const getConfirmationStatus = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   messageId: string,
+  deps: { listRecipients?: typeof listAnnouncementRecipients } = {},
 ) => {
   const message = await loadConfirmation(prisma, actorContext, messageId)
   if (!message) return null
@@ -130,7 +142,7 @@ export const getConfirmationStatus = async (
     where: { channelId: message.thread.channel.id, userId: actorContext.actor.actorId },
   }))
   if (!isAuthor && !isAdmin) return { forbidden: true as const }
-  const recipients = await listAnnouncementRecipients(
+  const recipients = await (deps.listRecipients ?? listAnnouncementRecipients)(
     prisma, message.thread.channel, actorContext, message.userId ?? '',
   )
   const receiptRows = await prisma.announcementDelivery.findMany({
@@ -143,14 +155,14 @@ export const getConfirmationStatus = async (
   const receiptByKey = new Map(receiptRows.map((receipt) => [
     receipt.recipientUoaSub ?? receipt.recipientUserId, receipt,
   ]))
-  const people = recipients.flatMap((recipient) => {
+  const people: AnnouncementConfirmationPerson[] = recipients.flatMap((recipient) => {
     const key = 'recipientUoaSub' in recipient
       ? recipient.recipientUoaSub : recipient.recipientUserId
     const receipt = receiptByKey.get(key)
     if (!receipt) return []
     return [{
       id: key,
-      displayName: recipient.displayName ?? 'Member',
+      displayName: recipient.displayName ?? null,
       seenAt: receipt.seenAt?.toISOString() ?? null,
       acknowledgedAt: receipt.acknowledgedAt?.toISOString() ?? null,
       reminderSent: receipt.reminderMessageId !== null,

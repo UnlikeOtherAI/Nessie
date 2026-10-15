@@ -5,6 +5,27 @@ it is read when the work touches alerts rather than loaded into every session.
 `AGENTS.md` → "Web Push & user alerts" carries the one-line summary and points
 here; **this file is the rule.**
 
+## Current invitation display
+
+After recipient, organisation and selected-team admission, an invitation page
+projects its labels from one complete `/org/me` read using the original
+recipient's signed subject, original organisation/team and credential epoch.
+It does not switch to the inviting organisation, reconcile rows, write profiles
+or use cached invitation labels. Genuine unbound local mode keeps its local
+metadata. A bound recipient with missing/replaced proof fails closed (403);
+unavailable, malformed, incomplete, duplicate or conflicting target data fails
+the whole page (503). Both success and failure use `private, no-store`.
+
+`teamName`, `orgName` and `invitedBy` may be null. A complete valid response
+without an invitation retains the admitted row, stable invitation/org/team ids
+and expiry with null labels. Missing stored labels never erase valid action
+references. The bell is the owning surface and invitation row its doorway;
+consumers must render nullable labels without inventing a person or name.
+This read-only projection is separate from the existing invitation lifecycle
+reconciliation described below.
+
+## Durable alerts and lifecycle
+
 Direct @mentions write durable per-recipient `UserAlert` rows in the
 message-create transaction (self skipped, broadcast none, agent-authored
 identical; mute suppresses push, never the row) and surface via

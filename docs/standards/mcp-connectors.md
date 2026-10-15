@@ -255,3 +255,20 @@ selection and waiting-run continuation use the same connector lifecycle and
 explicit tool-grant writers; see [Xero](xero.md). Connection-card changes publish
 `app.connection.updated` after commit on the requesting person's WebSocket
 lane, and its presenter rechecks current access before exposing any action.
+# Selected-team management boundary
+
+Low-level instance, OAuth and credential writes share `resolveMcpUserAccess`
+with the Apps surface. Callers pass the selected team; a missing team grants no
+team, project or channel reach. Organisation administrators manage resources
+inside that team only. Their role never bypasses scope containment. Personal
+connections stay with their owning person; organisation/system connector
+configuration retains its organisation control-plane reach.
+
+`canStartOAuthForInstance` takes the selected team as its fifth argument.
+Interactive callers also pass the admitted role as its sixth argument, through
+`mcpRoleFromRoles`. `resolveMcpUserAccess` accepts that live role before deriving
+scope IDs: assigning it after a stale local admin expanded the IDs is too late.
+Delegated PA connector tools use `resolveLiveActingMember` before this read.
+`storeInstanceSecret` takes the complete resolved access and refuses an
+unreachable instance before writing to the vault. Narrow credential placement
+does not substitute for instance reach.

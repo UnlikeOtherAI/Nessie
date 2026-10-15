@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:identity-readers-delivery": "node --test --test-concurrency=1 --import tsx test/auth-apply.test.ts test/instance-secret.test.ts test/instance-selected-team.test.ts test/app-connect.test.ts test/mcp-credential-boundary.test.ts",
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog.test.ts test/owned-catalog-postgres.test.ts test/library.test.ts test/app-card-state.test.ts test/app-connect.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
@@ -20,6 +21,7 @@
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@nessie/db": "workspace:*",
     "@nessie/mcp-client": "workspace:*",
     "@nessie/team-admin": "workspace:*",
     "@nessie/runtime": "workspace:*",
