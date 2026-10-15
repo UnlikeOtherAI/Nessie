@@ -5,7 +5,7 @@ import { readFocusComposerIntent } from '../../agents/conversations/conversation
 
 /**
  * Puts the caret in the reply composer when the panel was opened to write in
- * it — the thinking bubble's reply control (`focusComposerState`, the same
+ * it — the main chat's "Open thread" row (`focusComposerState`, the same
  * one-shot arrival fact a new conversation uses). Once per arrival, and only
  * after the stack has settled: on a phone the reply thread is a pushed screen
  * whose settle focuses its heading, which would otherwise take the caret back.

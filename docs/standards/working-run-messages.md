@@ -208,32 +208,28 @@ drains into a run of its own, with a budget of its own.
   step* when the viewer's own live run answers the composer's exchange (any
   room for a reply thread, a one-on-one room for the main chat); *after it
   finishes* only in a one-on-one room whose agent is answering another
-  exchange — the main chat's composer then says the agent is answering in a
-  thread and links it; the plain placeholder everywhere else, because a
-  shared room's engagement is the model's call. The same predicate draws the
-  quiet line under the viewer's own newest message until the run's 👀 lands
-  on it, and the thinking bubble's reply control puts the caret in the
-  composer that reaches the run — the thread's under a compact marker, opened
-  through `useReplyThread` with the `focusComposer` arrival, the feed's for a
-  main-chat run. The dialog's composer is the same composer, bare (editor
-  and Send, no toolbar, no files), drawn while the run streams for its stored
-  requester alone, in any room (`useFeedSteering`). The dialog shows every
-  message the run read as the person's row — picture, name, words, and a jump
-  to a chat message — where it was read; the viewer's unread thought steers
-  wait at its foot, and one the run ended before reading keeps its reason
-  (finished, stopped, paused, waiting for an approval) with one "Send to the
-  chat", which posts it with the steer's id as the message's key. The accepted
-  message and the input's `sentToChatAt` / `sentMessageId` receipt commit
-  together, only for a dropped input of the same author in the run's own
-  exchange. Both thinking reads return the receipt; the dialog then says
-  "Sent to the chat", including after a reload. The immutable receipt migration
-  recovers earlier matching sends. The receipt remains even if the message
-  is deleted. A same-key replay also records a missing receipt from a send
-  an older API writer accepted after the backfill, without posting again;
-  replaying another author's key never records it. In a room
-  anyone else can open, the footer says the thought process is theirs to read
-  too. The record stays readable after the run, from what it posted: the
-  reply and any stop, pause or failure notice record the run
+  exchange — then a slim row above the main chat's composer says "Fin is
+  answering in a thread · Open thread" over the plain "Message" placeholder;
+  the plain placeholder everywhere else, because a shared room's engagement
+  is the model's call. The same predicate
+  draws the quiet line under the viewer's own newest message until the run's
+  👀 lands on it; "Open thread" opens the run's thread through
+  `useReplyThread` with the `focusComposer` arrival. The thinking bubble
+  carries Pause and Stop only: the composer on screen is how to write. The
+  dialog's composer is the same composer, bare (editor and Send, no toolbar,
+  no files), named "Message Fin" with one line, "Fin reads this at its next
+  step · kept in its thought process", drawn while the run streams for its
+  stored requester alone, in any room (`useFeedSteering`). The dialog shows
+  every message the run read as the person's row — picture, name, words, and
+  a jump to a chat message — where it was read; the viewer's unread thought
+  steers wait at its foot, and one the run ended before reading says "Fin
+  didn't read this", whatever the drop reason, and offers nothing. The
+  server's chat receipt (`sentToChatAt` / `sentMessageId`, recorded when a
+  dropped input of the same author is posted in the run's own exchange under
+  its id as the message's key) is still returned by both thinking reads; no
+  surface offers that send any more. The record stays readable after the
+  run, from what it posted: the reply and any stop, pause or failure notice
+  record the run
   (`metadata.postedByRunId`, [reply-threads.md](reply-threads.md)) and reopen
   its thought process, the people's rows and any unread steer included.
 
@@ -242,5 +238,5 @@ ring, then run `pnpm exec turbo run test:thought-steering --filter=@nessie/worke
 --concurrency=2`, followed by the same task for `@nessie/api` and `@nessie/admin`.
 The worker's global-poller suites require an exclusive migrated database; keep
 the API and worker runs sequential. The local headless
-`pnpm --filter @nessie/admin test:e2e:thought-steering` journey proves receipt
-reloads and agent-authored context at 1280 and 390 px.
+`pnpm --filter @nessie/admin test:e2e:thought-steering` journey proves the
+unread row after a reload and agent-authored context at 1280 and 390 px.

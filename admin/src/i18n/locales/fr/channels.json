@@ -1252,28 +1252,15 @@
     "seesAfterFinish": "{{agent}} le verra une fois le travail terminé",
     "composer": {
       "afterFinish": "Écrire à {{agent}} — ce message sera lu une fois le travail terminé",
-      "inThread": "{{agent}} répond dans un fil. Répondez-y pour modifier le travail en cours",
-      "openThread": "Répondre dans le fil de {{agent}}",
-      "thought": "Orienter {{agent}} — ce message sera lu à la prochaine étape"
-    },
-    "reply": {
-      "message": "Écrire à {{agent}}",
-      "thread": "Répondre dans le fil de {{agent}}"
+      "inThread": "{{agent}} répond dans un fil",
+      "openThread": "Ouvrir le fil",
+      "thought": "Écrire à {{agent}}"
     },
     "thought": {
-      "audience": "Toute personne pouvant ouvrir le raisonnement de {{agent}} peut lire ceci",
-      "finished": "{{agent}} a terminé avant de lire ceci",
       "jump": "Aller au message",
-      "noFiles": "Le raisonnement n’accepte que du texte. Envoyez les fichiers dans le chat.",
-      "notSteerable": "Le travail de {{agent}} est terminé ; envoyez plutôt ceci dans le chat",
-      "paused": "Le travail de {{agent}} a été mis en pause avant la lecture de ce message",
-      "sendToChat": "Envoyer dans le chat",
-      "sendToChatFailed": "Impossible de l’envoyer dans le chat.",
-      "sendingToChat": "Envoi…",
-      "sentToChat": "Envoyé dans le chat",
       "agentAuthor": "Agent",
-      "stopped": "Le travail de {{agent}} a été arrêté avant la lecture de ce message",
-      "suspended": "{{agent}} attend une approbation et n’a pas lu ceci"
+      "note": "{{agent}} lira ceci à la prochaine étape · conservé dans son raisonnement",
+      "notRead": "{{agent}} n’a pas lu ceci"
     }
   }
 }

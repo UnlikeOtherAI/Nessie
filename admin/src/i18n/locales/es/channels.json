@@ -1252,28 +1252,15 @@
     "seesAfterFinish": "{{agent}} lo verá cuando termine",
     "composer": {
       "afterFinish": "Escribir a {{agent}} — lo verá cuando termine",
-      "inThread": "{{agent}} está respondiendo en un hilo. Responde allí para cambiar lo que está haciendo",
-      "openThread": "Responder en el hilo de {{agent}}",
-      "thought": "Guiar a {{agent}} — leerá esto en su siguiente paso"
-    },
-    "reply": {
-      "message": "Escribir a {{agent}}",
-      "thread": "Responder en el hilo de {{agent}}"
+      "inThread": "{{agent}} está respondiendo en un hilo",
+      "openThread": "Abrir hilo",
+      "thought": "Escribir a {{agent}}"
     },
     "thought": {
-      "audience": "Cualquiera que pueda abrir el proceso de pensamiento de {{agent}} puede leer esto",
-      "finished": "{{agent}} terminó antes de leer esto",
       "jump": "Ir al mensaje",
-      "noFiles": "Un proceso de pensamiento solo admite texto. Envía los archivos en el chat.",
-      "notSteerable": "{{agent}} ya no está trabajando; envía esto al chat",
-      "paused": "{{agent}} se pausó antes de leer esto",
-      "sendToChat": "Enviar al chat",
-      "sendToChatFailed": "No se pudo enviar al chat.",
-      "sendingToChat": "Enviando…",
-      "sentToChat": "Enviado al chat",
       "agentAuthor": "Agente",
-      "stopped": "{{agent}} se detuvo antes de leer esto",
-      "suspended": "{{agent}} está esperando una aprobación y no leyó esto"
+      "note": "{{agent}} leerá esto en su siguiente paso · se guarda en su proceso de pensamiento",
+      "notRead": "{{agent}} no leyó esto"
     }
   }
 }

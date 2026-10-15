@@ -1252,28 +1252,15 @@
     "seesAfterFinish": "{{agent}} will see this after it finishes",
     "composer": {
       "afterFinish": "Message {{agent}} — it will see this after it finishes",
-      "inThread": "{{agent}} is answering in a thread. Reply there to change what it is doing",
-      "openThread": "Reply in {{agent}}’s thread",
-      "thought": "Steer {{agent}} — it reads this at its next step"
-    },
-    "reply": {
-      "message": "Message {{agent}}",
-      "thread": "Reply to {{agent}}’s thread"
+      "inThread": "{{agent}} is answering in a thread",
+      "openThread": "Open thread",
+      "thought": "Message {{agent}}"
     },
     "thought": {
-      "audience": "Everyone who can open {{agent}}’s thought process can read this",
-      "finished": "{{agent}} finished before reading this",
       "jump": "Jump to message",
-      "noFiles": "A thought process takes words only. Send files in the chat.",
-      "notSteerable": "{{agent}} has stopped; send this to the chat instead",
-      "paused": "{{agent}} was paused before reading this",
-      "sendToChat": "Send to the chat",
-      "sendToChatFailed": "Couldn’t send it to the chat.",
-      "sendingToChat": "Sending…",
-      "sentToChat": "Sent to the chat",
       "agentAuthor": "Agent",
-      "stopped": "{{agent}} was stopped before reading this",
-      "suspended": "{{agent}} is waiting for an approval and did not read this"
+      "note": "{{agent}} reads this at its next step · kept in its thought process",
+      "notRead": "{{agent}} didn’t read this"
     }
   }
 }

@@ -1252,28 +1252,15 @@
     "seesAfterFinish": "{{agent}} sieht das, sobald die Arbeit fertig ist",
     "composer": {
       "afterFinish": "Nachricht an {{agent}} — wird gelesen, sobald die Arbeit fertig ist",
-      "inThread": "{{agent}} antwortet in einem Thread. Antworten Sie dort, um die Arbeit zu ändern",
-      "openThread": "Im Thread von {{agent}} antworten",
-      "thought": "{{agent}} lenken — wird beim nächsten Schritt gelesen"
-    },
-    "reply": {
-      "message": "Nachricht an {{agent}}",
-      "thread": "Im Thread von {{agent}} antworten"
+      "inThread": "{{agent}} antwortet in einem Thread",
+      "openThread": "Thread öffnen",
+      "thought": "Nachricht an {{agent}}"
     },
     "thought": {
-      "audience": "Alle, die den Gedankenprozess von {{agent}} öffnen können, können das lesen",
-      "finished": "{{agent}} war fertig, bevor das gelesen wurde",
       "jump": "Zur Nachricht springen",
-      "noFiles": "Ein Gedankenprozess nimmt nur Text an. Senden Sie Dateien im Chat.",
-      "notSteerable": "{{agent}} arbeitet nicht mehr; senden Sie das stattdessen in den Chat",
-      "paused": "{{agent}} wurde pausiert, bevor das gelesen wurde",
-      "sendToChat": "In den Chat senden",
-      "sendToChatFailed": "Senden in den Chat fehlgeschlagen.",
-      "sendingToChat": "Wird gesendet…",
-      "sentToChat": "In den Chat gesendet",
       "agentAuthor": "Agent",
-      "stopped": "{{agent}} wurde gestoppt, bevor das gelesen wurde",
-      "suspended": "{{agent}} wartet auf eine Freigabe und hat das nicht gelesen"
+      "note": "{{agent}} liest das beim nächsten Schritt · bleibt im Gedankenprozess",
+      "notRead": "{{agent}} hat das nicht gelesen"
     }
   }
 }
