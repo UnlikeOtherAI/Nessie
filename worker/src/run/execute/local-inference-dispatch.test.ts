@@ -182,3 +182,10 @@ test('a process that cannot hear its attempt refuses before any read or write', 
   }), /delivery is unavailable/)
   assert.equal(touched, false)
 })
+
+
+test('source-recipient denial is an actionable permission notice without retrying a model', () => {
+  const failure = new LocalInferenceDispatchError('source_not_allowed')
+  assert.equal(failure.notice, 'local_source_permission')
+  assert.equal(failure.retryable, false)
+})

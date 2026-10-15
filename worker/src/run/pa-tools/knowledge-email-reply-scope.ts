@@ -1,5 +1,6 @@
 import { hashJsonValue } from '@deep/agent'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
+  preparePublishedBodyDisclosureRead, type PreparedBodyDisclosureRead,
   type KnowledgePageRecord, type KnowledgePageVersionRecord, type KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { LiveEntitlements } from '@nessie/runtime'
 import { EmailTriggerReplyError } from '@nessie/team-admin'
@@ -42,6 +43,7 @@ export const emailReplyKnowledgePageAllowed = (
 /** Team/shared-mail provenance may travel only through an actually read published document of the reviewed project. */
 export const emailReplyReviewedDocumentSources = async (
   context: BuiltinToolRuntimeContext, currentEntitlements?: LiveEntitlements,
+  preparedReleases: Map<string, PreparedBodyDisclosureRead> = new Map(),
 ): Promise<Set<string>> => {
   const scope = context.runContext?.emailTriggerReply
   if (!scope?.scope.projectId) return new Set()
@@ -61,18 +63,33 @@ export const emailReplyReviewedDocumentSources = async (
     disclosureSources: { select: { sourceChannelId: true, sourceAuthorUserId: true } },
     page: { select: { publishedVersionId: true, spaceId: true } } } })
   const provider = createNativeKnowledgeProvider(context.prisma)
+  const releasedIds = new Set<string>()
   for (const receipt of receipts) {
     const version = versions.find(candidate => candidate.id === receipt.id)
     const space = version
       ? await provider.getSpace(scope.scope.launchOrigin.organizationId, version.page.spaceId) : null
+    let released = false
+    if (receipt.disclosureGrantId && version) {
+      if (!currentEntitlements) preparedReleases.set(receipt.id, await preparePublishedBodyDisclosureRead(
+        context.prisma, { organizationId: scope.scope.launchOrigin.organizationId,
+          versionId: receipt.id, viewer: disclosureViewer },
+      ))
+      const readRelease = preparedReleases.get(receipt.id)
+      const release = readRelease ? await readRelease(context.prisma, Boolean(currentEntitlements)) : null
+      released = release?.id === receipt.disclosureGrantId
+      if (!released) throw new EmailTriggerReplyError()
+      releasedIds.add(receipt.id)
+    }
     if (!version || version.id !== version.page.publishedVersionId
       || receipt.version !== String(version.versionNumber)
       || receipt.hash !== (version.sourceContentHash ?? hashJsonValue(version.body))
       || !space || !emailReplyKnowledgeSpaceAllowed(context, space) || !canReadSpace(space, viewer)
-      || !canReadKnowledgePageVersion(version, disclosureViewer)
-      || !emailReplyKnowledgeVersionAllowed(context, version, reviewedInstructionAgentIds)) {
+      || !released && (!canReadKnowledgePageVersion(version, disclosureViewer)
+        || !emailReplyKnowledgeVersionAllowed(context, version, reviewedInstructionAgentIds))) {
       throw new EmailTriggerReplyError()
     }
   }
-  return new Set(versions.flatMap(version => version.basisScopes.map(basis => `${basis.scopeType}:${basis.scopeId}`)))
+  return new Set(versions.flatMap(version => releasedIds.has(version.id)
+    ? [`project:${scope.scope.projectId}`]
+    : version.basisScopes.map(basis => `${basis.scopeType}:${basis.scopeId}`)))
 }

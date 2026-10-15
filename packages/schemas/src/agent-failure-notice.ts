@@ -35,6 +35,7 @@ export const AgentFailureNoticeKeySchema = z.enum([
   'root_allowance_exhausted',
   'root_input_allowance',
   'local_inference',
+  'local_source_permission',
   'local_configuration',
   'local_endpoint_unavailable',
   'local_endpoint_protocol',

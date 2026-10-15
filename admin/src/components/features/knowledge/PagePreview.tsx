@@ -34,6 +34,7 @@ type PagePreviewProps = {
   onOpenBreadcrumb: (pageId: string) => void
   onPublish: () => void
   page: KnowledgePageRecord
+  projectBodySharingAvailable?: boolean
   publishPending?: boolean
   spaceName: string
 }
@@ -51,6 +52,7 @@ export const PagePreview = ({
   onOpenBreadcrumb,
   onPublish,
   page,
+  projectBodySharingAvailable,
   publishPending,
   spaceName,
 }: PagePreviewProps) => {
@@ -168,6 +170,7 @@ export const PagePreview = ({
           onPublish={onPublish}
           onRequestChanges={focusComments}
           page={page}
+          projectBodySharingAvailable={projectBodySharingAvailable}
           publishPending={publishPending}
         />
         {page.labels.length ? (

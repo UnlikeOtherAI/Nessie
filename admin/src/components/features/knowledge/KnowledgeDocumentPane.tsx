@@ -1,3 +1,4 @@
+import { isProjectPublishedBodySharingHome } from '@nessie/schemas'
 import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUploadFileVersion } from '../../../facades/knowledge/file-hooks'
@@ -55,6 +56,7 @@ export const KnowledgeDocumentPane = ({
     openPagePath,
     publishPage,
     publishPending,
+    selectedSpace,
   } = useKnowledge()
   const [versionDialogOpen, setVersionDialogOpen] = useState(false)
   const [versionProgress, setVersionProgress] = useState<UploadProgress | null>(null)
@@ -114,6 +116,7 @@ export const KnowledgeDocumentPane = ({
           }}
           onPublish={() => { if (reviewedVersion) publishPage(page.id, reviewedVersion.id) }}
           page={fullPage ?? page}
+          projectBodySharingAvailable={isProjectPublishedBodySharingHome(fullPage ?? page, selectedSpace)}
           publishPending={publishPending || bodyQuery.isLoading || bodyQuery.isError
             || typeof reviewedVersion?.body !== 'string'}
           spaceName={spaceName}
