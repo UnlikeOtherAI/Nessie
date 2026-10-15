@@ -19,7 +19,7 @@ No new audit or rejected UOA execution is part of this stage.
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
 | N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks on exact080231233/tree d1feb94d4. MainCI38814901650 and automaticDeploy38816071922 succeeded; actual admin/app/web publication jobs116701040591/116701040620/116701040885 passed, and Hetzner116702423504 Deploy prebuilt images succeeded22:24:58Z on exact7b02. Parent fetched exact main and verified deployed ancestry | None; retain initial skipped Deploy38814901637 and accepted local/CI evidence without polling or rerunning |
-| N-38 dashboard request typing | Reviewed and frozen1736bad7a/tree d5960d3a9 on the parent delivery branch from main7b02; normal API typecheck allocated to existing Boundary after fresh capacity; deliveryCI38818032376 running, Desktop38818032387 passed; no submitted PR or accepted runtime proof yet | Actual local typecheck result and all-child release, then current-head CI/merge/actual promotion |
+| N-38 dashboard request typing | Reviewed and frozen1736bad7a/tree d5960d3a9 from main7b02; local typecheck stopped in team-admin because its generated Prisma client predates the checked-in CommsMessage.ccAddresses field; API compiler never reached. Failure evidence and all-child release accepted; deliveryCI38818032376 running, Desktop38818032387 passed; no PR yet | Restore the normal generated prerequisite under a fresh sole-owner allocation, then the same focused API typecheck, current-head CI/merge/actual promotion |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -118,6 +118,28 @@ pending. No install, separate
 build, generation, test, server, database, browser or provider work is allocated.
 DeliveryCI38818032376 is running on1736 and Desktop38818032387 passed; these
 statuses do not establish the pending local compiler result or a merged PR.
+
+The allocation ended with exit2 at22:40:06Z after30/32 successful tasks,
+seven cached,3m22.221s. Team-admin compiler cache miss0930fb5c9423faa2
+reported missing generated CommsMessage.ccAddresses at its unchanged mailbox
+consumer; the API compiler was never reached. The checked-in schema contains
+the field but the worktree's generated schema does not. Parent verified the
+raw log/result/release sizes and hashes and reviewed owner evidence-only
+cedc7e0b190c7510b25a7d7548963cd25c3399f0; all four product blobs are unchanged.
+All16 observed process identities were gone at22:40:53Z, with recursive
+follow-up at22:41:07Z and the original SSH tunnels intact. The first failure
+and generated prerequisite evidence must remain preserved.
+
+The next required step is the documented serialized `pnpm prisma:generate`
+prerequisite, then the same normal filtered API typecheck on frozen1736.
+This corrects generated files from the already-reviewed schema; it changes no
+schema, migration, source, database or test boundary. Before authorizing it,
+parent must record this review, retain the clean pushed source freeze, verify
+fresh combined capacity and allocate only the existing Boundary owner.
+Preserve the old generated client before regeneration and do not bypass Turbo
+prerequisites, clear caches or repeat passing suites. A new raw compiler result
+and explicit all-child release remain required; CI's passing Type Check alone
+does not satisfy the pending local acceptance.
 
 ### Delivered next-stage component: N-29 live entitlement cache reset
 
