@@ -63,7 +63,7 @@
       "ariaLabel": "Agentengruppen",
       "built-in": {
         "label": "Integriert",
-        "description": "Von Nessie bereitgestellt. Diese Agenten sind in jedem Team gleich und ändern sich nur mit einem Nessie-Update. Hier kann sie niemand bearbeiten; öffne einen Agenten, um mehr über ihn zu erfahren und mit ihm zu sprechen.",
+        "description": "Von Nessie bereitgestellte Agenten, die in jedem Team verfügbar sind.",
         "empty": "In diesem Team sind keine integrierten Agenten verfügbar."
       },
       "mine": {
