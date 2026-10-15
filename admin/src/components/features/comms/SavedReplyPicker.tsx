@@ -174,12 +174,12 @@ export const SavedReplyPicker = ({
           </QueryState>
           {query === undefined ? (
             <div className="comms-reply-picker-foot">
-              <span className="comms-reply-tip">{t('picker.slashTip')}</span>
               {onSaveDraft ? (
-                <button className="comms-text-button shrink-0" onClick={onSaveDraft} type="button">
+                <button className="comms-text-button" onClick={onSaveDraft} type="button">
                   {t('picker.saveDraft')}
                 </button>
               ) : null}
+              <span>{t('picker.slashTip')}</span>
             </div>
           ) : null}
         </> : <p className="p-3 text-sm text-[color:var(--tx2)]">
