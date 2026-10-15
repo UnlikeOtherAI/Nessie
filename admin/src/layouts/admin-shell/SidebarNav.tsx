@@ -98,7 +98,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
       ? { status: 'loading', label: common('loading') } : undefined;
   };
   const { pathname } = useLocation();
-  const { token } = useAuthSession();
+  const { me, token } = useAuthSession();
   const navigationStyle = useNavigationStyle();
   const getPresence = usePresenceLookup();
   const {
@@ -149,6 +149,7 @@ export const SidebarNav = (props: SidebarNavProps) => {
 
   const model = buildChannelsMenuModel({
     ...shown,
+    canonicalPeople: me?.auth?.providerType === 'uoa',
     projectReadState: readState([projectRead, teamRead, channelRead]),
     channelReadState: readState([channelRead]),
     collapsedProjectIds,

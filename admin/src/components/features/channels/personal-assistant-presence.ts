@@ -5,14 +5,14 @@ export const personalAssistantPresenceKey = (
   principalUserId: string,
 ): string => `${agentId}:${principalUserId}`
 
-/** Only the viewer's own system projection receives app-controlled copy. */
+/** Own PA keeps product copy; an unnamed peer PA receives the same generic label. */
 export const personalAssistantDisplayName = (
   presence: PersonalAssistantPresenceParticipant,
   viewerUserId: string | null | undefined,
   translatedOwnName: string,
 ): string => presence.principalUserId === viewerUserId
   ? translatedOwnName
-  : presence.displayName
+  : presence.displayName ?? translatedOwnName
 
 export const indexPersonalAssistantPresences = (
   presences: PersonalAssistantPresenceParticipant[],
