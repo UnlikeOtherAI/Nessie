@@ -4,15 +4,14 @@ import {
   ChannelDecisionPolicySchema,
   isAdminRole,
   type AuthorizedActionContext,
-  parseAgentId,
   parseChannelId,
   parseOrganizationId,
   parseProjectId,
   parseTeamId,
   parseThreadId,
-  parseUserId,
 } from '@nessie/schemas'
-import type { ChannelRecord, PersonalAssistantPresenceParticipant } from '../contracts/team.js'
+import type { ChannelRecord } from '../contracts/team.js'
+import { projectChannelParticipantDisplays } from './channel-participant-display.js'
 import {
   canModifyChannel,
   ChannelAnnouncementPolicyError,
@@ -102,26 +101,6 @@ export const listChannelsForUser = async (
         where: { userId },
         select: { role: true, muted: true, startWithLatestConversation: true },
         take: 1,
-      },
-      // A PA presence is a binding-level participant, not an agent the caller
-      // can inspect. Keep the read to its explicit display projection inputs.
-      agentBindings: {
-        where: {
-          principalUserId: { not: null },
-          agent: { agentKind: 'personal_assistant' },
-        },
-        // Participants are rendered in this order, so it has to be the same
-        // order every read. Unordered, Postgres is free to return the rows
-        // however it likes and the channel's PA list reshuffles between
-        // requests; the id breaks the ties two presences created in the same
-        // millisecond would otherwise leave open.
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        select: {
-          agentId: true,
-          id: true,
-          principalUserId: true,
-          agent: { select: { avatarAttachmentId: true } },
-        },
       },
       project: {
         select: { channelRoot: true, id: true, name: true },
@@ -242,43 +221,7 @@ export const listChannelsForUser = async (
       localTeamRole: viewerTeamRoleByTeamId.get(channel.teamId),
     })
 
-  const principalUserIds = [...new Set(
-    channels.flatMap((channel) =>
-      (channel.agentBindings ?? []).flatMap((binding) =>
-        binding.principalUserId ? [binding.principalUserId] : [])),
-  )]
-  const principalNames = new Map<string, string>()
-  if (principalUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: principalUserIds } },
-      select: { displayName: true, id: true },
-    })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
-    }
-  }
-
-  return channels.map((channel) => {
-    const personalAssistantPresences: PersonalAssistantPresenceParticipant[] =
-      (channel.agentBindings ?? []).flatMap((binding) => {
-        const principalUserId = binding.principalUserId
-        if (!principalUserId) return []
-        const ownerName = principalNames.get(principalUserId)
-        // The FK to channel_members makes this unreachable in production, but
-        // fail closed rather than producing a malformed identity projection.
-        if (!ownerName) return []
-        const mentionName = `${ownerName} – PA`
-        return [{
-          agentId: parseAgentId(binding.agentId),
-          avatarAttachmentId: binding.agent.avatarAttachmentId ?? undefined,
-          displayName: principalUserId === userId ? 'Personal Assistant' : mentionName,
-          id: binding.id,
-          isPersonalAssistant: true as const,
-          mentionName,
-          principalUserId: parseUserId(principalUserId),
-        }]
-      })
-
+  const records: ChannelRecord[] = channels.map((channel) => {
     return {
     id: parseChannelId(channel.id),
     label: channel.label,
@@ -325,11 +268,13 @@ export const listChannelsForUser = async (
       channel.type === 'standard'
       && !channel.systemChannelType
       && viewerIsOrgAdmin,
-    personalAssistantPresences,
+    personalAssistantPresences: [],
     createdAt: channel.createdAt.toISOString(),
     updatedAt: channel.updatedAt.toISOString(),
     }
   })
+  return projectChannelParticipantDisplays(prisma, records, { organizationId, userId,
+    uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity })
 }
 
 export const joinPublicChannel = async (
