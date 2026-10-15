@@ -19,7 +19,7 @@ No new audit or rejected UOA execution is part of this stage.
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
 | N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks on exact080231233/tree d1feb94d4. MainCI38814901650 and automaticDeploy38816071922 succeeded; actual admin/app/web publication jobs116701040591/116701040620/116701040885 passed, and Hetzner116702423504 Deploy prebuilt images succeeded22:24:58Z on exact7b02. Parent fetched exact main and verified deployed ancestry | None; retain initial skipped Deploy38814901637 and accepted local/CI evidence without polling or rerunning |
-| N-38 dashboard request typing | Reviewed and frozen1736bad7a/tree d5960d3a9 on the parent delivery branch from main7b02; exact four-file type-only delta plus focused guide; no submitted PR or runtime proof yet | Fresh combined capacity and sole-owner allocation for the normal API production-source typecheck, then current-head CI/merge/actual promotion |
+| N-38 dashboard request typing | Reviewed and frozen1736bad7a/tree d5960d3a9 on the parent delivery branch from main7b02; normal API typecheck allocated to existing Boundary after fresh capacity; deliveryCI38818032376 running, Desktop38818032387 passed; no submitted PR or accepted runtime proof yet | Actual local typecheck result and all-child release, then current-head CI/merge/actual promotion |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -103,6 +103,21 @@ remains unrun. Any compiler allocation still requires the prior explicit
 releases, fresh combined Maxis/Fedora capacity and sole-Nessie-owner rules.
 No unchanged N-39 tests, browser suites, database or provider work is needed.
 This establishes the extraction's source scope, not N-38 acceptance or closure.
+
+After canonical integration2b60af3ba and the pushed delivery freeze, parent
+allocated only the normal API typecheck to the existing Boundary owner on
+Windows Maxis. Fresh combined capacity at22:35:20-21Z showed26.07GiB free and
+3% CPU on Maxis; Fedora had9372MiB available,5787MiB swap free, zero memory/IO
+pressure and83% sampled idle despite elevated CPU contention. No VM work was
+allocated. Prior explicit releases remain accepted; the UOA reservation stays
+unreassigned. The owner START ACKed exact clean/pushed1736 at22:36:29Z with
+zero previous owned Node/Turbo/pnpm/shell roots, a PID/parent/creation baseline
+and both original SSH identities/listeners preserved. The normal chain uses
+max5120/concurrency1 and UTC; raw results and explicit recursive release remain
+pending. No install, separate
+build, generation, test, server, database, browser or provider work is allocated.
+DeliveryCI38818032376 is running on1736 and Desktop38818032387 passed; these
+statuses do not establish the pending local compiler result or a merged PR.
 
 ### Delivered next-stage component: N-29 live entitlement cache reset
 
