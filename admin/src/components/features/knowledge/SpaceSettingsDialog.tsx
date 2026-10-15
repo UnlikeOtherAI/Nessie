@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useUsers } from '../../../facades/users/hooks'
 import { useTeamMembers } from '../../../facades/users/team-members'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { toFormErrors } from '../../../facades/forms/form-errors'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
-import { FormActions, FormError } from '../../shared/FormActions'
+import { FormActions } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { Input, Textarea } from '../../shared/FormControls'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Switch } from '../../primitives/Switch'
 import type { KnowledgeSpaceRecord } from '../../../facades/knowledge/hooks'
@@ -18,32 +20,41 @@ import {
   type KnowledgeMemberOption,
 } from './MemberChecklist'
 
+type SpaceChange = {
+  description?: string | null
+  memberAgentIds?: string[]
+  memberUserIds?: string[]
+  name?: string
+  visibility?: KnowledgeSpaceRecord['visibility']
+  writeRestricted?: boolean
+}
+
 type SpaceSettingsDialogProps = {
   canManageAccess: boolean
   onClose: () => void
-  onSave: (input: {
-    description: string | null
-    memberAgentIds?: string[]
-    memberUserIds?: string[]
-    name: string
-    visibility?: KnowledgeSpaceRecord['visibility']
-    writeRestricted?: boolean
-  }) => Promise<void>
+  /** Writes the fields that changed; rejects with the server's refusal. */
+  onSave: (input: SpaceChange) => Promise<void>
   open: boolean
-  pending?: boolean
   projectRootName?: string
   space: KnowledgeSpaceRecord
 }
 
-// The API supplies the access-administration entitlement independently of the
-// ordinary content-write verdict. A writer may still edit the descriptive
-// fields without gaining control of restriction or membership.
+/**
+ * A document space's settings, each saved as it changes (docs/standards/design-system.md
+ * → "Settings save as they change"): the name when it is left or Enter is
+ * pressed, the description when typing rests, who it is for, restricted
+ * editing and its people and agents when they are picked. A refused choice
+ * goes back to what the space holds; Close is the only button.
+ *
+ * The API supplies the access-administration entitlement independently of the
+ * ordinary content-write verdict. A writer may still edit the descriptive
+ * fields without gaining control of restriction or membership.
+ */
 export const SpaceSettingsDialog = ({
   canManageAccess,
   onClose,
   onSave,
   open,
-  pending,
   projectRootName,
   space,
 }: SpaceSettingsDialogProps) => {
@@ -62,10 +73,8 @@ export const SpaceSettingsDialog = ({
         : [])
     : (usersQuery.data ?? []).map((user) => ({ id: user.id, label: user.displayName }))
 
-  // Depend on the actual form values, not the query wrapper's object identity.
-  // Agent/user directory updates can re-render this dialog; resetting from a
-  // freshly allocated but unchanged `space` object made the first checkbox
-  // click visibly flash and then disappear.
+  // Built from the actual values, not the query wrapper's object identity:
+  // what a refused choice goes back to, and what opening the dialog shows.
   const memberAgentKey = space.memberAgentIds.join('\u0000')
   const memberUserKey = space.memberUserIds.join('\u0000')
   const initialForm = useMemo(() => ({
@@ -90,52 +99,65 @@ export const SpaceSettingsDialog = ({
   const [memberUserIds, setMemberUserIds] = useState<string[]>(space.memberUserIds)
   const [writeRestricted, setWriteRestricted] = useState(space.writeRestricted)
   const [visibility, setVisibility] = useState<KnowledgeSpaceRecord['visibility']>(space.visibility)
-  const [formError, setFormError] = useState<string | undefined>()
+  const [formError, setFormError] = useState<string | null>(null)
+  const stored = useRef(initialForm)
+  stored.current = initialForm
+  const autosave = useAutosave<SpaceChange>((change) => onSave(change), (change, error) => {
+    setFormError(toFormErrors(error).formError ?? t('saveSpaceError'))
+    const held = stored.current
+    if (change.visibility) setVisibility(held.visibility)
+    if (change.writeRestricted !== undefined) setWriteRestricted(held.writeRestricted)
+    if (change.memberUserIds) setMemberUserIds(held.memberUserIds)
+    if (change.memberAgentIds) setMemberAgentIds(held.memberAgentIds)
+  })
 
+  // Opening (or another space) starts from what the space holds. Not every
+  // refetch: each change here refetches the space, and resetting then would
+  // take back what was typed since — and a directory update once made the
+  // first checkbox click flash and disappear.
   useEffect(() => {
-    if (open) {
-      setName(initialForm.name)
-      setDescription(initialForm.description)
-      setMemberAgentIds(initialForm.memberAgentIds)
-      setMemberUserIds(initialForm.memberUserIds)
-      setWriteRestricted(initialForm.writeRestricted)
-      setVisibility(initialForm.visibility)
-      setFormError(undefined)
-    }
-  }, [initialForm, open])
+    if (!open) return
+    const opened = stored.current
+    setName(opened.name)
+    setDescription(opened.description)
+    setMemberAgentIds(opened.memberAgentIds)
+    setMemberUserIds(opened.memberUserIds)
+    setWriteRestricted(opened.writeRestricted)
+    setVisibility(opened.visibility)
+    setFormError(null)
+  }, [open, space.id])
 
   if (!open) return null
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const trimmedName = projectRootName ? space.name : name.trim()
-    if (!trimmedName) return
-    try {
-      const effectiveMemberUserIds = writeRestricted && me?.user.id
-        ? Array.from(new Set([...memberUserIds, me.user.id]))
-        : memberUserIds
-      await onSave({
-        name: trimmedName,
-        description: description.trim() ? description.trim() : null,
-        ...(canManageAccess
-          ? { memberAgentIds, memberUserIds: effectiveMemberUserIds, visibility, writeRestricted }
-          : {}),
-      })
-    } catch (error) {
-      setFormError(toFormErrors(error).formError ?? t('saveSpaceError'))
-    }
+  const commitName = () => {
+    const trimmed = name.trim()
+    // A project's folder follows the project's name; an empty name is held.
+    if (!projectRootName && trimmed && trimmed !== space.name) autosave.save({ name: trimmed })
   }
+  const choose = (change: SpaceChange) => {
+    setFormError(null)
+    autosave.save(change)
+  }
+  // Restricted editing always keeps the person restricting it among the editors.
+  const withMe = (ids: string[], restricted = writeRestricted) => (restricted && me?.user.id
+    ? Array.from(new Set([...ids, me.user.id])) : ids)
 
   return (
     <Dialog onClose={onClose} open={open} title={projectRootName ? t('projectFolderSettings', { name: projectRootName }) : t('spaceSettings')}>
-      <form className="grid gap-4" onSubmit={handleSubmit}>
-        <FormField label={projectRootName ? t('projectFolder') : t('name')} required={!projectRootName}>
+      <div className="grid gap-4">
+        <FormField
+          error={!projectRootName && !name.trim() ? t('spaceNameRequired') : undefined}
+          label={projectRootName ? t('projectFolder') : t('name')}
+          required={!projectRootName}
+        >
           <Input
             autoComplete="off"
+            onBlur={commitName}
             onChange={(event) => {
               setName(event.target.value)
-              setFormError(undefined)
+              setFormError(null)
             }}
+            onKeyDown={(event) => { if (event.key === 'Enter') commitName() }}
             readOnly={Boolean(projectRootName)}
             value={projectRootName ?? name}
           />
@@ -148,7 +170,11 @@ export const SpaceSettingsDialog = ({
 
         <FormField label={t('description')}>
           <Textarea
-            onChange={(event) => setDescription(event.target.value)}
+            onBlur={autosave.flush}
+            onChange={(event) => {
+              setDescription(event.target.value)
+              autosave.saveAfterRest({ description: event.target.value.trim() || null })
+            }}
             placeholder={t('optionalDescription')}
             rows={3}
             value={description}
@@ -163,7 +189,10 @@ export const SpaceSettingsDialog = ({
                 folder created private stayed private with no way back. */}
             <ChoiceGroup
               label={t('visibility')}
-              onChange={setVisibility}
+              onChange={(next) => {
+                setVisibility(next)
+                choose({ visibility: next })
+              }}
               options={(['private', 'channel', 'team', 'project', 'organization'] as const).map((value) => ({
                 value,
                 label: t(`visibility.${value}`),
@@ -184,9 +213,9 @@ export const SpaceSettingsDialog = ({
                 label={t('restrictEditing')}
                 onChange={(checked) => {
                   setWriteRestricted(checked)
-                  if (checked && me?.user.id) {
-                    setMemberUserIds((current) => Array.from(new Set([...current, me.user.id])))
-                  }
+                  const members = withMe(memberUserIds, checked)
+                  setMemberUserIds(members)
+                  choose({ memberUserIds: members, writeRestricted: checked })
                 }}
               />
             </div>
@@ -195,7 +224,11 @@ export const SpaceSettingsDialog = ({
               <MemberChecklist
                 emptyLabel={t('noPeopleAvailable')}
                 members={userOptions}
-                onChange={setMemberUserIds}
+                onChange={(ids) => {
+                  const members = withMe(ids)
+                  setMemberUserIds(members)
+                  choose({ memberUserIds: members })
+                }}
                 selectedIds={memberUserIds}
               />
             </div>
@@ -208,28 +241,23 @@ export const SpaceSettingsDialog = ({
                   id: agent.id,
                   label: agent.name,
                 }))}
-                onChange={setMemberAgentIds}
+                onChange={(ids) => {
+                  setMemberAgentIds(ids)
+                  choose({ memberAgentIds: ids })
+                }}
                 selectedIds={memberAgentIds}
               />
             </div>
           </div>
         ) : null}
 
-        <FormError>{formError}</FormError>
-
         <FormActions>
+          <SaveStatus error={formError} onRetry={autosave.retry} state={autosave.state} />
           <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            {t('cancel')}
-          </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={!name.trim() || pending}
-            type="submit"
-          >
-            {t('save')}
+            {t('close')}
           </button>
         </FormActions>
-      </form>
+      </div>
     </Dialog>
   )
 }
