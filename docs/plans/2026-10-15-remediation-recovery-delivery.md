@@ -158,6 +158,15 @@ All injected faults and existing completion/replay assertions remain; an added
 assertion checks the continuation's original authority. Production authority
 checks and historical recovery behavior are unchanged.
 
+Teardown is registered before the first database write. Organisation, user,
+child-run and message IDs are preallocated for diagnostics; the canonical start
+adds its generated workflow-run ID when available. Setup or assertion failure
+prints those known IDs and retains fixture rows. Only a flag set after every
+assertion allows transactional scoped deletion. Realtime, pool and Prisma
+closure always start and settle in `finally`, including partial setup and
+cleanup failure. The running/consumed state setup belongs only to this freshly
+started fixture; it does not repair any retained product item.
+
 The full bounded worker gate now includes this affected consumer so future
 workflow admission changes cannot omit it. The minimal proposed verification,
 pending parent resource allocation, is only:
