@@ -276,12 +276,6 @@ reads are still organisation-wide — treat that as the defect being fixed, neve
 as licence. The fragments every predicate composes are in
 [`packages/db/src/team-scope.ts`](../../packages/db/src/team-scope.ts).
 
-Clients contact and CRM suggestion WebSocket events recheck the socket's selected
-team at delivery. In a local organisation, an active member must still belong
-to that team unless they are an organisation owner or admin; a UOA-bound
-organisation uses the current UOA team list. A stale open socket never turns
-an organisation membership alone into access to another team's updates.
-
 ### How it is not enforced
 
 The first attempt at this (PR 1062, never merged) grew to 250,000 lines and

@@ -27,6 +27,11 @@ prior assignment. A retry with the same request ID returns its result; a stale
 revision, changed target or changed CRM authority refuses the write. A
 team-scoped, content-free WebSocket hint refreshes open contact and CRM views;
 an in-progress choice is retained for explicit review against the new state.
+Delivery rechecks the socket's selected team. In a local organisation, an
+active member must still belong to that team unless they are an organisation
+owner or admin; a UOA-bound organisation uses its current UOA team list.
+A stale open socket cannot turn organisation membership alone into access to
+another team's contact or CRM suggestion updates.
 
 Run `DATABASE_URL=… pnpm exec turbo run test:clients-identity --filter=@nessie/api
 --filter=@nessie/team-admin` against a dedicated migrated database for server
