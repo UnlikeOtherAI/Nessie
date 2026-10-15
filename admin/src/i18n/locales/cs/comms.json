@@ -225,7 +225,6 @@
   "crmSuggestions": {
     "card": "Návrh záznamu zákazníka pro {{name}}",
     "fromCc": "V kopii tohoto e-mailu",
-    "fromMessage": "Nalezeno v této zprávě",
     "ccPerson": "Přidat osobu pro {{email}}",
     "kind": {
       "person": "Nová osoba: {{name}}",

@@ -99,10 +99,10 @@ export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
       className="w-full rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] px-4 py-3 text-left shadow-sm"
       data-crm-suggestion={suggestion.id}
     >
-      <p className="text-xs text-[color:var(--tx3)]">
-        {t(suggestion.sourceKind === 'cc' ? 'crmSuggestions.fromCc' : 'crmSuggestions.fromMessage')}
-      </p>
-      <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
+      {suggestion.sourceKind === 'cc' ? (
+        <p className="mb-1 text-xs text-[color:var(--tx3)]">{t('crmSuggestions.fromCc')}</p>
+      ) : null}
+      <p className="text-sm font-semibold text-[color:var(--tx)]">
         {suggestion.sourceKind === 'cc' && suggestion.actionReason === 'needs_name'
           ? t('crmSuggestions.ccPerson', { email: suggestion.sourceText })
           : t(`crmSuggestions.kind.${suggestion.kind}`, { name: suggestion.displayName })}
