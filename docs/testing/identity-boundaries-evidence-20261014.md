@@ -259,3 +259,48 @@ jobs. No server was started. The successful fixture cleaned up normally; no
 failed data was reset or deleted and failure retention was not exercised. The
 exclusive database and intentional SSH helper remain. N03 writer/background,
 moderation-purpose authority and stored-copy migration dependencies remain open.
+
+## Announcement confirmation display verification — 2026-10-15
+
+Frozen source `68dd914c3bf35fddb74d392db8c6477b5cd35838`, tree
+`6ffa35e2238518b5ffb8a34da0126ce09915f1ae`, exactly matches reviewed parent
+`9698b4feff6538b5455ae368ba296233a4425657`. The allocated serial Maxis Windows
+run used normal Turbo prerequisites, concurrency one, maximum 5 GiB Node heaps,
+exported `DATABASE_URL`, `TZ=UTC` and the hosted CI test encryption ring.
+The existing exclusive 606-migration identity database and SSH port 55456 were
+preserved, but these scoped fixtures use fakes: **no PostgreSQL or live UOA
+coverage is claimed**.
+
+| Check | Result | Turbo tasks | Cached | Time |
+| --- | --- | --- | --- | --- |
+| `test:announcement-confirmation-display --filter=@nessie/api --concurrency=1` | 3/3 tests, zero skips/failures/cancellations | 36/36 | 35 | 5.168s |
+| `typecheck --filter=@nessie/api --concurrency=1` | Pass; API compiler executed | 36/36 | 35 | 45.726s |
+
+The accepted roster parsers leave an absent/null name absent without inventing
+`Member`. The bound status producer, with an injected accepted live audience,
+retains nonmaterialized UOA subject keys and canonical nullable/renamed display
+while preserving the current eligible-roster/frozen-receipt intersection and
+reminder facts. The genuine local status test calls the actual local recipient
+producer over a scoped Prisma fake and retains locally owned names. Total test
+runtime was 3,512.5757 ms. These cases do not validate network authentication,
+database durability or the broader announcement/confirmation lifecycle.
+
+API typecheck covers production `src` only, not static typing of test files.
+No earlier Clients gate, broad announcement suite, UI/native suite or UOA action
+was repeated. The bound audience producer, eligibility, optional alert references
+and receipt/reminder actions were not modified; the response alone now preserves
+null instead of an English fallback. The existing **View confirmations** consumer
+needs its separate nullable rendering verification under the Admin owner.
+
+Durable raw logs under `C:/Users/ondre/.codex/audit-evidence/identity-20261014/`:
+
+- `announcement-display-68dd914c3.log`, SHA256
+  `D40BEDD2BAA0321598CF005E2DFA334F16A7558452294E134384A40159967787`.
+- `announcement-display-typecheck-68dd914c3.log`, SHA256
+  `4BD8841A5F913F1A71A8E5707C7C3E1526751FFFADE628396C16B3FB5DCFA26A`.
+
+Both sessions exited zero. The inventory was empty for this worktree's owned
+compiler/test command lines and observed wrapper ancestry before explicit
+ALL-CHILD slot release; no server was started. No database fixture was created,
+deleted or reset. Broader N03 writers/background consumers, moderation authority
+and stored-copy migration remain open.

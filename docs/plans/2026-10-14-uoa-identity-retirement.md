@@ -413,3 +413,15 @@ Run only `pnpm exec turbo run test:announcement-confirmation-display
 `DATABASE_URL`, `TZ=UTC` and CI test ring. The gate and production-source
 typecheck are authored but **unexecuted**, with no compiler/test/server
 allocation. Parent review/integration and consumer verification remain pending.
+
+Subsequent parent review accepted the nullable-only prerequisite, followed by an
+allocated run on frozen `68dd914c3` (exact reviewed parent `9698b4fef` tree).
+The three parser/producer cases passed with zero skips; Turbo reported 36/36
+successful tasks, 35 cached, 5.168s. Serial API production-source typecheck passed
+36/36 tasks, 35 cached, 45.726s. Tests use scoped fakes: no PostgreSQL or live UOA
+proof is claimed, and API typecheck excludes test files. Exact scope, raw log
+hashes and release evidence are in
+[the ledger](../testing/identity-boundaries-evidence-20261014.md#announcement-confirmation-display-verification--2026-10-15).
+The compiler slot was explicitly released with no owned descendants. Consumer
+rendered verification remains separately owned; no broader announcement suite,
+prior Clients gate, server or UOA action was started.
