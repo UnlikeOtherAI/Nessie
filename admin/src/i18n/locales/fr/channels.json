@@ -1220,7 +1220,8 @@
     "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes.",
     "skill_unavailable": "Une compétence requise est indisponible ou a été retirée. Corrigez la sélection dans Compétences de cet agent, puis réessayez.",
     "skill_context_limit": "Les compétences toujours chargées dépassent la limite de contexte de cette tâche. Sélectionnez-en moins dans Compétences de cet agent, puis réessayez.",
-    "skill_parent_policy": "Cet agent délégué exige une compétence que son exécution parente ne permet pas. Vérifiez les compétences des deux agents avant de réessayer."
+    "skill_parent_policy": "Cet agent délégué exige une compétence que son exécution parente ne permet pas. Vérifiez les compétences des deux agents avant de réessayer.",
+    "local_source_permission": "Cette demande contient des sources que votre ordinateur n’est pas autorisé à recevoir. Vérifiez les autorisations des sources ou utilisez un ordinateur autorisé. Aucune demande n’a été envoyée au modèle local."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",

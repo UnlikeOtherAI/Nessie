@@ -281,3 +281,5 @@ export * from './catalog-content-review.js'
 export * from './agent-skills.js'
 export * from './app-curation.js'
 export * from './crm-option-style.js'
+
+export * from './knowledge-body-disclosure.js'

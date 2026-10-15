@@ -1,3 +1,4 @@
+import { releasedSearchVersions, releasedProjectBodyProjection } from './project-body-projection.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   fuseHybridCandidates,
@@ -86,14 +87,15 @@ const sharedChunkWhere = (input: HybridSearchPagesInput): Prisma.Sql => {
 
 // A viewer holding all sources searches the latest version. Others search only
 // an authorized published version, without admitting the private draft chunks.
-const selectedVersionJoin = (input: HybridSearchPagesInput): Prisma.Sql => Prisma.sql`
-  ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly)}
+type ReleasedSearchInput = HybridSearchPagesInput & { releasedVersionIds?: string[] }
+const selectedVersionJoin = (input: ReleasedSearchInput): Prisma.Sql => Prisma.sql`
+  ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly, input.releasedVersionIds)}
   JOIN knowledge_page_versions selected ON selected.id = c.version_id AND selected.id = visible_version.id
 `
 
 const runLexicalQuery = (
   prisma: PrismaClient,
-  input: HybridSearchPagesInput,
+  input: ReleasedSearchInput,
   query: string,
 ): Promise<ChunkCandidateRow[]> =>
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
@@ -111,7 +113,7 @@ const runLexicalQuery = (
 
 const runSemanticQuery = (
   prisma: PrismaClient,
-  input: HybridSearchPagesInput,
+  input: ReleasedSearchInput,
   vectorLiteral: string,
 ): Promise<ChunkCandidateRow[]> =>
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
@@ -233,6 +235,8 @@ export const searchNativePagesHybrid = async (
   prisma: PrismaClient,
   input: HybridSearchPagesInput,
 ): Promise<KnowledgePageCursorPage<KnowledgeSearchHit>> => {
+  const releases = await releasedSearchVersions(prisma, input)
+  const searchInput = { ...input, releasedVersionIds: [...releases.keys()] }
   const limit = clampPageLimit(input.limit)
   const query = input.query.trim()
   if (!query) {
@@ -246,8 +250,8 @@ export const searchNativePagesHybrid = async (
     ? toVectorLiteral(input.queryEmbedding)
     : null
   const [lexicalRows, semanticRows] = await Promise.all([
-    runLexicalQuery(prisma, input, query),
-    vectorLiteral ? runSemanticQuery(prisma, input, vectorLiteral) : Promise.resolve([]),
+    runLexicalQuery(prisma, searchInput, query),
+    vectorLiteral ? runSemanticQuery(prisma, searchInput, vectorLiteral) : Promise.resolve([]),
   ])
 
   const fused = fuseHybridCandidates({
@@ -269,10 +273,14 @@ export const searchNativePagesHybrid = async (
     },
     include: { ...pageInclude, versions: { ...pageInclude.versions, take: undefined } },
   })
-  const readable = pages.map(page =>
-    readableKnowledgePageFromVersions(
+  const readable = pages.map(page => {
+    const release = page.publishedVersionId ? releases.get(page.publishedVersionId) : null
+    const ordinary = readableKnowledgePageFromVersions(
       mapPage(page), page.versions, input.disclosureViewer ?? null, input.publishedOnly,
-    ))
+    )
+    return release && (input.publishedOnly || !ordinary)
+      ? releasedProjectBodyProjection(mapPage(page), release) : ordinary
+  })
   const pagesById = new Map(readable.filter(page => page !== null).map(page => [page.id, page]))
 
   const hits: KnowledgeSearchHit[] = grouped

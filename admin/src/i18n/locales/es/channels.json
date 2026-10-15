@@ -1220,7 +1220,8 @@
     "work_idle_other": "{{agent}} dejó de esperar: {{subject}} no dio señales de vida durante {{count}} minutos.",
     "skill_unavailable": "Una habilidad necesaria no está disponible o se ha retirado. Corrige la selección en Habilidades de este agente y vuelve a intentarlo.",
     "skill_context_limit": "Las habilidades que se cargan siempre superan el límite de contexto de esta tarea. Selecciona menos en Habilidades de este agente y vuelve a intentarlo.",
-    "skill_parent_policy": "Este agente delegado necesita una habilidad que su ejecución principal no permite. Revisa las habilidades de ambos agentes antes de volver a intentarlo."
+    "skill_parent_policy": "Este agente delegado necesita una habilidad que su ejecución principal no permite. Revisa las habilidades de ambos agentes antes de volver a intentarlo.",
+    "local_source_permission": "Esta solicitud incluye fuentes que tu ordenador no está autorizado a recibir. Revisa los permisos de las fuentes o usa un ordenador autorizado. No se envió ninguna solicitud al modelo local."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Me detuve aquí porque esta ejecución alcanzó {{limit}}. La respuesta anterior puede estar incompleta. {{continuation}}",

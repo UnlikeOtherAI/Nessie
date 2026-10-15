@@ -1,3 +1,4 @@
+import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
@@ -249,6 +250,7 @@ export const createNativeKnowledgeProvider = (
   capabilities: nativeCapabilities,
   id: 'native:first-party',
   kind: 'first_party',
+  releasedPublishedPage: (page, viewer) => releasedPublishedPage(prisma, page, viewer),
   addFileVersion: (input) => addFileVersion(prisma, options, input),
   archivePage: (organizationId, pageId) => archivePage(prisma, organizationId, pageId),
   archiveSpace: (organizationId, spaceId) => archiveSpace(prisma, organizationId, spaceId),

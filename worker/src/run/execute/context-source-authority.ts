@@ -3,7 +3,7 @@ import { hashJsonValue } from '@deep/agent'
 import { channelInTeamWhere } from '@nessie/db'
 import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
-  loadSpaceViewer } from '@nessie/knowledge'
+  loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
 import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
@@ -100,10 +100,22 @@ export const authorizeContextSources = async (
       const row = await deps.prisma.knowledgePageVersion.findUnique({ where: { id: source.id },
         include: { page: true, basisScopes: true, disclosureSources: true } })
       const space = row && await provider.getSpace(context.channel.organizationId, row.page.spaceId)
+      let releasedBody = false
+      if (source.disclosureGrantId && row) {
+        if (context.emailTriggerReply && context.emailTriggerReply.scope.projectId !== row.page.projectId) {
+          throw new Error('An admitted project body is outside this reviewed email scope')
+        }
+        const readRelease = await preparePublishedBodyDisclosureRead(deps.prisma, {
+          organizationId: context.channel.organizationId, versionId: source.id, viewer,
+        })
+        const release = await readRelease(deps.prisma)
+        if (release?.id !== source.disclosureGrantId) throw new Error('An admitted document body share was revoked')
+        releasedBody = true
+      }
       if (!row || !space || row.page.deletedAt || !canReadSpace(space, spaceViewer)
         || String(row.versionNumber) !== source.version
         || (row.sourceContentHash ?? hashJsonValue(row.body)) !== source.hash
-        || !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
+        || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
     }
   }
 }

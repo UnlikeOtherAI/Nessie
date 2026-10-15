@@ -35,5 +35,10 @@ export const readableKnowledgePage = async <T extends KnowledgePageRecord>(
   publishedOnly = false,
 ): Promise<T | null> => {
   const versions = await provider.listVersions(page.organizationId, page.id)
-  return readableKnowledgePageFromVersions(page, versions, viewer, publishedOnly)
+  const ordinary = readableKnowledgePageFromVersions(page, versions, viewer, publishedOnly)
+  if (viewer && provider.releasedPublishedPage && (publishedOnly || !ordinary)) {
+    const released = await provider.releasedPublishedPage(page, viewer)
+    if (released) return released
+  }
+  return ordinary
 }

@@ -124,12 +124,13 @@ export const recordKnowledgeVersionRead = (
   context: Pick<BuiltinToolRuntimeContext, 'consumedSources'>,
   version: Pick<KnowledgePageVersionRecord, 'basisScopes' | 'disclosureSources'>
     & Partial<Pick<KnowledgePageVersionRecord, 'id' | 'versionNumber' | 'body' | 'sourceContentHash'
-      | 'bodyIntegrityHash'>>,
+      | 'bodyIntegrityHash' | 'projectBodyDisclosureId'>>,
 ): void => {
   const sink = context.consumedSources
   if (!sink) return
   if (version.id && version.versionNumber !== undefined) sink.recordAdmittedVersion?.({
     kind: 'knowledge_version', id: version.id, version: String(version.versionNumber),
+    ...(version.projectBodyDisclosureId ? { disclosureGrantId: version.projectBodyDisclosureId } : {}),
     hash: version.sourceContentHash ?? version.bodyIntegrityHash ?? hashJsonValue(version.body ?? null),
   })
   for (const scope of version.basisScopes) sink.add(scope)

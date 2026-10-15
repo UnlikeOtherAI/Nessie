@@ -42,3 +42,21 @@ test('compaction preserves inherited source restrictions and cannot turn a fake 
     'b'.repeat(64), compacted, receipt), null)
   assert.equal(retainPersonalProviderInputAuthority(finalized.providerInput, 'b'.repeat(64), [], receipt), null)
 })
+
+
+test('sealed input retains the exact document body disclosure grant without widening source scopes', () => {
+  const sink = createConsumedSourceSink()
+  const projectId = randomUUID(), versionId = randomUUID(), grantId = randomUUID()
+  sink.add({ scopeType: 'project', scopeId: projectId })
+  sink.recordAdmittedVersion?.({ kind: 'knowledge_version', id: versionId, version: '4',
+    hash: 'a'.repeat(64), disclosureGrantId: grantId })
+  const receipt = sourceReceiptFromSink('published-body', sink)
+  const message = coverProviderInputComponent({ role: 'tool', content: 'Reviewed derived body' } as ProviderMessage,
+    'tool_result', [receipt])
+  const finalized = finalizeProvenancedProviderInput([message])
+  if (finalized.kind !== 'ready') return assert.fail('Covered body must finalize')
+  const proof = retainPersonalProviderInputAuthority(finalized.providerInput, 'b'.repeat(64), [message], receipt)
+  assert.equal(proof?.consumedReceipt.versions[0]?.disclosureGrantId, grantId)
+  assert.deepEqual(proof?.consumedReceipt.basis, [{ scopeType: 'project', scopeId: projectId }])
+  assert.deepEqual(proof?.consumedReceipt.privateSources, [])
+})

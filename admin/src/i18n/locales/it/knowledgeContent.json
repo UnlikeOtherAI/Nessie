@@ -198,5 +198,17 @@
   "backToParentPage": "Torna alla pagina superiore",
   "backToSpace": "Torna allo spazio",
   "versionUploadFailed": "Impossibile caricare la versione. Riprova.",
-  "documentLocation": "Posizione del documento"
+  "documentLocation": "Posizione del documento",
+  "bodySharing": {
+    "review": "Verifica condivisione della versione pubblicata",
+    "title": "Condividi il testo pubblicato con il progetto",
+    "destination": "Versione {{version}} · {{project}}",
+    "consequence": "Condividi solo il testo pubblicato qui sotto con i lettori attuali del progetto, incluse le risposte e-mail autorizzate. Le bozze private e le fonti originali restano protette. Una nuova versione richiede una nuova verifica.",
+    "shared": "Questo testo è condiviso con il progetto.",
+    "share": "Condividi il testo con il progetto",
+    "stop": "Interrompi condivisione del testo",
+    "loadError": "Impossibile caricare il testo pubblicato.",
+    "failed": "Impossibile modificare la condivisione. Verifica la versione attuale e riprova.",
+    "stale": "Questa revisione non è più aggiornata. Chiudila e controlla nuovamente il testo pubblicato."
+  }
 }
