@@ -161,8 +161,10 @@ unchanged respondent IDs. Missing canonical names use the existing neutral card
 states without a mirrored-name or subject fallback. Its focused server gate
 passed 28/28 cases with zero skips on 9c5aacd7a, including a real PostgreSQL
 legacy-row fixture and existing card flows; API typecheck passed 36/36 tasks.
-Rendered-card verification remains pending; earlier message-author browser
-proofs do not cover it. Other historical/person readers and all listed
+Scoped rendered-card verification subsequently passed across 14 desktop/phone
+states on both existing message surfaces; see the agent-card section of
+[Admin evidence](../testing/admin-audit-remediation.md). This controlled HTTP
+proof is separate from server authority coverage. Other historical/person readers and all listed
 writer/migration/background-authority dependencies remain open.
 
 Machine-access presentation contracts accept nullable trigger-author names,
