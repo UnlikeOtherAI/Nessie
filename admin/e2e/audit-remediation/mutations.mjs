@@ -156,15 +156,33 @@ try {
     } finally { await formContext.close() }
     const context = await browser.newContext({ viewport: { width, height: 900 } }); const page = await context.newPage()
     const remote = []
+    const apiReads = []
     page.on('pageerror', (error) => errors.push(error.message))
+    page.on('request', (request) => {
+      const url = new URL(request.url())
+      if (url.origin === new URL(ADMIN_URL).origin && url.pathname.startsWith('/api/')) apiReads.push(url.pathname)
+    })
     await page.route('https://beacon.example/**', (route) => { remote.push(route.request().url()); return route.abort() })
     await page.route('https://human.example/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: SVG }))
     await page.route('**/approved-picture.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body: SVG }))
     await page.goto(`${ADMIN_URL}/e2e/audit-remediation/mutations.html?mode=markdown`)
     await page.locator('img[alt="attached"]').waitFor()
     await page.getByRole('img', { name: 'human' }).waitFor(); await page.getByRole('img', { name: 'reviewed' }).waitFor()
+    const confirmedHuman = page.getByRole('region', { name: 'Channel confirmed human', exact: true })
+      .getByRole('img', { name: 'channel-confirmed-human within channel', exact: true })
+    await confirmedHuman.waitFor()
+    await waitFor(() => confirmedHuman.evaluate((image) => image.complete && image.naturalWidth > 0),
+      'actual channel human preview loaded')
+    for (const label of ['missing author', 'mismatched author', 'assistant', 'agent']) {
+      const body = page.getByRole('region', { name: `Channel ${label}`, exact: true })
+      await body.getByTestId('blocked-remote-image').waitFor()
+      assert.equal(await body.getByRole('img').count(), 0, `${label} cannot render a remote image`)
+    }
     await page.waitForTimeout(250); assert.deepEqual(remote, [])
-    await page.screenshot({ path: resolve(output, `${width}-markdown-image-policy.png`) }); await context.close()
+    assert.deepEqual(apiReads, ['/api/attachments/10000000-0000-4000-8000-000000000002'],
+      'inert channel messages issue no directory, profile, card or attachment-list reads')
+    await page.screenshot({ path: resolve(output, `${width}-markdown-image-policy.png`), fullPage: true })
+    await context.close()
     const cspContext = await browser.newContext({ viewport: { width, height: 900 } }); const cspPage = await cspContext.newPage()
     cspPage.on('pageerror', (error) => errors.push(error.message))
     await cspPage.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({
