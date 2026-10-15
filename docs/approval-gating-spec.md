@@ -37,6 +37,10 @@ Cross-links:
   A durable specialist or temporary assignment has an isolated execution
   thread. Its card uses that thread and the same Personal Assistant routing;
   delegation never lends the coordinator's approval proof to a child.
+  The card is the question, answered once on it (`ApprovalGate`): one primary
+  button named for the action — **Send** for an email, **Approve** otherwise
+  — and one secondary **Cancel**, which rejects. There is no Approve | Reject
+  choice and no second confirmation dialog.
 
 - every approval request is scoped to one task or run,
 - approval requests carry the action description, requesting agent, and reason,

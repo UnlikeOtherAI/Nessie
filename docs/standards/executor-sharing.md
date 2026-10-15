@@ -15,12 +15,18 @@ An executor belongs to the person who paired it. Pairing uses the current team
 and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
-The Computers list offers **Private / Team** on each connection the reader
-administers, using the existing sharing read and write. Private removes the
-whole-team grant; individually chosen people and projects retain their grants.
-Team lets everyone in the selected team use it and lets that team's
-administrators manage it. The choice reflects saved sharing, stays disabled
-while a change is saving, and reports refusals without changing its selection.
+The Computers list's Access column says who can use each connection the
+reader administers, in words that are true — "Only you", "You and 2 people"
+(named people besides the reader, the owner counted for anyone else; projects
+are named the same way, "You, 2 people and 1 project"), "Everyone in Acme" —
+as a menu over the existing sharing read and write
+(`ComputerAccessControl`). **Just me**, offered to the pairing owner only,
+removes the whole-team grant, every named person and every project, one write
+each; **Everyone in {team}** lets everyone in the selected team use it and
+lets that team's administrators manage it; **Manage people…** opens the
+computer's People tab, where the same switch lives. The control stays
+disabled while a change is saving, reports refusals without changing what it
+says, and never opens the row it sits in.
 Readers who cannot administer a connection see how it was shared —
 Shared by its owner (the only place the owner's name is disclosed, and only to
 a person that owner named), Everyone in the team, or the project it is shared

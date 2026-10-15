@@ -87,14 +87,14 @@ try {
         const url = `${adminUrl}/comms/accounts/${fixture.ids.endpoint}/activity/threads/${threadId}`
         await page.goto(url, { waitUntil: 'domcontentloaded' })
         if (scenario === 'facebook') {
-          const approve = page.getByTestId('approval-gate-open-confirm')
+          const approve = page.getByTestId('approval-gate-approve')
           await approve.waitFor()
           assert.equal(await approve.isEnabled(), true)
           assert.match(await page.locator('body').innerText(), /PREAMBLE/)
           assert.equal(draftReads, 0, 'Non-email Clients cannot request an email preview')
           assert.equal(await page.getByRole('button', { name: 'Send email', exact: true }).count(), 0)
         } else if (scenario === 'unknown') {
-          const approve = page.getByTestId('approval-gate-open-confirm')
+          const approve = page.getByTestId('approval-gate-approve')
           await approve.waitFor()
           assert.equal(await approve.isDisabled(), true)
           assert.doesNotMatch(await page.locator('body').innerText(), /PREAMBLE|clients_reply/)
