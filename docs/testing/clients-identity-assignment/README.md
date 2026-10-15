@@ -1,7 +1,8 @@
 # Clients identity assignment browser evidence
 
-These images come from `pnpm --filter @nessie/admin test:e2e:identity-assignment`
-and `pnpm --filter @nessie/admin test:e2e:crm-affiliation` on Fedora Chromium.
+These images come from `pnpm --filter @nessie/admin test:e2e:identity-assignment`,
+`pnpm --filter @nessie/admin test:e2e:crm-affiliation`, and
+`pnpm --filter @nessie/admin test:e2e:crm-suggestion-cards` on Fedora Chromium.
 The routed Admin UI was exercised at desktop and 390-pixel phone widths against
 stateful, test-only HTTP responses. The journeys check the submitted identity
 and target, live changes while viewing and editing, concurrent revision refusal,
@@ -54,3 +55,45 @@ assignment service.
 The client language-policy journey also verifies that an unsaved draft remains
 visible when another viewer changes the saved policy: [desktop](screenshots/client-policy-changed-1280.png)
 and [phone](screenshots/client-policy-changed-390.png).
+
+## Suggestions beside source messages
+
+The suggestion journey opens a routed Clients conversation with a customer
+message that mentions first-name-only Jessica, two phone numbers, an office
+address, and a new business, plus a message-scoped CC address. It verifies the
+visible actions and submitted payloads at 1280 and 390 pixels. The cards stay
+beside the source message; CC is identified separately. Confirmation survives
+reload and another viewer cannot act on the first viewer’s pending confirmation.
+The browser run uses stateful test responses; the API and worker database suites
+verify persistence, authority checks, and the review job.
+
+| State | Desktop | Phone |
+| --- | --- | --- |
+| Jessica proposed with Harbour Holdings, and CC requiring a name | [Open message](screenshots/1280-message-open.png) | [Open message](screenshots/390-message-open.png) |
+| CC with editable name | [CC card](screenshots/1280-cc-open.png) | [CC card](screenshots/390-cc-open.png) |
+| Unknown phone awaiting a person or business | [Choose target](screenshots/1280-phone-needs-link.png) | [Choose target](screenshots/390-phone-needs-link.png) |
+| Known phone target | [Casey Morgan](screenshots/1280-phone-known-person.png) | [Casey Morgan](screenshots/390-phone-known-person.png) |
+| Known phone saved | [Saved](screenshots/1280-phone-known-person-created.png) | [Saved](screenshots/390-phone-known-person-created.png) |
+| Business chosen for an unknown phone | [Harbour Holdings](screenshots/1280-phone-business-target.png) | [Harbour Holdings](screenshots/390-phone-business-target.png) |
+| Business phone saved | [Saved](screenshots/1280-phone-business-created.png) | [Saved](screenshots/390-phone-business-created.png) |
+| Address linked to business | [Review address](screenshots/1280-address-with-business.png) | [Review address](screenshots/390-address-with-business.png) |
+| Address saved | [Saved](screenshots/1280-address-created.png) | [Saved](screenshots/390-address-created.png) |
+| New business | [Review business](screenshots/1280-business-open.png) | [Review business](screenshots/390-business-open.png) |
+| Business saved | [Saved](screenshots/1280-business-created.png) | [Saved](screenshots/390-business-created.png) |
+| Provider confirmation | [Confirm](screenshots/1280-provider-confirmation.png) | [Confirm](screenshots/390-provider-confirmation.png) |
+| Confirmation survives reload | [Still awaiting confirmation](screenshots/1280-provider-confirmation-reloaded.png) | [Still awaiting confirmation](screenshots/390-provider-confirmation-reloaded.png) |
+| Jessica saved | [Created](screenshots/1280-created.png) | [Created](screenshots/390-created.png) |
+| CC cancelled, then created after reopening | [Cancelled](screenshots/1280-cancelled.png) · [Created](screenshots/1280-cc-created.png) | [Cancelled](screenshots/390-cancelled.png) · [Created](screenshots/390-cc-created.png) |
+| Another viewer's confirmation | [Read-only](screenshots/1280-confirmation-other-viewer.png) | [Read-only](screenshots/390-confirmation-other-viewer.png) |
+| CRM mapping changed and message rechecked | [Changed](screenshots/1280-crm-changed.png) · [Rechecked](screenshots/1280-crm-rechecked.png) | [Changed](screenshots/390-crm-changed.png) · [Rechecked](screenshots/390-crm-rechecked.png) |
+| Unsupported mapping | [No Create](screenshots/1280-unsupported.png) | [No Create](screenshots/390-unsupported.png) |
+| No access; review deferred | [No actions](screenshots/1280-no-access-and-deferred.png) | [No actions](screenshots/390-no-access-and-deferred.png) |
+| Retry failed | [Retry again](screenshots/1280-retry-failed.png) | [Retry again](screenshots/390-retry-failed.png) |
+| Unknown provider outcome | [Reconcile](screenshots/1280-outcome-unknown.png) | [Reconcile](screenshots/390-outcome-unknown.png) |
+| Wrong record, then verified record | [Refused](screenshots/1280-record-verification-failed.png) · [Verified](screenshots/1280-record-verified.png) | [Refused](screenshots/390-record-verification-failed.png) · [Verified](screenshots/390-record-verified.png) |
+| No CRM configured | [Setup link](screenshots/1280-crm-not-configured.png) | [Setup link](screenshots/390-crm-not-configured.png) |
+
+`Always` is withheld in both widths because the available UOA CRM delegation is
+interactive. The UI journey asserts it is absent. An unattended, scoped, and
+revocable provider grant is required before this control can create future
+records automatically; see [the CRM suggestion standard](../../standards/clients-crm-message-suggestions.md).
