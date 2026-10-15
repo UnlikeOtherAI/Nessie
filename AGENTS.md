@@ -221,15 +221,8 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 - Managed native launch creation, immutable releases, persistent Linux/Windows machine custody barriers and final signed Windows launcher manifests follow [runtime custody](docs/executor-protocol/managed-runtime-custody.md); compilation alone does not establish installed personal-login eligibility.
 
 
-- `pnpm --filter @nessie/admin build` produces the static admin bundle
-  (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
-  use `pnpm dev` for the local loop.
-- The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
-  its workspace dependencies, and prepares the packaged runtime before Tauri
-  builds; keep that ordering aligned with the Windows desktop workflow.
-- Everything else — desktop and App Store bundles, signing, lint-gated root
-  builds, Prisma generation ordering, migration immutability:
-  [docs/standards/build-and-release.md](docs/standards/build-and-release.md).
+- Admin production/preview commands, desktop prerequisite ordering, signing,
+  lint gates and migrations follow [build and release](docs/standards/build-and-release.md).
 
 ## Production deployment
 

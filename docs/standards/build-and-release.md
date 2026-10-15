@@ -5,6 +5,15 @@ it is read when the work touches builds, packaging, or migrations rather than
 loaded into every session. `AGENTS.md` → "Workflow" carries the one-line
 summary and points here; **this file is the rule.**
 
+## Production build entry points
+
+- `pnpm --filter @nessie/admin build` produces the static admin bundle
+  (`dist/`); `pnpm --filter @nessie/admin preview` serves it. Prod/CI only —
+  use `pnpm dev` for the local loop.
+- The Linux desktop workflow generates Prisma, builds `@nessie/executor` with
+  its workspace dependencies, and prepares the packaged runtime before Tauri
+  builds; keep that ordering aligned with the Windows desktop workflow.
+
 ## Desktop bundles
 
 - **Verification is scoped to the current task's changed component.** Native
