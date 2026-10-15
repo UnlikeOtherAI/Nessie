@@ -22,6 +22,7 @@ import {
   CommsProfileModelPage,
   CommsRecordDetailPage,
   CommsSavedRepliesPage,
+  CommsTranslationSettingsPage,
 } from './router-lazy-pages'
 
 /** Clients routes share the shell's one loading renderer and navigation registry. */
@@ -53,6 +54,7 @@ export const createClientsRoutes = (
   { path: '/comms/fields/:kind', element: lazyElement(CommsCrmFieldsPage, 'detail') },
   { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
   { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
+  { path: '/comms/translation-settings', element: lazyElement(CommsTranslationSettingsPage, 'detail') },
   { path: '/comms/newsletter', element: lazyElement(CommsNewsletterPage, 'detail') },
   { path: '/comms/newsletter/campaigns/:campaignId', element: lazyElement(CommsNewsletterCampaignPage, 'detail') },
   { path: '/comms/newsletter/campaigns/:campaignId/content', element: lazyElement(CommsNewsletterContentPage, 'detail') },

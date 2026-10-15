@@ -123,6 +123,7 @@ export * from './clients-field-values.js'
 export * from './comms-overview.js'
 export * from './comms-contacts.js'
 export * from './comms-contact-jobs.js'
+export * from './comms-translation.js'
 
 export * from './navigation.js'
 export * from './dashboards.js'

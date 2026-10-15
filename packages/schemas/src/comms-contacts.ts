@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ListQuerySchema, MAX_PAGE_LIMIT, PaginationMetaSchema } from './api.js'
 import { CommsCustomerKeySchema, CommsCustomerSummarySchema } from './comms-customers.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
+import { CommsContactLanguagePolicySchema } from './comms-translation.js'
 
 /**
  * Contact identities (docs/plans/2026-09-28-comms/contact-identities/api.md).
@@ -260,6 +261,12 @@ export const CommsContactDetailSchema = z.discriminatedUnion('status', [
       suggestions: z.array(CommsContactSuggestionSchema),
       /** Newest first, at most ten. */
       merges: z.array(CommsContactMergeSchema),
+      languagePolicy: CommsContactLanguagePolicySchema.default({
+        languages: [],
+        preferredLanguage: null,
+        handling: 'translation_allowed',
+        revision: 1,
+      }),
     }).strict(),
   }).strict(),
   z.object({ status: z.literal('merged'), survivorId: z.string().uuid() }).strict(),

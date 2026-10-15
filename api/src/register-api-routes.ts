@@ -59,6 +59,7 @@ import { readImportSourceApps, registerCommsImportSourceRoutes } from './routes/
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
+import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
 import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
@@ -235,6 +236,7 @@ export const registerApiRoutes = (
   registerCommsCustomerImportRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
+  registerCommsTranslationRoutes(app, deps)
   registerCommsNewsletterRoutes(app, deps)
   registerNewsletterPublicRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
