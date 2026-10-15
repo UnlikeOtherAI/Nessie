@@ -89,7 +89,10 @@ grant refusal, stale writes, idempotency, moves, and backfill. The Admin's
 stateful test-only HTTP responses at desktop and phone widths. It checks the
 submitted identity and target, person/business assignment, removal, reverse
 lookup, conversation doorway, no match, conflict, restricted and unavailable
-records, and lack of channel-manager standing. The inspected screenshot gallery
+records, and lack of channel-manager standing. The Admin's
+`test:e2e:crm-affiliation` creates a native CRM affiliation for a named person
+and business, then checks the business People and person Affiliations views for
+HubSpot and DeepCRM at desktop and phone widths. The inspected screenshot gallery
 is kept in [browser evidence](../testing/clients-identity-assignment/README.md)
 and representative images are embedded in the PR.
 The browser fixture proves rendered interaction and request construction; it
