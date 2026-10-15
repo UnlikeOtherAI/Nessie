@@ -9,10 +9,13 @@ import { ContextMenu } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
-import { FormError } from '../../shared/FormActions'
+import { SaveStatus } from '../../shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { MailActionChoice } from './MailActionChoice'
 
 type Folder = Settings['folders'][number]
+type Routing = Pick<Settings, 'defaultAction' | 'folderActions'>
+const routingOf = ({ defaultAction, folderActions }: Settings): Routing => ({ defaultAction, folderActions })
 const rowClass = 'grid items-center gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto]'
 
 /** What a folder does when nobody chose for it: follow the whole mailbox, or — Junk, Sent, Trash — nothing. */
@@ -29,10 +32,16 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
   const addAnchor = useRef<HTMLButtonElement>(null)
   // Folders picked with Add before their first choice saves them.
   const [added, setAdded] = useState<string[]>([])
-  const shown = write.isPending && write.variables ? write.variables : settings
-  const disabled = !settings.canManage || write.isPending
-  const save = (defaultAction: Settings['defaultAction'], folderActions: Settings['folderActions']) =>
-    write.mutate({ ...settings, defaultAction, folderActions })
+  // What the person chose, drawn at once; a refused save draws back what the server holds.
+  const [routing, setRouting] = useState<Routing>(() => routingOf(settings))
+  const autosave = useAutosave<Routing>((next) => write.mutateAsync({ ...settings, ...next }),
+    () => setRouting(routingOf(settings)))
+  const shown = { ...settings, ...routing }
+  const disabled = !settings.canManage
+  const save = (defaultAction: Settings['defaultAction'], folderActions: Settings['folderActions']) => {
+    setRouting({ defaultAction, folderActions })
+    autosave.save({ defaultAction, folderActions })
+  }
   const listed = shown.folders.filter(folder => folder.id in shown.folderActions || added.includes(folder.id))
   const unlisted = shown.folders.filter(folder => !listed.includes(folder))
   const chooseFolder = (folder: Folder, action: MailAutomationAction) => {
@@ -64,7 +73,7 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
     </div> : null}
     {settings.canManage && unlisted.length ? <div className={rowClass}>
       <span className="text-sm text-[color:var(--tx2)]">{t('mailAutomation.differentForFolder')}</span>
-      <button aria-expanded={Boolean(addMenu.anchor)} aria-haspopup="menu" disabled={write.isPending} ref={addAnchor}
+      <button aria-expanded={Boolean(addMenu.anchor)} aria-haspopup="menu" ref={addAnchor}
         className="admin-button admin-button-secondary min-h-11! justify-self-start sm:justify-self-end"
         onClick={(event) => addMenu.openFor(event.currentTarget)} type="button">
         {t('mailAutomation.add')}
@@ -81,7 +90,8 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
         {t('mailAutomation.manageClients')}
       </Link>
     </p> : null}
-    <FormError>{write.isError ? formErrorMessage(write.error, t('mailSync.saveError')) : null}</FormError>
+    <SaveStatus error={formErrorMessage(autosave.error, t('mailSync.saveError'))} onRetry={autosave.retry}
+      state={autosave.state} />
   </div>
 }
 
