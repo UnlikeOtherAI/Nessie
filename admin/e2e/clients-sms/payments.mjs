@@ -162,6 +162,8 @@ export const verifySeveralNumbers = async ({ page, origin, artifacts, control })
     await purchaseNumbers(dialog, { numbers: ['+44 7700 900789', '+44 7700 900790'],
       names: { '+44 7700 900790': 'Sales line' }, price: 'Add 2 numbers · €11.00/month' })
     await dialog.getByRole('button', { name: 'Pay', exact: true }).nth(1).waitFor()
+    // The held payments can draw their rows from the directory a moment before the address names them.
+    await page.waitForURL((url) => url.searchParams.get('operation')?.split(',').length === 2)
     const operations = new URL(page.url()).searchParams.get('operation')?.split(',') ?? []
     assert.equal(operations.length, 2, 'One operation per number')
     const purchases = (await control({})).calls.filter((call) => call.path.endsWith('/purchase'))
