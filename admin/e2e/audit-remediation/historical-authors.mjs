@@ -62,16 +62,27 @@ try {
         assert(await loadedImage(row), 'An active unnamed or local author keeps its real image')
       }
       if (mode === 'active') {
-        bffBeforeRevocation = bffReads.length
         await page.screenshot({ path: resolve(output, `${width}-active-available.png`), animations: 'disabled' })
-        await page.getByRole('button', { name: 'Revoke author image', exact: true }).click()
-        await row.locator('img').waitFor({ state: 'detached' })
       }
       await row.getByRole('button', { name: label, exact: true }).click()
       const drawer = page.getByRole('dialog')
       await drawer.getByRole('heading', { name: label, exact: true }).waitFor()
       await page.waitForFunction(() => document.getAnimations().every((animation) =>
         animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity))
+      if (mode === 'active') {
+        await page.waitForFunction(() => [...document.querySelectorAll('[role=dialog] img')]
+          .some((image) => image.complete && image.naturalWidth > 0))
+        await drawer.evaluate((element) => { window.__selectedAuthorDrawer = element })
+        bffBeforeRevocation = bffReads.length
+        await page.evaluate(() => window.dispatchEvent(new Event('historical-author-unavailable')))
+        await row.locator('img').waitFor({ state: 'detached' })
+        await drawer.locator('img').waitFor({ state: 'detached' }).catch(async (error) => {
+          await page.screenshot({ path: resolve(output, `${width}-open-drawer-revocation-before-fix.png`) })
+          throw error
+        })
+        assert(await drawer.evaluate((element) => element === window.__selectedAuthorDrawer),
+          'The same drawer remains open while the admitted author changes')
+      }
       assert.equal(await drawer.getByText('Stale directory', { exact: true }).count(), 0)
       if (mode !== 'local') {
         assert.equal(await drawer.locator('img').count(), 0)

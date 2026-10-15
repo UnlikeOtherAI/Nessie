@@ -379,3 +379,22 @@ Source prerequisite is identity acfee1a64; backend historical-reader integration
 and actual built-declaration/Turbo gates are separate pending verification. The
 prior 585cc integrated gate above predates this author-consumer continuation and
 is not claimed for these new runtime edits. No compiler lease was used here.
+
+
+The open-drawer lifecycle exposed a retained selection snapshot: revoking the
+current row's image left the already-open drawer showing its cached image.
+The drawer now resolves current admitted embedded author data by the selected
+stable ID, without consulting a directory fallback or mutating the selection.
+Its owning ChannelInfoDrawers supplies the current thread messages. Missing or
+mismatched author metadata never substitutes another person's identity.
+The DM effect remains keyed to the original selection, so a presentation refresh
+does not close/reopen the drawer or issue another conversation request.
+
+Six focused author-identity cases passed, zero skips. The active-only headless
+transition passed at 1280/390 with the drawer already open and its image loaded:
+current availability true-to-false removes row and drawer images, retains the
+same dialog DOM node, and causes no further BFF or stale-source requests. The
+stable-ID conversation doorway is invoked once. Two settled post-change images
+were inspected; the exact pre-fix failure screenshot remains in external evidence.
+Changed-file lint and whitespace checks passed. No unrelated UI journey or
+compiler was rerun; integrated compiler/backend acceptance remains pending.

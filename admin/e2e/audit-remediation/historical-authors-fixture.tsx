@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChannelMessageFeed } from '../../src/components/features/channels/ChannelMessageFeed'
 import { ChannelUserInfoDrawer } from '../../src/components/features/channels/ChannelUserInfoDrawer'
 import type { MessageUserIdentity } from '../../src/components/features/channels/channel-participants'
@@ -16,6 +16,11 @@ export const HistoricalAuthors = () => {
   const mode = new URLSearchParams(location.search).get('author') ?? 'active'
   const [available, setAvailable] = useState(mode === 'active')
   const [target, setTarget] = useState<MessageUserIdentity | null>(null)
+  useEffect(() => {
+    const revoke = () => setAvailable(false)
+    window.addEventListener('historical-author-unavailable', revoke)
+    return () => window.removeEventListener('historical-author-unavailable', revoke)
+  }, [])
   const author = mode === 'local'
     ? { id: HISTORICAL_AUTHOR, displayName: 'Local author', avatarAttachmentId: HISTORICAL_LOCAL }
     : { id: HISTORICAL_AUTHOR, displayName: mode === 'named' ? 'Bývalý člen 🍵' : null,
@@ -37,6 +42,7 @@ export const HistoricalAuthors = () => {
       onStartEdit={noAction} onSubmitEdit={noAction} onSelectUser={setTarget} renderContent={plain}
       token="audit-fixture" updatePending={false} />
     <ChannelUserInfoDrawer agents={[]} meAvatar={{ avatarAttachmentId: HISTORICAL_STALE }}
+      authorMessages={[message]}
       meDisplayName="Viewer fixture" meUserId={viewerId} onClose={() => setTarget(null)} target={target}
       token="audit-fixture" users={users} />
   </div>

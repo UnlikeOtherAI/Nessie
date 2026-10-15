@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { initializeLocalization } from '../src/i18n/i18n'
 import { getDisplayName } from '../src/components/features/channels/channel-feed'
-import { messageUserDetails, messageUserIdentity } from '../src/components/features/channels/channel-participants'
+import {
+  currentMessageUserIdentity, messageUserDetails, messageUserIdentity,
+} from '../src/components/features/channels/channel-participants'
 import { resolveAvatarSource, uoaAvatarPath } from '../src/components/shared/UserAvatar'
 import type { ThreadMessageRecord, UserRecord } from '../src/lib/api-client'
 
@@ -57,4 +59,27 @@ test('local no-IdP fields and genuinely absent optimistic author metadata retain
   assert.equal(getDisplayName(optimistic, 'Viewer', null), 'Viewer')
   assert.equal(messageUserIdentity(optimistic, 'viewer', { avatarUrl: 'https://local.example/self.png' }, 'Viewer')?.avatarUrl,
     'https://local.example/self.png')
+})
+
+test('an open selection follows its admitted embedded author by stable ID without mutating its snapshot', () => {
+  const selected = { id: 'author', displayName: null, avatarAvailable: true,
+    avatarUrl: 'https://old.example/avatar.png' }
+  const retired = message({ id: 'author', displayName: 'Bývalý člen 🍵', avatarAvailable: false })
+  const unrelated = { ...message({ id: 'another', displayName: 'Another person', avatarAvailable: true }),
+    userId: 'another' }
+  const current = currentMessageUserIdentity(selected, [retired, unrelated])
+  assert.equal(current.id, selected.id)
+  assert.equal(current.displayName, 'Bývalý člen 🍵')
+  assert.equal(current.avatarAvailable, false)
+  assert.equal(current.avatarUrl, undefined)
+  assert.equal(messageUserDetails(current, [stale]).avatarUrl, undefined)
+  assert.equal(selected.avatarAvailable, true, 'Only current presentation changes; selection/history is not rewritten')
+  assert.equal(selected.displayName, null)
+})
+
+test('missing or mismatched author metadata cannot replace the selected person', () => {
+  const selected = { id: 'author', displayName: 'Selected local author' }
+  assert.equal(currentMessageUserIdentity(selected, [message(undefined)]), selected)
+  assert.equal(currentMessageUserIdentity(selected,
+    [message({ id: 'different-author', displayName: 'Wrong person', avatarAvailable: false })]), selected)
 })
