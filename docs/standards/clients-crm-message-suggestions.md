@@ -17,7 +17,9 @@ open proposal; a missing or unreadable mapping leaves it visible with
 `identity_lookup_unavailable` and Recheck, without a Create action. The write
 path repeats the lookup before its claim and immediately before the provider
 call, so a stale card cannot create a duplicate. Name or company similarity
-never establishes this match. A short database-only lock reserves that email
+never establishes this match. A provider search hit whose email is hidden
+also blocks Create; it cannot be treated as proof of absence. A short
+database-only lock reserves that email
 across all open message cards in the selected CRM before a provider call;
 another card shows `identity_in_progress` until the first is reconciled,
 confirmed or found live. The lock never holds a transaction through the
