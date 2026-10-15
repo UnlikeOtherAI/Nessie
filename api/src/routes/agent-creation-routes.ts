@@ -22,14 +22,14 @@ import {
   sendProtectedPolicyError,
 } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
-import { createKnowledgeAccess } from './knowledge-base-access.js'
+import type { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 import { validateAgentAvatarAttachment } from './agent-avatar-admission.js'
 
 export const registerAgentCreationRoutes = (
   app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
-  const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
+  const { prisma, requireActorContext } = deps
 
   app.post('/api/agents', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -204,6 +204,12 @@ export const registerAgentCreationRoutes = (
 
     return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(agent)))
   })
+}
+
+export const registerAgentCloneRoutes = (
+  app: FastifyInstance, deps: RouteDeps, coreKnowledge: ReturnType<typeof createKnowledgeAccess>,
+): void => {
+  const { prisma, requireActorContext, isAgentAccessibleToActor } = deps
 
   app.post('/api/agents/:agentId/clone', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

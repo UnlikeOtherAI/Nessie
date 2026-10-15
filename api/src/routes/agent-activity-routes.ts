@@ -23,10 +23,10 @@ const AgentMessagesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional(),
 })
 
-export const registerAgentActivityRoutes = (
+export const registerAgentPrivateCountRoutes = (
   app: FastifyInstance, deps: RouteDeps,
 ): void => {
-  const { prisma, requireActorContext, requireOrgAdmin, isAgentAccessibleToActor, createAgentVisibilityScope } = deps
+  const { prisma, requireActorContext, requireOrgAdmin } = deps
 
   // This is intentionally a count-only owner surface. The Members tree needs
   // to signal dormant private automation without turning private agents into
@@ -42,6 +42,12 @@ export const registerAgentActivityRoutes = (
     )
     return createApiResponse({ count })
   })
+}
+
+export const registerAgentActivityRoutes = (
+  app: FastifyInstance, deps: RouteDeps,
+): void => {
+  const { prisma, requireActorContext, isAgentAccessibleToActor, createAgentVisibilityScope } = deps
 
   app.get('/api/agents/:agentId/status', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

@@ -174,3 +174,25 @@ Additional evidence under the same external directory:
 This evidence update changes documentation only after release. No further
 build, typecheck, test, generation, database mutation, browser, native, provider
 or UOA execution is included or claimed.
+
+## Canonical source reconciliation
+
+The subsequent canonical integration takes the delivery branch's separate
+private-count and clone registration functions, retaining the original agent
+registration order and the one shared knowledge access instance. A read-only
+TypeScript syntax/AST comparison confirms all 56 canonical method/path pairs
+and complete handler token sequences are unchanged. The agent composition
+matches delivery `f485ff901`; no compiler program or runtime gate ran for this
+comparison.
+
+The canonical branch retains its typed Fastify dashboard context, source-notes
+owner, wider Knowledge routes and all later handler contracts. Eight dashboard
+and Knowledge source files were independently compared and left unchanged.
+The delivery branch's current-role/selected-team/revocation regression and
+actual-root-lint-policy regression are integrated alongside the canonical
+56-endpoint authentication case; the endpoint list is not narrowed to 42.
+The delivery manifest and extraction checker remain on that preserved branch
+because their 47-source-registration baseline describes that exact delivery
+tree, not the canonical tree. No passing delivery result is relabelled as a
+canonical result. The new canonical regression assembly and broader combined
+runtime verification remain pending.

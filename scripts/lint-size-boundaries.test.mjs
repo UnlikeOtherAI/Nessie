@@ -3,6 +3,11 @@ import test from 'node:test'
 import { ESLint } from 'eslint'
 
 const lint = new ESLint()
+test('the actual root lint policy follows its own size boundary', async () => {
+  const [result] = await lint.lintFiles(['eslint.config.js'])
+  assert.equal(result.errorCount, 0, JSON.stringify(result.messages))
+})
+
 const boundaryFiles = [
   'api/src/routes/agents.ts',
   'api/src/routes/dashboards.ts',

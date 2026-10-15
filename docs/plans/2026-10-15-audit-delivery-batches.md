@@ -624,6 +624,15 @@ automatic production confirmation. All Nessie runtime allocations are released.
 No original45-case/63-case/protocol36/browser/native/provider repeat or
 PostgreSQL mutation coverage is claimed. Canonical combined acceptance remains pending.
 
+Canonical source reconciliation subsequently adopted the delivery private-count
+and clone registrar separation/order and two added regression sources. Static
+TypeScript syntax/AST comparison preserved all56 canonical handler token sequences
+and eight later typed-dashboard/Knowledge files; agent composition matches f485.
+The canonical56-endpoint regression remains complete. Delivery-only47-source
+manifest/checker stay preserved on their delivery branch, not applied to this
+different baseline. No compiler program or runtime gate ran for reconciliation;
+broader canonical combined runtime remains pending. PR1345's f485 head is unchanged.
+
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin

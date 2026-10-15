@@ -20,7 +20,7 @@ import {
   sendProtectedPolicyError,
 } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
-import { createKnowledgeAccess } from './knowledge-base-access.js'
+import type { createKnowledgeAccess } from './knowledge-base-access.js'
 import { migrateLegacyAgentCoreDocuments } from '../services/agent-core-documents.js'
 
 export const registerAgentConfigurationRoutes = (
