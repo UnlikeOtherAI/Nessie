@@ -171,3 +171,20 @@ unresolved name does not remove or replace the corresponding stable author ID
 or change policy/action eligibility. The dependent reader cutover, fixtures,
 Admin neutral states and combined verification are still pending at this
 contract checkpoint; background notices remain a separate open dependency.
+
+The dependent machine-attribution source now resolves trigger author/ended-by,
+executor policy list and ticket-session policy-author names through the shared
+`team-admin/historical-people` reader. It preserves stable row/principal IDs,
+original organization provenance and current original viewer proof; policy
+eligibility, owner keys and ticket visibility remain separate product checks.
+The shared message/card wrapper delegates to that same extracted resolver with
+its original thread-provenance check retained. Refusal/outage/target-404 and
+no-IdP behavior are unchanged by the extraction. Listing policy presentation
+lives beside the other team-admin standing-policy views; mutation/lifecycle
+authority stays in executor-manage. The focused combined gate is authored but
+not yet run. Earlier message/card passes do not verify this extraction.
+
+The legacy trigger machine-access helper has no confirmed production renderer;
+its server fixture is not UI reachability evidence. Existing Computers policy
+and coding-session surfaces remain the intended consumers. Wider background
+notices, profile/hierarchy writers and migration acceptance remain open.
