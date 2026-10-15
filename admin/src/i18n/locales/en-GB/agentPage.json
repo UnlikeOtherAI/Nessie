@@ -44,7 +44,8 @@
     "researchGrant": "Research is granted on the research service’s page.",
     "toolsAndApps": "Tools and apps",
     "accountGrant": "Connect or reconnect your accounts to let the agent use them when you ask.",
-    "openAccounts": "Open connected accounts"
+    "openAccounts": "Open connected accounts",
+    "email": "Email"
   },
   "activity": {
     "conversations": "Conversations",

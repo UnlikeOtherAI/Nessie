@@ -483,19 +483,21 @@
     "unavailable": "L’e-mail n’est pas encore disponible ici.",
     "openMailbox": "Ouvrir la boîte de réception",
     "sending": "Envoi",
-    "hasEmail": "Cet agent a une adresse e-mail",
-    "canSend": "Peut envoyer des e-mails",
-    "proposedAddress": "Adresse proposée : {{address}}",
-    "canSendHelp": "L’agent prépare des réponses utiles selon ses instructions. Vous vérifiez chaque e-mail et choisissez Envoyer ou Annuler. Cette autorisation n’envoie jamais d’e-mail automatiquement.",
+    "canSend": "Peut rédiger des e-mails que vous envoyez",
+    "canSendHelp": "Vous appuyez sur Envoyer pour chacun.",
     "disabledHelp": "L’e-mail est désactivé. La réception et l’envoi sont arrêtés ; l’adresse et l’historique sont conservés.",
     "readOnly": "Vous pouvez lire cette boîte. Son gestionnaire peut modifier les autorisations d’e-mail.",
-    "chooseLabel": "Choisir un nom d’adresse",
-    "chooseLabelHelp": "Ce nom nécessite un libellé d’adresse. Utilisez des lettres, chiffres, points ou traits d’union.",
     "loadFailed": "Impossible de charger les paramètres d’e-mail.",
     "updateFailed": "Impossible de modifier les paramètres d’e-mail.",
     "suspended": "L’e-mail est temporairement suspendu. Contactez votre administrateur.",
-    "previewAddress": "Aperçu de l’adresse",
-    "previewFailed": "Impossible d’afficher cette adresse. Essayez un autre nom."
+    "address": "Adresse e-mail",
+    "addressName": "Nom avant le @",
+    "labelState": {
+      "available": "Disponible",
+      "taken": "Déjà prise",
+      "invalid": "Utilisez des lettres, des chiffres, des points ou des tirets.",
+      "failed": "Impossible de vérifier cette adresse. Réessayez."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agents"
@@ -650,7 +652,7 @@
     "createSchedule": "Créer le planning"
   },
   "mailbox": {
-    "title": "{{name}} — boîte mail",
+    "title": "Boîte de réception de {{name}}",
     "noAddress": "Aucune adresse pour le moment",
     "noAddressHelp": "Cet agent n’a pas d’adresse e-mail. L’e-mail peut être activé dans Accès.",
     "filter": "Filtrer les conversations",
@@ -664,11 +666,11 @@
     "conversationFailed": "Impossible de charger cette conversation.",
     "loadingMessages": "Chargement des messages…",
     "spam": "Spam",
-    "spamRetention": "Le Spam est supprimé définitivement sept jours après son déplacement ici. La restauration fait confiance à cet expéditeur pour cette boîte ; elle n’envoie pas de réponse.",
+    "spamRetention": "Le Spam est supprimé définitivement sept jours après son déplacement ici. Restaurer dans la boîte de réception : les prochains e-mails de cet expéditeur éviteront le Spam.",
     "spamExpires": "Supprimé définitivement le {{date}}",
     "restore": "Restaurer dans la boîte de réception",
     "markSpam": "Marquer comme Spam",
-    "restored": "Restauré dans la boîte de réception. Cet expéditeur est fiable pour cette boîte ; aucune réponse n’a été envoyée.",
+    "restored": "Restauré dans la boîte de réception. Les prochains e-mails de cet expéditeur éviteront le Spam.",
     "markedSpam": "Déplacé dans Spam.",
     "actionFailed": "Impossible de modifier ce message.",
     "search": "Rechercher un e-mail",

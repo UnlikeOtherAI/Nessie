@@ -483,19 +483,21 @@
     "unavailable": "El correo aún no está disponible aquí.",
     "openMailbox": "Abrir bandeja de entrada",
     "sending": "Envío",
-    "hasEmail": "Este agente tiene correo electrónico",
-    "canSend": "Puede enviar correos",
-    "proposedAddress": "Dirección propuesta: {{address}}",
-    "canSendHelp": "El agente prepara respuestas útiles según sus instrucciones. Revisas cada correo y eliges Enviar o Cancelar. Este permiso nunca envía correos automáticamente.",
+    "canSend": "Puede escribir correos para que tú los envíes",
+    "canSendHelp": "Tú pulsas Enviar en cada uno.",
     "disabledHelp": "El correo está desactivado. Se detienen la recepción y el envío; se conservan la dirección y el historial.",
     "readOnly": "Puedes leer este buzón. Su responsable puede cambiar los permisos de correo.",
-    "chooseLabel": "Elige un nombre para la dirección",
-    "chooseLabelHelp": "Este nombre necesita una etiqueta de dirección. Usa letras, números, puntos o guiones.",
     "loadFailed": "No se pudo cargar la configuración de correo.",
     "updateFailed": "No se pudo actualizar la configuración de correo.",
     "suspended": "El correo está suspendido temporalmente. Contacta con tu administrador.",
-    "previewAddress": "Vista previa de la dirección",
-    "previewFailed": "No se pudo obtener una vista previa. Prueba otro nombre."
+    "address": "Dirección de correo electrónico",
+    "addressName": "Nombre antes de la @",
+    "labelState": {
+      "available": "Disponible",
+      "taken": "Ocupada",
+      "invalid": "Usa letras, números, puntos o guiones.",
+      "failed": "No se pudo comprobar esta dirección. Inténtalo de nuevo."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agentes"
@@ -650,7 +652,7 @@
     "createSchedule": "Crear programación"
   },
   "mailbox": {
-    "title": "{{name}} — buzón",
+    "title": "Bandeja de entrada de {{name}}",
     "noAddress": "Todavía no hay dirección",
     "noAddressHelp": "Este agente no tiene dirección de correo. Se puede activar el correo en Acceso.",
     "filter": "Filtrar conversaciones",
@@ -664,11 +666,11 @@
     "conversationFailed": "No se pudo cargar esta conversación.",
     "loadingMessages": "Cargando mensajes…",
     "spam": "Spam",
-    "spamRetention": "El correo en Spam se elimina permanentemente siete días después de moverlo aquí. Restaurarlo confía en ese remitente para este buzón; no envía una respuesta.",
+    "spamRetention": "El correo en Spam se elimina permanentemente siete días después de moverlo aquí. Restaurar en la bandeja de entrada: el correo futuro de este remitente no irá a Spam.",
     "spamExpires": "Se elimina permanentemente el {{date}}",
     "restore": "Restaurar en la bandeja de entrada",
     "markSpam": "Marcar como Spam",
-    "restored": "Restaurado en la bandeja de entrada. Este remitente es de confianza para este buzón; no se envió respuesta.",
+    "restored": "Restaurado en la bandeja de entrada. El correo futuro de este remitente no irá a Spam.",
     "markedSpam": "Movido a Spam.",
     "actionFailed": "No se pudo cambiar este mensaje.",
     "search": "Buscar correo",

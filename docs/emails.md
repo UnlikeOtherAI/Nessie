@@ -14,14 +14,19 @@ supported execution path and must never silently substitute a different model.
 Temporary workers created for one delegated task use their parent’s authorised
 mail work; they do not acquire independent, lasting public addresses.
 
-Email is opt-in. An agent’s **Access** tab has two separate checkboxes:
+Email is opt-in. An agent’s **Access** tab has two separate switches, each
+saved when it is pressed:
 
 | Control | Meaning | Initial value |
 | --- | --- | --- |
-| **This agent has an email** | Allocate its address and enable incoming mail. Show the address and an **Open inbox** link here. | Off |
-| **Can send emails** | Permit the agent to send when its instructions authorise doing so. | Off |
+| **Email address** | Allocate its address and enable incoming mail. Show the address and an **Open inbox** link here. | Off |
+| **Can write emails for you to send** | Permit the agent to prepare email when its instructions authorise doing so; help: “You press Send on each one.” | Off |
 
-The sending checkbox requires email to be enabled. Neither checkbox is an
+Before the address exists, one field shows it as `[research]@design.acme.nessie.works`:
+the proposed name is editable and the same address check that proposes it says
+**Available** or **Taken** as the person types (a taken name comes back numbered).
+A Personal Assistant's address follows its person's name and is shown, not typed.
+The sending switch requires email to be enabled. Neither switch is an
 instruction to reply. Turning sending off revokes queued, unsubmitted sends too.
 Turning email off stops new delivery and sending, preserves readable history and
 reserves the address. Turning it on again resumes the same mailbox. Deleting an
@@ -136,7 +141,7 @@ the consumed conversation’s disclosure scope; search is also a content read.
 
 Sending requires all of the following:
 
-1. Email enabled and **Can send emails** enabled for the exact mailbox.
+1. Email enabled and **Can write emails for you to send** enabled for the exact mailbox.
 2. A current instruction from an authorised person, either a direct request or
    the agent’s saved operating instructions.
 3. For an incoming message, a positive Jev decision against those instructions.

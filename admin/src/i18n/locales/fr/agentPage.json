@@ -44,7 +44,8 @@
     "researchGrant": "La recherche est accordée sur la page du service de recherche.",
     "toolsAndApps": "Outils et applications",
     "accountGrant": "Connectez ou reconnectez vos comptes pour que l’agent puisse les utiliser à votre demande.",
-    "openAccounts": "Ouvrir les comptes connectés"
+    "openAccounts": "Ouvrir les comptes connectés",
+    "email": "E-mail"
   },
   "activity": {
     "conversations": "Conversations",
