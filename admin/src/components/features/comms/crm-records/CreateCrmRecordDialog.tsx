@@ -10,7 +10,8 @@ import { CreateCrmRecordBody } from './CreateCrmRecordBody'
 const titleKey = (kind: CrmRecordKind, role?: ClientProfileRole): string =>
   kind === 'contacts' ? 'create.title'
     : kind === 'businesses' ? 'businesses.add'
-      : role === 'location' ? 'profiles.addLocation' : 'profiles.createRecord'
+      : role === 'location' ? 'profiles.addLocation'
+        : role === 'affiliation' ? 'profiles.add.affiliation' : 'profiles.createRecord'
 
 const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =>
   kind === 'contacts' ? 'create.lead.contacts'

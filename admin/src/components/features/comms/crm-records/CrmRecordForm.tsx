@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ClientRecordReferenceSchema,
   clientFieldValueEditable,
   clientFieldValueValid,
   type CrmField,
@@ -12,7 +13,7 @@ import { Notice } from '../../../primitives/Notice'
 import { useCrmIdentity, useCrmAction } from '../../../../facades/comms-crm/records'
 import { CrmFieldControl } from './CrmFieldControl'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
-import { fieldRequired, recordFormLayout, WIDE_TYPES } from './record-form-layout'
+import { fieldRequired, recordFormLayout, recordFormShape, WIDE_TYPES } from './record-form-layout'
 
 /**
  * The same typed form creates and patches contacts, businesses, locations and
@@ -82,13 +83,19 @@ export const CrmRecordForm = ({
   )
   const changed = draft.draft
   const setChanged = draft.setDraft
+  const affiliation = recordFormShape(schema) === 'affiliation'
+  const changedValues: Record<string, unknown> = affiliation
+    ? Object.fromEntries(Object.entries(changed).filter(([key]) => key !== schema.nameField)) : changed
+  const person = ClientRecordReferenceSchema.safeParse(changedValues.person ?? record?.values.person)
+  const generatedName = person.success
+    ? person.data.displayName?.trim() || person.data.recordId : ''
   const [openPicker, setOpenPicker] = useState<string | null>(null)
   const [invalidKeys, setInvalidKeys] = useState<string[]>([])
   const action = useCrmAction(schema, (result) => {
     draft.clear({})
     onSaved?.()
-    if (result.recordId) onCreated?.(result.recordId,
-      typeof changed[schema.nameField] === 'string' ? changed[schema.nameField] as string : '')
+    if (result.recordId) onCreated?.(result.recordId, affiliation ? generatedName
+      : typeof changed[schema.nameField] === 'string' ? changed[schema.nameField] as string : '')
   })
   const frozen = action.pending || action.result?.state === 'confirmation'
   useEffect(() => {
@@ -104,7 +111,7 @@ export const CrmRecordForm = ({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (frozen || Object.keys(changed).length === 0) return
+    if (frozen || Object.keys(changedValues).length === 0) return
     // Every required field is checked, not only the ones touched: a record
     // without its name would otherwise travel to the CRM to be refused there.
     const fields = [...layout.primary, ...layout.more.flatMap((group) => group.fields)]
@@ -112,6 +119,7 @@ export const CrmRecordForm = ({
       .filter((field) => editable(field) && (Object.hasOwn(changed, field.key) || (!record && fieldRequired(field))))
       .filter((field) => !clientFieldValueValid({ ...field, required: fieldRequired(field) }, valueOf(field)))
       .map((field) => field.key)
+    if (affiliation && !record && !generatedName && !invalid.includes('person')) invalid.push('person')
     setInvalidKeys(invalid)
     if (invalid.length > 0) return
     void action.run({
@@ -120,7 +128,7 @@ export const CrmRecordForm = ({
       body: {
         authorityVersion: schema.authorityVersion,
         schemaVersion: schema.schemaVersion,
-        values: changed,
+        values: affiliation && !record ? { ...changedValues, [schema.nameField]: generatedName } : changedValues,
         ...(record ? { version: record.version } : {}),
       },
     })
@@ -180,7 +188,7 @@ export const CrmRecordForm = ({
         ) : null}
         <button
           className="admin-button admin-button-primary"
-          disabled={frozen || Object.keys(changed).length === 0}
+          disabled={frozen || Object.keys(changedValues).length === 0}
           type="submit"
         >
           {t(
@@ -192,7 +200,7 @@ export const CrmRecordForm = ({
                   ? 'create.submit'
                   : schema.kind === 'businesses'
                     ? 'businesses.create'
-                    : 'profiles.createRecord',
+                  : affiliation ? 'profiles.add.affiliation' : 'profiles.createRecord',
           )}
         </button>
       </div>}

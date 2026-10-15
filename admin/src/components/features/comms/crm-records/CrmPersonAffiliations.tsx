@@ -139,6 +139,7 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
       {creating && mapping?.objects.affiliation ? (
         <CreateCrmRecordDialog
           kind="objects"
+          role="affiliation"
           initialValues={{ person: { objectId: schema.objectId, recordId: record.id,
             displayName: record.displayName } }}
           context={{ key: JSON.stringify([schema.objectId, record.id, 'affiliation', 'person']),
