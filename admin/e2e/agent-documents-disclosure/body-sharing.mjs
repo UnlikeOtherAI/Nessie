@@ -19,6 +19,40 @@ let browser
 const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } })
 const fetchPage = (token, pageId) => fetch(`${API_URL}/api/knowledge-base/pages/${pageId}`,
   { headers: { authorization: `Bearer ${token}` } })
+
+// This real local stack deliberately has no optional avatars or external UOA billing credentials.
+// Classify only those exact dependencies; every document response and JavaScript exception stays fatal.
+const observeBrowser = (page, userId, pageId) => {
+  const exceptions = [], consoleErrors = [], responses = [], pending = []
+  page.on('pageerror', error => exceptions.push(String(error)))
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push({ text: message.text(), url: message.location().url })
+  })
+  page.on('response', response => {
+    if (response.status() < 400) return
+    pending.push(response.json().catch(() => null).then(body => responses.push({
+      path: new URL(response.url()).pathname, status: response.status(), code: body?.error?.code,
+    })))
+  })
+  return async intentionalConflict => {
+    await Promise.all(pending)
+    const sharePath = `/api/knowledge-base/pages/${pageId}/project-body-disclosure`
+    const expected = response => response.status === 404
+      && ['/api/team/avatar', `/api/users/${userId}/avatar`].includes(response.path)
+      || response.status === 503 && response.path === '/api/billing/capability'
+        && response.code === 'UOA_BILLING_UNCONFIGURED'
+      || intentionalConflict && response.status === 409 && response.path === sharePath
+        && response.code === 'DOCUMENT_BODY_DISCLOSURE_UNAVAILABLE'
+    assert.deepEqual(exceptions, [], 'JavaScript page errors remain fatal')
+    assert.deepEqual(responses.filter(response => !expected(response)), [], 'no unexpected HTTP refusal')
+    assert.deepEqual(consoleErrors.filter(error => !responses.some(response => expected(response)
+      && error.url === `${ADMIN_URL}${response.path}` && error.text.includes(`status of ${response.status}`))), [],
+    'no unexpected console error')
+    assert.equal(responses.filter(response => response.path === sharePath && response.status === 409).length,
+      intentionalConflict ? 1 : 0, 'only the deliberate stale-review click conflicts')
+    console.log(JSON.stringify({ viewport: page.viewportSize(), expectedResourceRefusals: responses }))
+  }
+}
 try {
   const seed = await seedTeam(api)
   const meResponse = await fetch(`${API_URL}/api/auth/me`, { headers: { authorization: `Bearer ${seed.token}` } })
@@ -47,11 +81,7 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
     await context.addInitScript(token => localStorage.setItem('nessie.admin.token', token), f.token)
     const page = await context.newPage()
-    const errors = []
-    page.on('pageerror', error => errors.push(String(error)))
-    page.on('console', message => {
-      if (message.type() === 'error') errors.push({ text: message.text(), url: message.location().url })
-    })
+    const assertOwnerBrowser = observeBrowser(page, me.user.id, f.pageId)
     await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${f.spaceId}?pageId=${f.pageId}`, { timeout: 120_000 })
     const doorway = page.getByRole('button', { name: 'Review published sharing', exact: true })
     await doorway.waitFor()
@@ -94,11 +124,13 @@ try {
     const readerContext = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
     await readerContext.addInitScript(token => localStorage.setItem('nessie.admin.token', token), f.readerToken)
     const reader = await readerContext.newPage()
+    const assertReaderBrowser = observeBrowser(reader, f.readerId, f.pageId)
     await reader.goto(`${ADMIN_URL}/knowledge-base/spaces/${f.spaceId}?pageId=${f.pageId}`, { timeout: 120_000 })
     await reader.locator('.kb-reader').getByText('The launch is 27 November.', { exact: true }).waitFor()
     assert.equal(await reader.getByRole('button', { name: 'Review published sharing', exact: true }).count(), 0)
     assert.ok(!(await reader.content()).includes('PRIVATE_PENDING'))
     await reader.screenshot({ path: resolve(artifacts, `released-reader-${width}.png`), fullPage: true })
+    await assertReaderBrowser(false)
     await readerContext.close()
     const revokeResponse = page.waitForResponse(response => response.request().method() === 'DELETE'
       && response.url().includes('/api/disclosure-grants/'))
@@ -119,7 +151,7 @@ try {
     await dialog.getByRole('alert').waitFor()
     await page.screenshot({ path: resolve(artifacts, `stale-review-${width}.png`), fullPage: true })
     assert.equal(await prisma.disclosureGrant.count({ where: { knowledgeVersionId: changed.latestVersion.id } }), 0)
-    assert.deepEqual(errors, [], 'the real reader/review has no browser errors')
+    await assertOwnerBrowser(true)
     await context.close()
   }
   console.log('published body sharing: 2 widths passed, 10 screenshots; exact v4/cancel/share/revoke/stale HTTP verified')
