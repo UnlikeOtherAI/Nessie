@@ -197,6 +197,11 @@ and a signed installed candidate still require
 integration verification before Windows personal authentication is eligible;
 unsigned tests or the existing older installed service supply no such evidence.
 
+The focused Windows unknown-child custody test observes exact kernel job
+membership after process exit/handle release before asserting clearance; its
+bounded synchronization, scoped fixture cleanup and native selection are in
+[job membership verification](../testing/windows-custody-job-membership.md).
+
 Compiled macOS and Windows executor children use the same native creator as their
 desktop/service entrypoint, including credential actors and coding bridges. Loader
 arguments or a different bundled entry refuse creation. macOS admission and
