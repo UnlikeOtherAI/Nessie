@@ -12,6 +12,7 @@ import {
   type CommsLifecycleStage,
 } from '@nessie/schemas'
 import { appendCommsConversationNote, commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import type { HistoricalPeopleDeps } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -69,6 +70,8 @@ export const registerCustomerCommsConversationRoutes = (
     lifecycle?: CommsLifecycleReader
     /** The CRM a contact's record is read from; tests put a stub CRM here. */
     resolveProvider?: typeof resolveCustomerProvider
+    /** The historical display transport; admission and projection stay in the route/reader. */
+    historicalPeople?: HistoricalPeopleDeps
   } = {},
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
@@ -134,7 +137,7 @@ export const registerCustomerCommsConversationRoutes = (
     // Historical assignee display is read as this original viewer, after
     // conversation admission, without changing assignment or filtering rows.
     const [labels, latestMessages, automation, unread] = await Promise.all([
-      commsAssigneeNames(prisma, actor, page),
+      commsAssigneeNames(prisma, actor, page, options.historicalPeople),
       loadCommsLatestMessages(prisma, page.map((row) => row.id)),
       loadCommsAutomationContext(prisma, {
         endpointIds: page.flatMap((row) => row.streams.map(({ stream }) => stream.endpointId)),
@@ -192,7 +195,7 @@ export const registerCustomerCommsConversationRoutes = (
     // covers nothing this read could miss.
     await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
     const [labels, messagePage, latestMessages, lastInbound, automation, unread] = await Promise.all([
-      commsAssigneeNames(prisma, actor, [conversation]),
+      commsAssigneeNames(prisma, actor, [conversation], options.historicalPeople),
       loadCommsMessagePage(prisma, conversation),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
