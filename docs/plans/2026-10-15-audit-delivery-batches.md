@@ -120,6 +120,28 @@ unrelated identity user/thread replay from whole realtime service snapshots.
 
 First-batch production delivery is confirmed: Deploy38740280214 completed all three image publications and its actual Hetzner rollout of d4da0c8d318ac920d1feda8ac133f690920d22f6. The merged recovery batch843abfea0 is an ancestor of that verified main revision; no manual promotion was needed.
 
+## Third batch: independent identity readers and product boundaries
+
+The existing Identity owner is the sole backend writer, SOURCE/LIGHT only, in
+its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
+from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
+Original branches and databases stay preserved. Assemble reviewed invitation
+metadata/recipient projection, current-roster nullable announcement display,
+call-start relation minimization, and N11 credential principal containment with
+the complete product-scope guard source and its selected-team regression. N11's
+test alone does not deliver its guard: the second-delivery base lacks
+`credentialPrincipalAccess`. Avoid whole Identity snapshots. If one slice needs
+an unaccepted U3 endpoint or authority prerequisite, leave that slice held with
+its exact dependency; do not substitute local/copy/operator authority.
+
+Keep the invitation and announcement API/schema contracts and their actual Admin
+consumers in the same eventual PR. Admin implementation begins only after the
+parent reviews and integrates the backend prerequisite. No new UI or unrelated
+people modes. This source assembly has no compiler/database/browser allocation;
+required focused checks follow a clean reviewed combined freeze and fresh
+capacity. Existing original-tree proofs are retained without being claimed as
+proof of the newly assembled batch. PR1337 CI/green merge remains the immediate
+delivery priority; no third PR is opened from an incomplete server-only slice.
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin
