@@ -129,4 +129,3 @@ not repeated for either harness-only correction. These controlled frontend
 fixtures do not establish live UOA, API/entitlement or PostgreSQL coverage.
 Other Clients author/preview/roster work, Agent Store and wider N03 remain
 outside this completed consumer slice.
-
