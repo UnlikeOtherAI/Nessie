@@ -60,6 +60,8 @@ Both live and replayed rings stay undisplayed and silent until the current
 channel-call GET admits the viewer and supplies nullable canonical people and
 the channel caption. Terminal frames and replacement incoming requests fence
 late reads without advancing the SSE cursor a second time. Presentation and
+verification attempts also fence repeated delivery of the identical SSE ID,
+so an older successful read cannot survive a newer refused read. Presentation and
 late action completions belong to the current account, team generation and
 session. Local instances retain their existing event-authoritative behavior.
 Start/cancel acknowledgements retain structural action success; bound callers

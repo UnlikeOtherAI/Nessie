@@ -43,7 +43,7 @@ test('admitted names/null and current channel/URI replace copied incoming presen
       raw(), VIEWER, () => NOW)
     assert.ok(result)
     const admitted = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: result,
-      expectedRevision: 1, expectedEventId: '1', now: NOW })
+      expectedRevision: 1, expectedEventId: '1', expectedAttempt: 0, now: NOW })
     assert.equal(admitted.events.admittedCalls.get(CALL)?.caller.displayName, name)
     assert.equal(result.caller.avatarUrl, null)
     assert.equal(result.channelName, 'Direct Message')
@@ -76,7 +76,7 @@ test('a terminal frame synchronously fences an in-flight read and URL intent', a
   response.resolve(record({ revision: 9 }))
   const result = (await read)!
   state = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: result,
-    expectedRevision: 1, expectedEventId: '1', now: NOW })
+    expectedRevision: 1, expectedEventId: '1', expectedAttempt: 0, now: NOW })
   assert.equal(state.events.calls.size, 0)
   assert.equal(state.events.admittedCalls.size, 0)
   assert.equal(state.events.lastEventId, 2n)
@@ -90,10 +90,10 @@ test('new incoming request generation fences older reads even when the revision 
   state = receive(state, '2', 1)
   response.resolve(record({ revision: 9 }))
   state = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: (await read)!,
-    expectedRevision: 1, expectedEventId: '1', now: NOW })
+    expectedRevision: 1, expectedEventId: '1', expectedAttempt: 0, now: NOW })
   assert.equal(state.events.admittedCalls.size, 0)
   state = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: asIncomingCall(record())!,
-    expectedRevision: 1, expectedEventId: '2', now: NOW })
+    expectedRevision: 1, expectedEventId: '2', expectedAttempt: 0, now: NOW })
   assert.equal(state.events.admittedCalls.size, 1)
   state = reduceScopedIncomingCalls(state, { type: 'verify', scope, callId: CALL, eventId: '2' })
   assert.equal(state.events.admittedCalls.size, 0, 'Replay verification retires an earlier admitted presentation')
@@ -108,10 +108,39 @@ test('account, team-generation and session switches reject old deferred admissio
     let state = reduceScopedIncomingCalls(receive(), { type: 'reset', scope: nextScope })
     response.resolve(record())
     state = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: (await read)!,
-      expectedRevision: 1, expectedEventId: '1', now: NOW })
+      expectedRevision: 1, expectedEventId: '1', expectedAttempt: 0, now: NOW })
     assert.equal(state.scope, nextScope)
     assert.equal(state.events.admittedCalls.size, 0)
     assert.equal(mayPresentCall(state, scope, raw()), false)
+  }
+})
+
+test('same-event replay refusal fences an older successful verification attempt without advancing SSE', async () => {
+  for (const status of [null, 403, 503]) {
+    let state = reduceScopedIncomingCalls(receive(), { type: 'verify', scope, callId: CALL, eventId: '1' })
+    const first = deferred<CallRecord>(), second = deferred<CallRecord | null>()
+    const oldRead = readIncomingCall(api(() => first.promise), raw(), VIEWER, () => NOW)
+    state = receive(state, '1') // The existing reducer rejects the repeated SSE ID.
+    state = reduceScopedIncomingCalls(state, { type: 'verify', scope, callId: CALL, eventId: '1' })
+    const newRead = readIncomingCall(api(async () => {
+      const value = await second.promise
+      if (status) throw Object.assign(new Error('Refused'), { status })
+      return value
+    }), raw(), VIEWER, () => NOW)
+    second.resolve(null)
+    assert.equal(await newRead, null)
+    first.resolve(record({ startedByDisplayName: 'Older successful reader', revision: 9 }))
+    state = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: (await oldRead)!,
+      expectedRevision: 1, expectedEventId: '1', expectedAttempt: 1, now: NOW })
+    assert.equal(state.events.admittedCalls.size, 0)
+    assert.equal(state.verificationAttempts.get(CALL), 2)
+    assert.equal(state.events.lastEventId, 1n)
+    // The current attempt still accepts a valid newer record without changing stream order.
+    state = reduceScopedIncomingCalls(state, { type: 'admitted', scope,
+      call: asIncomingCall(record({ startedByDisplayName: 'Current reader', revision: 8 }))!,
+      expectedRevision: 1, expectedEventId: '1', expectedAttempt: 2, now: NOW })
+    assert.equal(state.events.admittedCalls.get(CALL)?.caller.displayName, 'Current reader')
+    assert.equal(state.events.lastEventId, 1n)
   }
 })
 

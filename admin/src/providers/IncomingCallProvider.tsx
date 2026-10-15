@@ -147,13 +147,17 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     setPending(false)
   }, [dispatch, scope])
 
-  const verifyLiveRing = useCallback(async (incoming: CallIncomingEvent, eventId: string): Promise<void> => {
+  const verifyLiveRing = useCallback(async (
+    incoming: CallIncomingEvent, eventId: string, expectedAttempt: number,
+  ): Promise<void> => {
     if (!currentUserId) return
     const admitted = await readIncomingCall(apiClient, incoming, currentUserId)
     if (!scopeIsCurrent() || !admitted) return
     dispatch({ type: 'admitted', scope, call: admitted, expectedRevision: incoming.revision,
-      expectedEventId: eventId, now: Date.now() })
-    setVerifiedSoundCallId(incoming.callId)
+      expectedEventId: eventId, expectedAttempt, now: Date.now() })
+    if (stateRef.current.events.admittedCalls.get(incoming.callId) === admitted) {
+      setVerifiedSoundCallId(incoming.callId)
+    }
   }, [apiClient, currentUserId, dispatch, scope, scopeIsCurrent])
 
   const onFrame = useCallback((frame: SseFrame, connection: EventStreamConnection): void => {
@@ -169,11 +173,11 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     if (event.event !== 'call.incoming') return
     const intent = resolveRingIntent({ call: event.data, connection, now: receivedAt })
     if (intent === 'verify' || (requiresAdmission && intent === 'ring')) {
+      dispatch({ type: 'verify', scope, callId: event.data.callId, eventId: frame.id })
       if (requiresAdmission) {
-        dispatch({ type: 'verify', scope, callId: event.data.callId, eventId: frame.id })
         setDeepLinkedCall((held) => held?.scope === scope && held.call.callId === event.data.callId ? null : held)
       }
-      void verifyLiveRing(event.data, frame.id)
+      void verifyLiveRing(event.data, frame.id, stateRef.current.verificationAttempts.get(event.data.callId) ?? 0)
     } else if (intent === 'ring') {
       setVerifiedSoundCallId(event.data.callId)
     }
