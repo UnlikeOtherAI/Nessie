@@ -38,7 +38,7 @@ try {
     let page
     try {
       page = await context.newPage()
-      const errors = [], writes = [], unexpected = []
+      const errors = [], writes = [], addressReads = [], unexpected = []
       let missing = mode === 'null', read = false, accepted = false
       let refusal = null
       page.on('pageerror', (error) => errors.push(error.message))
@@ -61,6 +61,10 @@ try {
         if (request.method() === 'GET' && path === '/api/alerts/summary') {
           return route.fulfill({ json: { data: { unreadCount: read || accepted ? 0 : 1,
             assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 } } } })
+        }
+        if (request.method() === 'GET' && path === '/api/hosts/address') {
+          addressReads.push(new URL(request.url()).searchParams.get('teamId'))
+          return route.fulfill({ json: { data: { url: null } } })
         }
         if (request.method() === 'GET' && path === '/api/auth/me') return route.fulfill({ json: { data: {
           user: { id: '10000000-0000-4000-8000-000000000001', roleIds: ['owner'], superAdmin: false, preferences: {} },
@@ -124,8 +128,9 @@ try {
       assert.deepEqual(writes, [{ path: '/api/alerts/read', body: { ids: [ALERT] } },
         { path: `/api/team/invitations/${TARGET.inviteId}/accept`,
           body: { organizationId: TARGET.organizationId, teamId: TARGET.teamId } }])
+      assert.deepEqual(addressReads, [TARGET.teamId])
       assert.deepEqual(unexpected, []); assert.deepEqual(errors, [])
-      results.push({ width, mode, writes, acceptedTarget: JSON.parse(acceptedTarget) })
+      results.push({ width, mode, writes, addressReads, acceptedTarget: JSON.parse(acceptedTarget) })
       console.log(`PASS ${width} ${mode}`)
     } catch (error) {
       await page?.screenshot({ path: resolve(output, `${width}-${mode}-failure.png`), fullPage: true }).catch(() => {})
