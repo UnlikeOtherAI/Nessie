@@ -169,7 +169,7 @@ export const ChannelMessageRow = ({
     ? {
         avatarAttachmentId: personalAssistantPresence.avatarAttachmentId,
         id: personalAssistantPresence.agentId,
-        name: assistantPresenceName,
+        name: personalAssistantDisplayName(personalAssistantPresence, meUserId, t('child.personalAssistantName')),
         role: 'Personal Assistant',
       }
     : authoringAgent ?? undefined

@@ -32,7 +32,7 @@ export const DmPeople = () => {
   const editor = useRef<MentionInputHandle>(null)
   const presence = { id: BINDING, agentId: AGENT, principalUserId: PEER, isPersonalAssistant: true,
     displayName: nullPresence ? null : 'Žofie – PA', mentionName: nullPresence ? null : 'Žofie – PA' } as PersonalAssistantPresenceParticipant
-  const own = { ...presence, id: SELF, principalUserId: SELF, displayName: null, mentionName: null }
+  const own = { ...presence, id: SELF, principalUserId: me.user.id, displayName: null, mentionName: null }
   const { mentionEntities, renderContent } = useChannelMentions({ agents: [], channels: [], mentionUsers: [],
     personalAssistantPresences: [presence, own] })
   const people = resolvePeopleDirectory(me, stale, channels)
