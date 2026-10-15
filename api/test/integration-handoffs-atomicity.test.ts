@@ -108,6 +108,13 @@ const createHarness = (options: HarnessOptions = {}) => {
     agent: {
       findUnique: async () => ({ id: agentId }),
     },
+    thread: {
+      findMany: async () => [{ id: threadId,
+        channel: { organizationId, organization: { externalOrgId: null } } }],
+    },
+    user: {
+      findMany: async () => [{ ...message.user, uoaSub: null }],
+    },
   } as unknown as PrismaClient
   const deps = {
     buildChannelRealtimeScopes: () => [],
