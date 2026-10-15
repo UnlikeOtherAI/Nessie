@@ -317,3 +317,14 @@ helper cases and one producer case, uses normal `^build` prerequisites, and
 disables test-result caching. It does not select ordinary package suites or UI.
 The gate is authored and unexecuted pending resource allocation; neither source
 inspection nor an absent-database skip is accepted as PostgreSQL evidence.
+
+Subsequent allocated verification on frozen `428383ab3` (tree identical to
+parent `27e013883`) passed the named gate 8/8 with zero skips, including the
+registered list/detail PostgreSQL producer. Turbo reported 36/36 tasks, 35
+cached, 13.167 seconds. The serial API production-source typecheck passed 36/36
+tasks, 35 cached, 41.092 seconds; test files are outside its `src` include and
+are not claimed typechecked. Raw logs and exact scope are recorded in
+[the evidence ledger](../testing/identity-boundaries-evidence-20261014.md#clients-historical-assignee-get-verification--2026-10-15).
+The slot was explicitly released with no owned compiler/test/server children;
+the exclusive database and SSH helper remain. No other suites or UOA actions
+were run. Broader N03 dependencies above remain open.

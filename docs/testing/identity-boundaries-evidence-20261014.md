@@ -160,3 +160,53 @@ caches, avatar PUT/DELETE cutover and the neutralization migration remain open.
 See the [remaining migration](../plans/2026-10-14-uoa-identity-retirement.md).
 Browser verification belongs to the admin owner; these results do not claim
 production-provider, native bundle or rendered-flow verification.
+
+## Clients historical assignee GET verification — 2026-10-15
+
+Frozen source `428383ab338440221cdc8d75ce87a3f281a7e568`, tree
+`b7497689603f05718d6cc7b90ee029d6501ee426`, exactly matches parent
+`27e013883`. The allocated serial run used Maxis Windows, normal Turbo
+prerequisites, concurrency one, maximum 5 GiB Node heaps, `TZ=UTC`, the hosted
+CI test encryption ring and exported `DATABASE_URL` for the exclusive
+`nessie_audit_identity_20261014` database through the existing SSH port 55456.
+The database already had 606 applied migrations; no migration/schema/source
+change or regeneration was needed for this run.
+
+| Check | Result | Turbo tasks | Cached | Time |
+| --- | --- | --- | --- | --- |
+| `test:comms-assignee-display --filter=@nessie/api --concurrency=1` | 8/8 tests, zero skips/failures/cancellations | 36/36 | 35 | 13.167 s |
+| `typecheck --filter=@nessie/api --concurrency=1` | Pass; API compiler executed | 36/36 | 35 | 41.092 s |
+
+The seven helper cases verify original org/viewer proof, stable deduplicated
+references, canonical/null/former/unresolved display, local no-IdP names, empty
+pages, foreign provenance refusal and sanitized provider refusal/outage.
+The eighth case actually executed PostgreSQL and registered both Clients GET
+routes with the shared API error handler. Its display transport alone was
+stubbed. Both list and detail retained the assigned user ID, row, topic,
+revision and manager action under canonical null, returned explicit sanitized
+403/503 envelopes on refusal/outage, recovered without losing assignment and
+read genuine local names without another external request. PostgreSQL case
+duration was 2,595.0636 ms; total test runtime was 9,405.1291 ms.
+
+API `tsconfig.json` includes production `src` only: the typecheck covers the
+changed routes/services and does **not** establish static typing of test files,
+including N42/reorder tests. Their own focused runtime/lint evidence remains
+separate. No earlier identity, call, ticket, N42, reorder, ordinary broad, browser
+or native suite was repeated; no UOA execution was performed.
+
+Raw logs are durable outside the removable worktree, under
+`C:/Users/ondre/.codex/audit-evidence/identity-20261014/`:
+
+- `clients-assignee-428383ab3.log`, SHA256
+  `087756966B7E4AD81BAFAA948A8D9B75C55D1E7448F7DAC82304776A42774AF3`.
+- `clients-assignee-typecheck-428383ab3.log`, SHA256
+  `243A1044F360E8987B797A2F478A271CFD0756D27EDCD5B9C92157B875D79511`.
+
+Both commands exited zero. The owned compiler/test process inventory was empty
+before explicit ALL-CHILD slot release; no server was started. The exclusive
+database and intentional SSH helper remain. No failed fixture was deleted or
+reset; the successful producer fixture cleaned up normally. Failure retention
+is present in source but was not exercised. Admin null-state/rendered evidence
+is maintained separately in [the Admin ledger](admin-audit-remediation.md).
+This bounded reader pass does not close broader N03 writers, background readers,
+Clients message/preview copies, moderation authority or the storage migration.
