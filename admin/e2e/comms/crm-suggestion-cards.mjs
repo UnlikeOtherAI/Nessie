@@ -185,7 +185,14 @@ const walk = async (browser, width) => {
   const fixture = createFixture()
   const { page, context } = await createCommsPage(browser, fixture, width, 844)
   const errors = []
+  const diagnostics = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => {
+    if (message.type() === 'error') diagnostics.push(message.text())
+  })
+  page.on('response', (response) => {
+    if (response.status() >= 400) diagnostics.push(`${response.status()} ${response.url()}`)
+  })
   try {
     await page.goto(`${adminUrl}/comms/conversations/${fixture.base.ids.conversation}`)
     const jessica = page.locator(`[data-crm-suggestion="${jessicaId}"]`)
@@ -338,7 +345,7 @@ const walk = async (browser, width) => {
       + 'create, cancel, access refusal, deferred review, unknown outcome')
   } catch (error) {
     await page.screenshot({ path: join(shots, `${width}-failure.png`), fullPage: true }).catch(() => undefined)
-    console.error(JSON.stringify({ body: await page.locator('body').innerText(), errors }))
+    console.error(JSON.stringify({ body: await page.locator('body').innerText(), errors, diagnostics }))
     throw error
   } finally { await context.close() }
 }
