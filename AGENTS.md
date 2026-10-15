@@ -111,6 +111,8 @@ before changing their data, publishers, actions or layout.
 Mail processing, attachments, sender inboxes, Clients composition and Gmail Send recovery
 follow the [mail verification checklist](docs/standards/testing.md#mail-verification),
 which retains their focused Turbo gates and local headless journeys.
+Customer-answer recovery and ordinary restart context fences share the API/worker
+`test:clients-questions` gate in [support verification](docs/testing/clients-questions.md).
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](docs/standards/tech-and-run-budgets.md).
 
