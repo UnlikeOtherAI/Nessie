@@ -1,31 +1,20 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpRight, Check } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import type { ViewableAttachment } from '../../shared/AttachmentViewer'
 import { ToolScreenshots } from '../../shared/ToolScreenshots'
 import { thinkingLineLabel } from './thinking-line-label'
-import type { SteerOutcome, ThoughtTimelineItem } from './thought-timeline'
+import type { ThoughtTimelineItem } from './thought-timeline'
 import { ThoughtPersonRow } from './ThoughtPersonRow'
-import type { SteerToChatState } from './useThoughtSteers'
 
 type ThoughtProcessTimelineProps = {
   agentName: string
-  chat: Record<string, SteerToChatState>
   emptyLabel: string
   items: ThoughtTimelineItem[]
   onJumpToMessage?: (messageId: string) => void
   onOpenScreenshot: (attachment: ViewableAttachment) => void
-  onSendToChat: (steer: { content: string; id: string }) => void
   token: string | null
   viewerUserId: string | null
-}
-
-const OUTCOME_COPY: Record<Exclude<SteerOutcome, 'waiting'>, string> = {
-  finished: 'steering.thought.finished',
-  not_steerable: 'steering.thought.notSteerable',
-  paused: 'steering.thought.paused',
-  stopped: 'steering.thought.stopped',
-  suspended: 'steering.thought.suspended',
 }
 
 const ThinkingDots = () => (
@@ -35,42 +24,14 @@ const ThinkingDots = () => (
 /**
  * The run's record in order: its thinking, each message it read where it read
  * it — a person's row, picture and name — and at the foot the viewer's thought
- * steers it has not read, saying whether it still will.
+ * steers it has not read: waiting for its next step, or not read at all.
  */
 export const ThoughtProcessTimeline = ({
-  agentName, chat, emptyLabel, items, onJumpToMessage, onOpenScreenshot, onSendToChat, token, viewerUserId,
+  agentName, emptyLabel, items, onJumpToMessage, onOpenScreenshot, token, viewerUserId,
 }: ThoughtProcessTimelineProps): ReactNode => {
   const { t } = useTranslation('channels')
   if (items.length === 0) {
     return <p className="text-sm text-[color:var(--tx3)]">{emptyLabel}</p>
-  }
-
-  const sendToChat = (steer: { content: string; id: string; sentToChatAt: string | null }) => {
-    const state = chat[steer.id]
-    if (steer.sentToChatAt || state === 'sent') {
-      return (
-        <span className="flex items-center gap-1" data-testid="thought-steer-sent">
-          <Check aria-hidden="true" className="h-3.5 w-3.5" />
-          {t('steering.thought.sentToChat')}
-        </span>
-      )
-    }
-    return (
-      <>
-        {state === 'failed' ? (
-          <span className="text-[color:var(--danger-text)]" role="alert">{t('steering.thought.sendToChatFailed')}</span>
-        ) : null}
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          data-testid="thought-steer-send-to-chat"
-          disabled={state === 'sending'}
-          onClick={() => onSendToChat(steer)}
-          type="button"
-        >
-          {state === 'sending' ? t('steering.thought.sendingToChat') : t('steering.thought.sendToChat')}
-        </button>
-      </>
-    )
   }
 
   return (
@@ -113,10 +74,7 @@ export const ThoughtProcessTimeline = ({
                   {t('steering.readsAtNextStep', { agent: agentName })}
                 </span>
               ) : (
-                <>
-                  <span data-testid="thought-steer-unread">{t(OUTCOME_COPY[item.outcome], { agent: agentName })}</span>
-                  {sendToChat(item)}
-                </>
+                <span data-testid="thought-steer-unread">{t('steering.thought.notRead', { agent: agentName })}</span>
               )}
               token={token}
             />
