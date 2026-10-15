@@ -170,9 +170,9 @@ writer/migration/background-authority dependencies remain open.
 Machine-access presentation contracts accept nullable trigger-author names,
 standing-policy author labels and ticket-session policy-author labels. An
 unresolved name does not remove or replace the corresponding stable author ID
-or change policy/action eligibility. The dependent reader cutover, fixtures,
-Admin neutral states and combined verification are still pending at this
-contract checkpoint; background notices remain a separate open dependency.
+or change policy/action eligibility. The dependent reader cutover and Admin
+neutral states are integrated; their subsequent focused verification is recorded
+below. Background notices remain a separate open dependency.
 
 The dependent machine-attribution source now resolves trigger author/ended-by,
 executor policy list and ticket-session policy-author names through the shared
@@ -183,8 +183,12 @@ The shared message/card wrapper delegates to that same extracted resolver with
 its original thread-provenance check retained. Refusal/outage/target-404 and
 no-IdP behavior are unchanged by the extraction. Listing policy presentation
 lives beside the other team-admin standing-policy views; mutation/lifecycle
-authority stays in executor-manage. The focused combined gate is authored but
-not yet run. Earlier message/card passes do not verify this extraction.
+authority stays in executor-manage. The focused combined gate passed 22/22
+cases with zero skips on 6c4660553 (exact tree of reviewed parent 85032ef02),
+including the changed shared message/card fixtures and real PostgreSQL machine
+and historical policy/session checks. API typecheck passed all 36 tasks. The
+separate Admin ledger records controlled HTTP/headless nullable-name states on
+the existing Computers surfaces; these do not replace server authority proof.
 
 The legacy trigger machine-access helper has no confirmed production renderer;
 its server fixture is not UI reachability evidence. Existing Computers policy
