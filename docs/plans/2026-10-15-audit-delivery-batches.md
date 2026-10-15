@@ -226,6 +226,14 @@ allowlist projection rather than silently rejecting stale fixture rows.
 Production/cache policy and the prior-recipient refusal case stay unchanged.
 Review/push the checkpoint before any fresh allocation; backend proof remains valid.
 
+Parent reviewed the exact two-file correction01169e83c585acb67dbc4e7da8288177c7a420ad,
+tree02561251af75d735b0524b35d515f6294a5eb769, and fast-forwarded/pushed the
+third branch. Production and the prior-recipient API case are unchanged.
+After fresh14:32:12Z combined capacity and the verified prior release, the same
+Admin owner received the corrected2unit and still-unrun localUI/type/browser
+allocation at exact01169, with the same serial limits and release requirements.
+No result from this new allocation is claimed yet; backend proof is retained.
+
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
