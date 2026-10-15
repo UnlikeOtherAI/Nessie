@@ -7,9 +7,9 @@ import { useTranslation } from 'react-i18next'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import { useUpdateContactLanguagePolicy } from '../../../../facades/comms/translation'
 import { commsContactKeys } from '../../../../facades/comms-contacts/keys'
-import { Checkbox } from '../../../primitives/Checkbox'
 import { Select } from '../../../shared/FormControls'
 import { SaveStatus } from '../../../shared/SaveStatus'
+import { SwitchRow } from '../../../shared/SwitchRow'
 import { LanguagePicker, languageName } from '../LanguagePicker'
 
 type Contact = Extract<CommsContactDetail, { status: 'ready' }>['contact']
@@ -97,10 +97,9 @@ export const ContactLanguagePolicySection = ({ contact, standing }: {
         </Row>
       ) : null}
       {policy.languages.length > 0 ? (
-        <Checkbox checked={policy.handling === 'shared_language_required'} disabled={!contact.canAct}
+        <SwitchRow checked={policy.handling === 'shared_language_required'} disabled={!contact.canAct}
           label={t('translation.sharedLanguageOnly')}
-          onChange={(only) => change({ handling: only ? 'shared_language_required' : 'translation_allowed' })}
-          target="touch" />
+          onChange={(only) => change({ handling: only ? 'shared_language_required' : 'translation_allowed' })} />
       ) : null}
       <SaveStatus error={refusal}
         onRetry={refusal ? undefined : () => { if (refused.current) change(refused.current) }}

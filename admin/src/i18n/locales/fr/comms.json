@@ -353,7 +353,7 @@
   "messages": {
     "inbound": "Client",
     "outbound": "Réponse",
-    "note": "Note interne",
+    "note": "Note",
     "unknownAuthor": "Expéditeur inconnu",
     "unsent": "Ce message a été retiré.",
     "sentFrom": "Envoyé depuis {{provider}}",
@@ -516,7 +516,7 @@
     "needsReply": "Nécessite une réponse",
     "copyText": "Copier le texte",
     "messageActions": "Actions du message",
-    "noteLabel": "Note interne · {{author}} · {{time}}"
+    "noteLabel": "Note · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "De {{from}} → {{to}}",

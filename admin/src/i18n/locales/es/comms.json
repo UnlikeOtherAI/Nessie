@@ -353,7 +353,7 @@
   "messages": {
     "inbound": "Cliente",
     "outbound": "Respuesta",
-    "note": "Nota interna",
+    "note": "Nota",
     "unknownAuthor": "Remitente desconocido",
     "unsent": "Se anuló el envío de este mensaje.",
     "sentFrom": "Enviado desde {{provider}}",
@@ -516,7 +516,7 @@
     "needsReply": "Necesita respuesta",
     "copyText": "Copiar texto",
     "messageActions": "Acciones del mensaje",
-    "noteLabel": "Nota interna · {{author}} · {{time}}"
+    "noteLabel": "Nota · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "De {{from}} → {{to}}",
