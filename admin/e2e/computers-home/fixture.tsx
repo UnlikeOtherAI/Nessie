@@ -24,7 +24,7 @@ import '../../src/styles.css'
  * The Computers screens over mock data, the same components the routed page
  * fills from the API. Switches, all in the query string:
  *   state=first|some      first: nothing of the reader's own (team machines stay)
- *   tab=install|cli|computers   the home tab; absent, the state decides
+ *   (the terminal instructions have no query of their own: the suite presses the guide's link)
  *   help=0|1              help rail closed or open; absent, open on a wide screen only
  *   os=mac|windows|linux|none   the browser's own platform
  *   desktop=1             read inside Nessie Desktop on a Windows PC
