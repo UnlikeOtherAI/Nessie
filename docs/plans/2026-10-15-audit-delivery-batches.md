@@ -127,12 +127,20 @@ its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
 Original branches and databases stay preserved. Assemble reviewed invitation
 metadata/recipient projection, current-roster nullable announcement display,
-call-start relation minimization, and N11 credential principal containment with
+and N11 credential principal containment with
 the complete product-scope guard source and its selected-team regression. N11's
 test alone does not deliver its guard: the second-delivery base lacks
 `credentialPrincipalAccess`. Avoid whole Identity snapshots. If one slice needs
 an unaccepted U3 endpoint or authority prerequisite, leave that slice held with
 its exact dependency; do not substitute local/copy/operator authority.
+
+Call-start relation minimization was considered but is held from this batch.
+On base `4a0120f0c`, `api/src/services/calls.ts` still maps
+`startedBy.displayName` and participant/invite `user.displayName`, and
+`api/src/routes/calls.ts` maps `startCallForUser` directly after creation.
+Removing those relations requires the neutral mapper and post-commit display
+projector from the held U3 closure. Parent confirmed these exact consumers;
+the earlier original-tree call-start proof remains valid for that tree only.
 
 Keep the invitation and announcement API/schema contracts and their actual Admin
 consumers in the same eventual PR. Admin implementation begins only after the
@@ -150,7 +158,7 @@ display consumers require their matching accepted upstream endpoints. No
 main/deployment mapping for the checked UOA implementation was established; do
 not treat those consumers as independent of the upstream release. Existing
 invitation recipient/announcement roster reads, product-scope N11 checks and
-unused call-start profile removal introduce no new U3 endpoint requirement. The already-authored N11 selected-team principal-target matrix subsequently passed its one actual registered-route LOCAL PostgreSQL case at owner1a154999d/exactcanonical46e9 tree: 36/36 Turbo tasks,31cached54.86s,zero skips. Parent accepted evidence32a22efd6 asfd4e2bc00, verified rawhash/totals and explicit release; no production change, IdP claim or whole-issue closure. Preserve current-main
+unused call-start profile removal introduce no new U3 endpoint requirement; the call-start change nevertheless depends on the held consumer refactor described above and cannot be extracted onto this delivery base alone. The already-authored N11 selected-team principal-target matrix subsequently passed its one actual registered-route LOCAL PostgreSQL case at owner1a154999d/exactcanonical46e9 tree: 36/36 Turbo tasks,31cached54.86s,zero skips. Parent accepted evidence32a22efd6 asfd4e2bc00, verified rawhash/totals and explicit release; no production change, IdP claim or whole-issue closure. Preserve current-main
 SMS behavior when merging the nullable avatar change in CommsMessageGroup.
 Agent Store moderation display is product-approved but its upstream purpose
 contract is unimplemented. Background/writer/avatar/invalidation/migration
