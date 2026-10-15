@@ -72,7 +72,7 @@ dbTest('existing published v4 requires exact human body release; confined read a
   const payload = RunExecuteJobPayloadSchema.parse({ actorContext: { ...f.actor,
     actor: { actorType: 'agent', actorId: f.agent.id }, actionContext: { ...f.actor.actionContext,
       effectiveUserId: f.owner.id, purpose: 'email.trigger.reply' } }, runId: run.id,
-    agentId: f.agent.id, threadId: f.thread.id, messageId: kickoff.id, interactive: false })
+    agentId: f.agent.id, taskId: task.id, threadId: f.thread.id, messageId: kickoff.id, interactive: false })
   const forbid = () => { throw new Error('Unrelated recall or provider inference was attempted') }
   const deps = { prisma: f.prisma, modelClient: { embed: forbid }, searchConfig: { pool: { query: forbid } },
     queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
