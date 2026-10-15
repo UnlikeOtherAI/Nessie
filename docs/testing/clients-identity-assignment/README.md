@@ -30,7 +30,7 @@ cover the persisted assignment service.
 | Person linked while the email keeps its business | [Separate links](screenshots/12-person-linked-desktop.png) | [Separate links](screenshots/16-contact-mobile.png) |
 | CRM record restricted to this viewer | [Restricted](screenshots/13-restricted-desktop.png) | [Restricted](screenshots/23-restricted-mobile.png) |
 | CRM provider temporarily unavailable | [Unavailable](screenshots/14-unavailable-desktop.png) | [Unavailable](screenshots/24-unavailable-mobile.png) |
-| Viewer lacks channel-manager standing | [Actions disabled](screenshots/15-no-standing-desktop.png) | [Actions disabled](screenshots/25-no-standing-mobile.png) |
+| Viewer lacks channel-manager standing ("… can link addresses") | [Actions disabled](screenshots/15-no-standing-desktop.png) | [Actions disabled](screenshots/25-no-standing-mobile.png) |
 | Team has no CRM | [Set up CRM](screenshots/26-no-crm-desktop.png) | [Set up CRM](screenshots/27-no-crm-mobile.png) |
 | Several addresses, none chosen (`?link=1`) | [Choose an address](screenshots/28-choose-address-desktop.png) | — |
 | Another viewer links first while the dialog is open | [Refused, then linked](screenshots/29-live-change-while-linking-desktop.png) | — |
@@ -74,7 +74,9 @@ database suites verify persistence, authority checks, and the review job.
 | Number added to the conversation's linked person | [Added](screenshots/1280-phone-linked-person.png) | [Added](screenshots/390-phone-linked-person.png) |
 | Someone else… opens the record picker | [Whose number is …?](screenshots/1280-phone-someone-else.png) | [Picker](screenshots/390-phone-someone-else.png) |
 | Provider confirmation, after reload | [Confirm](screenshots/1280-provider-confirmation.png) | [Confirm](screenshots/390-provider-confirmation.png) |
-| Every row added, CC dismissed then re-added | [Added](screenshots/1280-all-added.png) | [Added](screenshots/390-all-added.png) |
+| Every detail settled: the block folds to one line | [6 details added](screenshots/1280-all-added-folded.png) | [6 details added](screenshots/390-all-added-folded.png) |
+| Show unfolds the settled rows | [Added rows](screenshots/1280-all-added.png) | [Added rows](screenshots/390-all-added.png) |
+| Some added, one not | [5 added · 1 not added](screenshots/1280-some-not-added-folded.png) | [5 added · 1 not added](screenshots/390-some-not-added-folded.png) |
 | Cannot add: someone else confirming, CRM changed, unsupported | [Muted sentences](screenshots/1280-cannot-add.png) | [Muted sentences](screenshots/390-cannot-add.png) |
 | Review deferred, small line with Retry | [Deferred](screenshots/1280-deferred-review.png) | [Deferred](screenshots/390-deferred-review.png) |
 | Unknown provider outcome: Open records, no pasted link | [Couldn't confirm](screenshots/1280-outcome-unknown.png) | [Couldn't confirm](screenshots/390-outcome-unknown.png) |
