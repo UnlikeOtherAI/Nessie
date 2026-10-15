@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 
 import { loadCommsConversationAccess } from './access.js'
+import { loadVisibleCustomerAuthority } from './customer-authority-access.js'
 import { createCrmRecordService } from './crm-records/service.js'
 import { viewerOrigin } from './contacts/suggestions.js'
 
@@ -21,20 +22,35 @@ export const suggestionConversation = async (prisma: PrismaClient, actor: Author
 }
 
 const view = (row: CommsCrmMessageSuggestion, canAct: boolean,
-  autoCreateEnabled: boolean, canAlways: boolean): CommsCrmSuggestion => {
+  actionReason: CommsCrmSuggestion['actionReason']): CommsCrmSuggestion => {
   const values = row.values && !Array.isArray(row.values) && typeof row.values === 'object'
     ? row.values as Record<string, unknown> : {}
   return CommsCrmSuggestionSchema.parse({
     id: row.id, messageId: row.messageId, kind: row.kind, displayName: row.displayName,
     companyName: row.companyName, businessRecordId: row.businessRecordId,
     sourceKind: row.sourceKind, sourceText: row.sourceText, values,
-    status: row.status, canAct: canAct && row.status === 'open',
-    canAlways: canAlways && row.status === 'open',
-    autoCreateEnabled, createdAutomatically: row.createdAutomatically,
+    status: row.status, canAct: canAct && row.status === 'open', actionReason,
+    canCancel: row.status === 'open',
+    canAlways: false, autoCreateEnabled: false, createdAutomatically: false,
   })
 }
 
 export const suggestionView = view
+
+export const suggestionActionReason = (row: CommsCrmMessageSuggestion,
+  configured: boolean, visible: boolean): CommsCrmSuggestion['actionReason'] => {
+  if (row.status === 'unknown') return 'outcome_unknown'
+  if (!configured) return 'crm_not_configured'
+  if (!visible) return 'no_access'
+  if (row.kind === 'contact_point' && !row.targetRecordId) return 'needs_target'
+  if (row.kind === 'location') {
+    const values = row.values && typeof row.values === 'object' && !Array.isArray(row.values)
+      ? row.values as Record<string, unknown> : {}
+    if (!values.address || typeof values.address !== 'object') return 'unsupported'
+  }
+  if (row.sourceKind === 'cc' && row.displayName === row.sourceText) return 'needs_name'
+  return null
+}
 
 /** One current CRM card per sender, read as the viewer. No CRM copy is stored. */
 const reviewContext = async (prisma: PrismaClient, actor: AuthorizedActionContext,
@@ -57,6 +73,7 @@ const reviewContext = async (prisma: PrismaClient, actor: AuthorizedActionContex
     ...(personCard ? { knownCard: { displayName: personCard.record.displayName,
       values: personCard.record.values, redactedKeys: personCard.record.redactedKeys } } : {}),
     companyName: businessCard?.record.displayName ?? null,
+    businessRecordId: businessCard?.record.id ?? null,
   }
 }
 
@@ -67,7 +84,8 @@ export const enqueueConversationSuggestionReviews = async (
 ): Promise<'pending' | 'done' | 'deferred'> => {
   const pending = await prisma.commsMessage.findMany({ where: {
     conversationId, kind: 'inbound', importedAt: null, providerDeletedAt: null,
-    OR: [{ crmReview: null }, { crmReview: { status: { not: 'done' } } }],
+    OR: [{ crmReview: null }, { crmReview: { status: { not: 'done' } } },
+      { crmSuggestions: { some: { kind: 'person', sourceKind: 'message', companyName: null } } }],
   }, include: { stream: { select: { identityId: true } }, crmReview: true },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: 100 })
   if (pending.length === 0) return 'done'
@@ -95,21 +113,15 @@ export const listConversationSuggestions = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   conversationId: string, teamId: string,
 ) => {
-  const [rows, authority] = await Promise.all([
+  const [rows, configuredAuthority, authority] = await Promise.all([
     prisma.commsCrmMessageSuggestion.findMany({ where: { organizationId: actor.tenant.organizationId,
       teamId, conversationId }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], take: 300 }),
     prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
       organizationId: actor.tenant.organizationId, teamId } }, select: { provider: true } }),
+    loadVisibleCustomerAuthority(prisma, actor, teamId),
   ])
-  const contactIds = [...new Set(rows.flatMap((row) => row.contactId ? [row.contactId] : []))]
-  const preferences = await prisma.commsCrmSuggestionPreference.findMany({
-    where: { contactId: { in: contactIds }, enabled: true },
-    select: { contactId: true, kind: true },
+  return rows.map((row) => {
+    const reason = suggestionActionReason(row, Boolean(configuredAuthority), Boolean(authority))
+    return view(row, Boolean(authority) && !['needs_target', 'unsupported'].includes(reason ?? ''), reason)
   })
-  const enabled = new Set(preferences.map((row) => `${row.contactId}:${row.kind}`))
-  // Until a revocable unattended standing exists, the preference cannot be
-  // acted on. Do not offer an Always button that silently stores a no-op.
-  const canAlways = false
-  return rows.map((row) => view(row, Boolean(authority),
-    Boolean(row.contactId && enabled.has(`${row.contactId}:${row.kind}`)), canAlways && Boolean(row.contactId)))
 }

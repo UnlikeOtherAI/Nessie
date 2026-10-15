@@ -13206,6 +13206,7 @@ model CommsCrmMessageSuggestion {
   displayName          String   @map("display_name")
   companyName          String?  @map("company_name")
   businessRecordId     String?  @map("business_record_id")
+  targetRecordId       String?  @map("target_record_id")
   sourceKind           String   @map("source_kind")
   sourceText           String?  @map("source_text")
   values               Json     @db.JsonB

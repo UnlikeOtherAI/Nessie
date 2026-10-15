@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { teamScope } from '@nessie/team-admin'
 import {
@@ -13,8 +12,9 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { createSuggestionRecord, confirmSuggestionRecord } from '../../services/comms/crm-message-suggestion-actions.js'
 import { enqueueConversationSuggestionReviews, listConversationSuggestions,
-  suggestionConversation, suggestionView } from '../../services/comms/crm-message-suggestions.js'
+  suggestionActionReason, suggestionConversation, suggestionView } from '../../services/comms/crm-message-suggestions.js'
 import { createCrmRecordService } from '../../services/comms/crm-records/service.js'
+import { loadVisibleCustomerAuthority } from '../../services/comms/customer-authority-access.js'
 import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
@@ -55,16 +55,12 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
   }
   const responseFor = async (actor: NonNullable<ReturnType<typeof actorFor>>,
     row: NonNullable<Awaited<ReturnType<typeof rowFor>>>['row']) => {
-    const authority = await deps.prisma.commsCrmAuthority.findUnique({ where: {
+    const configured = await deps.prisma.commsCrmAuthority.findUnique({ where: {
       organizationId_teamId: { organizationId: row.organizationId, teamId: row.teamId },
     }, select: { provider: true } })
-    const preference = row.contactId ? await deps.prisma.commsCrmSuggestionPreference.findUnique({
-      where: { contactId_kind: { contactId: row.contactId, kind: row.kind } },
-      select: { enabled: true },
-    }) : null
-    const canAlways = false
-    return suggestionView(row, Boolean(authority), Boolean(preference?.enabled),
-      canAlways && Boolean(row.contactId))
+    const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, row.teamId)
+    const reason = suggestionActionReason(row, Boolean(configured), Boolean(authority))
+    return suggestionView(row, Boolean(authority) && !['needs_target', 'unsupported'].includes(reason ?? ''), reason)
   }
 
   app.get('/api/comms/conversations/:id/crm-suggestions', async (request, reply) => {
@@ -111,21 +107,29 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
         state: 'done', suggestion: await responseFor(actor, row),
       }))
     }
+    if (body.name && found.row.kind !== 'person') return sendApiError(reply, 400,
+      'CRM_SUGGESTION_NAME_NOT_APPLICABLE', 'Only a person has an editable name')
+    if (found.row.kind === 'person' && found.row.sourceKind === 'cc'
+      && (!body.name || body.name.toLowerCase() === found.row.sourceText?.toLowerCase())) {
+      return sendApiError(reply, 400, 'CRM_SUGGESTION_NAME_REQUIRED', 'Enter a name for this person')
+    }
+    if (!(await responseFor(actor, found.row)).canAct) return sendApiError(reply, 403,
+      'CRM_SUGGESTION_NOT_ACTIONABLE', 'This suggestion cannot be created yet')
+    const claim = await deps.prisma.commsCrmMessageSuggestion.updateMany({ where: {
+      id: found.row.id, status: 'open', continuation: null,
+    }, data: { status: 'unknown', ...(body.name ? { displayName: body.name } : {}) } })
+    if (claim.count !== 1) return sendApiError(reply, 409, 'CRM_SUGGESTION_CHANGED',
+      'This suggestion changed; review the latest card')
+    const current = await deps.prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: found.row.id } })
     try {
-      const result = await deps.prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_crm_message_suggestions
-          WHERE id = ${found.row.id}::uuid FOR UPDATE`)
-        const current = await tx.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: found.row.id } })
-        if (current.status !== 'open') throw new CrmRecordError(409, 'CRM_SUGGESTION_DECIDED')
-        return createSuggestionRecord(tx, crm, actor, current)
-      }, { maxWait: 15_000, timeout: 120_000 })
+      const result = await createSuggestionRecord(deps.prisma, crm, actor, current)
       await publish(result.row)
       return createApiResponse(CommsCrmSuggestionDecisionResponseSchema.parse({
         state: result.state, suggestion: await responseFor(actor, result.row),
         ...(result.state === 'confirmation' ? { message: result.message,
           continuation: result.continuation } : {}),
       }))
-    } catch (error) { return handleError(reply, error) }
+    } catch (error) { await publish(current); return handleError(reply, error) }
   })
 
   app.post('/api/comms/crm-suggestions/:id/confirm', async (request, reply) => {
@@ -135,20 +139,20 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
     if (!actor || !params || !body) return reply
     const found = await rowFor(actor, params.id)
     if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Suggestion not found')
+    const claim = await deps.prisma.commsCrmMessageSuggestion.updateMany({ where: {
+      id: found.row.id, status: 'open', continuation: body.continuation,
+    }, data: { status: 'unknown' } })
+    if (claim.count !== 1) return sendApiError(reply, 409, 'CRM_SUGGESTION_CHANGED',
+      'This suggestion changed; review the latest card')
+    const current = await deps.prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: found.row.id } })
     try {
-      const result = await deps.prisma.$transaction(async (tx) => {
-        await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_crm_message_suggestions
-          WHERE id = ${found.row.id}::uuid FOR UPDATE`)
-        const current = await tx.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: found.row.id } })
-        if (current.status !== 'open') throw new CrmRecordError(409, 'CRM_SUGGESTION_DECIDED')
-        return confirmSuggestionRecord(tx, crm, actor, current, body.continuation)
-      }, { maxWait: 15_000, timeout: 120_000 })
+      const result = await confirmSuggestionRecord(deps.prisma, crm, actor, current, body.continuation)
       await publish(result.row)
       return createApiResponse(CommsCrmSuggestionDecisionResponseSchema.parse({
         state: result.state, suggestion: await responseFor(actor, result.row),
         ...(result.state === 'confirmation' ? { message: result.message,
           continuation: result.continuation } : {}),
       }))
-    } catch (error) { return handleError(reply, error) }
+    } catch (error) { await publish(current); return handleError(reply, error) }
   })
 }

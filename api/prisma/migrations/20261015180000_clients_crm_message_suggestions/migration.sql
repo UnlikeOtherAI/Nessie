@@ -26,6 +26,7 @@ CREATE TABLE "comms_crm_message_suggestions" (
     "display_name" TEXT NOT NULL,
     "company_name" TEXT,
     "business_record_id" TEXT,
+    "target_record_id" TEXT,
     "source_kind" TEXT NOT NULL,
     "source_text" TEXT,
     "values" JSONB NOT NULL,
@@ -41,7 +42,7 @@ CREATE TABLE "comms_crm_message_suggestions" (
     CONSTRAINT "comms_crm_message_suggestions_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "comms_crm_message_suggestions_kind_check" CHECK ("kind" IN ('person','business','location','contact_point')),
     CONSTRAINT "comms_crm_message_suggestions_source_check" CHECK ("source_kind" IN ('message','cc')),
-    CONSTRAINT "comms_crm_message_suggestions_status_check" CHECK ("status" IN ('open','created','cancelled'))
+    CONSTRAINT "comms_crm_message_suggestions_status_check" CHECK ("status" IN ('open','created','cancelled','unknown'))
 );
 
 CREATE UNIQUE INDEX "comms_crm_message_suggestions_message_id_candidate_key_key"
