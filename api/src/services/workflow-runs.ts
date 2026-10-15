@@ -1,5 +1,7 @@
+import { selectedTeamIdOf, workflowInstallationInTeamWhere } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  loadWorkflowExecutionActorContext,
   WORKFLOW_OVERLAP_SKIP_REASON,
   admitWorkflowRunUnderOverlap,
   collectWorkflowTaintedRefs,
@@ -167,7 +169,7 @@ export const retryWorkflowRun = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   workflowRunId: string,
-  input: { reason?: string } = {},
+  input: { reason?: string; recovery?: boolean; executionActorContext?: AuthorizedActionContext } = {},
 ): Promise<WorkflowRunRecord | null> => {
   // The overlap lock keys on the installation, so resolve it first (the
   // authoritative re-read happens inside the transaction below).
@@ -175,6 +177,7 @@ export const retryWorkflowRun = async (
     where: {
       id: workflowRunId,
       organizationId: actorContext.tenant.organizationId,
+      installation: workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
     },
     select: { installationId: true },
   })
@@ -187,6 +190,7 @@ export const retryWorkflowRun = async (
       where: {
         id: workflowRunId,
         organizationId: actorContext.tenant.organizationId,
+        installation: workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
       },
       select: {
         id: true,
@@ -194,6 +198,7 @@ export const retryWorkflowRun = async (
         input: true,
         installationId: true,
         originChannelId: true,
+        graphSnapshot: true,
         originMessageId: true,
         originThreadId: true,
         replyRootMessageId: true,
@@ -206,6 +211,19 @@ export const retryWorkflowRun = async (
     if (!existing) {
       return null
     }
+    if (input.recovery) {
+      if (await tx.workflowStepRun.count({ where: { workflowRunId: existing.id } })) {
+        throw new WorkflowActionError('WORKFLOW_RUN_NOT_TERMINAL',
+          'Automatic identity recovery cannot replay a workflow that already executed steps')
+      }
+      // Automatic repair of the old operator/start-identity defect is itself
+      // idempotent under the same installation lock as every other admission.
+      const recovered = await tx.workflowRun.findFirst({
+        where: { retriedFromWorkflowRunId: existing.id },
+        orderBy: { createdAt: 'asc' },
+      })
+      if (recovered) return recovered
+    }
     if (!canRetryWorkflowRun(existing.status)) {
       throw new WorkflowActionError(
         'WORKFLOW_RUN_NOT_TERMINAL',
@@ -217,6 +235,7 @@ export const retryWorkflowRun = async (
       where: {
         id: existing.installationId,
         organizationId: actorContext.tenant.organizationId,
+        ...workflowInstallationInTeamWhere(selectedTeamIdOf(actorContext.tenant)),
         active: true,
         status: { in: ['active', 'draft'] },
       },
@@ -243,6 +262,13 @@ export const retryWorkflowRun = async (
     }
 
     const summary = input.reason?.trim() || `Retry of workflow run ${existing.id}`
+    const executionContext = await loadWorkflowExecutionActorContext(tx, existing.id)
+    const recoveredContext = input.recovery ? input.executionActorContext : undefined
+    if (recoveredContext && (recoveredContext.actor.actorId !== executionContext.actor.actorId
+      || recoveredContext.actor.actorType !== executionContext.actor.actorType
+      || recoveredContext.tenant.organizationId !== executionContext.tenant.organizationId)) {
+      throw new WorkflowActionError('WORKFLOW_RUN_NOT_TERMINAL', 'Recovery cannot substitute workflow execution authority')
+    }
 
     const run = await tx.workflowRun.create({
       data: {
@@ -256,7 +282,9 @@ export const retryWorkflowRun = async (
         originThreadId: existing.originThreadId,
         originMessageId: existing.originMessageId,
         replyRootMessageId: existing.replyRootMessageId,
-        graphSnapshot: await resolveInstallationPinnedGraph(tx, installation.id),
+        graphSnapshot: input.recovery && existing.graphSnapshot
+          ? existing.graphSnapshot as Prisma.InputJsonValue
+          : await resolveInstallationPinnedGraph(tx, installation.id),
         input: (existing.input ?? {}) as Prisma.InputJsonValue,
         summary: admission.kind === 'withhold'
           ? `${WORKFLOW_OVERLAP_SKIP_REASON}:queued`
@@ -265,6 +293,9 @@ export const retryWorkflowRun = async (
         // original starter; the retrying actor is recorded alongside.
         startedByActorType: existing.startedByActorType,
         startedByActorId: existing.startedByActorId,
+        executionActorContext: (recoveredContext ?? executionContext) as Prisma.InputJsonValue,
+        admissionActorContext: actorContext as Prisma.InputJsonValue,
+        executionAdmittedAt: admission.kind === 'admit' ? new Date() : null,
         retriedByActorType: actorContext.actor.actorType,
         retriedByActorId: actorContext.actor.actorId,
         retriedAt: new Date(),
@@ -273,7 +304,7 @@ export const retryWorkflowRun = async (
 
     if (admission.kind === 'admit') {
       const payload: WorkflowRunExecuteJobPayload = {
-        actorContext,
+        actorContext: recoveredContext ?? executionContext,
         workflowRunId: run.id,
       }
       await enqueueQueueJob(tx, {

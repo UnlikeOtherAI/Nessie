@@ -27,6 +27,7 @@ export type ApprovalForEffect = {
 
 export type ApprovalEffectResult = {
   note?: string
+  retry?: boolean
 }
 
 const KnowledgePagePublishContextSchema = z.object({
@@ -148,6 +149,11 @@ export const approvalResumeNote = (result: ResumeApprovalResult): string => {
   }
 }
 
+export const approvalResumeEffect = (result: ResumeApprovalResult): ApprovalEffectResult => ({
+  note: approvalResumeNote(result),
+  retry: result.kind === 'busy' || result.kind === 'invalid_resume_state',
+})
+
 /**
  * The person who answered a DeepCRM card and their live UOA sign-in, which
  * the continuation is signed with (the resolve check already required it).
@@ -178,13 +184,11 @@ export const runApprovalEffect = async (
 ): Promise<ApprovalEffectResult> => {
   switch (approval.action) {
     case APPROVAL_ACTIONS.toolInvoke:
-      return { note: approvalResumeNote(await resumeRunFromApproval(prisma, approval.id)) }
+      return approvalResumeEffect(await resumeRunFromApproval(prisma, approval.id))
     case APPROVAL_ACTIONS.deepCrmToolContinue:
-      return {
-        note: approvalResumeNote(
-          await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext)),
-        ),
-      }
+      return approvalResumeEffect(
+        await resumeDeepCrmRunFromApproval(prisma, approval.id, deepCrmApprovalPresser(actorContext)),
+      )
     case APPROVAL_ACTIONS.knowledgePagePublish:
       return runKnowledgePagePublishEffect(prisma, approval, actorContext)
     case APPROVAL_ACTIONS.agentTodoTemplatePublish:

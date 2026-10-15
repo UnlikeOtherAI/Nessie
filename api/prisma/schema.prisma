@@ -5952,6 +5952,11 @@ model WorkflowStateEntry {
 }
 
 model WorkflowRun {
+  /// Server-captured execution authority, separate from subsequent operator attribution.
+  executionActorContext         Json?                          @map("execution_actor_context")
+  admissionActorContext         Json?                          @map("admission_actor_context")
+  executionAdmittedAt           DateTime?                      @map("execution_admitted_at")
+  executionRecoveryRetryAt      DateTime?                      @map("execution_recovery_retry_at")
   id                            String                         @id @default(uuid()) @db.Uuid
   installationId                String                         @map("installation_id") @db.Uuid
   organizationId                String                         @map("organization_id") @db.Uuid
@@ -7777,6 +7782,11 @@ model PolicyBinding {
 }
 
 model ApprovalRequest {
+  /// Durable effect intent committed with the decision; never exposed by presenters.
+  effectActorContext      Json?                  @map("effect_actor_context")
+  effectCompletedAt       DateTime?              @map("effect_completed_at")
+  effectClaimedAt         DateTime?              @map("effect_claimed_at")
+  effectRetryAt           DateTime?              @map("effect_retry_at")
   id                      String                 @id @default(uuid()) @db.Uuid
   organizationId          String                 @map("organization_id") @db.Uuid
   projectId               String?                @map("project_id") @db.Uuid

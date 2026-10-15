@@ -44,6 +44,10 @@ Cross-links:
 - approvals have a configurable TTL (default: 1 hour),
 - expired approvals auto-reject with reason `APPROVAL_EXPIRED`,
 - one approval request may be resolved exactly once (approve or reject),
+- resolution stores the resolver's server-captured actor context and effect intent in the same conditional write; inline effect delivery keeps normal response behavior, and the maintenance sweep retries unfinished delivery after failure or an expired lease,
+- tool continuation consumes its durable checkpoint once; DeepCRM keeps the actual presser's UOA identity reference, never the run starter's or a maintenance service's identity,
+- approved document publication requires the exact approved version under the same page row lock used by draft writers; an intervening edit requires a fresh approval,
+- graceful API shutdown stops maintenance timers and awaits their active bodies before closing the database pool,
 - resumption after approval must not duplicate side effects (idempotency via continuation token),
 - rejection terminates the gated action and transitions the task/run to failed with reason,
 - the `waiting_approval` agent status from Phase 1 is now wired to real approval requests.
