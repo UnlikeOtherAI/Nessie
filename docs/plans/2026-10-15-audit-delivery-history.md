@@ -76,3 +76,4 @@ without captured starter authority stay intact and fail closed. Their lack of
 trustworthy proof does not prevent valid newer work from recovering. Do not
 claim those historical records were repaired or substitute another actor.
 
+Return to the [current delivery queue](2026-10-15-audit-delivery-batches.md#delivery-priority-and-next-stage-plan).
