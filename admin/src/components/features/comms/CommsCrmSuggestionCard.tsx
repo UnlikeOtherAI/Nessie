@@ -105,7 +105,10 @@ export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
       <p className="text-sm font-semibold text-[color:var(--tx)]">
         {suggestion.sourceKind === 'cc' && suggestion.actionReason === 'needs_name'
           ? t('crmSuggestions.ccPerson', { email: suggestion.sourceText })
-          : t(`crmSuggestions.kind.${suggestion.kind}`, { name: suggestion.displayName })}
+          : suggestion.kind === 'person' && (suggestion.actionReason === 'identity_lookup_unavailable'
+            || suggestion.actionReason === 'identity_in_progress')
+            ? t('crmSuggestions.possiblePerson', { name: suggestion.displayName })
+            : t(`crmSuggestions.kind.${suggestion.kind}`, { name: suggestion.displayName })}
       </p>
       {suggestion.companyName && !(suggestion.kind === 'contact_point'
         && suggestion.targetKind === 'business'
