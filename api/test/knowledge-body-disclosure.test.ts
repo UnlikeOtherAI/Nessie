@@ -45,6 +45,14 @@ dbTest('document release HTTP pins an already published body and refuses agent a
       assert.equal(response.json().error.code, 'DISCLOSURE_GRANT_REQUIRES_HUMAN')
     }
   }
+  const foreignProject = await f.prisma.project.create({ data: { organizationId: f.org.id, name: 'Other team' } })
+  const foreignTeam = await f.prisma.team.create({ data: { projectId: foreignProject.id, name: 'Other team' } })
+  await f.prisma.teamMember.create({ data: { teamId: foreignTeam.id, userId: f.owner.id } })
+  actor = { ...f.actor, tenant: { ...f.actor.tenant, teamId: foreignTeam.id } }
+  for (const method of ['GET', 'POST'] as const) {
+    const response = await app.inject({ method, url, ...(method === 'POST' ? { payload: body } : {}) })
+    assert.equal(response.statusCode, 409, 'Even a member of both teams cannot share across selected teams')
+  }
   actor = f.actor
   assert.equal(await f.prisma.disclosureGrant.count({ where: { organizationId: f.org.id } }), 0)
   assert.equal((await app.inject({ method: 'POST', url, payload: { ...body, approveAllSources: true } })).statusCode, 400)
