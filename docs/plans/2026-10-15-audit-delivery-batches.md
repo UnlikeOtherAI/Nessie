@@ -103,8 +103,12 @@ unrelated identity user/thread replay from whole realtime service snapshots.
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin
-consumers together. Identity will report the known accepted-versus-unmerged UOA
-dependencies after its current bounded N11 checkpoint. Preserve current-main
+consumers together. Identity confirmed that U3 self/account/avatar and original-viewer historical
+display consumers require their matching accepted upstream endpoints. No
+main/deployment mapping for the checked UOA implementation was established; do
+not treat those consumers as independent of the upstream release. Existing
+invitation recipient/announcement roster reads, product-scope N11 checks and
+unused call-start profile removal introduce no new U3 endpoint requirement. Preserve current-main
 SMS behavior when merging the nullable avatar change in CommsMessageGroup.
 Agent Store moderation display is product-approved but its upstream purpose
 contract is unimplemented. Background/writer/avatar/invalidation/migration
