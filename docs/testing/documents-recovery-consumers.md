@@ -250,3 +250,58 @@ unchanged. Next allocation selects `DOCUMENTS_RECOVERY_CASES=390:standalone`
 with real saves before History, followed by the still-unrun Skills-only journey;
 neither passed 1280 nor either creation matrix needs repeating. ESLint, syntax
 and whitespace checks pass; no runtime retry ran on this checkpoint.
+
+## Completed phone standalone and Skills ownership verification
+
+The final bounded host allocation froze clean
+f4942fb4c8cf8bf69d8c1b7372658586f9c77460, tree
+14f01ba68eaeb0aabd026a4be34db23186b9724a. With
+DOCUMENTS_RECOVERY_CASES=390:standalone, the remaining phone journey passed,
+exit zero. All four PNGs in `run-FsidIU` were inspected. The exact existing
+page 73000000-0000-4000-8000-000000000050 returned attachments 200/{data:[]};
+the intentional hidden inline empty state and enabled Add attachment remained.
+Real title saves retained newer/replacement words, the scoped draft survived
+Cancel/reopen, and explicit final save retired it normally. The actual overflow
+History doorway rendered checked current v5 and the exact selected/current
+fixture bodies, then Close worked. results.json records v5/page attachment
+reads; read-only checkpoint JSON again proves stored words survive the brief
+pre-hydration server-title render. Unexpected requests and browser/server
+errors were empty. Its zero creation/move/publication counters describe this
+standalone-only run, not an absence of the four explicit existing-page saves.
+
+The existing Skills SAVE_OWNERSHIP_ONLY path then passed both 1280 and 390,
+exit zero. All sixteen PNGs in `skills-f4942fb4c-f6137e59` were inspected.
+Each viewport verified delayed creation preserving newer words, explicit retry
+updating the same known page without another creation, acknowledged revision 1
+in its update, delayed existing edits, Cancel/reopen replacement ownership and
+ordinary successful draft retirement. No native reload receipt was invented
+for Skills. The existing runner also executes library navigation, import
+preview with expected 400/refusal then retry, category edits, pagination and
+bundle setup before its ownership-only early exit. The two console 400 messages
+are that asserted fixture refusal, not unhandled page errors. Later full Skills
+publication/access cases did not execute despite the runner's broad final log
+sentence; no coverage of those cases is claimed here.
+
+Both server starts were verified in-run as HTTP 200 with @vite/client and saved
+health.json. Runs were serial, headless on Maxis, fixed 5584/5585, max 5120 MiB,
+TZ=UTC and frontend dummy DATABASE_URL; Skills enabled only its existing preview
+flag and received a fresh external screenshot directory. No compiler, unit/UI,
+typecheck, native, database, Fedora or live UOA work ran in this allocation.
+No passed desktop or creation matrix was repeated. Coverage is the retained
+creation/publication subsets, accepted desktop standalone and now passing phone
+standalone plus Skills ownership, with all earlier raw failures preserved.
+Controlled HTTP/session fixtures do not replace backend authority/PG proofs.
+
+Raw log SHA-256 values under the same external evidence root:
+
+- `gate-f4942fb4c-documents-headless.log`:
+  `D1799158937F5857563E04090A20FAC9675CD4699D5570532CEC1DA9AD3687F9`.
+- `gate-f4942fb4c-skills-headless.log`:
+  `B40047C311C5C158D82E90E5C5D137B35B55E0576BE2DA0DDFEAB18FC5E0C41D`.
+
+After normal runner/browser/Vite exits, fresh scoped command-line and recursive
+ancestry checks found zero owned children, zero gate-window candidates and zero
+listeners on 5584/5585 (`gate-f4942fb4c-browser-release.json`). The sole host
+runtime slot was explicitly released before this evidence-only edit. Original
+branches, all failure logs/PNGs/checkpoints, databases, VM and blocked UOA
+reservation were preserved. No source correction was needed in the final run.
