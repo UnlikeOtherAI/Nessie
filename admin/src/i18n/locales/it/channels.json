@@ -1220,7 +1220,8 @@
     "work_idle_other": "{{agent}} ha smesso di aspettare: {{subject}} non ha dato segni di vita per {{count}} minuti.",
     "skill_unavailable": "Una competenza richiesta non è disponibile o è stata ritirata. Correggi la selezione nella scheda Competenze di questo agente e riprova.",
     "skill_context_limit": "Le competenze sempre caricate superano il limite di contesto di questa attività. Selezionane meno nella scheda Competenze di questo agente e riprova.",
-    "skill_parent_policy": "Questo agente delegato richiede una competenza non consentita dall’esecuzione principale. Controlla le selezioni di entrambi gli agenti prima di riprovare."
+    "skill_parent_policy": "Questo agente delegato richiede una competenza non consentita dall’esecuzione principale. Controlla le selezioni di entrambi gli agenti prima di riprovare.",
+    "local_source_permission": "La richiesta include fonti che il computer non è autorizzato a ricevere. Verifica i permessi delle fonti o usa un computer autorizzato. Nessuna richiesta è stata inviata al modello locale."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Mi sono fermato qui perché questa esecuzione ha raggiunto {{limit}}. La risposta precedente potrebbe essere incompleta. {{continuation}}",

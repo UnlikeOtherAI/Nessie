@@ -9,6 +9,7 @@ import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnow
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
 
+import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosure.js'
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
 import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
 
@@ -28,6 +29,7 @@ export const registerKnowledgeBaseRoutes = (
   const access = createKnowledgeAccess(deps)
   const { provider, buildViewer, accessSpaceForPageCreate, accessPageSpace,
     canReadVersion, requirePageOwnerWrite } = access
+  registerKnowledgeBodyDisclosureRoutes(app, deps)
   registerKnowledgeSpaceRoutes(app, deps, access)
   registerKnowledgePageReadRoutes(app, deps, access)
 

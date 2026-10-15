@@ -108,6 +108,8 @@ export type KnowledgeScopeInput = {
 }
 
 export type KnowledgePageVersionRecord = {
+  /** Server-verified derived-body projection; never a writer argument or raw-history permission. */
+  projectBodyDisclosureId?: string
   id: string
   pageId: string
   versionNumber: number
@@ -461,6 +463,7 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
 
 export type KnowledgeProvider = {
   capabilities: KnowledgeProviderCapabilities
+  releasedPublishedPage?: <T extends KnowledgePageRecord>(page: T, viewer: import('@nessie/runtime').DisclosureViewer) => Promise<T | null>
   id: string
   kind: KnowledgeProviderKind
   addFileVersion: (input: AddFileVersionInput) => Promise<KnowledgePageVersionRecord | null>

@@ -928,7 +928,11 @@ mandatory. Any inference, tool, checkpoint or transport effect excludes this
 recovery; genuine revocation stays closed. Temporary UOA outages at kickoff use
 the existing queue retry rather than a terminal permission denial. A denied
 candidate is revisited without overwriting it; failed recovery is never blindly
-replayed. Ordinary email still requires human Send.
+replayed. The exact server-bound empty recovery freshly admits its released
+answer; ordinary restarts still require parent context. Maintenance replaces
+only its known pre-manifest setup failure, under existing locks and no-prior-work
+checks, retaining both failures and the answer. Other failures remain closed;
+ordinary email still requires human Send.
 
 This adds no trigger engine: Clients-owned Inbox intake remains the customer
 wake. A generic selected Inbox reader still suppresses that Clients wake. See

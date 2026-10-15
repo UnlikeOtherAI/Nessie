@@ -198,5 +198,17 @@
   "backToParentPage": "Zpět na nadřazenou stránku",
   "backToSpace": "Zpět do prostoru",
   "versionUploadFailed": "Verzi se nepodařilo nahrát. Zkuste to znovu.",
-  "documentLocation": "Umístění dokumentu"
+  "documentLocation": "Umístění dokumentu",
+  "bodySharing": {
+    "review": "Zkontrolovat sdílení publikované verze",
+    "title": "Sdílet publikovaný text s projektem",
+    "destination": "Verze {{version}} · {{project}}",
+    "consequence": "Sdílejte jen níže uvedený publikovaný text se současnými čtenáři projektu, včetně vámi povolených e-mailových odpovědí. Soukromé koncepty a původní zdroje zůstávají chráněné. Nová verze vyžaduje novou kontrolu.",
+    "shared": "Tento text je sdílený s projektem.",
+    "share": "Sdílet text s projektem",
+    "stop": "Ukončit sdílení textu",
+    "loadError": "Publikovaný text se nepodařilo načíst ke kontrole.",
+    "failed": "Sdílení se nepodařilo změnit. Zkontrolujte aktuální verzi a zkuste to znovu.",
+    "stale": "Tato kontrola již není aktuální. Zavřete ji a znovu zkontrolujte zveřejněný text."
+  }
 }

@@ -3813,19 +3813,25 @@ model MessageDisclosureSource {
 model DisclosureGrant {
   id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId  String       @map("organization_id") @db.Uuid
-  messageId       String       @map("message_id") @db.Uuid
+  messageId       String?      @map("message_id") @db.Uuid
   grantedByUserId String       @map("granted_by_user_id") @db.Uuid
-  /// 'user' | 'channel'
+  /// 'user' | 'channel' | 'project' (exact published document body only)
   audienceKind    String       @map("audience_kind")
   audienceId      String       @map("audience_id") @db.Uuid
+  knowledgeVersionId String? @map("knowledge_version_id") @db.Uuid
+  contentHash String? @map("content_hash")
+  basisHash String? @map("basis_hash")
+  teamId String? @map("team_id") @db.Uuid
+  knowledgeVersion KnowledgePageVersion? @relation(fields: [knowledgeVersionId], references: [id], onDelete: Cascade)
   expiresAt       DateTime?    @map("expires_at")
   revokedAt       DateTime?    @map("revoked_at")
   createdAt       DateTime     @default(now()) @map("created_at")
-  message         Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  message         Message?     @relation(fields: [messageId], references: [id], onDelete: Cascade)
   organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   grantedBy       User         @relation(fields: [grantedByUserId], references: [id], onDelete: Cascade)
 
   @@unique([messageId, audienceKind, audienceId], map: "disclosure_grants_message_audience_key")
+  @@unique([knowledgeVersionId, audienceKind, audienceId], map: "disclosure_grants_version_audience_key")
   @@index([organizationId], map: "disclosure_grants_org_idx")
   @@map("disclosure_grants")
 }
@@ -8540,6 +8546,7 @@ model KnowledgePageVersion {
   createdAt         DateTime                @default(now()) @map("created_at")
 
   page                  KnowledgePage                          @relation("KnowledgePageVersions", fields: [pageId], references: [id], onDelete: Cascade)
+  bodyDisclosureGrants DisclosureGrant[]
   publishedForPage      KnowledgePage?                         @relation("KnowledgePagePublishedVersion")
   chunks                KnowledgePageChunk[]
   evidence              KnowledgeDocumentEvidence[]
