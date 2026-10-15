@@ -122,6 +122,18 @@ First-batch production delivery is confirmed: Deploy38740280214 completed all th
 
 ## Third batch: independent identity readers and product boundaries
 
+Current delivery: [PR1341](https://github.com/UnlikeOtherAI/Nessie/pull/1341)
+merged at 2026-10-15 16:30:08Z as
+`746d139e8790fe48af7cda723482386f1d854a36`, after all twelve required checks
+passed on exact3b415cabb. Parent verified the complete Windows job log: the
+corrected named custody case passed within59 service tests, zero failed/ignored/
+filtered. This automatic CI proof resolves the native acceptance requirement;
+the local Maxis attempt remains blocked before Cargo and is not a local pass.
+Full raw hash and original failure are in the native test guide. Main
+CI38769527024 and automatic Deploy38769526780 are pending; actual production
+publication/deployment has not yet been confirmed. Preserve the branch and
+failure evidence. The chronological checkpoints below retain their original scope.
+
 Current delivery: [PR #1341](https://github.com/UnlikeOtherAI/Nessie/pull/1341)
 is open and attached at a4841bde081e2a04b030d0e38da864191bc2a5ea,
 tree2b789a27d6e89a9b0c474bb5b9bf47e734c2744d. Its61paths contain the complete
@@ -392,6 +404,19 @@ Fourth-batch assembly may continue on a484, but its integration must include the
 accepted third-batch correction before final verification and PR delivery.
 
 ## Fourth batch: callback and upstream protocol boundaries
+
+Current delivery: [PR1343](https://github.com/UnlikeOtherAI/Nessie/pull/1343)
+is open and attached at pushed7df77e8567b657d4f01e440c10ae0f5502a4cf4b,
+tree764f2e7d2095e7cefda39f423b9dad608c5e826d, with28 scoped paths.
+The actual accepted third3b head is a merge parent. Its only add/add conflict
+was the native evidence guide; the complete reviewed guide retained both the
+local prerequisite block and accepted CI proof. Relative to previous6fcb,
+only that guide changed, preserving all tested protocol source/tasks/fixtures.
+The accepted36-case gate and API/Admin types retain their frozen scope without
+repetition. Current CI38769761183/Desktop38769760931 must pass all twelve
+required checks before merge, then automatic production must be confirmed.
+All Nessie runtime owners are released; no new local gate or provider operation
+is allocated. The submitted body is preserved as `.codex-pr-boundary-body.md`.
 
 Parent accepted pushed source checkpoint
 `dd3b00da4ff6a56508d44cb0fa738f403d6710bf`, tree
