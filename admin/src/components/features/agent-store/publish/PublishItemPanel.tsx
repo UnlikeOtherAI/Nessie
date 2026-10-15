@@ -9,6 +9,8 @@ import { TabBar } from '../../../primitives/TabBar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormError } from '../../../shared/FormActions'
 import { Textarea } from '../../../shared/FormControls'
+import { SaveStatus } from '../../../shared/SaveStatus'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { agentStoreErrorMessage } from '../agent-store-errors'
 import { ListingItemReader } from '../ListingItemReader'
 import { PublishDiff } from './PublishDiff'
@@ -31,6 +33,9 @@ type PublishItemPanelProps = {
  * One item of the prepared version: what was found in it, the text that will
  * be published, and what the preparation changed. Fixing is editing the text
  * here or leaving the item out; deciding is reading the passage and keeping it.
+ * The text being edited is a draft under review, so it saves as it is typed —
+ * once it rests, and when it is left (docs/standards/design-system.md →
+ * "Settings save as they change") — and Done only closes the editor.
  */
 export const PublishItemPanel = ({
   editable,
@@ -59,6 +64,11 @@ export const PublishItemPanel = ({
     setError(null)
     actions.patchItem.mutate({ itemId: item.id, patch: change }, { onError: fail, onSuccess: after })
   }
+  const [editError, setEditError] = useState<string | null>(null)
+  const autosave = useAutosave<{ preparedText: string }>(
+    (change) => actions.patchItem.mutateAsync({ itemId: item.id, patch: { preparedText: change.preparedText } }),
+    (_change, cause) => setEditError(agentStoreErrorMessage(cause, t, t('publish.saveError'))),
+  )
   const startEditing = () => {
     if (isListing) onEditListing()
     else setDraft(text)
@@ -141,31 +151,29 @@ export const PublishItemPanel = ({
           <Textarea
             aria-label={t('publish.editLabel')}
             mono
-            onChange={(event) => setDraft(event.target.value)}
+            onBlur={autosave.flush}
+            onChange={(event) => {
+              const next = event.target.value
+              setDraft(next)
+              setEditError(null)
+              autosave.saveAfterRest({ preparedText: next })
+            }}
             rows={14}
             value={draft}
           />
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              className="admin-button admin-button-compact admin-button-primary"
-              data-testid="publish-item-save"
-              disabled={busy || draft === text}
-              onClick={() => patch({ preparedText: draft }, () => setDraft(null))}
-              type="button"
-            >
-              {actions.patchItem.isPending ? t('publish.saving') : t('publish.save')}
-            </button>
+          <div className="flex flex-wrap items-center gap-3">
             <button
               className="admin-button admin-button-compact admin-button-secondary"
-              disabled={busy}
+              data-testid="publish-item-done"
               onClick={() => {
+                autosave.flush()
                 setDraft(null)
-                setError(null)
               }}
               type="button"
             >
-              {t('publish.cancel')}
+              {t('publish.doneEditing')}
             </button>
+            <SaveStatus error={editError} onRetry={autosave.retry} state={autosave.state} />
           </div>
         </div>
       ) : show === 'changes' && source !== null && !isListing ? (

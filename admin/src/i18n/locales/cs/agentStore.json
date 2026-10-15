@@ -458,9 +458,6 @@
     "noChanges": "Nic se nezměnilo.",
     "edit": "Upravit",
     "editLabel": "Text k publikování",
-    "save": "Uložit",
-    "saving": "Ukládání…",
-    "cancel": "Zrušit",
     "saveError": "Nepodařilo se to uložit.",
     "shapeError": "Název ponechte na prvním řádku za „# “ a každý krok pod „## “.",
     "leaveOut": "Vynechat",
@@ -499,7 +496,9 @@
     "openListing": "Otevřít záznam",
     "takeBack": "Vzít zpět",
     "takeBackError": "Nepodařilo se to vzít zpět.",
-    "doneTitle": "Publikováno"
+    "doneTitle": "Publikováno",
+    "close": "Zavřít",
+    "doneEditing": "Hotovo"
   },
   "finding": {
     "link_external": "Odkaz nebo adresa, která vede mimo Nessie.",

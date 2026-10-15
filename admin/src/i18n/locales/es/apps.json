@@ -350,8 +350,6 @@
     "transportLabel": "Método de conexión",
     "transportHttp": "HTTP de flujo continuo",
     "transportSse": "SSE heredado",
-    "transportSave": "Guardar método",
-    "transportSaving": "Guardando…",
     "transportLoading": "Cargando conexión…",
     "transportLoadFailed": "No se pudo cargar esta conexión.",
     "transportSaveFailed": "No se pudo guardar el método de conexión.",
