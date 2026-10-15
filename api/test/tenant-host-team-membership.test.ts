@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 
 import Fastify, { type FastifyInstance } from 'fastify'
 
@@ -16,8 +17,10 @@ process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
 const { registerTeamProvisioningRoutes } = await import('../src/routes/team-provisioning.js')
 const {
   clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
 } = await import('../src/services/uoa-directory-cache.js')
+const { remember: rememberUoaTeamDirectory } = uoaDirectoryCacheFixture(() => ({
+  subject: 'uoa-subject', organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 1,
+}))
 
 const BASE = 'nessie.test'
 const MEMBER = 'user-member'

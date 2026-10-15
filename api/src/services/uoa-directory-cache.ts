@@ -1,226 +1,142 @@
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { UoaTeamDirectory } from './uoa-team-directory.js'
 
-/**
- * UOA alone owns hierarchy labels. Verified directories live only in this
- * bounded process-memory cache. Cold or expired entries require a signed
- * upstream read; local team, membership and organization rows cannot supply
- * a replacement directory. Definitive refusal invalidates cached display data.
- *
- * Durable invitation alert labels still exist in team-invite-alerts.ts and
- * remain an explicit N03 retirement obligation, never an identity exception.
- */
-/** Entries older than this are discarded; the next rotation re-reads UOA. */
+/** UOA hierarchy is transient, bounded and scoped to the original proof. */
 const DIRECTORY_TTL_MS = 30 * 60 * 1000
-
-/**
- * How long a cached directory is treated as current by an on-demand read.
- *
- * The TTL above is how long a copy may be *kept*; this is how long it may be
- * *believed* without asking UOA again. They are different questions and the
- * 30-minute answer is wrong for the second one: an invitation created for a
- * signed-in person, or a membership accepted out of band through a mail link,
- * was invisible in an open session for up to half an hour — a full page reload
- * included — because `/api/auth/me` served the cached copy and nothing
- * refreshed it. `services/uoa-directory-refresh.ts` re-reads `/org/me` when the
- * copy is older than this and keeps the 30-minute copy when that read fails.
- *
- * It is also the cooldown between *attempts*, which is not the same thing. A
- * failed read leaves the cached copy's `storedAt` untouched, so without a
- * separate attempt stamp a stale copy plus an unreachable UOA would put a fresh
- * 10-second upstream timeout on every single sequential `/api/auth/me` — the
- * single-flight guard only collapses calls that overlap in time.
- */
 export const DIRECTORY_FRESH_MS = 60 * 1000
+const MAX_DIRECTORY_SCOPES = 10_000
 
-/** Hard bound on cached users. The oldest read/write is evicted past it. */
-const DIRECTORY_MAX_USERS = 10_000
+export const uoaDirectoryProofKey = (userId: string, identity: UoaSessionIdentity): string =>
+  JSON.stringify([userId, identity.subject, identity.organizationId,
+    identity.teamId, identity.tokenVersion])
 
 type CachedDirectory = {
+  userId: string
   directory: UoaTeamDirectory
   expiresAt: number
   storedAt: number
 }
+type RefreshAdmission = { userId: string; until: number; refused: boolean }
 
-// Insertion-ordered Map used as the LRU: every hit and every write re-inserts
-// the key at the end, so the first key is always the least recently used.
-const directoryByUserId = new Map<string, CachedDirectory>()
+const directoryByScope = new Map<string, CachedDirectory>()
+const refreshByScope = new Map<string, RefreshAdmission>()
 
-/**
- * When this user's next on-demand refresh attempt is allowed, as an absolute
- * timestamp. Separate from the directory entry above because the case that
- * needs it hardest — a cold cache on a replica that cannot reach UOA — has no
- * directory entry to stamp. Same insertion-ordered LRU and the same cap.
- */
-const refreshCooldownByUserId = new Map<string, number>()
-
-const setRefreshCooldown = (userId: string, until: number): void => {
-  refreshCooldownByUserId.delete(userId)
-  refreshCooldownByUserId.set(userId, until)
-  while (refreshCooldownByUserId.size > DIRECTORY_MAX_USERS) {
-    const oldest = refreshCooldownByUserId.keys().next()
+const boundEntries = <T>(entries: Map<string, T>): void => {
+  while (entries.size > MAX_DIRECTORY_SCOPES) {
+    const oldest = entries.keys().next()
     if (oldest.done) break
-    refreshCooldownByUserId.delete(oldest.value)
+    entries.delete(oldest.value)
   }
 }
 
-/**
- * May an on-demand refresh ask UOA for this user right now?
- *
- * False during the cooldown a previous *attempt* started, whether that attempt
- * succeeded, failed, or was refused. Only a retained verified copy may be served.
- */
+export const isUoaDirectoryRefreshRefused = (userId: string, identity: UoaSessionIdentity): boolean =>
+  refreshByScope.get(uoaDirectoryProofKey(userId, identity))?.refused === true
+
 export const mayAttemptUoaDirectoryRefresh = (
   userId: string,
   now: number = Date.now(),
+  identity: UoaSessionIdentity,
 ): boolean => {
-  const until = refreshCooldownByUserId.get(userId)
-  if (until === undefined) return true
-  if (until <= now) {
-    refreshCooldownByUserId.delete(userId)
-    return true
-  }
-  return false
+  const key = uoaDirectoryProofKey(userId, identity)
+  const admission = refreshByScope.get(key)
+  if (!admission) return true
+  if (admission.refused || admission.until > now) return false
+  refreshByScope.delete(key)
+  return true
 }
 
-/**
- * Record that a refresh is being attempted now. Called before the request, so a
- * read that fails or hangs still costs at most one upstream call per cooldown.
- */
 export const noteUoaDirectoryRefreshAttempt = (
   userId: string,
   now: number = Date.now(),
+  identity: UoaSessionIdentity,
 ): void => {
-  setRefreshCooldown(userId, now + DIRECTORY_FRESH_MS)
+  const key = uoaDirectoryProofKey(userId, identity)
+  refreshByScope.delete(key)
+  refreshByScope.set(key, { userId, until: now + DIRECTORY_FRESH_MS, refused: false })
+  boundEntries(refreshByScope)
 }
 
-/**
- * Stop attempting on-demand refreshes for this user until something writes a
- * verified directory again (a login or a token rotation), or until the cached
- * copy would have expired anyway.
- *
- * This is for UOA *refusing* the subject assertion — 401/403, meaning the epoch
- * advanced or the account was deactivated. Retrying that every minute cannot
- * succeed: only a new session can. Definitive refusal discards the cached copy
- * before this suppression is set.
- */
+/** Definitive refusal persists until this exact proof is verified again. */
 export const suppressUoaDirectoryRefreshUntilVerifiedRead = (
   userId: string,
-  now: number = Date.now(),
+  _now: number = Date.now(),
+  identity: UoaSessionIdentity,
 ): void => {
-  const cached = directoryByUserId.get(userId)
-  setRefreshCooldown(
-    userId,
-    cached && cached.expiresAt > now ? cached.expiresAt : now + DIRECTORY_TTL_MS,
-  )
+  const key = uoaDirectoryProofKey(userId, identity)
+  directoryByScope.delete(key)
+  refreshByScope.delete(key)
+  refreshByScope.set(key, { userId, until: Number.POSITIVE_INFINITY, refused: true })
+  boundEntries(refreshByScope)
 }
 
-/**
- * Record a directory UOA just verified for this user. `undefined` means the
- * opportunistic UOA read failed, and — matching `fetchUoaTeamDirectory`'s
- * contract — the last verified copy is kept only until its bounded expiry.
- */
+/** Login, rotation and signed on-demand reads publish only their own proof. */
 export const rememberUoaTeamDirectory = (
   userId: string,
   directory: UoaTeamDirectory | undefined,
   now: number = Date.now(),
+  identity: UoaSessionIdentity,
 ): void => {
   if (!directory) return
-  // A verified directory ends any attempt cooldown, including the long one a
-  // refused assertion set: a login or rotation getting this far IS the new
-  // session that suppression was waiting for.
-  refreshCooldownByUserId.delete(userId)
-  directoryByUserId.delete(userId)
-  directoryByUserId.set(userId, {
-    directory,
-    expiresAt: now + DIRECTORY_TTL_MS,
-    storedAt: now,
-  })
-  while (directoryByUserId.size > DIRECTORY_MAX_USERS) {
-    const oldest = directoryByUserId.keys().next()
-    if (oldest.done) break
-    directoryByUserId.delete(oldest.value)
-  }
+  const key = uoaDirectoryProofKey(userId, identity)
+  refreshByScope.delete(key)
+  directoryByScope.delete(key)
+  directoryByScope.set(key, { userId, directory, expiresAt: now + DIRECTORY_TTL_MS, storedAt: now })
+  boundEntries(directoryByScope)
 }
 
-/**
- * How long ago this user's cached directory was verified, or `undefined` when
- * the cache is cold or the entry has expired. Reading the age does not count as
- * a use: it deliberately leaves the LRU order alone, so a freshness probe on
- * every `/api/auth/me` cannot keep an otherwise idle entry alive.
- */
 export const readUoaTeamDirectoryAge = (
   userId: string,
   now: number = Date.now(),
+  identity: UoaSessionIdentity,
 ): number | undefined => {
-  const cached = directoryByUserId.get(userId)
+  const cached = directoryByScope.get(uoaDirectoryProofKey(userId, identity))
   if (!cached || cached.expiresAt <= now) return undefined
   return Math.max(0, now - cached.storedAt)
 }
 
-/** The cached directory for this user, or `undefined` when cold or expired. */
 export const readUoaTeamDirectory = (
   userId: string,
   now: number = Date.now(),
+  identity: UoaSessionIdentity,
 ): UoaTeamDirectory | undefined => {
-  const cached = directoryByUserId.get(userId)
+  const key = uoaDirectoryProofKey(userId, identity)
+  const cached = directoryByScope.get(key)
   if (!cached) return undefined
   if (cached.expiresAt <= now) {
-    directoryByUserId.delete(userId)
+    directoryByScope.delete(key)
     return undefined
   }
-  directoryByUserId.delete(userId)
-  directoryByUserId.set(userId, cached)
+  directoryByScope.delete(key)
+  directoryByScope.set(key, cached)
   return cached.directory
 }
 
-/**
- * Drop this user's cached directory so the next read re-asks UOA.
- *
- * Creating an organisation or a team is the case this exists for. The
- * happy path already re-primes, because the switch that follows creation is a
- * rotation and rotations write a freshly verified directory — but if that
- * switch fails, the person is left holding a directory that predates the thing
- * they just made, and the 30-minute TTL is a long time to be told your own new
- * team does not exist. Forgetting is safe at any moment: the entry is a
- * cache, and a miss requires a verified UOA read.
- */
+/** Explicit metadata invalidation cannot restore a refused proof's authority. */
 export const forgetUoaTeamDirectory = (userId: string): void => {
-  directoryByUserId.delete(userId)
-  // Forgetting exists so the next read re-asks UOA; leaving a cooldown behind
-  // would be the one thing that stops it.
-  refreshCooldownByUserId.delete(userId)
+  for (const [key, cached] of directoryByScope) {
+    if (cached.userId === userId) directoryByScope.delete(key)
+  }
+  for (const [key, admission] of refreshByScope) {
+    if (admission.userId === userId && !admission.refused) refreshByScope.delete(key)
+  }
 }
 
-/**
- * Rewrite one team's label in this user's cached directory after UOA has
- * accepted a rename.
- *
- * The cache holds only UOA-verified identity data, and this stays inside that
- * rule: the label written here is the one UOA echoed from the rename it just
- * stored, not a local guess. Forgetting the whole directory would require a
- * signed upstream read before showing this user's verified pending
- * invitations from the switcher until the next rotation, which is a visible
- * regression for a rename. Other members and other replicas keep their own
- * cached copy until their next rotation, exactly as they do for every other
- * UOA-side change.
- */
+/** A UOA-accepted rename updates transient display copies only. */
 export const renameCachedUoaTeam = (
   userId: string,
   externalTeamId: string,
   label: string,
   now: number = Date.now(),
 ): void => {
-  const cached = directoryByUserId.get(userId)
-  if (!cached || cached.expiresAt <= now) return
-  cached.directory = {
-    ...cached.directory,
-    entries: cached.directory.entries.map((entry) =>
-      entry.teamId === externalTeamId ? { ...entry, label } : entry),
+  for (const cached of directoryByScope.values()) {
+    if (cached.userId !== userId || cached.expiresAt <= now) continue
+    cached.directory = { ...cached.directory, entries: cached.directory.entries.map((entry) =>
+      entry.teamId === externalTeamId ? { ...entry, label } : entry) }
   }
 }
 
-/** Test seam: drop every cached directory. */
+/** Test seam; production never clears all admission state. */
 export const clearUoaTeamDirectoryCache = (): void => {
-  directoryByUserId.clear()
-  refreshCooldownByUserId.clear()
+  directoryByScope.clear()
+  refreshByScope.clear()
 }

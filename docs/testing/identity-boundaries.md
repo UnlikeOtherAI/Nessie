@@ -104,3 +104,10 @@ A definitive upstream refusal discards cached hierarchy and requires sign-in;
 an ordinary outage may retain a verified entry only within its bounded lifetime.
 No refusal, outage or cooldown can turn local mirrors into a directory. Local
 no-IdP membership lists remain product-owned and keep their existing behavior.
+Cache entries, cooldowns and in-flight reads are scoped to the stable person and
+original subject/org/team/epoch proof. Compatible cold followers join the pending
+read before the leader's cooldown is tested. Incompatible proofs must perform
+their own admission and cannot consume a sibling cache or clear its refusal.
+Repeated refused reads remain 403 without upstream retry storms until that exact
+proof has a verified login/rotation/read; a renewed proof has independent state.
+Metadata invalidation cannot restore refused authority. All maps are bounded.

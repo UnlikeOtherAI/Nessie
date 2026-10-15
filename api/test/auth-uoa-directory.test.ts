@@ -1,3 +1,4 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
@@ -12,12 +13,12 @@ import { buildMeResponse, loadUoaTeamDirectory } from '../src/services/auth.js'
 import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
-import {
-  clearUoaTeamDirectoryCache,
-  readUoaTeamDirectory,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
 import { clearUoaDirectoryRefreshState, UoaDirectoryReadError } from '../src/services/uoa-directory-refresh.js'
+
+const { remember: rememberUoaTeamDirectory, read: readUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => claims.uoaIdentity!,
+)
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -245,6 +246,20 @@ test('an invitation from another organisation is served, and names it', async ()
   // The response is the wire contract the admin parses, so it has to survive
   // the schema that guards it.
   MeResponseSchema.parse(me)
+  clearUoaTeamDirectoryCache()
+})
+
+test('a canonical directory without an org name cannot select a local mirrored org name', async () => {
+  clearUoaTeamDirectoryCache()
+  rememberUoaTeamDirectory(userId, verifiedDirectory([
+    { organizationId: 'uoa-org-active', teamId: 'uoa-team-active', label: 'Canonical team' },
+  ]))
+  const prisma = makePrisma([{ id: teamId, externalOrgId: 'uoa-org-active', externalTeamId: 'uoa-team-active',
+    name: 'Mirrored team', organizationName: 'Private mirrored organization' }])
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture)
+  assert.equal(me.uoaTeams?.[0]?.avatarTeamId, teamId)
+  assert.equal(me.uoaTeams?.[0]?.orgName, undefined)
+  assert.equal(JSON.stringify(me.uoaTeams).includes('Private mirrored organization'), false)
   clearUoaTeamDirectoryCache()
 })
 

@@ -14,7 +14,7 @@ import { clearUoaTeamDirectoryCache, rememberUoaTeamDirectory } from '../src/ser
 test('HTTP admission’s me response follows the current UOA role while the local owner row stays stale', async () => {
   const id = '10000000-0000-4000-8000-000000000001'
   const identity = { subject: 'person', organizationId: 'org-uoa', teamId: 'team-uoa', tokenVersion: 2 }
-  rememberUoaTeamDirectory(id, { entries: [], pendingInvites: undefined })
+  rememberUoaTeamDirectory(id, { entries: [], pendingInvites: undefined }, Date.now(), identity)
   const prisma = {
     user: { findUnique: async () => ({ id, email: 'stale@example.test', displayName: 'Stale Person',
       uoaSub: identity.subject, avatarUrl: 'https://stale.example.test/avatar', pronouns: 'stale',

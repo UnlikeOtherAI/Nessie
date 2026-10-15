@@ -243,15 +243,11 @@ const addLocalTeamAvatarIds = async (
       externalOrgId: true,
       externalTeamId: true,
       id: true,
-      project: { select: { organization: { select: { name: true } } } },
     },
   })
   const localTeams = new Map(
     reachableTeams.flatMap((team) => team.externalOrgId && team.externalTeamId
-      ? [[`${team.externalOrgId}:${team.externalTeamId}`, {
-          avatarTeamId: parseTeamId(team.id),
-          orgName: team.project.organization.name,
-        }] as const]
+      ? [[`${team.externalOrgId}:${team.externalTeamId}`, parseTeamId(team.id)] as const]
       : []),
   )
 
@@ -260,8 +256,7 @@ const addLocalTeamAvatarIds = async (
     if (!localTeam) return team
     return {
       ...team,
-      avatarTeamId: localTeam.avatarTeamId,
-      ...(team.orgName ? {} : { orgName: localTeam.orgName }),
+      avatarTeamId: localTeam,
     }
   })
 }
@@ -276,7 +271,7 @@ const addLocalTeamAvatarIds = async (
 // stay invisible for the whole TTL. So a copy older than `DIRECTORY_FRESH_MS`
 // is re-read from UOA here before it is served, and the cached copy is served
 // whenever that read fails. The upstream cost is bounded twice over: one
-// in-flight read per user collapses overlapping calls, and an attempt cooldown
+// in-flight read per original proof collapses overlapping calls, and an attempt cooldown
 // of the same 60 s bounds sequential ones — so a stale copy plus an unreachable
 // UOA costs one timed-out request a minute, not one per call. A 401/403 stops
 // attempts until a login or rotation and invalidates the refused cache.
@@ -314,7 +309,7 @@ export const loadUoaTeamDirectory = async (
     // for it. `/api/auth/me` is the call every screen depends on.
     console.warn('[uoa] directory freshness refresh failed', error)
   }
-  const directory = readUoaTeamDirectory(userId)
+  const directory = readUoaTeamDirectory(userId, Date.now(), session.identity)
   if (!directory) throw new UoaDirectoryReadError(503)
   const teams = uoaTeamDirectoryFromEntries(
     directory.entries,

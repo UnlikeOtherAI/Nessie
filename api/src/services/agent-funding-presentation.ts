@@ -26,7 +26,7 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
       refreshStaleUoaTeamDirectory(prisma, { organizationId, identity, userId: actor.actor.actorId }),
     ])
     const ownerName = members.find((member) => member.uoaSub === supplier?.uoaSub)?.displayName
-    const teamName = readUoaTeamDirectory(actor.actor.actorId)?.entries.find((entry) =>
+    const teamName = readUoaTeamDirectory(actor.actor.actorId, Date.now(), identity)?.entries.find((entry) =>
       entry.teamId === team?.externalTeamId && entry.organizationId === organization.externalOrgId)?.label
     return { fundingOwnerName: ownerName, fundingTeamName: teamName }
   }

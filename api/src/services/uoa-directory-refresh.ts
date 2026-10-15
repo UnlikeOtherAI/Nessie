@@ -17,7 +17,8 @@ import {
   mayAttemptUoaDirectoryRefresh,
   noteUoaDirectoryRefreshAttempt,
   readUoaTeamDirectoryAge,
-  forgetUoaTeamDirectory,
+  isUoaDirectoryRefreshRefused,
+  uoaDirectoryProofKey,
   rememberUoaTeamDirectory,
   suppressUoaDirectoryRefreshUntilVerifiedRead,
 } from './uoa-directory-cache.js'
@@ -85,16 +86,17 @@ export type UoaDirectoryRefreshInput = {
 }
 
 /**
- * One in-flight refresh per user. A page load fires several `/api/auth/me`
+ * One in-flight refresh per exact original proof. A page load fires several `/api/auth/me`
  * calls at once (shell, restore, a remount), and without this every one of them
  * would open its own UOA request for the same answer. Followers await the
  * leader's promise, so a burst costs exactly one read.
  */
-const inFlightByUserId = new Map<string, Promise<void>>()
+const inFlightByProof = new Map<string, Promise<void>>()
+const MAX_IN_FLIGHT_DIRECTORY_READS = 10_000
 
 /** Test seam: forget in-flight refreshes between cases. */
 export const clearUoaDirectoryRefreshState = (): void => {
-  inFlightByUserId.clear()
+  inFlightByProof.clear()
 }
 
 /**
@@ -169,14 +171,13 @@ const runRefresh = async (
   if (result.kind === 'refused') {
     // A definitive refusal invalidates the display cache too. Keeping old
     // hierarchy labels here would disclose a directory under revoked proof.
-    forgetUoaTeamDirectory(input.userId)
-    suppressUoaDirectoryRefreshUntilVerifiedRead(input.userId, input.now ?? Date.now())
+    suppressUoaDirectoryRefreshUntilVerifiedRead(input.userId, input.now ?? Date.now(), input.identity)
     throw new UoaDirectoryReadError(403)
   }
   if (result.kind === 'failed') return
 
   const directory = result.directory
-  rememberUoaTeamDirectory(input.userId, directory)
+  rememberUoaTeamDirectory(input.userId, directory, input.now ?? Date.now(), input.identity)
   // An answer that did not state its invitations reconciles none of them:
   // `syncTeamInviteAlerts` deletes every row the list omits.
   const pendingInvites = directory.pendingInvites
@@ -211,36 +212,41 @@ export const refreshStaleUoaTeamDirectory = async (
   // refuses a subject assertion without one, so there is nothing to ask with.
   if (!identity || identity.tokenVersion === null) return
 
+  const proofKey = uoaDirectoryProofKey(input.userId, identity)
+  // Join before testing cooldown: the leader installed that cooldown before
+  // awaiting UOA. Incompatible proofs have independent pending reads/state.
+  const existing = inFlightByProof.get(proofKey)
+  if (existing) {
+    await existing
+    return
+  }
+  if (isUoaDirectoryRefreshRefused(input.userId, identity)) throw new UoaDirectoryReadError(403)
   const now = input.now ?? Date.now()
-  const age = readUoaTeamDirectoryAge(input.userId, now)
+  const age = readUoaTeamDirectoryAge(input.userId, now, identity)
   if (age !== undefined && age < DIRECTORY_FRESH_MS) return
   // A previous attempt — successful, failed, or refused — may still hold the
   // cooldown. A refused copy was invalidated; outages may retain a verified one.
-  if (!mayAttemptUoaDirectoryRefresh(input.userId, now)) return
+  if (!mayAttemptUoaDirectoryRefresh(input.userId, now, identity)) return
 
   const settings = deps.settings === undefined
     ? loadUoaDelegatedIdentitySettings()
     : deps.settings
   if (!settings) return
 
-  const existing = inFlightByUserId.get(input.userId)
-  if (existing) {
-    await existing
-    return
-  }
+  if (inFlightByProof.size >= MAX_IN_FLIGHT_DIRECTORY_READS) throw new UoaDirectoryReadError(503)
 
   // Before the request, not after it: a read that fails or hangs must still
   // cost one upstream call per cooldown, not one per `/api/auth/me`.
-  noteUoaDirectoryRefreshAttempt(input.userId, now)
+  noteUoaDirectoryRefreshAttempt(input.userId, now, identity)
   const tokenVersion = identity.tokenVersion
-  const refresh = runRefresh(
+  const refresh: Promise<void> = runRefresh(
     prisma,
     { ...input, identity: { ...identity, tokenVersion } },
     settings,
     deps,
   ).finally(() => {
-    inFlightByUserId.delete(input.userId)
+    if (inFlightByProof.get(proofKey) === refresh) inFlightByProof.delete(proofKey)
   })
-  inFlightByUserId.set(input.userId, refresh)
+  inFlightByProof.set(proofKey, refresh)
   await refresh
 }
