@@ -6,7 +6,8 @@ import type { z } from 'zod'
 
 import { createSuggestionRecord, confirmSuggestionRecord, preflightSuggestionRecord,
   restoreDefinitiveRefusal } from './crm-message-suggestion-actions.js'
-import { ccSuggestionEmail, suggestionActionReason, suggestionAuthorityMatches, suggestionConversation,
+import { competingPersonEmail, personSuggestionEmail, suggestionActionReason,
+  suggestionAuthorityMatches, suggestionConversation,
   suggestionView, type SuggestionCrmService } from './crm-message-suggestions.js'
 import { loadVisibleCustomerAuthority } from './customer-authority-access.js'
 
@@ -28,23 +29,16 @@ const refuse = (status: number, code: string, message: string): never => {
 /** Reserve one email across message cards with a short DB-only transaction. */
 const claimCreate = async (deps: Deps, row: CommsCrmMessageSuggestion,
   data: { displayName?: string; targetKind?: 'person' | 'business'; targetRecordId?: string }) => {
-  const email = ccSuggestionEmail(row)
+  const email = personSuggestionEmail(row)
   const claim = async (tx: Prisma.TransactionClient) => tx.commsCrmMessageSuggestion.updateMany({
     where: { id: row.id, status: 'open', continuation: null },
     data: { status: 'unknown', ...data },
   })
-  if (row.sourceKind !== 'cc' || row.kind !== 'person' || !email) return claim(deps.prisma)
+  if (!email) return claim(deps.prisma)
   return deps.prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(
-      ${`comms-crm-cc:${row.organizationId}:${row.teamId}:${row.authorityId}:${email}`}::text, 0))`)
-    const competing = await tx.commsCrmMessageSuggestion.findFirst({ where: {
-      id: { not: row.id }, organizationId: row.organizationId, teamId: row.teamId,
-      authorityId: row.authorityId, sourceKind: 'cc', kind: 'person',
-      sourceText: { equals: email, mode: 'insensitive' },
-      OR: [{ status: { in: ['unknown', 'created'] } },
-        { status: 'open', continuation: { not: null } },
-        { status: 'open', providerRecordId: { not: null } }],
-    }, select: { id: true } })
+      ${`comms-crm-person-email:${row.organizationId}:${row.teamId}:${row.authorityId}:${email}`}::text, 0))`)
+    const competing = await competingPersonEmail(tx, row, email)
     if (competing) return refuse(409, 'CRM_EMAIL_CREATION_IN_PROGRESS',
       'This email is already being created from another message')
     return claim(tx)

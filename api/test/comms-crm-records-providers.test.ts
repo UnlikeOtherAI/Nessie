@@ -3,6 +3,7 @@ import test from 'node:test'
 import type { McpToolResult } from '@nessie/mcp-client'
 import type { CrmFieldDefinition } from '@nessie/schemas'
 import { createDeepCrmRecordProvider } from '../src/services/comms/crm-records/deepcrm.js'
+import { crmEmailHasGlobalUniqueness } from '../src/services/comms/crm-records/service.js'
 import { createHubSpotRecordProvider } from '../src/services/comms/crm-records/hubspot.js'
 import { validateCrmValues } from '../src/services/comms/crm-records/provider.js'
 
@@ -57,6 +58,21 @@ const field: CrmFieldDefinition = {
     { value: 'new', label: 'New' },
   ],
 }
+
+test('DeepCRM email absence needs a native unique field across hidden record ACLs', async () => {
+  const shaped = schema('person')
+  shaped.attributes.push(attribute('work_email', 'email', { is_unique: true }))
+  const provider = createDeepCrmRecordProvider({ objectType: 'person', protectedFields: [],
+    call: async (tool) => tool === 'crm_schema_get' ? ok(shaped)
+      : { content: [], isError: true, structuredContent: { code: 'DUPLICATE_FOUND' } },
+  })
+  const live = await provider.schema()
+  const email = live.fields.find((item) => item.key === 'work_email')
+  assert.equal(crmEmailHasGlobalUniqueness('deepcrm', email), true)
+  assert.equal(crmEmailHasGlobalUniqueness('deepcrm', { config: { nativeUnique: false } }), false)
+  await assert.rejects(provider.create({ name: 'Maya', work_email: 'maya@example.test' }),
+    { code: 'CRM_DUPLICATE_FOUND' }, 'a hidden existing person still blocks provider Create')
+})
 
 test('DeepCRM business schema follows the live primary attribute, protects names and preserves read-only values', async () => {
   const provider = createDeepCrmRecordProvider({
