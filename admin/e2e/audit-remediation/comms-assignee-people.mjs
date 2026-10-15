@@ -96,7 +96,7 @@ try {
         await shot('canonical-null')
       }
       await reader.getByRole('button', { name: 'Assignee: Unknown user', exact: true }).click()
-      await page.getByRole('menuitemradio', { name: /^李明/ }).waitFor()
+      await page.getByRole('menuitemradio', { name: /李明/ }).waitFor()
       assert.equal(await page.getByRole('menuitemradio', { name: 'Unknown user', exact: true }).count(), 0)
       assert.equal(await page.getByRole('menuitemradio', { name: 'Unassigned', exact: true })
         .getAttribute('aria-checked'), 'false')
@@ -105,7 +105,7 @@ try {
       const assignedId = mode === 'null' ? SELF : OTHER
       const assignedName = mode === 'null' ? 'Current viewer' : '李明'
       await page.getByRole(mode === 'null' ? 'menuitem' : 'menuitemradio', {
-        name: mode === 'null' ? /Assign to me/ : /^李明/,
+        name: mode === 'null' ? /Assign to me/ : /李明/,
       }).click()
       await reader.getByRole('button', { name: `Assignee: ${assignedName}`, exact: true }).waitFor()
       await row.getByTitle(`Assigned to ${assignedName}`, { exact: true }).waitFor()

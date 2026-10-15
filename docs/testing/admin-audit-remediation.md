@@ -906,3 +906,21 @@ was explicitly released before source repair. No subsequent headless, unit,
 typecheck or earlier suite was rerun at this correction checkpoint; browser
 verification awaits a fresh explicit allocation. The held UOA reservation
 and unrelated processes were untouched.
+
+The corrected browser-only retry froze fead3cf10ec7e6b7c7a36505ec89b9ab46465414,
+tree b7497689603f05718d6cc7b90ee029d6501ee426 identical to parent 27e013883.
+Its unique run-b48qVR retained the 1280 named resting, same-ID canonical-null
+and failure screenshots; all three were inspected. The name and portrait
+retired correctly on null and the picker visibly offered Assign to me, the
+eligible person and Unassigned. The run stopped before mutation because its
+eligible-person selector incorrectly anchored the accessible name at the
+visible label. Avatar/presence accessibility content precedes that label.
+The harness now matches the eligible person's name anywhere in its accessible
+name, as the established Clients presence journey does; production code is
+unchanged. Both old failure directories remain preserved. Own Vite again
+returned 200 with @vite/client. After runner exit, the owned command-line and
+browser-window ancestry audit returned zero children, zero descendants of
+scoped shells and zero 5584/5585 listeners; the slot was released before this
+selector repair. No browser rerun or unit/typecheck repeat occurred at this
+correction checkpoint. The original 7-test/11-task typecheck passes remain
+recorded; four-case browser completion still awaits explicit reallocation.
