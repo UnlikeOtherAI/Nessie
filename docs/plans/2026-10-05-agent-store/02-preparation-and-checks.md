@@ -223,6 +223,14 @@ inside, Checks — plus a banner naming the publishing organisation and person
 anyone else), the kept findings, and the judge's rationale for each finding.
 They never see the original text or what the rewrite changed.
 
+Publisher and organization attribution for authorized cross-org staff is an
+approved requirement. UOA remains the authority; a product super-admin role is
+not an exact-org display grant. The current local-name reads remain an open
+implementation gap pending the purpose-specific contract described in
+[moderation display](../2026-10-15-agent-store-moderation-display-contract.md).
+That proposal is not an existing endpoint or permission, and does not authorize
+an operator-token substitution, silent submission filtering or storage cleanup.
+
 Three decisions, each a conditional update from `in_review` so two reviewers
 cannot both decide:
 

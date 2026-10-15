@@ -14,6 +14,15 @@ without undoing an explicit revocation. First email reuses the shared-mail reply
 transport and preserves RFC reply continuity. See
 [first-message verification](../../testing/clients-first-messages.md).
 
+**Assignee identity contract (2026-10-15):** conversation list/detail reads
+resolve a retained human assignee through the original viewer's UOA historical
+display authority after selected-team and stream admission. `assignedUserLabel`
+may be canonical null while `assignedUserId` remains set; this still represents
+an assigned conversation. Refusal/outage is explicit, never a copied-name
+fallback. Genuine no-IdP names remain locally owned. The source cutover and
+pending consumer verification are tracked in
+[identity retirement](../2026-10-14-uoa-identity-retirement.md).
+
 The user asked for the Inbox to work like Respond.io's: a compact
 conversation list with message previews, a one-row conversation header, chat
 bubbles, and one reply card. Behaviour stays the same: claiming, assignment,

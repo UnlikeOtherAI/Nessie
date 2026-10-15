@@ -247,9 +247,9 @@ name type is nullable solely because existing presentation reconstructs that
 event shape from the admitted call DTO. Call/channel/person IDs, revision,
 status, times, room/provider and actions are unchanged. No new avatar field is
 added. The event publisher and persisted realtime/push profile copies remain
-untouched and unaccepted background-writer work. Admitted GET projection and
-dependent Admin incoming verification/neutral presentation are pending at this
-contract checkpoint; it grants no new authority and changes no stored data.
+untouched and unaccepted background-writer work. The admitted GET projection and
+dependent Admin source are integrated; their focused server proof and separate
+Admin verification follow below. No new authority or stored identity is added.
 
 The dependent call source separates pure call facts from person presentation.
 API call queries no longer join stored User profiles. The existing admitted GET
@@ -260,6 +260,42 @@ local no-IdP display or neutral bound references only after commit and without
 UOA profile calls; optional display failure preserves the accepted call facts.
 The signed invite-action path, call-start shared producer, realtime publisher,
 push payloads and their stored profile copies are unchanged and remain outside
-this interactive acceptance. Focused tests and real PostgreSQL admitted GET/
-cancel fixtures are authored; runtime/compiler and Admin incoming verification,
-scope/revision/ring/null-state checks remain pending for the combined checkpoint.
+this interactive acceptance. The focused gate passed 11 API and 1 schema case
+with zero skips on 269da1aa9, whose Git tree equals reviewed parent d5ea98ea5,
+including real PostgreSQL admitted GET/cancel in UOA and no-IdP modes. API
+typecheck passed 36/36 tasks. Admin incoming attempt/scope/revision/ring/null-state
+and rendered checks remain separately scoped in its evidence ledger. This does
+not retire shared producers, realtime/push copies or background authority.
+
+Cross-org Agent Store moderation attribution is product-approved: authorized
+staff must see publisher and organization names in queue/detail/nested preview.
+The prior product-decision hold is resolved. Read-only UOA contract/source
+inspection found exact-org person/directory display and separate operator Admin
+authority, but no matching product moderation purpose, reviewer entitlement or
+minimal organization display operation in those contracts. The bounded
+[moderation-display proposal](2026-10-15-agent-store-moderation-display-contract.md)
+records the smallest missing contract and dependent Nessie plan. It is explicitly
+unimplemented; no UOA write/validation, Nessie adapter, nullable-schema cutover,
+Admin work, copied-name fallback or storage neutralization is authorized by
+source presence. Review IDs/history/actions and genuine local no-IdP behavior
+remain required; publisher/org mirror reads remain open until real authority
+and the consuming integration are accepted. Blocked UOA execution stays blocked.
+
+Clients conversation list/detail assignee presentation now shares
+`api/src/services/comms/assignee-display.ts` after existing selected-team and
+all-stream conversation admission. The reader uses the original human actor's
+subject/org/team/epoch through `organizationPersonNames`; it selects stable
+assignee references rather than local profile names or active membership joins.
+The existing `CommsConversationSummary.assignedUserLabel` contract is nullable.
+Canonical null and unresolved targets retain `assignedUserId`, rows, history,
+ordering and actions. Refused viewer authority is explicit 403; dependency
+outage is retryable 503. Genuine no-IdP people retain locally owned names.
+
+The bounded assignee regressions in `api/test/comms-assignee-display.test.ts`
+are authored but not executed: this source-only slice has no compiler/server
+allocation. Existing Admin queue/picker consumers still need their own null-state
+and rendered verification before delivery; a null label must not be treated as
+an unassigned conversation or replaced from an older cached label. Assignment
+eligibility/roster reads, Clients message authors, latest-message snapshots,
+announcement audiences and background producers are outside this cutover and
+remain open. No UOA action, stored-copy cleanup or schema migration is included.
