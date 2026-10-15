@@ -47,6 +47,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const [error, setError] = useState('')
   const [highlighted, setHighlighted] = useState(0)
   const requestId = useRef(crypto.randomUUID())
+  const errorRef = useRef<HTMLParagraphElement>(null)
   const assign = useAssignContactIdentity(contact.id, activeId)
   const people = useCustomers(contact.teamId, query, Boolean(active && authority && query && inSelectedTeam))
   const businesses = useAssignmentBusinesses(contact.teamId, query,
@@ -73,6 +74,9 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
     const timer = window.setTimeout(() => setQuery(draft.trim()), 250)
     return () => window.clearTimeout(timer)
   }, [draft])
+  useEffect(() => {
+    if (error) errorRef.current?.focus()
+  }, [error])
 
   const chooseIdentity = (identity: CommsContactIdentity) => {
     setActiveId(identity.id)
@@ -167,7 +171,8 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
                 {contact.identities.length > 1 ? (
                   <p className="text-sm text-[color:var(--tx2)]">{t('assignment.othersStay')}</p>
                 ) : null}
-                {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
+                {error ? <p className="text-sm text-[color:var(--danger-text)]" ref={errorRef}
+                  role="alert" tabIndex={-1}>{error}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   <button className="admin-button admin-button-primary" disabled={assign.isPending}
                     onClick={() => void save()} type="button">
