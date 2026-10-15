@@ -31,6 +31,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   onClose: () => void
 }) => {
   const { t } = useTranslation('commsCrm')
+  const { t: commonT } = useTranslation('common')
   const { me } = useAuthSession()
   const authorities = useCustomerAuthorities()
   const authority = authorities.data?.authorities.find((row) => row.teamId === contact.teamId)
@@ -180,7 +181,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
                   role="alert" tabIndex={-1}>{error}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   {stale ? <button className="admin-button admin-button-primary" onClick={onClose} type="button">
-                    {t('common:close')}
+                    {commonT('close')}
                   </button> : <>
                     <button className="admin-button admin-button-primary" disabled={assign.isPending}
                       onClick={() => void save()} type="button">
