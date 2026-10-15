@@ -29,8 +29,23 @@ unrun1280/390 authoring/history/publication/access portion with normal Vite,
 headless/max5120, existing dependencies and unique external evidence. No install,
 build, DB, UOA, passed-suite repeat or production source change is allocated.
 Stop on first failure; preserve logs/screenshots and release owned children.
-Results and final release are pending. All six prior PRs remain delivered; this
+At allocation, results and final release were pending. All six prior PRs remain delivered; this
 follow-up does not close whole issues or accept broader canonical runtime.
+
+The focused journey subsequently passed at both widths with exit0 and all24PNGs
+inspected. Parent verified all27 artifact lengths/hashes, raw log, in-run
+health200/@vite/client and explicit19:55:54Z release (owned/listeners/gateWindow
+all empty), and sampled phone History/revocation plus desktop conflict/endorsement.
+No retry or product correction was needed. Evidence-onlyde3f8683c is reviewed,
+integrated/pushed on the delivery branch; canonical takes the identical45-line
+evidence addition as959e52bcc while preserving its existing guide.
+[PR1347](https://github.com/UnlikeOtherAI/Nessie/pull/1347) is open/attached at
+de3f8683ca6d4050b339bfa20061832e402159dc, treeb8baae238d99bbbe21f3a3b2b8d92fe8c3f36087.
+Only runner and guide change. The actual submitted `.codex-pr-skills-body.md`
+is preserved alongside the six earlier bodies. Required current-head CI is
+pending; merge when all12 pass, then verify automatic promotion. Runtime is
+released; no passing local check repeats. Raw evidence and coverage limits are
+in [the Skills guide](../testing/platform-skills-ui.md#focused-publication-and-access-verification-2026-10-15).
 
 ## First delivery: workflow and continuation recovery
 
