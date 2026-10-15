@@ -19,7 +19,9 @@ export const AUTOSAVE_REST_MS = 800
  * flight at a time and later changes merge into the next (`usePatchQueue`);
  * a refusal hands the patch back through `onFailed` so the surface draws its
  * fields back to what the server holds, and `retry` sends that patch again.
- * `state` feeds the one `SaveStatus` line a screen shows.
+ * `state` feeds the one `SaveStatus` line a screen shows. The state follows
+ * each write itself — "saving" as it starts, "saved" as it lands — so a write
+ * that resolves inside one render batch still says it was saved.
  */
 export const useAutosave = <Patch extends object>(
   send: (patch: Patch) => Promise<unknown>,
@@ -28,22 +30,22 @@ export const useAutosave = <Patch extends object>(
   const [state, setState] = useState<AutosaveState>('idle')
   const [error, setError] = useState<unknown>(null)
   const failed = useRef<Patch | null>(null)
-  const handlers = useRef({ onFailed })
-  handlers.current = { onFailed }
-  const { save: queue, saving } = usePatchQueue<Patch>(send, (patch, cause) => {
-    failed.current = patch
-    setError(cause)
-    setState('failed')
-    handlers.current.onFailed?.(patch, cause)
-  })
-
-  useEffect(() => {
-    if (saving) {
+  const handlers = useRef({ onFailed, send })
+  handlers.current = { onFailed, send }
+  const { save: queue } = usePatchQueue<Patch>(
+    async (patch) => {
       setState('saving')
-      return
-    }
-    setState((current) => (current === 'saving' ? 'saved' : current))
-  }, [saving])
+      await handlers.current.send(patch)
+      setState('saved')
+    },
+    (patch, cause) => {
+      failed.current = patch
+      setError(cause)
+      setState('failed')
+      handlers.current.onFailed?.(patch, cause)
+    },
+  )
+
   useEffect(() => {
     if (state !== 'saved') return undefined
     const timer = window.setTimeout(() => setState((current) => (current === 'saved' ? 'idle' : current)), SAVED_FOR_MS)
