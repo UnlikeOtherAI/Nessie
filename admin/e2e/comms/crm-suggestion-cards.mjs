@@ -173,13 +173,16 @@ const createFixture = () => {
   }
 }
 
-const capture = async (page, name, suggestionId = jessicaId) => {
-  await page.locator(`[data-crm-suggestion="${suggestionId}"]`).scrollIntoViewIfNeeded()
+const captureAt = async (page, name, target) => {
+  await target.scrollIntoViewIfNeeded()
   await page.waitForTimeout(250)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     `CRM suggestion overflowed horizontally: ${name}`)
   await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 }
+
+const capture = (page, name, suggestionId = jessicaId) => captureAt(page, name,
+  page.locator(`[data-crm-suggestion="${suggestionId}"]`))
 
 const walk = async (browser, width) => {
   const fixture = createFixture()
@@ -313,10 +316,12 @@ const walk = async (browser, width) => {
     assert.equal(await cc.getByRole('button', { name: 'Cancel' }).count(), 0)
     await page.getByText('New customer details could not be checked yet.').waitFor()
     await capture(page, `${width}-no-access-and-deferred`, ccId)
+    await captureAt(page, `${width}-deferred-review`,
+      page.getByText('New customer details could not be checked yet.'))
     fixture.failRetryOnce()
     await page.getByRole('button', { name: 'Retry' }).click()
     await page.getByText('Retry failed. Try again.').waitFor()
-    await capture(page, `${width}-retry-failed`, ccId)
+    await captureAt(page, `${width}-retry-failed`, page.getByText('Retry failed. Try again.'))
     await page.getByRole('button', { name: 'Retry' }).click()
     assert.equal(fixture.writes.at(-1).operation, 'retry')
     await page.getByText('New customer details could not be checked yet.').waitFor({ state: 'hidden' })
