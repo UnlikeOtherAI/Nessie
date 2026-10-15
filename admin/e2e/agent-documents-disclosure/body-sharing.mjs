@@ -82,6 +82,12 @@ try {
     assert.equal(projected.publishedReadOnly, true)
     assert.equal(projected.latestVersion.id, v4.id)
     assert.ok(!JSON.stringify(projected).includes('PRIVATE_PENDING') && !JSON.stringify(projected).includes(f.secret))
+    for (const suffix of ['versions', 'annotations', 'info', 'backlinks', 'attachments']) {
+      const raw = await fetch(`${API_URL}/api/knowledge-base/pages/${f.pageId}/${suffix}`,
+        { headers: { authorization: `Bearer ${f.readerToken}` } })
+      assert.equal(raw.status, 403, `${suffix} remains outside a derived-body release`)
+      assert.ok(!(await raw.text()).includes(f.secret))
+    }
     const readerContext = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 1024 })
     await readerContext.addInitScript(token => localStorage.setItem('nessie.admin.token', token), f.readerToken)
     const reader = await readerContext.newPage()

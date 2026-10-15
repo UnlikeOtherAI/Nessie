@@ -111,7 +111,7 @@ dbTest('existing published v4 requires exact human body release; confined read a
   assert.ok(!read.outputPreview.includes('PRIVATE_') && !read.outputPreview.includes('RAW_ANCESTOR'))
   assert.ok(!(await runKbPageReadTool(builtin, { pageId: page.id, versionId: versions[0]!.id }))
     .outputPreview.includes('RAW_ANCESTOR'))
-  const search = await runKbSearchTool(builtin, { projectId: f.project.id, query: 'Paper Kite', publishedOnly: true })
+  const search = await runKbSearchTool(builtin, { projectId: f.project.id, spaceId: space.id, query: 'Paper Kite', publishedOnly: true })
   assert.match(search.outputPreview, /27 November/)
   assert.ok(!search.outputPreview.includes('PRIVATE_'))
   const receipt = context.consumedSources.admittedVersions?.().find(row => row.id === v4.id)
