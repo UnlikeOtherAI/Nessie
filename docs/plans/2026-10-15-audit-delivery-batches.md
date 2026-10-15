@@ -164,6 +164,24 @@ backend release and a fresh capacity check permit its minimal assembled-tree
 unit/local-render/type/headless verification. The blocked UOA reservation remains
 unreassigned. No new combined-tree runtime pass is claimed yet.
 
+The c24 attempt subsequently stopped at the knowledge prerequisite build:
+the reused local Prisma client lacked the reviewed DisclosureGrant fields.
+Read-only605 compatibility passed; zero tests ran, the worker build was not
+reached and API typecheck did not start. Parent verified the full failed log and
+explicit zero-descendant release. Existing normal Prisma generation is required
+before the next reviewed freeze; no database migration or reset is needed.
+Evidence506bc3ca3 and a7a1fe9b1's whitespace-only MCP line-length correction are
+reviewed, with scoped lint passing and original CI failures preserved.
+
+CI also found a genuine app-disconnect authority regression: a stale actor owner
+role overrides the current local member row. The existing refusal test failed
+while the other538 MCP cases passed. Identity alone owns a source-only correction
+that preserves genuine local membership authority and bound UOA authority,
+without copied-role fallback. Keep the existing denial/deleted-row assertion and
+include this recovery consumer file in the focused gate. Runtime remains released;
+review/integrate the complete correction before fresh capacity and a new freeze.
+Admin is idle; no third PR or whole-issue closure follows these partial results.
+
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
