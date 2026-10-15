@@ -201,6 +201,7 @@ const run = async () => {
       fixture.conflictOnce()
       await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
       await dialog.getByText(/contact changed since you opened it/).waitFor()
+      assert(await dialog.getByRole('alert').evaluate((element) => element === document.activeElement))
       await capture(page, '08-conflict-desktop')
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
