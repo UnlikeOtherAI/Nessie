@@ -9,8 +9,8 @@ The owning surface is the Clients conversation: proposals sit immediately after
 the source message, including one card per distinct Cc email address. A Cc
 identity known only to communications still receives a CRM proposal; an
 active assignment to this team's current CRM person suppresses it. Cc alone
-never implies employment at the sender's company. The Cc proposal belongs to
-its own known Clients contact, or has no contact yet.
+never implies employment at the sender's company. The Cc proposal remains
+message-scoped and is never bound to the sender's or recipient's contact.
 On an outbound message, the author is our own person or agent, so Jev is told
 not to propose that author as a new customer. The conversation's customer
 identity does not establish an outbound author's company.
