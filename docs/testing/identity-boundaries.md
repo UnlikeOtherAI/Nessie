@@ -163,7 +163,7 @@ and their eventual migration remain separately open.
 
 Run `test:dm-participant-display` through Turbo on API and schemas with the
 exclusive migrated database, `TZ=UTC` and hosted test encryption ring. The gate
-is authored, not yet executed at this source checkpoint. It includes canonical/
+passed 27 API and 2 schema cases with zero skips on aac330978. It includes canonical/
 nullable/404/refusal/outage/local/group fixtures, real PostgreSQL retained labels
 and history plus neutral generic ACK, existing channel visibility/PA and DM
 flows, recency and the focused shared contracts. The new PostgreSQL fixture
@@ -174,3 +174,8 @@ The channel list derives `isGroupDm` from the shared structural key reader, just
 like the single-record mapper. Its focused regression calls the actual list
 producer with a group key, proving canonical/null participant labels and stable
 IDs without supplying a precomputed group flag to the display projector.
+API typecheck subsequently passed 36/36 tasks on 363d99101 after a type-only
+Set<string> correction; the passing runtime cases were not repeated. Exact
+results and the initial compiler failure are retained in
+[the evidence ledger](identity-boundaries-evidence-20261014.md). Admin's
+consumer/cache merge and rendered-flow evidence remains separately scoped.
