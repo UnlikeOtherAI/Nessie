@@ -582,7 +582,10 @@
       "saveAsTemplate": "Enregistrer comme modèle",
       "todoTitle": "Titre de la tâche",
       "saveTemplate": "Créer le modèle",
-      "createTodo": "Créer la tâche"
+      "createTodo": "Créer la tâche",
+      "close": "Fermer",
+      "held": "Pas encore enregistré : le modèle a besoin d’un nom, et chaque étape d’un titre et d’instructions.",
+      "saveFailed": "Le modèle n’a pas pu être enregistré."
     },
     "status": {
       "open": "Ouverte",
@@ -895,7 +898,6 @@
     "editTitle": "Corriger ce souvenir",
     "editGuidance": "Votre correction est enregistrée comme brouillon. La version utilisée reste en usage.",
     "editLabel": "Texte du souvenir",
-    "save": "Enregistrer le brouillon",
     "cancel": "Annuler",
     "saved": "Enregistré comme brouillon.",
     "forgetTitle": "Oublier ce souvenir ?",
@@ -950,8 +952,9 @@
     },
     "savedPreferences": "Préférences enregistrées",
     "localAvailable": "Les préférences que vous demandez à cet agent de garder restent disponibles si la mémoire apprise est désactivée ou déconnectée.",
-    "savePreference": "Enregistrer la préférence",
     "personalEditGuidance": "Modifiez ce que l’agent doit retenir pour vous. La version précédente ne sera plus utilisée.",
-    "corrected": "Votre préférence enregistrée a été mise à jour."
+    "corrected": "Votre préférence enregistrée a été mise à jour.",
+    "proposeCorrection": "Proposer la correction",
+    "updatePreference": "Mettre à jour la préférence"
   }
 }

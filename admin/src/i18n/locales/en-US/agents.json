@@ -582,7 +582,10 @@
       "saveAsTemplate": "Save as template",
       "todoTitle": "To-do title",
       "saveTemplate": "Create template",
-      "createTodo": "Create to-do"
+      "createTodo": "Create to-do",
+      "close": "Close",
+      "held": "Not saved yet: the template needs a name, and every step a title and instructions.",
+      "saveFailed": "The template could not be saved."
     },
     "status": {
       "open": "Open",
@@ -895,7 +898,6 @@
     "editTitle": "Correct this memory",
     "editGuidance": "Your correction is saved as a draft version. The version in use stays in use.",
     "editLabel": "Memory text",
-    "save": "Save draft",
     "cancel": "Cancel",
     "saved": "Saved as a draft.",
     "forgetTitle": "Forget this memory?",
@@ -950,8 +952,9 @@
     },
     "savedPreferences": "Saved preferences",
     "localAvailable": "Preferences you ask this agent to save remain available when learned memory is off or disconnected.",
-    "savePreference": "Save preference",
     "personalEditGuidance": "Update what the agent should remember for you. The previous version will stop being used.",
-    "corrected": "Your saved preference was updated."
+    "corrected": "Your saved preference was updated.",
+    "proposeCorrection": "Propose correction",
+    "updatePreference": "Update preference"
   }
 }

@@ -62,13 +62,17 @@ try {
   await page.getByRole('dialog').getByLabel('Specialist', { exact: true }).selectOption({ label:
     'Accessibility specialist with an exceptionally long but readable name — planning-model' })
   await page.getByRole('dialog').getByLabel('Responsibility', { exact: true }).fill('Review keyboard and screen reader access.')
-  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  // Adding makes the relationship, so it is the one button the new dialog keeps.
+  await page.getByRole('dialog').getByRole('button', { name: 'Add specialist', exact: true }).click()
   await tab.getByText('Review keyboard and screen reader access.', { exact: true }).waitFor()
   assert.equal(await saved.locator('.node').count(), 4, 'saved chat remains its stated revision')
   const relationship = tab.getByTestId('specialist-relationships').locator('li').last()
   await relationship.getByRole('button', { name: 'Edit', exact: true }).click()
+  // An existing relationship saves as it changes: the switch is the save, and the dialog only closes.
   await page.getByRole('dialog').getByLabel('Available for delegation').uncheck()
-  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('dialog').getByText('Saved', { exact: true }).waitFor()
+  assert.equal(await page.getByRole('dialog').getByRole('button', { name: /^Save/ }).count(), 0)
+  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).last().click()
   await relationship.getByText(/Disabled/).waitFor()
   await tab.getByLabel('Show', { exact: true }).selectOption({ index: 1 })
   await tab.locator('.node').nth(6).waitFor()

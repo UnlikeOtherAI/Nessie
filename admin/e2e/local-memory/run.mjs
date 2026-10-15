@@ -35,7 +35,7 @@ try {
     await page.getByRole('textbox', { name: 'Memory text' }).fill('At most two decisions.')
     await settled()
     await page.screenshot({ fullPage: true, path: resolve(evidence, `correction-${width}.png`) })
-    await page.getByRole('button', { name: 'Save preference', exact: true }).click()
+    await page.getByRole('button', { name: 'Update preference', exact: true }).click()
     await page.getByText('Your saved preference was updated.').waitFor()
     await page.getByRole('button', { name: 'Forget', exact: true }).click()
     await page.getByRole('dialog').waitFor()
