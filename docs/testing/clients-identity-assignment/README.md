@@ -8,9 +8,9 @@ stateful, test-only HTTP responses. The journeys check the submitted identity
 and target, live changes while viewing and editing, concurrent revision refusal,
 keyboard recovery, selected-team and channel standing, locations, concurrent
 and past person–business affiliations, and horizontal fit.
-Each image was inspected after the passing run. Provider writes in these
-screenshots are fixtures; the focused database tests cover the persisted
-assignment service.
+Representative desktop and phone captures were visually inspected after the
+passing runs. Provider writes in these screenshots are fixtures; the focused
+database tests cover the persisted assignment service.
 
 | State | Desktop | Phone |
 | --- | --- | --- |
@@ -87,7 +87,8 @@ verify persistence, authority checks, and the review job.
 | Another viewer's confirmation | [Read-only](screenshots/1280-confirmation-other-viewer.png) | [Read-only](screenshots/390-confirmation-other-viewer.png) |
 | CRM mapping changed and message rechecked | [Changed](screenshots/1280-crm-changed.png) · [Rechecked](screenshots/1280-crm-rechecked.png) | [Changed](screenshots/390-crm-changed.png) · [Rechecked](screenshots/390-crm-rechecked.png) |
 | Unsupported mapping | [No Create](screenshots/1280-unsupported.png) | [No Create](screenshots/390-unsupported.png) |
-| No access; review deferred | [No actions](screenshots/1280-no-access-and-deferred.png) | [No actions](screenshots/390-no-access-and-deferred.png) |
+| No access | [No actions](screenshots/1280-no-access-and-deferred.png) | [No actions](screenshots/390-no-access-and-deferred.png) |
+| Review deferred with Retry | [Deferred](screenshots/1280-deferred-review.png) | [Deferred](screenshots/390-deferred-review.png) |
 | Retry failed | [Retry again](screenshots/1280-retry-failed.png) | [Retry again](screenshots/390-retry-failed.png) |
 | Unknown provider outcome | [Reconcile](screenshots/1280-outcome-unknown.png) | [Reconcile](screenshots/390-outcome-unknown.png) |
 | Wrong record, then verified record | [Refused](screenshots/1280-record-verification-failed.png) · [Verified](screenshots/1280-record-verified.png) | [Refused](screenshots/390-record-verification-failed.png) · [Verified](screenshots/390-record-verified.png) |
