@@ -210,3 +210,52 @@ is present in source but was not exercised. Admin null-state/rendered evidence
 is maintained separately in [the Admin ledger](admin-audit-remediation.md).
 This bounded reader pass does not close broader N03 writers, background readers,
 Clients message/preview copies, moderation authority or the storage migration.
+
+## Clients human message author GET verification — 2026-10-15
+
+Frozen source `b2ecbb58f080f4aea4c7d1c70d3d0083d27546d8`, tree
+`6497c34a169af0876853fab561b04f5b5f7546fa`, exactly matches reviewed parent
+`7228ba4c5`. The allocated serial run used Maxis Windows and normal Turbo
+prerequisites with concurrency one, maximum 5 GiB Node heaps, exported
+`DATABASE_URL`, `TZ=UTC` and the hosted CI test encryption ring. The exclusive
+606-migration identity database and existing SSH port 55456 were reused.
+
+| Check | Result | Turbo tasks | Cached | Time |
+| --- | --- | --- | --- | --- |
+| `test:comms-message-display --filter=@nessie/api --concurrency=1` | 6/6 tests, zero skips/failures/cancellations | 36/36 | 4 | 4m46.507s |
+| `typecheck --filter=@nessie/api --concurrency=1` | Pass; API compiler executed | 36/36 | 4 | 5m33.141s |
+
+Five helper cases verified deduplicated original-viewer reads, canonical null
+without snapshot resurrection, retained author IDs/content, former/renamed and
+unresolved targets, foreign-org refusal, local no-IdP display, sanitized
+refusal/outage, and separate customer/provider/product-agent authority.
+The actual PostgreSQL case registered detail, cursor history and sender GETs
+with the shared API error handler. It read 201 retained messages across all
+three entry points and continuation cursors, checked one historical read per
+page rather than per message, preserved null author labels and stable ordering,
+returned explicit 403/503 on refusal/outage, recovered, then verified genuine
+local display with no external lookup. Stored human snapshots remained unchanged.
+The PostgreSQL case took 9,709.093 ms; total test runtime was 17,089.4365 ms.
+
+API typecheck covers production `src` only, not static typing of test files.
+Normal dependency builds/typechecks ran as prerequisites; no prior focused
+suite, ordinary broad suite, browser/native suite or UOA action was repeated.
+Latest-message content previews have no author fields and were not expanded.
+Admin renderer/browser evidence remains separate in
+[the Admin ledger](admin-audit-remediation.md).
+
+Durable external raw logs under
+`C:/Users/ondre/.codex/audit-evidence/identity-20261014/`:
+
+- `clients-message-b2ecbb58f.log`, SHA256
+  `FE9858E7F8244D98F065760AA7587B08AD54FCF1DC7EAF3C12D00594BDCB1272`.
+- `clients-message-typecheck-b2ecbb58f.log`, SHA256
+  `81A875BC70488FB09C3793658F952036E15D9D625F11445A2957EA3EF939E259`.
+
+Both sessions exited zero. Before ALL-CHILD slot release, the process inventory
+was empty for this worktree's compiler/test command lines and observed wrapper
+ancestry; this is an ownership-scoped check, not a claim about other agents'
+jobs. No server was started. The successful fixture cleaned up normally; no
+failed data was reset or deleted and failure retention was not exercised. The
+exclusive database and intentional SSH helper remain. N03 writer/background,
+moderation-purpose authority and stored-copy migration dependencies remain open.
