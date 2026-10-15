@@ -101,13 +101,16 @@ export const runReconcile = async (
   // folded names, which only TypeScript may compute (suggestions.md §1.1).
   const contacts = await reconcileCommsContacts(prisma, contactCrm)
   log(
-    `contact names: ${contacts.named} folded, ${contacts.claimed} projection(s) claimed, `
+    `contact identities: ${contacts.linked} stream(s) linked, ${contacts.remaining} still unresolved; `
+    + `${contacts.named} name(s) folded, ${contacts.claimed} projection(s) claimed, `
     + `${contacts.teams} team(s) evaluated`,
   )
 
   return {
     contactNamesClaimed: contacts.claimed,
     contactNamesFolded: contacts.named,
+    contactStreamsLinked: contacts.linked,
+    contactStreamsUnresolved: contacts.remaining,
     assistantGrantAgents: assistantGrants.agentCount,
     assistantGrantsCreated: assistantGrants.grantCount,
     organizations: organizations.length,
