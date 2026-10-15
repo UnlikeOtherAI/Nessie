@@ -83,7 +83,7 @@ Keep receipt/CAS/move/publication contracts, native creation and attachment
 ordering with the existing Documents/Platform Skills editor recovery. This is
 one dependency closure; neither a server-only nor frontend-only extraction
 completes it. Other independent Boundary fixes can join only with their complete
-existing consumers. No source assembly or runtime is assigned for this batch yet.
+existing consumers. The existing Boundaries owner now has the single backend SOURCE/LIGHT assignment in its original owned tree, on `fix/sol-audit-documents-backend-delivery-20261015` from exact first-batch `826ba8af8`. Original branches remain. It must push a coherent API/schema/task checkpoint for the existing Admin owner before dependent consumer work starts. No additional runtime is allocated; Workflow retains the first batch slot. Parent reviews source before any later frozen-tree allocation.
 
 Relevant Workflow donors include `dfd0dd8ef`, `43a23e727`, `1400b45ab`,
 `20105af6c`, knowledge portions of `45bf4444a`, `7bd6c7726`, `bd6735b3b` and
