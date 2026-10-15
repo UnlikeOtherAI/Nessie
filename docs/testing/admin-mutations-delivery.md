@@ -416,3 +416,21 @@ and its conhost 56064/node 64028 (parent 67620); the 21:01:14Z followup
 confirmed all six gone. PID creation times remain in the raw inventories.
 Nothing was killed or cleaned; unrelated processes, tunnels and UOA state were
 untouched. This evidence-only guide update followed explicit runtime release.
+
+## Merged and production-confirmed
+
+PR1350 merged at21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after
+all twelve required checks passed on exact9ea65af85/tree59d024c14. Delivery
+CI38806356037 and Desktop38806355926 succeeded, including actual delivery
+aggregate Test116669341310. The accepted local proof above retains its precise
+source and coverage limits.
+
+MainCI38807802183 succeeded. AutomaticDeploy38809190722 then completed
+successfully on exactec1: actual admin/app/web Publish verified CI image steps
+and jobs116677929737/116677929833/116677929898 succeeded, followed by
+Hetzner116679629139 Deploy prebuilt images at21:29:26Z. Parent fetched exact
+origin/main ec1 and verified ancestry. This is actual production delivery.
+InitialDeploy38807802119 remains preserved: its gate116673083554 succeeded but
+actual Publish116673213359 and Hetzner116673213512 skipped. No manual dispatch,
+rerun, cancellation or runtime repetition was used. Whole audit findings remain
+open until their individual acceptance gaps are resolved.
