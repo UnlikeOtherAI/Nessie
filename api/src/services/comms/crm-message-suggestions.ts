@@ -108,7 +108,8 @@ export const competingPersonEmail = async (store: Pick<PrismaClient, '$queryRaw'
     WHERE id <> ${row.id}::uuid AND organization_id = ${row.organizationId}::uuid
       AND team_id = ${row.teamId}::uuid AND authority_id = ${row.authorityId}::uuid
       AND kind = 'person' AND lower(btrim(values ->> 'email')) = ${email}
-      AND (status IN ('unknown', 'created')
+      AND (status = 'unknown'
+        OR (status = 'created' AND decided_at >= now() - interval '5 minutes')
         OR (status = 'open' AND (continuation IS NOT NULL OR provider_record_id IS NOT NULL)))
     LIMIT 1`)
   return matches.length > 0
