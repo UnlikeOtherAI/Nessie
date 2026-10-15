@@ -35,11 +35,17 @@ cutover adds neither author data nor new preview UI. Source integration and
 verification are tracked in the identity retirement plan.
 An unavailable human author keeps that localized unknown-author text while
 the shared message-group avatar receives raw null and suppresses all image
-resolution. Customer/provider labels and product-agent presentation retain
+resolution. Each loaded conversation/sender collection projects human display
+before message-ID deduplication: an explicit null for a retained human ID
+suppresses older names for that ID across groups and notes. Raw messages and
+query caches are unchanged; no display decision is retained outside that
+collection. Customer/provider labels and product-agent presentation retain
 their existing paths. The same renderer serves detail, earlier history and
 sender-feed messages; stable-ID grouping and actions are unchanged. The
 opt-in Admin `test:ui:comms-message-people` render gate is local-only, never CI;
-see [consumer verification](../../testing/admin-audit-remediation.md#clients-human-message-avatar-presentation).
+the focused `test:comms-message-people` gate pins stable-ID grouping and local
+headless `test:e2e:comms-message-people` verifies same-ID named-to-null reads.
+See [consumer verification](../../testing/admin-audit-remediation.md#clients-human-message-avatar-presentation).
 The existing Inbox owner slot classifies a person by `assignedUserId`, before
 agent automation; canonical null uses the localized unknown-user caption and
 neutral shared avatar. The reader header's assignee control uses the same

@@ -136,4 +136,3 @@ premature message incorrectly stated that the global process list was empty;
 it was corrected immediately. The release audit is scoped to this worktree's
 owned processes, not unrelated machine activity. The held UOA reservation
 was untouched. Wider N03/background attribution work remains open.
-

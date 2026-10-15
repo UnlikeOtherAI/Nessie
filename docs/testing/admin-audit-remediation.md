@@ -838,15 +838,26 @@ stable. Existing timeline grouping uses that human ID before the label; it
 needs no refactor. CommsMessageGroup already uses the localized unknown-author
 text for null outbound/note authors, with no roster/email/name fallback.
 
-The concrete defect was its outbound avatar: it received that display string
-and retained ID without suppressing image resolution. The only production
-change is in the shared CommsMessageGroup. Explicit person authors with a
+The initial concrete defect was its outbound avatar: it received that display
+string and retained ID without suppressing image resolution. In the shared
+CommsMessageGroup, explicit person authors with a
 null canonical label now pass raw null to UserAvatar and avatarAvailable=false.
 The existing Unknown sender meta text stays unchanged. Named and local human,
 customer, provider, product-agent and note paths retain their behavior; no
 grouping, action, preview or new UI is introduced. The current serializer's
 explicit authorKind gives agent precedence and identifies a human from its
 retained user ID, so this does not infer authorship from display text.
+
+Mixed-page review also found that the first row in a human group could still
+carry an older name while a fresh detail row for the same ID was null. The
+shared pure projectCommsHumanDisplay now projects each loaded collection
+before message-ID deduplication in both CommsTimeline and CommsSenderReader.
+An explicit null person label suppresses named person projections for that
+same retained ID, including separated groups and notes. Nonhuman and other
+human IDs are untouched. It clones only the display field when needed,
+preserves raw rows/query caches and all message facts, and retains no state
+outside the current collection. Existing grouping, sort/dedup precedence and
+actions are unchanged; the projection adds no authority or cache policy.
 
 The home remains the existing conversation timeline and sender reader;
 doorways are opening the Inbox conversation, Earlier messages and the
@@ -858,15 +869,42 @@ humans and distinct customer/provider/agent/note rendering. Its exact-one-file
 test:ui:comms-message-people gate is explicitly local-only; the ordinary unit
 runner excludes react-dom/server files, keeping this UI test out of CI.
 
-The bounded browser plan is two widths (1280/390), with the actual timeline
-and the sender feed's shared readOnly group renderer. Start with named human
-messages and a resolved relay image, then refresh admitted detail, earlier
-history and sender data to the same IDs with null labels. Confirm Unknown
-sender text, unchanged bodies/times/message IDs/grouping, no old image and no
-new image request for the null human; keep customer/provider/agent/note facts
-distinct and actions unchanged. Use a unique external run directory, preserve
-any failures and nested browser/server cleanup. This is a plan, not a claim
-of executed browser coverage; the backend cutover and combined source review
-must land before runtime allocation. No test/compiler/server/browser task has
-run for this consumer source checkpoint. The completed call evidence moved
-to linked history with its full original section verified unchanged.
+The authored bounded browser harness runs two widths (1280/390), with actual
+useCommsConversation/useCommsEarlierMessages/useCommsSender hooks. It opens
+Earlier messages through CommsTimeline, then renders the sender response with
+the same readOnly CommsMessageGroup path as CommsSenderReader. This verifies
+the shared renderer, not the sender composer or whole sender page. Named
+human messages first resolve both relay pictures; a coordinated refetch then
+loads the same detail/history/sender IDs with canonical null labels. Checks
+cover Unknown sender text, bodies, message IDs, same-ID grouping across
+history/detail, distinct null-human groups, no old image/new null-avatar
+request and unchanged action counts. Customer/provider/agent/note examples
+stay distinct, and no mutation is issued. Date/body facts share validated
+fixture DTOs across reads; schema validation precedes process startup.
+
+The exact-one-file test:comms-message-people unit gate covers the previously
+missing null grouping cases, mixed named/null projection across separated
+groups/notes, message-ID replacement order, nonhuman preservation and raw
+facts/reference immutability. Actual group render coverage includes an older
+named first row plus a current null in both regular/readOnly modes. Production
+grouping code is unchanged. test:e2e:comms-message-people is explicitly local
+and headless. Every browser run creates a unique external directory and
+retains failures; browser launch/close and server shutdown use nested finally,
+with each context closed independently. Source lint/whitespace checks pass.
+No test/compiler/server/browser task has run for this source checkpoint;
+combined backend/consumer review and explicit allocation precede runtime.
+The completed call evidence moved to linked history with its full original
+section verified unchanged.
+
+The browser harness now explicitly pauses an earlier-history refresh while
+fresh detail null settles. Before releasing that request it asserts neutral
+text/no images in the actual timeline, including older separated groups and
+notes. The sender equivalent loads a fresh canonical-null older page while
+its existing named page remains cached, exercising the shared collection
+projection before per-message readOnly rendering. Fixture counters confirm
+that raw history is still named and raw sender pages contain both named/null
+people at this checkpoint; it cannot pass merely by coordinating all reads.
+Mixed-phase screenshots are authored in addition to named and fully refreshed
+null views. Only after these assertions does the harness release history and
+perform a final full refresh, checking stable existing IDs and action counts.
+No runtime checks have run for this connected-boundary correction.
