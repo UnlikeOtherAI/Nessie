@@ -174,8 +174,14 @@ Desktop38813627864 succeeded. The owner run sharing the SHA was not used as
 a substitute for the delivery aggregate. Parent fetched exact origin/main and
 verified the merge ancestry. Accepted local gates were not repeated.
 
-MainCI38814901650 is pending. Initial automatic Deploy38814901637 completed
+MainCI38814901650 succeeded. Initial automatic Deploy38814901637 completed
 overall SUCCESS but actual Publish116697103779 and Hetzner116697104459 skipped.
-Production acceptance remains pending actual publication of all three images,
-the Hetzner Deploy prebuilt images step and deployed main ancestry. The initial
-skipped wake is preserved; no manual dispatch or rerun was requested.
+The initial skipped wake is preserved; no manual dispatch or rerun was requested.
+
+Automatic Deploy38816071922 then completed SUCCESS on exact merged7b02.
+Actual Publish verified CI image steps and jobs succeeded for admin116701040591,
+app116701040620 and web116701040885; the final app publication step completed
+at22:21:11Z. Hetzner116702423504 Deploy prebuilt images succeeded at22:24:58Z,
+and the job completed at22:25:00Z. Parent fetched exact origin/main7b02 and
+verified deployed ancestry. This scoped batch is production-confirmed; overall
+N-29 and broader remediation acceptance remain open. No passing gate was repeated.
