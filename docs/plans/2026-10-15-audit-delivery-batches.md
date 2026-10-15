@@ -12,7 +12,23 @@ Base: `3dfeb83bcd9004f288f56a52ee5dca3c453eef5c` on Nessie main. Existing owners
 confirmed that this server-only scope has no new Admin or unmerged UOA identity
 prerequisite. Workflow and Boundaries are assembling source in their existing
 owned trees on new delivery branches, preserving their original branches.
-No runtime slot is allocated yet. The parent alone will assemble and open the PR.
+Parent assembled and pushed `826ba8af8507afc605962dce9140680ef5aaf675`, tree
+`4b72f86fd56a24f5020128dcd1830e0a6ed520d8`, on the parent delivery branch:
+Workflow `fd7ad9614` plus reviewed N42 `6af333c4c`, integrated as `826ba8af8`.
+Only adjacent task additions conflicted; both tasks and their normal dependency
+chains were retained. Source review confirmed all Workflow runtime blobs match
+the already reviewed canonical implementation except the narrow entry-point
+shutdown/export changes; tests and four migrations retain their reviewed blobs.
+Main's publication/UOA/Admin behavior and the N42 pre-sweep implementation remain.
+The parent alone will open the PR after accepting the new-tree verification.
+
+Workflow holds the sole Nessie runtime allocation, concurrency one/max5GiB, after
+explicit child release and fresh Maxis28.0GiB free/0%CPU plus Fedora7001MiB
+available/load2.14/2.84/2.28. It must acknowledge a clean, pushed, frozen matching
+tree before sequential Workflow delivery, N42 sweep and affected API production
+typecheck gates. Preserve its retained database/failed fixtures; use isolated
+gate state if migration histories differ, never reset retained state. No test
+pass is claimed at allocation. The blocked UOA reservation remains unreassigned.
 
 - Workflow branch: `fix/sol-audit-workflow-delivery-20261015`.
 - Boundaries branch: `fix/sol-audit-continuation-delivery-20261015`.
