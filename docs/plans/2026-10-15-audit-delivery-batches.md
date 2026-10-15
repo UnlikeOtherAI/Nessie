@@ -122,7 +122,27 @@ First-batch production delivery is confirmed: Deploy38740280214 completed all th
 
 ## Third batch: independent identity readers and product boundaries
 
-The existing Identity owner is the sole backend writer, SOURCE/LIGHT only, in
+Parent reviewed Identity `71fe86eb2`, held its missing MCP authority dependency,
+then accepted corrections `0dacfbd16` and `62bcb82de`. The completed backend is
+integrated and pushed on `fix/sol-audit-identity-delivery-20261015` at
+`8dec514ed7561e7543618c085fc54036953cd598` (tree
+`55ec8e3f78814ef4feaa4e11220ced1824a60b5e`). Runtime/test source is identical to
+`62bcb82de`; parent clarified one documentation sentence. The eight scoped
+MCP source/test dependency files match reviewed `5769e9a0a` exactly. The roster
+helper now returns only user references, and two preserved recovery callers
+pass selected team/current role and complete secret-writer access. Its existing
+actual PostgreSQL recovery case joins the focused assembled-tree gate.
+No runtime, compiler, database or browser check has run on this assembly.
+
+The existing Admin owner is now the sole SOURCE/LIGHT consumer writer in its
+original owned tree on `fix/sol-audit-identity-admin-delivery-20261015` from
+exact `8dec514ed`. Assemble the existing nullable invitation/confirmation
+consumers and cached-read refusal/retry behavior, with focused unit/local-render
+and headless sources. Identity is released and idle. Parent reviews and
+integrates the consumer checkpoint before allocating combined verification;
+no third PR is open and no heavy resource is allocated.
+
+The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
 Original branches and databases stay preserved. Assemble reviewed invitation
