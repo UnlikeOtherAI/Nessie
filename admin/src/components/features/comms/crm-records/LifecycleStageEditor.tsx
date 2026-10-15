@@ -5,13 +5,19 @@ import { useCrmAction } from '../../../../facades/comms-crm/records'
 import { Popover } from '../../../overlays/Popover'
 import { Dialog } from '../../../shared/Dialog'
 import { Input } from '../../../shared/FormControls'
-import { ColourField } from '../../../shared/ColourField'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { LifecycleStageMark } from '../LifecycleStageMark'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 
 type Option = CrmField['options'][number]
+
+/**
+ * One stage, one row: its mark (which opens the icon choices), its name
+ * (which becomes a text field when pressed), its colour swatch (the OS colour
+ * picker) and Remove. Until a stage has a colour of its own the swatch shows
+ * the one its mark is drawn in.
+ */
 const StageRow = ({ option, onChange, onRemove, disabled }: {
   option: Option; onChange: (option: Option) => void; onRemove: () => void; disabled: boolean
 }) => {
@@ -30,7 +36,7 @@ const StageRow = ({ option, onChange, onRemove, disabled }: {
     }
   }, [option.color, option.value])
   return (
-    <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2 border-b border-[var(--sep)] py-3">
+    <div className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)_44px_44px] items-center gap-2 border-b border-[var(--sep)] py-3">
       <button aria-label={t('lifecycle.iconFor', { name: option.label })} aria-expanded={iconsOpen}
         aria-haspopup="dialog" className="admin-button admin-button-secondary h-11 w-11 p-0" disabled={disabled}
         onClick={() => setIconsOpen(true)} ref={anchorRef} type="button">
@@ -42,15 +48,16 @@ const StageRow = ({ option, onChange, onRemove, disabled }: {
         required value={option.label} />
         : <button className="min-h-11 min-w-0 truncate text-left text-sm text-[var(--tx)]" disabled={disabled}
           onClick={() => setEditing(true)} type="button">{option.label || t('lifecycle.newName')}</button>}
+      {colour ? (
+        <input aria-label={t('lifecycle.colourFor', { name: option.label || t('lifecycle.newName') })}
+          className="admin-input admin-input-colour justify-self-center" disabled={disabled}
+          onChange={(event) => onChange({ ...option, color: event.target.value.toLowerCase() })}
+          type="color" value={colour} />
+      ) : <span aria-hidden="true" />}
       <button aria-label={t('lifecycle.remove', { name: option.label })}
         className="admin-button admin-button-secondary h-11 w-11 p-0" disabled={disabled} onClick={onRemove} type="button">
         <Icon name="trash" />
       </button>
-      <div className="col-span-3">
-        {colour ? <ColourField disabled={disabled} layout="aligned" label={option.label || t('lifecycle.name')}
-          onChange={(color) => onChange({ ...option, color })}
-          value={colour} /> : null}
-      </div>
       <Popover anchorRef={anchorRef} className="rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-2 shadow-lg"
         label={t('lifecycle.chooseIcon')} onClose={() => setIconsOpen(false)} open={iconsOpen} role="dialog">
         <div className="grid grid-cols-4 gap-1">
