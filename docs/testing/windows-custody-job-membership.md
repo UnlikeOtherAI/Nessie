@@ -134,3 +134,26 @@ case, retains the original CI failure and makes no passing acceptance claim.
 Only this guide changes after the frozen attempt; test/production/Cargo inputs
 are unchanged. A compatible normal Windows build environment and a fresh
 parent allocation are required before the exact-case command can run.
+
+## Accepted Windows CI evidence
+
+Desktop CI run `38765145770`, Windows Native job `116526502441`, completed
+successfully at exact source `3b415cabb495bae272f3e0715de6cb710a498b66`.
+The parent retained and read the complete job log. Its normal service-crate
+step executed 59 tests and explicitly reported
+`custody::tests::independent_job_membership_refuses_live_unknown_children_and_recovers_without_stopping_root ... ok`.
+The service result at 2026-10-15 16:13:08Z was **59 passed, 0 failed, 0 ignored,
+0 measured, 0 filtered**, finished in 5.92 seconds. The full required Windows
+Native job subsequently passed, including its installer checks.
+
+The complete external log `ci-38765145770-116526502441-complete.log` is
+246471 bytes, SHA-256
+`A6F4CF4F71D7925E66C15CC73C8FE887B797554703AA71E14426F1C9C40AFA43`.
+This is proof from the existing automatic Windows CI run, not a local Maxis
+execution or a repeated manual suite. The local prerequisite block and original
+58-pass/1-fail run remain preserved. One successful run does not establish that
+the test can never be flaky.
+
+CI run `38765145247` and Desktop CI run `38765145770` passed all twelve
+required checks on that head. PR1341 merged at 2026-10-15 16:30:08Z as
+`746d139e8790fe48af7cda723482386f1d854a36`; production promotion is separate.
