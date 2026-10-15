@@ -62,4 +62,3 @@ export const triage = (input: Record<string, unknown> = {}, branch?: unknown) =>
   },
   type: 'classify',
 })
-
