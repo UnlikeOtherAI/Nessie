@@ -50,7 +50,12 @@ const server = createServer(async (request, response) => {
     youtubeUrl: 'https://www.youtube.com/watch?v=fixture', youtubeId: 'fixture', publicationVersion: 1,
     publishedAt: now, createdAt: now, updatedAt: now,
   }] })
-  if (path === '/api/news/read') { newsReads += 1; return json(response, { ok: true }) }
+  if (path === '/api/news/read') {
+    assert.equal(request.method, 'POST')
+    assert.deepEqual(await readBody(request), { throughVersion: 1 })
+    newsReads += 1
+    return json(response, { readThrough: 1 })
+  }
   if (path === '/api/projects' && request.method === 'GET') return json(response, [project])
   if (path === `/api/projects/${ID}` && request.method === 'PATCH') {
     const patch = await readBody(request); state.writes.push(patch); project = { ...project, ...patch }

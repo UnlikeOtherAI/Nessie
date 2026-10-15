@@ -211,3 +211,62 @@ killed, and no unrelated process, tunnel, database or UOA state changed.
 Runtime was released before this two-path source-only correction. Passing
 unit/UI/typecheck/build proof was not repeated; the failed focused browser
 journey awaits a new parent freeze and separately allocated runtime.
+
+## Third browser attempt and news fixture admission
+
+The browser-only attempt on frozen
+17276f5d8f61eff91b008977538f2446f2fbc5a3 (tree
+4c574ab14269e42d32865525ede26b6aafc242f0) exited 1 waiting 30000 ms for
+Play Announcement video. Its actual NewsContent body remained Loading news.
+All four 1280 form scopes, the complete image/caller/network assertions and
+the raw shipped-CSP provider-frame/foreign-frame test had passed. The actual
+Play/embed and one-read acknowledgment assertions were not reached, and no
+390 scope ran. Seven produced PNGs, including the loading failure, were all
+inspected; no complete browser pass is claimed.
+
+Source review found useNews enabled only when useAuthSession.me.user.id is
+present; useMarkNewsRead and useSetNewsMuted use the same user-scoped query
+key. The extracted fixture had retained token/sessionState but omitted the
+original controlled me facts. The correction supplies a typed MeResponse:
+user ID, fixture email/display name, owner role, false superAdmin and empty
+preferences; organisation/project/team IDs and bootstrapMode=false; fixed
+session ID/issued/expiry; local provider identity/autoRedirectToSso=false; and
+empty memberships. All IDs match the existing activated content context.
+These are controlled local fixture facts, not production authority, a new
+profile reader or a copied broad authentication bootstrap.
+
+The remaining news producer/consumer shapes were inspected: GET /api/news
+already supplies articles, unreadCount and notificationsMuted with all fields
+read by NewsContent. The poster is the existing controlled same-origin image;
+the authorized iframe remains a controlled provider response under exact CSP.
+POST /api/news/read sends throughVersion and the real server returns readThrough.
+The fixture now asserts POST and exactly throughVersion=1 and returns
+readThrough=1, preserving its existing exactly-one-read counter assertion.
+Notification preferences are not changed by this journey; no preference-write
+or live-provider acceptance is claimed. No production hook, guard, timeout,
+CSP policy or unrelated fixture response changes.
+
+The raw third run remains at
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/run-aC5mvp/`,
+with HTTP 200/@vite/client health and all seven PNGs. The two earlier failed
+runs remain intact. Raw evidence in the same external parent directory:
+
+| Artifact | SHA256 |
+| --- | --- |
+| gate-17276f5d8-browser.log | E2DEB6AA6863909D6714791F5FA3B1D9208CA5121B546E06FDBA1FD3A76F5059 |
+| gate-17276f5d8-observed-processes.json | 3EA28FC128232E469B418554B685D42DB3FBDB6AF85179BA0ACA88FC9CB1B7A9 |
+| gate-17276f5d8-release.json | CF2994808523BC3AA2F064823102818FD90E1560462C0C678B12D72AEE751BC0 |
+| gate-17276f5d8-release-followup.json | 80FE7EDDADA8E91623E8225D09735E3928B3A10FBCD46FA718707F753EB2E791 |
+
+Manifest:
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/gate-17276f5d8-manifest.json`,
+SHA256 FFFFDD2D16205A3B335A1191952FA4D582327EF4EF76C3E6273146A2C5444C23,
+preserves all twelve artifact lengths and hashes. Release at 20:40:37Z found
+zero owned command-line roots/recursive descendants, zero fixed listeners and
+all observed node/conhost/esbuild/parent PIDs gone. The initial gate-window
+inventory retained conhost 61932 (parent 20524), PowerShell 57484 and its
+conhost 61404/node 69332 (parent 48520); the 20:40:49Z followup confirmed all
+six gone. No process was killed or unrelated tunnel/database/UOA state touched.
+Runtime was released before this three-path fixture/guide-only correction.
+Source/light checks precede parent review and a fresh browser-only allocation;
+passing unit/UI/typecheck/build proof remains retained without repeats.

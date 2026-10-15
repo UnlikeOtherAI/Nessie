@@ -1,4 +1,5 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import type { MeResponse } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -33,7 +34,15 @@ const queries = new QueryClient({ defaultOptions: {
   queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
 } })
 const plain = (text: string) => text
-const session = { token: 'audit-fixture', sessionState: 'authenticated' } as never
+const me: MeResponse = {
+  user: { id: ID, email: 'reader@example.test', displayName: 'Fixture reader',
+    roleIds: ['owner'], superAdmin: false, preferences: {} },
+  context: { organizationId: ID, projectId: ID, teamId: ID, bootstrapMode: false },
+  session: { sessionId: ID, issuedAt: '2026-10-15T12:00:00.000Z', expiresAt: '2050-01-01T00:00:00.000Z' },
+  auth: { providerId: 'local', providerType: 'local', autoRedirectToSso: false },
+  memberships: [],
+}
+const session = { me, token: 'audit-fixture', sessionState: 'authenticated' } as never
 const Project = () => {
   const projects = useProjects()
   const cache = useQueryClient()
