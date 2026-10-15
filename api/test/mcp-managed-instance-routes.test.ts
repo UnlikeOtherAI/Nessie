@@ -30,6 +30,8 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     update: 0,
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
     teamMember: { findMany: async ({ where }: { where: { teamId: string } }) => {
       assert.equal(where.teamId, NO_SELECTED_TEAM_ID, 'no selected team means no team reach')
       return []

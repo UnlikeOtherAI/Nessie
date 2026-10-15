@@ -75,10 +75,10 @@ export type FakeDeepCrmDb = {
 
 type ProjectScopeQuery = Record<string, unknown>
 type ChannelScopeQuery = Record<string, unknown>
-const fixtureProjects = [{ id: PROJECT, organizationId: ORG, teamId: TEAM, teams: [] },
-  { id: OTHER_PROJECT, organizationId: ORG, teamId: OTHER_TEAM, teams: [] }]
+const fixtureProjects = [{ id: PROJECT, organizationId: ORG, teamId: TEAM, teams: [], deletedAt: null },
+  { id: OTHER_PROJECT, organizationId: ORG, teamId: OTHER_TEAM, teams: [], deletedAt: null }]
 const fixtureChannels = [{ id: CHANNEL, projectId: PROJECT }, { id: OTHER_CHANNEL, projectId: OTHER_PROJECT }]
-  .map(channel => ({ ...channel, organizationId: ORG,
+  .map(channel => ({ ...channel, organizationId: ORG, deletedAt: null,
     project: fixtureProjects.find(project => project.id === channel.projectId) }))
 // Evaluate the canonical query, including nested conjunctions and the legacy anchor relation.
 const matchingProjects = (where: ProjectScopeQuery) =>

@@ -932,7 +932,7 @@ crypto in-process (`packages/push`, RFC 8291/8292) — authoritative guide:
 [docs/web-push.md](docs/web-push.md). Direct @mentions write durable
 per-recipient `UserAlert` rows (mute suppresses push, never the row);
 read [`docs/standards/user-alerts.md`](docs/standards/user-alerts.md)
-before writing code here.
+before writing code here. Reader/Designer CI admission corrections use `test:identity-ci-correction`; see [focused verification](docs/testing/identity-ci-correction.md).
 
 ## Provider-linked calls + ringing
 

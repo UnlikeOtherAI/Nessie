@@ -131,6 +131,8 @@ const makeApp = (
   // managed-product lookup (a `findFirst` filtered on `name`) returns null;
   // the rate limiter reads an always-under-the-limit row.
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
     teamMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },

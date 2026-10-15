@@ -1,4 +1,4 @@
-import { agentRealtimeScopes } from '@nessie/db'
+import { agentRealtimeScopes, channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
@@ -53,13 +53,34 @@ const visibleMcpInstanceIds = async (
   context: BuiltinToolRuntimeContext,
   member: Awaited<ReturnType<typeof resolveLiveActingMember>>,
 ): Promise<Set<string>> => {
-  const access = await resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
-    member.teamId, mcpRoleFromRoles([member.role]))
+  const organization = await context.prisma.organization.findUnique({
+    where: { id: member.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return new Set()
+  // Bound membership was admitted live; only genuine local mode reads local team membership.
+  if (organization.externalOrgId === null && !await context.prisma.teamMember.findFirst({
+    where: { teamId: member.teamId, userId: member.userId,
+      team: { project: { organizationId: member.organizationId } } }, select: { teamId: true },
+  })) return new Set()
+  const [access, projects, channels] = await Promise.all([
+    resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
+      member.teamId, mcpRoleFromRoles([member.role])),
+    context.prisma.projectMember.findMany({ where: { userId: member.userId,
+      project: { organizationId: member.organizationId, ...projectInTeamWhere(member.teamId) } },
+    select: { projectId: true } }),
+    context.prisma.channelMember.findMany({ where: { userId: member.userId,
+      channel: { organizationId: member.organizationId, ...channelInTeamWhere(member.teamId) } },
+    select: { channelId: true } }),
+  ])
+  // Managing a selected team's connectors does not grant another person's private connection.
+  const projectIds = new Set(projects.map(project => project.projectId))
+  const channelIds = new Set(channels.map(channel => channel.channelId))
   const instances = await listInstancesVisibleToUser(
     context.prisma,
     member.organizationId,
     member.userId,
-    access,
+    { ...access, projectIds: access.projectIds.filter(id => projectIds.has(id)),
+      channelIds: access.channelIds.filter(id => channelIds.has(id)) },
   )
   return new Set(instances.map((instance) => instance.id))
 }

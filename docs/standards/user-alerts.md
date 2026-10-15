@@ -107,6 +107,10 @@ Invitation metadata display is nullable: `teamName: string | null`, optional
 nullable `orgName` and `invitedBy`, with invite/org/team IDs and expiry retained
 independently of labels. The admitted bound recipient's alerts GET must project
 current labels from the existing original-recipient `/org/me` pending list,
+using shared `readUoaOrgMe` with the original subject, organisation, selected team
+and credential epoch. Concurrent requests share only the read in flight;
+settlement removes it and a later request reads again. The complete raw list and
+existing refusal/outage classification remain intact. This projection operates
 without calling the reconciliation writer or using a directory/stored-name
 fallback. A verified complete list that no longer contains a retained invitation
 keeps its row and action references with null display. Unknown/partial/malformed

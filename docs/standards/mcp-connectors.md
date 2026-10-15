@@ -288,3 +288,13 @@ worker probes carry the admitted selected team through credential resolution,
 so a valid team API-key override is used both to present recovery and to verify
 it. Probes without a team retain their existing credential chain; OAuth and
 bearer credentials stay effective-user scoped. See [boundary verification](../testing/audit-boundaries.md).
+
+The Designer's existing protected-access grant and inspect verbs resolve the
+original run person's live authority before any grant transaction. Bound
+selected-team admission comes from UOA; genuine local mode additionally checks
+current membership in the selected team. Their instance list receives that
+exact team and normalized current role, with project/channel reach intersected
+with product membership. Managing a team's connectors never lets the Designer
+grant another person's private connection or an unjoined private room's tools.
+The focused CI correction and retained failure evidence are described in
+[identity CI verification](../testing/identity-ci-correction.md).

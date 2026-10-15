@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx src/run/deepcrm-catalog-routing.test.ts src/run/deepcrm-fixture-scope.test.ts src/run/deepcrm-toolset.test.ts src/run/pa-tools/connectors-managed.test.ts test/live-acting-member.test.ts test/db/deepcrm-designer-access.test.ts test/agent-protected-access-tools.test.ts",
     "test:identity-boundaries": "node --test --test-concurrency=1 --import tsx test/pa-people-search-roster.test.ts test/pa-dm-recipient-standing.test.ts",
     "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-arrival-matching.test.ts test/db/email-trigger-reply.test.ts test/db/email-trigger-reply-context.test.ts test/db/email-trigger-reply-delivery.test.ts test/db/email-trigger-setup-dispatch.test.ts src/run/project-operator-admission.test.ts test/identity-delegation.test.ts",
     "test:clients-questions": "node --test --test-concurrency=1 --import tsx test/db/clients-email.test.ts test/db/clients-explicit-email.test.ts test/db/clients-reply-wake.test.ts test/clients-send-gate.test.ts",

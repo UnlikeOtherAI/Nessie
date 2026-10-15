@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, UserAlertRecord } from '@nessie/schemas'
-import { createUoaSubjectAssertion, loadUoaDelegatedIdentitySettings, requestUoaOrganization,
+import { loadUoaDelegatedIdentitySettings, readUoaOrgMe,
   UoaOrgRequestRejectedError, type PinnedFetch, type ResolveHost,
   type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import { z } from 'zod'
@@ -56,12 +56,10 @@ export const projectInvitationAlertDisplay = async (
   if (!settings) throw new UoaDirectoryReadError(503)
   let payload: unknown
   try {
-    payload = await requestUoaOrganization(settings, '/org/me', { method: 'GET' }, {
+    payload = await readUoaOrgMe(settings, { organizationId: identity.organizationId,
+      subject: identity.subject, teamId: identity.teamId, tokenVersion: identity.tokenVersion }, {
       ...(deps.fetchImpl ? { fetchImpl: deps.fetchImpl } : {}),
       ...(deps.resolveHost ? { resolveHost: deps.resolveHost } : {}),
-      subjectAssertion: createUoaSubjectAssertion(settings, { organizationId: identity.organizationId,
-        subject: identity.subject, teamId: identity.teamId, tokenVersion: identity.tokenVersion },
-      `${settings.authBaseUrl}/org`),
     })
   } catch (error) {
     throw new UoaDirectoryReadError(error instanceof UoaOrgRequestRejectedError

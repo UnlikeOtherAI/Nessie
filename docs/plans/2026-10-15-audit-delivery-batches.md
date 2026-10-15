@@ -336,6 +336,16 @@ kernel synchronization contract; no runtime allocation or weakened custody
 guard is authorized. The delivery f723 Windows run was automatically cancelled
 by the evidence push, not a passing result. No manual retry/cancel was used.
 
+Canonical reconciliation of the accepted reader/Designer correction is now
+complete as a scoped source integration. Its directory error class, existing
+DeepWater live admission, strict origin/selected-team fixtures, sibling-team
+refusal and later conversational-recovery contract are preserved. The donor's
+same-team nonmember refusal remains alongside the sibling case. All137 existing
+Turbo tasks and package scripts are unchanged; the exact focused correction
+task is added. The f723 evidence retains its frozen scope; broader canonical
+combined verification and worker build remain pending without a parent runtime
+allocation or dependency installation.
+
 Exacta484 CI38754282407 completed with thirteen failing cases across five test
 jobs. Runtime's reader-policy assertion detected the direct invitation
 `/org/me` reader; worker unit had five DeepCRM/managed-connector failures,
