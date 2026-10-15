@@ -37,6 +37,9 @@ export const CommsCrmSuggestionConfirmInputSchema = z.object({
   continuation: z.string().min(1).max(100_000),
   confirmed: z.literal(true),
 }).strict()
+export const CommsCrmSuggestionReconcileInputSchema = z.object({
+  recordId: z.string().trim().min(1).max(200),
+}).strict()
 export const CommsCrmSuggestionDecisionResponseSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('done'), suggestion: CommsCrmSuggestionSchema }).strict(),
   z.object({ state: z.literal('confirmation'), suggestion: CommsCrmSuggestionSchema,
