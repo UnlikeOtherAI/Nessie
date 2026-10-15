@@ -90,6 +90,13 @@ runtime. The sole allocated job ran locally on Maxis with serial Turbo,
 `TURBO_CONCURRENCY=1`, 5120 MiB heaps, UTC, exported isolated `DATABASE_URL`
 and the hosted test encryption ring. No browser, Admin or native check ran.
 
+For a reused worktree, run the normal
+`pnpm --filter @nessie/api prisma:generate` prerequisite against its frozen
+source schema before normal Turbo builds. This generates only the local client;
+it does not replace the exact read-only database migration preflight or authorize
+a database migration/reset. Generation and a fresh gate remain pending parent
+review and a new allocation after the failed attempt below.
+
 Read-only preflight of the released `nessie_documents_delivery_20261015`
 database on Fedora's existing `liveness-pg`, through retained SSH port 55456,
 matched all 605 source migrations: missing 0, extra 0, checksum differences 0,
@@ -128,6 +135,33 @@ Full logs and diagnosis are outside the checkout under
 | `gate-c24a2c5ac.log` | `56C1F20E04A78A9C484BD87A0A9B0B0692832FF49ADE868A429615CB9A415E4B` |
 | `gate-failure-diagnosis.json` | `84758917EC2209F6C6B4068924A70834EFD8EE1C2D1CB24E4AE42A35E0D465DE` |
 | `release-after-gate-failure.json` | `987AB85035441FC5E6870B4AF783538FD18ACB9F60A6A8C70314C920DCCC3A52` |
+
+## CI line-length correction
+
+Parent-provided complete logs for CI run `38746646931` independently report
+`packages/mcp-manage/src/mcp-tool-access.ts:71`: line length 125 exceeds 120.
+That same lint error failed Lint job `116462438627`, Build `116462438718`
+and Production Image app `116462438611`. Complete log hashes were checked
+locally; the parent's initial empty capture is retained separately.
+
+Only the owning project's `where` object line was wrapped. Removing whitespace
+from the before/after source produces identical text: no predicate, assertion
+or authority changed. The authorized file-scoped command
+`pnpm exec eslint packages/mcp-manage/src/mcp-tool-access.ts --max-warnings 0`
+exited **0**, with no output. Its empty output pipeline created no raw file;
+the observed command/exit and source comparison are recorded in the complete
+result manifest. This is a scoped lint pass, not a full CI/build/test pass.
+Prisma generation, focused tests, worker build and API typecheck were not
+retried. The prior ALL-CHILD release and retained database/tunnel state stand.
+
+Additional artifacts in the same external evidence directory:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `ci-38746646931-116462438627-complete.log` | `1F0CED634C27520A45F4AD8E1A0D1435E6BB504EB0AE007D148C9EE43714E20D` |
+| `ci-38746646931-116462438718-complete.log` | `DA898B34D10E00AE650112683C56391E609F3304298B8264BE03893C65947901` |
+| `ci-38746646931-116462438611-complete.log` | `1B33A4E00A0687E108CED1C3F9304A113F9DBD72367C8504528285F41E1E82D3` |
+| `mcp-tool-access-scoped-lint-result-complete.json` | `5420DC2944C4970EB73589DEA36311B83074CA733CB836EC3F0CB00FC552D45A` |
 
 ## Deferred call-start dependency
 
