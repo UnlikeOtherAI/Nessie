@@ -106,7 +106,7 @@ export const useCrmDirectory = (
   options?: { prefix?: string; enabled?: boolean; scope?: string; role?: string },
 ) => {
   const identity = useCrmIdentity()
-  return usePagedList({
+  return usePagedList({ preferenceKey: `crm-directory:${kind}:${objectId ?? ''}:${options?.prefix ?? ''}`,
     backward: 'trail',
     enabled: options?.enabled ?? true,
     paramPrefix: options?.prefix,
@@ -181,6 +181,7 @@ export const useCrmAction = (
           queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
           queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
           queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
+          queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
         ])
       }
     } catch (failure) {

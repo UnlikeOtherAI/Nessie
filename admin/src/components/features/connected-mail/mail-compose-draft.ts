@@ -1,6 +1,17 @@
-import { ConnectedMailComposeInputSchema } from '@nessie/schemas'
+import {
+  ConnectedMailComposeInputSchema, mailReplyRecipients, type ConnectedMailMessage, type MailReplyMode,
+  type MailComposeCardRecord,
+} from '@nessie/schemas'
+import type { StagedAttachment } from '../channels/useComposerAttachments'
+
+export const providerDraftFiles = (
+  files: { filename: string; sizeBytes: number; fingerprint?: string }[],
+): StagedAttachment[] =>
+  files.flatMap((file) => file.fingerprint ? [{ clientId: `gmail:${file.fingerprint}`, filename: file.filename,
+    sizeBytes: file.sizeBytes, emailFileFingerprint: file.fingerprint, pct: 100, status: 'done' as const }] : [])
 
 export type MailComposeDraft = {
+  attachments?: StagedAttachment[]
   bcc: string
   body: string
   cc: string
@@ -19,6 +30,19 @@ export type MailComposeDraft = {
 }
 
 export const emptyDraft: MailComposeDraft = { bcc: '', body: '', cc: '', subject: '', to: '' }
+export const initialMailReplyDraft = (
+  message: ConnectedMailMessage, ownAddress: string, mode: MailReplyMode,
+): MailComposeDraft => {
+  const planned = mailReplyRecipients(message, ownAddress, mode)
+  return { ...emptyDraft, to: planned.to.join(', '), cc: planned.cc.join(', '),
+    subject: /^Re:/iu.test(message.subject) ? message.subject : `Re: ${message.subject}` }
+}
+export const mailComposeReplyHeaders = (
+  message?: ConnectedMailMessage, frozen?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>,
+) => ({
+  inReplyTo: frozen?.inReplyTo ?? message?.messageId ?? undefined,
+  providerThreadId: frozen?.threadId ?? message?.threadId,
+})
 export const recipients = (value: string): string[] => value.split(',').map((part) => part.trim()).filter(Boolean)
 export type RecipientField = 'to' | 'cc' | 'bcc'
 export type RecipientErrors = Partial<Record<RecipientField, string>>
@@ -61,6 +85,14 @@ export const reviveMailComposeDraft = (stored: unknown): MailComposeDraft | null
     : undefined
   return hasFields
     ? {
+      ...(Array.isArray(record.attachments) ? { attachments: record.attachments.flatMap((entry): StagedAttachment[] => {
+        if (!entry || typeof entry !== 'object') return []
+        const file = entry as Partial<StagedAttachment>
+        if (!isUuid(file.attachmentId) || typeof file.clientId !== 'string' || typeof file.filename !== 'string'
+          || typeof file.sizeBytes !== 'number') return []
+        return [{ attachmentId: file.attachmentId, clientId: file.clientId, filename: file.filename,
+          sizeBytes: file.sizeBytes, pct: 100, status: 'done' }]
+      }) } : {}),
       bcc: String(record.bcc), body: String(record.body), cc: String(record.cc),
       ...(isUuid(record.gmailDraftId) ? { gmailDraftId: record.gmailDraftId } : {}),
       ...(gmailHeldSend ? { gmailHeldSend } : {}),

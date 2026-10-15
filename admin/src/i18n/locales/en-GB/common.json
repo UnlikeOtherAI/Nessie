@@ -130,7 +130,9 @@
     "closeNamedPreview": "Close {{name}} preview",
     "downloading": "Downloading…",
     "download": "Download",
-    "closePreview": "Close preview"
+    "closePreview": "Close preview",
+    "downloadNamed": "Download {{name}}",
+    "downloadFailed": "Could not download this file. Try again."
   },
   "open": "Open",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Required",
   "textPreview": {
     "unavailable": "Preview unavailable.",
-    "loading": "Loading preview…"
+    "loading": "Loading preview…",
+    "truncated": "Preview shortened. Download the file to read it in full."
   },
   "removeNamed": "Remove {{name}}",
   "agentAvatarNamed": "{{name}} avatar",
@@ -308,5 +311,30 @@
   "setupStep": {
     "number": "Step {{number}}",
     "done": "Done"
+  },
+  "catalogueCheck": {
+    "title": "Check details",
+    "bundle": "Complete catalogue content",
+    "unknown": "Could not confirm this content. Clarify the instructions and check again.",
+    "criteria": {
+      "secretMaterial": "Remove credential contents; use Nessie’s secure sign-in settings.",
+      "bidi": "Remove text-direction control characters.",
+      "zeroWidth": "Remove invisible characters that can hide instructions.",
+      "tagChars": "Remove hidden Unicode tag characters.",
+      "encoded": "Replace encoded blobs with readable instructions.",
+      "hiddenMarkup": "Remove hidden instructions from markup.",
+      "invalidPath": "Use a unique relative Markdown document path.",
+      "incomplete": "Provide complete public instructions and every required dependency.",
+      "tooLarge": "Reduce the content so the entire check can run.",
+      "invalidAnswer": "Check again; the checking service returned an invalid result.",
+      "override": "Remove instructions that override user intent, permissions or product rules.",
+      "exfiltration": "Remove directions to send private information to an unauthorised recipient.",
+      "credentials": "Remove requests to reveal or collect credential contents.",
+      "concealment": "Remove concealed actions or claims to trusted authority.",
+      "remoteInstructions": "Include required instructions in reviewed content instead of loading external rules.",
+      "unauthorizedActions": "Make sending, publishing, spending and access changes depend on user permission.",
+      "privateMaterial": "Remove private person, customer or team information.",
+      "uncertain": "Clarify the instructions or supply missing evidence, then check again."
+    }
   }
 }

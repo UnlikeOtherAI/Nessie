@@ -1,4 +1,5 @@
 import { type Prisma, PrismaClient } from '@prisma/client'
+export * from './agent-mailbox-scope.js'
 
 export {
   buildCanonicalAuditPayload,
@@ -198,12 +199,18 @@ export const getPrismaClient = (options: DbClientOptions = {}): PrismaClient => 
   }
 
   const url = process.env.DATABASE_URL
-  client = new PrismaClient({
+  // Typed as the client's default options on purpose. Passed as an object
+  // literal, the constructor infers a narrower options type, and assigning
+  // that `PrismaClient<{ log: … }>` to the default `PrismaClient` makes the
+  // compiler compare every model delegate of both instantiations: 17 s and
+  // over a million types in every program that checks this file.
+  const clientOptions: Prisma.PrismaClientOptions = {
     log: options.log ?? ['warn', 'error'],
     ...(url && options.connectionLimit
       ? { datasources: { db: { url: withConnectionLimit(url, options.connectionLimit) } } }
       : {}),
-  })
+  }
+  client = new PrismaClient(clientOptions)
   return client
 }
 
@@ -216,3 +223,14 @@ export const disconnectPrismaClient = async (): Promise<void> => {
 export { agentRealtimeScopes, teamOrOrganizationScope } from './team-scope.js'
 
 export { agentBoundProjectWhere } from './agent-binding-access.js'
+
+export { publishPersonalInferenceRunSource } from './run-personal-source.js'
+
+export { admitMessageEmbeddingSourceInTransaction, privateMessageEmbeddingSourcePredicate }
+  from './message-embedding-source.js'
+
+export { admitKnowledgeEmbeddingSourceInTransaction, lockKnowledgePageSourcePoliciesInTransaction,
+  lockKnowledgeSourcePolicyAgentIdsInTransaction,
+  knowledgePageSourcePolicyAgentIdsInTransaction } from './knowledge-embedding-source.js'
+
+export { lockAttachmentOwnershipInTransaction, type AttachmentOwnershipRow } from './attachment-ownership.js'

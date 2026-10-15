@@ -52,11 +52,11 @@ export const useProjectBoardSourceMenu = ({
         // A source whose health names a remedy cannot be fixed by syncing:
         // the row is the doorway to the remedy instead.
         if (remedy) {
-          void navigate(`${projectSettingsPath(projectId, 'sources')}&source=${source.id}`)
+          void navigate(`${projectSettingsPath(source.projectId, 'sources')}&source=${source.id}`)
           return
         }
         sourceAction.mutate(
-          { id: source.id, action: 'sync' },
+          { id: source.id, action: 'sync', sourceProjectId: source.projectId },
           {
             // A press that changed nothing has to say so: the freshness line
             // reads the same either way, so silence here is indistinguishable

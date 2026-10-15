@@ -260,7 +260,7 @@ export type ToolApprovalProofInput = {
  * continuation spawned from its own suspended run.
  */
 export const verifyToolApprovalProof = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: ToolApprovalProofInput,
 ): Promise<{ id: string } | null> => {
   if (!input.approvalId || !input.proof) return null
@@ -287,7 +287,7 @@ export const verifyToolApprovalProof = async (
 
 /** Claim an already verified proof at the exact dispatch point; false means a race consumed it. */
 export const consumeToolApprovalProof = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: ToolApprovalProofInput & { approvalId: string; proof: string },
 ): Promise<boolean> => {
   const consumed = await prisma.approvalRequest.updateMany({

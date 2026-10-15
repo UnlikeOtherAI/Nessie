@@ -1,12 +1,15 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
+import { z } from 'zod'
 import { resolveBoardSourceAdapter } from '@nessie/board-sources'
-import { selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { LinearBoardConfigSchema, LinearBoardSetupRecordSchema, PutLinearBoardConfigBodySchema,
   parseLinearBoardConfig, type AuthorizedActionContext } from '@nessie/schemas'
 import { isBoardSourceCredentialError, loadBoardSourceConnectionContext,
   putLinearBoardConfiguration, readLinearSourceAuthority } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import type { RouteDeps } from '../types.js'
+
+const ParamsSchema = z.object({ projectId: z.string().uuid(), sourceId: z.string().uuid() }).strict()
 
 const refusal = (reply: FastifyReply, error: unknown) => {
   const code = error instanceof Error ? error.message : ''
@@ -49,12 +52,30 @@ export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
   app.get(path, async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+    const params = parseInput(ParamsSchema, request.params, reply)
+    if (!params) return reply
+    const { projectId, sourceId } = params
     try {
       const { source } = await load(actor, projectId, sourceId)
       const description = await describe(source)
+      // Discovery can wait on the provider. Recheck the owner and destinations before
+      // returning their current names, rather than mixing them with an old configuration.
+      const { source: current } = await load(actor, projectId, sourceId)
+      if (current.connectionId !== source.connectionId
+        || JSON.stringify(current.container) !== JSON.stringify(source.container)) {
+        throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+      }
+      const configuration = parseLinearBoardConfig(current.linearBoardConfig)
+      const destinations = configuration ? [{ id: configuration.aggregateBoardId },
+        { id: configuration.fallback.boardId, projectId: configuration.fallback.projectId },
+        ...configuration.projectRoutes.map(row => ({ id: row.boardId, projectId: row.projectId }))] : []
+      const boards = destinations.length ? await deps.prisma.board.findMany({ where: {
+        OR: destinations, organizationId: actor.tenant.organizationId, managedSourceId: sourceId,
+        project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant)) },
+      }, select: { id: true, projectId: true, name: true }, orderBy: { id: 'asc' } }) : []
+      if (boards.length !== destinations.length) throw new Error('LINEAR_DESTINATION_CHANGED')
       return createApiResponse(LinearBoardSetupRecordSchema.parse({ sourceId,
-        configuration: parseLinearBoardConfig(source.linearBoardConfig), projects: description.projects ?? [],
+        configuration, boards, projects: description.projects ?? [],
         states: description.states.map(({ id, name }) => ({ id, name })) }))
     } catch (error) { return refusal(reply, error) }
   })
@@ -67,7 +88,9 @@ export const registerLinearBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     const body = parseInput(PutLinearBoardConfigBodySchema, request.body, reply)
     if (!body) return reply
-    const { projectId, sourceId } = request.params as { projectId: string; sourceId: string }
+    const params = parseInput(ParamsSchema, request.params, reply)
+    if (!params) return reply
+    const { projectId, sourceId } = params
     try {
       const { source, authority } = await load(actor, projectId, sourceId)
       const description = await describe(source)

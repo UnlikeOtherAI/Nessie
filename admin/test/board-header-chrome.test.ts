@@ -81,7 +81,10 @@ test('the board tab draws no toolbar of its own any more', () => {
   assert.match(sourceMenu, /useProjectSources\(active \? projectId : undefined, boardId\)/)
   assert.match(sourceMenu, /sourceStatusDetail\(source\)/)
   // A source whose health names a remedy navigates to it rather than syncing.
-  assert.match(sourceMenu, /\$\{projectSettingsPath\(projectId, 'sources'\)\}&source=\$\{source\.id\}/)
+  // Aggregate boards can display another project's source; remedies and sync
+  // must use the source's owning project rather than the displayed project.
+  assert.match(sourceMenu, /\$\{projectSettingsPath\(source\.projectId, 'sources'\)\}&source=\$\{source\.id\}/)
+  assert.match(sourceMenu, /sourceProjectId: source\.projectId/)
 })
 
 test('one piece of state behind the header and the board', () => {

@@ -1,3 +1,4 @@
+import { overlayPrivateBuiltInModelChoice } from './execute/private-builtin-choice.js'
 import { AuthorizedActionContextSchema, GenericWorkerAssignmentSchema, type GenericWorkerAssignment } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { assertOutcomeJobLeadInvocation } from '@nessie/team-admin'
@@ -57,6 +58,9 @@ export const admitGenericWorkerContext = async (
   const model = assignment.model
   if (assignment.executionIdentity === 'same_principal') {
     if (context.agent.id !== assignment.authorityAgentId) throw new Error('Worker principal changed.')
+    if (model.lane === 'local' && context.agent.systemManaged) {
+      await overlayPrivateBuiltInModelChoice({ prisma }, context)
+    }
     if (model.lane === 'local' && context.agent.localInferenceBindingId !== model.localBindingId) {
       throw new Error('Worker local model consent changed; no alternate route is allowed.')
     }

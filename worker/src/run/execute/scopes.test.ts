@@ -43,6 +43,14 @@ test('a private ordinary room never broadcasts run activity outside its channel'
   )
 })
 
+test('Clients activity never broadcasts on ordinary organization or agent discovery lanes', () => {
+  assert.deepEqual(
+    kinds(buildScopesForAgent(channel({ systemChannelType: 'client_channel', projectId: null }),
+      { agentKind: 'shared', id: AGENT })),
+    ['channel'],
+  )
+})
+
 test('a PA DM publishes on its channel lane alone', () => {
   assert.deepEqual(
     kinds(

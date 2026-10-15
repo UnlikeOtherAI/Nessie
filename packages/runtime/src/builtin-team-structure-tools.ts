@@ -124,6 +124,24 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
   },
   {
+    id: 'project_delete',
+    category: 'projects',
+    summary: 'Soft-delete a project and its ordinary channels as the requesting person.',
+    label: 'Delete Project',
+    personalAssistantOnly: true,
+    requiresLiveRequester: true,
+    description: 'Delete the named project only on the person’s live request in your private conversation. '
+      + 'Resolve projectId with project_list. This uses the person’s current selected-team rights, '
+      + 'soft-deletes the project and its ordinary channels, and retains their history. '
+      + 'Knowledge spaces or pages, executors and UOA-bound teams can block deletion; report every '
+      + 'returned block without deleting those resources or bypassing it. Never delete a project '
+      + 'to hide a failed run. This is unavailable to ordinary agents and unattended work.',
+    parameters: { type: 'object', properties: {
+      projectId: { type: 'string', description: 'The exact project, resolved with project_list.' },
+    }, required: ['projectId'] },
+    safe: false,
+  },
+  {
     id: 'team_create',
     category: 'projects',
     summary: 'Create a team inside a project, owned by the user.',

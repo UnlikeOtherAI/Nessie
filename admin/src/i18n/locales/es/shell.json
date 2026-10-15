@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Volver",
+      "backAgentActivity": "Volver a la actividad de los agentes",
+      "backAccount": "Volver a la cuenta",
       "backChannels": "Volver a los canales",
       "backProjects": "Volver a los proyectos",
       "backKnowledge": "Volver a la base de conocimiento",
@@ -60,6 +62,8 @@
       "backToolRegistry": "Volver al registro de herramientas",
       "backYourSettings": "Volver a tus ajustes",
       "backClients": "Volver a clientes",
+      "backNewsletter": "Volver a Boletín",
+      "backCampaign": "Volver a la campaña",
       "backInbox": "Volver a la bandeja de entrada",
       "backContacts": "Volver a contactos",
       "backCustomers": "Volver a los clientes",
@@ -212,11 +216,12 @@
         "clientChannels": "Canales",
         "savedReplies": "Respuestas guardadas",
         "customerRecords": "Fichas de clientes",
+        "clientTranslation": "Idiomas y traducción",
         "operationsUsage": "Uso operativo",
         "phoneNumbers": "Números de teléfono",
         "emailAddresses": "Direcciones de correo",
         "skills": "Habilidades",
-      "toolFeedback": "Comentarios sobre herramientas del sistema"
+        "toolFeedback": "Comentarios sobre herramientas del sistema"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",

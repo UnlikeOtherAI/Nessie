@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ConnectedMailAccountRecord, ConnectedMailMessage } from '@nessie/schemas'
+import type { ConnectedMailAccountRecord, ConnectedMailMessage, MailReplyMode, MailComposeCardRecord } from '@nessie/schemas'
 
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
@@ -24,6 +24,8 @@ type ConnectedMailComposeDialogProps = {
   onStartNewEmail?: (composeId: string) => void
   open: boolean
   replyTo?: ConnectedMailMessage
+  replyMode?: MailReplyMode
+  replyReference?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>
 }
 
 /**
@@ -45,6 +47,8 @@ export const ConnectedMailComposeDialog = ({
   onStartNewEmail,
   open,
   replyTo,
+  replyMode,
+  replyReference,
 }: ConnectedMailComposeDialogProps) => {
   const { t } = useTranslation('mailConnections')
   const layout = useNavigationLayout()
@@ -86,6 +90,8 @@ export const ConnectedMailComposeDialog = ({
           onSent={onSent}
           onStartNewEmail={onStartNewEmail}
           replyTo={replyTo}
+          replyMode={replyMode}
+          replyReference={replyReference}
         />
       </div>
     </Dialog>

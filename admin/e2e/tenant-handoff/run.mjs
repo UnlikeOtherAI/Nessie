@@ -1,0 +1,200 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
+
+// Real admin, isolated HTTPS origins, source-only storage and two HttpOnly
+// API cookies. The API boundary answers synthetic fixtures; proof security
+// and family authority are exercised by the focused server regression gate.
+const APP = 'https://app.nessie.test'
+const TENANT = 'https://design.acme.nessie.test'
+const API = 'https://api.nessie.test'
+const SLOT_A = '0123456789abcdef'
+const SLOT_B = 'fedcba9876543210'
+const token = (team) => `${Buffer.from('{}').toString('base64url')}.${Buffer.from(JSON.stringify({
+  exp: Math.floor(Date.now() / 1000) + 3600, team,
+})).toString('base64url')}.fixture`
+const TOKEN_A = token('source')
+const TOKEN_TARGET = token('target')
+const TOKEN_B = token('unrelated-account')
+const TARGET_TEAM = '99999999-9999-4999-8999-999999999999'
+const SOURCE = { organizationId: 'external-org', teamId: 'source', label: 'UnlikeOtherAI' }
+const TARGET = { organizationId: 'external-org', teamId: 'target', label: 'KiloMayo' }
+const SHOTS = resolve(process.env.NESSIE_TENANT_HANDOFF_EVIDENCE ?? resolve(REPO_ROOT, 'tmp', 'tenant-handoff-ui'))
+process.env.VITE_API_BASE_URL = API
+
+const run = async (browser, scenario, width) => {
+  const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, locale: 'en-GB' })
+  const fixture = createSidebarMenuFixtures({ session: (me) => ({
+    ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+    context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
+    uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }],
+  }) })
+  let serverTeam = scenario === 'switch' ? 'source' : 'target'
+  let heldMe
+  let handoffs = 0
+  let redemptions = 0
+  let unrelatedReads = 0
+  let ordinaryDestinationRefreshes = 0
+  let emptyDestinationAtRedemption = false
+  let closing = false
+  // Proxying HTTPS fixture origins into warm Vite can fan thousands of
+  // locale/module requests into loopback at once. Bound this fixture's proxy
+  // rather than exhaust the Windows listener's connection backlog.
+  let fetchingAssets = 0
+  const assetWaiters = []
+  const json = (route, data, status = 200) => route.fulfill({ status, json: { data }, headers: cors(route.request()) })
+  const error = (route) => route.fulfill({ status: 401, json: {
+    error: { code: 'HANDOFF_INVALID', message: 'This sign-in could not be restored.' },
+  }, headers: cors(route.request()) })
+  const cors = (request) => ({
+    'access-control-allow-origin': request.headers().origin ?? APP,
+    'access-control-allow-credentials': 'true',
+    'access-control-allow-headers': 'authorization,content-type,x-nessie-account-slot',
+    'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS',
+  })
+  await context.addCookies([SLOT_A, SLOT_B].map((slot, index) => ({
+    name: `nessie_refresh_${slot}`, value: index ? 'family-b-cookie' : 'family-a-cookie',
+    domain: 'api.nessie.test', path: '/api/auth', secure: true, httpOnly: true, sameSite: 'None',
+  })))
+  await context.addInitScript(({ app, tenant, a, b, slotA, slotB, bad }) => {
+    const initial = location.origin === app ? { token: a, slot: slotA }
+      : bad && location.origin === tenant ? { token: b, slot: slotB } : null
+    if (!initial) return
+    localStorage.setItem('nessie.admin.token', initial.token)
+    localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ mode: 'renewable', token: initial.token }))
+    localStorage.setItem('nessie.admin.account-slot', JSON.stringify(initial))
+  }, { app: APP, tenant: TENANT, a: TOKEN_A, b: TOKEN_B, slotA: SLOT_A, slotB: SLOT_B, bad: scenario === 'invalid' })
+  await context.route('**/*', async (route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin === API) {
+      if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors(request) })
+      const path = url.pathname
+      const headers = await request.allHeaders()
+      if (path === '/api/auth/me') {
+        if (headers.authorization === `Bearer ${TOKEN_B}`) unrelatedReads += 1
+        if (!headers.authorization) return error(route)
+        const capture = createSidebarMenuFixtures({ session: (me) => {
+          heldMe = { ...me, auth: { providerId: 'uoa', providerType: 'uoa', autoRedirectToSso: false },
+            context: { ...me.context, teamId: serverTeam === 'target' ? TARGET_TEAM : ids.team },
+            uoaTeams: [{ ...SOURCE, active: serverTeam === 'source' }, { ...TARGET, active: serverTeam === 'target' }] }
+          return heldMe
+        } })
+        return capture.respond({ request: () => request, fulfill: (options) => route.fulfill({
+          ...options, headers: { ...options.headers, ...cors(request) },
+        }) })
+      }
+      if (path === '/api/auth/tenant-handoff') {
+        assert.equal(headers['x-nessie-account-slot'], SLOT_A, 'mint identifies the selected source account')
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+        assert.equal(request.postDataJSON().targetOrigin, TENANT)
+        handoffs += 1
+        return json(route, { proof: 'synthetic-target-account-a-proof' })
+      }
+      if (path === '/api/auth/refresh') {
+        const body = request.postDataJSON()
+        if (!body?.handoff) {
+          if (headers.origin === TENANT) ordinaryDestinationRefreshes += 1
+          return error(route)
+        }
+        redemptions += 1
+        if (scenario === 'invalid') return error(route)
+        assert.equal(headers.origin, TENANT)
+        assert.equal(headers['x-nessie-account-slot'], undefined, 'the destination cannot invent a slot')
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_A}=family-a-cookie`))
+        assert.ok(headers.cookie?.includes(`nessie_refresh_${SLOT_B}=family-b-cookie`))
+        assert.equal(body.handoff, 'synthetic-target-account-a-proof')
+        assert.equal(new URL(request.frame().url()).hash, '', 'framework removes the proof before redemption')
+        emptyDestinationAtRedemption = await request.frame().evaluate(() => localStorage.getItem('nessie.admin.token')) === null
+        assert.equal(emptyDestinationAtRedemption, true, 'destination storage has no inherited bearer')
+        return json(route, { me: heldMe, token: TOKEN_TARGET, accountSlot: SLOT_A })
+      }
+      if (path === '/api/auth/uoa/team') {
+        assert.equal(request.postDataJSON().teamId, TARGET.teamId)
+        serverTeam = 'target'
+        heldMe = { ...heldMe, context: { ...heldMe.context, teamId: TARGET_TEAM },
+          uoaTeams: [{ ...SOURCE, active: false }, { ...TARGET, active: true }] }
+        return json(route, { me: heldMe, token: TOKEN_TARGET })
+      }
+      if (path === '/api/hosts/resolve') return json(route, url.searchParams.get('host') === 'app.nessie.test'
+        ? { kind: null } : { kind: 'team', organisation: { externalOrgId: 'external-org', name: 'Acme', slug: 'acme' },
+          signInOrigin: APP })
+      if (path === '/api/hosts/team') return json(route, { team: { externalOrgId: TARGET.organizationId,
+        externalTeamId: TARGET.teamId } })
+      if (path === '/api/hosts/address') return json(route, { url: TENANT })
+      // The fixture's ordinary product reads retain CORS even though they are
+      // served on another synthetic origin.
+      const responseRoute = { request: () => request, fulfill: (options) => route.fulfill({
+        ...options, headers: { ...options.headers, ...cors(request) },
+      }) }
+      return fixture.respond(responseRoute)
+    }
+    if (url.origin === APP || url.origin === TENANT) {
+      if (fetchingAssets >= 24) await new Promise((ready) => assetWaiters.push(ready))
+      fetchingAssets += 1
+      try {
+        const response = await route.fetch({ url: `${ADMIN_URL}${url.pathname}${url.search}` })
+        return await route.fulfill({ response })
+      } catch (error) {
+        if (!closing) throw error
+        return route.abort().catch(() => undefined)
+      } finally {
+        fetchingAssets -= 1
+        assetWaiters.shift()?.()
+      }
+    }
+    return route.abort()
+  })
+  const page = await context.newPage()
+  await page.routeWebSocket('**/*', (socket) => socket.onMessage(() => {}))
+  page.setDefaultTimeout(30_000)
+  page.setDefaultNavigationTimeout(120_000)
+  try {
+    if (scenario === 'invalid') {
+      await page.goto(`${TENANT}/channels#nessie-handoff=synthetic-refused-proof`)
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      assert.equal(new URL(page.url()).hash, '')
+      assert.equal(unrelatedReads, 0, 'a saved account is never tried after a refused incoming handoff')
+      assert.equal(ordinaryDestinationRefreshes, 0)
+      await page.reload()
+      await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor()
+      assert.equal(unrelatedReads, 0)
+      assert.equal(ordinaryDestinationRefreshes, 0, 'the terminal fence survives a reload')
+    } else {
+      await page.goto(`${APP}/channels`)
+      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      const stored = await context.storageState()
+      assert.equal(stored.origins.some((origin) => origin.origin === TENANT), false,
+        'the destination begins without a bearer or account-slot selector')
+      if (scenario === 'switch') {
+        await page.getByRole('button', { name: 'Switch team', exact: true }).click()
+        await page.getByRole('menu').getByRole('button', { name: 'KiloMayo', exact: true }).click()
+      } else {
+        await page.goto(`${TENANT}/channels`)
+        await page.getByRole('button', { name: 'Sign in', exact: true }).click()
+      }
+      await page.waitForURL((url) => url.origin === TENANT && url.hash === '')
+      await page.getByRole('button', { name: 'Switch team', exact: true }).waitFor()
+      assert.equal(handoffs, 1)
+      assert.equal(redemptions, 1, 'StrictMode cannot redeem twice')
+      assert.equal(emptyDestinationAtRedemption, true)
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('nessie.admin.account-slot')).slot), SLOT_A)
+      assert.equal(await page.getByRole('button', { name: 'Sign in', exact: true }).count(), 0)
+    }
+    assert.equal(await page.locator('.admin-shell').count(), scenario === 'invalid' ? 0 : 1)
+    await page.locator('.team-switch-curtain').waitFor({ state: 'detached' })
+    await page.screenshot({ path: resolve(SHOTS, `${scenario}-${width}.png`), fullPage: true })
+  } finally { closing = true; await context.close() }
+}
+
+await mkdir(SHOTS, { recursive: true })
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+try {
+  for (const width of [1280, 390]) for (const scenario of ['switch', 'return', 'invalid']) await run(browser, scenario, width)
+  console.log('Tenant handoff: 6 source-only-storage browser scenarios passed.')
+} finally { await browser.close(); await stopProcess(admin) }

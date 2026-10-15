@@ -21,8 +21,13 @@ const VERIFIER = 'v'.repeat(43)
 type Route = { status: number; body: unknown }
 type Handler = (url: string, init: { method?: string; headers?: Record<string, string>; body?: string }) => Route
 
-const makeFetch = (handler: Handler): FetchLike => async (url, init) => {
-  const result = handler(url, init ?? {})
+const makeFetch = (handler: Handler, defaultFolderFixtures = true): FetchLike => async (url, init) => {
+  const result = defaultFolderFixtures && url.includes('/mailFolders/junkemail?')
+    ? { status: 200, body: { id: 'junk' } }
+    : defaultFolderFixtures && url.includes('/mailFolders/deleteditems?')
+      ? { status: 200, body: { id: 'trash' } }
+      : defaultFolderFixtures && url.includes('/mailFolders/sentitems?')
+        ? { status: 200, body: { id: 'sent' } } : handler(url, init ?? {})
   return {
     ok: result.status >= 200 && result.status < 300,
     status: result.status,
@@ -206,6 +211,9 @@ test('rejects Graph continuations outside the fixed public Graph API origin', ()
 
 test('discovers Graph folders and classifies auth and policy failures structurally', async () => {
   const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
     if (url.includes('mailFolders')) {
       return {
         status: 200,
@@ -213,7 +221,7 @@ test('discovers Graph folders and classifies auth and policy failures structural
       }
     }
     throw new Error(`unexpected ${url}`)
-  })))
+  }, false)))
   const resources = await connector.discoverResources(connection())
   assert.deepEqual(resources[0], {
     resourceType: 'mail_folder',
@@ -260,7 +268,6 @@ test('uses per-folder Graph delta pages, persists opaque links and imports text 
         body: {
           value: [
             { id: 'inbox', displayName: 'Inbox', wellKnownName: 'inbox' },
-            { id: 'junk', displayName: 'Junk', wellKnownName: 'junkemail' },
           ],
         },
       }
@@ -440,4 +447,39 @@ test('Graph cursor recovery uses the successful-sync window and includes mail fr
   const recovered = await connector.runIncrementalSync(connection(), { oldestImportedAt: cutoff })
   assert.deepEqual(recovered.events.map((event) => event.messageId), ['missed-during-expiry'])
   assert.equal(decodeMicrosoftDeltaCursor(recovered.checkpoint.cursor)?.arrivalSince, cutoff)
+})
+
+test('folder discovery follows real nested provider folders and keeps paging bound to Graph', async () => {
+  const calls: string[] = []
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    calls.push(url)
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'sent' } }
+    if (url.includes('/mailFolders/parent/childFolders')) return { status: 200, body: { value: [
+      { id: 'child', displayName: 'Customer archive', childFolderCount: 0 },
+    ] } }
+    return { status: 200, body: { value: [{ id: 'parent', displayName: 'Customers', childFolderCount: 1 }] } }
+  }, false)))
+  const resources = await connector.discoverResources(connection())
+  assert.deepEqual(resources.map((row) => row.externalId), ['parent', 'child'])
+  assert.equal(calls.length, 5)
+  assert.ok(calls.every((url) => url.startsWith('https://graph.microsoft.com/')))
+})
+
+test('Graph v1 folder discovery excludes provider Junk/Trash/Sent identities without beta-only wellKnownName', async () => {
+  const connector = createMicrosoftConnector(deps(makeFetch((url) => {
+    if (url.includes('/junkemail?')) return { status: 200, body: { id: 'opaque-junk' } }
+    if (url.includes('/deleteditems?')) return { status: 200, body: { id: 'opaque-trash' } }
+    if (url.includes('/sentitems?')) return { status: 200, body: { id: 'opaque-sent' } }
+    assert.equal(url.includes('wellKnownName'), false)
+    return { status: 200, body: { value: [
+      { id: 'opaque-junk', displayName: 'Spam (provider locale)' },
+      { id: 'opaque-trash', displayName: 'Deleted (provider locale)' },
+      { id: 'opaque-sent', displayName: 'Odeslaná pošta' },
+      { id: 'work', displayName: 'Junk projects' },
+    ] } }
+  }, false)))
+  const resources = await connector.discoverResources(connection())
+  assert.deepEqual(resources.map((row) => row.syncEnabled), [false, false, false, true])
 })

@@ -10,7 +10,8 @@ export const agentKeys = {
   // both live under the family root so one invalidation covers them.
   allScopes: ['agents', 'all'] as const,
   activity: (agentId?: string) => ['agents', agentId, 'activity'] as const,
-  availability: (agentId?: string) => ['agents', agentId, 'availability'] as const,
+  availability: (agentId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'availability', contentScope] as const,
   children: (agentId?: string) => ['agents', agentId, 'children'] as const,
   // Every conversation with this agent the caller is privy to
   // (docs/plans/2026-09-08-agent-conversations.md). Keyed on the agent because
@@ -39,11 +40,17 @@ export const agentKeys = {
   suggestions: (agentId: string, channelId: string) =>
     ['agents', agentId, 'conversations', 'suggestions', channelId] as const,
   documents: (agentId?: string) => ['agents', agentId, 'documents'] as const,
+  skills: (agentId: string) => ['agents', agentId, 'skills'] as const,
+  skillCatalogue: (agentId: string) => ['agents', agentId, 'skills', 'catalogue'] as const,
+  skillCategories: (agentId: string) => ['agents', agentId, 'skills', 'categories'] as const,
+  skillDocument: (agentId: string, skillId: string | undefined, path: string) =>
+    ['agents', agentId, 'skills', 'reader', skillId, path] as const,
   messages: (agentId: string) => ['agents', agentId, 'messages'] as const,
-  funding: (agentId: string, teamId?: string) => ['agents', agentId, 'model-funding', teamId ?? null] as const,
+  funding: (agentId: string, teamId?: string, contentScope: string | null = null) =>
+    ['agents', agentId, 'model-funding', teamId ?? null, contentScope] as const,
   models: ['agents', 'models'] as const,
-  modelOptions: (agentId?: string) =>
-    ['agents', 'models', agentId ?? 'create'] as const,
+  modelOptions: (agentId?: string, contentScope: string | null = null, privateCreate = false) =>
+    ['agents', 'models', agentId ?? (privateCreate ? 'private-create' : 'create'), contentScope] as const,
   runFailures: (agentId?: string) => ['agents', agentId, 'run-failures'] as const,
   runTools: (agentId?: string, runId?: string) =>
     ['agents', agentId, 'runs', runId, 'tools'] as const,
@@ -55,5 +62,7 @@ export const agentKeys = {
   // own fast refetch cadence while something is running, and every existing
   // invalidation of the list already reaches it, so firing or pausing a
   // trigger refreshes what the row says it is doing.
+  emailTriggerOptions: (agentId?: string) => ['agents', agentId, 'email-trigger-options'] as const,
+  triggerSources: (agentId?: string) => ['agents', agentId, 'trigger-sources'] as const,
   triggerActivity: (agentId?: string) => ['agents', agentId, 'triggers', 'activity'] as const,
 }

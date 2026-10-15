@@ -31,6 +31,23 @@ export type CommsEndpointSweepJobPayload = z.infer<typeof CommsEndpointSweepJobP
 export const CommsEndpointSyncJobPayloadSchema = z.object({
   endpointId: z.string().uuid(),
   reconcile: z.boolean().optional(),
+  folder: z.string().min(1).max(500).optional(),
+  uidFrom: z.number().int().positive().max(4_294_967_295).optional(),
+  uidUntil: z.number().int().positive().max(4_294_967_296).optional(),
+  uidValidity: z.number().int().positive().max(4_294_967_295).optional(),
+  cursor: z.string().min(1).max(2000).optional(),
+  automationExcluded: z.boolean().optional(),
+}).superRefine((value, context) => {
+  const scoped = [value.folder, value.uidFrom, value.uidUntil, value.uidValidity]
+  if (scoped.some((field) => field !== undefined)
+    && (scoped.some((field) => field === undefined)
+      || (value.uidFrom !== undefined && value.uidUntil !== undefined && value.uidFrom >= value.uidUntil))) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'A folder arrival requires one complete exclusive UID range.' })
+  }
+  if (!value.folder && (value.cursor !== undefined || value.automationExcluded !== undefined)) {
+    context.addIssue({ code: z.ZodIssueCode.custom,
+      message: 'An arrival cursor belongs to an explicit folder range.' })
+  }
 })
 export type CommsEndpointSyncJobPayload = z.infer<typeof CommsEndpointSyncJobPayloadSchema>
 

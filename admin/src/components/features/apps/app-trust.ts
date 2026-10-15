@@ -1,4 +1,4 @@
-import type { AppTrustLevel } from '@nessie/schemas'
+import type { AppTrustLevel, CatalogClassification } from '@nessie/schemas'
 import type { PillTone } from '../../primitives/Pill'
 import { appText } from '../../../i18n/apps'
 
@@ -15,7 +15,7 @@ import { appText } from '../../../i18n/apps'
  * library so the trust mapping can be asserted directly. `AppTrustBadge` owns
  * the glyph each id resolves to.
  */
-export type AppTrustIconId = 'shield' | 'verified' | 'community' | 'unknown' | 'blocked'
+export type AppTrustIconId = 'shield' | 'verified' | 'publisher' | 'community' | 'unknown' | 'blocked'
 
 export type AppTrustBadgeModel = {
   iconId: AppTrustIconId
@@ -34,10 +34,10 @@ const TRUST_BADGES: Record<AppTrustLevel, AppTrustBadgeModel> = {
     tone: 'accent',
   },
   verified: {
-    iconId: 'verified',
+    iconId: 'publisher',
     get label() { return appText('trust.verified') },
     get description() { return appText('trust.verifiedHelp') },
-    tone: 'success',
+    tone: 'info',
   },
   community: {
     iconId: 'community',
@@ -62,6 +62,18 @@ const TRUST_BADGES: Record<AppTrustLevel, AppTrustBadgeModel> = {
 export const appTrustBadge = (trustLevel: AppTrustLevel): AppTrustBadgeModel =>
   TRUST_BADGES[trustLevel]
 
+export const appClassificationBadge = (trustLevel: AppTrustLevel,
+  classification?: CatalogClassification): AppTrustBadgeModel => {
+  if (trustLevel === 'blocked' || !classification) return appTrustBadge(trustLevel)
+  return {
+    iconId: classification === 'nessie_made' || classification === 'nessie_approved' ? 'shield'
+      : classification === 'checked' ? 'verified' : 'unknown',
+    label: appText(`curation.classification.${classification}`),
+    description: appText(`curation.badgeHelp.${classification}`),
+    tone: classification === 'checked' ? 'success' : classification === 'public_unverified' ? 'muted' : 'accent',
+  }
+}
+
 /**
  * A card carries at most two chips before it stops reading as a shelf item, so
  * the card spends one of them only on provenance a person can act on. "Unknown"
@@ -69,5 +81,5 @@ export const appTrustBadge = (trustLevel: AppTrustLevel): AppTrustBadgeModel =>
  * app would be noise on the surface where the noise costs most. The detail hero
  * still states it, because that is where the decision to connect is made.
  */
-export const showsTrustBadgeOnCard = (trustLevel: AppTrustLevel): boolean =>
-  trustLevel !== 'unknown'
+export const showsTrustBadgeOnCard = (trustLevel: AppTrustLevel, classification?: CatalogClassification): boolean =>
+  Boolean(classification) || trustLevel !== 'unknown'

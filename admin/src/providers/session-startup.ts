@@ -6,6 +6,7 @@ import {
   type StoredTokenMode,
 } from '../lib/storage'
 import { isAmbientRefreshBlocked } from './ambient-refresh-gate'
+import { readTenantHandoff } from '../lib/tenant-session-handoff'
 
 /**
  * Why the sign-in screen is showing to somebody who did not just sign out.
@@ -77,7 +78,10 @@ export const resolveStartupSession = (stored: {
     }
 
 /** Reads storage and writes nothing, so a state initializer may call it twice. */
-export const readStartupSession = (): StartupSession => resolveStartupSession({
+export const readStartupSession = (): StartupSession => typeof window !== 'undefined'
+  && readTenantHandoff(window.location?.href)
+  ? { accountSlot: null, mode: 'renewable', sessionState: 'loading', signedOutReason: null, token: null }
+  : resolveStartupSession({
   accountSlot: loadStoredAccountSlot(),
   fenced: isAmbientRefreshBlocked(),
   mode: loadStoredTokenMode(),

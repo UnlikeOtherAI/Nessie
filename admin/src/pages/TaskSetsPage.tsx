@@ -18,7 +18,8 @@ import {
 export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('taskSets')
   const navigate = useNavigate()
-  const rows = usePagedList<TaskSetRecord>({ path: '/api/task-sets', queryKey: taskSetKeys.list })
+  const rows = usePagedList<TaskSetRecord>({
+    preferenceKey: 'task-sets', path: '/api/task-sets', queryKey: taskSetKeys.list })
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader

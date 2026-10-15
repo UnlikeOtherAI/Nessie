@@ -67,19 +67,16 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
  */
 export const verifyActualAgentAssignment = async ({ page, origin, metadata, shot }) => {
   await page.goto(origin + '/admin/teams/' + metadata.teamId + '/phone-numbers/' + metadata.numberId)
-  await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
-  const picker = page.getByPlaceholder('Choose an agent')
-  await picker.fill('Customer assistant')
-  await page.getByRole('button', { name: /Customer assistant/ }).click()
+  const destination = page.getByRole('button', { name: 'Where should incoming texts go?', exact: true })
+  await destination.click()
   const refused = page.waitForResponse((response) => response.url().endsWith('/numbers/' + metadata.numberId)
     && response.request().method() === 'POST')
-  await page.getByRole('button', { name: 'Save assignment', exact: true }).click()
+  await page.getByRole('menuitem', { name: /Customer assistant/ }).click()
   const response = await refused
   assert.equal(response.status(), 503)
   assert.equal((await response.json()).error.code, 'PREPAID_UNAVAILABLE')
   await page.getByText('Prepaid texts aren’t set up on this Nessie server yet', { exact: false }).waitFor()
   await shot(page, 'production-agent-prepaid-unavailable')
   await page.reload()
-  await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
-  assert.equal(await page.getByText('Customer assistant', { exact: true }).count(), 0)
+  await destination.getByText('Clients inbox', { exact: true }).waitFor()
 }

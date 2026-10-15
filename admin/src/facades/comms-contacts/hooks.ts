@@ -56,6 +56,8 @@ const listMeta = (data: CommsContactListResponse) => data.meta
 
 export type ContactListFilters = {
   endpointId: string
+  /** One of the team's lists; its members are read whole, with no other filter. */
+  listId?: string
   q: string
   sort: 'lastSeen' | 'name'
   stage: string
@@ -65,7 +67,7 @@ export type ContactListFilters = {
 /** The Contacts list, or a lifecycle stage's records when `stage` names one. */
 export const useContactList = (filters: ContactListFilters, enabled = true) => usePagedList<
   CommsContactListRow, CommsContactListResponse
->({
+>({ preferenceKey: `contacts:${filters.listId ? 'list' : filters.stage || 'all'}`,
   // A provider cursor pages forwards only, so a stage keeps its walk in the URL.
   backward: filters.stage ? 'trail' : 'server',
   enabled,
@@ -73,13 +75,14 @@ export const useContactList = (filters: ContactListFilters, enabled = true) => u
   meta: listMeta,
   params: {
     endpointId: filters.endpointId || undefined,
+    listId: filters.listId || undefined,
     q: filters.q || undefined,
     sort: filters.sort === 'lastSeen' ? undefined : filters.sort,
     stage: filters.stage || undefined,
     teamId: filters.teamId || undefined,
   },
   path: '/api/comms/contacts',
-  queryKey: commsContactKeys.list(filters.stage ? 'stage' : 'all'),
+  queryKey: commsContactKeys.list(filters.listId ? 'list' : filters.stage ? 'stage' : 'all'),
   refetchInterval: LIST_POLL_MS,
   schema: CommsContactListResponseSchema,
 })

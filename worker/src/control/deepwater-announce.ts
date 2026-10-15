@@ -107,7 +107,8 @@ const roomScopes = async (prisma: PrismaClient, channelIds: string[]): Promise<M
   })
   return new Map(channels.map((channel) => [channel.id, [
     { kind: 'channel' as const, channelId: parseChannelId(channel.id) },
-    ...(channel.visibility === 'public' && !isDelegatedSystemDmChannelType(channel.systemChannelType)
+    ...(channel.visibility === 'public' && channel.systemChannelType !== 'client_channel'
+      && !isDelegatedSystemDmChannelType(channel.systemChannelType)
       ? [{ kind: 'organization' as const, organizationId: parseOrganizationId(channel.organizationId) }]
       : []),
   ]]))

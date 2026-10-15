@@ -47,6 +47,7 @@ export const resolveTicketProjectId = (
 export const resolveTicketBoardId = (
   stored: TicketDestination | null,
   projectId: string | null,
-  boards: readonly { id: string; isDefault: boolean }[] | null | undefined,
+  boards: readonly { id: string; isDefault: boolean; managedSourceId?: string | null }[] | null | undefined,
 ): string | null =>
-  resolveHomeBoardId(boards, stored && stored.projectId === projectId ? stored.boardId : null)
+  resolveHomeBoardId(boards?.filter(board => !board.managedSourceId),
+    stored && stored.projectId === projectId ? stored.boardId : null)

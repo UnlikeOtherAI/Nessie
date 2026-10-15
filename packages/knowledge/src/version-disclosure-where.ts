@@ -21,7 +21,7 @@ export const readableKnowledgePageVersionsWhere = (
         none: {
           OR: [
             { basisScopes: { some: {} } },
-            { disclosureSources: { some: { sourceAuthorUserId: null } } },
+            { disclosureSources: { some: {} } },
           ],
         },
       },
@@ -31,11 +31,12 @@ export const readableKnowledgePageVersionsWhere = (
     scopeId: scope.scopeId,
     scopeType: scope.scopeType,
   }))
+  const channels = viewer.scopes.filter(scope => scope.scopeType === 'channel').map(scope => scope.scopeId)
   return {
     versions: {
       none: {
         OR: [
-          { disclosureSources: { some: { sourceAuthorUserId: null } } },
+          { disclosureSources: { some: { sourceChannelId: { notIn: channels } } } },
           { basisScopes: { some: { NOT: { OR: reachable } } } },
         ],
       },

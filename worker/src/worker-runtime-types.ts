@@ -49,7 +49,7 @@ export type WorkerCoreSubscriptionDeps = {
 
 export type WorkerIntegrationSubscriptionDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
+  'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'modelClient' | 'ledgerIdentity' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix' | 'subscribe'
 >
 
 export type WorkerSweepDeps = Pick<

@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -65,7 +66,7 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
   const rows = credentials.data?.credentials ?? []
 
   const [initialState] = useState(pairedAgentsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('personal-programs')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
@@ -75,8 +76,8 @@ export const ProgramsSignedInAsYou = ({ host, actions, linked, onLinkedOffered }
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    pairedAgentsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    pairedAgentsListStore.save({ page })
+  }, [page])
 
   return (
     <SettingsPanel

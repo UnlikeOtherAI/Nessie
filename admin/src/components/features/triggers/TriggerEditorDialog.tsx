@@ -18,7 +18,6 @@ import type {
 import { getBaseUrl } from '../../../lib/api-client'
 import {
   buildSubmitPayload,
-  fieldLabelClass,
   getDefaultCreateState,
   getEditState,
   getFormTriggerTypeLabel,
@@ -31,6 +30,7 @@ import {
 import { DocumentTriggerFields } from './DocumentTriggerFields'
 import { agentsForTriggerType } from './trigger-holders'
 import { groupDocumentRefusals } from './document-trigger-form'
+import { emailTriggerSetupErrorKeys, useEmailTriggerSave } from './useEmailTriggerSave'
 import { EventTriggerFields } from './EventTriggerFields'
 import { chosenInternalEvent, groupInternalEventRefusals, internalEventChannelRule } from './internal-event-form'
 import { internalEventSubject } from './internal-event-presentation'
@@ -43,8 +43,7 @@ import { useTriggerTargetSelection } from './useTriggerTargetSelection'
 import { TriggerMetaFields } from './TriggerMetaFields'
 import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
-import { Notice } from '../../primitives/Notice'
-import { Switch } from '../../primitives/Switch'
+import { TriggerEditorFooter } from './TriggerEditorFooter'
 import { Dialog } from '../../shared/Dialog'
 
 type TriggerEditorDialogProps = {
@@ -92,6 +91,7 @@ export const TriggerEditorDialog = ({
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
   const updateTrigger = useUpdateTrigger()
   const [formError, setFormError] = useState<string | null>(null)
+  const [joinChannelId, setJoinChannelId] = useState<string | null>(null)
   // A ticket or document trigger's server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
 
@@ -152,8 +152,9 @@ export const TriggerEditorDialog = ({
   // chosen event opens threads decides the channel field.
   const catalogueOffered = form.triggerType === 'event' && form.targetKind === 'agent'
     && selectedAgent?.agentKind !== 'personal_assistant'
-  const catalogueEvent = catalogueOffered ? chosenInternalEvent(form.internalEvent) : null
-  const eventChannel = catalogueOffered ? internalEventChannelRule(form.internalEvent) : null
+  const isEmail = form.triggerType === 'event' && form.targetKind === 'agent' && Boolean(form.email)
+  const catalogueEvent = catalogueOffered && !isEmail ? chosenInternalEvent(form.internalEvent) : null
+  const eventChannel = catalogueOffered && !isEmail ? internalEventChannelRule(form.internalEvent) : null
 
   const worksInProject = isTicketTrigger || isDocumentTrigger || eventChannel === 'public_project_channel'
   const agentChannels = useMemo(
@@ -172,16 +173,21 @@ export const TriggerEditorDialog = ({
     [form.workflowInstallationId, workflowInstallations],
   )
 
+  const emailSave = useEmailTriggerSave({ onSaved, form, enabled: isEmail && mode === 'create',
+    personalAssistant: selectedAgent?.agentKind === 'personal_assistant', closeSaved: () => {
+    triggerDraft.clear(); setFormError(null); onClose()
+  }, setError: setFormError, onJoinRequired: setJoinChannelId })
   const isSubmitting =
     createAgentTrigger.isPending ||
     createWorkflowTrigger.isPending ||
-    updateTrigger.isPending
+    updateTrigger.isPending || emailSave.isPending
 
   // The draft hook seeds the form (from its stored row, else the baseline)
   // whenever the key changes; opening only has to clear the last error.
   useEffect(() => {
     if (!open) return
     setFormError(null)
+    setJoinChannelId(null)
     setFieldErrors({})
   }, [open, trigger])
 
@@ -195,6 +201,12 @@ export const TriggerEditorDialog = ({
     onClose()
   }
 
+  // Cancel abandons a saved edit; passive dismissal and unfinished creates keep their drafts.
+  const handleCancel = () => {
+    if (mode === 'edit') triggerDraft.clear()
+    handleClose()
+  }
+
   const closeSaved = () => {
     triggerDraft.clear()
     setFormError(null)
@@ -204,10 +216,18 @@ export const TriggerEditorDialog = ({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFormError(null)
+    setJoinChannelId(null)
     setFieldErrors({})
 
-    // A workflow's or the Personal Assistant's event trigger is always an open one.
-    const result = buildSubmitPayload(catalogueOffered ? form : { ...form, internalEvent: undefined }, mode, trigger)
+    if (isEmail && mode === 'create') {
+      await emailSave.submit(form, selectedAgent?.agentKind === 'personal_assistant',
+        defaultTarget?.targetKind === 'agent' ? defaultTarget.targetChannelId : undefined,
+        defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined)
+      return
+    }
+    // Existing email edits preserve their saved source and filter.
+    const eventForm = catalogueOffered && !isEmail ? form : { ...form, internalEvent: undefined }
+    const result = buildSubmitPayload(eventForm, mode, trigger)
     if ('error' in result) {
       if (result.field) setFieldErrors({ [result.field]: result.error })
       else setFormError(result.error)
@@ -254,6 +274,9 @@ export const TriggerEditorDialog = ({
           config: payload.config,
           nextRunAt: payload.nextRunAt,
           ...(ownChannel ? {} : { targetChannelId: form.targetChannelId }),
+          ...(!ownChannel && defaultTarget?.targetKind === 'agent' && defaultTarget.targetThreadId
+            && form.targetChannelId === defaultTarget.targetChannelId
+            ? { targetThreadId: defaultTarget.targetThreadId } : {}),
         })
         onSaved(created)
         closeSaved()
@@ -288,11 +311,16 @@ export const TriggerEditorDialog = ({
         setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
         return
       }
-      setFormError(formErrorMessage(error, t('errors.saveFailed')))
+      const emailErrorKey = isEmail && error instanceof ApiClientError && error.code
+        ? emailTriggerSetupErrorKeys[error.code] : undefined
+      if (isEmail && error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED') {
+        setJoinChannelId(form.targetChannelId || trigger?.targetChannelId || null)
+      }
+      setFormError(emailErrorKey ? t(emailErrorKey) : formErrorMessage(error, t('errors.saveFailed')))
     }
   }
 
-  const currentTriggerLabel = getFormTriggerTypeLabel({
+  const currentTriggerLabel = isEmail ? t('emailReceived.label') : getFormTriggerTypeLabel({
     type: form.triggerType,
     scheduleMode: form.scheduleMode,
   })
@@ -339,7 +367,10 @@ export const TriggerEditorDialog = ({
                     : isDocumentTrigger ? t('meta.documentChannelHint') : t('meta.ticketChannelHint'),
                 }
               : {})}
-            hideChannel={eventChannel === 'event_owned'}
+            hideChannel={(isEmail && (selectedAgent?.agentKind === 'personal_assistant'
+              || form.email?.replyBehavior !== 'review')) || eventChannel === 'event_owned'}
+            hideName={isEmail && mode === 'create' && selectedAgent?.agentKind !== 'personal_assistant'
+              && form.email?.replyBehavior !== 'review'}
             agents={eligibleAgents}
             currentTriggerLabel={currentTriggerLabel}
             form={form}
@@ -376,6 +407,10 @@ export const TriggerEditorDialog = ({
             <EventTriggerFields
               agentId={form.agentId}
               catalogue={catalogueOffered}
+              emailOffered={form.targetKind === 'agent'}
+              emailOnly={defaultTarget?.targetKind === 'agent' && defaultTarget.prefill?.triggerType === 'event'
+                && defaultTarget.prefill.emailOnly}
+              personalAssistant={selectedAgent?.agentKind === 'personal_assistant'}
               errors={fieldErrors}
               eventLocked={mode === 'edit'}
               form={form}
@@ -402,63 +437,10 @@ export const TriggerEditorDialog = ({
             />
           ) : null}
 
-          <div className="grid gap-1.5">
-            <label className={fieldLabelClass} htmlFor="trigger-description">
-              {t('editor.description')} <span className="normal-case tracking-normal opacity-70">{t('editor.optional')}</span>
-            </label>
-            <textarea
-              className="admin-input min-h-20"
-              id="trigger-description"
-              onChange={(nextEvent) =>
-                setForm((current) => ({
-                  ...current,
-                  description: nextEvent.target.value,
-                }))
-              }
-              placeholder={t('editor.notesPlaceholder')}
-              value={form.description}
-            />
-          </div>
-
-          {formError ? (
-            <Notice padding="lg" radius="xl" tone="danger">{formError}</Notice>
-          ) : null}
-
-          <div className="flex items-center justify-between gap-3 pt-1">
-            <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
-              <Switch
-                checked={form.enabled}
-                label={form.enabled ? t('editor.disableTrigger') : t('editor.enableTrigger')}
-                onChange={(next) =>
-                  setForm((current) => ({ ...current, enabled: next }))
-                }
-              />
-              {t('editor.enabled')}
-            </label>
-            <div className="flex gap-2">
-              <button
-                className="admin-button admin-button-secondary"
-                disabled={isSubmitting}
-                onClick={handleClose}
-                type="button"
-              >
-                {t('editor.cancel')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
-                disabled={isSubmitting}
-                type="submit"
-              >
-                {isSubmitting
-                  ? mode === 'edit'
-                    ? t('editor.saving')
-                    : t('editor.creating')
-                  : mode === 'edit'
-                    ? t('editor.saveChanges')
-                    : t('editor.createTrigger')}
-              </button>
-            </div>
-          </div>
+          <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
+            submitting={isSubmitting}
+            saveBlocked={emailSave.readBlocked}
+            mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleCancel} />
       </form>
     </Dialog>
   )

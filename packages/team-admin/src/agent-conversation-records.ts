@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis, resolveDisclosureViewer, viewerSatisfiesBasis, type BasisScopeRow,
+  commsActivityChannelWhere, resolveCommsActivityRoomAccess,
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
@@ -193,6 +194,7 @@ const loadLastMessagePreviews = async (
   // Resolved once for the whole page, never once per row.
   const viewer = basisRows.length > 0
     ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+      requiredScopes: basisRows,
       teamId: input.teamId,
       uoaIdentity: input.uoaIdentity,
     })
@@ -407,11 +409,14 @@ export const loadConversationRecordForUser = async (
   const row = await prisma.thread.findFirst({
     where: {
       id: input.threadId,
-      ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
+      OR: [buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
+        { channel: commsActivityChannelWhere(input) }],
     },
     select: conversationThreadSelect,
   })
   if (!row) return null
+  if (row.channel.systemChannelType === 'client_channel'
+    && !(await resolveCommsActivityRoomAccess(prisma, { ...input, channelId: row.channel.id }))) return null
 
   const [record] = await buildConversationRecords(prisma, {
     uoaIdentity: input.uoaIdentity,

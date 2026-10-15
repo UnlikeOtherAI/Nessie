@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Workflow {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "workflow {{id}}",
     "unassigned": "unassigned"
@@ -213,7 +213,9 @@
     "pended": "Woke the agent in its thread; it runs after the run already working there.",
     "folded": "Added to a wake already waiting.",
     "wakeLimit": "Woken too often for this {{subject}}; the next wake after the limit covers what arrived meanwhile.",
-    "subject": "subject"
+    "subject": "subject",
+    "result": "Result",
+    "when": "When"
   },
   "fields": {
     "scheduleMode": "Schedule mode",
@@ -938,6 +940,81 @@
           "limit_reached": "The agent already replied as often as a post allows in this window, so it was not woken."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Recipients open, click, or unsubscribe from a newsletter",
+        "description": "Wakes the agent with what the recipients of a newsletter it follows up on did since it was last told: who clicked which link, who opened, who unsubscribed and why. Each campaign has its own thread.",
+        "subject": "campaign",
+        "listensTo": "The newsletters this agent follows up on, chosen in Clients › Newsletter"
+      }
+    }
+  },
+  "emailReceived": {
+    "readAccessRequired": "This agent needs mailbox read access and enabled mail tools before it can review arrivals.",
+    "openAccountAccess": "Open account Access",
+    "label": "Email received",
+    "intro": "Choose a registered mailbox and what this agent should do when email arrives.",
+    "mailbox": "Mailbox",
+    "chooseMailbox": "Choose a mailbox",
+    "action": "What happens next",
+    "review": "Review email",
+    "draft": "Prepare a reply",
+    "automatic": "Reply automatically",
+    "ownerApproval": "Automatic replies need a separate approval from the mailbox owner for this exact watch.",
+    "correspondent": "Only reply to",
+    "anySender": "Any sender · review only",
+    "chooseCorrespondent": "Choose the registered account whose emails may receive replies.",
+    "correspondentHelp": "Replies go back to this registered correspondent. The watched mailbox sends them.",
+    "sourceUnavailable": "Mailbox no longer available",
+    "sourceError": "The current email source could not be checked.",
+    "retry": "Try again",
+    "routingConflict": "Inbox has a conflicting incoming action. Review Incoming mail actions before saving.",
+    "primaryConflict": "{{name}} already handles Clients replies. Review its role before changing this behavior.",
+    "foldersPreserved": "Explicit folder actions are preserved ({{count}}).",
+    "incomingActions": "Incoming mail actions",
+    "clientsRoles": "Clients roles",
+    "clientsInstructions": "Clients replies use the agent’s saved instructions.",
+    "instructionsLink": "Open Instructions",
+    "legacy": "Existing notification. Its saved mailbox filter and instructions are preserved; no automatic-reply approval is added.",
+    "sourceLocked": "This trigger keeps its saved mailbox and correspondent. Review its owner approval separately.",
+    "sourceActive": "Receives Inbox email",
+    "sourceInactive": "Not receiving Inbox email",
+    "sourceDraft": "Clients prepares customer replies for review.",
+    "sourceAutomatic": "Clients replies to customer email automatically.",
+    "readOnly": "This Clients account is read-only. It cannot send replies.",
+    "sourceBlocked": "A generic incoming reader owns Inbox arrivals. Review Incoming mail actions in this account.",
+    "managedInClients": "Manage this source in Clients",
+    "incomingRoot": "Default incoming action",
+    "incomingInbox": "Inbox incoming action",
+    "noAction": "No action",
+    "useDefault": "Use default",
+    "thisAgent": "This agent",
+    "anotherAgent": "Another agent",
+    "destinationConflict": "This watch already posts in another private conversation. Open its trigger to change it.",
+    "automaticUnavailable": "Automatic replies are not available for this provider.",
+    "loading": "Loading triggers…",
+    "loadError": "Triggers could not be loaded.",
+    "incomingInboxOverride": "Inbox folder action",
+    "destinationUnavailable": "Choose a readable channel in this team where the agent is already present.",
+    "destinationJoinRequired": "The person who set up this email trigger needs to join this channel. Open the channel, then try again.",
+    "openChannelToJoin": "Open channel to join"
+  },
+  "personal": {
+    "title": "ChatGPT for this automation",
+    "description": "Your computer sends this automation’s AI requests to OpenAI using your personal ChatGPT allowance. Nessie adds no inference fee.",
+    "allow": "Allow this automation",
+    "revoke": "Turn off for this automation",
+    "checkAgain": "Check again",
+    "computers": "Open computers",
+    "error": "Couldn’t change this permission. Check the current account and try again.",
+    "status": {
+      "authorized": "This automation can use your ChatGPT plan while your computer is connected.",
+      "needs_authorization": "This automation needs your permission to use your ChatGPT plan.",
+      "local_consent_required": "Open Nessie on the computer with this account and allow background work. Then check again here.",
+      "source_unavailable": "Your ChatGPT computer, account or permissions need attention.",
+      "not_connected": "This agent no longer has your ChatGPT connection selected.",
+      "not_private": "Only your private automations can use this account."
     }
   }
 }

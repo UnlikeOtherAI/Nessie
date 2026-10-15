@@ -267,6 +267,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { activated: true })
     }
     // The Clients menu counts and the Dashboard's four reads.
+    if (pathname === '/api/comms/conversations/account-attention') return json(route, [{ endpointId: ids.endpoint, count: 2 }])
     if (pathname === '/api/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }
@@ -321,7 +322,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
           pictureUrl: null, customerSeed: 'jamie.chen',
           latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
           unreadCount: 0, lifecycle: null,
-        }, ...(withMeta ? meta.conversations() : [])].filter((row) => !stage || row.lifecycle?.key === stage),
+        }, ...(withMeta ? meta.conversations() : [])].filter((row) => (!stage || row.lifecycle?.key === stage)
+          && (url.searchParams.get('onlyUnreplied') !== 'true' || row.oldestNeedsReplyAt !== null)),
         url.searchParams.get('sort') ?? 'waiting'),
       })
     }
@@ -443,6 +445,13 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
           firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
       } })
     }
+    // A team with no lists, on a server that offers a file and nothing else to
+    // import from: what every suite sees unless it mocks these itself.
+    if (pathname === '/api/comms/contact-lists' && method === 'GET') return json(route, { lists: [] })
+    if (pathname === '/api/comms/import-sources' && method === 'GET') return json(route, {
+      mailchimp: { available: false }, linkedin: { available: false },
+      hubspot: { state: 'not_connected', account: null }, text: { available: false },
+    })
     if (pathname === '/api/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
     }
@@ -466,5 +475,6 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
     setEmailAgentManagement: (enabled) => { endpoint.canManageAgents = enabled },
+    setConversationAutomation: (automation) => { conversation = { ...conversation, automation } },
   }
 }

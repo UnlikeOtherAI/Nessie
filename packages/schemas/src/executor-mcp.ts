@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PersonalInferenceAuthoritySchema } from './personal-inference-authority.js'
 import { CapabilityPurposeDescriptorSchema } from './capability-purpose.js'
 
 import {
@@ -106,10 +107,17 @@ export const ExecutorMcpCallPayloadSchema = z
   .object({
     args: ExecutorMcpCallArgumentsSchema,
     owner: ExecutorMcpCallOwnerSchema.optional(),
+    /** Server-derived run authority carried beside model arguments, never inside them. */
+    personalAuthority: PersonalInferenceAuthoritySchema.optional(),
     runId: RunIdSchema,
   })
   .strict()
 export type ExecutorMcpCallPayload = z.infer<typeof ExecutorMcpCallPayloadSchema>
+
+/** Discovery executes custom stdio programs, so it needs the same signed owner/run envelope. */
+export const ExecutorMcpToolsPayloadSchema = ExecutorMcpCallPayloadSchema.extend({
+  args: ExecutorMcpToolsArgumentsSchema,
+})
 
 /* -------------------------------------------------------------------------- */
 /* Tool catalog                                                                */

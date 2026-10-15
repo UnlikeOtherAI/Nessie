@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CatalogContentOriginSchema, CatalogContentReviewSchema, CatalogSourceSchema } from './catalog-content-review.js'
 
 export const PlatformSkillIdParamsSchema = z.object({ skillId: z.string().uuid() })
 export const PlatformSkillPageParamsSchema = PlatformSkillIdParamsSchema.extend({ pageId: z.string().uuid() })
@@ -7,12 +8,15 @@ export const PlatformSkillListQuerySchema = z.object({
 })
 export const PlatformSkillManagementListQuerySchema = PlatformSkillListQuerySchema.extend({
   category: z.string().min(1).max(120).optional(),
+  categoryId: z.string().uuid().optional(), query: z.string().trim().max(200).optional(),
+  status: z.enum(['draft', 'published']).optional(),
 })
 export const PlatformSkillCategoryListQuerySchema = PlatformSkillListQuerySchema.extend({
   cursor: z.string().min(1).max(120).optional(),
 })
 export const PlatformSkillCatalogueQuerySchema = PlatformSkillListQuerySchema.extend({
   limit: z.coerce.number().int().min(1).max(20).default(10),
+  query: z.string().trim().max(200).optional(), categoryId: z.string().uuid().optional(),
 })
 export const PlatformSkillVersionListQuerySchema = PlatformSkillListQuerySchema.extend({
   cursor: z.string().regex(/^[1-9][0-9]{0,9}$/).optional(),
@@ -20,10 +24,12 @@ export const PlatformSkillVersionListQuerySchema = PlatformSkillListQuerySchema.
 export const CreatePlatformSkillSchema = z.object({
   slug: z.string().regex(/^[a-z][a-z0-9-]{0,79}$/),
   name: z.string().trim().min(1).max(120), description: z.string().trim().min(1).max(600),
-  category: z.string().trim().min(1).max(120).default('Product guidance'),
-})
+  category: z.string().trim().min(1).max(120).optional(), categoryId: z.string().uuid().optional(),
+  origin: CatalogContentOriginSchema.optional(), source: CatalogSourceSchema.nullable().optional(),
+}).strict()
 export const UpdatePlatformSkillSchema = CreatePlatformSkillSchema.omit({ slug: true }).partial().extend({
   revision: z.number().int().min(0),
+  endorsed: z.boolean().optional(),
 })
 export const CreatePlatformSkillPageSchema = z.object({
   parentPageId: z.string().uuid().nullable().optional(),
@@ -51,6 +57,10 @@ export const PlatformSkillVersionSchema = z.object({
 })
 export const PlatformSkillSchema = CreatePlatformSkillSchema.extend({
   id: z.string().uuid(), revision: z.number().int(), publishedReleaseId: z.string().uuid().nullable(),
+  category: z.string(), categoryId: z.string().uuid(), origin: CatalogContentOriginSchema,
+  source: CatalogSourceSchema.nullable(), defaultLoadMode: z.enum(['available', 'always']).nullable(),
+  endorsed: z.boolean().default(false),
+  currentDigest: z.string().nullable(), latestReview: CatalogContentReviewSchema.nullable(),
   createdAt: z.string(), updatedAt: z.string(),
 })
 export const PlatformSkillPageSchema = z.object({

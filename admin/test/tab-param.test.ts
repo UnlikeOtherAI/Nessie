@@ -306,6 +306,11 @@ const derivesFromSearchParams = (content: string, identifier: string): boolean =
 // closed. Everything that survives a reload stays on `useTabParam`.
 const COMPONENT_STATE_ALLOWLIST = [
   'admin/src/components/features/apps/AppConnectDialog.tsx',
+  // The way contacts come in (by hand, import, pasted text) and the import's
+  // source are answers of one dialog, thrown away with it; `/comms/customers`
+  // already owns `view`.
+  'admin/src/components/features/comms/add-contacts/AddContactsDialog.tsx',
+  'admin/src/components/features/comms/add-contacts/ImportSourcePanel.tsx',
   'admin/src/components/features/apps/AppSecretDialog.tsx',
   'admin/src/components/features/channels/ApprovalGate.tsx',
   'admin/src/layouts/admin-shell/CreateTeamDialog.tsx',

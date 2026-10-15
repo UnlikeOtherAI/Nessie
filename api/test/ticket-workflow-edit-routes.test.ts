@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import Fastify from 'fastify'
 
@@ -36,6 +36,7 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
 
   let actorId = s.authorId
   let roles = ['member']
+  let selectedTeamId = s.teamId
   const as = (userId: string, asRoles: string[] = ['member']) => {
     actorId = userId
     roles = asRoles
@@ -54,7 +55,7 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
     requireActorContext: () => AuthorizedActionContextSchema.parse({
       actionContext: { requestId: randomUUID() },
       actor: { actorId, actorType: 'user', roles },
-      tenant: { organizationId: s.organizationId, teamId: s.teamId },
+      tenant: { organizationId: s.organizationId, teamId: selectedTeamId },
     }),
     // What the server's own gate does: owners pass, everyone else is refused.
     requireOrgAdmin: (context: { actor: { roles?: string[] } }, reply: Parameters<typeof sendApiError>[0]) => {
@@ -83,6 +84,36 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
   const history = await read(`${trigger}/history?limit=5`)
   assert.equal(history.status, 200, JSON.stringify(history.body))
   assert.ok(Array.isArray((history.body as { data: unknown }).data))
+  // The same author may edit two teams' boards; only the selected team's reads exist.
+  const otherProject = await prisma.project.create({ data: { organizationId: s.organizationId, name: 'Other team' } })
+  const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+  await prisma.projectMember.create({ data: { projectId: otherProject.id, userId: s.authorId, role: 'member' } })
+  const otherBoard = await prisma.board.create({ data: {
+    projectId: otherProject.id, organizationId: s.organizationId, name: 'Other board', position: 0,
+  } })
+  const otherAgent = await prisma.agent.create({ data: {
+    name: 'Other CTO', organizationId: s.organizationId, teamId: otherTeam.id, projectId: otherProject.id,
+  } })
+  const original = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  const otherTrigger = await prisma.agentTrigger.create({ data: {
+    agentId: otherAgent.id, type: 'ticket_changed',
+    config: { ...(original.config as Prisma.JsonObject), boardId: otherBoard.id },
+  } })
+  await prisma.agentTriggerDelivery.createMany({ data: Array.from({ length: 2 }, () => ({
+    triggerId: s.triggerId, payload: {}, source: 'ticket',
+  })) })
+  const cursor = (await read(`${trigger}/history?limit=1`)).body as { meta: { nextCursor: string } }
+  assert.ok(cursor.meta.nextCursor)
+  const historySuffix = `/history?limit=1&cursor=${encodeURIComponent(cursor.meta.nextCursor)}`
+  const otherPath = `/api/triggers/${otherTrigger.id}`
+  assert.equal((await read(otherPath)).status, 404)
+  assert.equal((await read(`${otherPath}${historySuffix}`)).status, 404)
+  selectedTeamId = otherTeam.id
+  assert.equal((await read(trigger)).status, 404)
+  assert.equal((await read(`${trigger}${historySuffix}`)).status, 404)
+  assert.equal((await read(otherPath)).status, 200)
+  assert.equal((await read(`${otherPath}${historySuffix}`)).status, 200)
+  selectedTeamId = s.teamId
   // An author who can no longer edit the board has lost the page with it.
   await prisma.projectMember.deleteMany({ where: { projectId: s.projectId, userId: s.authorId } })
   assert.equal((await read(trigger)).status, 404, 'an author off the project is not told it exists')
@@ -98,7 +129,8 @@ runDatabaseTest('workflow edits need no machine setup, and trigger reads retain 
   assert.equal((await read(`${trigger}/history`)).status, 200)
 
   // Saving one written workflow never asks for ticket-specific machine access.
-  type Saved = { data: { id: string; machineAccess?: unknown; name?: string; config: { instructions: { general: string }; onAssignment: boolean } } }
+  type Saved = { data: { id: string; machineAccess?: unknown; name?: string;
+    config: { instructions: { general: string }; onAssignment: boolean } } }
   const save = async (payload: object) => {
     const response = await app.inject({ method: 'PUT', payload, url: trigger })
     assert.equal(response.statusCode, 200, response.body)

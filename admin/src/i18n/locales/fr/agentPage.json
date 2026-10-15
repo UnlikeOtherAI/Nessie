@@ -25,7 +25,8 @@
     "whatItMayUse": "Ce qu'il peut utiliser",
     "whereItWorks": "Où ça marche",
     "whoManages": "Qui le gère",
-    "workingUsing": "Fonctionnement : en utilisant {{tool}}."
+    "workingUsing": "Fonctionnement : en utilisant {{tool}}.",
+    "skillAccessHelp": "Les compétences guident le travail de cet agent. Accès détermine les outils et données disponibles."
   },
   "access": {
     "appGrant": "Les applications connectées qu’il peut utiliser sont choisies sur les agents ayant accès à chaque application.",
@@ -82,7 +83,8 @@
       "schedule": "Tout ce qui réveille cet agent : les plannings, les intervalles, les colonnes du tableau et les veilles documentaires.",
       "settings": "Son nom, son rôle, son modèle, ses efforts, ses limites d'exécution, sa voix, sa propriété et ses tâches.",
       "subAgents": "consulter la structure des spécialistes ; poursuivre dans le chat pour concevoir et enregistrer une équipe",
-      "todos": "Créez, consultez et gérez les tâches et modèles réutilisables de cet agent."
+      "todos": "Créez, consultez et gérez les tâches et modèles réutilisables de cet agent.",
+      "skills": "choisir les compétences que cet agent peut utiliser"
     },
     "continueFailedBody": "Le brouillon reste ici ; essayer à nouveau.",
     "continueFailedTitle": "Impossible de continuer le chat",
@@ -97,7 +99,9 @@
   "config": {
     "effort": "Effort",
     "effortHelp": "À quel point le modèle réfléchit. Cela ne limite pas ce qu'une tâche peut dépenser.",
+    "personalEffortRequired": "Ce modèle ChatGPT nécessite un raisonnement. Choisissez un niveau compatible ou un autre modèle.",
     "effortHints": {
+      "max": "effort de raisonnement maximal",
       "high": "raisonnement approfondi en plusieurs étapes",
       "low": "raisonnement rapide et superficiel",
       "medium": "équilibré — valeur par défaut",
@@ -105,6 +109,7 @@
       "ultra": "raisonnement le plus poussé proposé par le modèle"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Élevé",
       "low": "Faible",
       "medium": "Moyen",
@@ -201,6 +206,7 @@
     "schedule": "Calendrier",
     "settings": "Paramètres",
     "subAgents": "Sous-agents",
-    "todos": "Tâches"
+    "todos": "Tâches",
+    "skills": "Compétences"
   }
 }

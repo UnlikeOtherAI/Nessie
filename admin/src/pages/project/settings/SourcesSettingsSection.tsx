@@ -16,6 +16,8 @@ import { Pill } from '../../../components/primitives/Pill'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { ConnectSourceDialog } from './ConnectSourceDialog'
 import { SourceMappingPanel } from './SourceMappingPanel'
+import { LinearBoardSetupSection } from './LinearBoardSetupSection'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 
 /**
  * Each health state names the one thing that fixes it — the standard is
@@ -68,6 +70,7 @@ export const SourcesSettingsSection = ({
   startWithConnect,
 }: SourcesSettingsSectionProps) => {
   const { t } = useTranslation('projects')
+  const { me } = useAuthSession()
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedSourceId = searchParams.get('source') ?? ''
   const onSelectSource = (sourceId: string) =>
@@ -139,7 +142,8 @@ export const SourcesSettingsSection = ({
                       className="inline-flex min-h-11 items-center px-2 text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
                       onClick={() =>
                         action.mutate(
-                          { id: source.id, action: remedy.action as 'sync' | 'pause' | 'resume' | 'retry' },
+                          { id: source.id, action: remedy.action as 'sync' | 'pause' | 'resume' | 'retry',
+                            sourceProjectId: source.projectId },
                           {
                             onError: (cause) =>
                               onSaveError(formErrorMessage(cause, t('sourceSettings.changeError'))),
@@ -160,7 +164,7 @@ export const SourcesSettingsSection = ({
                         disabled={isSourceSyncing(source)}
                         onClick={() =>
                           action.mutate(
-                            { id: source.id, action: 'sync' },
+                          { id: source.id, action: 'sync', sourceProjectId: source.projectId },
                             {
                               onError: (cause) =>
                                 onSaveError(formErrorMessage(cause, t('sourceSettings.syncError'))),
@@ -200,12 +204,16 @@ export const SourcesSettingsSection = ({
         ) : null}
       </Section>
 
+      {selected?.provider === 'linear' ? selected.connectionOwnerUserId === me?.user.id ? (
+        <LinearBoardSetupSection projectId={selected.projectId} sourceId={selected.id} key={selected.id} />
+      ) : <p className="text-sm text-[color:var(--tx2)]">{t('linearBoards.ownerOnly')}</p> : null}
+
       {selected ? (
         <SourceMappingPanel
           canAdminister={canAdminister}
           onSaveError={onSaveError}
           onSaved={onSaved}
-          projectId={projectId}
+          projectId={selected.projectId}
           sourceId={selected.id}
         />
       ) : null}

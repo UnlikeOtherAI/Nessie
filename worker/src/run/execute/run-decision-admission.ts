@@ -8,6 +8,7 @@ import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { coverGeneratedUtilityInput } from './provenanced-provider-input.js'
 import { ContextDurabilityError } from './context-state-store.js'
 import { runInterruptionOf } from './run-control.js'
+import { invocationExecutionOf, startRootInvocationLease } from './root-invocation-lease.js'
 
 /** The finite classifier protocol spends the same root allowance as generative calls. */
 export const createAdmittedRunDecision = (
@@ -32,15 +33,17 @@ export const createAdmittedRunDecision = (
       + Object.keys(question.criteria).length * 64, 0)
   const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
   const invocationId = rootInferenceInvocationId(context.run.id, randomUUID())
+  const execution = invocationExecutionOf(context.run.id)
   const reservation = await reserveRootInference(prisma, {
-    rootRunId, invocationId, inputTokens, maxOutputTokens,
+    rootRunId, invocationId, inputTokens, maxOutputTokens, execution,
     child: Boolean(context.run.delegationInvocationId), activeMs: input.timeoutMs ?? 10_000,
   }).catch(rethrowRootBudgetAdmission)
   if (reservation.maxOutputTokens === undefined || reservation.maxOutputTokens < maxOutputTokens) {
-    await settleRootInference(prisma, { rootRunId, invocationId, status: 'unused' })
+    await settleRootInference(prisma, { rootRunId, invocationId, execution, status: 'unused' })
     throw new Error('The root allowance cannot admit the complete finite decision response.')
   }
   if (reservation.maxActiveMs === undefined) throw new Error('The finite decision protocol requires a timeout')
+  const stopLease = startRootInvocationLease(prisma, invocationId, execution)
   const startedAt = Date.now()
   let confirmed = false
   let preDispatchFailure = false
@@ -62,12 +65,12 @@ export const createAdmittedRunDecision = (
       timeoutMs: Math.min(input.timeoutMs ?? 10_000, reservation.maxActiveMs),
       usage: { ...attribution, systemComponent: 'run-decisions' },
       onUsage: async (usage) => {
-        await settleRootInference(prisma, { rootRunId, invocationId, status: 'confirmed',
+        await settleRootInference(prisma, { rootRunId, invocationId, execution, status: 'confirmed',
           inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, activeMs: Date.now() - startedAt })
         confirmed = true
       },
     })
-    if (!confirmed) await settleRootInference(prisma, { rootRunId, invocationId, status: 'unknown' })
+    if (!confirmed) await settleRootInference(prisma, { rootRunId, invocationId, execution, status: 'unknown' })
     return result
   } catch (error) {
     // A person's Stop or Pause closes the liability at what was admitted, as
@@ -75,10 +78,10 @@ export const createAdmittedRunDecision = (
     if (!confirmed) {
       const interrupted = !preDispatchFailure && runInterruptionOf(control) !== null
       await settleRootInference(prisma, interrupted
-        ? { rootRunId, invocationId, status: 'confirmed', inputTokens, outputTokens: maxOutputTokens,
+        ? { rootRunId, invocationId, execution, status: 'confirmed', inputTokens, outputTokens: maxOutputTokens,
           activeMs: Math.min(Date.now() - startedAt, reservation.maxActiveMs) }
-        : { rootRunId, invocationId, status: preDispatchFailure ? 'unused' : 'unknown' })
+        : { rootRunId, invocationId, execution, status: preDispatchFailure ? 'unused' : 'unknown' })
     }
     throw error
-  }
+  } finally { stopLease() }
 }

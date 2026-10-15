@@ -5,6 +5,7 @@ import type {
   ObservedLocalModel,
 } from '@nessie/schemas'
 
+import { chatgptNonacceptanceEvidence } from './chatgpt-errors.js'
 import { isStructurallyLocalOllamaModel, type ObservedOllamaModel } from './ollama-observed.js'
 
 /**
@@ -24,6 +25,11 @@ export const knownCapabilities = (model: ObservedOllamaModel): ObservedLocalMode
 }
 
 export const publishedModel = (model: ObservedOllamaModel, reportedAt: string): ObservedLocalModel => ({
+  ...(model.inferenceSource ? { inferenceSource: model.inferenceSource } : {}),
+  ...(model.displayName ? { displayName: model.displayName } : {}),
+  ...(model.providerModelId ? { providerModelId: model.providerModelId } : {}),
+  ...(model.personalBackgroundConsentRevision !== undefined
+    ? { personalBackgroundConsentRevision: model.personalBackgroundConsentRevision } : {}),
   capabilities: knownCapabilities(model),
   ...(model.identitySource ? { identitySource: model.identitySource } : {}),
   manifestDigest: model.manifestDigest,
@@ -45,7 +51,10 @@ export const matchesSelectedModel = (
   model: ObservedOllamaModel,
   attempt: LocalInferenceAttemptRequest,
 ): model is EligibleModel => (
-  isStructurallyLocalOllamaModel(model)
+  // The local host is not enabled for ChatGPT until its source-aware backend lands.
+  attempt.inferenceSource?.kind !== 'chatgpt'
+  && model.inferenceSource?.kind !== 'chatgpt'
+  && isStructurallyLocalOllamaModel(model)
   && model.name === attempt.modelName
   && model.manifestDigest === attempt.modelDigest
 )
@@ -61,7 +70,7 @@ export const capabilityFor = (
   ...((model.maxOutputTokens ?? attempt.maxOutputTokens) === undefined ? {}
     : { maxOutputTokens: model.maxOutputTokens ?? attempt.maxOutputTokens }),
   model: attempt.modelName,
-  provider: 'local_device',
+  provider: attempt.inferenceSource?.kind === 'chatgpt' ? 'executor/chatgpt' : 'local_device',
   source: model.identitySource === 'owner_configuration' ? 'manual' as const : 'live' as const,
   structuredOutputMode: knownCapabilities(model).includes('json_schema') ? 'native-json' as const : 'text-only' as const,
   supportsChat: true,
@@ -87,7 +96,11 @@ export const errorResult = (
   attempt: LocalInferenceAttemptRequest,
   model: EligibleModel,
   now: Date,
+  error?: unknown,
 ): LocalInferenceResult => ({
+  ...(attempt.inferenceSource?.kind === 'chatgpt' && chatgptNonacceptanceEvidence(error)
+    ? { personalNonacceptance: chatgptNonacceptanceEvidence(error) } : {}),
+  ...(attempt.inferenceSource ? { inferenceSource: attempt.inferenceSource } : {}),
   capability: capabilityFor(attempt, model, now),
   content: null,
   finishReason: 'error',

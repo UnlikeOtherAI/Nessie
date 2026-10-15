@@ -1,6 +1,7 @@
 import type { ApiClient } from '@nessie/client-core'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { z } from 'zod'
+import { personalHost, personalModel } from './personal-model'
 
 import {
   AGENT_ID,
@@ -39,6 +40,12 @@ type Recorded = { body: unknown; method: string; path: string }
 const state = {
   agent: { ...agent(params.get('current') ?? 'level'), ...(builtin ? {
     model: undefined, provider: undefined, systemManaged: true,
+  } : {}), ...(params.get('current') === 'personal' ? {
+    model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
+    localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
+    channelIds: ['71000000-0000-4000-8000-000000000006'],
+    homeChannelId: '71000000-0000-4000-8000-000000000006',
+    ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
   } : {}) },
   funding: { current: builtin && params.get('grant') === 'stale' ? staleGrant : null,
     sharedDefault: builtin ? sharedDefault : null,
@@ -75,7 +82,13 @@ const me = () => ({
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   switch (url.pathname) {
-    case '/api/agents/models': return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case '/api/agents/models':
+      if (url.searchParams.get('scope') === 'private_create') return params.get('personal') ? [personalModel] : []
+      if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
+      if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
+      return [...modelOptions(levels), ...(state.funding.current ? [state.funding.current] : [])]
+    case '/api/local-inference/hosts': return { hosts: params.get('personal') ? [personalHost] : [], meta: { total: 1 } }
+    case '/api/inference/routing-profiles/offered': return []
     case `/api/agents/${AGENT_ID}/model-funding`: return state.funding
     case '/api/inference/model-tiers': return effectiveTiers(levels)
     case '/api/inference/model-tiers/installation': return state.installation
@@ -93,6 +106,13 @@ const get = async (path: string): Promise<unknown> => {
       stripImageMetadata: false,
     }
     case `/api/agents/${AGENT_ID}`: return state.agent
+    case `/api/agents/${AGENT_ID}/status`: return null
+    case `/api/agents/${AGENT_ID}/mailbox`: return null
+    case `/api/agents/${AGENT_ID}/triggers`: return []
+    case `/api/agents/${AGENT_ID}/availability`: return null
+    case `/api/agents/${AGENT_ID}/store`: return null
+    case '/api/channels': return []
+    case '/api/projects': return []
     // The credit refusal's way to billing: this person manages it.
     case '/api/billing/capability': return {
       canManageBilling: true,

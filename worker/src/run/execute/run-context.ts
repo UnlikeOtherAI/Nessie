@@ -92,7 +92,8 @@ export const loadRunContext = async (
   // The team the run acts in (`resolveRunTeamId`): its room's project's team —
   // a home or direct message is in its team's channel root.
   const channelProject = run.thread.channel.project
-  const owningTeamId = channelProject.teamId ?? channelProject.teams[0]?.id ?? null
+  const owningTeamId = run.thread.channel.systemChannelType === 'client_channel'
+    ? run.thread.channel.teamId : channelProject?.teamId ?? channelProject?.teams[0]?.id ?? null
   const runTeamId = owningTeamId ?? selectedTeamIdOf(payload.actorContext?.tenant)
   const { consumedSources, coreDocuments } = await admitRunAgentCore({
     organizationId,
@@ -154,6 +155,7 @@ export const loadRunContext = async (
     },
     consumedSources,
     run: {
+      personalInferenceSnapshot: run.personalInferenceSnapshot, triggerMessageId: run.triggerMessageId,
       id: run.id,
       goalBudgetRootRunId: run.goalBudgetRootRunId,
       goalOwnerKind: run.goalOwnerKind,

@@ -14,6 +14,7 @@ import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 
 const app: AppSummaryRecord = {
+  nessieApproved: false, madeByNessie: false, nessieApproval: null,
   aliases: [], appSource: 'nessie', authMethod: 'api_key', categories: [], connectionCount: 0,
   displayName: 'KiloTalk fixture', distribution: 'remote', featured: false, featuredOrder: null,
   iconUrl: null, id: '11111111-1111-1111-1111-111111111111', locked: false,
@@ -25,7 +26,8 @@ const app: AppSummaryRecord = {
 const pendingConnectionId = '44444444-4444-4444-8444-444444444444'
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const mixedAccessApp: AppDetailRecord = {
-  agentsWithAccess: [], aliases: [], appSource: 'nessie', canEditTransport: false,
+  nessieApproved: false, madeByNessie: false, nessieApproval: null,
+  agentsWithAccess: [], aliases: [], appSource: 'nessie', availableForNewConnections: true, canEditTransport: false,
   // `authMethod` is the app's, not a connection's — it was on the rows below
   // until this file was typechecked. `setupSurface` is required and nullable.
   authMethod: 'api_key', canLock: false, capabilities: { tools: [] }, locks: [], lockScopes: [],

@@ -72,6 +72,7 @@ const resolvePresentationMailbox = async (
     agentId: string
     effectiveUserId: string
     organizationId: string
+    teamId: string
   },
 ): Promise<ReachableMailbox> => {
   const candidates = await listReachableMailboxes(prisma, input)
@@ -114,6 +115,7 @@ const resolveMailboxPresentationAccess = async (
     agentId: string
     effectiveUserId: string | null
     organizationId: string
+    teamId: string
   },
 ): Promise<ConnectedMailPresentationAccess> => {
   if (!input.effectiveUserId) {
@@ -131,6 +133,7 @@ const resolveMailboxPresentationAccess = async (
     accountId: input.accountId,
     effectiveUserId: input.effectiveUserId,
     organizationId: input.organizationId,
+    teamId: input.teamId,
   })
   return {
     accountId: mailbox.connection.id,

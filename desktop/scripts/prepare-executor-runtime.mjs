@@ -9,13 +9,14 @@ import { fileURLToPath } from 'node:url'
 
 import { prepareExecutorRuntime, resolveWindowsPackagedNodeLicense } from '../../executor/scripts/prepare-runtime.mjs'
 import { signWindowsArtifacts } from '../../executor/scripts/windows-sign.mjs'
+import { prepareMacExecutorRuntime } from '../../executor/packaging/macos/prepare-runtime.mjs'
 
 const desktopDirectory = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryDirectory = resolve(desktopDirectory, '..')
 // On Windows owner-only executor state is a DACL that only the native helper
 // can write and verify, so the helper ships beside `nessie-executor-runtime.exe` and is pinned by
-// the runtime manifest. POSIX hosts prove privacy with ownership and mode bits
-// and package no helper, exactly as before.
+// the runtime manifest. macOS includes its native signed creator as well;
+// Linux Desktop remains an ordinary local-only executor consumer.
 const windowsNativeHelperPath = async () => {
   const manifestPath = resolve(repositoryDirectory, 'executor/native/Cargo.toml')
   const build = spawnSync(
@@ -45,8 +46,10 @@ const windowsRuntimeOptions = process.platform === 'win32'
   }
   : {}
 
-await prepareExecutorRuntime({
+const outputDirectory = resolve(desktopDirectory, 'src-tauri/resources/executor-runtime')
+if (process.platform === 'darwin') await prepareMacExecutorRuntime(repositoryDirectory, outputDirectory)
+else await prepareExecutorRuntime({
   entryPoint: resolve(repositoryDirectory, 'executor/src/index.ts'),
-  outputDirectory: resolve(desktopDirectory, 'src-tauri/resources/executor-runtime'),
+  outputDirectory,
   ...windowsRuntimeOptions,
 })

@@ -9,6 +9,9 @@ import {
   type MailboxConnectionRow,
 } from '@nessie/team-admin'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { reconcileMailboxFolderArrivals } from './mail-folder-arrivals.js'
+import type { MailFolderArrivalDependencies } from './mail-folder-arrivals.js'
+import type { MailboxArrival } from './mailbox-arrivals.js'
 
 const LEASE_MS = 90_000
 const TICK_MS = 30_000
@@ -24,9 +27,8 @@ type Deps = {
   abortSignal: AbortSignal
   watch?: typeof watchMailboxChanges
   readStatus?: typeof readMailboxStatus
-  onArrival?: (tx: Prisma.TransactionClient, input: { organizationId: string; accountId: string;
-    source: 'mailbox'; userId: string; teamId: string | null; receiptId: string;
-    uidFrom: number; uidUntil: number; uidValidity: number }) => Promise<void>
+  listFolders?: MailFolderArrivalDependencies['listFolders']
+  onArrival?: (tx: Prisma.TransactionClient, input: MailboxArrival) => Promise<void>
   resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
 }
 
@@ -146,6 +148,10 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           signal: controller.signal,
           beforeRead: () => readAuthority(row, claimId),
           onStatus: async (status) => {
+            if (firstStatus) await reconcileMailboxFolderArrivals({
+              ...deps, authorize: (current) => authorize(deps, current),
+            }, { connection: row, claimId, endpoints, signal: controller.signal,
+              beforeRead: () => readAuthority(row, claimId) })
             await recordMailboxStatus(deps, row, claimId, status, firstStatus)
             firstStatus = false
           },
@@ -206,6 +212,10 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           const endpoints = await mailboxEndpointsFor(deps.prisma, current, deps.encryptionKeyRing)
           const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions(), {
             signal: listener.controller.signal, beforeRead: () => readAuthority(current, listener.claimId),
+          })
+          await reconcileMailboxFolderArrivals({ ...deps, authorize: (row) => authorize(deps, row) }, {
+            connection: current, claimId: listener.claimId, endpoints, signal: listener.controller.signal,
+            beforeRead: () => readAuthority(current, listener.claimId),
           })
           await recordMailboxStatus(deps, current, listener.claimId, status, true)
           const checked = await deps.prisma.mailboxConnection.findUnique({ where: { id } })

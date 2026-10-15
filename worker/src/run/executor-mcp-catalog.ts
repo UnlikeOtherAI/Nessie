@@ -21,7 +21,7 @@ export type ExecutorMcpCatalogAnswer =
 
 export type ExecutorMcpCatalogs = {
   inputSchemaOf: ExecutorMcpInputSchemaLookup
-  load: (server: string, providerToolCallId: string) => Promise<ExecutorMcpCatalogAnswer>
+  load: (server: string, providerToolCallId: string, signal?: AbortSignal) => Promise<ExecutorMcpCatalogAnswer>
 }
 
 const catalogPage = (output: string) => {
@@ -52,14 +52,16 @@ const failed = (inputSummary: string, output: string, toolCallRecordId?: string)
  */
 export const createExecutorMcpCatalogs = (input: {
   endPage: (toolCallRecordId: string, result: AgenticToolResult, durationMs: number) => Promise<void>
-  listPage: (args: { cursor?: string; server: string }, providerToolCallId: string) => Promise<AgenticToolResult>
+  listPage: (args: { cursor?: string; server: string }, providerToolCallId: string,
+    signal?: AbortSignal) => Promise<AgenticToolResult>
   mcpServers: () => readonly string[]
 }): ExecutorMcpCatalogs => {
   const catalogs = new Map<string, readonly ExecutorMcpTool[]>()
   const purposes = new Map<string, { purposeDescriptor?: CapabilityPurposeDescriptor; catalogueRevision: string }>()
   return {
     inputSchemaOf: (server, tool) => catalogs.get(server)?.find((entry) => entry.name === tool)?.inputSchema,
-    load: async (server, providerToolCallId) => {
+    load: async (server, providerToolCallId, signal) => {
+      signal?.throwIfAborted()
       const inputSummary = `server=${server}`
       const cached = catalogs.get(server)
       if (cached) return { server, tools: cached, ...purposes.get(server) }
@@ -83,7 +85,9 @@ export const createExecutorMcpCatalogs = (input: {
           result = await input.listPage(
             { server, ...(cursor === undefined ? {} : { cursor }) },
             page === 1 ? providerToolCallId : `${providerToolCallId}:page-${page}`,
+            signal,
           )
+          signal?.throwIfAborted()
         } catch (error) {
           // The error's own record is the caller's to end; ending it here too
           // covers a walk nobody is awaiting any more.

@@ -27,7 +27,7 @@
   } catch (e) {}
   var systemTheme =
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'nebula'
+      ? 'midnight'
       : 'daylight'
   var themes = [
     'nessie',

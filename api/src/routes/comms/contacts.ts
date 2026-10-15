@@ -42,6 +42,7 @@ import { linkContactRecord, unlinkContactRecord } from '../../services/comms/con
 import { splitContactIdentity } from '../../services/comms/contacts/unmerge.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
+import { registerCommsContactListRoutes } from './contact-lists.js'
 import { registerCommsContactMergeRoutes } from './contact-merges.js'
 import { registerCommsContactSuggestionRoutes } from './contact-suggestions.js'
 import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read.js'
@@ -118,6 +119,10 @@ export const registerCommsContactRoutes = (
     }
     if (query.stage && !query.teamId) {
       return sendApiError(reply, 400, 'VALIDATION_ERROR', 'A lifecycle stage needs a team')
+    }
+    // A list is one way of narrowing; a stage, an account or a search is another.
+    if (query.listId && (query.stage || query.endpointId || query.q?.trim())) {
+      return sendApiError(reply, 400, 'VALIDATION_ERROR', 'A contact list is read without another filter')
     }
     const scope = await scopeFor(actor, reply, query.teamId)
     if (!scope) return reply
@@ -289,4 +294,5 @@ export const registerCommsContactRoutes = (
 
   registerCommsContactSuggestionRoutes(app, deps, helpers)
   registerCommsContactMergeRoutes(app, deps, helpers)
+  registerCommsContactListRoutes(app, deps, helpers)
 }

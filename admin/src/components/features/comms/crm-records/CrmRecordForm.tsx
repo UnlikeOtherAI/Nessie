@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   clientFieldValueEditable,
@@ -24,6 +24,8 @@ import { fieldRequired, recordFormLayout, WIDE_TYPES } from './record-form-layou
 export const CrmRecordForm = ({
   schema,
   record,
+  beforeActions,
+  formId,
   onCancel,
   onCreated,
   onPendingChange,
@@ -34,6 +36,10 @@ export const CrmRecordForm = ({
 }: {
   schema: CrmObject
   record?: CrmRecord
+  /** What the host asks after the record's own fields and before the buttons: which list a new contact joins. */
+  beforeActions?: ReactNode
+  /** The host draws the buttons (in a dialog's footer) and submits by this id; the form then draws none. */
+  formId?: string
   initialValues?: Record<string, unknown>
   draftContext?: string
   onCancel?: () => void
@@ -146,7 +152,7 @@ export const CrmRecordForm = ({
     group.fields.some((field) => valueOf(field) != null || invalidKeys.includes(field.key)))
 
   return (
-    <form className="grid gap-5" onSubmit={submit}>
+    <form className="grid gap-5" id={formId} onSubmit={submit}>
       <CrmMutationFeedback action={action} showSaved={!onSaved} />
       {invalidKeys.length > 0 ? (
         <Notice role="alert" tone="danger">{t('profiles.invalidValues')}</Notice>
@@ -165,7 +171,8 @@ export const CrmRecordForm = ({
           ))}
         </details>
       ) : null}
-      <div className="flex justify-end gap-2">
+      {beforeActions}
+      {formId ? null : <div className="flex justify-end gap-2">
         {onCancel ? (
           <button className="admin-button admin-button-secondary" disabled={action.pending} onClick={onCancel} type="button">
             {t('create.cancel')}
@@ -188,7 +195,7 @@ export const CrmRecordForm = ({
                     : 'profiles.createRecord',
           )}
         </button>
-      </div>
+      </div>}
     </form>
   )
 }

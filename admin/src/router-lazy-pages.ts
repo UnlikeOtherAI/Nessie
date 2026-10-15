@@ -67,6 +67,21 @@ export const CommsCrmSettingsPage = lazy(() =>
 export const CommsSavedRepliesPage = lazy(() =>
   import('./pages/comms/CommsSavedRepliesPage').then((m) => ({ default: m.CommsSavedRepliesPage })),
 )
+export const CommsTranslationSettingsPage = lazy(() =>
+  import('./pages/comms/CommsTranslationSettingsPage').then((m) => ({ default: m.CommsTranslationSettingsPage })),
+)
+export const CommsNewsletterPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterPage').then((m) => ({ default: m.CommsNewsletterPage })),
+)
+export const CommsNewsletterCampaignPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterCampaignPage').then((m) => ({ default: m.CommsNewsletterCampaignPage })),
+)
+export const CommsNewsletterContentPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterContentPage').then((m) => ({ default: m.CommsNewsletterContentPage })),
+)
+export const NewsletterUnsubscribePage = lazy(() =>
+  import('./pages/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
@@ -297,4 +312,8 @@ export const AgentCommunicationHistoryPage = lazy(() =>
 export const ToolFeedbackPage = lazy(() => import('./pages/admin/ToolFeedbackPage').then((m) => ({ default: m.ToolFeedbackPage })))
 export const PlatformSkillsPage = lazy(() =>
   import('./pages/admin/PlatformSkillsPage').then((m) => ({ default: m.PlatformSkillsPage })),
+)
+
+export const CommsActivityPage = lazy(() =>
+  import('./pages/comms/CommsActivityPage').then((m) => ({ default: m.CommsActivityPage })),
 )

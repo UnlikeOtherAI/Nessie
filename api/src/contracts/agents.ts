@@ -15,6 +15,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { PrepareLocalInferenceBindingBodySchema } from './local-inference.js'
 import { ThreadRecordSchema } from './messaging.js'
 import { NonEmptyStringSchema } from './shared.js'
 import { ChannelRecordSchema } from './team.js'
@@ -38,6 +39,7 @@ export { AgentRecordSchema }
 // agent is a control-plane capability that does not exist yet; when it ships it
 // arrives with its own authorized write path, not as a silently dropped field.
 export const CreateAgentBodySchema = z.object({
+  executorModelSelection: PrepareLocalInferenceBindingBodySchema.optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   name: NonEmptyStringSchema,
   role: NonEmptyStringSchema.optional(),
@@ -63,7 +65,14 @@ export const CreateAgentBodySchema = z.object({
   // which is a choice a person can make and `undefined` cannot express.
   voiceName: VoiceNameSchema.nullish(),
   speakingStyle: AgentSpeakingStyleSchema.nullish(),
-}).strict()
+}).strict().superRefine((input, context) => {
+  if (!input.executorModelSelection) return
+  if (input.visibility !== 'private' || input.provider !== undefined || input.model !== undefined
+    || input.modelSubscriptionId != null) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['executorModelSelection'],
+      message: 'Executor creation requires a private agent and derives its provider and model from the computer.' })
+  }
+})
 
 export const UpdateAgentBodySchema = z.object({
   name: NonEmptyStringSchema.optional(),

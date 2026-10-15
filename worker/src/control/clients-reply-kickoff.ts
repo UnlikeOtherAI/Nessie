@@ -1,6 +1,8 @@
+import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
-import { findAgentChannelRole } from '@nessie/team-admin'
+import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
+import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { z } from 'zod'
 
 /*
@@ -34,36 +36,83 @@ export type ClientsKickoffFacts = {
   endpointLabel: string
   provider: string
   mode: CommsAgentMode | null
+  questionChannelConfigured?: boolean
+  questionAnswerAuthorized?: boolean
 }
 
 export const renderClientsReplyKickoff = (facts: ClientsKickoffFacts): string => [
   `A customer wrote to ${facts.endpointLabel} on ${PROVIDER_NAMES[facts.provider] ?? facts.provider}.`,
   `Conversation: ${facts.conversationId}`,
   'Read it with clients_read and answer with clients_reply. If every message',
-  'has already been answered, do nothing. If you cannot help, or the customer',
-  'asks for a person, call clients_handover with a short reason.',
-  ...(facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
+  'has already been answered, do nothing.',
+  ...(facts.questionChannelConfigured && !facts.questionAnswerAuthorized ? [
+    'If the answer is unknown, use clients_ask with the current receipt to ask the configured colleagues.',
+    'After posting the question, end quietly and wait; do not send an acknowledgement or hand over merely to wait.',
+  ] : []),
+  'If the customer asks for a person, or no authorized answer path is available, use clients_handover.',
+  ...(facts.questionAnswerAuthorized ? [
+    'A colleague intentionally shared an answer for this exact original customer request.',
+    'This fresh question-answer wake may use that released answer in clients_reply without another Send.',
+    'Read clients_read again. Use only the released answer and permitted customer context.',
+    'New private or project source material still requires disclosure review; every send rechecks its exact authority.',
+  ] : facts.provider === 'email'
+    ? ['A person approves your proposed reply and presses Send before it is sent.']
+    : facts.mode === 'draft' ? ['A person approves your reply before it is sent.'] : []),
 ].join('\n')
 
 /** The facts a kickoff is rendered from, as they are now. */
 export const loadClientsKickoffFacts = async (
-  client: Pick<Prisma.TransactionClient, 'commsConversation'> & Parameters<typeof findAgentChannelRole>[0],
-  input: { conversationId: string; agentId: string },
+  client: PrismaClient | Prisma.TransactionClient,
+  input: { conversationId: string; agentId: string; questionAnswerMessageId?: string },
 ): Promise<ClientsKickoffFacts | null> => {
   const conversation = await client.commsConversation.findUnique({
     where: { id: input.conversationId },
     select: { streams: { orderBy: { streamId: 'asc' }, take: 1, select: { stream: { select: {
-      endpoint: { select: { id: true, label: true, provider: true } },
+      endpoint: { select: { id: true, label: true, provider: true, organizationId: true } },
     } } } } },
   })
   const endpoint = conversation?.streams[0]?.stream.endpoint
   if (!endpoint) return null
   const role = await findAgentChannelRole(client, { endpointId: endpoint.id, agentId: input.agentId })
+  const target = await client.commsEndpointAgentAccess.findUnique({ where: {
+    endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId },
+  }, select: { questionChannelId: true } })
+  let questionAnswerAuthorized = false
+  if (input.questionAnswerMessageId) {
+    const [question, run] = await Promise.all([
+      client.commsQuestion.findFirst({ where: {
+        answerKickoffMessageId: input.questionAnswerMessageId, conversationId: input.conversationId,
+        agentId: input.agentId, answeredAt: { not: null },
+      } }),
+      client.run.findFirst({ where: { triggerMessageId: input.questionAnswerMessageId,
+        agentId: input.agentId, continuationOfRunId: null },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } }),
+    ])
+    if (question && run) {
+      try {
+        const authority = await prepareCommsQuestionReplyAuthority(client as PrismaClient, {
+          organizationId: endpoint.organizationId,
+          agentId: input.agentId, runId: question.answerRecoveryRunId ?? run.id, purpose: CLIENTS_REPLY_PURPOSE,
+          conversationId: question.conversationId,
+          receipt: { c: question.conversationId, s: question.streamId, m: question.inboundMessageId,
+            r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 },
+        })
+        questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
+      } catch (error) {
+        if (error instanceof PreparedUoaReadExpired || (error instanceof Error
+          && (error.message === 'UOA_AUTHORIZATION_UNAVAILABLE' || ('httpStatus' in error && error.httpStatus === 503)))) {
+          throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
+        }
+        throw error
+      }
+    }
+  }
   return {
     conversationId: input.conversationId,
     endpointLabel: endpoint.label,
     provider: endpoint.provider,
     mode: role?.mode ?? null,
+    questionChannelConfigured: Boolean(target?.questionChannelId), questionAnswerAuthorized,
   }
 }
 
@@ -82,7 +131,8 @@ export const rerenderClientsReplyKickoff = async (
     where: { id: conversationId, agentThreadId: input.threadId }, select: { id: true },
   })
   if (!owner) return null
-  const facts = await loadClientsKickoffFacts(prisma, { conversationId, agentId: input.agentId })
+  const facts = await loadClientsKickoffFacts(prisma, { conversationId, agentId: input.agentId,
+    questionAnswerMessageId: input.messageId })
   if (!facts) return null
   const content = renderClientsReplyKickoff(facts)
   await prisma.message.update({ where: { id: input.messageId }, data: { content } })

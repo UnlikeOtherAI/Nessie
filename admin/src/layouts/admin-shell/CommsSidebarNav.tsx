@@ -1,18 +1,22 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
+import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
+import { DeleteListDialog, ListNameDialog } from '../../components/features/comms/contacts/ContactListDialogs'
 import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
+import { useContactLists } from '../../facades/comms-contact-lists/hooks'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import {
-  useCommsCounts, useCommsOverviewLifecycle, useCommsStageCounts, useCommsTeamOpenCounts,
+  useCommsAccountAttention, useCommsCounts, useCommsOverviewLifecycle, useCommsStageCounts, useCommsTeamOpenCounts,
 } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
+import { useMailboxOrder } from './clients-menu/useMailboxOrder'
+import { commsContactsPath } from './comms-menu'
 
 /**
  * The Clients menu: what the section knows, handed to the one sidebar menu as
@@ -20,9 +24,14 @@ import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
  * is the one the native shells clear their tab bar and compose button below,
  * as they do the Channels list, so its last rows stay reachable.
  */
+/** The menu's dialog never holds an import: one that is staged moves to the Contacts page. */
+const noImportToForget = () => undefined
+
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
-  const [creating, setCreating] = useState(false)
+  const navigate = useNavigate()
+  // Which list dialog is open: a new list, or one of the team's being renamed or deleted.
+  const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' | 'rename' } | null>(null)
   const [connectingMailbox, setConnectingMailbox] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
@@ -36,12 +45,33 @@ export const CommsSidebarNav = () => {
   // Merge suggestions remain visible when Contacts is folded. The stages are the
   // list's own team's, or the one team with a CRM; the server decides which.
   const contactCounts = useContactCounts('')
+  const lists = useContactLists()
+  const dialogList = lists.data?.find((list) => list.id === listDialog?.id)
+  const onContacts = pathname === '/comms/customers'
+  const onList = (id: string) => onContacts && new URLSearchParams(search).get('list') === id
+  const [adding, setAdding] = useState(false)
+  // On the Contacts page the page's own dialog is asked for, once. Anywhere
+  // else the dialog opens over the screen the person is on, so adding one
+  // contact does not cost them their place.
+  const addContacts = () => {
+    if (!onContacts) { setAdding(true); return }
+    const params = new URLSearchParams(search)
+    params.set('add', '1')
+    void navigate(`/comms/customers?${params.toString()}`)
+  }
+  // An import is the Contacts page's to hold: its address keeps the import
+  // across a reload. The moment one is staged here, it carries on there.
+  const continueOnContacts = (importId: string) => {
+    setAdding(false)
+    void navigate(`/comms/customers?${new URLSearchParams({ importId, view: 'all' }).toString()}`)
+  }
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
   // The Inbox's stage queues are the selected team's CRM stages, read while
   // the Inbox is open and has an account to hold conversations; their counts
   // only once there are stages to count.
   const accounts = endpoints.filter((endpoint) => endpoint.canRead)
+  const attention = useCommsAccountAttention(accounts.length > 0)
   const stagesListed = inboxExpanded && accounts.length > 0
   const inboxLifecycle = useCommsOverviewLifecycle('', stagesListed)
   const inboxStageList = stagesListed && inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
@@ -50,6 +80,7 @@ export const CommsSidebarNav = () => {
     ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
   // The Mailboxes section is drawn for a reader with a mailbox of their own.
   const mailAccounts = useConnectedMailAccounts()
+  const mailboxOrder = useMailboxOrder()
 
   return (
     <>
@@ -57,10 +88,11 @@ export const CommsSidebarNav = () => {
         expansion={controller}
         model={buildClientsMenuModel({
           accounts,
+          accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
           contactCounts: contactCounts.data,
           counts: counts.data,
           inboxStages: inboxStageList
-            ? { stages: inboxStageList.map(({ key, label }) => ({ count: openInStage.get(key), key, label })) }
+            ? { stages: inboxStageList.map((stage) => ({ ...stage, count: openInStage.get(stage.key) })) }
             : null,
           lifecycle: lifecycle.data?.state === 'ready'
             ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
@@ -68,8 +100,14 @@ export const CommsSidebarNav = () => {
             const problem = mailboxProblem(account)
             return { ...account, problem: problem ? mailboxProblemStatus(problem, mail) : undefined }
           }),
+          mailboxOrder: mailboxOrder.order,
+          onReorderMailboxes: mailboxOrder.reorder,
           onConnectMailbox: () => setConnectingMailbox(true),
-          onCreateContact: () => setCreating(true),
+          lists: lists.data,
+          onCreateContact: addContacts,
+          onCreateList: () => setListDialog({ kind: 'new' }),
+          onDeleteList: (id) => setListDialog({ id, kind: 'delete' }),
+          onRenameList: (id) => setListDialog({ id, kind: 'rename' }),
           pathname,
           search,
           t: { comms },
@@ -77,7 +115,26 @@ export const CommsSidebarNav = () => {
           teams,
         })}
       />
-      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
+      <AddContactsDialog
+        importId={null}
+        onBatchId={continueOnContacts}
+        onClose={() => setAdding(false)}
+        onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'all' })) }}
+        onReset={noImportToForget}
+        open={adding && !onContacts}
+      />
+      {listDialog?.kind === 'new' ? (
+        <ListNameDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
+          onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'all' }))} />
+      ) : null}
+      {listDialog?.kind === 'rename' && dialogList ? (
+        <ListNameDialog list={dialogList} lists={lists.data ?? []} onClose={() => setListDialog(null)} />
+      ) : null}
+      {listDialog?.kind === 'delete' && dialogList ? (
+        <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
+          // The list on screen is gone: its page would say so, so go to everyone instead.
+          onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'all' })) }} />
+      ) : null}
       <ConnectMailboxDialog onClose={() => setConnectingMailbox(false)} open={connectingMailbox} />
     </>
   )

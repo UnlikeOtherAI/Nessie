@@ -286,7 +286,7 @@ export const voiceSessionBillingContext = async (
   const channel = await prisma.channel.findUnique({
     where: { id: session.channelId }, select: { teamId: true, projectId: true },
   })
-  if (!channel) throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
+  if (!channel || !channel.projectId) throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
   return AuthorizedActionContextSchema.parse({
     ...actorContext,
     tenant: { ...actorContext.tenant, teamId: channel.teamId, projectId: channel.projectId },

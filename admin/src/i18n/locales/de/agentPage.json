@@ -25,7 +25,8 @@
     "whatItMayUse": "Was es gebrauchen kann",
     "whereItWorks": "Wo es funktioniert",
     "whoManages": "Wer verwaltet es?",
-    "workingUsing": "Verwendet gerade {{tool}}."
+    "workingUsing": "Verwendet gerade {{tool}}.",
+    "skillAccessHelp": "Skills beschreiben die Arbeitsweise des Agenten. Zugriff bestimmt die verfügbaren Werkzeuge und Daten."
   },
   "access": {
     "appGrant": "Welche verbundenen Apps verwendet werden dürfen, wird auf den Agenten jeder App mit Zugriff ausgewählt.",
@@ -82,7 +83,8 @@
       "schedule": "Alles, was diesen Agenten weckt: Zeitpläne, Intervalle, Tafelspalten und Dokumentenüberwachungen.",
       "settings": "Sein Name, seine Rolle, sein Modell, sein Aufwand, seine Guthabenbudgets, seine Stimme, sein Eigentum und seine Aufgaben.",
       "subAgents": "die Spezialistenstruktur prüfen; zum Entwerfen und Speichern eines Teams im Chat fortfahren",
-      "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten."
+      "todos": "Erstellen, prüfen und verwalten Sie die Aufgaben und wiederverwendbaren Vorlagen dieses Agenten.",
+      "skills": "die Skills auswählen, die dieser Agent nutzen darf"
     },
     "continueFailedBody": "Der Entwurf bleibt hier; versuchen Sie es erneut.",
     "continueFailedTitle": "Der Chat konnte nicht fortgesetzt werden",
@@ -97,7 +99,9 @@
   "config": {
     "effort": "Bemühung",
     "effortHelp": "Wie intensiv das Modell denkt. Es schränkt nicht ein, was eine Aufgabe ausgeben darf.",
+    "personalEffortRequired": "Dieses ChatGPT-Modell benötigt Schlussfolgerungen. Wählen Sie eine unterstützte Stufe oder ein anderes Modell.",
     "effortHints": {
+      "max": "maximaler Denkaufwand",
       "high": "gründliches Denken in mehreren Schritten",
       "low": "schnelles, oberflächliches Denken",
       "medium": "ausgewogen — Standard",
@@ -105,6 +109,7 @@
       "ultra": "tiefstes verfügbares Denken"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Hoch",
       "low": "Niedrig",
       "medium": "Mittel",
@@ -201,6 +206,7 @@
     "schedule": "Zeitplan",
     "settings": "Einstellungen",
     "subAgents": "Unteragenten",
-    "todos": "Aufgaben"
+    "todos": "Aufgaben",
+    "skills": "Skills"
   }
 }

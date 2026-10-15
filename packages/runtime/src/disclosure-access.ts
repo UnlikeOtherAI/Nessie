@@ -1,3 +1,4 @@
+import { resolveGranterViewers } from './disclosure-granters.js'
 import {
   viewerSatisfiesBasis,
   type BasisScopeRow,
@@ -22,7 +23,7 @@ const liveGrantFilter = (now: Date) => ({
   OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
 })
 
-type MessageGrantRow = { grantedByUserId: string; messageId: string }
+type MessageGrantRow = { grantedByUserId: string; messageId: string | null }
 export type DisclosureSource = {
   sourceAuthorUserId: string | null
   sourceChannelId: string
@@ -123,32 +124,6 @@ const readableGrantAudienceChannelIds = async (
     select: { id: true },
   })
   return [...input.viewerChannelIds, ...destinations.map((destination) => destination.id)]
-}
-
-/**
- * A grant is only as good as its granter's current access, so each granter is
- * re-resolved here — once per distinct granter rather than once per grant row,
- * which is what makes a page of restricted messages cost a bounded number of
- * queries instead of one resolution per row.
- */
-const resolveGranterViewers = async (
-  prisma: DisclosureAccessPrisma,
-  organizationId: string,
-  /** The room the grant is read in; a granter's access is judged in its team. */
-  channelId: string,
-  granterIds: readonly string[],
-): Promise<Map<string, DisclosureViewer>> => {
-  const distinct = [...new Set(granterIds)]
-  if (distinct.length === 0) return new Map()
-  const teamId = await resolveChannelOwningTeamId(prisma, { channelId, organizationId })
-  const resolved = await Promise.all(
-    distinct.map(async (userId) =>
-      [userId, await resolveDisclosureViewer(prisma, organizationId, userId, {
-        allowStoredUoaIdentity: true,
-        teamId,
-      })] as const),
-  )
-  return new Map(resolved)
 }
 
 /** Rules that decide whether an old grant may lift this particular basis. */
@@ -312,6 +287,7 @@ export const resolveGrantedScopeKeysForMessages = async (
       ...messageGrants.map((grant) => grant.grantedByUserId),
       ...scopeGrants.map((grant) => grant.grantedByUserId),
     ],
+    restricted.flatMap((message) => message.basis),
   )
 
   for (const message of restricted) {
@@ -367,7 +343,7 @@ export const resolveRoomSharedMessages = async (
   const [policies, granterViewers] = await Promise.all([
     resolveGrantPolicies(prisma, input.organizationId, restricted),
     resolveGranterViewers(prisma, input.organizationId, input.channelId,
-      grants.map((grant) => grant.grantedByUserId)),
+      grants.map((grant) => grant.grantedByUserId), restricted.flatMap((message) => message.basis)),
   ])
   for (const message of restricted) {
     const policy = policies.get(message.messageId)
@@ -444,6 +420,7 @@ export const resolveGrantedDisclosureScopeKeys = async (
       ...messageGrants.map((grant) => grant.grantedByUserId),
       ...scopeGrants.map((grant) => grant.grantedByUserId),
     ],
+    input.basis,
   )
   return grantedKeysForBasis({
     basis: input.basis,
@@ -476,6 +453,7 @@ export const canUserReadDisclosureBasis = async (
 ): Promise<boolean> => {
   // The reader is judged in the team of the room the reply is in.
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    requiredScopes: input.basis,
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
     liveEntitlements: input.liveEntitlements,
     teamId: await resolveChannelOwningTeamId(prisma, {

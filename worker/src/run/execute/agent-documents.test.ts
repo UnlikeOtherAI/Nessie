@@ -69,3 +69,22 @@ test('a spreadsheet-only agent is told about its real tools without advertising 
   assert.deepEqual(advertised.sort(), [...toolIds].sort())
   assert.doesNotMatch(prompt, /kb_|sheet_describe|sheet_versions/)
 })
+
+test('page amendments and Markdown creation are advertised only when the assembled writer exists', () => {
+  const reads = ['kb_list', 'kb_search', 'kb_page_read']
+  const facts = { spaceId: 'home', title: 'Scribe — Documents' }
+  const pages = buildAgentDocumentsBlock({ ...facts,
+    toolIds: new Set([...reads, 'kb_draft_write', 'kb_publish_request']) })!
+  assert.match(pages, /kind=document/)
+  assert.match(pages, /same page/)
+  assert.match(pages, /pageId/)
+  assert.match(pages, /publishedVersionId as baseVersionId/)
+  assert.match(pages, /human publication review/)
+  assert.doesNotMatch(pages, /kb_document_compose|kb_document_edit/)
+  const files = buildAgentDocumentsBlock({ ...facts, toolIds: new Set([...reads, 'kb_document_compose']) })!
+  assert.match(files, /new Markdown file/)
+  assert.match(files, /do not silently substitute a new copy/)
+  assert.doesNotMatch(files, /kb_draft_write|kb_publish_request/)
+  const readOnly = buildAgentDocumentsBlock({ ...facts, toolIds: new Set(reads) })!
+  assert.doesNotMatch(readOnly, /kb_draft_write|kb_publish_request|kb_document_compose|kb_document_edit/)
+})

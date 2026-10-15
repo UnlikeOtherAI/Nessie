@@ -171,23 +171,28 @@ const FileCard = ({ file }: { file: StoredFile }) => {
  * a person who manages the channel.
  */
 export const CommsMessageAttachments = ({ message, provider }: {
-  message: CommsMessage
-  provider: CommsEndpointProvider
+  message: CommsMessage; provider: CommsEndpointProvider
+}) => <CommsAttachments attachments={message.attachments} messageId={message.id}
+  provider={provider} spaced={Boolean(message.body)} />
+
+/** The same file renderer also presents an authorized frozen email selection. */
+export const CommsAttachments = ({ attachments, messageId, provider, spaced = false }: {
+  attachments: CommsMessageAttachment[]; messageId?: string; provider: CommsEndpointProvider; spaced?: boolean
 }) => {
   const { t } = useTranslation('comms')
   const actions = useCommsAttachmentActions()
-  if (message.attachments.length === 0) return null
-  const files = message.attachments.filter(isStored)
+  if (attachments.length === 0) return null
+  const files = attachments.filter(isStored)
   const pictures = files.filter(isPicture)
   const videos = files.filter((file) => !isPicture(file) && file.contentType.startsWith('video/'))
   const audio = files.filter((file) => !isPicture(file) && file.contentType.startsWith('audio/'))
   const others = files.filter((file) => !pictures.includes(file) && !videos.includes(file) && !audio.includes(file))
-  const labels = message.attachments.filter((attachment) => !isStored(attachment))
+  const labels = attachments.filter((attachment) => !isStored(attachment))
   const fetching = labels.some((label) => label.fetch === 'pending')
   const failed = labels.some((label) => label.fetch === 'failed')
   const nothingToFetch = labels.length > 0 && !fetching && !failed
   return (
-    <div className={`flex w-full min-w-0 flex-col gap-2 ${message.body ? 'mt-2' : ''}`} data-testid="comms-attachments">
+    <div className={`flex w-full min-w-0 flex-col gap-2 ${spaced ? 'mt-2' : ''}`} data-testid="comms-attachments">
       {pictures.length === 1 ? <Picture file={pictures[0]!} single /> : null}
       {pictures.length > 1 ? (
         // Fixed-width tracks, not fractions: a picture's own size never widens the bubble.
@@ -208,11 +213,11 @@ export const CommsMessageAttachments = ({ message, provider }: {
           ))}
           {fetching ? <span className="text-xs text-[color:var(--tx3)]">{t('attachments.fetching')}</span> : null}
           {failed ? <span className="text-xs text-[color:var(--tx3)]">{t('attachments.failed')}</span> : null}
-          {failed && actions?.retry ? (
+          {failed && actions?.retry && messageId ? (
             <button
               className="comms-text-button"
-              disabled={actions.retrying === message.id}
-              onClick={() => actions.retry?.(message.id)}
+              disabled={actions.retrying === messageId}
+              onClick={() => actions.retry?.(messageId)}
               type="button"
             >
               {t('attachments.retry')}

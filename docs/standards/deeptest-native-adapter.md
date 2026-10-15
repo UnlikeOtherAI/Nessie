@@ -256,3 +256,10 @@ capabilities and failed execution are incomplete validation, never a clean
 security result. Runtime availability remains a prerequisite; the protocol
 does not supply an unisolated host fallback. Tool results return directly to
 DeepTest and never enter Nessie's hosted command-result store.
+
+## Local source and test grants
+
+DeepTest may read one locally approved workspace and, under a separate grant,
+validate in its disposable copy through packaged child-process adapters;
+source and results never use Nessie's hosted command path. DeepTest retains
+separate inference and per-run active-testing approvals.

@@ -37,7 +37,10 @@ session coordinator.
   into the restoration retry loop), and another tab's verification of a
   replacement bearer. A call refused after the renewal has landed retries
   once with the current bearer instead of failing; its query's own retry would
-  otherwise reuse the old client.
+  otherwise reuse the old client. Each response is correlated with the exact
+  bearer its request sent, including simultaneous requests on one client: a
+  delayed old refusal cannot retire the successor, and an old success cannot
+  clear the successor's admission probation.
 - **Ending is local, never a revocation.** A refusal that stands clears the
   tab's session (the account slot is kept) and sets `signedOutReason`; the
   sign-in screen states it in a notice (`.signin-notice`) above its Sign in
@@ -52,13 +55,20 @@ session coordinator.
   a renewal that fails transiently leave the session untouched; restoration
   keeps its bounded retry. An unrelated `403` (`ORIGIN_FORBIDDEN`, a route's
   own refusal) never reaches recovery.
+  UOA's `/org/me` `400` is an integration failure, including a failed fetch of
+  Nessie's signed configuration; `408` and `429` are timeout/rate-limit
+  failures. Admission answers these with `503`, even when UOA's production
+  response omits its diagnostic code. They never count as revoked membership.
+  The same configuration failure during token renewal retains the refresh
+  family; explicit `INVALID_REFRESH_TOKEN` and `401`/`403` remain definitive.
 
 ## Verification
 
 - `packages/client-core/test/request-admission.test.ts` — one renewal shared
   by concurrent refusals, the renewed bearer's refusal is final until it has
   been admitted, no renewal for membership refusals, outage and late-refusal
-  handling, and the `/me` mapping.
+  handling, delayed old refusals and successes on the same client during renewal,
+  and the `/me` mapping.
 - `pnpm --filter @nessie/admin test:e2e:admission-recovery` (headless, local
   only, never in CI) — a member signs in through the real sign-in screen of a
   real API; UnlikeOtherAI's refusals are the admission's exact envelope

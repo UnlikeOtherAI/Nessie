@@ -34,6 +34,8 @@ test('each route belongs to one main section of the Clients menu', () => {
   assert.equal(commsMenuSection('/comms/conversations/c1'), 'inbox')
   assert.equal(commsMenuSection('/comms/conversations/c1/client'), 'inbox')
   assert.equal(commsMenuSection('/mail/google/a1'), 'inbox')
+  assert.equal(commsMenuSection('/comms/newsletter'), 'newsletter', 'what the team sends is a section of its own')
+  assert.equal(commsMenuSection('/comms/newsletter/campaigns/c1/content'), 'newsletter')
   assert.equal(commsMenuSection('/comms/customers/hubspot/t/r'), 'contacts')
   assert.equal(commsMenuSection('/comms/crm-settings'), null)
   assert.equal(commsMenuSection('/comms'), null)
@@ -90,11 +92,11 @@ const renderMenu = (path: string, teams: number) => {
     id: '00000000-0000-4000-8000-0000000000a1', source: 'gmail', scope: 'personal', label: 'Me',
     address: 'me@example.test', status: 'active', canRead: true, canCompose: true,
   }])
-  client.setQueryData(customerCommsKeys.overviewLifecycle(''), {
+  client.setQueryData(customerCommsKeys.overviewLifecycle('', '::'), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })
-  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A), {
+  client.setQueryData(customerCommsKeys.overviewLifecycle(TEAM_A, '::'), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
   })
@@ -127,7 +129,7 @@ test('the phone menu page shows every section with its open counts', () => {
   assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Businesses"><button[^>]+aria-expanded="true"/)
-  assert.match(markup, /aria-label="Add contact"/)
+  assert.match(markup, /aria-label="Add to Contacts"/)
   assert.match(markup, /aria-label="Connect a mailbox"/)
   assert.match(markup, /href="\/mail\/gmail\/00000000-0000-4000-8000-0000000000a1"/)
   assert.doesNotMatch(markup, /href="[^"]*"[^>]*>Contacts</)

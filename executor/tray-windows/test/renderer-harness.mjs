@@ -4,102 +4,26 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
+import { installRendererHost } from './renderer-host.mjs'
+import { verifyChatgptLocales } from './chatgpt-renderer.mjs'
+import { verifyPersonalPlanPairing } from './personal-pairing-renderer.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..')
 const ui = join(root, 'packages/executor-console')
 const output = join(root, '.artifacts/executor-console')
-const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'teams.js', 'team-drafts.js', 'pairing.js', 'permissions.js']
+const files = ['index.html', 'style.css', 'native.js', 'autosave.js', 'main.js', 'chatgpt-words.js', 'chatgpt.js',
+  'teams.js', 'team-drafts.js', 'pairing-words.js', 'pairing.js', 'permissions.js']
 await mkdir(output, { recursive: true })
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
   ?? (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined)
 const browser = await chromium.launch({ executablePath, headless: true })
 const lastCall = (page, command) => page.evaluate((name) => window.calls.filter((call) => call.command === name).at(-1), command)
 try {
+  await verifyChatgptLocales(browser, ui, output, files)
+  await verifyPersonalPlanPairing(browser, ui, output, files)
   for (const host of ['windows', 'macos']) {
     const context = await browser.newContext({ viewport: { width: 640, height: 680 } })
-    await context.addInitScript((host) => {
-      window.calls = []
-      window.pairStatus = 'idle'
-      window.paired = []
-      window.policies = {}
-      window.folders = {}
-      window.existingSessions = {}
-      window.enabled = false
-      window.autoRestart = true
-      window.chosen = ['/Users/person/Notes']
-      // The person enters the code in Nessie: the claim alone pairs, and the host starts the daemon.
-      window.claimInNessie = () => {
-        window.pairStatus = 'paired'
-        const executorId = `team-${window.paired.length}`
-        window.paired.push({ executorId, daemonStatus: 'running' })
-        window.policies[executorId] = { mode: 'all', allowlist: [], denylist: [] }
-        window.folders[executorId] = [{ name: 'nessie', path: '/Users/person/Nessie' }, { name: 'shared', path: '/Users/Shared' }]
-      }
-      const invoke = async (command, args = {}) => {
-        window.calls.push({ command, args })
-        const id = args.executorId
-        if (command === 'executor_view') return { kind: 'reachable', executors: window.paired }
-        if (command === 'executor_set_running') {
-          for (const row of window.paired) row.daemonStatus = args.running ? 'running' : 'stopped'
-          return { kind: 'reachable', executors: window.paired }
-        }
-        if (command === 'executor_reconnect') {
-          window.paired.find((row) => row.executorId === id).daemonStatus = 'running'
-          return { kind: 'reachable', executors: window.paired }
-        }
-        if (command === 'executor_remove') {
-          window.paired = window.paired.filter((row) => row.executorId !== id)
-          return { signedOff: true }
-        }
-        if (command === 'executor_choose_folder') return window.chosen.shift() ?? null
-        if (command === 'executor_pairing_start') {
-          if (!args.apiBaseUrl.startsWith('https://')) throw new Error('The server address must start with https://.')
-          window.pairStatus = 'waiting'
-        }
-        if (command === 'executor_pairing_cancel') window.pairStatus = 'cancelled'
-        if (command.startsWith('executor_pairing_')) {
-          const executorId = id ?? `team-${window.paired.length - 1}`
-          return {
-            status: id ? 'paired' : window.pairStatus, code: '01234567',
-            expiresAt: window.expiresAt ?? new Date(Date.now() + 590000).toISOString(),
-            fingerprint: 'sha256:0123456789abcdef', machineName: 'My computer', executorId,
-            organizationName: 'UnlikeOtherAI', teamName: executorId === 'team-1' ? 'Research' : 'Platform',
-            apiBaseUrl: 'https://api.nessie.works',
-          }
-        }
-        if (command === 'executor_configure' && window.failConfigure) throw new Error(window.failConfigure)
-        if (command === 'executor_configure') {
-          window.configured = (window.configured ?? []).concat([{ id, input: args.configurationInput }])
-          const input = args.configurationInput
-          window.policies[id] = input.commandPolicy ?? window.policies[id]
-          window.folders[id] = input.workspaceFolders
-          if (input.existingCodingSessionsEnabled !== undefined) window.existingSessions[id] = input.existingCodingSessionsEnabled
-          // Written, then an error: either the answer was lost (the connection stays up) or it dropped.
-          const row = window.paired.find((entry) => entry.executorId === id)
-          if (window.failAfterWrite) {
-            if (window.dropConnection) row.daemonStatus = 'stopped'
-            throw new Error(window.failAfterWrite)
-          }
-          if (row.daemonStatus === 'stopped' && window.dropConnection) row.daemonStatus = 'running'
-        }
-        if (['executor_describe', 'executor_console_describe', 'executor_configure'].includes(command)) return {
-          existingClaudeChannelConfiguration: { mcpServers: { nessie: {
-            command: 'node', args: ['nessie-executor.cjs', 'serve-existing-claude-channel', '--state-dir', 'pairing-1'],
-          } } },
-          existingCodingSessionsEnabled: window.existingSessions[id] !== false,
-          executorId: id, apiBaseUrl: 'https://api.nessie.works', commandPolicy: window.policies[id],
-          policy: { operations: ['file.read'], permittedPrograms: [], revision: 1 },
-          reach: { folders: window.folders[id] },
-        }
-        if (command === 'executor_autostart') return { enabled: window.enabled }
-        if (command === 'executor_set_autostart') window.enabled = args.enabled
-        if (command === 'executor_auto_restart') return { enabled: window.autoRestart }
-        if (command === 'executor_set_auto_restart') window.autoRestart = args.enabled
-        return null
-      }
-      if (host === 'windows') window.__TAURI__ = { core: { invoke }, event: { listen: async () => undefined } }
-      else window.webkit = { messageHandlers: { executor: { postMessage: ({ command, args }) => invoke(command, args) } } }
-    }, host)
+    await installRendererHost(context, host)
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
@@ -120,6 +44,7 @@ try {
 
     // Adding a team happens in a dialog, with no folder to choose; its errors stay inside it.
     await page.getByRole('button', { name: 'Add team', exact: true }).click()
+    assert.equal(await page.locator('#pairing-personal-plan-choice').isHidden(), host !== 'windows')
     await page.locator('#pairing-server').fill('http://nessie.example.com')
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.getByRole('dialog').getByText('The server address must start with https://.').waitFor()
@@ -128,7 +53,8 @@ try {
     await page.screenshot({ path: join(output, `${host}-add-team.png`), fullPage: true })
     await page.getByRole('dialog').getByRole('button', { name: 'Get pairing code' }).click()
     await page.waitForFunction(() => document.getElementById('pairing-code').textContent === '01234567')
-    assert.deepEqual((await lastCall(page, 'executor_pairing_start')).args, { replace: false, apiBaseUrl: 'https://api.nessie.works' })
+    assert.deepEqual((await lastCall(page, 'executor_pairing_start')).args, { replace: false, apiBaseUrl: 'https://api.nessie.works',
+      ...(host === 'windows' ? { personalPlanConnection: false } : {}) })
     assert.equal(await page.locator('#pairing-code').evaluate((node) => getComputedStyle(node).color), 'rgb(0, 0, 0)')
     await page.getByRole('button', { name: 'Copy pairing code' }).click()
     assert.deepEqual((await lastCall(page, 'executor_copy_code')).args, { code: '01234567' })
@@ -170,6 +96,34 @@ try {
     assert.equal(await page.locator('#running').isChecked(), true)
     assert.equal(await page.getByRole('button', { name: 'Remove UnlikeOtherAI / Research from this computer' }).count(), 1)
     await page.screenshot({ path: join(output, `${host}-teams.png`), fullPage: true })
+
+    await page.getByRole('button', { name: 'ChatGPT · UnlikeOtherAI / Platform', exact: true }).click()
+    await page.locator('#chatgpt-status').getByText('Not signed in', { exact: true }).waitFor()
+    assert.equal(await page.locator('#chatgpt-start').isDisabled(), true)
+    await page.locator('#chatgpt-restriction').check()
+    await page.locator('#chatgpt-start').focus()
+    await page.keyboard.press('Enter')
+    await page.locator('#chatgpt-status').getByText('Ready for your private agents', { exact: true }).waitFor()
+    assert.deepEqual((await lastCall(page, 'executor_personal_chatgpt')).args, { executorId: 'team-0',
+      operation: { operation: 'start', acknowledgeHostRestriction: true, profileId: 'b83e9273-6e74-4a75-bada-9c3d5b80b493' } })
+    await page.locator('#chatgpt-background').click()
+    await page.getByRole('button', { name: 'Turn background work off', exact: true }).waitFor()
+    const beforeOff = (await lastCall(page, 'executor_personal_chatgpt')).args.operation
+    assert.deepEqual(beforeOff, { operation: 'background-consent', profileId: 'b83e9273-6e74-4a75-bada-9c3d5b80b493',
+      enabled: true, expectedRevision: null })
+    await page.evaluate(() => { window.chatgptOffline = true })
+    await page.locator('#chatgpt-refresh').click()
+    await page.locator('#chatgpt-status').getByText('Could not update this connection.', { exact: false }).waitFor()
+    assert.equal(await page.locator('#chatgpt-background').isVisible(), true)
+    assert.equal(await page.locator('#chatgpt-background').textContent(), 'Turn background work off')
+    await page.evaluate(() => { window.chatgptOffline = false })
+    await page.locator('#chatgpt-background').click()
+    await page.getByRole('button', { name: 'Allow background work', exact: true }).waitFor()
+    assert.equal((await lastCall(page, 'executor_personal_chatgpt')).args.operation.expectedRevision, 1)
+    await page.locator('#chatgpt-usage').click()
+    assert.deepEqual((await lastCall(page, 'executor_chatgpt_usage')).args, {})
+    await page.screenshot({ path: join(output, `${host}-chatgpt.png`), fullPage: true })
+    await page.locator('#chatgpt-close').click()
 
     // Every setting saves itself; there is no Save button anywhere.
     await page.locator('#connection').selectOption('team-0')

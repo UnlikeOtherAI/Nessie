@@ -36,12 +36,15 @@ const UNIT_TOOL_TIMEOUT_MS = 2_000
 
 export type UserManager = { environment: NodeJS.ProcessEnv }
 
-/** `true` when the tool succeeded; `'timeout'` when it was stopped before it answered. */
-export type UnitRunner = (file: string, args: string[], env: NodeJS.ProcessEnv) => Promise<boolean | 'timeout'>
+/** How the tool ended, with what it printed; `timeout` when it was stopped before it answered. */
+export type UnitAnswer = { status: 'ok' | 'failed' | 'timeout'; stdout: string }
+
+export type UnitRunner = (file: string, args: string[], env: NodeJS.ProcessEnv) => Promise<UnitAnswer>
 
 const runUnitTool: UnitRunner = (file, args, env) => new Promise((settle) => {
-  execFile(file, args, { env, timeout: UNIT_TOOL_TIMEOUT_MS, windowsHide: true }, (error) => {
-    settle(!error ? true : (error as { killed?: boolean }).killed ? 'timeout' : false)
+  execFile(file, args, { env, timeout: UNIT_TOOL_TIMEOUT_MS, windowsHide: true }, (error, stdout) => {
+    const status = !error ? 'ok' : (error as { killed?: boolean }).killed ? 'timeout' : 'failed'
+    settle({ status, stdout: String(stdout ?? '') })
   })
 })
 
@@ -123,12 +126,16 @@ export const systemdRunArguments = (input: {
 ]
 
 /**
- * Starts the host in its unit; `false` means no unit was started and the
- * caller falls back to `setsid`. A unit that is somehow still loaded under the
- * same name refuses the start, which is the same fallback: the lock decides
- * which host serves the session either way. A `systemd-run` that timed out may
- * have started the unit anyway, so the unit is asked before a second host is
- * started beside it.
+ * Starts the host in its unit and answers with the unit's main process, which
+ * is the host itself: the bridge records it, so a host still loading the
+ * executor on a busy machine is waited for rather than joined by a second one
+ * (`host-spawn.ts`). `undefined` means no unit was started and the caller
+ * falls back to `setsid`. A unit that is somehow still loaded under the same
+ * name refuses the start, which is the same fallback: the lock decides which
+ * host serves the session either way. A `systemd-run` that timed out may have
+ * started the unit anyway, so the unit is asked before a second host is
+ * started beside it. A main process systemd does not name in time is
+ * `undefined`, and the bridge then waits only its grace.
  */
 export const startHostInUserUnit = async (input: {
   argv: readonly string[]
@@ -136,14 +143,20 @@ export const startHostInUserUnit = async (input: {
   sessionId: string
   manager: UserManager
   run?: UnitRunner
-}): Promise<boolean> => {
+}): Promise<{ pid: number | undefined } | undefined> => {
   const run = input.run ?? runUnitTool
   const unit = codingSessionUnitName(input.sessionId)
   const started = await run('systemd-run', systemdRunArguments({
     argv: input.argv, cwd: process.cwd(), environment: input.manager.environment, hostLog: input.hostLog, unit,
   }), input.manager.environment)
-  if (started !== 'timeout') return started
-  return await run('systemctl', ['--user', 'is-active', '--quiet', `${unit}.service`], input.manager.environment) === true
+  if (started.status === 'failed') return undefined
+  const main = await run('systemctl', ['--user', 'show', '--property=MainPID', '--value', `${unit}.service`],
+    input.manager.environment)
+  // 0 when the unit has no running main process: never started, or already gone.
+  const pid = main.status === 'ok' ? Number(main.stdout.trim()) : 0
+  const known = Number.isSafeInteger(pid) && pid > 0 ? pid : undefined
+  if (started.status === 'timeout' && known === undefined) return undefined
+  return { pid: known }
 }
 
 /**
@@ -158,5 +171,5 @@ export const stopOwnUserUnit = async (
   if (!unit || !UNIT_NAME.test(unit)) return false
   const manager = reachableUserManager({ environment })
   if (!manager) return false
-  return await run('systemctl', ['--user', 'stop', '--no-block', `${unit}.service`], manager.environment) === true
+  return (await run('systemctl', ['--user', 'stop', '--no-block', `${unit}.service`], manager.environment)).status === 'ok'
 }

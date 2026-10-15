@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
-import { resolveToolPostBasis } from './tool-message-basis.js'
+import { computeDelegatedPostBasis, resolveToolPostBasis } from './tool-message-basis.js'
 
 const contextWith = (
   targetBoundAgentIds: readonly string[],
@@ -43,4 +43,15 @@ test('tool posting retains an agent scope when its target channel is unbound', a
   const basis = await resolveToolPostBasis(contextWith([], []), 'target-channel')
 
   assert.deepEqual(basis, [{ scopeId: 'agent-target', scopeType: 'agent' }])
+})
+
+
+test('delegating into a project-free room keeps consumed project restrictions', () => {
+  const basis = computeDelegatedPostBasis({
+    consumed: [{ scopeId: 'retained-project', scopeType: 'project' },
+      { scopeId: 'clients-team', scopeType: 'team' }],
+    destination: { channelId: 'clients-room', organizationId: 'org-1', projectId: null, teamId: 'clients-team' },
+    requesterScopes: [], targetAgentIds: [],
+  })
+  assert.deepEqual(basis, [{ scopeId: 'retained-project', scopeType: 'project' }])
 })

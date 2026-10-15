@@ -32,7 +32,14 @@ export const authorizeUoaRequest = async (
     return role ? { status: 'allowed', role, teamRoles: current.teamRoles } : { status: 'forbidden' }
   } catch (error) {
     if (error instanceof UoaRosterUnavailableError) return { status: 'unavailable' }
-    if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) {
+    if (error instanceof UoaRosterRejectedError) {
+      // UOA returns 400 when fetching the product's config JWT fails, and
+      // production may omit the error code. Neither that integration failure
+      // nor a timeout/rate limit proves this person's access was revoked.
+      if ([400, 408, 429].includes(error.statusCode)) return { status: 'unavailable' }
+      return { status: 'forbidden' }
+    }
+    if (error instanceof UoaRosterIdentityError) {
       return { status: 'forbidden' }
     }
     throw error

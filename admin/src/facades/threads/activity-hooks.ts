@@ -4,6 +4,7 @@ import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { usePagedList } from '../pagination/usePagedList'
 
 export type ThreadActivity = {
   rootMessageId: string
@@ -33,6 +34,13 @@ export type ThreadActivityResponse = {
 }
 
 type ThreadActivityCache = InfiniteData<ThreadActivityResponse>
+
+/** The owning Inbox pages; compact badges keep their bounded unread projection. */
+export const useThreadActivityPage = (unreadOnly: boolean) => usePagedList<ThreadActivity, ThreadActivityResponse>({
+  preferenceKey: 'inbox-threads', backward: 'trail', path: '/api/threads/activity',
+  queryKey: threadKeys.activity(unreadOnly), items: (data) => data.items,
+  params: { unread: unreadOnly ? 'true' : undefined }, scope: String(unreadOnly), refetchInterval: 15_000,
+})
 
 // Keep the inbox mounted while a read marker is acknowledged. A query reset
 // clears every page and makes the scroll container jump before its refetch
@@ -152,6 +160,8 @@ export const useThreadActivityEvents = (): void => {
         const read = parseThreadReadEvent(frame.data)
         if (!read) return
         invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId)
+        void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot,
+          predicate: (query) => query.queryKey.length > 3 })
         let needsRefresh = false
         for (const unreadOnly of [false, true]) {
           const key = threadKeys.activity(unreadOnly)

@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../facades/pagination/usePageSizePreference'
 import { PageFooter } from '../components/shared/PageBody'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -159,7 +160,7 @@ export const ToolsPage = () => {
   }, [])
 
   const [initialState] = useState(toolsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('tools')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(filteredTools.length / pageSize))
@@ -169,8 +170,8 @@ export const ToolsPage = () => {
   const rangeEnd = Math.min((page + 1) * pageSize, filteredTools.length)
 
   useEffect(() => {
-    toolsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    toolsListStore.save({ page })
+  }, [page])
 
   const scroll = useScrollMemory('tools:list')
 

@@ -4,6 +4,7 @@ import test from 'node:test'
 import { withSmsNumber } from './sms-domain-support.js'
 import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { configureSmsNumberRouting, resumeSmsNumberRouting } from '../src/sms-number-routing.js'
+import { recoverSmsNumberRouting } from '../src/sms-routing-recovery.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS service tests require DATABASE_URL; refusing silent skip')
 test('routing resumes lost service receipt and definite membership failure without duplicate service; readiness stays independent', async () => withSmsNumber(async (f) => {
@@ -38,7 +39,7 @@ test('routing resumes lost service receipt and definite membership failure witho
     if (path.endsWith(`/IncomingPhoneNumbers/${f.number.providerSid}.json`)) {
       if (post) url = fields.get('SmsUrl')
       return json({ sid: f.number.providerSid, account_sid: f.number.accountSid, phone_number: f.number.number,
-        sms_url: url, sms_method: 'POST' })
+        sms_url: url, sms_method: url ? 'POST' : null })
     }
     throw new Error(`Unexpected injected provider resource: ${path}`)
   }
@@ -46,12 +47,24 @@ test('routing resumes lost service receipt and definite membership failure witho
     numberId: f.number.id, revision: 1, idempotencyKey: randomUUID() })).state, 'uncertain')
   const operation = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId: f.number.id, kind: 'routing' } })
   await assert.rejects(resumeSmsNumberRouting(f.deps, f.actor, operation.id), { code: 'TWILIO_20001' })
-  assert.equal((await resumeSmsNumberRouting(f.deps, f.actor, operation.id)).state, 'succeeded')
+  assert.equal((await recoverSmsNumberRouting(f.deps, operation.id)).state, 'succeeded')
   assert.equal(creates, 1)
   const number = await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })
   assert.equal(number.routingReady, true)
   assert.equal(number.registrationReady, false)
   assert.equal(number.status, 'setup')
+}))
+
+test('automatic routing completion refuses an edited or reallocated number before contacting the provider', async () => withSmsNumber(async (f) => {
+  await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
+    teamId: f.teams[0]!.id, name: 'SMS', description: '' })
+  const operation = await f.prisma.smsOperation.create({ data: { organizationId: f.organizationId,
+    numberId: f.number.id, actorUserId: f.actor.userId, kind: 'routing', state: 'uncertain', key: randomUUID(),
+    input: { numberId: f.number.id, revision: 0, idempotencyKey: randomUUID() } } })
+  let calls = 0
+  f.deps.provider.fetchImpl = async () => { calls++; throw new Error('must not call provider') }
+  await assert.rejects(recoverSmsNumberRouting(f.deps, operation.id), { code: 'FORBIDDEN' })
+  assert.equal(calls, 0)
 }))
 
 

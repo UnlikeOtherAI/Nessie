@@ -120,21 +120,21 @@ variable "ledger_search_purpose_api_id" {
 # ---------------------------------------------------------------------------
 
 variable "model_provider" {
-  description = "NESSIE_MODEL_PROVIDER. `openai` selects the OpenAI-compatible connector, which is what Ledger speaks regardless of the upstream vendor."
+  description = "NESSIE_MODEL_PROVIDER. `deepseek` selects the direct DeepSeek inference dialect behind Ledger."
   type        = string
-  default     = "openai"
+  default     = "deepseek"
 }
 
 variable "model_service_id" {
-  description = "NESSIE_MODEL_SERVICE_ID: the /v1/:serviceId segment Ledger routes chat on. Production uses `openrouter` because Ledger's native `meta` service stops at muse-spark 1.2."
+  description = "NESSIE_MODEL_SERVICE_ID: the /v1/:serviceId segment Ledger routes chat on. Production uses DeepSeek's own inference through the `deepseek` service."
   type        = string
-  default     = "openrouter"
+  default     = "deepseek"
 }
 
 variable "model_name" {
-  description = "NESSIE_MODEL_NAME. The production default; the `-contributor` tier is ~12x cheaper in and ~21x cheaper out, and its data is training-eligible upstream — a deliberate choice, not one to inherit silently."
+  description = "NESSIE_MODEL_NAME. The production default on the direct DeepSeek inference service."
   type        = string
-  default     = "meta/muse-spark-1.3-contributor"
+  default     = "deepseek-flash"
 }
 
 variable "embedding_provider" {

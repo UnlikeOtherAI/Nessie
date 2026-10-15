@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
 import { appendFile, mkdir, mkdtemp, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -258,29 +259,48 @@ test('hosts that die before serving stop being started, and the session says why
   }
 })
 
-test('a host that is slow to start is waited for, not started a second time', { timeout: 60_000 }, async () => {
+test('a host that is slow to start is waited for, in its unit or detached, not started a second time', {
+  timeout: 60_000,
+}, async () => {
   const { dir, paths } = await scratch()
+  const started: number[] = []
   try {
     // A host still loading the executor on a busy machine: alive, not yet holding the lock.
     const entry = join(dir, 'slow-host.mjs')
     await writeFile(entry, 'setTimeout(() => {}, 60_000)\n')
     await writeRequest(paths, { id: 'cmd-start', kind: 'start', text: 'x', at: new Date().toISOString() })
     const input = { configPath: join(dir, 'c.json'), entry, paths, sessionId: SESSION }
-    const options = { userManager: () => undefined }
-    assert.equal(await ensureCodingSessionHost(input, options), 'spawned')
-    const marker = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
-    assert.equal(typeof marker.pid, 'number')
-    // Past the grace, the process that is still running keeps the session starting.
-    await writeJsonAtomic(paths.spawnMarker, { ...marker, at: Date.now() - 20_000 })
-    assert.equal(await ensureCodingSessionHost(input, options), 'starting')
-    assert.equal((await deriveCodingStatus(paths, undefined)).status, 'starting')
-    // Once it has gone without taking the lock, the next request starts another.
-    process.kill(marker.pid as number, 'SIGKILL')
-    await waitUntil(async () => (alive(marker.pid as number) ? undefined : true), 10_000, 'the slow host to exit')
-    assert.equal(await ensureCodingSessionHost(input, options), 'spawned')
-    const next = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
-    if (typeof next.pid === 'number' && alive(next.pid)) process.kill(next.pid, 'SIGKILL')
+    // This systemd-run starts the host itself, and systemctl names it as the unit's main process.
+    const unit = {
+      userManager: () => ({ environment: {} }),
+      runUnit: async (file: string) => {
+        if (file === 'systemd-run') {
+          const host = spawn(process.execPath, [entry], { stdio: 'ignore' })
+          started.push(host.pid!)
+          return { status: 'ok' as const, stdout: '' }
+        }
+        return { status: 'ok' as const, stdout: `${started.at(-1)}\n` }
+      },
+    }
+    for (const [supervisor, options] of [['detached', { userManager: () => undefined }], ['unit', unit]] as const) {
+      await rm(paths.spawnMarker, { force: true })
+      assert.equal(await ensureCodingSessionHost(input, options), 'spawned', supervisor)
+      const marker = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
+      assert.equal(typeof marker.pid, 'number', `${supervisor}: the host's process is recorded`)
+      started.push(marker.pid as number)
+      // Past the grace, the process that is still running keeps the session starting.
+      await writeJsonAtomic(paths.spawnMarker, { ...marker, at: Date.now() - 20_000 })
+      assert.equal(await ensureCodingSessionHost(input, options), 'starting', supervisor)
+      assert.equal((await deriveCodingStatus(paths, undefined)).status, 'starting', supervisor)
+      // Once it has gone without taking the lock, the next request starts another.
+      process.kill(marker.pid as number, 'SIGKILL')
+      await waitUntil(async () => (alive(marker.pid as number) ? undefined : true), 10_000, 'the slow host to exit')
+      assert.equal(await ensureCodingSessionHost(input, options), 'spawned', supervisor)
+      const next = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
+      started.push(next.pid as number)
+    }
   } finally {
+    for (const pid of started) if (alive(pid)) process.kill(pid, 'SIGKILL')
     await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   }
 })

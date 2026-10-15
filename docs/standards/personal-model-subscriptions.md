@@ -7,7 +7,7 @@ file is the rule**.
 
 
 A person links an AI provider connection they control — Kimi and GLM with a
-pasted console key, **OpenAI Codex and xAI Grok with Nessie's own
+pasted console key, **xAI Grok with Nessie's own
 device-code sign-in**, and a **DeepSeek API key charged to that person's own
 topped-up or granted API balance** — and the agents **they own** run on it
 instead of the organization's Ledger credits. Rules that must not drift:
@@ -32,20 +32,20 @@ instead of the organization's Ledger credits. Rules that must not drift:
   this reading. A response carrying no `refresh_token` is refused at link time
   rather than working until the first expiry and then dying silently.
 - **Vendor client ids are the vendor's own public clients**, and Nessie says so
-  rather than impersonating their CLI: OpenAI's flow carries
-  `originator=nessie`, and xAI's consent screen may name "Grok Build" because
+  rather than impersonating their CLI: xAI's consent screen may name "Grok Build" because
   the client is shared — the linking copy tells the person that. Every endpoint
   xAI's discovery document names must be on `x.ai`, or the device grant is
   refused.
-- **Codex speaks the Responses API**, not chat/completions, through its own
-  `codex-subscription` connector (`store: false`, so a team's content
-  never lands in a person's ChatGPT history). Its deltas map onto the same
-  `output_text.delta` / `tool_call.delta` / `reasoning_text.delta` vocabulary
-  every other connector emits, so the agentic loop, the thinking recorder and
-  live document streaming see nothing new; a tool-call fragment is enriched
-  from the accumulated call, never the chunk carrying it. Adapter transport
-  headers travel on `ModelProviderConfig.extraHeaders`, which only code
-  populates — never a caller, a stored record, or a model.
+- **Server-side Codex is retired.** Legacy identifiers, account rows, selected
+  models and run history remain readable with an explicit computer-repair reason;
+  no start, exchange, confirmation, refresh, discovery or inference resolves a
+  Codex credential or reaches the network. Never silently remove the selection
+  or fall back to Ledger. Grok keeps the shared Responses transport. The
+  [non-rolling credential-authority cutover](../deployment/server-codex-retirement.md)
+  tombstones active/pending grants after complete stop proof and durably fences
+  incompatible rollback before mutation. ChatGPT sign-in and inference belong
+  on the executor under the [approved plan](../plans/2026-10-13-executor-chatgpt.md),
+  using Nessie's own supported registration; no vendor client ID or CLI import.
 - **Token values live in the vault, never in PostgreSQL**, in a **dedicated,
   separately-ACLed** vault project (`NESSIE_SUBSCRIPTION_VAULT_*`) rather than
   the shared personal partition, which also holds a person's ordinary captured
@@ -114,8 +114,9 @@ Moved verbatim out of the former `AGENTS.md` → "Personal model subscriptions �
 A person links a plan or API balance they control and the agents **they own**
 run on it instead of the organisation's Ledger credits. Kimi and GLM use
 pasted console keys, DeepSeek uses a pasted API key against the person's
-own topped-up or granted balance, and OpenAI Codex and xAI Grok use the
-device-code OAuth flow. Anthropic is deliberately excluded — subscription
+own topped-up or granted balance, and xAI Grok uses the
+device-code OAuth flow. OpenAI server-side Codex is retired; its legacy rows
+are repairable through a computer connection. Anthropic is deliberately excluded — subscription
 credentials are not licensed for third-party agent platforms, and Nessie
 already serves Claude through Ledger. The invariants (own grant never a CLI
 import, vault-only token storage in a dedicated project, run-admission pinning
@@ -187,11 +188,8 @@ remains limited to the person's own ordinary agents.
 
 `resolveSubscriptionModels` is the single owner-scoped catalogue used by the
 Connected accounts AI-plan page, Agent Designer picker, selection validation,
-assistant tools and run admission. All five adapters use authenticated provider metadata at their code-owned
-endpoints. Codex uses its native `/models?client_version=0.0.0` contract with
-Nessie’s own client version and the signed-in account header. Its visible native
-model rows are normalized into the shared catalogue, using standard reported
-context rather than a larger optional maximum.
+assistant tools and run admission. The four active adapters use authenticated provider metadata at code-owned
+endpoints. Legacy Codex discovery is refused before credential resolution.
 A provider listing confirms a listed identifier, not successful paid access.
 Missing credential storage makes discovery unavailable; failed discovery returns an explicit
 account error and cannot silently validate a new model selection.
@@ -206,7 +204,7 @@ and invalidates that generation's metadata. A successful explicit refresh also
 clears its recorded model restrictions so a changed plan can be tried again.
 
 The provider's authenticated model list is authoritative for every connector:
-Kimi, Codex, Grok, DeepSeek and Z.ai. Nessie neither supplements omitted IDs nor
+Kimi, Grok, DeepSeek and Z.ai. Nessie neither supplements omitted IDs nor
 keeps a fixed fallback catalogue. Provider display names, descriptions and
 capacities pass through; if a display name is absent, show the exact model ID,
 including dashes. No version label is inferred for a moving alias. Refresh
@@ -234,9 +232,6 @@ coding alias available. Admission notices point to model refresh or another
 model choice rather than account reconnection for model-specific refusals. Grok discovery uses the same OAuth API origin as its Responses inference
 transport; the exact selected identifier travels in the native request model field.
 
-Codex native metadata contract: [models endpoint](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/endpoint/models.rs)
-and [model schema](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/openai_models.rs).
-
 Focused durable evaluation: export a migrated disposable `DATABASE_URL`, then run
 `pnpm exec turbo run test:model-discovery` with filters for runtime,
 model-subscriptions, team-admin, worker and api. It covers native catalogue parsing,
@@ -253,7 +248,7 @@ on phone and desktop viewports. These fixtures do not prove a live account's tie
 Grok uses the shared subscription Responses transport as `grok-subscription`,
 posting to `https://api.x.ai/v1/responses` with the owner's OAuth bearer token
 and `X-XAI-Token-Auth: xai-grok-cli`. Text, streamed reasoning and function
-calls use the same message/event mapping as Codex, including tool-result replay
+calls use the shared Responses message/event mapping, including tool-result replay
 and `store: false`. Grok omits Codex's reasoning-summary request option.
 Device authorization discovers endpoints from `https://auth.x.ai`; the browser
 verification URL may be on `accounts.x.ai`. Refresh uses the discovered contract's

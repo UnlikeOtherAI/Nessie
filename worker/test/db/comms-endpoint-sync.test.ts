@@ -7,6 +7,7 @@ import {
   authorizeCommsEndpointMonitor,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
+  ConnectedMailError,
 } from '@nessie/team-admin'
 
 import {
@@ -168,5 +169,35 @@ databaseTest('a partial live page queues immediate continuation', async () => {
       topic: 'comms.endpoint.sync',
       idempotencyKey: { startsWith: `comms-endpoint-sync:${endpointId}:continue:` },
     } }), 1)
+  })
+})
+
+databaseTest('shared folder pagination keeps its exact allocation and never replaces the INBOX cursor', async () => {
+  await withEndpoint(async ({ prisma, endpointId, organizationId, userId, teamId }) => {
+    const scope = { folder: 'Projects/Podpora', uidFrom: 200, uidUntil: 320, uidValidity: 7 }
+    const endpoint = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: endpointId } })
+    await prisma.mailboxConnection.update({ where: { id: endpoint.mailboxConnectionId! }, data: {
+      mailAutomationSettings: { version: 1, teams: { [teamId]: {
+        defaultAction: 'none', folderActions: { [scope.folder]: randomUUID() }, routingTriggerIds: {},
+      } } },
+    } })
+    await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused',
+      resolveEntitlements: async () => ({ status: 'allowed', entitlements: { kind: 'local', organizationId, userId } }),
+      syncMailbox: (async (_db, input) => {
+        assert.equal(input.folder, scope.folder)
+        assert.deepEqual(input.uidRange, { uidFrom: 200, uidUntil: 320, uidValidity: 7 })
+        return { importedThreads: 25, importedMessages: 25, historyComplete: false,
+          historyTruncated: false, nextCursor: 'opaque-range-cursor', continuationNeeded: true }
+      }) as typeof import('@nessie/team-admin').syncCommsMailboxEndpoint,
+    }, { endpointId, ...scope })
+    const queued = await prisma.queueJob.findFirstOrThrow({ where: {
+      topic: 'comms.endpoint.sync', payload: { path: ['endpointId'], equals: endpointId },
+    } })
+    assert.deepEqual(queued.payload, { endpointId, ...scope, reconcile: false, cursor: 'opaque-range-cursor' })
+    let calls = 0
+    await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: 'unused',
+      syncMailbox: async () => { calls += 1; throw new ConnectedMailError('STALE_CURSOR') },
+    }, { endpointId, ...scope, cursor: 'old-range-cursor' })
+    assert.equal(calls, 1, 'an expired allocation stops rather than restarting from the folder head')
   })
 })

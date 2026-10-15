@@ -3,6 +3,9 @@
     "businesses": "Businesses",
     "locations": "Locations",
     "section": "Clients",
+    "campaigns": "Campaigns",
+    "performance": "Performance",
+    "newsletter": "Newsletter",
     "inbox": "Inbox",
     "mailboxes": "Mailboxes",
     "connectMailbox": "Connect a mailbox",
@@ -17,7 +20,8 @@
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
     "crmRecords": "Records",
-    "businessesAll": "All"
+    "businessesAll": "All",
+    "lists": "Lists"
   },
   "accounts": {
     "title": "Channels",
@@ -312,7 +316,23 @@
     "stageCount_other": "{{count}} customers in this stage",
     "stageCount": "{{count}} customers in this stage",
     "expand": "Expand {{name}}",
-    "collapse": "Collapse {{name}}"
+    "collapse": "Collapse {{name}}",
+    "attentionCount": "New conversations needing attention: {{count}}",
+    "reorderMailbox": "Move {{label}}",
+    "reorderInstructions": "Press Space to pick up a mailbox, use the arrow keys to move it, then press Space to drop it. Press Escape to cancel.",
+    "reorderPosition": "{{label}}, position {{position}} of {{total}}.",
+    "reorderCancelled": "Moving {{label}} canceled.",
+    "expandRecords": "Expand records",
+    "collapseRecords": "Collapse records",
+    "addContacts": "Add contacts",
+    "newList": "New list",
+    "contactsMenu": "Add to Contacts",
+    "renameList": "Rename",
+    "deleteList": "Delete list",
+    "listMenu": "More for {{name}}",
+    "listCount_one": "{{count}} contact in this list",
+    "listCount_other": "{{count}} contacts in this list",
+    "listCount": "{{count}} contacts in this list"
   },
   "chips": {
     "label": "Active filters",
@@ -443,7 +463,11 @@
     "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
     "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Attach files"
+    "attachFiles": "Attach files",
+    "sendAsIs": "Send as it is",
+    "aiEmail": "AI Email",
+    "aiEmailPreparing": "Preparing…",
+    "aiEmailError": "Could not prepare an email reply. Try again."
   },
   "connect": {
     "title": "Connect Facebook & Instagram",
@@ -504,7 +528,7 @@
     "modeHelp": {
       "on_request": "Reads and drafts when somebody asks it. A person approves anything it sends.",
       "draft": "Drafts a reply to every new message. A person approves each one.",
-      "auto": "Answers new messages on its own. It hands over when it can't help."
+      "auto": "Answers new messages on its own."
     },
     "roleFor": "Role for {{agent}}",
     "unauthorized": "Paused: the person who set this role no longer manages this channel.",
@@ -521,7 +545,23 @@
     "accessUnavailable": "Agents can't be added to this channel.",
     "changeError": "That change couldn't be saved. Try again.",
     "openActivity": "Open agent activity",
-    "anAgent": "The agent"
+    "anAgent": "The agent",
+    "questionChannelFor": "Ask colleagues in · {{agent}}",
+    "questionOff": "Do not ask a project channel",
+    "questionHelp": "Colleagues can share an answer for the named customer. Sharing authorizes the agent to reply using that answer without another Send.",
+    "questionOpen": "Open question channel",
+    "questionUnavailable": "The saved question channel is no longer available.",
+    "questionToolDisabled": "Asking colleagues is disabled for this agent. Enable its question tool in",
+    "questionTools": "Agent tools",
+    "emailIntro": "Agents prepare replies for {{label}}. Review proposed emails and send them yourself.",
+    "emailModes": {
+      "on_request": "On request",
+      "draft": "Draft"
+    },
+    "emailModeHelp": {
+      "on_request": "Reads and drafts when asked. Review the email and press Send yourself.",
+      "draft": "Prepares replies to new messages. Review each email and press Send yourself."
+    }
   },
   "agentLine": {
     "on": "Auto replies on · {{agent}}",
@@ -540,7 +580,18 @@
     "openChannel": "Open channel",
     "activity": "Agent activity",
     "noResponder": "No agent answers this channel any more, so auto replies can't resume.",
-    "changed": "The conversation changed. Check the latest message and try again."
+    "changed": "The conversation changed. Check the latest message and try again.",
+    "languageRequired": "This client requires an operator who speaks one of their languages.",
+    "emailOnRequest": "{{agent}} drafts when asked · a person presses Send",
+    "emailOnDraft": "{{agent}} prepares drafts · a person presses Send",
+    "emailWorking": "{{agent}} is preparing an email draft…",
+    "emailAwaitingApproval": "{{agent}} prepared an email for you to review and send",
+    "emailPausedByPerson": "Drafting paused",
+    "emailPausedLimit": "Drafting paused",
+    "emailLimitDetail": "Resuming prepares new drafts. A person still presses Send for every email.",
+    "emailPausedAuthority": "Drafting paused: nobody who manages this account has authorized the agent",
+    "emailResume": "Resume drafting",
+    "emailNoResponder": "No agent drafts for this account any more, so drafting cannot resume."
   },
   "attachments": {
     "image": "Photo",
@@ -582,7 +633,7 @@
       },
       "agents": {
         "title": "Agents that answer",
-        "body": "An agent reads your team's documents and saved replies, then helps when asked, drafts for approval or replies on its own. You decide per channel."
+        "body": "Agents use your team’s documents and saved replies to help when asked or prepare replies. Email always waits for a person to press Send; other channels can reply automatically when you allow it."
       },
       "records": {
         "title": "Who you are talking to",
@@ -604,7 +655,7 @@
       },
       "answer": {
         "title": "Decide who answers",
-        "body": "People on the team answer from the Inbox. An agent can help too: it reads your documents and saved replies, then helps when asked, drafts for approval or replies on its own.",
+        "body": "People answer from the Inbox. Agents can prepare email replies for a person to review and send; on other channels, you can also allow automatic replies.",
         "open": "Choose who answers {{channel}}",
         "docs": "Write what agents should know",
         "replies": "Saved replies",
@@ -702,6 +753,103 @@
     "noCredit": "The team doesn’t have enough prepaid credit for this text. Add credit, then try again.",
     "billingUnavailable": "Prepaid texts aren’t set up on this Nessie server, so nothing was sent.",
     "unavailable": "This number can’t send to that destination right now, so nothing was sent.",
-    "failed": "The text couldn’t be sent. Try again."
+    "failed": "The text couldn’t be sent. Try again.",
+    "existingSaved": "This customer already has a conversation. Nothing was sent; your message is saved here.",
+    "openExisting": "Open conversation"
+  },
+  "sender": {
+    "conversations": "{{count}} conversations",
+    "askAgent": "Ask {{agent}}",
+    "selected": "{{count}} selected emails",
+    "all": "All {{count}} emails",
+    "clear": "Clear selection",
+    "instructions": "Instructions for the agent",
+    "placeholder": "Tell the agent what to check and how to reply to these emails…",
+    "prepare": "Prepare reply",
+    "noAgent": "Add a replying agent in this email channel’s settings to prepare replies here.",
+    "select": "Select email: {{subject}}",
+    "openConversation": "Open conversation",
+    "retry": "Retry instruction",
+    "retryHelp": "Retry to recover this instruction before editing it.",
+    "replyTarget": "Replying to this email"
+  },
+  "activityHistory": {
+    "work": "Work",
+    "started": "Started",
+    "updated": "Last update {{date}}",
+    "noUpdates": "No agent updates yet.",
+    "open": "Open {{title}}"
+  },
+  "newMessage": "New message",
+  "newEmail": {
+    "open": "New email",
+    "title": "Email a customer",
+    "from": "From",
+    "to": "Email address",
+    "subject": "Subject",
+    "message": "Message",
+    "messageHelp": "Sent from this team’s email account. The conversation is yours.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "unavailable": "This account cannot send right now.",
+    "failed": "We couldn’t confirm delivery. Retry to check the same message.",
+    "changed": "The previous send used different details. Restore those details before retrying."
+  },
+  "translation": {
+    "settingsTitle": "Languages & translation",
+    "yourLanguages": "Your languages",
+    "yourLanguagesDescription": "Tell Clients which languages you can use and how you want customer messages shown. A conversation can override this default.",
+    "spokenLanguages": "Languages you speak",
+    "readMessagesIn": "Translate customer messages into",
+    "defaultMode": "Default for new conversations",
+    "modeOff": "Keep original messages",
+    "modeOnRequest": "Translate when I ask",
+    "modeAutomatic": "Translate automatically",
+    "saveMySettings": "Save my settings",
+    "teamTranslation": "AI translation for this team",
+    "teamTranslationDescription": "When enabled, operators may translate conversations with the exact model selected here. Nessie never falls back to another model.",
+    "enableForTeam": "Make AI translation available",
+    "model": "Translation model",
+    "chooseModel": "Choose a model",
+    "adminOnly": "A team or organization admin can change availability and the model.",
+    "saveTeamSettings": "Save team settings",
+    "loading": "Loading translation settings…",
+    "loadFailed": "Translation settings could not be loaded.",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "The language settings could not be saved. Reload and try again.",
+    "noLanguages": "No languages selected",
+    "addLanguage": "Add a language",
+    "removeLanguage": "Remove {{language}}",
+    "clientCommunication": "Communication languages",
+    "clientLanguagesDescription": "These are handling rules for Clients. They do not replace the client’s CRM profile.",
+    "clientLanguages": "Languages this client speaks",
+    "preferredClientLanguage": "Preferred language for replies",
+    "noPreference": "No preference",
+    "handling": "Conversation routing",
+    "translationAllowed": "Translation-assisted handling",
+    "translationAllowedDescription": "Prefer an operator who shares a language. Other authorized operators may handle the client when team translation is available.",
+    "sharedLanguageRequired": "Shared language required",
+    "sharedLanguageRequiredDescription": "Only route or assign this client to an operator who speaks one of these languages.",
+    "saveClientLanguages": "Save client languages",
+    "translateConversation": "Translate this conversation",
+    "showOriginalConversation": "Show this conversation in its original languages",
+    "changeFailed": "The conversation translation setting could not be changed.",
+    "translateMessage": "Translate message",
+    "showOriginal": "Show original",
+    "showTranslation": "Show translation",
+    "translating": "Translating…",
+    "translatedFrom": "Translated from {{language}}",
+    "unknownLanguage": "Unknown language",
+    "translateFailed": "This message could not be translated. Try again.",
+    "translateReply": "Translate reply",
+    "reviewReplyTitle": "Review translated reply",
+    "reviewReplyDescription": "Nessie translates your words, then waits. Edit the translation before sending it to the client.",
+    "translateInto": "Translate into",
+    "yourOriginal": "Your original",
+    "translatedReply": "Translated reply",
+    "sendTranslated": "Send translated reply",
+    "sending": "Sending…",
+    "cancel": "Cancel"
   }
 }

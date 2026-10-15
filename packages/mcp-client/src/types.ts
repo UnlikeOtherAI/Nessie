@@ -87,6 +87,12 @@ export type McpToolList = {
   meta?: Record<string, unknown>
 }
 
+/** Explicit review discovery: whole advertised listings, never resource contents or prompt invocations. */
+export type McpContentDiscovery = {
+  tools: McpToolDescriptor[]; resources: unknown[]; resourceTemplates: unknown[]; prompts: unknown[];
+  complete: boolean; error: string | null;
+}
+
 /** One `elicitation/create` request inside an MRTR `input_required` answer. */
 export type McpElicitationRequest = {
   method: 'elicitation/create'

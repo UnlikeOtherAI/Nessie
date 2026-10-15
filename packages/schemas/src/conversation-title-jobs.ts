@@ -13,6 +13,10 @@ import { NonEmptyStringSchema } from './schema-primitives.js'
 export const CONVERSATION_TITLE_TOPIC = 'conversation.title'
 
 export const ConversationTitleJobPayloadSchema = z.object({
+  /** Stable author reference is independent of an optional UOA billing session. */
+  requestingUserId: z.string().uuid().optional(),
+  /** Trusted send-time disposition; absence/unknown never authorizes optional deployment inference. */
+  sourceAtSend: z.enum(['deployment', 'omit', 'unknown']).optional(),
   organizationId: z.string().uuid(),
   threadId: z.string().uuid(),
   /** The message the title is made from: the first one that said something. */

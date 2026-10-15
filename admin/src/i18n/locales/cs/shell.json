@@ -25,6 +25,8 @@
     "knowledgeRail": "Dok.",
     "parents": {
       "back": "Zpět",
+      "backAgentActivity": "Zpět k aktivitě agentů",
+      "backAccount": "Zpět k účtu",
       "backChannels": "Zpět na kanály",
       "backProjects": "Zpět na projekty",
       "backKnowledge": "Zpět do znalostní báze",
@@ -60,6 +62,8 @@
       "backToolRegistry": "Zpět do registru nástrojů",
       "backYourSettings": "Zpět do nastavení",
       "backClients": "Zpět na klienty",
+      "backNewsletter": "Zpět na Newsletter",
+      "backCampaign": "Zpět na kampaň",
       "backInbox": "Zpět do doručených",
       "backContacts": "Zpět na kontakty",
       "backCustomers": "Zpět na zákazníky",
@@ -212,11 +216,12 @@
         "clientChannels": "Kanály",
         "savedReplies": "Uložené odpovědi",
         "customerRecords": "Záznamy zákazníků",
+        "clientTranslation": "Jazyky a překlad",
         "operationsUsage": "Provozní využití",
         "phoneNumbers": "Telefonní čísla",
         "emailAddresses": "E-mailové adresy",
         "skills": "Dovednosti",
-      "toolFeedback": "Zpětná vazba k systémovým nástrojům"
+        "toolFeedback": "Zpětná vazba k systémovým nástrojům"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

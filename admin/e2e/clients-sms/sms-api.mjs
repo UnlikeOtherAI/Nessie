@@ -32,6 +32,7 @@ export const createSmsApi = () => {
   const addresses = new Map()
   const inquiries = new Map()
   const calls = []
+  const evaluationFeedback = new Map()
   let fault = null
   // No billing region yet: prices refuse with BILLING_REGION_REQUIRED until one is set.
   let billingRegion = null
@@ -225,6 +226,7 @@ export const createSmsApi = () => {
           !business.documents.some((row) => row.id === documentId && row.kind === body.kind))
         business.documents.push(document)
         application.documentIds.push(document.id)
+        application.issues = []; evaluationFeedback.delete(application.id)
         application.revision += 1; business.revision += 1
         return { id: document.id }
       }
@@ -282,6 +284,7 @@ export const createSmsApi = () => {
         return { id: number.id }
       }
       if (operation === 'refresh') {
+        if (evaluationFeedback.has(id)) application.issues = evaluationFeedback.get(id)
         if (application.verification.expiresAt && Date.parse(application.verification.expiresAt) < Date.now()
           && application.verification.state === 'waiting') application.verification.state = 'expired'
         return { id }
@@ -308,6 +311,10 @@ export const createSmsApi = () => {
         }
         const updated = { ...application, fields: body.fields, documentIds: body.documentIds }
         if (operation === 'save') validateApplication(updated, business)
+        if (JSON.stringify(application.fields) !== JSON.stringify(body.fields)
+          || JSON.stringify([...application.documentIds].sort()) !== JSON.stringify([...body.documentIds].sort())) {
+          updated.issues = []; evaluationFeedback.delete(id)
+        }
         Object.assign(application, updated)
         if (body.contactEmail !== undefined) application.contactEmail = body.contactEmail
         if (body.registeredCountry) business.country = body.registeredCountry
@@ -372,10 +379,21 @@ export const createSmsApi = () => {
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
       prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0
+      evaluationFeedback.clear()
       billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
+      if (scenario === 'evaluation-feedback') {
+        const application = applicationById('b4360372-a950-4de6-8d08-f0e2763777d6')
+        const business = businessById(application.businessId)
+        business.documents = business.documents.filter((row) => row.kind === 'business_registration')
+        application.documentIds = business.documents.map((row) => row.id)
+        application.issues = [{ key: 'name_of_auth_rep_info', message: 'Add the identity document.' },
+          { key: 'first_name', message: 'The document first name must match the business information.' },
+          { key: 'last_name', message: 'The document last name must match the business information.' }]
+        evaluationFeedback.set(application.id, [{ key: 'name_of_auth_rep_info', message: 'Add the identity document.' }])
+      }
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
         application.requirements.find((row) => row.key === 'business_name_info').documentTypes[0].fields = [

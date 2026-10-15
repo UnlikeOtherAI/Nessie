@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
@@ -6,6 +6,7 @@ import { useMarkCommsSeen } from '../../../facades/comms/seen'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { CommsAttachmentActionsContext, type CommsAttachmentActions } from './comms-attachment-actions'
+import { useCommsChatScroll } from './useCommsChatScroll'
 import { CommsMessageGroup } from './CommsMessageGroup'
 import { buildTimeline, timelineDayLabel } from './timeline-groups'
 
@@ -19,19 +20,17 @@ export const CommsTimeline = ({
   conversation,
   latestMessages,
   nextMessagesCursor,
+  translation,
 }: {
   conversation: CommsConversationDetail['conversation']
   latestMessages: CommsMessage[]
   nextMessagesCursor?: string
+  translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
   const mutation = useCommsMutation(conversation.id)
   useMarkCommsSeen(conversation, latestMessages)
-  const scroller = useRef<HTMLDivElement | null>(null)
-  const previousHeight = useRef<number | null>(null)
-  const renderedConversation = useRef<string | null>(null)
-  const nearBottom = useRef(true)
   const [error, setError] = useState('')
   const { token } = useAuthSession()
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
@@ -59,45 +58,17 @@ export const CommsTimeline = ({
       left.occurredAt.localeCompare(right.occurredAt) || left.id.localeCompare(right.id))
   }, [history.data, latestMessages])
   const items = useMemo(() => buildTimeline(messages), [messages])
-  useLayoutEffect(() => {
-    const element = scroller.current
-    if (!element) return
-    if (renderedConversation.current !== conversation.id) {
-      renderedConversation.current = conversation.id
-      previousHeight.current = null
-      nearBottom.current = true
-      element.scrollTop = element.scrollHeight
-      return
-    }
-    if (previousHeight.current !== null) {
-      element.scrollTop += element.scrollHeight - previousHeight.current
-      previousHeight.current = null
-      return
-    }
-    if (nearBottom.current) element.scrollTop = element.scrollHeight
-  }, [conversation.id, messages])
-  // The reply card grows as it opens and as a draft gets longer, which
-  // shortens the timeline from below: a reader at the bottom stays there.
-  useLayoutEffect(() => {
-    const element = scroller.current
-    if (!element || typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(() => {
-      if (nearBottom.current) element.scrollTop = element.scrollHeight
-    })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
+  const { scroller, content, startPrepend, finishPrepend, onScroll } = useCommsChatScroll(conversation.id, messages)
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
-    if (scroller.current) previousHeight.current = scroller.current.scrollHeight
+    startPrepend()
     try {
       if (history.data) await history.fetchNextPage()
       else await history.refetch()
       setError('')
     } catch {
-      previousHeight.current = null
       setError(t('reader.historyError'))
-    }
+    } finally { finishPrepend() }
   }
   const disposition = async (message: CommsMessage) => {
     setError('')
@@ -116,12 +87,10 @@ export const CommsTimeline = ({
     <CommsAttachmentActionsContext.Provider value={attachmentActions}>
       <div
         className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
-        onScroll={(event) => {
-          const element = event.currentTarget
-          nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72
-        }}
+        onScroll={onScroll}
         ref={scroller}
       >
+        <div className="space-y-3" ref={content}>
         {hasEarlier ? (
           <div className="text-center">
             <button
@@ -155,8 +124,10 @@ export const CommsTimeline = ({
             key={item.key}
             messages={item.messages}
             onDisposition={(message) => void disposition(message)}
+            translation={translation}
           />
         ))}
+        </div>
       </div>
       {attachmentViewer}
     </CommsAttachmentActionsContext.Provider>

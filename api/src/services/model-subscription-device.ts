@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  assertServerSubscriptionProvider,
   deviceFlowForAdapter,
   generateDeviceStateToken,
   linkSubscription,
@@ -165,6 +166,7 @@ export const pollDeviceAuthorization = async (
     },
   })
   if (!state) return { status: 'expired' }
+  assertServerSubscriptionProvider(state.provider)
   if (state.expiresAt <= now) return { status: 'expired' }
 
   const payload = readPayload(state.payload)
@@ -271,6 +273,7 @@ export const confirmDeviceAuthorization = async (
       userId: input.userId,
     },
   })
+  if (state) assertServerSubscriptionProvider(state.provider)
   const payload = state ? readPayload(state.payload) : null
   if (!state || !payload?.pendingSecretName || !payload.pendingAccountId) {
     throw new ModelSubscriptionError(

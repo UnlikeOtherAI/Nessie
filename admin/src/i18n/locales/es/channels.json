@@ -575,7 +575,28 @@
       "secretPageHelp": "Va directamente al campo de contraseña de {{host}}. {{agent}} nunca la ve y no se guarda en este chat.",
       "secretProvided": "Proporcionado",
       "secretNotProvided": "No proporcionado",
-      "theAgent": "El agente"
+      "theAgent": "El agente",
+      "customerQuestion": {
+        "title": "Respuesta para un cliente",
+        "subtitle": "Al compartir, autorizas al agente a usar tu respuesta para responder a este cliente sin volver a pulsar Enviar.",
+        "resuming": "Respuesta compartida; el agente del cliente continúa.",
+        "customer": "Cliente",
+        "receivedBy": "Recibido por",
+        "subject": "Asunto",
+        "answer": "Respuesta para compartir con este cliente",
+        "share": "Compartir respuesta",
+        "shared": "Respuesta compartida",
+        "customerMessage": "Mensaje del cliente",
+        "unavailable": "Esta pregunta del cliente ya no está disponible. Revisa la última pregunta antes de compartir una respuesta.",
+        "accessUnavailable": "El acceso no está disponible temporalmente. Tu respuesta no se ha compartido. Inténtalo de nuevo.",
+        "delivery": {
+          "resuming": "Respuesta compartida; el agente del cliente continúa.",
+          "sent": "Respuesta enviada a este cliente.",
+          "access_required": "La respuesta se detuvo porque no se pudo confirmar el acceso. Pida a un administrador de la cuenta que lo revise; su respuesta compartida está guardada.",
+          "review_required": "La respuesta necesita revisión. Pida a un administrador de la cuenta que la revise en la actividad del cliente.",
+          "stopped": "La respuesta no se ha enviado. Pida a un administrador de la cuenta que revise la actividad del cliente; su respuesta compartida está guardada."
+        }
+      }
     },
     "documentTarget": {
       "aria": "Cambiar dónde se guarda este documento",
@@ -1099,6 +1120,9 @@
     "agentChangeFailed": "No se pudieron cambiar los agentes.",
     "add": "Añadir",
     "addAgentToChannel": "Añadir {{name}} al canal",
+    "agentBindingDifferentTeam": "Este agente pertenece a otro equipo. Elige un agente del equipo de este canal.",
+    "agentBindingPrivate": "Los agentes privados no pueden trabajar en canales compartidos. Cambia la visibilidad del agente a Equipo antes de añadirlo.",
+    "agentBindingReadOnly": "Los agentes no pueden trabajar en un canal de solo lectura. Permite que los miembros publiquen antes de añadir un agente.",
     "removeAgentFromChannel": "Quitar {{name}} del canal",
     "decisionsSaveFailed": "No se pudieron guardar las decisiones.",
     "channelChangeFailed": "No se pudo cambiar el canal.",
@@ -1193,7 +1217,11 @@
     "local_generation_deadline": "El modelo local de tu ordenador no terminó esta solicitud dentro del plazo previsto. Prueba una solicitud más corta o reduce el esfuerzo de este agente.",
     "work_idle": "{{agent}} dejó de esperar: {{subject}} no dio señales de vida.",
     "work_idle_one": "{{agent}} dejó de esperar: {{subject}} no dio señales de vida durante {{count}} minuto.",
-    "work_idle_other": "{{agent}} dejó de esperar: {{subject}} no dio señales de vida durante {{count}} minutos."
+    "work_idle_other": "{{agent}} dejó de esperar: {{subject}} no dio señales de vida durante {{count}} minutos.",
+    "skill_unavailable": "Una habilidad necesaria no está disponible o se ha retirado. Corrige la selección en Habilidades de este agente y vuelve a intentarlo.",
+    "skill_context_limit": "Las habilidades que se cargan siempre superan el límite de contexto de esta tarea. Selecciona menos en Habilidades de este agente y vuelve a intentarlo.",
+    "skill_parent_policy": "Este agente delegado necesita una habilidad que su ejecución principal no permite. Revisa las habilidades de ambos agentes antes de volver a intentarlo.",
+    "local_source_permission": "Esta solicitud incluye fuentes que tu ordenador no está autorizado a recibir. Revisa los permisos de las fuentes o usa un ordenador autorizado. No se envió ninguna solicitud al modelo local."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Me detuve aquí porque esta ejecución alcanzó {{limit}}. La respuesta anterior puede estar incompleta. {{continuation}}",
@@ -1217,6 +1245,8 @@
     "cancelPartial": "⚠️ Esta ejecución se canceló. La respuesta anterior puede estar incompleta. Envía un nuevo mensaje para continuar.",
     "cancelEmpty": "⚠️ Esta ejecución se canceló antes de producir una respuesta. Envía un nuevo mensaje para intentarlo de nuevo.",
     "approvalTool": "⚠️ Necesito aprobación antes de poder ejecutar {{toolName}}.",
+    "approvalEmail": "El correo está listo para revisar. Elige Enviar o Cancelar.",
+    "emailExpired": "La revisión del correo caducó. No se envió ningún mensaje.",
     "approvalReview": "La revisión automática solicitó aprobación antes de ejecutar {{toolName}}: {{reason}}",
     "approvalTicket": "Necesito tu aprobación antes de publicar este comentario y sus capturas de pantalla.",
     "access": "Esperando acceso a {{resourceRef}} antes de ejecutar {{operation}}. La tarea conserva este paso sin terminar y solo se reanudará cuando se verifique la autorización actual.",

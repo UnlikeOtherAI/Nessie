@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
 
 export const LocalInferenceResourceControlSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capacity: z.number().int().min(1).max(16),
   controlRevision: z.number().int().positive(),
   healthReason: z.enum(['termination_uncertain']).nullable(),
@@ -10,6 +12,7 @@ export const LocalInferenceResourceControlSchema = z.object({
 export type LocalInferenceResourceControl = z.infer<typeof LocalInferenceResourceControlSchema>
 
 export const LocalInferenceResourceAttachmentSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   connectionEpoch: z.string().regex(/^[1-9][0-9]{0,18}$/),
   hostId: z.string().uuid(),
   organizationId: z.string().uuid(),
@@ -19,6 +22,7 @@ export const LocalInferenceResourceAttachmentSchema = z.object({
 export type LocalInferenceResourceAttachment = z.infer<typeof LocalInferenceResourceAttachmentSchema>
 
 export const LocalInferenceResourceAdmissionSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   admissionId: z.string().uuid(),
   fence: z.string().uuid(),
   resourceId: z.string().uuid(),

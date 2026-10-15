@@ -22,6 +22,7 @@ summary and points here; **this file is the rule.**
 - **Downloads are released per component, only when the component changed.** `scripts/release-components.mjs` says what each component (desktop, executor) is built from and numbers builds `MAJOR.MINOR.<main first-parent count>`; `windows-edge.yml` republishes a component's rolling `-edge` pre-release only when its inputs changed. When the executor starts bundling another workspace package, its inputs grow in the same change — the script's test fails until they do. The model and the stable half still to build: [docs/plans/2026-09-26-component-releases.md](../plans/2026-09-26-component-releases.md).
 - **macOS release-signing policy:** Never build, sign, install, or present an ad-hoc-signed macOS bundle unless Ondrej explicitly asks for an ad-hoc build. A distributable build or any build intended to test executor controls must use the configured `Developer ID Application` identity, `--options runtime`, and the matching `NESSIE_DESKTOP_SIGNING_TEAM_ID`. Before installing it, verify `codesign --verify --deep --strict` and confirm both `Authority=Developer ID Application:` and the expected `TeamIdentifier`. If that certificate or private key is unavailable, report the blocker and leave the currently installed app intact; a Mac App Store/TestFlight certificate is not a substitute because it deliberately omits the executor runtime.
 - **Windows release signing is keyless and profile-pinned.** GitHub Actions impersonates `nessie-github-signing` through an environment's immutable OIDC subject: a `vX.Y.Z` release tag signs in `direct-download-release`, behind a release owner's approval, and `main` itself signs in `windows-signing`, which deploys only from `main` and needs no approval, so every merge that changes a Windows download is signed and published by `windows-edge.yml`; no other source joins either environment, and no client secret exists. Azure renews Artifact Signing leaf certificates daily, so runtime provenance and CI pin the durable profile-specific EKU plus the legal subject, never a leaf thumbprint. Never pin the shared Public Trust marker `1.3.6.1.4.1.311.97.1.0` — every Artifact Signing customer carries it, Node's own `node.exe` included — and `nessie-windows-provenance` refuses it as a pin. The command, variables, and verification flow live in [Windows Desktop](../running-the-apps/windows-desktop.md).
+- **The executor MSI seals its signed launch consumers into the runtime manifest.** After signing and staging the service and tray, `launch-consumers.mjs` records their final SHA-256 values in `windowsLaunchConsumers` with protocol version 2. Windows personal activation pins those exact executable bytes as well as the signed native helper and protected runtime; an older signed launcher or a manifest without this consumer evidence refuses. Unsigned development packages remain ineligible. See [runtime custody](../executor-protocol/managed-runtime-custody.md).
 - **The packaged Node runtime ships as `nessie-executor-runtime` (`nessie-executor-runtime.exe` on Windows), never as `node`.** People clear a loaded machine by stopping every `node` process (`taskkill /IM node.exe`, `Stop-Process -Name node`, `pkill node`), and an executor daemon called `node` died with the dev servers and stayed down. The name is the runtime manifest's `nodeExecutable`: `executor/scripts/prepare-runtime.mjs` is its only producer, and every reader — the CLI's `runtime-integrity.ts`, the Windows service and tray (`windows-common`), the desktop companion and the menu bar app — accepts exactly these two names and refuses `node`. The daemon's own children start from `process.execPath`, so they carry the name too, and the daemon launches its built-in coding-sessions bridge on the runtime that is serving (`withBridgeOnRuntime`), because a pairing stores the runtime path it was configured with and an update or a moved app replaces it. On Windows the file keeps Node's upstream Authenticode signature, so the release signature gate exempts it from Nessie's publisher pin by this name and checks its upstream signature instead.
 - **Windows desktop installer languages follow supported Nessie UI locales.** WiX emits one MSI for each supported culture (`en-US`, `cs-CZ`, `de-DE`, `fr-FR`, `it-IT`, `es-ES`) using `desktop/src-tauri/windows/wix/locales/*.wxl`. Tauri's WiX bundler does not support an `en-GB` culture, so the `en-US` MSI is the English installer for both English app locales. NSIS emits one multilingual setup executable with English, Czech, German, French, Italian and Spanish, and a language selector; its single English installer language likewise serves both English app locales. The generic `Nessie-Windows.msi` release and edge download is explicitly the `en-US` MSI; both stable and edge releases also publish five named MSI assets for Czech, German, French, Italian, and Spanish. Tauri has no per-culture override for Windows binary version metadata: its Windows resource build writes one neutral-language version resource, and the app's `productName`/descriptions are scalar configuration values. The generated NSIS version resource uses the stable product name, while WiX's stock product and shortcut names also use that identity. These fields are not localized; changing the product name per locale would alter install identity and upgrade behavior. Keep new installer UI copy in the locale files, and update the Czech NSIS custom language file when Tauri adds message identifiers. Windows desktop CI validates all six WiX/MSI cultures and builds the unsigned NSIS artifact; release signing remains confined to the existing protected workflows.
 
@@ -91,11 +92,57 @@ live in `executor/windows-common`; run its tests as well as each native host.
   Cold Linux compilation exceeded its default 2 GiB even in packages that load
   Prisma types only transitively. Keep this allowance on compiler processes;
   tests and application runtime processes retain their own ordinary budgets.
+  No package gets a larger one. When a compiler nears it, measure what its
+  program checks (`tsc --extendedDiagnostics`, and `--generateTrace` for where
+  the check time goes) and reduce that. The API's cold build passed 5 GiB on
+  2026-10-14, failing Build, the app Production Image and Multi-Instance Smoke
+  with `JavaScript heap out of memory` and no TypeScript error. It ran at 6 GiB
+  for a day, until the two causes below were measured and removed.
   CI typecheck/build, test prerequisite builds, smoke dependency builds and
   production image dependency builds allow at most two concurrent compilers.
   The root Turbo wrapper also defaults compile tasks to two outside CI (one when explicitly requested).
   The checksum-verified vendored billing protocol retains its upstream commands.
   Dependency generation and Turbo cache ordering remain unchanged.
+- **The API build compiles against its dependencies' declarations.** Workspace
+  packages publish their `src` as `types`. A consumer that resolves them that
+  way therefore type-checks every dependency's implementation again inside its
+  own program. `api/tsconfig.build.json` maps every workspace package, and each
+  subpath export, to the declarations in that package's `dist`, which Turbo's
+  normal `^build` prerequisite produces first. Measured cold on Node 22 on
+  2026-10-14, the build went from 4,602 files, 2.79 M types and 4.6 GiB of heap
+  used to 2,747 files, 0.73 M types and 2.5 GiB, in about a third of the time. Each
+  dependency is still type-checked once, by its own `build` and `typecheck`.
+  A package or subpath export that the `paths` miss falls back silently to its
+  source. `api/test/build-declaration-boundary.test.ts` resolves every export
+  of every package the API reaches and fails when one does not land in that
+  package's `dist`, so a new package or subpath export needs its mapping. Keep
+  the source-based package exports and the `^typecheck` chain: this boundary
+  changes neither a package's public types nor runtime module resolution.
+  Nothing imports the API, so its build emits JavaScript only: no
+  declarations, declaration maps or build info.
+- **The API typecheck stays on sources, and is the largest compiler in the
+  repository.** `api/tsconfig.json` is also what an editor loads, and the Type
+  Check job builds only `schemas`, `config` and `runtime`. So it checks the API
+  with every dependency's source, including the whole embedded worker, which
+  arrives through the single `import('@nessie/worker')` in `api/src/index.ts`.
+  It holds about 4.0 GiB of its 5 GiB (Node 22, 1.9 M types). When it nears the
+  allowance, the next step is not a raise. Give Type Check the declarations:
+  build `--filter=@nessie/api^...` in that job and check the API against
+  `api/tsconfig.build.json`, as the build does. That costs building those
+  packages in Type Check as well.
+- **`getPrismaClient` constructs the client at its default type.** It used to
+  pass an object literal to `new PrismaClient(…)`. The constructor inferred a
+  narrower options type, and assigning that `PrismaClient<{ log: … }>` to the
+  default `PrismaClient` made the compiler compare every model delegate of the
+  two instantiations. That cost 17 s and over a million types in every program
+  that checks `@nessie/db`'s source, which is every package that loads Prisma.
+  Typing the options as `Prisma.PrismaClientOptions` keeps one instantiation.
+  `@nessie/db`'s own check fell from 1.8 M to 0.59 M types, the worker
+  typecheck from 4.2 to 3.3 GiB, and the API typecheck by about a fifth.
+  Keep every `PrismaClient` at its default type arguments.
+- Measure compiler headroom on a cold compile, not a warm incremental pass.
+  Under Node 24 the same programs report 2–4% less heap than under CI's
+  Node 22.
 
 - Root `lint`, `typecheck`, `build` and `test` run Turbo through
   `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;

@@ -66,6 +66,7 @@ RUN --mount=type=secret,id=turbo_token \
 RUN test -s api/dist/index.js && test -s worker/dist/index.js
 
 ENV NODE_ENV=production
+LABEL works.nessie.server-codex-retired="1"
 
 EXPOSE 5554
 

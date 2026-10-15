@@ -105,6 +105,7 @@ export const registerChannelDirectoryRoutes = (app: FastifyInstance, deps: Route
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
         userId: actorContext.actor.actorId,
+        actorContext,
       },
       channelId,
     )

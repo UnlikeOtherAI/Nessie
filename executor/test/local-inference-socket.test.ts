@@ -175,6 +175,9 @@ test('a rate-limited challenge is retried after the longest step, never taken as
   nessie.answer = (kind) => kind === 'claim' ? IDLE : { acknowledged: true }
   let challenges = 0
   let refused = false
+  // Stop the session before the coordinator directory cleanup registered below.
+  let stop: (() => Promise<void>) | undefined
+  t.after(() => stop?.())
   const session = startLocalInferenceHostSession({
     apiBaseUrl: 'https://nessie.test',
     challenge: async () => {
@@ -187,7 +190,7 @@ test('a rate-limited challenge is retried after the longest step, never taken as
     isPaused: () => false, journal: receiptJournal().journal, open: nessie.open, origin: 'http://127.0.0.1:11434',
     onError: () => undefined,
   })
-  t.after(() => session.stop())
+  stop = session.stop
   void session.refused.then(() => { refused = true })
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(challenges, 1)

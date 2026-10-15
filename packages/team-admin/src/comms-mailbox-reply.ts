@@ -1,5 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
-import { CLIENTS_AGENT_REPLY_CAPS } from '@nessie/schemas'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { CLIENTS_AGENT_REPLY_CAPS, ClientsEmailReplyCoverageSchema, type ClientsEmailReplyCoverage } from '@nessie/schemas'
+import { readCommsEmailCoverage, commsEmailCoverageEqual } from './comms-email-coverage.js'
 
 import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
 import { findAgentChannelRole } from './comms-channel-responder.js'
@@ -24,12 +25,16 @@ export type CommsMailboxReplyInput = {
   conversationId: string
   streamId: string
   inReplyToMessageId: string
+  coveredMessageIds?: readonly string[]
+  replyCoverage?: ClientsEmailReplyCoverage
   idempotencyKey: string
   body: string
   expectedRevision: number
   expectedSendFenceRevision: number
   author: CommsReplyAuthor
   authorize: () => Promise<boolean>
+  /** Server-only human Send or exact Share-answer proof, repeated under final transport locks. */
+  authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   files?: readonly CommsReplyFile[]
 }
 
@@ -37,9 +42,9 @@ const unavailable = () => new CommsMailboxReplyError(409, 'REPLY_UNAVAILABLE', '
 const changed = () => new CommsMailboxReplyError(409, 'CONVERSATION_CHANGED', 'A new message or send changed this conversation')
 
 /** One email reply, sharing the human and agent claim, SMTP admission and uncertain-delivery recovery. */
-export const sendCommsMailboxReply = async (
+const sendCommsMailboxMessage = async (
   prisma: PrismaClient,
-  input: CommsMailboxReplyInput,
+  input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId'> & { inReplyToMessageId: string | null },
   deps: ConnectedMailDeps,
 ) => {
   const files = input.files ?? []
@@ -48,11 +53,13 @@ export const sendCommsMailboxReply = async (
     const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-      || previous.body !== input.body
+      || previous.body !== input.body || previous.replyToMessageId !== input.inReplyToMessageId
+      || !commsEmailCoverageEqual(previous.replyCoverage, input.replyCoverage)
       || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
-    if (!await input.authorize()) throw unavailable()
+    if (!await input.authorize() || (input.author.kind === 'agent'
+      && !await input.authorizeDraftSend?.())) throw unavailable()
     return { messageId: previous.id, deliveryState: await recoverCommsReply(prisma, input.idempotencyKey)
       ?? previous.deliveryState }
   }
@@ -73,22 +80,46 @@ export const sendCommsMailboxReply = async (
       sending: true })) throw unavailable()
     const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: input.author.agentId })
     if (!role) throw unavailable()
+    if (!await input.authorizeDraftSend?.()) throw unavailable()
     // Durable transport ownership records the delegation's issuer; the run and message remain the agent's.
     ownerUserId = role.grantorUserId
   } else ownerUserId = input.author.userId
-  const replyingTo = await prisma.commsMessage.findFirst({ where: {
+  const replyingTo = input.inReplyToMessageId === null ? null : await prisma.commsMessage.findFirst({ where: {
     id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
-    ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}),
+    providerDeletedAt: null,
+    ...(input.author.kind === 'agent' && !input.coveredMessageIds ? { noReplyNeededAt: null, importedAt: null } : {}),
   } })
-  if (!replyingTo) throw changed()
-  if (!replyingTo.rfcMessageId) throw new CommsMailboxReplyError(409, 'EMAIL_THREADING_UNAVAILABLE',
+  if (input.inReplyToMessageId !== null && !replyingTo) throw changed()
+  if (replyingTo && !replyingTo.rfcMessageId) throw new CommsMailboxReplyError(409, 'EMAIL_THREADING_UNAVAILABLE',
     'The source message has no reply reference')
-  const latest = await prisma.commsMessage.findFirst({
+  if (input.inReplyToMessageId === null && (input.author.kind !== 'person'
+    || await prisma.commsMessage.count({ where: {
+      conversationId: input.conversationId, streamId: input.streamId,
+    } }))) {
+    throw changed()
+  }
+  const latest = input.coveredMessageIds ? null : await prisma.commsMessage.findFirst({
     where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
       ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true },
   })
-  if (latest?.id !== replyingTo.id) throw changed()
+  if (!input.coveredMessageIds && latest?.id !== replyingTo?.id) throw changed()
+  if (input.coveredMessageIds) {
+    if (!replyingTo || !input.coveredMessageIds.includes(replyingTo.id)
+      || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
+    if (input.replyCoverage) {
+      const valid = ClientsEmailReplyCoverageSchema.safeParse(input.replyCoverage)
+      if (!valid.success || JSON.stringify(input.replyCoverage.messageIds) !== JSON.stringify(input.coveredMessageIds)
+        || !await readCommsEmailCoverage(prisma, { organizationId: input.organizationId, endpointId: endpoint.id,
+          conversationId: input.conversationId, streamId: input.streamId, messageId: replyingTo.id,
+          messageIds: input.coveredMessageIds, expected: input.replyCoverage.sources })) throw changed()
+    } else {
+      const covered = await prisma.commsMessage.count({ where: { id: { in: [...input.coveredMessageIds] },
+        conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound', providerDeletedAt: null } })
+      if (covered !== input.coveredMessageIds.length) throw changed()
+    }
+    if (input.author.kind === 'agent' && !await input.authorizeDraftSend?.()) throw unavailable()
+  }
   const claim = await claimCommsReply(prisma, { ...input, endpointId: endpoint.id,
     ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
       perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),
@@ -105,9 +136,11 @@ export const sendCommsMailboxReply = async (
     result = await dispatchMailboxSendAction(prisma, {
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
       mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
-        body: input.body, inReplyTo: replyingTo.rfcMessageId },
+        body: input.body, ...(replyingTo?.rfcMessageId ? { inReplyTo: replyingTo.rfcMessageId } : {}) },
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
+        ...(input.replyCoverage ? { replyCoverage: input.replyCoverage } : {}),
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
+        authorizeDraftSend: input.authorizeDraftSend,
         authorizeCurrentActor: async () => await input.authorize() && (input.author.kind === 'person'
           || await authorizeCommsMailboxAgent(prisma, { endpointId: endpoint.id, agentId: input.author.agentId,
             sending: true })) },
@@ -136,3 +169,12 @@ export const sendCommsMailboxReply = async (
     select: { id: true, deliveryState: true } })
   return { messageId: message.id, deliveryState: message.deliveryState }
 }
+
+/** Replies and first human emails share exactly one claim, SMTP admission and recovery path. */
+export const sendCommsMailboxReply = (prisma: PrismaClient, input: CommsMailboxReplyInput, deps: ConnectedMailDeps) =>
+  sendCommsMailboxMessage(prisma, input, deps)
+
+export const sendCommsMailboxFirstMessage = (prisma: PrismaClient,
+  input: Omit<CommsMailboxReplyInput, 'inReplyToMessageId' | 'coveredMessageIds' | 'replyCoverage' | 'author'> & {
+    author: { kind: 'person'; userId: string }
+  }, deps: ConnectedMailDeps) => sendCommsMailboxMessage(prisma, { ...input, inReplyToMessageId: null }, deps)

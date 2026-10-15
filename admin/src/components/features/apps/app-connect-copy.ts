@@ -20,7 +20,7 @@ import { appText } from '../../../i18n/apps'
 
 /** Only a human-authored entry states its own auth; ingestion defaults it. */
 export const catalogueStatesAuth = (app: AppSummaryRecord): boolean =>
-  app.appSource !== 'mcp_registry'
+  app.appSource !== 'mcp_registry' && app.appSource !== 'nessie_catalog'
 
 /**
  * Who you are actually connecting to, or null when the entry names nobody.

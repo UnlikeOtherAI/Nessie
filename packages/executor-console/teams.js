@@ -61,7 +61,12 @@ const renderConnections = () => keepFocus(byId('executors-list'), () => {
     remove.setAttribute('aria-label', `Remove ${label} from this computer`)
     remove.dataset.key = connection.executorId
     remove.onclick = () => openRemove(connection.executorId)
-    row.append(name, remove)
+    const chatgpt = document.createElement('button')
+    chatgpt.textContent = 'ChatGPT'
+    chatgpt.className = 'chatgpt-doorway'
+    chatgpt.setAttribute('aria-label', `ChatGPT · ${label}`)
+    chatgpt.onclick = () => openChatgpt(connection.executorId)
+    row.append(name, chatgpt, remove)
     list.append(row)
   }
   if (!connections.some((connection) => connection.executorId === currentExecutorId)) {

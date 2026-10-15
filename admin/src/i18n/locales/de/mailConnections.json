@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Breite der E-Mail-Liste ändern",
     "back": "Zurück zu Postfächer",
     "compose": "E-Mail verfassen",
     "draftUnavailable": "Mit diesem Konto können keine E-Mails verfasst werden.",
@@ -151,6 +152,7 @@
     "conversations": "E-Mail-Unterhaltungen",
     "selectConversation": "Wähle eine E-Mail zum Lesen aus.",
     "loadConversationError": "Unterhaltung konnte nicht geladen werden.",
+    "markReadError": "Diese E-Mail konnte nicht als gelesen markiert werden.",
     "loadingConversation": "Unterhaltung wird geladen…",
     "loadingAccounts": "Verbundene Konten werden geladen…",
     "accountsError": "Verbundene Konten konnten nicht geladen werden.",
@@ -219,6 +221,7 @@
     "you": "dich",
     "cc": "Cc",
     "reply": "Antworten",
+    "replyAll": "Allen antworten",
     "restore": "Wiederherstellen",
     "maximize": "Maximieren",
     "restoreComposer": "E-Mail-Editor wiederherstellen",

@@ -16,7 +16,8 @@ export const CustomerImportWorkbookSchema = z.array(z.object({
 })).max(COMMS_CUSTOMER_IMPORT_LIMITS.sheets)
 export type CustomerImportWorkbook = z.infer<typeof CustomerImportWorkbookSchema>
 export type CustomerImportSourceRow = CustomerImportWorkbook[number]['rows'][number]
-const extensions = new Set(['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 'txt'])
+/** `zip` is an export archive of CSV tables, as LinkedIn hands a person their connections. */
+const extensions = new Set(['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 'txt', 'zip'])
 // eslint-disable-next-line no-restricted-syntax -- Local worker permits are not durable authority.
 let activeParsers = 0
 

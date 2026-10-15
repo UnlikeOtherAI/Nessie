@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { fetchTeamHostUrl, useTenantHost } from './tenant-host'
 import { createApiClient } from '../../lib/api-client'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import {
   isNativeShell,
   resolveTeamSwitchDestination,
@@ -58,7 +59,7 @@ export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: strin
       landingPath,
     })
     if (destination.kind === 'document') {
-      window.location.assign(destination.href)
+      window.location.assign(await prepareTenantDocumentNavigation(destination.href, readCurrentToken()))
       return
     }
     void navigate(landingPath, { replace: true })

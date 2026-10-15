@@ -4,6 +4,10 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
 import { KnowledgeDocumentPane } from '../components/features/knowledge/KnowledgeDocumentPane'
+import { KnowledgeEditorPane } from '../components/features/knowledge/KnowledgeEditorPane'
+import { KnowledgeHistoryDialog } from '../components/features/knowledge/KnowledgeHistoryDialog'
+import { NestedStage } from '../navigation/NestedStage'
+import { LOCAL_BACK_PRIORITY } from '../navigation/LocalBackContext'
 import { KnowledgeProvider, useKnowledge } from '../components/features/knowledge/KnowledgeProvider'
 import { knowledgePageAncestors } from '../components/features/knowledge/page-ancestors'
 import { QueryState } from '../components/shared/QueryState'
@@ -31,6 +35,8 @@ import { ToastProvider } from '../providers/ToastProvider'
 const DocumentWindowView = ({ pageId }: { pageId: string }) => {
   const { t } = useTranslation('knowledgeContent')
   const {
+    closeEditor,
+    editor,
     openPageId,
     openPagePath,
     pageById,
@@ -81,6 +87,18 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
         <div aria-hidden="true" className="document-window-titlebar" data-tauri-drag-region />
       ) : null}
       <div className="min-h-0 flex-1">
+      {editor && selectedSpace?.canWrite ? (
+        <NestedStage
+          active
+          id="knowledge:editor"
+          label={t('backFromPageEditor')}
+          onBack={closeEditor}
+          priority={LOCAL_BACK_PRIORITY.knowledgeEditor}
+          swipeable={false}
+        >
+          <KnowledgeEditorPane onBack={closeEditor} spaceName={selectedSpace.name} />
+        </NestedStage>
+      ) : (
       <QueryState
         className="py-16"
         // A document that has been deleted, archived out of view, or was
@@ -112,6 +130,8 @@ const DocumentWindowView = ({ pageId }: { pageId: string }) => {
           ) : null
         }
       </QueryState>
+      )}
+      <KnowledgeHistoryDialog />
       </div>
     </div>
   )

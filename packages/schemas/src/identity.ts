@@ -11,6 +11,7 @@ import {
 import { OrganizationThemeSchema } from './organization-theme.js'
 import { ThemeChoiceSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
 
 export const AuthProviderResponseTypeSchema = z.enum([
   'oidc',
@@ -79,6 +80,12 @@ export type UiLanguage = z.infer<typeof UiLanguageSchema>
 
 export const UserPreferencesSchema = z.object({
   language: UiLanguageSchema.optional(),
+  /** Languages this operator can personally use with clients. */
+  clientsSpokenLanguages: z.array(ClientLanguageTagSchema).max(16).optional(),
+  /** Language into which client messages should be translated for this operator. */
+  clientsTranslationLanguage: ClientLanguageTagSchema.optional(),
+  /** The operator's default; a conversation-level choice may override it. */
+  clientsTranslationMode: ClientsTranslationModeSchema.optional(),
   starred: z.array(z.object({
     type: z.enum(['channel', 'project', 'user']),
     id: z.string(),

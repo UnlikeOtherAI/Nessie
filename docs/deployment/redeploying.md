@@ -269,6 +269,13 @@ they compete for the same startup slots.
 
 ### Zero-downtime rollout (health-gated blue-green swap)
 
+Server Codex retirement is the deliberate exception: follow the
+[credential-authority cutover](server-codex-retirement.md). Its external
+compatibility floor is durable before mutation, all old credential holders
+must stop, and cleanup must finish before admission. After the floor is armed,
+backup rollback must never restore legacy credential authority; use a verified
+compatible build and replay retirement offline before reopening.
+
 `redeploy.sh` does **not** stop-then-start the public-facing services. For
 `api`, `admin`, and `web` it scales the Compose service to a second replica
 built from the just-built image, polls the new container's Docker healthcheck
@@ -300,7 +307,11 @@ Consequences worth knowing:
   waits out the gap).
 - `redeploy.sh` takes a host-wide `flock` on `/var/lock/nessie-redeploy.lock`
   (30-min wait), so an out-of-band manual run cannot interleave with a Deploy
-  workflow run. The workflow additionally serializes its own runs through the
+  workflow run. The protected launcher passes its held descriptor to the release
+  script, which verifies the descriptor's file identity and lock. This accepts
+  `/var/lock` resolving to `/run/lock`, while rejecting a closed descriptor,
+  another file, a replaced lock file or a competing lock. The workflow
+  additionally serializes its own runs through the
   `deploy-production` GitHub concurrency group; queued runs it shows as
   "cancelled" were subsumed by a newer run that deploys their commits too.
 - Migrations normally run **before** the swap, while the old API is serving, so
@@ -330,8 +341,9 @@ Consequences worth knowing:
   break, accepting the deliberate maintenance gap while the deploy drains. If a
   drained deploy or the subsequent compatible boot fails, the script exits with
   the API and worker still stopped: do not roll an old image back onto the new
-  schema. Fix and roll forward, or restore the database backup before starting
-  the previous release.
+  schema. Fix and roll forward. A pre-retirement database backup may only be
+  restored offline with the external floor retained, then retired and reconciled
+  by a compatible build; it never authorizes restarting server Codex.
 - **The reconcile job runs between the migrations and the swap**, as a one-shot
   `$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile`.
   It seeds each organisation's default policy rules, backfills protected-MCP

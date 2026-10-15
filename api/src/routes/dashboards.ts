@@ -1,3 +1,4 @@
+import { PaginationParamsSchema } from '@nessie/schemas'
 /**
  * Dashboard HTTP surface.
  *
@@ -716,7 +717,10 @@ export const registerDashboardRoutes = (
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      return createApiResponse(await listDashboardVersions(context, params.id))
+      const query = parseInput(PaginationParamsSchema, request.query, reply, 'query')
+      if (!query) return reply
+      const page = await listDashboardVersions(context, params.id, query)
+      return createApiResponse(page.data, page.meta)
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error

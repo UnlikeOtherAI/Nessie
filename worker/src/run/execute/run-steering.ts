@@ -199,7 +199,7 @@ export const findSteers = async (
 ): Promise<Steer[]> => {
   const admitted = await admitSteers(deps, context, slot)
   const chat = admitted.flatMap(({ candidate }) =>
-    candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId }] : [])
+    candidate.kind === 'chat' ? [{ content: candidate.message.content, id: candidate.messageId, metadata: candidate.message.metadata }] : [])
   const rendered = chat.length === 0 ? new Map<string, ProviderMessage>() : await renderSteeringTurns(deps.prisma, {
     files: fileServiceFor(deps.prisma),
     messages: chat,

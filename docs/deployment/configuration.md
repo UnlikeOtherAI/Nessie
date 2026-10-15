@@ -70,6 +70,8 @@ production settings:
 | Clients: Facebook & Instagram app | `NESSIE_META_APP_ID`, `NESSIE_META_APP_SECRET` (secret), `NESSIE_META_WEBHOOK_VERIFY_TOKEN` (secret) | optional; the three together turn on Facebook Page and Instagram channels in Clients. The secret also verifies Meta's webhook signature. With some but not all three set, the API and the worker log the missing names and the feature stays off. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/meta/callback` and the webhook `${NESSIE_API_PUBLIC_URL}/api/comms/webhooks/meta`. See [Facebook and Instagram in Clients](../clients-facebook-instagram.md) |
 | Clients: Facebook Login configuration | `NESSIE_META_LOGIN_CONFIG_ID` | optional; a Facebook Login for Business configuration id. Without it the seven permissions are requested as `scope` |
 | Clients: Graph API version | `NESSIE_META_GRAPH_VERSION` | optional; default `v26.0` |
+| Clients: Mailchimp import app | `NESSIE_MAILCHIMP_CLIENT_ID`, `NESSIE_MAILCHIMP_CLIENT_SECRET` (secret) | optional; the two together offer Mailchimp in Add contacts › Import. Without them the source is not drawn. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/import-sources/mailchimp/callback`. A sign-in lasts one import and its token is erased when the read ends. See [contact lists and import sources](../standards/comms-contact-lists.md#import-sources) |
+| Clients: LinkedIn import app | `NESSIE_LINKEDIN_CLIENT_ID`, `NESSIE_LINKEDIN_CLIENT_SECRET` (secret) | optional; the two together add **Connect LinkedIn** to the LinkedIn source, which otherwise takes the export file alone. The app needs LinkedIn’s Member Data Portability API (3rd Party) product, which LinkedIn offers for members in the EU, the EEA and Switzerland. Register the exact redirect `${NESSIE_API_PUBLIC_URL}/api/comms/import-sources/linkedin/callback` |
 | Clients: Human Agent window | `NESSIE_META_HUMAN_AGENT_TAG` | optional; `true` lets a person reply for 7 days instead of 24 hours. Set it only after Meta granted the Human Agent feature; an agent's reply never uses it |
 | Clients SMS: account | `TWILIO_ACCOUNT_SID` | Optional capability; together with all four settings below enables the SMS provider runtime. Use the account that owns the mobile numbers and regulatory resources. |
 | Clients SMS: API key | `TWILIO_API_KEY_SID` | The account's API key SID for server-to-Twilio requests. API and worker receive the same key. |
@@ -613,8 +615,8 @@ remove evidence and redeploy immediately when changing provider permissions or
 learning that a route is unavailable. Each destination check verifies account,
 region, observation/expiry time, exact sender/destination country pair and current provider service
 membership. Missing, future-dated, expired or malformed evidence refuses sending
-and destination enablement. Existing country controls remain the team's narrower
-permission layer. This is a bounded operator attestation, not continuous automatic
+and destination enablement. The number's operator-managed destination allowlist remains the narrower
+permission layer; customers request international texts through support. This is a bounded operator attestation, not continuous automatic
 monitoring of Console permissions or a carrier-delivery guarantee.
 
 The source of this limitation is [Twilio SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions).
@@ -637,3 +639,9 @@ unconfirmed. Without operator evidence, only the older documented domestic
 GB/CZ/DE sender checks remain; destination admission still requires evidence.
 Countries whose numbering rules cannot be established by the regulatory API stay
 unavailable; no empty response is treated as permission to skip a bundle.
+
+SMS number routing and missed inbound callbacks recover in the worker without a browser;
+see [number setup and support](../testing/sms-number-setup.md). Support must update
+both verified operator evidence and the exact number allowlist after changing a
+Twilio geo permission. The `comms.updated` event contains only IDs and invalidates
+the selected-team Clients inbox through its existing authenticated socket.

@@ -17,7 +17,7 @@ const INTERIM = 'Could you please go through every single invoice…'
 const identity = { sub: 'uoa-subject', orgId: 'uoa-org', expiresAt: '2099-01-01T00:00:00.000Z' }
 
 const payload = (overrides: Partial<ConversationTitleJobPayload> = {}): ConversationTitleJobPayload => ({
-  interimTitle: INTERIM,
+  interimTitle: INTERIM, sourceAtSend: 'deployment', requestingUserId: USER,
   messageId: MESSAGE,
   organizationId: ORG,
   origin: { userId: USER, uoaIdentity: identity as never },
@@ -38,9 +38,11 @@ const fakeStore = (
   agent: FakeAgent = CLOUD_AGENT,
   /** A built-in's private model choice, keyed by the person it belongs to. */
   grants: Record<string, { localInferenceBindingId: string | null }> = {},
+  capturedPersonalRun = false,
 ) => {
   const state = { title: initialTitle }
   const prisma = {
+    run: { findFirst: async () => capturedPersonalRun ? { id: 'captured-private-run' } : null },
     modelSubscriptionAgentGrant: {
       findUnique: async (args: { where: { organizationId_agentId_scopeUserId: {
         organizationId: string; agentId: string; scopeUserId: string } } }) => {
@@ -202,7 +204,8 @@ type Grants = Record<string, { localInferenceBindingId: string | null }>
 test('a conversation on a model on somebody\'s own computer keeps its interim title and spends nothing', async () => {
   const cases: { name: string; agent: FakeAgent; grants?: Grants }[] = [
     { name: 'an agent pinned to a local model', agent: {
-      localInferenceBindingId: '77777777-7777-4777-8777-777777777777', provider: 'local/ollama', systemManaged: false } },
+      localInferenceBindingId: '77777777-7777-4777-8777-777777777777',
+      provider: 'local/ollama', systemManaged: false } },
     { name: 'a built-in on this person\'s private local choice',
       agent: { localInferenceBindingId: null, provider: 'deepseek', systemManaged: true },
       grants: { [USER]: { localInferenceBindingId: '88888888-8888-4888-8888-888888888888' } } },
@@ -229,4 +232,43 @@ test('a built-in whose local choice belongs to someone else is still titled for 
   await executeConversationTitleJob({ ...deps, realtime: recorder().realtime as never }, payload())
   assert.equal(model.calls.length, 1)
   assert.equal(state.title, 'March and April invoice review')
+})
+
+
+test('captured personal source omits deployment title after choice changes', async () => {
+  const { prisma, state } = fakeStore(INTERIM, CLOUD_AGENT, {}, true)
+  Object.assign(prisma.message, { findFirst: async () => {
+    throw new Error('Private title input must remain unread')
+  } })
+  const model = modelAnswering(() => { throw new Error('Deployment client must remain unused') })
+  await executeConversationTitleJob({ modelClient: model.modelClient as never, prisma,
+    realtime: recorder().realtime as never }, payload())
+  assert.equal(model.calls.length, 0)
+  assert.equal(state.title, INTERIM)
+})
+
+
+test('first builtin personal choice without UOA billing identity omits title before message read', async () => {
+  const builtin = { provider: 'deepseek', systemManaged: true, localInferenceBindingId: null }
+  const { prisma, state } = fakeStore(INTERIM, builtin, { [USER]: { localInferenceBindingId: 'personal-binding' } })
+  Object.assign(prisma.message, { findFirst: async () => {
+    throw new Error('Private first message must remain unread')
+  } })
+  const model = modelAnswering(() => { throw new Error('Deployment title must remain unused') })
+  await executeConversationTitleJob({ modelClient: model.modelClient as never, prisma,
+    realtime: recorder().realtime as never }, payload({ origin: undefined, requestingUserId: USER }))
+  assert.equal(model.calls.length, 0)
+  assert.equal(state.title, INTERIM)
+})
+
+test('captured send-time omission survives changed current choice before the first run is admitted', async () => {
+  const { prisma, state } = fakeStore(INTERIM, CLOUD_AGENT)
+  Object.assign(prisma.thread, { findFirst: async () => { throw new Error('Omitted source needs no private reads') } })
+  const model = modelAnswering(() => { throw new Error('Deployment title must remain unused') })
+  for (const sourceAtSend of ['omit', undefined] as const) {
+    await executeConversationTitleJob({ modelClient: model.modelClient as never, prisma,
+      realtime: recorder().realtime as never }, payload({ origin: undefined, sourceAtSend }))
+  }
+  assert.equal(model.calls.length, 0)
+  assert.equal(state.title, INTERIM)
 })

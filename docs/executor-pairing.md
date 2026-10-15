@@ -126,8 +126,15 @@ one account never grants another account access.
   ordinary `pair` points to the tray. `status` lists independent bindings.
   Linux enables one user service per paired executor ID.
 
-An unfinished CLI pairing resumes before another is created. Explicit
-replacement requires `--replace --executor <id>` (or `--state-dir`), so it
+An unfinished CLI pairing resumes before another is created. Repeating login
+starts a new code only after the server confirms the pending attempt
+expired. Waiting attempts and claimed pairings retain their original key;
+a failed status request leaves the attempt available for another retry.
+The retry affects only its pending directory and preserves other paired teams.
+After the server's code receipt retention ends, the original signed machine key
+still recovers the exact paired connection, or confirms that the unclaimed
+attempt expired. Recovery never creates a connection or changes its grants.
+Explicit replacement requires `--replace --executor <id>` (or `--state-dir`), so it
 cannot silently select another account. Independent pairings do not copy keys
 between OS accounts or between the Windows user and service supervisors.
 
@@ -238,8 +245,9 @@ the local removal still completes and says so; **Disconnect** or **Delete** in
 Nessie then. Preserve any outputs you need first: unpairing deletes drafts not
 yet applied and does not preserve running terminal sessions.
 
-If a code is expired or claimed for the wrong destination, cancel on the
-machine and request another. If a paired machine is offline, check its local
+If a code is expired, repeat **Add team** or `nessie-executor login` on the
+machine to request another. If it was claimed for the wrong destination,
+remove that connection before pairing again. If a paired machine is offline, check its local
 process/service and logs, API connectivity, runtime integrity and the machine's
 server status before replacing the pairing. A descriptor rejected with an
 unknown capability or enum usually means the server and installed executor

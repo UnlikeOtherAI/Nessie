@@ -33,6 +33,7 @@ export const handleAnnouncementReminders = async (
   })
   if (!message) return
   const channel = message.thread.channel
+  if (!channel.projectId) return
   // The room's team — its project's; a shared room's `Channel.teamId` is a
   // hidden system team.
   const roomTeamId = channelRoomTeamId(channel)

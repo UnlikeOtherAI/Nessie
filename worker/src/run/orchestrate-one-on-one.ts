@@ -15,6 +15,7 @@ import {
   type OrchestrateDecideJobPayload,
 } from '@nessie/schemas'
 
+import { agentAnswersOnLocalModel } from './execute/private-builtin-choice.js'
 import { conversationTurnLineage } from './execute/private-conversation-lineage.js'
 import type { ChannelAgent } from './orchestrate-candidates.js'
 import { claimCardWithTypedAnswer, loadAnswerableCard } from './orchestrate-card-answer.js'
@@ -203,6 +204,19 @@ export const decideOneOnOneTurn = async (
   const { agent, payload, trigger } = input
   if (trigger.channelDecision != null) return addressedTo(agent, trigger.channelDecision)
   if (!deps.decisionClient) return null
+
+  const personalRun = await deps.prisma.run.findFirst({ where: { threadId: payload.threadId,
+    thread: { channel: { organizationId: input.channel.organizationId } },
+    personalInferenceSnapshot: { not: Prisma.DbNull } }, select: { id: true } })
+  if (personalRun) return null
+  const selectedAgent = await deps.prisma.agent.findFirst({ where: { id: agent.id,
+    OR: [{ organizationId: input.channel.organizationId }, { organizationId: null }] },
+    select: { id: true, provider: true, localInferenceBindingId: true, systemManaged: true } })
+  if (selectedAgent && await agentAnswersOnLocalModel(deps.prisma, { agent: selectedAgent,
+    organizationId: input.channel.organizationId, readerUserId: trigger.userId ?? agent.principalUserId
+      ?? payload.actorContext.actionContext.effectiveUserId
+      ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : null),
+  })) return null
 
   const window = await loadOneOnOneWindow(deps.prisma, input)
   const card = await loadAnswerableCard(deps.prisma, {

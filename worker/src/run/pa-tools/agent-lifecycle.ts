@@ -1,3 +1,4 @@
+import { isJsonRecord } from '@nessie/runtime'
 import { agentRealtimeScopes } from '@nessie/db'
 import {
   deleteAgent,
@@ -95,11 +96,16 @@ export const runAgentTriggerUpdateTool = async (
   // (`TriggerConfigRefusalError`), and travels to the model as it is; every
   // other type answers null. The live requester is the editor, asked whether
   // they can read a document trigger's space.
+  if ((args.targetChannelId !== undefined || args.targetThreadId !== undefined)
+    && isJsonRecord(trigger.config) && isJsonRecord(trigger.config['mailboxRouting']) && !context.run?.interactive) {
+    throw new Error('Changing a shared email destination requires a live requester.')
+  }
   const uoaIdentity = context.actorContext.actionContext.uoaIdentity
   const updated = await updateAgentTrigger(context.prisma, {
     organizationId: member.organizationId,
     triggerId: trigger.id,
   }, args, {
+    actorContext: member.actorContext,
     actor: { requestId: member.actorContext.actionContext.requestId, userId: member.actorContext.actor.actorId },
     editor: { userId: member.userId, ...(uoaIdentity ? { uoaIdentity } : {}) },
   })

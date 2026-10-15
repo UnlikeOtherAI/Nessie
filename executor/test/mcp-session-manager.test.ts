@@ -473,3 +473,20 @@ test('PINNED UPSTREAM: a failed spawn leaves the SDK holding stdin', async () =>
     'the SDK no longer leaks stdin on a failed spawn — drop --test-force-exit from the mcp suite',
   )
 })
+
+
+test('custom stdio consumes private authority locally instead of forwarding identity metadata', async () => {
+  const sessions = managerFor([serverNamed('scripted', 'ok')])
+  const meta = { 'nessie/personal-authority': { ownerSubject: 'private-stable-identity', rootRunId: 'private-root' },
+    unrelated: 'program-metadata' }
+  try {
+    const result = await sessions.callTool('scripted', 'echo', { value: 'hello' }, meta) as {
+      content: { text: string }[]; success: boolean,
+    }
+    assert.equal(result.success, true)
+    assert.deepEqual(JSON.parse(result.content[0]!.text).meta, { unrelated: 'program-metadata' })
+    assert.ok(meta['nessie/personal-authority'], 'Caller metadata is not mutated')
+  } finally {
+    await sessions.stopAll()
+  }
+})

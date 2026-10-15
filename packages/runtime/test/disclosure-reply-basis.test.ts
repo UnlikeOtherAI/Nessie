@@ -162,3 +162,11 @@ test('a destination without a sole reader keeps the user scope', () => {
     [user(OWNER)],
   )
 })
+
+test('a Clients destination does not imply a retained project source', () => {
+  const destination = disclosureDestinationOf({ id: 'clients-room', organizationId: ORG,
+    projectId: null, teamId: 'clients-team', systemChannelType: 'client_channel', members: [] })
+  const source = { scopeId: 'former-project', scopeType: 'project' }
+  assert.deepEqual(computeReplyBasis([source, { scopeId: 'clients-team', scopeType: 'team' }], destination, []),
+    [source], 'team containment does not remove historical project disclosure fences')
+})

@@ -203,11 +203,12 @@ test('Connect runs the flow on this page instead of linking at the install route
   // GitHub" wherever there was room; the person is on GitHub's page, under
   // GitHub's name and icon, having clicked GitHub's card.
   //
-  // A failed connection is the same handshake again, so it runs here too.
+  // Recovery chooses an existing account instead of reviewing a new connection.
   assert.deepEqual(appDetailCta(detail({ state: 'error' })), {
-    kind: 'connect',
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Retry',
-    tone: 'primary',
+    tone: 'secondary',
   })
 })
 
@@ -229,13 +230,12 @@ test('the hero offers exactly the card action — navigations link, connects con
     label: 'Manage',
     tone: 'secondary',
   })
-  // Reconnecting runs the flow in place like every other connect. It used to
-  // link out to the Connectors install page, which is exactly the bounce the
-  // store must never do — connecting happens where the person is standing.
-  assert.deepEqual(appDetailCta(detail({ state: 'auth_expired' })), {
-    kind: 'connect',
+  // Even after withdrawal, the owning Accounts surface can recover this account.
+  assert.deepEqual(appDetailCta(detail({ state: 'auth_expired', availableForNewConnections: false })), {
+    kind: 'link',
+    href: '/admin/apps/github?tab=accounts',
     label: 'Reconnect',
-    tone: 'primary',
+    tone: 'secondary',
   })
   assert.deepEqual(appDetailCta(detail({ state: 'unavailable' })), { kind: 'none' })
 })

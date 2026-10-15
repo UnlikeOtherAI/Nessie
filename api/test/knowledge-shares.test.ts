@@ -235,7 +235,7 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     const storedVersion = await seeded.prisma.knowledgePageVersion.findFirst({
       where: { pageId: childId },
       orderBy: { versionNumber: 'desc' },
-      select: { authorId: true, authorType: true },
+      select: { id: true, authorId: true, authorType: true },
     })
     assert.equal(storedVersion?.authorId, seeded.granteeId)
     assert.equal(storedVersion?.authorType, 'user')
@@ -274,6 +274,7 @@ dbTest('a page share reaches one subtree, for one person, and never becomes a sp
     const publish = await as('grantee', {
       method: 'POST',
       url: `/api/knowledge-base/pages/${childId}/publish`,
+      payload: { expectedVersionId: storedVersion?.id },
     })
     assert.equal(publish.statusCode, 403)
     const move = await as('grantee', {

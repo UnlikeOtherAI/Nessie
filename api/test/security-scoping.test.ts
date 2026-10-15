@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { WsScope } from '@nessie/schemas'
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, mailboxReadableWhere } from '@nessie/db'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
 import { shouldDeliverWsNotification } from '../src/realtime/hub.js'
+import { makeScopeChannel, matchesVisibilityWhere } from './visibility-scope.fixture.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000010'
@@ -22,10 +23,19 @@ test('channel visibility filter allows public standard rooms and explicit member
       // Integrated conversations are reached through their owning dashboard.
       dashboardId: null,
       // The selected team bounds both arms below.
-      ...channelInTeamWhere(teamId),
+      AND: [channelInTeamWhere(teamId), { OR: [
+        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+      ] }, { OR: [
+        { systemChannelType: null },
+        { systemChannelType: { not: 'agent_email' } },
+        { agentMailbox: { is: mailboxReadableWhere({ organizationId, teamId, userId }) } },
+      ] }],
       OR: [
         { type: 'standard', systemChannelType: null, visibility: 'public' },
         { members: { some: { userId } } },
+        { systemChannelType: 'agent_email', agentMailbox: {
+          is: mailboxReadableWhere({ organizationId, teamId, userId }),
+        } },
       ],
     },
   )
@@ -39,8 +49,66 @@ test('owner channel visibility filter stays scoped to the selected team', () => 
       teamId,
       userId,
     }),
-    { organizationId, deletedAt: null, dashboardId: null, ...channelInTeamWhere(teamId) },
+    { organizationId, deletedAt: null, dashboardId: null,
+      AND: [channelInTeamWhere(teamId), { OR: [
+        { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+      ] }, { OR: [
+        { systemChannelType: null },
+        { systemChannelType: { not: 'agent_email' } },
+        { agentMailbox: { is: mailboxReadableWhere({ organizationId, teamId, userId, isOrganizationAdmin: true }) } },
+      ] }],
+    },
   )
+})
+
+test('ordinary channel directory keeps audience, team, project ownership and Clients boundaries together', () => {
+  const publicRoom = makeScopeChannel({ organizationId, teamId }, { visibility: 'public' })
+  const memberRoom = { ...publicRoom, visibility: 'private', members: [{ userId }] }
+  const clients = { ...memberRoom, projectId: null, project: null, systemChannelType: 'client_channel' }
+  const legacy = makeScopeChannel({ organizationId, teamId })
+  legacy.project!.teamId = null
+  legacy.project!.teams = [{ id: teamId }]
+  legacy.members = [{ userId }]
+  for (const owner of [false, true]) {
+    const where = buildAccessibleChannelWhere({ organizationId, teamId, userId, includeAllOrgChannels: owner })
+    const cases = [
+      ['public standard', publicRoom, true], ['private member', memberRoom, true],
+      ['private nonmember', { ...memberRoom, members: [] }, owner],
+      ['public DM nonmember', { ...publicRoom, type: 'dm' }, owner],
+      ['sibling project despite ambient team',
+        { ...publicRoom, project: { ...publicRoom.project!, teamId: 'sibling' } }, false],
+      ['foreign organization', { ...publicRoom, organizationId: otherOrganizationId }, false],
+      ['member Clients room', clients, false], ['public Clients room', { ...clients, visibility: 'public' }, false],
+      ['project-free ordinary room', { ...publicRoom, project: null, projectId: null }, false],
+      ['soft-deleted', { ...publicRoom, deletedAt: new Date() }, false],
+      ['integrated chat', { ...publicRoom, dashboardId: 'dashboard' }, false],
+      ['legacy anchor', legacy, true],
+    ] as const
+    for (const [name, row, expected] of cases) {
+      assert.equal(matchesVisibilityWhere(row, where), expected, `${owner}: ${name}`)
+    }
+  }
+})
+
+test('hosted email directory visibility keeps its mailbox floor despite stale channel membership or owner role', () => {
+  const room = makeScopeChannel({ organizationId, teamId }, { systemChannelType: 'agent_email', members: [{ userId }] })
+  const mailbox = { organizationId, teamId, retiredAt: null, deletedAt: null, principalUserId: userId,
+    agent: { organizationId, deletedAt: null, parentAgentId: null, agentKind: 'personal_assistant',
+      executionMode: 'internal', systemManaged: true } }
+  for (const owner of [false, true]) {
+    const where = buildAccessibleChannelWhere({ organizationId, teamId, userId, includeAllOrgChannels: owner })
+    assert.equal(matchesVisibilityWhere({ ...room, agentMailbox: mailbox }, where), true)
+    const anotherPerson = { ...room, agentMailbox: { ...mailbox, principalUserId: 'someone-else' } }
+    assert.equal(matchesVisibilityWhere(anotherPerson, where), false)
+    assert.equal(matchesVisibilityWhere({ ...room, agentMailbox: null }, where), false)
+  }
+})
+
+test('visibility fake preserves NULL exclusion and refuses unmodelled scalar query operators', () => {
+  const excludeClients = { systemChannelType: { not: 'client_channel' } }
+  assert.equal(matchesVisibilityWhere({ systemChannelType: null }, excludeClients), false)
+  assert.equal(matchesVisibilityWhere({ project: null }, { project: { is: { teamId } } }), false)
+  assert.throws(() => matchesVisibilityWhere({ id: channelId }, { id: { contains: 'room' } }), /Unmodelled/)
 })
 
 test('channel-scoped websocket events require both subscription interest and channel access', async () => {

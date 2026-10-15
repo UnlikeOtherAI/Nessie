@@ -13,6 +13,7 @@ import {
   type ChannelAgent,
 } from './access.js'
 import { formatChannelScope } from './tool-output.js'
+import { channelReferenceProjectSelect } from '../channel-reference.js'
 
 type MessageDestinationContext = Pick<
   BuiltinToolRuntimeContext,
@@ -168,12 +169,8 @@ const resolveDmChannel = async (
       select: {
         id: true,
         label: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        ...channelReferenceProjectSelect,
+        team: { select: { name: true } },
       },
     })
 
@@ -193,12 +190,8 @@ const resolveDmChannel = async (
         select: {
           id: true,
           label: true,
-          team: {
-            select: {
-              name: true,
-              project: { select: { name: true } },
-            },
-          },
+          ...channelReferenceProjectSelect,
+          team: { select: { name: true } },
         },
       })
       return {
@@ -287,12 +280,8 @@ export const resolveMessageDestination = async (
         label: true,
         type: true,
         systemChannelType: true,
-        team: {
-          select: {
-            name: true,
-            project: { select: { name: true } },
-          },
-        },
+        ...channelReferenceProjectSelect,
+        team: { select: { name: true } },
       },
     })
 
@@ -337,12 +326,8 @@ export const resolveMessageDestination = async (
             label: true,
             type: true,
             systemChannelType: true,
-            team: {
-              select: {
-                name: true,
-                project: { select: { name: true } },
-              },
-            },
+            ...channelReferenceProjectSelect,
+            team: { select: { name: true } },
           },
         },
       },
@@ -384,12 +369,8 @@ export const resolveMessageDestination = async (
           label: true,
           type: true,
           systemChannelType: true,
-          team: {
-            select: {
-              name: true,
-              project: { select: { name: true } },
-            },
-          },
+          ...channelReferenceProjectSelect,
+          team: { select: { name: true } },
         },
       },
     },

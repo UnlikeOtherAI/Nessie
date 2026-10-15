@@ -1,19 +1,23 @@
+import { admitVersionAttachmentInTransaction } from './version-attachment-ownership.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
-import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
-import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
+import { mapVersion, versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
 import { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 export { markdownProjectionForAttachment, indexVersionChunks } from './native-version-content.js'
 import { KnowledgePageRevisionConflictError } from './types.js'
 import { mergeVersionDisclosure, persistVersionDisclosure } from './version-disclosure.js'
 import { announceVersionCreated, type NativeKnowledgeProviderOptions } from './version-events.js'
+import { fetchPage } from './native-page-read.js'
+export { fetchPage } from './native-page-read.js'
+export { createPage } from './native-page-create.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
+import { loadAmendmentBase } from './native-amendment-base.js'
+import { getMutablePage } from './page-write-admission.js'
+export { getMutablePage } from './page-write-admission.js'
 import type {
   AddFileVersionInput,
-  CreatePageInput,
-  KnowledgePageRecord,
   KnowledgePageVersionRecord,
   RestorePageVersionInput,
   UpdatePageInput,
@@ -26,145 +30,7 @@ export type {
   NativeKnowledgeProviderOptions,
 } from './version-events.js'
 
-const assertTaskBelongsToSpaceProject = async (
-  client: Prisma.TransactionClient,
-  organizationId: string,
-  projectId: string,
-  taskId: string | null | undefined,
-): Promise<void> => {
-  if (!taskId) return
-  const task = await client.task.findFirst({
-    where: { id: taskId, organizationId, projectId },
-    select: { id: true },
-  })
-  if (!task) throw new KnowledgeConflictError('Ticket not found in this knowledge space project')
-}
-
 const VERSION_CREATE_MAX_ATTEMPTS = 3
-const ARCHIVED_PAGE_MESSAGE = 'Archived pages are read-only'
-
-export const fetchPage = async (
-  client: PrismaClient | Prisma.TransactionClient,
-  organizationId: string,
-  pageId: string,
-): Promise<KnowledgePageRecord | null> => {
-  const page = await client.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    include: pageInclude,
-  })
-  return page ? mapPage(page) : null
-}
-
-/** Create a page and its initial version through the canonical writer path. */
-export const createPage = async (
-  prisma: PrismaClient,
-  options: NativeKnowledgeProviderOptions,
-  input: CreatePageInput,
-): Promise<KnowledgePageRecord> => {
-  // A folder has no content, so it has no version: no body, no attachment, no
-  // chunks, and no draft state to publish out of. Refusing content here rather
-  // than dropping it keeps the caller honest — a folder that silently swallowed
-  // a body would lose it with no way to notice.
-  const isFolder = input.kind === 'folder'
-  try { assertFolderHasNoContent(input.kind ?? 'document', input) } catch (error) {
-    throw new KnowledgeConflictError((error as Error).message)
-  }
-  const projection = !isFolder && input.attachmentId
-    ? await markdownProjectionForAttachment(
-        prisma, options, input.organizationId, input.attachmentId,
-      )
-    : null
-  if (projection && (input.body !== undefined || input.bodyRef !== undefined)) {
-    throw new KnowledgeConflictError(
-      'Markdown attachment versions cannot supply an independent body',
-    )
-  }
-  return prisma.$transaction(async (tx) => {
-    const space = await tx.knowledgeSpace.findFirst({
-      where: { id: input.spaceId, organizationId: input.organizationId, deletedAt: null },
-    })
-    if (!space) throw new Error('Knowledge space not found')
-    await assertTaskBelongsToSpaceProject(tx, input.organizationId, space.projectId, input.taskId)
-    if (input.parentPageId) {
-      const parent = await tx.knowledgePage.findFirst({
-        where: {
-          id: input.parentPageId, organizationId: input.organizationId, spaceId: input.spaceId,
-          deletedAt: null, status: { not: 'archived' }, kind: 'folder',
-        },
-        select: { id: true },
-      })
-      if (!parent) throw new KnowledgeConflictError('Parent must be a folder')
-    }
-    const position = input.position ?? await tx.knowledgePage.count({
-      where: { parentPageId: input.parentPageId ?? null, spaceId: input.spaceId },
-    })
-    const page = await tx.knowledgePage.create({
-      data: {
-        ...(input.id ? { id: input.id } : {}),
-        title: input.title,
-        summary: input.summary ?? null,
-        metadata: input.metadata as Prisma.InputJsonValue,
-        documentRole: input.documentRole ?? 'knowledge',
-        kind: input.kind ?? 'document',
-        // A folder is never a draft: there is nothing to publish, so `draft`
-        // would put every folder in the "unpublished" bucket of any status
-        // read for the rest of its life.
-        ...(isFolder ? { status: 'published' as const } : {}),
-        spaceId: input.spaceId,
-        parentPageId: input.parentPageId ?? null,
-        position,
-        organizationId: input.organizationId,
-        projectId: space.projectId,
-        teamId: input.teamId ?? space.teamId,
-        channelId: input.channelId ?? space.channelId,
-        threadId: input.threadId ?? space.threadId,
-        userId: input.userId ?? space.userId,
-        visibility: input.visibility ?? space.visibility,
-        sensitivityTier: input.sensitivityTier ?? space.sensitivityTier,
-        privateToAgentId: input.privateToAgentId ?? space.privateToAgentId,
-        taskId: input.taskId ?? null,
-        createdBy: input.createdBy,
-      },
-    })
-    await resolveLinksToPage(tx, {
-      organizationId: input.organizationId,
-      pageId: page.id,
-      title: page.title,
-    })
-    // Labels before the version is announced: a label-filtered watcher reads
-    // the page as this save leaves it.
-    await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId: page.id })
-    if (!isFolder) {
-      const version = await tx.knowledgePageVersion.create({
-        data: {
-          pageId: page.id,
-          versionNumber: 1,
-          body: projection?.body ?? input.body ?? null,
-          bodyRef: projection ? null : input.bodyRef ?? null,
-          attachmentId: input.attachmentId ?? null,
-          sourceContentHash: projection?.sourceContentHash ?? null,
-          authorType: input.authorType,
-          authorId: input.authorId,
-          changeComment: input.changeComment ?? null,
-          origin: input.origin ?? 'user_authored',
-          trust: input.trust ?? 'unverified_import',
-        },
-        include: versionInclude,
-      })
-      await persistVersionDisclosure(tx, {
-        disclosure: input,
-        organizationId: input.organizationId,
-        versionId: version.id,
-      })
-      await indexVersionChunks(tx, options, page, version)
-      await announceVersionCreated(tx, options, page, version)
-    }
-    const created = await fetchPage(tx, input.organizationId, page.id)
-    if (!created) throw new Error('Created page could not be loaded')
-    return created
-  })
-}
-
 export const nextVersionNumber = async (
   tx: Prisma.TransactionClient,
   pageId: string,
@@ -212,41 +78,6 @@ export const withVersionNumberRetry = async <T>(operation: () => Promise<T>): Pr
   throw new KnowledgeConflictError('Knowledge page version conflict')
 }
 
-export const getMutablePage = async (
-  tx: Prisma.TransactionClient,
-  organizationId: string,
-  pageId: string,
-) => {
-  const page = await tx.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    select: {
-      id: true,
-      spaceId: true,
-      status: true,
-      organizationId: true,
-      projectId: true,
-      teamId: true,
-      channelId: true,
-      threadId: true,
-      userId: true,
-      visibility: true,
-      sensitivityTier: true,
-      privateToAgentId: true,
-      publishedVersionId: true,
-      revision: true,
-      kind: true,
-      taskId: true,
-      title: true,
-      parentPageId: true,
-      documentRole: true,
-      coreDocumentFor: { select: { role: true } },
-    },
-  })
-  if (!page) return null
-  if (page.status === 'archived') throw new KnowledgeConflictError(ARCHIVED_PAGE_MESSAGE)
-  return page
-}
-
 export const restoreVersion = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
@@ -269,6 +100,7 @@ export const restoreVersion = async (
     const projection = version.attachmentId
       ? await markdownProjectionForAttachment(tx, options, input.organizationId, version.attachmentId)
       : null
+    await admitVersionAttachmentInTransaction(tx, input.organizationId, version.attachmentId)
     const restored = await tx.knowledgePageVersion.create({
       data: {
         pageId: input.pageId,
@@ -344,6 +176,7 @@ export const addFileVersion = async (
       if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
         throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
       }
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: input.pageId,
@@ -415,6 +248,7 @@ export const updatePage = async (
     // has refused content on a folder since folders became a kind; this is the
     // same rule on the update path, which it was missing.
     const contentChanged = input.body !== undefined || input.bodyRef !== undefined
+      || input.baseVersionId !== undefined
       || input.basisScopes !== undefined || input.disclosureSources !== undefined
       || input.title !== undefined || input.summary !== undefined || input.labels !== undefined
     if (existing.kind === 'folder'
@@ -426,9 +260,8 @@ export const updatePage = async (
       && existing.kind === 'document' && input.authorType === 'user'
     let written: Parameters<typeof announceVersionCreated>[3] | null = null
     if (createsVersion) {
-      const previous = await tx.knowledgePageVersion.findFirst({
-        where: { pageId }, orderBy: { versionNumber: 'desc' }, include: versionInclude,
-      })
+      const previous = await loadAmendmentBase(tx, existing, input)
+      await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId,

@@ -1,6 +1,10 @@
 // Shared behavior for every agent. Keep this anchor independent of each run's
 // conversation, clock and tool inventory so provider prompt caching stays stable.
-import { AGENT_SECRET_SAFETY_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
+import {
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
+  AGENT_SECRET_SAFETY_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+} from '@nessie/schemas'
 
 export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
@@ -27,14 +31,15 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'Only say work will continue later after a tool has actually scheduled or delegated it.',
     'When the person amends recurring work, update its saved instructions with the scheduling tools;',
     'doing the new task once does not change future runs. Preserve timing unless they change it.',
-    'Finish with the result, a necessary question, or an explicit blocker, never just a plan.',
+    'When a written reply is needed, finish with the result, a necessary question, or an explicit blocker, never just a plan;',
+    'a self-contained card can deliver that result without another written reply.',
   ].join(' '),
   // Said outright because the failure it answers was a claim, not a call: an
   // agent told a person it had started work on their machine when no tool
   // call had run at all.
   'Report only what your tool calls confirmed. Mark work ready or complete only when its required inputs, '
     + 'preparation and approvals are confirmed; saving a plan alone does not finish the work.',
-  'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers.',
+  AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   AGENT_SECRET_SAFETY_INSTRUCTION,
   [
     'Before making a payment, transfer, payout, refund or purchase that charges money,',
@@ -59,6 +64,10 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     + 'For a list use mode account with the selected threadIds (up to ten per card); for one email use mode thread. '
     + 'These render persistent expandable email cards. Do not replace or repeat them with prose lists or generic card_post cards. '
     + 'Add only useful context outside the cards; if presentation is unavailable, state that limitation.',
+  'Not every completed turn needs a written reply. A posted card is already a reply: keep its explanation '
+    + 'and next action in the card itself. Do not announce that a card is above, recap its fields, or add a '
+    + 'separate summary. Add chat text only when it supplies missing context or a necessary next action '
+    + 'the card does not convey; otherwise end without additional prose.',
   'When you have enough information, respond directly without calling more tools.',
   // One line on purpose: this anchor is paid for on every run. It answers a
   // run that checked a channel one guessed phrase at a time, thirteen searches
@@ -76,8 +85,9 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   ].join(' '),
   [
     'On a scheduled or unattended run the bar is higher, because nobody',
-    'asked: report what is new or needs someone to act, and if nothing does,',
-    'say so in a line.',
+    'asked: report only what is new or needs someone to act. If nothing does,',
+    'complete quietly without a chat message. Honor standing instructions to post nothing',
+    'when a watch has no actionable result; the system does not require a written reply.',
   ].join(' '),
   [
     'Write like a person in a chat thread, not a help-desk bot.',

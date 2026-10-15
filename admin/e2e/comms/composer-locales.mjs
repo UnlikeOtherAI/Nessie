@@ -23,7 +23,7 @@ const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const labels = (locale) => {
   const comms = JSON.parse(readFileSync(join(localesRoot, locale, 'comms.json'), 'utf8'))
-  return { send: comms.composer.send, addNote: comms.reader.addNote, note: comms.reader.internalNote }
+  return { send: comms.composer.sendAsIs, addNote: comms.reader.addNote, note: comms.reader.internalNote }
 }
 
 /** Where the bottom line's text can end, against where Send starts. */
@@ -42,7 +42,8 @@ const readBottomLine = (page) => page.evaluate(() => {
     // At rest the editor is the line beside Send; open, the toolbar is.
     editorBeside: editor.getBoundingClientRect().bottom > sendBox.top,
     editorEnd: end(editor),
-    barEnd: bar.getBoundingClientRect().height > 0 ? end(bar) : null,
+    barEnd: bar.getBoundingClientRect().height > 0
+      && bar.getBoundingClientRect().bottom > sendBox.top ? end(bar) : null,
     ellipsis: getComputedStyle(editor, '::placeholder').textOverflow === 'ellipsis',
   }
 })

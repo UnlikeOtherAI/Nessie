@@ -8,7 +8,8 @@ import { catalogLockScopes, loadCatalogLockStanding } from '../mcp-catalog-locki
 import { listInstancesVisibleToUser, resolveMcpUserAccess } from '../mcp-instances.js'
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
 import { canStartOAuthForInstance } from '../mcp-oauth-completion.js'
-import { canManageEntry, type McpCatalogEntryRow } from '../mcp-catalog.js'
+import { canManageEntry, isSuperAdminUser, type McpCatalogEntryRow } from '../mcp-catalog.js'
+import { loadAppClassifications } from './app-classification.js'
 import { isEditableCustomTransportSource } from '../mcp-catalog-transport.js'
 import {
   listAgentsWithAppAccess,
@@ -135,11 +136,13 @@ export const getStoreApp = async (
   const instances = visibleInstances.filter(
     (instance) => instance.catalogEntryId === row.id,
   )
-  const [projections, unreachable, locks, standing] = await Promise.all([
+  const [projections, unreachable, locks, standing, classifications, superuser] = await Promise.all([
     loadProjections(prisma, organizationId, instances.map((i) => i.id)),
     loadUnreachableAppIds(prisma, [row.id]),
     loadCatalogLocks(prisma, organizationId, [row]),
     loadCatalogLockStanding(prisma, actorContext),
+    loadAppClassifications(prisma, [row.id]),
+    isSuperAdminUser(prisma, actorContext),
   ])
   const appName = row.displayName ?? row.label
   // A product-managed entry refuses every generic lifecycle control, the lock
@@ -156,6 +159,8 @@ export const getStoreApp = async (
     : null
 
   return presentAppDetail(row, {
+    canCurate: superuser && !managed && row.organizationId === null && row.visibility === 'public',
+    classification: classifications.get(row.id),
     canEditTransport: !managed && await canEditCustomAppTransport(prisma, actorContext, customEntry),
     // What locks it for this caller's organisation, and which of those locks
     // this caller's own control sets or lifts.

@@ -86,7 +86,8 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           await queueCommsAttachmentSync(tx, { messageId: message.id, reason: 'arrival' })
         }
         // Queued intake remains private to its original allocation; a retired allocation never wakes a sender.
-        if (!allocation.endedAt && allocation.endpoint.status === 'active' && !event.OptOutType &&
+        if (!allocation.endedAt && allocation.endpoint.status === 'active' && !event.OptOutType
+          && receipt.fields && (receipt.fields as Record<string, unknown>).nessieRecovered !== 'true' &&
           input.onEligibleInbound) {
           await input.onEligibleInbound(tx, { organizationId: allocation.endpoint.organizationId,
             endpointId, streamId: stream.id, conversationId, messageId: message.id })

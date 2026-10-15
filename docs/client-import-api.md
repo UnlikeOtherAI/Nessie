@@ -1,8 +1,10 @@
-# Clients spreadsheet import API
+# Clients import API
 
-Clients → Contacts → Import owns this person-authorized create-only workflow.
-The shared request and response schemas live in
-`packages/schemas/src/comms-customer-imports.ts`.
+Clients → Contacts → Add contacts owns this person-authorized create-only
+workflow ([what a person sees](client-import.md)). The shared request and
+response schemas live in `packages/schemas/src/comms-customer-imports.ts`;
+lists and sign-in sources are in
+[their own standard](standards/comms-contact-lists.md).
 
 All routes use `/api/comms/customer-imports`. Mutations require a current human
 session and the ordinary mutation-origin check. Every request checks ownership,
@@ -13,7 +15,11 @@ Import responses use `Cache-Control: no-store`.
 | Method / suffix | Request | Result |
 | --- | --- | --- |
 | GET `/sources` | Optional `query`, `cursor` | Entitled saved file/native spreadsheet versions |
-| POST `/` | `CommsCustomerImportCreate` | Staged batch with sheets, source hash/version/save time |
+| POST `/` | `CommsCustomerImportCreate` | Staged batch with sheets, source hash/version/save time; `reading` for another service |
+| POST `/:id/read` | `{}` | Up to twenty seconds of another service's pages; repeat while `reading` |
+| POST `/:id/prepare` | `{}` | Sheet and heading chosen, mapping suggested and saved if whole, every row checked |
+| GET `/:id/people` | Optional `afterOrdinal`, `limit` (max 1,000) | The staged people to check, with why a row cannot be added |
+| PUT `/:id/choice` | `{includedOrdinals, listId}` | Which rows are added and the list they join |
 | GET `/:id` | Optional `afterOrdinal`, `limit` (max 200) | Read-only progress, receipts and preview |
 | POST `/:id/preview` | `{sheet, headerRow}` | Selected literal table, live properties and model mapping |
 | POST `/:id/suggest` | `{}` | Retry the model suggestion; manual state on error |
@@ -24,6 +30,56 @@ Import responses use `Cache-Control: no-store`.
 | POST `/:id/retry-row` | `{mappingHash,ordinal}` | Deliberate eligible DeepCRM replay within 24 hours |
 | POST `/:id/cancel` | `{}` | Cancel and clear encrypted source staging |
 | GET `/:id/issues.csv` | None | Formula-safe source ordinals and bounded issue reasons |
+
+## Sources
+
+`source.kind` is `upload`, `document`, `text`, `mailchimp`, `linkedin` or
+`hubspot`. Every kind is staged as one table and takes the same path from
+there.
+
+- `text` carries up to 30,000 characters. One model call reads the people out
+  of it into fixed columns (first name, last name, email, phone, company, job
+  title). It answers `IMPORT_TEXT_UNAVAILABLE` without a model,
+  `IMPORT_TEXT_NO_PEOPLE` for none, `IMPORT_TEXT_TOO_LONG` when the answer was
+  cut off, and `IMPORT_TEXT_FAILED` otherwise; none of them stages anything.
+  Only the text's hash is kept.
+- `mailchimp` names a sign-in session and an audience; `linkedin` a sign-in
+  session; `hubspot` a list id or `null` for every contact. The batch is
+  created `reading` with `reading.rows`, and `POST /:id/read` fills the table
+  until the state is `source`. The service's own field names are the
+  headings. A value too long to stage marks its row instead of being cut.
+  `IMPORT_REMOTE_UNAUTHORIZED` means the sign-in or connection no longer
+  allows the read, `IMPORT_REMOTE_BUSY` a rate limit, `IMPORT_REMOTE_TOO_LARGE`
+  more people than one import takes.
+- An upload may be a `.zip` of CSV tables, as LinkedIn hands a member their
+  connections: its `Connections.csv` when it names one, else the only CSV in
+  it, else `ARCHIVE_TABLE`. The archive passes the same preflight as a
+  workbook.
+
+`POST /:id/prepare` takes the first sheet with a heading and something under
+it. A heading is the first row with two values or more, which steps over an
+export's preamble of notes; counting cells is all it does. It then does what
+`preview`, `mapping` and `validate` do, with their guards. Where the model
+cannot complete a mapping the batch stays at `mapping` with no hash, for the
+person to finish.
+
+A property of type `personal_name` may take several columns, joined in column
+order with a space: a given name and a family name are one name. Every other
+property takes one column.
+
+`GET /:id/people` needs a saved mapping. It returns every row with something
+in it, in source order: the cells that make the name, the first three other
+mapped cells, and `issue` where the row cannot be added. `total`, `addable`
+and `blank` count the whole selection. `PUT /:id/choice` names source rows
+only, so it can be saved as often as the person changes their mind up to the
+first write; a new table or mapping clears it. Rows left out never reach
+conversion. `listId` must be a list of the batch's team.
+
+Whether a person already exists is decided at the write: the provider is
+asked for the row's email and phone immediately before each create. A match
+is `skipped` with `EXISTING_IDENTITY` and the existing record's key, and
+joins the chosen list as a created one does. The batch reports them as
+`existingRows`.
 
 Upload accepts filename and base64 bytes, not attachment IDs or URLs. Document
 selection names both the page and its immutable saved version. Native sources

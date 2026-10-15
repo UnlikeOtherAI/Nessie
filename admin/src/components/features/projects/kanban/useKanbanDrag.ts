@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
 import { useGroupTask, useReorderEpicColumn } from '../../../../facades/tasks/grouping-hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { parseGroupContainer } from './kanban-groups'
+import { kanbanDropSlot, parseGroupContainer } from './kanban-groups'
 import { taskHierarchyRefusal } from './task-hierarchy-errors'
 
 export type KanbanMove = (
@@ -17,12 +17,13 @@ export type DropIntent = { kind: 'group'; id: string } | { kind: 'edge'; id: str
 const GROUP_DWELL_MS = 550
 
 /** Stable targets during a drag: edges reorder; holding over a ticket's center groups. */
-export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onSettled }: {
+export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onSettled, canDrop }: {
   tasks: Map<string, BoardTaskRecord>
   orderedTasks: readonly BoardTaskRecord[]
   containers: Record<string, string[]>
   onMoveTask: KanbanMove
   onSettled: () => void
+  canDrop?: (taskId: string, targetId: string) => boolean
 }) => {
   const { t } = useTranslation('projects')
   const group = useGroupTask()
@@ -41,12 +42,13 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
   const collisionDetection: CollisionDetection = (args) => {
     pointer.current = args.pointerCoordinates
     const projection = parseGroupContainer(String(args.active.id))
-    const scoped = projection ? { ...args, droppableContainers: args.droppableContainers.filter((container) =>
-      container.id === projection.columnId || containers[projection.columnId]?.includes(String(container.id))) } : args
+    const scoped = { ...args, droppableContainers: args.droppableContainers.filter(container => projection
+      ? container.id === projection.columnId || containers[projection.columnId]?.includes(String(container.id))
+      : canDrop?.(String(args.active.id), String(container.id)) !== false) }
     // The gap above an epic is a root insertion slot. Its header and body
     // remain membership targets, including while a collapsed group opens.
     const point = args.pointerCoordinates
-    const above = !projection && point ? args.droppableContainers.find((container) => {
+    const above = !projection && point ? scoped.droppableContainers.find((container) => {
       if (!parseGroupContainer(String(container.id))) return false
       const rect = args.droppableRects.get(container.id)
       return rect && point.x >= rect.left && point.x <= rect.right
@@ -73,6 +75,7 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
     if (!over || active.id === over.id) { clearPending(); select(null); return }
     const id = String(over.id)
     const projection = parseGroupContainer(String(active.id))
+    if (!projection && canDrop?.(String(active.id), id) === false) { clearPending(); select(null); return }
     if (projection) {
       clearPending()
       const within = id === projection.columnId || containers[projection.columnId]?.includes(id)
@@ -96,6 +99,7 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
       && point.y < over.rect.bottom - over.rect.height * .25
     const canGroup = source?.type?.role !== 'epic' && !target?.parentTaskId
       && (target || id.startsWith('group:')) && target?.archivedAt == null
+      && (!source?.externalLink || !target || source.boardId === target.boardId)
     if (canGroup && projected) {
       clearPending()
       select({ kind: 'group', id })
@@ -121,6 +125,8 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
     reset()
     const projection = parseGroupContainer(id)
     if (!over || (!source && !projection) || !destination) return
+    // Re-check before grouping or moving: the task/workflow can refresh during a drag.
+    if (!projection && canDrop?.(id, destination.id) === false) return
     setBusy(true)
     setError(null)
     try {
@@ -143,14 +149,9 @@ export const useKanbanDrag = ({ tasks, orderedTasks, containers, onMoveTask, onS
         setPulseId(projected?.epicId ?? destination.id)
       } else {
         const target = tasks.get(destination.id)
-        const targetGroup = parseGroupContainer(destination.id)
-        const container = targetGroup ? targetGroup.columnId : containers[destination.id] ? destination.id
-          : Object.keys(containers).find((key) => containers[key]?.includes(destination.id))
-        if (!container) return
-        const siblings = (containers[container] ?? []).filter((sibling) => sibling !== id)
-        const targetIndex = siblings.indexOf(destination.id)
-        const index = targetIndex < 0 ? siblings.length : targetIndex + (destination.after ? 1 : 0)
-        const beforeTaskId = siblings[index] ?? null
+        const slot = kanbanDropSlot(containers, id, destination)
+        if (!slot) return
+        const { containerId: container, beforeId: beforeTaskId } = slot
         const projected = parseGroupContainer(container)
         if (projected) {
           await group.mutateAsync({ taskId: id, parentTaskId: projected.epicId, beforeTaskId })

@@ -100,6 +100,8 @@ test('a mutex with unsafe access is refused and never reclaimed', async (t) => {
 test('a live owner remains authoritative while another host checks its lock', async (t) => {
   const { directory, second, control, hold, beforeVerify } = await fixture(t)
   const owner = await hold()
+  const original = await readFile(join(directory, 'mutation.lock'), 'utf8')
+  assert.equal(JSON.parse(original).pid, process.pid)
   let recoveries = 0
   beforeVerify(async () => {
     recoveries += 1
@@ -107,7 +109,7 @@ test('a live owner remains authoritative while another host checks its lock', as
   })
   try {
     await assert.rejects(second.syncControl(control(2)), /Live mutex remained occupied/)
-    assert.equal(await readFile(join(directory, 'mutation.lock'), 'utf8'), String(process.pid))
+    assert.equal(await readFile(join(directory, 'mutation.lock'), 'utf8'), original)
   } finally { owner.release(); await owner.pending }
   assert.equal(recoveries, 2)
 })

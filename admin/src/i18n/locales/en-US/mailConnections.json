@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Resize the email list",
     "back": "Back to Mailboxes",
     "compose": "Compose email",
     "draftUnavailable": "Drafting email is not available for this account.",
@@ -151,6 +152,7 @@
     "conversations": "Mail conversations",
     "selectConversation": "Select an email to read it.",
     "loadConversationError": "Could not load this conversation.",
+    "markReadError": "This email could not be marked as read.",
     "loadingConversation": "Loading conversation…",
     "loadingAccounts": "Loading connected accounts…",
     "accountsError": "Could not load your connected accounts.",
@@ -219,6 +221,7 @@
     "you": "you",
     "cc": "cc",
     "reply": "Reply",
+    "replyAll": "Reply all",
     "restore": "Restore",
     "maximize": "Maximize",
     "restoreComposer": "Restore email composer",

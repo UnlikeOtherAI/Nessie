@@ -4,6 +4,8 @@ import type {
   ChannelRecord,
   WorkflowInstallationRecord,
 } from '../../../lib/api-client'
+import { getLocalTimezone, toDatetimeLocalValue, toIsoString, preserveUneditedTriggerTiming } from './trigger-timing'
+export { getLocalTimezone, toDatetimeLocalValue } from './trigger-timing'
 import {
   buildDocumentConfig,
   documentStateFromConfig,
@@ -26,6 +28,7 @@ import {
   internalEventStateFromConfig,
   type InternalEventFormState,
 } from './internal-event-form'
+import { emailStateFromTrigger, getDefaultEmailTriggerState, type EmailTriggerFormState } from './email-trigger-form'
 import { triggerText } from '../../../lib/trigger-text'
 import { buildOpenEventConfig, toEventFilterValue, toEventNamesValue } from './open-event-config'
 
@@ -63,6 +66,7 @@ export type TriggerFormState = {
   document?: DocumentTriggerFormState
   /** An `event` trigger's catalogue event and its settings (`internal-event-form.ts`); `open` for today's names. */
   internalEvent?: InternalEventFormState
+  email?: EmailTriggerFormState
 }
 
 export type SubmitPayload = {
@@ -77,6 +81,7 @@ export type DefaultTarget =
   | {
       agentId: string
       targetChannelId?: string
+      targetThreadId?: string
       targetKind: 'agent'
       /**
        * A doorway that opens the editor on one type already: the board's column
@@ -84,6 +89,7 @@ export type DefaultTarget =
        * Finder on a document trigger for that folder or page.
        */
       prefill?:
+        | { triggerType: 'event'; name?: string; emailOnly?: boolean }
         | {
             name?: string
             ticket: { boardId: string; pickupColumnIds: string[] }
@@ -159,34 +165,6 @@ export const triggerTargetChannels = (
   return channels.filter((channel) => bound.has(channel.id) && (!projectWork || isTicketTargetChannel(channel)))
 }
 
-export const getLocalTimezone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-
-const padNumber = (value: number): string => value.toString().padStart(2, '0')
-
-export const toDatetimeLocalValue = (value?: string): string => {
-  if (!value) return ''
-
-  const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
-    return ''
-  }
-
-  return [
-    parsed.getFullYear(),
-    padNumber(parsed.getMonth() + 1),
-    padNumber(parsed.getDate()),
-  ].join('-') +
-    `T${padNumber(parsed.getHours())}:${padNumber(parsed.getMinutes())}`
-}
-
-const toIsoString = (value: string): string | undefined => {
-  if (!value) return undefined
-
-  const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
-}
-
 export const getDefaultCreateState = (
   agents: AgentRecord[],
   channels: ChannelRecord[],
@@ -231,6 +209,7 @@ export const getDefaultCreateState = (
     ticket: getDefaultTicketState(prefill?.triggerType === 'ticket_changed' ? prefill.ticket : undefined),
     document: getDefaultDocumentState(prefill?.triggerType === 'document_changed' ? prefill.document : undefined),
     internalEvent: getDefaultInternalEventState(),
+    email: getDefaultEmailTriggerState(),
     scheduleMode: 'once',
     nextRunAt: '',
     rollingStatus: false,
@@ -282,6 +261,7 @@ export const getEditState = (
       ? { ...ticketStateFromConfig(config), projectId: trigger.scopeProjectId ?? undefined } : getDefaultTicketState(),
     document: trigger.type === 'document_changed' ? documentStateFromConfig(config) : getDefaultDocumentState(),
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
+    email: emailStateFromTrigger(trigger) ?? undefined,
   }
 }
 
@@ -313,7 +293,7 @@ export type BuildSubmitResult =
  * Validate the form and produce the API submit payload. Returns either a
  * `payload` or an `error` message; callers surface the error via form state.
  */
-export const buildSubmitPayload = (
+const buildBaseSubmitPayload = (
   form: TriggerFormState,
   mode: 'create' | 'edit',
   trigger?: AgentTriggerRecord,
@@ -490,6 +470,14 @@ export const buildSubmitPayload = (
       config: built.config,
     },
   }
+}
+
+export const buildSubmitPayload = (
+  form: TriggerFormState, mode: 'create' | 'edit', trigger?: AgentTriggerRecord,
+): BuildSubmitResult => {
+  const result = buildBaseSubmitPayload(form, mode, trigger)
+  return mode === 'edit' && trigger && 'payload' in result
+    ? { payload: preserveUneditedTriggerTiming(result.payload, form, trigger) } : result
 }
 
 export const fieldLabelClass =

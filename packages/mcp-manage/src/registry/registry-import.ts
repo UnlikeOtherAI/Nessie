@@ -115,6 +115,9 @@ type UpsertOutcome = 'created' | 'updated' | 'skipped'
 type UpsertResult = { outcome: UpsertOutcome; iconCached: boolean }
 
 type ExistingAppRow = SyncableAppFields & {
+  curatedFields: string[]
+  registryVersion: string | null
+  curationRevision: number
   id: string
   moderationState: McpAppModerationState
   // Whether this row already has a cached icon: an icon is fetched only for a
@@ -124,6 +127,9 @@ type ExistingAppRow = SyncableAppFields & {
 }
 
 const EXISTING_SELECT = {
+  curatedFields: true,
+  registryVersion: true,
+  curationRevision: true,
   id: true,
   iconAttachmentId: true,
   label: true,
@@ -230,7 +236,13 @@ const updateRegistryApp = async (
   /** Set only when this row is being taken over; see `loadAdoptableApps`. */
   adopt: boolean,
 ): Promise<UpsertOutcome> => {
+  await prisma.$transaction(async (tx) => {
+  await tx.$queryRaw`SELECT id FROM mcp_catalog_entries WHERE id = ${existing.id}::uuid FOR UPDATE`
+  const current = await tx.mcpCatalogEntry.findUnique({ where: { id: existing.id }, select: EXISTING_SELECT })
+  if (!current) return
+  existing = current as unknown as ExistingAppRow
   const update = mergeRegistryUpdate({
+    curatedFields: existing.curatedFields,
     current: existing,
     storedUpstream: existing.upstream,
     next: syncableFieldsFromMapping(mapping),
@@ -249,10 +261,14 @@ const updateRegistryApp = async (
     || ('repositoryUrl' in update && update.repositoryUrl !== null)
   )
 
-  await prisma.mcpCatalogEntry.update({
+  await tx.mcpCatalogEntry.update({
     where: { id: existing.id },
     data: {
       ...update,
+      ...(Object.keys(update).some((key) => key !== 'trustLevel' && key !== 'iconUrl')
+        || existing.registryVersion !== mapping.registryVersion ? {
+          activeContentReviewId: null, endorsedDigest: null, curationRevision: { increment: 1 },
+        } : {}),
       ...(rearmIconResolution ? { iconResolvedAt: null } : {}),
       ...(moderationState ? { moderationState } : {}),
       // Adoption writes only provenance. Everything a person can see went
@@ -264,6 +280,7 @@ const updateRegistryApp = async (
       upstream: mapping.upstream,
       upstreamUpdatedAt: mapping.upstreamUpdatedAt,
     },
+  })
   })
   return 'updated'
 }

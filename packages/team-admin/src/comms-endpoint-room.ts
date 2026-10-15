@@ -25,7 +25,7 @@ export type CommsRoomEndpoint = {
   roomChannelId: string | null
 }
 
-export type CommsEndpointRoom = { id: string; projectId: string; teamId: string }
+export type CommsEndpointRoom = { id: string; projectId: null; teamId: string }
 
 /** Every standard channel needs a slug; the label reads well and the id keeps it unique. */
 const roomSlug = (endpoint: { id: string; label: string }): string => {
@@ -36,7 +36,7 @@ const roomSlug = (endpoint: { id: string; label: string }): string => {
 
 /**
  * The endpoint's room: the one it already has, or a new one — a public
- * standard `client_channel` in the endpoint's team and that team's project,
+ * standard `client_channel` owned by the endpoint's team, with no project,
  * with its own General thread, as `createAgentMailbox` makes its room. The
  * caller holds the endpoint's advisory lock.
  */
@@ -46,24 +46,25 @@ export const ensureCommsEndpointRoom = async (
 ): Promise<CommsEndpointRoom> => {
   if (endpoint.roomChannelId) {
     const existing = await tx.channel.findFirst({
-      where: { id: endpoint.roomChannelId, deletedAt: null },
+      where: { id: endpoint.roomChannelId, organizationId: endpoint.organizationId,
+        teamId: endpoint.teamId, systemChannelType: 'client_channel', projectId: null, deletedAt: null },
       select: { id: true, projectId: true, teamId: true },
     })
-    if (existing) return existing
+    if (existing) return { ...existing, projectId: null }
+    throw new Error('CLIENTS_ROOM_INVALID')
   }
-  const team = await tx.team.findUniqueOrThrow({ where: { id: endpoint.teamId }, select: { projectId: true } })
   const room = await tx.channel.create({
     data: {
       description: ROOM_DESCRIPTION,
       label: `${endpoint.label} · agent activity`,
       organizationId: endpoint.organizationId,
-      projectId: team.projectId,
+      projectId: null,
       slug: roomSlug(endpoint),
       systemChannelType: 'client_channel',
       teamId: endpoint.teamId,
       type: 'standard',
-      // Team agents only, so the room matches the agents' own reach; being a
-      // system channel keeps it out of every directory all the same.
+      // Clients owns visibility. Ordinary channel discovery excludes this
+      // structural type; team/endpoint entitlement gates its in-context reads.
       visibility: 'public',
     },
     select: { id: true, projectId: true, teamId: true },
@@ -72,7 +73,7 @@ export const ensureCommsEndpointRoom = async (
   // resolves it as General, never a conversation an agent works in.
   await tx.thread.create({ data: { agentId: null, channelId: room.id, title: 'Agent activity' } })
   await tx.commsEndpoint.update({ where: { id: endpoint.id }, data: { roomChannelId: room.id } })
-  return room
+  return { ...room, projectId: null }
 }
 
 /** One binding per agent with access; adding it twice is a no-op. */

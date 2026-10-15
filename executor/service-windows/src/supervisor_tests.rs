@@ -1,10 +1,10 @@
+#[cfg(windows)]
+use crate::paths::{has_executor_state, PAIRED_BY_FILE};
 use crate::supervisor::{
     configure_arguments, configure_input_arguments, describe_arguments, pair_arguments,
     parse_fingerprint, serve_arguments,
 };
 use crate::{manifest::VerifiedRuntime, paths::EXECUTOR_STATE_FILE, supervisor::Supervisor};
-#[cfg(windows)]
-use crate::paths::{has_executor_state, PAIRED_BY_FILE};
 use std::{fs, path::Path};
 
 const EXECUTOR_ID: &str = "00000000-0000-4000-8000-000000000001";
@@ -26,6 +26,7 @@ fn paired_supervisor(root: &Path) -> Supervisor {
 #[cfg(windows)]
 fn scripted_supervisor(root: &Path) -> Supervisor {
     let mut supervisor = paired_supervisor(root);
+    supervisor.direct_runtime_fixture = true;
     let node = std::process::Command::new("node")
         .args(["-p", "process.execPath"])
         .output()
@@ -43,6 +44,24 @@ fn scripted_supervisor(root: &Path) -> Supervisor {
     supervisor.runtime.node_executable =
         std::path::PathBuf::from(String::from_utf8(node.stdout).expect("Node path").trim());
     supervisor
+}
+
+#[test]
+fn production_commands_use_the_native_creation_gate_before_the_fixed_cli() {
+    let root = tempfile::tempdir().unwrap();
+    let supervisor = paired_supervisor(root.path());
+    let command = supervisor.command();
+    assert_eq!(
+        command.get_program(),
+        supervisor.runtime.native_helper.as_os_str()
+    );
+    assert_eq!(
+        command.get_args().collect::<Vec<_>>(),
+        vec![
+            std::ffi::OsStr::new("managed-runtime"),
+            std::ffi::OsStr::new("--")
+        ]
+    );
 }
 
 #[test]
@@ -245,8 +264,11 @@ fn remove_signs_off_deletes_the_state_and_forgets_the_pairing_account() {
     assert_eq!(supervisor.remove(EXECUTOR_ID, Some(sid)), Ok(false));
     assert!(!state.exists(), "the emptied state directory is removed");
     assert!(supervisor.statuses().is_empty());
-    let log = fs::read_to_string(directory.path().join("logs").join("service.log")).expect("service log");
-    assert!(log.contains(&format!("executor {EXECUTOR_ID} removed from this computer by {sid}")));
+    let log =
+        fs::read_to_string(directory.path().join("logs").join("service.log")).expect("service log");
+    assert!(log.contains(&format!(
+        "executor {EXECUTOR_ID} removed from this computer by {sid}"
+    )));
 }
 
 #[cfg(windows)]
@@ -263,8 +285,14 @@ fn remove_stops_a_running_daemon_before_unpairing_and_leaves_unknown_files() {
     assert_eq!(supervisor.status(EXECUTOR_ID), Ok("running".to_owned()));
     assert_eq!(supervisor.remove(EXECUTOR_ID, None), Ok(false));
     assert!(supervisor.children.is_empty() && supervisor.desired.is_empty());
-    assert!(!has_executor_state(&state), "the connection is no longer paired");
-    assert!(state.join("serve.marker").exists(), "files nobody named are left for a person to inspect");
+    assert!(
+        !has_executor_state(&state),
+        "the connection is no longer paired"
+    );
+    assert!(
+        state.join("serve.marker").exists(),
+        "files nobody named are left for a person to inspect"
+    );
     assert!(supervisor.statuses().is_empty());
 }
 

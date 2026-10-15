@@ -4,7 +4,7 @@ import test from 'node:test'
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop, type BudgetLimits } from './agentic-loop.js'
 import type { LoopArrivals } from './agentic-loop-types.js'
-import type { LoopResumeState } from './loop-resume.js'
+import { RunDrainedError, type LoopResumeState } from './loop-resume.js'
 import { STEERED_BEFORE_DISPATCH_OUTPUT } from './tool-batch.js'
 
 // Where the loop pauses and where what reached the run while it worked joins
@@ -169,6 +169,43 @@ test('a message taken after a batch is in the next inference, and the state writ
   assert.equal(written[0]!.iterations, 1)
   assert.deepEqual(written[0]!.conversationWatermark?.read, [{ at: '2026-10-12T09:00:00.000Z', id: 'm-1' }],
     'every checkpoint carries how far the run has read')
+})
+
+test('drain during arrival delivery stops before advancing or asking for another inference', async () => {
+  const drain = new AbortController()
+  const iterations: number[] = []
+  const checkpointsAfterDrain: LoopResumeState[] = []
+  let deliveries = 0
+  let inferences = 0
+  let tools = 0
+  await assert.rejects(runAgenticLoop({
+    budget: budget(),
+    callbacks: {
+      ...callbacks(),
+      onIterationStart: async (iteration) => { iterations.push(iteration) },
+      onCheckpoint: async (state) => {
+        if (drain.signal.aborted) checkpointsAfterDrain.push(state)
+      },
+    },
+    arrivals: arrivals(async () => {
+      if (++deliveries === 2) drain.abort()
+      // A rolled-back arrival returns before the drain grace timer can fire.
+      return []
+    }),
+    drainSignal: drain.signal,
+    executeTool: async () => {
+      tools += 1
+      return executeTool()
+    },
+    initialMessages,
+    runInference: async () => (++inferences === 1 ? toolTurn() : finalTurn()),
+    tools: [],
+  }), (error: unknown) => error instanceof RunDrainedError)
+  assert.equal(deliveries, 2)
+  assert.equal(inferences, 1, 'only the inference already completed before drain')
+  assert.equal(tools, 1, 'the existing batch settled before drain')
+  assert.deepEqual(iterations, [1], 'no new iteration begins after the failed arrival')
+  assert.deepEqual(checkpointsAfterDrain, [], 'the successor inherits the settled first iteration')
 })
 
 test('a re-entered batch takes nothing; what arrived joins once its calls are answered', async () => {

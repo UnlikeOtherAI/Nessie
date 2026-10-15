@@ -1,4 +1,3 @@
-import { isAdminActor } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
@@ -50,7 +49,9 @@ export type AccountsHarness = {
 
 const GMAIL_READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
-export const createAccountsHarness = async (prisma: PrismaClient): Promise<AccountsHarness> => {
+export const createAccountsHarness = async (prisma: PrismaClient,
+  registerExtras?: (app: FastifyInstance, deps: RouteDeps) => void,
+): Promise<AccountsHarness> => {
   const suffix = randomUUID()
   const people: Person[] = ['owner', 'admin', 'member', 'other']
   const created = await Promise.all(people.map((person) => prisma.user.create({
@@ -266,6 +267,7 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
 
   const app = Fastify()
   registerAccountRoutes(app, deps)
+  registerExtras?.(app, deps)
   // These suites exercise diagnostic behaviour after platform authorization;
   // the distinct live-UOA gate is pinned by access-check-authorization.test.ts.
   registerAccessCheckRoutes(app, deps, async () => true)

@@ -5,7 +5,7 @@ import {
   registerInternalEventFixture,
 } from '@nessie/schemas'
 
-import { TriggerDetail } from '../../src/components/features/triggers/TriggerDetail'
+import { TriggerDetailFixture as TriggerDetail } from './TriggerDetailFixture'
 import type { InternalEventFormProps } from '../../src/components/features/triggers/internal-event-forms'
 import {
   InternalEventInstructionsField,

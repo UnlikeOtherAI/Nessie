@@ -1,10 +1,12 @@
 import { Prisma, type CommsCustomerImportBatch, type CommsCustomerImportRow } from '@prisma/client'
-import { COMMS_CUSTOMER_IMPORT_LIMITS, type AuthorizedActionContext, type CommsCustomerImportRow as PublicRow } from '@nessie/schemas'
+import { COMMS_CUSTOMER_IMPORT_LIMITS, type AuthorizedActionContext, type CommsCustomerImportRow as PublicRow,
+  type CommsCustomerKey } from '@nessie/schemas'
+import { addImportedContactListMember } from '../contact-lists/members.js'
 import type { CustomerProvider } from '../customer-provider.js'
 import { emitAuditEvent } from '../../audit.js'
 import { CustomerImportError } from './errors.js'
 import { importNow, type CustomerImportDeps } from './deps.js'
-import { openImportStaging, selectedImportRows } from './staging.js'
+import { importableRows, openImportStaging } from './staging.js'
 import { importAuditActor, loadCustomerImport, renewCustomerImportLease,
   saveCustomerImport, withCustomerImportLease } from './store.js'
 import { convertImportRows, importMappingHash, type ConvertedImportRow } from './conversion.js'
@@ -24,15 +26,33 @@ const saveTerminalReceipt = async (deps: CustomerImportDeps, batch: CommsCustome
   })
 }
 
-const identityExists = async (provider: CustomerProvider, converted: ConvertedImportRow): Promise<boolean> => {
+/** The record the CRM already holds for one of this row's addresses or numbers, if any. */
+const existingRecord = async (
+  provider: CustomerProvider, converted: ConvertedImportRow,
+): Promise<CommsCustomerKey | null> => {
   for (const identity of converted.identities) {
-    if ((await provider.findByIdentity(identity.kind === 'email' ? { email: identity.value } : { phone: identity.value })).length) return true
+    const [match] = await provider.findByIdentity(identity.kind === 'email' ? { email: identity.value } : { phone: identity.value })
+    if (match) return match.key
   }
-  return false
+  return null
 }
-const issueRow = (ordinal: number, outcome: 'skipped' | 'failed' | 'uncertain', code: string): PublicRow => ({
-  ordinal, outcome, code, reason: null, propertyKey: null, recordKey: null, retryEligible: false,
+const issueRow = (ordinal: number, outcome: 'skipped' | 'failed' | 'uncertain', code: string,
+  recordKey: CommsCustomerKey | null = null): PublicRow => ({
+  ordinal, outcome, code, reason: null, propertyKey: null, recordKey, retryEligible: false,
 })
+/**
+ * The import's list takes the person whether this row made their record or
+ * found it already there. A list that could not be written does not undo a
+ * record that was: the receipt stands, and the list is one press to repair.
+ */
+const joinList = async (deps: CustomerImportDeps, batch: CommsCustomerImportBatch, actor: AuthorizedActionContext,
+  recordKey: CommsCustomerKey) => {
+  if (!batch.contactListId) return
+  try {
+    await addImportedContactListMember(deps.prisma, { listId: batch.contactListId, authorityId: batch.authorityId,
+      recordId: recordKey.recordId, userId: actor.actor.actorId })
+  } catch { /* The list was removed mid-import; the contact itself is safely in the CRM. */ }
+}
 
 const writeCustomerImportRow = async (deps: CustomerImportDeps, input: {
   actor: AuthorizedActionContext; batch: CommsCustomerImportBatch; leaseToken: string; provider: CustomerProvider;
@@ -49,8 +69,11 @@ const writeCustomerImportRow = async (deps: CustomerImportDeps, input: {
       update: { outcome: 'checking', argumentsHash },
     })
     try {
-      if (await identityExists(provider, converted)) {
-        await saveTerminalReceipt(deps, batch, issueRow(ordinal, 'skipped', 'EXISTING_IDENTITY')); return
+      const existing = await existingRecord(provider, converted)
+      if (existing) {
+        await saveTerminalReceipt(deps, batch, issueRow(ordinal, 'skipped', 'EXISTING_IDENTITY', existing))
+        await joinList(deps, batch, input.actor, existing)
+        return
       }
     } catch {
       await saveTerminalReceipt(deps, batch, issueRow(ordinal, 'failed', 'IDENTITY_LOOKUP_FAILED')); return
@@ -75,6 +98,7 @@ const writeCustomerImportRow = async (deps: CustomerImportDeps, input: {
   try {
     await saveTerminalReceipt(deps, batch, { ordinal, outcome: 'imported', code: null, reason: null,
       propertyKey: null, recordKey, retryEligible: false })
+    await joinList(deps, batch, input.actor, recordKey)
   } catch {
     // The persisted started intent is the recovery receipt if storage is down.
     throw new CustomerImportError(503, 'IMPORT_RECEIPT_UNCERTAIN', 'The CRM write may have succeeded, but its receipt could not be saved. Read progress and reconcile it.')
@@ -101,7 +125,8 @@ export const executeCustomerImportPage = async (deps: CustomerImportDeps, actor:
       data: { outcome: 'uncertain', code: 'WRITE_UNCERTAIN', finishedAt: importNow(deps) } })
     const previous = await deps.prisma.commsCustomerImportRow.findMany({ where: { batchId: id } })
     const previousByOrdinal = new Map(previous.map((row) => [row.ordinal, row]))
-    const rows = selectedImportRows(stage)
+    // Only the rows the person kept: a row they left out is never converted, checked or written.
+    const rows = importableRows(stage)
     const converted = convertImportRows({ rows, mappings: stage.mappings, properties: live.properties })
     if (retryOrdinal !== undefined) {
       const receipt = previousByOrdinal.get(retryOrdinal)

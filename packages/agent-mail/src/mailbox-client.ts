@@ -4,7 +4,11 @@ import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { buildOutboundMime, parseInboundEmail, type OutboundEmail } from './mime.js'
 import { htmlToText } from './sanitize-html.js'
-import { closeSmtpSession, openSmtpSession, sendOverSmtp } from './smtp.js'
+import {
+  closeSmtpSession, deliverOverSmtp, openSmtpSession, sendOverSmtp,
+  type SmtpDelivery, type SmtpDeliveryOptions, type SmtpSession,
+} from './smtp.js'
+import type { DeliveryReport } from './delivery-report.js'
 import type { DialOptions, MailEndpoint } from './dial.js'
 
 export { mailboxThreadToken } from './mailbox-thread-token.js'
@@ -41,10 +45,12 @@ export type MailboxSummary = {
 }
 
 export type MailboxMessage = MailboxSummary & {
+  uidValidity: number
   cc: string[]
   text: string
   attachments: { filename: string; contentType: string; bytes: number }[]
   truncated: boolean
+  replySafety?: { fromAddressCount: number; replyToAddress: string | null; classification: string }
 }
 
 export type MailboxMailThreadPage = {
@@ -63,18 +69,23 @@ export type MailboxMailThreadPage = {
 
 export type MailboxMailConversation = {
   id: string
+  /** Pins a subsequent attachment read to the same provider UID epoch. */
+  uidValidity?: number
   messages: Array<{
     id: string
     threadId: string
     from: string | null
     to: string[]
     cc: string[]
+    replyTo?: string | null
     subject: string
     receivedAt: string | null
     body: string
     bodyFormat: 'text' | 'html'
     blockedRemoteContent: boolean
     automated?: boolean
+    /** A delivery-status notification's own fields, when the message is one. */
+    deliveryReport?: DeliveryReport
     arrivedAt?: string | null
     attachments: { filename: string; contentType: string; sizeBytes: number }[]
     messageId: string | null
@@ -148,6 +159,7 @@ export type MailboxClientOptions = DialOptions & {
 }
 
 export type MailboxSearchResult = {
+  uidValidity: number
   items: MailboxSummary[]
   /** Older mailbox UIDs may contain more matches than this bounded scan found. */
   truncated: boolean
@@ -202,7 +214,7 @@ export const searchMailbox = async (
   options: MailboxClientOptions,
 ): Promise<MailboxSearchResult> => withImap(endpoints, options, async (session) => {
   const selected = await session.selectFolder(query.folder?.trim() || DEFAULT_FOLDER)
-  if (selected.uidNext === null) {
+  if (selected.uidNext === null || selected.uidValidity === null) {
     throw new ImapError('The mail server did not provide a safe mailbox UID window.', 'protocol')
   }
   const { truncated, uids } = await searchMailboxUids(
@@ -213,6 +225,7 @@ export const searchMailbox = async (
     summarize(message.uid, await parseInboundEmail(message.raw))))
   const rank = new Map(uids.map((uid, index) => [uid, index]))
   return {
+    uidValidity: selected.uidValidity,
     items: summaries.sort((left, right) => (rank.get(left.uid) ?? 0) - (rank.get(right.uid) ?? 0)),
     truncated,
   }
@@ -220,10 +233,22 @@ export const searchMailbox = async (
 
 export const readMailboxMessage = async (
   endpoints: MailboxEndpoints,
-  input: { uid: number; folder?: string },
+  input: { uid: number; folder?: string; uidValidity?: number },
   options: MailboxClientOptions,
-): Promise<MailboxMessage | null> => withImap(endpoints, options, async (session) => {
-  await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
+): Promise<MailboxMessage | null> => withImap(endpoints, options, session => readSelectedMailboxMessage(session, input))
+
+/** Protocol half: a reply reference is read from its exact folder and UID epoch. */
+export const readSelectedMailboxMessage = async (
+  session: ImapSession,
+  input: { uid: number; folder?: string; uidValidity?: number },
+): Promise<MailboxMessage | null> => {
+  const selected = await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
+  if (selected.uidValidity === null) throw new ImapError(
+    'The mail server did not provide a safe mailbox UIDVALIDITY.', 'protocol',
+  )
+  if (input.uidValidity !== undefined && selected.uidValidity !== input.uidValidity) throw new ImapError(
+    'The mailbox UIDVALIDITY changed. Read the current message references again.', 'protocol',
+  )
   const [fetched] = await session.fetchMessages([input.uid])
   if (!fetched) return null
   const parsed = await parseInboundEmail(fetched.raw)
@@ -240,6 +265,7 @@ export const readMailboxMessage = async (
     || payload?.byteLength === MAX_IMAP_TEXT_SECTION_BYTES
   return {
     ...summarize(fetched.uid, parsed),
+    uidValidity: selected.uidValidity,
     attachments: imapAttachmentParts(fetched.bodyStructure).map((attachment) => ({
       bytes: attachment.bytes,
       contentType: attachment.contentType,
@@ -248,8 +274,10 @@ export const readMailboxMessage = async (
     cc: parsed.ccAddresses,
     text: text.slice(0, MAX_BODY_CHARS),
     truncated,
+    replySafety: { fromAddressCount: parsed.fromAddressCount, replyToAddress: parsed.replyToAddress,
+      classification: parsed.classification },
   }
-})
+}
 
 const decodeImapText = (input: Buffer, charset: string | null): string => {
   try {
@@ -282,6 +310,53 @@ export const sendFromMailbox = async (
     closeSmtpSession(session)
   }
 }
+
+/** One message's fate on a sending session; `invalid` never reached the wire. */
+export type MailboxDelivery = SmtpDelivery | { outcome: 'invalid'; error: unknown }
+
+export type MailboxSendSession = {
+  deliver(email: Omit<OutboundEmail, 'fromAddress'>): Promise<MailboxDelivery>
+  close(): void
+}
+
+/** The protocol half of a sending session, on a session already signed in. */
+export const mailboxSendSessionOver = (
+  session: SmtpSession,
+  address: string,
+  options: SmtpDeliveryOptions = {},
+): MailboxSendSession => ({
+  close: () => closeSmtpSession(session),
+  deliver: async (email) => {
+    let mime: string
+    try {
+      mime = buildOutboundMime({ ...email, fromAddress: address })
+    } catch (error) {
+      return { error, outcome: 'invalid' }
+    }
+    return deliverOverSmtp(session, {
+      from: address,
+      mime,
+      recipients: [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])],
+    }, options)
+  },
+})
+
+/**
+ * One signed-in session that carries many messages, for a sender of a batch:
+ * a provider counts sign-ins as well as messages, and a batch is one sign-in.
+ */
+export const openMailboxSendSession = async (
+  endpoints: MailboxEndpoints,
+  options: MailboxClientOptions & SmtpDeliveryOptions,
+): Promise<MailboxSendSession> => mailboxSendSessionOver(
+  await openSmtpSession(
+    endpoints.smtp,
+    { password: endpoints.password, username: endpoints.username },
+    { ...options, clientName: endpoints.address.split('@')[1] ?? 'localhost' },
+  ),
+  endpoints.address,
+  { bodyAnswerTimeoutMs: options.bodyAnswerTimeoutMs },
+)
 
 export const testMailboxConnection = async (
   endpoints: MailboxEndpoints,

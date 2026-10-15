@@ -64,18 +64,20 @@ export const readCustomerImportDocument = async (deps: CustomerImportSourceDeps,
   return { bytes, attachmentId: resolved.attachmentId,
     attachmentFingerprint: importAttachmentFingerprint(opened.attachment), source: {
     kind: 'document', filename: opened.attachment.filename, hash: hash(bytes), pageId: source.pageId,
-    versionId: source.versionId, savedAt: resolved.savedAt, native: resolved.native,
+    versionId: source.versionId, savedAt: resolved.savedAt, native: resolved.native, label: null,
   } }
 }
 
+/** The bytes of a file source: an upload, or one exact saved document version. */
 export const readCustomerImportSource = async (deps: CustomerImportSourceDeps, actor: AuthorizedActionContext,
   input: CommsCustomerImportCreate): Promise<ResolvedCustomerImportSource> => {
   if (input.source.kind === 'document') return readCustomerImportDocument(deps, actor, input.source, input.teamId)
+  if (input.source.kind !== 'upload') throw new CustomerImportError(400, 'INVALID_SOURCE', 'This source is not a file.')
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(input.source.contentBase64)) {
     throw new CustomerImportError(400, 'INVALID_SOURCE', 'The uploaded file encoding is invalid.')
   }
   const bytes = Buffer.from(input.source.contentBase64, 'base64')
   if (bytes.length > COMMS_CUSTOMER_IMPORT_LIMITS.bytes) throw new CustomerImportError(400, 'INPUT_TOO_LARGE', 'The spreadsheet exceeds 8 MiB.')
   return { bytes, attachmentId: null, attachmentFingerprint: null, source: { kind: 'upload', filename: input.source.filename,
-    hash: hash(bytes), pageId: null, versionId: null, savedAt: null, native: false } }
+    hash: hash(bytes), pageId: null, versionId: null, savedAt: null, native: false, label: null } }
 }

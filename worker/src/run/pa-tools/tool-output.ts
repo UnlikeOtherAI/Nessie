@@ -1,5 +1,6 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
+import { qualifiedChannelLabel, type ChannelReferenceSource } from '../channel-reference.js'
 
 import { formatBoardTypeLines } from './ticket-hierarchy-lines.js'
 
@@ -17,24 +18,20 @@ export const clampLimit = (value: unknown, fallback: number): number => {
   return Math.min(Math.max(Math.trunc(parsed), 1), 20)
 }
 
-export type ChannelScopeSource = {
-  label: string
+export type ChannelScopeSource = ChannelReferenceSource & {
   team: {
     name: string
-    project: {
-      name: string
-    }
   } | null
 }
 
 export const formatChannelScope = (channel: ChannelScopeSource): string => {
-  const projectName = channel.team?.project.name ?? 'Unknown project'
+  const projectName = channel.project?.channelRoot ? 'Standalone channels' : channel.project?.name ?? 'No project'
   const teamName = channel.team?.name ?? 'Unknown team'
   return `${projectName} / ${teamName}`
 }
 
 export const formatChannelRef = (channel: ChannelScopeSource): string =>
-  `#${channel.label} (${formatChannelScope(channel)})`
+  `#${qualifiedChannelLabel(channel)} (${formatChannelScope(channel)})`
 
 // The one place a search-tool result becomes a clickable admin path, so the
 // model never has to assemble route segments itself — it copies `link=`
@@ -53,6 +50,9 @@ const markdownLinkText = (text: string): string =>
 export const formatChannelMarkdownLink = (channel: { id: string; label: string }): string =>
   `[#${markdownLinkText(channel.label)}](${buildChannelLink(channel.id)})`
 
+export const formatQualifiedChannelMarkdownLink = (channel: ChannelReferenceSource & { id: string }): string =>
+  formatChannelMarkdownLink({ id: channel.id, label: qualifiedChannelLabel(channel) })
+
 export const formatAgentMarkdownLink = (agent: { id: string; name: string }): string =>
   `[${markdownLinkText(agent.name)}](/admin/agents/${agent.id})`
 
@@ -69,6 +69,11 @@ export const formatBoardMarkdownLink = (board: { id: string; name: string; proje
 // the agentId.
 export const formatTriggerMarkdownLink = (trigger: { id: string; name: string }): string =>
   `[${markdownLinkText(trigger.name)}](/admin/automations/triggers/${trigger.id})`
+
+// A newsletter campaign's own page in Clients › Newsletter, where a person
+// sees who it goes to and presses Send.
+export const formatNewsletterCampaignMarkdownLink = (campaign: { id: string; name: string }): string =>
+  `[${markdownLinkText(campaign.name)}](/comms/newsletter/campaigns/${campaign.id})`
 
 // A reply-thread deep link is always anchored to the ROOT of its thread
 // (`Message.rootMessageId ?? Message.id` — the same resolution the worker

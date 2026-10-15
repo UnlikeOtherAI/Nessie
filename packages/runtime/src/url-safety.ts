@@ -88,6 +88,16 @@ export type SafeUrlResolution = {
   url: URL
 }
 
+/** Structural admission for stored discovery URLs; every dial additionally resolves and pins DNS. */
+export const validatePublicHostname = (rawHostname: string): string => {
+  const hostname = rawHostname.toLowerCase().replace(/^\[|\]$/g, '')
+  if (BLOCKED_HOSTNAMES.has(hostname) || hostname.endsWith('.localhost') || hostname.endsWith('.local')
+    || (isIP(hostname) !== 0 && isBlockedIpAddress(hostname))) {
+    throw new UrlSafetyError('Private or local network URLs are not allowed.')
+  }
+  return hostname
+}
+
 /**
  * Vet a bare hostname and hand back the addresses it resolved to.
  *
@@ -102,19 +112,9 @@ export const resolveVettedAddresses = async (
   rawHostname: string,
   options?: AssertSafeUrlOptions,
 ): Promise<string[]> => {
-  const hostname = rawHostname.toLowerCase()
-  if (
-    BLOCKED_HOSTNAMES.has(hostname) ||
-    hostname.endsWith('.localhost') ||
-    hostname.endsWith('.local')
-  ) {
-    throw new UrlSafetyError('Private or local network URLs are not allowed.')
-  }
+  const hostname = validatePublicHostname(rawHostname)
 
   if (isIP(hostname) !== 0) {
-    if (isBlockedIpAddress(hostname)) {
-      throw new UrlSafetyError('Private or local network URLs are not allowed.')
-    }
     return [hostname]
   }
 

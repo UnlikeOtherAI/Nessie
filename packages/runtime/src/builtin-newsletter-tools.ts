@@ -1,0 +1,220 @@
+import { NEWSLETTER_CAMPAIGN_STATUSES, NEWSLETTER_DESIGNER_TOOLS, NEWSLETTER_RECIPIENT_FILTERS } from '@nessie/schemas'
+
+import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+
+export const NEWSLETTER_CAMPAIGN_LIST_TOOL_ID = 'newsletter_campaign_list'
+export const NEWSLETTER_CAMPAIGN_READ_TOOL_ID = 'newsletter_campaign_read'
+export const NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID = 'newsletter_campaign_create'
+export const NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID = 'newsletter_campaign_update'
+export const NEWSLETTER_CONTENT_SET_TOOL_ID = 'newsletter_content_set'
+export const NEWSLETTER_REPORT_READ_TOOL_ID = 'newsletter_report_read'
+export const NEWSLETTER_RECIPIENTS_READ_TOOL_ID = 'newsletter_recipients_read'
+export const NEWSLETTER_TEMPLATE_LIST_TOOL_ID = 'newsletter_template_list'
+export const NEWSLETTER_TEMPLATE_SAVE_TOOL_ID = 'newsletter_template_save'
+
+/**
+ * Clients › Newsletter for agents (docs/standards/newsletter.md → "Agents"):
+ * an agent prepares a campaign and a person sends it. Every tool is the
+ * button short of Send that a person presses, calling the same
+ * `@nessie/team-admin` function as its route, as the person the run acts for,
+ * inside the run's team. There is deliberately no tool that sends, schedules,
+ * unschedules, sends a test, resends or deletes: working out who a campaign
+ * goes to reads the CRM as a signed-in person, and an email to a whole list
+ * cannot be taken back.
+ *
+ * A follow-up wake (`newsletter.activity`) has no person behind it; it holds
+ * the three reads of its own campaign (`NEWSLETTER_FOLLOW_UP_TOOL_IDS`).
+ */
+export const NEWSLETTER_TOOL_IDS = [
+  NEWSLETTER_CAMPAIGN_LIST_TOOL_ID,
+  NEWSLETTER_CAMPAIGN_READ_TOOL_ID,
+  NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID,
+  NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID,
+  NEWSLETTER_CONTENT_SET_TOOL_ID,
+  NEWSLETTER_REPORT_READ_TOOL_ID,
+  NEWSLETTER_RECIPIENTS_READ_TOOL_ID,
+  NEWSLETTER_TEMPLATE_LIST_TOOL_ID,
+  NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
+] as const
+
+/** What a follow-up wake reads, of its own campaign only. */
+export const NEWSLETTER_FOLLOW_UP_TOOL_IDS = [
+  NEWSLETTER_CAMPAIGN_READ_TOOL_ID,
+  NEWSLETTER_REPORT_READ_TOOL_ID,
+  NEWSLETTER_RECIPIENTS_READ_TOOL_ID,
+] as const
+
+/** The designer's own form of a whole email (`email_set`): blocks without ids, a Text block's words as markup. */
+const EMAIL_FORM = NEWSLETTER_DESIGNER_TOOLS.find((tool) => tool.function.name === 'email_set')
+  ?.function.parameters.properties as { blocks: Record<string, unknown>; style: Record<string, unknown> } | undefined
+if (!EMAIL_FORM) throw new Error('The newsletter designer no longer declares email_set.')
+
+const CAMPAIGN_ID = { description: 'The campaign, from newsletter_campaign_list.', type: 'string' }
+const WAKE_CAMPAIGN_ID = {
+  description: 'The campaign, from newsletter_campaign_list. A follow-up wake defaults to its own campaign.',
+  type: 'string',
+}
+
+export const NEWSLETTER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    category: 'newsletter',
+    description:
+      'List the team’s newsletter campaigns, newest first: id, name, status, subject, list, sender, what a draft '
+      + 'still needs, and a sent one’s counts. Also lists what a campaign can be addressed with: the team’s '
+      + 'contact lists, the mailboxes you may send from and the agents that may follow up, by id.',
+    id: NEWSLETTER_CAMPAIGN_LIST_TOOL_ID,
+    label: 'List Newsletter Campaigns',
+    parameters: {
+      properties: {
+        status: { description: 'Only campaigns in this state.', enum: [...NEWSLETTER_CAMPAIGN_STATUSES], type: 'string' },
+        limit: { description: 'How many campaigns (1–100, default 25).', type: 'number' },
+      },
+      type: 'object',
+    },
+    safe: true,
+    summary: 'List newsletter campaigns and the lists, senders and agents to use.',
+  },
+  {
+    category: 'newsletter',
+    description:
+      'Read one campaign: its fields, what a draft still needs, its `contentRevision`, the email as blocks (each '
+      + 'with its id, a Text block\'s words as markup) and the pictures the email may show, by id. Returns a link '
+      + 'to the campaign for the person.',
+    id: NEWSLETTER_CAMPAIGN_READ_TOOL_ID,
+    label: 'Read Newsletter Campaign',
+    parameters: {
+      properties: { campaignId: WAKE_CAMPAIGN_ID },
+      type: 'object',
+    },
+    safe: true,
+    summary: 'Read a newsletter campaign and its email.',
+  },
+  {
+    category: 'newsletter',
+    description:
+      'Start a draft campaign. Its email starts blank, from a saved template (`templateId`) or as a copy of '
+      + 'another campaign\'s email (`fromCampaignId`). Returns its id, `contentRevision` and a link.',
+    id: NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID,
+    label: 'Create Newsletter Campaign',
+    parameters: {
+      properties: {
+        name: { description: 'The team\'s name for it; recipients see the subject, never this.', type: 'string' },
+        listId: { description: 'The contact list it goes to, from newsletter_campaign_list.', type: 'string' },
+        templateId: { description: 'Start from this template, from newsletter_template_list.', type: 'string' },
+        fromCampaignId: { description: 'Start from a copy of this campaign\'s email.', type: 'string' },
+      },
+      required: ['name'],
+      type: 'object',
+    },
+    safe: false,
+    summary: 'Start a draft newsletter campaign.',
+  },
+  {
+    category: 'newsletter',
+    description:
+      'Change a campaign\'s fields; name only what changes, null clears. The list, sender, from name, subject and '
+      + 'preview text change only on a draft; the name and the follow-up agent at any time. Returns what the '
+      + 'draft still needs.',
+    id: NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID,
+    label: 'Update Newsletter Campaign',
+    parameters: {
+      properties: {
+        campaignId: CAMPAIGN_ID,
+        name: { type: 'string' },
+        subject: { type: 'string' },
+        previewText: { description: 'The line a mail app shows after the subject.', type: 'string' },
+        fromName: { description: 'The sender\'s name recipients see.', type: 'string' },
+        listId: { description: 'A contact list id, or null.', type: ['string', 'null'] },
+        senderConnectionId: { description: 'A mailbox id you may send from, or null.', type: ['string', 'null'] },
+        agentId: { description: 'The agent that follows up on this campaign, or null to inherit.', type: ['string', 'null'] },
+      },
+      required: ['campaignId'],
+      type: 'object',
+    },
+    safe: false,
+    summary: 'Change a newsletter campaign\'s list, sender, subject or name.',
+  },
+  {
+    category: 'newsletter',
+    description:
+      'Replace a draft\'s whole email: every block, in order, and optionally the style. `baseRevision` is the '
+      + '`contentRevision` you last read; when the email changed since, nothing is written and you are told to '
+      + 'read it again. A Picture\'s `pictureId` is one newsletter_campaign_read lists. Returns the new revision '
+      + 'and the blocks\' ids.',
+    id: NEWSLETTER_CONTENT_SET_TOOL_ID,
+    label: 'Write Newsletter Email',
+    parameters: {
+      properties: {
+        campaignId: CAMPAIGN_ID,
+        baseRevision: { description: 'The contentRevision newsletter_campaign_read returned.', type: 'number' },
+        blocks: EMAIL_FORM.blocks,
+        style: EMAIL_FORM.style,
+      },
+      required: ['campaignId', 'baseRevision', 'blocks'],
+      type: 'object',
+    },
+    safe: false,
+    summary: 'Write a draft newsletter\'s email.',
+  },
+  {
+    category: 'newsletter',
+    description:
+      'Read what came of a sent or sending campaign: delivered, opened, clicked, bounced and unsubscribed with '
+      + 'rates of delivered, the links by clicks, why people left, who the list skipped and how many a resend '
+      + 'would reach.',
+    id: NEWSLETTER_REPORT_READ_TOOL_ID,
+    label: 'Read Newsletter Report',
+    parameters: {
+      properties: { campaignId: WAKE_CAMPAIGN_ID },
+      type: 'object',
+    },
+    safe: true,
+    summary: 'Read a newsletter campaign\'s report.',
+  },
+  {
+    category: 'newsletter',
+    description:
+      'List a campaign\'s recipients by address, a page at a time: name, address, what became of the email, '
+      + 'opens, clicks, an unsubscribe with its reason, and the CRM record. `filter` is a fact, so somebody who '
+      + 'opened and then left is under both. Pass `nextCursor` back for the next page.',
+    id: NEWSLETTER_RECIPIENTS_READ_TOOL_ID,
+    label: 'Read Newsletter Recipients',
+    parameters: {
+      properties: {
+        campaignId: WAKE_CAMPAIGN_ID,
+        filter: { enum: [...NEWSLETTER_RECIPIENT_FILTERS], type: 'string' },
+        q: { description: 'Only addresses or names containing this.', type: 'string' },
+        cursor: { description: 'The nextCursor of the previous page.', type: 'string' },
+        limit: { description: 'How many (1–100, default 50).', type: 'number' },
+      },
+      type: 'object',
+    },
+    safe: true,
+    summary: 'List a newsletter campaign\'s recipients and what they did.',
+  },
+  {
+    category: 'newsletter',
+    description: 'List the designs the team saved to start campaigns from: id, name and when it was saved.',
+    id: NEWSLETTER_TEMPLATE_LIST_TOOL_ID,
+    label: 'List Newsletter Templates',
+    parameters: { properties: {}, type: 'object' },
+    safe: true,
+    summary: 'List the team\'s saved newsletter templates.',
+  },
+  {
+    category: 'newsletter',
+    description: 'Save a campaign\'s email as a template the team can start campaigns from. Returns its id.',
+    id: NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
+    label: 'Save Newsletter Template',
+    parameters: {
+      properties: {
+        campaignId: { description: 'The campaign whose email to save.', type: 'string' },
+        name: { type: 'string' },
+      },
+      required: ['campaignId', 'name'],
+      type: 'object',
+    },
+    safe: false,
+    summary: 'Save a newsletter campaign\'s email as a template.',
+  },
+]

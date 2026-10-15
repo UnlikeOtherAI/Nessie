@@ -234,7 +234,10 @@ export type AiPlanAccountInput = {
 }
 
 export const projectAiPlanAccount = (input: AiPlanAccountInput): AccountRecord => {
-  const status = aiPlanAccountStatus(input, input.serviceName)
+  const retired = input.provider === 'openai_codex' || input.provider === 'openai-codex'
+  const status = retired ? { remedy: 'ask' as const, word: 'needs_attention' as const,
+    sentence: 'Connect ChatGPT on your computer and choose its model in this agent’s settings.' }
+    : aiPlanAccountStatus(input, input.serviceName)
   const actions: AccountAction[] = []
   if (status.remedy === 'reconnect') actions.push('reconnect')
   if (input.status !== 'disconnected') actions.push('disconnect')

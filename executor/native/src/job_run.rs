@@ -42,7 +42,12 @@ pub const PARENT_GONE: &str = "EXECUTOR_JOB_PARENT_GONE";
 
 /// Runs the program to completion and answers the code the helper exits with.
 pub fn run(argv: &[String]) -> Result<i32, NativeError> {
-    imp::run(argv)
+    #[cfg(all(windows, not(debug_assertions)))]
+    let lease = crate::managed_windows::acquire_host()?;
+    let result = imp::run(argv);
+    #[cfg(all(windows, not(debug_assertions)))]
+    crate::managed_windows::release_host(&lease)?;
+    result
 }
 
 #[cfg(not(windows))]
@@ -55,12 +60,14 @@ mod imp {
 }
 
 #[cfg(windows)]
-mod imp {
+pub(crate) mod imp {
     use super::{NativeError, CONTAINMENT_FAILED, PARENT_GONE, SPAWN_FAILED};
     use std::os::windows::io::AsRawHandle;
     use std::os::windows::process::CommandExt;
     use std::process::{Child, Command};
-    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0};
+    use windows_sys::Win32::Foundation::{
+        CloseHandle, FILETIME, HANDLE, INVALID_HANDLE_VALUE, WAIT_OBJECT_0,
+    };
     use windows_sys::Win32::System::Diagnostics::ToolHelp::{
         CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, Thread32First, Thread32Next,
         PROCESSENTRY32W, TH32CS_SNAPPROCESS, TH32CS_SNAPTHREAD, THREADENTRY32,
@@ -80,7 +87,7 @@ mod imp {
     const ENDED_BY_HELPER: u32 = 1;
 
     /// A handle this module opened and alone closes.
-    struct Owned(HANDLE);
+    pub(crate) struct Owned(pub HANDLE);
 
     impl Drop for Owned {
         fn drop(&mut self) {
@@ -111,7 +118,10 @@ mod imp {
     }
 
     fn created_at(process: HANDLE) -> Option<u64> {
-        let mut times = [FILETIME { dwLowDateTime: 0, dwHighDateTime: 0 }; 4];
+        let mut times = [FILETIME {
+            dwLowDateTime: 0,
+            dwHighDateTime: 0,
+        }; 4];
         let [created, exited, kernel, user] = &mut times;
         if unsafe { GetProcessTimes(process, created, exited, kernel, user) } == 0 {
             return None;
@@ -141,15 +151,26 @@ mod imp {
     /// The process that started this helper, held open for as long as the
     /// program runs. A parent id is only a number and numbers are reused, so a
     /// process created after this helper cannot be the one that started it.
-    fn parent_process() -> Result<Owned, NativeError> {
+    pub(crate) fn parent_process() -> Result<Owned, NativeError> {
         let parent = parent_id().ok_or(NativeError::new(PARENT_GONE))?;
-        let handle = unsafe { OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, 0, parent) };
+        let handle = unsafe {
+            OpenProcess(
+                PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION,
+                0,
+                parent,
+            )
+        };
         if handle.is_null() {
             return Err(NativeError::new(PARENT_GONE));
         }
         let handle = Owned(handle);
-        match (created_at(handle.0), created_at(unsafe { GetCurrentProcess() })) {
-            (Some(parent_created), Some(own_created)) if parent_created <= own_created => Ok(handle),
+        match (
+            created_at(handle.0),
+            created_at(unsafe { GetCurrentProcess() }),
+        ) {
+            (Some(parent_created), Some(own_created)) if parent_created <= own_created => {
+                Ok(handle)
+            }
             _ => Err(NativeError::new(PARENT_GONE)),
         }
     }
@@ -158,7 +179,7 @@ mod imp {
     /// thread, which nothing but this helper can have resumed; the standard
     /// library keeps that thread's handle to itself on a stable toolchain, so
     /// the thread is found by its owning process in a thread snapshot.
-    fn resume(child: &Child) -> bool {
+    pub(crate) fn resume(child: &Child) -> bool {
         let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0) };
         if snapshot == INVALID_HANDLE_VALUE {
             return false;
@@ -212,10 +233,15 @@ mod imp {
             return Err(abandon(child, SPAWN_FAILED));
         }
         let handles = [process, parent.0];
-        let signalled = unsafe { WaitForMultipleObjects(handles.len() as u32, handles.as_ptr(), 0, INFINITE) };
+        let signalled =
+            unsafe { WaitForMultipleObjects(handles.len() as u32, handles.as_ptr(), 0, INFINITE) };
         let mut child = child;
         if signalled == WAIT_OBJECT_0 {
-            let code = child.wait().ok().and_then(|status| status.code()).unwrap_or(ENDED_BY_HELPER as i32);
+            let code = child
+                .wait()
+                .ok()
+                .and_then(|status| status.code())
+                .unwrap_or(ENDED_BY_HELPER as i32);
             // Dropping the job here, before the helper exits, kills whatever
             // the program left behind, while the exit code is still its own.
             drop(job);
@@ -233,6 +259,9 @@ mod imp {
 mod tests {
     #[test]
     fn only_windows_runs_a_job() {
-        assert_eq!(super::run(&["true".to_owned()]).map_err(|error| error.code), Err(super::UNSUPPORTED));
+        assert_eq!(
+            super::run(&["true".to_owned()]).map_err(|error| error.code),
+            Err(super::UNSUPPORTED)
+        );
     }
 }

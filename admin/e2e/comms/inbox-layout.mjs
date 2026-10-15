@@ -31,7 +31,7 @@ const rowFacts = (page, id) => page.locator(`a.comms-queue-row[href^="/comms/con
   .evaluate((row) => ({
     unread: row.dataset.unread === 'true',
     badge: row.querySelector('.comms-unread-badge [aria-hidden="true"]')?.textContent ?? null,
-    stage: row.querySelector('.comms-stage-pill')?.textContent ?? null,
+    stage: row.querySelector('.comms-stage-pill')?.textContent.trim() ?? null,
     tone: row.querySelector('.comms-stage-pill')?.getAttribute('data-stage-tone') ?? null,
     topic: row.querySelector('.comms-topic-pill')?.textContent ?? null,
     arrow: Boolean(row.querySelector('.comms-queue-row-preview svg')),

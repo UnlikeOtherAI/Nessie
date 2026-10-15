@@ -8,6 +8,7 @@ import {
   isJsonRecord,
 } from '@nessie/runtime'
 import {
+  EMAIL_TRIGGER_REPLY_PURPOSE,
   type AgentTriggerType,
   type TriggerFireSkipReason,
 } from '@nessie/schemas'
@@ -26,6 +27,7 @@ import {
 import { EMAIL_RECEIVED_EVENT_TYPE } from './comms-arrival-triggers.js'
 import { resolveEmailArrivalRunOwner } from './comms-arrival-access.js'
 import { appendEmailArrivalReceipt } from './comms-arrival-prompt.js'
+import type { EmailArrivalReadDeps } from './email-trigger-arrival-matching.js'
 
 // Shared "fire a run from a trigger" primitives used by both the scheduler sweep
 // and event dispatch. Kept separate from the scheduling/claim logic so the two
@@ -253,6 +255,7 @@ export const recordScheduledTriggerAdmissionFailure = async (
 export const queueTriggerRun = async (
   prisma: PrismaClient,
   input: {
+    emailArrivalReadDeps?: EmailArrivalReadDeps
     admissionPolicy?: TriggerRunAdmissionPolicy
     dedupeKey?: string
     /** See `TriggerFireSkipRecorder`: only the webhook dispatcher passes one. */
@@ -271,7 +274,8 @@ export const queueTriggerRun = async (
     try {
       mailOwner = await resolveEmailArrivalRunOwner(prisma, {
         payload: input.payload, config: input.trigger.config, targetChannelId: input.trigger.targetChannelId,
-      })
+        triggerId: input.trigger.id, agentId: input.trigger.agentId,
+      }, input.emailArrivalReadDeps)
     } catch (error) {
       if (!input.retry?.reuseDeliveryId) throw error
       authorityError = error
@@ -398,7 +402,9 @@ export const queueTriggerRun = async (
         effectiveUserId: executionOrigin.userId,
         organizationId: executionOrigin.organizationId,
         projectId: executionOrigin.projectId,
-        source: input.source,
+        source: mailOwner && ['mailbox.events', 'comms.sync'].includes(input.source)
+          && isJsonRecord(input.payload) && typeof input.payload['emailReplyScopeHash'] === 'string'
+          ? EMAIL_TRIGGER_REPLY_PURPOSE : input.source,
         teamId: executionOrigin.teamId,
         threadId: input.trigger.targetThreadId,
         ...(executionOrigin.uoaIdentity

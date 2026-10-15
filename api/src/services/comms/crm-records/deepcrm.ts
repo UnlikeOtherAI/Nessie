@@ -118,7 +118,8 @@ export const createDeepCrmRecordProvider = (input: {
       const options = ['select', 'status'].includes(attribute.type)
         ? Options.parse(attribute.config.options ?? [])
             .filter((option) => !option.archived)
-            .map((option) => ({ value: option.id, label: option.label }))
+            .map((option) => ({ value: option.id, label: option.label,
+              ...(typeof option.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(option.color) ? { color: option.color } : {}) }))
         : []
       return {
         key: attribute.slug,
@@ -370,7 +371,7 @@ export const createDeepCrmRecordProvider = (input: {
           ...options.map((option) => ({
             ...option,
             label: field.options.find((item) => item.value === option.id)?.label ?? option.label,
-            archived: option.archived === true,
+            archived: option.archived === true || !field.options.some((item) => item.value === option.id),
           })),
           ...field.options
             .filter((option) => !options.some((item) => item.id === option.value))

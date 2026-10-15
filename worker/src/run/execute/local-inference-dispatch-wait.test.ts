@@ -105,7 +105,8 @@ const fixture = () => {
   const relay = createLocalInferenceFrameRelay()
   const context = {
     agent: { id: randomUUID(), ownerUserId, provider: 'local/ollama', localInferenceBindingId: binding.bindingId },
-    channel: { organizationId: randomUUID() }, run: { id: randomUUID() }, consumedSources: createConsumedSourceSink(),
+    channel: { organizationId: randomUUID(), owningTeamId: randomUUID() }, run: { id: randomUUID() },
+    consumedSources: createConsumedSourceSink(),
   } as unknown as RunContext
   const streamed: string[] = []
   const thought: string[] = []

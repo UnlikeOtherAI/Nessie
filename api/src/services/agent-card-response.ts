@@ -1,6 +1,9 @@
+import { mailComposeSendFailure, sendMailComposeCard } from './mail-compose-card-send.js'
+import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-cancel.js'
 import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
+import { PreparedUoaReadExpired } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
 import type { CredentialStore } from "@nessie/dashboard";
@@ -20,6 +23,8 @@ import {
   createSystemAuthoredReply,
   findTicketWorkThread,
   inheritAgentCardResponseBasis,
+  prepareCommsQuestionAnswer,
+  CommsQuestionError,
 } from '@nessie/team-admin'
 import type { AgentCardValue } from '@nessie/team-admin'
 import { toInputJson } from '../db/prisma-json.js'
@@ -55,6 +60,7 @@ type ResponseDeps = Pick<
   | "prisma"
   | "realtimeHub"
 > & {
+  authSecret?: string;
   config?: RouteDeps['config'];
   subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
@@ -263,6 +269,20 @@ export const respondToAgentCard = async (
     userId,
     values: input.values ?? {},
   });
+  if (isMailComposeCancel(prepared.card, prepared.actionKey)) {
+    if (!await cancelMailComposeCard(deps, prepared.card, input.actorContext)) {
+      throw new AgentCardResponseError(409, 'CARD_NOT_OPEN', 'This email form is no longer open.')
+    }
+    return { cardId: prepared.card.id, status: 'dismissed' }
+  }
+  if (prepared.card.mailCompose && prepared.actionKey === 'send') {
+    try { await sendMailComposeCard(deps, prepared.card, input.actorContext, prepared.values) } catch (error) {
+      const refused = mailComposeSendFailure(error)
+      if (refused) throw new AgentCardResponseError(409, refused.code, refused.message)
+      throw error
+    }
+    return { cardId: prepared.card.id, status: 'sent' }
+  }
   // A review card is pressed, never answered: each press mints a token and
   // resolves nothing (agent-card-executor-review.ts).
   const executorAccessAnswer = isExecutorAccessAnswer(prepared.card, prepared.actionKey);
@@ -294,6 +314,22 @@ export const respondToAgentCard = async (
     replyMetadata: ReplyRootMetadata | null;
     secretOutcomes: Record<string, unknown>;
   };
+  let shareQuestion;
+  try {
+    shareQuestion = prepared.card.clientsQuestionCard
+      ? await prepareCommsQuestionAnswer(deps.prisma, { cardId: prepared.card.id,
+        channelId: prepared.card.channelId, actor: input.actorContext }) : null;
+  } catch (error) {
+    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE')
+      throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Team access is temporarily unavailable. Try again.');
+    if (error instanceof CommsQuestionError || error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED')
+      throw new AgentCardResponseError(409, 'CLIENTS_QUESTION_UNAVAILABLE', 'Your current team access could not be confirmed.');
+    throw error;
+  }
+  if (shareQuestion && (prepared.actionKey !== 'share_answer' || typeof prepared.values.answer !== 'string')) {
+    throw new AgentCardResponseError(422, 'CARD_INVALID_VALUES', 'Share an answer for this customer.');
+  }
+  if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
       const claimed = await claimOpenAgentCard(tx, prepared.card, {
@@ -353,7 +389,9 @@ export const respondToAgentCard = async (
       });
       // A parked run carries on with the answer; otherwise the answer wakes
       // the card's agent through the one structural orchestrator path.
-      if (!(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
+      if (shareQuestion) {
+        await shareQuestion(tx, String(prepared.values.answer));
+      } else if (!(await resumeRunWaitingOnCard(tx, prepared.card, userId))) {
         await enqueueOrchestrateDecide(
           tx,
           buildCardOrchestrationPayload({
@@ -377,6 +415,8 @@ export const respondToAgentCard = async (
     });
   } catch (error) {
     await rollbackAgentCardSecretPlacements(prepared.secretPlacements);
+    if (error instanceof PreparedUoaReadExpired || error instanceof CommsQuestionError && error.httpStatus === 503)
+      throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Access must be refreshed. Try again.');
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
@@ -387,7 +427,8 @@ export const respondToAgentCard = async (
         "A secret with that name already exists in this scope. Rename or replace it in Secrets.",
       );
     if (error instanceof ExecutorError || error instanceof AgentToolPolicyError
-      || error instanceof AgentModelSelectionError || error instanceof AgentEditAuthorityError)
+      || error instanceof AgentModelSelectionError || error instanceof AgentEditAuthorityError
+      || error instanceof CommsQuestionError)
       throw new AgentCardResponseError(409, error.code, error.message);
     if (error instanceof ResumeRollback)
       throw new AgentCardResponseError(

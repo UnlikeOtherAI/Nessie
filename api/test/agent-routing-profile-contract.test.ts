@@ -21,7 +21,7 @@ import {
 
 test('the agent create contract does not advertise routingProfileId', () => {
   assert.equal(
-    Object.keys(CreateAgentBodySchema.shape).includes('routingProfileId'),
+    Object.keys(CreateAgentBodySchema.innerType().shape).includes('routingProfileId'),
     false,
   )
 })

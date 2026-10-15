@@ -13,7 +13,11 @@ import type { RouteDeps } from './types.js'
  */
 export const AgentModelTeamQuerySchema = z.object({
   agentId: z.string().uuid().optional(),
-}).strict()
+  /** Owner-private draft catalogue; no agent or paid catalogue is needed. */
+  scope: z.literal('private_create').optional(),
+}).strict().refine(input => !(input.agentId && input.scope), {
+  message: 'Choose an existing agent or a private creation scope.',
+})
 
 /**
  * The team a model picker answers for: the agent's own when `agentId` names

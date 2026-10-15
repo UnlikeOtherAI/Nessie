@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { ExecutorInferenceSourceSchema, PersonalInferenceAuthoritySchema } from './personal-inference-authority.js'
+import { ResponsesContinuationSchema } from './responses-continuation.js'
 
 import { PaginationMetaSchema } from './api.js'
 import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
@@ -113,6 +115,12 @@ const LocalSocketSchema = z.union([
 ])
 
 export const ObservedLocalModelSchema = z.object({
+  /** Absent belongs to an older local-weights host, never a ChatGPT source. */
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
+  personalBackgroundConsentRevision: z.number().int().positive().nullable().optional(),
+  displayName: NonEmptyStringSchema.max(200).optional(),
+  /** Exact provider slug, separate from the collision-free executor model id. */
+  providerModelId: NonEmptyStringSchema.max(200).optional(),
   // `thinking` is Ollama's own advertised capability, read from `/api/show`;
   // it is the only per-model reasoning discovery any provider offers.
   capabilities: z.array(z.enum(['text', 'tools', 'json_schema', 'thinking'])).max(16),
@@ -121,13 +129,26 @@ export const ObservedLocalModelSchema = z.object({
   modelRevision: NonEmptyStringSchema.max(256).optional(),
   manifestDigest: z.string().regex(/^[a-f0-9]{64}$/),
   name: NonEmptyStringSchema.max(200),
-  numCtxCap: z.number().int().positive().max(1_000_000).nullable(),
-  maxOutputTokens: z.number().int().positive().max(100_000).optional(),
+  numCtxCap: z.number().int().positive().max(2_000_000).nullable(),
+  maxOutputTokens: z.number().int().positive().max(200_000).optional(),
   remoteHost: z.string().max(512).nullable(),
   remoteModel: z.string().max(512).nullable(),
   reportedAt: TimestampSchema,
   sizeBytes: z.number().int().nonnegative().nullable(),
 }).superRefine((model, ctx) => {
+  if (model.personalBackgroundConsentRevision != null
+    && model.inferenceSource?.kind !== 'chatgpt') {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Background consent belongs to a personal ChatGPT source' })
+  }
+  if (model.inferenceSource?.kind !== 'chatgpt'
+    && ((model.numCtxCap ?? 0) > 1_000_000 || (model.maxOutputTokens ?? 0) > 100_000)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Local model exceeds local capacity bounds' })
+  }
+  if (model.inferenceSource?.kind === 'chatgpt'
+    && (model.numCtxCap === null || model.maxOutputTokens === undefined
+      || model.providerModelId === undefined || model.remoteHost !== null || model.remoteModel !== null)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'ChatGPT needs verified capacities and an explicit cloud source' })
+  }
   if (model.identitySource === 'owner_configuration'
     && (!model.modelRevision || model.numCtxCap === null || model.maxOutputTokens === undefined
       || model.maxOutputTokens >= model.numCtxCap)) {
@@ -136,7 +157,12 @@ export const ObservedLocalModelSchema = z.object({
 })
 export type ObservedLocalModel = z.infer<typeof ObservedLocalModelSchema>
 
+export const LocalInferenceHostRoleSchema = z.enum(['local_weights', 'chatgpt'])
 export const LocalInferenceHostSchema = z.object({
+  role: LocalInferenceHostRoleSchema,
+  displayLabel: NonEmptyStringSchema,
+  personalProfileId: z.string().uuid().nullable(),
+  personalTeamId: NonEmptyStringSchema.nullable(),
   availability: AgentAvailabilitySchema,
   canonicalSocket: LocalSocketSchema.nullable(),
   /** The owned executor detail doorway, present only for executor transport. */
@@ -148,6 +174,11 @@ export const LocalInferenceHostSchema = z.object({
   resource: LocalInferenceResourceControlSchema.optional(),
   status: LocalInferenceBindingStatusSchema.or(z.literal('unconfigured')),
   transport: LocalInferenceTransportSchema,
+}).superRefine((host, context) => {
+  if (host.role === 'chatgpt' ? host.transport !== 'executor' || !host.personalProfileId || !host.personalTeamId
+    : host.personalProfileId !== null || host.personalTeamId !== null) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Host source role and scoped profile must agree' })
+  }
 })
 export type LocalInferenceHost = z.infer<typeof LocalInferenceHostSchema>
 
@@ -159,10 +190,12 @@ export const LocalInferenceHostListSchema = z.object({
 export const LocalInferenceMessageSchema = ProviderMessageSchema
 
 /** The effort vocabulary OpenAI-compatible servers accept for `reasoning_effort`. */
-export const LocalInferenceReasoningEffortSchema = z.enum(['low', 'medium', 'high'])
+export const LocalInferenceReasoningEffortSchema = z.enum(['none', 'low', 'medium', 'high', 'xhigh', 'max'])
 export type LocalInferenceReasoningEffort = z.infer<typeof LocalInferenceReasoningEffortSchema>
 
 export const LocalInferenceAttemptRequestSchema = z.object({
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
+  personalAuthority: PersonalInferenceAuthoritySchema.optional(),
   attemptId: z.string().uuid(),
   bindingId: z.string().uuid(),
   bindingRevision: z.number().int().positive(),
@@ -172,11 +205,11 @@ export const LocalInferenceAttemptRequestSchema = z.object({
   invocationId: NonEmptyStringSchema.max(160),
   // Main conversational inference omits an application output ceiling. A
   // bounded operational caller may still supply one explicitly.
-  maxOutputTokens: z.number().int().positive().max(100_000).optional(),
+  maxOutputTokens: z.number().int().positive().max(200_000).optional(),
   messages: z.array(LocalInferenceMessageSchema).max(1_000),
   modelDigest: z.string().regex(/^[a-f0-9]{64}$/),
   modelName: NonEmptyStringSchema.max(200),
-  numCtx: z.number().int().positive().max(1_000_000),
+  numCtx: z.number().int().positive().max(2_000_000),
   protocolVersion: z.literal(1),
   runId: z.string().uuid(),
   runFence: NonEmptyStringSchema.max(160),
@@ -192,6 +225,17 @@ export const LocalInferenceAttemptRequestSchema = z.object({
   // levels and ignores it. Optional so an older worker's request still parses.
   reasoningEffort: LocalInferenceReasoningEffortSchema.optional(),
   tools: z.array(ToolSchemaDescriptorSchema).max(128),
+}).superRefine((attempt, context) => {
+  if (attempt.inferenceSource?.kind === 'chatgpt') {
+    if (!attempt.personalAuthority || attempt.personalAuthority.runId !== attempt.runId) {
+      context.addIssue({ code: z.ZodIssueCode.custom,
+        message: 'ChatGPT inference requires its signed private run authority.' })
+    }
+  } else if (attempt.numCtx > 1_000_000 || (attempt.maxOutputTokens ?? 0) > 100_000
+    || attempt.reasoningEffort !== undefined && !['low', 'medium', 'high'].includes(attempt.reasoningEffort)) {
+    context.addIssue({ code: z.ZodIssueCode.custom,
+      message: 'The existing local-weight attempt capacity is unchanged.' })
+  }
 })
 export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptRequestSchema>
 
@@ -200,9 +244,19 @@ export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptR
  * one key, so the worker's tool gate answers the slip with a correctable tool
  * result the model can read, instead of the host failing the whole attempt.
  */
-export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
+export { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY } from './provider-tool-arguments.js'
+
+export const PersonalInferenceNonacceptanceSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('not_sent') }).strict(),
+  z.object({ kind: z.literal('rejected'), httpStatus: z.union([
+    z.literal(400), z.literal(401), z.literal(403), z.literal(429),
+  ]), structuredError: z.literal(true) }).strict(),
+])
 
 export const LocalInferenceResultSchema = z.object({
+  personalNonacceptance: PersonalInferenceNonacceptanceSchema.optional(),
+  responsesContinuation: ResponsesContinuationSchema.optional(),
+  inferenceSource: ExecutorInferenceSourceSchema.optional(),
   capability: ModelCapabilitySnapshotSchema,
   content: z.string().max(512 * 1024).nullable(),
   finishReason: z.enum(['stop', 'length', 'tool-call', 'error', 'other']),
@@ -221,12 +275,22 @@ export const LocalInferenceResultSchema = z.object({
   // stream, so transport time and model time are told apart. Optional so an
   // older host's receipt still parses.
   generationMs: z.number().int().nonnegative().max(86_400_000).optional(),
+}).superRefine((result, context) => {
+  if (result.personalNonacceptance && (result.inferenceSource?.kind !== 'chatgpt'
+    || result.finishReason !== 'error' || result.content !== null || result.toolCalls.length !== 0
+    || result.usage.inputTokens !== null || result.usage.outputTokens !== null)) {
+    context.addIssue({ code: z.ZodIssueCode.custom,
+      message: 'Nonacceptance cannot contain generated output or usage.' })
+  }
 })
 export type LocalInferenceResult = z.infer<typeof LocalInferenceResultSchema>
 
 /** A host claims one attempt per request, under the poll token its local
  * coordinator reserved; the token is what makes a lost answer replayable. */
-export const LocalInferenceAttemptPollSchema = z.object({ requestId: z.string().uuid() }).strict()
+export const LocalInferenceAttemptPollSchema = z.object({
+  requestId: z.string().uuid(), inferenceSource: ExecutorInferenceSourceSchema.optional(),
+}).strict()
+export type LocalInferenceAttemptPoll = z.infer<typeof LocalInferenceAttemptPollSchema>
 
 /** Sent once as a host starts the model: it marks the attempt accepted and
  * answers its state. Cancel and fence afterwards are pushed as `control`. */
@@ -319,6 +383,11 @@ export const assertLocalInferenceSerializedSize = (
 }
 
 export const AgentAvailabilityProjectionSchema = z.object({
+  /** Source/computer detail is returned only to its exact custodian in the selected team. */
+  inference: z.object({ provider: z.enum(['local/ollama', 'executor/chatgpt']), source: ExecutorInferenceSourceSchema,
+    hostId: z.string().uuid(), executorId: z.string().uuid().nullable(), computerLabel: NonEmptyStringSchema,
+    modelName: NonEmptyStringSchema,
+  }).strict().optional(),
   availability: AgentAvailabilitySchema,
   reason: LocalInferenceAvailabilityReasonSchema,
   revision: z.number().int().nonnegative(),
@@ -400,3 +469,9 @@ export type LocalInferenceServerSocketMessage = z.infer<typeof LocalInferenceSer
 export const LOCAL_INFERENCE_SOCKET_REFUSED = 4401
 /** Another live connection holds this host and epoch; the host claims afresh. */
 export const LOCAL_INFERENCE_SOCKET_REPLACED = 4409
+
+/** Content-free proof of an already-stored original result; never a replacement result or new admission. */
+export const PersonalInferenceReceiptStatusSchema = z.object({
+  acknowledged: z.literal(true), resultDigest: z.string().regex(/^[a-f0-9]{64}$/u).nullable(),
+}).strict()
+export type PersonalInferenceReceiptStatus = z.infer<typeof PersonalInferenceReceiptStatusSchema>

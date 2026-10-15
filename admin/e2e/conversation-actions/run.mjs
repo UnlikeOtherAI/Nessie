@@ -1,5 +1,6 @@
 import { expectedNotice, original } from './expected-notice.mjs'
 import assert from 'node:assert/strict'
+import { AgentFailureNoticeKeySchema } from '@nessie/schemas'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -28,8 +29,14 @@ try {
         } })
       })
       const errors = []
+      let restartedRun = false
       await context.route('**/api/**', (route) => {
         const path = new URL(route.request().url()).pathname
+        if (path === '/api/runs/service-recovery-run/restart' && route.request().method() === 'POST') {
+          restartedRun = true
+          return route.fulfill({ json: { data: { run: { id: 'recovered-run', taskId: 'recovered-task',
+            restartOfRunId: 'service-recovery-run', status: 'pending' } } } })
+        }
         if (path === '/api/auth/me') return route.fulfill({ json: { data: {
           auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
           context: { bootstrapMode: false, channelId: null, organizationId: 'org', projectId: null, teamId: null },
@@ -44,8 +51,10 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
       await page.goto(`${ADMIN_URL}/e2e/conversation-actions/index.html`, { timeout: 180_000 })
-      for (const [code, template] of Object.entries(catalog.agentFailure)) {
+      for (const code of AgentFailureNoticeKeySchema.options) {
+        const template = catalog.agentFailure[code === 'work_idle' ? 'work_idle_other' : code]
         const text = template.replace('{{providerDetail}}', '').replace('{{modelDetail}}', '')
+          .replace('{{agent}}', 'Maxis').replace('{{subject}}', 'direct model').replace('{{count}}', '30')
         await page.locator(`[data-message-id="${code}"]`).getByText(text, { exact: true }).waitFor().catch(async (error) => {
           throw new Error(`${error.message}\n${errors.join('\n')}\n${await page.locator('body').innerText()}`
             + `\n${admin.output().slice(-6000)}`)
@@ -88,6 +97,12 @@ try {
       await page.locator('[data-message-id="provider_details"]')
         .screenshot({ path: resolve(directory, `${locale}-${width}-provider.png`) })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+      const serviceFailure = page.locator('[data-message-id="provider_connection_unavailable"]')
+      assert.ok((await serviceFailure.getByTestId('run-restart').boundingBox()).height >= 44)
+      await serviceFailure.screenshot({ path: resolve(directory, `${locale}-${width}-service-recovery.png`) })
+      await serviceFailure.getByTestId('run-restart').click()
+      await page.getByText(catalog.run.restartedTitle, { exact: true }).waitFor()
+      assert.equal(restartedRun, true)
       await page.screenshot({ path: resolve(directory, `${locale}-${width}.png`), fullPage: true })
       assert.deepEqual(errors, [])
       const nextLocale = locale === 'cs' ? 'en-GB' : 'cs'

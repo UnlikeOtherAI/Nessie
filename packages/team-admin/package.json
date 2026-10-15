@@ -14,6 +14,10 @@
     }
   },
   "scripts": {
+    "test:workflow-delivery": "node --test --test-concurrency=1 --import tsx test/workflow-trigger-create.test.ts test/trigger-type-availability.test.ts",
+    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-consent.test.ts test/send-authorization.test.ts test/gmail-drafts.test.ts",
+    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/agent-store-snapshot-config.test.ts",
+    "test:agent-email-identity": "node --test --test-concurrency=1 --import tsx test/agent-mailbox-identity-db.test.ts test/agent-mailbox-display.test.ts test/agent-conversations.test.ts",
     "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/goal-budget.test.ts test/goal-lifecycle-db.test.ts test/gmail-draft-fetch-boundary.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
@@ -31,11 +35,18 @@
     "test:goals": "node --test --experimental-test-isolation=none --test-concurrency=1 --import tsx test/goal-*.test.ts",
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/board-source-apply.test.ts test/board-source-writeback.test.ts test/board-source-identity.test.ts test/board-source-local-worker.test.ts test/board-source-worker-owner.test.ts test/task-event-origin-db.test.ts",
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts",
+    "test:linear-placement": "node --test --test-concurrency=1 --import tsx test/linear-placement-team-db.test.ts test/linear-managed-move-db.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/linear-managed-columns.test.ts test/board-source-publication-lock-db.test.ts test/source-comment-actor-db.test.ts test/linear-route-lifecycle-db.test.ts test/linear-managed-move-db.test.ts test/linear-managed-overlap-db.test.ts test/linear-source-schema-contention-db.test.ts test/linear-outbound-match.test.ts test/board-source-apply-activity.test.ts test/board-source-apply.test.ts test/board-source-writeback.test.ts",
     "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts test/ticket-publication-receipt-db.test.ts test/ticket-publication-publish-db.test.ts test/ticket-publication-settlement-db.test.ts",
     "test:mail-events": "node --test --test-concurrency=1 --import tsx test/mail-event-authority.test.ts",
-    "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts",
-    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts"
+    "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-agent-reply-token.test.ts test/gmail-draft-create-replay.test.ts test/gmail-drafts.test.ts test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts test/run-trigger-lineage.test.ts",
+    "test:clients-ownership": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts",
+    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts test/connected-mail.test.ts test/mailbox-connection-diagnostics.test.ts",
+    "test:mail-product": "node --test --test-concurrency=1 --import tsx test/mail-automation-authority.test.ts test/connected-mail.test.ts test/connected-mail-read-state.test.ts test/mailbox-folder-baselines.test.ts test/email-trigger-sources.test.ts test/email-trigger-authority.test.ts",
+    "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/gmail-draft-validation.test.ts test/gmail-drafts.test.ts test/gmail-draft-create-replay.test.ts test/connected-mail.test.ts",
+    "test:newsletter": "node --test --test-concurrency=1 --import tsx \"test/newsletter-*.test.ts\"",
+    "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/send-authorization.test.ts test/gmail-drafts.test.ts test/gmail-draft-validation.test.ts test/gmail-draft-stale-resolution.test.ts test/gmail-human-send.test.ts",
+    "test:chatgpt-backend": "node --test --test-concurrency=1 --import tsx test/conversation-title-source.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
@@ -58,10 +69,12 @@
     "@prisma/client": "^6.17.1",
     "jmespath": "^0.16.0",
     "tldts": "^7.4.11",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "sanitize-html": "^2.17.7"
   },
   "devDependencies": {
     "@types/jmespath": "^0.15.2",
-    "@types/node": "^20.19.24"
+    "@types/node": "^20.19.24",
+    "@types/sanitize-html": "^2.16.1"
   }
 }

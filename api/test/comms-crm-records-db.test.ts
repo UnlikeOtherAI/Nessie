@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext, CrmFieldDefinition } from '@nessie/schemas'
+import type { AuthorizedActionContext, CrmFieldDefinition, CrmField } from '@nessie/schemas'
 import { registerCommsCrmRecordRoutes } from '../src/routes/comms/crm-records.js'
 import { registerCommsCustomerReadRoutes } from '../src/routes/comms/customer-read.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -70,7 +70,7 @@ dbTest(
     }
     const writes: unknown[] = []
     const resolutions: string[] = []
-    const field = {
+    const field: CrmField = {
       key: 'note',
       label: 'Note',
       description: '',
@@ -375,5 +375,27 @@ dbTest(
       payload: { ...revision, field: definition },
     })
     assert.equal(agent.statusCode, 403)
+    actor = original
+    Object.assign(field, { key: 'lifecycle_stage', type: 'select', custom: false, archivable: false,
+      options: [{ value: 'prospect', label: 'Prospect' }, { value: 'customer', label: 'Customer' }] })
+    const liveAuthority = await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })
+    const stageWrite = { authorityVersion: liveAuthority.updatedAt.toISOString(), schemaVersion: 'schema-1',
+      field: { key: 'lifecycle_stage', label: 'Lifecycle stage', description: '', type: 'select', multiple: false,
+        options: [{ value: 'prospect', label: 'Trial', icon: 'star', color: '#123456' }] } }
+    const saveStages = await app.inject({ method: 'PUT', url: `${path}/fields/lifecycle_stage`, headers, payload: stageWrite })
+    assert.equal(saveStages.statusCode, 200, saveStages.body)
+    assert.equal(saveStages.json().data.state, 'done')
+    const stored = await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })
+    assert.deepEqual((stored.profileModel as { optionStyles: unknown }).optionStyles, [{
+      objectId: 'object-company', objectType: 'company', fieldKey: 'lifecycle_stage', optionKey: 'prospect',
+      icon: 'star', color: '#123456',
+    }], 'only presentation references, not CRM names or record values, persist locally')
+    assert(stored.updatedAt > liveAuthority.updatedAt, 'every replica must observe the new revision')
+    const rendered = await app.inject({ url: `${path}/schema` })
+    assert.equal(rendered.json().data.fields[0].options[0].icon, 'star')
+    assert.equal(rendered.json().data.fields[0].options[0].color, '#123456')
+    const staleStages = await app.inject({ method: 'PUT', url: `${path}/fields/lifecycle_stage`, headers, payload: stageWrite })
+    assert.equal(staleStages.statusCode, 409)
+
   },
 )

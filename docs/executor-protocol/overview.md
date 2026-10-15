@@ -17,6 +17,9 @@ this document.
 - [Live terminal sessions](terminal-sessions.md) — tmux/ConPTY, read-only viewers, sharing, setup and verification
 - [Host coding sessions: containment and teardown, per supervisor](host-coding-sessions-containment.md)
 - [Command attachments](command-attachments.md) — the images a result references, uploaded before its receipt
+- [Command cancellation](command-cancellation.md) — signed Stop/Pause delivery and process teardown
+- [Managed runtime custody](managed-runtime-custody.md) — native process admission and installed release proof
+- [Personal inference sign-in](personal-inference-auth.md) — local OAuth, profile authority and credential custody
 
 ## 1. Scope and non-goals
 
@@ -413,6 +416,14 @@ its place and sends that, with its own digest; a lost response replays the
 replacement, never the refused result. Images a terminal result references are
 kept beside the journal and uploaded before its receipt, under their own signed
 `attachment` domain ([command-attachments.md](command-attachments.md)).
+
+Stop and Pause persist cancellation of the exact dispatched command and new
+daemons collect it through a separate signed `cancel` check on this same poll
+endpoint while execution is busy. They stop the command's process tree and
+journal a cancelled result through the existing terminal receipt. Older
+daemons keep their original response shape and TTL behavior. Neither Stop nor
+Pause waits for acknowledgement; the complete wire, fencing and recovery
+contract is [command cancellation](command-cancellation.md).
 
 The initial local backend has `file.list`, `file.read`, `file.write`,
 `team.review`, and `sandbox.stop`. It can execute a server-authored

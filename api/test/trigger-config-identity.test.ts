@@ -289,3 +289,28 @@ test('an explicit generic pause always disables the trigger', async () => {
   assert.equal(persisted?.status, 'paused')
   assert.equal(persisted?.nextRunAt, null)
 })
+
+test('quiet-status edits preserve the exact saved clock, prompt, UID state, thread and authorizer', async () => {
+  for (const timing of [{ interval_minutes: 1 }, { cron: '* * * * *', timezone: 'UTC' }]) {
+    const type = 'cron' in timing ? 'scheduled' : 'interval'
+    const config = { ...timing, createdByUserId: launchOrigin.userId, launchOrigin,
+      prompt: 'Only reply to the allowed sender using project decisions.', handledUids: [173] }
+    const exactClock = new Date('2026-10-13T22:04:25.789Z')
+    let data: Record<string, unknown> = {}
+    const existing = { ...triggerRecord(config), type, nextRunAt: exactClock }
+    const prisma = { agentTrigger: {
+      findFirst: async () => existing,
+      update: async (args: { data: Record<string, unknown> }) => {
+        data = args.data
+        return { ...existing, config: data.config ?? config }
+      },
+    } } as unknown as PrismaClient
+    const updated = await updateAgentTrigger(prisma, {
+      organizationId: launchOrigin.organizationId, triggerId: TRIGGER_ID,
+    }, { config: { rollingStatus: true } })
+    assert.equal(data.nextRunAt, undefined, 'a preference patch must not recompute timing')
+    assert.equal(data.targetThreadId, undefined)
+    assert.equal(updated?.nextRunAt, exactClock.toISOString())
+    assert.deepEqual(data.config, { ...config, rollingStatus: true })
+  }
+})

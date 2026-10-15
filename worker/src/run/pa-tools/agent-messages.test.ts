@@ -110,3 +110,13 @@ test('react preserves the unrestricted message outcome', async () => {
   assert.equal(result.toolName, 'react')
   assert.equal(createdReactions.length, 1)
 })
+
+test('unattended mail does not publish a reaction before its notification decision', async () => {
+  const { context, createdReactions } = makeContext([])
+  context.runContext = { mailAutomation: true } as NonNullable<BuiltinToolRuntimeContext['runContext']>
+  const result = await runReactTool(context, {
+    emoji: '✅', messageId: '00000000-0000-4000-8000-000000000007',
+  })
+  assert.equal(result.toolName, 'react')
+  assert.deepEqual(createdReactions, [])
+})

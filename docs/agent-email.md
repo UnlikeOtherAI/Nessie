@@ -1,11 +1,11 @@
 # Agent email — hosted mailboxes on Amazon SES
 
-Hosted agent mailboxes give each agent its own address (`support@nessie.works`),
+Hosted agent mailboxes give each agent its own address (`support@team.org.nessie.works`),
 so people can CC an agent into an email thread and it can reply. This is the
 operator guide: AWS setup, configuration, verification and the operating rules.
 
-Design and invariants: [plans/2026-09-02-agent-email.md](plans/2026-09-02-agent-email.md)
-and `AGENTS.md` → "Agent email". Deployment overview:
+Current product contract: [emails.md](emails.md). Transport and disclosure
+invariants: [the email standard](standards/agent-email.md). Deployment overview:
 [deployment/configuration.md](deployment/configuration.md) → "Agent email (Amazon SES)".
 
 Amazon SES is integrated **directly**: the deployment's own SES account sends
@@ -28,6 +28,11 @@ listing exactly which variables are missing, the agent's Email address section
 All of it in **one region** — SES inbound receipt rules are regional, and the
 bucket, topic and identity must live together.
 
+The checked-in [AWS template](../infrastructure/aws/agent-mail.yaml) provisions
+the bucket, topic, failed-delivery queue, receipt rule, feedback configuration
+and scoped runtime user. Use [the AWS runbook](deployment/agent-mail-aws.md)
+for the Nessie Mail account, CLI profiles, activation and recovery.
+
 1. **Verify the sending domain.** SES → *Verified identities* → create a domain
    identity for e.g. `nessie.works` with **Easy DKIM (RSA 2048)**, then publish
    the three CNAME records it gives you. Wait for *Verified*; startup refuses to
@@ -42,10 +47,11 @@ bucket, topic and identity must live together.
    Request production access before anyone expects outbound mail to work.
 3. **Point MX at SES inbound**, so mail for the domain reaches you at all:
    ```
-   nessie.works.  MX  10 inbound-smtp.<region>.amazonaws.com.
+   *.nessie.works.  MX  10 inbound-smtp.<region>.amazonaws.com.
    ```
-   Publish SPF and DMARC beside it (`v=spf1 include:amazonses.com ~all`;
-   `v=DMARC1; p=quarantine; rua=mailto:dmarc@nessie.works`).
+   Preserve the root MX serving human mail. Explicit DNS names can shadow a
+   wildcard: verify a nested team/org address. Use `mailout.nessie.works` for
+   SES MAIL FROM, its feedback MX and SPF; keep the existing root DMARC policy.
 4. **Create the S3 bucket for raw inbound MIME** and let SES write to it. The
    bucket is *transport staging only* — the pipeline parses each message, stores
    its attachments through `FileService`, and deletes the raw object after
@@ -81,8 +87,9 @@ bucket, topic and identity must live together.
    ```
    Topic policy: `Allow` `SNS:Publish` to `Service: ses.amazonaws.com` with
    `AWS:SourceAccount` equal to your account id, and nothing else.
-6. **Create the receipt rule set and a catch-all rule** — S3 first, then SNS, so
-   the notification never arrives before the object it names:
+6. **Create the receipt rule set and a subdomain rule.** Configure the topic
+   on the S3 action itself so the notification includes the bucket and object
+   key. A separate SNS action has a different payload and cannot replace it:
    ```bash
    aws ses create-receipt-rule-set --rule-set-name nessie
    aws ses create-receipt-rule --rule-set-name nessie --rule '{
@@ -90,10 +97,10 @@ bucket, topic and identity must live together.
      "Enabled": true,
      "TlsPolicy": "Require",
      "ScanEnabled": true,
-     "Recipients": ["nessie.works"],
+     "Recipients": [".nessie.works"],
      "Actions": [
-       {"S3Action": {"BucketName": "nessie-mail-inbound", "ObjectKeyPrefix": "inbound/"}},
-       {"SNSAction": {"TopicArn": "arn:aws:sns:<region>:<account-id>:nessie-mail", "Encoding": "UTF-8"}}
+       {"S3Action": {"BucketName": "nessie-mail-inbound", "ObjectKeyPrefix": "inbound/",
+         "TopicArn": "arn:aws:sns:<region>:<account-id>:nessie-mail"}}
      ]
    }'
    aws ses set-active-receipt-rule-set --rule-set-name nessie
@@ -114,14 +121,15 @@ bucket, topic and identity must live together.
        "SnsDestination": {"TopicArn": "arn:aws:sns:<region>:<account-id>:nessie-mail"}
      }'
    ```
-8. **Subscribe the API.** Nessie subscribes itself to the configured topic at
-   startup, and the public route **rejects** `SubscriptionConfirmation` messages
-   outright — a confirmation arriving there is either unnecessary or a stranger
-   probing for a live endpoint. If you subscribe by hand instead, point the
-   HTTPS subscription at `https://api.<your-domain>/api/integrations/email/inbound`.
+8. **Subscribe the API after deploying its configuration.** Create an HTTPS
+   subscription to `https://api.<your-domain>/api/integrations/email/inbound`.
+   The route verifies a confirmation's signature, timestamp and configured
+   topic, then confirms its signed token through the AWS SDK. It never follows
+   `SubscribeURL`. Check that the subscription has an ARN rather than
+   `PendingConfirmation`; API startup does not create subscriptions.
 
 **IAM.** The API/worker need `ses:SendEmail`, `ses:GetEmailIdentity`,
-`sns:Subscribe`/`sns:ListSubscriptionsByTopic` on the topic, and
+`sns:ConfirmSubscription` on the topic, and
 `s3:GetObject`/`s3:DeleteObject` on the inbound prefix — plus
 `ses:CreateEmailIdentity` only if you enable custom domains. Prefer an instance
 profile or IRSA role over static keys: leave `NESSIE_EMAIL_SES_ACCESS_KEY_ID`
@@ -155,8 +163,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST \
   https://api.nessie.works/api/integrations/email/inbound -d '{}'
 ```
 
-Then give an agent an address from its page's **Access** tab (**Email address**,
-an organisation owner's to change), send it a message from a
+Then give an agent an address from its page's **Access** tab (**This agent has
+an email**, governed by its existing edit authority), send it a message from a
 real mailbox, and watch the conversation appear at
 `/admin/agents/:agentId/mailbox`. Worker logs `[worker.agent-email] disabled` when the
 configuration is incomplete.
@@ -174,8 +182,9 @@ configuration is incomplete.
 * **Deleting a mailbox retires its address permanently.** The row is kept and
   the unique index keeps the local part off the market, so a recycled name can
   never inherit an old correspondent's trust.
-* **What an agent may send is three gates, not one**: the `email_send` tool must
-  be granted to that agent on its page's Access tab, the mailbox's send policy decides
+* **Sending requires current authorization**: **Can send emails** is a separate
+  mailbox permission, authorized instructions govern whether it should send,
+  and inbound replies pass Jev before waking the agent. The mailbox's send policy decides
   whether a person approves each message, and a run that read anything its
   recipient cannot reach always parks an approval naming those sources. That
   includes another correspondent's conversation in the same mailbox, the
@@ -183,4 +192,11 @@ configuration is incomplete.
   spaces and connectors, and any public room other than the mailbox's own,
   even in the agent's own team; what the agent may say on its own belongs in
   its own documents.
+
+The [product contract](emails.md) describes naming, privacy and Spam behavior.
+Run `test:agent-email` through Turbo for transport, folder-list and send-gate
+regressions, plus the identity and processing gates linked there. Inbox list
+ordering, subjects, participants, snippets and counts derive only from messages
+in the selected folder; a newer Spam message cannot bump or relabel an Inbox
+conversation. Equal timestamps retain the id tie-breaker across pages.
 

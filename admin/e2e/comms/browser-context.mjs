@@ -1,7 +1,7 @@
 // The Comms suites share the same signed-in, test-scoped browser boundary.
-export const createCommsPage = async (browser, fixture, width, height, nativeTablet = false) => {
+export const createCommsPage = async (browser, fixture, width, height, nativeTablet = false, touch = nativeTablet) => {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1,
-    hasTouch: nativeTablet })
+    hasTouch: touch })
   if (nativeTablet) {
     await context.addInitScript(() => {
       window.__nessieNativeShell = { platform: 'android', formFactor: 'tablet' }

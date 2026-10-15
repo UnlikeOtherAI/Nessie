@@ -35,3 +35,10 @@ test('chunkKnowledgePageBody drops empty page bodies', async () => {
   assert.deepEqual(await chunkKnowledgePageBody(null), [])
 })
 
+
+test('plain text chunking preserves mail-like angle brackets and all multilingual inline replies', async () => {
+  const { chunkPlainText } = await import('../src/chunking.js')
+  const text = 'Reply to <sender@example.com>.\n> První otázka\nOdpověď.\n> 第二个问题\n第二个答案。'
+  const chunks = await chunkPlainText(text, { chunkSize: 200, minCharactersPerChunk: 1 })
+  assert.equal(chunks.map((chunk) => chunk.content).join('\n'), text)
+})

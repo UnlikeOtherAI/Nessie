@@ -1,9 +1,12 @@
+import { retainPersonalReceiptAttempt, type PersonalReceiptTransport } from './personal-receipt-transport.js'
+export type { PersonalReceiptAttempt, PersonalReceiptTransport } from './personal-receipt-transport.js'
+import { ChatgptError } from './chatgpt-errors.js'
 import {
   LocalInferenceResourceAdmissionSchema,
-  LocalInferenceResourceControlSchema,
+  LocalInferenceResourceControlSchema, sameExecutorInferenceSource,
   type LocalInferenceAttemptControlState,
   type LocalInferenceAttemptRequest,
-  type LocalInferenceResult,
+  type LocalInferenceResult, type LocalInferenceResourceAdmission,
 } from '@nessie/schemas'
 import { signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
@@ -37,6 +40,11 @@ import {
  * admitted nothing under this token. Only a lost or timed-out answer leaves
  * an admission the same token must go back for.
  */
+class DeferredPersonalReceiptError extends Error {
+  override readonly name = 'DeferredPersonalReceiptError'
+  constructor() { super('personal_receipt_delivery_deferred') }
+}
+
 const definitivePollRefusal = (error: unknown): boolean => error instanceof LocalInferenceApiError
   && error.status !== undefined && error.status >= 400 && error.status < 500
 
@@ -47,6 +55,7 @@ export type LocalInferenceHostIdentity = {
   machinePrivateKey: string
   organizationId: string
 }
+
 
 export type LocalInferencePollOutcome =
   | { kind: 'idle' }
@@ -76,11 +85,13 @@ export class LocalInferenceHostLoop {
   constructor(private readonly dependencies: {
     transport: LocalInferenceHostTransport
     backend?: LocalInferenceBackend
-    coordinator: Pick<LocalInferenceCoordinator, 'identity' | 'control' | 'syncControl' | 'healthReason' | 'acquire' | 'flushTerminations'>
+    coordinator: Pick<LocalInferenceCoordinator,
+      'identity' | 'control' | 'syncControl' | 'healthReason' | 'acquire' | 'flushTerminations' | 'inferenceSource'>
     fetchImpl?: OllamaFetch
     identity: LocalInferenceHostIdentity
     isPaused: () => boolean
     journal: EncryptedLocalInferenceReceiptJournal
+    personalReceipts?: PersonalReceiptTransport
     now?: () => Date
     onFailure?: (failure: LocalInferenceFailure & { attemptId: string; generationTerminated: boolean }) => void
     origin: string
@@ -110,6 +121,7 @@ export class LocalInferenceHostLoop {
    * beside the next claim, so one host can fill every configured slot.
    */
   async claimOnce(): Promise<LocalInferenceClaimOutcome> {
+    if (this.#stopped || this.dependencies.isPaused()) await this.reconcileReceipts()
     if (this.#polling || this.#stopped || this.dependencies.isPaused()) return { kind: 'idle' }
     this.#polling = true
     let pollingReleased = false
@@ -123,18 +135,27 @@ export class LocalInferenceHostLoop {
       let pending: JournalResultReceipt[]
       try { pending = await this.dependencies.journal.pending() }
       catch (error) {
-        if (error instanceof LocalInferenceReceiptError) return { kind: 'refused', reason: 'protected_storage_unavailable' }
+        if (error instanceof LocalInferenceReceiptError) return {
+          kind: 'refused', reason: 'protected_storage_unavailable' }
         throw error
       }
-      for (const receipt of pending) await this.submitReceipt(receipt)
-      if (pending[0]) return { attemptId: pending[0].attemptId, kind: 'completed' }
+      for (const receipt of pending) {
+        try { await this.submitReceipt(receipt) }
+        catch (error) { if (!(error instanceof DeferredPersonalReceiptError)) throw error }
+      }
+      if (pending[0] && !this.dependencies.coordinator.inferenceSource) {
+        return { attemptId: pending[0].attemptId, kind: 'completed' }
+      }
       await this.flushTerminations()
       slot = this.#pendingPoll ?? await this.dependencies.coordinator.acquire(this.dependencies.identity.hostId)
       if (!slot) return { kind: 'busy' }
       this.#pendingPoll = slot
       let lease: LocalInferenceAttemptLease
       try {
-        lease = await this.dependencies.transport.claim({ requestId: slot.requestId })
+        lease = await this.dependencies.transport.claim({ requestId: slot.requestId,
+          ...(this.dependencies.coordinator.inferenceSource
+            ? { inferenceSource: this.dependencies.coordinator.inferenceSource } : {}),
+        })
       } catch (error) {
         refused = definitivePollRefusal(error)
         throw error
@@ -190,7 +211,7 @@ export class LocalInferenceHostLoop {
       const { attempt, dispatchFence } = { attempt: lease.attempt, dispatchFence: lease.dispatchFence }
       const bodySlot = slot
       const completion = (async () => {
-        try { return await this.run(attempt, dispatchFence, bodySlot) }
+        try { return await this.run(attempt, dispatchFence, bodySlot, admission) }
         finally { await this.flushTerminations() }
       })()
       return { attemptId: attempt.attemptId, completion, kind: 'started' }
@@ -226,6 +247,7 @@ export class LocalInferenceHostLoop {
 
   private async run(
     attempt: LocalInferenceAttemptRequest, dispatchFence: number, slot: LocalInferenceCoordinatorLease,
+    admission: LocalInferenceResourceAdmission,
   ): Promise<LocalInferencePollOutcome> {
     let invoked = false
     let confirmed = false
@@ -247,13 +269,27 @@ export class LocalInferenceHostLoop {
         return { attemptId: attempt.attemptId, kind: 'fenced' }
       }
 
+      if (attempt.inferenceSource?.kind === 'chatgpt') {
+        await retainPersonalReceiptAttempt({ attempt, dispatchFence, admission,
+          host: this.dependencies.identity, journal: this.dependencies.journal,
+          transport: this.dependencies.personalReceipts })
+        // Durable server acceptance owns provider dispatch. Lost/failed ACK never starts a POST.
+        let answer: { state: LocalInferenceAttemptControlState }
+        try { answer = await this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence }) }
+        catch { throw new ChatgptError('chatgpt_unavailable', 'not_sent') }
+        if (answer.state !== 'active' || controller.signal.aborted) {
+          throw new ChatgptError('chatgpt_cancelled', 'not_sent')
+        }
+        try {
+          await this.dependencies.personalReceipts!.prepareInvocation({ attemptId: attempt.attemptId, dispatchFence })
+        } catch { throw new ChatgptError('chatgpt_unavailable', 'not_sent') }
+      } else {
+        // The existing weights host receives cancellation beside its local request.
+        void this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence })
+          .then((answer) => { if (answer.state !== 'active') controller.abort(answer.state) })
+          .catch(() => undefined)
+      }
       invoked = true
-      // The one acceptance, beside the model request rather than before it: a
-      // cancel that landed since the claim still stops the stream at once,
-      // and a later one is pushed as `control`. Nothing here asks again.
-      void this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence })
-        .then((answer) => { if (answer.state !== 'active') controller.abort(answer.state) })
-        .catch(() => undefined)
       const result = await this.invoke(attempt, dispatchFence, model, controller.signal, async () => {
         await slot.finish(true)
         confirmed = true
@@ -276,11 +312,16 @@ export class LocalInferenceHostLoop {
       if (receiptRecorded) return { attemptId: attempt.attemptId, kind: 'completed' }
       if (model === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
       this.submitErrorFrame(attempt, dispatchFence, failure.code)
-      const receipt = { attemptId: attempt.attemptId, dispatchFence, result: errorResult(attempt, model, this.now()) }
+      const receipt = { attemptId: attempt.attemptId, dispatchFence,
+        result: errorResult(attempt, model, this.now(), error) }
       try {
         await this.dependencies.journal.record(receipt)
         await this.submitReceipt(receipt)
       } catch {
+        if (!invoked && attempt.inferenceSource?.kind === 'chatgpt') {
+          // Pre-POST refusal can dispose through the retained origin without reserving outcome bytes.
+          await this.submitReceipt(receipt).catch(() => undefined)
+        }
         // The receipt remains in protected storage for a duplicate lease. No
         // retry here can rerun a model call whose outcome is already ambiguous.
       }
@@ -319,21 +360,41 @@ export class LocalInferenceHostLoop {
   private submitErrorFrame(attempt: LocalInferenceAttemptRequest, dispatchFence: number, code: string): void {
     this.dependencies.transport.frame({
       attemptId: attempt.attemptId,
-      data: Buffer.from(JSON.stringify({ message: code, retryable: false, type: 'response.error' })).toString('base64url'),
+      data: Buffer.from(JSON.stringify({ message: code, retryable: false, type: 'response.error' }))
+        .toString('base64url'),
       dispatchFence, final: true, sequence: this.nextFrameSequence(attempt.attemptId),
     })
   }
 
   private async submitReceipt(receipt: JournalResultReceipt): Promise<void> {
+    if (!sameExecutorInferenceSource(receipt.result.inferenceSource, this.dependencies.coordinator.inferenceSource)) {
+      throw new LocalInferenceReceiptError('receipt_conflict')
+    }
     const apiReceipt: ApiResultReceipt = receipt
-    try {
-      await this.dependencies.transport.result(apiReceipt)
-    } catch (error) {
-      // A current signed host may learn that an expired/fenced result can no
-      // longer be accepted; discard that receipt without re-running its model.
-      if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') throw error
+    if (receipt.result.inferenceSource?.kind === 'chatgpt') {
+      if (!this.dependencies.personalReceipts) throw new DeferredPersonalReceiptError()
+      try {
+        const ack = await this.dependencies.personalReceipts.result(apiReceipt)
+        if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
+      } catch { throw new DeferredPersonalReceiptError() }
+    } else {
+      try {
+        const ack = await this.dependencies.transport.result(apiReceipt)
+        if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
+      } catch (error) {
+        if (!(error instanceof LocalInferenceApiError) || error.code !== 'LOCAL_ATTEMPT_FENCED') throw error
+      }
     }
     await this.dependencies.journal.acknowledge(receipt)
+  }
+
+  /** Historical receipts can settle while the live profile is paused, revoked or stopped. */
+  async reconcileReceipts(): Promise<void> {
+    for (const receipt of await this.dependencies.journal.pending()) {
+      try { await this.submitReceipt(receipt) }
+      catch (error) { if (!(error instanceof DeferredPersonalReceiptError)) throw error }
+    }
+    await this.flushTerminations()
   }
 
   async syncResource(action?: 'pause' | 'resume'): Promise<void> {
@@ -341,6 +402,7 @@ export class LocalInferenceHostLoop {
     const current = await coordinator.control()
     const requestedAction = action ?? current.pendingAction ?? undefined
     const attachment = {
+      ...(coordinator.inferenceSource ? { inferenceSource: coordinator.inferenceSource } : {}),
       connectionEpoch: this.dependencies.identity.connectionEpoch, hostId: this.dependencies.identity.hostId,
       organizationId: this.dependencies.identity.organizationId, publicKey: coordinator.identity.publicKey,
     }
@@ -356,15 +418,39 @@ export class LocalInferenceHostLoop {
   }
 
   private async flushTerminations(): Promise<void> {
-    await this.dependencies.coordinator.flushTerminations(async (termination) => {
-      await this.dependencies.transport.terminate(termination)
-    })
+    try {
+      await this.dependencies.coordinator.flushTerminations(async (termination) => {
+        if (termination.inferenceSource?.kind === 'chatgpt') {
+          if (!this.dependencies.personalReceipts) throw new DeferredPersonalReceiptError()
+          try {
+            const ack = await this.dependencies.personalReceipts.termination(termination)
+            if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
+          } catch { throw new DeferredPersonalReceiptError() }
+        } else {
+          const ack = await this.dependencies.transport.terminate(termination)
+          if (ack.acknowledged !== true) throw new DeferredPersonalReceiptError()
+        }
+      })
+    } catch (error) {
+      // Cloud transport capacity is separate from pending receipt delivery. Native mutation/barrier
+      // failures still propagate; only a failed receipt submission can defer without deleting intent.
+      if (!(error instanceof DeferredPersonalReceiptError)) throw error
+    }
   }
 
   private async selectedModel(attempt: LocalInferenceAttemptRequest): Promise<EligibleModel | undefined> {
     const inventory = this.dependencies.backend
       ? { models: await this.dependencies.backend.observe() }
       : await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
+    if (attempt.inferenceSource?.kind === 'chatgpt' && this.dependencies.backend) {
+      // Only an explicitly composed source backend can match cloud inventory. Direct Ollama stays physical.
+      if (!sameExecutorInferenceSource(attempt.inferenceSource,
+        this.dependencies.coordinator.inferenceSource)) return undefined
+      return inventory.models.find(model => model.inferenceSource?.kind === 'chatgpt'
+        && sameExecutorInferenceSource(model.inferenceSource, attempt.inferenceSource)
+        && model.name === attempt.modelName && model.manifestDigest === attempt.modelDigest
+        && model.remoteHost === null && model.remoteModel === null)
+    }
     return inventory.models.find((model) => matchesSelectedModel(model, attempt))
   }
 

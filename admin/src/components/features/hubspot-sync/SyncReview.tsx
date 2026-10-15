@@ -74,7 +74,7 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
       ? metadata.attachmentIds.length
       : 0
   return (
-    <article className="grid min-w-0 gap-4 rounded-lg border border-[color:var(--sep)] p-4">
+    <article className="grid min-w-0 grid-cols-1 gap-4 rounded-lg border border-[color:var(--sep)] p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-medium">{source?.label ?? t('review.unavailable')}</h3>
         <span className="text-sm text-[color:var(--tx2)]">
@@ -86,12 +86,11 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
           defaultValue: t('reasons.name_company_review'),
         })}
       </p>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
         <div className="grid gap-1">
           <span className="text-xs text-[color:var(--tx3)]">{t(`sides.${item.sourceSide}`)}</span>
           <span className="break-all text-sm">
-            {source?.label ?? t('review.unavailable')}{' '}
-            <span className="text-[color:var(--tx3)]">#{source?.id ?? '—'}</span>
+            {source?.label ?? t('review.unavailable')}
           </span>
           {source?.companies?.length ? (
             <span className="text-sm text-[color:var(--tx2)]">{source.companies.join(' · ')}</span>
@@ -102,8 +101,7 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
             {t(`sides.${item.sourceSide === 'hubspot' ? 'deepcrm' : 'hubspot'}`)}
           </span>
           <span className="break-all text-sm">
-            {target?.label ?? t('review.noCounterpart')}{' '}
-            {target ? <span className="text-[color:var(--tx3)]">#{target.id}</span> : null}
+            {target?.label ?? t('review.noCounterpart')}
           </span>
           {target?.companies?.length ? (
             <span className="text-sm text-[color:var(--tx2)]">{target.companies.join(' · ')}</span>
@@ -121,7 +119,7 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
               type="button"
             >
               <span className="min-w-0 break-all">
-                {candidate.label} · #{candidate.id}
+                {candidate.label}
                 {candidate.companies?.length ? (
                   <span className="block text-sm text-[color:var(--tx2)]">
                     {candidate.companies.join(' · ')}
@@ -133,7 +131,7 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
         </div>
       ) : null}
       <form
-        className="grid items-end gap-2 md:grid-cols-3"
+        className="grid min-w-0 grid-cols-1 items-end gap-2 md:grid-cols-3"
         onSubmit={(event) => {
           event.preventDefault()
           void search
@@ -213,7 +211,7 @@ export const SyncReview = ({ viewer, team, runId, item, config }: Props) => {
         </p>
       ) : null}
       {item.errorCode || error ? <FormError>{t(syncFailureKey(error ?? item.errorCode))}</FormError> : null}
-      <FormActions>
+      <FormActions className="[&>div]:min-w-0 [&>div]:flex-wrap [&>div]:justify-end">
         <button
           className="admin-button admin-button-secondary"
           disabled={command.isPending}

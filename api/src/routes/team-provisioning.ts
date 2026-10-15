@@ -33,6 +33,7 @@ import {
   tenantTeamPathUrl,
 } from '../services/tenant-host-address.js'
 import { actorHoldsUoaTeam, readActorUoaTeams } from '../services/tenant-host-team-access.js'
+import { parseTenantHost } from '../services/tenant-host-parser.js'
 import { materializeOrganizationWideTeam } from '../services/team-target.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
@@ -93,88 +94,6 @@ const TeamHostQuerySchema = ResolveHostQuerySchema.extend({
 
 /** A legal DNS label — the same shape the slug rules enforce. */
 const LEGAL_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
-
-/**
- * Labels this product uses for itself, which can therefore never be a tenant.
- *
- * UOA refuses these as organisation slugs already, and that is the primary
- * defence. This is the second one, and it is here because the thing being
- * protected is OURS: `app.nessie.works` is where sign-in happens and
- * `api.nessie.works` is this API. If a label like these ever resolved to an
- * organisation, the host gate would render that tenant's portal in place of
- * the product on its own canonical origin, and the edge would be told the
- * name is a tenant worth a certificate.
- *
- * Depending on another repository's list for that is a dependency this file
- * should not have. A label added to the deployment later — a status page, a
- * docs host — belongs here too, and in the edge config, before it is used.
- */
-const PRODUCT_RESERVED_LABELS: ReadonlySet<string> = new Set([
-  'admin',
-  'api',
-  'app',
-  'assets',
-  'auth',
-  'cdn',
-  'docs',
-  'internal',
-  'mail',
-  'static',
-  'status',
-  'vault',
-  'www',
-])
-
-type ParsedHost =
-  | { kind: 'organisation'; orgSlug: string }
-  | { kind: 'team'; orgSlug: string; teamSlug: string }
-
-/**
- * Split a tenant hostname into the labels it carries.
- *
- * One label under the base domain is an organisation — its portal. Two is a
- * team inside that organisation. Anything else is not ours: `app.nessie.works`
- * has one label but is the product's own host, so it never reaches here (it is
- * not a tenant slug and resolution simply finds no organisation by that name).
- *
- * Returns null unless the host sits exactly under the configured base domain,
- * so a different registrable domain that merely ends with the same string —
- * `evil-nessie.works` — is never treated as one of ours.
- *
- * The invariant that buys that, stated precisely because a future edit could
- * destroy it while looking like a simplification: the suffix match includes a
- * LEADING DOT (`.${base}`), and what remains is then split and checked label by
- * label. Matching `endsWith(base)` without the dot would admit
- * `evil-nessie.works`; dropping the label check would admit any depth.
- */
-const parseTenantHost = (
-  host: string,
-  baseDomain: string | undefined,
-): ParsedHost | null => {
-  if (!baseDomain) return null
-
-  const normalized = host.trim().toLowerCase().replace(/\.+$/, '').split(':')[0] ?? ''
-  const base = baseDomain.trim().toLowerCase()
-  if (!normalized.endsWith(`.${base}`)) return null
-
-  const labels = normalized.slice(0, -(base.length + 1)).split('.')
-
-  if (labels.length === 1) {
-    const [orgSlug] = labels
-    if (!orgSlug || !LEGAL_LABEL.test(orgSlug)) return null
-    if (PRODUCT_RESERVED_LABELS.has(orgSlug)) return null
-    return { kind: 'organisation', orgSlug }
-  }
-
-  if (labels.length === 2) {
-    const [teamSlug, orgSlug] = labels
-    if (!teamSlug || !orgSlug) return null
-    if (!LEGAL_LABEL.test(teamSlug) || !LEGAL_LABEL.test(orgSlug)) return null
-    return { kind: 'team', orgSlug, teamSlug }
-  }
-
-  return null
-}
 
 /**
  * The edge appends `domain` to whatever URL it is configured with, so the key

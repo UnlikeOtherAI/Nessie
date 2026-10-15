@@ -1,0 +1,54 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { emailHtmlDocument } from './email-html-document'
+
+/** Email CSS belongs to its document. Only the parent measures it; sender scripts cannot run. */
+export const EmailHtmlFrame = ({ html, title, imagesLoaded }: {
+  html: string; title: string; imagesLoaded: boolean
+}) => {
+  const frame = useRef<HTMLIFrameElement>(null)
+  const dispose = useRef<(() => void) | undefined>(undefined)
+  const [height, setHeight] = useState(1)
+  const document = useMemo(() => emailHtmlDocument(html, imagesLoaded), [html, imagesLoaded])
+  const loaded = useCallback(() => {
+    dispose.current?.()
+    const element = frame.current
+    const content = element?.contentDocument?.getElementById('nessie-email-content')
+    if (!element || !content) return
+    let animation = 0
+    let measuredWidth = -1
+    const measure = () => {
+      cancelAnimationFrame(animation)
+      animation = requestAnimationFrame(() => {
+        const width = element.clientWidth
+        if (measuredWidth !== width) {
+          content.style.width = '100%'
+          content.style.transform = ''
+          measuredWidth = width
+        }
+        const naturalWidth = Math.max(width, content.scrollWidth)
+        const scale = width > 0 ? Math.min(1, width / naturalWidth) : 1
+        if (scale < 1) {
+          content.style.width = `${naturalWidth}px`
+          content.style.transform = `scale(${scale})`
+        }
+        setHeight(Math.max(1, Math.ceil(content.scrollHeight * scale)))
+      })
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(content)
+    observer.observe(element)
+    content.addEventListener('load', measure, true)
+    content.addEventListener('error', measure, true)
+    measure()
+    dispose.current = () => {
+      observer.disconnect()
+      cancelAnimationFrame(animation)
+      content.removeEventListener('load', measure, true)
+      content.removeEventListener('error', measure, true)
+    }
+  }, [])
+  useEffect(() => () => dispose.current?.(), [])
+  return <iframe className="email-html-frame" ref={frame} onLoad={loaded} srcDoc={document}
+    title={title} scrolling="no" referrerPolicy="no-referrer" style={{ height }}
+    sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" />
+}

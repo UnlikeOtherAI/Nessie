@@ -575,7 +575,28 @@
       "secretPageHelp": "Va directement dans le champ du mot de passe sur {{host}}. {{agent}} ne le voit jamais et il n’est pas conservé dans cette conversation.",
       "secretProvided": "Fourni",
       "secretNotProvided": "Non fourni",
-      "theAgent": "L’agent"
+      "theAgent": "L’agent",
+      "customerQuestion": {
+        "title": "Réponse pour un client",
+        "subtitle": "Ce partage autorise l’agent à utiliser votre réponse pour répondre à ce client sans cliquer de nouveau sur Envoyer.",
+        "resuming": "Réponse partagée ; l’agent du client reprend.",
+        "customer": "Client",
+        "receivedBy": "Reçu par",
+        "subject": "Objet",
+        "answer": "Réponse à partager avec ce client",
+        "share": "Partager la réponse",
+        "shared": "Réponse partagée",
+        "customerMessage": "Message du client",
+        "unavailable": "Cette question du client n’est plus disponible. Consultez la dernière question avant de partager une réponse.",
+        "accessUnavailable": "L’accès est temporairement indisponible. Votre réponse n’a pas été partagée. Réessayez.",
+        "delivery": {
+          "resuming": "Réponse partagée ; l’agent du client reprend.",
+          "sent": "Réponse envoyée à ce client.",
+          "access_required": "La réponse s’est arrêtée car l’accès n’a pas pu être confirmé. Demandez à un gestionnaire du compte de vérifier l’accès ; votre réponse partagée est enregistrée.",
+          "review_required": "La réponse doit être vérifiée. Demandez à un gestionnaire du compte de la vérifier dans l’activité du client.",
+          "stopped": "La réponse n’a pas été envoyée. Demandez à un gestionnaire du compte de vérifier l’activité du client ; votre réponse partagée est enregistrée."
+        }
+      }
     },
     "documentTarget": {
       "aria": "Changer l’emplacement d’enregistrement du document",
@@ -1099,6 +1120,9 @@
     "agentChangeFailed": "Les agents n’ont pas pu être modifiés.",
     "add": "Ajouter",
     "addAgentToChannel": "Ajouter {{name}} au canal",
+    "agentBindingDifferentTeam": "Cet agent appartient à une autre équipe. Choisissez un agent de l’équipe de ce canal.",
+    "agentBindingPrivate": "Les agents privés ne peuvent pas travailler dans des canaux partagés. Réglez la visibilité de l’agent sur Équipe avant de l’ajouter.",
+    "agentBindingReadOnly": "Les agents ne peuvent pas travailler dans un canal en lecture seule. Autorisez les membres à publier avant d’ajouter un agent.",
     "removeAgentFromChannel": "Retirer {{name}} du canal",
     "decisionsSaveFailed": "Impossible d’enregistrer les décisions.",
     "channelChangeFailed": "Impossible de modifier le canal.",
@@ -1193,7 +1217,11 @@
     "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent.",
     "work_idle": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie.",
     "work_idle_one": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minute.",
-    "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes."
+    "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes.",
+    "skill_unavailable": "Une compétence requise est indisponible ou a été retirée. Corrigez la sélection dans Compétences de cet agent, puis réessayez.",
+    "skill_context_limit": "Les compétences toujours chargées dépassent la limite de contexte de cette tâche. Sélectionnez-en moins dans Compétences de cet agent, puis réessayez.",
+    "skill_parent_policy": "Cet agent délégué exige une compétence que son exécution parente ne permet pas. Vérifiez les compétences des deux agents avant de réessayer.",
+    "local_source_permission": "Cette demande contient des sources que votre ordinateur n’est pas autorisé à recevoir. Vérifiez les autorisations des sources ou utilisez un ordinateur autorisé. Aucune demande n’a été envoyée au modèle local."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",
@@ -1217,6 +1245,8 @@
     "cancelPartial": "⚠️ Cette exécution a été annulée. La réponse ci-dessus peut être incomplète. Envoyez un nouveau message pour continuer.",
     "cancelEmpty": "⚠️ Cette exécution a été annulée avant de produire une réponse. Envoyez un nouveau message pour réessayer.",
     "approvalTool": "⚠️ J’ai besoin d’une approbation avant de pouvoir exécuter {{toolName}}.",
+    "approvalEmail": "L’e-mail est prêt à être vérifié. Choisissez Envoyer ou Annuler.",
+    "emailExpired": "La vérification de l’e-mail a expiré. Aucun message n’a été envoyé.",
     "approvalReview": "La vérification automatique demande une approbation avant l’exécution de {{toolName}} : {{reason}}",
     "approvalTicket": "J’ai besoin de votre approbation avant de publier ce commentaire et ses captures d’écran.",
     "access": "En attente d’un accès à {{resourceRef}} avant d’effectuer {{operation}}. La tâche conserve cette étape inachevée et ne reprendra qu’après vérification de l’autorisation actuelle.",

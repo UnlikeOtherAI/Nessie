@@ -6,6 +6,7 @@ import {
   AgentInstallToolSchema,
   AgentListingModelHintSchema,
   AgentStoreGrantNeedSchema,
+  PortableAgentSkillPolicySchema,
 } from '@nessie/schemas'
 
 /**
@@ -49,6 +50,7 @@ const SnapshotAppSchema = z.object({
 }).strict()
 
 export const AgentSnapshotConfigSchema = z.object({
+  skillPolicy: PortableAgentSkillPolicySchema.optional(),
   effort: AgentEffortSchema,
   contextStrategy: AgentContextStrategySchema.default('standard'),
   /** A wish: the installing side keeps its owner-or-admin gate on it. */

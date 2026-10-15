@@ -33,9 +33,14 @@ import {
   getScheduleSummary,
   getTriggerHealthMessage,
 } from '../triggers/trigger-presentation'
+import { useChannels } from '../../../facades/channels/hooks'
 import { useTriggerRegistry } from '../triggers/useTriggersPageState'
 import { agentDisplayName } from './agent-display-name'
 import { useDashboardTriggers } from '../../../facades/dashboards/conversation'
+import { useClientsEmailTriggerSources } from '../../../facades/triggers/email-trigger-setup'
+import { ClientsEmailTriggerSourceRow } from '../triggers/ClientsEmailTriggerSourceRow'
+import { EmailTriggerSourceSummary } from '../triggers/EmailTriggerPresentation'
+import { isEmailReceivedTrigger } from '../triggers/email-trigger-form'
 import { QueryState } from '../../shared/QueryState'
 
 type AgentTriggerPanelProps = {
@@ -46,6 +51,7 @@ type AgentTriggerPanelProps = {
    * unless the person picks another of the agent's channels.
    */
   channelId?: string
+  threadId?: string
   /**
    * What this surface calls the list. The agent page's Schedule tab and a
    * conversation's Triggers tab both render this one panel; the prop exists so
@@ -110,7 +116,7 @@ const TriggerRow = ({
           />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              {readOnly ? <span className="truncate font-semibold text-[var(--tx)]">
+              {readOnly && !isEmailReceivedTrigger(trigger) ? <span className="truncate font-semibold text-[var(--tx)]">
                 {trigger.name ?? getScheduleSummary(trigger)}
               </span> : <Link
                 className="truncate font-semibold text-[var(--tx)] hover:underline"
@@ -133,6 +139,7 @@ const TriggerRow = ({
             {readOnly ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
               {getScheduleSummary(trigger)}
             </p> : null}
+            <EmailTriggerSourceSummary trigger={trigger} />
             {healthMessage ? (
               <p className="mt-1 text-sm text-[color:var(--danger-text)]" role="status">{healthMessage}</p>
             ) : null}
@@ -193,24 +200,30 @@ const TriggerRow = ({
  * Personal Assistant, in its own conversation, the routes answer only the
  * reader's own triggers: each runs as its author and posts there.
  */
-export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: AgentTriggerPanelProps) => {
+export const AgentTriggerPanel = ({ agent, channelId, threadId, dashboardId, title }: AgentTriggerPanelProps) => {
   const { t } = useTranslation('agents')
+  const { t: emailText } = useTranslation('triggers')
   const { t: dashboardText } = useTranslation('dashboards')
   const displayName = agentDisplayName(agent, t)
   const panelTitle = title ?? t('triggers.title')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const { data: agentTriggers = [] } = useAgentTriggers(agent.id, isOrganizationAdmin && !dashboardId)
+  const agentTriggerQuery = useAgentTriggers(agent.id, (isOrganizationAdmin || agent.agentKind === 'personal_assistant') && !dashboardId)
+  const agentTriggers = agentTriggerQuery.data ?? []
+  const sources = useClientsEmailTriggerSources(agent.id, isOrganizationAdmin && !dashboardId
+    && agent.agentKind !== 'personal_assistant')
   const dashboardTriggers = useDashboardTriggers(dashboardId)
-  const triggers = dashboardId ? dashboardTriggers.data ?? [] : agentTriggers
-  const { data: activity = [] } = useAgentTriggerActivity(agent.id, isOrganizationAdmin && !dashboardId)
+  const triggers = dashboardId ? dashboardTriggers.data ?? []
+    : threadId ? agentTriggers.filter(trigger => trigger.targetThreadId === threadId) : agentTriggers
+  const { data: activity = [] } = useAgentTriggerActivity(agent.id,
+    (isOrganizationAdmin || agent.agentKind === 'personal_assistant') && !dashboardId)
   const pause = usePauseTrigger()
   const resume = useResumeTrigger()
   const reauthorize = useReauthorizeTrigger()
   const fire = useFireTrigger()
-  const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord } | null>(null)
+  const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord; email?: boolean } | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  if (!isOrganizationAdmin && !dashboardId) {
+  if (!isOrganizationAdmin && !dashboardId && agent.agentKind !== 'personal_assistant') {
     return (
       <section className="grid gap-2" data-testid="agent-trigger-panel">
         <SectionLabel>{panelTitle}</SectionLabel>
@@ -225,6 +238,11 @@ export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: Agen
       loadingLabel={dashboardText('designer.scheduleLoading')}>{() => null}</QueryState>
   }
 
+  if (!dashboardId && (agentTriggerQuery.isLoading || agentTriggerQuery.isError
+    || sources.isLoading || sources.isError)) {
+    return <QueryState query={agentTriggerQuery.isLoading || agentTriggerQuery.isError ? agentTriggerQuery : sources}
+      errorLabel={emailText('emailReceived.loadError')} loadingLabel={emailText('emailReceived.loading')}>{() => null}</QueryState>
+  }
   const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
   const actions: RowActions = {
     onEdit: (trigger) => setEditor({ trigger }),
@@ -250,6 +268,10 @@ export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: Agen
     },
   }
   const groups = groupTriggers(triggers)
+  const emailSources = dashboardId ? [] : sources.data ?? []
+  if (emailSources.length && !groups.some(group => group.key === 'event')) {
+    groups.splice(groups[0]?.key === 'time' ? 1 : 0, 0, { key: 'event', triggers: [] })
+  }
 
   return (
     <section className="grid gap-6" data-testid="agent-trigger-panel">
@@ -276,10 +298,11 @@ export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: Agen
         {!dashboardId ? <button
           className="admin-button admin-button-primary"
           data-testid="agent-trigger-create"
-          onClick={() => setEditor({})}
+          disabled={agent.agentKind === 'personal_assistant' && Boolean(channelId) && !threadId}
+          onClick={() => setEditor(!isOrganizationAdmin ? { email: true } : {})}
           type="button"
         >
-          {t('triggers.new')}
+          {!isOrganizationAdmin ? emailText('emailReceived.label') : t('triggers.new')}
         </button> : null}
       </div>
       {actionError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{actionError}</p> : null}
@@ -292,13 +315,15 @@ export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: Agen
             <SectionLabel>{t(`triggers.groups.${group.key}.title`)}</SectionLabel>
             <p className="text-xs text-[color:var(--tx3)]">{t(`triggers.groups.${group.key}.description`)}</p>
             <ul className="grid divide-y divide-[color:var(--sep)]">
+              {group.key === 'event' ? emailSources.map(source => <ClientsEmailTriggerSourceRow
+                key={source.endpointId} source={source} />) : null}
               {group.triggers.map((trigger) => (
                 <TriggerRow
                   actions={actions}
                   activity={findTriggerActivity(activity, trigger.id)}
                   key={trigger.id}
                   trigger={trigger}
-                  readOnly={Boolean(dashboardId)}
+                  readOnly={Boolean(dashboardId) || !isOrganizationAdmin}
                 />
               ))}
             </ul>
@@ -306,24 +331,36 @@ export const AgentTriggerPanel = ({ agent, channelId, dashboardId, title }: Agen
         ))
       )}
 
-      {editor ? <AgentScheduleEditor agent={agent} channelId={channelId} trigger={editor.trigger}
+      {editor ? <AgentScheduleEditor agent={agent} channelId={channelId} threadId={threadId}
+        trigger={editor.trigger} email={editor.email}
         onClose={() => setEditor(null)} /> : null}
     </section>
   )
 }
 
-const AgentScheduleEditor = ({ agent, channelId, trigger, onClose }: {
+const AgentScheduleEditor = ({ agent, channelId, threadId, trigger, email, onClose }: {
   agent: AgentRecord
   channelId?: string
+  threadId?: string
   trigger?: AgentTriggerRecord
+  email?: boolean
   onClose: () => void
 }) => {
   const registry = useTriggerRegistry()
+  const { t: triggerText } = useTranslation('triggers')
+  const { t: commonText } = useTranslation('common')
+  const channels = useChannels()
+  // Do not seed a draft from the registry's temporary empty channel list:
+  // target reconciliation would erase this conversation before its read finishes.
+  if (channels.isLoading || channels.isError) return <QueryState query={channels}
+    errorLabel={triggerText('emailReceived.loadError')} loadingLabel={commonText('loading')}>{() => null}</QueryState>
   return <TriggerEditorDialog
-        agents={registry.agents}
+        agents={[agent, ...registry.agents.filter(candidate => candidate.id !== agent.id)]}
         channels={registry.channels}
-        defaultTarget={{ agentId: agent.id, targetChannelId: channelId, targetKind: 'agent' }}
-        draftId={`agent:${agent.id}`}
+        defaultTarget={{ agentId: agent.id, targetChannelId: channelId, targetThreadId: threadId, targetKind: 'agent',
+          ...(email ? { prefill: { triggerType: 'event' as const, emailOnly: true } } : {}) }}
+        draftId={email ? `agent:${agent.id}:email:${channelId}:${threadId}`
+          : threadId ? `agent:${agent.id}:thread:${threadId}` : `agent:${agent.id}`}
         lockTarget
         onClose={onClose}
         onSaved={onClose}

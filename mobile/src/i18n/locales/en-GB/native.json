@@ -50,5 +50,11 @@
     "skip": "Skip this version",
     "remindTomorrow": "Remind me tomorrow",
     "update": "Update"
+  },
+  "connection": {
+    "title": "Unable to connect",
+    "description": "Check your internet connection, then try again.",
+    "retry": "Retry",
+    "retrying": "Connecting…"
   }
 }

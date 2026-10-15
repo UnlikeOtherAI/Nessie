@@ -178,8 +178,10 @@ export const createExecutorCodingSessions = (input: {
 
   const once = async (
     toolName: CodingSessionToolName, args: Record<string, unknown>, providerToolCallId: string,
+    hooks: CodingSessionHooks,
   ): Promise<AgenticToolResult> => {
-    const outcome = await input.call(toolName, envelope(toolName, args), providerToolCallId)
+    const outcome = await input.call(toolName, envelope(toolName, args), providerToolCallId,
+      hooks.signal ? { signal: hooks.signal } : undefined)
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)
     const parsed = parseBridgeResult(outcome.result)
     if (parsed.kind === 'answer') {
@@ -228,9 +230,12 @@ export const createExecutorCodingSessions = (input: {
         poll: async (index, expiresBy) => {
           const pollStartedAt = Date.now()
           const outcome = index === 0
-            ? await input.call(toolName, call, providerToolCallId, { expiresBy })
+            ? await input.call(toolName, call, providerToolCallId, {
+              expiresBy, ...(hooks.signal ? { signal: hooks.signal } : {}),
+            })
             : await input.call(toolName, call, `${providerToolCallId}:poll-${index}`, {
-              expiresBy, ...(firstRecordId ? { parentToolCallId: firstRecordId } : {}),
+              expiresBy, ...(hooks.signal ? { signal: hooks.signal } : {}),
+              ...(firstRecordId ? { parentToolCallId: firstRecordId } : {}),
             })
           if (outcome.kind === 'expired') {
             const expiredId = outcome.toolCallRecordId
@@ -297,7 +302,7 @@ export const createExecutorCodingSessions = (input: {
       const args = coerceToolArgumentsToSchema(schemaOf.get(toolName), modelArgs)
       return toolName === CODING_SESSION_TOOL_NAMES.wait && args.wait !== false
         ? wait(args, providerToolCallId, hooks)
-        : once(toolName, args, providerToolCallId)
+        : once(toolName, args, providerToolCallId, hooks)
     },
     server,
   }

@@ -25,7 +25,8 @@
     "whatItMayUse": "Co může využít",
     "whereItWorks": "Kde to funguje",
     "whoManages": "Kdo to řídí",
-    "workingUsing": "Práce: pomocí {{tool}}."
+    "workingUsing": "Práce: pomocí {{tool}}.",
+    "skillAccessHelp": "Dovednosti určují, jak agent pracuje. Přístup určuje, které nástroje a data může používat."
   },
   "access": {
     "appGrant": "Které připojené aplikace může používat, se volí u agentů každé aplikace s přístupem.",
@@ -82,7 +83,8 @@
       "schedule": "Vše, co probudí tohoto agenta: plány, intervaly, sloupce tabulek a sledování dokumentů.",
       "settings": "Její jméno, role, model, úsilí, limity provozu, hlas, vlastnictví a úkoly.",
       "subAgents": "prohlédnout strukturu specialistů; návrh a uložení týmu dokončit v chatu",
-      "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta."
+      "todos": "Vytvářejte, prohlížejte a spravujte úkoly a opakovaně použitelné šablony tohoto agenta.",
+      "skills": "vybrat dovednosti, které agent smí používat"
     },
     "continueFailedBody": "Návrh zůstává zde; zkuste to znovu.",
     "continueFailedTitle": "V chatu nelze pokračovat",
@@ -97,7 +99,9 @@
   "config": {
     "effort": "Úsilí",
     "effortHelp": "Jak tvrdě modelka přemýšlí. Neomezuje to, co může úkol utratit.",
+    "personalEffortRequired": "Tento model ChatGPT vyžaduje uvažování. Vyberte podporovanou úroveň nebo jiný model.",
     "effortHints": {
+      "max": "maximální úroveň uvažování",
       "high": "důkladné vícekrokové uvažování",
       "low": "rychlé, povrchní uvažování",
       "medium": "vyvážené — výchozí",
@@ -105,6 +109,7 @@
       "ultra": "nejhlubší uvažování, které model nabízí"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "Vysoká",
       "low": "Nízká",
       "medium": "Střední",
@@ -201,6 +206,7 @@
     "schedule": "Naplánovat",
     "settings": "Nastavení",
     "subAgents": "Podřízení agenti",
-    "todos": "Úkoly"
+    "todos": "Úkoly",
+    "skills": "Dovednosti"
   }
 }

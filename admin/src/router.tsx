@@ -1,3 +1,4 @@
+import { createClientsRoutes } from './router-clients-routes'
 import { Suspense, type ComponentType, type ReactElement } from 'react'
 import { createBrowserRouter, useLocation } from 'react-router-dom'
 import { resolveRootLandingPath } from './facades/billing/checkout-return'
@@ -45,19 +46,7 @@ import {
   CompanyConnectionsPage,
   ComputersPage,
   ConnectedMailPage,
-  CommsPage,
-  CommsDashboardPage,
-  CommsAccountsPage,
-  CommsConnectMetaPage,
-  CommsContactsPage,
-  CommsContactDetailPage,
-  CommsCustomerDetailPage,
-  CommsBusinessesPage,
-  CommsBusinessDetailPage,
-  CommsCrmFieldsPage,
-  CommsObjectsPage, CommsLocationsPage, CommsRecordDetailPage, CommsProfileModelPage,
-  CommsCrmSettingsPage,
-  CommsSavedRepliesPage,
+  NewsletterUnsubscribePage,
   ConnectionsPage,
   HubSpotSyncPage,
   DocumentWindowPage,
@@ -204,6 +193,12 @@ export const router = createBrowserRouter([
     element: lazyElement(DocumentWindowPage, 'detail'),
   },
   {
+    // The page a newsletter's Unsubscribe link opens: a recipient, not a
+    // signed-in person, so it stands outside the shell like a document window.
+    path: '/newsletter/unsubscribe/:token',
+    element: lazyElement(NewsletterUnsubscribePage, 'detail'),
+  },
+  {
     element: <AdminShellLayout />,
     children: [
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
@@ -326,27 +321,7 @@ export const router = createBrowserRouter([
       { path: '/knowledge-base/views/:productView', element: lazyElement(KnowledgeBasePage, 'list') },
       // ── Communication ────────────────────────────────────────────────────
       { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },
-      { path: '/comms/dashboard', element: lazyElement(CommsDashboardPage, 'detail') },
-
-      { path: '/comms/inbox', element: lazyElement(CommsPage, 'feed') },
-      { path: '/comms/conversations/:id', element: lazyElement(CommsPage, 'feed') },
-      { path: '/comms/conversations/:id/client', element: lazyElement(CommsPage, 'detail') },
-      { path: '/comms/accounts', element: lazyElement(CommsAccountsPage, 'list') },
-      { path: '/comms/accounts/connect', element: lazyElement(CommsConnectMetaPage, 'detail') },
-      { path: '/comms/accounts/:id', element: lazyElement(CommsAccountsPage, 'detail') },
-      { path: '/comms/customers', element: lazyElement(CommsContactsPage, 'list') },
-      { path: '/comms/customers/:contactId', element: lazyElement(CommsContactDetailPage, 'detail') },
-      { path: '/comms/customers/:provider/:teamId/:recordId', element: lazyElement(CommsCustomerDetailPage, 'detail') },
-      { path: '/comms/locations', element: lazyElement(CommsLocationsPage, 'list') },
-      { path: '/comms/objects/:provider/:teamId', element: lazyElement(CommsObjectsPage, 'list') },
-      { path: '/comms/objects/:provider/:teamId/:objectId', element: lazyElement(CommsObjectsPage, 'list') },
-      { path: '/comms/records/:provider/:teamId/:objectId/:recordId', element: lazyElement(CommsRecordDetailPage, 'detail') },
-      { path: '/comms/profile-model/:provider/:teamId', element: lazyElement(CommsProfileModelPage, 'detail') },
-      { path: '/comms/businesses', element: lazyElement(CommsBusinessesPage, 'list') },
-      { path: '/comms/businesses/:provider/:teamId/:recordId', element: lazyElement(CommsBusinessDetailPage, 'detail') },
-      { path: '/comms/fields/:kind', element: lazyElement(CommsCrmFieldsPage, 'detail') },
-      { path: '/comms/crm-settings', element: lazyElement(CommsCrmSettingsPage, 'detail') },
-      { path: '/comms/saved-replies', element: lazyElement(CommsSavedRepliesPage, 'detail') },
+      ...createClientsRoutes(lazyElement),
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {

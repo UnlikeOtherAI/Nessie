@@ -229,7 +229,8 @@ export const useAdminShell = () => {
   const currentProjectId = useMemo(
     () =>
       currentChannelsProjectId
-      ?? standardChannels.find((channel) => channel.id === currentChannelId)?.projectId,
+      ?? standardChannels.find((channel) => channel.id === currentChannelId)?.projectId
+      ?? undefined,
     [currentChannelId, currentChannelsProjectId, standardChannels],
   );
 
@@ -247,6 +248,7 @@ export const useAdminShell = () => {
       expandChannels();
       return;
     }
+    if (!channel.projectId || channel.scope === 'clients') return;
     expandProjects();
     setRevealedChannel({ channelId: channel.id, projectId: channel.projectId });
   }, [expandChannels, expandProjects]);

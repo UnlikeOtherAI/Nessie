@@ -1,0 +1,951 @@
+{
+  "actions": {
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "duplicate": "Duplizieren",
+    "more": "Mehr",
+    "preview": "Vorschau",
+    "rename": "Umbenennen",
+    "resend": "Erneut senden…",
+    "viewEmail": "E-Mail ansehen",
+    "retry": "Erneut versuchen"
+  },
+  "status": {
+    "draft": "Entwurf",
+    "scheduled": "Geplant",
+    "scheduledFor": "Wird am {{when}} gesendet",
+    "sending": "Wird gesendet",
+    "sent": "Gesendet",
+    "sentOn": "Gesendet am {{when}}",
+    "editedOn": "Bearbeitet am {{when}}",
+    "paused": "Pausiert",
+    "pausedUntil": "Pausiert, geht um {{when}} weiter",
+    "sentSoFar": "An {{sent}} von {{total}} gesendet"
+  },
+  "outcomes": {
+    "opened": "Geöffnet",
+    "unopened": "Nicht geöffnet",
+    "clicked": "Geklickt",
+    "bounced": "Unzustellbar",
+    "unsubscribed": "Abgemeldet",
+    "waiting": "Noch nicht gesendet",
+    "failed": "Konnte nicht gesendet werden"
+  },
+  "reasons": {
+    "notInterested": "Kein Interesse mehr",
+    "tooMany": "Zu viele E-Mails",
+    "neverSignedUp": "Nie angemeldet",
+    "notRelevant": "Für mich nicht relevant",
+    "other": "Anderer Grund",
+    "unspecified": "Keine Angabe"
+  },
+  "home": {
+    "title": "Newsletter",
+    "newCampaign": "Neue Kampagne",
+    "firstTime": {
+      "title": "Senden Sie Ihren ersten Newsletter",
+      "body": "Liste wählen, E-Mail schreiben, auf Senden drücken. Nessie hält fest, wer sie geöffnet und wer geklickt hat, und ein Agent kann bei diesen Personen nachfassen."
+    },
+    "search": "Kampagnen durchsuchen",
+    "filterLabel": "Anzeigen",
+    "filters": {
+      "all": "Alle",
+      "draft": "Entwürfe",
+      "scheduled": "Geplant",
+      "sent": "Gesendet"
+    },
+    "noMatch": "Keine Kampagne passt.",
+    "titles": {
+      "performance": "Newsletter-Leistung",
+      "settings": "Newsletter-Einstellungen"
+    },
+    "loading": "Kampagnen werden geladen…",
+    "loadFailed": "Die Kampagnen konnten nicht geladen werden."
+  },
+  "table": {
+    "label": "Kampagnen",
+    "campaign": "Kampagne",
+    "noSubject": "Noch kein Betreff",
+    "status": "Status",
+    "to": "An",
+    "noList": "Noch keine Liste",
+    "people": "{{count, number}} Personen",
+    "people_one": "{{count, number}} Person",
+    "people_other": "{{count, number}} Personen",
+    "opened": "Geöffnet",
+    "clicked": "Geklickt",
+    "left": "Abgemeldet",
+    "ratesLine": "{{opened}} geöffnet · {{clicked}} geklickt",
+    "actions": "Aktionen",
+    "actionsFor": "Aktionen für {{name}}",
+    "open": "{{name}} öffnen"
+  },
+  "delete": {
+    "title": "„{{name}}“ löschen?",
+    "body": "Der Entwurf wird verworfen. Es wurde nichts gesendet, also merkt es niemand.",
+    "failed": "Der Entwurf konnte nicht gelöscht werden. Versuchen Sie es erneut."
+  },
+  "new": {
+    "title": "Neue Kampagne",
+    "lead": "Eine E-Mail, einmal an eine Liste gesendet. Auf der nächsten Seite können Sie alles ändern.",
+    "name": "Name",
+    "nameHelp": "Nur für Ihr Team. Empfänger sehen den Betreff, den Sie als Nächstes schreiben.",
+    "list": "Senden an",
+    "listHelp": "Listen werden unter Kontakte angelegt.",
+    "listLater": "Später wählen",
+    "listOption": "{{name}} ({{count, number}} Personen)",
+    "listOption_one": "{{name}} ({{count, number}} Person)",
+    "listOption_other": "{{name}} ({{count, number}} Personen)",
+    "startFrom": "Beginnen mit",
+    "blank": "Leer",
+    "yourTemplates": "Ihre Vorlagen",
+    "create": "Kampagne erstellen",
+    "pastCampaign": "Eine frühere Kampagne",
+    "pastCampaignPick": "Welche Kampagne",
+    "failed": "Die Kampagne konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "templatesFailed": "Ihre gespeicherten Vorlagen konnten nicht geladen werden.",
+    "tabs": {
+      "layouts": "Layouts",
+      "designs": "Designs",
+      "past": "Frühere Kampagnen",
+      "savedShort": "Eigene",
+      "pastShort": "Frühere"
+    }
+  },
+  "setup": {
+    "title": "Vor dem Senden prüfen",
+    "scheduledNotice": "Wird am {{when}} an die {{count, number}} Personen gesendet, die beim Planen in {{list}} waren. Um etwas zu ändern, heben Sie die Planung auf; die Kampagne wird dann wieder zum Entwurf.",
+    "scheduledNotice_one": "Wird am {{when}} an die {{count, number}} Person gesendet, die beim Planen in {{list}} war. Um etwas zu ändern, heben Sie die Planung auf; die Kampagne wird dann wieder zum Entwurf.",
+    "scheduledNotice_other": "Wird am {{when}} an die {{count, number}} Personen gesendet, die beim Planen in {{list}} waren. Um etwas zu ändern, heben Sie die Planung auf; die Kampagne wird dann wieder zum Entwurf.",
+    "unschedule": "Planung aufheben",
+    "isResend": "Ein erneuter Versand: Er geht nur an Personen, die das Original verpasst haben.",
+    "recipients": "Empfänger",
+    "recipientsHelp": "Welche Liste diese E-Mail bekommt.",
+    "recipientsCount": "{{count, number}} Personen erhalten sie.",
+    "recipientsCount_one": "{{count, number}} Person erhält sie.",
+    "recipientsCount_other": "{{count, number}} Personen erhalten sie.",
+    "chooseList": "Liste wählen",
+    "sender": "Von",
+    "senderHelp": "Name und Adresse, die Empfänger sehen, und wohin Antworten gehen.",
+    "chooseSender": "Adresse wählen",
+    "subject": "Betreff",
+    "subjectHelp": "Das Erste, was Empfänger lesen; die meisten entscheiden hier, ob sie öffnen.",
+    "subjectLine": "Betreffzeile",
+    "subjectPlaceholder": "Was es diesen Monat Neues gibt",
+    "previewText": "Vorschautext",
+    "previewTextHelp": "Erscheint in den meisten Posteingängen nach dem Betreff, statt der ersten Wörter der E-Mail.",
+    "content": "E-Mail",
+    "contentEmpty": "Noch nichts geschrieben.",
+    "writeEmail": "E-Mail schreiben",
+    "editEmail": "E-Mail bearbeiten",
+    "followUp": {
+      "title": "Wer nachfasst",
+      "help": "Der Agent, der sieht, wer geöffnet, geklickt oder sich abgemeldet hat, und gemäß seinen Anweisungen nachfasst. Jede E-Mail, die er senden möchte, wartet auf Ihre Freigabe.",
+      "fromList": "{{name}}, der Agent der Liste",
+      "fromDefault": "{{name}}, Ihr üblicher Agent",
+      "nobody": "Niemand"
+    },
+    "testSent": "Ein Test ging an {{email}}. Prüfen Sie vor dem Senden, wie er aussieht.",
+    "ready": "Bereit zum Senden an {{list}} ({{count, number}} Personen).",
+    "ready_one": "Bereit zum Senden an {{list}} ({{count, number}} Person).",
+    "ready_other": "Bereit zum Senden an {{list}} ({{count, number}} Personen).",
+    "readyScheduled": "Alles ist eingerichtet.",
+    "notReady": "Es fehlt noch: {{steps}}.",
+    "steps": {
+      "recipients": "eine Liste",
+      "sender": "ein Absender",
+      "subject": "ein Betreff",
+      "content": "die E-Mail"
+    },
+    "sendTest": "Test an meinen Posteingang senden",
+    "schedule": "Planen…",
+    "send": "Senden…",
+    "contentEdited": "Zuletzt bearbeitet am {{when}}",
+    "scheduledNoticeResend": "Wird am {{when}} an die {{count, number}} Personen gesendet, die das Original verpasst haben. Um etwas zu ändern, heben Sie die Planung auf; die Kampagne wird dann wieder zum Entwurf.",
+    "scheduledNoticeResend_one": "Wird am {{when}} an die {{count, number}} Person gesendet, die das Original verpasst hat. Um etwas zu ändern, heben Sie die Planung auf; die Kampagne wird dann wieder zum Entwurf.",
+    "scheduledNoticeResend_other": "Wird am {{when}} an die {{count, number}} Personen gesendet, die das Original verpasst haben. Um etwas zu ändern, heben Sie die Planung auf; die Kampagne wird dann wieder zum Entwurf.",
+    "listCount": "{{count, number}} Personen stehen auf dieser Liste. Wer die E-Mail bekommt, wird beim Senden oder Planen ermittelt.",
+    "listCount_one": "{{count, number}} Person steht auf dieser Liste. Wer die E-Mail bekommt, wird beim Senden oder Planen ermittelt.",
+    "listCount_other": "{{count, number}} Personen stehen auf dieser Liste. Wer die E-Mail bekommt, wird beim Senden oder Planen ermittelt.",
+    "resendTo": {
+      "both": "Personen, die seit dem Versand des Originals {{list}} beigetreten sind, und Personen, die es bekommen und nicht geöffnet haben.",
+      "newPeople": "Personen, die seit dem Versand des Originals {{list}} beigetreten sind.",
+      "unopened": "Personen, die das Original bekommen und nicht geöffnet haben."
+    },
+    "senderAddress": "Adresse",
+    "senderName": "Name",
+    "noSender": "Es ist noch kein Postfach verbunden, also gibt es nichts, wovon gesendet werden kann.",
+    "noSenderLink": "Admin › E-Mail-Adressen öffnen",
+    "readyResend": "Bereit zum Senden an die Personen, die das Original verpasst haben.",
+    "testFailed": "Der Test konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "unscheduleFailed": "Die Planung konnte nicht aufgehoben werden. Versuchen Sie es erneut.",
+    "loading": "Listen, Postfächer und Agenten werden geladen…",
+    "loadFailed": "Die Listen, Postfächer und Agenten konnten nicht geladen werden.",
+    "noPostalAddress": "Für die Fußzeile fehlt noch eine Postanschrift. E-Mails gehen auch ohne sie raus, aber in den meisten Ländern verlangt das Gesetz sie.",
+    "noPostalAddressLink": "In den Einstellungen ergänzen",
+    "stepDone": "Erledigt",
+    "stepNeeded": "Fehlt noch"
+  },
+  "send": {
+    "title": "Jetzt senden?",
+    "body": "„{{subject}}“ geht an {{count, number}} Personen in {{list}}.",
+    "body_one": "„{{subject}}“ geht an {{count, number}} Person in {{list}}.",
+    "body_other": "„{{subject}}“ geht an {{count, number}} Personen in {{list}}.",
+    "irreversible": "Eine gesendete E-Mail lässt sich nicht zurückholen.",
+    "confirm": "An {{count, number}} Personen senden",
+    "confirm_one": "An {{count, number}} Person senden",
+    "confirm_other": "An {{count, number}} Personen senden",
+    "bodyResend": "„{{subject}}“ geht an {{count, number}} Personen, die das Original verpasst haben.",
+    "bodyResend_one": "„{{subject}}“ geht an {{count, number}} Person, die das Original verpasst hat.",
+    "bodyResend_other": "„{{subject}}“ geht an {{count, number}} Personen, die das Original verpasst haben.",
+    "failed": "Das Senden hat nicht geklappt. Versuchen Sie es erneut."
+  },
+  "schedule": {
+    "title": "Planen",
+    "when": "Wann",
+    "help": "Zeiten in {{zone}}.",
+    "past": "Wählen Sie einen Zeitpunkt in der Zukunft.",
+    "summary": "Geht am {{when}} an {{count, number}} Personen in {{list}}.",
+    "summary_one": "Geht am {{when}} an {{count, number}} Person in {{list}}.",
+    "summary_other": "Geht am {{when}} an {{count, number}} Personen in {{list}}.",
+    "confirm": "Planen",
+    "usual": "Ihre bisherigen Newsletter wurden um {{time}} gesendet.",
+    "summaryResend": "Geht am {{when}} an {{count, number}} Personen, die das Original verpasst haben.",
+    "summaryResend_one": "Geht am {{when}} an {{count, number}} Person, die das Original verpasst hat.",
+    "summaryResend_other": "Geht am {{when}} an {{count, number}} Personen, die das Original verpasst haben.",
+    "fixedNow": "Die E-Mail geht an die Personen, die jetzt auf der Liste stehen. Wer vor dem Versand dazukommt, ist nicht dabei; für sie gibt es Erneut senden an alle, die seitdem beigetreten sind.",
+    "failed": "Die Planung hat nicht geklappt. Versuchen Sie es erneut."
+  },
+  "resend": {
+    "title": "Erneut senden",
+    "lead": "Dieselbe E-Mail noch einmal an die Personen, die sie verpasst haben. Wer sie geöffnet hat, bekommt sie nicht noch einmal.",
+    "newPeople": "{{count, number}} Personen, die seit dem Versand {{list}} beigetreten sind",
+    "newPeople_one": "{{count, number}} Person, die seit dem Versand {{list}} beigetreten ist",
+    "newPeople_other": "{{count, number}} Personen, die seit dem Versand {{list}} beigetreten sind",
+    "newPeopleHelp": "Sie haben sie nie erhalten.",
+    "unopened": "{{count, number}} Personen, die sie nicht geöffnet haben",
+    "unopened_one": "{{count, number}} Person, die sie nicht geöffnet hat",
+    "unopened_other": "{{count, number}} Personen, die sie nicht geöffnet haben",
+    "unopenedHelp": "Öffnungen werden nicht immer erfasst, daher haben einige sie vielleicht doch gelesen.",
+    "subject": "Betreff",
+    "subjectHelp": "Beim zweiten Mal öffnet ein anderer Betreff oft besser: „Falls Sie es verpasst haben: …“",
+    "confirm": "Erneut an {{count, number}} Personen senden",
+    "subjectPrefill": "Falls Sie es verpasst haben: {{subject}}",
+    "confirm_one": "Erneut an {{count, number}} Person senden",
+    "confirm_other": "Erneut an {{count, number}} Personen senden",
+    "continue": "Weiter",
+    "send": "Erneut senden",
+    "keepDraft": "Als Entwurf behalten",
+    "keptAsDraft": "Der erneute Versand ist als Entwurf unter Kampagnen gespeichert. Wenn Sie dies schließen, wird nichts gesendet.",
+    "failed": "Der erneute Versand konnte nicht angelegt werden. Versuchen Sie es erneut.",
+    "theList": "der Liste"
+  },
+  "duplicate": {
+    "title": "Duplizieren",
+    "lead": "Dieselbe E-Mail als neuer Entwurf. Es wird nichts gesendet.",
+    "defaultName": "{{name}} (Kopie)",
+    "confirm": "Entwurf erstellen",
+    "failed": "Die Kopie konnte nicht erstellt werden. Versuchen Sie es erneut."
+  },
+  "rename": {
+    "title": "Kampagne umbenennen",
+    "confirm": "Umbenennen",
+    "failed": "Der Name konnte nicht geändert werden. Versuchen Sie es erneut."
+  },
+  "template": {
+    "title": "Als Vorlage speichern",
+    "lead": "Die E-Mail, wie sie jetzt ist, wird unter Neue Kampagne zum Ausgangspunkt für das ganze Team.",
+    "name": "Name der Vorlage",
+    "placeholder": "Monatliche Neuigkeiten",
+    "taken": "Sie haben bereits eine Vorlage namens „{{name}}“.",
+    "save": "Vorlage speichern",
+    "deleteNamed": "Vorlage „{{name}}“ löschen",
+    "deleteTitle": "„{{name}}“ löschen?",
+    "deleteBody": "Sie ist dann kein Ausgangspunkt unter Neue Kampagne mehr. Kampagnen, die schon damit begonnen wurden, behalten ihre E-Mail.",
+    "deleteFailed": "Die Vorlage konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+    "saveFailed": "Die Vorlage konnte nicht gespeichert werden. Versuchen Sie es erneut."
+  },
+  "preview": {
+    "title": "Vorschau",
+    "from": "Von",
+    "widthLabel": "Vorschaubreite",
+    "width": {
+      "desktop": "Desktop",
+      "phone": "Smartphone"
+    }
+  },
+  "report": {
+    "sentLine": "Am {{when}} an {{count, number}} Personen in {{list}} gesendet",
+    "sentLine_one": "Am {{when}} an {{count, number}} Person in {{list}} gesendet",
+    "sentLine_other": "Am {{when}} an {{count, number}} Personen in {{list}} gesendet",
+    "subjectLine": "Betreff: {{subject}}",
+    "isResendOf": "Ein erneuter Versand von",
+    "tabsLabel": "Bereiche des Berichts",
+    "tabs": {
+      "overview": "Übersicht",
+      "recipients": "Empfänger"
+    },
+    "typical": "Etwa Ihr Durchschnitt ({{average}})",
+    "above": "Über Ihrem Durchschnitt ({{average}})",
+    "below": "Unter Ihrem Durchschnitt ({{average}})",
+    "leftDetail": "{{fromList, number}} von dieser Liste abgemeldet · {{all, number}} von allen Newslettern",
+    "nobodyLeft": "Niemand hat sich abgemeldet",
+    "bouncedDetail": "{{rate}} unzustellbar",
+    "delivered": "Zugestellt",
+    "deliveredValue": "{{count, number}} von {{total, number}}",
+    "deliveredValue_one": "{{count, number}} von {{total, number}}",
+    "deliveredValue_other": "{{count, number}} von {{total, number}}",
+    "firstDay": "Die ersten 24 Stunden",
+    "firstDayHelp": "Wann geöffnet wurde, gerechnet ab dem Versand.",
+    "hourTick": "+{{count, number}} Std.",
+    "hourTick_one": "+{{count, number}} Std.",
+    "hourTick_other": "+{{count, number}} Std.",
+    "hourAfter": "{{count, number}} Stunden nach dem Senden",
+    "hourAfter_one": "{{count, number}} Stunde nach dem Senden",
+    "hourAfter_other": "{{count, number}} Stunden nach dem Senden",
+    "opens": "Öffnungen",
+    "clicks": "Klicks",
+    "links": "Geklickte Links",
+    "linksHelp": "Was die Leute von dieser E-Mail wollten.",
+    "link": "Link",
+    "peopleClicked": "Personen",
+    "totalClicks": "Klicks",
+    "reasons": "Warum sich Leute abgemeldet haben",
+    "reasonsHelp": "Was sie auf der Abmeldeseite gewählt haben. „Zu viele E-Mails“ ist ein Grund, seltener zu senden.",
+    "followUp": "Nachverfolgung",
+    "followUpHelp": "Der Agent sieht, wer geöffnet, geklickt oder sich abgemeldet hat, und fasst gemäß seinen Anweisungen nach. Jede E-Mail, die er senden möchte, wartet auf Ihre Freigabe.",
+    "followUpLine": "{{name}} fasst bei dieser Kampagne nach.",
+    "openConversation": "Das Gespräch öffnen, in dem nachgefasst wird",
+    "noFollowUp": "Kein Agent fasst bei dieser Kampagne nach. Wählen Sie einen unter Einstellungen oder bei der nächsten Kampagne vor dem Senden.",
+    "resends": "Erneut gesendet",
+    "resendRow": "{{when}} an {{count, number}} Personen",
+    "resendRow_one": "{{when}} an {{count, number}} Person",
+    "resendRow_other": "{{when}} an {{count, number}} Personen",
+    "justSent": "Alles ist versendet. Öffnungen und Klicks kommen im Lauf des nächsten Tages herein.",
+    "opensCount": "{{count, number}} Öffnungen",
+    "opensCount_one": "{{count, number}} Öffnung",
+    "opensCount_other": "{{count, number}} Öffnungen",
+    "clicksCount": "{{count, number}} Klicks",
+    "clicksCount_one": "{{count, number}} Klick",
+    "clicksCount_other": "{{count, number}} Klicks",
+    "sentLineNoList": "Am {{when}} an {{count, number}} Personen gesendet",
+    "sentLineNoList_one": "Am {{when}} an {{count, number}} Person gesendet",
+    "sentLineNoList_other": "Am {{when}} an {{count, number}} Personen gesendet",
+    "sendingLine": "Wird seit {{when}} an {{count, number}} Personen in {{list}} gesendet",
+    "sendingLine_one": "Wird seit {{when}} an {{count, number}} Person in {{list}} gesendet",
+    "sendingLine_other": "Wird seit {{when}} an {{count, number}} Personen in {{list}} gesendet",
+    "sendingLineNoList": "Wird seit {{when}} an {{count, number}} Personen gesendet",
+    "sendingLineNoList_one": "Wird seit {{when}} an {{count, number}} Person gesendet",
+    "sendingLineNoList_other": "Wird seit {{when}} an {{count, number}} Personen gesendet",
+    "goingOut": "Öffnungen, Klicks und der Rest des Berichts erscheinen hier, sobald alles versendet ist. Diese Seite aktualisiert sich selbst.",
+    "paused": {
+      "providerLimit": "Ihr Mailanbieter hat um eine Pause gebeten. Der Versand geht um {{when}} von selbst weiter.",
+      "senderUnavailable": "Das Postfach, von dem gesendet wird, war nicht erreichbar. Der Versand versucht es um {{when}} von selbst erneut; wenn es weiter fehlschlägt, prüfen Sie das Postfach."
+    },
+    "failedSoFar": "{{count, number}} E-Mails konnten nicht gesendet werden: Der Mailserver hat sie nicht angenommen. Welche, sehen Sie unter Empfänger.",
+    "failedSoFar_one": "{{count, number}} E-Mail konnte nicht gesendet werden: Der Mailserver hat sie nicht angenommen. Welche, sehen Sie unter Empfänger.",
+    "failedSoFar_other": "{{count, number}} E-Mails konnten nicht gesendet werden: Der Mailserver hat sie nicht angenommen. Welche, sehen Sie unter Empfänger.",
+    "failed": "Vom Mailserver nicht angenommen",
+    "failedValue": "{{count, number}} E-Mails",
+    "failedValue_one": "{{count, number}} E-Mail",
+    "failedValue_other": "{{count, number}} E-Mails",
+    "leftOut": "Auf der Liste, aber ausgelassen",
+    "leftOutValue": "{{count, number}} Personen: {{reasons}}",
+    "leftOutValue_one": "{{count, number}} Person: {{reasons}}",
+    "leftOutValue_other": "{{count, number}} Personen: {{reasons}}",
+    "loading": "Bericht wird geladen…",
+    "loadFailed": "Der Bericht konnte nicht geladen werden.",
+    "resendDraft": "{{name}} (noch nicht gesendet)",
+    "notToldYet": "Es gab noch nichts zu melden."
+  },
+  "recipients": {
+    "label": "Empfänger",
+    "count": "{{count, number}} Personen",
+    "count_one": "{{count, number}} Person",
+    "count_other": "{{count, number}} Personen",
+    "search": "Empfänger durchsuchen",
+    "filterLabel": "Anzeigen",
+    "filters": {
+      "all": "Alle",
+      "opened": "Geöffnet",
+      "unopened": "Nicht geöffnet",
+      "clicked": "Geklickt",
+      "unsubscribed": "Abgemeldet",
+      "bounced": "Unzustellbar"
+    },
+    "empty": "Niemand passt.",
+    "person": "Person",
+    "did": "Was sie getan haben",
+    "opens": "Öffnungen",
+    "clicks": "Klicks",
+    "lastActivity": "Letzte Aktivität",
+    "scope": {
+      "list": "Von dieser Liste abgemeldet",
+      "all": "Von allen Newslettern abgemeldet"
+    },
+    "bounce": {
+      "hard": "Adresse existiert nicht",
+      "soft": "Postfach voll oder abwesend"
+    },
+    "openContact": "{{name}} öffnen",
+    "showing": "{{shown, number}} von {{total, number}} angezeigt — über die Suche finden Sie alle",
+    "loading": "Empfänger werden geladen…",
+    "loadFailed": "Die Empfänger konnten nicht geladen werden.",
+    "more": "Mehr anzeigen",
+    "loadingMore": "Wird geladen…",
+    "failures": {
+      "addressInvalid": "An diese Adresse kann nicht geschrieben werden",
+      "connectionLost": "Die Verbindung zum Mailserver brach zweimal ab",
+      "outcomeUnknown": "Übergeben, aber der Mailserver hat nie geantwortet; wird nicht erneut gesendet"
+    }
+  },
+  "performance": {
+    "rangeLabel": "Zeitraum",
+    "range": {
+      "3m": "Letzte 3 Monate",
+      "12m": "Letzte 12 Monate",
+      "all": "Gesamter Zeitraum"
+    },
+    "empty": "In diesem Zeitraum wurde nichts gesendet.",
+    "avgOpened": "Im Schnitt geöffnet",
+    "avgClicked": "Im Schnitt geklickt",
+    "sentCount": "aus {{count, number}} Kampagnen",
+    "sentCount_one": "aus {{count, number}} Kampagne",
+    "sentCount_other": "aus {{count, number}} Kampagnen",
+    "ofDelivered": "von {{count, number}} zugestellten E-Mails",
+    "ofDelivered_one": "von {{count, number}} zugestellten E-Mail",
+    "ofDelivered_other": "von {{count, number}} zugestellten E-Mails",
+    "unsubscribed": "Abgemeldet",
+    "standsOut": "Die meisten Abmeldungen: „{{left}}“ ({{count, number}} Personen).",
+    "trend": "Im Zeitverlauf",
+    "trendHelp": "Jeder Punkt ist eine Kampagne. Eine fallende Linie heißt, dass die Leute der E-Mails müde werden.",
+    "opened": "Geöffnet",
+    "clicked": "Geklickt",
+    "ranked": "Von der besten zur schwächsten",
+    "rankedHelp": "Sortiert danach, wie viele geöffnet haben. An den Betreffzeilen ganz oben können Sie sich orientieren.",
+    "tooltip": "{{opened}} geöffnet · {{clicked}} geklickt",
+    "above": "Über dem Durchschnitt",
+    "below": "Unter dem Durchschnitt",
+    "standsOut_one": "Die meisten Abmeldungen: „{{left}}“ ({{count, number}} Person).",
+    "standsOut_other": "Die meisten Abmeldungen: „{{left}}“ ({{count, number}} Personen).",
+    "unsubscribedDetail": "{{rate}} der zugestellten E-Mails"
+  },
+  "settings": {
+    "followUp": {
+      "title": "Wer nachfasst",
+      "help": "Der Agent, der bei jeder Kampagne sieht, wer geöffnet, geklickt oder sich abgemeldet hat, und gemäß seinen Anweisungen nachfasst. Jede E-Mail, die er senden möchte, wartet auf Ihre Freigabe. Eine Kampagne kann vor dem Senden einen anderen wählen.",
+      "default": "Für jeden Newsletter",
+      "defaultHelp": "Sofern eine Liste oder eine Kampagne nichts anderes wählt.",
+      "nobody": "Niemand",
+      "sameAsDefault": "Wie bei jedem Newsletter ({{name}})",
+      "forList": "Agent für {{name}}"
+    },
+    "pictures": {
+      "title": "Bilder",
+      "help": "Bilder in E-Mails stammen aus einem Ordner in Dokumente, damit das Team sie wiederfindet.",
+      "folder": "Ordner in Dokumente",
+      "none": "Noch kein Ordner gewählt.",
+      "choose": "Ordner wählen",
+      "change": "Ändern",
+      "dialogTitle": "Bilderordner",
+      "dialogLead": "Uploads aus dem E-Mail-Editor landen ebenfalls hier.",
+      "use": "Diesen Ordner verwenden",
+      "needsFolder": "Wählen Sie einen Ordner innerhalb des Bereichs: Bilder werden in einem Ordner abgelegt."
+    },
+    "sending": {
+      "title": "Versand",
+      "help": "Jede E-Mail trägt einen Absender und in der Fußzeile Ihre Postanschrift, wie es das Gesetz verlangt.",
+      "from": "Absenderadressen",
+      "address": "Postanschrift",
+      "addressHelp": "Steht in der Fußzeile jeder E-Mail.",
+      "noAddresses": "Es ist noch kein Postfach verbunden. Verbinden Sie hier eines."
+    },
+    "loading": "Einstellungen werden geladen…",
+    "loadFailed": "Die Einstellungen konnten nicht geladen werden.",
+    "saved": "Gespeichert."
+  },
+  "help": {
+    "what": {
+      "title": "Was das ist",
+      "body": "Eine Kampagne ist eine E-Mail, die einmal an eine Ihrer Kontaktlisten geht. Nessie hält fest, wer sie geöffnet, wer welchen Link geklickt und wer sich abgemeldet hat, und speichert das bei jedem Kontakt."
+    },
+    "who": {
+      "title": "Wer was entscheidet",
+      "body": "Jeder im Team kann eine Kampagne schreiben und senden. Listen werden unter Kontakte angelegt. Absenderadressen werden unter Admin › E-Mail-Adressen eingerichtet."
+    },
+    "agents": {
+      "title": "Was Agenten tun",
+      "body": "Der Agent, den Sie zum Nachfassen bestimmen, sieht jede Öffnung, jeden Klick und jede Abmeldung und handelt danach. Agenten können Kampagnen auch selbst schreiben, befüllen und senden, über dieselben Schritte, die Sie hier sehen."
+    },
+    "terms": {
+      "title": "Was die Begriffe bedeuten",
+      "campaign": {
+        "term": "Kampagne",
+        "meaning": "eine E-Mail, einmal an eine Liste gesendet."
+      },
+      "list": {
+        "term": "Liste",
+        "meaning": "eine benannte Gruppe von Kontakten, angelegt unter Kontakte."
+      },
+      "opened": {
+        "term": "Geöffnet",
+        "meaning": "die E-Mail wurde mindestens einmal angezeigt. Manche Mail-Apps verbergen das, daher ist es ein Mindestwert, keine genaue Zahl."
+      },
+      "unopened": {
+        "term": "Nicht geöffnet",
+        "meaning": "es wurde keine Öffnung erfasst."
+      },
+      "clicked": {
+        "term": "Geklickt",
+        "meaning": "ein Link in der E-Mail wurde angeklickt. Ein Klick zählt auch als Öffnung."
+      },
+      "bounced": {
+        "term": "Unzustellbar",
+        "meaning": "die E-Mail konnte nicht zugestellt werden: Die Adresse existiert nicht, oder das Postfach hat sie abgelehnt."
+      },
+      "unsubscribedList": {
+        "term": "Von dieser Liste abgemeldet",
+        "meaning": "die Person hat eine Liste verlassen und bekommt Ihre anderen Newsletter weiterhin."
+      },
+      "unsubscribedAll": {
+        "term": "Von allen Newslettern abgemeldet",
+        "meaning": "die Person möchte von Ihrem Team überhaupt keine Newsletter mehr."
+      },
+      "resend": {
+        "term": "Erneut senden",
+        "meaning": "dieselbe E-Mail noch einmal an Personen, die der Liste seitdem beigetreten sind oder sie nicht geöffnet haben."
+      },
+      "followUp": {
+        "term": "Nachverfolgung",
+        "meaning": "der Agent, der auf das reagiert, was die Empfänger getan haben."
+      },
+      "template": {
+        "term": "Vorlage",
+        "meaning": "eine gespeicherte E-Mail, mit der die nächste beginnt."
+      },
+      "leftOut": {
+        "term": "Ausgelassen",
+        "meaning": "Personen auf der Liste, an die die E-Mail nicht geht: Sie haben sich abgemeldet, eine E-Mail an sie war schon einmal unzustellbar, sie haben keine E-Mail-Adresse, das CRM zeigt sie Ihnen nicht, oder jemand anders auf der Liste hat dieselbe Adresse."
+      },
+      "sending": {
+        "term": "Wird gesendet",
+        "meaning": "die E-Mail geht gerade raus. Eine lange Liste dauert eine Weile; die Kampagne zeigt, wie weit sie ist."
+      },
+      "paused": {
+        "term": "Pausiert",
+        "meaning": "der Versand ist vorerst angehalten und geht von selbst weiter: Der Mailanbieter hat um eine Pause gebeten, oder das Postfach war nicht erreichbar."
+      }
+    }
+  },
+  "builder": {
+    "back": "Zurück zur Kampagne",
+    "done": "Fertig",
+    "saveTemplate": "Als Vorlage speichern…",
+    "panelLabel": "Blöcke und Einstellungen",
+    "paletteHelp": "Ziehen Sie einen Block in die E-Mail, oder drücken Sie ihn, um ihn nach dem ausgewählten Block einzufügen.",
+    "subjectLine": "Betreff: {{subject}}",
+    "noSubjectYet": "Noch kein Betreff — legen Sie ihn auf der Kampagnenseite fest.",
+    "addBlock": "Block hinzufügen",
+    "editBlock": "{{block}} bearbeiten",
+    "drag": "Zum Verschieben ziehen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "duplicateBlock": "{{block}} duplizieren",
+    "removeBlock": "{{block}} entfernen",
+    "emptyCanvas": "Ziehen Sie einen Block hierher, oder drücken Sie links auf einen.",
+    "emptyColumn": "Block hier ablegen",
+    "noPicture": "Noch kein Bild",
+    "placeholders": {
+      "heading": "Ihre Überschrift",
+      "text": "Schreiben Sie hier Ihren Text. Fassen Sie sich kurz: Ein Newsletter ist in einer Minute gelesen.",
+      "button": "Weiterlesen"
+    },
+    "blocks": {
+      "logo": {
+        "name": "Team-Logo",
+        "help": "Das Bild Ihres Teams. Nichts hochzuladen."
+      },
+      "heading": {
+        "name": "Überschrift",
+        "help": "Ein Titel oder ein Abschnittsname."
+      },
+      "text": {
+        "name": "Text",
+        "help": "Ein Absatz."
+      },
+      "image": {
+        "name": "Bild",
+        "help": "Ein Bild aus Ihrem Ordner in Dokumente."
+      },
+      "button": {
+        "name": "Schaltfläche",
+        "help": "Ein Link, der auffällt."
+      },
+      "columns": {
+        "name": "Spalten",
+        "help": "Zwei oder drei Blöcke nebeneinander, etwa Bilder mit ihrem Text."
+      },
+      "divider": {
+        "name": "Trennlinie",
+        "help": "Eine dünne Linie zwischen Abschnitten."
+      },
+      "spacer": {
+        "name": "Abstand",
+        "help": "Leerer Raum zwischen Blöcken."
+      },
+      "section": {
+        "name": "Band",
+        "help": "Ein farbiger Streifen über die ganze E-Mail, der Blöcke enthält."
+      }
+    },
+    "settings": {
+      "back": "Blöcke",
+      "align": "Ausrichtung",
+      "aligns": {
+        "left": "Links",
+        "center": "Mitte",
+        "right": "Rechts"
+      },
+      "size": "Größe",
+      "sizes": {
+        "sm": "Klein",
+        "md": "Mittel",
+        "lg": "Groß"
+      },
+      "logoHelp": "Das Bild Ihres Teams, wie unter Admin › Team festgelegt. Ändern Sie es dort, und jede E-Mail übernimmt es.",
+      "text": "Text",
+      "level": "Stil",
+      "levels": {
+        "1": "Titel",
+        "2": "Abschnitt",
+        "h1": "Titel",
+        "h2": "Abschnitt"
+      },
+      "choosePicture": "Bild wählen",
+      "changePicture": "Bild ändern",
+      "alt": "Beschreibung",
+      "altHelp": "Wird Menschen vorgelesen, die das Bild nicht sehen können, und angezeigt, wenn es nicht lädt.",
+      "link": "Link",
+      "linkHelp": "Eine Webadresse, die das Bild beim Antippen öffnet. Leer lassen, wenn es keine öffnen soll.",
+      "width": "Breite",
+      "widths": {
+        "full": "Volle Breite",
+        "half": "Halbe Breite"
+      },
+      "label": "Text der Schaltfläche",
+      "url": "Link",
+      "urlHelp": "Die Webadresse, die die Schaltfläche öffnet. Klicks darauf werden im Bericht gezählt.",
+      "dividerHelp": "Eine Trennlinie hat keine Einstellungen.",
+      "height": "Höhe",
+      "pictureFolder": "Aus Dokumente › {{path}}",
+      "urlPlaceholder": "https://",
+      "altPlaceholder": "Was das Bild zeigt",
+      "columnLayout": "Breiten",
+      "columnLayouts": {
+        "equal": "Gleich",
+        "wideLeft": "Links breiter",
+        "wideRight": "Rechts breiter",
+        "thirds": "Drei gleiche"
+      },
+      "background": "Farbe des Bands"
+    },
+    "style": {
+      "title": "E-Mail-Stil",
+      "font": "Schrift",
+      "fontCategory": {
+        "sans-serif": "Serifenlos",
+        "serif": "Mit Serifen",
+        "display": "Zierschrift",
+        "handwriting": "Handschrift",
+        "monospace": "Festbreite"
+      },
+      "fontFallback": "Wird in Apple Mail und auf den meisten Smartphones angezeigt. Gmail und Outlook zeigen stattdessen {{fallback}}.",
+      "textColor": "Text",
+      "accentColor": "Schaltflächen und Links",
+      "backgroundColor": "Hintergrund"
+    },
+    "pictures": {
+      "title": "Bild wählen",
+      "folderLine": "Aus Dokumente › {{path}}. Den Ordner ändern Sie unter Newsletter › Einstellungen.",
+      "noFolder": "Noch kein Bilderordner gewählt. Wählen Sie einen unter Newsletter › Einstellungen.",
+      "count": "{{count, number}} Bilder",
+      "count_one": "{{count, number}} Bild",
+      "count_other": "{{count, number}} Bilder",
+      "upload": "Hochladen",
+      "empty": "Noch keine Bilder im Ordner. Laden Sie eines hoch.",
+      "uploading": "Wird hochgeladen…",
+      "uploadFailed": "Das Bild konnte nicht hochgeladen werden. Versuchen Sie es erneut.",
+      "gone": "Dieses Bild ist nicht mehr im Ordner."
+    },
+    "footer": {
+      "because": "Sie erhalten diese E-Mail, weil Sie sich bei {{team}} für {{list}} angemeldet haben.",
+      "unsubscribe": "Abmelden",
+      "stopAll": "Alle E-Mails von {{team}} abbestellen",
+      "genericList": "den Newsletter"
+    },
+    "designer": {
+      "name": "Newsletter-Designer",
+      "title": "die E-Mail für „{{name}}“",
+      "description": "Sagen Sie mir, was ich ändern soll, etwa „kürzere Überschrift“ oder „nimm unser Grün“, und ich setze es in der E-Mail um.",
+      "actions": {
+        "blocks": "Blöcke hinzuzufügen, zu verschieben und zu entfernen",
+        "words": "den Text zu schreiben oder umzuschreiben",
+        "style": "Schriften und Farben anzupassen",
+        "template": "dies als Vorlage zu speichern"
+      },
+      "mockReply": "Im echten Editor würde ich diese Änderung jetzt vornehmen, über dieselben Funktionen, die Ihre Schaltflächen aufrufen. Diese Vorschau zeigt nur, wo ich sitze.",
+      "placeholder": "Bitten Sie um eine Änderung: „Überschrift kürzen“, „Schaltfläche zum Shop hinzufügen“…",
+      "ask": "Fragen",
+      "open": "Newsletter-Designer öffnen",
+      "failed": "Der Newsletter-Designer hat nicht geantwortet. Versuchen Sie es erneut.",
+      "budgetExceeded": "Der Newsletter-Designer kann nicht antworten, weil das verfügbare Budget aufgebraucht ist. Sie können die E-Mail weiter selbst bearbeiten."
+    },
+    "emptyCanvasNarrow": "Noch nichts hier. Drücken Sie unten auf Block hinzufügen.",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "loading": "Wird geladen",
+    "conflict": "Jemand anders hat diese E-Mail geändert, während sie hier offen war, deshalb wurden Ihre letzten Änderungen nicht gespeichert.",
+    "reload": "Neuere Version laden",
+    "saveFailed": "Ihre letzte Änderung konnte nicht gespeichert werden.",
+    "retry": "Erneut versuchen",
+    "save": {
+      "saved": "Gespeichert",
+      "pending": "Wird gespeichert…",
+      "conflict": "Nicht gespeichert",
+      "failed": "Nicht gespeichert"
+    },
+    "side": {
+      "blocks": "Blöcke",
+      "outline": "Gliederung"
+    },
+    "categories": {
+      "content": "Schreiben",
+      "layout": "Anordnen"
+    },
+    "actions": {
+      "remove": "Entfernen",
+      "duplicate": "Duplizieren",
+      "selectParent": "Spalten auswählen"
+    },
+    "outline": {
+      "title": "Gliederung",
+      "empty": "Noch nichts in der E-Mail.",
+      "block": "Block",
+      "collapse": "Einklappen",
+      "expand": "Ausklappen",
+      "collapseAll": "Alle einklappen"
+    },
+    "richText": {
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "strike": "Durchgestrichen",
+      "quote": "Zitat",
+      "bulletList": "Aufzählung",
+      "numberedList": "Nummerierte Liste",
+      "alignLeft": "Linksbündig",
+      "alignCenter": "Zentriert",
+      "alignRight": "Rechtsbündig",
+      "select": "Auswählen",
+      "link": "Link",
+      "linkPlaceholder": "https://",
+      "linkApply": "Übernehmen",
+      "linkRemove": "Link entfernen",
+      "linkAddress": "Linkadresse"
+    },
+    "fonts": {
+      "title": "Schrift wählen",
+      "lead": "{{count, number}} Schriften von Google Fonts, die meistgenutzten zuerst.",
+      "choose": "Schrift wählen",
+      "search": "Schriften suchen",
+      "kind": "Art der Schrift",
+      "all": "Alle",
+      "none": "Keine Schrift passt zu „{{query}}“.",
+      "more": "{{count, number}} weitere. Tippen Sie weiter, um die Auswahl einzugrenzen.",
+      "more_one": "{{count, number}} weitere. Tippen Sie weiter, um die Auswahl einzugrenzen.",
+      "more_other": "{{count, number}} weitere. Tippen Sie weiter, um die Auswahl einzugrenzen."
+    },
+    "paletteHelpNarrow": "Drücken Sie einen Block, um ihn nach dem ausgewählten einzufügen."
+  },
+  "templates": {
+    "names": {
+      "announcement": "Ankündigung",
+      "event": "Einladung",
+      "productUpdate": "Produkt-Update",
+      "monthlyDigest": "Monatsrückblick",
+      "plainLetter": "Schlichter Brief"
+    },
+    "copy": {
+      "announcement": {
+        "heading": "Etwas Neues",
+        "body": "Sagen Sie in zwei Sätzen, was sich geändert hat und warum es für die Leser wichtig ist.",
+        "button": "Ansehen"
+      },
+      "event": {
+        "heading": "Sie sind eingeladen",
+        "body": "Was, wo und wann, in dieser Reihenfolge. Dann, warum es sich lohnt zu kommen.",
+        "button": "Platz reservieren",
+        "second": "Samstag 10:00"
+      },
+      "productUpdate": {
+        "heading": "Was es diesen Monat Neues gibt",
+        "body": "Beginnen Sie mit der einen Änderung, die sich die Leute am meisten gewünscht haben.",
+        "button": "Ausprobieren",
+        "second": "Außerdem neu"
+      },
+      "monthlyDigest": {
+        "heading": "Diesen Monat",
+        "body": "Drei kurze Meldungen sind besser als eine lange. Jede bekommt eine Überschrift und eine Zeile.",
+        "button": "Weiterlesen",
+        "second": "Demnächst"
+      },
+      "plainLetter": {
+        "heading": "Hallo,",
+        "body": "Ein schlichter Brief in Ihren eigenen Worten. Keine Bilder, keine Schaltflächen: Er liest sich wie Post von einem Menschen.",
+        "second": "Viele Grüße"
+      }
+    }
+  },
+  "public": {
+    "ask": {
+      "lead": "Abmeldung für {{email}}.",
+      "what": "Was möchten Sie abbestellen?",
+      "list": "Diese Liste",
+      "listHelp": "Andere Newsletter von {{team}} erhalten Sie weiterhin.",
+      "all": "Alle Newsletter von {{team}}",
+      "allHelp": "Nichts mehr von uns, auf keiner Liste.",
+      "why": "Verraten Sie uns gern, warum",
+      "confirm": "Abmelden",
+      "footnote": "Das gilt sofort."
+    },
+    "done": {
+      "list": "Erledigt. Sie erhalten diese Liste von {{team}} nicht mehr.",
+      "all": "Erledigt. Sie erhalten keine Newsletter mehr von {{team}}.",
+      "mistake": "Haben Sie es sich anders überlegt?",
+      "resubscribe": "Wieder anmelden"
+    },
+    "already": {
+      "list": "{{email}} erhält diese Liste von {{team}} nicht mehr.",
+      "all": "{{email}} erhält keine Newsletter mehr von {{team}}."
+    },
+    "resubscribed": {
+      "lead": "Willkommen zurück. {{email}} erhält wieder Newsletter von {{team}}."
+    },
+    "title": "Newsletter",
+    "loading": "Einen Moment…",
+    "failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    "unreachable": "Diese Seite konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "invalid": {
+      "lead": "Dieser Link ist nicht gültig.",
+      "help": "Öffnen Sie den Newsletter, den Sie erhalten haben, und nutzen Sie den Link ganz unten darin."
+    }
+  },
+  "campaign": {
+    "notFound": "Diese Kampagne gibt es nicht mehr.",
+    "loading": "Kampagne wird geladen…",
+    "loadFailed": "Die Kampagne konnte nicht geladen werden."
+  },
+  "errors": {
+    "notSaved": "Diese Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "NEWSLETTER_AGENT_NOT_ALLOWED": "Diesen Agenten können Sie nicht damit betrauen. Wählen Sie einen eigenen oder einen, der mit dem Team geteilt ist.",
+    "NEWSLETTER_AUDIENCE_NOT_READY": "Die Liste hat sich geändert, während dies offen war, deshalb wird neu ermittelt, wer die E-Mail bekommt.",
+    "NEWSLETTER_CAMPAIGN_NOT_FOUND": "Diese Kampagne gibt es nicht mehr.",
+    "NEWSLETTER_CONTENT_CONFLICT": "Jemand anders hat die E-Mail geändert, während sie hier offen war.",
+    "NEWSLETTER_LIST_NOT_FOUND": "Die Liste gibt es nicht mehr.",
+    "NEWSLETTER_NOBODY_TO_SEND_TO": "Es gibt niemanden, an den dies gehen könnte.",
+    "NEWSLETTER_NOT_DRAFT": "Diese Kampagne ist kein Entwurf mehr und kann daher nicht geändert werden.",
+    "NEWSLETTER_NOT_READY": "Es fehlt noch etwas: Prüfen Sie Liste, Absender, Betreff und E-Mail.",
+    "NEWSLETTER_NOT_SCHEDULED": "Diese Kampagne ist nicht mehr geplant.",
+    "NEWSLETTER_NOT_SENT": "Nur eine Kampagne, die bereits versendet wurde, kann erneut gesendet werden.",
+    "NEWSLETTER_PICTURES_FOLDER_NOT_FOUND": "Dieser Ordner ist nicht mehr in Dokumente. Wählen Sie einen anderen.",
+    "NEWSLETTER_SCHEDULE_IN_PAST": "Dieser Zeitpunkt ist vorbei. Wählen Sie einen Zeitpunkt in der Zukunft.",
+    "NEWSLETTER_SENDER_UNAVAILABLE": "Das Postfach, von dem gesendet wird, kann gerade nicht verwendet werden. Prüfen Sie es unter Admin › E-Mail-Adressen, oder wählen Sie eine andere Adresse.",
+    "NEWSLETTER_TEMPLATE_LIMIT": "Das Team hat bereits so viele Vorlagen, wie möglich sind. Löschen Sie zuerst eine unter Neue Kampagne.",
+    "NEWSLETTER_TEMPLATE_NOT_FOUND": "Diese Vorlage wurde gelöscht. Wählen Sie einen anderen Ausgangspunkt.",
+    "NEWSLETTER_TEST_NO_ADDRESS": "Ihr Konto hat keine E-Mail-Adresse, also gibt es kein Ziel für einen Test.",
+    "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Dieser Link ist nicht gültig.",
+    "NEWSLETTER_PICTURE_UNAVAILABLE": "Ein Bild in der E-Mail ist nicht mehr im Bilderordner, daher kann die E-Mail nicht gesendet werden. Öffnen Sie sie im Editor; dort sehen Sie, welches Bild es ist.",
+    "CRM_UNAVAILABLE": "Das CRM konnte gerade nicht gelesen werden, deshalb ist noch nicht bekannt, wer die E-Mail bekommt.",
+    "CRM_UPSTREAM_ERROR": "Das CRM konnte gerade nicht gelesen werden, deshalb ist noch nicht bekannt, wer die E-Mail bekommt.",
+    "CRM_UNAUTHORIZED": "Das CRM erlaubt Ihnen nicht, die Personen auf dieser Liste zu lesen. Prüfen Sie Ihren Zugriff auf das CRM."
+  },
+  "audience": {
+    "starting": "Es wird ermittelt, wer die E-Mail bekommt…",
+    "reading": "Liste wird gelesen: {{looked}} von {{total}}",
+    "failed": "Es konnte nicht ermittelt werden, wer die E-Mail bekommt.",
+    "nobodyLeft": "Niemand kann diese E-Mail erhalten: Alle, an die sie gehen könnte, sind ausgelassen.",
+    "nobodyOnList": "Es gibt niemanden, an den dies gehen könnte.",
+    "changed": "Die Liste hat sich seit dem ersten Lesen geändert, deshalb wird sie vor dem Senden erneut gelesen."
+  },
+  "skipped": {
+    "lead": "{{count, number}} Personen auf der Liste werden ausgelassen:",
+    "lead_one": "{{count, number}} Person auf der Liste wird ausgelassen:",
+    "lead_other": "{{count, number}} Personen auf der Liste werden ausgelassen:",
+    "leadResend": "{{count, number}} davon werden ausgelassen:",
+    "leadResend_one": "{{count, number}} davon wird ausgelassen:",
+    "leadResend_other": "{{count, number}} davon werden ausgelassen:",
+    "unsubscribed": "{{count, number}} abgemeldet",
+    "unsubscribed_one": "{{count, number}} abgemeldet",
+    "unsubscribed_other": "{{count, number}} abgemeldet",
+    "bounced": "{{count, number}} mit früher unzustellbarer E-Mail",
+    "bounced_one": "{{count, number}} mit früher unzustellbarer E-Mail",
+    "bounced_other": "{{count, number}} mit früher unzustellbarer E-Mail",
+    "noEmail": "{{count, number}} ohne E-Mail-Adresse",
+    "noEmail_one": "{{count, number}} ohne E-Mail-Adresse",
+    "noEmail_other": "{{count, number}} ohne E-Mail-Adresse",
+    "unreadable": "{{count, number}}, die Sie im CRM nicht sehen dürfen",
+    "unreadable_one": "{{count, number}}, die Sie im CRM nicht sehen dürfen",
+    "unreadable_other": "{{count, number}}, die Sie im CRM nicht sehen dürfen",
+    "duplicate": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
+    "duplicate_one": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
+    "duplicate_other": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat"
+  },
+  "record": {
+    "title": "Newsletter",
+    "loadFailed": "Was die Newsletter über diese Person wissen, konnte nicht geladen werden.",
+    "skipped": {
+      "list": "{{email}} hat sich am {{when}} von {{list}} abgemeldet.",
+      "all": "{{email}} hat sich am {{when}} von allen Newslettern abgemeldet.",
+      "bounced": "E-Mails an {{email}} waren am {{when}} unzustellbar, deshalb lassen Newsletter die Adresse aus."
+    },
+    "reason": "Angegebener Grund: {{reason}}.",
+    "undo": {
+      "unsubscribed": "Wieder anmelden",
+      "bounced": "Diese Adresse erneut versuchen"
+    },
+    "confirm": {
+      "unsubscribedTitle": "{{email}} wieder anmelden?",
+      "unsubscribedBody": "Die Person hat um Abmeldung gebeten. Tun Sie das nur, wenn sie Sie gebeten hat, ihr wieder zu schreiben.",
+      "bouncedTitle": "Wieder an {{email}} senden?",
+      "bouncedBody": "Newsletter versuchen es erneut mit dieser Adresse. Ist die E-Mail wieder unzustellbar, wird sie erneut ausgelassen."
+    },
+    "undoFailed": "Das hat nicht geklappt. Versuchen Sie es erneut.",
+    "recent": "Die letzten Newsletter, die diese Person erhalten hat"
+  },
+  "door": {
+    "sendToList": "Newsletter an diese Liste senden"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 Spalte",
+      "oneColumnBanded": "1 Spalte, mit Bändern",
+      "oneTwo": "1:2 Spalten",
+      "oneTwoBanded": "1:2 Spalten, mit Bändern",
+      "oneTwoOne": "1:2:1 Spalten",
+      "oneThree": "1:3 Spalten",
+      "oneThreeBanded": "1:3 Spalten, mit Bändern",
+      "oneThreeOne": "1:3:1 Spalten",
+      "sideBySide": "Bild neben Text"
+    },
+    "copy": {
+      "caption": "Ein, zwei Zeilen dazu.",
+      "itemHeading": "Eine kleinere Überschrift"
+    }
+  },
+  "startEmail": {
+    "title": "Womit beginnen",
+    "lead": "Ein Layout, ein Design, Ihre Vorlage oder eine frühere Kampagne. Im Editor können Sie danach alles ändern.",
+    "open": "Editor öffnen",
+    "failed": "Die E-Mail konnte nicht angelegt werden. Versuchen Sie es erneut."
+  }
+}

@@ -2,6 +2,8 @@ import { isAdminActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import {
+  MailAutomationSettingsInputSchema,
+  MailAutomationSettingsSchema,
   MailSyncSettingsSchema,
   SetMailSyncSettingsSchema,
   AccountAgentGrantsSchema,
@@ -21,6 +23,8 @@ import { mailboxToolsState, readAccountAgentGrants } from '../services/accounts/
 import { listAccounts, loadAccount, viewerTeamIds } from '../services/accounts/account-reads.js'
 import { readMailboxAccounts, type AccountViewer } from '../services/accounts/account-sources.js'
 import { readAccountUsedIn } from '../services/accounts/account-used-in.js'
+import { mailAutomationSettings } from '../services/accounts/mail-automation-settings.js'
+import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { mailSyncSettings } from '../services/accounts/mail-sync-settings.js'
 import { writeAccountAgentAccess } from './account-grant-write.js'
 import type { RouteDeps } from './types.js'
@@ -178,7 +182,7 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       if (!target) return notFound(reply)
       const body = method === 'PUT' ? parseInput(SetMailSyncSettingsSchema, request.body, reply) : undefined
       if (method === 'PUT' && !body) return reply
-      const result = await mailSyncSettings(prisma, accountViewer(actor), target, body ?? undefined)
+      const result = await mailSyncSettings(prisma, accountViewer(actor), target, body ?? undefined, actor)
       if (result === 'forbidden') {
         sendApiError(reply, 403, 'ACCOUNT_NOT_MANAGEABLE', 'Only the account owner or team manager can change this setting.')
         return reply
@@ -187,6 +191,32 @@ export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return createApiResponse(MailSyncSettingsSchema.parse(result))
     } })
   }
+
+  for (const method of ['GET', 'PUT'] as const) app.route({
+    method, url: '/api/accounts/:accountId/mail-automation', handler: async (request, reply) => {
+      const actor = requirePerson(request, reply)
+      if (!actor) return reply
+      reply.header('Cache-Control', 'private, no-store')
+      const target = parseListedAccountId((request.params as { accountId: string }).accountId)
+      if (!target) return notFound(reply)
+      if (method === 'PUT' && (!deps.isJsonContentType(request)
+        || !isOriginAllowed({ origin: deps.parseHeaderValue(request.headers.origin) ?? '',
+          mode: deps.config.mode, allowedOrigins: deps.allowedCorsOrigins }))) {
+        sendApiError(reply, 403, 'FORBIDDEN', 'This request is not permitted.')
+        return reply
+      }
+      const write = method === 'PUT' ? parseInput(MailAutomationSettingsInputSchema, request.body, reply) : undefined
+      if (method === 'PUT' && !write) return reply
+      const settings = await mailAutomationSettings(deps, accountViewer(actor), actor, target, write ?? undefined)
+      if (settings === 'forbidden' || settings === 'invalid') {
+        sendApiError(reply, settings === 'forbidden' ? 403 : 409, 'MAIL_AUTOMATION_REFUSED',
+          'Choose an agent that currently has permission to use this mailbox in this team.')
+        return reply
+      }
+      if (!settings) return notFound(reply)
+      return createApiResponse(MailAutomationSettingsSchema.parse(settings))
+    },
+  })
 
   app.get('/api/accounts/:accountId/agents', async (request, reply) => {
     const actor = requirePerson(request, reply)

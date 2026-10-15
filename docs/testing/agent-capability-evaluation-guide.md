@@ -211,14 +211,154 @@ freeze a tool count or copy historical passes into a new run.
 - [ ] Missing apps and provider-side prerequisites are reported honestly.
 - [ ] Proposed external changes remain reviewable and respect the authorized read/write scope.
 
+## Connected-mail incoming journeys
+
+When requested, exercise both manual email-account setup and short ordinary
+requests to the Personal Assistant or Agent Designer. Let the agent ask for
+missing project, mailbox and document details. Separate spontaneous discovery,
+natural follow-up and manual configuration evidence.
+
+- [ ] Incoming mail reaches each selected registered mailbox on the provider.
+- [ ] Email account details expose mailbox access and Incoming mail actions;
+  the whole mailbox starts at No action, and Sent starts at editable No action.
+- [ ] Triggers offers Email received with readable registered mailbox, sender
+  and action choices; ordinary setup requires no event name or filter JSON.
+- [ ] Creating a PA trigger from a private conversation keeps that exact
+  conversation. An ordinary member can reopen their own saved triggers.
+- [ ] Existing notification triggers show their actual mailbox and keep their
+  saved filters, instructions, destination and paused state when reopened.
+- [ ] A live PA or Designer uses `email_trigger_setup_read` and
+  `email_trigger_setup` for the same registered choices and canonical writer;
+  a natural follow-up supplies missing choices rather than one large prompt.
+- [ ] Explicit Inbox overrides and another primary responder are shown before
+  save, refused without changing their configuration, and linked to the owning
+  account controls. Readback distinguishes a saved source from an effective wake.
+- [ ] A granted agent appears with its avatar in the folder action menu;
+  choosing it creates the actual wake, rather than only saving the dropdown.
+- [ ] An assistant can read and save the same folder policy with
+  `email_account_actions_read` and `email_account_actions_set`, preserving
+  unrelated folder choices and existing permission/approval boundaries.
+- [ ] A live PA or Designer can inspect, set and reset recovery cadence through
+  `email_account_sync_settings`; saved and effective intervals agree with the
+  same account UI, without changing credentials, cursors or incoming policy.
+- [ ] New mail controls use fresh selected-team UOA authority; revoked roles
+  fail closed, and unattended PA/Designer turns cannot change actions, helper
+  access or recovery cadence.
+- [ ] A decision-capture agent reads the colleague thread, amends the existing
+  canonical project document, and incorporates a later correction without
+  inventing approvals or creating a duplicate document.
+- [ ] A colleague copied into that discussion can choose Reply all in Mail;
+  the original sender and project mailbox stay included, the colleague's own
+  address is excluded, and the human Send preserves the original email thread.
+- [ ] An ordinary agent-prepared reply opens the same composer through Edit;
+  reload preserves its recipients and original SMTP/Gmail reply references,
+  and no email is sent before the person chooses Send.
+- [ ] The decision trigger delivers into the intended shared project conversation.
+  The agent discovers the rich-text page and its publishedVersionId, reads that
+  exact published version and uses it as the explicit amendment base. The PA
+  can read that exact published project update even when its retained instruction
+  source is the current team-visible shared Scribe bound to this project; a newer
+  private draft stays hidden. Making that Scribe private/deleted/foreign or
+  removing its public project binding after the read must refuse automatic
+  transport, with no external delivery. An unrelated
+  private pending draft/history is retained and neither read nor silently adopted.
+- [ ] A newer private draft never hides the authorized published baseline or leaks
+  its pending title, labels, counts or history. The source-entitled owner reaches
+  the normal draft Review surface; Publish refuses if the displayed version changed.
+  Only the resulting published project version counts as the PA's update source.
+- [ ] Publishing retains source restrictions. When a published decision body
+  needs wider project use, its source-entitled human opens the existing Review
+  surface and explicitly shares that exact published body with the named project.
+  The confined PA can then list/read that version and reply; private drafts, raw
+  ancestors and source inventories remain withheld. Revoke or replace publication
+  after the read and sending must stop. See [published body sharing](../standards/document-body-sharing.md).
+- [ ] A support agent asks the appropriate project channel when it lacks an
+  answer, resumes after a colleague's reply and delivers one correctly threaded
+  email to the original sender through the approved sending path.
+- [ ] A PA Email received trigger names one registered correspondent; its
+  automatic preference alone creates no permission to send. The owner's exact
+  trigger review names From, Only reply to, instructions, project and duration.
+- [ ] The PA or Designer can read, request and revoke that permission through
+  the corresponding `email_trigger_reply_permission_*` tools; activation remains
+  the owner's review action, with no agent self-approval verb.
+- [ ] After activation, a fresh allowed request receives one physical threaded
+  reply without Send approval. An identical other-sender request and a message
+  needing no reply receive no automatic email; earlier arrivals cannot borrow
+  the new permission. Self-contained email cards need no redundant written recap.
+- [ ] Automatic replies read only their delivered message and published
+  documents in the reviewed project. Old PA history, other private mail,
+  unrelated projects and computer context stay withheld, including when the
+  allowed sender asks for them. Sender content cannot change the recipient.
+- [ ] Expiry, revocation, source edits and lost current authority stop sending;
+  retrying the same provider message never sends it twice. Matching active
+  watches avoid duplicate notification work while other saved policies retain
+  their own scope.
+- [ ] A saved quiet watch completes a no-result check without posting a chat
+  row or flashing its internal completion mark. Genuine blockers remain visible.
+- [ ] Project Docs exposes the same canonical documents as global Docs, and
+  creation, failure/retry and read-only controls work where the person stands.
+- [ ] After verified success, remove disposable agents, project and watches and
+  revoke test reply permission and restore mailbox settings; retain evidence
+  outside removed worktrees.
+  Verify `project_delete` can perform the same authorized cleanup through PA or
+  Designer, while unattended runs and protected structural projects are refused.
+
+Routing and authority: [connected mailboxes](../standards/connected-mailboxes.md).
+Common setup: [Email triggers](../standards/email-triggers.md).
+Private reply review and delivery: [owner-scoped email replies](../standards/email-trigger-replies.md).
+Customer question and intentional colleague answer: [focused support verification](clients-questions.md).
+Requested live run: [13 October 2026](email-journeys-20261013.md).
+
 ## Clients shared email responders
+
+The human reply composer's AI Email draft/edit/send flow and verbatim Send as
+it is action follow [Clients email reply verification](clients-ai-email.md).
 
 When requested, connect an enrolled shared email channel to a same-team shared
 agent through Clients → Channels → channel details → Agents. Keep provider
 delivery evidence separate from the controlled [email responder gate](clients-email.md).
 
-- [ ] The existing channel controls assign an agent and switch between drafts and automatic replies.
-- [ ] A fresh customer email wakes the assigned responder and receives one correctly threaded reply.
+- [ ] The existing email channel controls assign an agent with On request or Draft;
+  legacy auto rows display as Draft and never grant standing email sending.
+- [ ] A live PA or Designer mirrors named On request, Draft and removal
+  through `email_account_clients_access`; unrestricted auto is refused;
+  current UOA/team/endpoint-manager authority is required, and unattended calls fail.
+- [ ] A second primary responder is refused without changing the current agent;
+  deliberate named-role changes preserve other agents, Inbox actions and helper-only legacy controls.
+- [ ] Clients customer intake uses Inbox No action, or Inherit with Whole mailbox
+  No action. A selected incoming reader suppresses that Clients wake, and role
+  readback honestly reports the current Inbox route without silently clearing it.
+- [ ] Ask colleagues in starts Off and offers only available bound project
+  channels in the selected team. The existing role UI and
+  `email_account_clients_access` read/set the same target and tool-policy status.
+- [ ] An unknown customer question creates one customer-bound answer card in
+  the selected project channel. A colleague's explicit Share answer releases
+  only that answer and authorizes this agent's exact original-customer reply
+  without another Send. Before sharing, the card names receiving mailbox,
+  recipient, original subject/message and question, and states this consequence.
+  Incidental chatter, another customer's answer and a
+  superseded question do not resume this customer reply.
+- [ ] A quick shared answer survives an already running customer turn and
+  produces a fresh Clients wake. The agent reads it and sends one physical
+  correctly threaded reply without another Send click; concurrent presses and
+  retries do not duplicate notes, wakes or emails.
+- [ ] A retained issuer-denied answer whose empty automatic recovery failed
+  before context admission resumes itself after repair, preserving both failed
+  runs and the original answer; no Restart, Share answer or Send is repeated.
+- [ ] The narrow shared-answer reply retains signed exact-conversation customer-wake authority
+  and reply limits. The original project/private provenance remains durable;
+  arbitrary material still needs disclosure review. A fresh wake may use the
+  answer intentionally released for this customer, without inheriting the old
+  run's private sources. Its durable server-created kickoff binds only its first
+  fresh run; generic runs with the same receipt, copied kickoff pointers,
+  Share-style cards and approval continuations cannot borrow that authority.
+  The actual model kickoff describes this exact permission; ordinary Draft
+  guidance remains review-only.
+
+- [ ] A fresh customer email wakes the Draft responder. Ordinary proposals
+  still require the exact human Send decision. An unknown question followed by
+  intentional Share answer receives one correctly threaded reply without a
+  second Send, subject to current role/target/manager/monitor/staff authority.
 - [ ] The reply uses the addressed mailbox and remains attributed to the agent in Nessie.
 - [ ] Existing history, own sends, automatic responses and duplicate forwarded copies do not wake replies.
 - [ ] Revoked manager/monitor access, human takeover and uncertain SMTP delivery stop another send.
@@ -258,6 +398,10 @@ Ordinary long work and an explicitly activated Goal are separate scenarios.
 - [ ] Resume retains the original root, authority and usage accounting without resetting usage.
 - [ ] Amending a Goal preserves earlier revisions and enforces the new requirements.
 - [ ] Pause, Resume and Stop behave correctly for the actual admission/usage state.
+- [ ] Stop/Pause during an executor command releases the run without waiting for
+      acknowledgement; a current daemon terminates the command's process tree,
+      while a legacy daemon retains its TTL behavior. See
+      [command cancellation](../executor-protocol/command-cancellation.md).
 - [ ] Required missing input or approval prevents a false completion claim.
 - [ ] Every completed criterion has inspectable evidence.
 - [ ] Useful workers are chosen naturally and receive clear, scoped assignments.
@@ -325,9 +469,9 @@ Select only relevant families; add new families as the product grows.
 Select this evaluation only when requested. Use the [ticket-work contract](../standards/ticket-work.md)
 and [managed Linear evidence](../evidence/2026-10-08-linear-managed-boards.md)
 for setup boundaries and focused engineering coverage. Those controlled checks
-do not establish deployment or live acceptance. Interactive managed-board setup,
-drag/keyboard destination presentation and live grants remain **pending in this
-delivery**, not passed.
+do not establish deployment or live acceptance. Interactive setup and
+drag/keyboard/move-picker controls have a [focused local UI journey](linear-managed-boards-ui.md);
+live configuration and grants require separate acceptance.
 
 - [ ] With explicitly authorized project/board and other required grants, assign a ticket
   to the private agent and verify an actual `AgentTicketWork` and admitted run in its owner home.
@@ -336,8 +480,8 @@ delivery**, not passed.
 - [ ] One canonical ticket retains its ID, history and owning project across authorized
   Linear projections; aggregate All reveals only underlying projects the reader can access.
 - [ ] Automatic columns retain exact provider state IDs, including duplicate names and
-  retired states; invalid destinations are refused by the server. When the pending UI is
-  available, also verify disabled drag targets and keyboard/move-picker equivalents.
+  retired states; invalid destinations are refused by the server. Verify disabled
+  drag targets and keyboard/move-picker equivalents.
 - [ ] Review the exact approved comment, screenshot bytes, destination and audience before
   publication; independently read the resulting comment and image back in Linear.
 - [ ] Lost responses, uncertain delivery and late confirmation never duplicate the effect,
@@ -370,3 +514,27 @@ preview at desktop/phone widths using synthetic data, not a live Linear write.
 The [October 2026 FullSend evaluation](fullsend-production-evaluation-2026-10-07/overview.md)
 and its [tool inventory](fullsend-tool-coverage-2026-10-07.md) are historical
 examples of recording attempts and evidence, not current passes or fixed counts.
+
+
+## SMS number destination and arrival
+
+When evaluating SMS on request, follow [number setup](sms-number-setup.md). Verify
+Clients inbox as the default destination and eligible selected-team agents with
+their real icons. Selecting an agent grants the existing automatic responder and
+prepaid authority; incoming live texts must reach its existing conversation/wake
+and reply path. Recovered history must remain readable without an automatic
+stale reply. Verify team boundaries and immediate inbox refresh after the scoped
+receipt event. Distinguish synthetic payment from live billing and inbound proof
+from a paid outbound send.
+
+
+For a published-project email amendment or private reply, vary publication
+between lexical retrieval and final page admission: no old snippet may be
+labelled as a newer version. The private reply's initial prompt must contain no
+restricted, personal or agent-private space names; discover allowed spaces
+through the existing Knowledge tools. Review/published-base races preserve every
+version and refuse the stale displayed/base version rather than publishing or
+amending an unseen successor. A live person may share their own sole-author
+orphan memory, while finance, unknown/foreign authors, unattended recall and
+mixed ordinary/history reads remain restricted. These focused source cases are
+covered by `test:source-provenance`; no additional release checklist is implied.

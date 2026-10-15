@@ -167,6 +167,7 @@ export const resolveInternalEventTrigger = async (
         author: input.author ? { userId: input.author.userId } : null,
         scopeRef: scope.ref,
         agent: { id: input.agent.id, name: input.agent.name },
+        triggerId: input.excludeTriggerId ?? null,
       })
     : null
   if (denied) refuse([denied])

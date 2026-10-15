@@ -12,10 +12,15 @@ const browser = await launchBrowser()
 
 try {
   await mkdir(screenshots, { recursive: true })
-  const context = await browser.newContext({ viewport: { height: 1000, width: 1024 } })
+  const context = await browser.newContext({ viewport: { height: 1000, width: 1280 } })
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('requestfailed', (request) => errors.push(`${request.url()}: ${request.failure()?.errorText}`))
+  const health = await fetch(ADMIN_URL)
+  assert.equal(health.status, 200)
+  assert.ok((await health.text()).includes('@vite/client'), 'This fixture must use its source checkout’s HMR server')
   await page.goto(`${ADMIN_URL}/e2e/local-ollama-agents/index.html`)
   try {
     await page.getByRole('heading', { name: 'Local Ollama agents' }).waitFor()
@@ -37,6 +42,7 @@ try {
   ]) await connections.getByText(expected, { exact: false }).waitFor()
   assert.equal(await connections.getByRole('button', { name: /Find Ollama|Prepare this computer/i }).count(), 0)
   assert.equal(await connections.getByText(/GPU|token|context size/i).count(), 0)
+  assert.equal(await connections.getByText('Study computer', { exact: true }).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'connections-friendly-states.png') })
 
   // Executor detail reuses the same host controls, scoped to its one executor.
@@ -79,10 +85,55 @@ try {
   })
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-direct.png') })
 
+  // A ChatGPT selection stays in Your AI plans, names OpenAI cloud processing,
+  // and saves only its exact computer binding. No opaque profile appears in UI.
+  await designer.getByRole('combobox').fill('GPT-6.1')
+  await page.getByText('Your AI plans', { exact: true }).waitFor()
+  await page.getByRole('option', { name: /GPT-6.1 Sol/ }).click()
+  await designer.getByText('OpenAI processes these requests using your ChatGPT plan.', { exact: false }).waitFor()
+  await designer.getByText('Using ChatGPT plan', { exact: true }).waitFor()
+  assert.equal(await designer.getByRole('link', { name: 'Manage usage', exact: true }).getAttribute('href'),
+    'https://chatgpt.com/settings/usage')
+  assert.equal(await designer.getByText(/opaque-profile|Ollama|local models never/i).count(), 0)
+  assert.equal(await designer.getByRole('combobox').inputValue(), 'GPT-6.1 Sol')
+  assert.equal(await designer.getByRole('link', { name: 'Study computer', exact: true }).getAttribute('href'),
+    '/admin/computers/executor-chatgpt')
+  await save.click()
+  await designer.getByText('Saved on binding-chatgpt', { exact: true }).waitFor()
+  const personalCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  assert.deepEqual(personalCalls.filter((call) => call.path.endsWith('/local-inference/prepare')).at(-1)?.body, {
+    hostId: '00000000-0000-4000-8000-0000000000f2', manifestDigest: 'd'.repeat(64),
+    modelName: 'chatgpt:opaque-profile:gpt-6.1-sol',
+  })
+  assert.deepEqual(personalCalls.filter((call) => call.method === 'PATCH').at(-1)?.body,
+    { localInferenceBindingId: 'binding-chatgpt' })
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-binding-desktop.png') })
+
+  const personalComputer = page.getByTestId('personal-computer')
+  await personalComputer.getByText('Study computer · Online', { exact: true }).waitFor()
+  assert.equal(await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).count(), 1)
+  await personalComputer.getByText('ChatGPT ready', { exact: true }).waitFor()
+  await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).click()
+  await personalComputer.getByRole('button', { name: 'Resume ChatGPT', exact: true }).waitFor()
+  await personalComputer.getByRole('button', { name: 'Resume ChatGPT', exact: true }).click()
+  await personalComputer.getByRole('button', { name: 'Pause ChatGPT', exact: true }).waitFor()
+  const cloudActions = await page.evaluate(() => window.localOllamaFixtureCalls.filter(call =>
+    /hosts\/00000000-0000-4000-8000-0000000000f2\/(pause|resume)$/.test(call.path)))
+  assert.deepEqual(cloudActions.map(call => call.path.split('/').at(-1)), ['pause', 'resume'])
+  assert.equal(await personalComputer.getByText(/Ollama|local model/i).count(), 0)
+  const conversationSource = page.getByTestId('private-conversation-source')
+  await conversationSource.getByText('Using ChatGPT plan', { exact: true }).first().waitFor()
+  assert.equal(await conversationSource.getByText('Using ChatGPT plan', { exact: true }).count(), 2)
+  assert.equal(await conversationSource.getByText(/shared-paid-model|openrouter|opaque-profile/).count(), 0)
+  assert.equal(await conversationSource.getByRole('link', { name: 'Study computer', exact: true }).count(), 2)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-source-controls-desktop.png') })
+
   // Availability is server-derived, distinct from human presence, and uses
   // the same component in the list and the agent detail.
   await page.getByTestId('agent-list').getByText('Local model online').waitFor()
   await page.getByTestId('agent-list').getByText('Local model offline').waitFor()
+  await page.getByTestId('agent-list').getByText('ChatGPT ready').first().waitFor()
+  assert.equal(await page.getByTestId('agent-list').getByText('ChatGPT ready').count(), 2)
   await page.getByTestId('agent-detail').getByText('Local model availability unknown').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'agent-presence-states.png') })
 
@@ -136,6 +187,18 @@ try {
   await assertMarkers('online')
   await page.getByRole('link', { name: 'Open paired executors', exact: true }).focus()
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open paired executors')
+  await designer.getByRole('combobox').focus()
+  await designer.getByRole('combobox').press('ArrowDown')
+  await page.getByRole('option', { name: /GPT-6.1 Sol/ }).waitFor()
+  await page.getByRole('listbox').evaluate(async (panel) => {
+    await Promise.all(panel.getAnimations().map((animation) => animation.finished))
+  })
+  assert.equal(await page.getByRole('listbox').evaluate((panel) => getComputedStyle(panel).opacity), '1')
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'chatgpt-computer-picker-phone.png') })
+  await designer.getByRole('combobox').press('Escape')
+  await designer.getByRole('link', { name: 'Manage usage', exact: true }).focus()
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Manage usage')
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-doorways-and-policy.png') })
   assert.deepEqual(errors, [], errors.join(' | '))
   await context.close()

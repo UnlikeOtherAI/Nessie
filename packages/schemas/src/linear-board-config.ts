@@ -60,6 +60,7 @@ export type PutLinearBoardConfigBody = z.infer<typeof PutLinearBoardConfigBodySc
 export const LinearBoardSetupRecordSchema = z.object({
   sourceId: z.string().uuid(),
   configuration: LinearBoardConfigSchema.nullable(),
+  boards: z.object({ id: z.string().uuid(), projectId: z.string().uuid(), name: z.string() }).array(),
   projects: z.object({ id: NonEmptyStringSchema, name: z.string(), archived: z.boolean(),
     state: z.string().optional() }).array(),
   states: z.object({ id: NonEmptyStringSchema, name: z.string() }).array(),

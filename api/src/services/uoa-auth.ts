@@ -78,14 +78,14 @@ export const UOA_SIGN_IN_THEMES = {
   nebula: {
     colors: {
       primary: '#7c3aed',
-      bg: '#1a1d21',
-      surface: '#222629',
-      text: '#d1d2d3',
+      bg: '#ffffff',
+      surface: '#ffffff',
+      text: '#0b172a',
       primary_text: '#ffffff',
-      muted: '#949597',
-      border: '#2d2a35',
-      danger: '#ef4444',
-      danger_text: '#fca5a5',
+      muted: '#5b6b82',
+      border: '#dde3ec',
+      danger: '#dc2626',
+      danger_text: '#b91c1c',
     },
   },
   midnight: {

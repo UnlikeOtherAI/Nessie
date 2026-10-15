@@ -13,7 +13,7 @@ import { createOnboardingFixtures } from '../mailbox-onboarding/fixtures.mjs'
 const envelope = (data) => ({ data })
 const now = '2026-10-11T09:00:00.000Z'
 
-export const createEmailAddressFixtures = ({ admin = true } = {}) => {
+export const createEmailAddressFixtures = ({ admin = true, native = false } = {}) => {
   const base = createOnboardingFixtures()
   const ids = {
     ...base.ids,
@@ -46,6 +46,14 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
     serviceName: 'Other email provider',
     status: { remedy: 'none', sentence: 'Connected and working.', word: 'connected' },
   })
+
+  const nativeAccounts = () => ['google', 'microsoft'].map((service, index) => ({
+    ...mailboxAccount(), kind: 'comms', service, serviceName: service === 'google' ? 'Gmail' : 'Outlook',
+    id: `comms:77777777-7777-4777-8777-77777777777${index}`, scope: 'person',
+    detail: index === 0 ? 'personal@gmail.example' : 'work@outlook.example',
+    label: index === 0 ? 'My Gmail' : 'My Outlook',
+    owner: { kind: 'person', userId: ids.user, displayName: 'Alex Example', isViewer: true },
+  }))
 
   const connection = () => ({
     address: 'support@example.com',
@@ -129,7 +137,20 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
     if (pathname === '/api/accounts' && method === 'GET') {
       const scope = url.searchParams.get('scope')
       const connected = base.connectAttempts.length > 0
+      if (scope === 'me' && native) return json({ accounts: nativeAccounts() })
       return json({ accounts: scope === `team:${ids.team}` && connected ? [mailboxAccount()] : [] })
+    }
+    const nativeAccount = native ? nativeAccounts().find((account) => pathname.startsWith(`/api/accounts/${account.id}`)) : null
+    if (nativeAccount) {
+      if (pathname.endsWith('/mail-automation')) return json({ canManage: true,
+        defaultAction: 'none', folderActions: {}, agents: [],
+        folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
+      })
+      if (pathname.endsWith('/mail-sync')) return json({ canManage: false,
+        defaultPollIntervalMinutes: 10, pollIntervalMinutes: null })
+      if (pathname.endsWith('/agents')) return json({ ...grants(), subjectId: nativeAccount.id })
+      return json({ account: nativeAccount,
+        usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] } })
     }
     if (pathname === `/api/accounts/${accountId}` && method === 'GET') {
       return json({
@@ -137,6 +158,13 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
         usedIn: { agents: [], automations: [], browsers: [], hiddenCount: 0, projects: [] },
       })
     }
+    if (pathname === `/api/accounts/${accountId}/mail-automation`) return json({
+      canManage: admin, defaultAction: 'none', folderActions: {},
+      folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
+      agents: [{ id: ids.agentA, name: 'Support Bot' }],
+    })
+    if (pathname === `/api/accounts/${accountId}/mail-sync`) return json({ canManage: admin,
+      defaultPollIntervalMinutes: 10, pollIntervalMinutes: null })
     if (pathname === `/api/accounts/${accountId}/agents` && method === 'GET') return json(grants())
     const grantPath = pathname.match(/^\/api\/accounts\/([^/]+)\/agents\/([^/]+)$/)
     if (grantPath && method === 'PUT') {

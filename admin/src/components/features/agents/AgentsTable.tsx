@@ -51,6 +51,7 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onMessa
           <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
         </div>
         <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
+          systemManaged={agent.systemManaged}
           provider={agent.provider} canRepair={Boolean(!agent.systemManaged && agent.ownerUserId === me?.user.id)} />
         {/* The owner has its own column from `md` up; below it folds in here. */}
         <div className="mt-1 md:hidden">{owner(agent)}</div>

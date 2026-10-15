@@ -704,18 +704,26 @@ Facts not restated there:
   surface, historical version, recent-page row, summary, or live document
   output can be returned. A version created from a run stamps the consumed
   basis and private source rows; a successor unions rather than discards its
-  predecessor's rows. Until comments, labels and page cards are individually
-  version-bound, list/search/recent queries conservatively require every
-  retained version to be readable before returning the page; a later exact
-  version selector may narrow that rule without exposing pending-draft
-  metadata. An explicit unknown private author fails closed for that
-  version, while ordinary legacy versions with no private-derived marker remain
+  predecessor's rows. An explicit body-only amendment may instead select the
+  still-current published version as its base under the page lock; its lineage
+  and current consumed sources are retained, and other pending versions survive.
+  Until comments, labels and page cards are individually version-bound, full
+  metadata, history, export and mutations require every retained version to be
+  readable. List/search and detail may expose an authorized published rich-text
+  body with a caption derived from its own text, without newer metadata, labels,
+  counts, annotations or write controls. Search selects that authorized version
+  before matching or ranking, never hidden-draft text or labels. Recent remains
+  strict. Reading requires every retained basis and explicitly referenced current
+  source room, even for an unknown original author. That unknown author still
+  fails closed for release, while versions with no private-derived marker remain
   unrestricted. The database unique index treats a null author as equal so an
   unknown marker cannot multiply into ambiguous lineage. A source channel must
   be present in the retained basis and both channel and known author must belong
   to the document organisation before persistence. Existing message grants do
-  not widen document versions; wider publishing/export awaits an exact-content
-  authorization route. A run reading a version records its persisted
+  not widen document versions; publication retains source restrictions and wider
+  disclosure/export awaits exact-content authorization. Private draft review uses
+  the existing source-entitled document Review surface, without copying private
+  metadata into broader approval records. A run reading a version records its persisted
   `sourceContentHash` when present. For Markdown files that hash names the
   attachment's original bytes; the stored HTML body is only a derived view.
   Provider-boundary revalidation compares the receipt with that same persisted
@@ -971,3 +979,11 @@ predicate as ticket access (`@nessie/db.agentBoundProjectWhere`). A configured
 agent project is not a project-read grant. Only a binding to a current channel
 in the selected team's undeleted project admits that project's context;
 removing, archiving or deleting the binding channel revokes it on the next read.
+
+Private source-room scopes require current membership or agent binding in a nondeleted room.
+Retained membership/binding rows after soft deletion never admit historical document bytes.
+
+### Exact search and owner-memory source proofs
+
+See [exact source-version and owner-memory proofs](source-provenance.md) for
+retrieval, native page locking and the focused source-provenance gate.

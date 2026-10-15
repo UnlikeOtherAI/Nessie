@@ -97,6 +97,9 @@ seven languages. Prefer short semantic keys, for example:
 ```
 
 Use `useTranslation('<namespace>')` in React components. Non-component code
+building header actions receives the owning component's bound translator, so
+its labels, tooltips and accessible names follow the viewer's language.
+Other non-component code
 imports the shared `i18n` singleton and calls
 `i18n.t('key', { ns: '<namespace>', name })`. Interpolation uses i18next's
 `{{name}}` form; plurals use i18next's locale-aware suffixes such as `_one`,

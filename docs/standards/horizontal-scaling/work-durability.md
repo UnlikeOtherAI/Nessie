@@ -81,6 +81,16 @@ leaves it idle. The one-second empty-claim sleep this replaced was the floor
 under every message's latency, twice (`orchestrate.decide`, then
 `run.execute`).
 
+The real PostgreSQL notification regression waits for both a live LISTEN and
+an observed empty startup claim before inserting an unannounced row. LISTEN
+readiness alone cannot establish an idle consumer: startup and reconnect drains
+are asynchronous and may legitimately claim work inserted while they run. The
+observation wraps the real pool query, retaining actual SQL and notifications,
+without a readiness-only production API or a timing sleep. Its no-early-claim,
+notification latency and explicit reconciliation bounds remain strict. Run the
+focused notification, wake, concurrent claim, drain and settle checks through
+`DATABASE_URL=… pnpm exec turbo run test:queue-notify --filter=@nessie/runtime --concurrency=1`.
+
 **What a lost announcement leaves behind is found by a sweep, not by the
 pace.** Announcements are lost only while the `LISTEN` connection is down, and
 its reconnect already claims; the connection probes itself every 30 s so a

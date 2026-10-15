@@ -1,32 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { AgentDesignerActions, AgentFormState } from './types'
-import { getBaseUrl, type AgentModelOption } from '../../lib/api-client'
-import { readSseStream } from '../../lib/sse'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
+import type { AgentModelOption } from '../../lib/api-client'
 import type { DesignerPageContext } from './types'
-import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { useChatStream, type ChatMessage, type SetDesignerChatState } from './chat-stream'
 
-export type ChatMessage = {
-  content: string
-  role: 'assistant' | 'user'
-}
-
-export type DesignerChatErrorCode = 'BUDGET_EXCEEDED' | 'CREDITS_EXHAUSTED' | 'UNAVAILABLE'
-
-export type DesignerChatError = { code: DesignerChatErrorCode }
+export type { ChatMessage, DesignerChatError, DesignerChatErrorCode } from './chat-stream'
 
 export type DesignerChatDraft = {
   input: string
   messages: ChatMessage[]
-}
-
-type DesignerChatState = {
-  error: DesignerChatError | null
-  input: string
-  messages: ChatMessage[]
-  status: string | null
-  streaming: boolean
-  thinking: boolean
 }
 
 /**
@@ -124,22 +106,41 @@ export const useDesignerChat = (
   availableModels: AgentModelOption[],
   options: DesignerChatOptions,
 ) => {
-  const { token } = useAuthSession()
-  const context = useRef(readTeamContentContext()).current
   const { draft: storedChat, revision: draftRevision, setDraft: setChatDraft } = options.draft
-  useEffect(() => () => abortRef.current?.abort(), [])
-  const [state, setState] = useState<DesignerChatState>({
-    error: null,
-    input: storedChat.input,
-    messages: storedChat.messages,
-    status: null,
-    streaming: false,
-    thinking: false,
-  })
-  const abortRef = useRef<AbortController | null>(null)
   const activeToolCallsRef = useRef(
     new Map<string, ActiveToolCall>(),
   )
+  const settle = useCallback(() => {
+    actions.dispatch({ type: 'clear_streaming', field: '' })
+    activeToolCallsRef.current.clear()
+  }, [actions])
+  const chat = useChatStream<DesignerSendOptions>({
+    initial: storedChat,
+    request: (messages, sendOptions) => ({
+      path: '/api/designer/chat',
+      body: {
+        messages,
+        formState: {
+          name: formState.name,
+          role: formState.role,
+          systemPrompt: formState.systemPrompt,
+          provider: formState.provider,
+          model: formState.model,
+          tools: formState.tools,
+        },
+        // Sent in picker order, so the prompt's "leading model" and the
+        // form's preselection are the same entry.
+        availableModels: sendOptions.availableModels ?? availableModels,
+        pageContext: options.pageContext,
+        ...(sendOptions.quickSetup ? { quickSetup: true } : {}),
+      },
+    }),
+    onToolEvent: (event, data, setChatState) =>
+      processToolEvent(event, data, setChatState, actions, activeToolCallsRef.current, options),
+    onStart: () => activeToolCallsRef.current.clear(),
+    onSettled: settle,
+  })
+  const { setState, state } = chat
 
   const restoredRevisionRef = useRef<number | null>(null)
   const pendingRestoreRef = useRef<DesignerChatDraft | null>(null)
@@ -153,7 +154,7 @@ export const useDesignerChat = (
       input: storedChat.input,
       messages: storedChat.messages,
     }))
-  }, [draftRevision, storedChat])
+  }, [draftRevision, setState, storedChat])
 
   const mirrorDirtyRef = useRef(false)
   useEffect(() => {
@@ -171,189 +172,25 @@ export const useDesignerChat = (
     setChatDraft({ input: state.input, messages })
   }, [draftRevision, setChatDraft, state.input, state.messages])
 
+  const { send: sendChat, setInput, stop } = chat
   const send = useCallback(
-    async (userMessage: string, sendOptions: DesignerSendOptions = {}) => {
-      if (!isCurrentTeamContent(context) || !userMessage.trim() || state.streaming) return
-
-      const userMsg: ChatMessage = { role: 'user', content: userMessage.trim() }
-      const allMessages = [...state.messages, userMsg]
-
-      setState((prev) => ({
-        ...prev,
-        error: null,
-        input: '',
-        messages: [
-          ...prev.messages,
-          userMsg,
-          { role: 'assistant', content: '' },
-        ],
-        status: null,
-        streaming: true,
-        thinking: true,
-      }))
-
-      activeToolCallsRef.current.clear()
-      const controller = new AbortController()
-      abortRef.current = controller
-      const abort = () => controller.abort()
-      context.signal.addEventListener('abort', abort, { once: true })
-
-      try {
-        const baseUrl = getBaseUrl()
-        const response = await fetch(`${baseUrl}/api/designer/chat`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            messages: allMessages.filter((m) => m.content.trim() !== ''),
-            formState: {
-              name: formState.name,
-              role: formState.role,
-              systemPrompt: formState.systemPrompt,
-              provider: formState.provider,
-              model: formState.model,
-              tools: formState.tools,
-            },
-            // Sent in picker order, so the prompt's "leading model" and the
-            // form's preselection are the same entry.
-            availableModels: sendOptions.availableModels ?? availableModels,
-            pageContext: options.pageContext,
-            ...(sendOptions.quickSetup ? { quickSetup: true } : {}),
-          }),
-          signal: controller.signal,
-        })
-
-        if (!response.ok) {
-          let code: DesignerChatErrorCode = 'UNAVAILABLE'
-          try {
-            const payload = await response.json() as { error?: { code?: unknown } }
-            if (payload.error?.code === 'BUDGET_EXCEEDED') code = 'BUDGET_EXCEEDED'
-            if (payload.error?.code === 'CREDITS_EXHAUSTED') code = 'CREDITS_EXHAUSTED'
-          } catch { /* An unreadable error response is an unavailable Designer. */ }
-          setState((prev) => ({ ...prev, error: { code }, status: null, thinking: false }))
-          return
-        }
-
-        if (!response.body) {
-          throw new Error('No response body')
-        }
-
-        await readSseStream(response.body, (frame) => {
-          if (!isCurrentTeamContent(context) || !frame.data) return
-          try {
-            processEvent(
-              frame.event ?? '',
-              JSON.parse(frame.data) as Record<string, unknown>,
-              setState,
-              actions,
-              activeToolCallsRef.current,
-              options,
-            )
-          } catch {
-            // A malformed frame must not break the stream: the assistant
-            // bubble keeps growing from the frames that do parse.
-          }
-        })
-      } catch (err) {
-        if (!isCurrentTeamContent(context) || (err as Error).name === 'AbortError') return
-        setState((prev) => ({
-          ...prev,
-          error: { code: 'UNAVAILABLE' },
-          status: null,
-          streaming: false,
-          thinking: false,
-        }))
-      } finally {
-        context.signal.removeEventListener('abort', abort)
-        if (!isCurrentTeamContent(context)) return
-        actions.dispatch({ type: 'clear_streaming', field: '' })
-        activeToolCallsRef.current.clear()
-        setState((prev) => ({
-          ...prev,
-          status: null,
-          streaming: false,
-          thinking: false,
-        }))
-        abortRef.current = null
-      }
-    },
-    [
-      context,
-      state.messages,
-      state.streaming,
-      formState,
-      actions,
-      token,
-      availableModels,
-      options,
-    ],
+    (userMessage: string, sendOptions: DesignerSendOptions = {}) => sendChat(userMessage, sendOptions),
+    [sendChat],
   )
-
-  const stop = useCallback(() => {
-    if (!isCurrentTeamContent(context)) return
-    abortRef.current?.abort()
-    abortRef.current = null
-    activeToolCallsRef.current.clear()
-    setState((prev) => ({
-      ...prev,
-      status: null,
-      streaming: false,
-      thinking: false,
-    }))
-    actions.dispatch({ type: 'clear_streaming', field: '' })
-  }, [actions, context])
-
-  const setInput = useCallback((input: string) => {
-    if (!isCurrentTeamContent(context)) return
-    setState((current) => ({ ...current, input }))
-  }, [context])
 
   return { ...state, send, setInput, stop }
 }
 
-const processEvent = (
+/** A tool call of the Designer's answer, written into the form as it streams. */
+const processToolEvent = (
   event: string,
   data: Record<string, unknown>,
-  setState: React.Dispatch<React.SetStateAction<DesignerChatState>>,
+  setState: SetDesignerChatState,
   actions: AgentDesignerActions,
   activeToolCalls: Map<string, ActiveToolCall>,
   options: DesignerChatOptions,
 ): void => {
   switch (event) {
-    case 'reasoning.delta': {
-      // Model is thinking — keep thinking state on (already set at stream start)
-      setState((prev) => (prev.thinking ? prev : { ...prev, thinking: true }))
-      break
-    }
-
-    case 'text.delta': {
-      const content = String(data.content ?? '')
-      setState((prev) => {
-        const msgs = [...prev.messages]
-        const last = msgs[msgs.length - 1]
-        if (last?.role === 'assistant') {
-          msgs[msgs.length - 1] = {
-            ...last,
-            content: last.content + content,
-          }
-        }
-        return { ...prev, messages: msgs, status: null, thinking: false }
-      })
-      break
-    }
-
-    case 'status': {
-      const message = String(data.message ?? '')
-      setState((prev) => ({
-        ...prev,
-        status: message,
-        thinking: true,
-      }))
-      break
-    }
-
     case 'tool_call.start': {
       const name = String(data.name ?? '')
       const id = String(data.id ?? '')
@@ -430,19 +267,6 @@ const processEvent = (
         actions.dispatch({ type: 'clear_streaming', field })
       }
       activeToolCalls.delete(id)
-      break
-    }
-
-    case 'error': {
-      const code: DesignerChatErrorCode = data.code === 'CREDITS_EXHAUSTED'
-        ? 'CREDITS_EXHAUSTED'
-        : data.code === 'BUDGET_EXCEEDED' ? 'BUDGET_EXCEEDED' : 'UNAVAILABLE'
-      setState((prev) => ({
-        ...prev,
-        error: { code },
-        status: null,
-        thinking: false,
-      }))
       break
     }
   }

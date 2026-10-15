@@ -1,74 +1,109 @@
-# Import clients from a spreadsheet
+# Add contacts: by hand, import, and pasted text
 
-Open **Clients → Contacts → Import**, beside **Add client**. The same action
-is available from **Customer records**. One shared dialog owns source choice,
-mapping, optional validation, progress and Results.
+**Clients → Contacts → Add contacts** is the one way people are brought in.
+It is the page's header button, and **Add contacts** under the **+** beside
+Contacts in the Clients menu, which opens it over whatever screen the person
+is on. It adds to the selected team's CRM; a team that has not chosen one is
+told where that is done.
 
-Choose the destination team explicitly when several accessible teams have a
-CRM. A team filter on Contacts is an explicit starting choice. The source is
-either an uploaded file or an exact entitled saved document version. Native
-workbooks show their saved time; unsaved and newer changes are excluded. Confirm
-that the source may be used by that team's CRM. Private conversation lineage
-cannot be widened through that confirmation and is refused before AI reads it.
+The dialog has three ways in, drawn as tabs:
 
-Uploads accept XLSX, XLS, XLSM, XLSB, ODS, CSV, TSV and TXT. Delimited text accepts
-UTF-8 and UTF-16 with a byte-order mark, including Excel Unicode Text exports.
-CSV columns can use commas or semicolons; TSV and TXT use tabs.
-The form displays the shared limits: 8 MiB input, 20 worksheets, 10,000 rows and
-100 columns. Formulas and macros are never executed; formula cells need
-verifiable saved results. Export plain values, save as XLSX, or ignore an
-unverifiable formula column. Malformed, encrypted or over-limit sources show a
-named inline error.
+- **By hand** is the CRM's own record form, with one question after it: which
+  list the contact joins.
+- **Import** reads a file or a connected service.
+- **Paste text** reads people out of anything pasted: an email signature, a
+  list from a document, meeting notes. It is offered where the server has a
+  model to read it.
 
-Choose the worksheet and one-based header row, then preview. The literal sample
-table preserves source column positions, including blank and duplicate headings.
-Each column has an editable destination: a live CRM property, **Ignore**, or
-**New text property** with a human label. Nessie generates the structural key
-from that explicit label. Required properties without defaults need mappings;
-read-only and unsupported properties cannot be chosen. AI suggests mappings
-only after a successful schema-checked model response. A model failure leaves
-manual mapping and **Retry AI suggestions** available.
+Import and Paste text end in the same place: the people found, each with a
+tick, and the list they go into. Nothing is written before **Add** is pressed.
 
-**Review import** leads to the create-only confirmation. **Validate every row**
-is optional and creates no properties or clients. Its paged table includes
-every selected source row, with original row numbers, valid outcomes and named
-issues. **Correct mappings** returns to the same editable sample. A source-cell
-problem requires correcting and saving the original source before a new import.
-Changing source or mappings is available until row execution starts.
+## Where an import reads from
 
-**Import** first prepares all explicitly requested new text properties. If the
-CRM requires approval or more information, or refuses access, the dialog names
-that state and creates no client rows. Resolve it in the CRM and explicitly
-retry Import. The returned confirmed mapping is used for execution, including
-its current hash. Each serialized human-authenticated request imports at most
-five rows. Existing clients are never overwritten.
+- **File.** XLSX, XLS, XLSM, XLSB, ODS, CSV, TSV and TXT, up to 8 MiB, 20
+  worksheets, 10,000 rows and 100 columns. Delimited text is UTF-8 or UTF-16
+  with a byte-order mark; CSV columns use commas or semicolons. Formulas and
+  macros are never run; a formula cell needs a saved result that can be
+  verified. **Use a spreadsheet saved in Documents** takes one exact saved
+  version instead of an upload: later edits are not part of it, and a version
+  that carries a private conversation's content is refused before anything
+  reads it.
+- **LinkedIn.** LinkedIn's own export: `Connections.csv`, or the ZIP it
+  arrives in, with the three steps to get it. Where the server has a LinkedIn
+  app, **Connect LinkedIn** reads the connections directly; LinkedIn allows
+  that for members in the EU, the EEA and Switzerland.
+- **Mailchimp.** **Connect Mailchimp** opens Mailchimp's sign-in in a window
+  of its own; then one audience is chosen. The sign-in is used for that one
+  import and is not kept.
+- **HubSpot.** The team's own HubSpot connection: every contact, or one list.
+  A team owner or admin may read it. A team whose records are HubSpot's
+  already is told there is nothing to import.
 
-Closing or pausing the dialog stops subsequent pages after the current request.
-Its `importId` reference stays in the Contacts URL. Reopening **Import**, or
-reloading that URL, performs a fresh authorized read and presents **Resume
-import**; a read never resumes writes. A changed account or organization clears
-the active dialog and reference. Samples and source bytes stay in memory and
-are never saved in browser storage. Source staging expires after 24 hours.
-A fresh source, owner or authority refusal clears the visible private draft;
-**New import** resets its reference without requiring access to the old batch.
+A source the server cannot offer is not drawn.
 
-Results reconciles imported, skipped, invalid, failed, uncertain and pending
-counts. The paged receipt table reaches every row, including more than 200
-receipts, and links successful rows to the existing customer detail page.
-**Download issues CSV** uses the authenticated API and its formula-safe export.
-An uncertain write may already exist in the CRM. Eligible DeepCRM rows expose
-an explicit **Replay this row** action under the provider's bounded replay
-contract. No uncertain write is retried automatically. Partially written
-blocked imports expose their receipts while keeping source and mappings locked.
-After correcting access or the CRM issue, reopen the reference and explicitly
-resume remaining rows; each page checks current authority again.
+## From a source to people
 
-Import results open the shared contact editor, which reads live CRM fields,
-including new imported values. The same form edits custom values and opens
-Fields for definition management. Property permission errors appear inline
-with Retry while the authorized base record remains readable. CRM values are
-not copied into a durable Nessie profile.
+The source is read, its heading row found, its columns matched to the CRM's
+fields, and every row checked, with nothing pressed. A given name and a
+family name in two columns become one name. Another service is read a page at
+a time while the dialog is open, and says how many people it has read so far.
 
-The request contracts and privacy boundaries are in
-[client-import-api.md](client-import-api.md). The durable UI evaluation and its
-limits are documented in [the browser guide](testing/client-import-e2e.md).
+Where the columns cannot be matched unaided, the dialog shows the importer's
+column step: the literal sample, one destination per column (a CRM field,
+**Ignore**, or **New text property** with a label), **Retry AI suggestions**,
+and **Change worksheet or header**. **Change columns** on the review opens
+the same step at any time before adding.
+
+## Checking the people
+
+The review lists everyone found. Each row is a name and the first few values
+that will be saved. A row that cannot be added (an email that is not one, a
+phone number without a country code, a missing required value) says why and
+has no tick to give. Above the list: how many empty rows were left out, how
+many cannot be added, and which column each field came from and which columns
+are not used. Search narrows the list; **Tick all** and **Untick all** act on
+everyone.
+
+Whether somebody is already a contact is known only when they are added: the
+CRM is asked for each person just before the write. Someone it already holds
+is not added twice, and joins the chosen list all the same.
+
+**Add to list** offers no list, each of the team's lists, and **New list…**,
+named there.
+
+## Adding, and after
+
+**Add** saves the choice, prepares any new text property the mapping asked
+for, and writes five people per request, as the signed-in person. If the CRM
+wants an approval or more information for a new property, or refuses it, the
+dialog says which and writes nobody.
+
+Closing the dialog while people are being added pauses it. The import's id
+stays in the Contacts address, so reopening **Add contacts** or reloading
+shows **Adding is paused** with **Resume import** and **Leave the rest out**;
+reading it back never writes. Closing before anything was added erases what
+was read. An import started from the menu on another screen carries on on the
+Contacts page, whose address keeps it.
+
+When it ends the dialog says how many were added and where they are, how many
+were already contacts, and how many are not in. **See which** shows a receipt
+a row with its reason, a link to each record that is in, **Replay this row**
+for a write whose outcome is uncertain, and **Download issues CSV**.
+**Open** the list goes to its page.
+
+Staged contents are encrypted, belong to the person who staged them, and are
+erased when the import ends, is cancelled, or after 24 hours. Receipts keep
+row numbers, record keys and issue codes, never values.
+
+## Lists
+
+A list is a named group of the team's contacts, seen and changed by everyone
+in the team. **New list** is under the Contacts **+**. A list is a row under
+Contacts and a view of the Contacts page, with **Rename list** and **Delete
+list** in its header and on its menu row. Deleting a list removes nobody from
+the contacts. **Add to list** on a contact's row puts an existing record in a
+list; **Remove** on a list's page takes it out.
+
+The request contracts are in [client-import-api.md](client-import-api.md),
+the rules in [the lists and sources standard](standards/comms-contact-lists.md),
+and the browser evaluation in [the test guide](testing/client-import-e2e.md).

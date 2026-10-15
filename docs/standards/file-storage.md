@@ -75,3 +75,15 @@ Details beyond the rules above:
   bound per browser, and database dumps carry page imagery of possibly
   signed-in content — which is why the rows are read only through the
   browser's audience rule (`viewerMaySeeAgentBrowser`).
+
+## Outbound email files
+
+Email senders share a bounded FileService byte reader (10 files, 25 MiB total).
+For a person, the ordinary live attachment ACL is authoritative. An autonomous
+agent may reuse its own same-team hosted mailbox files or pending exports whose
+storage receipt names that agent and team; tool images and dashboard source
+files keep their existing restrictions. The read stamps provenance before the
+send approval gate. Hosted sends retain accounted, email-owned snapshots with
+an atomic manifest before becoming queued. The same transaction creates the
+send job, which resumes partial preparation using its exact admitted source
+digests and existing snapshots; a process crash cannot orphan the send intent.

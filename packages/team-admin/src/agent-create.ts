@@ -14,6 +14,7 @@ import {
 } from '@nessie/schemas'
 
 import { resolveOrganizationHomeTeamId } from '@nessie/db'
+import { importPortableAgentSkillPolicy, type PortableAgentSkillPolicy } from '@nessie/knowledge'
 
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
 import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
@@ -61,6 +62,7 @@ export const AGENT_MANAGEMENT_ERROR_CODES = {
   LOCAL_BINDING_CONFLICT: 'AGENT_LOCAL_BINDING_CONFLICT',
   LOCAL_BINDING_REPLACEMENT_REQUIRED: 'AGENT_LOCAL_BINDING_REPLACEMENT_REQUIRED',
   TODOS_IN_USE: 'AGENT_TODOS_IN_USE',
+  NAME_CONFLICT: 'AGENT_NAME_CONFLICT',
 } as const
 
 export class AgentManagementError extends Error {
@@ -69,6 +71,15 @@ export class AgentManagementError extends Error {
   constructor(public readonly code: string, message: string) {
     super(message)
   }
+}
+
+/** Database uniqueness protects every writer; its refusal never identifies a private owner. */
+export const rejectAgentNameConflict = (error: unknown): never => {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+    throw new AgentManagementError(AGENT_MANAGEMENT_ERROR_CODES.NAME_CONFLICT,
+      'An agent name or identifier is already reserved in this team. Choose another name.')
+  }
+  throw error
 }
 
 // Shape of the row every agent read returns, kept next to the writer so a new
@@ -107,6 +118,8 @@ export const agentRecordInclude = {
  * personal-assistant provenance and of protected tool-policy keys.
  */
 export type CreateAgentRecordInput = {
+  /** Portable choices resolved inside creation; they grant no app or resource authority. */
+  skillPolicy?: PortableAgentSkillPolicy
   /** Reserved by a durable setup application for crash-safe retries. */
   id?: string
   agentKind?: 'personal_assistant' | 'shared'
@@ -221,6 +234,9 @@ export const createAgentRecord = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: CreateAgentRecordInput,
 ): Promise<AgentRecord> => {
+  if (input.skillPolicy && '$transaction' in prisma) {
+    return prisma.$transaction(tx => createAgentRecord(tx, input))
+  }
   if (
     input.agentKind === PERSONAL_ASSISTANT_AGENT_KIND
     || input.systemManaged === true
@@ -287,7 +303,9 @@ export const createAgentRecord = async (
     const agent = await prisma.agent.create({
       data: createData(),
       include: agentRecordInclude,
-    })
+    }).catch(rejectAgentNameConflict)
+    if (input.skillPolicy) await importPortableAgentSkillPolicy(prisma as Prisma.TransactionClient,
+      agent.id, input.skillPolicy)
     return mapAgentRecord(agent)
   }
 
@@ -304,6 +322,7 @@ export const createAgentRecord = async (
       data: createData(),
       select: { id: true },
     })
+    if (input.skillPolicy) await importPortableAgentSkillPolicy(tx, agent.id, input.skillPolicy)
     const homeChannelId = await ensurePrivateAgentHome(tx, {
       agentId: agent.id,
       label: input.name,
@@ -318,6 +337,6 @@ export const createAgentRecord = async (
     return mapAgentRecord({ ...record, homeChannelId })
   }
   return '$transaction' in prisma
-    ? prisma.$transaction(createPrivate)
-    : createPrivate(prisma)
+    ? prisma.$transaction(createPrivate).catch(rejectAgentNameConflict)
+    : createPrivate(prisma).catch(rejectAgentNameConflict)
 }

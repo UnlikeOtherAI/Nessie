@@ -22,13 +22,7 @@ import type { McpToolset } from '../mcp-toolset.js'
 import type { AgenticToolResult } from '../tools.js'
 import type { RunUtilityOptions } from './run-inference.js'
 
-/**
- * Regression coverage for the pre-dispatch authorization gate (security
- * boundary hardening, Workstream 0 / SB-01): every tool path — main builtin,
- * main MCP, main executor, delegated builtin, delegated MCP — is authorized
- * before any dispatcher runs, so a policy deny or an approval requirement
- * intercepts each of them identically.
- */
+/** Every main/delegated tool path is authorized before its dispatcher runs. */
 
 const ORG_ID = '11111111-1111-4111-8111-111111111111'
 const CHANNEL_ID = '22222222-2222-4222-8222-222222222222'
@@ -39,6 +33,7 @@ export const RUN_ID = '66666666-6666-4666-8666-666666666666'
 export const TASK_ID = '77777777-7777-4777-8777-777777777777'
 const THREAD_ID = '88888888-8888-4888-8888-888888888888'
 const USER_ID = '99999999-9999-4999-8999-999999999999'
+const EXECUTOR_TOKEN = 'f1111111-1111-4111-8111-111111111111'
 
 const actorContext = (): AuthorizedActionContext => ({
   actor: { actorType: 'user', actorId: USER_ID, roles: ['member'] },
@@ -128,16 +123,14 @@ const fakePrisma = (): FakePrisma => {
     updateMany: async () => ({ count: 1 }),
   }
   const admission = createContextAdmissionFixture({ runId: RUN_ID, agentId: AGENT_ID, userId: USER_ID,
-    organizationId: ORG_ID, teamId: TEAM_ID, channelId: CHANNEL_ID, projectId: PROJECT_ID })
+    organizationId: ORG_ID, teamId: TEAM_ID, channelId: CHANNEL_ID, projectId: PROJECT_ID,
+    executorToken: EXECUTOR_TOKEN })
   const prisma = {
     ...admission,
-    // The run's trigger answered no card, so it has no prepared call to run.
     agentCard: { findUnique: async () => null },
-    // Every iteration top reads what arrived in the conversation; nothing does here.
     message: { findMany: async () => [] },
-    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
-      ...admission,
-      $executeRaw: async () => 1,
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) => admission.$transaction(tx => fn({
+      ...tx,
       approvalRequest,
       auditLog: {
         create: async ({ data }: { data: Record<string, unknown> }) => {
@@ -147,7 +140,7 @@ const fakePrisma = (): FakePrisma => {
         },
         findFirst: async () => null,
       },
-    }),
+    })),
     agent: { ...admission.agent, update: async () => ({}) },
     approvalRequest,
     userAlert: { createMany: async () => ({ count: 1 }) },
@@ -421,7 +414,7 @@ export const runLoop = async (input: {
   }
 
   const result = await withRunExecutorFence(RUN_ID, async () => {
-    registerExecutorFence(RUN_ID, 'f1111111-1111-4111-8111-111111111111')
+    registerExecutorFence(RUN_ID, EXECUTOR_TOKEN)
     return runExecutionAgentLoop(
     deps(fake, wsEvents),
     { actorContext: actorContext(), messageId: 'msg-1' } as never,

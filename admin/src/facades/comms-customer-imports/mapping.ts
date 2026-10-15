@@ -1,5 +1,6 @@
 import {
   CommsCustomerImportMappingBodySchema,
+  importPropertyTakesSeveralColumns,
   type CommsCustomerImportBatch,
   type CommsCustomerImportMapping,
 } from '@nessie/schemas'
@@ -14,7 +15,12 @@ export const importMappingProblem = (
   mappings: CommsCustomerImportMapping[],
 ): 'invalid' | 'duplicate' | 'required' | null => {
   if (!CommsCustomerImportMappingBodySchema.safeParse({ mappings }).success) return 'invalid'
-  const destinations = mappings.flatMap(({ destination }) => destination.kind === 'ignore' ? [] : [destination.key])
+  // A person's name may be split over columns (given name, family name); every other property takes one.
+  const joined = new Set(batch.properties
+    .filter((property) => importPropertyTakesSeveralColumns(property) && !property.multi)
+    .map((property) => property.key))
+  const destinations = mappings.flatMap(({ destination }) => destination.kind === 'ignore'
+    || (destination.kind === 'existing' && joined.has(destination.key)) ? [] : [destination.key])
   if (new Set(destinations).size !== destinations.length) return 'duplicate'
   const existing = new Set(mappings.flatMap(({ destination }) => destination.kind === 'existing' ? [destination.key] : []))
   if (batch.properties.some((property) =>

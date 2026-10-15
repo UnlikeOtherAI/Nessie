@@ -15,6 +15,14 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Project usability browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:project-usability`.
   This is a manual local suite using its fixed-port lifecycle harness.
+- **Project Docs creation:** run `pnpm --filter @nessie/admin test:e2e:project-docs`.
+  The real shared provider, Finder, editor and nested navigation run over an
+  isolated API fixture whose paginated spaces list omits the canonical folder.
+  At 1280 and 390 px it checks Columns, Tree and List creation, the exact
+  canonical-space write, failed-read Retry and read-only permissions. Set
+  `PROJECT_DOCS_SCREENSHOT_DIRECTORY` outside the worktree to preserve evidence.
+  This checks the UI contract; existing API knowledge tests own server access
+  and canonical provisioning.
 - **Mailbox onboarding browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:mailbox-onboarding` manually. It uses
   the managed admin lifecycle. It walks the connect ladder — password, one mail server, the one
@@ -29,6 +37,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   superuser doorway, pagination, authoring, history and publication at desktop
   and phone sizes. Server authority is covered separately by the focused
   `test:platform-skills` gate with a dedicated migrated database.
+- **Remembered list sizes:** [pagination proof](list-pagination.md) uses
+  `test:e2e:pagination-preferences` to verify independent 100/50 display choices,
+  reloads, fresh visits and account isolation at desktop and phone widths.
 - **Clients SMS Admin review:** [journeys and acceptance cases](clients-sms-ui-evaluation.md)
   cover organisation businesses and numbers, team agent assignment and SMS in
   the existing Clients inbox. Start `pnpm --filter @nessie/admin dev:sms-review`
@@ -636,3 +647,7 @@ homes, cards, browser grants and Xero connection. See
 [global agents](../standards/global-agents.md#cfo).
 
 Finance core regression checks use `DATABASE_URL=… pnpm exec turbo run test:finance-core --concurrency=2`; see [finance verification](../plans/2026-10-05-finance-agent/waves-and-verification.md#integrated-core-regression-command).
+
+Hosted agent email’s canonical human Send/Cancel and failed-preview refusal use
+local headless `test:e2e:agent-email-review`; see
+[agent email UI](agent-email-ui.md). Its screenshots stay outside the worktree.

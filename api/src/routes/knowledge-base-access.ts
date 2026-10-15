@@ -1,6 +1,9 @@
 import { isAdminRole } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
+  allKnowledgePageVersionsReadable,
+  readableKnowledgePage,
+  readablePageTree,
   buildNativeSourceRef,
   buildSpaceSourceRef,
   canReadKnowledgePageVersion,
@@ -249,13 +252,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const canReadPageVersionsWithViewer = async (
     page: KnowledgePageRecord,
     disclosureViewer: DisclosureViewer | null,
-  ): Promise<boolean> => {
-    const versions = await provider.listVersions(
-      page.organizationId,
-      page.id,
-    )
-    return versions.every((version) => canReadVersionWithViewer(version, disclosureViewer))
-  }
+  ): Promise<boolean> => allKnowledgePageVersionsReadable(provider, page, disclosureViewer)
 
   const canReadPageVersion = async (
     viewer: SpaceViewer,
@@ -309,6 +306,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     viewer: SpaceViewer,
     mode: 'read' | 'write',
     reply: FastifyReply,
+    publishedProjection = false,
   ): Promise<boolean> => {
     const space = await provider.getSpace(actorContext.tenant.organizationId, page.spaceId)
     if (!space) {
@@ -334,6 +332,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     // for a member, which is why an `edit` grant cannot open a version the
     // recipient could not already have been shown.
     if (await canReadPageVersion(viewer, page)) return true
+    if (mode === 'read' && publishedProjection
+      && await readableKnowledgePage(provider, page, disclosureViewerFor(viewer))) return true
     denyAccess(reply, 'VERSION_SOURCE_RESTRICTED')
     return false
   }
@@ -403,11 +403,13 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const filterReadablePages = async (
     viewer: SpaceViewer,
     pages: readonly KnowledgePageRecord[],
+    publishedProjection = false,
   ): Promise<KnowledgePageRecord[]> => {
     const disclosureViewer = disclosureViewerFor(viewer)
-    const readable = await Promise.all(pages.map(async (page) =>
-      (await canReadPageVersionsWithViewer(page, disclosureViewer)) ? page : null))
-    return readable.filter((page): page is KnowledgePageRecord => page !== null)
+    const readable = await Promise.all(pages.map(async page => publishedProjection
+      ? readableKnowledgePage(provider, page, disclosureViewer)
+      : await canReadPageVersionsWithViewer(page, disclosureViewer) ? page : null))
+    return readablePageTree(readable.filter((page): page is KnowledgePageRecord => page !== null))
   }
 
   return {
@@ -428,6 +430,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     requirePageOwnerWrite,
     buildDisclosureViewer: disclosureViewerFor,
     filterReadablePages,
+    readablePage: (viewer: SpaceViewer, page: KnowledgePageRecord) =>
+      readableKnowledgePage(provider, page, disclosureViewerFor(viewer)),
   }
 }
 

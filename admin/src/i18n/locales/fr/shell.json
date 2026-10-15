@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Retour",
+      "backAgentActivity": "Retour à l’activité des agents",
+      "backAccount": "Retour au compte",
       "backChannels": "Retour aux canaux",
       "backProjects": "Retour aux projets",
       "backKnowledge": "Retour à la base de connaissances",
@@ -60,6 +62,8 @@
       "backToolRegistry": "Retour au registre des outils",
       "backYourSettings": "Retour à vos paramètres",
       "backClients": "Retour aux clients",
+      "backNewsletter": "Retour à la newsletter",
+      "backCampaign": "Retour à la campagne",
       "backInbox": "Retour à la boîte de réception",
       "backContacts": "Retour aux contacts",
       "backCustomers": "Retour aux clients",
@@ -212,11 +216,12 @@
         "clientChannels": "Canaux",
         "savedReplies": "Réponses enregistrées",
         "customerRecords": "Fiches clients",
+        "clientTranslation": "Langues et traduction",
         "operationsUsage": "Utilisation opérationnelle",
         "phoneNumbers": "Numéros de téléphone",
         "emailAddresses": "Adresses e-mail",
         "skills": "Compétences",
-      "toolFeedback": "Retours sur les outils système"
+        "toolFeedback": "Retours sur les outils système"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",

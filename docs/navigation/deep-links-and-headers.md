@@ -55,9 +55,11 @@ registry row lists what its route reads beyond the path under `intent`
 
 Clients Contacts declares `importId` as retained route state. It references a
 person-owned import without carrying any source data. A cold link or reload
-opens the same shared import Dialog, reads current receipts under fresh
-authority and requires explicit Resume before another row page. Account or
-organization switching clears the active reference and dialog.
+opens Add contacts onto it, reads it back under fresh authority and requires
+an explicit Resume before another row is written. Account or organization
+switching clears the active reference and dialog. `list` is retained state
+too, naming the team's list on screen, and `add` is consumed once: it is how
+the Clients menu asks the page for its Add contacts dialog.
 
 - **`consume`** — a one-shot instruction in the search string (`messageId`,
   `incomingCall`, `acceptCall`, `spaceId`, `pageId`, `connect`, `create`,

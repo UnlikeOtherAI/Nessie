@@ -10,6 +10,9 @@ import type { ApiClient } from '../../lib/api-client'
 import { knowledgeKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
+import { scopedContentStorageKey } from '../../lib/team-content-context'
+import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
+import type { PageCreationRecovery } from './page-creation-recovery-state'
 
 export type KnowledgeVersionRecord = {
   id: string
@@ -40,6 +43,13 @@ export type { KnowledgePageKind } from '@nessie/schemas'
 export type KnowledgeSpaceRecord = KnowledgeSpaceResponse
 
 export type KnowledgePageRecord = {
+  projectId?: string
+  visibility?: string
+  sensitivityTier?: string
+  privateToAgentId?: string | null
+  userId?: string | null
+  deletedAt?: string | null
+  publishedReadOnly?: boolean
   id: string
   spaceId: string
   title: string
@@ -131,7 +141,7 @@ export const useKnowledgeSpaces = (
   enabled = true,
   includePersonal = false,
 ) => {
-  return usePagedList<KnowledgeSpaceRecord>({
+  return usePagedList<KnowledgeSpaceRecord>({ preferenceKey: 'documents',
     enabled,
     queryKey: knowledgeKeys.scopedSpaces(projectId),
     path: '/api/knowledge-base/spaces',
@@ -232,6 +242,17 @@ export const useEnsureMyDocsSpace = (enabled = true) => {
   })
 }
 
+// Resolve the same canonical folder as the Knowledge root. A paginated list
+// may omit it, and opening a newly created project must provision it as well.
+export const useEnsureProjectDocumentsSpace = (projectId?: string) => {
+  const apiClient = useApiClient()
+  return useQuery<KnowledgeSpaceRecord>({
+    enabled: Boolean(projectId),
+    queryKey: knowledgeKeys.projectDocuments(projectId),
+    queryFn: () => apiClient.post(`/api/knowledge-base/projects/${projectId}/documents`, {}),
+  })
+}
+
 export const useCreateKnowledgeSpace = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
@@ -267,6 +288,19 @@ export const useCreateKnowledgePage = (spaceId?: string) => {
   })
 }
 
+export const useRecoverKnowledgePageCreation = (spaceId?: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { recovery: PageCreationRecovery; values: SavePageInput; publish: boolean }) => {
+      const key = scopedContentStorageKey(`knowledge-page-creation:${input.recovery.key}`)
+      if (!spaceId || !key) throw new Error('No document destination is admitted')
+      return recoverPageCreation({ api: apiClient, spaceId, ...input, store: creationRecoveryStore(key) })
+    },
+    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
+  })
+}
+
 export const useUpdateKnowledgePage = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
@@ -285,8 +319,9 @@ export const usePublishKnowledgePage = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { pageId: string }) =>
-      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`, {}),
+    mutationFn: (input: { pageId: string; expectedVersionId: string }) =>
+      apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/pages/${input.pageId}/publish`,
+        { expectedVersionId: input.expectedVersionId }),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
   })
 }

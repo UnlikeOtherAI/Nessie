@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import Fastify from 'fastify'
+import type { PrismaClient } from '@prisma/client'
 
 import type { PinnedFetch } from '@nessie/runtime'
+import { issueSessionToken } from '../src/auth/session.js'
+import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -87,6 +91,62 @@ test('outages fail closed and a recovery is checked afresh', async () => {
   assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
     status: 'allowed', role: 'admin', teamRoles: {},
   })
+})
+
+test('config fetch failures and rate limits do not become membership revocations', async () => {
+  for (const [status, payload] of [
+    [400, { code: 'CONFIG_FETCH_FAILED' }],
+    [400, { error: 'An error occurred' }],
+    [408, { error: 'Request timed out' }],
+    [429, { error: 'Too many requests' }],
+  ] as const) {
+    let recovering = false
+    const deps = requestDeps((async () => recovering
+      ? json({ org: { org_id: 'org_acme', org_role: 'member' } })
+      : json(payload, status)) as PinnedFetch)
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), { status: 'unavailable' })
+    recovering = true
+    assert.deepEqual(await authorizeUoaRequest('org_acme', identity, deps), {
+      status: 'allowed', role: 'member', teamRoles: {},
+    })
+  }
+})
+
+test('HTTP admission denies integration failures with 503 while preserving authentication refusals', async (t) => {
+  const id = '00000000-0000-4000-8000-000000000001'
+  const secret = 'synthetic-admission-secret'
+  const token = issueSessionToken({
+    sub: id, org: id, proj: id, team: id, roles: ['member'],
+    providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: identity,
+  }, secret, 60).token
+  // Read-only fake: an attempt to rotate or revoke credentials fails the test.
+  const prisma = {
+    user: { findUnique: async () => ({ id, tokenVersion: 0 }) },
+    organization: { findUnique: async () => ({ externalOrgId: 'org_acme' }) },
+    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
+    refreshToken: { findFirst: async () => ({ id: 'active-refresh-token' }) },
+  } as unknown as PrismaClient
+  let upstreamStatus = 400
+  const deps = requestDeps((async () => json({ error: 'An error occurred' }, upstreamStatus)) as PinnedFetch)
+  const admit = createRequestAdmission({
+    authSecret: secret, config: {} as never, getAuthorizationToken,
+    isSessionRevokedById: async () => false, prisma,
+    authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, deps),
+  })
+  const app = Fastify()
+  t.after(() => app.close())
+  app.get('/api/auth/me', async (request, reply) => {
+    assert.equal(await admit(request, reply), null)
+    return reply
+  })
+  for (const status of [400, 408, 429, 401, 403, 404]) {
+    upstreamStatus = status
+    const response = await app.inject({ url: '/api/auth/me', headers: { authorization: `Bearer ${token}` } })
+    const unavailable = [400, 408, 429].includes(status)
+    assert.equal(response.statusCode, unavailable ? 503 : 403)
+    assert.equal(response.json().error.code, unavailable ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_ACCESS_REVOKED')
+    assert.equal(response.headers['set-cookie'], undefined)
+  }
 })
 
 test('missing identity and cross-organisation credentials never reach UOA', async () => {

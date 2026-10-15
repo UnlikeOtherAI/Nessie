@@ -1,11 +1,14 @@
 import { z } from 'zod'
+import { AgentEffortSchema } from './lifecycle.js'
+import { PersonalInferenceRunSnapshotSchema } from './personal-inference-run.js'
 
 /** Resolved at admission. References are revalidated; credentials never live here. */
 export const WorkerModelSnapshotSchema = z.object({
   version: z.literal(1),
   lane: z.enum(['cloud', 'subscription', 'local']),
+  personalInference: PersonalInferenceRunSnapshotSchema.optional(),
   provider: z.string().min(1), model: z.string().min(1),
-  effort: z.enum(['none', 'low', 'medium', 'high', 'xhigh']),
+  effort: AgentEffortSchema,
   temperature: z.number().nullable().default(null),
   contextStrategy: z.enum(['standard', 'agent_managed']).default('standard'),
   contextPolicyRevision: z.string().nullable().default(null),
@@ -15,6 +18,27 @@ export const WorkerModelSnapshotSchema = z.object({
   localHostEpoch: z.number().int().optional(), localManifestDigest: z.string().optional(),
   localHostId: z.string().uuid().optional(), localContextWindowTokens: z.number().int().positive().optional(),
 }).strict().superRefine((model, context) => {
+  if (model.provider === 'executor/chatgpt' && (!model.personalInference || model.lane !== 'local')) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['personalInference'],
+      message: 'Personal inference requires its exact admitted source and authority.' })
+  }
+  if (model.personalInference && (model.provider !== 'executor/chatgpt'
+    || model.model !== model.personalInference.modelName)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ['personalInference'],
+      message: 'Personal inference cannot change its admitted provider or model.' })
+  }
+  if (model.personalInference) {
+    const pin = model.personalInference
+    const pairs = [
+      [model.localBindingId, pin.bindingId], [model.localBindingRevision, pin.bindingRevision],
+      [model.localHostId, pin.hostId], [model.localHostEpoch, pin.hostEpoch],
+      [model.localManifestDigest, pin.modelDigest], [model.localContextWindowTokens, pin.contextWindowTokens],
+    ]
+    if (pairs.some(([actual, expected]) => actual !== expected)) {
+      context.addIssue({ code: z.ZodIssueCode.custom, path: ['personalInference'],
+        message: 'Personal inference must match every exact transport binding pin.' })
+    }
+  }
   const required = model.lane === 'local' ? ['localBindingId', 'localBindingRevision', 'localHostEpoch',
     'localManifestDigest', 'localHostId', 'localContextWindowTokens'] as const
     : model.lane === 'subscription' ? ['subscriptionId', 'subscriptionEpoch', 'fundingVersion'] as const : []

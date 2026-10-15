@@ -13,12 +13,14 @@ import type {
   AppSummaryRecord,
   AppAuthMethod,
   AppTrustLevel,
+  CatalogClassification,
   LockedAppRecord,
   McpCatalogStatus,
   McpCatalogVisibility,
 } from '@nessie/schemas'
 
 import { isManagedIntegrationCatalogRecord } from '../managed-products.js'
+import { effectiveNessieApproval, effectiveNessieAuthorship } from '../owned-catalog/material.js'
 import type { CatalogLock, CatalogLockScope } from '../mcp-catalog-effective-lock.js'
 import { deriveAppCardState } from './app-card-state.js'
 import { appIconIsResolvable } from './app-icon-resolve.js'
@@ -71,6 +73,12 @@ export const STORE_CATALOG_SELECT = {
   tags: true,
   aliases: true,
   trustLevel: true,
+  nessieApproved: true,
+  madeByNessie: true,
+  ownedCatalogId: true,
+  ownedCatalogMaterialDigest: true,
+  ownedCatalogEvidence: true,
+  ownedCatalogLifecycle: true,
   distribution: true,
   // The auth METHOD only — never `authConfig`, which holds the client id and
   // any static secret. A person deserves to know "this will open a sign-in"
@@ -119,6 +127,12 @@ export type StoreCatalogRow = {
   tags: string[]
   aliases: string[]
   trustLevel: AppTrustLevel
+  nessieApproved?: boolean
+  madeByNessie?: boolean
+  ownedCatalogId?: string | null
+  ownedCatalogMaterialDigest?: string | null
+  ownedCatalogEvidence?: unknown
+  ownedCatalogLifecycle?: string | null
   distribution: AppDistribution
   authMethod: AppAuthMethod
   appSource: AppSource
@@ -137,6 +151,7 @@ export type StoreCatalogRow = {
 }
 
 export type AppPresentationContext = {
+  classification?: CatalogClassification
   connectionStatuses: readonly AppConnectionStatus[]
   /**
    * Every lock in force for the caller's organisation (`loadCatalogLocks`):
@@ -163,43 +178,51 @@ export const appIconUrl = (row: StoreCatalogRow): string | null =>
 export const presentAppSummary = (
   row: StoreCatalogRow,
   context: AppPresentationContext,
-): AppSummaryRecord => ({
-  id: row.id,
-  slug: row.slug,
-  name: row.name,
-  displayName: row.displayName ?? row.label,
-  shortDescription: row.shortDescription ?? row.description,
-  vendor: row.vendor,
-  iconUrl: appIconUrl(row),
-  primaryCategory: row.primaryCategory,
-  categories: row.categories,
-  tags: row.tags,
-  aliases: row.aliases,
-  trustLevel: row.trustLevel,
-  distribution: row.distribution,
-  authMethod: row.authMethod,
-  appSource: row.appSource,
-  featured: row.featured,
-  featuredOrder: row.featuredOrder,
-  toolCount: row.toolCount,
-  resourceCount: row.resourceCount,
-  promptCount: row.promptCount,
-  managedByIntegration: isManagedIntegrationCatalogRecord(
-    row,
-    row.integratedProducts.map((product) => product.slug),
-  ),
-  locked: context.locks.length > 0,
-  connectionCount: context.connectionStatuses.length,
-  state: deriveAppCardState(
-    {
-      blocked: row.trustLevel === 'blocked',
-      deprecated: row.status === 'deprecated',
-      locked: context.locks.length > 0,
-      serverUnreachable: context.serverUnreachable,
-    },
-    context.connectionStatuses,
-  ),
-})
+): AppSummaryRecord => {
+  const approval = effectiveNessieApproval(row)
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    displayName: row.displayName ?? row.label,
+    shortDescription: row.shortDescription ?? row.description,
+    vendor: row.vendor,
+    iconUrl: appIconUrl(row),
+    primaryCategory: row.primaryCategory,
+    categories: row.categories,
+    tags: row.tags,
+    aliases: row.aliases,
+    trustLevel: row.trustLevel,
+    classification: context.classification ?? 'public_unverified',
+    nessieApproved: Boolean(approval),
+    madeByNessie: effectiveNessieAuthorship(row),
+    nessieApproval: approval,
+    distribution: row.distribution,
+    authMethod: row.authMethod,
+    appSource: row.appSource,
+    featured: row.featured,
+    featuredOrder: row.featuredOrder,
+    toolCount: row.toolCount,
+    resourceCount: row.resourceCount,
+    promptCount: row.promptCount,
+    managedByIntegration: isManagedIntegrationCatalogRecord(
+      row,
+      row.integratedProducts.map((product) => product.slug),
+    ),
+    locked: context.locks.length > 0,
+    connectionCount: context.connectionStatuses.length,
+    state: deriveAppCardState(
+      {
+        blocked: row.trustLevel === 'blocked',
+        deprecated: row.status === 'deprecated'
+          || Boolean(row.ownedCatalogId && row.ownedCatalogLifecycle !== 'active'),
+        locked: context.locks.length > 0,
+        serverUnreachable: context.serverUnreachable,
+      },
+      context.connectionStatuses,
+    ),
+  }
+}
 
 export type CapabilityRow = {
   label: string
@@ -259,6 +282,7 @@ export const presentLockedApp = (
 })
 
 export type AppDetailContext = AppPresentationContext & {
+  canCurate?: boolean
   canEditTransport: boolean
   agentsWithAccess: AppAgentAccessRecord[]
   capabilities: AppCapabilities
@@ -293,7 +317,10 @@ export const presentAppDetail = (
   context: AppDetailContext,
 ): AppDetailRecord => ({
   ...presentAppSummary(row, context),
+  availableForNewConnections: row.status !== 'deprecated' && row.trustLevel !== 'blocked'
+    && (!row.ownedCatalogId || row.ownedCatalogLifecycle === 'active'),
   canEditTransport: context.canEditTransport,
+  canCurate: context.canCurate ?? false,
   longDescription: row.longDescription,
   websiteUrl: sanitizeHttpUrl(row.websiteUrl),
   documentationUrl: sanitizeHttpUrl(row.documentationUrl),

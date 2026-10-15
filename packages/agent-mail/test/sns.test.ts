@@ -80,16 +80,65 @@ test('a tampered Message no longer matches the signature', async () => {
   assert.equal(result.ok === false && result.reason, 'signature_invalid')
 })
 
-test('SubscriptionConfirmation is refused outright — the API self-subscribes', async () => {
+const buildConfirmation = () => {
   const { base } = buildNotification({
     SubscribeURL: 'https://sns.eu-west-1.amazonaws.com/?Action=ConfirmSubscription',
     Token: 'abc',
     Type: 'SubscriptionConfirmation',
   })
+  const fields = ['Message', 'MessageId', 'SubscribeURL', 'Timestamp', 'Token', 'TopicArn', 'Type']
+  const values = base as Record<string, unknown>
+  const canonical = fields.flatMap((field) => [field, values[field]]).join('\n') + '\n'
+  base.Signature = signCanonical(canonical, keyPair.privateKey)
+  return base
+}
+
+test('a configured topic confirmation verifies with the token and URL covered by its signature', async () => {
   const result = await verifySnsMessage({
     expectedTopicArn: TOPIC,
     fetchCertificate,
-    rawBody: JSON.stringify(base),
+    rawBody: JSON.stringify(buildConfirmation()),
+  })
+  assert.equal(result.ok, true)
+  if (result.ok) assert.equal(result.envelope.Token, 'abc')
+})
+
+test('tampering with a confirmation token or URL invalidates the signature', async () => {
+  for (const field of ['Token', 'SubscribeURL']) {
+    const result = await verifySnsMessage({
+      expectedTopicArn: TOPIC,
+      fetchCertificate,
+      rawBody: JSON.stringify({ ...buildConfirmation(), [field]: 'attacker-value' }),
+    })
+    assert.deepEqual(result, { ok: false, reason: 'signature_invalid' })
+  }
+})
+
+test('a confirmation from another topic is refused before fetching its certificate', async () => {
+  const result = await verifySnsMessage({
+    expectedTopicArn: TOPIC,
+    fetchCertificate: async () => { throw new Error('must not fetch') },
+    rawBody: JSON.stringify({ ...buildConfirmation(), TopicArn: `${TOPIC}-other` }),
+  })
+  assert.deepEqual(result, { ok: false, reason: 'topic_mismatch' })
+})
+
+test('a missing or non-string confirmation token is malformed', async () => {
+  for (const token of [undefined, '', {}, 123]) {
+    const result = await verifySnsMessage({
+      expectedTopicArn: TOPIC,
+      fetchCertificate,
+      rawBody: JSON.stringify({ ...buildConfirmation(), Token: token }),
+    })
+    assert.deepEqual(result, { ok: false, reason: 'malformed' })
+  }
+})
+
+test('unsubscribe confirmations cannot cause a state change', async () => {
+  const result = await verifySnsMessage({
+    expectedTopicArn: TOPIC,
+    fetchCertificate,
+    rawBody: JSON.stringify({ ...buildConfirmation(), Type: 'UnsubscribeConfirmation' }),
   })
   assert.equal(result.ok, false)
   assert.equal(result.ok === false && result.reason, 'unsupported_type')
@@ -122,6 +171,9 @@ test('the signing certificate URL is host-pinned to Amazon over https', () => {
     'a suffix-extended host must not match',
   )
   assert.equal(isAllowedSigningCertUrl(undefined), false)
+  assert.equal(isAllowedSigningCertUrl(CERT_URL.replace('https://', 'https://user:password@')), false)
+  assert.equal(isAllowedSigningCertUrl(CERT_URL.replace('.com/', '.com:444/')), false)
+  assert.equal(isAllowedSigningCertUrl(`${CERT_URL}?redirect=evil`), false)
 })
 
 test('a certificate URL pointing off-Amazon is refused before any fetch happens', async () => {

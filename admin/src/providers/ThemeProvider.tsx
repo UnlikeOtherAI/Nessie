@@ -252,7 +252,7 @@ export const ThemeProvider = ({ children }: PropsWithChildren) => {
       // An organisation palette has no counterpart on UOA's page, so hand it
       // the built-in of the same appearance — the pair `system` already uses.
       signInTheme: applied === 'organization' || applied.startsWith('custom:') || applied === 'team-default'
-        ? ((customTheme?.manifest.appearance ?? effective?.colorScheme) === 'light' ? 'daylight' : 'nebula')
+        ? ((customTheme?.manifest.appearance ?? effective?.colorScheme) === 'light' ? 'daylight' : 'midnight')
         : applied as SignInTheme,
       theme: choice,
       followsDefault: signedIn ? serverChoice === 'team-default' || serverChoice === undefined

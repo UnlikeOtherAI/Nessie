@@ -3,8 +3,29 @@ let pairingBusy = false
 let pairingPoll = null
 // Each attempt has a number; an answer for an attempt that was cancelled is ignored.
 let pairingAttempt = 0
+const windowsPlanChoice = window.executorNative.platform === 'windows'
+let pairingPersonalPlan = false
+try { pairingPersonalPlan = windowsPlanChoice && localStorage.getItem('nessie.pending-personal-plan-pairing') === '1' } catch {}
+byId('pairing-personal-plan-choice').hidden = !windowsPlanChoice
+byId('pairing-personal-plan').checked = pairingPersonalPlan
+byId('pairing-default-folders').hidden = pairingPersonalPlan
+byId('pairing-personal-plan-label').textContent = window.executorPairingWords.label
+byId('pairing-personal-plan-hint').textContent = window.executorPairingWords.hint
+byId('pairing-personal-plan').onchange = (event) => {
+  pairingPersonalPlan = event.target.checked
+  byId('pairing-default-folders').hidden = pairingPersonalPlan
+}
+const pairingInvoke = (command, args = {}) => invoke(command,
+  windowsPlanChoice ? { ...args, personalPlanConnection: pairingPersonalPlan } : args)
+const resetPairingChoice = () => {
+  pairingPersonalPlan = false
+  byId('pairing-personal-plan').checked = false
+  byId('pairing-default-folders').hidden = false
+  try { localStorage.removeItem('nessie.pending-personal-plan-pairing') } catch {}
+}
 const pairingOpen = (view) => ['waiting', 'expired'].includes(view?.status)
-const pairingActions = ['pairing-form-cancel', 'pairing-open-nessie', 'pairing-stop', 'pairing-renew', 'copy-code']
+const pairingActions = ['pairing-form-cancel', 'pairing-open-nessie', 'pairing-stop', 'pairing-renew', 'copy-code',
+  'pairing-personal-plan']
 const secondsLeft = () => Math.max(0, Math.ceil((Date.parse(pairingView?.expiresAt ?? '') - Date.now()) / 1000) || 0)
 const announcePairing = (text) => { byId('pairing-announce').textContent = text }
 
@@ -50,7 +71,7 @@ const updatePairingTime = () => {
 
 /** An attempt left open when the app last closed reopens its dialog. */
 const restorePairing = async () => {
-  const view = await invoke('executor_pairing_status')
+  const view = await pairingInvoke('executor_pairing_status')
   renderPairing(view)
   if (pairingOpen(view)) byId('pair-dialog').showModal()
   return view
@@ -72,6 +93,7 @@ const openPairDialog = async () => {
 const finishPairing = async (view) => {
   renderPairing(view)
   if (view.status !== 'paired') return
+  resetPairingChoice()
   byId('pair-dialog').close()
   await refresh()
   if (view.executorId) await selectTeam(view.executorId)
@@ -104,13 +126,15 @@ const runPairing = (button, pendingLabel, action) => attempt(async () => {
   }
 })
 
-const startPairing = (button, apiBaseUrl) => runPairing(button, 'Getting code…', () => (
-  invoke('executor_pairing_start', { replace: false, apiBaseUrl })
-))
+const startPairing = (button, apiBaseUrl) => runPairing(button, 'Getting code…', () => {
+  try { localStorage.setItem('nessie.pending-personal-plan-pairing', pairingPersonalPlan ? '1' : '0') } catch {}
+  return pairingInvoke('executor_pairing_start', { replace: false, apiBaseUrl })
+})
 
 const cancelPairing = (button) => runPairing(button, 'Cancelling…', async () => {
   pairingAttempt += 1
-  renderPairing(await invoke('executor_pairing_cancel'))
+  renderPairing(await pairingInvoke('executor_pairing_cancel'))
+  resetPairingChoice()
   byId('pair-dialog').close()
   await refresh()
 })
@@ -134,10 +158,10 @@ byId('pairing-renew').onclick = () => {
   const server = pairingView?.apiBaseUrl ?? byId('pairing-server').value
   runPairing(byId('pairing-renew'), 'Getting code…', async () => {
     // A pairing Nessie already accepted is finished, not replaced.
-    const current = await invoke('executor_pairing_status')
+    const current = await pairingInvoke('executor_pairing_status')
     if (current.status === 'paired') return current
-    await invoke('executor_pairing_cancel')
-    return invoke('executor_pairing_start', { replace: false, apiBaseUrl: server })
+    await pairingInvoke('executor_pairing_cancel')
+    return pairingInvoke('executor_pairing_start', { replace: false, apiBaseUrl: server })
   })
 }
 // Escape during an attempt cancels it, rather than hiding a code that stays valid.
@@ -152,7 +176,7 @@ setInterval(() => {
   // Checks continue after the code runs out here: a claim made just before expiry still completes.
   if (pairingBusy || pairingPoll || !byId('pair-dialog').open || pairingView?.status !== 'waiting') return
   const attemptId = pairingAttempt
-  pairingPoll = invoke('executor_pairing_status')
+  pairingPoll = pairingInvoke('executor_pairing_status')
     .then((view) => (attemptId === pairingAttempt && !pairingBusy ? finishPairing(view) : undefined))
     .catch(reportError)
     .finally(() => { pairingPoll = null })

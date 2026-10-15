@@ -246,11 +246,14 @@ export const waitForExecutorCommandResult = async (
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   commandId: string,
   expiresAt: Date,
+  signal?: AbortSignal,
 ): Promise<Record<string, unknown> | null> => {
   while (new Date() < expiresAt) {
+    signal?.throwIfAborted()
     const result = await readExecutorCommandResult(prisma, encryptionSecret, commandId)
     if (result) return result
-    await delay(250)
+    await delay(250, undefined, { signal })
   }
+  signal?.throwIfAborted()
   return readResultOrMarkUnknownOutcome(prisma, encryptionSecret, commandId)
 }

@@ -1,27 +1,138 @@
 [
-  {"migration": "20260410153000_harden_control_plane_primitives", "reason": "Sets tool_registry_entries.scope_key NOT NULL; pre-swap replicas inserting rows without it violate the constraint."},
-  {"migration": "20260414173000_remove_agent_categories", "reason": "Drops the agent_categories tables the previous release still queries."},
-  {"migration": "20260530130000_human_work_distribution", "reason": "Sets tasks.organization_id NOT NULL; pre-swap replicas inserting tasks fail the constraint."},
-  {"migration": "20260530160000_budget_modes", "reason": "Drops organization_budgets.enforced, which the previous release's generated client still selects (P2022)."},
-  {"migration": "20260530180000_budgets_scoped", "reason": "Drops the organization_budgets table the previous release still queries."},
-  {"migration": "20260530210000_remove_dead_inference_subsystems", "reason": "Drops the inference_eval/tool_mediator tables the previous release still queries."},
-  {"migration": "20260613100000_channel_project_slugs", "reason": "Sets channels.project_id NOT NULL; pre-swap replicas inserting channels fail the constraint."},
-  {"migration": "20260720234500_retire_deepwater_local_cost_mirror", "reason": "Drops product_integration_runs.cost_amount/cost_currency, which the previous release's client still selects (P2022)."},
-  {"migration": "20260812170000_drop_executor_session_workspace_grant_digest", "reason": "Drops executor_sessions.workspace_grant_digest, which the previous release's client still selects (P2022)."},
-  {"migration": "20260903120000_conversational_setup_always_on", "reason": "Drops organizations.conversational_setup_enabled; tenant resolution selects it on nearly every request, so pre-swap replicas fail org-wide (P2022)."},
-  {"migration": "20260906100000_project_boards", "reason": "Drops board_columns.project_id, tasks.column_id/position and projects.board_style, and sets board_columns.board_id NOT NULL; pre-swap replicas fail on the boards and tasks surfaces (P2022)."},
-  {"migration": "20260912090000_versioned_at_rest_key_metadata", "reason": "Retypes three key_version columns from integer to text; old clients decode them as integers while this release writes opaque labels, so the generations must never serve together."},
-  {"migration": "20260916120000_dashboards_live_in_projects", "reason": "Drops dashboards.home/team_id/channel_id/owner_user_id and sets project_id NOT NULL; pre-swap replicas fail on the dashboards surface (P2022)."},
-  {"migration": "20260921140000_board_labels_attachment_removal", "reason": "Sets task_labels.board_id NOT NULL and replaces the project-wide label keys; pre-swap replicas creating a label omit board_id and fail the constraint."},
-  {"migration": "20260927120000_remove_routine_recording", "reason": "Drops demonstration tables and workflow_templates recording columns that previous API and worker replicas still query, so those replicas must drain before migration."},
-  {"migration": "20260928190000_comms_contact_identities", "reason": "Drops comms_customer_links and the CommsCustomerVerification type, which the previous release's conversation customer-link routes and CRM authority switch still query."},
-  {"migration": "20261002160000_personal_browser_sessions", "reason": "Drops agent_browsers.agent_id, which the previous release's generated client still selects (P2022), and adds cloud_browser_sessions.session_kind NOT NULL, which its inserts omit; browser opens on old replicas fail until they drain."},
-  {"migration": "20261003120000_browser_sign_in_card", "reason": "Drops browser_personal_access_grants and agent_browsers.handed_back_by_user_id/handed_back_at, which the previous release's sign-in card, browser verbs, store reads, release and reaper still query; old replicas fail on those paths until they drain."},
-  {"migration": "20261004090000_browser_shared_live_session", "reason": "Moves the provider columns of cloud_browser_sessions to cloud_browsers and adds a NOT NULL browser_id, which the previous release's browser opens, verbs, viewer, release and reaper still read and omit; old replicas fail on every browser path until they drain."},
-  {"migration": "20261004100000_comms_connection_team", "reason": "Adds comms_connections.team_id NOT NULL and swaps the natural-key unique for one naming the team; the previous release's OAuth callback upserts without a team and fails until its replicas drain."},
-  {"migration": "20261004110000_agent_todo_team", "reason": "Adds agent_todos.team_id and agent_todo_templates.team_id NOT NULL; the previous release's to-do and template creates omit them and fail until its replicas drain."},
-  {"migration": "20261004130000_resource_lock_team", "reason": "Adds resource_locks.team_id NOT NULL; the previous release's lock acquire omits it and fails until its replicas drain."},
-  {"migration": "20261006020000_remove_financial_boundary", "reason": "Drops financial_boundary on agents, runs, run_thread_pending_messages and agent_mailbox_messages plus the FinancialBoundary type. Previous generated API and worker clients still select and write these columns (P2022), so all prior replicas must drain before migration."},
-  {"migration": "20261008213000_ticket_publication_source_fence", "reason": "Sets ticket_comment_publications.source_id NOT NULL. The prior deployed release does not use this new table, but any intermediate publication writer omitting source_id must drain before this contract migration. Deploy the preceding table-creation migration and this source-fence migration in order before starting publication-capable replicas."},
-  {"migration": "20261011230000_local_inference_socket_transport", "reason": "Drops local_inference_frames and the HTTP poll/frame/result routes that fed it; the previous release's worker still reads frame rows and its executors still poll over HTTP, so old API and worker replicas must drain before migration, and executors are updated alongside."}
+  {
+    "migration": "20260410153000_harden_control_plane_primitives",
+    "reason": "Sets tool_registry_entries.scope_key NOT NULL; pre-swap replicas inserting rows without it violate the constraint."
+  },
+  {
+    "migration": "20260414173000_remove_agent_categories",
+    "reason": "Drops the agent_categories tables the previous release still queries."
+  },
+  {
+    "migration": "20260530130000_human_work_distribution",
+    "reason": "Sets tasks.organization_id NOT NULL; pre-swap replicas inserting tasks fail the constraint."
+  },
+  {
+    "migration": "20260530160000_budget_modes",
+    "reason": "Drops organization_budgets.enforced, which the previous release's generated client still selects (P2022)."
+  },
+  {
+    "migration": "20260530180000_budgets_scoped",
+    "reason": "Drops the organization_budgets table the previous release still queries."
+  },
+  {
+    "migration": "20260530210000_remove_dead_inference_subsystems",
+    "reason": "Drops the inference_eval/tool_mediator tables the previous release still queries."
+  },
+  {
+    "migration": "20260613100000_channel_project_slugs",
+    "reason": "Sets channels.project_id NOT NULL; pre-swap replicas inserting channels fail the constraint."
+  },
+  {
+    "migration": "20260720234500_retire_deepwater_local_cost_mirror",
+    "reason": "Drops product_integration_runs.cost_amount/cost_currency, which the previous release's client still selects (P2022)."
+  },
+  {
+    "migration": "20260812170000_drop_executor_session_workspace_grant_digest",
+    "reason": "Drops executor_sessions.workspace_grant_digest, which the previous release's client still selects (P2022)."
+  },
+  {
+    "migration": "20260903120000_conversational_setup_always_on",
+    "reason": "Drops organizations.conversational_setup_enabled; tenant resolution selects it on nearly every request, so pre-swap replicas fail org-wide (P2022)."
+  },
+  {
+    "migration": "20260906100000_project_boards",
+    "reason": "Drops board_columns.project_id, tasks.column_id/position and projects.board_style, and sets board_columns.board_id NOT NULL; pre-swap replicas fail on the boards and tasks surfaces (P2022)."
+  },
+  {
+    "migration": "20260912090000_versioned_at_rest_key_metadata",
+    "reason": "Retypes three key_version columns from integer to text; old clients decode them as integers while this release writes opaque labels, so the generations must never serve together."
+  },
+  {
+    "migration": "20260916120000_dashboards_live_in_projects",
+    "reason": "Drops dashboards.home/team_id/channel_id/owner_user_id and sets project_id NOT NULL; pre-swap replicas fail on the dashboards surface (P2022)."
+  },
+  {
+    "migration": "20260921140000_board_labels_attachment_removal",
+    "reason": "Sets task_labels.board_id NOT NULL and replaces the project-wide label keys; pre-swap replicas creating a label omit board_id and fail the constraint."
+  },
+  {
+    "migration": "20260927120000_remove_routine_recording",
+    "reason": "Drops demonstration tables and workflow_templates recording columns that previous API and worker replicas still query, so those replicas must drain before migration."
+  },
+  {
+    "migration": "20260928190000_comms_contact_identities",
+    "reason": "Drops comms_customer_links and the CommsCustomerVerification type, which the previous release's conversation customer-link routes and CRM authority switch still query."
+  },
+  {
+    "migration": "20261002160000_personal_browser_sessions",
+    "reason": "Drops agent_browsers.agent_id, which the previous release's generated client still selects (P2022), and adds cloud_browser_sessions.session_kind NOT NULL, which its inserts omit; browser opens on old replicas fail until they drain."
+  },
+  {
+    "migration": "20261003120000_browser_sign_in_card",
+    "reason": "Drops browser_personal_access_grants and agent_browsers.handed_back_by_user_id/handed_back_at, which the previous release's sign-in card, browser verbs, store reads, release and reaper still query; old replicas fail on those paths until they drain."
+  },
+  {
+    "migration": "20261004090000_browser_shared_live_session",
+    "reason": "Moves the provider columns of cloud_browser_sessions to cloud_browsers and adds a NOT NULL browser_id, which the previous release's browser opens, verbs, viewer, release and reaper still read and omit; old replicas fail on every browser path until they drain."
+  },
+  {
+    "migration": "20261004100000_comms_connection_team",
+    "reason": "Adds comms_connections.team_id NOT NULL and swaps the natural-key unique for one naming the team; the previous release's OAuth callback upserts without a team and fails until its replicas drain."
+  },
+  {
+    "migration": "20261004110000_agent_todo_team",
+    "reason": "Adds agent_todos.team_id and agent_todo_templates.team_id NOT NULL; the previous release's to-do and template creates omit them and fail until its replicas drain."
+  },
+  {
+    "migration": "20261004130000_resource_lock_team",
+    "reason": "Adds resource_locks.team_id NOT NULL; the previous release's lock acquire omits it and fails until its replicas drain."
+  },
+  {
+    "migration": "20261006020000_remove_financial_boundary",
+    "reason": "Drops financial_boundary on agents, runs, run_thread_pending_messages and agent_mailbox_messages plus the FinancialBoundary type. Previous generated API and worker clients still select and write these columns (P2022), so all prior replicas must drain before migration."
+  },
+  {
+    "migration": "20261008213000_ticket_publication_source_fence",
+    "reason": "Sets ticket_comment_publications.source_id NOT NULL. The prior deployed release does not use this new table, but any intermediate publication writer omitting source_id must drain before this contract migration. Deploy the preceding table-creation migration and this source-fence migration in order before starting publication-capable replicas."
+  },
+  {
+    "migration": "20261011230000_local_inference_socket_transport",
+    "reason": "Drops local_inference_frames and the HTTP poll/frame/result routes that fed it; the previous release's worker still reads frame rows and its executors still poll over HTTP, so old API and worker replicas must drain before migration, and executors are updated alongside."
+  },
+  {
+    "migration": "20261013120000_agent_mailbox_identity",
+    "reason": "Requires agent_mailboxes.team_id and replaces one-mailbox-per-agent identity with team/principal identity. Previous mailbox writers omit team_id and assume the removed agent-only key, so old API and worker replicas must drain before this migration."
+  },
+  {
+    "migration": "20261013185000_skills_app_curation",
+    "reason": "Replaces platform_skills.category with category_id NOT NULL. Previous API and worker clients still select and write category, so all old replicas must drain before this category contract migration."
+  },
+  {
+    "migration": "20261013185001_finish_catalog_constraints",
+    "reason": "Drops the category-backfill staging table and finishes the new catalogue constraints immediately after the incompatible category conversion. Complete this cleanup within the same drained migration window before starting the new replicas."
+  },
+  {
+    "migration": "20261013190000_owned_mcp_catalog",
+    "reason": "Adds nessie_catalog to McpAppSource. Previous generated clients cannot decode owned catalog rows written by the new importer, so old API and worker replicas must drain before the migration and new ingestion starts."
+  },
+  {
+    "migration": "20261013230000_clients_project_free_rooms",
+    "reason": "The Clients project ownership CHECK rejects old API/worker room writers that still assign team.projectId. Drain previous replicas before migrating, then start only the new project-free writer."
+  },
+  {
+    "migration": "20261013231000_clients_project_ownership_fence",
+    "reason": "Makes the Clients-only project-free CHECK total for NULL system types. Previous Clients room writers still assign a project and must drain before this ownership fence applies."
+  },
+  {
+    "migration": "20261014010000_gmail_human_send_hold",
+    "reason": "Old API held-send writers omit the human content receipt and old workers dispatch holds without it. Drain old API and worker replicas before this policy upgrade so only human-confirmed Gmail holds can reach dispatch."
+  },
+  {
+    "migration": "20261014100000_project_optional_run_billing_origin",
+    "reason": "Admits project-free run billing origins. Previous API/worker signers join nullable project scopes with equality and lose immutable root proof, so drain old replicas before allowing these admissions."
+  },
+  {
+    "migration": "20261013120000_retire_server_codex",
+    "reason": "Credential-authority retirement: old Codex refresh writes vault before database CAS and pending confirmation can republish grants. Persist external rollback floor, disable restart and prove all old API/worker/device/refresh holders stopped before cleanup; only server-Codex-disabled binaries may ever restart."
+  }
 ]

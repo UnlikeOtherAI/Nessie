@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { EpicSummary } from '@nessie/schemas'
-import { kanbanDragContainers, projectKanbanGroups } from '../src/components/features/projects/kanban/kanban-groups.js'
+import { kanbanDragContainers, kanbanDropSlot, projectKanbanGroups } from '../src/components/features/projects/kanban/kanban-groups.js'
 
 import {
   buildBoardListTree,
@@ -21,6 +21,22 @@ import {
 const TODO = 'c0000000-0000-4000-8000-000000000001'
 const DOING = 'c0000000-0000-4000-8000-000000000002'
 const DONE = 'c0000000-0000-4000-8000-000000000003'
+test('drop slots distinguish column roots from epic children and omit the dragged source', () => {
+  const epic = `group:${TODO}:epic`
+  const containers = { [TODO]: [epic, 'loose'], [DOING]: [], [epic]: ['first', 'second'] }
+  assert.deepEqual(kanbanDropSlot(containers, 'first', { id: epic, after: false }),
+    { containerId: TODO, beforeId: epic }, 'above epic detaches into its root slot')
+  assert.deepEqual(kanbanDropSlot(containers, 'first', { id: 'loose', after: true }),
+    { containerId: TODO, beforeId: null }, 'after the last root appends')
+  assert.deepEqual(kanbanDropSlot(containers, 'first', { id: DOING, after: false }),
+    { containerId: DOING, beforeId: null }, 'empty column accepts a root ticket')
+  assert.deepEqual(kanbanDropSlot(containers, 'first', { id: 'second', after: false }),
+    { containerId: epic, beforeId: 'second' }, 'child target stays inside the epic')
+  assert.deepEqual(kanbanDropSlot(containers, 'second', { id: 'first', after: true }),
+    { containerId: epic, beforeId: null }, 'dragged source cannot be its own insertion anchor')
+  assert.equal(kanbanDropSlot(containers, 'first', { id: '__archived', after: false }), null)
+  assert.equal(kanbanDropSlot(containers, 'first', { id: 'group:missing:epic', after: false }), null)
+})
 const columns = [
   { id: DOING, position: 1 },
   { id: TODO, position: 0 },

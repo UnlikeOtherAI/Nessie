@@ -6,7 +6,7 @@ import { SOCIAL_PAGE_COMMENT_EVENT } from '@nessie/schemas'
  * (docs/plans/2026-09-28-comms/event-triggers.md §8): the Clients channels
  * the editor's comment form offers — a Page whose connection allows
  * comments, its Instagram account connected without them, and a shared
- * mailbox the viewer may not put an agent on — and the server's refusal of a
+ * mailbox the viewer can manage but this event cannot target — and the server's refusal of a
  * create that names no channel. Built only into the preview bundle
  * `NESSIE_AGENT_TRIGGERS_E2E_FIXTURE` enables.
  */
@@ -41,7 +41,7 @@ const endpoints = {
     }),
     endpoint(COMMENT_ENDPOINTS.mailbox, {
       label: 'Support mailbox', address: 'support@harbourbooks.test', provider: 'email',
-      canManageAgents: false, commentsAllowed: false,
+      canManageAgents: true, commentsAllowed: false,
     }),
   ],
   availableMailboxes: [],

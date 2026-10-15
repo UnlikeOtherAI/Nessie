@@ -14,12 +14,20 @@ const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 
 test('the agent page includes Sub-agents while built-ins and temporary workers show only supported tabs', () => {
-  assert.deepEqual([...AGENT_PAGE_TABS], ['about', 'instructions', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings'])
+  assert.deepEqual([...AGENT_PAGE_TABS], [
+    'about', 'instructions', 'skills', 'access', 'todos', 'sub-agents', 'schedule', 'activity', 'settings',
+  ])
   // Private to-dos remain visible on their owner's built-in agent page.
-  assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'access', 'settings'])
-  assert.deepEqual([...agentPageTabs({ systemManaged: true, agentKind: 'personal_assistant' })], ['about', 'instructions', 'access', 'settings', 'todos'])
-  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'personal-assistant' })], ['about', 'instructions', 'access', 'settings', 'todos'])
-  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'delivery-manager' })], ['about', 'instructions', 'access', 'sub-agents', 'settings', 'todos'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true })], ['about', 'instructions', 'skills', 'access', 'settings'])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, agentKind: 'personal_assistant' })], [
+    'about', 'instructions', 'skills', 'access', 'settings', 'todos',
+  ])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'personal-assistant' })], [
+    'about', 'instructions', 'skills', 'access', 'settings', 'todos',
+  ])
+  assert.deepEqual([...agentPageTabs({ systemManaged: true, systemSlug: 'delivery-manager' })], [
+    'about', 'instructions', 'skills', 'access', 'sub-agents', 'settings', 'todos',
+  ])
   assert.deepEqual([...agentPageTabs({ systemManaged: false })], [...AGENT_PAGE_TABS])
   assert.equal(agentPageTabs({ systemManaged: false, parentAgentId: 'parent' }).includes('sub-agents'), false)
 
@@ -37,13 +45,14 @@ test('Instructions and Settings are one form with one reducer and one save', () 
   const settings = readSource('../src/components/features/agents/page/AgentSettingsTab.tsx')
 
   assert.equal(page.match(/useAgentConfigForm\(/g)?.length, 1, 'the page owns one form for every tab')
-  assert.equal(form.match(/useAgentDesigner\(/g)?.length, 1, 'the form is the designer reducer and its draft')
+  assert.equal(form.match(/useAgentDesignerState\(/g)?.length, 1, 'the form owns one designer reducer and draft')
+  assert.equal(form.match(/useAgentDesignerBindings\(/g)?.length, 1, 'the form binds that draft once')
   // Each tab renders fields of the page's form, never state of its own.
   assert.match(instructions, /<AgentInstructionsField form=\{form\}/)
   assert.match(instructions, /<AgentMannerFields form=\{form\}/)
   assert.match(settings, /<AgentNameRoleFields form=\{form\}/)
   assert.match(settings, /<AgentModelFields agentId=\{agent\.id\} form=\{form\}/)
-  assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner\(/)
+  assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner(?:State|Bindings)?\(/)
   // One save bar, on the two tabs that hold the form, for someone who manages it.
   assert.equal(page.match(/<AgentSaveBar/g)?.length, 1)
   assert.match(page, /manages && formTab/)

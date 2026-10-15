@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Redimensionner la liste des e-mails",
     "back": "Retour aux Boîtes mail",
     "compose": "Nouveau message",
     "draftUnavailable": "La rédaction n’est pas disponible pour ce compte.",
@@ -151,6 +152,7 @@
     "conversations": "Conversations par e-mail",
     "selectConversation": "Sélectionnez un e-mail à lire.",
     "loadConversationError": "Impossible de charger cette conversation.",
+    "markReadError": "Impossible de marquer cet e-mail comme lu.",
     "loadingConversation": "Chargement de la conversation…",
     "loadingAccounts": "Chargement des comptes connectés…",
     "accountsError": "Impossible de charger vos comptes connectés.",
@@ -219,6 +221,7 @@
     "you": "vous",
     "cc": "cc",
     "reply": "Répondre",
+    "replyAll": "Répondre à tous",
     "restore": "Restaurer",
     "maximize": "Agrandir",
     "restoreComposer": "Restaurer le rédacteur d’e-mail",

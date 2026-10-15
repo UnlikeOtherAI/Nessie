@@ -1,3 +1,4 @@
+import { admitRunSkills } from './run-skill-admission.js'
 import { admitRunFunding } from './run-funding-admission.js'
 import { executeClaimedRun } from './claimed-run-execution.js'
 import { admitReplyCheckpoint } from './reply-checkpoint-admission.js'
@@ -131,6 +132,7 @@ const runJobUnderFence = async (
     const { subscriptionBinding } = funding
     const claim = await claimAndStartRunJob(deps, payload, context, state, { handoffLocator, message })
     if (!claim) return
+    await admitRunSkills(deps.prisma, context)
 
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
       metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,

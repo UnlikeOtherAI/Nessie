@@ -22,6 +22,7 @@ import {
 import { teamInheritanceChips } from '../src/components/features/settings/setting-inheritance.js'
 import { scopedSettingLockReason } from '../src/components/features/settings/ScopedSettingGate.js'
 import { connectedMailSettingsPath } from '../src/facades/mail/settings-path.js'
+import { accountKeys } from '../src/facades/accounts/keys.js'
 import type { ResolvedSetting } from '../src/facades/settings/hooks.js'
 
 await initializeLocalization()
@@ -230,17 +231,23 @@ test('a team’s doorway into a scoped page names the team in the address', () =
   )
 })
 
-test('a shared mailbox’s settings open Company connections at its team’s scope', () => {
+test('mail settings open the canonical account detail without an ambient scope override', () => {
   const shared = { id: 'mbx-1', scope: 'shared' as const, source: 'mailbox' as const }
   assert.equal(
-    connectedMailSettingsPath(shared, DESIGN.id),
-    `/admin/connections?scope=team:${DESIGN.id}#connection-mbx-1`,
+    connectedMailSettingsPath(shared),
+    '/admin/connections/mailbox:mbx-1',
   )
-  assert.equal(connectedMailSettingsPath(shared), '/admin/connections#connection-mbx-1')
   assert.equal(
-    connectedMailSettingsPath({ id: 'gm-1', scope: 'personal', source: 'gmail' }, DESIGN.id),
-    '/settings/accounts#connection-gm-1',
+    connectedMailSettingsPath({ id: 'gm-1', scope: 'personal', source: 'gmail' }),
+    '/settings/accounts/comms:gm-1',
   )
+  assert.equal(connectedMailSettingsPath({ ...shared, scope: 'personal' }), '/settings/accounts/mailbox:mbx-1')
+  // The same private mailbox can have distinct policies in two selected teams.
+  // Its canonical route does not override the viewer, and its policy cache must not cross teams.
+  assert.deepEqual(accountKeys.mailAutomation('mailbox:mbx-1', DESIGN.id),
+    ['accounts', 'mail-automation', DESIGN.id, 'mailbox:mbx-1'])
+  assert.notDeepEqual(accountKeys.mailAutomation('mailbox:mbx-1', DESIGN.id),
+    accountKeys.mailAutomation('mailbox:mbx-1', SALES.id))
 })
 
 const setting = (overrides: Partial<ResolvedSetting>): ResolvedSetting => ({

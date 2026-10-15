@@ -6,12 +6,37 @@ document wins; when the code and this document disagree, the code wins and
 the deviation is reported. Built on branch `claude/clients-inbox`; each place
 where the build departs from the text below is marked **As built**.
 
+**As built (first messages, 2026-10-14):** the inbox header offers New message
+for sendable SMS/email accounts. An account filter fixes From, and its compose
+action is reachable with no conversations. SMS allocations grant their creator
+the initial sending role; original allocators can repair an older omitted grant
+without undoing an explicit revocation. First email reuses the shared-mail reply
+transport and preserves RFC reply continuity. See
+[first-message verification](../../testing/clients-first-messages.md).
+
 The user asked for the Inbox to work like Respond.io's: a compact
 conversation list with message previews, a one-row conversation header, chat
 bubbles, and one reply card. Behaviour stays the same: claiming, assignment,
 state changes, dispositions, fenced replies, drafts, saved replies and #939's
 tablet fit all keep their current contracts. This is a layout and density
 change plus the small API additions it needs.
+
+**As built (sender inbox, 2026-10-13):** email conversations now share one
+second-column row per canonical sender within the selected team. Grouping
+precedes pagination and spans mailboxes unless an account filter is selected;
+non-email and identity-less conversations keep their individual rows. A sender
+row aggregates unread messages, the latest preview and the oldest outstanding
+reply, and names its source conversation count. Menu counts still count source
+conversations, so they can exceed the number of grouped rows.
+
+Opening a sender shows incoming emails, replies and agent activity oldest first,
+starts at the bottom and follows new content while the reader is at the bottom.
+The bottom **Ask agent** composer can address all available incoming emails or
+an exact selection in click order. The agent prepares replies in the existing
+review cards; posting an instruction does not send an email. Each email links to
+its original conversation for the individual controls below. The current
+behavior and verification contract is [sender inbox and reviewed email
+replies](../../testing/sender-inbox.md).
 
 ## 1. Decisions
 
@@ -21,7 +46,8 @@ change plus the small API additions it needs.
   this browser and becomes the person's default. A first visit starts on
   Waiting longest. Sort is a per-browser preference, not URL state.
 - **The Inbox shows open conversations unless asked otherwise.** A missing
-  `state` means `open`, so the counts in the menu equal the rows they open.
+  `state` means `open`. Menu counts measure source conversations; sender
+  grouping can combine several of them into one row.
   **All states** is an explicit choice in the state menu.
 - **The account filter leaves the list header.** The menu's Accounts rows
   already set `endpoint`, and the active account shows as a removable chip.
@@ -112,8 +138,11 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   queue's name and search, as Respond.io's list lays them out (the one row
   truncated the control at the queue's narrow widths); its menu holds both as two radio
   groups, and its name for assistive tech is "Show: {state}, sorted by
-  {order}" — and an **Unreplied** switch beside it is the Needs reply state:
-  on narrows to it, off returns to Open. Search is unchanged
+  {order}" — and an **Unreplied** switch beside it adds an independent positive
+  filter: on shows only conversations with an outstanding incoming reply;
+  off includes replied and unreplied within the chosen state and other filters.
+  The URL stores `unreplied=true`, sent as `onlyUnreplied=true` to the API.
+  It never replaces the status choice or selects replied-only. Search is unchanged
   ([review](../2026-10-10-clients-first-run-review.md) §6a).
 
 **Row**, about 76px, the whole row one link:
@@ -199,14 +228,15 @@ asked the Inbox to match ([review](../2026-10-10-clients-first-run-review.md)
 When the person may send from one of the selected team's SMS channels (the
 endpoint record's `canReply`, which for SMS is its current number being
 active, routed and registered, plus a responder or manager grant), the
-queue's first row carries a New text message button (`NewSmsConversation.tsx`).
+queue's first row carries a New text message button (`NewCommsConversation.tsx`).
 It asks only what the person alone knows — the mobile number with its country
 code and the words — and the channel only when there are several, then calls
 `POST /api/comms/sms/conversations`. The server opens the conversation for that
 number on the channel, held by the sender, and sends through the reply's own
 path (`startCommsSmsConversation`: claim, fences, prepaid hold, destination
-check). A number that already has a conversation on the channel sends nothing
-and opens that conversation. A refusal decided before sending (an address
+check). A number that already has a conversation on the channel sends nothing.
+The form explains this, preserves the text and offers a link to the existing
+conversation to reply through its ownership controls. A refusal decided before sending (an address
 without a country code, too little prepaid credit) keeps the words and takes a
 new send key for the next try.
 

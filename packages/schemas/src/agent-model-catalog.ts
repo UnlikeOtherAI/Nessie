@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ExecutorInferenceSourceSchema } from './personal-inference-authority.js'
 
 /**
  * The fields every model option carries, whichever purse it spends — and all a
@@ -27,7 +28,8 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
    */
   contextWindowTokens: z.number().int().positive().optional(),
   modelAvailability: z.enum(['listed', 'unverified', 'unavailable']).optional(),
-  source: z.enum(['ledger', 'subscription', 'local']).optional(),
+  source: z.enum(['ledger', 'subscription', 'local', 'personal_plan']).optional(),
+  inferenceSource: ExecutorInferenceSourceSchema.options[1].optional(),
   /**
    * Set only on a `subscription` option: WHICH linked account it spends. A
    * person may link two accounts at one provider, and the pair
@@ -49,8 +51,16 @@ export const AgentModelOptionSchema = AgentModelOptionFieldsSchema.extend({
   localInferenceHostId: z.string().uuid().optional(),
   localManifestDigest: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 }).superRefine((value, context) => {
-  const isLocal = value.source === 'local'
-  if (isLocal && (!value.localInferenceHostId || !value.localManifestDigest || value.provider !== 'local/ollama')) {
+  const personal = value.source === 'personal_plan'
+  if (personal && (value.provider !== 'executor/chatgpt' || !value.inferenceSource)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Personal plans require their exact cloud source.' })
+  }
+  if (!personal && value.inferenceSource) {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Only a personal plan carries its cloud source.' })
+  }
+  const isLocal = value.source === 'local' || personal
+  if (isLocal && (!value.localInferenceHostId || !value.localManifestDigest
+    || (!personal && value.provider !== 'local/ollama'))) {
     context.addIssue({ code: z.ZodIssueCode.custom, message: 'A local model must carry its host and manifest.' })
   }
   if (!isLocal && (value.localInferenceHostId || value.localManifestDigest)) {

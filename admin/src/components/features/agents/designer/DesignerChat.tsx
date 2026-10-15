@@ -10,6 +10,7 @@ import { VoiceDictationControl } from '../../channels/VoiceDictationControl'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from '../../channels/voice-dictation-state'
 import { formatDictationInsertion } from '../../../../lib/dictation-text'
 import { agentDisplayName } from '../agent-display-name'
+import type { AgentIdentity } from '../../../shared/agent-identity'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { BillingRecoveryNotice } from '../../billing/BillingRecoveryNotice'
 
@@ -17,6 +18,18 @@ type DesignerChatProps = {
   error: DesignerChatError | null
   /** The chat-first half of the new-agent Create / Configure choice. */
   guidedCreation?: boolean
+  /**
+   * Which designer this is. Absent, the Agent Designer; the newsletter builder
+   * names its own, so the one panel serves every designer rather than a copy per screen.
+   */
+  identity?: {
+    agent: AgentIdentity | null
+    /** What a failed turn says, in this designer's own name; the Agent Designer's words otherwise. */
+    errors?: { budgetExceeded: string; failed: string }
+    name: string
+    placeholder: string
+    send: string
+  }
   messages: ChatMessage[]
   /**
    * Moves this conversation into the person's own Agent Designer DM, carrying
@@ -36,9 +49,9 @@ type DesignerChatProps = {
   pageContext?: DesignerPageContext
 }
 
-/** "a, b and c": the page's actions as the end of one sentence. */
-const joinActions = (actions: readonly string[]): string =>
-  actions.length <= 1 ? actions.join('') : `${actions.slice(0, -1).join(', ')} and ${actions.at(-1) ?? ''}`
+/** "a, b and c": the page's actions as the end of one sentence, joined as the reader's language joins a list. */
+const joinActions = (actions: readonly string[], language: string): string =>
+  new Intl.ListFormat(language, { style: 'long', type: 'conjunction' }).format(actions)
 
 const ThinkingIndicator = ({ status }: { status: string | null }) => (
   <div
@@ -64,6 +77,7 @@ export const DesignerChat = ({
   continuingInChat,
   error,
   guidedCreation = false,
+  identity,
   messages,
   onContinueInChat,
   onSend,
@@ -77,10 +91,11 @@ export const DesignerChat = ({
   thinking,
   pageContext,
 }: DesignerChatProps) => {
-  const { t } = useTranslation('agents')
+  const { i18n, t } = useTranslation('agents')
   const { token } = useAuthSession()
-  const designer = useAgentDesignerAgent()
-  const designerName = designer ? agentDisplayName(designer, t) : t('designer.chat.name')
+  const agentDesigner = useAgentDesignerAgent()
+  const designer = identity ? identity.agent : agentDesigner
+  const designerName = identity ? identity.name : agentDesigner ? agentDisplayName(agentDesigner, t) : t('designer.chat.name')
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -183,7 +198,7 @@ export const DesignerChat = ({
                 ? [
                     t('designer.chat.pageIntro', pageContext),
                     pageContext.actions.length > 0
-                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions) })
+                      ? t('designer.chat.pageAction', { action: joinActions(pageContext.actions, i18n.language) })
                       : t('designer.chat.pageExplain'),
                   ].join('\n\n')
                 : guidedCreation
@@ -242,8 +257,8 @@ export const DesignerChat = ({
         ) : error ? (
           <Notice className="mt-2" radius="lg" size="sm" tone="danger">
             {error.code === 'BUDGET_EXCEEDED'
-              ? t('designer.errors.budgetExceeded')
-              : t('designer.chatFailed')}
+              ? identity?.errors?.budgetExceeded ?? t('designer.errors.budgetExceeded')
+              : identity?.errors?.failed ?? t('designer.chatFailed')}
             {guidedCreation && onConfigure ? (
               <button
                 className="admin-button admin-button-secondary admin-button-compact ml-2"
@@ -267,7 +282,7 @@ export const DesignerChat = ({
             disabled={streaming}
             onKeyDown={handleKeyDown}
             onChange={(e) => onInputChange(e.target.value)}
-            placeholder={t('designer.chat.placeholder')}
+            placeholder={identity?.placeholder ?? t('designer.chat.placeholder')}
             rows={1}
             value={input}
           />
@@ -290,7 +305,7 @@ export const DesignerChat = ({
                 disabled={!input.trim() || voiceDictationBlocksSubmit(voiceState)}
                 type="submit"
               >
-                {t('designer.chat.send')}
+                {identity?.send ?? t('designer.chat.send')}
               </button>
             </>
           )}

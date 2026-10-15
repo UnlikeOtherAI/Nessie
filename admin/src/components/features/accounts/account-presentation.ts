@@ -1,5 +1,4 @@
 import type {
-  AccountAgentsSummary,
   AccountPurpose,
   AccountRecord,
   AccountStatusWord,
@@ -29,12 +28,15 @@ export const STATUS_WORD_TONE: Record<AccountStatusWord, PillTone> = {
 }
 
 /** "N agents may use this", or the account's own rule in words where it is not a list. */
-export const agentsSummary = (agents: AccountAgentsSummary): string => {
+export const agentsSummary = (account: Pick<AccountRecord, 'agents' | 'kind' | 'owner'>): string => {
+  const { agents } = account
   const count = agents.count ?? 0
   switch (agents.rule) {
     case 'listed':
       return count === 0
-        ? i18n.t('accountsPresentation.noAgentMayUse', { ns: 'settingsConnections' })
+        ? account.kind === 'mailbox' && account.owner.kind === 'team'
+          ? i18n.t('accountsPresentation.sharedMailboxSetup', { ns: 'settingsConnections' })
+          : i18n.t('accountsPresentation.noAgentMayUse', { ns: 'settingsConnections' })
         : count === 1
           ? i18n.t('accountsPresentation.oneAgentMayUse', { ns: 'settingsConnections' })
           : i18n.t('accountsPresentation.agentsMayUse', { ns: 'settingsConnections', count })

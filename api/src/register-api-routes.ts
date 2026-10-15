@@ -1,5 +1,8 @@
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
+import { registerAgentSkillRoutes } from './routes/agent-skills.js'
+import { registerPlatformSkillImportRoutes } from './routes/platform-skill-import.js'
+import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
@@ -52,10 +55,14 @@ import { registerChannelRoutes } from './routes/channels.js'
 import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCrmRecordRoutes } from './routes/comms/crm-records.js'
 import { registerCommsCustomerImportRoutes } from './routes/comms/customer-imports.js'
+import { readImportSourceApps, registerCommsImportSourceRoutes } from './routes/comms/import-sources.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
+import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
+import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
+import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
@@ -68,6 +75,7 @@ import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
 import { registerCommsMetaWebhookRoutes } from './routes/comms-meta-webhooks.js'
+import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-senders.js'
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
@@ -77,6 +85,7 @@ import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-mess
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
+import { registerAgentMailFolderRoutes } from './routes/agent-mail-folders.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
@@ -88,6 +97,7 @@ import { registerCustomThemeRoutes } from './routes/custom-themes.js'
 import { registerGmailDraftRoutes } from './routes/gmail-drafts.js'
 import { registerCommsWebhookRoutes } from './routes/comms-webhooks.js'
 import { registerDashboardRoutes } from './routes/dashboards.js'
+import { registerCommsNewsletterDesignerRoutes } from './routes/comms/newsletter-designer.js'
 import { registerDesignerRoutes } from './routes/designer.js'
 import { registerWebSearchRoutes } from './routes/web-search.js'
 import { registerDeviceRoutes } from './routes/devices.js'
@@ -225,8 +235,12 @@ export const registerApiRoutes = (
   registerCommsCustomerReadRoutes(app, deps)
   registerCommsCrmRecordRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)
+  registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
   registerCommsContactAgentRoute(app, deps)
+  registerCommsTranslationRoutes(app, deps)
+  registerCommsNewsletterRoutes(app, deps)
+  registerNewsletterPublicRoutes(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
   const commsMeta = resolveCommsMetaRuntime(process.env, {
@@ -247,6 +261,7 @@ export const registerApiRoutes = (
   const commsLifecycle = commsLifecycleReaderFor(deps)
   registerCommsOverviewRoutes(app, deps, commsLifecycle)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
+  registerCustomerCommsSenderRoutes(app, deps)
   registerCustomerCommsConversationRoutes(app, deps, commsMeta, { lifecycle: commsLifecycle })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
@@ -263,6 +278,7 @@ export const registerApiRoutes = (
   registerAgentEmailDraftRoutes(app, deps)
   registerTicketPublicationPreviewRoutes(app, deps)
   registerAgentMailboxRoutes(app, deps)
+  registerAgentMailFolderRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
@@ -335,6 +351,7 @@ export const registerApiRoutes = (
   registerActivityRoutes(app, deps)
   registerThoughtRoutes(app, deps)
   registerDesignerRoutes(app, deps)
+  registerCommsNewsletterDesignerRoutes(app, deps)
   registerWebSearchRoutes(app, deps)
   registerAuditLogRoutes(app, deps)
   registerPolicyRoutes(app, deps)
@@ -344,6 +361,9 @@ export const registerApiRoutes = (
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
   registerPlatformSkillRoutes(app, deps)
+  registerAgentSkillRoutes(app, deps)
+  registerPlatformSkillImportRoutes(app, deps)
+  registerAppCurationRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)

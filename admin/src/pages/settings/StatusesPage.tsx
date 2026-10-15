@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -67,7 +68,7 @@ const StatusesList = ({ frame }: StatusesListProps) => {
   }
 
   const [initialState] = useState(statusesListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('statuses')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
 
   const totalPages = Math.max(1, Math.ceil(statusRows.length / pageSize))
@@ -77,8 +78,8 @@ const StatusesList = ({ frame }: StatusesListProps) => {
   const rangeEnd = Math.min((page + 1) * pageSize, statusRows.length)
 
   useEffect(() => {
-    statusesListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    statusesListStore.save({ page })
+  }, [page])
 
   const actions: PageHeaderAction[] = [
     {

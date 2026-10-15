@@ -18,8 +18,8 @@ stays `navigation.customers` = "Contacts".
 ```
 👤 Contacts                        /comms/customers
       All                   1 393  /comms/customers?view=all
-      CRM records                  /comms/customers?view=records
-      ⌄ LIFECYCLE          (only when the lifecycle read answers `ready`)
+      ▸ Records                    /comms/customers?view=records
+                            (collapsed initially; stage children when `ready`)
           New trial            12  /comms/customers?stage=<key>&team=<teamId>
           Onboarding            8  …
   Businesses                       /comms/businesses
@@ -448,3 +448,8 @@ accessible name through the shared shell.
 **As built (wave 2):** all seven catalogues (cs, de, en-GB, en-US, es, fr, it)
 carry the strings; the families above are plural keys with a base key beside
 them, as the translation lint requires, and Czech carries its `_few` forms.
+
+Records now owns the stage rows directly with a right-hand disclosure, initially
+collapsed and remembered across reloads. There is no Lifecycle subsection.
+The Contacts page uses the Lifecycle stage dropdown with the in-context editor
+described in [client CRM records](../../../standards/clients-crm-records.md#lifecycle-stages).

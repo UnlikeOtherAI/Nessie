@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PaginationParamsSchema } from './api.js'
 
 /**
  * The Memories view and its service connection
@@ -277,7 +278,8 @@ export const AGENT_MEMORY_SCOPES = ['personal', 'shared'] as const
 export const AgentMemoryScopeSchema = z.enum(AGENT_MEMORY_SCOPES)
 export type AgentMemoryScope = z.infer<typeof AgentMemoryScopeSchema>
 
-export const AgentMemoryListQuerySchema = z.object({
+export const AgentMemoryListQuerySchema = PaginationParamsSchema.extend({
+  direction: z.literal('forward').optional(),
   offset: z.coerce.number().int().min(0).max(100_000).optional(),
   store: z.enum(['local', 'remember']).default('remember'),
   query: z.string().max(2000).optional(),

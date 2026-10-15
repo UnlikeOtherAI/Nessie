@@ -320,7 +320,7 @@ Claims:
   second UOA call. Transient UOA/network failures preserve the family and return
   `503`; a changed subject, a regressed epoch, or a malformed family proof
   returns `401` and erases it. Legacy UOA families without encrypted proof
-  reauthenticate.
+  reauthenticate; [response recovery](../testing/uoa-session-refresh-recovery.md) covers cold starts.
 - **Team drift on renewal is adopted, not refused** (estate-wide rule;
   water, DeepSignal and DeepTest behave the same way). When the successor
   proves the **same subject** and a **non-regressed epoch** but carries a

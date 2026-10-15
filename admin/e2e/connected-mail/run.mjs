@@ -10,13 +10,19 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
+import { iCloudProvider } from './providers.mjs'
+import { attachmentSending } from './attachment-sending.mjs'
+import { readStateFailure } from './read-state.mjs'
+import { mailReviewJourneys } from './review-journeys.mjs'
 import { mailBackJourneys } from './navigation-back.mjs'
 import { createMailFixtures } from './fixtures.mjs'
-import { agentCardMailDraft, agentCardMailSend, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
+import { agentCardMailDraft, agentCardMailCancel, clientsEmailApproval, chatDoorway, gmailPreviewDirectSend, gmailPreviewRevocation, narrowComposeDoorway } from './chat-draft-review.mjs'
 import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots', 'connected-mail')
+const reviewOnly = process.argv.includes('--review-only')
+const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots',
+  reviewOnly ? 'connected-mail-review' : 'connected-mail')
 const chromiumPath = process.env.CHROMIUM_PATH?.trim() || undefined
 
 const assert = (condition, message) => {
@@ -73,6 +79,7 @@ const expectNoErrors = (errors, fixture) => {
     (error.includes('status of 504') && error.includes('/api/mail/accounts/gmail/gmail-1/send'))
     || (error.includes('status of 404') && error.includes('/api/mail/accounts/gmail/gmail-1/threads/'))
     || (error.includes('status of 502') && error.includes('/api/mail/accounts/gmail/gmail-1/threads'))
+    || (error.includes('status of 500') && /\/api\/mail\/accounts\/(gmail|mailbox)\/[^/]+\/threads\/thread-1\/read/.test(error))
   ))
   assert(unexpectedErrors.length === 0, `browser errors:\n${unexpectedErrors.join('\n')}`)
 }
@@ -108,6 +115,14 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.getByRole('dialog', { name: 'Connect Gmail' }).getByRole('button', { name: 'Grant all permissions' }).waitFor()
     await shot(page, 'desktop-connect-gmail')
     await page.getByRole('dialog', { name: 'Connect Gmail' }).getByRole('button', { name: 'Back', exact: true }).click()
+    await chooser.getByRole('button', { name: /iCloud Mail/ }).click()
+    const icloud = page.getByRole('dialog', { name: 'Connect email' })
+    await icloud.getByText('Enter your iCloud email address and continue.', { exact: false }).waitFor()
+    assert(await page.getByRole('dialog').count() === 1, 'iCloud setup stacked duplicate dialogs')
+    await shot(page, 'desktop-connect-icloud')
+    await page.keyboard.press('Escape')
+    await icloud.waitFor({ state: 'detached' })
+    await main.getByRole('button', { name: 'Connect a mailbox' }).click()
     await chooser.getByRole('button', { name: /Other email address/ }).click()
     const imap = page.getByRole('dialog', { name: 'Connect email' })
     await imap.getByRole('textbox').first().waitFor()
@@ -164,11 +179,19 @@ const desktopMail = async ({ browser, fixture }) => {
     await page.waitForURL(/threads\/thread-2/)
     await page.locator('#mailbox-thread-thread-2').waitFor({ state: 'attached' })
     await page.waitForFunction(() => document.querySelector('#mailbox-thread-thread-2')?.getAttribute('aria-selected') === 'true')
+    const readBefore = fixture.calls.filter((call) => call.method === 'POST'
+      && call.pathname.endsWith('/threads/thread-1/read')).length
+    const humanRead = page.waitForResponse((response) => response.request().method() === 'POST'
+      && new URL(response.url()).pathname.endsWith('/threads/thread-1/read'))
     await page.locator('#mailbox-thread-thread-1').click()
+    await humanRead
     await page.getByText('Remote images are blocked so the sender cannot tell you opened this.').waitFor()
     assert(await page.locator('.email-body img').getAttribute('data-blocked-src') === 'https://tracker.example/pixel.png', 'remote image was not held behind the sanitizer affordance')
     await page.getByRole('button', { name: 'Load images' }).click()
     assert(await page.locator('.email-body img').getAttribute('src') === 'https://tracker.example/pixel.png', 'remote image did not reveal after explicit consent')
+    const readCalls = fixture.calls.filter((call) => call.method === 'POST' && call.pathname.endsWith('/threads/thread-1/read'))
+    assert(readCalls.length === readBefore + 1, `human email open must mark provider read once: ${JSON.stringify(readCalls)}`)
+    assert(JSON.parse(readCalls[0].postData).messageIds.join(',') === 'message-1', 'human open marked messages not displayed')
     await shot(page, 'desktop-thread-reader')
 
     await page.getByRole('button', { name: 'Reply' }).click()
@@ -429,26 +452,37 @@ const main = async () => {
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')
-    await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await desktopMail({ browser, fixture })
-    await mailboxProblems({ browser, fixture })
-    await approvalsMailSendPreview({ browser, fixture })
-    await responsiveMail({ browser, fixture })
-    await chatDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await narrowComposeDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await gmailPreviewDirectSend({
-      adminUrl,
-      assert,
-      browser,
-      expectNoErrors,
-      fixture: createMailFixtures(),
-      newPage,
-      shot,
-    })
-    await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
-    await agentCardMailSend({ adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot })
-    await phoneDoorway({ browser, fixture })
+    if (!reviewOnly) {
+      await attachmentSending({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
+      await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await iCloudProvider({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await desktopMail({ browser, fixture })
+      await mailboxProblems({ browser, fixture })
+      await approvalsMailSendPreview({ browser, fixture })
+      await responsiveMail({ browser, fixture })
+      await readStateFailure({ adminUrl, assert, browser, expectNoErrors, createMailFixtures, newPage, shot })
+      await chatDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await narrowComposeDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await gmailPreviewDirectSend({
+        adminUrl,
+        assert,
+        browser,
+        expectNoErrors,
+        fixture: createMailFixtures(),
+        newPage,
+        shot,
+      })
+      await gmailPreviewRevocation({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await agentCardMailDraft({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
+      await clientsEmailApproval({
+        adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+      })
+      await agentCardMailCancel({
+        adminUrl, assert, browser, expectNoErrors, fixture: createMailFixtures(), newPage, shot,
+      })
+    }
+    await mailReviewJourneys({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
+    if (!reviewOnly) await phoneDoorway({ browser, fixture })
   } finally {
     await browser.close()
     await server.stop()

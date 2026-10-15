@@ -3,6 +3,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import { cacheSentThreadMessage } from '../messages/sent-message-cache'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
+  AgentEffort,
   AgentAvatarBackgroundColor,
   AgentConversationRecord,
 } from '@nessie/schemas'
@@ -19,8 +20,9 @@ export const useCreateAgent = () => {
   return useMutation({
     mutationFn: (input: {
       avatarAttachmentId?: string
-      effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      effort?: AgentEffort
       contextStrategy?: 'standard' | 'agent_managed'
+      executorModelSelection?: { hostId: string; modelName: string; manifestDigest: string }
       model?: string
       /**
        * Which linked personal subscription a `subscription/<key>` model spends.
@@ -57,7 +59,7 @@ export const useUpdateAgent = () => {
   return useMutation({
     mutationFn: (input: {
       agentId: string
-      effort?: 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+      effort?: AgentEffort
       contextStrategy?: 'standard' | 'agent_managed'
       model?: string
       /** See `useCreateAgent`: which linked account the model spends. */

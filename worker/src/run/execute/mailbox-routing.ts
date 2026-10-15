@@ -10,6 +10,7 @@ export type MailboxRoutingFacts = {
   hasGoogleMailTools: boolean
   /** A mailbox somebody connected over SMTP/IMAP. */
   hasConnectedMailboxTools: boolean
+  hasComposeTool?: boolean
   hasCalendarTools: boolean
   hasDelegate: boolean
 }
@@ -24,18 +25,20 @@ const SELF_LINE =
   '- Read narrowly. Ask for the smallest set of messages that answers the'
   + ' question, rather than pulling a mailbox in and sorting it here.'
 
-// The two mail families reach different resources and are written differently,
-// so the compose instruction is per family rather than one line that would be
-// wrong for whichever tool the agent actually holds.
+// The shared form names the resource explicitly; the run must actually hold it.
 const GOOGLE_COMPOSE_LINE =
-  '- To write an email as the person who asked, use gmail_draft_create. It puts'
-  + ' a card in the chat with a Send button, which is how the person sends it.'
-  + ' Do not send anything yourself unless they ask you to.'
+  '- To propose a Gmail reply, call mailbox_compose with source:"gmail", accountId and the thread reference.'
+  + ' It posts the email form with Send, Edit and Cancel. Do not replace it with prose or a raw tool-approval panel.'
+  + ' The form is the draft suggestion; do not create or update a provider Gmail draft first.'
+  + ' Human Send authorizes the edited email through Mail directly; do not send again or ask for a second approval.'
+  + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
 
 const CONNECTED_COMPOSE_LINE =
-  '- To write from a connected mailbox, use mailbox_send. It goes out as that'
-  + ' mailbox\'s own address and a person is asked to approve it first, so say'
-  + ' what you are sending rather than announcing it as already sent.'
+  '- To propose a connected-mailbox reply, call mailbox_compose with source:"mailbox", connectionId, exact folder,'
+  + ' UIDVALIDITY and reply UID from its read. UIDs from another folder must never be reinterpreted as INBOX.'
+  + ' It posts the email form with Send, Edit and Cancel. Do not replace it with prose or a raw tool-approval panel.'
+  + ' Human Send authorizes the edited email through Mail directly; do not send again or ask for a second approval.'
+  + ' Edit lets the person finish it in Mail. Cancel closes it without a model wake or send.'
 
 /**
  * At most one block, appended to the system prompt. Absent entirely for an
@@ -55,8 +58,8 @@ export const buildMailboxRoutingBlock = (
       '- Email you read belongs to the person who asked. Answer them with it;'
         + ' do not repeat its contents into a room they did not choose.',
     )
-    if (facts.hasGoogleMailTools) lines.push(GOOGLE_COMPOSE_LINE)
-    if (facts.hasConnectedMailboxTools) lines.push(CONNECTED_COMPOSE_LINE)
+    if (facts.hasComposeTool && facts.hasGoogleMailTools) lines.push(GOOGLE_COMPOSE_LINE)
+    if (facts.hasComposeTool && facts.hasConnectedMailboxTools) lines.push(CONNECTED_COMPOSE_LINE)
   }
   if (facts.hasCalendarTools) {
     lines.push(

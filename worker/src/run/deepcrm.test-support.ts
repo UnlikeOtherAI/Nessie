@@ -1,6 +1,4 @@
 import type { PrismaClient } from '@prisma/client'
-import { isDeepStrictEqual } from 'node:util'
-import { projectInTeamWhere } from '@nessie/team-admin'
 import {
   fingerprintMcpToolDescriptor,
   MCP_TOOL_DESCRIPTOR_ANNOTATIONS_METADATA_KEY,
@@ -9,6 +7,7 @@ import type { McpToolResult } from '@nessie/mcp-client'
 import type { DeepCrmMcpIdentityService, LedgerAttribution } from '@nessie/runtime'
 import type { AuthorizedActionContext, DeepCrmGuideText } from '@nessie/schemas'
 
+import { matchesScopeWhere } from './channel-scope.test-support.js'
 import type { DeepCrmRunOptions } from './deepcrm-toolset.js'
 import type { DeepCrmToolCaller } from './deepcrm-transport.js'
 
@@ -74,17 +73,18 @@ export type FakeDeepCrmDb = {
   toolPolicy: Record<string, boolean> | null
 }
 
-type ProjectScopeQuery = { id?: string; organizationId?: string; OR?: unknown }
-type ChannelScopeQuery = { id?: string; organizationId?: string; project?: { is?: ProjectScopeQuery } }
-const fixtureProjects = [{ id: PROJECT, teamId: TEAM }, { id: OTHER_PROJECT, teamId: OTHER_TEAM }]
+type ProjectScopeQuery = Record<string, unknown>
+type ChannelScopeQuery = Record<string, unknown>
+const fixtureProjects = [{ id: PROJECT, organizationId: ORG, teamId: TEAM, teams: [] },
+  { id: OTHER_PROJECT, organizationId: ORG, teamId: OTHER_TEAM, teams: [] }]
 const fixtureChannels = [{ id: CHANNEL, projectId: PROJECT }, { id: OTHER_CHANNEL, projectId: OTHER_PROJECT }]
-// Model the canonical selected-team fragments, including the legacy anchor arm.
-const matchingProjects = (where: ProjectScopeQuery) => fixtureProjects.filter(project =>
-  (!where.id || where.id === project.id) && (!where.organizationId || where.organizationId === ORG)
-  && (where.OR === undefined || isDeepStrictEqual(where.OR, projectInTeamWhere(project.teamId).OR)))
-const matchingChannels = (where: ChannelScopeQuery) => fixtureChannels.filter(channel =>
-  (!where.id || where.id === channel.id) && (!where.organizationId || where.organizationId === ORG)
-  && matchingProjects(where.project?.is ?? {}).some(project => project.id === channel.projectId))
+  .map(channel => ({ ...channel, organizationId: ORG,
+    project: fixtureProjects.find(project => project.id === channel.projectId) }))
+// Evaluate the canonical query, including nested conjunctions and the legacy anchor relation.
+const matchingProjects = (where: ProjectScopeQuery) =>
+  fixtureProjects.filter(project => matchesScopeWhere(project, where))
+const matchingChannels = (where: ChannelScopeQuery) =>
+  fixtureChannels.filter(channel => matchesScopeWhere(channel, where))
 
 /** The rows as `buildMcpToolset` selects them, on the managed public `deep-crm` catalog entry. */
 export const fakeDeepCrmDb = (

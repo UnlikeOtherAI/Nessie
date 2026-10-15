@@ -15,6 +15,8 @@ import type {
   ConnectedMailConversation,
   ConnectedMailSource,
   ConnectedMailThreadSummary,
+  ConnectedMailMessage,
+  MailReplyMode,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -22,6 +24,7 @@ import { useEventStream } from '../realtime/event-stream'
 import { gmailKeys } from '../gmail/keys'
 import type { GmailDraftActionStatus } from '../gmail/hooks'
 import { connectedMailKeys } from './keys'
+import { mailReadRetryDelay, retryMailRead } from './mail-retry'
 import i18n from '../../i18n/i18n'
 
 export type ConnectedMailPage<T> = {
@@ -31,10 +34,17 @@ export type ConnectedMailPage<T> = {
   estimate?: number
 }
 
-export type MailAddress = { accountId: string; source: ConnectedMailSource }
+export type MailAddress = { accountId: string; source: ConnectedMailSource; folder?: string }
 
 export const mailPath = ({ accountId, source }: MailAddress): string =>
   `/mail/${source}/${encodeURIComponent(accountId)}`
+
+export const mailReplyPath = (address: MailAddress, message: ConnectedMailMessage, mode: MailReplyMode = 'sender') =>
+  `${mailPath(address)}/compose?threadId=${encodeURIComponent(message.threadId)}&reply=${encodeURIComponent(message.id)}`
+  + (mode === 'all' ? '&replyAll=1' : '') + (address.folder ? `&folder=${encodeURIComponent(address.folder)}` : '')
+
+export const mailFolderSearch = (address: MailAddress): string =>
+  address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''
 
 /**
  * `enabled` matters here: the chat doorway chip mounts on every message row, so
@@ -68,11 +78,13 @@ export const useConnectedMailThreads = (
     void cache.invalidateQueries({ queryKey: connectedMailKeys.all })
   } })
   return useQuery<ConnectedMailPage<ConnectedMailThreadSummary>>({
+    retry: retryMailRead, retryDelay: mailReadRetryDelay,
     enabled: Boolean(address),
     queryKey: connectedMailKeys.threads(address ?? { accountId: '', source: 'gmail' }, input),
     queryFn: async () => {
       if (!address) throw new Error(i18n.t('mailErrors.chooseMailbox', { ns: 'mailConnections' }))
       const params = new URLSearchParams({ pageSize: String(input.pageSize) })
+      if (address.folder) params.set('folder', address.folder)
       if (input.cursor) params.set('cursor', input.cursor)
       if (input.query) params.set('query', input.query)
       if (input.unreadOnly) params.set('unreadOnly', 'true')
@@ -90,6 +102,7 @@ export const useConnectedMailConversation = (
 ) => {
   const apiClient = useApiClient()
   return useQuery<ConnectedMailConversation>({
+    retry: retryMailRead, retryDelay: mailReadRetryDelay,
     enabled: Boolean(address && threadId && enabled),
     queryKey: connectedMailKeys.conversation(address ?? { accountId: '', source: 'gmail' }, threadId),
     queryFn: () => fetchConnectedMailConversation(apiClient, address, threadId),
@@ -103,7 +116,7 @@ export const fetchConnectedMailConversation = async (
 ): Promise<ConnectedMailConversation> => {
   if (!address || !threadId) throw new Error(i18n.t('mailErrors.chooseConversation', { ns: 'mailConnections' }))
   return ConnectedMailConversationSchema.parse(await apiClient.get(
-    `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}`,
+    `/api/mail/accounts/${address.source}/${encodeURIComponent(address.accountId)}/threads/${encodeURIComponent(threadId)}${address.folder ? `?folder=${encodeURIComponent(address.folder)}` : ''}`,
   ))
 }
 

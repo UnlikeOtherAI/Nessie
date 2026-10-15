@@ -147,7 +147,7 @@ export const canModifyChannel = async (
   input: ChannelModifier,
 ): Promise<{ channel: Channel } | null> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId, project: channelInTeamWhere(input.teamId).project },
+    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId)] },
   })
   // A soft-deleted channel is gone for every caller: nothing renames,
   // unarchives or re-members it until a restore exists. Another team's is

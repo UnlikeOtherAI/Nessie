@@ -12,11 +12,33 @@ COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
 # building while the other rolls containers) corrupts the deploy. The lock
 # lives OUTSIDE the synced tree: rsync --delete would replace the inode and
 # split the lock. Waits up to 30 min for the other run, then gives up loudly.
-exec 9>/var/lock/nessie-redeploy.lock
-if ! flock -w 1800 9; then
-  echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
-  exit 1
+if [ "${_NESSIE_DEPLOY_LOCK_INHERITED:-}" = 1 ]; then
+  # The protected launcher retains fd 9 until this script exits. Verify the
+  # actual descriptor and lock rather than trusting an environment flag alone.
+  [[ /proc/self/fd/9 -ef /var/lock/nessie-redeploy.lock ]] && flock -n 9 \
+    || { echo 'Invalid inherited deployment lock' >&2; exit 1; }
+else
+  exec 9>/var/lock/nessie-redeploy.lock
+  if ! flock -w 1800 9; then
+    echo "Another redeploy holds /var/lock/nessie-redeploy.lock — aborting" >&2
+    exit 1
+  fi
 fi
+
+# Protected host authority survives release sync and rollback. Install once,
+# before the first mutation; never overwrite an existing guard from release code.
+DEPLOYMENT_STATE_DIR=/var/lib/nessie-deployment
+COMPATIBILITY_GUARD="$DEPLOYMENT_STATE_DIR/credential-authority-guard.sh"
+if [ ! -f "$COMPATIBILITY_GUARD" ]; then
+  if [ -e "$DEPLOYMENT_STATE_DIR/compatibility-floor" ]; then
+    echo 'Compatibility floor exists without its guard; repair host guard, never reset floor' >&2
+    exit 1
+  fi
+  install -d -m 700 "$DEPLOYMENT_STATE_DIR"
+  install -m 700 infrastructure/compose/credential-authority-guard.sh "$COMPATIBILITY_GUARD"
+  install -m 700 infrastructure/compose/promote-compatible.sh "$DEPLOYMENT_STATE_DIR/promote-compatible.sh"
+fi
+bash "$COMPATIBILITY_GUARD" check-source < infrastructure/compose/deployment-compatibility
 
 # Existing hosts predate the dedicated at-rest ring. Stage a newly generated
 # root and retain the former signing root before Compose can start an image that
@@ -110,6 +132,11 @@ else
   $COMPOSE build nessie-web
 fi
 
+# Image verification applies to every deployment and rollback, including after
+# a failed cutover. An old image cannot pass by carrying newer source files.
+APP_IMAGE="${NESSIE_APP_IMAGE:-nessie-app:latest}"
+bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
+
 # The migrate step runs with --no-deps, which bypasses the nessie-postgres
 # `depends_on: service_healthy` gate. A freshly (re)started Postgres can still be
 # in WAL recovery ("the database system is not yet accepting connections") when
@@ -160,7 +187,11 @@ incompatible_migrations="$(
 )"
 
 incompatible_pending="f"
-if [ -n "$incompatible_migrations" ]; then
+migration_history_exists="$(
+  $COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT to_regclass('_prisma_migrations') IS NOT NULL;" | tr -d '[:space:]'
+)"
+if [ -n "$incompatible_migrations" ] && [ "$migration_history_exists" = t ]; then
   # Same pending semantics as the original single-migration gate, widened to a
   # list: a migration is pending unless _prisma_migrations records it finished
   # and not rolled back, and a database too fresh to have the table at all has
@@ -172,6 +203,21 @@ if [ -n "$incompatible_migrations" ]; then
       "SELECT CASE WHEN to_regclass('_prisma_migrations') IS NULL THEN false ELSE EXISTS (SELECT 1 FROM (VALUES $pending_values) AS manifest(name) WHERE NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = manifest.name AND finished_at IS NOT NULL AND rolled_back_at IS NULL)) END;" \
       2>/dev/null | tr -d '[:space:]'
   )"
+fi
+
+# This release permanently retires credential authority even on a pristine
+# database. Floor first, complete stop proof second, migration third. Subsequent
+# compatible releases also stop legacy containers whenever retirement is pending.
+retirement_pending=t
+if [ "$migration_history_exists" = t ]; then
+  retirement_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
+    "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261013120000_retire_server_codex' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
+    | tr -d '[:space:]')"
+fi
+bash "$COMPATIBILITY_GUARD" arm "$APP_IMAGE"
+if [ "$retirement_pending" != f ]; then
+  bash "$COMPATIBILITY_GUARD" stop-proof
+  incompatible_pending=t
 fi
 
 if [ "$incompatible_pending" = "t" ]; then
@@ -353,6 +399,8 @@ rollout() {
     done
   fi
 }
+
+bash "$COMPATIBILITY_GUARD" check-image "$APP_IMAGE"
 
 echo "==> Rolling out api (health-gated blue-green swap)"
 rollout nessie-api 240

@@ -16,6 +16,7 @@ interface ChannelTabPanelsProps {
   isConversationSurface: boolean
   isPersonalAssistantConversation: boolean
   activeChannel: ChannelRecord | null
+  activeThreadId: string | null
   boundAgents: AgentRecord[]
   // The single agent this conversation is with, when there is one. Its Agent,
   // To-dos and Triggers sections all hang off it, and its presence is what
@@ -37,6 +38,7 @@ export const ChannelTabPanels = ({
   isConversationSurface,
   isPersonalAssistantConversation,
   activeChannel,
+  activeThreadId,
   boundAgents,
   conversationAgent,
   personalAssistantPresences,
@@ -77,6 +79,7 @@ export const ChannelTabPanels = ({
     {visibleActiveTab === 'triggers' && conversationAgent ? (
       <div className="p-5" data-testid="channel-triggers-panel">
         <AgentTriggerPanel agent={conversationAgent} channelId={activeChannel?.id}
+          threadId={activeThreadId ?? undefined}
           dashboardId={activeChannel?.dashboardId ?? undefined} />
       </div>
     ) : null}

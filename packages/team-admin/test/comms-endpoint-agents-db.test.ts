@@ -180,10 +180,11 @@ databaseTest('the room is made once, with a slug, and holds one binding per agen
     assert.ok(endpoint.roomChannelId)
     const rooms = await prisma.channel.findMany({
       where: { organizationId: fixture.organizationId, systemChannelType: 'client_channel' },
-      select: { id: true, slug: true, label: true, type: true, visibility: true, dmKey: true, teamId: true },
+      select: { id: true, slug: true, label: true, type: true, visibility: true, dmKey: true, teamId: true, projectId: true },
     })
     assert.equal(rooms.length, 1, 'three writes, one room')
     assert.equal(rooms[0]!.id, endpoint.roomChannelId)
+    assert.equal(rooms[0]!.projectId, null, 'the account-agent writer creates a Clients-owned room without a project')
     assert.ok(rooms[0]!.slug?.startsWith('clients-harbour-books-'))
     assert.equal(rooms[0]!.label, 'Harbour Books · agent activity')
     assert.deepEqual([rooms[0]!.type, rooms[0]!.visibility, rooms[0]!.dmKey, rooms[0]!.teamId],

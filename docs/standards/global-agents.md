@@ -273,7 +273,7 @@ conversations and existing return queues without widening identity-tool access.
   `agent_create` → `agent_bind_channel`, `project_create` → `channel_create`
   (project and team both read from the result), `agent_list` →
   `agent_update`, and `agent_trigger_create` → `agent_trigger_list` →
-  `agent_trigger_update` (`worker/test/db/designer-team-structure.test.ts`).
+  `agent_trigger_update` (`worker/test/db/designer-agent-placement.test.ts`).
   `project_create`'s "no second channel unless asked" (its description's rule
   and the prompt's) and `channel_create`'s next steps (its description's) are
   no longer lines in their results. `agent_bind_channel` and

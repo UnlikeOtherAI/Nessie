@@ -322,17 +322,20 @@ export const listSyncItems = async (
   scope: SyncScope,
   runId: string,
   cursor?: string,
+  limit = 10,
 ) => {
+  const pageSize = Math.min(100, Math.max(10, Math.trunc(limit)))
   const run = await resolveSyncRun(deps, scope, runId)
   const providers = await syncProviders(deps, scope)
   const items = await deps.prisma.hubspotSyncItem.findMany({
     where: { runId, ...(cursor ? { id: { gt: cursor } } : {}), state: { notIn: ['done', 'skipped'] } },
     orderBy: { id: 'asc' },
-    take: 11,
+    take: pageSize + 1,
   })
   const output = []
-  for (const item of items.slice(0, 10)) output.push(await readSyncItem(deps, scope, run, item, providers))
-  return HubSpotSyncItemsSchema.parse({ items: output, nextCursor: items.length > 10 ? items[9]!.id : null })
+  for (const item of items.slice(0, pageSize)) output.push(await readSyncItem(deps, scope, run, item, providers))
+  return HubSpotSyncItemsSchema.parse({ items: output,
+    nextCursor: items.length > pageSize ? items[pageSize - 1]!.id : null })
 }
 export const reviewSyncItem = async (
   deps: SyncDependencies,

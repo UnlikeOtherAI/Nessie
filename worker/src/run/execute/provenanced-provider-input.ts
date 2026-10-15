@@ -1,4 +1,5 @@
-import type { ProviderMessage } from '@nessie/runtime'
+import { hashJsonValue, type ProviderMessage } from '@nessie/runtime'
+import { PersonalInferenceInputAuthoritySchema, type PersonalInferenceInputAuthority } from '@nessie/schemas'
 import type { ContextSourceReceipt } from './context-state-store.js'
 
 /**
@@ -22,6 +23,7 @@ export type ProviderInputSourceAdapter =
   | 'direct_prompt'
   | 'generated_utility'
   | 'global_catalogue'
+  | 'catalogue_skill'
   | 'loop_instruction'
   | 'memory'
   | 'managed_view'
@@ -67,11 +69,30 @@ const deepFreeze = <Value>(value: Value): Value => {
 /** A sealed, dispatchable provider input. It cannot be object-literal forged. */
 export class ProvenancedProviderInput {
   readonly #messages: ProviderMessage[]
+  readonly #sourceComponents: Array<{ adapter: ProviderInputSourceAdapter; sourceReceipts: ContextSourceReceipt[] }>
 
   constructor(issuer: symbol, messages: ProviderMessage[]) {
     if (issuer !== providerInputIssuer) throw new Error('Provider input issuance is restricted.')
+    this.#sourceComponents = deepFreeze(messages.map(message => {
+      const coverage = coverageFor(message)
+      if (!coverage) throw new Error('Provider component lacks source authority.')
+      return { adapter: coverage.adapter, sourceReceipts: structuredClone([...(coverage.sourceReceipts ?? [])]) }
+    }))
     this.#messages = deepFreeze(structuredClone(messages))
     Object.freeze(this)
+  }
+
+  inputAuthority(issuer: symbol, requestDigest: string, wireMessages: readonly unknown[],
+    consumedReceipt: ContextSourceReceipt, contextReceipts: readonly ContextSourceReceipt[],
+  ): PersonalInferenceInputAuthority | null {
+    if (issuer !== providerInputIssuer || wireMessages.length !== this.#sourceComponents.length) return null
+    const proof = PersonalInferenceInputAuthoritySchema.parse({ version: 1, recipient: 'openai_cloud', requestDigest,
+      components: this.#sourceComponents.map((component, index) => ({ ...component,
+        digest: hashJsonValue(wireMessages[index]) })), consumedReceipt, contextReceipts })
+    if (Buffer.byteLength(JSON.stringify(proof), 'utf8') > 512 * 1024) {
+      throw new Error('This personal source cannot admit the required context authority within its supported limit.')
+    }
+    return deepFreeze(proof)
   }
 
   read(issuer: symbol): ProviderMessage[] | null {
@@ -154,7 +175,8 @@ export const coverCompactedProviderInput = (
   source: ProviderMessage[],
   compacted: ProviderMessage[],
 ): ProviderMessage[] => source.length > 0 && source.every((message) => coverageFor(message))
-  ? compacted.map((message) => coverProviderInputComponent(message, 'compaction'))
+  ? compacted.map((message) => coverProviderInputComponent(message, 'compaction',
+    source.flatMap(component => [...(coverageFor(component)?.sourceReceipts ?? [])])))
   : compacted
 
 /**
@@ -186,3 +208,10 @@ export const openProvenancedProviderInput = (
 ): ProviderMessage[] | null => input instanceof ProvenancedProviderInput
   ? input.read(providerInputIssuer)
   : null
+
+/** Trusted dispatch can retain content-free restrictions without retaining/opening prompt text later. */
+export const retainPersonalProviderInputAuthority = (input: ProvenancedProviderInput,
+  requestDigest: string, wireMessages: readonly unknown[], consumedReceipt: ContextSourceReceipt,
+  contextReceipts: readonly ContextSourceReceipt[] = [],
+): PersonalInferenceInputAuthority | null => input instanceof ProvenancedProviderInput
+  ? input.inputAuthority(providerInputIssuer, requestDigest, wireMessages, consumedReceipt, contextReceipts) : null
