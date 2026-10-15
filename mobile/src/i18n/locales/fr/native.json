@@ -52,8 +52,8 @@
     "update": "Mettre à jour"
   },
   "connection": {
-    "title": "Connexion impossible",
-    "description": "Vérifiez votre connexion Internet, puis réessayez.",
+    "title": "Impossible de joindre Nessie",
+    "description": "Vérifiez votre connexion ou réessayez dans une minute.",
     "retry": "Réessayer",
     "retrying": "Connexion…"
   }

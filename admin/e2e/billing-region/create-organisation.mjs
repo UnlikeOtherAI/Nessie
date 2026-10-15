@@ -101,7 +101,8 @@ try {
       }
       const shot = (step) => page.screenshot({ path: resolve(proofDir, `${name}-${step}.png`), fullPage: true })
       try {
-        await page.goto(`${ADMIN_URL}/channels`)
+        // A fresh Vite transforms every module on the first load; on a busy machine that outlasts 30 s.
+        await page.goto(`${ADMIN_URL}/channels`, { timeout: 300_000 })
         // A wide landing opens the first channel; a menu opened before that move would close with it.
         await page.waitForURL(viewport.width < 768 ? (url) => url.pathname === '/channels'
           : (url) => /^\/channels\/[^/]+$/u.test(url.pathname))
@@ -138,17 +139,15 @@ try {
           const alert = page.getByRole('alert').filter({ hasText: 'Choose the billing region' })
           await alert.getByText('The organisation was created, but its billing region couldn’t be set. Choose it '
             + 'below.', { exact: true }).waitFor()
-          const choice = page.getByRole('radio', { name: 'Europe · EUR' })
-          assert.equal(await choice.isChecked(), true, 'The billing page prefills the same region')
+          const choice = page.getByRole('button', { name: 'Bill in euros (EUR)', exact: true })
+          assert.match(await choice.getAttribute('class'), /admin-button-primary/, 'The billing page leads with it')
           // The region comes first, ahead of the credits.
           const regionTop = await page.getByRole('heading', { name: 'Billing region' }).boundingBox()
           const creditsTop = await page.getByTestId('uoa-billing-credits').boundingBox()
           assert.ok(regionTop && creditsTop && regionTop.y < creditsTop.y, 'The region section leads the page')
           await shot('unset')
-          await page.getByRole('button', { name: 'Save', exact: true }).click()
-          await page.getByRole('dialog', { name: 'Set the billing region' })
-            .getByRole('button', { name: 'Set to Europe', exact: true }).click()
-          await page.getByText('The billing region can’t be changed.', { exact: true }).waitFor()
+          await choice.click()
+          await page.getByTestId('billing-region-currency').getByText('Billed in EUR', { exact: true }).waitFor()
           assert.equal(await alert.count(), 0, 'The alert goes once the region is chosen')
           assert.deepEqual(steps.slice(-1), ['region EUROPE as the new owner'])
           await shot('set')

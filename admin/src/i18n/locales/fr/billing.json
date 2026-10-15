@@ -75,32 +75,25 @@
     "fundingRequestSending": "Envoi…",
     "fundingRequestDelivered": "La personne responsable de la facturation a été prévenue.",
     "fundingRequestNotDelivered": "La notification n’a pas pu être remise. Contactez l’administration de l’équipe.",
-    "fundingRequestFailed": "Impossible d’envoyer la demande. Réessayez."
+    "fundingRequestFailed": "Impossible d’envoyer la demande. Réessayez.",
+    "about": "environ {{credits}} crédits",
+    "askForCredits": "Demander des crédits"
   },
   "buy": {
     "redirecting": "Redirection…",
     "buyAmount": "Acheter {{amount}}",
     "offers": "Offres",
-    "offerTerms": "Prix : {{price}} · vous recevez {{credits}}",
-    "regionOfferTerms": "{{price}} achète ≈{{credits}} (≈ {{usd}})",
+    "offerTerms": "{{price}} — {{credits}}",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Aucune offre disponible",
-    "unavailable": "Indisponible"
+    "unavailable": "Indisponible",
+    "rate": "Taux du jour : {{unit}} ≈ {{credits}} crédits"
   },
   "autoTopUp": {
     "title": "Recharge automatique",
-    "threshold": "Recharger en dessous de",
-    "notSet": "Non défini",
-    "monthlyCap": "Plafond mensuel",
-    "chargedThisMonth": "Facturé ce mois-ci",
-    "capRemaining": "Plafond restant",
-    "paymentMethod": "Moyen de paiement",
+    "chargedThisMonth": "Facturé ce mois-ci : {{amount}}",
     "options": "Options de recharge automatique",
-    "selected": "Sélectionné",
-    "refillPrice": "Prix de la recharge",
-    "refillCredits": "Crédits ajoutés",
-    "regionThreshold": "{{value}} (≈{{credits}})",
-    "regionCredits": "≈{{credits}}"
+    "option": "Quand les crédits passent sous {{threshold}}, ajouter {{price}} ({{credits}}). Au plus {{cap}} par mois."
   },
   "cancellation": {
     "close": "Fermer",
@@ -377,7 +370,6 @@
   "recovery": {
     "creditsExhausted": "Il n’y a pas assez de crédits pour la prochaine réponse.",
     "manage": "Gérer les crédits",
-    "viewUsage": "Voir les crédits",
     "member": "Un responsable de la facturation peut ajouter des crédits.",
     "unavailable": "Impossible de vérifier l’accès à la facturation pour le moment.",
     "retry": "Réessayer",
@@ -393,22 +385,23 @@
     "title": "Région de facturation",
     "loading": "Chargement de la région de facturation…",
     "loadFailed": "La région de facturation n’a pas pu être chargée.",
-    "explanation": "Choisissez où cette organisation est facturée. Les prix des numéros de téléphone et des SMS sont dans sa devise.",
+    "explanation": "Les crédits, les numéros de téléphone et les SMS sont facturés dans cette devise.",
     "creationHelp": "Les prix et frais seront en {{currency}}. Ce choix ne pourra plus être modifié.",
     "names": {
       "UK": "Royaume-Uni",
       "US": "États-Unis",
       "EUROPE": "Europe"
     },
-    "save": "Enregistrer",
-    "confirmTitle": "Définir la région de facturation",
-    "confirmBody": "La région de facturation ne pourra plus être modifiée. Les prix et frais de cette organisation seront en {{currency}}.",
-    "confirm": "Définir sur {{region}}",
-    "cancel": "Annuler",
-    "fixed": "La région de facturation ne peut pas être modifiée.",
     "managerChooses": "Un propriétaire ou un administrateur de l’organisation choisit la région de facturation.",
     "unsetTitle": "Choisissez la région de facturation",
-    "unsetBody": "L’organisation a été créée, mais sa région de facturation n’a pas pu être définie. Choisissez-la ci-dessous."
+    "unsetBody": "L’organisation a été créée, mais sa région de facturation n’a pas pu être définie. Choisissez-la ci-dessous.",
+    "permanent": "Ce choix ne pourra plus être modifié.",
+    "billIn": {
+      "UK": "Facturer en livres (GBP)",
+      "US": "Facturer en dollars américains (USD)",
+      "EUROPE": "Facturer en euros (EUR)"
+    },
+    "billedIn": "Facturé en {{currency}}"
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Choisissez d’abord la région de facturation de cette organisation.",

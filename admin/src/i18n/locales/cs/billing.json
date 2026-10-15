@@ -74,34 +74,27 @@
       "auto_top_up_paused": "Automatické dobíjení se zastavilo."
     },
     "fundingRequestSending": "Odesílání…",
-    "fundingRequestDelivered": "Správce fakturace dostal upozornění.",
+    "fundingRequestDelivered": "Dali jsme vědět správci fakturace.",
     "fundingRequestNotDelivered": "Upozornění se nepodařilo doručit. Kontaktujte správce týmu.",
-    "fundingRequestFailed": "Žádost se nepodařilo odeslat. Zkuste to znovu."
+    "fundingRequestFailed": "Žádost se nepodařilo odeslat. Zkuste to znovu.",
+    "about": "asi {{credits}} kreditů",
+    "askForCredits": "Požádat o kredity"
   },
   "buy": {
     "redirecting": "Přesměrování…",
     "buyAmount": "Koupit {{amount}}",
     "offers": "Nabídky",
-    "offerTerms": "Cena: {{price}} · získáte {{credits}}",
-    "regionOfferTerms": "Za {{price}} získáte ≈{{credits}} (≈ {{usd}})",
+    "offerTerms": "{{price}} — {{credits}}",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Žádné dostupné nabídky",
-    "unavailable": "Nedostupné"
+    "unavailable": "Nedostupné",
+    "rate": "Dnešní kurz: {{unit}} ≈ {{credits}} kreditů"
   },
   "autoTopUp": {
     "title": "Automatické dobíjení",
-    "threshold": "Dobít při poklesu pod",
-    "notSet": "Nenastaveno",
-    "monthlyCap": "Měsíční limit",
-    "chargedThisMonth": "Útrata tento měsíc",
-    "capRemaining": "Zbývá do limitu",
-    "paymentMethod": "Platební metoda",
+    "chargedThisMonth": "Útrata tento měsíc: {{amount}}",
     "options": "Možnosti automatického dobíjení",
-    "selected": "Vybráno",
-    "refillPrice": "Cena dobití",
-    "refillCredits": "Přidané kredity",
-    "regionThreshold": "{{value}} (≈{{credits}})",
-    "regionCredits": "≈{{credits}}"
+    "option": "Když kredity klesnou pod {{threshold}}, dobít za {{price}} ({{credits}}). Nejvýš {{cap}} měsíčně."
   },
   "cancellation": {
     "close": "Zavřít",
@@ -378,7 +371,6 @@
   "recovery": {
     "creditsExhausted": "Na další odpověď není dost kreditů.",
     "manage": "Spravovat kredity",
-    "viewUsage": "Zobrazit kredity",
     "member": "Kredity může doplnit správce fakturace.",
     "unavailable": "Přístup k fakturaci teď nemůžeme ověřit.",
     "retry": "Zkusit znovu",
@@ -394,22 +386,23 @@
     "title": "Fakturační region",
     "loading": "Načítáme fakturační region…",
     "loadFailed": "Fakturační region se nepodařilo načíst.",
-    "explanation": "Vyberte, kde se tato organizace fakturuje. Ceny telefonních čísel a poplatky za SMS budou v jeho měně.",
+    "explanation": "Kredity, telefonní čísla a SMS se účtují v této měně.",
     "creationHelp": "Ceny a poplatky budou v měně {{currency}}. Později to nelze změnit.",
     "names": {
       "UK": "Spojené království",
       "US": "Spojené státy",
       "EUROPE": "Evropa"
     },
-    "save": "Uložit",
-    "confirmTitle": "Nastavit fakturační region",
-    "confirmBody": "Fakturační region později nelze změnit. Ceny a poplatky této organizace budou v měně {{currency}}.",
-    "confirm": "Nastavit na {{region}}",
-    "cancel": "Zrušit",
-    "fixed": "Fakturační region nelze změnit.",
     "managerChooses": "Fakturační region vybírá vlastník nebo správce organizace.",
     "unsetTitle": "Zvolte fakturační region",
-    "unsetBody": "Organizace byla vytvořena, ale její fakturační region se nepodařilo nastavit. Zvolte ho níže."
+    "unsetBody": "Organizace byla vytvořena, ale její fakturační region se nepodařilo nastavit. Zvolte ho níže.",
+    "permanent": "Později to nelze změnit.",
+    "billIn": {
+      "UK": "Fakturovat v librách (GBP)",
+      "US": "Fakturovat v amerických dolarech (USD)",
+      "EUROPE": "Fakturovat v eurech (EUR)"
+    },
+    "billedIn": "Fakturováno v {{currency}}"
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Nejprve vyberte fakturační region této organizace.",

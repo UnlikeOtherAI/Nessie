@@ -20,6 +20,21 @@ export const smsPriceAmount = (amount: string, locale?: string): string => {
   return whole + separator + fraction.padEnd(2, '0')
 }
 
+/**
+ * An authoritative decimal as money, the one way money is written: the currency's symbol where the person's
+ * locale puts it ("€4.00", "4,00 €"), never its code beside a bare number. The digits stay exactly UOA's.
+ */
+export const smsMoney = (amount: string, currency: string, locale?: string): string => {
+  let written = false
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 2 }).formatToParts(0)
+    .map((part) => {
+      if (!['integer', 'group', 'decimal', 'fraction'].includes(part.type)) return part.value
+      if (written) return ''
+      written = true
+      return smsPriceAmount(amount, locale)
+    }).join('')
+}
+
 /** An authoritative decimal times a whole count, exactly: "1.15" × 3 is "3.45", never a floating-point sum. */
 export const smsPriceTimes = (amount: string, count: number): string => {
   const [integer = '0', fraction = ''] = amount.split('.')
