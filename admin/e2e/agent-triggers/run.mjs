@@ -115,7 +115,7 @@ const openTicketForm = async (dialog, label) => {
   const channel = dialog.locator('#trigger-channel')
   assert.deepEqual(
     await channel.locator('option').evaluateAll((nodes) => nodes.map((node) => node.textContent)),
-    ['engineering'],
+    ['Nessie / #engineering'],
     `${label}: only the public project channel is offered`,
   )
   await dialog.getByText(/Only public project channels are listed/).waitFor()
