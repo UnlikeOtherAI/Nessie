@@ -368,8 +368,35 @@ The original job bytes remain at
 `C:/Users/ondre/.codex/audit-evidence/workflow-20261014/ci-38730586176-worker-db2-116407305317-raw.log`
 (574,137 bytes), SHA-256
 `420f89252f0b9f24cb471fbd50d5a0fac4137654c2928270049e2852dfafc036`.
-The sibling `-plain.log` strips terminal controls for inspection. This is an
-unrun test correction; required CI and parent review remain pending.
+The sibling `-plain.log` strips terminal controls for inspection. The correction
+was unrun at the source checkpoint; its allocated result follows.
+
+### Allocated newsletter overlap result
+
+At frozen `fdd3332f1808a1a02911a8bf281c8e509311ca92`, tree
+`7bee890931f2fcd2c218784ebc1fd71c6bc57a2b`, the normal Turbo
+`test:newsletter-overlap --filter=@nessie/worker --concurrency=1` gate passed
+one actual PostgreSQL case, zero failures/skips/cancellations, exit 0. Turbo
+reported 33/33 successful tasks, 32 cached prerequisites and 5.176 seconds;
+the case took 819.1438 ms and the runner 3,979.3394 ms. The proof checked actual
+30-recipient claim ownership, disjoint/exhaustive IDs, positive bounded batches,
+matching worker-owned sends once, persisted sent rows and the campaign count.
+No particular split was required or reported.
+
+The run used Windows Maxis and the existing exclusive Fedora database with
+normal `^build`, concurrency one, a 5 GiB heap and exported database/TZ/CI-ring
+environment. No migration or reset ran. A final read-only inventory confirmed
+604 completed migrations, zero failed migrations and the previous failed
+fixture's organisation and workflow run still present. Successful scoped
+teardown left zero newsletter campaigns or recipients. All owned verification
+children exited; SSH tunnel PID 67052 closed and its 55452 listener disappeared
+before this evidence update. No other gate, typecheck, browser or UOA run was
+started in this allocation.
+
+Raw log `fdd3332f1-newsletter-overlap.log` remains in the external evidence
+directory above, SHA-256
+`2c7ac77a0c812ba7a1c679250810fede87404c02a04d29f036fb0a88c8547082`.
+Required CI and parent acceptance remain pending.
 
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
