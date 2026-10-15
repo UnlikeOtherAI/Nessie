@@ -128,15 +128,15 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
   if (message.stream.endpoint.organizationId !== organizationId) return
   const contactId = message.stream.identity?.contactId ?? null
   const authority = await deps.prisma.commsCrmAuthority.findUnique({ where: {
-    organizationId_teamId: { organizationId, teamId } }, select: { provider: true } })
+    organizationId_teamId: { organizationId, teamId } }, select: { id: true, provider: true } })
   const personAssignment = message.stream.identity && authority
     ? await deps.prisma.commsContactIdentityAssignment.findFirst({ where: {
       identityId: message.stream.identity.id, revokedAt: null, kind: 'person', provider: authority.provider,
     }, select: { providerRecordId: true } }) : null
-  const companyAssignment = message.stream.identity
+  const companyAssignment = message.stream.identity && authority
     ? await deps.prisma.commsContactIdentityAssignment.findFirst({ where: {
       identityId: message.stream.identity.id, revokedAt: null, kind: 'business',
-      ...(authority ? { provider: authority.provider } : {}),
+      provider: authority.provider,
     }, select: { providerRecordId: true } }) : null
   const businessRecordId = payload.businessRecordId && companyAssignment?.providerRecordId
     === payload.businessRecordId ? payload.businessRecordId : null
@@ -153,12 +153,15 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
     if (knownValue(known, candidate)) continue
     const existingIdentity = await deps.prisma.commsContactIdentity.findFirst({
       where: { organizationId, teamId, provider: 'email', senderKey: String(candidate.values.email) },
-      select: { assignments: { where: { revokedAt: null, kind: 'person' }, select: { id: true }, take: 1 } },
+      select: { contactId: true, assignments: { where: { revokedAt: null, kind: 'person',
+        ...(authority ? { provider: authority.provider, authorityId: authority.id } : {}) },
+      select: { id: true }, take: 1 } },
     })
     if (existingIdentity?.assignments.length) continue
     const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
       organizationId, teamId, conversationId: message.conversationId,
-      messageId: message.id, contactId, candidateKey: candidateKey(candidate),
+      messageId: message.id, contactId: existingIdentity?.contactId ?? null,
+      candidateKey: candidateKey(candidate),
       kind: candidate.kind, displayName: candidate.displayName, companyName: null,
       businessRecordId: null,
       sourceKind: 'cc', sourceText: candidate.sourceText,

@@ -1,4 +1,5 @@
 import type { CommsCrmMessageSuggestion, PrismaClient } from '@prisma/client'
+import { randomUUID } from 'node:crypto'
 import { enqueueQueueJob } from '@nessie/db'
 import {
   COMMS_CRM_SUGGESTION_REVIEW_TOPIC, CommsCrmSuggestionSchema,
@@ -80,7 +81,7 @@ const reviewContext = async (prisma: PrismaClient, actor: AuthorizedActionContex
 /** A signed user's read rescues message reviews that arrived without session provenance. */
 export const enqueueConversationSuggestionReviews = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, crm: SuggestionCrmService,
-  conversationId: string, teamId: string,
+  conversationId: string, teamId: string, force = false,
 ): Promise<'pending' | 'done' | 'deferred'> => {
   const pending = await prisma.commsMessage.findMany({ where: {
     conversationId, kind: 'inbound', importedAt: null, providerDeletedAt: null,
@@ -95,18 +96,26 @@ export const enqueueConversationSuggestionReviews = async (
     where: { organizationId_teamId: { organizationId: actor.tenant.organizationId, teamId } },
     select: { provider: true },
   })
+  let runnable = 0
   for (const message of pending) {
+    if (message.crmReview?.status === 'unavailable' && !force) continue
     let card: Awaited<ReturnType<typeof reviewContext>> = {}
     if (authority) {
       try { card = await reviewContext(prisma, actor, crm, message, authority.provider, teamId) }
       catch { /* An unavailable CRM leaves this proposal in review, not a false "nothing new". */ }
     }
-    await enqueueQueueJob(prisma, { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
-      idempotencyKey: `comms-crm-suggestion-review:${message.id}:viewer:${origin.userId}:${
-        Math.floor(Date.now() / 3_600_000)}`,
+    const idempotencyKey = `comms-crm-suggestion-review:${message.id}:viewer:${origin.userId}:${
+      force ? randomUUID() : Math.floor(Date.now() / 3_600_000)}`
+    const inserted = await enqueueQueueJob(prisma, { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
+      idempotencyKey,
       payload: { messageId: message.id, origin, ...card }, maxAttempts: 12 })
+    if (inserted) runnable += 1
+    else {
+      const job = await prisma.queueJob.findUnique({ where: { idempotencyKey }, select: { status: true } })
+      if (job && ['pending', 'processing'].includes(job.status)) runnable += 1
+    }
   }
-  return 'pending'
+  return runnable ? 'pending' : 'deferred'
 }
 
 export const listConversationSuggestions = async (
