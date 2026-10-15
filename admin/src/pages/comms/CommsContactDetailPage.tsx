@@ -30,7 +30,6 @@ import {
   useContact,
   useManagesEndpoint,
   useSplitIdentity,
-  useUnlinkContactRecord,
 } from '../../facades/comms-contacts/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
@@ -57,10 +56,8 @@ export const CommsContactDetailPage = () => {
   const { teams } = useCommsTeams()
   const manages = useManagesEndpoint()
   const split = useSplitIdentity(contactId)
-  const unlink = useUnlinkContactRecord(contactId)
   const [section, setSection] = useTabParam('section', SECTIONS, 'conversations')
   const [moving, setMoving] = useState<CommsContactIdentity | null>(null)
-  const [unlinking, setUnlinking] = useState(false)
   const [failure, setFailure] = useState('')
   const contact = detail.data?.status === 'ready' ? detail.data.contact : null
   const survivorId = detail.data?.status === 'merged' ? detail.data.survivorId : null
@@ -95,17 +92,6 @@ export const CommsContactDetailPage = () => {
     } catch {
       setMoving(null)
       setFailure(t('contact.moveFailed'))
-    }
-  }
-
-  const unlinkRecord = async () => {
-    setFailure('')
-    try {
-      await unlink.mutateAsync()
-      setUnlinking(false)
-    } catch {
-      setUnlinking(false)
-      setFailure(t('contact.unlinkFailed'))
     }
   }
 
@@ -148,7 +134,9 @@ export const CommsContactDetailPage = () => {
                   {contact.identities.map((identity) => (
                     <IdentityRow
                       identity={identity}
+                      teamId={contact.teamId}
                       key={identity.id}
+                      onAssign={() => open({ assign: identity.id })}
                       onMoveOut={setMoving}
                       only={contact.identities.length === 1}
                       standing={standing}
@@ -156,15 +144,12 @@ export const CommsContactDetailPage = () => {
                   ))}
                 </RowList>
               </Section>
-              <Section title={t('contact.record')}>
+              {contact.recordLink ? <Section title={t('contact.record')}>
                 <ContactRecordSection
                   contact={contact}
-                  onChange={() => open({ link: '1' })}
                   onRetry={() => void detail.refetch()}
-                  onUnlink={() => setUnlinking(true)}
-                  standing={standing}
                 />
-              </Section>
+              </Section> : null}
               <Section title={commsT('translation.clientCommunication')}>
                 <ContactLanguagePolicySection contact={contact} standing={standing} />
               </Section>
@@ -191,6 +176,9 @@ export const CommsContactDetailPage = () => {
       </PageBody>
       <ContactDialogs
         contact={contact}
+        onAssigned={(nextId) => {
+          if (nextId !== contactId) redirect(survivorPath(nextId, ''))
+        }}
         onMerged={(result) => {
           if (result.survivorId !== contactId) redirect(survivorPath(result.survivorId, ''))
         }}
@@ -204,18 +192,6 @@ export const CommsContactDetailPage = () => {
         open={moving !== null}
         pending={split.isPending}
         title={t('contact.moveTitle')}
-      />
-      <ConfirmDialog
-        body={contact?.recordLink?.status === 'ready'
-          ? t('contact.unlinkBody', { name: contact.recordLink.record.displayName }) : undefined}
-        cancelLabel={t('merge.cancel')}
-        confirmLabel={t('contact.unlink')}
-        destructive
-        onCancel={() => setUnlinking(false)}
-        onConfirm={() => void unlinkRecord()}
-        open={unlinking}
-        pending={unlink.isPending}
-        title={t('contact.unlinkTitle')}
       />
     </div>
   )

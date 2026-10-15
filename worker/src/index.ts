@@ -32,6 +32,7 @@ import {
   startQueueReconcileSweep,
 } from './lifecycle.js'
 import { createLocalInferenceChannelClient } from './local-inference-channel-client.js'
+import { createClientsIdentityTransport } from './run/clients-identity-transport.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
@@ -84,6 +85,8 @@ export const startWorker = async (
      * API replica named by `NESSIE_API_INTERNAL_ORIGINS`.
      */
     localInferenceFrames?: LocalInferenceFrameChannel
+    /** Embedded API executor; standalone workers use the authenticated internal route. */
+    clientsIdentityOperation?: import('./run/execute/types.js').ExecutionDependencies['clientsIdentityOperation']
   } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
   // Only a standalone worker process owns the OS signals. When the api embeds
@@ -113,6 +116,9 @@ export const startWorker = async (
     : createLocalInferenceChannelClient({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
   const localInferenceFrames = options.localInferenceFrames ?? frameChannelClient
   if (!localInferenceFrames) throw new Error('NESSIE_INTERNAL_SERVICE_SECRET is required with NESSIE_API_INTERNAL_ORIGINS.')
+  const clientsIdentityOperation = options.clientsIdentityOperation ?? (internalService.serviceSecret
+    ? createClientsIdentityTransport({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
+    : undefined)
 
   // Postgres is the queue, by decision, not by fallback (docs/standards/
   // horizontal-scaling/overview.md; audit 5.14). Its claim loops wake on
@@ -244,6 +250,7 @@ export const startWorker = async (
   const automaticMembershipEnabled = registerWorkerCoreSubscriptions({
     abortSignal: abortController.signal,
     cloudBrowser,
+    clientsIdentityOperation,
     config,
     deepCrm,
     deepSignalMcpIdentity,

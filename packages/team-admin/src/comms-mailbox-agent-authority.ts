@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
   type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 
@@ -7,7 +7,7 @@ import { authorizeCommsEndpointMonitor, authorizeCommsEndpointReader } from './c
 
 /** Email delegation stands on both the current manager and the named, live monitor. */
 export const commsMailboxAgentAuthority = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: { endpointId: string; agentId: string; sending?: boolean },
   resolveEntitlements: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
 ): Promise<'allowed' | 'denied' | 'unavailable'> => {
@@ -64,5 +64,5 @@ export const prepareCommsMailboxAgentAuthority = async (
     }
     return resolveLiveEntitlementDecision(client, principal, { ...deps, preparedUoaRead: reads.get(principal.userId)! })
   }
-  return (client: PrismaClient) => commsMailboxAgentAuthority(client, input, resolve)
+  return (client: Prisma.TransactionClient) => commsMailboxAgentAuthority(client, input, resolve)
 }

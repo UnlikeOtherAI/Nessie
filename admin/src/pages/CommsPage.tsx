@@ -19,7 +19,6 @@ import {
   THREE_COLUMN_MIN,
 } from '../components/features/comms/inbox-columns'
 import { useCommsEndpoints } from '../facades/comms/hooks'
-import { useCommsRealtime } from '../facades/comms/realtime'
 import { getStoredJson, setStoredJson } from '../lib/storage'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
@@ -34,7 +33,6 @@ import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvid
  * drag-resizable and remember their widths (`inbox-columns.ts`).
  */
 export const CommsPage = () => {
-  useCommsRealtime()
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
   const { pathname, search } = useLocation()

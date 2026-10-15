@@ -5,6 +5,7 @@ export const customerCommsKeys = {
   conversations: (filters: Record<string, string>) => ['customer-comms', 'conversations', filters] as const,
   draftApproval: (id: string) => ['customer-comms', 'conversation', id, 'draft-approval'] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
+  crmSuggestions: (id: string) => ['customer-comms', 'conversation', id, 'crm-suggestions'] as const,
   sender: (teamKey: string | null, identityId: string, anchorId: string, endpointId?: string) =>
     ['customer-comms', 'sender', teamKey, identityId, anchorId, endpointId] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,

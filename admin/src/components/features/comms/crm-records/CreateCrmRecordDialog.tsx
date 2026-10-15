@@ -10,7 +10,8 @@ import { CreateCrmRecordBody } from './CreateCrmRecordBody'
 const titleKey = (kind: CrmRecordKind, role?: ClientProfileRole): string =>
   kind === 'contacts' ? 'create.title'
     : kind === 'businesses' ? 'businesses.add'
-      : role === 'location' ? 'profiles.addLocation' : 'profiles.createRecord'
+      : role === 'location' ? 'profiles.addLocation'
+        : role === 'affiliation' ? 'profiles.add.affiliation' : 'profiles.createRecord'
 
 const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =>
   kind === 'contacts' ? 'create.lead.contacts'
@@ -26,6 +27,7 @@ const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =
 export const CreateCrmRecordDialog = ({
   kind,
   onClose,
+  onCreated,
   role,
   scope,
   initialValues,
@@ -33,6 +35,7 @@ export const CreateCrmRecordDialog = ({
 }: {
   kind: CrmRecordKind
   onClose: () => void
+  onCreated?: (id: string, scope: CrmScope, name: string) => void
   role?: ClientProfileRole
   scope?: CrmScope
 } & (
@@ -61,7 +64,11 @@ export const CreateCrmRecordDialog = ({
         initialValues={initialValues}
         kind={kind}
         onCancel={onClose}
-        onCreated={(id, schema) => {
+        onCreated={(id, schema, name) => {
+          if (onCreated) {
+            onCreated(id, { ...schema, kind }, name)
+            return
+          }
           onClose()
           void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
         }}

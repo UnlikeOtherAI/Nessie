@@ -134,5 +134,9 @@
   {
     "migration": "20261013120000_retire_server_codex",
     "reason": "Credential-authority retirement: old Codex refresh writes vault before database CAS and pending confirmation can republish grants. Persist external rollback floor, disable restart and prove all old API/worker/device/refresh holders stopped before cleanup; only server-Codex-disabled binaries may ever restart."
+  },
+  {
+    "migration": "20261015184000_drop_inert_crm_suggestion_preference",
+    "reason": "Drops the CRM suggestion preference table and created_automatically column selected by the previous generated client. Drain old API and worker replicas before this migration to prevent P2022 failures during the switch."
   }
 ]

@@ -20,6 +20,9 @@ const BUSINESS_FIRST = [
 const LOCATION_FIRST = [
   'name', 'kind', 'address', 'phones', 'emails', 'website', 'nessie_owned_by', 'description',
 ]
+const AFFILIATION_FIRST = [
+  'name', 'person', 'business', 'location', 'role', 'title', 'start_date', 'end_date',
+]
 /** Written by the CRM itself: a form never asks for them. */
 const SYSTEM_KEYS = new Set([
   'last_activity_at', 'created_at', 'updated_at', 'createdate', 'lastmodifieddate', 'hs_object_id',
@@ -27,7 +30,7 @@ const SYSTEM_KEYS = new Set([
 /** How many fields an unknown object shows before the fold. */
 const OTHER_FIRST_COUNT = 6
 
-export type RecordFormShape = 'person' | 'business' | 'location' | 'other'
+export type RecordFormShape = 'person' | 'business' | 'location' | 'affiliation' | 'other'
 
 export const recordFormShape = (schema: Pick<CrmObject, 'kind' | 'objectType'>): RecordFormShape =>
   schema.kind === 'contacts' || ['person', 'people', 'contact', 'contacts'].includes(schema.objectType)
@@ -36,10 +39,12 @@ export const recordFormShape = (schema: Pick<CrmObject, 'kind' | 'objectType'>):
       ? 'business'
       : schema.objectType === 'nessie_location' || schema.objectType === 'location'
         ? 'location'
-        : 'other'
+        : schema.objectType === 'nessie_affiliation' || schema.objectType === 'affiliation'
+          ? 'affiliation' : 'other'
 
 const FIRST: Record<RecordFormShape, readonly string[]> = {
-  business: BUSINESS_FIRST, location: LOCATION_FIRST, other: [], person: PERSON_FIRST,
+  affiliation: AFFILIATION_FIRST, business: BUSINESS_FIRST, location: LOCATION_FIRST,
+  other: [], person: PERSON_FIRST,
 }
 
 export type RecordFormGroup = { fields: CrmField[]; key: string; label: string | null }
@@ -54,6 +59,7 @@ export const recordFormLayout = (
   initialValues?: Record<string, unknown>,
 ): RecordFormLayout => {
   const editing = Boolean(record)
+  const shape = recordFormShape(schema)
   const valued = (field: CrmField): boolean =>
     record?.values[field.key] != null || initialValues?.[field.key] != null
   const shown = schema.fields.filter((field) => {
@@ -63,7 +69,7 @@ export const recordFormLayout = (
     if (field.readOnly) return editing && valued(field)
     return true
   })
-  const order = FIRST[recordFormShape(schema)]
+  const order = FIRST[shape]
   const rank = (field: CrmField): number => {
     if (field.key === schema.nameField) return 0
     const known = order.indexOf(field.key)

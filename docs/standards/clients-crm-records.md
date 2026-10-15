@@ -9,6 +9,10 @@ Discovery failures show the shared retry state in creation and field management.
 Each record has Fields; Contacts has the same doorway, and a linked contact's
 Edit record action opens the shared editor. The contact group remains only a
 set of channel identities and handling history.
+Addresses and numbers are assigned individually to a CRM person or business;
+business-only assignment is supported before a person's name is known. CRM
+Affiliations express employment or other person-business roles, separately
+from channel assignment. See [identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
 The navigation registry composes the Clients route family from
 `admin/src/navigation/clients-surfaces.ts`, including each record's Back target.
 
@@ -136,8 +140,29 @@ replacement. Selected turnover uses the same replacement machinery.
 An affiliation is a native record with one person and a business or location,
 role/title, optional start/end dates and preference. Concurrent and repeated
 affiliations are allowed. End affiliation sets an end date, preserving its
-record and links. Unlink cannot clear a required person or the last business/
-location. Date ordering is validated.
+record and links. People lists open the position for correction and offer Add
+affiliation; they do not offer generic Link or Unlink controls for its required
+person, business or location relationships. The affiliation form shows the
+linked person, business or location, role, title and dates. Its editable record
+name starts with the selected person's name alone; changing that label does not
+rename the linked person. Agent creation accepts an optional affiliation name
+and uses the same default. Recording a past position does not require
+opening More fields. Unlink cannot clear a required
+person or the last business/location. Date ordering is validated.
+
+The CRM person's Affiliations tab reads every mapped person-affiliation relation
+in the selected team, then reads the linked native records with the viewer's CRM
+permissions. It shows the business and location, title, role and date range,
+grouped as current, upcoming and past. A past end date never removes the record
+or its link. The tab offers Add affiliation and each position opens its native
+record for correction. An inaccessible record's values are never rendered; a
+partial read is stated instead of presenting the visible subset as complete.
+The agent's affiliation create action accepts optional title, role, location
+and calendar start/end dates. It permits another period or role for the same
+person and business, while refusing an exact duplicate of the same position.
+The Clients agent affiliation tool checks the exact person-business pair and
+refuses a current duplicate; the manual CRM relationship surface still permits
+distinct concurrent roles when a person intentionally records them.
 
 Hours retain IANA zone, local weekday intervals, unknown/closed/24-hour states,
 overnight end-day offsets and dated full-local-day exceptions. An exception

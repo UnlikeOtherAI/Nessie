@@ -157,7 +157,9 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
     contactPolicy = { ...request.postDataJSON(), revision: contactPolicy.revision + 1 }
     return json(route, contactPolicy)
   })
-  return { contactWrites, context, errors, fixture, page, preferenceWrites }
+  return { contactWrites, context, errors, fixture, page, preferenceWrites,
+    setContactPolicy: (next) => { contactPolicy = next },
+  }
 }
 
 const assertPage = async (page) => {
@@ -254,7 +256,7 @@ try {
   }
 
   for (const [width, height] of viewports) {
-    const { contactWrites, context, fixture, page } = await createTranslationPage(width, height)
+    const { contactWrites, context, fixture, page, setContactPolicy } = await createTranslationPage(width, height)
     try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`, { waitUntil: 'domcontentloaded' })
       await page.getByText('Translation-assisted handling', { exact: true }).waitFor()
@@ -265,6 +267,18 @@ try {
       assert.equal(contactWrites.at(-1).handling, 'shared_language_required')
       await assertPage(page)
       await page.screenshot({ path: join(shots, `client-policy-${width}.png`), fullPage: true })
+      await page.getByRole('radio', { name: /Translation-assisted handling/ }).check()
+      setContactPolicy({ languages: ['en'], preferredLanguage: 'en',
+        handling: 'shared_language_required', revision: 3 })
+      await page.getByText('This client’s language settings changed.').waitFor({ timeout: 15_000 })
+      assert.equal(await page.getByRole('radio', { name: /Translation-assisted handling/ }).isChecked(), true,
+        'A live update must not erase the unsaved draft')
+      await page.getByRole('button', { name: 'Keep my edits' }).scrollIntoViewIfNeeded()
+      await page.screenshot({ path: join(shots, `client-policy-changed-${width}.png`), fullPage: true })
+      await page.getByRole('button', { name: 'Keep my edits' }).click()
+      await page.getByRole('button', { name: 'Save client languages' }).click()
+      assert.equal(contactWrites.at(-1).revision, 3)
+      assert.equal(contactWrites.at(-1).handling, 'translation_allowed')
       process.stdout.write(`PASS client language policy ${width}px\n`)
     } finally {
       await context.close()

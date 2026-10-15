@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  ClientRecordReferenceSchema,
   clientFieldValueEditable,
   clientFieldValueValid,
   type CrmField,
@@ -12,7 +13,7 @@ import { Notice } from '../../../primitives/Notice'
 import { useCrmIdentity, useCrmAction } from '../../../../facades/comms-crm/records'
 import { CrmFieldControl } from './CrmFieldControl'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
-import { fieldRequired, recordFormLayout, WIDE_TYPES } from './record-form-layout'
+import { fieldRequired, recordFormLayout, recordFormShape, WIDE_TYPES } from './record-form-layout'
 
 /**
  * The same typed form creates and patches contacts, businesses, locations and
@@ -45,7 +46,7 @@ export const CrmRecordForm = ({
   onCancel?: () => void
   onSaved?: () => void
   onDirty?: () => void
-  onCreated?: (id: string) => void
+  onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
 }) => {
   const { t } = useTranslation('commsCrm')
@@ -82,12 +83,19 @@ export const CrmRecordForm = ({
   )
   const changed = draft.draft
   const setChanged = draft.setDraft
+  const affiliation = recordFormShape(schema) === 'affiliation'
+  const person = ClientRecordReferenceSchema.safeParse(changed.person ?? record?.values.person)
+  const suggestedName = person.success
+    ? person.data.displayName?.trim() || person.data.recordId : ''
+  const nameValue = Object.hasOwn(changed, schema.nameField)
+    ? changed[schema.nameField] : record?.values[schema.nameField] ?? suggestedName
   const [openPicker, setOpenPicker] = useState<string | null>(null)
   const [invalidKeys, setInvalidKeys] = useState<string[]>([])
   const action = useCrmAction(schema, (result) => {
     draft.clear({})
     onSaved?.()
-    if (result.recordId) onCreated?.(result.recordId)
+    if (result.recordId) onCreated?.(result.recordId,
+      typeof nameValue === 'string' ? nameValue : '')
   })
   const frozen = action.pending || action.result?.state === 'confirmation'
   useEffect(() => {
@@ -95,7 +103,8 @@ export const CrmRecordForm = ({
   }, [frozen, onPendingChange])
   const layout = recordFormLayout(schema, record, initialValues)
   const valueOf = (field: CrmField): unknown =>
-    Object.hasOwn(changed, field.key) ? changed[field.key] : record?.values[field.key]
+    field.key === schema.nameField && affiliation ? nameValue
+      : Object.hasOwn(changed, field.key) ? changed[field.key] : record?.values[field.key]
   const editable = (field: CrmField): boolean =>
     !field.readOnly &&
     !record?.redactedKeys.includes(field.key) &&
@@ -119,7 +128,7 @@ export const CrmRecordForm = ({
       body: {
         authorityVersion: schema.authorityVersion,
         schemaVersion: schema.schemaVersion,
-        values: changed,
+        values: affiliation && !record ? { ...changed, [schema.nameField]: nameValue } : changed,
         ...(record ? { version: record.version } : {}),
       },
     })
@@ -191,7 +200,7 @@ export const CrmRecordForm = ({
                   ? 'create.submit'
                   : schema.kind === 'businesses'
                     ? 'businesses.create'
-                    : 'profiles.createRecord',
+                  : affiliation ? 'profiles.add.affiliation' : 'profiles.createRecord',
           )}
         </button>
       </div>}

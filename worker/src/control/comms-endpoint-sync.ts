@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { teamScope } from '@nessie/team-admin'
 import {
   COMMS_ENDPOINT_SWEEP_TOPIC,
   COMMS_ENDPOINT_SYNC_TOPIC,
@@ -26,6 +27,7 @@ import { queueClientsReplyRun } from './clients-reply-run.js'
 
 type SyncDeps = {
   prisma: PrismaClient
+  realtimeTransport: Pick<import('@nessie/runtime').PgRealtimeTransport, 'publishWs'>
   encryptionSecret: Parameters<typeof syncCommsMailboxEndpoint>[2]['encryptionSecret']
   threadTokenSecret?: string
   resolveEntitlements?: typeof resolveLiveEntitlementDecision
@@ -126,6 +128,11 @@ export const syncEnrolledCommsEndpoint = async (
         return authority === 'unavailable' ? 'unavailable' : 'allowed'
       },
     })
+    if (result.importedThreads > 0 || result.importedMessages > 0 || result.createdIdentityIds.length > 0) {
+      await deps.realtimeTransport.publishWs([teamScope(endpoint.organizationId, endpoint.teamId)], {
+        event: 'comms.contacts.updated', data: {},
+      })
+    }
     if (result.continuationNeeded && result.nextCursor) {
       const cursorDigest = createHash('sha256').update(result.nextCursor).digest('hex')
       await enqueueQueueJob(deps.prisma, {

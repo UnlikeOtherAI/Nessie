@@ -331,6 +331,9 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       // Opening the conversation reads it, as the API's read marker does.
       conversation = { ...conversation, unreadCount: 0 }
     }
+    if (pathname === `/api/comms/conversations/${ids.conversation}/crm-suggestions` && method === 'GET') {
+      return json(route, { suggestions: [], reviewStatus: 'done' })
+    }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
         ...conversation, sendFenceRevision: 1,
@@ -441,7 +444,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { status: 'ready', contact: {
         ...contact, revision: 1, canAct: true, suggestions: [], merges: [],
         identities: [{ id: ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
-          senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: ids.endpoint, label: 'Support' }],
+          senderLabel: 'Casey Morgan', handle: null, assignment: null,
+          endpoints: [{ id: ids.endpoint, label: 'Support' }],
           firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
       } })
     }
@@ -454,6 +458,9 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     })
     if (pathname === '/api/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
+    }
+    if (pathname === '/api/comms/contact-assignments' && method === 'GET') {
+      return json(route, { identities: [] })
     }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }

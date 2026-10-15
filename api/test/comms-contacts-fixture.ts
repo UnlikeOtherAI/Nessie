@@ -16,6 +16,7 @@ import {
   type CustomerRecordMergeOutcome,
   type CustomerRecordUnmergeOutcome,
 } from '../src/services/comms/customer-provider.js'
+import type { resolveCrmRecordProvider } from '../src/services/comms/crm-records/resolution.js'
 
 /**
  * One unbound organisation for the contact-identities suites
@@ -200,7 +201,8 @@ export const seedContacts = async (prisma: PrismaClient) => {
 export type ContactsSeed = Awaited<ReturnType<typeof seedContacts>>
 
 /** The contact and conversation routes over one stub CRM, acting as whoever `as` names. */
-export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubCrm = stubCrm()) => {
+export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubCrm = stubCrm(),
+  resolveRecordProvider?: typeof resolveCrmRecordProvider) => {
   const app = Fastify()
   let current = actorFor(seed.organizationId, seed.manager.id)
   const deps = {
@@ -215,7 +217,8 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
     sharedModelClient: { embeddingModel: TEST_EMBEDDING_MODEL },
     mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
   } as unknown as RouteDeps
-  registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider })
+  registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider,
+    ...(resolveRecordProvider ? { resolveRecordProvider } : {}) })
   registerCustomerCommsConversationRoutes(app, deps)
   return {
     app,

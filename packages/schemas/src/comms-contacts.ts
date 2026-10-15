@@ -15,6 +15,49 @@ import { CommsContactLanguagePolicySchema } from './comms-translation.js'
 export const CommsContactProviderSchema = CommsEndpointProviderSchema
 export type CommsContactProvider = z.infer<typeof CommsContactProviderSchema>
 
+export const CommsContactAssignmentKeySchema = z.object({
+  kind: z.enum(['person', 'business', 'location']),
+  provider: z.enum(['deepcrm', 'hubspot']),
+  objectId: z.string().min(1).max(200),
+  recordId: z.string().min(1).max(200),
+}).strict()
+export type CommsContactAssignmentKey = z.infer<typeof CommsContactAssignmentKeySchema>
+
+export const CommsContactAssignmentSchema = CommsContactAssignmentKeySchema.extend({
+  status: z.enum(['ready', 'restricted', 'unavailable']),
+  label: z.string().nullable(),
+}).strict()
+export type CommsContactAssignment = z.infer<typeof CommsContactAssignmentSchema>
+
+export const CommsContactAssignInputSchema = z.object({
+  requestId: z.string().uuid(),
+  expectedRevision: z.number().int().positive(),
+  expectedTarget: CommsContactAssignmentKeySchema.nullable(),
+  target: CommsContactAssignmentKeySchema.nullable(),
+}).strict()
+export type CommsContactAssignInput = z.infer<typeof CommsContactAssignInputSchema>
+
+export const CommsContactAssignResultSchema = z.object({
+  contactId: z.string().uuid(),
+  identityId: z.string().uuid(),
+  revision: z.number().int().positive(),
+  target: CommsContactAssignmentSchema.nullable(),
+}).strict()
+export type CommsContactAssignResult = z.infer<typeof CommsContactAssignResultSchema>
+
+export const CommsContactAssignmentsQuerySchema = CommsContactAssignmentKeySchema.extend({
+  teamId: z.string().uuid(),
+}).strict()
+export const CommsContactAssignmentsResponseSchema = z.object({
+  identities: z.array(z.object({
+    id: z.string().uuid(),
+    contactId: z.string().uuid(),
+    provider: CommsContactProviderSchema,
+    senderKey: z.string(),
+    senderLabel: z.string().nullable(),
+  }).strict()),
+}).strict()
+
 export const CommsContactIdentitySchema = z.object({
   id: z.string().uuid(),
   provider: CommsContactProviderSchema,
@@ -22,6 +65,7 @@ export const CommsContactIdentitySchema = z.object({
   senderKey: z.string(),
   senderLabel: z.string().nullable(),
   handle: z.string().nullable(),
+  assignment: CommsContactAssignmentSchema.nullable(),
   /** The endpoints this identity's streams arrived through. */
   endpoints: z.array(z.object({ id: z.string().uuid(), label: z.string() }).strict()),
   firstSeenAt: z.string().datetime(),

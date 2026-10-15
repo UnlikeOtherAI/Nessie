@@ -6,10 +6,8 @@ import { useCommsEndpoints } from './hooks'
 export type CommsTeam = { id: string; name: string }
 
 /**
- * The Clients teams the reader may see — the entitled teams that own at least
- * one Clients account — with their names, and whether the reader may change
- * any team's CRM settings. Both reads are entitlement-scoped on the server;
- * nothing here narrows by the session's active team.
+ * The selected Clients team when it owns an account, with its name and CRM
+ * configuration standing. The server scopes both reads to the selected team.
  */
 export const useCommsTeams = () => {
   const endpoints = useCommsEndpoints()

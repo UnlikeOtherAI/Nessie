@@ -59,6 +59,7 @@ import { readImportSourceApps, registerCommsImportSourceRoutes } from './routes/
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
+import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerCommsTranslationRoutes } from './routes/comms/translation.js'
 import { registerCommsNewsletterRoutes } from './routes/comms/newsletter.js'
 import { registerNewsletterPublicRoutes } from './routes/newsletter-public.js'
@@ -81,6 +82,7 @@ import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comm
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
+import { registerCommsCrmMessageSuggestionRoutes } from './routes/comms/crm-message-suggestions.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
 import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
@@ -236,6 +238,7 @@ export const registerApiRoutes = (
   registerCommsCustomerImportRoutes(app, deps)
   registerCommsImportSourceRoutes(app, deps, { apps: readImportSourceApps(process.env) })
   registerCommsContactRoutes(app, deps)
+  registerCommsContactAgentRoute(app, deps)
   registerCommsTranslationRoutes(app, deps)
   registerCommsNewsletterRoutes(app, deps)
   registerNewsletterPublicRoutes(app, deps)
@@ -267,6 +270,7 @@ export const registerApiRoutes = (
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)
   registerCustomerCommsMessageRoutes(app, deps)
+  registerCommsCrmMessageSuggestionRoutes(app, deps)
   registerModelSubscriptionRoutes(app, deps)
   registerAgentModelFundingRoutes(app, deps)
   registerGmailDraftRoutes(app, deps)

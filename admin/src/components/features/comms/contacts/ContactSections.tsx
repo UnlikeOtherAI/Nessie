@@ -18,37 +18,15 @@ import type { ReviewContact } from './merge-review'
 
 const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot' } as const
 
-/**
- * The contact's CRM record (surfaces.md §3.3), read live: linked, with Open in
- * HubSpot where HubSpot has a page (DeepCRM is headless), Change and Unlink;
- * unlinked, with Link; or why the record cannot be shown.
- */
-export const ContactRecordSection = ({ contact, onChange, onRetry, onUnlink, standing }: {
+/** An existing person link, read live while older whole-contact links remain. */
+export const ContactRecordSection = ({ contact, onRetry }: {
   contact: ReviewContact
-  onChange: () => void
   onRetry: () => void
-  onUnlink: () => void
-  standing: string | undefined
 }) => {
   const { t } = useTranslation('commsCrm')
   const authorities = useCustomerAuthorities()
   const link: CommsContactRecordLink | null = contact.recordLink
-  const actionButton = (label: string, onSelect: () => void) => (
-    <button
-      className="admin-button admin-button-secondary admin-button-compact"
-      disabled={!contact.canAct}
-      onClick={onSelect}
-      title={standing}
-      type="button"
-    >
-      {label}
-    </button>
-  )
-  if (!link) {
-    return (
-      <EmptyState action={actionButton(t('contact.link'), onChange)}>{t('contact.notLinked')}</EmptyState>
-    )
-  }
+  if (!link) return null
   const provider = t(PROVIDER_KEYS[link.key.provider])
   if (link.status === 'restricted') return <EmptyState>{t('contact.restricted')}</EmptyState>
   if (link.status === 'unavailable') {
@@ -100,8 +78,6 @@ export const ContactRecordSection = ({ contact, onChange, onRetry, onUnlink, sta
               {t('contact.openHubSpot')}
             </a>
           ) : null}
-          {actionButton(t('contact.change'), onChange)}
-          {actionButton(t('contact.unlink'), onUnlink)}
         </div>
       </li>
     </RowList>
