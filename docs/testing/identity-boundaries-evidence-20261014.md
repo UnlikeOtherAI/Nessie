@@ -12,11 +12,17 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | ef5912e1a (source 7f2354250) | API 156/156 passed, zero failures/skips; 36/36 Turbo tasks, 35 cached, 2m25.842s. API typecheck passed all 36 tasks, 6 cached, 7m19.702s, including actual worker/API checks and the required dependency chain. |
 | 9ddb9213e | Profile-consumer gate: 41/42 passed, one failure, zero skips. All required dependency builds, including worker, passed; the unbound-team avatar miss overwrote private/no-store with the old cache header. |
 | 9dd8a6a84 | Profile-consumer gate: 42/42 passed, zero failures/skips; 36/36 Turbo tasks, 35 cached, 23.817s. API typecheck: 36/36 passed, 4 cached, 5m21.97s, including actual worker/API checks. |
+| b6edaa3b8 (reviewed parent ec4c74b21 merged with 2e63f1d4c) | Expanded profile-consumer gate: 103/103 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 54.894s. API typecheck: 36/36 passed, zero cached, 4m44.088s. All 606 exclusive-database migrations applied; genuine Prisma 6.19.3 generation passed in 5.12s. |
 
-The later cold-directory retirement and proof-scoped cache corrections have
-authored deferred compatible/incompatible cold-read, repeated-refusal and exact
-verified-recovery regressions. Their expanded runtime gate and API typecheck
-remain pending; the earlier 42-case result does not verify these later changes.
+The expanded gate passed deferred compatible/incompatible cold-read,
+repeated-refusal and exact verified-recovery regressions. Compatible cold
+requests wait for one signed read before returning canonical metadata;
+incompatible subject/org/team/epoch proofs perform independent admission.
+Twenty repeated refused reads remain 403 without another upstream call, and a
+renewed proof cannot clear the old proof's refusal. A verified exact-proof
+login/rotation restores its own entry. All affected account, landing, host,
+funding and directory fixtures use the exact proof they hold. The earlier
+42-case result remains a separate, narrower checkpoint.
 
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity
