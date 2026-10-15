@@ -907,4 +907,44 @@ people at this checkpoint; it cannot pass merely by coordinating all reads.
 Mixed-phase screenshots are authored in addition to named and fully refreshed
 null views. Only after these assertions does the harness release history and
 perform a final full refresh, checking stable existing IDs and action counts.
-No runtime checks have run for this connected-boundary correction.
+The bounded runtime results for this connected-boundary correction follow.
+
+### Combined Clients message verification
+
+All checks froze clean bdd9143ac9b95e34d28924652fda0fd5254d3978, tree
+d74d5f680e553c16cce388020627ed01629dec7b identical to parent 15945c438.
+The exact-one-file test:comms-message-people gate passed 4/4 pure tests, zero
+skips/failures, all 10 Turbo tasks successful, 8 cached, 4.027 seconds, exit
+zero. Client-core's dependency build actually ran. The separate local-only
+test:ui:comms-message-people gate passed all 4 render tests, zero skips,
+10 tasks successful, 9 cached, 4.009 seconds, exit zero. Serial Admin typecheck
+passed all 11 tasks, 9 cached, 38.287 seconds, exit zero; client-core and Admin
+actually ran. Commands used Maxis, normal Turbo dependencies, concurrency 1,
+a 5 GiB heap, TZ=UTC and an exported frontend dummy DATABASE_URL. The UI
+render gate was local, outside CI. No source changed while any gate ran.
+
+The single allocated headless journey passed both 1280/390 named-to-null
+transitions, exit zero. All 12 screenshots in external
+comms-message-people/run-WhUDom were inspected: named, mixed-held and final
+null states for the actual CommsTimeline and sender real-query/shared
+readOnly-group fixture at both widths. This does not claim full sender
+composer/page coverage. The mixed checkpoint proved that an earlier-history
+GET was still pending and its raw cache retained 3 named human projections,
+while the sender cache held 4 named and 3 canonical-null person projections.
+Both rendered neutral names/avatars with no old picture or new null-avatar
+request before releasing that history read. Body/message IDs, same-ID and
+distinct-ID grouping, notes and nonhuman distinctions remained intact.
+Existing action counts stayed stable after the final refresh; no mutation
+was issued. Full retained logs use the gate-bdd9143ac prefix in that evidence
+root. These controlled HTTP fixtures establish no PostgreSQL/live-UOA proof.
+
+The in-run startup fetch confirmed Vite HTML containing @vite/client. A
+separate manual health probe happened after the successful runner had already
+closed Vite and was refused; it is not reported as a captured HTTP 200.
+Runner/browser/Vite sessions exited and the final owned-worktree command-line
+count and 5584/5585 listener count were zero. Time-window candidates included
+unrelated Codex MCP helpers and later node/Turbo chains started over two
+minutes after the headless run ended; these were not this run's children and
+were left untouched. The owned compiler/browser slot was explicitly released
+before this evidence-only update. No old assignee/call suite, native task,
+production bundle or UOA work was run.
