@@ -277,7 +277,7 @@
       "confirmation_pending": "Une autre personne confirme cet ajout. La carte sera mise à jour une fois terminé.",
       "crm_changed": "Le CRM de cette équipe a changé. Revérifiez le message avant de créer une fiche.",
       "identity_lookup_unavailable": "Le CRM n'a pas pu confirmer que cet e-mail est nouveau. Vérifiez la connexion et les paramètres du champ e-mail, puis revérifiez le message.",
-      "identity_in_progress": "Cette adresse en copie est déjà en cours d'ajout depuis un autre message. Revérifiez-la une fois terminé.",
+      "identity_in_progress": "Cette adresse e-mail est déjà en cours d'ajout depuis un autre message. Revérifiez-la une fois terminé.",
       "outcome_unknown": "Cet enregistrement a peut-être été créé. Vérifiez le CRM avant de réessayer."
     },
     "noAccess": "Vous ne pouvez pas modifier les fiches clients de cette conversation.",

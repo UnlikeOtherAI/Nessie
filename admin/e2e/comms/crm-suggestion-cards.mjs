@@ -361,7 +361,7 @@ const walk = async (browser, width) => {
     fixture.suggestions.set(ccId, { ...fixture.suggestions.get(ccId),
       actionReason: 'identity_in_progress' })
     await page.reload()
-    await cc.getByText('This CC email is being added from another message.', { exact: false }).waitFor()
+    await cc.getByText('This email is being added from another message.', { exact: false }).waitFor()
     await cc.getByText('Possible person: Maya Patel').waitFor()
     assert.equal(await cc.getByRole('button', { name: 'Create' }).count(), 0)
     await cc.getByRole('button', { name: 'Recheck message' }).waitFor()
