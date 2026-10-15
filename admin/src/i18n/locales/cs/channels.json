@@ -88,7 +88,6 @@
     "archive": "Archivovat",
     "confirmDelete": "Potvrdit odstranění",
     "delete": "Odstranit",
-    "save": "Uložit",
     "archiveConfirm": "Opravdu chcete archivovat kanál #{{channel}}? Skryje se ze seznamu kanálů. Později ho můžete obnovit.",
     "archiveTitle": "Archivovat kanál?"
   },
