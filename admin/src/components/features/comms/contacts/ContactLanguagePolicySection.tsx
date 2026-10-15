@@ -1,126 +1,109 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import type { CommsContactDetail, CommsContactLanguagePolicy } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
+import { usePatchQueue } from '../../../../hooks/usePatchQueue'
 import { useUpdateContactLanguagePolicy } from '../../../../facades/comms/translation'
 import { commsContactKeys } from '../../../../facades/comms-contacts/keys'
+import { Checkbox } from '../../../primitives/Checkbox'
 import { Select } from '../../../shared/FormControls'
 import { LanguagePicker, languageName } from '../LanguagePicker'
 
 type Contact = Extract<CommsContactDetail, { status: 'ready' }>['contact']
-const samePolicy = (a: CommsContactLanguagePolicy, b: CommsContactLanguagePolicy) =>
-  a.handling === b.handling && a.preferredLanguage === b.preferredLanguage
-  && a.languages.length === b.languages.length && a.languages.every((language, index) =>
-    language === b.languages[index])
+type Policy = Omit<CommsContactLanguagePolicy, 'revision'>
+type Refusal = 'changed' | 'forbidden' | 'failed'
 
+const REFUSALS: Record<Refusal, string> = {
+  changed: 'translation.changedElsewhere',
+  forbidden: 'translation.clientPolicyPermissionChanged',
+  failed: 'translation.clientPolicySaveFailed',
+}
+
+const Row = ({ children, label, labelId }: { children: ReactNode; label: string; labelId?: string }) => (
+  <div className="grid min-w-0 gap-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-baseline">
+    <span className="text-sm font-medium text-[color:var(--tx)]" id={labelId}>{label}</span>
+    {children}
+  </div>
+)
+
+/**
+ * A client's languages on their contact page
+ * (docs/plans/2026-10-15-clients-ui-simplification.md §4): what they speak,
+ * which of those replies go out in once there is a choice, and whether only
+ * people who share one may handle them. Every change saves the whole policy
+ * with the revision the section last saw; a refusal because someone else
+ * changed it shows their values and says so once.
+ */
 export const ContactLanguagePolicySection = ({ contact, standing }: {
   contact: Contact
   standing?: string
 }) => {
   const { t, i18n } = useTranslation('comms')
+  const id = useId()
   const update = useUpdateContactLanguagePolicy(contact.id)
   const cache = useQueryClient()
   const live = contact.languagePolicy
-  const [base, setBase] = useState(live)
-  const [draft, setDraft] = useState(live)
-  const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle')
-  const [permissionChanged, setPermissionChanged] = useState(false)
-  const changedElsewhere = live.revision !== base.revision
+  // What the person last chose, shown until the contact read catches up with it.
+  const [chosen, setChosen] = useState<Policy | null>(null)
+  const [refusal, setRefusal] = useState<Refusal | null>(null)
+  const revision = useRef(live.revision)
+  const { save, saving } = usePatchQueue<Policy>(async (policy) => {
+    const saved = await update.mutateAsync({ ...policy, revision: revision.current })
+    revision.current = saved.revision
+  }, (_policy, error) => {
+    setChosen(null)
+    const status = error instanceof ApiClientError ? error.status : 0
+    setRefusal(status === 409 ? 'changed' : status === 403 ? 'forbidden' : 'failed')
+    if (status === 409) void cache.invalidateQueries({ queryKey: commsContactKeys.detail(contact.id) })
+  })
   useEffect(() => {
-    if (live.revision === base.revision || !samePolicy(draft, base)) return
-    setBase(live)
-    setDraft(live)
-    setStatus('idle')
-  }, [base, draft, live])
-  const changeLanguages = (next: string[]) => {
-    setDraft((current) => ({ ...current, languages: next,
-      preferredLanguage: current.preferredLanguage && next.includes(current.preferredLanguage)
-        ? current.preferredLanguage : null }))
-    setStatus('idle')
+    if (!chosen) revision.current = live.revision
+    else if (!saving && live.revision >= revision.current) setChosen(null)
+  }, [chosen, live.revision, saving])
+
+  const policy: Policy = chosen ?? live
+  const change = (next: Partial<Policy>) => {
+    const merged = { ...policy, ...next }
+    setChosen(merged)
+    setRefusal(null)
+    save(merged)
   }
-  const save = async () => {
-    if (changedElsewhere || !contact.canAct) return
-    setStatus('idle')
-    try {
-      const saved = await update.mutateAsync({ ...draft, revision: base.revision })
-      setBase(saved)
-      setDraft(saved)
-      setPermissionChanged(false)
-      setStatus('saved')
-    } catch (error) {
-      if (error instanceof ApiClientError && error.status === 409) {
-        await cache.invalidateQueries({ queryKey: commsContactKeys.detail(contact.id) })
-      }
-      setPermissionChanged(error instanceof ApiClientError && error.status === 403)
-      setStatus('error')
-    }
-  }
+  const replyIn = policy.preferredLanguage ?? policy.languages[0] ?? ''
   return (
-    <div className="grid max-w-2xl gap-5">
-      <p className="text-sm text-[color:var(--tx2)]">{t('translation.clientLanguagesDescription')}</p>
-      <LanguagePicker disabled={!contact.canAct} label={t('translation.clientLanguages')}
-        onChange={changeLanguages} value={draft.languages} />
-      <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-        {t('translation.preferredClientLanguage')}
-        <Select disabled={!contact.canAct || draft.languages.length === 0}
-          onChange={(event) => { setDraft((current) => ({ ...current,
-            preferredLanguage: event.target.value || null })); setStatus('idle') }}
-          value={draft.preferredLanguage ?? ''}>
-          <option value="">{t('translation.noPreference')}</option>
-          {draft.languages.map((language) => (
-            <option key={language} value={language}>{languageName(language, i18n.language)}</option>
-          ))}
-        </Select>
-      </label>
-      <fieldset className="grid gap-3" disabled={!contact.canAct}>
-        <legend className="mb-1 text-sm font-medium text-[color:var(--tx)]">{t('translation.handling')}</legend>
-        <label className="flex items-start gap-3 text-sm">
-          <input checked={draft.handling === 'translation_allowed'} className="mt-1" name="language-handling"
-            onChange={() => { setDraft((current) => ({ ...current, handling: 'translation_allowed' }));
-              setStatus('idle') }} type="radio" />
-          <span><strong className="block font-medium">{t('translation.translationAllowed')}</strong>
-            <span className="text-[color:var(--tx2)]">{t('translation.translationAllowedDescription')}</span></span>
-        </label>
-        <label className="flex items-start gap-3 text-sm">
-          <input checked={draft.handling === 'shared_language_required'} className="mt-1" name="language-handling"
-            onChange={() => { setDraft((current) => ({ ...current, handling: 'shared_language_required' }));
-              setStatus('idle') }} type="radio" />
-          <span><strong className="block font-medium">{t('translation.sharedLanguageRequired')}</strong>
-            <span className="text-[color:var(--tx2)]">{t('translation.sharedLanguageRequiredDescription')}</span></span>
-        </label>
-      </fieldset>
-      {changedElsewhere ? (
-        <div className="grid gap-2 rounded-lg border border-[color:var(--sep)] p-3" role="status">
-          <p className="text-sm text-[color:var(--tx)]">{t('translation.clientPolicyChanged')}</p>
-          <p className="text-xs text-[color:var(--tx2)]">
-            {t('translation.currentClientPolicy', { languages: live.languages.map((language) =>
-              languageName(language, i18n.language)).join(', ') || t('translation.noLanguages'),
-            handling: t(live.handling === 'shared_language_required'
-              ? 'translation.sharedLanguageRequired' : 'translation.translationAllowed') })}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => {
-              setBase(live); setDraft(live); setStatus('idle')
-            }} type="button">{t('translation.useCurrentPolicy')}</button>
-            <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => {
-              setBase(live); setStatus('idle')
-            }} type="button">{t('translation.keepPolicyEdits')}</button>
+    <div className="grid max-w-2xl gap-3" title={contact.canAct ? undefined : standing}>
+      <Row label={t('translation.speaks')}>
+        <LanguagePicker disabled={!contact.canAct} label={t('translation.clientLanguages')}
+          onChange={(languages) => change({ languages,
+            preferredLanguage: policy.preferredLanguage && languages.includes(policy.preferredLanguage)
+              ? policy.preferredLanguage : null })}
+          value={policy.languages} />
+      </Row>
+      {policy.languages.length > 1 ? (
+        <Row label={t('translation.replyIn')} labelId={`${id}-reply-in`}>
+          <div>
+            <Select aria-labelledby={`${id}-reply-in`} disabled={!contact.canAct}
+              onChange={(event) => change({ preferredLanguage: event.target.value })} size="compact" value={replyIn}>
+              {policy.languages.map((language) => (
+                <option key={language} value={language}>{languageName(language, i18n.language)}</option>
+              ))}
+            </Select>
           </div>
-        </div>
+        </Row>
       ) : null}
-      <div className="flex items-center gap-3">
-        <button className="admin-button admin-button-primary"
-          disabled={!contact.canAct || changedElsewhere || update.isPending}
-          onClick={() => void save()} title={standing} type="button">
-          {update.isPending ? t('translation.saving') : t('translation.saveClientLanguages')}
-        </button>
-        {status === 'saved' ? <span className="text-sm text-[color:var(--success-text)]">{t('translation.saved')}</span> : null}
-        {status === 'error' ? <span className="text-sm text-[color:var(--danger-text)]" role="alert">
-          {t(permissionChanged ? 'translation.clientPolicyPermissionChanged' : 'translation.clientPolicySaveFailed')}
-        </span> : null}
-      </div>
+      {policy.languages.length > 0 ? (
+        <Checkbox checked={policy.handling === 'shared_language_required'} disabled={!contact.canAct}
+          label={t('translation.sharedLanguageOnly')}
+          onChange={(only) => change({ handling: only ? 'shared_language_required' : 'translation_allowed' })}
+          target="touch" />
+      ) : null}
+      {refusal ? (
+        <p className={`text-sm ${refusal === 'changed' ? 'text-[color:var(--tx2)]' : 'text-[color:var(--danger-text)]'}`}
+          role={refusal === 'changed' ? 'status' : 'alert'}>
+          {t(REFUSALS[refusal])}
+        </p>
+      ) : null}
     </div>
   )
 }
