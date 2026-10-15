@@ -14,6 +14,8 @@ export const AuditActionSchema = z.enum([
   'comms.contact_list.deleted',
   'comms.contact_list.members_added',
   'comms.contact_list.members_removed',
+  'comms.translation.settings_updated',
+  'comms.translation.contact_policy_updated',
   // Clients › Newsletter. A draft's email is written many times a minute and
   // is not recorded; what a team decided, sent or took off its skip list is.
   'comms.newsletter.campaign_created',

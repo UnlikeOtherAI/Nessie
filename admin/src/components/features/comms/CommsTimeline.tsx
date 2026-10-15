@@ -20,10 +20,12 @@ export const CommsTimeline = ({
   conversation,
   latestMessages,
   nextMessagesCursor,
+  translation,
 }: {
   conversation: CommsConversationDetail['conversation']
   latestMessages: CommsMessage[]
   nextMessagesCursor?: string
+  translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
@@ -122,6 +124,7 @@ export const CommsTimeline = ({
             key={item.key}
             messages={item.messages}
             onDisposition={(message) => void disposition(message)}
+            translation={translation}
           />
         ))}
         </div>

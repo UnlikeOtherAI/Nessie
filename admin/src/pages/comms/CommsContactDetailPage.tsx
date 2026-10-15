@@ -18,6 +18,7 @@ import {
 import { IdentityRow } from '../../components/features/comms/contacts/IdentityRow'
 import { REVIEW_CHOOSE } from '../../components/features/comms/contacts/merge-review'
 import { CustomerIdentityTile } from '../../components/features/comms/CustomerIdentityTile'
+import { ContactLanguagePolicySection } from '../../components/features/comms/contacts/ContactLanguagePolicySection'
 import { Notice } from '../../components/primitives/Notice'
 import { TabBar } from '../../components/primitives/TabBar'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
@@ -46,6 +47,7 @@ const SECTIONS = ['conversations', 'history'] as const
  */
 export const CommsContactDetailPage = () => {
   const { t } = useTranslation('commsCrm')
+  const { t: commsT } = useTranslation('comms')
   const { contactId = '' } = useParams()
   const location = useLocation()
   const redirect = useRedirect()
@@ -162,6 +164,9 @@ export const CommsContactDetailPage = () => {
                   onUnlink={() => setUnlinking(true)}
                   standing={standing}
                 />
+              </Section>
+              <Section title={commsT('translation.clientCommunication')}>
+                <ContactLanguagePolicySection contact={contact} standing={standing} />
               </Section>
               <section className="grid gap-3">
                 <TabBar
