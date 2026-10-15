@@ -201,7 +201,9 @@ export type MessageReaction = import('@nessie/schemas').MessageReactionRecord
 // the real sender's name + avatar. Absent for assistant/system messages.
 export type MessageAuthor = {
   id: string
-  displayName: string
+  displayName: string | null
+  /** Canonical false forbids falling through to a stale picture source. */
+  avatarAvailable?: boolean
   avatarUrl?: string | null
   avatarAttachmentId?: string | null
 }
