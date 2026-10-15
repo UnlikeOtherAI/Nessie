@@ -105,7 +105,8 @@ file is the rule**.
   unavailable until someone grants them.
 - **A custom app's saved transport can be corrected in Manage.** Its author
   or an organisation administrator may switch a custom entry between
-  streamable HTTP and legacy SSE at the existing endpoint. The endpoint is
+  streamable HTTP and legacy SSE at the existing endpoint; choosing the method
+  saves it, and a refusal puts the one in use back. The endpoint is
   read-only in this flow: changing it could send an already connected
   account's credential to a different server. The server merges only the
   transport discriminator into the saved configuration, preserves headers and

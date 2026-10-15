@@ -350,8 +350,6 @@
     "transportLabel": "Metodo di connessione",
     "transportHttp": "HTTP streaming",
     "transportSse": "SSE precedente",
-    "transportSave": "Salva metodo",
-    "transportSaving": "Salvataggio…",
     "transportLoading": "Caricamento connessione…",
     "transportLoadFailed": "Impossibile caricare questa connessione.",
     "transportSaveFailed": "Impossibile salvare il metodo di connessione.",

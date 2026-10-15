@@ -32,9 +32,7 @@
     "off": "Vypnuto",
     "to_hubspot": "Do HubSpotu",
     "from_hubspot": "Z HubSpotu",
-    "both": "Oběma směry",
-    "save": "Uložit směry",
-    "saved": "Směry a mapování polí byly uloženy."
+    "both": "Oběma směry"
   },
   "groups": {
     "companies": "Firmy",
