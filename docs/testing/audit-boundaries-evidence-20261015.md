@@ -72,3 +72,46 @@ rotation was performed. Native components were unchanged and were not built.
 The later N03 nullable-self-schema adaptation is outside these frozen inputs
 and requires its owners' coherent consumer checks. Final integration, required
 CI, PR delivery and tracker acceptance remain the integration owner's work.
+
+## N42 original sweep fairness and error isolation
+
+The focused follow-up ran on Maxis at frozen checkpoint `116227dac`, Git tree
+`197dd80ed0a208cc60a0aabab476c98d4b174f25`, matching reviewed parent
+`58989617b`. It used the same exclusive Fedora PostgreSQL database and preserved
+port-55446 tunnel, exported database configuration, UTC and test encryption ring,
+one Turbo worker and a 5 GiB heap ceiling.
+
+```sh
+pnpm exec turbo run test:app-recovery-sweep --filter=@nessie/api --concurrency=1
+```
+
+Two tests passed, zero failed or skipped. Turbo completed 36/36 tasks, with all
+35 prerequisite builds cached, in 2m26.224s. The real PostgreSQL scenario took
+134718.5858ms; the test runner reported 142370.0996ms overall. The persisted log
+is `boundary-n42-sweep-tests.log` in the dedicated boundary worktree.
+
+The unchanged production loop in `api/src/services/app-connection-continuation.ts`
+uses ID-ordered keyset pages of 200, catches each request's error independently,
+then reports the first error after processing every page. The existing 201-ID
+deterministic test proves traversal. The new database test additionally proves:
+
+- Two independent old read failures cannot prevent the real 201st request from
+  consuming its checkpoint and creating exactly one continuation.
+- Every one of the first 200 still-waiting or failing request rows remains
+  byte-for-byte equal to its original database projection through the assertions;
+  the old run remains `waiting_input`.
+- The next ordinary sweep retries all 200 retained requests and does not create
+  another continuation for the later completed request.
+
+The fixture preserves rows and emits organization/request/run identifiers on
+setup or assertion failure; only the fully successful test cleans up its own
+rows. No stuck product item was cancelled, deleted, or manually repaired to
+make progress. Both scenarios passed without altering selected-team, original
+actor, live-proof, or prepared-receipt rules. No production code change was
+needed for this follow-up; source and fixtures are in `a93046500` and
+`499c8d4db`. The authored test's shared-current API typecheck remains assigned
+to integration; no separate compiler or broad test suite was run here.
+
+After completion, the runner exited successfully and an exact-worktree process
+check found no owned Node compiler, test, or server children. The compiler slot
+was explicitly released; the database and SSH tunnel remain preserved.
