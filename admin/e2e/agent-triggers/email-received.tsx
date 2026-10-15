@@ -151,6 +151,8 @@ export const EmailReceivedScenario = ({ scenario, agents, channels, paChannel }:
     agentsById: new Map([[agent.id, agent]]), channelsById: new Map([[paChannel.id, paChannel]]),
     workflowInstallationsById: new Map(), workflowTemplatesById: new Map(),
   }} /></div>
+  if (scenario === 'email-review-edit' && !open) return <button type="button"
+    className="admin-button admin-button-secondary" onClick={() => setOpen(true)}>Edit trigger</button>
   return <TriggerEditorDialog agents={[agent]} channels={privateWatch ? [paChannel] : channels}
     defaultTarget={{ agentId: agent.id, targetKind: 'agent', prefill: { triggerType: 'event' },
       ...(privateWatch ? { targetChannelId: PA_DM, targetThreadId: EMAIL_CHILD } : {}) }}
