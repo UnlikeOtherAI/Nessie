@@ -17,8 +17,8 @@ No new audit or rejected UOA execution is part of this stage.
 | Completed-work delivery | Current state | Remaining delivery gate |
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
-| Skills verification PR1347 | All twelve required checks passed on3da2cb4f8; merged as7ae3684ae at20:13:18Z | Main CI and automatic actual three-image publication/Hetzner deployment; the initial skipped wake is not production delivery |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Parent reviewed clean pushed7fcdbe8e8/tree00e28bff9 from main7e97acb58; same existing owner/tree, with actual channel-body image admission cases | Fresh combined capacity and sole-owner allocation; eight unit/six renderer cases, normal Admin typecheck and six-scope1280/390 journey, then all twelve required CI checks and automatic deployment |
+| Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Unit8/8, renderer6/6 and normal typecheck11tasks passed on7fcd. Four desktop form scopes passed before an ambiguous legacy image locator stopped the browser run. Reviewed correction182f0c002/treec94f699da changes only exact locators and evidence | Fresh browser-only allocation, complete1280/390 journey, then all twelve required current-head CI checks and automatic deployment |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
@@ -26,10 +26,11 @@ newsletter edit/undo serialization. N-28 includes its direct ChannelMessageBody
 human-author guard so legitimate human image sharing remains usable. Preserve
 the exact structural author relationship and existing main contract; no new
 UOA reader, grant or profile consumer belongs in this extraction.
-The source and focused fixtures are reviewed and integrated; runtime is not
-yet allocated. Prior broad passes remain evidence for their original trees; use
-only the minimal still-missing unit/render/browser/type checks after review,
-prior all-child release and fresh combined capacity. Already-identical N-59
+The source and focused fixtures are reviewed and integrated. The first runtime
+allocation ended with explicit all-child release before the locator correction.
+Retain the passing unit/render/type checks; only the failed browser journey
+needs a new allocation after exact freeze and fresh combined capacity. Prior
+broad passes remain evidence for their original trees. Already-identical N-59
 production source and its passing checks are outside this batch.
 
 After these deliveries, reconcile the remaining completed canonical changes
