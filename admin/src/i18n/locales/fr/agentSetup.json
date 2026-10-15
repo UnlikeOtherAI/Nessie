@@ -99,8 +99,6 @@
     "restrictDetail": "Activé : le sélecteur de modèle complet liste les niveaux à la place de tous les modèles. Désactivé : il liste tous les modèles, et la configuration simple propose toujours les niveaux.",
     "lock": "Les organisations ne peuvent pas définir leurs propres niveaux",
     "lockDetail": "Toutes les organisations et équipes utilisent ceux-ci. Sinon, un propriétaire ou un administrateur peut définir les siens.",
-    "save": "Enregistrer les niveaux",
-    "saved": "Niveaux de modèle par défaut enregistrés.",
     "saveFailed": "Les niveaux n’ont pas pu être enregistrés. Rien n’a été modifié.",
     "loading": "Chargement des niveaux de modèle par défaut…",
     "loadFailed": "Impossible de charger les niveaux de modèle par défaut.",

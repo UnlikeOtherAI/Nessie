@@ -10,10 +10,11 @@ import {
 } from '../../../facades/inference-models/model-tiers'
 import { Notice } from '../../primitives/Notice'
 import { Switch } from '../../primitives/Switch'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { Input } from '../../shared/FormControls'
-import { FormError, FormSuccess } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { QueryState } from '../../shared/QueryState'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { SwitchRow } from '../../shared/SwitchRow'
 import { estimateLine } from './estimate-copy'
 import {
@@ -50,11 +51,13 @@ const levelPreview = (
 }
 
 /**
- * The editor once the setup has loaded. Like a scope's ladder it is saved as
- * one decision: the levels and the two numbers an estimate is stated in. Its
- * two switches — whether the picker offers only these, and the lock — save as
- * they are pressed: the saved setup with that switch moved, whatever else is
- * mid-edit.
+ * The editor once the setup has loaded. It saves as it changes
+ * (docs/standards/design-system.md → "Settings save as they change"): the
+ * levels and the two numbers an estimate is stated in are one decision, so
+ * every change sends the whole setup — a model or a switch at once, a name
+ * once it rests or is left, a number when it is left. A setup that cannot
+ * stand — no level on while only these are offered, a number that is not
+ * one — is held with its rule shown, and sent once it holds.
  */
 const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
   const { i18n, t } = useTranslation('agentSetup')
@@ -63,40 +66,37 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
   const saved = draftFromInstallation(settings)
   const [edited, setEdited] = useState<InstallationDraft | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<string | null>(null)
   const draft = edited ?? saved
-  const dirty = edited !== null && !sameInstallationDraft(edited, saved)
   const problem = installationDraftProblem(draft)
 
-  const update = (next: Partial<InstallationDraft>) => {
-    setSuccess(null)
-    setEdited({ ...draft, ...next })
-  }
   // Once what is stored says what the draft says, there is no draft left.
   useEffect(() => {
     setEdited((current) => current && sameInstallationDraft(current, draftFromInstallation(settings)) ? null : current)
   }, [settings])
-  const press = (next: Pick<InstallationDraft, 'enabled'> | Pick<InstallationDraft, 'locked'>) => {
-    update(next)
-    const write = { ...saved, ...next }
-    if (installationDraftProblem(write) !== null) return
+  const autosave = useAutosave<{ draft: InstallationDraft }>(
+    (patch) => save.mutateAsync(installationDraftWrite(patch.draft)),
+    (_patch, cause) => {
+      setError(formErrorMessage(cause, t('installation.saveFailed')))
+      // Refused: the setup goes back to what the installation holds.
+      setEdited(null)
+    },
+  )
+  const { flush, saveAfterRest } = autosave
+  /** The whole setup, merged into the one pending write; `now` sends it, otherwise it rests. */
+  const send = (next: InstallationDraft, now: boolean) => {
+    if (installationDraftProblem(next) !== null) return
     setError(null)
-    save.mutate(installationDraftWrite(write), {
-      onError: (cause) => setError(formErrorMessage(cause, t('installation.saveFailed'))),
-      onSuccess: () => setSuccess(t('installation.saved')),
-    })
+    saveAfterRest({ draft: next })
+    if (now) flush()
   }
-
-  const onSave = () => {
-    setError(null)
-    setSuccess(null)
-    save.mutate(installationDraftWrite(draft), {
-      onError: (cause) => setError(formErrorMessage(cause, t('installation.saveFailed'))),
-      onSuccess: () => {
-        setEdited(null)
-        setSuccess(t('installation.saved'))
-      },
-    })
+  const change = (next: Partial<InstallationDraft>, mode: 'now' | 'rest' | 'onLeave') => {
+    const setup = { ...draft, ...next }
+    setEdited(setup)
+    if (mode !== 'onLeave') send(setup, mode === 'now')
+  }
+  // A number is sent when it is left: half-typed, it is not yet the number meant.
+  const leaveNumber = () => {
+    if (edited && !sameInstallationDraft(edited, saved)) send(edited, true)
   }
 
   return (
@@ -111,9 +111,10 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         choices={settings.choices}
         idPrefix="installation-model-levels"
         levels={draft.levels}
-        onChange={(index, next) => update({
+        onChange={(index, next) => change({
           levels: draft.levels.map((level, at) => at === index ? next : level),
-        })}
+        }, next.label === draft.levels[index]?.label ? 'now' : 'rest')}
+        onNameBlur={flush}
         renderExtra={({ index, level }) => {
           const preview = levelPreview(settings, draft, index, t, i18n.language)
           return preview ? (
@@ -135,7 +136,8 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         >
           <Input
             inputMode="numeric"
-            onChange={(event) => update({ referenceCredits: event.target.value })}
+            onBlur={leaveNumber}
+            onChange={(event) => change({ referenceCredits: event.target.value }, 'onLeave')}
             size="compact"
             value={draft.referenceCredits}
           />
@@ -147,7 +149,8 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         >
           <Input
             inputMode="numeric"
-            onChange={(event) => update({ creditsPerUsd: event.target.value })}
+            onBlur={leaveNumber}
+            onChange={(event) => change({ creditsPerUsd: event.target.value }, 'onLeave')}
             placeholder={t('installation.ratePlaceholder')}
             size="compact"
             value={draft.creditsPerUsd}
@@ -163,7 +166,7 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         <Switch
           checked={draft.enabled}
           label={t('installation.restrict')}
-          onChange={(enabled) => press({ enabled })}
+          onChange={(enabled) => change({ enabled }, 'now')}
         />
       </div>
 
@@ -171,37 +174,13 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         checked={draft.locked}
         description={t('installation.lockDetail')}
         label={t('installation.lock')}
-        onChange={(locked) => press({ locked })}
+        onChange={(locked) => change({ locked }, 'now')}
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          className="admin-button admin-button-primary admin-button-compact"
-          disabled={!dirty || problem !== null || save.isPending}
-          onClick={onSave}
-          type="button"
-        >
-          {save.isPending ? tiersT('settings.saving') : t('installation.save')}
-        </button>
-        {dirty ? (
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={save.isPending}
-            onClick={() => {
-              setEdited(null)
-              setError(null)
-            }}
-            type="button"
-          >
-            {tiersT('settings.discard')}
-          </button>
-        ) : null}
-        {problem === 'needsOne' ? (
-          <span className="text-xs text-[color:var(--tx3)]">{tiersT('settings.needsOne')}</span>
-        ) : null}
-      </div>
-      <FormError>{error}</FormError>
-      <FormSuccess>{success}</FormSuccess>
+      {problem === 'needsOne' ? (
+        <p className="text-xs text-[color:var(--tx3)]" role="status">{tiersT('settings.needsOne')}</p>
+      ) : null}
+      <SaveStatus error={error} onRetry={autosave.retry} state={autosave.state} />
     </div>
   )
 }
