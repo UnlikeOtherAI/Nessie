@@ -673,3 +673,27 @@ fixtures, not live UOA, entitlement or server-reader proof. Attachment/comment
 author attribution is outside this slice. Changed-file lint/whitespace passed;
 the browser/Vite children ended and owned ports 5584/5585 had no listeners.
 No DM, machine-access, historical-author, full unit or native journey was rerun.
+
+### Combined ticket/source validation
+
+The exact two-file test:ticket-people gate on frozen
+5dfa2fd86afc3a65cb702f87bac405ecc4e7f908, tree
+fb3c6f91927ed2b369a5c309616b2c276ca69ac8 identical to parent 8f80070d7,
+passed 20 tests, zero skips: all 10 tasks succeeded, 9 cached, 3.767 seconds,
+exit zero. The initial Admin typecheck reported only a fixture's type-only
+TaskRecord import from the wrong module (10/11 tasks, 10 cached, 33.318 seconds,
+exit 2). The reviewed correction imports the existing shared schema type;
+it changes no emitted behavior, so the passing tests and headless evidence
+were not repeated.
+
+Final Admin typecheck froze 9c818fca4008fba13d4e2338cb8a6b2cab084ea0,
+tree 801fe6689b68fd29debee3c48e54e4f18aec5446 identical to parent 49f9768c8,
+including the reviewed backend and Identity's focused evidence. All 11 tasks
+succeeded, 10 cached, 33.838 seconds, exit zero; Admin actually ran.
+Both gates used Maxis, the normal Turbo dependency chain, serial concurrency 1,
+a 5 GiB heap, TZ=UTC and the exported frontend dummy DATABASE_URL. No PostgreSQL,
+live UOA or server-reader coverage is claimed by these frontend commands.
+Source stayed frozen during each runner. After the final gate the worktree was
+clean, owned child count and 5584/5585 listener count were zero, and all compiler
+and test children plus the allocation were explicitly released. This follow-up
+changes evidence only; wider N03 attribution remains open.
