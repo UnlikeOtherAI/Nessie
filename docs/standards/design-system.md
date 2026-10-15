@@ -638,9 +638,10 @@ rules.
   value, not as more buttons.
 - **Whose version of a page is showing is a `ScopeSelect`** — one labelled
   dropdown at the right end of the header's navigation row, for Personal /
-  Team / Organisation. The Agents list's Mine / Shared is the exception: two
-  short choices over one list are the segmented `TabBar` (`radiogroup`) in the
-  header's tabs slot, and Built-in is listed below whichever is showing.
+  Team / Organisation. The Agents list uses a segmented `TabBar`
+  (`radiogroup`) for Mine / Shared / Built-in at the top of its page body.
+  Each choice owns one list and its pagination; built-ins never repeat below
+  another tab.
 - **A picture a person can replace** — their photo, a team's image, the
   company logo — is a `SettingsMediaRow`: the picture at 56px, what it is and
   which files it takes beside it, the actions at the row's end.
@@ -656,6 +657,8 @@ rules.
   agent, Add member, Add a key, Connect — and a form's Save. Anything else a
   person can do on the page (Change password, Sign out, Refresh, Export, a
   switch, a link to another page) sits in the body beside what it acts on.
+  The Agents home also keeps Agent Store and Automations as secondary header
+  links beside New agent; the shared overflow menu preserves them on phones.
 - **A single on/off setting is a `Switch`.** A checkbox is for picking items
   out of a set — row selection, a multi-pick list, a checklist, a consent tick
   in a submitted form — never for one setting that is on or off.
