@@ -61,8 +61,10 @@ popup/origin/attempt match triggers authorized refetch; Trello's intermediate
 token additionally requires a Trello attempt and is submitted by the
 bearer-bearing opener. The popup receives a bounded result acknowledgement
 without credentials. Success, denial, replay rejection and all four doorways
-are exercised; no real provider tokens are used. The server half must be
-integrated before this new protocol can work against a real installation.
+are exercised; no real provider tokens are used. The server callback changes
+are integrated; [boundary evidence](audit-boundaries-evidence-20261015.md#limits-and-retained-artifacts)
+records the synthetic Trello exchange through the real callback. Neither
+fixture establishes live-provider or production callback behavior.
 
 Evidence defaults to `~/.nessie/testing/admin-audit-20261014`, outside the
 worktree; `ADMIN_AUDIT_EVIDENCE_DIR` can choose another durable directory.
