@@ -459,11 +459,8 @@
       "actionFailed": "Nessie n’a pas pu mettre à jour cette connexion Ollama locale. Réessayez.",
       "loadFailed": "Impossible de charger vos connexions Ollama locales.",
       "loading": "Chargement des connexions Ollama locales…",
-      "pairedExecutor": "Exécuteur associé",
-      "sharedCapacity": "Capacité partagée : {{count}}. La pause s’applique à tous les modèles locaux utilisant cette ressource.",
-      "parallelRequests": "Requêtes parallèles partagées",
+      "sharedCapacity": "Tous les modèles locaux de cet ordinateur partagent ces requêtes. La pause les arrête tous.",
       "capacityFailed": "Impossible de mettre à jour la capacité partagée. Réessayez.",
-      "openExecutor": "Ouvrir l’exécuteur",
       "resume": "Reprendre les modèles locaux",
       "pause": "Mettre les modèles locaux en pause",
       "disconnect": "Déconnecter les modèles locaux",
@@ -476,12 +473,10 @@
     },
     "chatgpt": {
       "setup": "Connectez-vous à ChatGPT localement sur un ordinateur connecté compatible, puis choisissez-le pour vos agents privés.",
-      "openComputer": "Ouvrir l’ordinateur",
       "terminationUncertain": "La requête précédente est peut-être encore en cours chez OpenAI. Vérifiez-la sur cet ordinateur avant de reprendre.",
       "actionFailed": "Impossible de modifier votre connexion ChatGPT. Réessayez.",
       "loadFailed": "Impossible de charger vos ordinateurs avec ChatGPT.",
       "loading": "Chargement des ordinateurs avec ChatGPT…",
-      "parallelRequests": "Requêtes simultanées",
       "capacityFailed": "Impossible de modifier les requêtes simultanées. Réessayez.",
       "resume": "Reprendre ChatGPT",
       "pause": "Suspendre ChatGPT",
@@ -489,7 +484,10 @@
       "disconnectBody": "Vos agents privés cesseront d’utiliser cette connexion. Déconnectez-vous sur l’ordinateur pour supprimer sa connexion locale à ChatGPT.",
       "disconnectTitle": "Déconnecter ChatGPT de Nessie ?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Ouvrir l’ordinateur",
+    "advanced": "Avancé",
+    "requestsAtOnce": "Requêtes simultanées"
   },
   "accountsPresentation": {
     "statusConnected": "Connecté",

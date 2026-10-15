@@ -44,10 +44,20 @@ try {
   assert.equal(await connections.getByText(/GPU|token|context size/i).count(), 0)
   assert.equal(await connections.getByText('Study computer', { exact: true }).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'connections-friendly-states.png') })
+  // How many requests a computer takes at once is folded under Advanced, and still saves when changed.
+  const requests = connections.getByLabel('Requests at once', { exact: true })
+  assert.equal(await requests.isVisible(), false)
+  await connections.getByText('Advanced', { exact: true }).click()
+  await requests.selectOption('3')
+  await page.waitForFunction(() => window.localOllamaFixtureCalls.some((call) => call.path.endsWith('/capacity')))
+  assert.deepEqual((await page.evaluate(() => window.localOllamaFixtureCalls))
+    .filter((call) => call.path.endsWith('/capacity')).map((call) => call.body), [{ capacity: 3 }])
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'connections-advanced-requests.png') })
 
   // Executor detail reuses the same host controls, scoped to its one executor.
   const executor = page.getByTestId('executor-detail')
-  await executor.getByText('Paired executor  ·  Offline', { exact: true }).waitFor()
+  // A host is named for its computer; one the reader's computers list does not name keeps its enrolled label.
+  await executor.getByText('Paired computer · Offline', { exact: true }).waitFor()
   await executor.getByRole('button', { name: 'Pause local models', exact: true }).click()
   const callsAfterPause = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.ok(callsAfterPause.some((call) => call.path.endsWith('/hosts/00000000-0000-4000-8000-0000000000e1/pause')))

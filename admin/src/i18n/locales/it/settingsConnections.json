@@ -459,11 +459,8 @@
       "actionFailed": "Nessie non è riuscito ad aggiornare questa connessione Ollama locale. Riprova.",
       "loadFailed": "Impossibile caricare le connessioni Ollama locali.",
       "loading": "Caricamento delle connessioni Ollama locali…",
-      "pairedExecutor": "Executor associato",
-      "sharedCapacity": "Capacità condivisa: {{count}}. La pausa si applica a tutti i modelli locali che usano questa risorsa.",
-      "parallelRequests": "Richieste parallele condivise",
+      "sharedCapacity": "Tutti i modelli locali su questo computer condividono queste richieste. La pausa li ferma tutti.",
       "capacityFailed": "Impossibile aggiornare la capacità condivisa. Riprova.",
-      "openExecutor": "Apri executor",
       "resume": "Riprendi i modelli locali",
       "pause": "Metti in pausa i modelli locali",
       "disconnect": "Disconnetti i modelli locali",
@@ -476,12 +473,10 @@
     },
     "chatgpt": {
       "setup": "Accedi a ChatGPT localmente su un computer collegato supportato, poi sceglilo per i tuoi agenti privati.",
-      "openComputer": "Apri computer",
       "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso presso OpenAI. Controllala su questo computer prima di riprendere.",
       "actionFailed": "Impossibile aggiornare la connessione ChatGPT. Riprova.",
       "loadFailed": "Impossibile caricare i tuoi computer con ChatGPT.",
       "loading": "Caricamento dei computer con ChatGPT…",
-      "parallelRequests": "Richieste simultanee",
       "capacityFailed": "Impossibile aggiornare le richieste simultanee. Riprova.",
       "resume": "Riprendi ChatGPT",
       "pause": "Sospendi ChatGPT",
@@ -489,7 +484,10 @@
       "disconnectBody": "I tuoi agenti privati smetteranno di usare questa connessione. Esci dall’account sul computer per rimuovere il suo accesso locale a ChatGPT.",
       "disconnectTitle": "Disconnettere ChatGPT da Nessie?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Apri computer",
+    "advanced": "Avanzate",
+    "requestsAtOnce": "Richieste alla volta"
   },
   "accountsPresentation": {
     "statusConnected": "Connesso",
