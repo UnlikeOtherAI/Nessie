@@ -63,7 +63,7 @@
       "ariaLabel": "Whose agents",
       "built-in": {
         "label": "Built-in",
-        "description": "Provided by Nessie. They are the same in every team and change only when Nessie is updated, so nobody edits them here; open one to see what it does and to talk to it.",
+        "description": "Agents provided by Nessie, available in every team.",
         "empty": "No built-in agents are available in this team."
       },
       "mine": {

@@ -63,7 +63,7 @@
       "ariaLabel": "Gruppi di agenti",
       "built-in": {
         "label": "Integrati",
-        "description": "Forniti da Nessie. Sono uguali in tutti i team e cambiano solo quando Nessie viene aggiornata; qui nessuno può modificarli. Aprine uno per scoprire cosa fa e parlargli.",
+        "description": "Agenti forniti da Nessie, disponibili in ogni team.",
         "empty": "In questo team non sono disponibili agenti integrati."
       },
       "mine": {
