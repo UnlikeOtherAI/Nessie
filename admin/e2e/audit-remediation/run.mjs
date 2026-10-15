@@ -47,7 +47,7 @@ creation.pages.set(EXISTING, { ...space, id: EXISTING, spaceId: CREATION_SPACE, 
   kind: 'document', revision: 0, labels: [], summary: null, metadata: null, parentPageId: null, position: 0,
   latestVersion: version, publishedVersion: version, publishedVersionId: version.id, status: 'published',
   sourceRef: '', visibilityReason: '', policyChainTrace: [] })
-const unexpected = [], serverErrors = [], results = []
+const unexpected = [], serverErrors = [], results = [], attachmentReads = []
 let holdDocument = false, held = null, admin, browser
 const api = createServer((request, response) => { void (async () => {
   const path = new URL(request.url, 'http://fixture').pathname
@@ -70,8 +70,9 @@ const api = createServer((request, response) => { void (async () => {
   if (versions && creation.pages.has(versions[1])) {
     json(response, [creation.pages.get(versions[1]).latestVersion]); return
   }
-  if (request.method === 'GET'
-    && path.match(/^\/api\/knowledge-base\/pages\/[^/]+\/(comments|notes|annotations|attachments)$/)) {
+  const emptyPageRead = path.match(/^\/api\/knowledge-base\/pages\/([^/]+)\/(comments|notes|annotations|attachments)$/)
+  if (request.method === 'GET' && emptyPageRead && creation.pages.has(emptyPageRead[1])) {
+    if (emptyPageRead[2] === 'attachments') attachmentReads.push(emptyPageRead[1])
     json(response, []); return
   }
   unexpected.push({ path, method: request.method })
@@ -141,6 +142,12 @@ try {
       publicationProof = { expectedVersionId, originalActor }
       }
       await open('document')
+      const emptyAttachments = page.getByText('No attachments yet. Drop a file here or use the button below.',
+        { exact: true })
+      await emptyAttachments.waitFor()
+      assert(attachmentReads.includes(EXISTING), 'The actual standalone attachment panel read its own page')
+      await emptyAttachments.scrollIntoViewIfNeeded()
+      await shot('standalone-attachments-empty')
       await verifyExistingDocumentSaveOwnership({ page, shot, captureDraft,
         hold: () => { holdDocument = true; held = null },
         release: () => { holdDocument = false; held?.(); held = null },
@@ -151,7 +158,7 @@ try {
       await shot('standalone-history')
       await history.getByRole('button', { name: 'Close', exact: true }).first().click()
       assert.deepEqual(errors, []); assert.deepEqual(serverErrors, []); assert.deepEqual(unexpected, [])
-      results.push({ width, phase, ...publicationProof, counts: { ...creation.state.counts },
+      results.push({ width, phase, ...publicationProof, counts: { ...creation.state.counts }, attachmentReads,
         grants: structuredClone(creation.state.grants), requests: creation.state.requests.map((request) => ({
           ...request, ...(request.headers ? { headers: {
             'if-match': request.headers['if-match'], 'idempotency-key': request.headers['idempotency-key'],
@@ -162,7 +169,7 @@ try {
       await shot('failure').catch(() => {})
       await writeFile(resolve(output, `${width}-${phase}-failure.json`), JSON.stringify({
         message: error.message, errors, serverErrors, unexpected, checkpoints,
-        counts: creation.state.counts, results,
+        counts: creation.state.counts, results, attachmentReads,
       }, null, 2))
       throw error
     }
