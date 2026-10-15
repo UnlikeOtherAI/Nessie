@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | All twelve required checks passed on3da2cb4f8; merged as7ae3684ae at20:13:18Z | Main CI and automatic actual three-image publication/Hetzner deployment; the initial skipped wake is not production delivery |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Existing Admin owner assembling completed fixes on7e97acb58 in its original worktree, branch fix/sol-audit-admin-mutations-delivery-20261015 | Parent review of the exact producer/consumer diff, clean pushed freeze, focused checks on that assembled source, then all twelve required CI checks and automatic deployment |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Parent reviewed clean pushed7fcdbe8e8/tree00e28bff9 from main7e97acb58; same existing owner/tree, with actual channel-body image admission cases | Fresh combined capacity and sole-owner allocation; eight unit/six renderer cases, normal Admin typecheck and six-scope1280/390 journey, then all twelve required CI checks and automatic deployment |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
@@ -26,8 +26,8 @@ newsletter edit/undo serialization. N-28 includes its direct ChannelMessageBody
 human-author guard so legitimate human image sharing remains usable. Preserve
 the exact structural author relationship and existing main contract; no new
 UOA reader, grant or profile consumer belongs in this extraction.
-The owner is preparing source and focused fixtures only. Runtime is not
-allocated. Prior broad passes remain evidence for their original trees; use
+The source and focused fixtures are reviewed and integrated; runtime is not
+yet allocated. Prior broad passes remain evidence for their original trees; use
 only the minimal still-missing unit/render/browser/type checks after review,
 prior all-child release and fresh combined capacity. Already-identical N-59
 production source and its passing checks are outside this batch.

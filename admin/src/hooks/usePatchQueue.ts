@@ -9,9 +9,9 @@ import { useCallback, useRef, useState } from 'react'
  * only one patch is ever in flight; whatever changes meanwhile is merged into
  * the next one, and a burst of presses is two requests, not one per press.
  *
- * `onFailed` gets the patch that was refused; the surface draws its fields
- * back to what the server holds. Anything queued behind a refusal is dropped
- * with it, since it was built on values the server never took.
+ * `onFailed` gets every field in the refused and discarded queued patches;
+ * the surface draws them back to what the server holds. Anything queued behind
+ * a refusal is dropped with it, since it was built on values the server never took.
  */
 export const pendingPatchQueue = <Patch extends object>() => {
   let queued: Patch | null = null
