@@ -3,8 +3,9 @@
 This source checkpoint starts from reviewed PR #1341 source
 `a4841bde081e2a04b030d0e38da864191bc2a5ea`. It addresses the concrete failures
 in CI run `38754282407`. Earlier successful `68394420c3` evidence belongs to
-that frozen tree, not this correction. No local gate, compiler, database,
-browser or live-provider execution has run on this source checkpoint.
+that frozen tree, not this correction. The reviewed correction was subsequently
+verified at exact `f72373b74`; its scoped local results and allocation release
+are recorded below. No browser or live-provider proof is claimed.
 
 ## Failures and owning corrections
 
@@ -59,7 +60,7 @@ also gains a no-selected-team/no-mutation refusal case. Shared scope matchers,
 the `683`/`f71d01f50` local/current versus bound/admitted MCP role resolver,
 and all original scope/refusal/managed protection assertions are preserved.
 
-## Proposed minimal verification — pending parent allocation
+## Minimal verification selection
 
 After source review/integration, a new exact freeze and fresh combined Maxis/
 Fedora capacity, export an exclusive compatible migrated `DATABASE_URL`, UTC,
@@ -87,7 +88,8 @@ typecheck with `^typecheck` intact. It does not typecheck API test fixtures.
 Stop on the first concrete failure and retain fixture/log evidence. No old
 89-case gate, broad suite, Admin/browser/native, held U3, call-start or blocked
 UOA workflow is selected. The original 605/606 databases and SSH 55446/55456
-remain preserved; this source checkpoint has no runtime allocation.
+remain preserved. The allocation used for the recorded run below is released;
+another run requires a fresh parent allocation.
 
 ## Source review and checks
 
@@ -96,7 +98,8 @@ ESLint (`--max-warnings 0`), as do the new invitation producer case and managed
 route fixture. `git diff --check` passed. The shared MCP role resolver, generic
 scope matcher and `/org/me` architecture assertion compare unchanged against
 the exact base. No original assertion line is removed; source files remain
-below 500 lines. No compiler or test pass is claimed.
+below 500 lines. At this source-check stage no compiler or test pass was claimed;
+the later allocated results are recorded separately below.
 
 An initial expanded lint invocation also included legacy `api/test` and
 `worker/test` files outside both packages' declared `eslint src` lint scope.
@@ -128,3 +131,77 @@ All five SHA-256 values were independently checked against the complete files.
 | `ci-38754282407-116489360380-complete.log` | `5200CF194ECAE68DC782669455F70B90A5D672BBE1BFEA4A089B2237CB9DC91E` |
 | `ci-38754282407-116489360443-complete.log` | `D1A0C653F1367D4370666E7A501D8988ACBA28C6A6A92830D002D50988F6C182` |
 | `ci-38754282407-116489360574-complete.log` | `FEBEEFEC0FBD7C0DCE89C4AFC4B2CA7BAEF75CF08511404839AA24838C0B9435` |
+
+## Verified correction — 2026-10-15 UTC
+
+Parent-reviewed source `f72373b7434ee0ba1093cee9ddef2f4a75049a1a`, tree
+`b6e844b64101f384f4c6cf161e64c4984d41f4e2`, was clean and pushed before
+execution and remained unchanged throughout. Maxis held the sole Nessie heavy
+allocation. Commands used normal Turbo prerequisites, concurrency 1, 5120 MiB
+heaps, UTC, exported isolated `DATABASE_URL` and the hosted test encryption ring.
+
+Fresh read-only preflight through retained SSH 55456 found exactly 605 source
+and database migrations: 0 missing, extra, checksum-different, unfinished or
+duplicate rows, and 0 other sessions in `nessie_documents_delivery_20261015`
+on Fedora's existing `liveness-pg`. The generated schema still matched the
+accepted `683` artifact (`EA7936294290FD5B60B4D18BE099D8022BE11B3CA03D2451CF82FF3ED851BF40`)
+with the required document fields. **Prisma generation was not repeated.** No
+migration, reset, alternative database or manual fixture cleanup was used.
+
+| Stage | Actual result |
+| --- | --- |
+| Fresh database compatibility/exclusivity | Exit 0; exact 605 and no other sessions. |
+| `test:identity-ci-correction` on runtime, worker and API | Exit 0; `15:31:37.2653815Z`–`15:35:25.6375034Z`; Turbo 38/38 successful, 9 cached, 3m47.778s. |
+| Normal API production-source `typecheck` | Exit 0; `15:36:01.1773696Z`–`15:39:21.9786536Z`; Turbo 36/36 successful, 9 cached, 3m20.201s, with `^typecheck` intact. |
+
+The focused gate executed **63 tests: 63 passed, 0 failed, 0 skipped,
+0 filtered**, with no test-name filter:
+
+| Package | Actual tests | Duration |
+| --- | --- | --- |
+| Runtime | 5/5 passed: unchanged reader architecture guard and coalescing/freshness/refusal contracts | 2,220.4843ms |
+| Worker | 32/32 passed: selected DeepCRM and managed-uninstall consumers, four live-authority contracts and both PostgreSQL consumers | 33,295.4574ms |
+| API | 26/26 passed: invitation projection, origin/proxy/config and managed lifecycle contracts | 12,354.4906ms |
+
+All 13 originally failing cases passed with their safeguards intact. The actual
+protected-access PostgreSQL consumer took **3,544.9177ms**, preserving current
+owner/demotion, foreign target, private/unjoined connector, executor and stale
+descriptor checks. The actual Designer PostgreSQL consumer took **2,830.0802ms**,
+preserving mixed-group refusal, successful owner grant/inspect/catalogue and
+outsider refusal. The new concurrent invitation producer case and missing-team
+uninstall refusal also passed. Original CI skips and the expanded lint failure
+above retain their historical status; these scoped results do not relabel them.
+
+The normal prerequisite graph performed an **actual changed-worker build**,
+cache miss `c3cf2d8de082d69f`, using bounded `tsc -p tsconfig.build.json`
+in this owned tree before worker/API consumers. No duplicate build ran. The
+subsequent API check covers production `src/**/*.ts` and `src/**/*.d.ts`
+with its dependency chain; it does not statically typecheck API test fixtures.
+No old 89-case gate, broad suite, Admin/browser/native, call-start, held U3 or
+blocked UOA workflow ran. HTTP/provider results use controlled test transports;
+no live-provider claim is made.
+
+Before editing this evidence, the parent received **ALL-CHILD release at
+15:40:55.8926900Z**. Gate root 42600 and typecheck root 66792, recorded
+PowerShell/pnpm/node/Turbo/cmd/compiler/conhost ancestry, PID creation times,
+owned-path runtime/engine and concrete test-command scans, and recursive live
+descendants had **remaining `[]`**. Initial and complete release captures are
+retained. SSH 55446 (PID 35564) and 55456 (PID 50340) remained listening with
+their original command lines. No allocation is retained. Both original 605/606
+databases and prior failed fixtures/logs remain preserved; successful tests
+used only their scoped fixture lifecycle. No server was started.
+
+New artifacts in the same external evidence directory:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `ci-correction-preflight-f72373b74.log` | `5A1B355A9DAF65C108ECD1708E0059058163AF6AC160538AFB6A0399000C0163` |
+| `ci-correction-gate-f72373b74.log` | `2CDADB4BD341D7A531D1521649953E1E03C5AEFA11EDCF8924DC541485B3E68D` |
+| `ci-correction-api-typecheck-f72373b74.log` | `4B2A01AF39B8F39ED7E6A2577A93D44296D5B08EB37E7AF3E3E917C1685CC6C8` |
+| `ci-correction-release-f72373b74-complete.json` | `D798351C6C8F722472FBE0C19D6FE193BDF9355E2E8E3FA2B228704EB66B871E` |
+| `ci-correction-run-f72373b74-summary.json` | `11B2ECD8F3CBAF180761DBACD0D5FF3C723613FE5DCE30D2A3F8C4F6FC0349DA` |
+
+Evidence self-review matched every package total, the actual worker build and
+production-source typecheck scope against the raw logs. Only this guide changes
+after the runtime freeze; no production code, assertion, fixture or schema was
+edited during verification. Full PR/CI delivery decisions remain with the parent.
