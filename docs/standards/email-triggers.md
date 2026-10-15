@@ -46,6 +46,20 @@ an explicit Inbox action that would send arrivals elsewhere. Options and saved
 results expose the root, explicit and effective Inbox actions and the generic
 reader wake, so choosing a root reader cannot imply it owns a conflicting Inbox.
 
+The builder never reads those internals out. It shows one line, and only when
+somebody else already answers new Inbox email for this kind of trigger: "Lena
+already answers new email in Inbox." (or, for a reader blocked by an explicit
+Inbox No action, "New email in Inbox is set to No action."), with one press,
+**Let {agent} answer instead**, for a person who can manage the mailbox. The
+press writes the mailbox's existing folder choices through the same
+`mailAutomationSettings` writer as the account detail: a reader takes the whole
+mailbox and drops a conflicting Inbox choice; a private watch or a Clients
+responder sets Inbox to No action. It grants no access and changes no Clients
+role; when another agent is the Clients responder, the line names it and links
+to the Clients roles instead. A PA watch's source line on its row and detail
+page uses the same line. A routing refusal at Save rereads the options so the
+line appears.
+
 Shared Review exposes the ordinary Channel selector. UI and `email_trigger_setup`
 may select an already-bound, caller-readable channel in the selected team through
 `targetChannelId` (and a matching existing `targetThreadId`). The canonical
@@ -57,9 +71,11 @@ validator under the account/trigger locks after preparing the live selected-team
 requester proof. A channel move resolves a matching destination thread; omitting
 it preserves the existing target. The trigger ID, email source and filter survive
 that edit, and project-qualified channel labels distinguish each General.
-Cancel on an existing Edit discards its local name, instructions and channel
-changes; reopening reads the saved values. Passive Close retains the unfinished
-draft. Both leave the stored trigger unchanged until Save.
+Cancel and the dialog's own close (×, Escape, Back) both discard the editor's
+local name, instructions and channel changes, on a create or an Edit; reopening
+reads the saved values or the doorway's defaults. Only leaving for another page,
+such as the Join channel doorway, keeps the unsent draft. None of them changes
+the stored trigger.
 The captured launch person must remain a channel member, even in a public room:
 ordinary readable browsing does not grant standing unattended posts. Setup and
 Edit check the saved person, not just the current editor; omitted destinations

@@ -1,7 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { useConfigureEmailTrigger, useEmailTriggerSetupOptions } from '../../../facades/triggers/email-trigger-setup'
+import { DEFAULT_EMAIL_REPLY_DURATION, useAllowEmailReplies } from '../../../facades/triggers/email-reply-consent'
 import { useNavigate } from 'react-router-dom'
+import { agentKeys } from '../../../facades/agents/keys'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { SavedAgentTrigger } from '../../../facades/triggers/hooks'
@@ -31,44 +34,69 @@ export const useEmailTriggerSave = ({ onSaved, closeSaved, setError, onJoinRequi
   form: TriggerFormState; enabled: boolean; personalAssistant: boolean
 }) => {
   const { t } = useTranslation('triggers')
+  const { t: replyText } = useTranslation('emailTriggerReplies')
   const save = useConfigureEmailTrigger()
+  const allow = useAllowEmailReplies()
   const navigate = useNavigate()
+  const cache = useQueryClient()
   const options = useEmailTriggerSetupOptions(form.agentId, enabled)
   const account = form.email ? emailAccountChoice(form.email, options.data) : undefined
   const readBlocked = enabled && account?.readerEligible === false
     && (personalAssistant || form.email?.replyBehavior === 'review')
-  return { isPending: save.isPending, readBlocked, submit: async (form: TriggerFormState, personalAssistant: boolean,
-    pinnedChannelId?: string, pinnedThreadId?: string) => {
+  return { isPending: save.isPending || allow.isPending, readBlocked, submit: async (form: TriggerFormState,
+    personalAssistant: boolean, pinnedChannelId?: string, pinnedThreadId?: string) => {
     const state = form.email
     if (!state?.account) { setError(t('emailReceived.chooseMailbox')); return }
     const clientsRole = !personalAssistant && state.replyBehavior !== 'review'
     if (!clientsRole && account?.readerEligible === false) { setError(t('emailReceived.readAccessRequired')); return }
     if (!clientsRole && !form.name.trim()) { setError(t('errors.nameRequired')); return }
-    if (personalAssistant && state.replyBehavior !== 'review' && !state.senderAccount) {
+    const senderAccount = personalAssistant && state.replyBehavior !== 'review' ? state.senderAccount : undefined
+    if (personalAssistant && state.replyBehavior !== 'review' && !senderAccount) {
       setError(t('emailReceived.chooseCorrespondent')); return
     }
     const targetChannelId = personalAssistant
       ? pinnedChannelId || form.targetChannelId : form.targetChannelId || pinnedChannelId
     const targetThreadId = pinnedThreadId && (!form.targetChannelId || form.targetChannelId === pinnedChannelId)
       ? pinnedThreadId : undefined
+    let saved: Awaited<ReturnType<typeof save.mutateAsync>>
     try {
-      const saved = await save.mutateAsync({ agentId: form.agentId, account: state.account,
-        senderAccount: state.senderAccount, name: form.name.trim() || t('emailReceived.label'),
+      saved = await save.mutateAsync({ agentId: form.agentId, account: state.account,
+        senderAccount, name: form.name.trim() || t('emailReceived.label'),
         instructions: clientsRole ? '' : form.prompt ?? '', replyBehavior: state.replyBehavior,
         ...(!clientsRole && targetChannelId ? { targetChannelId } : {}),
         ...(!clientsRole && targetThreadId ? { targetThreadId } : {}) })
-      if (saved.kind === 'clients') {
-        closeSaved()
-        void navigate(saved.source.settingsUrl)
-      } else if (personalAssistant && state.replyBehavior === 'automatic') {
-        closeSaved()
-        void navigate(triggerUrl(saved.trigger.id))
-      } else { onSaved(saved.trigger); closeSaved() }
     } catch (error) {
       if (error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED'
         && targetChannelId) onJoinRequired(targetChannelId)
       const key = error instanceof ApiClientError && error.code ? emailTriggerSetupErrorKeys[error.code] : undefined
+      // A routing refusal means the options were stale: reread them so the Inbox line can offer its press.
+      if (key === 'emailReceived.routingConflict') {
+        void cache.invalidateQueries({ queryKey: agentKeys.emailTriggerOptions(form.agentId) })
+      }
       setError(key ? t(key) : formErrorMessage(error, t('errors.saveFailed')))
+      return
     }
+    if (saved.kind === 'clients') {
+      closeSaved()
+      void navigate(saved.source.settingsUrl)
+      return
+    }
+    if (personalAssistant && state.replyBehavior === 'automatic' && senderAccount) {
+      // The owner's Save is the approval of what the editor showed. A refusal
+      // leaves the dialog open; Save again reuses the same saved watch.
+      try {
+        await allow.mutateAsync({ triggerId: saved.trigger.id, senderAccount,
+          duration: state.replyDuration ?? DEFAULT_EMAIL_REPLY_DURATION })
+      } catch (error) {
+        setError(error instanceof ApiClientError && error.code === 'EMAIL_REPLY_PERMISSION_EXISTS'
+          ? replyText('conflict') : formErrorMessage(error, replyText('failed')))
+        return
+      }
+      closeSaved()
+      void navigate(triggerUrl(saved.trigger.id))
+      return
+    }
+    onSaved(saved.trigger)
+    closeSaved()
   } }
 }

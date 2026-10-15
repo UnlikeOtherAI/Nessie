@@ -7,7 +7,7 @@ const snapshot = async (page, name, width) => {
   await page.screenshot({ path: shot(name, width), fullPage: true })
 }
 
-/** A saved edit's Cancel discards; passive dismissal retains its local draft without a server write. */
+/** Cancel and the dialog's own close both discard a saved edit's local changes, without a server write. */
 export const emailEditDraftJourneys = async (browser, { name, options }) => {
   for (const action of ['cancel', 'dismiss']) {
     const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
@@ -23,18 +23,17 @@ export const emailEditDraftJourneys = async (browser, { name, options }) => {
       await title.fill(changed.name)
       await instructions.fill(changed.prompt)
       await channel.selectOption(changed.channel)
-      if (action === 'cancel') {
-        await page.waitForFunction(expected => Object.values(localStorage).some(value => {
-          try { return JSON.parse(value).name === expected } catch { return false }
-        }), changed.name)
-        await snapshot(page, 'email-edit-cancel-draft', options.viewport.width)
-        await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
-      } else await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+      // The draft is held locally while the dialog is open; closing either way throws it away.
+      await page.waitForFunction(expected => Object.values(localStorage).some(value => {
+        try { return JSON.parse(value).name === expected } catch { return false }
+      }), changed.name)
+      await snapshot(page, 'email-edit-' + action + '-draft', options.viewport.width)
+      await dialog.getByRole('button', { name: action === 'cancel' ? 'Cancel' : 'Close', exact: true }).click()
       await dialog.waitFor({ state: 'detached' })
       assert.deepEqual(await posted(page), [], 'closing never changes the saved trigger')
       await page.getByRole('button', { name: 'Edit trigger', exact: true }).click()
       await dialog.waitFor()
-      const expected = action === 'cancel' ? baseline : changed
+      const expected = baseline
       assert.equal(await title.inputValue(), expected.name)
       assert.equal(await instructions.inputValue(), expected.prompt)
       assert.equal(await channel.inputValue(), expected.channel)

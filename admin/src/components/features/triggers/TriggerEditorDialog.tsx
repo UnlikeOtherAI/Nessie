@@ -45,6 +45,7 @@ import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { TriggerEditorFooter } from './TriggerEditorFooter'
 import { Dialog } from '../../shared/Dialog'
+import { agentDisplayName } from '../agents/agent-display-name'
 
 type TriggerEditorDialogProps = {
   agents: AgentRecord[]
@@ -86,6 +87,7 @@ export const TriggerEditorDialog = ({
   workflowTemplates,
 }: TriggerEditorDialogProps) => {
   const { t } = useTranslation('triggers')
+  const { t: agentText } = useTranslation('agents')
   const nameInputRef = useRef<HTMLInputElement>(null)
   const createAgentTrigger = useCreateAgentTrigger()
   const createWorkflowTrigger = useCreateWorkflowInstallationTrigger()
@@ -194,17 +196,14 @@ export const TriggerEditorDialog = ({
   useTriggerTargetSelection({ agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
     setForm, targetPin, workflowInstallations })
 
-  // Dismissing is not discarding: the draft stays under this trigger's key.
+  // Cancel and the dialog's own close (×, Escape, Back) both discard: reopening
+  // starts from the saved trigger or the doorway's defaults. Only leaving for
+  // another page — the Join channel doorway — keeps the unsent draft.
   const handleClose = () => {
+    triggerDraft.clear()
     setFormError(null)
     setFieldErrors({})
     onClose()
-  }
-
-  // Cancel abandons a saved edit; passive dismissal and unfinished creates keep their drafts.
-  const handleCancel = () => {
-    if (mode === 'edit') triggerDraft.clear()
-    handleClose()
   }
 
   const closeSaved = () => {
@@ -406,6 +405,7 @@ export const TriggerEditorDialog = ({
           {form.triggerType === 'event' ? (
             <EventTriggerFields
               agentId={form.agentId}
+              agentName={selectedAgent ? agentDisplayName(selectedAgent, agentText) : ''}
               catalogue={catalogueOffered}
               emailOffered={form.targetKind === 'agent'}
               emailOnly={defaultTarget?.targetKind === 'agent' && defaultTarget.prefill?.triggerType === 'event'
@@ -440,7 +440,7 @@ export const TriggerEditorDialog = ({
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
             submitting={isSubmitting}
             saveBlocked={emailSave.readBlocked}
-            mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleCancel} />
+            mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleClose} />
       </form>
     </Dialog>
   )
