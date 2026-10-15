@@ -1220,7 +1220,8 @@
     "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes.",
     "skill_unavailable": "A required skill is unavailable or was withdrawn. Repair this agent’s selection in Skills, then retry.",
     "skill_context_limit": "Always loaded skills exceed this task’s context limit. Choose fewer in this agent’s Skills tab, then retry.",
-    "skill_parent_policy": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying."
+    "skill_parent_policy": "This delegate requires a skill its parent run does not allow. Review both agents’ Skills selections before retrying.",
+    "local_source_permission": "This request includes sources your computer is not currently allowed to receive. Review the source permissions or use an authorized computer. No request was sent to the local model."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",

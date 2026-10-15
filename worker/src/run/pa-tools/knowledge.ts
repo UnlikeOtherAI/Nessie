@@ -404,7 +404,8 @@ export const runKbListTool = async (
   if (visiblePages.length === 0) {
     return {
       inputSummary: `spaceId=${spaceId}`,
-      outputPreview: `${formatNessieResourceLink({ kind: 'space', id: spaceId, name: space.name })} has no pages yet.`,
+      outputPreview: `${formatNessieResourceLink({ kind: 'space', id: spaceId, name: space.name })} has no readable `
+        + (publishedOnly ? 'published pages in this scope.' : 'pages in this scope.'),
       toolName: 'kb_list',
     }
   }

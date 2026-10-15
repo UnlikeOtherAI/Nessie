@@ -1,3 +1,4 @@
+import type { PreparedBodyDisclosureRead } from '@nessie/knowledge'
 import { parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { emailTriggerReplyConsent, replyToEmailTriggerArrival, EmailTriggerReplyError } from '@nessie/team-admin'
@@ -49,6 +50,7 @@ export const runEmailTriggerReplyPermissionTool = async (
 export const runEmailTriggerReplyTool = async (
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
+  const preparedReleases = new Map<string, PreparedBodyDisclosureRead>()
   const result = await replyToEmailTriggerArrival(context.prisma, { runId: context.run.id,
     agentId: context.agentId, threadId: context.run.threadId, organizationId: context.channel.organizationId,
     interactive: context.run.interactive === true }, args, {
@@ -61,7 +63,7 @@ export const runEmailTriggerReplyTool = async (
     if (!current) await context.runContext.assertContextSources?.()
     const sourceContext = current ? { ...context, prisma: current.prisma as PrismaClient } : context
     const reviewedDocumentSources = await emailReplyReviewedDocumentSources(
-      sourceContext, current?.owner.liveEntitlements,
+      sourceContext, current?.owner.liveEntitlements, preparedReleases,
     )
     const outside = sourcesBeyondOutsideRecipient(sink, { agentId: context.agentId,
       channelId: permission.scope.targetChannelId, correspondence: {

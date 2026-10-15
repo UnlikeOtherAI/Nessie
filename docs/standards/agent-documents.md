@@ -155,6 +155,8 @@ When a newer draft is unreadable, the shared reader exposes only an authorized
 published rich-text version. Its caption comes from that version's text; newer
 metadata, labels, counts, history, annotations and mutation controls remain
 withheld. Publishing retains source restrictions and never grants export.
+An explicit human [published-body share](document-body-sharing.md) releases only
+the reviewed derived text to its named project, retaining raw lineage/history.
 Seeing an agent is not permission to edit it, and a
 session's ambient project is never an entitlement filter.
 
