@@ -1,6 +1,10 @@
 import {
   CommsContactCountsQuerySchema,
   CommsContactCountsSchema,
+  CommsContactAssignInputSchema,
+  CommsContactAssignResultSchema,
+  CommsContactAssignmentsQuerySchema,
+  CommsContactAssignmentsResponseSchema,
   CommsContactDetailSchema,
   CommsContactLinkInputSchema,
   CommsContactListQuerySchema,
@@ -21,6 +25,9 @@ import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
+import type { resolveCrmRecordProvider } from '../../services/comms/crm-records/resolution.js'
+import { CrmRecordError } from '../../services/comms/crm-records/provider.js'
+import { assignContactIdentity, listIdentitiesForTarget } from '../../services/comms/contacts/assignment.js'
 import {
   contactStandings,
   loadVisibleContact,
@@ -62,7 +69,8 @@ export type ContactRouteHelpers = {
 export const registerCommsContactRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  options: { resolveProvider?: typeof resolveCustomerProvider } = {},
+  options: { resolveProvider?: typeof resolveCustomerProvider;
+    resolveRecordProvider?: typeof resolveCrmRecordProvider } = {},
 ): void => {
   const contacts = createContactServiceDeps({
     prisma: deps.prisma,
@@ -70,6 +78,7 @@ export const registerCommsContactRoutes = (
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
     ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
+    ...(options.resolveRecordProvider ? { resolveRecordProvider: options.resolveRecordProvider } : {}),
   })
   const actorFor: ContactRouteHelpers['actorFor'] = (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
@@ -82,7 +91,14 @@ export const registerCommsContactRoutes = (
       const actor = actorFor(request, reply)
       return actor && requireMailMutationRequest(request, reply, deps) ? actor : null
     },
-    sendKnownError: (reply, error) => sendContactActionError(reply, error) || sendCustomerProviderError(reply, error),
+    sendKnownError: (reply, error) => {
+      if (sendContactActionError(reply, error) || sendCustomerProviderError(reply, error)) return true
+      if (error instanceof CrmRecordError) {
+        sendApiError(reply, error.status, error.code, error.code)
+        return true
+      }
+      return false
+    },
   }
   const { prisma } = deps
 
@@ -139,6 +155,20 @@ export const registerCommsContactRoutes = (
     }))
   })
 
+  app.get('/api/comms/contact-assignments', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    const query = actor && parseInput(CommsContactAssignmentsQuerySchema, request.query, reply, 'query')
+    if (!actor || !query) return reply
+    try {
+      return createApiResponse(CommsContactAssignmentsResponseSchema.parse(
+        await listIdentitiesForTarget(contacts, actor, query.teamId, query),
+      ))
+    } catch (error) {
+      if (helpers.sendKnownError(reply, error)) return reply
+      throw error
+    }
+  })
+
   app.get('/api/comms/contacts/:id', async (request, reply) => {
     const actor = actorFor(request, reply)
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
@@ -177,6 +207,20 @@ export const registerCommsContactRoutes = (
     try {
       const link = await linkContactRecord(contacts, actor, contact, body)
       return reply.code(201).send(createApiResponse(CommsContactRecordLinkSchema.parse(link)))
+    } catch (error) {
+      if (helpers.sendKnownError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  app.put('/api/comms/contacts/:id/identities/:identityId/assignment', async (request, reply) => {
+    const actor = helpers.mutatorFor(request, reply)
+    const params = actor && parseInput(SplitParams, request.params, reply, 'params')
+    const body = params && parseInput(CommsContactAssignInputSchema, request.body, reply)
+    if (!actor || !params || !body) return reply
+    try {
+      const result = await assignContactIdentity(contacts, actor, params.id, params.identityId, body)
+      return createApiResponse(CommsContactAssignResultSchema.parse(result))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
       throw error
