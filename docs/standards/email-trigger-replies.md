@@ -130,3 +130,9 @@ unrecorded inventory of its space names. The model uses the existing admitted
 `kb_list`; restricted, personal and agent-private spaces remain excluded. Search
 receipts identify exactly the immutable version that supplied every returned
 passage, and a later publication is revalidated before SMTP/Gmail transport.
+
+
+A source-restricted published document remains unavailable until an entitled
+person explicitly [shares its exact published body with the project](document-body-sharing.md).
+That body-only read carries its current disclosure grant into the final send
+check; raw ancestors and separately consumed private sources remain restricted.

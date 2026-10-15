@@ -48,8 +48,12 @@ export const replyToEmailTriggerArrival = async (
   if (args.message.kind !== scope.account.kind) throw new EmailTriggerReplyError()
   await assertDisclosure(permission)
   const authorizeReplyDispatch = <T>(operation: () => Promise<T>): Promise<T> =>
-    authorizeDispatch(operation, (tx, currentOwner) =>
-      assertDisclosure(permission, { prisma: tx, owner: currentOwner }))
+    (async () => {
+      // Prepare current document-grant authority immediately before dispatch locks, after provider reads.
+      await assertDisclosure(permission)
+      return authorizeDispatch(operation, (tx, currentOwner) =>
+        assertDisclosure(permission, { prisma: tx, owner: currentOwner }))
+    })()
   if (args.message.kind === 'mailbox') {
     const message = args.message
     if (payload['uidValidity'] !== message.uidValidity || payload['folder'] !== message.folder

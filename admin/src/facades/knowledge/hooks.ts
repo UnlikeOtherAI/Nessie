@@ -40,6 +40,12 @@ export type { KnowledgePageKind } from '@nessie/schemas'
 export type KnowledgeSpaceRecord = KnowledgeSpaceResponse
 
 export type KnowledgePageRecord = {
+  projectId?: string
+  visibility?: string
+  sensitivityTier?: string
+  privateToAgentId?: string | null
+  userId?: string | null
+  deletedAt?: string | null
   publishedReadOnly?: boolean
   id: string
   spaceId: string

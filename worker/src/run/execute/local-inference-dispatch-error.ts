@@ -2,6 +2,7 @@ import type { AgentFailureNoticeKey } from '@nessie/schemas'
 
 /** Closed host failures map to stable keys, never provider prose. */
 const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNoticeKey; retryable: boolean }>> = {
+  source_not_allowed: { retryable: false, notice: 'local_source_permission' },
   endpoint_unavailable: { retryable: true, notice: 'local_endpoint_unavailable' },
   endpoint_protocol_error: { retryable: false, notice: 'local_endpoint_protocol' },
   endpoint_response_too_large: { retryable: false, notice: 'local_response_too_large' },

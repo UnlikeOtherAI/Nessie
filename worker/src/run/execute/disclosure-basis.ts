@@ -44,6 +44,8 @@ export const PrivateConversationSourceSchema = z.object({
  * the sink has already seen) correct without per-turn provenance.
  */
 export type AdmittedSourceVersion = {
+  /** Exact reviewed document-body grant; current publication/authority must still hold at external send. */
+  disclosureGrantId?: string
   sharedIntoChannelId?: string
   sharedByUserId?: string
   kind: 'knowledge_version' | 'message' | 'platform_skill_version' | 'email_message'
