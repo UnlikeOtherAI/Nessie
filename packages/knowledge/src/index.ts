@@ -57,12 +57,14 @@ export {
   buildNativeSourceRef,
   buildSpaceSourceRef,
   createNativeKnowledgeProvider,
+  supportsKnowledgeCreationReceipts,
 } from './native-provider.js'
 export type {
   KnowledgePagePublishedEvent,
   KnowledgeVersionCreatedEvent,
   KnowledgeVersionIndexedEvent,
   NativeKnowledgeProviderOptions,
+  NativeKnowledgeProvider,
 } from './native-provider.js'
 export type {
   AgentCoreMigrationDraft,

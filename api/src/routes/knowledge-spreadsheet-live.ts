@@ -100,6 +100,8 @@ export const registerKnowledgeSpreadsheetLiveRoute = (
         spaceId: page.spaceId,
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
+        teamId: actorContext.tenant.teamId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
         clientId,
       },
       reply.raw,

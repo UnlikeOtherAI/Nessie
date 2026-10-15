@@ -10,6 +10,9 @@ import type { ApiClient } from '../../lib/api-client'
 import { knowledgeKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usePagedList } from '../pagination/usePagedList'
+import { scopedContentStorageKey } from '../../lib/team-content-context'
+import { creationRecoveryStore, recoverPageCreation } from './recover-page-creation'
+import type { PageCreationRecovery } from './page-creation-recovery-state'
 
 export type KnowledgeVersionRecord = {
   id: string
@@ -282,6 +285,19 @@ export const useCreateKnowledgePage = (spaceId?: string) => {
     mutationFn: (input: SavePageInput) =>
       apiClient.post<KnowledgePageRecord>(`/api/knowledge-base/spaces/${spaceId}/pages`, input),
     onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId }),
+  })
+}
+
+export const useRecoverKnowledgePageCreation = (spaceId?: string) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { recovery: PageCreationRecovery; values: SavePageInput; publish: boolean }) => {
+      const key = scopedContentStorageKey(`knowledge-page-creation:${input.recovery.key}`)
+      if (!spaceId || !key) throw new Error('No document destination is admitted')
+      return recoverPageCreation({ api: apiClient, spaceId, ...input, store: creationRecoveryStore(key) })
+    },
+    onSuccess: (page) => invalidateKnowledge(queryClient, { pageId: page.id, spaceId: page.spaceId }),
   })
 }
 

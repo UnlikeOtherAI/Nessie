@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { KnowledgePageRevisionConflictError, canWriteSpace, coreDocumentFilename, isAgentCoreDocumentPage, restoreSpreadsheetVersion, type KnowledgePageRecord } from '@nessie/knowledge';
 import { attributionFromActorContext } from '@nessie/runtime';
-import { CreateKnowledgePageBodySchema, MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKnowledgePageVersionBodySchema, UpdateKnowledgePageBodySchema } from '../contracts/knowledge-base.js';
+import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKnowledgePageVersionBodySchema, UpdateKnowledgePageBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
@@ -9,6 +9,7 @@ import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnow
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 import { createSpreadsheetRouteContext, sendSpreadsheetError, spreadsheetActorFor, type SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js';
 
+import { registerKnowledgePageCreationRoutes } from './knowledge-page-creations.js'
 import { registerKnowledgeBodyDisclosureRoutes } from './knowledge-body-disclosure.js'
 import { registerKnowledgeSpaceRoutes } from './knowledge-spaces.js'
 import { registerKnowledgePageReadRoutes } from './knowledge-page-reads.js'
@@ -27,8 +28,9 @@ export const registerKnowledgeBaseRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
   const access = createKnowledgeAccess(deps)
-  const { provider, buildViewer, accessSpaceForPageCreate, accessPageSpace,
+  const { provider, buildViewer, accessPageSpace,
     canReadVersion, requirePageOwnerWrite } = access
+  registerKnowledgePageCreationRoutes(app, deps, access)
   registerKnowledgeBodyDisclosureRoutes(app, deps)
   registerKnowledgeSpaceRoutes(app, deps, access)
   registerKnowledgePageReadRoutes(app, deps, access)
@@ -42,64 +44,6 @@ export const registerKnowledgeBaseRoutes = (
     ownSpreadsheetContext ??= createSpreadsheetRouteContext(routeDeps)
     return ownSpreadsheetContext
   }
-
-  app.post('/api/knowledge-base/spaces/:spaceId/pages', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    const body = parseInput(CreateKnowledgePageBodySchema, request.body, reply)
-    if (!body) return reply
-    const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'create')
-    if (!decision) return reply
-    const { spaceId } = request.params as { spaceId: string }
-    const viewer = await buildViewer(actorContext)
-    // Creating *under* a folder somebody shared at `edit` is writing inside the
-    // grant's subtree, so it is allowed; creating at the space root never
-    // consults shares at all.
-    const space = await accessSpaceForPageCreate(
-      actorContext,
-      spaceId,
-      viewer,
-      body.parentPageId,
-      reply,
-    )
-    if (!space) return reply
-    if (body.projectId !== undefined && body.projectId !== space.projectId) {
-      return sendApiError(
-        reply,
-        400,
-        'KNOWLEDGE_PAGE_INVALID',
-        'Knowledge pages inherit their project from the destination space',
-      )
-    }
-    let page: KnowledgePageRecord
-    try {
-      page = await provider.createPage({
-        ...body,
-        organizationId: actorContext.tenant.organizationId,
-        projectId: space.projectId,
-        spaceId,
-        authorId: actorContext.actor.actorId,
-        authorType: actorAuthorType(actorContext),
-        createdBy: actorContext.actor.actorId,
-      })
-    } catch (error) {
-      return sendKnowledgeMutationError(request, reply, error, {
-        code: 'KNOWLEDGE_PAGE_INVALID',
-        message: 'Knowledge page could not be created',
-        statusCode: 400,
-      })
-    }
-    await emitAuditEvent(prisma, {
-      actorContext,
-      action: 'kb.page.created',
-      resourceType: 'knowledge_page',
-      resourceId: page.id,
-      outcome: 'success',
-      metadata: { spaceId, title: page.title },
-      ...requestIds(request),
-    })
-    return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
-  })
 
   app.patch('/api/knowledge-base/pages/:pageId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -260,10 +204,13 @@ export const registerKnowledgeBaseRoutes = (
     // act of theirs, so this arm ignores shares entirely.
     if (!(await requirePageOwnerWrite(actorContext, existingPage, viewer, reply))) return reply
     if (!(await requireAgentCoreDocumentEditAuthority(deps, actorContext, pageId, reply))) return reply
+    const ifMatch = readIfMatchRevision(request)
+    if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
     let page: KnowledgePageRecord | null
     try {
       page = await provider.publishPage({
         expectedVersionId: body.expectedVersionId,
+        ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
         actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
         organizationId: actorContext.tenant.organizationId,
         pageId,

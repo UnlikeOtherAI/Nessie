@@ -2,29 +2,24 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { ownsKnowledgeDocumentStage } from '../../../navigation/knowledge-document-path'
-import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
+import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
-import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
-import { downloadAuthedPath } from '../../../lib/uploads'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { LOCAL_BACK_PRIORITY } from '../../../navigation/LocalBackContext'
 import { NestedStage, useNestedStageHosted } from '../../../navigation/NestedStage'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { Dialog } from '../../shared/Dialog'
 import { CreateSpaceDialog } from './CreateSpaceDialog'
 import { KnowledgeDocumentPane } from './KnowledgeDocumentPane'
+import { KnowledgeEditorPane } from './KnowledgeEditorPane'
+import { KnowledgeHistoryDialog } from './KnowledgeHistoryDialog'
 import { knowledgePageAncestors } from './page-ancestors'
 import { ProductDocumentsView } from './ProductDocumentsView'
-import { QueryState } from '../../shared/QueryState'
 import { useKnowledge } from './KnowledgeProvider'
 import { DocumentsFinder } from './finder/DocumentsFinder'
 import { FINDER_VIEWS } from './finder/finder-view'
 import { useFinderDefaultView } from './finder/useFinderViewMemory'
 import type { FinderScope } from './finder/documents-finder-types'
-import { PageEditor } from './PageEditor'
 import { SpaceSettingsDialog } from './SpaceSettingsDialog'
 import { FolderSettingsDialog } from './FolderSettingsDialog'
-import { VersionHistory } from './VersionHistory'
 
 /**
  * The Knowledge work surface: the Finder, the open document beside it, and the
@@ -55,7 +50,6 @@ export const KnowledgeWorkspace = ({
 }: KnowledgeWorkspaceProps = {}) => {
   const { t } = useTranslation('knowledgeContent')
   const { pathname } = useLocation()
-  const { token } = useAuthSession()
   // Where the Finder opens is decided once, here, and handed to the Finder and
   // to the document beside it. Both read the view from the address with this
   // fallback, so they cannot disagree about it while the navigation style is
@@ -66,7 +60,6 @@ export const KnowledgeWorkspace = ({
     activeProductView,
     selectedSpace,
     selectedSpaceId,
-    pages,
     pagePath,
     openPageId,
     pageById,
@@ -74,13 +67,8 @@ export const KnowledgeWorkspace = ({
     createSpacePending,
     editor,
     closeEditor,
-    savePage,
-    savePending,
     popTo,
-    closeHistory,
     historyPageId,
-    restoreVersion,
-    restorePending,
     spaceSettingsOpen,
     openSpaceSettings,
     closeSpaceSettings,
@@ -92,14 +80,12 @@ export const KnowledgeWorkspace = ({
   // layers over this route or panes composed in place.
   const stacked = useNestedStageHosted()
 
-  const versionsQuery = useKnowledgeVersions(historyPageId)
   const pathPages = pagePath
     .map((pageId) => pageById(pageId))
     .filter((page): page is NonNullable<typeof page> => Boolean(page))
   const current = openPageId ? pageById(openPageId) : undefined
   const breadcrumbPages = knowledgePageAncestors(current, pageById)
   const depth = current ? pathPages.findIndex((page) => page.id === current.id) : -1
-  const historyPage = historyPageId ? pageById(historyPageId) : undefined
   const parentPage = depth > 0 ? pathPages[depth - 1] : undefined
 
   // A folder is a browser location, not a document detail. Closing a document
@@ -218,68 +204,11 @@ export const KnowledgeWorkspace = ({
     </div>
   )
 
-  // Full-width editor (create or edit). Editing waits for the on-demand full
-  // body so the editor never initialises from an empty (list-stripped) body and
-  // overwrites real content on save.
-  const editorPane = editor ? (
-    <div className="h-full w-full">
-      {editor.mode === 'edit' ? (
-        <QueryState
-          className="flex h-full items-center justify-center py-0"
-          errorLabel={t('pageLoadError')}
-          loadingLabel={t('loading')}
-          query={fullPageQuery}
-        >
-          {() => (
-            <PageEditor
-              mode="edit"
-              onBack={stacked ? undefined : closeEditor}
-              onCancel={closeEditor}
-              onSubmit={savePage}
-              page={fullPage ?? null}
-              pages={pages}
-              pending={savePending}
-              spaceName={spaceDisplayName}
-            />
-          )}
-        </QueryState>
-      ) : (
-        <PageEditor
-          initialTitle={editor.initialTitle}
-          mode="create"
-          onBack={stacked ? undefined : closeEditor}
-          onCancel={closeEditor}
-          onSubmit={savePage}
-          page={null}
-          pages={pages}
-          parentPageId={editor.parentPageId}
-          pending={savePending}
-          spaceName={spaceDisplayName}
-        />
-      )}
-    </div>
-  ) : null
-
-  const historyDialog = historyPage && !editorOpen ? (
-    <Dialog
-      description={historyPage.title}
-      onClose={closeHistory}
-      open
-      size={historyPage.kind === 'file' ? 'md' : 'xl'}
-      title={t('versionHistory')}
-    >
-      <VersionHistory
-        canRestore={canWrite}
-        onDownload={(versionId) => void downloadAuthedPath(
-          versionDownloadPath(historyPage.id, versionId), historyPage.title, token,
-        )}
-        onRestore={(versionId) => restoreVersion({ pageId: historyPage.id, versionId })}
-        page={fullPage ?? historyPage}
-        pending={restorePending}
-        versions={versionsQuery.data ?? []}
-      />
-    </Dialog>
-  ) : null
+  const editorPane = <KnowledgeEditorPane
+    onBack={stacked ? undefined : closeEditor}
+    spaceName={spaceDisplayName}
+  />
+  const historyDialog = <KnowledgeHistoryDialog />
 
   return (
     <>

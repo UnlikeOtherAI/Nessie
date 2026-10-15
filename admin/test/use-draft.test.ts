@@ -242,3 +242,45 @@ test('a store that throws (private mode, quota) degrades to an in-memory draft',
     await harness.unmount()
   }
 })
+
+test('required creation-recovery persistence refuses quota failures before server work and retries the same key', async () => {
+  const operationKey = '11111111-1111-4111-8111-111111111111'
+  const writes: string[] = []
+  const harness = await mountDraft('draft:kb-page:creation', {
+    initial: { text: '', operationKey: '' }, local: { debounceMs: 60_000 },
+    server: { debounceMs: 60_000, save: async (value) => { writes.push(value.operationKey) } },
+  })
+  const prototype = Object.getPrototypeOf(harness.storage)
+  const original = Object.getOwnPropertyDescriptor(prototype, 'setItem')!
+  try {
+    Object.defineProperty(prototype, 'setItem', { ...original, value: () => { throw new Error('QuotaExceededError') } })
+    await harness.run((draft) => draft.setDraft({ text: 'Preserved human words', operationKey }))
+    await harness.run(async (draft) => { await assert.rejects(draft.flush({ requireLocal: true })) })
+    assert.deepEqual(writes, [], 'no server lane runs before successful durable acknowledgement')
+    assert.deepEqual(harness.current().draft, { text: 'Preserved human words', operationKey })
+    Object.defineProperty(prototype, 'setItem', original)
+    await harness.run((draft) => draft.flush({ requireLocal: true }))
+    assert.deepEqual(writes, [operationKey])
+    assert.deepEqual(JSON.parse(harness.storage.getItem('draft:kb-page:creation')!), harness.current().draft)
+  } finally {
+    Object.defineProperty(prototype, 'setItem', original)
+    await harness.unmount()
+  }
+})
+
+test('required creation-recovery persistence rejects unserializable words without replacing the operation key', async () => {
+  const operationKey = '11111111-1111-4111-8111-111111111111'
+  type RecoveryDraft = { text: string; operationKey: string; unsupported?: unknown }
+  const harness = await mountDraft<RecoveryDraft>('draft:kb-page:creation', {
+    initial: { text: '', operationKey: '' }, local: { debounceMs: 60_000 },
+  })
+  try {
+    await harness.run((draft) => draft.setDraft({ text: 'Preserved words', operationKey, unsupported: BigInt(1) }))
+    await harness.run(async (draft) => { await assert.rejects(draft.flush({ requireLocal: true })) })
+    assert.equal(harness.current().draft.operationKey, operationKey)
+    assert.equal(harness.current().draft.text, 'Preserved words')
+    await harness.run((draft) => draft.setDraft({ ...draft.draft, unsupported: undefined }))
+    await harness.run((draft) => draft.flush({ requireLocal: true }))
+    assert.equal(JSON.parse(harness.storage.getItem('draft:kb-page:creation')!).operationKey, operationKey)
+  } finally { await harness.unmount() }
+})

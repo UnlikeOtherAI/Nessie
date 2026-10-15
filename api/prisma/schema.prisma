@@ -8417,6 +8417,7 @@ model KnowledgePage {
   spreadsheetHead        SpreadsheetHead?
   spreadsheetOpBatches   SpreadsheetOpBatch[]
   boardSharedResources   BoardSharedResource[]
+  creationReceipts       KnowledgePageCreationReceipt[]
 
   @@unique([id, projectId, organizationId])
   @@index([taskId], map: "knowledge_pages_task_id_idx")
@@ -8433,6 +8434,28 @@ model KnowledgePage {
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_pages_title_trgm_idx")
   @@index([summary(ops: raw("gin_trgm_ops"))], type: Gin, map: "knowledge_pages_summary_trgm_idx")
   @@map("knowledge_pages")
+}
+
+// Immutable scoped creation proof survives page deletion and has no expiry.
+model KnowledgePageCreationReceipt {
+  id               String   @id @default(uuid()) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  teamId           String   @map("team_id") @db.Uuid
+  actorType        String   @map("actor_type")
+  actorId          String   @map("actor_id")
+  spaceId          String   @map("space_id") @db.Uuid
+  key              String   @db.Uuid
+  inputHash        String   @map("input_hash")
+  contentHash      String   @map("content_hash")
+  pageId           String?  @map("page_id") @db.Uuid
+  parentPageId     String?  @map("parent_page_id") @db.Uuid
+  createdRevision  Int      @map("created_revision")
+  createdVersionId String?  @map("created_version_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+  page             KnowledgePage? @relation(fields: [pageId], references: [id], onDelete: SetNull, map: "knowledge_creation_page_fk")
+
+  @@unique([organizationId, teamId, actorType, actorId, spaceId, key], map: "knowledge_creation_scope_key")
+  @@map("knowledge_page_creation_receipts")
 }
 
 /// Per spreadsheet page: the live head and the hot snapshot. The canonical

@@ -1,5 +1,7 @@
 import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
+import { createPageInTransaction } from './native-page-create.js'
+import { lockKnowledgeTreeMoves, nextKnowledgeSiblingPosition } from './native-tree-lock.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
@@ -17,7 +19,7 @@ import {
   updatePage,
   type NativeKnowledgeProviderOptions,
 } from './native-version-writer.js'
-import { lockNativePage } from './native-page-lock.js'
+
 import { migrateAgentCoreDocuments, updateAgentCoreDocuments } from './agent-core-migration.js'
 import { coreDocumentFilename } from './agent-core-contract.js'
 import {
@@ -31,6 +33,8 @@ import { KnowledgePageRevisionConflictError } from './types.js'
 import type {
   KnowledgePageTreeNode,
   KnowledgeProvider,
+  CreatePageInput,
+  KnowledgePageRecord,
   ListPagesInput,
   MovePageInput,
   PublishPageInput,
@@ -69,15 +73,6 @@ const assertMoveDoesNotCycle = async (
     nextParentId = parent?.parentPageId ?? null
   }
   return true
-}
-
-const lockKnowledgeTreeMoves = async (
-  tx: Prisma.TransactionClient,
-  spaceId: string,
-): Promise<void> => {
-  await tx.$executeRaw(Prisma.sql`
-    SELECT pg_advisory_xact_lock(hashtext(${spaceId}), hashtext('knowledge_tree_move'))
-  `)
 }
 
 const archivePage = async (
@@ -160,6 +155,9 @@ const movePage = async (
     if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
       throw new KnowledgePageRevisionConflictError(page.revision)
     }
+    if (input.position === undefined && page.parentPageId === (input.parentPageId ?? null)) {
+      return fetchPage(tx, input.organizationId, input.pageId)
+    }
     const validMove = await assertMoveDoesNotCycle(
       tx,
       input.organizationId,
@@ -189,7 +187,7 @@ const movePage = async (
       },
       data: {
         parentPageId: input.parentPageId ?? null,
-        position: input.position,
+        position: input.position ?? await nextKnowledgeSiblingPosition(tx, page.spaceId, input.parentPageId, page.id),
         revision: { increment: 1 },
       },
     })
@@ -207,9 +205,12 @@ const publishPage = async (
   input: PublishPageInput,
 ) =>
   prisma.$transaction(async (tx) => {
-    await lockNativePage(tx, input.organizationId, input.pageId)
+
     const page = await getMutablePage(tx, input.organizationId, input.pageId)
     if (!page) return null
+    if (input.expectedRevision !== undefined && page.revision !== input.expectedRevision) {
+      throw new KnowledgePageRevisionConflictError(page.revision)
+    }
     // A folder has nothing to publish: it is created `published` because it has
     // no draft state, and it owns no version to point at. Refusing loudly
     // rather than returning null keeps a caller from reading "not found".
@@ -243,10 +244,17 @@ const publishPage = async (
     return fetchPage(tx, input.organizationId, input.pageId)
   })
 
+export type NativeKnowledgeProvider = KnowledgeProvider & {
+  createPageInTransaction: (tx: Prisma.TransactionClient, input: CreatePageInput) => Promise<KnowledgePageRecord>
+}
+
+export const supportsKnowledgeCreationReceipts = (provider: KnowledgeProvider): provider is NativeKnowledgeProvider =>
+  'createPageInTransaction' in provider && typeof provider.createPageInTransaction === 'function'
+
 export const createNativeKnowledgeProvider = (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions = {},
-): KnowledgeProvider => ({
+): NativeKnowledgeProvider => ({
   capabilities: nativeCapabilities,
   id: 'native:first-party',
   kind: 'first_party',
@@ -255,6 +263,7 @@ export const createNativeKnowledgeProvider = (
   archivePage: (organizationId, pageId) => archivePage(prisma, organizationId, pageId),
   archiveSpace: (organizationId, spaceId) => archiveSpace(prisma, organizationId, spaceId),
   createPage: (input) => createPage(prisma, options, input),
+  createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
   createSpace: (input) => createSpace(prisma, input),
   getPage: fetchPage.bind(null, prisma),
   getSpace: (organizationId, spaceId) => getSpace(prisma, organizationId, spaceId),

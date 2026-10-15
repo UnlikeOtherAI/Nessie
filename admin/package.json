@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:documents-draft-identity": "node --test --experimental-test-isolation=none --import tsx --test-name-pattern=\"^the knowledge page editor keeps its draft through useDraft, keyed by its entity$\" test/draft-surfaces.test.ts",
+    "test:documents-recovery": "node scripts/run-tests.mjs unit test/recover-page-creation.test.ts test/page-creation-recovery-state.test.ts test/recoverable-page-save.test.ts test/knowledge-page-editor.test.ts test/knowledge-local-back.test.ts test/realtime-gap-bootstrap.test.ts",
+    "test:ui:documents-recovery": "node scripts/run-tests.mjs ui test/use-draft.test.ts test/content-mutation-identity.test.ts test/documents-publication-consumer.test.tsx",
+    "test:e2e:documents-recovery": "node e2e/audit-remediation/run.mjs",
     "test:source-provenance": "node scripts/run-tests.mjs unit test/knowledge-page-editor.test.ts",
     "test:mail-reply": "node scripts/run-tests.mjs unit test/connected-mail-surface.test.ts test/agent-card-mail-fields.test.ts test/mail-reply.test.ts",
     "test:e2e:knowledge-body-sharing": "node e2e/agent-documents-disclosure/body-sharing.mjs",

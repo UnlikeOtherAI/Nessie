@@ -22,6 +22,7 @@ import {
 } from '../../../facades/knowledge/hooks'
 import { useKnowledgeDocumentRoute } from './useKnowledgeDocumentRoute'
 import { useKnowledgeMutations } from './useKnowledgeMutations'
+import type { PageSaveAttempt } from './page-save-attempt'
 import {
   useKnowledgeNavigation,
   type KnowledgeEditorState,
@@ -119,7 +120,7 @@ type KnowledgeContextValue = {
   closeEditor: () => void
   createFolder: (parentPageId: string | null, title: string) => Promise<void>
   createFolderPending: boolean
-  savePage: (input: SavePageInput) => Promise<void>
+  savePage: (input: SavePageInput, publish?: boolean, attempt?: PageSaveAttempt) => Promise<void>
   savePending: boolean
   historyPageId?: string
   openHistory: (pageId: string) => void

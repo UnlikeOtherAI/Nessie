@@ -10,6 +10,8 @@
     }
   },
   "scripts": {
+    "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",
+    "test:documents-recovery": "node --test --test-concurrency=1 --import tsx test/agent-core-migration.test.ts test/native-create-policy-order.test.ts test/native-page-lock.test.ts test/provider-version-writer.test.ts test/version-events-db.test.ts",
     "test:source-provenance": "node --test --test-concurrency=1 --import tsx test/native-search-hybrid.test.ts test/version-disclosure.test.ts test/version-disclosure-where.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
