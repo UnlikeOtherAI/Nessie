@@ -25,6 +25,8 @@ import {
   loadUnreadCountsByThread,
   mapChannelRecord,
   isAnnouncementAdministrator,
+  isGroupDm,
+  type HistoricalPeopleDeps,
   resolveDmUserId,
   setChannelArchived,
   updateChannel,
@@ -61,6 +63,7 @@ export const listChannelsForUser = async (
    * role, which fall back to the `OrganizationMember` row.
    */
   viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  participantDisplayDeps: HistoricalPeopleDeps = {},
 ): Promise<ChannelRecord[]> => {
   const where: Record<string, unknown> = {
     organizationId,
@@ -229,6 +232,7 @@ export const listChannelsForUser = async (
     type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,
     dmUserId: resolveDmUserId(channel, userId),
+    isGroupDm: isGroupDm(channel),
     visibility: channel.visibility,
     adminOnlyPosting: channel.adminOnlyPosting,
     mandatoryAnnouncements: channel.mandatoryAnnouncements,
@@ -274,7 +278,7 @@ export const listChannelsForUser = async (
     }
   })
   return projectChannelParticipantDisplays(prisma, records, { organizationId, userId,
-    uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity })
+    uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity }, participantDisplayDeps)
 }
 
 export const joinPublicChannel = async (

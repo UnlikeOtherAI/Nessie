@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { parseChannelId, parseOrganizationId, parseUserId, personDmKey, type ChannelRecord } from '@nessie/schemas'
+import { groupDmKey, parseChannelId, parseOrganizationId, parseUserId, personDmKey,
+  type AuthorizedActionContext, type ChannelRecord } from '@nessie/schemas'
 import { HistoricalPeopleReadError, mapChannelRecord, UoaRosterRejectedError,
   type HistoricalPeopleDeps } from '@nessie/team-admin'
 import { projectChannelParticipantDisplays } from '../src/services/channel-participant-display.js'
+import { listChannelsForUser } from '../src/services/channels.js'
 
 const organizationId = randomUUID()
 const viewerId = randomUUID()
@@ -106,6 +108,49 @@ test('group DM labels keep canonical people and product-owned agent names', asyn
     viewer, canonical('Člen týmu'))
   assert.equal(view?.label, 'Člen týmu, Personal Assistant')
   assert.equal(view?.directMessageParticipants?.length, 2)
+})
+
+test('the actual channel list derives group identity from its key and projects canonical or null people', async () => {
+  const teamId = randomUUID()
+  const projectId = randomUUID()
+  const threadId = randomUUID()
+  const source = {
+    id: channelId, organizationId, projectId, teamId, type: 'dm', systemChannelType: null,
+    dmKey: groupDmKey({ organizationId, teamId, userIds: [viewerId, otherId], agentIds: [] }),
+    label: 'Copied group names', slug: null, visibility: 'private', createdAt: new Date(), updatedAt: new Date(),
+    threads: [{ id: threadId, agentId: null }],
+    members: [viewerId, otherId].map((userId) => ({ userId, role: 'member', muted: false })),
+    organization: { externalOrgId: identity.organizationId }, agentBindings: [],
+    project: { id: projectId, name: 'Project', channelRoot: false },
+    team: { name: 'Team reference', externalTeamId: identity.teamId },
+  }
+  const userReference = fake().user
+  const prisma = {
+    channel: { findMany: async () => [source] },
+    organization: { findUnique: async () => source.organization },
+    teamMember: { findMany: async () => [] },
+    user: userReference,
+    $queryRaw: async () => [],
+  } as unknown as PrismaClient
+  const actorContext: AuthorizedActionContext = {
+    actor: { actorId: viewerId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId, teamId, projectId },
+    actionContext: { requestId: 'dm-group-list-display', uoaIdentity: identity },
+  }
+  const read = (name: string | null) => listChannelsForUser(prisma, viewerId, organizationId,
+    { selectedTeamId: teamId }, false, { isOrganizationAdmin: false, actorContext }, canonical(name))
+  const [named] = await read('Člen týmu')
+  assert.equal(named?.isGroupDm, true)
+  assert.equal(named?.dmUserId, null)
+  assert.equal(named?.label, 'Člen týmu')
+  assert.deepEqual(named?.directMessageParticipants?.map((person) => person.userId), [viewerId, otherId])
+  const [nullable] = await read(null)
+  assert.equal(nullable?.isGroupDm, true)
+  assert.equal(nullable?.label, 'Group')
+  assert.deepEqual(nullable?.directMessageParticipants?.[1],
+    { userId: otherId, displayName: null, avatarAvailable: true })
+  assert.equal(source.label, 'Copied group names')
+  assert.equal(nullable?.id, channelId)
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

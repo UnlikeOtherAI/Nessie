@@ -170,3 +170,7 @@ flows, recency and the focused shared contracts. The new PostgreSQL fixture
 cleans up only on success, retains stable IDs on failure and always disconnects.
 Admin owns the existing sidebar/header/PA consumers and channel snapshot
 exclusion/old-hydrate regressions; source alone does not establish rendered proof.
+The channel list derives `isGroupDm` from the shared structural key reader, just
+like the single-record mapper. Its focused regression calls the actual list
+producer with a group key, proving canonical/null participant labels and stable
+IDs without supplying a precomputed group flag to the display projector.
