@@ -83,7 +83,7 @@ const createFixture = () => {
         const id = path.split('/')[6]
         const body = request.postDataJSON()
         writes.push({ id, body })
-        if (conflictNext) { conflictNext = false; return reply(route, null, 409) }
+        if (conflictNext) { conflictNext = false; revision += 1; return reply(route, null, 409) }
         assert.equal(body.expectedRevision, revision)
         assert.deepEqual(body.expectedTarget, assignments.get(id)
           ? Object.fromEntries(['kind', 'provider', 'recordId'].map((key) => [key, assignments.get(id)[key]])) : null)
@@ -115,7 +115,9 @@ const createFixture = () => {
           scopes: [{ teamId: crm.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
           nextCursor: null })
       }
-      if (path === '/api/comms/crm-records/businesses' && url.searchParams.get('query') === 'nobody') {
+      if (path === '/api/comms/crm-records/businesses'
+        && !crm.records.businesses.displayName.toLowerCase()
+          .includes((url.searchParams.get('query') ?? '').toLowerCase())) {
         return reply(route, { records: [], scopes: [], nextCursor: null })
       }
       return crm.respond(route, request)
@@ -124,6 +126,9 @@ const createFixture = () => {
 }
 
 const capture = async (page, name) => {
+  await page.waitForTimeout(350)
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    `Identity assignment overflowed horizontally: ${name}`)
   await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 }
 
@@ -211,6 +216,8 @@ const run = async () => {
       await dialog.getByText(/contact changed since you opened it/).waitFor()
       assert.equal(conflictResponses, 1, 'the stale assignment was refused once')
       assert(await dialog.getByRole('alert').evaluate((element) => element === document.activeElement))
+      await dialog.getByRole('button', { name: 'Close', exact: true }).last().waitFor()
+      assert.equal(await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).count(), 0)
       await capture(page, '08-conflict-desktop')
       await page.keyboard.press('Escape')
       await dialog.waitFor({ state: 'hidden' })
@@ -279,7 +286,8 @@ const run = async () => {
         await capture(mobile.page, '14f-unavailable-mobile')
         fixture.setStatus(null)
       } catch (error) {
-        await capture(mobile.page, 'failure-mobile').catch(() => undefined)
+        await mobile.page.screenshot({ path: join(shots, 'failure-mobile.png'), fullPage: true })
+          .catch(() => undefined)
         throw error
       } finally { await mobile.context.close() }
       const noCrm = createFixture()
@@ -311,7 +319,7 @@ const run = async () => {
         !message.includes('the server responded with a status of 409 (Conflict)')), [])
       process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)
     } catch (error) {
-      await capture(page, 'failure').catch(() => undefined)
+      await page.screenshot({ path: join(shots, 'failure.png'), fullPage: true }).catch(() => undefined)
       process.stderr.write(`Visible page: ${(await page.locator('body').innerText().catch(() => '')).slice(0, 2000)}\n`)
       process.stderr.write(`Browser errors: ${errors.join('\n')}\n`)
       throw error

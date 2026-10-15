@@ -45,6 +45,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const [choice, setChoice] = useState<Choice | null | undefined>(undefined)
   const [creating, setCreating] = useState<'contacts' | 'businesses' | null>(null)
   const [error, setError] = useState('')
+  const [stale, setStale] = useState(false)
   const [highlighted, setHighlighted] = useState(0)
   const requestId = useRef(crypto.randomUUID())
   const errorRef = useRef<HTMLParagraphElement>(null)
@@ -83,10 +84,12 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
     setSnapshot({ identityId: identity.id, revision: contact.revision, target: guardTarget(identity) })
     setChoice(undefined)
     setError('')
+    setStale(false)
   }
   const choose = (target: Choice | null) => {
     setChoice(target)
     setError('')
+    setStale(false)
     requestId.current = crypto.randomUUID()
   }
   const save = async () => {
@@ -102,7 +105,9 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
       onAssigned(result.contactId)
       onClose()
     } catch (cause) {
-      setError(t(cause instanceof ApiClientError && cause.status === 409
+      const changed = cause instanceof ApiClientError && cause.status === 409
+      setStale(changed)
+      setError(t(changed
         ? 'assignment.changedElsewhere' : 'assignment.saveFailed'))
     }
   }
@@ -174,12 +179,16 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
                 {error ? <p className="text-sm text-[color:var(--danger-text)]" ref={errorRef}
                   role="alert" tabIndex={-1}>{error}</p> : null}
                 <div className="flex flex-wrap gap-2">
-                  <button className="admin-button admin-button-primary" disabled={assign.isPending}
-                    onClick={() => void save()} type="button">
-                    {choice ? t('assignment.confirm', { name: choice.label }) : t('assignment.clearConfirm')}
-                  </button>
-                  <button className="admin-button admin-button-secondary" disabled={assign.isPending}
-                    onClick={() => setChoice(undefined)} type="button">{t('assignment.back')}</button>
+                  {stale ? <button className="admin-button admin-button-primary" onClick={onClose} type="button">
+                    {t('common:close')}
+                  </button> : <>
+                    <button className="admin-button admin-button-primary" disabled={assign.isPending}
+                      onClick={() => void save()} type="button">
+                      {choice ? t('assignment.confirm', { name: choice.label }) : t('assignment.clearConfirm')}
+                    </button>
+                    <button className="admin-button admin-button-secondary" disabled={assign.isPending}
+                      onClick={() => setChoice(undefined)} type="button">{t('assignment.back')}</button>
+                  </>}
                 </div>
               </div>
             ) : (
