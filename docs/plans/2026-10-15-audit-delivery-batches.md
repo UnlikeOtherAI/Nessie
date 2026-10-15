@@ -309,6 +309,19 @@ the newly assembled batch. PR1337 production promotion is confirmed above;
 the third PR requires complete server and consumer verification.
 ### Third-batch current CI correction
 
+Parent accepted source `50ea2ef6a` and documentation-only
+`f72373b7434ee0ba1093cee9ddef2f4a75049a1a`, tree
+`b6e844b64101f384f4c6cf161e64c4984d41f4e2`, and fast-forwarded/pushed the
+third delivery branch and PR1341. Source-scoped lint passed; the expanded
+legacy-test lint failure remains recorded without a waiver. Generated Prisma
+fields/schema still match the accepted683 artifact, so no generation is repeated.
+After prior releases and fresh15:29:24Z combined capacity, Identity acknowledged
+the exact clean/pushed freeze and owns the sole Nessie runtime allocation.
+Read-only605 migration/checksum/exclusive-session preflight passed. The normal
+serial correction gate is active, with actual changed-worker build before API;
+API production-source typecheck follows only success. No new result or release
+is claimed. Current CI38760735546/Desktop38760735828 is pending.
+
 Exacta484 CI38754282407 completed with thirteen failing cases across five test
 jobs. Runtime's reader-policy assertion detected the direct invitation
 `/org/me` reader; worker unit had five DeepCRM/managed-connector failures,
@@ -342,8 +355,16 @@ Parent accepted pushed source checkpoint
 The complete voice sender/outbox contract, bounded ZIP stream, callback admission
 and exact-byte queueing, focused tasks and retained-failure fixtures are included.
 Auth hook, raw parser, provider verifier and schema prerequisites already present
-on a484 remain unchanged. No runtime pass is claimed. Boundary has no allocated
-job; integration and new-tree checks wait for the accepted third-batch correction.
+on a484 remain unchanged. No runtime pass is claimed. Parent integrated this
+source atop accepted third correction f723 as
+`321327598cea8cef1d366b69805639885697fd9c`, tree
+`fea8879fd68e6978d2fbbb204bb6920619d14953`, on pushed
+`fix/sol-audit-boundary-delivery-20261015`. Three adjacent task additions were
+resolved by retaining both definitions. All123 Turbo definitions and36 reviewed
+donor source/test/document blobs are preserved exactly. Boundary has no allocated
+job; new-tree checks wait for Identity's explicit release and fresh capacity.
+No fourth PR is open. Any further third correction must be integrated before
+fourth final verification.
 
 The existing Boundaries owner will assemble N20–N25 in its original owned tree
 on `fix/sol-audit-boundary-protocol-delivery-20261015`, starting from exact third
