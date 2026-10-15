@@ -203,4 +203,3 @@ export const loadSpaceViewer = async (
   return loadAgentViewer(prisma, organizationId, principal.actorId, options.teamId, baseEntitled)
 
 }
-

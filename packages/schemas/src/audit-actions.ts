@@ -319,4 +319,3 @@ export const AuditActionSchema = z.enum([
   'mail.sync.settings.updated',
 ])
 export type AuditAction = z.infer<typeof AuditActionSchema>
-
