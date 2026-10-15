@@ -322,7 +322,9 @@
     },
     "mergedFrom": "Aperto da un contatto unito a questo",
     "standing": "Solo chi gestisce {{endpoint}} può unire i contatti",
-    "standingAny": "Solo chi gestisce i canali di questo contatto può unire i contatti"
+    "standingAny": "Solo chi gestisce i canali di questo contatto può unire i contatti",
+    "linkStanding": "Solo chi gestisce {{endpoint}} può collegare gli indirizzi",
+    "linkStandingAny": "Solo chi gestisce i canali di questo contatto può collegare gli indirizzi"
   },
   "create": {
     "title": "Aggiungi contatto",

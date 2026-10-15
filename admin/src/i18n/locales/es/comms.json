@@ -223,6 +223,19 @@
   },
   "crmSuggestions": {
     "found": "Encontrado en este mensaje",
+    "folded": {
+      "details": "{{count}} datos añadidos",
+      "details_one": "{{count}} dato añadido",
+      "details_other": "{{count}} datos añadidos",
+      "added": "{{count}} añadidos",
+      "added_one": "{{count}} añadido",
+      "added_other": "{{count}} añadidos",
+      "notAdded": "{{count}} no añadidos",
+      "notAdded_one": "{{count}} no añadido",
+      "notAdded_other": "{{count}} no añadidos"
+    },
+    "show": "Mostrar",
+    "hide": "Ocultar",
     "describe": {
       "person": "persona nueva",
       "personAt": "persona nueva en {{company}}",

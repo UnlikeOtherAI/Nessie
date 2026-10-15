@@ -230,7 +230,9 @@ const CommsCrmSuggestionRow = ({ contact, conversationId, suggestion }: {
 /**
  * The details found in one message (docs/plans/2026-10-15-clients-ui-simplification.md
  * §2): one compact block under it, a row per detail, each settled in one press.
- * A dismissed detail leaves; an added one stays as one muted line.
+ * A dismissed detail leaves; an added one stays as one muted line. Once every
+ * detail is settled the block folds to one line saying what happened — "6
+ * details added" — with Show to unfold it, so a settled message is quiet.
  */
 export const CommsCrmSuggestionCard = ({ contact, conversationId, suggestions }: {
   contact: CommsContactSummary | null
@@ -238,12 +240,39 @@ export const CommsCrmSuggestionCard = ({ contact, conversationId, suggestions }:
   suggestions: CommsCrmSuggestion[]
 }) => {
   const { t } = useTranslation('comms')
+  const [shown, setShown] = useState(false)
   const rows = suggestions.filter((suggestion) => suggestion.status !== 'cancelled')
   if (!rows.length) return null
+  const added = suggestions.filter((suggestion) => suggestion.status === 'created').length
+  const dismissed = suggestions.length - rows.length
+  const settled = added + dismissed === suggestions.length
+  const toggle = (
+    <button aria-expanded={shown} className="text-[color:var(--lnk)] hover:underline pointer-coarse:min-h-11"
+      onClick={() => setShown((value) => !value)} type="button">
+      {shown ? t('crmSuggestions.hide') : t('crmSuggestions.show')}
+    </button>
+  )
+  if (settled && !shown) {
+    return (
+      <section aria-label={t('crmSuggestions.found')}
+        className="flex flex-wrap items-center gap-x-1.5 px-1 text-xs text-[color:var(--tx3)]">
+        <span>
+          {dismissed
+            ? `${t('crmSuggestions.folded.added', { count: added })} · ${t('crmSuggestions.folded.notAdded', { count: dismissed })}`
+            : t('crmSuggestions.folded.details', { count: added })}
+        </span>
+        <span aria-hidden="true">·</span>
+        {toggle}
+      </section>
+    )
+  }
   return (
     <section aria-label={t('crmSuggestions.found')}
       className="w-full rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] px-3 pb-1 pt-2 text-left">
-      <h3 className="text-xs font-medium text-[color:var(--tx3)]">{t('crmSuggestions.found')}</h3>
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <h3 className="text-xs font-medium text-[color:var(--tx3)]">{t('crmSuggestions.found')}</h3>
+        {settled ? toggle : null}
+      </div>
       <ul className="@container divide-y divide-[color:var(--sep)]">
         {rows.map((suggestion) => (
           <CommsCrmSuggestionRow contact={contact} conversationId={conversationId} key={suggestion.id}

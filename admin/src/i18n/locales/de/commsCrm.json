@@ -322,7 +322,9 @@
     },
     "mergedFrom": "Geöffnet über einen Kontakt, der mit diesem zusammengeführt wurde",
     "standing": "Nur wer {{endpoint}} verwaltet, kann Kontakte zusammenführen",
-    "standingAny": "Nur wer die Kanäle dieses Kontakts verwaltet, kann Kontakte zusammenführen"
+    "standingAny": "Nur wer die Kanäle dieses Kontakts verwaltet, kann Kontakte zusammenführen",
+    "linkStanding": "Nur wer {{endpoint}} verwaltet, kann Adressen verknüpfen",
+    "linkStandingAny": "Nur wer die Kanäle dieses Kontakts verwaltet, kann Adressen verknüpfen"
   },
   "create": {
     "title": "Kontakt hinzufügen",

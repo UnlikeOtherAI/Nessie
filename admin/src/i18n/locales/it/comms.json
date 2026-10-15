@@ -223,6 +223,19 @@
   },
   "crmSuggestions": {
     "found": "Trovato in questo messaggio",
+    "folded": {
+      "details": "{{count}} dati aggiunti",
+      "details_one": "{{count}} dato aggiunto",
+      "details_other": "{{count}} dati aggiunti",
+      "added": "{{count}} aggiunti",
+      "added_one": "{{count}} aggiunto",
+      "added_other": "{{count}} aggiunti",
+      "notAdded": "{{count}} non aggiunti",
+      "notAdded_one": "{{count}} non aggiunto",
+      "notAdded_other": "{{count}} non aggiunti"
+    },
+    "show": "Mostra",
+    "hide": "Nascondi",
     "describe": {
       "person": "nuova persona",
       "personAt": "nuova persona presso {{company}}",

@@ -263,6 +263,8 @@ const run = async () => {
       await page.reload()
       await phoneRow.getByRole('button', { name: 'Change', exact: true }).waitFor()
       assert(await phoneRow.getByRole('button', { name: 'Change', exact: true }).isDisabled())
+      assert.match(await phoneRow.getByRole('button', { name: 'Change', exact: true }).getAttribute('title'),
+        /^Only a manager of .+ can link addresses$/, 'The disabled Change says it is about linking')
       await capture(page, '15-no-standing-desktop')
       fixture.setStanding(true)
       await context.close()

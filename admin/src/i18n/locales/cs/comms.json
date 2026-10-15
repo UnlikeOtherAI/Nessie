@@ -224,6 +224,22 @@
   },
   "crmSuggestions": {
     "found": "Nalezeno v této zprávě",
+    "folded": {
+      "details": "{{count}} údajů přidáno",
+      "details_one": "{{count}} údaj přidán",
+      "details_few": "{{count}} údaje přidány",
+      "details_other": "{{count}} údajů přidáno",
+      "added": "{{count}} přidáno",
+      "added_one": "{{count}} přidán",
+      "added_few": "{{count}} přidány",
+      "added_other": "{{count}} přidáno",
+      "notAdded": "{{count}} nepřidáno",
+      "notAdded_one": "{{count}} nepřidán",
+      "notAdded_few": "{{count}} nepřidány",
+      "notAdded_other": "{{count}} nepřidáno"
+    },
+    "show": "Zobrazit",
+    "hide": "Skrýt",
     "describe": {
       "person": "nová osoba",
       "personAt": "nová osoba ve firmě {{company}}",
