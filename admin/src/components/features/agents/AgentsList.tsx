@@ -32,6 +32,7 @@ export const AgentsList = () => {
     'scope',
     AGENT_LIST_TABS,
     initialState.activeTab,
+    { clears: ['cursor', 'direction', 'page', 'trail'] },
   )
   const scope = activeTab
   const list = useAgentList(scope)

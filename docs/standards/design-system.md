@@ -328,7 +328,8 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   reader. This is still `collapse="never"`, not a second mobile tab system.
   Admin keeps flat content homes in its shared sidebar. Other destinations
   appear as vertical `SettingsGroup`/`SettingsRow` sections in the owning
-  scrollable page body, never as a new route-tab strip. Agents keeps Mine, Shared and Built-in in its list tab strip, and puts
+  scrollable page body, never as a new route-tab strip. Agents keeps Mine,
+  Shared and Built-in in its list tab strip, and puts
   Agent Store and Automations links beside New agent in its header. Settings
   homes group related controls in those same primitives;
   the wide settings
