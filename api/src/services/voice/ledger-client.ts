@@ -71,7 +71,7 @@ const errorMessage = async (response: Response) => {
 }
 
 /** Calls a private Ledger JSON route without ever exposing its app key. */
-export const postLedgerJson = async <T>(input: LedgerVoiceCallInput & {
+export const postLedgerJson = async (input: LedgerVoiceCallInput & {
   path: string
   body: unknown
   systemComponent: string
@@ -80,7 +80,7 @@ export const postLedgerJson = async <T>(input: LedgerVoiceCallInput & {
   /** A transcription can legitimately spend 10s on OAuth and 20s at Google;
    * it must outlive the generic broker timeout or its settled text is lost. */
   timeoutMs?: number
-}): Promise<T> => {
+}): Promise<unknown> => {
   const { origin, proxyToken } = readConfig(input.env ?? process.env)
   const requestHeaders = await headers(input, proxyToken, input.systemComponent)
   if (input.idempotencyKey) requestHeaders.set('Idempotency-Key', input.idempotencyKey)
@@ -103,5 +103,9 @@ export const postLedgerJson = async <T>(input: LedgerVoiceCallInput & {
     const status = input.acceptedStatuses?.includes(response.status) ? response.status : 502
     throw new LedgerVoiceError('VOICE_LEDGER_REJECTED', await errorMessage(response), status)
   }
-  return await response.json().catch(() => null) as T
+  try {
+    return await response.json()
+  } catch {
+    throw new LedgerVoiceError('VOICE_LEDGER_RESPONSE_INVALID', 'Ledger returned invalid JSON.')
+  }
 }
