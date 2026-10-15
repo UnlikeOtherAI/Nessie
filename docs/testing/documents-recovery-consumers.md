@@ -305,3 +305,30 @@ listeners on 5584/5585 (`gate-f4942fb4c-browser-release.json`). The sole host
 runtime slot was explicitly released before this evidence-only edit. Original
 branches, all failure logs/PNGs/checkpoints, databases, VM and blocked UOA
 reservation were preserved. No source correction was needed in the final run.
+
+## CI draft identity assertion repair
+
+PR 1337 CI run 38737215589, Test other packages job 116429739306, passed
+2634/2635 Admin unit cases and failed TAP 1107 in draft-surfaces.test.ts. Its
+source registry still required the old shared literal `new` fallback. The
+reviewed editor instead computes newDraftIdentity from spaceId and parentPageId,
+keeps explicit provider draftIdentity and existing page ID precedence, then
+passes that scoped storageKey to useDraft. Restoring the old production
+spelling would undo destination isolation, so only the stale test changes.
+
+The same existing case now requires the current entity-key precedence, the
+space/folder tuple and propagation of storageKey into the durable draft hook.
+Its useDraft and other surface/no-discard assertions remain. No production,
+identity, ownership, sharing or provider behavior changes.
+
+`turbo run test:documents-draft-identity --filter=@nessie/admin --concurrency=1`
+uses normal build dependencies and an anchored exact Node test-name selection
+for this single previously failing case in its owning file. It does not repeat
+the ordinary full unit suite, completed 38/9 gates, browser or typecheck.
+This focused retry remains unrun pending parent review and capacity allocation.
+
+The complete raw CI log remains under OS-home
+`.codex/audit-evidence/documents-delivery-20261015/ci-38737215589-other-packages-116429739306-complete.log`,
+SHA-256 `38CFE732E80C73D93924DD2B252F7237DBCAC97F99F631CB016B515FD318B3EC`.
+The original zero-byte raw.log from the gh output refusal also remains intact.
+Boundary's separate knowledge fixture repairs are outside this consumer patch.
