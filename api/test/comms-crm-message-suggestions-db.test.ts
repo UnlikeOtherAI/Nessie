@@ -270,8 +270,9 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
       conversationId: conversation.id, streamId: stream.id, kind: 'inbound',
       body: 'Another colleague will join.', occurredAt: new Date(),
     } })
-    const failedContextCrm = { ...crm, get: async () => { throw new Error('CRM read failed') } }
-      as unknown as SuggestionCrmService
+    const failedContextCrm = { ...crm,
+      get: async () => { throw new Error('CRM read failed') },
+    } as unknown as SuggestionCrmService
     const noProfile = { access: { catalog: async () => { throw new Error('unexpected') } },
       relations: { list: async () => { throw new Error('unexpected') } } } as never
     assert.equal(await enqueueConversationSuggestionReviews(prisma, actor, failedContextCrm,

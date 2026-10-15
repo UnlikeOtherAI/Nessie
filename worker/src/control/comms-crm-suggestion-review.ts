@@ -189,13 +189,8 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
   })
   for (const candidate of cc) {
     if (knownValue(known, candidate)) continue
-    const existingIdentity = await deps.prisma.commsContactIdentity.findFirst({
-      where: { organizationId, teamId, provider: 'email', senderKey: String(candidate.values.email) },
-      select: { assignments: { where: { revokedAt: null, kind: 'person',
-        ...(authority ? { provider: authority.provider, authorityId: authority.id } : {}) },
-      select: { id: true }, take: 1 } },
-    })
-    if (authority && existingIdentity?.assignments.length) continue
+    // A local channel assignment is not proof that the selected CRM still
+    // contains the address. The signed-in reader checks the live CRM by email.
     const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
       organizationId, teamId, conversationId: message.conversationId,
       messageId: message.id,
