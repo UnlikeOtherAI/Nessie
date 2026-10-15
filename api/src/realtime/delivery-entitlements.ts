@@ -96,8 +96,9 @@ export const createEntitlementGate = <TKey extends string>(
 }
 
 const canAccessLocalTeam = async (prisma: PrismaClient, input: {
-  organizationId: string; teamId: string; userId: string
+  organizationId: string; teamId?: string; userId: string
 }): Promise<boolean> => {
+  if (!input.teamId) return false
   const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
     project: { organizationId: input.organizationId } }, select: { id: true } })
   if (!team) return false
