@@ -223,8 +223,9 @@ retains subject-a/b/c group IDs and exactly one Seen, reminder and acknowledgmen
 write to the same message ID with empty bodies. Both refusal suites exercise
 403 and 503 followed by Retry and canonical-null refresh; strict unexpected
 request and page-error assertions passed. No assertion or timeout was relaxed.
-These controlled-HTTP consumer journeys do not establish live UOA admission;
-the separately accepted backend evidence owns that claim.
+These controlled-HTTP consumer journeys do not establish live UOA admission.
+The separately accepted backend gate verifies scoped provider fakes and isolated
+PostgreSQL consumers; it also makes no live UOA or provider-admission claim.
 
 Raw evidence in the external identity-consumers-delivery directory:
 
