@@ -55,6 +55,10 @@ OAuth admission. A missing role in a bound organisation denies even personal
 and organisation/system scope; an autonomous agent needs an active exact-team
 channel rather than a synthesized human role. Fakes are not live UOA or
 Postgres evidence.
+The gate also includes the unchanged MCP `app-connection-recovery.test.ts`
+consumer family, distinct from the API's PostgreSQL recovery file. It retains
+the disconnect refusal when a local actor's stale owner claim disagrees with
+the current local member row, including the assertion that nothing was deleted.
 
 The first allocated combined-tree attempt stopped during a prerequisite build;
 its exact failed-run evidence is below. Earlier audit evidence belongs to its
@@ -162,6 +166,52 @@ Additional artifacts in the same external evidence directory:
 | `ci-38746646931-116462438718-complete.log` | `DA898B34D10E00AE650112683C56391E609F3304298B8264BE03893C65947901` |
 | `ci-38746646931-116462438611-complete.log` | `1B33A4E00A0687E108CED1C3F9304A113F9DBD72367C8504528285F41E1E82D3` |
 | `mcp-tool-access-scoped-lint-result-complete.json` | `5420DC2944C4970EB73589DEA36311B83074CA733CB836EC3F0CB00FC552D45A` |
+
+## Current membership authority correction
+
+The same CI run's executors job `116462438190` reported an additional
+MCP consumer failure in its MCP segment: 539 tests, 538 passed, 1 failed,
+0 skipped. In
+`packages/mcp-manage/test/app-connection-recovery.test.ts`,
+`disconnecting reads the live membership rather than a stale actor role`
+expected a refusal before deletion; supplying the actor's stale owner claim
+made the shared resolver skip the genuine local membership read. The complete
+raw log is preserved as `ci-38746646931-116462438190-complete.log`, SHA-256
+`45DBD2DBCAF3C6FAAE9103344DD67D9EFEA567C0D5F3B00EBAB0D2CD5668681B`.
+
+The resolver now determines the organisation binding before choosing its
+authority. Unbound local mode always uses the active local membership row,
+regardless of supplied actor role; missing/deactivated membership denies every
+scope. Bound UOA mode uses only the admitted current role and refuses omitted
+or null standing without reading local membership. Team reach is derived only
+after that decision. The actual disconnect test and its no-deletion assertion
+are unchanged and its entire consumer file joins the focused MCP gate.
+
+`instance-selected-team.test.ts` now names the correct authority explicitly:
+local-owner reach is tested against current local membership, local demotion
+and revocation defeat stale owner/null/omitted actor claims, and bound UOA
+owner/member demotion and absent/null standing are tested with a bound
+organisation whose local-role accessor fails if called. Scope, list and OAuth
+denial assertions remain; no test is weakened to accept the stale-owner write.
+This correction is source-only pending parent review and a new runtime freeze;
+Prisma generation, test execution and API typecheck have not been retried.
+
+Self-review confirmed the shared resolver is the authority-selection owner;
+the management presenter/write still reuse it, current local demotion cannot
+be overridden by a supplied actor claim, and bound resolution never reads a
+local role mirror. Missing local membership now fails before scope derivation.
+No endpoint, U3 reader, profile fallback, database mutation or additional UI
+was introduced. The unchanged actual consumer file retains every case.
+Changed source remains below 500 lines (`mcp-instances.ts`: 473).
+
+File-scoped ESLint over `mcp-instances.ts`, `app-connection-management.ts`
+and `instance-selected-team.test.ts` exited **0** with no output;
+`git diff --check` passed. This does not claim test execution or a typecheck.
+The external result manifest `mcp-local-authority-scoped-lint-result.json`
+has SHA-256
+`D17537DB3354141C93658A63F1EA7B9499BBD555C0788411B854ED076476D3EB`.
+The prior failed local/CI artifacts, released allocation, retained databases
+and tunnels are unchanged.
 
 ## Deferred call-start dependency
 
