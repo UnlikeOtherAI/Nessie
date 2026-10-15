@@ -353,3 +353,32 @@ The complete failed CI logs remain in the parent integration worktree:
 | .codex-admin-ci-38804403900-lint.raw.log | 107322 | D818A4616D54C48FC6D1E3B1702B007E2D812093779E7628DBF048F6C4BE113B |
 | .codex-admin-ci-38804403900-build.raw.log | 107279 | 6F03C0E0C6865514955A58697EC71EDE40B59B4225790EB782C14D3A825DC717 |
 | .codex-admin-ci-38804403900-admin-image.raw.log | 101243 | 63035DB7FA83AB3A4D2413E23073A69933A33EB0966D48FCC876E9DB21038E94 |
+
+## CI fixture identity-type correction
+
+CI run 38805436008 on a244e5b4e1b53b3f0b6b523bc68621d374fb1637 failed
+Type Check (116664943420) on the controlled fixture's MeResponse declaration.
+The user/organisation/project/team IDs were plain strings rather than the
+schema's branded ID types, and providerType=local was outside the allowed
+response enum. The complete failed log remains in the parent integration
+worktree as .codex-admin-ci-38805436008-typecheck.raw.log (106914 bytes),
+SHA256 B05115618808B1FD087A7B4FC6080A6C050CEBD8B5068150776800B379BC87FA.
+
+The fixture now constructs those four IDs through the existing exported
+parseUserId, parseOrganizationId, parseProjectId and parseTeamId schema parsers.
+Each parser validates the same unchanged literal UUID. The MeResponse type
+annotation is retained without a new cast. The actual local auth contract is
+providerId=local and providerType=local-bootstrap, matching the server's default
+local provider type and existing local auth fixtures. Only providerType changes;
+the controlled user, roles, context, session and token facts remain the same.
+NewsContent's hooks consume the same user ID and token; the content context
+keeps the same organisation/project/team UUID values. No production identity
+authority, hook or guard changes.
+
+Scoped fixture ESLint and git diff --check pass. This source-only correction
+does not claim a new compiler pass. The minimal required follow-up is normal
+`pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1`, with the
+existing dependency chain, max 5120 MiB, TZ=UTC and explicit frontend dummy
+DATABASE_URL, after parent review/freeze and a new allocation. Prior browser,
+unit and renderer evidence remains preserved without repeats. No runtime,
+install, database, provider or manual CI action was performed for this checkpoint.
