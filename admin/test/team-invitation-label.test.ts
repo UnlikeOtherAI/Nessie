@@ -17,6 +17,8 @@ const invitation: UserAlertRecord = {
   actorAgentId: null,
   actorDisplayName: null,
   actorUserId: null,
+  boardSourceId: null,
+  callId: null,
   channelId: null,
   channelLabel: null,
   createdAt: '2026-09-13T12:00:00.000Z',
@@ -37,6 +39,7 @@ const invitation: UserAlertRecord = {
   taskId: null,
   threadId: null,
   triggerId: null,
+  workflowRunId: null,
 }
 
 test('a known organisation is part of the invitation name', () => {
