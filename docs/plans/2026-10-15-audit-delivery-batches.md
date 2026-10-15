@@ -141,6 +141,18 @@ prerequisites, clear caches or repeat passing suites. A new raw compiler result
 and explicit all-child release remain required; CI's passing Type Check alone
 does not satisfy the pending local acceptance.
 
+After pushing the reviewed failure record as1c95781d4, parent authorized that
+prerequisite correction and failed-check retry in the same Boundary worktree.
+Fresh22:43:46-47Z capacity showed Maxis26.12GiB free/CPU3%; Fedora9464MiB
+available/5787MiB swap free, zero memory/IO PSI and83% sampled idle despite
+CPU contention. No VM work is allocated. The owner must preserve the old client
+outside the checkout, keep cedc's evidence branch, check out exact pushed1736
+without reset, and capture a new baseline/START ACK before normal generation.
+The generation and typecheck have separate new logs; the first failure remains
+intact. The same one-owner, bounded-heap and explicit-release requirements apply.
+No database operation, migration, source correction, installation, separate
+build or passing-suite repeat is authorized. The UOA reservation is unchanged.
+
 ### Delivered next-stage component: N-29 live entitlement cache reset
 
 Parent compared only the recorded N-29 component and its direct dependencies
