@@ -1,8 +1,10 @@
 import type { CommsMessage as CommsMessageRow, PrismaClient } from '@prisma/client'
-import { type CommsMessage, type CommsMessageAuthorKind } from '@nessie/schemas'
+import { type AuthorizedActionContext, type CommsMessage, type CommsMessageAuthorKind } from '@nessie/schemas'
+import { HistoricalPeopleReadError, type HistoricalPeopleDeps } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { loadCommsMessageAttachments } from './message-attachments.js'
+import { organizationPersonNames } from '../organization-person-names.js'
 
 /** Who wrote a message, from its authorship columns alone. */
 const authorKind = (message: CommsMessageRow): CommsMessageAuthorKind | null => {
@@ -36,7 +38,9 @@ export const parseCommsMessageCursor = (
 export const loadCommsMessagePage = async (
   prisma: PrismaClient,
   conversation: { id: string; organizationId: string },
+  actor: AuthorizedActionContext,
   before?: MessageCursor,
+  deps: HistoricalPeopleDeps = {},
 ): Promise<{ messages: CommsMessage[]; nextCursor?: string }> => {
   const conversationId = conversation.id
   const rows = await prisma.commsMessage.findMany({
@@ -53,7 +57,7 @@ export const loadCommsMessagePage = async (
   const page = rows.slice(0, 200)
   const oldest = page.at(-1)
   return {
-    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse()),
+    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse(), actor, deps),
     ...(rows.length > 200 && oldest ? {
       nextCursor: Buffer.from(JSON.stringify({
         conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
@@ -65,18 +69,28 @@ export const loadCommsMessagePage = async (
 /** The shared human Clients message presentation, for ticket and sender feeds. */
 export const serializeCommsMessageRows = async (
   prisma: PrismaClient, organizationId: string, page: readonly CommsMessageRow[],
+  actor: AuthorizedActionContext, deps: HistoricalPeopleDeps = {},
 ): Promise<CommsMessage[]> => {
-  const users = await prisma.user.findMany({
-    where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
-    select: { id: true, displayName: true },
+  if (actor.actor.actorType !== 'user' || actor.tenant.organizationId !== organizationId) {
+    throw new HistoricalPeopleReadError(403)
+  }
+  // The callers admitted every source conversation; verify original durable
+  // org provenance before projecting a page, including cross-conversation sender feeds.
+  const conversationIds = [...new Set(page.map(row => row.conversationId))]
+  const conversations = conversationIds.length === 0 ? [] : await prisma.commsConversation.findMany({
+    where: { id: { in: conversationIds } }, select: { id: true, organizationId: true },
   })
+  if (conversations.length !== conversationIds.length
+    || conversations.some(row => row.organizationId !== organizationId)) throw new HistoricalPeopleReadError(403)
+  const labels = await organizationPersonNames(prisma, { organizationId, viewerUserId: actor.actor.actorId,
+    uoaIdentity: actor.actionContext.uoaIdentity }, deps)(page.flatMap(row =>
+    authorKind(row) === 'person' && row.authorUserId ? [row.authorUserId] : []))
   const agentIds = [...new Set(page.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
   const agents = agentIds.length === 0 ? [] : await prisma.agent.findMany({
     where: { id: { in: agentIds } },
     select: { id: true, name: true },
   })
   const attachments = await loadCommsMessageAttachments(prisma, organizationId, page)
-  const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
   return page.map((message) => ({
       id: message.id,
@@ -84,10 +98,11 @@ export const serializeCommsMessageRows = async (
       kind: message.kind,
       body: message.body,
       occurredAt: message.occurredAt.toISOString(),
-      authorLabel: message.authorAgentId
-        ? agentLabels.get(message.authorAgentId) ?? message.authorLabel
-        : message.authorUserId
-          ? labels.get(message.authorUserId) ?? message.authorLabel : message.authorLabel,
+      authorLabel: authorKind(message) === 'person'
+        ? labels.get(message.authorUserId!) ?? null
+        : authorKind(message) === 'agent'
+        ? agentLabels.get(message.authorAgentId!) ?? message.authorLabel
+        : message.authorLabel,
       authorUserId: message.authorUserId,
       deliveryState: message.deliveryState,
       deliveredAt: message.deliveredAt?.toISOString() ?? null,

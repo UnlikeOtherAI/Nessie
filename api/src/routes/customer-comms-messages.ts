@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { CommsMessageListResponseSchema } from '@nessie/schemas'
 import { retryCommsMessageAttachments } from '@nessie/team-admin'
+import type { HistoricalPeopleDeps } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -12,7 +13,9 @@ import type { RouteDeps } from './types.js'
 const ParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const QuerySchema = z.object({ before: z.string().min(1).max(500).optional() }).strict()
 
-export const registerCustomerCommsMessageRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerCustomerCommsMessageRoutes = (
+  app: FastifyInstance, deps: RouteDeps, historicalPeople: HistoricalPeopleDeps = {},
+): void => {
   app.get('/api/comms/conversations/:id/messages', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
@@ -24,7 +27,7 @@ export const registerCustomerCommsMessageRoutes = (app: FastifyInstance, deps: R
     const before = query.before ? parseCommsMessageCursor(query.before, params.id) : undefined
     if (before === null) return sendApiError(reply, 400, 'VALIDATION_ERROR', 'Invalid message cursor')
     return createApiResponse(CommsMessageListResponseSchema.parse(
-      await loadCommsMessagePage(deps.prisma, access.conversation, before),
+      await loadCommsMessagePage(deps.prisma, access.conversation, actor, before, historicalPeople),
     ))
   })
 

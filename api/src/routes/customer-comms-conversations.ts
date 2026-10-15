@@ -196,7 +196,7 @@ export const registerCustomerCommsConversationRoutes = (
     await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
     const [labels, messagePage, latestMessages, lastInbound, automation, unread] = await Promise.all([
       commsAssigneeNames(prisma, actor, [conversation], options.historicalPeople),
-      loadCommsMessagePage(prisma, conversation),
+      loadCommsMessagePage(prisma, conversation, actor, undefined, options.historicalPeople),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
         by: ['streamId'],
