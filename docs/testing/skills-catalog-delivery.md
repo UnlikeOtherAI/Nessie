@@ -13,8 +13,10 @@ records, endorsement and exact checked publication. The existing Documents
 editor, history and navigation serve skill bundles.
 
 Each readable agent has a Skills tab, with doorways from About and Access.
-All published skills is the default policy. Selected skills only is an explicit
-allowlist, with Available only and Always loaded choices. A checked published
+Each skill has one switch, “Fin can use this”, saved when pressed, and once on a
+second, “Read it at the start of every task”; Nessie's defaults are switches
+already on, marked “Added by Nessie”. The policy keeps its mode: all published
+skills by default (any one can be switched off), or an explicit selected list. A checked published
 Unslop release enables the inherited default. Withdrawn required instructions
 remain visible and block admission until repaired or excluded; a draft that
 has never been published does not block agents. Built-in agents are read-only.

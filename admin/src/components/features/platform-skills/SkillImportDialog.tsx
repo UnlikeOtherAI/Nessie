@@ -44,10 +44,11 @@ export const SkillImportDialog = ({ onClose }: { onClose: () => void }) => {
         setCommit(event.target.value); setPreview(null); setOpened(null)
       }} /></FormField>
       {preview ? <SkillCatalogue rows={preview.skills.map(skill => ({ ...skill, id: skill.slug }))}
-        onOpen={setOpened} renderControl={skill => <label className="flex min-h-11 items-center gap-2">
-          <input checked={selected.includes(skill.slug)} onChange={event => setSelected(current => event.target.checked
-            ? [...current, skill.slug] : current.filter(slug => slug !== skill.slug))}
-              type="checkbox" />{t('includeSkill')}</label>} /> : null}
+        onOpen={setOpened} renderControl={{ header: t('includeSkill'), render: skill =>
+          <label className="flex min-h-11 items-center gap-2">
+            <input checked={selected.includes(skill.slug)} onChange={event => setSelected(current =>
+              event.target.checked ? [...current, skill.slug] : current.filter(slug => slug !== skill.slug))}
+            type="checkbox" />{t('includeSkill')}</label> }} /> : null}
       {opened ? <SkillSourceFooter source={opened.source} /> : null}
       <FormError>{error}</FormError>
       <div className="flex flex-wrap justify-end gap-3">
