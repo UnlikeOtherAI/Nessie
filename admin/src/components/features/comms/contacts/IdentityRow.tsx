@@ -58,7 +58,7 @@ export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing, tea
             {assignmentLabel}
           </Link>
         ) : <span className="block whitespace-normal">{assignmentLabel}</span>}
-        <span className="block truncate">{[via, seen].filter(Boolean).join(' · ')}</span>
+        <span className="block whitespace-normal break-words">{[via, seen].filter(Boolean).join(' · ')}</span>
       </span>}
       title={identity.senderLabel && identity.senderLabel !== key ? (
         <span className="block whitespace-normal">
