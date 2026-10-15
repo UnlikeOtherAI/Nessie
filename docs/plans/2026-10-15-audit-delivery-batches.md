@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Unit8/8, renderer6/6 and full1280/390 browser journey accepted;14PNGs inspected/all18hashes verified. After CI fixture typing failure, reviewed9ea65af85/tree59d024c14 passed normal Admin typecheck11/11tasks,10cached,34.562s with actual Admin compiler execution. All four new evidence hashes verified and runtime released21:01:04Z/followup21:01:14Z. DeliveryCI38806356037 pending; Desktop38806355926 passed | All twelve required current-head checks including the actual delivery Test aggregate, same-turn merge, automatic actual three-image publication/Hetzner step and main ancestry |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14: CI38806356037/Desktop38806355926, actual Test116669341310. Accepted unit8/renderer6/browser1280+390 and corrected Admin typecheck proof retained; runtime released. Parent fetched exact main and verified ancestry | Automatic actual three-image publication and Hetzner deployment, then deployed-main ancestry; mainCI38807802183 pending; initial Deploy38807802119 completed with actual Publish116673213359/Hetzner116673213512 skipped |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
@@ -46,6 +46,14 @@ against actual main, component by component. Deliver additional independent
 groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
+
+Eight submitted batches are now merged; seven are production-confirmed and the
+Admin batch awaits promotion. Complete that promotion record before treating
+this delivery queue as finished. The next-stage output is a scoped delivery
+list for remaining completed changes, with each item's exact source, missing
+acceptance check or upstream prerequisite. This is reconciliation of existing
+work, not a fresh repository audit. Keep issue-level closure separate from
+merged batch counts; the tracker remains105 findings,2 closed and103 open.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
