@@ -336,5 +336,11 @@
       "privateMaterial": "Elimina la información privada de personas, clientes o equipos.",
       "uncertain": "Aclara las instrucciones o aporta las pruebas que faltan y compruébalo de nuevo."
     }
+  },
+  "autosave": {
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "failed": "No se pudo guardar.",
+    "retry": "Reintentar"
   }
 }
