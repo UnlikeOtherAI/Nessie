@@ -581,6 +581,7 @@
     "activity": "Actividad del agente",
     "noResponder": "Ya ningún agente responde en este canal, así que no se pueden reanudar las respuestas automáticas.",
     "changed": "La conversación ha cambiado. Revisa el mensaje más reciente e inténtalo de nuevo.",
+    "languageRequired": "Este cliente requiere un operador que hable uno de sus idiomas.",
     "emailOnRequest": "{{agent}} prepara borradores bajo petición · una persona pulsa Enviar",
     "emailOnDraft": "{{agent}} prepara borradores · una persona pulsa Enviar",
     "emailWorking": "{{agent}} está preparando un borrador de correo…",

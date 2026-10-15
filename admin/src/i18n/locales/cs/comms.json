@@ -590,6 +590,7 @@
     "activity": "Aktivita agenta",
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
     "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu.",
+    "languageRequired": "Tento zákazník vyžaduje operátora, který mluví jedním z jeho jazyků.",
     "emailOnRequest": "{{agent}} připravuje koncepty na požádání · Odeslat stiskne člověk",
     "emailOnDraft": "{{agent}} připravuje koncepty · Odeslat stiskne člověk",
     "emailWorking": "{{agent}} připravuje koncept e-mailu…",

@@ -581,6 +581,7 @@
     "activity": "Activité de l’agent",
     "noResponder": "Plus aucun agent ne répond sur ce canal, les réponses automatiques ne peuvent donc pas reprendre.",
     "changed": "La conversation a changé. Vérifiez le dernier message et réessayez.",
+    "languageRequired": "Ce client doit être pris en charge par un opérateur qui parle l’une de ses langues.",
     "emailOnRequest": "{{agent}} prépare des brouillons sur demande · une personne appuie sur Envoyer",
     "emailOnDraft": "{{agent}} prépare des brouillons · une personne appuie sur Envoyer",
     "emailWorking": "{{agent}} prépare un brouillon d’e-mail…",

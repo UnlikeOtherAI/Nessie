@@ -78,7 +78,7 @@ test('a second exact message translation is served from the durable cache', asyn
   const createClient = (() => ({
     chatJson: async () => {
       calls += 1
-      return { sourceLanguage: 'vi', translatedText: 'Hello' }
+      return { sourceLanguage: 'root', translatedText: 'Hello' }
     },
     close: () => undefined,
   })) as unknown as typeof createModelClient
@@ -107,4 +107,6 @@ test('a second exact message translation is served from the durable cache', asyn
   assert.equal(first.cached, false)
   assert.equal(second.cached, true)
   assert.equal(second.body, 'Hello')
+  assert.equal(first.sourceLanguage, 'und')
+  assert.equal(second.sourceLanguage, 'und')
 })

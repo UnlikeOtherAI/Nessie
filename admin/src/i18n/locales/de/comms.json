@@ -581,6 +581,7 @@
     "activity": "Agentenaktivität",
     "noResponder": "Auf diesem Kanal antwortet kein Agent mehr, daher können automatische Antworten nicht fortgesetzt werden.",
     "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut.",
+    "languageRequired": "Dieser Kunde benötigt eine Person, die eine seiner Sprachen spricht.",
     "emailOnRequest": "{{agent}} erstellt Entwürfe auf Anfrage · eine Person klickt auf Senden",
     "emailOnDraft": "{{agent}} bereitet Entwürfe vor · eine Person klickt auf Senden",
     "emailWorking": "{{agent}} bereitet einen E-Mail-Entwurf vor…",
