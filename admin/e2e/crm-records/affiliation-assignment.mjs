@@ -49,6 +49,7 @@ const walk = async (browser, provider, width) => {
     await capture(page, `${provider}-${width}-affiliation-review`)
     await dialog.getByRole('button', { name: 'Create record', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
+    await page.getByRole('heading', { name: label, exact: true }).waitFor()
 
     const affiliations = fixture.records.get(fixture.objects.affiliation)
     const created = [...affiliations.values()].find((record) => record.displayName === label)
