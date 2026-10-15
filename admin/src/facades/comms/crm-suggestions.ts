@@ -28,6 +28,7 @@ export const useCommsCrmSuggestionRetry = (conversationId: string) => {
       `/api/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions/retry`,
       input?.messageId ? { messageId: input.messageId } : {},
     )),
+    onError: () => undefined, // The conversation shows retry errors beside the affected card.
     onSettled: async () => {
       await client.invalidateQueries({ queryKey: customerCommsKeys.crmSuggestions(conversationId) })
     },
@@ -53,6 +54,7 @@ export const useCommsCrmSuggestionDecision = (conversationId: string) => {
           `/api/comms/crm-suggestions/${encodeURIComponent(id)}/decision`,
           { action, ...(name === undefined ? {} : { name }), ...(target ? { target } : {}) },
         )),
+      onError: () => undefined, // Each card explains a refused action in place.
       onSettled: refresh,
     }),
     confirm: useMutation({
@@ -61,6 +63,7 @@ export const useCommsCrmSuggestionDecision = (conversationId: string) => {
           `/api/comms/crm-suggestions/${encodeURIComponent(id)}/confirm`,
           { continuation, confirmed: true },
         )),
+      onError: () => undefined,
       onSettled: refresh,
     }),
     reconcile: useMutation({
@@ -68,6 +71,7 @@ export const useCommsCrmSuggestionDecision = (conversationId: string) => {
         CommsCrmSuggestionDecisionResponseSchema.parse(await api.post(
           `/api/comms/crm-suggestions/${encodeURIComponent(id)}/reconcile`, { recordId },
         )),
+      onError: () => undefined,
       onSettled: refresh,
     }),
   }
