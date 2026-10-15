@@ -94,7 +94,7 @@ const automationOff = {
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
 }
 const messageFields = (authorKind) => ({
-  authorKind, attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
+  authorKind, attachments: [], deletedByCustomer: false, deliveryErrorCode: null, translationSource: null,
 })
 
 /**
@@ -385,7 +385,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       const body = JSON.parse(request.postData())
       messages = [...messages, { id: crypto.randomUUID(), streamId: body.streamId, kind: 'outbound',
         body: body.body, occurredAt: now, authorLabel: 'Alex Example', authorUserId: ids.user,
-        deliveryState: 'sent', replyDisposition: null, ...messageFields('person') }]
+        deliveryState: 'sent', replyDisposition: null, ...messageFields('person'),
+        translationSource: body.translationSource ?? null }]
       conversation = { ...conversation, revision: conversation.revision + 1,
         state: 'waiting_on_customer', oldestNeedsReplyAt: null }
       return json(route, { messageId: messages.at(-1).id, deliveryState: 'sent' })

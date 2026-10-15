@@ -148,6 +148,49 @@ const loadFiles = async (deps: ReplyDeps, actor: AuthorizedActionContext, input:
   }
 }
 
+/**
+ * A translated send stores both sides after the provider admission has minted
+ * the message row. Replays repair an interrupted post-send write, while an
+ * already different pair makes idempotency reuse explicit.
+ */
+export const rememberTranslationSource = async <Result extends { messageId: string }>(
+  prisma: PrismaClient,
+  conversationId: string,
+  input: ReplyInput,
+  result: Result,
+): Promise<Result> => {
+  const source = input.translationSource
+  if (!source) return result
+  const written = await prisma.commsMessage.updateMany({
+    where: {
+      id: result.messageId,
+      conversationId,
+      body: input.body,
+      OR: [
+        {
+          translationSourceBody: null,
+          translationSourceLanguage: null,
+          translationTargetLanguage: null,
+        },
+        {
+          translationSourceBody: source.body,
+          translationSourceLanguage: source.sourceLanguage,
+          translationTargetLanguage: source.targetLanguage,
+        },
+      ],
+    },
+    data: {
+      translationSourceBody: source.body,
+      translationSourceLanguage: source.sourceLanguage,
+      translationTargetLanguage: source.targetLanguage,
+    },
+  })
+  if (written.count !== 1) {
+    throw new CommsReplyFailure(409, 'SEND_KEY_REUSED', 'This send request changed')
+  }
+  return result
+}
+
 export const sendHumanCommsReply = async (
   deps: ReplyDeps,
   actor: AuthorizedActionContext,
@@ -167,10 +210,10 @@ export const sendHumanCommsReply = async (
     const access = await loadCommsConversationAccess(prisma, actor, conversationId)
     if (!access) throw new CommsReplyFailure(404, 'NOT_FOUND', 'Conversation not found')
     const recovered = await recoverCommsReply(prisma, input.idempotencyKey)
-    return {
+    return rememberTranslationSource(prisma, conversationId, input, {
       messageId: previous.id,
       deliveryState: recovered ?? previous.deliveryState,
-    }
+    })
   }
 
   const access = await loadCommsConversationAccess(prisma, actor, conversationId)
@@ -185,7 +228,12 @@ export const sendHumanCommsReply = async (
   }
   const files = await loadFiles(deps, actor, input)
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
-    return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input, files })
+    const result = await sendMetaReply(
+      deps,
+      actor,
+      { conversationId, endpointTeamId: endpoint.teamId, input, files },
+    )
+    return rememberTranslationSource(prisma, conversationId, input, result)
   }
   if (link && endpoint?.provider === 'sms') {
     if (actor.tenant.teamId !== endpoint.teamId) {
@@ -201,7 +249,10 @@ export const sendHumanCommsReply = async (
       if (error instanceof CommsSmsSendFailure) throw new CommsReplyFailure(error.status, error.code, error.message)
       throw error
     }
-    try { return await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput)) }
+    try {
+      const result = await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput))
+      return rememberTranslationSource(prisma, conversationId, input, result)
+    }
     catch (error) {
       if (error instanceof SmsDomainError) throw new CommsReplyFailure(error.status, error.code, error.message)
       throw error
@@ -214,11 +265,12 @@ export const sendHumanCommsReply = async (
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {
-    return await sendCommsMailboxReply(prisma, {
+    const result = await sendCommsMailboxReply(prisma, {
       ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId), files,
     }, { encryptionSecret: deps.encryptionSecret, threadTokenSecret: deps.threadTokenSecret })
+    return rememberTranslationSource(prisma, conversationId, input, result)
   } catch (error) {
     if (error instanceof CommsMailboxReplyError) throw new CommsReplyFailure(error.status, error.code, error.message)
     throw error

@@ -139,6 +139,17 @@ export const TranslateCommsReplyInputSchema = z.object({
 }).strict()
 export type TranslateCommsReplyInput = z.infer<typeof TranslateCommsReplyInputSchema>
 
+/**
+ * The operator-language source retained beside a translated outbound message.
+ * `CommsMessage.body` remains the exact text sent to the client.
+ */
+export const CommsReplyTranslationSourceSchema = z.object({
+  body: z.string().max(100_000).refine((value) => value.trim().length > 0, 'The source needs words'),
+  sourceLanguage: ClientLanguageTagSchema,
+  targetLanguage: ClientLanguageTagSchema,
+}).strict()
+export type CommsReplyTranslationSource = z.infer<typeof CommsReplyTranslationSourceSchema>
+
 export const CommsTranslationResultSchema = z.object({
   sourceLanguage: ClientLanguageTagSchema,
   targetLanguage: ClientLanguageTagSchema,

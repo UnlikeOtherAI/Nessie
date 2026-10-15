@@ -7981,6 +7981,43 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
   line-clamp: 12;
 }
 
+.comms-bubble-alternate {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+  color: var(--tx3);
+}
+
+.comms-bubble-alternate-label {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 15px;
+}
+
+.comms-bubble-alternate-body {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.comms-bubble-alternate-body[data-clamped='true'] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.comms-bubble-alternate-toggle {
+  margin-top: 1px;
+  font-size: 11px;
+  line-height: 15px;
+}
+
 .comms-bubble-footer {
   display: flex;
   margin-top: 2px;
