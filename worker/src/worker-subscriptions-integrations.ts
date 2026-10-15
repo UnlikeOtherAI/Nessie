@@ -268,6 +268,7 @@ subscribe(
   async (job) => {
     await syncEnrolledCommsEndpoint({
       prisma,
+      realtimeTransport,
       encryptionSecret: encryptionKeyRing,
       threadTokenSecret: config.auth.secret,
     }, CommsEndpointSyncJobPayloadSchema.parse(job.payload))

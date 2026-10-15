@@ -45,6 +45,10 @@ before saving against the latest revision. The same hint refreshes a contact
 being viewed, its CRM reverse list and the conversation customer panel.
 Reconnection refetches these reads. Revoked team access stops event delivery
 after a bounded entitlement recheck.
+Email, SMS and Meta intake publish a content-free team hint after persisting
+channel identity changes. A contact's language-policy editor keeps unsaved
+changes when a live update arrives, shows the current saved policy and lets
+the person use it or keep the draft before saving against the latest revision.
 
 ## One service for human and agent work
 

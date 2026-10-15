@@ -30,6 +30,7 @@ import {
 import { listTeamModelCatalog } from '../../services/team-inference-model-catalog.js'
 import type { PrismaClient as WidenedPrismaClient } from '../../services/inference-control-plane-core.js'
 import { contactStandings, loadVisibleContact, sendContactForbidden } from '../../services/comms/contacts/access.js'
+import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 
@@ -211,9 +212,9 @@ export const registerCommsTranslationRoutes = (
       return sendApiError(reply, 409, 'CONTACT_LANGUAGE_POLICY_CHANGED',
         'The client language settings changed; reload them.')
     }
-    const policy = current
-      ? await prisma.commsContactLanguagePolicy.update({
-        where: { contactId: contact.id },
+    const changed = current
+      ? await prisma.commsContactLanguagePolicy.updateMany({
+        where: { contactId: contact.id, revision: body.revision },
         data: {
           languages: body.languages,
           preferredLanguage: body.preferredLanguage,
@@ -222,16 +223,17 @@ export const registerCommsTranslationRoutes = (
           updatedByUserId: actor.actor.actorId,
         },
       })
-      : await prisma.commsContactLanguagePolicy.create({
-        data: {
-          contactId: contact.id,
-          languages: body.languages,
-          preferredLanguage: body.preferredLanguage,
-          handling: body.handling,
-          revision: 2,
-          updatedByUserId: actor.actor.actorId,
-        },
+      : await prisma.commsContactLanguagePolicy.createMany({
+        data: [{ contactId: contact.id, languages: body.languages,
+          preferredLanguage: body.preferredLanguage, handling: body.handling,
+          revision: 2, updatedByUserId: actor.actor.actorId }],
+        skipDuplicates: true,
       })
+    if (changed.count !== 1) return sendApiError(reply, 409, 'CONTACT_LANGUAGE_POLICY_CHANGED',
+      'The client language settings changed; review them before saving.')
+    const policy = await prisma.commsContactLanguagePolicy.findUniqueOrThrow({
+      where: { contactId: contact.id },
+    })
     await emitAuditEvent(prisma, {
       actorContext: actor,
       action: 'comms.translation.contact_policy_updated',
@@ -244,6 +246,8 @@ export const registerCommsTranslationRoutes = (
         handling: policy.handling,
       },
     })
+    try { await publishContactChange(deps.realtimeHub, contact.organizationId, contact.teamId) }
+    catch (error) { app.log.warn({ error }, 'Contact language update broadcast failed') }
     return createApiResponse(CommsContactLanguagePolicySchema.parse({
       languages: policy.languages,
       preferredLanguage: policy.preferredLanguage,
