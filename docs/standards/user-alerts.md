@@ -103,6 +103,20 @@ Coverage: `api/test/org-wide-mentions-postgres.test.ts`,
 
 ## Team invitations
 
+Invitation metadata display is nullable: `teamName: string | null`, optional
+nullable `orgName` and `invitedBy`, with invite/org/team IDs and expiry retained
+independently of labels. The admitted bound recipient's alerts GET must project
+current labels from the existing original-recipient `/org/me` pending list,
+without calling the reconciliation writer or using a directory/stored-name
+fallback. A verified complete list that no longer contains a retained invitation
+keeps its row and action references with null display. Unknown/partial/malformed
+answers and outages are retryable 503; current-person refusal is explicit 403.
+Exact invite/org/team matching prevents misattribution across pre-membership
+organizations. Bell and `/alerts` use their existing shared row and localized
+neutral captions; no new surface is needed. Reader implementation, acceptance
+and producer-copy retirement remain tracked separately in
+[identity retirement](../plans/2026-10-14-uoa-identity-retirement.md).
+
 A `team_invitation` row's `organizationId` is the **bell it appears in**, never
 the invitation's own organisation. An invitation routinely arrives from an
 organisation the recipient does not belong to yet, and `visibleUserAlertWhere`
