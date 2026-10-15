@@ -43,7 +43,7 @@ export const verifyDocumentSaveOwnership = async ({ page, open, shot, waitFor })
 }
 
 /** Exercise the owning KnowledgeProvider, not only the standalone editor callback. */
-export const verifyExistingDocumentSaveOwnership = async ({ page, hold, release, waitFor, shot }) => {
+export const verifyExistingDocumentSaveOwnership = async ({ page, hold, release, waitFor, shot, captureDraft }) => {
   const edit = page.getByRole('button', { name: 'Edit document', exact: true })
   const title = page.getByRole('textbox', { name: 'Document title', exact: true })
   const save = page.getByRole('button', { name: 'Save version', exact: true })
@@ -72,9 +72,16 @@ export const verifyExistingDocumentSaveOwnership = async ({ page, hold, release,
   release()
   await waitFor.ready(() => save.isEnabled(), 'retired editor save settled')
   assert.equal(await title.inputValue(), 'Replacement editor words')
+  await captureDraft('before-final-cancel')
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await captureDraft('after-final-cancel')
   await edit.click()
+  await captureDraft('immediate-final-reopen')
+  // useDraft restores storage in its mount effect; wait for that existing UI contract.
+  await waitFor.ready(async () => await title.inputValue() === 'Replacement editor words',
+    'the replacement editor restores the same durable words')
   assert.equal(await title.inputValue(), 'Replacement editor words')
+  await captureDraft('settled-final-reopen')
   await shot('late-existing-reopened-editor')
   await save.click()
   await edit.waitFor()

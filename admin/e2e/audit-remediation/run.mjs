@@ -12,6 +12,11 @@ import { verifyDocumentSaveOwnership, verifyExistingDocumentSaveOwnership } from
 
 const ID = '10000000-0000-4000-8000-000000000001'
 const EXISTING = '73000000-0000-4000-8000-000000000050'
+const cases = (process.env.DOCUMENTS_RECOVERY_CASES ?? '1280:all,390:all').split(',').map((entry) => {
+  const [width, phase] = entry.split(':')
+  assert(['1280', '390'].includes(width) && ['all', 'standalone'].includes(phase), 'Unknown Documents case')
+  return { width: Number(width), phase }
+})
 const now = '2026-10-15T12:00:00Z'
 const version = { id: '73000000-0000-4000-8000-000000000060', pageId: EXISTING, versionNumber: 1,
   body: 'Existing document words.', bodyRef: null, attachmentId: null, sourceContentHash: null,
@@ -65,7 +70,8 @@ const api = createServer((request, response) => { void (async () => {
   if (versions && creation.pages.has(versions[1])) {
     json(response, [creation.pages.get(versions[1]).latestVersion]); return
   }
-  if (path.match(/^\/api\/knowledge-base\/pages\/[^/]+\/(comments|notes|annotations)$/)) {
+  if (request.method === 'GET'
+    && path.match(/^\/api\/knowledge-base\/pages\/[^/]+\/(comments|notes|annotations|attachments)$/)) {
     json(response, []); return
   }
   unexpected.push({ path, method: request.method })
@@ -79,14 +85,27 @@ try {
   assert.equal(health.status, 200); assert(html.includes('@vite/client'))
   await writeFile(resolve(output, 'health.json'), JSON.stringify({ status: health.status, viteClient: true }))
   browser = await launchBrowser()
-  for (const width of [1280, 390]) {
+  for (const { width, phase } of cases) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', locale: 'en-GB' })
     const page = await context.newPage(), errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     const shot = (name) => page.screenshot({ path: resolve(output, `${width}-${name}.png`), fullPage: true })
     const open = (mode) => page.goto(`${ADMIN_URL}/e2e/audit-remediation/index.html?mode=${mode}`,
       { waitUntil: 'domcontentloaded', timeout: 180_000 })
+    const checkpoints = []
+    const captureDraft = async (stage) => {
+      const snapshot = await page.evaluate(({ actorId, pageId }) => {
+        const identity = JSON.stringify([location.origin, actorId, actorId, actorId])
+        const key = `nessie.content.v1:${encodeURIComponent(identity)}:draft:kb-page:${pageId}`
+        return { key, stored: localStorage.getItem(key),
+          title: document.querySelector('[aria-label="Document title"]')?.value ?? null }
+      }, { actorId: ID, pageId: EXISTING })
+      checkpoints.push({ stage, ...snapshot })
+      await writeFile(resolve(output, `${width}-${phase}-draft-diagnostics.json`), JSON.stringify(checkpoints, null, 2))
+    }
+    let publicationProof
     try {
+      if (phase === 'all') {
       await verifyDocumentSaveOwnership({ page, open, shot, waitFor })
       await verifyCreationRecovery({ page, open, shot, waitFor, creation })
       // A real saved-page menu must keep main's exact-version publication and body-sharing doorway.
@@ -119,8 +138,10 @@ try {
       await dialog.getByText('This published body is shared with the project.', { exact: true }).waitFor()
       assert.equal(creation.state.grants.at(-1).versionId, expectedVersionId)
       await shot('published-body-shared')
+      publicationProof = { expectedVersionId, originalActor }
+      }
       await open('document')
-      await verifyExistingDocumentSaveOwnership({ page, shot,
+      await verifyExistingDocumentSaveOwnership({ page, shot, captureDraft,
         hold: () => { holdDocument = true; held = null },
         release: () => { holdDocument = false; held?.(); held = null },
         waitFor: { held: () => waitFor(() => Boolean(held), 'existing save held'), ready: waitFor } })
@@ -130,14 +151,21 @@ try {
       await shot('standalone-history')
       await history.getByRole('button', { name: 'Close', exact: true }).first().click()
       assert.deepEqual(errors, []); assert.deepEqual(serverErrors, []); assert.deepEqual(unexpected, [])
-      results.push({ width, expectedVersionId, originalActor, counts: { ...creation.state.counts },
+      results.push({ width, phase, ...publicationProof, counts: { ...creation.state.counts },
         grants: structuredClone(creation.state.grants), requests: creation.state.requests.map((request) => ({
           ...request, ...(request.headers ? { headers: {
             'if-match': request.headers['if-match'], 'idempotency-key': request.headers['idempotency-key'],
           } } : {}),
         })) })
-      console.log(`PASS ${width} documents recovery/publication/sharing/standalone`)
-    } catch (error) { await shot('failure').catch(() => {}); throw error }
+      console.log(`PASS ${width} ${phase} documents recovery/publication/sharing/standalone`)
+    } catch (error) {
+      await shot('failure').catch(() => {})
+      await writeFile(resolve(output, `${width}-${phase}-failure.json`), JSON.stringify({
+        message: error.message, errors, serverErrors, unexpected, checkpoints,
+        counts: creation.state.counts, results,
+      }, null, 2))
+      throw error
+    }
     finally { holdDocument = false; held?.(); held = null; await context.close() }
   }
   await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
