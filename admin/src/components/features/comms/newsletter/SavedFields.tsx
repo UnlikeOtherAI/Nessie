@@ -32,12 +32,16 @@ export const SavedTextField = ({ disabled, help, label, maxLength, onSave, place
   const [base, setBase] = useState(value)
   const [error, setError] = useState('')
   const timer = useRef<number | null>(null)
+  const writes = useRef({ count: 0, requested: '', revision: 0 })
+  const editRevision = useRef(0)
+  const edited = useRef(false)
+  const mounted = useRef(true)
   const latest = useRef({ draft, onSave, value })
   latest.current = { draft, onSave, value }
   // The stored value moved under the field: show it, unless the person has typed over the old one.
   if (base !== value) {
     setBase(value)
-    if (draft === base) setDraft(value)
+    if (!edited.current && draft === base) setDraft(value)
   }
 
   const write = (text: string) => {
@@ -46,17 +50,33 @@ export const SavedTextField = ({ disabled, help, label, maxLength, onSave, place
       timer.current = null
     }
     const next = text.trim()
-    if (next === latest.current.value) return
-    setError('')
-    latest.current.onSave(next).catch((failure: unknown) => setError(refusal(failure, t('errors.notSaved'))))
+    // A return to the stored value must still write behind an older pending
+    // save: that save is about to replace it. Suppress only a duplicate intent.
+    if (writes.current.count > 0 ? next === writes.current.requested : next === latest.current.value) return
+    const revision = ++writes.current.revision
+    const edit = editRevision.current
+    writes.current.count += 1
+    writes.current.requested = next
+    if (mounted.current) setError('')
+    void latest.current.onSave(next).then(() => {
+      if (revision !== writes.current.revision || edit !== editRevision.current) return
+      edited.current = false
+      if (mounted.current) setDraft(next)
+    }).catch((failure: unknown) => {
+      if (mounted.current && revision === writes.current.revision) setError(refusal(failure, t('errors.notSaved')))
+    }).finally(() => { writes.current.count -= 1 })
   }
 
-  useEffect(() => () => {
-    if (timer.current === null) return
-    window.clearTimeout(timer.current)
-    const { draft: waiting, onSave: save, value: stored } = latest.current
-    // Nobody is left to read a refusal; the page the person went to reads the campaign again.
-    if (waiting.trim() !== stored) save(waiting.trim()).catch(() => undefined)
+  const writeRef = useRef(write)
+  writeRef.current = write
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      // Flush through the same lane, even when the waiting text equals the
+      // pre-flight stored value. Nobody is left to read the refusal.
+      if (timer.current !== null) writeRef.current(latest.current.draft)
+    }
   }, [])
 
   return (
@@ -67,10 +87,13 @@ export const SavedTextField = ({ disabled, help, label, maxLength, onSave, place
         onBlur={() => {
           write(draft)
           // Leaving the field shows what was stored: the text without its outer spaces.
-          if (draft.trim() === value) setDraft(value)
+          if (writes.current.count === 0 && draft.trim() === value) setDraft(value)
         }}
         onChange={(event) => {
           const text = event.target.value
+          edited.current = true
+          editRevision.current += 1
+          latest.current.draft = text
           setDraft(text)
           if (timer.current !== null) window.clearTimeout(timer.current)
           timer.current = window.setTimeout(() => write(text), REST_MS)
@@ -101,6 +124,7 @@ export const SavedSelect = ({ children, className, disabled, label, onSave, size
   const refusal = useNewsletterRefusal()
   const [choice, setChoice] = useState<string | null>(null)
   const [error, setError] = useState('')
+  const revision = useRef(0)
   return (
     <div className={['grid w-full gap-1.5', className ?? ''].join(' ')}>
       <Select
@@ -108,11 +132,14 @@ export const SavedSelect = ({ children, className, disabled, label, onSave, size
         disabled={disabled}
         onChange={(event) => {
           const next = event.target.value
+          const writeRevision = ++revision.current
           setChoice(next)
           setError('')
           onSave(next)
-            .catch((failure: unknown) => setError(refusal(failure, t('errors.notSaved'))))
-            .finally(() => setChoice((current) => (current === next ? null : current)))
+            .catch((failure: unknown) => {
+              if (writeRevision === revision.current) setError(refusal(failure, t('errors.notSaved')))
+            })
+            .finally(() => { if (writeRevision === revision.current) setChoice(null) })
         }}
         size={size}
         value={choice ?? value}

@@ -10,7 +10,7 @@ requests reach the machine.
 | Windows, desktop companion or hand-run daemon | detached; a packaged runtime starts the agent through the native helper's `job-run`, which holds it in a Job Object with `KILL_ON_JOB_CLOSE` | yes | the helper exits with the agent, and ends the job at once when the host dies; closing or killing the helper kills everything in the job. A development run has no verified helper: it starts the agent through the agent guard, and it and the guard kill the tree they can see pid by pid, through one PowerShell (by its absolute System32 path) that reads the table and terminates each process through a handle it holds while it checks that process's start time; a packaged runtime whose helper is missing starts no agent (`containment_failed`) |
 | Windows service (virtual account) | refused: the session fails with `unsupported_supervisor` | — | — |
 | macOS | detached, its own session; the agent runs under the agent guard | yes | group kill, then a sweep of every descendant in a `ps -A -o pid=,ppid=,pgid=,lstart=` snapshot taken before signalling (`/proc` on Linux); SIGTERM first, SIGKILL two seconds later — three when the guard does it because the host died |
-| Linux with a reachable user manager | `systemd-run --user --collect --unit nessie-coding-<sessionId> -p KillMode=control-group -p TimeoutStopSec=10` | yes, and it can never block the executor unit's stop | the unit's cgroup dies with the host; a closing host stops its own unit |
+| Linux with a reachable user manager | `systemd-run --user --collect --unit nessie-coding-<sessionId>-<start> -p KillMode=control-group -p TimeoutStopSec=10`, a unit of its own for every host start | yes, and it can never block the executor unit's stop | the unit's cgroup dies with the host; a closing host stops its own unit |
 | Linux without one | detached (`setsid`); the agent runs under the agent guard | no | as macOS |
 
 `job-run -- <program> [args…]` starts the program suspended, assigns it to
@@ -34,7 +34,13 @@ The Linux unit gets the bridge's environment through `--setenv=NAME` (a
 transient unit starts from the manager's environment, not its caller's); only
 names go on `systemd-run`'s command line, which copies its own values, so no
 value is readable in its `/proc/<pid>/cmdline`. Its output goes to the
-session's `host.log`, and `NESSIE_CODING_SESSION_UNIT` names the unit.
+session's `host.log`, and `NESSIE_CODING_SESSION_UNIT` names the unit. Each
+host start names a unit of its own, `<start>` being eight random hex digits:
+systemd keeps a finished unit's name until it collects it, so a follow-up
+arriving a moment after the last host exited would otherwise be refused that
+name and run detached. `systemctl --user list-units 'nessie-coding-<sessionId>-*'`
+lists a session's units; a host honours `NESSIE_CODING_SESSION_UNIT` only in
+that form.
 `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, which the MCP SDK strips,
 are derived from `/run/user/<uid>`. `systemd-run` gets two seconds. The
 bridge then asks the unit for its main process (`systemctl --user show
@@ -43,8 +49,7 @@ host still loading is waited for rather than joined by a second. A
 `systemd-run` that timed out may have started the unit anyway, so a unit with
 a main process counts as started, and only one without starts a host beside it.
 When `systemd-run` refuses — no manager, an older systemd without
-`StandardOutput=append:` or name-only `--setenv`, a unit of that name still
-loaded or deactivating — the host starts detached instead, says so in
+`StandardOutput=append:` or name-only `--setenv` — the host starts detached instead, says so in
 `host.log` (a detached host shares the executor's cgroup, so an executor
 restart can stop it), and the lock still decides which host serves the
 session. The daemon's close-all asks every session's host side by side, so
