@@ -277,6 +277,9 @@ export const confirmSuggestionRecord = async (prisma: PrismaClient, crm: Suggest
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
   if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
+  if (row.continuationStage === 'record') {
+    await assertCcEmailAvailable(crm, actor, row, authority.provider)
+  }
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   const scope = row.continuationStage === 'affiliation' && mapping.success && mapping.data.objects.affiliation
     ? { provider: authority.provider, teamId: row.teamId, kind: 'objects' as const,

@@ -12861,6 +12861,8 @@ model CommsMessage {
 model CommsCrmMessageReview {
   messageId String @id @map("message_id") @db.Uuid
   status String @default("pending")
+  /// Fences an older queued viewer review when a later CRM card read fails.
+  reviewGeneration String? @map("review_generation") @db.Uuid
   reviewedAt DateTime? @map("reviewed_at")
   contextReviewedAt DateTime? @map("context_reviewed_at")
   lastError String? @map("last_error")
