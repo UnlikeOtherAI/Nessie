@@ -817,12 +817,14 @@
   },
   "mailAutomation": {
     "title": "Actions des dossiers",
-    "description": "Choisissez l’agent qui lit les nouveaux e-mails. Hériter utilise le réglage de toute la boîte. Les notifications existantes et les réponses Clients gardent leurs réglages séparés.",
+    "description": "Choisissez l’agent qui lit les nouveaux e-mails. Les dossiers Indésirables, Envoyés et Corbeille sont ignorés, sauf si vous réglez un dossier autrement.",
     "default": "Toute la boîte",
-    "inherit": "Hériter",
+    "inherit": "Comme toute la boîte",
     "none": "Aucune action",
     "permissionHint": "Seuls les agents ayant déjà accès sont disponibles. Les autorisations d’envoi et d’approbation restent inchangées.",
     "clientsResponder": "Les réponses Clients sont configurées séparément pour {{name}}. Choisir un agent pour le courrier entrant lui confie les nouveaux messages de ce dossier. Aucune action conserve les réponses Clients configurées.",
-    "manageClients": "Gérer les réponses Clients"
+    "manageClients": "Gérer les réponses Clients",
+    "differentForFolder": "Autrement pour un dossier…",
+    "add": "Ajouter"
   }
 }

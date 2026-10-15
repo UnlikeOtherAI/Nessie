@@ -817,12 +817,14 @@
   },
   "mailAutomation": {
     "title": "Azioni delle cartelle",
-    "description": "Scegli l’agente che legge le nuove email. Eredita usa il valore predefinito della casella. Le notifiche esistenti e le risposte Clienti mantengono le impostazioni separate.",
+    "description": "Scegli quale agente legge le nuove e-mail. Posta indesiderata, Posta inviata e Cestino vengono saltati, a meno che tu non imposti diversamente una cartella.",
     "default": "Intera casella",
-    "inherit": "Eredita",
+    "inherit": "Come l’intera casella",
     "none": "Nessuna azione",
     "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. I permessi di invio e approvazione restano invariati.",
     "clientsResponder": "Le risposte Clienti sono configurate separatamente per {{name}}. Scegliere un agente per la posta in arrivo gli affida i nuovi messaggi di questa cartella. Nessuna azione mantiene le risposte Clienti configurate.",
-    "manageClients": "Gestisci risposte Clienti"
+    "manageClients": "Gestisci risposte Clienti",
+    "differentForFolder": "Diverso per una cartella…",
+    "add": "Aggiungi"
   }
 }

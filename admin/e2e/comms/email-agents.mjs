@@ -160,7 +160,7 @@ const checkPolicy = async (h) => {
   await folderHint.waitFor()
   await page.getByLabel('Whole mailbox', { exact: true }).click()
   assert(await page.getByRole('menuitemradio').count() === 2, 'root has exactly No action and the eligible agent')
-  assert(await page.getByRole('menuitemradio', { name: 'Inherit', exact: true }).count() === 0,
+  assert(await page.getByRole('menuitemradio', { name: 'Same as whole mailbox', exact: true }).count() === 0,
     'whole mailbox cannot inherit')
   await page.getByRole('menuitemradio', { name: 'Support Bot', exact: true }).waitFor()
   await page.getByRole('menuitemradio', { name: 'No action', exact: true }).waitFor()
