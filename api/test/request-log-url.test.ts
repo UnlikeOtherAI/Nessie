@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { redactRequestLogUrl } from '../src/lib/request-log-url.js'
+import Fastify from 'fastify'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
+
+test('request diagnostics redact path capabilities and query tokens without changing routes', () => {
+  for (const url of [
+    '/api/board-sources/webhooks/trello/synthetic-secret?token=second-secret&event=1',
+    '/api/newsletter/unsubscribe/synthetic-secret/resubscribe',
+    '/api/devices/synthetic-secret',
+  ]) {
+    const redacted = redactRequestLogUrl(url)
+    assert.ok(!redacted.includes('synthetic-secret'))
+    assert.ok(!redacted.includes('second-secret'))
+    assert.ok(redacted.includes('[REDACTED]'))
+  }
+  assert.equal(redactRequestLogUrl('/api/board-sources/webhooks/linear'), '/api/board-sources/webhooks/linear')
+  assert.equal(redactRequestLogUrl('/api/health'), '/api/health')
+  assert.equal(redactRequestLogUrl('/api/board-sources/callback?code=synthetic-code&state=synthetic-state&event=1'),
+    '/api/board-sources/callback?code=[REDACTED]&state=[REDACTED]&event=1')
+})
+
+test('not-found diagnostics keep method and route shape while redacting callback capabilities', async (t) => {
+  const app = Fastify()
+  t.after(() => app.close())
+  registerApiErrorHandler(app)
+  const response = await app.inject({ method: 'GET',
+    url: '/api/board-sources/webhooks/linear/synthetic-capability?token=synthetic-token&event=42' })
+  assert.equal(response.statusCode, 404)
+  assert.equal(response.json().error.message,
+    'Route GET:/api/board-sources/webhooks/linear/[REDACTED]?token=[REDACTED]&event=42 not found')
+})

@@ -4,6 +4,7 @@ import { ZodError } from 'zod'
 
 import { sendApiError } from './api.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
+import { redactRequestLogUrl } from './request-log-url.js'
 
 /**
  * Fastify's own errors (unsupported content-type, request/body too large, a
@@ -102,7 +103,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       reply,
       404,
       'NOT_FOUND',
-      `Route ${request.method}:${request.url} not found`,
+      `Route ${request.method}:${redactRequestLogUrl(request.url)} not found`,
     )
   })
 }
