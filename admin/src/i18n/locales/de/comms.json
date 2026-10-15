@@ -355,7 +355,7 @@
   "messages": {
     "inbound": "Kunde",
     "outbound": "Antwort",
-    "note": "Interne Notiz",
+    "note": "Notiz",
     "unknownAuthor": "Unbekannter Absender",
     "unsent": "Diese Nachricht wurde zurückgezogen.",
     "sentFrom": "Über {{provider}} gesendet",
@@ -518,7 +518,7 @@
     "needsReply": "Braucht eine Antwort",
     "copyText": "Text kopieren",
     "messageActions": "Nachrichtenaktionen",
-    "noteLabel": "Interne Notiz · {{author}} · {{time}}"
+    "noteLabel": "Notiz · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "Von {{from}} → {{to}}",

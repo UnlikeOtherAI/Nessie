@@ -418,9 +418,11 @@ try {
       assert.equal(await page.getByText('Reply in', { exact: true }).count(), 0,
         'one language leaves nothing to choose replies in')
       assert.equal(await page.getByRole('button', { name: /Save/ }).count(), 0, 'the section saves as it changes')
-      const only = page.getByRole('checkbox',
+      // One on/off setting, so a switch that saves when pressed.
+      const only = page.getByRole('switch',
         { name: 'Only people who speak one of these languages may handle this client' })
-      await only.check()
+      const isOn = async () => (await only.getAttribute('aria-checked')) === 'true'
+      await only.click()
       await waitFor(() => contactWrites.length === 1, 'the routing rule did not save')
       assert.deepEqual(contactWrites[0], { languages: ['vi'], preferredLanguage: 'vi',
         handling: 'shared_language_required', revision: 1 })
@@ -448,10 +450,10 @@ try {
       await page.getByText('Updated by someone else just now', { exact: true }).waitFor()
       await speaks.getByText('French', { exact: true }).waitFor()
       assert.equal(await speaks.getByRole('button', { name: 'Remove Vietnamese' }).count(), 0)
-      assert.equal(await only.isChecked(), false)
+      assert.equal(await isOn(), false)
       assert.equal(contactWrites.at(-1).revision, 4)
       await page.screenshot({ path: join(shots, `client-languages-changed-${width}.png`), fullPage: true })
-      await only.check()
+      await only.click()
       await waitFor(() => contactWrites.length === 5, 'the change after a reload did not save')
       assert.deepEqual(contactWrites[4], { languages: ['fr'], preferredLanguage: null,
         handling: 'shared_language_required', revision: 9 })
@@ -461,11 +463,10 @@ try {
 
       // A save that fails draws the control back and offers to send it again.
       const checkedBecomes = async (value) => {
-        for (let tries = 0; tries < 200 && await only.isChecked() !== value; tries += 1) await page.waitForTimeout(50)
-        assert.equal(await only.isChecked(), value)
+        for (let tries = 0; tries < 200 && await isOn() !== value; tries += 1) await page.waitForTimeout(50)
+        assert.equal(await isOn(), value)
       }
       failNextPolicy()
-      // A click, not uncheck(): the box is drawn back as soon as the refusal lands.
       await only.click()
       await page.getByText('Couldn’t save.').waitFor()
       await checkedBecomes(true)

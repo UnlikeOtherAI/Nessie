@@ -28,7 +28,7 @@ The in-context doorways are:
 
 - **Clients contact › Languages** for the client's language and routing rule:
   *Speaks* (chips and an add select), *Reply in* (only with two or more
-  languages) and one checkbox, "Only people who speak one of these languages
+  languages) and one switch, "Only people who speak one of these languages
   may handle this client", which is `shared_language_required`;
 - the Languages button in a conversation header for that conversation's
   override;
