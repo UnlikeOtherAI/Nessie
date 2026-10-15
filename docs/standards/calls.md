@@ -27,12 +27,15 @@ remain explicit open N03 writer work; this read cutover does not accept them.
 
 `test:call-person-display` runs through Turbo on API and schemas with an
 exclusive migrated `DATABASE_URL`, `TZ=UTC` and hosted test encryption ring.
-The new cases are authored but not yet run: nullable/former/404/refusal/outage,
+The focused gate passed 11 API and 1 schema case with zero skips on 269da1aa9
+(exact tree of reviewed parent d5ea98ea5): nullable/former/404/refusal/outage,
 original provenance, pure/no-external-I/O acknowledgements, product/local labels,
 actual admitted GET and cancel over PostgreSQL, plus existing call state/token
 regressions and the nullable event contract. New PostgreSQL fixtures clean up
-only after success, retain stable IDs on failure and always disconnect. Runtime,
-compiler and dependent Admin verification remain pending for this source.
+only after success, retain stable IDs on failure and always disconnect. API
+typecheck passed 36/36 tasks on that same freeze. Exact server results are in
+[the identity ledger](../testing/identity-boundaries-evidence-20261014.md);
+Admin incoming concurrency/ring/rendered verification remains separately scoped.
 
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
 it is read when the work touches calls rather than loaded into every session.
