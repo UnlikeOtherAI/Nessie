@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Unit8/8, renderer6/6 and normal typecheck11tasks passed on7fcd. Three browser fixture failures are retained: image locator, existing projects read and missing news-session ID. Desktop forms, caller-image/network and raw CSP assertions passed. Reviewedf2177f7c5/treed7b9c4aff restores the typed local fixture session and exact news acknowledgment response; product source is unchanged | Fresh browser-only allocation, complete1280/390 journey including actual announcement playback, then all twelve required current-head CI checks and automatic deployment |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Unit8/8, renderer6/6 and normal typecheck11tasks accepted; full1280/390 browser journey passed onf217,14PNGs inspected/all18hashes verified and runtime released. Three fixture failures retained. Currenta244e5b4e/tree4d43bdf01 fixes only two runner line wraps after CI lint failure and includes accepted evidence | All twelve required current-head checks, same-turn merge, automatic actual three-image publication/Hetzner step and main ancestry |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
@@ -26,11 +26,12 @@ newsletter edit/undo serialization. N-28 includes its direct ChannelMessageBody
 human-author guard so legitimate human image sharing remains usable. Preserve
 the exact structural author relationship and existing main contract; no new
 UOA reader, grant or profile consumer belongs in this extraction.
-The source and focused fixtures are reviewed and integrated. The first runtime
-allocation ended with explicit all-child release before the locator correction.
-Retain the passing unit/render/type checks; only the failed browser journey
-needs a new allocation after exact freeze and fresh combined capacity. Prior
-broad passes remain evidence for their original trees. Already-identical N-59
+The source and focused fixtures are reviewed and integrated. Final browser
+verification passed and every allocation ended with explicit all-child release.
+Current CI correction changes only whitespace in the runner; retain all accepted
+local proof without repeats. Original fixture and CI failures remain in the
+[delivery guide](../testing/admin-mutations-delivery.md). Prior broad passes
+remain evidence for their original trees. Already-identical N-59
 production source and its passing checks are outside this batch.
 
 After these deliveries, reconcile the remaining completed canonical changes

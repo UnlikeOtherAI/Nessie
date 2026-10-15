@@ -270,3 +270,86 @@ six gone. No process was killed or unrelated tunnel/database/UOA state touched.
 Runtime was released before this three-path fixture/guide-only correction.
 Source/light checks precede parent review and a fresh browser-only allocation;
 passing unit/UI/typecheck/build proof remains retained without repeats.
+
+## Completed frozen browser verification
+
+The normal focused headless journey passed, exit 0, on Maxis at frozen
+f2177f7c5529c01f2821ed7190bd3b53bcbc76a4, tree
+d7b9c4affe58e6f82434d1b438396642d6446160. All six scopes completed at both
+1280 and 390 pixels. The existing dependencies, fixed API/admin ports
+5584/5585, TZ=UTC and max 5120 MiB heap were used. No unit, renderer, typecheck
+or dependency-build gate was repeated for the fixture-only corrections; the
+recorded 8-unit/6-renderer/11-task typecheck passes remain unchanged.
+
+At each width the journey asserted the exact name-only project patch after a
+protected refresh, combined A/B board bindings, serialized pending newsletter
+edit followed by its original value, and rollback of all three optimistic
+fields. The actual ChannelMessageBody confirmed-human preview finished loading;
+missing/mismatched author, assistant and agent-attributed user messages showed
+blocked placeholders with zero images. Agent-card, unknown and streamed prose
+issued no beacon request. The explicit human preview, authenticated attachment
+and reviewed inventory still rendered. The exact request multiset contained
+one existing projects read and one authenticated attachment read, with no other
+API reads.
+
+The shipped CSP admitted the controlled youtube-nocookie frame and refused
+the foreign frame. The actual NewsContent Play flow also loaded that controlled
+iframe under the unchanged policy. Exactly one POST throughVersion=1 received
+the readThrough=1 fixture receipt per width. Page-error assertions passed.
+Expected development HMR connection refusals remain in the redacted console
+log because the production CSP was enforced; the policy was not widened.
+This proves controlled embed rendering, not live media/provider/UOA behavior.
+
+All 14 produced PNGs were individually inspected, including phone form controls,
+caller placeholders and the actual announcement embed. HTTP 200 and @vite/client
+were captured in-run. The complete run is preserved at
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/run-kQpgoR/`.
+Raw log creation/last-write timestamps span 20:45:14.900–20:45:36.490Z
+(21.5895674 seconds of log capture, not per-case timing).
+
+| Artifact | SHA256 |
+| --- | --- |
+| gate-f2177f7c5-browser.log | 08A4F59DA369C84C2944D4C9C292E5D26C95D627AEC64223EC9F178F113EF9B9 |
+| gate-f2177f7c5-release.json | E3FD4BE33BC3CBD675942382778DCC64EDF9E43B05E6B0524882AB0DAA1313CE |
+| gate-f2177f7c5-release-followup.json | DCFD04F518B30CDDFEBE0CBC34DF0A115343BF0E1B71016BE363A56A80335D97 |
+
+Full manifest:
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/gate-f2177f7c5-manifest.json`,
+SHA256 189EEBE652FBD70622E366E7C4005F20C39912498B50569FC4A222E7F30798BE.
+It hashes all eighteen raw artifacts: fourteen PNGs, health JSON, stdout/stderr
+and both release inventories. All three failed runs, raw logs, manifests and
+release evidence recorded above remain intact.
+
+The all-child release at 20:46:00Z checked owned command-line roots and recursive
+descendants, compiler/browser/server/wrapper gate-window candidates with
+PID/parent/creation-time fields, and fixed listeners. Owned processes and both
+listeners were empty. A short-lived conhost 9916 (parent 11612) remained in the
+initial gate-window inventory; the 20:46:09Z followup confirmed both gone.
+No process was killed, and unrelated processes, tunnels, database and UOA state
+were untouched. Runtime was explicitly released and every PNG inspected before
+this documentation-only checkpoint. No further runtime or manual CI action ran.
+
+## CI runner line-length correction
+
+PR 1350's CI run 38804403900 failed Lint (116661792208), Build
+(116661792363) and the Admin production image (116661792103) on the same
+two max-len violations in mutations.mjs. The combined CSP-context/page
+declaration was 129 characters and the announcement-context/page declaration
+was 156 characters. Earlier scoped ESLint covered changed TypeScript/fixture
+files but missed this JavaScript runner. This was a lint prerequisite failure,
+not a browser or product failure.
+
+The correction splits only those two declarations onto separate lines,
+preserving their tokens, semicolons and behavior. Targeted ESLint now includes
+the actual .mjs runner, alongside node --check and git diff --check. Existing
+f217 browser evidence and the evidence-only dcb0136ae checkpoint are retained;
+no browser/unit/UI/typecheck/build gate is repeated for this whitespace change.
+All runtime remains released; the parent owns the PR update and automatic CI.
+
+The complete failed CI logs remain in the parent integration worktree:
+
+| Artifact | Bytes | SHA256 |
+| --- | --- | --- |
+| .codex-admin-ci-38804403900-lint.raw.log | 107322 | D818A4616D54C48FC6D1E3B1702B007E2D812093779E7628DBF048F6C4BE113B |
+| .codex-admin-ci-38804403900-build.raw.log | 107279 | 6F03C0E0C6865514955A58697EC71EDE40B59B4225790EB782C14D3A825DC717 |
+| .codex-admin-ci-38804403900-admin-image.raw.log | 101243 | 63035DB7FA83AB3A4D2413E23073A69933A33EB0966D48FCC876E9DB21038E94 |
