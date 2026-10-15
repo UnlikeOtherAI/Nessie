@@ -52,6 +52,7 @@ const state = {
     version: builtin && params.get('grant') === 'stale' ? '88888888-1111-4111-8111-888888888888' : null,
     canRevoke: builtin && params.get('grant') === 'stale', options: [],
   } as z.infer<typeof AgentModelFundingSchema>,
+  listReads: [] as string[],
   designerRequests: [] as unknown[],
   installation: installationSettings(params.get('installation') === 'empty'),
   organisation: organisationSettings(
@@ -120,7 +121,17 @@ const get = async (path: string): Promise<unknown> => {
       scope: { organisationId: ORG, teamId: TEAM, tokenVersion: 1, userId: USER },
     }
     // The shell's own reads, which these screens do not draw from.
-    case '/api/agents': return []
+    case '/api/agents': {
+      if (params.get('scenario') !== 'list') return []
+      const tab = url.searchParams.get('listTab') ?? 'shared'
+      state.listReads.push(path)
+      if (params.get('empty') === tab) return []
+      const listedAgent = { ...state.agent,
+        name: tab === 'built-in' ? 'Built-in Helper' : tab === 'mine' ? 'My Helper' : 'Shared Helper',
+        systemManaged: tab === 'built-in', visibility: tab === 'mine' ? 'private' : 'team',
+      }
+      return [listedAgent]
+    }
     case '/api/personal-assistant': return null
     default:
       if (url.pathname.includes('/deep-crm/')) return { teams: [] }

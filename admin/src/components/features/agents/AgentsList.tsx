@@ -1,4 +1,4 @@
-import { PageFooter, Section } from '../../shared/PageBody'
+import { PageFooter } from '../../shared/PageBody'
 
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -14,19 +14,13 @@ import { TabBar } from '../../primitives/TabBar'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
-import { useToasts } from '../../../providers/ToastProvider'
 import { AgentsTable } from './AgentsTable'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
-import { useAgentDmDoorway } from '../../../facades/channels/dm-navigation'
-import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
-import { useAdminContentFrame } from '../../shared/AdminContentFrame'
-
-const SCOPE_TABS = ['mine', 'shared'] as const
 
 export const AgentsList = () => {
-  const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('agents')
+  const { t: shellT } = useTranslation('shell')
   const { t: commonT } = useTranslation('common')
   const navigate = useNavigate()
   const { token } = useAuthSession()
@@ -38,12 +32,10 @@ export const AgentsList = () => {
     'scope',
     AGENT_LIST_TABS,
     initialState.activeTab,
+    { clears: ['cursor', 'direction', 'page', 'trail'] },
   )
-  // Built-in agents are not a scope to switch to: they are listed under
-  // whichever scope is showing. An old `?scope=built-in` lands on Mine.
-  const scope = activeTab === 'built-in' ? 'mine' : activeTab
+  const scope = activeTab
   const list = useAgentList(scope)
-  const builtIn = useAgentList('built-in')
   const isPending = list.query.isPending
   // Agents → Admin is the owning surface for deleting an agent (Rule zero: it
   // is where a person already stands when the question arises). The row draws
@@ -52,8 +44,6 @@ export const AgentsList = () => {
   const [pendingDelete, setPendingDelete] = useState<AgentRecord | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const deleteAgent = useDeleteAgent()
-  const conversationDoorway = useAgentDmDoorway()
-  const { pushToast } = useToasts()
 
   useEffect(() => {
     saveAgentsListState({ activeTab, pageByTab: initialState.pageByTab, pageSize: list.pageSize })
@@ -63,29 +53,24 @@ export const AgentsList = () => {
     label: t(`list.tabs.${tab}.label`),
   })
 
-  // The human doorway opens the canonical per-person DM. Named conversation
-  // threads start from that home, through its existing New conversation door.
-  const openConversation = (agent: AgentRecord) => {
-    const home = privateAgentHomeChannelId(agent)
-    if (home) {
-      void navigate(`/channels/${home}`)
-      return
-    }
-    conversationDoorway.open(agent.id, (error) => pushToast({
-      body: formErrorMessage(error, t('list.conversationFailed')),
-      title: t('list.conversationFailedTitle'),
-    }))
-  }
-
   const scroll = useScrollMemory(`agents:list:${scope}`)
 
   return (
     <div className="settings-page agents-admin-home flex h-full flex-col">
-      {/* Whose agents are listed is a two-way choice, so it is the shared
-          segmented strip in the header's tabs slot; the scope's description is
-          the header's subtitle. */}
       <ScreenHeader
         actions={[{
+          href: '/admin/agent-store',
+          id: 'agent-store',
+          kind: 'link',
+          label: shellT('adminNav.adminNavigation.items.agentStore'),
+          priority: 80,
+        }, {
+          href: '/admin/automations',
+          id: 'automations',
+          kind: 'link',
+          label: shellT('adminNav.adminNavigation.items.automations'),
+          priority: 70,
+        }, {
           icon: 'plus',
           id: 'new-agent',
           label: t('list.newAgent'),
@@ -93,20 +78,6 @@ export const AgentsList = () => {
           primary: true,
           priority: 100,
         }]}
-        subtitleContent={
-          <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
-            {tabCopy(scope).description}
-          </p>
-        }
-        tabs={
-          <TabBar
-            ariaLabel={t('list.tabs.ariaLabel')}
-            items={SCOPE_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
-            onChange={setActiveTab}
-            role="radiogroup"
-            value={scope}
-          />
-        }
         title={t('list.title')}
       />
 
@@ -115,7 +86,18 @@ export const AgentsList = () => {
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <div className="settings-panel-content">
+        <div className="settings-panel-content flex flex-col gap-4">
+          <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
+            {tabCopy(scope).description}
+          </p>
+          <TabBar
+            ariaLabel={t('list.tabs.ariaLabel')}
+            items={AGENT_LIST_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
+            onChange={setActiveTab}
+            role="radiogroup"
+            touchTarget
+            value={scope}
+          />
           <AgentsTable
             agents={list.items}
             emptyMessage={tabCopy(scope).empty}
@@ -124,28 +106,9 @@ export const AgentsList = () => {
               setDeleteError(null)
               setPendingDelete(agent)
             }}
-            onMessage={openConversation}
-            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
+            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}?tab=settings`)}
             token={token}
           />
-          {builtIn.items.length > 0 ? (
-            <div className="mt-8" data-testid="agents-built-in">
-              <Section description={t('list.builtInNote')} title={tabCopy('built-in').label}>
-                <AgentsTable
-                  agents={builtIn.items}
-                  emptyMessage={tabCopy('built-in').empty}
-                  isLoading={false}
-                  onDelete={() => undefined}
-                  onMessage={openConversation}
-                  onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
-                  token={token}
-                />
-              </Section>
-            </div>
-          ) : null}
-          <div className="mt-8">
-            <SectionLinks pathname="/admin/agents" />
-          </div>
         </div>
       </div>
 

@@ -80,8 +80,9 @@ Security, Access keys, Apps and connections, Preferences, Appearance, People,
 AI models, Client tools, Phone numbers and Email addresses (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
-route-tab strip. Agents keeps the agent list as its primary surface and places
-Agent Store and Automations below it. Security and key scope choices retain a
+route-tab strip. Agents keeps Mine, Shared and Built-in as separate URL-backed list tabs.
+Every agent row opens its Settings tab; the list has no Message action. Agent Store
+and Automations are header links beside New agent. Security and key scope choices retain a
 labelled Personal/Organisation selector beside the page's own data tabs.
 Usage, customer billing and operational telemetry keep their existing
 separate routes, data and entitlement gates under the combined home.
