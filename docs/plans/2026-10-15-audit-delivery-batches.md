@@ -18,6 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
+| N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Open on exact080231233/tree d1feb94d4; focused unit9/renderer1/normal Admin typecheck11 and headless1280/390 accepted on Maxis; all owned runtime released21:59:38Z | Current deliveryCI38813627871 pending actual aggregate Test, Multi-Instance Smoke and admin image; Desktop38813627864 succeeded. Merge after all12 required checks, then verify actual automatic image publication and Hetzner promotion |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -47,8 +48,9 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-All eight submitted batches are merged and production-confirmed. This delivery
-queue is complete; overall remediation remains open. The next-stage output is
+The eight earlier submitted batches are merged and production-confirmed.
+N-29 is the first additional delivery from the next-stage reconciliation and
+is now submitted as PR1352; overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
 item's exact source, missing acceptance check or upstream prerequisite. Parent
 starts with source-only reconciliation of one existing component/checkpoint;
@@ -114,6 +116,23 @@ case, normal Admin typecheck and the 1280/390 headless journey; all remain
 unrun until the separate sole-owner allocation and fresh combined capacity check.
 The [focused guide](../testing/live-entitlements-delivery.md) retains both
 source checkpoints and the exact commands.
+
+The separate allocation passed on exact080 with normal prerequisites/cache,
+concurrency1 and max5120 on Windows Maxis. Fresh combined capacity at21:54Z
+showed26.30GiB free and2% host CPU; Fedora had9460MiB available but elevated
+CPU contention, so no VM work was allocated or altered. The owner ACKed the
+clean freeze, fixed5584/5585 and zero prior owned runtime at21:55:47Z.
+Unit9/9, renderer1/1, normal Admin typecheck11/11 tasks (actual compiler cache
+miss) and headless1280/390 all passed without retry or source change.
+Parent matched all16 raw artifact lengths/hashes against manifest
+`612416c2a4a2a7505c7625c8a0b863725f1d649951c5a8925456744462f86e34`,
+checked health/results/logs, sampled four of the six owner-inspected PNGs and
+confirmed final21:59:38Z release. The initial transient console-wrapper audit
+remains preserved. Evidence-only3d1dcba1c changes only the focused guide and
+is integrated canonically; the tested PR1352 head stays080.
+Actual submitted `.codex-pr-live-entitlements-body.md` is preserved as the
+ninth body. All runtime is released. No passing gate repeats or whole-finding
+closure follow from this scoped proof; PR1352 CI/merge/production remain pending.
 
 The UOA execution restriction remains in force throughout. This plan does not
 resume, rephrase or indirectly run the rejected work. Existing owners retain
