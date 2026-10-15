@@ -13,8 +13,8 @@ import { channelKey } from './contact-presentation'
 /**
  * One way a person reached us (surfaces.md §3.2): the channel's mark, the name
  * that channel gave beside its key, the accounts it came through and when,
- * and the one thing a person can do with it — move it to a contact of its
- * own. Identities come from traffic, so there is nothing to add here.
+ * and its exact CRM assignment. A manager can correct that assignment or move
+ * the identity to a separate contact. Identities are created by traffic.
  */
 export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
   identity: CommsContactIdentity

@@ -18,11 +18,7 @@ import type { ReviewContact } from './merge-review'
 
 const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot' } as const
 
-/**
- * The contact's CRM record (surfaces.md §3.3), read live: linked, with Open in
- * HubSpot where HubSpot has a page (DeepCRM is headless), Change and Unlink;
- * unlinked, with Link; or why the record cannot be shown.
- */
+/** An existing person link, read live while older whole-contact links remain. */
 export const ContactRecordSection = ({ contact, onRetry }: {
   contact: ReviewContact
   onRetry: () => void
