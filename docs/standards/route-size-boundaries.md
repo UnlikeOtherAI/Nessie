@@ -104,9 +104,69 @@ HTTP/in-memory regression cases; they do not claim PostgreSQL or browser
 coverage. A changed API source typecheck must retain the normal `^typecheck`
 chain. The root static regression command is `pnpm lint:size-boundaries`.
 
-No runtime test, compiler/build/typecheck, Prisma generation, dependency install,
-database, browser/native or provider execution was started for this source
-checkpoint. The earlier 45-case route gate, API 36-task build, N-60/N-62 receipt
-and same-folder gates are not repeated or reused as new-tree proof. Later
-accepted fourth-delivery corrections must be integrated before final checks.
-Parent owns integration, final exact-tree acceptance, PR and merge.
+The original source checkpoint preceded runtime verification. The later attempt
+and its failure are recorded below; it does not establish a route test pass.
+The earlier 45-case route gate, API 36-task build, N-60/N-62 receipt and same-folder
+gates are not repeated or reused as new-tree proof. Parent owns integration,
+final exact-tree acceptance, PR and merge.
+
+## Retained runtime failure and repair
+
+On `4671d0d974861d0023cd4cc49ef0f3e4797aef7b`, the root static gate passed all
+five cases. After one authorized Prisma generation, semantic client/schema
+compatibility passed. Read-only database preflight found exactly 605 applied
+migrations, no failed/extra/checksum-mismatched migrations and no other sessions.
+
+The normal focused Turbo gate completed all 35 prerequisite build tasks with
+zero cache hits. Its four test files then failed to load before any case body
+executed: `packages/db/dist/index.js` requested
+`lockKnowledgePageSourcePoliciesInTransaction`, absent from the restored
+`dist/knowledge-embedding-source.js`. There were zero passing cases and zero
+skips; the gate exited one. API production-source typecheck did not start.
+
+The source helper contained the export. Its SHA-256 was
+`e7d53517179c6cb4a9a4849f6b5eb055b72368556520c2145687fbe4e652c2db`,
+matching the source fingerprint in `packages/db/tsconfig.build.tsbuildinfo`.
+That metadata and the newly emitted index were timestamped 17:17 UTC, while
+the helper JavaScript and declarations retained their 10:59 UTC timestamps.
+The helper JavaScript hash was
+`3e99952a83f64a23715008a62df0f4d44e56b333c1b93ac48fb025e6602b6e42`.
+
+Read-only inspection of preserved Turbo archives established the artifact chain:
+old cache `fa4aa3b9aebd7df7` (source `e939f37a43ae876a96528c90a01c46d643f8cc92`)
+held that exact helper; new cache `a57c2b95527de969` (source `4671d0d97`)
+held the same stale helper beside the new index. Neither archive included build
+metadata. Restoring cached `dist/**` independently of the worktree's newer
+incremental metadata explains the compiler's successful partial emission.
+
+The narrow correction places DB build metadata at
+`./dist/tsconfig.build.tsbuildinfo`, relative to `packages/db/tsconfig.build.json`.
+It stays in the existing cached output and remains separate from the source-only
+typecheck metadata. Normal compiler commands and Turbo prerequisite chains are
+unchanged. The new metadata path was absent before correction; the next normal
+build must establish it. No cache, old metadata or failed output was deleted,
+and no generated export was edited. Runtime confirmation remains pending: rerun
+only the failed normal four-file gate, then API production-source typecheck if
+the gate passes, after review and resource allocation. Retain the root five-case
+pass without repeating it. No new compiler, generator or runtime ran for this
+repair checkpoint.
+
+Repair self-review and static checks passed: TypeScript configuration parsing
+resolved the two distinct metadata paths without creating a compiler program;
+the new path was absent and the old metadata remained present. Scoped ESLint,
+whitespace checks and all 47 exact route/handler source comparisons passed.
+
+Durable raw evidence is retained outside the worktree under
+`C:/Users/ondre/.codex/audit-evidence/workflow-20261014/`. SHA-256 identifiers:
+
+| Evidence file | SHA-256 |
+| --- | --- |
+| `4671d0d97-lint-size-boundaries.log` | `8b3e4e4c71dc4123bb7c88e274705b6ed2ffa02c26b056e50d98579a1819a441` |
+| `4671d0d97-route-size-boundaries.log` | `e6dee4ed4d574dd4dd6b5bee122002f134d9827c75dd2ab62a9725e23794d0dc` |
+| `4671d0d97-gates-release.json` | `67cbc694f9ca0a522da8673680c7bebbc41ae6ce1a82b05cc992b219f1ddd3df` |
+| `4671d0d97-db-export-failure/manifest.json` | `02028de71709594a3024a6665ef07f3bca5a166b35a28ddb3cc3bc73d9628fef` |
+| `4671d0d97-db-export-failure/cache-chain.json` | `d338adb62941700500549dcc00a5bdc47fb058590370303c265cae02798aadbb` |
+
+The release record confirms all owned build/test descendants exited and both
+preserved SSH tunnels remained unchanged. Archive copies, source/output snapshots
+and original metadata remain available; the repair does not overwrite them.

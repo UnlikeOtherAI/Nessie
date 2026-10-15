@@ -265,7 +265,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
-Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](docs/standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites.
+Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](docs/standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](docs/standards/build-and-release.md#database-incremental-build-cache).
 
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](docs/plans/2026-10-15-remediation-recovery-delivery.md).
 
