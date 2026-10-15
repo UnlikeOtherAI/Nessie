@@ -103,7 +103,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'clients',
     description: 'Check the selected team’s live CRM person and business before recording employment. Use exact '
       + 'record IDs and their provider from clients_identity_crm_search. Returns current names, object IDs and '
-      + 'authority/schema versions for clients_affiliation_create. The CRM profile must be installed.',
+      + 'authority/schema versions for clients_affiliation_create, or an existing current affiliation. '
+      + 'The CRM profile must be installed.',
     id: CLIENTS_AFFILIATION_PREPARE_TOOL_ID,
     label: 'Check Client Affiliation',
     parameters: { type: 'object', properties: {
@@ -119,7 +120,8 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'clients',
     description: 'Record that this CRM person works at this CRM business as an affiliation. Use the exact '
       + 'provider, record IDs and authority/schema versions from clients_affiliation_prepare. An optional title '
-      + 'records the person’s job title. A stale version is refused; prepare again. If the CRM asks for '
+      + 'records the person’s job title. A current affiliation for that pair is refused. '
+      + 'A stale version is refused; prepare again. If the CRM asks for '
       + 'confirmation, show the person its message and continuation before clients_affiliation_confirm.',
     id: CLIENTS_AFFILIATION_CREATE_TOOL_ID,
     label: 'Record Client Affiliation',

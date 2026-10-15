@@ -55,7 +55,8 @@ const fixture = (changes: { humanOrigin?: boolean; teamMember?: boolean; manager
   return { app, touched: () => touched }
 }
 
-const post = (app: ReturnType<typeof Fastify>, body: unknown = requestBody(), authorized = true) => app.inject({
+const post = (app: ReturnType<typeof Fastify>, body: Record<string, unknown> = requestBody(),
+  authorized = true) => app.inject({
   method: 'POST', url: COMMS_CONTACT_AGENT_INTERNAL_PATH,
   ...(authorized ? { headers: { authorization: 'Bearer worker-secret' } } : {}),
   payload: body,

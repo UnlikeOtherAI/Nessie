@@ -153,6 +153,7 @@ export const createCrmRecordService = (deps: {
           kind: scope.kind,
           provider: scope.provider,
           fieldKeys: input.fieldKeys,
+          ...(actor.actionContext.agentId ? { agentId: actor.actionContext.agentId } : {}),
         },
       })
     }
