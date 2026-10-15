@@ -124,12 +124,13 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
       role,
     })
   }
-  const provider = createNativeKnowledgeProvider(prisma, {
-    readMarkdownAttachment: async (attachmentId) => {
+  const providerOptions = {
+    readMarkdownAttachment: async (attachmentId: string) => {
       const body = draftText.get(attachmentId)
       return body === undefined ? null : Readable.from([Buffer.from(body)])
     },
-  })
+  }
+  const provider = createNativeKnowledgeProvider(prisma, providerOptions)
   assert.ok(provider.updateAgentCoreDocuments)
 
   const result = await provider.updateAgentCoreDocuments({
@@ -177,7 +178,101 @@ dbTest('core updates reject stale pairs and foreign bindings, then bind valid re
   await assert.rejects(provider.updateAgentCoreDocuments({ ...update, organizationId: randomUUID() }),
     /attachment was not found in this organization/, 'another organisation cannot claim the staged bytes')
   await prisma.attachment.update({ where: { id: identity.attachmentId }, data: { knowledgePageId: null } })
+  let advances = 0
+  const losing = new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (action: (tx: unknown) => Promise<unknown>) => target.$transaction(async (tx) => action(new Proxy(tx, {
+      get(client, property) {
+        if (property !== 'knowledgePage') return Reflect.get(client, property)
+        return new Proxy(client.knowledgePage, { get(delegate, method) {
+          if (method !== 'updateMany') return Reflect.get(delegate, method)
+          return async (args: Parameters<typeof delegate.updateMany>[0]) => {
+            advances += 1
+            if (advances === 2) return { count: 0 }
+            return delegate.updateMany(args)
+          }
+        } })
+      },
+    })))
+  } })
+  const losingProvider = createNativeKnowledgeProvider(losing, providerOptions)
+  assert.ok(losingProvider.updateAgentCoreDocuments)
+  assert.deepEqual(await losingProvider.updateAgentCoreDocuments(update), { kind: 'stale' })
+  assert.equal(advances, 2, 'the refusal happens after the first role advanced inside the transaction')
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 2)
+  const afterRollback = await prisma.agentCoreDocument.findMany({ where: { agentId: agent.id },
+    select: { role: true, page: { select: { publishedVersionId: true } } } })
+  assert.deepEqual(new Map(afterRollback.map((entry) => [entry.role, entry.page.publishedVersionId])), initialVersions)
+  for (const draft of validDrafts) {
+    const staged = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })
+    assert.equal(staged.knowledgePageId, null,
+      'a stale result leaves no reference that staged-file cleanup could accidentally delete')
+  }
   assert.equal((await provider.updateAgentCoreDocuments(update)).kind, 'updated')
+  const currentMappings = await prisma.agentCoreDocument.findMany({ where: { agentId: agent.id },
+    include: { page: { select: { publishedVersionId: true } } } })
+  const identityPage = currentMappings.find((mapping) => mapping.role === 'identity')!
+  const policyOwners = [agent.id]
+  for (const mapping of currentMappings) {
+    const owner = await prisma.agent.create({ data: {
+      name: `Private owner ${mapping.role}`, organizationId: organization.id, projectId: project.id,
+    } })
+    policyOwners.push(owner.id)
+    await prisma.knowledgePage.update({ where: { id: mapping.pageId }, data: { privateToAgentId: owner.id } })
+  }
+  const corePolicyIds: string[] = []
+  let nativeEntered!: () => void, coreEntered!: () => void, releaseNative!: () => void
+  const nativeReady = new Promise<void>((resolve) => { nativeEntered = resolve })
+  const coreReady = new Promise<void>((resolve) => { coreEntered = resolve })
+  const nativeHold = new Promise<void>((resolve) => { releaseNative = resolve })
+  const observe = (kind: 'native' | 'core') => new Proxy(prisma, { get(target, key) {
+    if (key !== '$transaction') return Reflect.get(target, key)
+    return (action: (tx: unknown) => Promise<unknown>) => target.$transaction(async (tx) => action(new Proxy(tx, {
+      get(client, property) {
+        if (property === '$executeRaw' && kind === 'core') {
+          return async (...args: Parameters<typeof client.$executeRaw>) => {
+            const sql = args[0] as { values?: unknown[] }
+            const policy = sql.values?.find((value) => typeof value === 'string' && value.endsWith(':tool_policy'))
+            if (typeof policy === 'string') corePolicyIds.push(policy.replace(':tool_policy', ''))
+            const pending = client.$executeRaw(...args)
+            if (typeof policy === 'string') coreEntered()
+            return pending
+          }
+        }
+        if (property !== '$queryRaw') return Reflect.get(client, property)
+        return async (query: TemplateStringsArray | { sql?: string }, ...values: unknown[]) => {
+          const text = Array.isArray(query) ? query.join('?') : (query as { sql?: string }).sql ?? ''
+          const locksPage = text.includes('FOR UPDATE') || text.includes('FOR NO KEY UPDATE')
+          if (!text.includes('FROM knowledge_pages') || !locksPage) {
+            return client.$queryRaw(query as never, ...values)
+          }
+          const rows = await client.$queryRaw(query as never, ...values)
+          if (kind === 'native') { nativeEntered(); await nativeHold }
+          return rows
+        }
+      },
+    })), { timeout: 30_000 })
+  } })
+  const native = createNativeKnowledgeProvider(observe('native'), providerOptions).restoreVersion({
+    organizationId: organization.id, pageId: identityPage.pageId,
+    versionId: identityPage.page.publishedVersionId!, authorType: 'user', authorId: update.authorId,
+  })
+  await nativeReady
+  const racingProvider = createNativeKnowledgeProvider(observe('core'), providerOptions)
+  assert.ok(racingProvider.updateAgentCoreDocuments)
+  const racedDrafts = validDrafts.map((draft) => {
+    const mapping = currentMappings.find((entry) => entry.role === draft.role)!
+    return { ...draft, expectedPublishedVersionId: mapping.page.publishedVersionId! }
+  })
+  const raced = racingProvider.updateAgentCoreDocuments({ ...update, drafts: racedDrafts })
+  await coreReady
+  releaseNative()
+  const [restored, racedResult] = await Promise.all([native, raced])
+  assert.ok(restored)
+  assert.equal(racedResult.kind, 'stale', 'the core writer sees the native edit after acquiring the shared page lock')
+  assert.deepEqual(corePolicyIds.slice(0, policyOwners.length), policyOwners.sort(),
+    'all page owners are locked in one globally sorted union before any page row')
+  assert.equal(await prisma.knowledgePageVersion.count({ where: { page: { spaceId: space.id } } }), 5)
   for (const draft of validDrafts) {
     const attachment = await prisma.attachment.findUniqueOrThrow({ where: { id: draft.attachmentId } })
     assert.equal(attachment.knowledgePageId, published.find((entry) => entry.role === draft.role)?.pageId,
