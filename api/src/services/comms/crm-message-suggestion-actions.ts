@@ -1,4 +1,4 @@
-import type { CommsCrmMessageSuggestion, PrismaClient } from '@prisma/client'
+import type { CommsCrmMessageSuggestion, Prisma } from '@prisma/client'
 import { ClientProfileMappingSchema, type AuthorizedActionContext,
   type CrmObject } from '@nessie/schemas'
 
@@ -61,7 +61,7 @@ const affiliationValues = async (crm: SuggestionCrmService, actor: AuthorizedAct
 }
 
 /** A successful person creation continues into its explicitly evidenced employment. */
-const finishPerson = async (prisma: PrismaClient, crm: SuggestionCrmService,
+const finishPerson = async (prisma: Prisma.TransactionClient, crm: SuggestionCrmService,
   actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion,
   provider: 'deepcrm' | 'hubspot', mapping: ReturnType<typeof ClientProfileMappingSchema.safeParse>,
   personId: string): Promise<DecisionResult> => {
@@ -91,7 +91,7 @@ const finishPerson = async (prisma: PrismaClient, crm: SuggestionCrmService,
 }
 
 /** CRM writes remain on the existing human, schema, revision and confirmation path. */
-export const createSuggestionRecord = async (prisma: PrismaClient, crm: SuggestionCrmService,
+export const createSuggestionRecord = async (prisma: Prisma.TransactionClient, crm: SuggestionCrmService,
   actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion): Promise<DecisionResult> => {
   const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
     organizationId: row.organizationId, teamId: row.teamId } } })
@@ -120,7 +120,7 @@ export const createSuggestionRecord = async (prisma: PrismaClient, crm: Suggesti
       decidedByUserId: actor.actor.actorId, decidedAt: new Date() } }) }
 }
 
-export const confirmSuggestionRecord = async (prisma: PrismaClient, crm: SuggestionCrmService,
+export const confirmSuggestionRecord = async (prisma: Prisma.TransactionClient, crm: SuggestionCrmService,
   actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion,
   continuation: string): Promise<DecisionResult> => {
   if (!row.continuation || row.continuation !== continuation || !row.continuationStage) {
