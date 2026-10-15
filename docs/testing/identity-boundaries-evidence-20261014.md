@@ -13,6 +13,9 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | 9ddb9213e | Profile-consumer gate: 41/42 passed, one failure, zero skips. All required dependency builds, including worker, passed; the unbound-team avatar miss overwrote private/no-store with the old cache header. |
 | 9dd8a6a84 | Profile-consumer gate: 42/42 passed, zero failures/skips; 36/36 Turbo tasks, 35 cached, 23.817s. API typecheck: 36/36 passed, 4 cached, 5m21.97s, including actual worker/API checks. |
 | b6edaa3b8 (reviewed parent ec4c74b21 merged with 2e63f1d4c) | Expanded profile-consumer gate: 103/103 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 54.894s. API typecheck: 36/36 passed, zero cached, 4m44.088s. All 606 exclusive-database migrations applied; genuine Prisma 6.19.3 generation passed in 5.12s. |
+| 3bad86800 | Historical-author gate: 73/75 passed, two PostgreSQL fixture setup failures, zero skips/cancellations; 35/36 Turbo tasks, 31 cached, 4m57.646s. Both failures preceded projection: standard channels lacked a project reference. Actual team-admin, dashboard, mcp-manage and worker dependency builds passed. |
+| d2f766728 | Narrow recovery: 5/7 passed, two setup failures, zero skips. Supplying the project reference exposed the standard-channel slug requirement. The complete handoff read fake removed the optional-display TypeError notices. |
+| b59c30d1b | Narrow recovery: 7/7 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 9.38s. Both real PostgreSQL author cases and all five handoff cases passed. API typecheck: 36/36 passed, 31 cached, 1m36.926s. |
 
 The expanded gate passed deferred compatible/incompatible cold-read,
 repeated-refusal and exact verified-recovery regressions. Compatible cold
@@ -24,11 +27,14 @@ login/rotation restores its own entry. All affected account, landing, host,
 funding and directory fixtures use the exact proof they hold. The earlier
 42-case result remains a separate, narrower checkpoint.
 
-The subsequent historical message-author tranche has authored authority,
-original-org/viewer, null/retired/404, refusal/outage, bounded-concurrency,
-committed-outcome and two real-PostgreSQL HTTP/local-mode fixtures. Its focused
-`test:message-author-authority` runtime and API compiler gate remain pending;
-the earlier 103-case and compiler results do not verify this later source.
+The historical message-author gate passed authority, original-org/viewer,
+null/retired/404, refusal/outage, bounded-concurrency and committed-outcome cases.
+Its two PostgreSQL fixtures then passed in the narrow recovery gate after their
+standard-channel setup was corrected. That run verifies HTTP refusal/outage/
+recovery, unchanged legacy rows and content, stable author references, and local
+no-IdP names/images. The five handoff cases passed with the complete scoped read
+fake. The unchanged 73 passing cases were not repeated. The final API compiler
+gate passed on b59c30d1b; the earlier 103-case result remains a separate checkpoint.
 
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity

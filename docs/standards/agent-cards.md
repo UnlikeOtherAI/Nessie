@@ -1,5 +1,20 @@
 # Agent chat cards
 
+Respondent and resolver presentation uses the existing conversation's original
+organization and the reader's original UOA subject/org/team/epoch proof. The
+shared historical-person projector reads canonical display without joining
+stored user profiles. Nullable or missing waiting names use the existing generic
+waiting state; nullable resolver names keep the stable resolver ID. Respondent
+IDs alone still determine who can act. Viewer refusal fails the read with 403,
+dependency outage with retryable 503; neither selects a mirrored name. Local
+no-IdP cards retain their locally owned names. No name is written back into the
+card, its response history or realtime events. The existing feed/reply card is
+the owning surface and entry point; no additional UI or navigation is needed.
+Run `test:agent-card-people` through Turbo with an exclusive migrated database
+and the hosted test encryption ring. This covers the new presentation boundary
+beside the existing chat-answer, choice, browser-field and model-replacement
+flows. Source/light validation alone does not count as runtime verification.
+
 Model-authored Markdown in cards, ordinary messages and streaming responses
 renders external images as inert placeholders. Remote Markdown previews require
 explicit human provenance at the shared renderer; channel user posts match a

@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:agent-card-people": "node --test --test-concurrency=1 --import tsx test/agent-card-people.test.ts test/agent-card-chat-answer.test.ts test/agent-card-choice-press.test.ts test/agent-card-browser-field.test.ts test/agent-model-replacement-card.test.ts",
+    "test:message-author-recovery": "node --test --test-concurrency=1 --import tsx test/message-author-display-postgres.test.ts test/integration-handoffs-atomicity.test.ts",
     "test:message-author-authority": "node --test --test-concurrency=1 --import tsx test/message-author-display.test.ts test/message-author-display-postgres.test.ts test/route-size-boundaries.test.ts test/executor-conversation-lease-postgres.test.ts test/executor-lease-resume-paths.test.ts test/thread-activity-contract.test.ts test/disclosure-read-paths.test.ts test/disclosure-grants-service.test.ts test/agent-card-disclosure.test.ts test/message-idempotency.test.ts test/message-create-atomicity.test.ts test/integration-handoffs-atomicity.test.ts test/agent-conversations-postgres.test.ts",
     "test:route-size-boundaries": "node --test --test-concurrency=1 --import tsx test/route-size-boundaries.test.ts test/agent-avatar.test.ts test/agent-binding-teams.test.ts test/agent-todo-create-routes.test.ts test/personal-inference-agent-create.test.ts test/knowledge-base-routes.test.ts test/knowledge-shares.test.ts test/knowledge-creation-recovery.test.ts test/knowledge-multi-user-workflow.test.ts",
     "test:audit-boundary-recovery": "node --test --test-concurrency=1 --import tsx test/app-connection-recovery-authority.test.ts test/designer-catalog-reach.test.ts test/spreadsheet-sharing.test.ts",

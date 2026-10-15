@@ -21,7 +21,7 @@ const createHistory = async (prisma: PrismaClient, input: {
     externalOrgId: input.externalOrgId, externalTeamId: input.externalOrgId ? `uoa-team-${input.tag}` : null } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const channel = await prisma.channel.create({ data: { organizationId: input.organizationId,
-    teamId: team.id, label: 'History' } })
+    teamId: team.id, projectId: project.id, slug: `history-${input.tag}`, label: 'History' } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const saved = await prisma.message.create({ data: { threadId: thread.id, userId: input.authorId, role: 'user',
     content: 'A durable note mentioning Legacy Author' }, include: messageInclude })

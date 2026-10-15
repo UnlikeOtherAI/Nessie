@@ -47,6 +47,7 @@ export const registerAgentCardRoutes = (
       prisma,
       card,
       actorContext.actor.actorId,
+      { uoaIdentity: actorContext.actionContext.uoaIdentity },
     );
     if (!presented) {
       sendApiError(reply, 404, "CARD_NOT_FOUND", "Card not found");
