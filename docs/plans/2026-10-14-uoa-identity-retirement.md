@@ -485,3 +485,69 @@ or consumer work. No UOA contract, grant or historical authority is invented.
 This report adds documentation only: no runtime/compiler/test/server request,
 upstream execution, writer refactor, payload neutralization, UI or schema change
 was performed. Source availability is not new upstream acceptance evidence.
+
+## Invitation alert read projection — source prerequisite
+
+The nullable metadata checkpoint retains invite/org/team/expiry action references
+independently of `teamName`, `orgName` and `invitedBy`. Bounded read-only inspection
+of existing UOA source `eda87af37bdc30f76f7fdb93e767a593da478de6` confirmed the
+published `/org/me` recipient contract: exactly one original person credential,
+live active subject/epoch/domain validation and a complete unpaginated
+`pending_invites` list built from that authenticated caller. The handler's own
+org context and `ok: true` envelope are explicit; it echoes no subject. Recipient
+authority therefore comes from authenticated `/me` semantics and the original
+signed proof, not a new payload claim, target-org membership or operator grant.
+No UOA write, runtime validation or new contract is involved.
+
+The admitted GET `/api/alerts` now projects bound invitation display through
+`invitation-alert-display.ts` after the existing recipient/org/selected-team page
+query. It verifies the current human's stable subject against original session
+org/team/epoch and makes one bounded, pinned `requestUoaOrganization('/org/me')`
+read per page containing invitations. It has no cache, writer, reconciliation,
+membership mutation or external I/O in a transaction. A page without invitations
+does no new identity I/O. Genuine unbound/no-IdP recipients keep local display;
+a bound principal or proof cannot use that path as a fallback.
+
+The reader validates `ok`, the exact original own-org context and every pending
+entry before projecting anything. Missing/nonarray/partially malformed lists,
+duplicate invite IDs, conflicting invite/org/team provenance or more than 10,000
+entries produce sanitized retryable 503; the size bound refuses rather than
+truncates. HTTP 401/403 maps to explicit 403; outage or other unusable responses
+map to 503. Exact target IDs match a retained alert; canonical nullable current
+labels replace stored names. A valid complete list without that invitation keeps
+the same alert and metadata/action references with null labels. No row is silently
+removed and no copied name is returned on refusal/outage/unresolved display.
+Alerts GET successes and errors are private/no-store.
+
+Metadata decoding preserves valid stable action references even if old stored
+labels are absent or malformed, instead of dropping the whole metadata/Accept
+doorway. Malformed stable references on a bound invitation page fail explicitly.
+Paging totals/cursors, read state, creation time, Accept and mark-read operations
+are unchanged. The producer still stores old label fields and its existing
+reconciliation/deletion behavior is not changed; writer retirement, comment
+correction and eventual storage neutralization remain separately open.
+
+Eight focused tests in `api/test/invitation-alert-display.test.ts` are authored
+for signed original-recipient transport, deduplicated page read, nullable/current/
+empty-list display, incomplete/partial/duplicate/conflicting payloads, missing or
+substituted proof, sanitized refusal/outage, genuine local mode and the actual
+registered GET pipeline. The route case checks retained IDs/action metadata and
+page total, private/no-store errors, refusal/outage/partial response and recovery.
+Fixtures use scoped Prisma fakes and a pinned fake HTTP transport; no PostgreSQL
+or live UOA evidence is claimed. Run only `pnpm exec turbo run
+test:invitation-alert-display --filter=@nessie/api --concurrency=1` with normal
+`^build`, exported `DATABASE_URL`, `TZ=UTC` and CI ring. Tests and production-source
+typecheck are **unexecuted**, pending allocation. Parent owns consumer release to
+the existing shared `AlertRow`/`teamInvitationLabel` in bell and `/alerts`; no Admin
+edits, new UI, background work or runtime jobs are included here.
+
+Subsequent reviewed allocation on frozen `359316f54` (exact tree of parent
+`f817f2ffb`) passed the eight invitation-display cases with zero skips. Turbo
+reported 36/36 successful tasks, four cached, 4m26.965s. Serial API production
+typecheck passed 36/36 tasks, four cached, 5m0.908s. This is scoped-fake and
+pinned-fake-HTTP proof, not PostgreSQL/live UOA or test-file static typing.
+Exact source, scope, logs/hashes and ownership-scoped release evidence are in
+[the ledger](../testing/identity-boundaries-evidence-20261014.md#invitation-alert-read-projection-verification--2026-10-15).
+The sole compiler slot was released with no owned descendants; DB606/SSH55456
+remain. Consumer verification and writer/storage retirement remain separate;
+no prior suite, server, reconciliation or UOA action was run.
