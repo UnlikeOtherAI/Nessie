@@ -200,15 +200,16 @@
   "versionUploadFailed": "Die Version konnte nicht hochgeladen werden. Bitte versuchen Sie es erneut.",
   "documentLocation": "Dokumentpfad",
   "bodySharing": {
-    "review": "Freigabe der veröffentlichten Version prüfen",
-    "title": "Veröffentlichten Text mit dem Projekt teilen",
-    "destination": "Version {{version}} · {{project}}",
-    "consequence": "Teilen Sie nur den veröffentlichten Text unten mit aktuellen Projektlesern, einschließlich erlaubter E-Mail-Antworten. Private Entwürfe und Originalquellen bleiben geschützt. Eine neue Version muss erneut geprüft werden.",
-    "shared": "Dieser Text ist mit dem Projekt geteilt.",
-    "share": "Text mit dem Projekt teilen",
-    "stop": "Textfreigabe beenden",
+    "review": "{{project}} lesen lassen",
+    "title": "Alle in {{project}} Version {{version}} lesen lassen?",
+    "consequence": "Sie sehen den Text unten, und von Ihnen erlaubte E-Mail-Antworten dürfen ihn zitieren. Entwürfe und die Dateien, aus denen er entstand, bleiben privat. Bei einer neuen veröffentlichten Version werden Sie erneut gefragt.",
+    "shared": "Alle in {{project}} können diese Version lesen.",
+    "share": "Teilen",
+    "stop": "Teilen beenden",
     "loadError": "Der veröffentlichte Text konnte nicht geladen werden.",
     "failed": "Die Freigabe konnte nicht geändert werden. Prüfen Sie die aktuelle Version und versuchen Sie es erneut.",
-    "stale": "Diese Prüfung ist nicht mehr aktuell. Schließen Sie sie und prüfen Sie den veröffentlichten Text erneut."
+    "stale": "Diese Prüfung ist nicht mehr aktuell. Schließen Sie sie und prüfen Sie den veröffentlichten Text erneut.",
+    "reviewUnnamed": "Das Projekt lesen lassen",
+    "titleUnnamed": "Alle im Projekt diese Version lesen lassen?"
   }
 }
