@@ -158,6 +158,7 @@ export const COMMS_MESSAGE_PREVIEW_LENGTH = 120
  * plain text. Internal notes are never previewed.
  */
 export const CommsLatestMessageSchema = z.object({
+  // A content preview has no author identity fields; never add a copied human label here.
   kind: z.enum(['inbound', 'outbound']),
   preview: z.string().max(COMMS_MESSAGE_PREVIEW_LENGTH),
   occurredAt: z.string().datetime(),
@@ -231,6 +232,7 @@ export const CommsMessageSchema = z.object({
   kind: z.enum(['inbound', 'outbound', 'note']),
   body: z.string(),
   occurredAt: z.string().datetime(),
+  /** Human authors use canonical historical display; null never means the stable author reference was removed. */
   authorLabel: z.string().nullable(),
   /** The staff member who wrote an outbound message or note; null for a customer's. */
   authorUserId: z.string().uuid().nullable(),
