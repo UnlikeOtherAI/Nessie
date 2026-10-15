@@ -8,8 +8,14 @@ import { emailTriggerReplyConsent, prepareEmailTriggerReplyDispatch } from '@nes
 import { emailReplyFixture, EMAIL_REPLY_TEST_KEY } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from '../../src/run/pa-tools/knowledge.js'
 import { runEmailTriggerReplyTool } from '../../src/run/pa-tools/email-trigger-replies.js'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { PersonalInferenceInputAuthoritySchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { prepareRunExecution } from '../../src/run/execute/run-setup.js'
+import { retainContextEvidence, readContextEvidence } from '../../src/run/execute/context-state-store.js'
+import { coverProviderInputComponent, finalizeProvenancedProviderInput, retainPersonalProviderInputAuthority }
+  from '../../src/run/execute/provenanced-provider-input.js'
+import type { DeepWaterHandoffGuard } from '../../src/run/deepwater-handoff-guard.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
@@ -61,7 +67,25 @@ dbTest('existing published v4 requires exact human body release; confined read a
     run, task, channel: { ...f.channel, owningTeamId: f.team.id }, boundAgentIds: [],
     consumedSources: createConsumedSourceSink(), soleReaderUserId: f.owner.id,
     emailTriggerReply: { scope: permission.scope, payload: permission.payload, run: ref } }
-  const builtin = { prisma: f.prisma, actorContext: f.actor, agentId: f.agent.id,
+  const kickoff = await f.prisma.message.create({ data: { threadId: f.thread.id, role: 'system',
+    content: 'Reply to the approved arrival using its reviewed project.', agentId: f.agent.id } })
+  const payload = RunExecuteJobPayloadSchema.parse({ actorContext: { ...f.actor,
+    actor: { actorType: 'agent', actorId: f.agent.id }, actionContext: { ...f.actor.actionContext,
+      effectiveUserId: f.owner.id, purpose: 'email.trigger.reply' } }, runId: run.id,
+    agentId: f.agent.id, threadId: f.thread.id, messageId: kickoff.id, interactive: false })
+  const forbid = () => { throw new Error('Unrelated recall or provider inference was attempted') }
+  const deps = { prisma: f.prisma, modelClient: { embed: forbid }, searchConfig: { pool: { query: forbid } },
+    queueProvider: {}, realtimeTransport: {} } as unknown as ExecutionDependencies
+  const setup = await prepareRunExecution(deps, payload, context, {
+    deepWaterHandoffGuard: { suppressBuiltin: async () => false } as DeepWaterHandoffGuard,
+    isHandoffTurn: false, prompt: kickoff.content, trigger: { id: kickoff.id, rootMessageId: null },
+  })
+  assert.ok(context.emailTriggerReply)
+  assert.deepEqual([...setup.resolvedToolIds].sort(),
+    ['email_trigger_reply', 'kb_list', 'kb_page_read', 'kb_search', 'mailbox_read'].sort())
+  assert.equal(setup.executorToolset.descriptors.length, 0)
+  assert.equal(setup.mcpToolset.entries.length, 0)
+  const builtin = { prisma: f.prisma, actorContext: payload.actorContext, agentId: f.agent.id,
     agentKind: 'personal_assistant', channel: context.channel, runContext: context,
     consumedSources: context.consumedSources, run: { id: run.id, threadId: f.thread.id,
       originatingUserId: f.owner.id, interactive: false } } as BuiltinToolRuntimeContext
@@ -92,10 +116,26 @@ dbTest('existing published v4 requires exact human body release; confined read a
   assert.ok(!search.outputPreview.includes('PRIVATE_'))
   const receipt = context.consumedSources.admittedVersions?.().find(row => row.id === v4.id)
   assert.equal(receipt?.disclosureGrantId, grant.id)
-  const payload = RunExecuteJobPayloadSchema.parse({ actorContext: f.actor, runId: run.id,
-    agentId: f.agent.id, threadId: f.thread.id, messageId: randomUUID(), interactive: false })
-  context.assertContextSources = () => authorizeContextSources({ prisma: f.prisma } as ExecutionDependencies,
-    payload, context, [currentContextSourceReceipt(context)])
+  const sourceReceipt = currentContextSourceReceipt(context)
+  const message = coverProviderInputComponent({ role: 'tool' as const, content: read.outputPreview },
+    'tool_result', [sourceReceipt])
+  const finalized = finalizeProvenancedProviderInput([message])
+  if (finalized.kind !== 'ready') return assert.fail('The real read must admit sealed provider input')
+  const proof = retainPersonalProviderInputAuthority(finalized.providerInput, 'a'.repeat(64),
+    [message], sourceReceipt, [sourceReceipt])
+  assert.ok(proof)
+  const evidenceId = await withRunExecutorFence(run.id, async () => {
+    assert.equal((await claimRunForExecution(f.prisma, run.id)).claimed, true)
+    return retainContextEvidence({ prisma: f.prisma, runId: run.id, payload: { inputAuthority: proof, message },
+      sourceReceipts: [sourceReceipt] })
+  })
+  context.assertContextSources = async () => {
+    const retained = await readContextEvidence({ prisma: f.prisma, runId: run.id, evidenceId,
+      authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
+    const sealed = PersonalInferenceInputAuthoritySchema.parse((retained as { inputAuthority: unknown }).inputAuthority)
+    assert.equal(sealed.consumedReceipt.versions[0]?.disclosureGrantId, grant.id)
+    await authorizeContextSources(deps, payload, context, sealed.contextReceipts)
+  }
   await context.assertContextSources()
   assert.deepEqual(context.consumedSources.list(), [{ scopeType: 'project', scopeId: f.project.id }])
   assert.equal(await f.prisma.knowledgePageVersionBasisScope.count({ where: { versionId: v4.id } }), 4)
