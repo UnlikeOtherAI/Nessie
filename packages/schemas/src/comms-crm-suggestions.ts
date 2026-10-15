@@ -1,0 +1,52 @@
+import { z } from 'zod'
+import { CommsContactJobOriginSchema } from './comms-contact-jobs.js'
+
+/** A review proposal, never a second CRM profile. The source message is its evidence. */
+export const CommsCrmSuggestionSchema = z.object({
+  id: z.string().uuid(),
+  messageId: z.string().uuid(),
+  kind: z.enum(['person', 'business', 'location', 'contact_point']),
+  displayName: z.string(),
+  companyName: z.string().nullable(),
+  businessRecordId: z.string().nullable(),
+  sourceKind: z.enum(['message', 'cc']),
+  sourceText: z.string().nullable(),
+  values: z.record(z.unknown()),
+  status: z.enum(['open', 'created', 'cancelled']),
+  canAct: z.boolean(),
+  canAlways: z.boolean(),
+  autoCreateEnabled: z.boolean(),
+  createdAutomatically: z.boolean(),
+}).strict()
+export type CommsCrmSuggestion = z.infer<typeof CommsCrmSuggestionSchema>
+
+export const CommsCrmSuggestionListResponseSchema = z.object({
+  suggestions: z.array(CommsCrmSuggestionSchema),
+  reviewStatus: z.enum(['pending', 'done', 'deferred']),
+}).strict()
+export type CommsCrmSuggestionListResponse = z.infer<typeof CommsCrmSuggestionListResponseSchema>
+
+export const CommsCrmSuggestionDecisionInputSchema = z.object({
+  action: z.enum(['create', 'cancel', 'always']),
+}).strict()
+export const CommsCrmSuggestionConfirmInputSchema = z.object({
+  continuation: z.string().min(1).max(100_000),
+  confirmed: z.literal(true),
+}).strict()
+export const CommsCrmSuggestionDecisionResponseSchema = z.discriminatedUnion('state', [
+  z.object({ state: z.literal('done'), suggestion: CommsCrmSuggestionSchema }).strict(),
+  z.object({ state: z.literal('confirmation'), suggestion: CommsCrmSuggestionSchema,
+    message: z.string(), continuation: z.string() }).strict(),
+])
+
+export const COMMS_CRM_SUGGESTION_REVIEW_TOPIC = 'comms.crm-suggestion.review'
+export const CommsCrmSuggestionReviewJobPayloadSchema = z.object({
+  messageId: z.string().uuid(),
+  origin: CommsContactJobOriginSchema.optional(),
+  knownCard: z.object({
+    displayName: z.string().max(300).nullable(),
+    values: z.record(z.unknown()),
+    redactedKeys: z.array(z.string()).max(200),
+  }).strict().optional(),
+  companyName: z.string().max(200).nullable().optional(),
+}).strict()

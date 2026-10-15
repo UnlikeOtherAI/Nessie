@@ -9,6 +9,7 @@ import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
 import { resolveContactIdentity } from './comms-contact-identity.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
+import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 
 export const processSmsReceipt = async (prisma: PrismaClient, input: {
   receiptId: string
@@ -82,6 +83,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.MessageSid } },
           select: { id: true },
         })
+        await queueCommsCrmSuggestionReview(tx, message.id)
         if (hasPendingCommsAttachment(attachments)) {
           await queueCommsAttachmentSync(tx, { messageId: message.id, reason: 'arrival' })
         }

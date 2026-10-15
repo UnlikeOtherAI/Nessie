@@ -17,6 +17,7 @@ import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { readCommsMailboxPages, type CommsMailboxSyncWindow } from './comms-mailbox-sync-window.js'
 import { recordNewsletterDeliveryReport } from './newsletter-send-bounce.js'
+import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 
 export class CommsMailboxReadAuthorizationError extends Error {
   constructor() {
@@ -319,6 +320,7 @@ export const syncCommsMailboxEndpoint = async (
               rfcMessageId: message.messageId,
               kind,
               body: message.body,
+              ccAddresses: message.cc,
               authorLabel: message.from,
               occurredAt,
               importedAt: imported ? new Date() : null,
@@ -330,6 +332,11 @@ export const syncCommsMailboxEndpoint = async (
           })
           if (result.count === 0) continue
           added += 1
+          const newMessage = await tx.commsMessage.findUniqueOrThrow({
+            where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
+            select: { id: true },
+          })
+          if (!imported && !suppressed) await queueCommsCrmSuggestionReview(tx, newMessage.id)
           // A newsletter that came back is settled on its recipient, once: here,
           // where the notification is first stored (docs/standards/newsletter.md).
           if (kind === 'inbound' && message.deliveryReport) {
