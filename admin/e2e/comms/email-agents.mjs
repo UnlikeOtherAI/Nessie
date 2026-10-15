@@ -160,7 +160,7 @@ const checkPolicy = async (h) => {
   await folderHint.waitFor()
   await page.getByLabel('Whole mailbox', { exact: true }).click()
   assert(await page.getByRole('menuitemradio').count() === 2, 'root has exactly No action and the eligible agent')
-  assert(await page.getByRole('menuitemradio', { name: 'Inherit', exact: true }).count() === 0,
+  assert(await page.getByRole('menuitemradio', { name: 'Same as whole mailbox', exact: true }).count() === 0,
     'whole mailbox cannot inherit')
   await page.getByRole('menuitemradio', { name: 'Support Bot', exact: true }).waitFor()
   await page.getByRole('menuitemradio', { name: 'No action', exact: true }).waitFor()
@@ -200,11 +200,25 @@ const checkPolicy = async (h) => {
     .locator('xpath=ancestor::section[1]')
   await calendarSection.getByText('These permissions apply to calendar actions when you ask, '
     + 'never to schedules or automations. These calendar permissions do not authorize sending email.', { exact: true }).waitFor()
-  await calendarSection.getByText(`“${oldNote}”`, { exact: false }).waitFor()
+  const note = calendarSection.getByRole('textbox', { name: 'What you are happy for your assistant to decide' })
+  await note.waitFor()
+  assert(await note.inputValue() === oldNote, 'saved calendar note was rewritten')
+  assert(await calendarSection.getByRole('button', { name: 'Edit', exact: true }).count() === 0, 'the note is edited in place')
   await h.shot('email-policy', 'calendar-retained', { scrollTo: calendarSection })
-  await calendarSection.getByRole('button', { name: 'Edit', exact: true }).click()
-  assert(await calendarSection.getByRole('textbox').inputValue() === oldNote, 'saved calendar note was rewritten')
-  await calendarSection.getByRole('button', { name: 'Cancel', exact: true }).click()
+  // Visiting the note and leaving it unchanged saves (and re-grants) nothing.
+  await note.focus()
+  await note.blur()
+  assert(grantWrites.length === 0, 'an unchanged calendar note re-granted')
+  const newNote = 'Handle routine updates only. Ask before anything with guests.'
+  await note.fill(newNote)
+  await note.blur()
+  for (let attempt = 0; attempt < 100 && grantWrites.length === 0; attempt += 1) await page.waitForTimeout(50)
+  const written = JSON.parse(grantWrites[0] ?? '{}')
+  assert(written.boundary === newNote && written.duration === '30d' && written.mode === 'judged',
+    'a changed calendar note did not re-grant for 30 days on blur')
+  await h.shot('email-policy', 'calendar-note-saved', { scrollTo: calendarSection })
+  // That was the one deliberate change; nothing below may write.
+  grantWrites.length = 0
   await calendarSection.getByRole('button', { name: 'Let an agent handle calendar actions…', exact: true }).click()
   const grantForm = page.getByTestId('add-send-authorization-form')
   await grantForm.getByRole('button', { name: 'Scheduling only', exact: true }).click()
@@ -216,7 +230,7 @@ const checkPolicy = async (h) => {
   await h.reload()
   await page.getByRole('heading', { name: 'Permissions', exact: true }).waitFor()
   await calendarSection.getByRole('button', { name: 'Revoke', exact: true }).waitFor()
-  await calendarSection.getByRole('button', { name: 'Edit', exact: true }).waitFor()
+  await note.waitFor()
   assert(await calendarSection.getByTestId('add-send-authorization').count() === 0,
     'blocked calendar writes still offer new standing permissions')
   await h.shot('email-policy', 'calendar-blocked')

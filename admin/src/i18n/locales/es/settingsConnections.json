@@ -9,9 +9,6 @@
     "noDecisions": "Todavía nada",
     "sentCount": "Envíos: {{count}}",
     "askedCount": "Consultas: {{count}}",
-    "edit": "Editar",
-    "save": "Guardar",
-    "cancel": "Cancelar",
     "description": "Estos permisos se aplican a acciones del calendario cuando lo pides, nunca a tareas programadas ni automatizaciones. Estos permisos del calendario no autorizan el envío de correos.",
     "empty": "Todavía nada.",
     "listLabel": "Permisos de acciones del calendario",
@@ -808,19 +805,19 @@
     "description": "Recibe actualizaciones instantáneas cuando tu proveedor las admita, con una comprobación periódica del correo perdido.",
     "interval": "Intervalo de comprobación (minutos, opcional)",
     "defaultHint": "Deja en blanco para comprobar cada 10 minutos. Elige 1–1440 minutos.",
-    "save": "Guardar",
-    "saved": "Guardado.",
     "saveError": "No se pudo guardar. Inténtalo de nuevo.",
     "everyMinutes": "Comprobación cada {{minutes}} minutos."
   },
   "mailAutomation": {
     "title": "Acciones de carpetas",
-    "description": "Elige qué agente lee el correo nuevo. Heredar usa el valor predeterminado del buzón. Las notificaciones existentes y las respuestas de Clientes conservan sus ajustes separados.",
+    "description": "Elige qué agente lee el correo nuevo. Correo no deseado, Enviados y Papelera se omiten salvo que configures una carpeta de otra forma.",
     "default": "Todo el buzón",
-    "inherit": "Heredar",
+    "inherit": "Igual que todo el buzón",
     "none": "Sin acción",
     "permissionHint": "Solo están disponibles los agentes con acceso existente. Los permisos de envío y aprobación no cambian.",
     "clientsResponder": "Las respuestas de Clientes se configuran por separado para {{name}}. Elegir un agente para el correo entrante le asigna los mensajes nuevos de esa carpeta. Sin acción conserva las respuestas de Clientes configuradas.",
-    "manageClients": "Gestionar respuestas de Clientes"
+    "manageClients": "Gestionar respuestas de Clientes",
+    "differentForFolder": "Distinto para una carpeta…",
+    "add": "Añadir"
   }
 }

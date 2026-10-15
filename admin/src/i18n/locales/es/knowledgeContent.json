@@ -200,15 +200,16 @@
   "versionUploadFailed": "No se pudo subir la versión. Inténtalo de nuevo.",
   "documentLocation": "Ubicación del documento",
   "bodySharing": {
-    "review": "Revisar uso compartido de la versión publicada",
-    "title": "Compartir el texto publicado con el proyecto",
-    "destination": "Versión {{version}} · {{project}}",
-    "consequence": "Comparte solo el texto publicado abajo con los lectores actuales del proyecto, incluidas las respuestas por correo autorizadas. Los borradores privados y las fuentes originales siguen protegidos. Una nueva versión requiere otra revisión.",
-    "shared": "Este texto está compartido con el proyecto.",
-    "share": "Compartir texto con el proyecto",
-    "stop": "Dejar de compartir el texto",
+    "review": "Dejar que {{project}} lo lea",
+    "title": "¿Dejar que todos en {{project}} lean la versión {{version}}?",
+    "consequence": "Verán el texto de abajo, y las respuestas por correo que hayas permitido podrán citarlo. Los borradores y los archivos de los que salió siguen siendo privados. Se te preguntará de nuevo cuando publiques una versión nueva.",
+    "shared": "Todos en {{project}} pueden leer esta versión.",
+    "share": "Compartir",
+    "stop": "Dejar de compartir",
     "loadError": "No se pudo cargar el texto publicado.",
     "failed": "No se pudo cambiar el uso compartido. Revisa la versión actual e inténtalo de nuevo.",
-    "stale": "Esta revisión ya no está actualizada. Ciérrela y vuelva a revisar el texto publicado."
+    "stale": "Esta revisión ya no está actualizada. Ciérrela y vuelva a revisar el texto publicado.",
+    "reviewUnnamed": "Dejar que el proyecto lo lea",
+    "titleUnnamed": "¿Dejar que todos en el proyecto lean esta versión?"
   }
 }

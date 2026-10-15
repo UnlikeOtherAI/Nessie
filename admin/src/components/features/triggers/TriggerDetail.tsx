@@ -20,6 +20,7 @@ import { useTicketTriggerFacts } from './ticket-trigger-facts'
 import { emailStateFromTrigger } from './email-trigger-form'
 import { EmailTriggerReplyConsentSection } from './EmailTriggerReplyConsentSection'
 import { PersonalAutomationPermission } from './PersonalAutomationPermission'
+import { agentDisplayName } from '../agents/agent-display-name'
 
 /**
  * What a trigger *is*, on its own screen: its description, one definition list
@@ -39,6 +40,7 @@ type TriggerDetailProps = {
 
 export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const { t } = useTranslation('triggers')
+  const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const eventNames = getTriggerEventNames(trigger)
   const nextRunRelative = formatRelativeTime(trigger.nextRunAt)
@@ -48,7 +50,7 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
   const agent = registry.agentsById.get(trigger.agentId ?? '')
-  const agentName = agent?.name
+  const agentName = agent ? agentDisplayName(agent, agentText) : ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
     && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
@@ -100,9 +102,8 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
       />
 
 
-      <EmailTriggerSourceSummary trigger={trigger} />
-      {privateReplies ? <EmailTriggerReplyConsentSection triggerId={trigger.id}
-        senderAccount={email?.senderAccount} /> : null}
+      <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
+      {privateReplies ? <EmailTriggerReplyConsentSection agentName={agentName} trigger={trigger} /> : null}
       {trigger.type === 'webhook' ? (
         <section>
           <SectionLabel>{t('facts.webhookEndpoint')}</SectionLabel>

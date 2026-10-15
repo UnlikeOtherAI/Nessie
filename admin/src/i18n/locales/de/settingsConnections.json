@@ -9,9 +9,6 @@
     "noDecisions": "Noch nichts",
     "sentCount": "Gesendet: {{count}}",
     "askedCount": "Rückfragen: {{count}}",
-    "edit": "Bearbeiten",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
     "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Diese Kalenderberechtigungen erlauben keinen E-Mail-Versand.",
     "empty": "Noch nichts.",
     "listLabel": "Berechtigungen für Kalenderaktionen",
@@ -808,19 +805,19 @@
     "description": "Sofortige Aktualisierungen, sofern der Anbieter sie unterstützt, mit regelmäßiger Prüfung auf übersehene E-Mails.",
     "interval": "Prüfintervall (Minuten, optional)",
     "defaultHint": "Leer lassen, um alle 10 Minuten zu prüfen. Wählen Sie 1–1440 Minuten.",
-    "save": "Speichern",
-    "saved": "Gespeichert.",
     "saveError": "Speichern fehlgeschlagen. Erneut versuchen.",
     "everyMinutes": "Prüfung alle {{minutes}} Minuten."
   },
   "mailAutomation": {
     "title": "Ordneraktionen",
-    "description": "Wählen Sie den Agenten, der neue E-Mails liest. Übernehmen verwendet die Vorgabe des gesamten Postfachs. Bestehende Benachrichtigungen und Kundenantworten behalten ihre separaten Einstellungen.",
+    "description": "Wählen Sie, welcher Agent neue E-Mails liest. Junk, Gesendet und Papierkorb werden übersprungen, sofern Sie für einen Ordner nichts anderes festlegen.",
     "default": "Gesamtes Postfach",
-    "inherit": "Übernehmen",
+    "inherit": "Wie das gesamte Postfach",
     "none": "Keine Aktion",
     "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert.",
     "clientsResponder": "Antworten in Kunden sind separat für {{name}} eingerichtet. Die Auswahl eines Agenten für eingehende E-Mails leitet neue Nachrichten dieses Ordners an diesen Agenten weiter. Keine Aktion lässt die eingerichteten Kundenantworten bestehen.",
-    "manageClients": "Kundenantworten verwalten"
+    "manageClients": "Kundenantworten verwalten",
+    "differentForFolder": "Anders für einen Ordner…",
+    "add": "Hinzufügen"
   }
 }

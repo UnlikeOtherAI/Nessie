@@ -200,15 +200,16 @@
   "versionUploadFailed": "Impossible de téléverser la version. Réessayez.",
   "documentLocation": "Emplacement du document",
   "bodySharing": {
-    "review": "Vérifier le partage de la version publiée",
-    "title": "Partager le texte publié avec le projet",
-    "destination": "Version {{version}} · {{project}}",
-    "consequence": "Partagez seulement le texte publié ci-dessous avec les lecteurs actuels du projet, y compris les réponses par e-mail autorisées. Les brouillons privés et les sources originales restent protégés. Toute nouvelle version nécessite une nouvelle vérification.",
-    "shared": "Ce texte est partagé avec le projet.",
-    "share": "Partager ce texte avec le projet",
-    "stop": "Arrêter le partage du texte",
+    "review": "Laisser {{project}} lire ceci",
+    "title": "Laisser tout le monde dans {{project}} lire la version {{version}} ?",
+    "consequence": "Ils verront le texte ci-dessous, et les réponses par e-mail que vous avez autorisées pourront le citer. Les brouillons et les fichiers d’origine restent privés. On vous redemandera quand vous publierez une nouvelle version.",
+    "shared": "Tout le monde dans {{project}} peut lire cette version.",
+    "share": "Partager",
+    "stop": "Arrêter le partage",
     "loadError": "Le texte publié n’a pas pu être chargé.",
     "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez.",
-    "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié."
+    "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié.",
+    "reviewUnnamed": "Laisser le projet lire ceci",
+    "titleUnnamed": "Laisser tout le monde dans le projet lire cette version ?"
   }
 }
