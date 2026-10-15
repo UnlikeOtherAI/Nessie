@@ -378,3 +378,38 @@ test files. Exact logs/hashes, source and scope are in
 The sole slot was explicitly released after an ownership-scoped child-process
 check; no server, previous suite or UOA action was started. Admin consumer
 verification remains separate, and wider identity retirement remains incomplete.
+
+## Announcement confirmation nullable display — source prerequisite
+
+Bound `listAnnouncementRecipients` already reads names live through the accepted
+original-viewer org/team roster; it does not select bound `User.displayName` or
+persist returned labels. Org/team roster parsers leave an absent/null name
+absent, with no invented `Member` label. `getConfirmationStatus` now normalizes
+that absent canonical display to null instead of fabricating an English name.
+Its explicit `AnnouncementConfirmationPerson` DTO has `displayName: string | null`
+and retains the stable subject/local-user `id`, seen/acknowledged timestamps and
+all reminder facts. No extra historical/profile request or grant is introduced.
+
+Existing selected-team/thread and author/admin admission, current eligible roster
+intersected with frozen receipts, optional local alert references, audience
+eligibility and receipt/reminder actions are unchanged. Genuine local no-IdP
+recipient names retain their own local authority. The existing **View
+confirmations** doorway in `AnnouncementConfirmationControl` is the single
+consumer of GET `/api/messages/:messageId/confirmation-status`; its inline
+`Person.displayName: string` must become nullable with existing localized neutral
+presentation under the parent's coordinated Admin change. No Admin files or
+instructions were changed in this prerequisite.
+
+Three focused tests are authored in
+`api/test/announcement-confirmation-display.test.ts`: the actual roster parser
+missing/null case, bound status producer with injected accepted live audience
+and retained nonmaterialized subject keys, and the genuine local status plus
+recipient producer using a scoped Prisma fake. They exercise the existing
+producer and receipt intersection, not a real UOA network or PostgreSQL session;
+no database coverage is claimed. They do not replace current-human admission
+with another actor or introduce profile I/O into mutations/transactions.
+Run only `pnpm exec turbo run test:announcement-confirmation-display
+--filter=@nessie/api --concurrency=1` with normal `^build`, exported
+`DATABASE_URL`, `TZ=UTC` and CI test ring. The gate and production-source
+typecheck are authored but **unexecuted**, with no compiler/test/server
+allocation. Parent review/integration and consumer verification remain pending.

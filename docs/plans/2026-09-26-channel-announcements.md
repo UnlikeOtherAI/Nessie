@@ -10,6 +10,18 @@ A standalone/shared channel addresses the active organisation. A project channel
 
 ## Authority and invariants
 
+The existing **View confirmations** doorway reads
+`GET /api/messages/:messageId/confirmation-status`. Its person DTO carries
+`displayName: string | null` beside the stable receipt subject/local-user `id`,
+seen/acknowledged timestamps and reminder facts. A missing canonical roster name
+is null, never a fabricated English `Member` or a copied local name. The current
+eligible live roster intersected with frozen receipts still defines the displayed
+people; this display change does not enumerate removed recipients or change
+confirmation/reminder authority. Bound names come from the existing original
+current-viewer UOA roster; genuine local no-IdP names remain locally owned.
+The nullable consumer and verification status are tracked in
+[identity retirement](2026-10-14-uoa-identity-retirement.md).
+
 - `ChannelMember.role` grants no administrative standing. UOA-bound requests already make a fresh subject-asserted `/org/me` read for the organisation role in `request-admission.ts`. Extend that same response to retain the verified `org.team_roles` map for the duration of the request. Resolve the channel team's exact external id and compare its role to `owner`/`admin`. No paged roster, persistent team-role copy, or fallback to a stale projection is an authority. A UOA refusal is 403; an unavailable verifier is 503 and grants nothing. An install without an IdP uses its local org/team roles.
 - Only standard, non-system channels can use either setting. Mandatory **and every confirmation-required post** require public visibility for their full org/team audience. Reject protected/private selection while the mandatory flag or any active confirmation obligation remains. DMs and system channels keep their existing rules.
 - Setting changes require org-admin or exact-team-admin standing, distinct from the existing any-member permission to rename or edit a topic. An admin still joins before posting, as management is not participation. Ordinary channel-member management remains unchanged.
