@@ -9,6 +9,8 @@ import {
   type SendGrant,
 } from '../../../facades/gmail/hooks'
 import { SendBoundaryEditor } from './SendBoundaryEditor'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 
 /**
  * Standing permission for agents to manage your calendar on request.
@@ -24,6 +26,15 @@ import { SendBoundaryEditor } from './SendBoundaryEditor'
  * action; this screen is where they edit it after seeing how it went.
  */
 
+/** A note left empty is held, with the editor's own rule shown, rather than sent. */
+class BoundaryHeld extends Error {}
+/**
+ * A changed note re-grants for 30 days, so it saves when the person leaves the
+ * box (or picks a starter), never on a pause mid-sentence; a note typed and
+ * left on the screen is still sent when the row goes away.
+ */
+const NOTE_REST_MS = 10 * 60_000
+
 const GrantRow = ({
   grant,
   onRevoke,
@@ -35,25 +46,20 @@ const GrantRow = ({
 }) => {
   const { t, i18n } = useTranslation('settingsConnections')
   const update = useGrantSendAuthorization()
-  const [editing, setEditing] = useState(false)
   const [boundary, setBoundary] = useState(grant.boundary ?? '')
-  const [error, setError] = useState<string | null>(null)
-
-  const save = () => {
-    update.mutate(
-      {
-        connectionId: grant.connectionId,
-        agentId: grant.agentId,
-        duration: '30d',
-        mode: 'judged',
-        boundary,
-      },
-      {
-        onError: () => setError(t('sendAuthorization.saveError')),
-        onSuccess: () => setEditing(false),
-      },
-    )
-  }
+  const autosave = useAutosave<{ boundary: string }>(async ({ boundary: note }) => {
+    if (!note.trim()) throw new BoundaryHeld()
+    if (note === (grant.boundary ?? '')) return
+    await update.mutateAsync({
+      connectionId: grant.connectionId,
+      agentId: grant.agentId,
+      duration: '30d',
+      mode: 'judged',
+      boundary: note,
+    })
+  }, (_patch, error) => {
+    if (!(error instanceof BoundaryHeld)) setBoundary(grant.boundary ?? '')
+  })
 
   return (
     <Row
@@ -94,46 +100,20 @@ const GrantRow = ({
             : ` · ${t('sendAuthorization.sentCount', { count: grant.decidedCount })} · ${t('sendAuthorization.askedCount', { count: grant.askedCount })}`
         ) : null}
       </p>
-      {grant.mode === 'judged' && !editing ? (
-        <p className="mt-1 text-[11px] leading-4 text-[color:var(--tx2)]">
-          “{grant.boundary}”{' '}
-          <button
-            className="font-semibold text-[color:var(--accent)]"
-            onClick={() => setEditing(true)}
-            type="button"
-          >
-            {t('sendAuthorization.edit')}
-          </button>
-        </p>
-      ) : null}
-      {editing ? (
+      {grant.mode === 'judged' ? (
         <>
           <SendBoundaryEditor
-            disabled={update.isPending}
-            onChange={setBoundary}
+            onChange={(note) => {
+              setBoundary(note)
+              autosave.saveAfterRest({ boundary: note }, NOTE_REST_MS)
+            }}
+            onCommit={autosave.flush}
             value={boundary}
           />
-          <div className="mt-2 flex gap-2">
-            <button
-              className="admin-button admin-button-primary"
-              disabled={update.isPending || boundary.trim().length === 0}
-              onClick={save}
-              type="button"
-            >
-              {t('sendAuthorization.save')}
-            </button>
-            <button
-              className="admin-button admin-button-secondary"
-              disabled={update.isPending}
-              onClick={() => setEditing(false)}
-              type="button"
-            >
-              {t('sendAuthorization.cancel')}
-            </button>
-          </div>
+          <SaveStatus error={t('sendAuthorization.saveError')} onRetry={autosave.retry}
+            state={autosave.error instanceof BoundaryHeld ? 'idle' : autosave.state} />
         </>
       ) : null}
-      <FormError>{error}</FormError>
     </Row>
   )
 }
