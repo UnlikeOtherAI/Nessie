@@ -713,6 +713,20 @@
     "openDirectory": "Datensatzverzeichnis öffnen",
     "endDate": "Enddatum",
     "endAffiliation": "Zugehörigkeit beenden",
+    "affiliationHistory": {
+      "current": "Aktuelle Positionen",
+      "upcoming": "Bevorstehende Positionen",
+      "past": "Frühere Positionen",
+      "title": "Titel: {{value}}",
+      "role": "Rolle: {{value}}",
+      "period": "{{start}} – {{end}}",
+      "unknown": "Datum unbekannt",
+      "present": "Heute",
+      "incomplete": "Einige Positionen konnten nicht geladen werden. Erneut versuchen, um den gesamten Verlauf zu sehen.",
+      "open": "Zugehörigkeit öffnen: {{name}}",
+      "empty": "Noch keine Positionen erfasst. Eine Zugehörigkeit hinzufügen, um diese Person mit einem Unternehmen oder Standort zu verbinden.",
+      "unconfigured": "CRM-Zugehörigkeitsprofil einrichten, um Positionen zu erfassen."
+    },
     "objectDefinition": {
       "singular": "Name im Singular",
       "plural": "Name im Plural",

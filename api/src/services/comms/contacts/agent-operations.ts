@@ -231,12 +231,18 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
       if (!mapping?.objects.person || !mapping.objects.business || !mapping.objects.affiliation) {
         throw new CrmRecordError(409, 'CRM_MODEL_UNCONFIGURED')
       }
+      if (action.locationId && !mapping.objects.location) {
+        throw new CrmRecordError(409, 'CRM_MODEL_UNCONFIGURED')
+      }
       const affiliation = { kind: 'objects' as const, ...scope, objectId: mapping.objects.affiliation }
       const [person, business, schema] = await Promise.all([
         crm.get(sponsor, { kind: 'objects', ...scope, objectId: mapping.objects.person }, action.personId),
         crm.get(sponsor, { kind: 'objects', ...scope, objectId: mapping.objects.business }, action.businessId),
         crm.schema(sponsor, affiliation),
       ])
+      const location = action.locationId && mapping.objects.location
+        ? await crm.get(sponsor, { kind: 'objects', ...scope, objectId: mapping.objects.location },
+          action.locationId) : null
       if (catalog.authorityVersion !== schema.authorityVersion) {
         throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
       }
@@ -244,6 +250,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
       if (personRelations.length === 0) throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
       const today = new Date().toISOString().slice(0, 10)
       let existingAffiliation: { id: string; name: string } | null = null
+      let duplicate = false
       for (const relationId of personRelations) {
         let cursor: string | undefined
         for (let pageNumber = 0; pageNumber < 20; pageNumber += 1) {
@@ -255,14 +262,24 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
               throw new CrmRecordError(409, 'CRM_MODEL_INCOMPLETE')
             }
             const candidate = await crm.get(sponsor, affiliation, linked.recordId)
-            if (candidate.record.redactedKeys.includes('business')) {
+            if (candidate.record.redactedKeys.some((key) => ['business', 'location', 'title', 'role',
+              'start_date', 'end_date'].includes(key))) {
               throw new CrmRecordError(409, 'CRM_RELATION_CHECK_INCOMPLETE')
             }
             const referenced = ClientRecordReferenceSchema.safeParse(candidate.record.values.business)
+            const place = ClientRecordReferenceSchema.safeParse(candidate.record.values.location)
             if (referenced.success && referenced.data.objectId === mapping.objects.business
-              && referenced.data.recordId === action.businessId
-              && (!candidate.record.values.end_date || String(candidate.record.values.end_date) >= today)) {
-              existingAffiliation = { id: candidate.record.id, name: candidate.record.displayName }
+              && referenced.data.recordId === action.businessId) {
+              const sameLocation = (place.success ? place.data.recordId : null) === (action.locationId ?? null)
+              if (sameLocation && (!candidate.record.values.end_date
+                || String(candidate.record.values.end_date) >= today)) {
+                existingAffiliation = { id: candidate.record.id, name: candidate.record.displayName }
+              }
+              if (action.operation === 'affiliation_create' && sameLocation
+                && (candidate.record.values.title ?? null) === (action.title ?? null)
+                && (candidate.record.values.role ?? null) === (action.role ?? null)
+                && (candidate.record.values.start_date ?? null) === (action.startDate ?? null)
+                && (candidate.record.values.end_date ?? null) === (action.endDate ?? null)) duplicate = true
             }
           }
           if (!page.nextCursor) break
@@ -275,10 +292,12 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
           objectId: mapping.objects.person },
         business: { id: business.record.id, name: business.record.displayName,
           objectId: mapping.objects.business },
+        ...(location ? { location: { id: location.record.id, name: location.record.displayName,
+          objectId: mapping.objects.location } } : {}),
         authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
         existingAffiliation,
       }
-      if (existingAffiliation) throw new CrmRecordError(409, 'CRM_AFFILIATION_EXISTS')
+      if (duplicate) throw new CrmRecordError(409, 'CRM_AFFILIATION_EXISTS')
       if (action.authorityVersion !== schema.authorityVersion
         || action.schemaVersion !== schema.schemaVersion) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
       const result = await crm.write(sponsor, affiliation, { operation: 'create',
@@ -288,7 +307,11 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
             displayName: person.record.displayName },
           business: { objectId: mapping.objects.business, recordId: action.businessId,
             displayName: business.record.displayName },
-          ...(action.title ? { title: action.title } : {}) },
+          ...(location ? { location: { objectId: mapping.objects.location,
+            recordId: location.record.id, displayName: location.record.displayName } } : {}),
+          ...(action.title ? { title: action.title } : {}), ...(action.role ? { role: action.role } : {}),
+          ...(action.startDate ? { start_date: action.startDate } : {}),
+          ...(action.endDate ? { end_date: action.endDate } : {}) },
       })
       if (result.state !== 'confirmation') return result
       return { ...result, continuation: sealSecret(deps.encryptionKeyRing,

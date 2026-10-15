@@ -713,6 +713,20 @@
     "openDirectory": "Open record directory",
     "endDate": "End date",
     "endAffiliation": "End affiliation",
+    "affiliationHistory": {
+      "current": "Current positions",
+      "upcoming": "Upcoming positions",
+      "past": "Past positions",
+      "title": "Title: {{value}}",
+      "role": "Role: {{value}}",
+      "period": "{{start}} – {{end}}",
+      "unknown": "Date unknown",
+      "present": "Present",
+      "incomplete": "Some positions could not be loaded. Try again to see the full history.",
+      "open": "Open affiliation: {{name}}",
+      "empty": "No positions recorded yet. Add an affiliation to connect this person to a business or location.",
+      "unconfigured": "Set up the CRM affiliation profile to record positions."
+    },
     "objectDefinition": {
       "singular": "Singular name",
       "plural": "Plural name",

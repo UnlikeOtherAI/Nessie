@@ -717,6 +717,20 @@
     "openDirectory": "Otevřít seznam záznamů",
     "endDate": "Datum ukončení",
     "endAffiliation": "Ukončit působení",
+    "affiliationHistory": {
+      "current": "Současné pozice",
+      "upcoming": "Budoucí pozice",
+      "past": "Dřívější pozice",
+      "title": "Titul: {{value}}",
+      "role": "Role: {{value}}",
+      "period": "{{start}} – {{end}}",
+      "unknown": "Datum neznámé",
+      "present": "Dosud",
+      "incomplete": "Některé pozice se nepodařilo načíst. Zkuste to znovu pro úplnou historii.",
+      "open": "Otevřít působení: {{name}}",
+      "empty": "Zatím nejsou zaznamenány žádné pozice. Přidejte působení a propojte tuto osobu s firmou nebo místem.",
+      "unconfigured": "Pro zaznamenávání pozic nastavte profil působení v CRM."
+    },
     "objectDefinition": {
       "singular": "Název v jednotném čísle",
       "plural": "Název v množném čísle",

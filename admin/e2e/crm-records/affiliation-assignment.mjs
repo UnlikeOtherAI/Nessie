@@ -38,6 +38,11 @@ const walk = async (browser, provider, width) => {
     + `/${fixture.objects[role]}/${id}`
   const label = 'Casey Morgan at Harbour Holdings'
   try {
+    await page.goto(recordPath('person', 'person-1'), { waitUntil: 'domcontentloaded' })
+    await section(page, 'Affiliations')
+    await page.getByText('No positions recorded yet.', { exact: false }).waitFor()
+    await capture(page, `${provider}-${width}-person-empty`)
+
     await page.goto(recordPath('business', 'second-business'), { waitUntil: 'domcontentloaded' })
     await section(page, 'People')
     await page.getByRole('button', { name: 'Add affiliation', exact: true }).click()
@@ -47,6 +52,8 @@ const walk = async (browser, provider, width) => {
     await person.getByRole('button', { name: 'Choose a record', exact: true }).click()
     await person.getByRole('button', { name: 'Casey Morgan', exact: true }).click()
     await dialog.getByLabel('Role', { exact: true }).fill('Operations manager')
+    await dialog.getByLabel('Job title', { exact: true }).fill('Director')
+    await dialog.getByLabel('Start date', { exact: true }).fill('2024-01-01')
     await capture(page, `${provider}-${width}-affiliation-review`)
     await dialog.getByRole('button', { name: 'Create record', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
@@ -58,14 +65,33 @@ const walk = async (browser, provider, width) => {
     assert.equal(created.values.person.recordId, 'person-1')
     assert.equal(created.values.business.recordId, 'second-business')
     assert.equal(created.values.role, 'Operations manager')
+    assert.equal(created.values.title, 'Director')
+    assert.equal(created.values.start_date, '2024-01-01')
     await page.goto(recordPath('business', 'second-business'))
     await section(page, 'People')
     await page.getByRole('link', { name: new RegExp(`^${label}`) }).waitFor()
     await capture(page, `${provider}-${width}-business-people`)
 
+    fixture.add('location', 'office-1', { name: 'London office' })
+    const personRef = { objectId: fixture.objects.person, recordId: 'person-1', displayName: 'Casey Morgan' }
+    const businessRef = { objectId: fixture.objects.business, recordId: 'second-business',
+      displayName: 'Harbour Holdings' }
+    fixture.add('affiliation', 'current-adviser', { name: 'Concurrent adviser', person: personRef,
+      business: businessRef, location: { objectId: fixture.objects.location, recordId: 'office-1',
+        displayName: 'London office' }, title: 'Adviser', role: 'Board advice', start_date: '2025-01-01' })
+    fixture.add('affiliation', 'past-manager', { name: 'Former manager', person: personRef,
+      business: businessRef, title: 'Manager', role: 'Operations', start_date: '2020-01-01',
+      end_date: '2022-12-31' })
     await page.goto(recordPath('person', 'person-1'))
     await section(page, 'Affiliations')
-    await page.getByRole('link', { name: new RegExp(`^${label}`) }).waitFor()
+    const current = page.getByRole('region', { name: 'Current positions' })
+    const past = page.getByRole('region', { name: 'Past positions' })
+    await current.getByRole('link', { name: new RegExp(`^${label}`) }).waitFor()
+    await current.getByRole('link', { name: /^Concurrent adviser/ }).waitFor()
+    await past.getByRole('link', { name: /^Former manager/ }).waitFor()
+    await current.getByText('London office', { exact: false }).waitFor()
+    await current.getByText('Title: Director', { exact: false }).waitFor()
+    await past.getByText('Role: Operations', { exact: false }).waitFor()
     await capture(page, `${provider}-${width}-person-affiliations`)
     assert.deepEqual(errors, [])
     console.log(`PASS ${provider} ${width}: business People and person Affiliations show ${label}`)

@@ -126,14 +126,16 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'clients',
     description: 'Check the selected team’s live CRM person and business before recording employment. Use exact '
-      + 'record IDs and their provider from clients_identity_crm_search. Returns current names, object IDs and '
-      + 'authority/schema versions for clients_affiliation_create, or an existing current affiliation. '
+      + 'record IDs and their provider from clients_identity_crm_search. An optional location ID narrows the place. '
+      + 'Returns current names, object IDs and authority/schema versions for clients_affiliation_create, '
+      + 'plus any existing current affiliation. '
       + 'The CRM profile must be installed.',
     id: CLIENTS_AFFILIATION_PREPARE_TOOL_ID,
     label: 'Check Client Affiliation',
     parameters: { type: 'object', properties: {
       provider: { type: 'string', enum: ['deepcrm', 'hubspot'] },
       personId: { type: 'string' }, businessId: { type: 'string' },
+      locationId: { type: 'string', description: 'Optional CRM location record ID.' },
     }, required: ['provider', 'personId', 'businessId'] },
     safe: true,
     sharedAgentOnly: true,
@@ -143,8 +145,9 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'clients',
     description: 'Record that this CRM person works at this CRM business as an affiliation. Use the exact '
-      + 'provider, record IDs and authority/schema versions from clients_affiliation_prepare. An optional title '
-      + 'records the person’s job title. A current affiliation for that pair is refused. '
+      + 'provider, record IDs and authority/schema versions from clients_affiliation_prepare. Optional title, '
+      + 'role, location and start/end dates describe this position. Concurrent roles and past periods are allowed; '
+      + 'an exact duplicate is refused. '
       + 'A stale version is refused; prepare again. If the CRM asks for '
       + 'confirmation, show the person its message and continuation before clients_affiliation_confirm.',
     id: CLIENTS_AFFILIATION_CREATE_TOOL_ID,
@@ -154,6 +157,10 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       personId: { type: 'string' }, businessId: { type: 'string' },
       authorityVersion: { type: 'string' }, schemaVersion: { type: 'string' },
       title: { type: 'string', description: 'Optional job title.' },
+      role: { type: 'string', description: 'Optional role.' },
+      locationId: { type: 'string', description: 'Optional CRM location record ID.' },
+      startDate: { type: 'string', description: 'Optional start date as YYYY-MM-DD.' },
+      endDate: { type: 'string', description: 'Optional end date as YYYY-MM-DD.' },
     }, required: ['provider', 'personId', 'businessId', 'authorityVersion', 'schemaVersion'] },
     safe: false,
     sharedAgentOnly: true,
