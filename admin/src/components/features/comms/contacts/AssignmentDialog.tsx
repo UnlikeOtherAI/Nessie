@@ -10,15 +10,16 @@ import { useAssignmentBusinesses, useAssignmentLocations, useAssignContactIdenti
 import { useContact } from '../../../../facades/comms-contacts/hooks'
 import { useCustomerAuthorities, useCustomers } from '../../../../facades/comms-crm/hooks'
 import { useCrmCatalog } from '../../../../facades/comms-crm/profiles'
-import { crmRecordPath } from '../../../../facades/comms-crm/records'
+import { Icon } from '../../../primitives/icons'
 import { Dialog } from '../../../shared/Dialog'
-import { Input } from '../../../shared/FormControls'
 import { Row, RowList } from '../../../shared/RowList'
 import { CreateCrmRecordDialog } from '../crm-records/CreateCrmRecordDialog'
+import { identityLinkLabel } from './IdentityRow'
 import type { ReviewContact } from './merge-review'
 
-type Choice = AssignmentTarget & { label: string; detail?: string }
-type Snapshot = { identityId: string; revision: number; target: AssignmentTarget | null }
+type Choice = AssignmentTarget & { label: string; detail?: string; badge: string }
+type Snapshot = { revision: number; target: AssignmentTarget | null }
+type Creating = 'contacts' | 'businesses' | 'objects'
 
 const guardTarget = (identity: CommsContactIdentity): AssignmentTarget | null => {
   if (!identity.assignment) return null
@@ -26,12 +27,17 @@ const guardTarget = (identity: CommsContactIdentity): AssignmentTarget | null =>
   return { kind, provider, objectId, recordId }
 }
 
-const sameTarget = (left: AssignmentTarget | null, right: AssignmentTarget | null) =>
-  left === null || right === null ? left === right
-    : left.kind === right.kind && left.provider === right.provider
-      && left.objectId === right.objectId && left.recordId === right.recordId
+const KIND_OF: Record<Creating, AssignmentTarget['kind']> = {
+  contacts: 'person', businesses: 'business', objects: 'location',
+}
 
-/** One observed address or number, with an explicit person or business choice. */
+/**
+ * Link one email or number to a CRM person, business or location
+ * (docs/plans/2026-10-15-clients-ui-simplification.md §3). Pressing a result
+ * is the decision: it links and closes. The write carries the contact's
+ * revision and the address's link as they were when it was chosen, so a change
+ * made meanwhile is refused and reloaded rather than overwritten.
+ */
 export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   contact: ReviewContact
   identityId: string | null
@@ -49,48 +55,43 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const [activeId, setActiveId] = useState(identityId ?? (contact.identities.length === 1 ? contact.identities[0]!.id : ''))
   const active = current.identities.find((row) => row.id === activeId)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(() => active ? {
-    identityId: active.id, revision: contact.revision, target: guardTarget(active),
+    revision: contact.revision, target: guardTarget(active),
   } : null)
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
-  const [choice, setChoice] = useState<Choice | null | undefined>(undefined)
-  const [creating, setCreating] = useState<'contacts' | 'businesses' | 'objects' | null>(null)
+  const [creating, setCreating] = useState<Creating | null>(null)
   const [error, setError] = useState('')
-  const [stale, setStale] = useState(false)
   const [highlighted, setHighlighted] = useState(0)
-  const requestId = useRef(crypto.randomUUID())
   const errorRef = useRef<HTMLParagraphElement>(null)
   const assign = useAssignContactIdentity(contact.id, activeId)
-  const people = useCustomers(contact.teamId, query, Boolean(active && authority && personObjectId && query))
-  const businesses = useAssignmentBusinesses(contact.teamId, query,
-    Boolean(active && authority))
-  const locations = useAssignmentLocations(contact.teamId, locationObjectId ?? '', query,
-    Boolean(active && authority))
-  const personRows = people.data?.pages.flatMap((page) => page.records) ?? []
-  const businessRows = businesses.data?.pages.flatMap((page) => page.records) ?? []
-  const locationRows = locations.data?.pages.flatMap((page) => page.records) ?? []
-  const suggested: Choice[] = current.suggestions.flatMap((suggestion) =>
+  const searching = Boolean(active && authority)
+  const people = useCustomers(contact.teamId, query, Boolean(searching && personObjectId && query))
+  const businesses = useAssignmentBusinesses(contact.teamId, query, searching)
+  const locations = useAssignmentLocations(contact.teamId, locationObjectId ?? '', query, searching)
+  const suggested: Choice[] = query ? [] : current.suggestions.flatMap((suggestion) =>
     suggestion.kind === 'link' && suggestion.record && personObjectId ? [{
-      kind: 'person' as const,
-      provider: suggestion.record.key.provider,
-      objectId: personObjectId,
-      recordId: suggestion.record.key.recordId,
-      label: suggestion.record.displayName,
-      detail: t('assignment.suggested'),
+      kind: 'person' as const, provider: suggestion.record.key.provider, objectId: personObjectId,
+      recordId: suggestion.record.key.recordId, label: suggestion.record.displayName,
+      detail: suggestion.record.companyLabel, badge: t('assignment.suggested'),
     }] : [])
   const options: Choice[] = [
-    ...(query ? [] : suggested),
-    ...personRows.flatMap((row) => personObjectId ? [{ kind: 'person' as const,
-      provider: row.key.provider, objectId: personObjectId,
-      recordId: row.key.recordId, label: row.displayName, detail: row.companyLabel ?? undefined }] : []),
-    ...businessRows.map((row) => ({ kind: 'business' as const, provider: row.provider,
-      objectId: row.objectId, recordId: row.id, label: row.displayName })),
-    ...locationRows.map((row) => ({ kind: 'location' as const, provider: row.provider,
-      objectId: row.objectId, recordId: row.id, label: row.displayName })),
+    ...suggested,
+    ...(people.data?.pages.flatMap((page) => page.records) ?? []).flatMap((row) => personObjectId ? [{
+      kind: 'person' as const, provider: row.key.provider, objectId: personObjectId, recordId: row.key.recordId,
+      label: row.displayName, detail: row.companyLabel, badge: t('assignment.person'),
+    }] : []),
+    ...(businesses.data?.pages.flatMap((page) => page.records) ?? []).map((row) => ({
+      kind: 'business' as const, provider: row.provider, objectId: row.objectId, recordId: row.id,
+      label: row.displayName, badge: t('assignment.business'),
+    })),
+    ...(locations.data?.pages.flatMap((page) => page.records) ?? []).map((row) => ({
+      kind: 'location' as const, provider: row.provider, objectId: row.objectId, recordId: row.id,
+      label: row.displayName, badge: t('assignment.location'),
+    })),
   ]
-  const changed = Boolean(snapshot && (snapshot.revision !== current.revision
-    || !sameTarget(snapshot.target, active ? guardTarget(active) : null)))
-  const needsReview = stale || changed
+  const pending = Boolean(query) && (people.isPending || businesses.isPending
+    || Boolean(locationObjectId && locations.isPending))
+  const failed = people.isError || businesses.isError || locations.isError
 
   useEffect(() => {
     const timer = window.setTimeout(() => setQuery(draft.trim()), 250)
@@ -99,54 +100,39 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   useEffect(() => {
     if (error) errorRef.current?.focus()
   }, [error])
+  useEffect(() => { setHighlighted(0) }, [query, people.data, businesses.data, locations.data])
 
   const chooseIdentity = (identity: CommsContactIdentity) => {
     setActiveId(identity.id)
-    setSnapshot({ identityId: identity.id, revision: current.revision, target: guardTarget(identity) })
-    setChoice(undefined)
+    setSnapshot({ revision: current.revision, target: guardTarget(identity) })
     setError('')
-    setStale(false)
   }
-  const choose = (target: Choice | null) => {
-    setChoice(target)
-    setError('')
-    requestId.current = crypto.randomUUID()
-  }
-  const reviewLatest = () => {
-    if (!active) return
-    setSnapshot({ identityId: active.id, revision: current.revision, target: guardTarget(active) })
-    setStale(false)
-    setError('')
-    requestId.current = crypto.randomUUID()
-  }
-  const save = async () => {
-    if (!snapshot || choice === undefined || !active || needsReview) return
+  const link = async (choice: AssignmentTarget) => {
+    if (!snapshot || !active || assign.isPending) return
     setError('')
     try {
       const result = await assign.mutateAsync({
-        requestId: requestId.current,
+        requestId: crypto.randomUUID(),
         expectedRevision: snapshot.revision,
         expectedTarget: snapshot.target,
-        target: choice ? { kind: choice.kind, provider: choice.provider,
-          objectId: choice.objectId, recordId: choice.recordId } : null,
+        target: { kind: choice.kind, provider: choice.provider, objectId: choice.objectId, recordId: choice.recordId },
       })
       onAssigned(result.contactId)
       onClose()
     } catch (cause) {
+      const status = cause instanceof ApiClientError ? cause.status : undefined
       const code = cause instanceof ApiClientError ? cause.code : undefined
-      if (cause instanceof ApiClientError && (cause.status === 409 || cause.status === 404)) {
-        setStale(true)
-        await latest.refetch()
+      setError(t(code === 'CONTACT_FORBIDDEN' || status === 403 ? 'assignment.permissionsChanged'
+        : code === 'CRM_AUTHORITY_CHANGED' || code === 'CRM_UNAVAILABLE' ? 'assignment.authorityChanged'
+          : code === 'CONTACT_MERGED' || status === 404 ? 'assignment.contactGone'
+            : status === 409 ? 'assignment.changedElsewhere' : 'assignment.saveFailed'))
+      if (status === 409 || status === 404) {
+        // The next press is judged against what the contact holds now.
+        const fresh = await latest.refetch()
+        const contactNow = fresh.data?.status === 'ready' ? fresh.data.contact : null
+        const identity = contactNow?.identities.find((row) => row.id === activeId)
+        if (contactNow && identity) setSnapshot({ revision: contactNow.revision, target: guardTarget(identity) })
       }
-      if (code === 'CRM_AUTHORITY_CHANGED' || code === 'CRM_UNAVAILABLE') setChoice(undefined)
-      setError(t(code === 'CONTACT_FORBIDDEN' || cause instanceof ApiClientError && cause.status === 403
-        ? 'assignment.permissionsChanged'
-        : code === 'CRM_AUTHORITY_CHANGED' || code === 'CRM_UNAVAILABLE'
-          ? 'assignment.authorityChanged'
-          : code === 'CONTACT_MERGED' || cause instanceof ApiClientError && cause.status === 404
-            ? 'assignment.contactGone'
-            : cause instanceof ApiClientError && cause.status === 409
-              ? 'assignment.changedElsewhere' : 'assignment.saveFailed'))
     }
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -158,21 +144,18 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
       setHighlighted((index) => Math.max(0, index - 1))
     } else if (event.key === 'Enter' && options[highlighted]) {
       event.preventDefault()
-      choose(options[highlighted])
+      void link(options[highlighted])
     }
   }
 
-  useEffect(() => { setHighlighted(0) }, [query, people.data, businesses.data, locations.data])
-
   if (creating) return (
     <CreateCrmRecordDialog
+      initialName={query}
       kind={creating}
       onClose={() => setCreating(null)}
-      onCreated={(id, scope, name) => {
-        choose({ kind: creating === 'contacts' ? 'person' : creating === 'businesses' ? 'business' : 'location',
-          provider: scope.provider, objectId: scope.objectId ?? '',
-          recordId: id, label: name || t('assignment.newRecord') })
+      onCreated={(id, scope) => {
         setCreating(null)
+        void link({ kind: KIND_OF[creating], provider: scope.provider, objectId: scope.objectId ?? '', recordId: id })
       }}
       role={creating === 'objects' ? 'location' : undefined}
       scope={authority ? { kind: creating, provider: authority.provider, teamId: contact.teamId,
@@ -180,180 +163,109 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
     />
   )
 
+  const crmReady = authority && catalog.isSuccess
   return (
-    <Dialog onClose={onClose} open size="lg" title={t('assignment.title')} dismissDisabled={assign.isPending}>
-      <div className="grid gap-4 pt-3">
+    <Dialog dismissDisabled={assign.isPending} onClose={onClose} open size="lg"
+      title={active ? t('assignment.title', { address: active.senderKey }) : t('assignment.chooseTitle')}>
+      <div className="grid gap-3 pt-3">
         {latest.data?.status === 'merged' ? (
           <p className="text-sm text-[color:var(--tx2)]">{t('assignment.contactGone')}</p>
         ) : !active && activeId ? (
-          <div className="grid gap-2">
-            <p className="text-sm text-[color:var(--tx2)]">{t('assignment.identityMoved')}</p>
-            <button className="admin-button admin-button-secondary justify-self-start" type="button"
-              onClick={() => setActiveId('')}>{t('assignment.chooseAddress')}</button>
-          </div>
+          <p className="text-sm text-[color:var(--tx2)]">{t('assignment.identityMoved')}</p>
         ) : !active ? (
-          <RowList label={t('assignment.chooseAddress')}>
+          <RowList label={t('assignment.addresses')}>
             {current.identities.map((identity) => (
               <Row key={identity.id} onClick={() => chooseIdentity(identity)}
-                title={identity.senderKey} subtitle={identity.senderLabel ?? undefined} />
+                title={identity.senderKey} subtitle={identityLinkLabel(t, identity)} />
             ))}
           </RowList>
+        ) : authorities.isPending || (authority && catalog.isPending) ? (
+          <p className="text-sm text-[color:var(--tx2)]">{t('assignment.loadingCrm')}</p>
+        ) : authorities.isError || catalog.isError ? (
+          <div className="flex items-center gap-2" role="alert">
+            <span>{t('assignment.crmFailed')}</span>
+            <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+              onClick={() => void (authorities.isError ? authorities.refetch() : catalog.refetch())}>
+              {t('contact.retry')}
+            </button>
+          </div>
+        ) : !crmReady ? (
+          <p className="text-sm text-[color:var(--tx2)]">
+            {t('link.noAuthority')} <Link to="/comms/crm-settings">{t('link.setUp')}</Link>
+          </p>
         ) : (
           <>
-            <div className="grid gap-1">
-              <div className="text-sm font-semibold text-[color:var(--tx)]">{active.senderKey}</div>
-              <p className="text-sm text-[color:var(--tx2)]">{t('assignment.exactAddress')}</p>
-              {active.assignment ? (
-                <p className="text-sm text-[color:var(--tx2)]">
-                  {active.assignment.status === 'ready' && active.assignment.label
-                    ? <Link className="text-[color:var(--lnk)] hover:underline" to={crmRecordPath({
-                      kind: active.assignment.kind === 'person' ? 'contacts'
-                        : active.assignment.kind === 'business' ? 'businesses' : 'objects',
-                      provider: active.assignment.provider, teamId: contact.teamId,
-                      objectId: active.assignment.objectId,
-                    }, active.assignment.recordId)}>
-                      {t(active.assignment.kind === 'business' ? 'assignment.currentBusiness'
-                        : active.assignment.kind === 'location' ? 'assignment.currentLocation'
-                          : 'assignment.currentPerson', { name: active.assignment.label })}
-                    </Link> : t(`assignment.${active.assignment.status}`)}
-                </p>
+            {error ? <p className="text-sm text-[color:var(--danger-text)]" ref={errorRef}
+              role="alert" tabIndex={-1}>{error}</p> : null}
+            <div className="relative text-sm">
+              <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[color:var(--tx3)]">
+                <Icon name="search" size="sm" />
+              </span>
+              <input aria-activedescendant={options[highlighted] ? `assignment-option-${highlighted}` : undefined}
+                aria-autocomplete="list" aria-controls="assignment-options" aria-expanded={options.length > 0}
+                aria-label={t('assignment.search')} autoComplete="off" className="admin-input admin-input-search"
+                disabled={assign.isPending} onChange={(event) => { setDraft(event.target.value); setHighlighted(0) }}
+                onKeyDown={onKeyDown} placeholder={t('assignment.search')} role="combobox" type="search"
+                value={draft} />
+            </div>
+            <div className="grid gap-1" id="assignment-options" role="listbox" aria-label={t('assignment.search')}>
+              {pending ? <p className="px-3 text-sm text-[color:var(--tx2)]">{t('assignment.searching')}</p> : null}
+              {failed ? (
+                <div className="flex items-center gap-2 px-3" role="alert">
+                  <span>{t('assignment.searchFailed')}</span>
+                  <button className="admin-button admin-button-secondary admin-button-compact" type="button"
+                    onClick={() => void Promise.all([people.refetch(), businesses.refetch(), locations.refetch()])}>
+                    {t('contact.retry')}
+                  </button>
+                </div>
+              ) : null}
+              {options.map((option, index) => (
+                <button aria-selected={index === highlighted}
+                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-[color:var(--overlay-weak)] aria-selected:bg-[color:var(--overlay-weak)]"
+                  disabled={assign.isPending} id={`assignment-option-${index}`}
+                  key={`${option.badge}:${option.kind}:${option.objectId}:${option.recordId}`}
+                  onClick={() => void link(option)} role="option" type="button">
+                  <span className="min-w-0 truncate">
+                    <span className="font-medium text-[color:var(--tx)]">{option.label}</span>
+                    {option.detail ? <span className="text-[color:var(--tx3)]"> · {option.detail}</span> : null}
+                  </span>
+                  <span className="shrink-0 text-xs text-[color:var(--tx3)]">{option.badge}</span>
+                </button>
+              ))}
+              {query && !options.length && !pending && !failed ? (
+                <p className="px-3 text-sm text-[color:var(--tx2)]">{t('assignment.noResults')}</p>
+              ) : null}
+              {people.hasNextPage ? (
+                <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
+                  onClick={() => void people.fetchNextPage()} type="button">{t('assignment.morePeople')}</button>
+              ) : null}
+              {businesses.hasNextPage ? (
+                <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
+                  onClick={() => void businesses.fetchNextPage()} type="button">{t('assignment.moreBusinesses')}</button>
+              ) : null}
+              {locations.hasNextPage ? (
+                <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
+                  onClick={() => void locations.fetchNextPage()} type="button">{t('assignment.moreLocations')}</button>
               ) : null}
             </div>
-            {authorities.isPending ? (
-              <p className="text-sm text-[color:var(--tx2)]">{t('assignment.loadingCrm')}</p>
-            ) : authorities.isError ? (
-              <div className="flex items-center gap-2" role="alert">
-                <span>{t('assignment.crmFailed')}</span>
-                <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-                  onClick={() => void authorities.refetch()}>{t('contact.retry')}</button>
-              </div>
-            ) : !authority ? (
-              <p className="text-sm text-[color:var(--tx2)]">
-                {t('link.noAuthority')} <Link to="/comms/crm-settings">{t('link.setUp')}</Link>
-              </p>
-            ) : catalog.isPending ? (
-              <p className="text-sm text-[color:var(--tx2)]">{t('assignment.loadingCrm')}</p>
-            ) : catalog.isError ? (
-              <div className="flex items-center gap-2" role="alert">
-                <span>{t('assignment.crmFailed')}</span>
-                <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-                  onClick={() => void catalog.refetch()}>{t('contact.retry')}</button>
-              </div>
-            ) : choice !== undefined ? (
-              <div className="grid gap-3">
-                <p className="text-sm text-[color:var(--tx)]">
-                  {choice ? t('assignment.review', { address: active.senderKey, name: choice.label })
-                    : t('assignment.reviewClear', { address: active.senderKey })}
-                </p>
-                {needsReview ? (
-                  <p className="text-sm text-[color:var(--tx2)]" role="status">
-                    {t('assignment.changedElsewhere')}
-                  </p>
+            {query ? (
+              <div className="flex flex-wrap gap-2 border-t border-[color:var(--sep)] pt-3">
+                <button className="admin-button admin-button-secondary admin-button-compact" disabled={assign.isPending}
+                  onClick={() => setCreating('contacts')} type="button">
+                  <Icon name="plus" size="sm" />{t('assignment.newPerson', { name: query })}
+                </button>
+                <button className="admin-button admin-button-secondary admin-button-compact" disabled={assign.isPending}
+                  onClick={() => setCreating('businesses')} type="button">
+                  <Icon name="plus" size="sm" />{t('assignment.newBusiness', { name: query })}
+                </button>
+                {locationObjectId ? (
+                  <button className="admin-button admin-button-secondary admin-button-compact" disabled={assign.isPending}
+                    onClick={() => setCreating('objects')} type="button">
+                    <Icon name="plus" size="sm" />{t('assignment.newLocation', { name: query })}
+                  </button>
                 ) : null}
-                {current.identities.length > 1 ? (
-                  <p className="text-sm text-[color:var(--tx2)]">{t('assignment.othersStay')}</p>
-                ) : null}
-                {error ? <p className="text-sm text-[color:var(--danger-text)]" ref={errorRef}
-                  role="alert" tabIndex={-1}>{error}</p> : null}
-                <div className="flex flex-wrap gap-2">
-                  {needsReview ? <button className="admin-button admin-button-primary"
-                    onClick={reviewLatest} type="button">{t('assignment.reviewLatest')}</button> : <>
-                    <button className="admin-button admin-button-primary" disabled={assign.isPending}
-                      onClick={() => void save()} type="button">
-                      {choice ? t('assignment.confirm', { name: choice.label }) : t('assignment.clearConfirm')}
-                    </button>
-                    <button className="admin-button admin-button-secondary" disabled={assign.isPending}
-                      onClick={() => setChoice(undefined)} type="button">{t('assignment.back')}</button>
-                  </>}
-                  {current.identities.length > 1 ? (
-                    <button className="admin-button admin-button-secondary" type="button"
-                      onClick={() => { setChoice(undefined); setActiveId('') }}>
-                      {t('assignment.chooseAddress')}
-                    </button>
-                  ) : null}
-                </div>
               </div>
-            ) : (
-              <>
-                {error ? <p className="text-sm text-[color:var(--danger-text)]" ref={errorRef}
-                  role="alert" tabIndex={-1}>{error}</p> : null}
-                <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
-                  <span>{t('assignment.search')}</span>
-                  <Input autoComplete="off" aria-autocomplete="list" aria-controls="assignment-options"
-                    aria-expanded={Boolean(query || suggested.length)}
-                    aria-activedescendant={options[highlighted] ? `assignment-option-${highlighted}` : undefined}
-                    onChange={(event) => { setDraft(event.target.value); setHighlighted(0) }}
-                    onKeyDown={onKeyDown} role="combobox" type="search" value={draft} />
-                </label>
-                {query || suggested.length ? (
-                  <div className="grid gap-3" id="assignment-options" role="listbox">
-                    {query && (people.isPending || businesses.isPending
-                      || Boolean(locationObjectId && locations.isPending)) ? (
-                      <p className="text-sm text-[color:var(--tx2)]">{t('assignment.searching')}</p>
-                    ) : null}
-                    {people.isError || businesses.isError || locations.isError ? (
-                      <div className="flex items-center gap-2" role="alert">
-                        <span>{t('assignment.searchFailed')}</span>
-                        <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-                          onClick={() => void Promise.all([people.refetch(), businesses.refetch(),
-                            locations.refetch()])}>{t('contact.retry')}</button>
-                      </div>
-                    ) : null}
-                    {options.map((option, index) => (
-                      <button className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left hover:bg-[color:var(--overlay-weak)]"
-                        id={`assignment-option-${index}`} key={`${option.kind}:${option.objectId}:${option.recordId}`}
-                        onClick={() => choose(option)} role="option" aria-selected={index === highlighted} type="button">
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium">{option.label}</span>
-                          {option.detail ? <span className="block truncate text-xs text-[color:var(--tx3)]">
-                            {option.detail}
-                          </span> : null}
-                        </span>
-                        <span className="shrink-0 text-xs text-[color:var(--tx3)]">
-                          {t(option.kind === 'person' ? 'assignment.person'
-                            : option.kind === 'business' ? 'assignment.business' : 'assignment.location')}
-                        </span>
-                      </button>
-                    ))}
-                    {!options.length && !people.isPending && !businesses.isPending
-                      && !locations.isPending && !people.isError && !businesses.isError && !locations.isError ? (
-                        <p className="text-sm text-[color:var(--tx2)]">{t('assignment.noResults')}</p>
-                      ) : null}
-                    {people.hasNextPage ? (
-                      <button className="admin-button admin-button-secondary justify-self-start" type="button"
-                        onClick={() => void people.fetchNextPage()}>{t('assignment.morePeople')}</button>
-                    ) : null}
-                    {businesses.hasNextPage ? (
-                      <button className="admin-button admin-button-secondary justify-self-start" type="button"
-                        onClick={() => void businesses.fetchNextPage()}>{t('assignment.moreBusinesses')}</button>
-                    ) : null}
-                    {locations.hasNextPage ? (
-                      <button className="admin-button admin-button-secondary justify-self-start" type="button"
-                        onClick={() => void locations.fetchNextPage()}>{t('assignment.moreLocations')}</button>
-                    ) : null}
-                  </div>
-                ) : <p className="text-sm text-[color:var(--tx2)]">{t('assignment.hint')}</p>}
-                <div className="flex flex-wrap gap-2 border-t border-[color:var(--sep)] pt-3">
-                  <button className="admin-button admin-button-secondary" onClick={() => setCreating('contacts')}
-                    type="button">{t('assignment.addPerson')}</button>
-                  <button className="admin-button admin-button-secondary" onClick={() => setCreating('businesses')}
-                    type="button">{t('assignment.addBusiness')}</button>
-                  {locationObjectId ? (
-                    <button className="admin-button admin-button-secondary" onClick={() => setCreating('objects')}
-                      type="button">{t('assignment.addLocation')}</button>
-                  ) : null}
-                  {current.identities.length > 1 ? (
-                    <button className="admin-button admin-button-secondary" type="button"
-                      onClick={() => setActiveId('')}>{t('assignment.chooseAddress')}</button>
-                  ) : null}
-                  {snapshot?.target ? (
-                    <button className="admin-button admin-button-secondary" onClick={() => choose(null)} type="button">
-                      {t('assignment.clear')}
-                    </button>
-                  ) : null}
-                </div>
-              </>
-            )}
+            ) : null}
           </>
         )}
       </div>
