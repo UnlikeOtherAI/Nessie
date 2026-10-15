@@ -132,7 +132,8 @@ export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
           ))}
         </dl>
       ) : null}
-      {suggestion.sourceText && suggestion.sourceText !== suggestion.displayName ? (
+      {suggestion.sourceKind === 'message' && suggestion.sourceText
+        && suggestion.sourceText !== suggestion.displayName ? (
         <p className="mt-2 line-clamp-2 text-xs italic text-[color:var(--tx3)]">
           “{suggestion.sourceText}”
         </p>
