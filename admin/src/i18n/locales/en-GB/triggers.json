@@ -1001,20 +1001,16 @@
     "openChannelToJoin": "Open channel to join"
   },
   "personal": {
-    "title": "ChatGPT for this automation",
-    "description": "Your computer sends this automation’s AI requests to OpenAI using your personal ChatGPT allowance. Nessie adds no inference fee.",
-    "allow": "Allow this automation",
-    "revoke": "Turn off for this automation",
-    "checkAgain": "Check again",
-    "computers": "Open computers",
+    "description": "Your computer sends this task’s AI requests to OpenAI on your ChatGPT plan. Nessie adds no inference fee.",
     "error": "Couldn’t change this permission. Check the current account and try again.",
     "status": {
-      "authorized": "This automation can use your ChatGPT plan while your computer is connected.",
-      "needs_authorization": "This automation needs your permission to use your ChatGPT plan.",
-      "local_consent_required": "Open Nessie on the computer with this account and allow background work. Then check again here.",
       "source_unavailable": "Your ChatGPT computer, account or permissions need attention.",
-      "not_connected": "This agent no longer has your ChatGPT connection selected.",
-      "not_private": "Only your private automations can use this account."
-    }
+      "not_connected": "This agent no longer has your ChatGPT connection selected."
+    },
+    "label": "Let {{name}} use your ChatGPT plan for this scheduled task while your computer is on",
+    "labelNoName": "Use your ChatGPT plan for this scheduled task while your computer is on",
+    "waiting": "Waiting for you to allow it on {{computer}}",
+    "waitingNoName": "Waiting for you to allow it on your computer",
+    "openComputer": "Open computer"
   }
 }

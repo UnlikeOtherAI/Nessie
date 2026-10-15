@@ -44,7 +44,8 @@
     "researchGrant": "La investigación se concede en la página del servicio de investigación.",
     "toolsAndApps": "Herramientas y aplicaciones",
     "accountGrant": "Conecta o vuelve a conectar tus cuentas para que el agente pueda usarlas cuando se lo pidas.",
-    "openAccounts": "Abrir cuentas conectadas"
+    "openAccounts": "Abrir cuentas conectadas",
+    "email": "Correo electrónico"
   },
   "activity": {
     "conversations": "Conversaciones",

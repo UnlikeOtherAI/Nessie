@@ -132,8 +132,10 @@ export const saveAgentSkillPolicy = async (
         && !existing.some(row => row.skillId === choice.skillId))) {
         throw new PlatformSkillError(400, 'Choose a published skill')
       }
-      if (choice.loadMode === 'excluded' && !skill.defaultLoadMode) {
-        throw new PlatformSkillError(400, 'Only a platform default can be excluded')
+      // All-published offers every skill, so any one of them can be switched off;
+      // a selected-only list leaves a skill out by not selecting it.
+      if (choice.loadMode === 'excluded' && !skill.defaultLoadMode && input.mode === 'selected_only') {
+        throw new PlatformSkillError(400, 'Only a platform default can be excluded from selected skills')
       }
     }
     const previouslyUnavailable = UnavailableAgentSkillSelectionSchema.array()

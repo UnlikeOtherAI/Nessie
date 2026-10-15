@@ -459,11 +459,8 @@
       "actionFailed": "Nessie no pudo actualizar esta conexión local de Ollama. Inténtalo de nuevo.",
       "loadFailed": "No se pudieron cargar tus conexiones locales de Ollama.",
       "loading": "Cargando conexiones locales de Ollama…",
-      "pairedExecutor": "Ejecutor vinculado",
-      "sharedCapacity": "Capacidad compartida: {{count}}. La pausa afecta a todos los modelos locales que usan este recurso.",
-      "parallelRequests": "Solicitudes paralelas compartidas",
+      "sharedCapacity": "Todos los modelos locales de este ordenador comparten estas solicitudes. La pausa los detiene todos.",
       "capacityFailed": "No se pudo actualizar la capacidad compartida. Inténtalo de nuevo.",
-      "openExecutor": "Abrir ejecutor",
       "resume": "Reanudar modelos locales",
       "pause": "Pausar modelos locales",
       "disconnect": "Desconectar modelos locales",
@@ -476,12 +473,10 @@
     },
     "chatgpt": {
       "setup": "Inicia sesión en ChatGPT localmente en un ordenador conectado compatible y luego elígelo para tus agentes privados.",
-      "openComputer": "Abrir ordenador",
       "terminationUncertain": "La solicitud anterior puede seguir ejecutándose en OpenAI. Compruébala en este ordenador antes de reanudar.",
       "actionFailed": "No se pudo actualizar tu conexión de ChatGPT. Inténtalo de nuevo.",
       "loadFailed": "No se pudieron cargar tus ordenadores con ChatGPT.",
       "loading": "Cargando ordenadores con ChatGPT…",
-      "parallelRequests": "Solicitudes simultáneas",
       "capacityFailed": "No se pudieron actualizar las solicitudes simultáneas. Inténtalo de nuevo.",
       "resume": "Reanudar ChatGPT",
       "pause": "Pausar ChatGPT",
@@ -489,7 +484,10 @@
       "disconnectBody": "Tus agentes privados dejarán de usar esta conexión. Cierra sesión en el ordenador para eliminar su inicio de sesión local en ChatGPT.",
       "disconnectTitle": "¿Desconectar ChatGPT de Nessie?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Abrir ordenador",
+    "advanced": "Avanzado",
+    "requestsAtOnce": "Solicitudes a la vez"
   },
   "accountsPresentation": {
     "statusConnected": "Conectado",

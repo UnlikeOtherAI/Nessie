@@ -483,19 +483,21 @@
     "unavailable": "L’email non è ancora disponibile qui.",
     "openMailbox": "Apri posta in arrivo",
     "sending": "Invio",
-    "hasEmail": "Questo agente ha un indirizzo email",
-    "canSend": "Può inviare email",
-    "proposedAddress": "Indirizzo proposto: {{address}}",
-    "canSendHelp": "L’agente prepara risposte utili secondo le sue istruzioni. Controlli ogni email e scegli Invia o Annulla. Questa autorizzazione non invia mai email automaticamente.",
+    "canSend": "Può scrivere email che invii tu",
+    "canSendHelp": "Premi Invia per ognuna.",
     "disabledHelp": "L’email è disattivata. Ricezione e invio sono sospesi; indirizzo e cronologia vengono conservati.",
     "readOnly": "Puoi leggere questa casella. Il suo responsabile può modificare i permessi email.",
-    "chooseLabel": "Scegli un nome per l’indirizzo",
-    "chooseLabelHelp": "Questo nome richiede un’etichetta per l’indirizzo. Usa lettere, numeri, punti o trattini.",
     "loadFailed": "Impossibile caricare le impostazioni email.",
     "updateFailed": "Impossibile aggiornare le impostazioni email.",
     "suspended": "L’email è temporaneamente sospesa. Contatta il tuo amministratore.",
-    "previewAddress": "Anteprima dell’indirizzo",
-    "previewFailed": "Impossibile mostrare l’anteprima. Prova un altro nome."
+    "address": "Indirizzo email",
+    "addressName": "Nome prima della @",
+    "labelState": {
+      "available": "Disponibile",
+      "taken": "Già in uso",
+      "invalid": "Usa lettere, numeri, punti o trattini.",
+      "failed": "Impossibile verificare questo indirizzo. Riprova."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agenti"
@@ -650,7 +652,7 @@
     "createSchedule": "Crea pianificazione"
   },
   "mailbox": {
-    "title": "{{name}} — casella di posta",
+    "title": "Posta in arrivo di {{name}}",
     "noAddress": "Nessun indirizzo ancora",
     "noAddressHelp": "Questo agente non ha un indirizzo email. Puoi attivare l’email in Accesso.",
     "filter": "Filtra le conversazioni",
@@ -664,11 +666,11 @@
     "conversationFailed": "Impossibile caricare questa conversazione.",
     "loadingMessages": "Caricamento dei messaggi…",
     "spam": "Spam",
-    "spamRetention": "La posta in Spam viene eliminata definitivamente sette giorni dopo lo spostamento. Il ripristino considera attendibile il mittente per questa casella; non invia una risposta.",
+    "spamRetention": "La posta in Spam viene eliminata definitivamente sette giorni dopo lo spostamento. Ripristina nella posta in arrivo: la posta futura di questo mittente non finirà in Spam.",
     "spamExpires": "Eliminato definitivamente il {{date}}",
     "restore": "Ripristina nella posta in arrivo",
     "markSpam": "Segna come Spam",
-    "restored": "Ripristinato nella posta in arrivo. Il mittente è attendibile per questa casella; non è stata inviata una risposta.",
+    "restored": "Ripristinato nella posta in arrivo. La posta futura di questo mittente non finirà in Spam.",
     "markedSpam": "Spostato in Spam.",
     "actionFailed": "Impossibile modificare questo messaggio.",
     "search": "Cerca nella posta",

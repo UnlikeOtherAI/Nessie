@@ -53,6 +53,8 @@ const hosts: Host[] = [
     role: 'local_weights', displayLabel: 'Unknown computer', personalProfileId: null, personalTeamId: null,
     availability: 'unknown', executorId: 'executor-unknown', id: HOST_UNKNOWN,
     lastSeenAt: null, models: [], paused: false, status: 'active', transport: 'executor',
+    resource: { resourceId: '00000000-0000-4000-8000-0000000000e9', capacity: 2, controlRevision: 1, paused: false,
+      healthReason: null },
   },
   {
     role: 'chatgpt', displayLabel: 'Study computer', personalProfileId: '11111111-1111-4111-8111-111111111111',
@@ -118,6 +120,7 @@ const client = {
       hosts: hosts.map(host => ({ ...host, models: [...host.models] })), meta: { total: hosts.length },
     }
     if (path.startsWith('/api/inference/model-tiers')) return { enabled: false, tiers: [], ladder: [] }
+    if (path === '/api/executors') return []
     if (path.includes('/model-funding')) return { current: personalOption, sharedDefault: null,
       currentLocalBindingId: 'binding-chatgpt', options: [], canRevoke: true, version: null }
     if (path.includes('/availability')) {
@@ -143,6 +146,10 @@ const client = {
         : model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
+    if (host?.resource && path.endsWith('/capacity')) {
+      host.resource.capacity = (body as { capacity: number }).capacity
+      return undefined
+    }
     if (host && /\/(pause|resume|revoke)$/.test(path)) {
       if (path.endsWith('/pause')) host.paused = true
       if (path.endsWith('/resume')) host.paused = false
@@ -262,7 +269,7 @@ const Fixture = () => (
       <LocalOllamaSection />
     </section>
     <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="executor-detail">
-      <h2 className="text-lg font-semibold">Paired executor · Local Ollama</h2>
+      <h2 className="text-lg font-semibold">Computer detail · Local Ollama</h2>
       <LocalInferenceHostStatus executorId="executor-ollama" empty={<p>No local Ollama host.</p>} />
     </section>
     <Designer />

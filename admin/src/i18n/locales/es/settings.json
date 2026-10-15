@@ -411,7 +411,9 @@
       "lockedKeys_many": "{{count}} claves bloqueadas en un nivel superior",
       "ownKeys_few": "{{count}} claves disponibles para este equipo",
       "ownKeys_many": "{{count}} claves disponibles para este equipo"
-    }
+    },
+    "inOrganization": "un equipo de {{organization}}",
+    "inOrganizationTitle": "Un equipo de {{organization}}"
   },
   "organization": {
     "settingsSections": "Secciones de configuración de la organización",

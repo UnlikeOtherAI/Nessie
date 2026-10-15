@@ -411,7 +411,9 @@
       "mailboxesConnected": "Připojeno {{count}} schránky",
       "lockedKeys": "{{count}} klíče uzamčené na vyšší úrovni",
       "ownKeys": "{{count}} klíče dostupné pro tento tým"
-    }
+    },
+    "inOrganization": "týmu v organizaci {{organization}}",
+    "inOrganizationTitle": "Tým v organizaci {{organization}}"
   },
   "organization": {
     "settingsSections": "Sekce nastavení organizace",

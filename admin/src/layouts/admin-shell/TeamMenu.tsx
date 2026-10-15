@@ -174,7 +174,7 @@ export const TeamMenu = ({
               <div className="flex items-center gap-3 rounded-lg px-2 py-2" key={invite.inviteId}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-[color:var(--tx)]">
-                    {teamInvitationLabel(invite)}
+                    {teamInvitationLabel(invite, { standalone: true })}
                   </span>
                   {invite.invitedBy ? (
                     <span className="block truncate text-xs text-[color:var(--tx3)]">
