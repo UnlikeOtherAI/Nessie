@@ -12,7 +12,7 @@ export const releasedProjectBodyProjection = <T extends KnowledgePageRecord>(
     || page.projectId !== release.projectId) return null
   const version = { ...page.publishedVersion, projectBodyDisclosureId: release.id,
     basisScopes: [{ scopeType: 'project', scopeId: release.projectId }], disclosureSources: [],
-    authorId: '', changeComment: null, bodyRef: null, attachmentId: null,
+    changeComment: null, bodyRef: null, attachmentId: null,
   }
   return publishedPageProjection({ ...page, publishedVersion: version })
 }

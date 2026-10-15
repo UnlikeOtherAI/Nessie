@@ -106,7 +106,8 @@ export const loadReadableVersion = async (
   if (!version) return { refused: `Knowledge page version not found: ${versionId}` }
   if (versionId === readable.page.publishedVersionId) {
     const released = await releasedPublishedPage(context.prisma, readable.page, readable.disclosureViewer)
-    if (released?.publishedVersion) return released.publishedVersion
+    if (released?.publishedVersion) return { ...released.publishedVersion,
+      createdAt: new Date(released.publishedVersion.createdAt) }
   }
   if (!emailReplyKnowledgeVersionAllowed(context, version, readable.reviewedInstructionAgentIds)) {
     return { refused: ACCESS_DENIED_MESSAGE }

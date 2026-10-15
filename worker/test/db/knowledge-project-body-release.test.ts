@@ -8,9 +8,11 @@ import { emailTriggerReplyConsent, prepareEmailTriggerReplyDispatch } from '@nes
 import { emailReplyFixture, EMAIL_REPLY_TEST_KEY } from '../../../packages/team-admin/test/email-trigger-reply-fixture.js'
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from '../../src/run/pa-tools/knowledge.js'
 import { runEmailTriggerReplyTool } from '../../src/run/pa-tools/email-trigger-replies.js'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
-import type { RunContext } from '../../src/run/execute/types.js'
+import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
 import { withSmtp } from './clients-email-smtp-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -90,6 +92,11 @@ dbTest('existing published v4 requires exact human body release; confined read a
   assert.ok(!search.outputPreview.includes('PRIVATE_'))
   const receipt = context.consumedSources.admittedVersions?.().find(row => row.id === v4.id)
   assert.equal(receipt?.disclosureGrantId, grant.id)
+  const payload = RunExecuteJobPayloadSchema.parse({ actorContext: f.actor, runId: run.id,
+    agentId: f.agent.id, threadId: f.thread.id, messageId: randomUUID(), interactive: false })
+  context.assertContextSources = () => authorizeContextSources({ prisma: f.prisma } as ExecutionDependencies,
+    payload, context, [currentContextSourceReceipt(context)])
+  await context.assertContextSources()
   assert.deepEqual(context.consumedSources.list(), [{ scopeType: 'project', scopeId: f.project.id }])
   assert.equal(await f.prisma.knowledgePageVersionBasisScope.count({ where: { versionId: v4.id } }), 4)
   const provider = createNativeKnowledgeProvider(f.prisma)

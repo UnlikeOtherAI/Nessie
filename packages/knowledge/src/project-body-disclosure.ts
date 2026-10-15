@@ -78,8 +78,8 @@ const assertAuthority = async (
   const decision = await resolveLiveEntitlementDecision(db, {
     ...grantor, allowStoredIdentity: grantor.uoaIdentity === undefined,
   }, { ...deps, preparedUoaRead: proof })
-  if (decision.status === 'unavailable') fail('Source access could not be checked. Try again shortly.', 503)
-  if (decision.status !== 'allowed') fail('Your current source access does not allow this share.', 403)
+  if (decision.status === 'unavailable') return fail('Source access could not be checked. Try again shortly.', 503)
+  if (decision.status !== 'allowed') return fail('Your current source access does not allow this share.', 403)
   const liveEntitlements = decision.entitlements
   const basis = [...subject.basisScopes, ...subject.disclosureSources.map(source => ({
     scopeType: 'channel', scopeId: source.sourceChannelId,
