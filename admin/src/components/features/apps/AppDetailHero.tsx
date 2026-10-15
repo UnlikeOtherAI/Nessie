@@ -7,6 +7,7 @@ import { DeepCrmTeamControls } from '../deep-crm/DeepCrmTeamControls'
 import { DeepWaterTeamControls } from '../deep-water/DeepWaterTeamControls'
 import { AppIcon } from './AppIcon'
 import { AppTrustBadge } from './AppTrustBadge'
+import { appTrustState } from './app-trust'
 import { appCardStatus, appUnavailableExplanation } from './app-card-presentation'
 import {
   appDetailCta,
@@ -30,6 +31,7 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
   const cta = appDetailCta(app)
   const status = appCardStatus(app)
   const meta = appHeroMeta(app)
+  const trust = appTrustState(app)
   // Why this person cannot start the app themselves, said out loud.
   //
   // Two shapes reach here. `none` is the state with no control at all
@@ -84,9 +86,7 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
             <h2 className="min-w-0 text-2xl font-semibold text-[color:var(--tx)]">
               {app.displayName}
             </h2>
-            <AppTrustBadge trustLevel={app.trustLevel}
-              classification={app.appSource === 'nessie_catalog' ? undefined : app.classification}
-              nessieApproved={app.nessieApproved} madeByNessie={app.madeByNessie} />
+            <AppTrustBadge describe={trust !== 'notReviewed'} state={trust} />
             {/* The hero is the surface with room for words: the card carries
                 the same state as a dot and hands this label to its tooltip. */}
             {status.kind === 'indicator' ? (
@@ -94,21 +94,26 @@ export const AppDetailHero = ({ app, onConnect }: AppDetailHeroProps) => {
             ) : null}
           </div>
           <p className="text-sm text-[color:var(--tx2)]">{appProviderLine(app)}</p>
-          {app.appSource === 'nessie_catalog' ? (
+          {/* The chip's word, completed where the decision to connect is made:
+              when Nessie tested it and the review itself, or why to be careful. */}
+          {trust === 'reviewed' && app.nessieApproval ? (
             <div className="text-xs text-[color:var(--tx3)]" data-testid="catalog-review">
-              {app.nessieApproval ? (
-                <>
-                  <p>{appText('catalog.reviewDates', {
-                    tested: new Date(app.nessieApproval.testedAt).toLocaleDateString(),
-                    expires: new Date(app.nessieApproval.expiresAt).toLocaleDateString(),
-                  })}</p>
-                  <a className="underline" href={app.nessieApproval.evidenceUrl} rel="noreferrer" target="_blank">
-                    {appText('catalog.reviewEvidence')}
-                  </a>
-                  {app.nessieApproval.limitations.map((limit) => <p key={limit}>{limit}</p>)}
-                </>
-              ) : <p>{appText('catalog.notApproved')}</p>}
+              <p>
+                {appText('catalog.reviewDates', {
+                  tested: new Date(app.nessieApproval.testedAt).toLocaleDateString(),
+                  expires: new Date(app.nessieApproval.expiresAt).toLocaleDateString(),
+                })}
+                {' · '}
+                <a className="underline" href={app.nessieApproval.evidenceUrl} rel="noreferrer" target="_blank">
+                  {appText('catalog.reviewEvidence')}
+                </a>
+              </p>
+              {app.nessieApproval.limitations.map((limit) => <p key={limit}>{limit}</p>)}
             </div>
+          ) : trust === 'notReviewed' ? (
+            <p className="text-xs text-[color:var(--tx3)]" data-testid="app-trust-help">
+              {appText('trust.notReviewedHelp')}
+            </p>
           ) : null}
 
           <p
