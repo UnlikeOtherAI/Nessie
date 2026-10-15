@@ -446,3 +446,55 @@ coverage across scoped runs, not a single uninterrupted full-matrix pass.
 Changed fixture lint and whitespace checks passed. The controlled HTTP fixture
 proves renderer behavior; it does not claim live UOA, database or authorization
 coverage. No compiler, ordinary unit suite or previous UI journey was rerun.
+
+## Machine-access human attribution
+
+The parent 5b97030fa prerequisite carries identity a4f5ef1d1's nullable
+TriggerMachineAccessView.author.name, ExecutorStandingPolicyRow.authorName and
+ExecutorCodingSessionRecord.ticketWork.authorName contract. Stable IDs and action
+fields are unchanged. The reachable computer Standing access panel uses the
+existing localized neutral user label for a missing policy author in its setup,
+preparing/suspended explanation and End confirmation. Computer sessions preserve
+raw null in the page model and apply the same label only at the existing visible
+and unreadable-ticket presentation. Canonical non-English names remain exact;
+there is no directory, viewer or stored-name substitution and no identity writer.
+The owning surfaces remain the computer's Standing access panel and Sessions
+tab, reached through the existing computer detail page.
+
+The trigger presentation helper already uses its existing ownerFallback and
+omits a null ended-by label. Its focused regression includes canonical and null
+names with stable author IDs and viewerIsAuthor preserved. This is **not**
+rendered trigger acceptance: the bounded production reachability check found
+TriggerDetailPage rendering TriggerDetail, whose ticket information comes from
+useTicketTriggerFacts, with no machine-access section or equivalent inline
+author/ended-by presentation. machineAccessStateLine and useTriggerMachineAccess
+have no production caller. AgentTriggerPanel contains no such presentation
+either. The current machine-access standard explicitly retires per-trigger pools
+and the second permission card in favor of Computers assignments. These legacy
+API/helper tests therefore do not justify recreating a retired trigger surface;
+this attribution change adds no new screen, control or doorway.
+
+Focused standing-presentation, trigger-presentation and computer-model regression
+cases are added for the combined source checkpoint. They have not been executed
+through Turbo yet because the shared compiler slots are reserved elsewhere.
+No current compiled/typecheck or database coverage is claimed by this tranche.
+
+The focused Maxis headless fixture uses the actual ExecutorStandingAccessPanel
+and ComputerSessionsTab: named/null authors at 1280/390 passed with preparing
+and suspended rows, readable/unreadable ticket labels, the same ticket link,
+Watch/Close callbacks carrying the same session IDs, and one End POST carrying
+the same policy ID and empty body. Two initial harness selector mistakes
+(hidden responsive copies and combined ticket-link text) were corrected before
+the full four-case pass. Eight screenshots were inspected. The phone suspended
+explanation exposed the shared auto table's max-content sizing; the panel now
+uses DataTable's existing fixed layout, bounded single-column tracks, wrapped
+state text and an explicit End-column width. Span/grid-only constraints were
+insufficient on visual review. A viewport-bound assertion caught the remaining
+table overflow, and final desktop review caught the End-column sizing need.
+The final full four-case rerun passed both authors at both widths with the
+explanation and End control bounded inside the viewport. Its eight updated
+screenshots were inspected. Session rows retain their existing single-line
+truncation. No page exceptions or document overflow occurred in passing runs.
+Changed-file lint and whitespace checks passed. Controlled HTTP/callback proof
+does not claim live UOA, database or server authorization coverage. Vite/browser
+children ended and owned ports 5584/5585 had no listeners.

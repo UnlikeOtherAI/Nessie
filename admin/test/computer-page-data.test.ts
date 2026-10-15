@@ -198,3 +198,19 @@ test('a payload this build cannot read asks for an update, not a retry', () => {
   assert.equal(accessErrorKey(new ApiClientError('nope', 'FORBIDDEN', 403)), 'loadFailed')
   assert.equal(accessErrorKey(new Error('network down')), 'loadFailed')
 })
+
+test('ticket policy-author null stays explicit without directory substitution or changed session actions', () => {
+  for (const authorName of ['Žofie Černá 🍵', '李明', null]) {
+    const first = coding.sessions[0]!
+    const computer = toComputerDetail(sources({ personName: () => 'Stale directory person',
+      codingSessions: { ...coding, sessions: [{ ...first, ticketWork: {
+        authorName, ticket: { projectId: other, taskId: reader, title: 'Fix checkout' },
+      } }] } as ExecutorCodingSessionListResponse }))
+    const row = computer.sessions.find((entry) => entry.id === first.sessionId)!
+    assert.equal(row.ticket?.author, authorName)
+    assert.equal(row.ticket?.href, `/projects/${other}/board?task=${reader}`)
+    assert.equal(row.canOpen, true)
+    assert.equal(row.canClose, true)
+    assert.equal(row.id, first.sessionId)
+  }
+})

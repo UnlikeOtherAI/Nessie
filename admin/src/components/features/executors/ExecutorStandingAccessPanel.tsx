@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { ExecutorStandingPolicyRow } from '@nessie/schemas'
 import { triggerUrl } from '../../../facades/alerts/trigger-url'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useEndStandingPolicy, useExecutorStandingPolicies } from '../../../facades/standing-policies/hooks'
 import { Pill } from '../../primitives/Pill'
@@ -32,9 +33,9 @@ const State = ({ row }: { row: Row }) => {
   const state = STANDING_ACCESS_STATE[row.status]
   const line = standingAccessStateLine(row, t)
   return (
-    <div className="grid justify-items-start gap-1">
+    <div className="grid w-full min-w-0 grid-cols-1 justify-items-start gap-1">
       <Pill size="sm" tone={state.tone} uppercase={false}>{t(state.key)}</Pill>
-      {line ? <span className="text-xs text-[color:var(--tx3)]">{line}</span> : null}
+      {line ? <span className="max-w-full whitespace-normal break-words text-xs text-[color:var(--tx3)]">{line}</span> : null}
     </div>
   )
 }
@@ -131,11 +132,13 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
             <FormError>{endError}</FormError>
             <DataTable
               columns={[
-                { key: 'trigger', header: t('standing.trigger.header'), render: (row) => <div className="grid gap-1">
+                { key: 'trigger', header: t('standing.trigger.header'), render: (row) => <div className="grid min-w-0 grid-cols-1 gap-1">
                   <Trigger row={row} />
-                  <span className="text-xs text-[color:var(--tx3)]">{t('standing.setUpBy', { author: row.authorName })}</span>
+                  <span className="text-xs text-[color:var(--tx3)]">
+                    {t('standing.setUpBy', { author: userDisplayLabel(row.authorName) })}
+                  </span>
                   {/* A phone keeps every fact, and End, in this one column. */}
-                  <div className="grid justify-items-start gap-1 whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">
+                  <div className="grid w-full min-w-0 grid-cols-1 justify-items-start gap-1 whitespace-normal text-xs text-[color:var(--tx3)] sm:hidden">
                     <span>{row.agentName ?? t('standing.agentMissing')}</span>
                     <State row={row} />
                     <Tickets row={row} />
@@ -145,13 +148,14 @@ export const ExecutorStandingAccessPanel = ({ executorId }: { executorId: string
                 { key: 'agent', header: t('standing.agent'), secondary: true, render: (row) => <span>{row.agentName ?? t('standing.agentMissing')}</span> },
                 { key: 'state', header: t('standing.state.header'), secondary: true, render: (row) => <State row={row} /> },
                 { key: 'tickets', header: t('standing.ticketsHeader'), secondary: true, render: (row) => <Tickets row={row} /> },
-                { key: 'end', header: '', secondary: true, width: '1px', render: endButton },
+                { key: 'end', header: '', secondary: true, width: '6rem', render: endButton },
               ]}
               empty={
                 <p className="py-6 text-center text-sm text-[color:var(--tx3)]">{t('standing.empty')}</p>
               }
               expandable={false}
               label={t('standing.title')}
+              layout="fixed"
               rowKey={(row) => row.id}
               rows={policies}
             />
