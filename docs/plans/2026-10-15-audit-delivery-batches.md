@@ -23,7 +23,7 @@ Main's publication/UOA/Admin behavior and the N42 pre-sweep implementation remai
 [PR #1335](https://github.com/UnlikeOtherAI/Nessie/pull/1335) is open and attached
 at `ca866c5eb23867b848a4ed810e11ae3c133166af`. Its final commit only records
 the verified source evidence; production and test code remain identical to 826.
-Required CI on that final commit is pending; merge only when green.
+Required CI on ca866 completed with three test failures: the worker completion fixture lacked durable starter proof, and the API graph/secret fixtures lacked selected-team context. All eleven non-Test required names passed, but aggregate Test failed. Existing Workflow owns the corrections; b3803d8f6+123711d71 worker source is reviewed and preserves failed fixtures, while the two API fixes remain in progress. Group the corrections into one PR push, verify the affected cases, and merge only after every required check is green.
 
 The frozen source passed Workflow 93/93 (API66, worker19, team-admin8), N42
 2/2 including the real database case beyond 200 requests, and normal API
@@ -33,8 +33,7 @@ branch's scoped evidence document. The new isolated database applied all604
 migrations; retained606 database and failed fixtures were preserved. Gates ran
 sequentially on Maxis with Fedora PostgreSQL, concurrency one/max5GiB, after
 explicit release and fresh combined load. Workflow explicitly released all
-children and closed its owned55452 tunnel/listener. All Nessie heavy slots are
-now released; the blocked UOA reservation remains unreassigned.
+children and closed its owned55452 tunnel/listener. That allocation is released; the current document allocation is recorded below. The blocked UOA reservation remains unreassigned.
 
 - Workflow branch: `fix/sol-audit-workflow-delivery-20261015`.
 - Boundaries branch: `fix/sol-audit-continuation-delivery-20261015`.
@@ -89,7 +88,7 @@ Keep receipt/CAS/move/publication contracts, native creation and attachment
 ordering with the existing Documents/Platform Skills editor recovery. This is
 one dependency closure; neither a server-only nor frontend-only extraction
 completes it. Other independent Boundary fixes can join only with their complete
-existing consumers. Parent reviewed Boundaries `79e7dc422` and `96f00b2dd`, including the main publication/locking reconciliation and bounded document stream, and integrated them with the first batch evidence as `0e5be6be6a916a461d0f8876f45061f26db457e6` (tree `baad07504985e9e6c61cc935fac73140a7858e70`) on `fix/sol-audit-documents-delivery-20261015`. The unrelated copied ZIP hunk was removed. Original branches remain. Boundaries holds the sole Nessie compiler allocation for the exact frozen parent tree, new isolated document-delivery database, focused API/knowledge task then API production-source typecheck; concurrency one/max5GiB, normal chains, fresh combined load and prior release recorded in the tracker. START ACK and runtime results remain pending. The existing Admin owner now has SOURCE/LIGHT implementation from exact0e5 in its original tree on `fix/sol-audit-documents-admin-delivery-20261015`; no browser/compiler allocation. Its dependent editor and fixture source must preserve the accepted API/schema contract. Parent reviews and integrates it before allocating consumer verification. No second PR is open.
+existing consumers. Parent reviewed Boundaries `79e7dc422` and `96f00b2dd`, including the main publication/locking reconciliation and bounded document stream, and integrated them with the first batch evidence as `0e5be6be6a916a461d0f8876f45061f26db457e6` (tree `baad07504985e9e6c61cc935fac73140a7858e70`) on `fix/sol-audit-documents-delivery-20261015`. The unrelated copied ZIP hunk was removed. Original branches remain. Boundaries holds the sole Nessie compiler allocation for the exact frozen parent tree, new isolated document-delivery database, focused API/knowledge task then API production-source typecheck; concurrency one/max5GiB, normal chains, fresh combined load and prior release recorded in the tracker. START ACK confirmed exact clean0e5/treebaad. All605 migrations passed; the focused gate passed46/47 (knowledge10, API36), with only stale publication revision incorrectly mapped400 instead of409. The original failed fixture and raw log remain intact; the allocated serial API production-source typecheck is still active. The owner will release all children before the narrow error-mapper correction and will not repeat the47-case gate. The existing Admin owner now has SOURCE/LIGHT implementation from exact0e5 in its original tree on `fix/sol-audit-documents-admin-delivery-20261015`; no browser/compiler allocation. Parent reviewed and accepted Admin6a2ae9f2e (41paths): shared Edit/History and save ownership, native receipt/CAS recovery, separate Skills recovery, the draft-storage layer correction and bounded actual publication/body-sharing proof sources. Current main contracts and later unrelated work are preserved. Integration follows the frozen backend release; unit/render/type/browser checks remain unrun and require a fresh combined-tree allocation. No second PR is open.
 
 Relevant Workflow donors include `dfd0dd8ef`, `43a23e727`, `1400b45ab`,
 `20105af6c`, knowledge portions of `45bf4444a`, `7bd6c7726`, `bd6735b3b` and
