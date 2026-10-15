@@ -161,6 +161,10 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
                     const location = visiblePlace(item, 'location', mapping.objects.location)
                     const place = [business?.displayName, location?.displayName].filter(Boolean).join(' · ')
                     return <Row key={item.id} title={place || item.name} subtitle={details(item)}
+                      className={[
+                        '[&_.finder-row-title]:whitespace-normal [&_.finder-row-title]:overflow-visible',
+                        '[&_.finder-row-sub]:whitespace-normal [&_.finder-row-sub]:overflow-visible',
+                      ].join(' ')}
                       ariaLabel={[item.name, place].filter(Boolean).join(' · ')}
                       href={crmRecordPath({ kind: 'objects', provider: schema.provider,
                         teamId: schema.teamId, objectId: mapping.objects.affiliation }, item.id)} />

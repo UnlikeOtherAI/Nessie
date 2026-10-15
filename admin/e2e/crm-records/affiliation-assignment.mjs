@@ -92,6 +92,9 @@ const walk = async (browser, provider, width) => {
     await current.getByText('London office', { exact: false }).waitFor()
     await current.getByText('Title: Director', { exact: false }).waitFor()
     await past.getByText('Role: Operations', { exact: false }).waitFor()
+    if (width === 390) assert(await page.locator('.finder-row-sub').evaluateAll((nodes) =>
+      nodes.every((node) => node.scrollWidth <= node.clientWidth + 1)),
+    'A phone position clipped its role or dates')
     await capture(page, `${provider}-${width}-person-affiliations`)
     assert.deepEqual(errors, [])
     console.log(`PASS ${provider} ${width}: business People and person Affiliations show ${label}`)
