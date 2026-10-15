@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { isSelectedTeam } from '@nessie/db'
 import { resolveLiveEntitlements } from '@nessie/runtime'
-import type { UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type DocumentDeliveryIdentity = {
   organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity
@@ -109,7 +109,17 @@ export const createRealtimeDeliveryEntitlements = (
   canAccessDocumentOrganization: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
     const live = await resolveLiveEntitlements(prisma, input)
-    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
+    if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
+    if (live.kind !== 'local') return false
+    const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
+      project: { organizationId: input.organizationId } }, select: { id: true } })
+    if (!team) return false
+    const member = await prisma.organizationMember.findUnique({ where: {
+      organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
+    }, select: { role: true } })
+    if (isAdminRole(member?.role)) return true
+    return await prisma.teamMember.count({ where: { teamId: input.teamId,
+      userId: input.userId } }) > 0
   },
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
   // A connection does not carry its selected team yet, so an agent's events
