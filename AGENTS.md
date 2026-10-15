@@ -84,6 +84,8 @@ before changing their data, publishers, actions or layout.
   run that promotes nothing says so in its title and summary. Read
   [`docs/deployment/redeploying.md`](docs/deployment/redeploying.md) before
   changing deployment automation.
+  Bounded GitHub metadata deadline recovery and its diagnostic limits follow
+  the same guide; a request timeout never grants promotion eligibility.
 - Local dev runs with hot reload via `pnpm dev` (root) — API (nodemon) + admin (Vite HMR) in parallel, on this worktree's ports (5454/5455 by default; see "Ports"). (Defaults moved from 5554/5555 to dodge an Android emulator squatting on those ports; production internal port stays 5554.) Admin and API source edits reload automatically; **do not hand-build the admin to see changes.** The repo sits on a macOS data-volume path where fsevents is dead, so watchers must poll: Vite `server.watch.usePolling` and `nodemon --legacy-watch`. Don't remove these.
 - **Build requests:** Install a release on the named device when the user requests that build. An unrelated server or agent change does not require building or installing an unchanged app.
 - **Android releases use local Gradle signing, including in GitHub Actions; never use Expo Cloud for Android builds.** Keep the app signing key outside Git and follow [mobile builds](docs/running-the-apps/mobile.md#android) and [release signing](docs/standards/build-and-release.md#android-signing). Tagged release preflight bounds Turbo typecheck concurrency on cold runners; see the same standard. iOS distribution awaits the approved Apple account.
