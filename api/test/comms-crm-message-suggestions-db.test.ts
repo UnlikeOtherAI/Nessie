@@ -3,13 +3,13 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, CrmObject } from '@nessie/schemas'
-import { createSuggestionRecord, preflightSuggestionRecord,
+import { confirmSuggestionRecord, createSuggestionRecord, preflightSuggestionRecord,
   reconcileSuggestionRecord, restoreDefinitiveRefusal } from '../src/services/comms/crm-message-suggestion-actions.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
 import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from
   '../src/services/comms/crm-message-suggestion-decisions.js'
 import type { SuggestionCrmService } from '../src/services/comms/crm-message-suggestions.js'
-import { listConversationSuggestions, suggestionView } from
+import { enqueueConversationSuggestionReviews, listConversationSuggestions, suggestionView } from
   '../src/services/comms/crm-message-suggestions.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -62,7 +62,7 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
       endpointId: endpoint.id, userId: actor.actor.actorId, role: 'manager',
       grantedByUserId: actor.actor.actorId,
     } })
-    await prisma.commsStream.create({ data: { endpointId: endpoint.id,
+    const stream = await prisma.commsStream.create({ data: { endpointId: endpoint.id,
       externalStreamId: suffix, customerAddress: 'casey@example.test',
       conversations: { create: { conversationId: conversation.id } } } })
     const message = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
@@ -84,10 +84,12 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
         writes.push({ scope: scope.objectId, operation: input.operation, values: input.values })
         return { state: 'done' as const, recordId: `record-${++nextId}` }
       },
+      findExactEmail: async () => [] as string[],
     } as unknown as SuggestionCrmService
     const make = (input: { kind: string; displayName: string; values: Record<string, unknown>;
       businessRecordId?: string; companyName?: string; targetRecordId?: string;
-      targetKind?: 'person' | 'business' }) =>
+      targetKind?: 'person' | 'business'; sourceKind?: 'message' | 'cc'; sourceText?: string;
+      messageId?: string }) =>
       prisma.commsCrmMessageSuggestion.create({ data: { organizationId: org.id, teamId: team.id,
         conversationId: conversation.id, messageId: message.id, candidateKey: randomUUID(),
         authorityId: authority.id, authorityProvider: authority.provider,
@@ -135,6 +137,80 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     assert.equal(visible.find((item) => item.id === phone.id)?.targetDisplayName, 'Casey Morgan')
     assert.equal(visible.find((item) => item.id === businessPhone.id)?.targetDisplayName,
       'Harbour Holdings')
+    const cc = await make({ kind: 'person', displayName: 'maya@example.test',
+      values: { email: 'maya@example.test' }, sourceKind: 'cc', sourceText: 'maya@example.test' })
+    const knownCcCrm = { ...crm, findExactEmail: async () => ['already-in-crm'] } as SuggestionCrmService
+    const knownCcViews = await listConversationSuggestions(prisma, actor, knownCcCrm,
+      conversation.id, team.id)
+    assert.equal(knownCcViews.some((item) => item.id === cc.id), false,
+      'exact email already in the selected CRM is not a new-person card')
+    const staleWrites = writes.length
+    await assert.rejects(decideCrmMessageSuggestion({ prisma, crm: knownCcCrm,
+      publish: async () => undefined }, actor, cc.id, { action: 'create', name: 'Maya' }),
+    { code: 'CRM_EMAIL_ALREADY_EXISTS' })
+    assert.equal(writes.length, staleWrites, 'a stale direct Create cannot duplicate the CRM person')
+    assert.equal((await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: cc.id } })).status,
+      'open')
+    const unreadableCcCrm = { ...crm,
+      findExactEmail: async (): Promise<string[]> => { throw new Error('CRM unavailable') },
+    } as SuggestionCrmService
+    const unreadableViews = await listConversationSuggestions(prisma, actor, unreadableCcCrm,
+      conversation.id, team.id)
+    assert.equal(unreadableViews.find((item) => item.id === cc.id)?.actionReason,
+      'identity_lookup_unavailable')
+    assert.equal(unreadableViews.find((item) => item.id === cc.id)?.canAct, false)
+    assert.equal(unreadableViews.find((item) => item.id === cc.id)?.canCancel, true)
+    await assert.rejects(preflightSuggestionRecord(prisma, unreadableCcCrm, actor,
+      { ...cc, displayName: 'Maya' }), { code: 'CRM_EMAIL_LOOKUP_UNAVAILABLE' })
+    const unknownCc = await prisma.commsCrmMessageSuggestion.update({ where: { id: cc.id },
+      data: { status: 'unknown' } })
+    await assert.rejects(createSuggestionRecord(prisma, knownCcCrm, actor, unknownCc),
+      { code: 'CRM_EMAIL_ALREADY_EXISTS' })
+    assert.equal(await restoreDefinitiveRefusal(prisma, cc.id,
+      new CrmRecordError(409, 'CRM_EMAIL_ALREADY_EXISTS')), true)
+    const secondMessage = await prisma.commsMessage.create({ data: {
+      conversationId: conversation.id, kind: 'inbound', body: 'Maya is copied.', occurredAt: new Date(),
+    } })
+    const otherCc = await make({ kind: 'person', displayName: 'maya@example.test',
+      values: { email: 'maya@example.test' }, sourceKind: 'cc',
+      sourceText: 'maya@example.test', messageId: secondMessage.id })
+    let releaseWrite!: () => void
+    let enteredWrite!: () => void
+    const writing = new Promise<void>((resolve) => { enteredWrite = resolve })
+    const release = new Promise<void>((resolve) => { releaseWrite = resolve })
+    let ccWrites = 0
+    const slowCcCrm = { ...crm, write: async () => {
+      ccWrites += 1
+      enteredWrite()
+      await release
+      return { state: 'done' as const, recordId: 'maya-created' }
+    } } as SuggestionCrmService
+    const slowDeps = { prisma, crm: slowCcCrm, publish: async () => undefined }
+    const firstCcCreate = decideCrmMessageSuggestion(slowDeps, actor, cc.id,
+      { action: 'create', name: 'Maya' })
+    await writing
+    const whileWriting = await listConversationSuggestions(prisma, actor, crm,
+      conversation.id, team.id)
+    assert.equal(whileWriting.find((item) => item.id === otherCc.id)?.actionReason,
+      'identity_in_progress')
+    assert.equal(whileWriting.find((item) => item.id === otherCc.id)?.canAct, false)
+    await assert.rejects(decideCrmMessageSuggestion(slowDeps, actor, otherCc.id,
+      { action: 'create', name: 'Maya' }), { code: 'CRM_EMAIL_CREATION_IN_PROGRESS' })
+    releaseWrite()
+    assert.equal((await firstCcCreate).state, 'done')
+    assert.equal(ccWrites, 1, 'different message cards cannot create the same email concurrently')
+    const staleConfirmation = await make({ kind: 'person', displayName: 'zoe@example.test',
+      values: { email: 'zoe@example.test' }, sourceKind: 'cc', sourceText: 'zoe@example.test' })
+    const awaitingCc = await prisma.commsCrmMessageSuggestion.update({ where: {
+      id: staleConfirmation.id }, data: { status: 'unknown', continuation: 'provider-prompt',
+      continuationStage: 'record' } })
+    let confirmed = false
+    const newlyKnownCrm = { ...crm, findExactEmail: async () => ['created-elsewhere'],
+      confirm: async () => { confirmed = true; return { state: 'done' as const, recordId: 'wrong' } },
+    } as SuggestionCrmService
+    await assert.rejects(confirmSuggestionRecord(prisma, newlyKnownCrm, actor,
+      awaitingCc, 'provider-prompt'), { code: 'CRM_EMAIL_ALREADY_EXISTS' })
+    assert.equal(confirmed, false, 'a stale confirmation cannot write a duplicate person')
     const blockedAddress = await make({ kind: 'location', displayName: 'Unlinked office',
       values: { address: { line1: '14 Sea Road' } }, businessRecordId: 'harbour-1',
       companyName: 'Harbour Holdings' })
@@ -222,6 +298,45 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
       new CrmRecordError(502, 'CRM_UPSTREAM_ERROR')), false)
     assert.equal((await prisma.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: rejected.id } })).status,
       'unknown', 'ambiguous provider failures cannot trigger a duplicate create')
+    const senderContact = await prisma.commsContact.create({ data: {
+      organizationId: org.id, teamId: team.id } })
+    const identity = await prisma.commsContactIdentity.create({ data: {
+      organizationId: org.id, teamId: team.id, contactId: senderContact.id, provider: 'email',
+      senderKey: 'casey@example.test', firstSeenAt: new Date(), lastSeenAt: new Date(),
+    } })
+    await prisma.commsStream.update({ where: { id: stream.id }, data: { identityId: identity.id } })
+    await prisma.commsContactIdentityAssignment.create({ data: {
+      identityId: identity.id, authorityId: authority.id, kind: 'person', provider: 'deepcrm',
+      objectId: 'person', providerRecordId: 'casey-1', requestId: randomUUID(),
+      sourceContactId: senderContact.id, resultContactId: senderContact.id, resultRevision: 1,
+      actorUserId: actor.actor.actorId,
+    } })
+    const contextMessage = await prisma.commsMessage.create({ data: {
+      conversationId: conversation.id, streamId: stream.id, kind: 'inbound',
+      body: 'Another colleague will join.', occurredAt: new Date(),
+    } })
+    const failedContextCrm = { ...crm,
+      get: async () => { throw new Error('CRM read failed') },
+    } as unknown as SuggestionCrmService
+    const noProfile = { access: { catalog: async () => { throw new Error('unexpected') } },
+      relations: { list: async () => { throw new Error('unexpected') } } } as never
+    assert.equal(await enqueueConversationSuggestionReviews(prisma, actor, failedContextCrm,
+      noProfile, conversation.id, team.id, false, contextMessage.id), 'deferred')
+    const failedReview = await prisma.commsCrmMessageReview.findUniqueOrThrow({
+      where: { messageId: contextMessage.id } })
+    assert.equal(failedReview.status, 'unavailable')
+    assert.equal(failedReview.reviewedAt, null)
+    assert.equal(failedReview.contextReviewedAt, null)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
+      startsWith: `comms-crm-suggestion-review:${contextMessage.id}:viewer:` } } }), 0)
+    assert.equal(await enqueueConversationSuggestionReviews(prisma, actor, crm,
+      noProfile, conversation.id, team.id, false, contextMessage.id), 'deferred',
+    'ordinary GET does not hot-loop a failed CRM read')
+    assert.equal(await enqueueConversationSuggestionReviews(prisma, actor, crm,
+      noProfile, conversation.id, team.id, true, contextMessage.id), 'pending',
+    'explicit Retry can requeue with a live CRM card')
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: {
+      startsWith: `comms-crm-suggestion-review:${contextMessage.id}:viewer:` } } }), 1)
     await prisma.commsCrmAuthority.update({ where: { id: authority.id },
       data: { connectionRef: 'a-different-crm-account' } })
     await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, phone),
