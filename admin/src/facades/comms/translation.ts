@@ -80,14 +80,21 @@ export const useUpdateConversationTranslation = (conversationId: string) => {
   })
 }
 
-export const useTranslateMessage = (conversationId: string, messageId: string) => {
+export const useTranslateMessage = (
+  conversationId: string,
+  messageId: string,
+  targetLanguage: string | null,
+  enabled: boolean,
+) => {
   const api = useApiClient()
-  return useMutation<CommsTranslationResult, Error, string>({
-    mutationFn: async (targetLanguage) => CommsTranslationResultSchema.parse(await api.post(
+  return useQuery({
+    queryKey: customerCommsKeys.messageTranslation(conversationId, messageId, targetLanguage),
+    enabled: enabled && targetLanguage !== null,
+    queryFn: async () => CommsTranslationResultSchema.parse(await api.post(
       `/api/comms/conversations/${path(conversationId)}/messages/${path(messageId)}/translation`,
       { targetLanguage },
     )),
-    onError: () => undefined,
+    staleTime: Infinity,
   })
 }
 
