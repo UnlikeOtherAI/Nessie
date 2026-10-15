@@ -48,7 +48,7 @@ dbTest('a known communications-only CC still gets a CRM card and does not inheri
     const cc = cards.find((card) => card.sourceKind === 'cc')!
     const jessica = cards.find((card) => card.sourceKind === 'message')!
     assert.equal(cc.displayName, 'maya@example.test')
-    assert.equal(cc.contactId, ccContact.id)
+    assert.equal(cc.contactId, null, 'Cc evidence does not establish a contact identity assignment')
     assert.equal(cc.companyName, null)
     assert.equal(cc.businessRecordId, null)
     assert.equal(jessica.displayName, 'Jessica')
