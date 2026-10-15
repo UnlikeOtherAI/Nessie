@@ -182,7 +182,7 @@ configuration is incomplete.
 * **Deleting a mailbox retires its address permanently.** The row is kept and
   the unique index keeps the local part off the market, so a recycled name can
   never inherit an old correspondent's trust.
-* **Sending requires current authorization**: **Can send emails** is a separate
+* **Sending requires current authorization**: **Can write emails for you to send** is a separate
   mailbox permission, authorized instructions govern whether it should send,
   and inbound replies pass Jev before waking the agent. The mailbox's send policy decides
   whether a person approves each message, and a run that read anything its

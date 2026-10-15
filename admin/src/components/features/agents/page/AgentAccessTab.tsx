@@ -159,8 +159,8 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
         </Section>
       )}
 
-      <Section title={t('access.emailAddress')}>
-        <AgentEmailSection agentId={agent.id} key={agent.id} />
+      <Section title={t('access.email')}>
+        <AgentEmailSection agentId={agent.id} followsName={agent.agentKind === 'personal_assistant'} key={agent.id} />
       </Section>
 
       {!hasCapabilityGrants ? null : (
