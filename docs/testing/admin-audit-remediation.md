@@ -803,3 +803,32 @@ the original failure image remains. The 26-case matrix, earlier passing
 journeys and unit/compiler tasks were not rerun. Changed-file lint and
 whitespace checks pass; owned browser/Vite children and listeners on 5584/5585
 are zero. The shared compiler allocation remains pending.
+
+### Combined call-reader validation
+
+Both frontend gates ran on clean frozen
+da212151c6f264df8478639f1cfc6adcf99e5c6e, tree
+af9d283e8e96cb527d57fd22e1cdafb3e777fa08 identical to parent d5ea98ea5.
+Admin test:call-readers selected exactly call-reader-admission,
+read-query-cache and shared-event-stream: 41 tests passed, zero failures or
+skips; all 10 Turbo tasks succeeded, 8 cached, 7.238 seconds, exit zero.
+Client-core's dependency build and the focused tests actually ran. This
+includes the same-event replay and URL-attempt regressions, refused/null
+refresh behavior and call-cache serialization/hydration exclusion.
+
+The subsequent serial Admin typecheck passed all 11 tasks, 9 cached,
+35.257 seconds, exit zero. Client-core and Admin actually ran. Both commands
+used Maxis, the normal Turbo dependency chain, concurrency 1, a 5 GiB heap,
+TZ=UTC and an exported frontend dummy DATABASE_URL. No PostgreSQL, live UOA
+or server-reader coverage is claimed by these frontend gates. No source
+changed while either gate ran, and no earlier suite, browser matrix or native
+task was repeated. Logs are preserved externally with the call-reader browser
+evidence as test-call-readers.log and admin-typecheck.log.
+
+After completion the frozen worktree remained clean, both runner sessions
+exited, owned-worktree node/pnpm/Turbo child count and 5584/5585 listener count
+were zero, and the compiler/test allocation was explicitly released. A
+premature message incorrectly stated that the global process list was empty;
+it was corrected immediately. The release audit is scoped to this worktree's
+owned processes, not unrelated machine activity. The held UOA reservation
+was untouched. Wider N03/background attribution work remains open.
