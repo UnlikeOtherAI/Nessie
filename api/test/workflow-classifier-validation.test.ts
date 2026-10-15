@@ -215,4 +215,3 @@ test('the template body keeps a step’s branch and refuses a malformed one', ()
     assert.equal(CreateWorkflowTemplateBodySchema.safeParse(body(branch)).success, false, JSON.stringify(branch))
   }
 })
-
