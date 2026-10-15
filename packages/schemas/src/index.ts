@@ -119,6 +119,7 @@ export * from './clients-hierarchy.js'
 export * from './clients-field-values.js'
 export * from './comms-overview.js'
 export * from './comms-contacts.js'
+export * from './comms-contact-agent.js'
 export * from './comms-contact-jobs.js'
 
 export * from './navigation.js'

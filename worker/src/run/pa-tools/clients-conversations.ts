@@ -92,7 +92,8 @@ export const agentConversation = async (
       assignedUserId: true, automationPausedAt: true, automationPausedReason: true,
       streams: {
         orderBy: { streamId: 'asc' },
-        select: { stream: { select: { id: true, endpointId: true, customerDisplayName: true } } },
+        select: { stream: { select: { id: true, endpointId: true, identityId: true,
+          customerDisplayName: true } } },
       },
     },
   })
@@ -236,6 +237,8 @@ export const renderClientsConversation = async (
     `Conversation ${conversation.id} with the customer ${customerName(stream, channel.provider)} `
       + `on ${channelName(channel)}.`,
     `State: ${STATE_WORDS[conversation.state]}. Handled by: ${handler}.`,
+    stream.identityId ? `Observed identityId: ${stream.identityId}. Use clients_identity_lookup on a person’s request `
+      + 'before changing its CRM assignment.' : 'This stream has no observed identity to assign yet.',
     `Reply window: ${windowWords(channel.provider, latestInbound?.occurredAt ?? null, input.now)}.`,
     `Messages: the latest ${ordered.length} of ${total}, oldest first.`,
     CLIENTS_CUSTOMER_TEXT_NOTICE,

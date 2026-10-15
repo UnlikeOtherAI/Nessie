@@ -17,6 +17,7 @@ import type {
   PgRealtimeTransport,
 } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { CommsContactAgentRequest } from '@nessie/schemas'
 import type { WatchReport } from './tool-loop-detection.js'
 
 export type ToolExecutionUsage = Omit<ConnectorUsage, 'latencyMs' | 'success'>
@@ -168,6 +169,8 @@ export type BuiltinToolRuntimeContext = {
   commsMetaClient?: MetaGraphClient | null
   commsMailboxSend?: import('@nessie/team-admin').ConnectedMailDeps['sendMailbox']
   commsSmsRuntime?: import('@nessie/team-admin').CommsSmsRuntime | null
+  /** The authenticated API-owned Contacts operation; never a model-provided URL. */
+  clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
   ledgerIdentity: LedgerIdentityService | null
   // MCP credential plumbing for the connector management tools: the store
   // encrypts user-provided secrets into Postgres, the resolver resolves any

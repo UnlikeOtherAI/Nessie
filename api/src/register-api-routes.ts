@@ -55,6 +55,7 @@ import { registerCommsCustomerImportRoutes } from './routes/comms/customer-impor
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
 import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
+import { registerCommsContactAgentRoute } from './routes/comms/contact-agent.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
 import { registerCustomerCommsEndpointRoutes } from './routes/customer-comms-endpoints.js'
@@ -225,6 +226,7 @@ export const registerApiRoutes = (
   registerCommsCrmRecordRoutes(app, deps)
   registerCommsCustomerImportRoutes(app, deps)
   registerCommsContactRoutes(app, deps)
+  registerCommsContactAgentRoute(app, deps)
   // Facebook and Instagram in Clients: the Meta app is read once, here, and its
   // one Graph client is shared by every route that talks to Meta.
   const commsMeta = resolveCommsMetaRuntime(process.env, {
