@@ -222,6 +222,12 @@ fast-forwarded/pushed on the parent delivery branch; source/tests remain683.
 The shared local-authority correction must also enter final canonical source
 reconciliation so later extraction cannot restore the older resolver.
 
+This scoped reconciliation was completed at14:52 UTC: canonical MCP resolver,
+management-comment and selected-team regression now exactly match reviewed683/a484.
+Only the matching connector authority paragraph changed; canonical's later
+conversational-recovery contract remains intact. No task/runtime/source expansion
+or passing check was repeated, and original verification keeps its frozen-tree scope.
+
 After fresh14:25:58Z combined capacity, the existing Admin owner received the
 sole Nessie runtime allocation at exactf7/tree8ad809ee54b899b55463345b7169299264004911.
 Require clean/pushed STARTACK before normal2unit/7local-render/Admin typecheck,
