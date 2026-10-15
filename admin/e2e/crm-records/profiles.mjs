@@ -32,11 +32,9 @@ const section = async (page, name) => {
   } else await tab.click()
 }
 const details = async (scope) => {
-  const more = scope.locator('summary').filter({ hasText: /^More fields/ })
-  const all = scope.getByRole('button', { name: 'Show all fields', exact: true })
-  await more.or(all).first().waitFor()
-  if (await more.isVisible()) await more.click()
-  else await all.click()
+  await scope.getByRole('button', { name: 'Show all fields', exact: true }).waitFor()
+  const more = scope.getByText('More fields', { exact: true })
+  if (await more.count()) await more.click()
 }
 const reference = async (scope, label, name) => {
   const group = field(scope, label)
