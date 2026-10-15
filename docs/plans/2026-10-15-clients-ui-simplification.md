@@ -215,6 +215,28 @@ the same as above.
   it. Drafts and the files it came from stay private. You'll be asked again
   when you publish a new version."; buttons Share / Stop sharing.
 
+As built, where the design left a state open:
+
+- The Inbox line has two cases the sentence does not cover. A mailbox reader
+  blocked by an explicit Inbox No action reads "New email in Inbox is set to No
+  action." with the same press. Another Clients responder is named the same way
+  but links to the Clients roles instead of a press, because setup never
+  replaces a Clients responder. The press is offered only to a person who can
+  manage the mailbox, and the same line replaces the conflict text on a PA
+  watch's row and detail page.
+- Save in the editor grants without project information. Choosing project
+  information stays on the trigger page, whose one press (Allow automatic
+  replies, with Allow for) serves any state where replies are off. A refused
+  approval keeps the editor open with its reason; Save again reuses the watch.
+- Reply only to emails from appears only for Prepare a reply and Reply
+  automatically; a Review watch reads every sender.
+- The mailbox section keeps its title, Folder actions, and every choice saves
+  when it is made; choosing a folder's default again removes it from the list.
+- Cancel and × discard on a create as well as an edit; Escape and Back are the
+  same close in the dialog shell, so they discard too.
+- The sharing button falls back to "Let the project read this" until the
+  project's name has loaded; the dialog keeps its Close button.
+
 ### 6b. Agents, skills and apps (#1349, #1299, #1312, #1309, #1329, #1341)
 
 - **The agent's Skills tab** is a policy editor: a mode dropdown, a per-skill
