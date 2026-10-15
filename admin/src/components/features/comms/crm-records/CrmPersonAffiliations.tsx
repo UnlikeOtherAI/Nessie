@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import {
   ClientRecordReferenceSchema, CrmRecordDetailSchema, CrmRelationsPageSchema,
   type CrmCatalog, type CrmObject, type CrmRecord,
 } from '@nessie/schemas'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
-import { crmProfilesBase } from '../../../../facades/comms-crm/profiles'
+import { crmProfilePath, crmProfilesBase } from '../../../../facades/comms-crm/profiles'
 import { commsCrmKeys } from '../../../../facades/comms-crm/keys'
 import { crmRecordPath, crmScopeBase, useCrmIdentity } from '../../../../facades/comms-crm/records'
 import { Row, RowList } from '../../../shared/RowList'
@@ -152,7 +153,12 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
       {mapping?.objects.affiliation && (mapping.relations.affiliation_person?.length ?? 0) ? (
         <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={list}>
           {() => <>
-            {list.data?.incomplete ? <Notice tone="warning">{t('profiles.affiliationHistory.incomplete')}</Notice> : null}
+            {list.data?.incomplete ? <Notice tone="warning">
+              {t('profiles.affiliationHistory.incomplete')}{' '}
+              <button className="underline" onClick={() => void list.refetch()} type="button">
+                {i18n.t('retry', { ns: 'common' })}
+              </button>
+            </Notice> : null}
             {groups.length ? groups.map((group) => (
               <section aria-labelledby={`person-affiliations-${group.key}`} className="grid gap-2" key={group.key}>
                 <h2 className="text-sm font-semibold text-[color:var(--tx)]"
@@ -178,7 +184,10 @@ export const CrmPersonAffiliations = ({ catalog, schema, record }: {
             )) : <EmptyState>{t('profiles.affiliationHistory.empty')}</EmptyState>}
           </>}
         </QueryState>
-      ) : <EmptyState>{t('profiles.affiliationHistory.unconfigured')}</EmptyState>}
+      ) : <EmptyState action={<Link className="admin-button admin-button-secondary"
+        to={crmProfilePath(schema)}>{t('profiles.setup.title')}</Link>}>
+        {t('profiles.affiliationHistory.unconfigured')}
+      </EmptyState>}
     </div>
   )
 }

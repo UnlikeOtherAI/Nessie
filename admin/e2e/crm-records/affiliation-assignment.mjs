@@ -58,6 +58,7 @@ const walk = async (browser, provider, width) => {
     await name.fill(label)
     await dialog.getByLabel('Role', { exact: true }).fill('Operations manager')
     await dialog.getByLabel('Job title', { exact: true }).fill('Director')
+    await dialog.getByRole('button', { name: /More fields/ }).click()
     await dialog.getByLabel('Start date', { exact: true }).fill('2024-01-01')
     await capture(page, `${provider}-${width}-affiliation-review`)
     if (width === 390) {
