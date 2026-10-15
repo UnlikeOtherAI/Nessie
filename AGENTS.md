@@ -317,7 +317,7 @@ Run `test:clients-lifecycle` through Turbo on API, schemas and admin with
 `DATABASE_URL` exported, and the local headless `test:e2e:clients-lifecycle` journey.
 
 Newsletter campaigns, sending, tracking and the email builder follow
-[newsletter](docs/standards/newsletter.md#verification): `test:newsletter`
+[newsletter](docs/standards/newsletter.md#verification): `test:newsletter` (or the one-case `test:newsletter-overlap` claim gate)
 through Turbo with `DATABASE_URL` exported, and the local headless
 `test:e2e:newsletter` screens and journeys.
 
