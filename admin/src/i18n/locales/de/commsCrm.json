@@ -1080,10 +1080,8 @@
       "taken": "Ihr Team hat bereits eine Liste namens {{name}}."
     },
     "rename": {
-      "title": "Liste umbenennen",
-      "submit": "Umbenennen",
-      "pending": "Wird umbenannt…",
-      "failed": "Die Liste konnte nicht umbenannt werden. Versuchen Sie es erneut."
+      "failed": "Die Liste konnte nicht umbenannt werden. Versuchen Sie es erneut.",
+      "label": "Liste umbenennen"
     },
     "delete": {
       "action": "Liste löschen",

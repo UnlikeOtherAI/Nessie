@@ -1080,10 +1080,8 @@
       "taken": "Tu equipo ya tiene una lista llamada {{name}}."
     },
     "rename": {
-      "title": "Cambiar nombre de la lista",
-      "submit": "Cambiar nombre",
-      "pending": "Cambiando nombre…",
-      "failed": "No se pudo cambiar el nombre de la lista. Inténtalo de nuevo."
+      "failed": "No se pudo cambiar el nombre de la lista. Inténtalo de nuevo.",
+      "label": "Cambiar nombre de la lista"
     },
     "delete": {
       "action": "Eliminar lista",

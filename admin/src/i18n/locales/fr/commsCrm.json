@@ -1080,10 +1080,8 @@
       "taken": "Votre équipe a déjà une liste nommée {{name}}."
     },
     "rename": {
-      "title": "Renommer la liste",
-      "submit": "Renommer",
-      "pending": "Renommage…",
-      "failed": "La liste n’a pas pu être renommée. Réessayez."
+      "failed": "La liste n’a pas pu être renommée. Réessayez.",
+      "label": "Renommer la liste"
     },
     "delete": {
       "action": "Supprimer la liste",

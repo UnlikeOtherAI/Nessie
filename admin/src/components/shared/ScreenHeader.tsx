@@ -20,6 +20,7 @@ import {
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
 import { useAdminContentFrame } from './AdminContentFrame'
+import { RenameableTitle, type TitleRename } from './RenameableTitle'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -76,6 +77,8 @@ export type ScreenHeaderProps = {
   tabs?: ReactNode
   title: string
   titleId?: string
+  /** The title is the thing's own name, renamed where it stands: press, type, Enter. */
+  rename?: TitleRename
   wrapTitle?: boolean
   titleInput?: {
     ariaLabel: string
@@ -96,6 +99,7 @@ export const ScreenHeader = ({
   flowOwnsBack = false,
   leading,
   onBack,
+  rename,
   singleLayoutOnly = false,
   subtitle,
   subtitleContent,
@@ -204,7 +208,7 @@ export const ScreenHeader = ({
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
     const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabsContent || titleInput
-      || customActions.length > 0
+      || rename || customActions.length > 0
     return (
       <>
         <Heading className="sr-only" id={titleId}>{barTitle}</Heading>
@@ -221,6 +225,10 @@ export const ScreenHeader = ({
                 placeholder={titleInput.placeholder}
                 value={titleInput.value}
               />
+            ) : null}
+            {rename && !titleInput ? (
+              <RenameableTitle as="div" className="min-w-0 text-[17px] font-bold text-[color:var(--tx)]"
+                inputClassName="text-[17px] font-bold" name={title} rename={rename} />
             ) : null}
             {eyebrow || leading ? (
               <div className="flex min-w-0 items-center gap-2">
@@ -277,6 +285,7 @@ export const ScreenHeader = ({
       titleAside={titleAside}
       titleId={titleId}
       titleInput={titleInput}
+      titleRename={rename}
       wrapTitle={wrapTitle}
       titleTone={role === 'panel' ? 'section' : 'page'}
     />

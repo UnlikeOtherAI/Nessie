@@ -56,7 +56,6 @@
     "setHereDescription": "Change these here.",
     "setHereReadOnly": "Only its administrators can change these.",
     "name": "Name:",
-    "rename": "Rename",
     "agents": "Agents that may use it:",
     "agentsNone": "none yet",
     "chooseAgents": "Choose agents",
@@ -78,7 +77,8 @@
     "appsNone": "No apps yet",
     "models": "AI that runs on this computer",
     "modelsNone": "No model is ready on it yet",
-    "manageModels": "Turn them off or on"
+    "manageModels": "Turn them off or on",
+    "renameHint": "Press the name at the top of the page to change it."
   },
   "agents": {
     "title": "Agents that may use it",
@@ -183,11 +183,7 @@
     }
   },
   "rename": {
-    "title": "Rename computer",
-    "description": "The name everyone sees in Nessie. The computer keeps its own name.",
-    "label": "Name",
-    "cancel": "Cancel",
-    "save": "Save"
+    "label": "Rename computer"
   },
   "errors": {
     "agent": "That agent’s access could not be changed. Try again.",
