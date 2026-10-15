@@ -70,7 +70,9 @@ const api = createServer((request, response) => { void (async () => {
   if (versions && creation.pages.has(versions[1])) {
     json(response, [creation.pages.get(versions[1]).latestVersion]); return
   }
-  const emptyPageRead = path.match(/^\/api\/knowledge-base\/pages\/([^/]+)\/(comments|notes|annotations|attachments)$/)
+  const emptyPageRead = path.match(
+    /^\/api\/knowledge-base\/pages\/([^/]+)\/(comments|notes|annotations|attachments|backlinks)$/,
+  )
   if (request.method === 'GET' && emptyPageRead && creation.pages.has(emptyPageRead[1])) {
     if (emptyPageRead[2] === 'attachments') attachmentReads.push(emptyPageRead[1])
     json(response, []); return
@@ -141,12 +143,18 @@ try {
       await shot('published-body-shared')
       publicationProof = { expectedVersionId, originalActor }
       }
+      const attachmentsResponse = page.waitForResponse((response) => response.request().method() === 'GET'
+        && new URL(response.url()).pathname === `/api/knowledge-base/pages/${EXISTING}/attachments`)
       await open('document')
-      const emptyAttachments = page.getByText('No attachments yet. Drop a file here or use the button below.',
-        { exact: true })
-      await emptyAttachments.waitFor()
+      const response = await attachmentsResponse
+      assert.equal(response.status(), 200)
+      assert.deepEqual(await response.json(), { data: [] })
+      await page.getByText('No comments yet.', { exact: true }).waitFor()
       assert(attachmentReads.includes(EXISTING), 'The actual standalone attachment panel read its own page')
-      await emptyAttachments.scrollIntoViewIfNeeded()
+      // Inline empty lists are intentionally hidden; only the sheet variant shows empty copy.
+      assert.equal(await page.getByText('Attachments (0)', { exact: true }).count(), 0)
+      assert.equal(await page.getByText('Couldn’t load attachments.', { exact: true }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: 'Add attachment', exact: true }).isEnabled(), true)
       await shot('standalone-attachments-empty')
       await verifyExistingDocumentSaveOwnership({ page, shot, captureDraft,
         hold: () => { holdDocument = true; held = null },

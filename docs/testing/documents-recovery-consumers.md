@@ -151,3 +151,25 @@ the already exercised 1280 creation/publication steps. Then run the still-unrun
 Skills save-ownership-only journey when allocated. ESLint, harness syntax and
 whitespace checks pass for this diagnostic source; no runtime retry occurred.
 The passing 38 unit/9 UI/typecheck gates remain unchanged by these mjs-only edits.
+
+The next targeted allocation froze dd85ad726790258bfbf80f59c89a0cf5e67c5308,
+tree 233646b2b4522f2d9751e58afb21a90650507e10. It stopped before any draft
+checkpoint or write: the new attachment assertion awaited sheet-only empty text
+on an inline panel. Actual AttachmentsDrawer intentionally hides successful
+inline empty lists; the page's attachment GET had returned 200 with []. The
+retained `run-RqmWN7` failure PNG was inspected, and its failure.json also
+identified the real page's GET backlinks dependency. The 390 and Skills cases
+again did not run. The log SHA-256 is
+`82BAC86A16396ABEF64DFFEA7AC17B747D0B5D9D4073E97B94F88C3E39186A61`.
+Normal cleanup and fresh scoped/recursive/gate-window inventory found zero
+owned loaded children, candidates and 5584/5585 listeners; the slot was released
+before repair (`gate-dd85ad726-browser-release.json`).
+
+The fixture now awaits the exact standalone page's attachment GET, checks
+200/{data:[]}, and verifies its intended hidden inline empty state with no
+attachment error and the existing Add attachment action enabled. It adds the
+actual backlinks GET's empty BacklinkRecord[] contract only for pages owned by
+the fixture. Strict unexpected-request checks and the same draft expected text
+remain. These are fixture corrections, with no production change or evidence
+yet resolving hydration timing versus stored-draft loss. No runtime retry has
+run on this correction checkpoint.
