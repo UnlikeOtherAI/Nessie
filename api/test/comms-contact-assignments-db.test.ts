@@ -7,7 +7,7 @@ import { CommsContactAssignResultSchema, CommsContactDetailSchema } from '@nessi
 
 import type { CrmRecordProvider } from '../src/services/comms/crm-records/provider.js'
 import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
-import { contactsApp, seedContacts, stubCrm } from './comms-contacts-fixture.js'
+import { contactsApp, crmRecord, seedContacts, stubCrm } from './comms-contacts-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const prisma = new PrismaClient()
@@ -31,7 +31,9 @@ const recordProvider = (kind: 'contacts' | 'businesses', hidden: Set<string>): C
 dbTest('individual person and business assignments preserve siblings, retry receipts and reverse lookup', async () => {
   const seed = await seedContacts(prisma)
   const hidden = new Set<string>()
-  const api = contactsApp(prisma, seed, stubCrm(), async ({ kind }) =>
+  const crm = stubCrm()
+  crm.records.set('p1', crmRecord('hubspot', 'p1', { displayName: 'Person p1' }))
+  const api = contactsApp(prisma, seed, crm, async ({ kind }) =>
     recordProvider(kind === 'businesses' ? 'businesses' : 'contacts', hidden))
   try {
     const authority = await seed.authority(seed.teamA, 'hubspot')
@@ -51,6 +53,11 @@ dbTest('individual person and business assignments preserve siblings, retry rece
     assert.equal(first.contactId, email.contactId)
     assert.equal(first.target?.objectId, '0-1')
     assert.equal(first.target?.label, 'Person p1')
+    const same = await put(email.contactId, email.id, first.revision, person, person)
+    assert.equal(same.statusCode, 200, same.body)
+    assert.equal(same.json().data.revision, first.revision)
+    assert.equal(await prisma.commsContactIdentityAssignment.count({ where: { identityId: email.id } }), 1,
+      'same target is a true no-op')
     const key = randomUUID()
     const secondResponse = await put(phone.contactId, phone.id, 1, null, person, key)
     assert.equal(secondResponse.statusCode, 200, secondResponse.body)
@@ -63,6 +70,7 @@ dbTest('individual person and business assignments preserve siblings, retry rece
     const grouped = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${email.contactId}`)).json().data)
     assert.equal(grouped.status, 'ready')
     if (grouped.status !== 'ready') throw new Error('Expected current contact')
+    assert.equal(grouped.contact.label, 'Person p1')
     assert.equal(grouped.contact.identities.length, 2)
     assert.ok(grouped.contact.identities.every((row) => row.assignment?.recordId === 'p1'))
     const personRows = await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=person&provider=hubspot&recordId=p1`)
@@ -70,6 +78,11 @@ dbTest('individual person and business assignments preserve siblings, retry rece
     assert.deepEqual(new Set(personRows.json().data.identities.map((row: { id: string }) => row.id)),
       new Set([email.id, phone.id]))
 
+    const empty = await put(other.contactId, other.id, 1, null, null)
+    assert.equal(empty.statusCode, 200, empty.body)
+    assert.equal(empty.json().data.contactId, other.contactId)
+    assert.equal(await prisma.commsContactIdentityAssignment.count({ where: { identityId: other.id } }), 0,
+      'unassigning an unassigned sender changes no grouping or history')
     const businessResponse = await put(other.contactId, other.id, 1, null, business)
     assert.equal(businessResponse.statusCode, 200, businessResponse.body)
     const businessResult = CommsContactAssignResultSchema.parse(businessResponse.json().data)
@@ -137,6 +150,46 @@ dbTest('assignment refuses stale state, hidden records, nonmanagers, foreign tea
     assert.equal(await prisma.commsContactIdentityAssignment.count({ where: {
       identityId: email.id, revokedAt: null,
     } }), 1)
+  } finally {
+    await api.app.close()
+    await seed.cleanup()
+  }
+})
+
+dbTest('a legacy person-linked group exposes its effective owner and isolates one corrected address', async () => {
+  const seed = await seedContacts(prisma)
+  const crm = stubCrm()
+  crm.records.set('legacy-person', crmRecord('hubspot', 'legacy-person', { displayName: 'Legacy Person' }))
+  const api = contactsApp(prisma, seed, crm, async ({ kind }) =>
+    recordProvider(kind === 'businesses' ? 'businesses' : 'contacts', new Set()))
+  try {
+    const authority = await seed.authority(seed.teamA, 'hubspot')
+    const email = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'legacy@example.test' })
+    const phone = await seed.hear(seed.endpoints.chat, { provider: 'whatsapp', waId: '447987654321' })
+    await seed.link(email.contactId, authority.id, 'legacy-person')
+    const merged = await api.send('POST', `/api/comms/contacts/${email.contactId}/merge`, {
+      mergedContactId: phone.contactId, survivorRevision: 1, mergedRevision: 1,
+    })
+    assert.equal(merged.statusCode, 200, merged.body)
+    const before = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${email.contactId}`)).json().data)
+    assert.equal(before.status, 'ready')
+    if (before.status !== 'ready') throw new Error('Expected legacy contact')
+    assert.ok(before.contact.identities.every((row) => row.assignment?.recordId === 'legacy-person'))
+    const changed = await api.send('PUT',
+      `/api/comms/contacts/${email.contactId}/identities/${phone.id}/assignment`, {
+        requestId: randomUUID(), expectedRevision: before.contact.revision,
+        expectedTarget: { kind: 'person', provider: 'hubspot', recordId: 'legacy-person' },
+        target: { kind: 'business', provider: 'hubspot', recordId: 'office' },
+      })
+    assert.equal(changed.statusCode, 200, changed.body)
+    const result = CommsContactAssignResultSchema.parse(changed.json().data)
+    assert.notEqual(result.contactId, email.contactId)
+    const after = CommsContactDetailSchema.parse((await api.get(`/api/comms/contacts/${email.contactId}`)).json().data)
+    assert.equal(after.status, 'ready')
+    if (after.status !== 'ready') throw new Error('Expected remaining contact')
+    assert.deepEqual(after.contact.identities.map((row) => row.id), [email.id])
+    assert.equal(after.contact.identities[0]!.assignment?.recordId, 'legacy-person')
+    assert.equal(after.contact.recordLink?.status, 'ready')
   } finally {
     await api.app.close()
     await seed.cleanup()
