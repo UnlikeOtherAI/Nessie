@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
+import { PrismaClient } from '@prisma/client'
 import type { WsEventMessage, RealtimeNotificationPayload } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery, shouldDeliverWsNotification } from
   '../src/realtime/notification-delivery.js'
-import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
+import { createRealtimeDeliveryEntitlements, REALTIME_ENTITLEMENT_TTL_MS } from
+  '../src/realtime/delivery-entitlements.js'
 
 const organizationId = '40000000-0000-4000-8000-000000000001'
 const teamId = '40000000-0000-4000-8000-000000000002'
@@ -46,4 +49,39 @@ test('contact hints require the selected team and a live entitlement', async () 
   await deliverNotification(notification)
   assert.equal(selected.length, 1, 'revocation stops updates on the open socket')
   assert.deepEqual(checks, [teamId, teamId])
+})
+
+const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('local team revocation stops contact updates on an open socket', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `Realtime team ${suffix}` } })
+  const user = await prisma.user.create({ data: {
+    displayName: 'Realtime contact viewer', email: `realtime-${suffix}@example.test`,
+  } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: {
+    organizationId: organization.id, name: 'Contact team',
+  } })
+  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Contact team' } })
+  await prisma.organizationMember.create({ data: {
+    organizationId: organization.id, userId: user.id, role: 'member',
+  } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
+  const mayReceive = createRealtimeDeliveryEntitlements(prisma).canAccessTeamEvent!
+  const request = { organizationId: organization.id, teamId: team.id,
+    selectedTeamId: team.id, userId: user.id }
+  assert.equal(await mayReceive(request), true)
+  await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
+  assert.equal(await mayReceive(request), false)
+  await prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: organization.id, userId: user.id,
+  } }, data: { role: 'admin' } })
+  assert.equal(await mayReceive(request), true, 'an organisation admin may select this team')
+  assert.equal(await mayReceive({ ...request, selectedTeamId: randomUUID() }), false)
 })
