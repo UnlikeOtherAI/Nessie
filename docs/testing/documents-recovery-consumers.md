@@ -168,8 +168,34 @@ before repair (`gate-dd85ad726-browser-release.json`).
 The fixture now awaits the exact standalone page's attachment GET, checks
 200/{data:[]}, and verifies its intended hidden inline empty state with no
 attachment error and the existing Add attachment action enabled. It adds the
-actual backlinks GET's empty BacklinkRecord[] contract only for pages owned by
+actual backlinks GET's empty KnowledgeBacklink[] contract only for pages owned by
 the fixture. Strict unexpected-request checks and the same draft expected text
 remain. These are fixture corrections, with no production change or evidence
 yet resolving hydration timing versus stored-draft loss. No runtime retry has
 run on this correction checkpoint.
+
+The subsequent frozen efec46b0ca22fbf247e46ab81a56077d86f0c88b allocation
+(tree 58aff69d81fdf88d6c67117f1078bd3b351d5b0c) completed the 1280 attachment
+and standalone save/replacement assertions, then stopped on the fixture's
+History button locator. All four PNGs in `run-ilajJi` were inspected; health
+remained 200/@vite/client, and failure JSON contains no browser/server errors
+or unexpected requests. Its raw log SHA-256 is
+`FC10417E1059C9D9E70FBE8CCB3DAC70855B528CBF873D29BEA6AD032301A872`.
+The first hash sent in the coordination message was erroneous and immediately
+corrected to this tool-verified value; the raw log was unchanged.
+
+The read-only checkpoints resolve the original draft question: before final
+Cancel the live title is Replacement editor words; after Cancel its scoped
+stored draft contains those words. Immediate reopen retains that exact stored
+value while the DOM briefly shows the server title, and the mount effect then
+restores Replacement editor words. The bounded same-text wait and original
+strict equality pass. No product draft loss was observed and no useDraft
+change was made.
+
+PagePreview's compact history action sets title to Version history; the shared
+screen-bar descriptor uses that title as accessibilityLabel. The fixture now
+uses that real accessible name. `DOCUMENTS_RECOVERY_CASES=1280:history,390:all`
+selects only the remaining 1280 History check and unrun 390 matrix, then Skills
+when allocated. Scoped/recursive/gate-window cleanup and listener counts were
+all zero before repair (`gate-efec46b0c-browser-release.json`); the sole slot
+was explicitly released. No runtime retry has run on this fixture-only change.
