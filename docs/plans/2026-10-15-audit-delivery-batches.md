@@ -485,6 +485,35 @@ the subsequent bounded allocation is recorded above. PR1341 CI/green merge retai
 priority; this fourth batch cannot open until its dependencies and local checks
 are accepted. No whole issue closure follows source extraction.
 
+## Fifth batch: route responsibility boundaries
+
+The existing Workflow owner is assigned SOURCE/LIGHT N39 assembly in its
+original `sol-audit-fixes-workflow-20261014` tree, preserving all original
+branches, failed fixtures and retained databases. Start a new
+`fix/sol-audit-route-boundaries-delivery-20261015` branch from exact pushed
+fourth7df77e8567b657d4f01e440c10ae0f5502a4cf4b,
+tree764f2e7d2095e7cefda39f423b9dad608c5e826d. No runtime is allocated.
+
+That base still has1043-line agent and729-line dashboard route modules and
+their unrestricted size exemptions. Reconcile the existing reviewed N39
+responsibility extraction against these current handlers and shared contexts.
+Knowledge-base is already376 lines after the Documents delivery; retain its
+coherent current structure and remove its named exemption without forcing an
+old snapshot or unnecessary split. The existing500-code-line rule remains the
+limit. Other grandfathered exemptions are outside this batch.
+
+Preserve exact current method/path registrations, handler behavior, shared
+access/context caches, selected-team authority, errors and consumers. Use
+source/AST evidence with actual new-base counts; the original56-route count
+and45-case gate are historical evidence, not a new assembly result. No new UI,
+unaccepted identity/avatar/AgentStore contract or broad source inventory.
+Prepare scoped regressions, additive normal Turbo tasks, documentation and
+self-review as a pushed checkpoint. No compiler, runtime test, dependency
+installation, Prisma, database, browser or provider allocation precedes parent
+review, a pushed combined freeze and fresh capacity. Accepted later fourth
+corrections must be included before final fifth verification. No issue closes
+from this source assembly or the independently pending PR1343 delivery.
+
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin
