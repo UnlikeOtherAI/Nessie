@@ -265,6 +265,7 @@
     "verifyRecord": "Confirmer la fiche correspondante",
     "verifyFailed": "Impossible de vérifier cette fiche. Vérifiez le lien et réessayez.",
     "setUp": "Configurer les fiches clients",
+    "checkSettings": "Vérifier les paramètres CRM",
     "outcomeUnknown": "Cet enregistrement a peut-être été créé. Vérifiez le CRM avant de réessayer.",
     "reason": {
       "crm_not_configured": "Connectez un CRM pour cette équipe avant d’ajouter cette information.",
@@ -274,6 +275,7 @@
       "unsupported": "Cette information ne peut pas être ajoutée à la fiche CRM actuelle.",
       "confirmation_pending": "Une autre personne confirme cet ajout. La carte sera mise à jour une fois terminé.",
       "crm_changed": "Le CRM de cette équipe a changé. Revérifiez le message avant de créer une fiche.",
+      "identity_lookup_unavailable": "Impossible de vérifier cette adresse en copie dans le CRM. Vérifiez le mappage des e-mails ou la connexion, puis revérifiez le message.",
       "outcome_unknown": "Cet enregistrement a peut-être été créé. Vérifiez le CRM avant de réessayer."
     },
     "noAccess": "Vous ne pouvez pas modifier les fiches clients de cette conversation.",

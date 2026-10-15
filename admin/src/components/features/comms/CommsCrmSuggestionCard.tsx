@@ -232,7 +232,13 @@ export const CommsCrmSuggestionCard = ({ conversationId, suggestion }: {
               ) : null}
             </>
           ) : null}
-          {suggestion.actionReason === 'crm_changed' ? (
+          {suggestion.actionReason === 'identity_lookup_unavailable' ? (
+            <Link className="text-[color:var(--lnk)] underline" to="/comms/crm-settings">
+              {t('crmSuggestions.checkSettings')}
+            </Link>
+          ) : null}
+          {suggestion.actionReason === 'crm_changed'
+            || suggestion.actionReason === 'identity_lookup_unavailable' ? (
             <button className="admin-button admin-button-secondary justify-self-start" disabled={busy}
               onClick={() => retry.mutate({ messageId: suggestion.messageId })}
               type="button">{t('crmSuggestions.recheck')}</button>

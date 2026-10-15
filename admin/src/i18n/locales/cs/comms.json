@@ -266,6 +266,7 @@
     "verifyRecord": "Potvrdit odpovídající záznam",
     "verifyFailed": "Záznam se nepodařilo ověřit. Zkontrolujte odkaz a zkuste to znovu.",
     "setUp": "Nastavit záznamy zákazníků",
+    "checkSettings": "Zkontrolovat nastavení CRM",
     "outcomeUnknown": "Záznam mohl být vytvořen. Než to zkusíte znovu, zkontrolujte CRM.",
     "reason": {
       "crm_not_configured": "Před přidáním údaje připojte CRM pro tento tým.",
@@ -275,6 +276,7 @@
       "unsupported": "Tento údaj nelze přidat do aktuálního záznamu CRM.",
       "confirmation_pending": "Přidání potvrzuje jiný uživatel. Karta se po dokončení aktualizuje.",
       "crm_changed": "CRM tohoto týmu se změnilo. Před vytvořením záznamu znovu zkontrolujte zprávu.",
+      "identity_lookup_unavailable": "Tuto adresu v kopii se nepodařilo ověřit v CRM. Zkontrolujte mapování e-mailu nebo připojení a znovu ověřte zprávu.",
       "outcome_unknown": "Záznam mohl být vytvořen. Než to zkusíte znovu, zkontrolujte CRM."
     },
     "noAccess": "Záznamy zákazníků pro tuto konverzaci nemůžete měnit.",

@@ -265,6 +265,7 @@
     "verifyRecord": "Conferma il record corrispondente",
     "verifyFailed": "Impossibile verificare il record. Controlla il link e riprova.",
     "setUp": "Configura i record dei clienti",
+    "checkSettings": "Controlla le impostazioni CRM",
     "outcomeUnknown": "Il record potrebbe essere stato creato. Controlla il CRM prima di riprovare.",
     "reason": {
       "crm_not_configured": "Collega un CRM per questo team prima di aggiungere questo dato.",
@@ -274,6 +275,7 @@
       "unsupported": "Questo dato non può essere aggiunto al record CRM attuale.",
       "confirmation_pending": "Un'altra persona sta confermando questa aggiunta. La scheda si aggiornerà al termine.",
       "crm_changed": "Il CRM di questo team è cambiato. Ricontrolla il messaggio prima di creare un record.",
+      "identity_lookup_unavailable": "Impossibile verificare questo indirizzo in copia nel CRM. Controlla la mappatura dell'email o la connessione, poi ricontrolla il messaggio.",
       "outcome_unknown": "Il record potrebbe essere stato creato. Controlla il CRM prima di riprovare."
     },
     "noAccess": "Non puoi modificare le schede clienti per questa conversazione.",

@@ -345,6 +345,16 @@ const walk = async (browser, width) => {
     await page.reload()
     await cc.getByRole('link', { name: 'Set up customer records' }).waitFor()
     await capture(page, `${width}-crm-not-configured`, ccId)
+    fixture.suggestions.set(ccId, { ...fixture.suggestions.get(ccId), status: 'open',
+      canAct: false, canCancel: true, actionReason: 'identity_lookup_unavailable' })
+    await page.reload()
+    await cc.getByText("We couldn't check this CC address against the CRM.", { exact: false }).waitFor()
+    await cc.getByRole('link', { name: 'Check CRM settings' }).waitFor()
+    assert.equal(await cc.getByRole('button', { name: 'Create' }).count(), 0)
+    await capture(page, `${width}-cc-lookup-unavailable`, ccId)
+    await cc.getByRole('button', { name: 'Recheck message' }).click()
+    assert.equal(fixture.writes.at(-1).body.messageId, fixture.base.ids.inbound)
+    assert.equal(await cc.getByRole('button', { name: 'Create' }).count(), 0)
     assert.deepEqual(errors, [])
     console.log(`PASS CRM suggestion cards ${width}px: message, CC, target picker, confirmation, `
       + 'create, cancel, access refusal, deferred review, unknown outcome')
