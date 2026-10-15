@@ -88,7 +88,12 @@ pnpm exec turbo run test:app-recovery-sweep --filter=@nessie/api --concurrency=1
 Two tests passed, zero failed or skipped. Turbo completed 36/36 tasks, with all
 35 prerequisite builds cached, in 2m26.224s. The real PostgreSQL scenario took
 134718.5858ms; the test runner reported 142370.0996ms overall. The persisted log
-is `boundary-n42-sweep-tests.log` in the dedicated boundary worktree.
+has a durable copy outside disposable worktrees at
+`C:/Users/ondre/Projects/Nessie/.codex/audit-evidence/2026-10-15/boundary-n42-sweep-116227dac.log`.
+Its SHA-256 is
+`4f1ca450229f3a30afca6825d17ae80991d0fb519deaed1259029acd7fa4cb99`;
+the original `boundary-n42-sweep-tests.log` remains in the dedicated boundary
+worktree and has the identical hash.
 
 The unchanged production loop in `api/src/services/app-connection-continuation.ts`
 uses ID-ordered keyset pages of 200, catches each request's error independently,
