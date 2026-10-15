@@ -1,13 +1,14 @@
 import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
 import {
   resolveMcpUserAccess,
+  mcpRoleFromRoles,
   testInstance,
   type McpUserAccess,
 } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { requireActingUserId } from './access.js'
+import { resolveLiveActingMember } from './access.js'
 import { truncate } from './tool-output.js'
 
 export type ConnectorToolContext = {
@@ -20,15 +21,15 @@ export type ConnectorToolContext = {
 export const buildConnectorContext = async (
   context: BuiltinToolRuntimeContext,
 ): Promise<ConnectorToolContext> => {
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
-  const access = await resolveMcpUserAccess(context.prisma, organizationId, userId)
+  const member = await resolveLiveActingMember(context)
+  const { userId, organizationId, teamId } = member
+  const access = await resolveMcpUserAccess(context.prisma, organizationId, userId, teamId,
+    mcpRoleFromRoles([member.role]))
   return {
     // Catalog/instance writes must be attributed to the acting USER (FKs point
     // at the users table), not the assistant agent actor executing the run.
     actorContext: {
-      ...context.actorContext,
-      actor: { ...context.actorContext.actor, actorType: 'user', actorId: userId },
+      ...member.actorContext,
     },
     organizationId,
     userId,

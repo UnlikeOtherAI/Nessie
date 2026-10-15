@@ -1,9 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext, McpServerScopeType } from '@nessie/schemas'
 
 import {
   canManageInstanceScope,
   resolveMcpUserAccess,
+  mcpRoleFromRoles,
   type McpUserAccess,
 } from '../mcp-instances.js'
 
@@ -29,6 +31,8 @@ export const canManageAppConnectionScope = async (
     prisma,
     actorContext.tenant.organizationId,
     actorContext.actor.actorId,
+    selectedTeamIdOf(actorContext.tenant),
+    mcpRoleFromRoles(actorContext.actor.roles),
   )
   return canManageInstanceScope(access, actorContext.actor.actorId, scopeType, scopeId)
 }

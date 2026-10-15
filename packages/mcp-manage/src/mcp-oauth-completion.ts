@@ -1,7 +1,6 @@
 import { listXeroConnections, type XeroHttpOptions } from '@nessie/xero-connect'
 import { firstPartyProviderOf } from './first-party-providers.js'
 import { writeFirstPartyTenant } from './first-party-tenant.js'
-import { isAdminRole } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { McpOAuth2AuthConfig } from '@nessie/schemas'
 
@@ -9,7 +8,7 @@ import {
   ensureAuthConfigMatchesMethod,
   getCatalogEntry,
 } from './mcp-catalog.js'
-import { getInstance, resolveMcpUserAccess } from './mcp-instances.js'
+import { getInstance, resolveMcpUserAccess, type McpUserAccess } from './mcp-instances.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
@@ -482,11 +481,12 @@ export const canStartOAuthForInstance = async (
   organizationId: string,
   userId: string,
   instance: { scopeType: string; scopeId: string },
+  selectedTeamId: string,
+  liveRole?: McpUserAccess['role'],
 ): Promise<boolean> => {
   if (instance.scopeType === 'user') return instance.scopeId === userId
   if (instance.scopeType === 'organization' || instance.scopeType === 'system') return true
-  const access = await resolveMcpUserAccess(prisma, organizationId, userId)
-  if (isAdminRole(access.role)) return true
+  const access = await resolveMcpUserAccess(prisma, organizationId, userId, selectedTeamId, liveRole)
   switch (instance.scopeType) {
     case 'team':
       return access.teamIds.includes(instance.scopeId)
