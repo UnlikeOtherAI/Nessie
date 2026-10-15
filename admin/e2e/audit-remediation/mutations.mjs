@@ -190,7 +190,8 @@ try {
     ].sort(), 'exactly the existing task-list projects read and authenticated image read; no other API reads')
     await page.screenshot({ path: resolve(output, `${width}-markdown-image-policy.png`), fullPage: true })
     await context.close()
-    const cspContext = await browser.newContext({ viewport: { width, height: 900 } }); const cspPage = await cspContext.newPage()
+    const cspContext = await browser.newContext({ viewport: { width, height: 900 } });
+    const cspPage = await cspContext.newPage()
     cspPage.on('pageerror', (error) => errors.push(error.message))
     await cspPage.route('https://www.youtube-nocookie.com/**', (route) => route.fulfill({
       contentType: 'text/html', body: '<p>Authorized announcement video</p>',
@@ -199,7 +200,8 @@ try {
     await cspPage.frameLocator('[title="announcement"]').getByText('Authorized announcement video').waitFor()
     assert.ok(!state.objectReads.some((row) => row.path === '/evil'))
     await cspPage.screenshot({ path: resolve(output, `${width}-announcement-csp.png`) }); await cspContext.close()
-    const announcementContext = await browser.newContext({ viewport: { width, height: 900 } }); const announcementPage = await announcementContext.newPage()
+    const announcementContext = await browser.newContext({ viewport: { width, height: 900 } });
+    const announcementPage = await announcementContext.newPage()
     newsReads = 0
     let announcementErrors = 0
     announcementPage.on('pageerror', (error) => errors.push(error.message))
