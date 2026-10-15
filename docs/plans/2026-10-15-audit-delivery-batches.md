@@ -434,7 +434,8 @@ Preserve the complete raw failure and inspect the existing timeout/retry contrac
 before proposing a bounded correction. Trusted main/ancestor/identical-tree,
 image artifacts and exact-SHA/no-rollback checks remain mandatory. No manual
 dispatch, retry, publication, production SSH or second runtime is authorized.
-Workflow retains the sole Nessie runtime allocation for the fifth batch.
+That allocation later stopped and released; the fifth-batch failure below is
+now assigned to Workflow for a source-only build correction.
 
 Parent reviewed the five-path source checkpoint0d3e93a240 and verified the full
 failed gate log, SHA640F3F40F9282BE3F626D9326A21F1D53C97442E7ACD5657CBEFF383029B9CE7.
@@ -443,8 +444,21 @@ pauses; all eligibility/publication decisions remain unchanged. Acceptance is
 pending a narrow source follow-up: an aborted response body may report AbortError,
 so recovery must recognize that error only when its own signal has a TimeoutError
 reason, while unrelated cancellation remains immediate failure. The regression
-must exercise that signal ownership. Boundary remains source/light; no runtime,
-integration, new PR or production result is claimed from this checkpoint.
+must exercise that signal ownership. Corrected16a5d7bf3 subsequently satisfied
+this review and was integrated with all four source/test blobs verified exact.
+After Workflow's release and fresh capacity, the37-case root gate passed on16a5:
+seven transport and30 unchanged policy cases, zero fail/skip/cancel,807.1941ms.
+The raw log/release hashes and17:24:44Z explicit release are recorded in
+the deployment guide. Evidence10825bfec was reconciled only into canonical;
+the delivery head stayed16a5. PR1344 merged17:26:24Z as1ae582723 after all twelve
+required checks passed (CI38776588463/Desktop38776588392). Its actual automatic
+promotion remains pending; initialDeploy38777346857 skipped publication/deploy.
+
+Third/fourth production is confirmed separately: automaticDeploy38775886205
+published all three images and completed its actual Hetzner deployment step at
+17:26:12Z on27c96acc558bd5b3f5a6736a00fdc3490aaedfe6. Parent verified third746
+is its ancestor and this deployed revision remains in main. The earlier skipped
+promotions and failed gate remain history. No further third/fourth checks repeat.
 
 Parent accepted pushed source checkpoint
 `dd3b00da4ff6a56508d44cb0fa738f403d6710bf`, tree
@@ -560,7 +574,20 @@ Parent verified all five raw artifacts and the17:06:42Z all-child release,
 ownedRemaining[], zero gates/DBconnections and retained tunnels. After fresh
 combined capacity17:15:14Z, the same Workflow owner was allocated only the
 still-unrun read-only605 preflight and serial root/API/type checks above at exact467.
-No result has yet been accepted for those checks.
+Read-only605 checks passed with exact checksums, no failed/extra migrations and
+no competing sessions. The root five tests passed; the API gate failed all four
+file loads before case bodies because the built DB index re-exported a helper
+absent from its old emitted module. All35 prerequisite builds reported success,
+none cached; total35/36 tasks,5m32.733s. API typecheck was not started. Parent
+verified the raw results and17:23:09Z all-child release, zero owned descendants,
+with tunnels retained. The failure is not four executed assertion failures.
+The source helper and incremental metadata match, while emitted helper JS/DTS
+remain older; snapshots and artifact manifest02028DE71709594A3024A6665EF07F3BCA5A166B35A28DDB3CC3BC73D9628FEF
+are retained externally. Workflow now has only a narrow source assignment to
+place DB build metadata inside the cached dist/** boundary so it accompanies
+its emitted output. Preserve old metadata/artifacts; no cleanup, forced build,
+manual emitted export or runtime retry before checkpoint review/fresh allocation.
+The passed root5 and Prisma generation must not repeat.
 No original45-case/63-case/protocol36/browser/native/provider repeat,
 PostgreSQL coverage claim or fifth PR follows this source-only acceptance.
 
