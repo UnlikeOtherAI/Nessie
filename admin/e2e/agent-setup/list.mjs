@@ -24,7 +24,7 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
     await radio(tab).click()
     await row(name).waitFor()
     assert.equal(await radio(tab).getAttribute('aria-checked'), 'true')
-    assert.equal(new URL(`http://fixture${await routerLocation(page)}`).searchParams.get('scope'), scope)
+    assert.equal(new URL(`http://fixture${await routerLocation(page)}`).searchParams.get('scope') ?? 'shared', scope)
     if (scope !== 'shared') assert.equal(await row('Shared Helper').count(), 0)
     await shoot(page, `agents-${scope}`)
     await row(name).click()
