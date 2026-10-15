@@ -159,7 +159,6 @@
   "applicationDetails": "Datos de la empresa y documentos",
   "selectDocument": "Elige un documento existente",
   "selectAnswer": "Elige una respuesta",
-  "saveDraft": "Guardar borrador",
   "approvalBeforePurchase": "Esta solicitud debe estar aprobada antes de añadir un número.",
   "noInventory": "No hay números móviles compatibles con SMS. Vuelve a intentarlo más tarde.",
   "numberName": "Nombre del número",
@@ -197,7 +196,6 @@
   "smartEncodingExplanation": "Sustituye determinados signos Unicode por caracteres compatibles con GSM. No translitera todo el texto Unicode.",
   "validityPeriod": "Validez en cola (segundos)",
   "validityExplanation": "De 1 a 36.000 segundos. Los mensajes que sigan esperando en el proveedor de números de teléfono después de este plazo fallan en lugar de enviarse tarde.",
-  "saveService": "Guardar ajustes del servicio",
   "managedSettings": "Otros ajustes del proveedor",
   "managedExplanation": "Estos controles mantienen conectados a Nessie los mensajes entrantes, la identidad del remitente y los informes de entrega.",
   "settings": {
@@ -236,7 +234,6 @@
   "chooseAgent": "Elige un agente…",
   "automaticReplies": "Permitir que el agente responda automáticamente",
   "automaticRepliesExplanation": "Siguen aplicándose la intervención humana, las bajas, las restricciones de destinos y los límites de envío.",
-  "saveAssignment": "Guardar asignación",
   "teamNumber": "Número de teléfono del equipo",
   "help": {
     "numbers": "Añade un número SMS para el equipo seleccionado. Elige la bandeja de Clientes o un agente para gestionar los mensajes entrantes. Nessie se ocupa del enrutamiento y los ajustes del proveedor. Contacta con soporte para enviar SMS a otros países.",

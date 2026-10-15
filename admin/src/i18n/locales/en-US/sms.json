@@ -159,7 +159,6 @@
   "applicationDetails": "Business details and documents",
   "selectDocument": "Choose an existing document",
   "selectAnswer": "Choose an answer",
-  "saveDraft": "Save draft",
   "approvalBeforePurchase": "This application must be approved before a number can be added.",
   "noInventory": "No SMS-capable mobile numbers are available. Try again later.",
   "numberName": "Number name",
@@ -197,7 +196,6 @@
   "smartEncodingExplanation": "Replace selected Unicode punctuation with GSM-compatible characters. This does not transliterate all Unicode text.",
   "validityPeriod": "Queue validity (seconds)",
   "validityExplanation": "From 1 to 36,000 seconds. Messages still waiting with the phone-number provider after this period fail instead of sending late.",
-  "saveService": "Save service settings",
   "managedSettings": "Other provider settings",
   "managedExplanation": "These controls keep incoming messages, sender identity and delivery reports connected to Nessie.",
   "settings": {
@@ -236,7 +234,6 @@
   "chooseAgent": "Choose an agent…",
   "automaticReplies": "Allow the agent to reply automatically",
   "automaticRepliesExplanation": "Human takeover, opt-outs, destination restrictions and sending limits still apply.",
-  "saveAssignment": "Save assignment",
   "teamNumber": "Team phone number",
   "help": {
     "numbers": "Add an SMS number for your selected team. Choose Clients inbox or an agent to handle incoming texts. Nessie takes care of routing and provider settings. Contact support to send texts to other countries.",

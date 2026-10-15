@@ -88,7 +88,6 @@
     "archive": "Archivieren",
     "confirmDelete": "Löschen bestätigen",
     "delete": "Löschen",
-    "save": "Speichern",
     "archiveConfirm": "Möchtest du #{{channel}} wirklich archivieren? Der Kanal wird aus der Kanalliste ausgeblendet. Du kannst ihn später wiederherstellen.",
     "archiveTitle": "Kanal archivieren?"
   },
