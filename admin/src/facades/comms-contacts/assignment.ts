@@ -1,6 +1,12 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { CommsContactAssignmentsResponseSchema, CrmDirectorySchema } from '@nessie/schemas'
+import {
+  CommsContactAssignResultSchema,
+  CommsContactAssignmentsResponseSchema,
+  CrmDirectorySchema,
+  type CommsContactAssignInput,
+  type CommsContactAssignmentKey,
+} from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useCrmIdentity } from '../comms-crm/records'
@@ -8,18 +14,7 @@ import { commsCrmKeys } from '../comms-crm/keys'
 import { customerCommsKeys } from '../comms/keys'
 import { commsContactKeys } from './keys'
 
-export type AssignmentTarget = {
-  kind: 'person' | 'business'
-  provider: 'deepcrm' | 'hubspot'
-  recordId: string
-}
-
-export type AssignmentResult = {
-  contactId: string
-  identityId: string
-  revision: number
-  target: (AssignmentTarget & { objectId: string; label: string }) | null
-}
+export type AssignmentTarget = CommsContactAssignmentKey
 
 /** The CRM's business directory, scoped to the contact's selected team. */
 export const useAssignmentBusinesses = (teamId: string, query: string, enabled: boolean) => {
@@ -61,14 +56,11 @@ export const useAssignContactIdentity = (contactId: string, identityId: string) 
   const api = useApiClient()
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (input: {
-      requestId: string
-      expectedRevision: number
-      expectedTarget: AssignmentTarget | null
-      target: AssignmentTarget | null
-    }): Promise<AssignmentResult> => api.put(
-      `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`,
-      input,
+    mutationFn: async (input: CommsContactAssignInput) => CommsContactAssignResultSchema.parse(
+      await api.put(
+        `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`,
+        input,
+      ),
     ),
     onError: () => undefined,
     onSettled: async () => {

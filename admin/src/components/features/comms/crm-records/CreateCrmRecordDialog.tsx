@@ -43,7 +43,7 @@ export const CreateCrmRecordDialog = ({
 }: {
   kind: CrmRecordKind
   onClose: () => void
-  onCreated?: (id: string, scope: CrmScope) => void
+  onCreated?: (id: string, scope: CrmScope, name: string) => void
   role?: ClientProfileRole
   scope?: CrmScope
 } & (
@@ -97,9 +97,9 @@ export const CreateCrmRecordDialog = ({
                       initialValues={initialValues}
                       draftContext={context?.key}
                       onCancel={onClose}
-                      onCreated={(id) => {
+                      onCreated={(id, name) => {
                         if (onCreated) {
-                          onCreated(id, { ...schema, kind })
+                          onCreated(id, { ...schema, kind }, name)
                           return
                         }
                         onClose()
