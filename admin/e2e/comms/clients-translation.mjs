@@ -160,11 +160,15 @@ try {
       const { context, page } = await createTranslationPage(width, height, locale)
       try {
         await page.goto(`${adminUrl}/comms/translation-settings`, { waitUntil: 'domcontentloaded' })
-        await page.locator('main').waitFor()
+        await page.locator('h1').waitFor()
         await page.getByText('GPT-6 Luna', { exact: false }).waitFor()
         await assertPage(page)
         await page.screenshot({ path: join(shots, `settings-${locale}-${width}.png`), fullPage: true })
         process.stdout.write(`PASS settings ${locale} ${width}px\n`)
+      } catch (error) {
+        await page.screenshot({ path: join(shots, `settings-failed-${locale}-${width}.png`), fullPage: true })
+        process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 5_000)}\n`)
+        throw error
       } finally {
         await context.close()
       }
