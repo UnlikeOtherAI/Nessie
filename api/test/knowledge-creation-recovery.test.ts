@@ -141,6 +141,7 @@ dbTest('human publication requires the known revision and exact version; replay 
   const stale = await publish(0, page.latestVersion.id)
   assert.equal(stale.statusCode, 409, stale.body)
   assert.equal(stale.json().error.code, 'KNOWLEDGE_PAGE_REVISION_CONFLICT')
+  assert.equal(stale.json().error.details.currentRevision, 1)
   assert.equal((await publish(1, page.latestVersion.id)).statusCode, 409)
   assert.equal((await publish(1, changed!.latestVersion!.id)).statusCode, 200)
   assert.equal(publications, 2)
