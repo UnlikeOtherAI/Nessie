@@ -266,3 +266,17 @@ including real PostgreSQL admitted GET/cancel in UOA and no-IdP modes. API
 typecheck passed 36/36 tasks. Admin incoming attempt/scope/revision/ring/null-state
 and rendered checks remain separately scoped in its evidence ledger. This does
 not retire shared producers, realtime/push copies or background authority.
+
+Cross-org Agent Store moderation attribution is product-approved: authorized
+staff must see publisher and organization names in queue/detail/nested preview.
+The prior product-decision hold is resolved. Read-only UOA contract/source
+inspection found exact-org person/directory display and separate operator Admin
+authority, but no matching product moderation purpose, reviewer entitlement or
+minimal organization display operation in those contracts. The bounded
+[moderation-display proposal](2026-10-15-agent-store-moderation-display-contract.md)
+records the smallest missing contract and dependent Nessie plan. It is explicitly
+unimplemented; no UOA write/validation, Nessie adapter, nullable-schema cutover,
+Admin work, copied-name fallback or storage neutralization is authorized by
+source presence. Review IDs/history/actions and genuine local no-IdP behavior
+remain required; publisher/org mirror reads remain open until real authority
+and the consuming integration are accepted. Blocked UOA execution stays blocked.
