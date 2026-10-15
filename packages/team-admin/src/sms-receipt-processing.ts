@@ -7,6 +7,7 @@ import { smsInboundMedia } from './sms-provider-media.js'
 import { SMS_INBOUND_FINANCIAL_TOPIC } from './sms-financial-recovery.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
+import { resolveContactIdentity } from './comms-contact-identity.js'
 import { SmsInboundWebhook, SmsDeliveryWebhook } from './sms-provider-webhook.js'
 
 export const processSmsReceipt = async (prisma: PrismaClient, input: {
@@ -39,14 +40,21 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           update: { optedOut: event.OptOutType === 'STOP' },
         })
       }
+      const identity = await resolveContactIdentity(tx, allocation.endpoint,
+        { provider: 'sms', number: event.From }, occurredAt)
       const stream = await tx.commsStream.upsert({
         where: { endpointId_externalStreamId: { endpointId, externalStreamId: event.From } },
         update: {}, create: { endpointId, externalStreamId: event.From, customerAddress: event.From,
+          identityId: identity?.id ?? null,
           conversations: { create: { conversation: { create: {
             organizationId: allocation.endpoint.organizationId, topic: event.From, state: 'resolved',
           } } } },
         }, include: { conversations: { take: 1 } },
       })
+      if (!stream.identityId && identity) {
+        await tx.commsStream.updateMany({ where: { id: stream.id, identityId: null },
+          data: { identityId: identity.id } })
+      }
       const conversationId = stream.conversations[0]?.conversationId
       if (!conversationId) throw new Error('SMS_STREAM_WITHOUT_CONVERSATION')
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
