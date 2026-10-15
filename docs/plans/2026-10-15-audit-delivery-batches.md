@@ -1,0 +1,143 @@
+# Audit remediation delivery batches
+
+Ondrej approved a limited number of coherent delivery PRs on 2026-10-15 so
+independently verified work can reach CI and deployment before every finding is
+resolved. This replaces the earlier requirement to wait for all assignments and
+open one final PR per repository. The [canonical tracker](2026-10-14-astra-audit-remediation.md)
+retains every issue and acceptance gap; extracting a batch does not close it.
+
+## First delivery: workflow and continuation recovery
+
+Base: `3dfeb83bcd9004f288f56a52ee5dca3c453eef5c` on Nessie main. Existing owners
+confirmed that this server-only scope has no new Admin or unmerged UOA identity
+prerequisite. Workflow and Boundaries are assembling source in their existing
+owned trees on new delivery branches, preserving their original branches.
+Parent assembled and pushed `826ba8af8507afc605962dce9140680ef5aaf675`, tree
+`4b72f86fd56a24f5020128dcd1830e0a6ed520d8`, on the parent delivery branch:
+Workflow `fd7ad9614` plus reviewed N42 `6af333c4c`, integrated as `826ba8af8`.
+Only adjacent task additions conflicted; both tasks and their normal dependency
+chains were retained. Source review confirmed all Workflow runtime blobs match
+the already reviewed canonical implementation except the narrow entry-point
+shutdown/export changes; tests and four migrations retain their reviewed blobs.
+Main's publication/UOA/Admin behavior and the N42 pre-sweep implementation remain.
+[PR #1335](https://github.com/UnlikeOtherAI/Nessie/pull/1335) merged at 12:44:08Z on 2026-10-15 as `843abfea0924d3cf21a8a89b2c0458ad6f6b61a2`, after all twelve required checks on `cc7f508d0741ea68dc3eb3fc5f68d4c1ad2ee61a` passed (CI38733668837 and Desktop38733668889). Main CI is pending; the initial Deploy wake-up skipped promotion, so production delivery is not yet claimed. The original ca866 CI failed three test fixtures; all eleven non-Test required names passed. Corrections b3803d8f6/123711d71/b62b652bb/61127d40a preserve production guards and original assertions while using selected-team and captured-starter fixtures. The minimal worker retry exposed an unsupported fixture context field; its rows/log remain retained. Correction f27ed36a7 constructs schema-valid authority, and all five affected cases then passed separately (worker1/API4), zero failures/skips/cancellations. Parent verified raw hashes and accepted evidence-only c577; its production/test source is identical to f27. Required CI at that earlier checkpoint was pending. Earlier same-source f27 CI38730586176 worker db2 failed447/448 because newsletter-send.test.ts required an exact10/20 claim split and observed14/16. The reviewed fdd3332f1 fixture correction preserves production and all23case names, with22unrelated case ASTs unchanged. One allocated PostgreSQL case then passed with0fail/skip/cancel, checking actual30recipientIDs, exclusive bounded ownership and matching sends once. Parent verified rawhash/totals and explicit child/55452release; evidencecc7f508d0 is pushed with sourceidenticalfdd. Required final-head CI subsequently passed and the PR merged; no broader local gate repeated. No full95-case repeat or issue closure is implied.
+
+The frozen source passed Workflow 93/93 (API66, worker19, team-admin8), N42
+2/2 including the real database case beyond 200 requests, and normal API
+production-source typecheck36/36. Tests had zero failures/skips/cancellations.
+Parent verified the actual totals and all five raw log hashes in the delivery
+branch's scoped evidence document. The new isolated database applied all604
+migrations; retained606 database and failed fixtures were preserved. Gates ran
+sequentially on Maxis with Fedora PostgreSQL, concurrency one/max5GiB, after
+explicit release and fresh combined load. Workflow explicitly released all
+children and closed its owned55452 tunnel/listener. That allocation is released; the current document allocation is recorded below. The blocked UOA reservation remains unreassigned.
+
+- Workflow branch: `fix/sol-audit-workflow-delivery-20261015`.
+- Boundaries branch: `fix/sol-audit-continuation-delivery-20261015`.
+- Planned parent branch: `fix/sol-audit-recovery-delivery-20261015`, assembled in
+  the existing parent integration worktree; preserve the canonical integration
+  branch and return to it for tracker updates.
+
+Workflow owns admission, durable approval effects, maintenance retry and overlap
+recovery. Its source donors are the Workflow portions of `9e7ecc595`,
+`b76c92566`, `aa1dbd3c8`, `8b3c98cd4`, the approval-effect delivery/test portions
+of `45bf4444a`, and the focused approval fixture/task correction `773d0fdce`.
+Reconstruct scoped changes on current main, not whole historical snapshots.
+Retain the four immutable migrations in order:
+
+- `20261014211900_workflow_admission_context`
+- `20261014212000_workflow_approval_effect_recovery`
+- `20261014220000_workflow_authority_retry`
+- `20261014223000_workflow_execution_admission`
+
+Keep corresponding WorkflowRun/ApprovalRequest schema fields, runtime exports,
+actual route/service regressions, worker consumers and documentation together.
+Current main already supplies selected-team predicates, live entitlement
+decisions and exact-version publication locks. Preserve them. Exclude historical
+knowledge implementation changes, N39 route extraction, profile retirement and
+unrelated request-log changes. Preserve main's existing app continuation sweep
+when changing maintenance lifecycle wiring; apply the N42 contribution below
+separately.
+
+The Boundaries contribution is only N42: keyset traversal and per-item failure
+isolation in `sweepAppConnectionContinuations`, plus the two focused regressions,
+task and evidence. Preserve current `settleAppConnectionRequest` behavior and
+original authority. Source donors: the sweep hunk of `c6d75b467`, fixtures
+`2528df1db`/`b863a7e00`, and evidence `fe6264dd9`/`a816ab040`. Do not copy the
+whole final continuation service or bring in unrelated OAuth/UI work.
+
+Existing proof includes Workflow worker19/19, knowledge15/15, API92/93 with the
+sole new backlog fixture omission corrected by approval12/12, and N42 real-PG
+2/2 at `116227daca`. These are historical source checkpoints, not verification
+of this new main-based tree. After source review, allocate one bounded owner for
+the shipped Workflow/approval/migration and N42 cases plus affected compilation
+through normal Turbo prerequisites. Required CI must pass before merge. There
+is no UI/native change in this cut.
+
+Historical DeepCRM decisions without actual presser identity and old runs
+without captured starter authority stay intact and fail closed. Their lack of
+trustworthy proof does not prevent valid newer work from recovering. Do not
+claim those historical records were repaired or substitute another actor.
+
+## Subsequent delivery: documents and dependent client recovery
+
+Keep receipt/CAS/move/publication contracts, native creation and attachment
+ordering with the existing Documents/Platform Skills editor recovery. This is
+one dependency closure; neither a server-only nor frontend-only extraction
+completes it. Other independent Boundary fixes can join only with their complete
+existing consumers. Parent reviewed Boundaries `79e7dc422` and `96f00b2dd`, including the main publication/locking reconciliation and bounded document stream, and integrated them with the first batch evidence as `0e5be6be6a916a461d0f8876f45061f26db457e6` (tree `baad07504985e9e6c61cc935fac73140a7858e70`) on `fix/sol-audit-documents-delivery-20261015`. The unrelated copied ZIP hunk was removed. Original branches remain. Boundaries held the sole Nessie compiler allocation for the exact frozen parent tree, new isolated document-delivery database, focused API/knowledge task then API production-source typecheck; concurrency one/max5GiB, normal chains, fresh combined load and prior release recorded in the tracker. START ACK confirmed exact clean0e5/treebaad. All605 migrations passed; the focused gate passed46/47 (knowledge10, API36), with only stale publication revision incorrectly mapped400 instead of409. The original failed fixture and raw log remain intact. API production-source typecheck passed36/36; after explicit release, correction1f1765cbf repaired only the owning revision-conflict mapping. Parent integrated it, acceptedAdmin6a and first-PR fixture corrections on3ad2d301d/tree2e51d75453741c737d1cc544c49da35f2edf60fb. The corrected publication case passed1/1, zero skips, with the other six file cases filtered; no47-case/typecheck repeat. Parent verified its hash and explicit release, then accepted evidence95064955d and first-batch evidencec577 into docs-only combined37200527a/tree05bc7d93cd545cdfecc2df1a97e6829c489cfcfc. Runtime/test source remains identical3ad. The existing Admin owner received SOURCE/LIGHT implementation from exact0e5 in its original tree on `fix/sol-audit-documents-admin-delivery-20261015`; no browser/compiler allocation. Parent reviewed and accepted Admin6a2ae9f2e (41paths): shared Edit/History and save ownership, native receipt/CAS recovery, separate Skills recovery, the draft-storage layer correction and bounded actual publication/body-sharing proof sources. Current main contracts and later unrelated work are preserved. Consumer source is integrated. After fresh combined load and all prior children released, Admin START ACKed clean/pushed/frozen exact372/tree05bc with zero owned children/listeners. The serial gates passed38/38unit,9/9local component and11/11Admin typecheck, with zero failures/skips/cancellations. Parent verified raw hashes and explicit ALL-CHILD/listener release; accepted evidence1c5d06760 is pushed on the second delivery branch, with unchanged runtime/test source. After fresh combined Maxis/Fedora load, Admin START ACKed exact clean/pushed1c5/treed898 for serial browser journeys. The first1280 attempt stopped at immediate second-editor-reopen title assertion; mjs diagnostics then exposed an incorrect inline-attachment empty-state assertion and missing backlinks fixture read. Both failures, PNGs, hashes and explicit zero-child releases are preserved in documents-recovery-consumers.md. Reviewed8e91/dd85/dfc fixture-only corrections keep production and strict expected text/unexpected-request assertions intact. Combined secondparent efec46b0c/tree58aff69d81fdf88d6c67117f1078bd3b351d5b0c includes accepted first-batch newsletter correction/evidence. After Workflow release and fresh combined load, Admin START ACKed exactclean/pushed efec. Its1280 attachment/save/replacement assertions passed, proving the stored draft survives and passive hydration restores it; History stopped on a fixture locator. After explicit zero-child/listener release, reviewed9361ef013 fixes the real accessible name and awaits rendered currentversion/body. Parent secondbranch9361/tree892bed5ff7bb2fad3d88a0443f4c58530bd1df05 is pushed. Remaining1280standalone/390full/Skills browser proof is unrun: the next required combined-load check initially timed out over SSH; its delayed12:26:27Z result showed only211MiBavailable, all8191MiBswapused and load55.99 on6vCPU. No new runtime was allocated while the guest is under severe pressure. All Nessie heavy owners are released; firstPR CI continues independently. No VM/database reset or workaround was attempted. No compiler or passing gate repeat is allocated. After fresh combined capacity recovered, 9361 passed desktop standalone and the phone creation/recovery subsets before a responsive History locator failure. The fixture-only f494 correction reached the real overflow action without changing production or assertions. The remaining phone standalone and Skills ownership at both widths then passed, with all20 final PNGs inspected, both health probes and all raw hashes/releases verified. Evidence-only c9d0b098e was reviewed and pushed with source identical to f494. [PR #1337](https://github.com/UnlikeOtherAI/Nessie/pull/1337) is open and attached at c9d0b098e3698643bbb79f711a78738fc5709b8f, combining all90 server/consumer paths. CI38737215589 and Desktop38737215667 are pending; merge when all twelve required checks pass. All Nessie runtime owners are released. The broad Skills final console sentence is not a full publication/access claim; the actual setup and ownership-only coverage is documented. No original failures were discarded and no whole issue was closed.
+
+Relevant Workflow donors include `dfd0dd8ef`, `43a23e727`, `1400b45ab`,
+`20105af6c`, knowledge portions of `45bf4444a`, `7bd6c7726`, `bd6735b3b` and
+`f5969b147`. Boundary native/attachment/receipt donors include `3a2d3765f`,
+`c34b1448f`, core portions of `0d1bb8d03`, `cd086fe5d`, `1adb645a9`,
+`1d4439493`, `f352f5cf1`, `7e80a88b8`, `4667d5f22`, `a4cf2ed2b`,
+`7d81e59b5` and `f43437964`. Admin recovery donors include the coherent editor
+and recovery portions of `55539dad7`, `a5ba20485`, `6866e72f6`, `ada76a6b1`
+and `eeb24819f`, with evidence `927059233`.
+
+Current main added publication provenance, published body sharing and
+`expectedVersionId` in the normal publish menu. Preserve those contracts while
+adding creation receipts, location CAS and delayed-save ownership. Main's
+native writers take `lockNativePage` before `getMutablePage`; transplanting only
+the latter risks inverted lock ordering. Copying the entire audit knowledge
+snapshot would instead remove newer disclosure/publication features. Reconcile
+the shared policy/page/attachment ordering while retaining reader serialization
+and current public behavior. The assembled combination needs focused proof.
+
+Admin fixture/task closure matters: final audit fixtures import later people
+modes, and final `test:audit-admin` includes identity tests. Reconstruct the
+earlier recovery fixture/task slice and preserve newer main additions rather
+than copying either entire snapshot. The actual editor, standalone document
+window, draft ownership and Platform Skills adaptations must travel together.
+Existing controlled desktop/phone journeys remain valid evidence for their
+original trees; add only checks needed for the newly combined publication,
+body-sharing and recovery behavior.
+
+N02 document streams can join this batch as a bounded original-proof/TTL/EOF
+closure. Its donors `878c274c2`, `02abf84c0`, `73e90ca12` must not pull in
+unrelated identity user/thread replay from whole realtime service snapshots.
+
+## Later identity and UOA delivery
+
+Keep nullable contracts, canonical reader projections and their actual Admin
+consumers together. Identity confirmed that U3 self/account/avatar and original-viewer historical
+display consumers require their matching accepted upstream endpoints. No
+main/deployment mapping for the checked UOA implementation was established; do
+not treat those consumers as independent of the upstream release. Existing
+invitation recipient/announcement roster reads, product-scope N11 checks and
+unused call-start profile removal introduce no new U3 endpoint requirement. Preserve current-main
+SMS behavior when merging the nullable avatar change in CommsMessageGroup.
+Agent Store moderation display is product-approved but its upstream purpose
+contract is unimplemented. Background/writer/avatar/invalidation/migration
+acceptance remains open. These dependencies must not delay an independent first
+recovery PR or be concealed by premature cutover.
+
+UOA execution remains subject to the recorded automatic-review restriction;
+batching does not authorize resuming, rephrasing or indirectly running the
+rejected validation. Existing UOA source/evidence and failed schemas stay intact.
+No UOA delivery branch or additional compiler allocation is created by this plan.
+
+Aim for a few substantial PRs rather than per-issue PRs. Record exact included
+issues, commits and verification for each assembled batch, attach each PR, fix
+required CI and merge green. Cleanup follows final delivery only.
