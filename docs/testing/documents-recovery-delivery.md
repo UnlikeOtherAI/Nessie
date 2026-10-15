@@ -2,8 +2,8 @@
 
 This server tranche starts at first-batch checkpoint `826ba8af8507afc605962dce9140680ef5aaf675`.
 It combines N51 attachment ownership, N61 atomic core updates, N63 native source
-lock ordering and N60/N62/N68 receipt/CAS contracts. N02 document-stream recovery
-is the following bounded server checkpoint. Historical donor test results do
+lock ordering, N60/N62/N68 receipt/CAS contracts and bounded N02 document-stream
+recovery. Historical donor test results do
 not establish acceptance of this newly assembled tree. Runtime gates remain
 unrun pending integration review and resource allocation.
 
@@ -50,7 +50,14 @@ their serialization against native version/publication writers.
 The focused Turbo task is `test:documents-recovery` on API and knowledge, with
 normal `^build`, exported exclusive migrated `DATABASE_URL`, UTC and the hosted
 fixture encryption ring. It includes receipt/append/CAS/attachment and real
-core/native overlap scenarios. Combined-publication/disclosure and stream
-regressions are added to the same task as their source closure is completed.
+core/native overlap scenarios. The same task includes strict exact publication
+after receipt replay, original publication attribution, existing published-body
+grant HTTP admission, the reconciled source-reader/write lock protocol and
+original-proof/TTL/EOF recovery through the real HTTP/client parser. A
+document-specific organization gate asks canonical live authority before page
+access using the connection's original assertion and selected team. User/thread
+replay and their admission remain unchanged. Denial or authority outage ends
+the old document lane so existing reconnect/REST catch-up can recover without
+a later event.
 No runtime, compiler, database or browser operation was performed to assemble
 this source checkpoint. Parent integration owns combined verification and PRs.

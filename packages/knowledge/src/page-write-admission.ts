@@ -1,5 +1,5 @@
 import { knowledgePageSourcePolicyAgentIdsInTransaction, lockKnowledgePageSourcePoliciesInTransaction } from '@nessie/db'
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 
 const ARCHIVED_PAGE_MESSAGE = 'Archived pages are read-only'
@@ -18,8 +18,8 @@ export const getMutablePage = async (
   }
   // All version writers and publication share this row lock. The expected
   // version check and publication cannot race a save of a newer draft.
-  await tx.$queryRaw`SELECT id FROM knowledge_pages
-    WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM knowledge_pages
+    WHERE id = ${pageId}::uuid AND organization_id = ${organizationId}::uuid FOR NO KEY UPDATE`)
   const currentAgentIds = await knowledgePageSourcePolicyAgentIdsInTransaction(tx, organizationId, pageId)
   if (JSON.stringify(currentAgentIds) !== JSON.stringify(lockedAgentIds)) {
     throw new KnowledgeConflictError('Knowledge source ownership changed; retry the save')
