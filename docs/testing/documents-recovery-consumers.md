@@ -105,3 +105,45 @@ compiler slot was explicitly released before this evidence-only change.
 Browser/Vite/mock API, Platform Skills headless and native work remain unrun;
 the next bounded browser allocation requires fresh parent load coordination.
 Original evidence and the blocked UOA reservation remain untouched.
+
+## Retained first browser failure and diagnostic checkpoint
+
+The browser-only allocation froze clean 1c5d0676015fd8456a2616be694d96cf7460fa2a,
+tree d8982ea96d220c060f56a443494e180da986ff3c. Its first 1280 journey reached
+native lost-create/reload/newer words/location recovery, lost-publication move,
+quota/same-key retry and the actual exact-version publication and body-sharing
+dialog. It then failed the standalone replacement editor's immediate title
+assertion on its second Cancel/reopen: actual `Cancelled editor submitted version`,
+expected `Replacement editor words`. The same replacement title had passed
+immediately after the retired save acknowledgment. This is an incomplete
+browser gate, not a pass of the whole 1280 journey. Neither 390 nor Skills ran.
+
+All eleven PNGs in external `documents-recovery-delivery/run-58gvi3` were
+inspected. health.json records HTTP 200 and @vite/client. Raw log
+`gate-1c5d06760-documents-headless.log` has SHA-256
+`5823DFD614462C903067AF4C9307ED03B9FD927CD1DE2ABA9C03F4CC4E19E561`.
+After normal cleanup, scoped command-line/recursive-ancestry and gate-window
+inventories found zero owned loaded children, zero candidates and zero
+listeners on 5584/5585 (`gate-1c5d06760-browser-release.json`). The sole slot
+was explicitly released before the following fixture-only diagnostics.
+
+Source review alone does not establish a product cause. useDraft restores its
+stored value in a mount effect, whereas the original fixture asserted the value
+immediately after Edit. The fixture now reads only this synthetic actor/page's
+exact scoped draft before/after final Cancel and at immediate/settled reopen;
+it never writes storage. A bounded wait awaits the same expected replacement
+title before the unchanged strict equality. Failure JSON retains checkpoints,
+unexpected requests and server/browser errors. No useDraft, product ownership
+guard, expected text or effect/request count was changed on timing speculation.
+
+The inspected recovered-page screenshot also exposed a missing fixture read:
+the real attachment panel uses GET `/api/knowledge-base/pages/:id/attachments`
+and expects AttachmentRecord[]. That explicit GET now returns the fixture's
+empty attachment array; unexpected-request assertions remain strict.
+
+`DOCUMENTS_RECOVERY_CASES=1280:standalone,390:all` selects the failed/unfinished
+1280 standalone journey and previously unrun 390 matrix, avoiding a repeat of
+the already exercised 1280 creation/publication steps. Then run the still-unrun
+Skills save-ownership-only journey when allocated. ESLint, harness syntax and
+whitespace checks pass for this diagnostic source; no runtime retry occurred.
+The passing 38 unit/9 UI/typecheck gates remain unchanged by these mjs-only edits.
