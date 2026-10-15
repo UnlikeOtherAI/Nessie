@@ -41,6 +41,7 @@ type DetailsResponsesProps = {
  */
 export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps) => {
   const { t } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
   const { mutateAsync: updateChannel } = useUpdateChannel()
   const canManage = channel.viewerCanManage
   const [policy, setPolicy] = useState<ChannelDecisionPolicy>(() => livePolicy(channel))
@@ -125,7 +126,7 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
       </fieldset>
       {canManage ? (
         <SaveStatus
-          error={failure === 'conflict' ? t('autosave.conflict', { ns: 'common' })
+          error={failure === 'conflict' ? common('autosave.conflict')
             : failure === 'refused' ? t('overhaul.decisionsSaveFailed') : null}
           onRetry={failure === 'conflict' ? undefined : retry}
           state={failure === 'conflict' ? 'failed' : state}

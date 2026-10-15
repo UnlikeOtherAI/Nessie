@@ -29,6 +29,11 @@ is about the picture a person works in.
 - A tablet (`split`, 768 px and up) is the smallest screen that draws it,
   with the settings beside the canvas and the palette's flyouts and the step
   menu as bottom sheets under a finger.
+- **A saved workflow has no Save.** It saves itself shortly after each change
+  (never mid-drag), and the header's line says where that stands. A new one is
+  held as a local draft until **Create workflow**, the header's one button for
+  it. A save refused as stale is answered in place with Keep mine or Take
+  theirs.
 
 ## The canvas moves, the steps do not
 
