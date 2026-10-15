@@ -336,6 +336,17 @@ kernel synchronization contract; no runtime allocation or weakened custody
 guard is authorized. The delivery f723 Windows run was automatically cancelled
 by the evidence push, not a passing result. No manual retry/cancel was used.
 
+The resulting test-only3b415cabb495bae272f3e0715de6cb710a498b66 was reviewed
+and integrated into PR1341, fourth0b4910414647d1d5e3e0547460d156e67cc34c57
+and canonical2cc1d0069. It releases the exited fixture-child handle, observes
+exact kernel membership before the original clearance assertion and cleans up
+only its own child handles on panic. Production rules/Cargo/CI are unchanged.
+After Boundary's release and fresh15:58:36Z combined capacity, Identity owns
+the sole runtime allocation for the one exact native Cargo test on3b, with
+one build job and test thread. Result/release is pending; no full59-case suite,
+MSI, server, protocol or UI repeat. Current PR1341 CI38765145247 and
+Desktop38765145770 target3b. The original failure remains preserved.
+
 Canonical reconciliation of the accepted reader/Designer correction is now
 complete as a scoped source integration. Its directory error class, existing
 DeepWater live admission, strict origin/selected-team fixtures, sibling-team
