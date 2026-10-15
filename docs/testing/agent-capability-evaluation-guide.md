@@ -266,6 +266,12 @@ natural follow-up and manual configuration evidence.
   its pending title, labels, counts or history. The source-entitled owner reaches
   the normal draft Review surface; Publish refuses if the displayed version changed.
   Only the resulting published project version counts as the PA's update source.
+- [ ] Publishing retains source restrictions. When a published decision body
+  needs wider project use, its source-entitled human opens the existing Review
+  surface and explicitly shares that exact published body with the named project.
+  The confined PA can then list/read that version and reply; private drafts, raw
+  ancestors and source inventories remain withheld. Revoke or replace publication
+  after the read and sending must stop. See [published body sharing](../standards/document-body-sharing.md).
 - [ ] A support agent asks the appropriate project channel when it lacks an
   answer, resumes after a colleague's reply and delivers one correctly threaded
   email to the original sender through the approved sending path.
