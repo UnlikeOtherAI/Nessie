@@ -34,26 +34,48 @@ const automation = (state: CommsAutomation['state'], withAgent = true): CommsAut
 })
 
 test('the Inbox row names a person before an agent', () => {
-  assert.deepEqual(queueRowOwner({ assignedUserLabel: 'Alex Example', automation: automation('on') }),
+  assert.deepEqual(queueRowOwner({ assignedUserId: agent.id, assignedUserLabel: 'Alex Example',
+    automation: automation('on') }),
     { kind: 'person', name: 'Alex Example' })
-  assert.deepEqual(queueRowOwner({ assignedUserLabel: 'Alex Example', automation: automation('paused_by_agent') }),
+  assert.deepEqual(queueRowOwner({ assignedUserId: agent.id, assignedUserLabel: 'Alex Example',
+    automation: automation('paused_by_agent') }),
     { kind: 'person', name: 'Alex Example' })
+})
+
+test('a retained human assignment wins with a null canonical label in every agent state', () => {
+  for (const state of ['off', 'on', 'working', 'awaiting_approval', 'paused_by_agent',
+    'paused_by_person', 'paused_limit', 'paused_authority'] as const) {
+    assert.deepEqual(queueRowOwner({ assignedUserId: agent.id, assignedUserLabel: null,
+      automation: automation(state) }), { kind: 'person', name: null }, state)
+  }
+  for (const name of ['Žofie Černá 🍵', '李明', 'Local assignee']) {
+    assert.deepEqual(queueRowOwner({ assignedUserId: agent.id, assignedUserLabel: name,
+      automation: automation('on') }), { kind: 'person', name })
+  }
+})
+
+test('a label without an assignee ID cannot turn an agent or an unassigned conversation into a person', () => {
+  assert.deepEqual(queueRowOwner({ assignedUserId: null, assignedUserLabel: 'Stale retained label',
+    automation: automation('on') }), { kind: 'agent', name: 'Juno' })
+  assert.deepEqual(queueRowOwner({ assignedUserId: null, assignedUserLabel: 'Stale retained label',
+    automation: automation('off') }), { kind: 'unassigned' })
 })
 
 test('an answering agent takes the slot; one that asked for help says so', () => {
   for (const state of ['on', 'working', 'awaiting_approval'] as const) {
-    assert.deepEqual(queueRowOwner({ assignedUserLabel: null, automation: automation(state) }),
+    assert.deepEqual(queueRowOwner({ assignedUserId: null, assignedUserLabel: null, automation: automation(state) }),
       { kind: 'agent', name: 'Juno' }, state)
   }
-  assert.deepEqual(queueRowOwner({ assignedUserLabel: null, automation: automation('paused_by_agent') }),
+  assert.deepEqual(queueRowOwner({ assignedUserId: null, assignedUserLabel: null,
+    automation: automation('paused_by_agent') }),
     { kind: 'agent_needs_help', name: 'Juno' })
 })
 
 test('otherwise nobody has it', () => {
   for (const state of ['off', 'paused_by_person', 'paused_limit', 'paused_authority'] as const) {
-    assert.deepEqual(queueRowOwner({ assignedUserLabel: null, automation: automation(state) }),
+    assert.deepEqual(queueRowOwner({ assignedUserId: null, assignedUserLabel: null, automation: automation(state) }),
       { kind: 'unassigned' }, state)
   }
-  assert.deepEqual(queueRowOwner({ assignedUserLabel: null, automation: automation('on', false) }),
+  assert.deepEqual(queueRowOwner({ assignedUserId: null, assignedUserLabel: null, automation: automation('on', false) }),
     { kind: 'unassigned' })
 })
