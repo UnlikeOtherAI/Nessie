@@ -438,8 +438,10 @@ These native facts do not establish complete platform activation or a signed
 macOS installation. No macOS certificate or ad-hoc signing was used.
 
 The local headless `@nessie/admin test:e2e:personal-automation` journey verifies
-the existing trigger detail permission controls in all seven locales at 390 and
-1280 pixels. On 2026-10-14, all 70 checks passed, including keyboard activation,
+the trigger detail's one permission switch in all seven locales at 390 and
+1280 pixels, including a press made before the computer agrees: it waits,
+names the computer, and makes the grant by itself once the fixture's computer
+agrees, with no Check again. On 2026-10-14, all 70 checks passed, including keyboard activation,
 exact revision-bound public writes, withdrawal, private-target hiding and
 unavailable source states. Screenshots were inspected on Minis. Browser tests
 remain outside CI. Local background withdrawal also works while the server or

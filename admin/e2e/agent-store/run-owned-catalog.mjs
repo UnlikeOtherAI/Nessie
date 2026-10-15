@@ -33,13 +33,14 @@ try {
     await page.screenshot({ path: resolve(directory, `catalog-${viewportName}-shelves.png`), fullPage: true })
     await page.getByTestId('app-category-toggle-communication').click()
     const authoredCard = page.getByRole('article').filter({ has: page.getByRole('link', { name: 'Chatter 4', exact: true }) })
-    const trustExplanation = authoredCard.getByRole('button', { name: /^Nessie approved · Made by Nessie/ })
+    // One chip says how far Nessie vouches: a reviewed app it also made reads as reviewed.
+    const trustExplanation = authoredCard.getByRole('button', { name: /^Reviewed by Nessie/ })
     if (viewportName === 'phone') await trustExplanation.tap()
     else {
       await page.keyboard.press('Tab')
       await trustExplanation.focus()
     }
-    assert.match(await trustExplanation.getByRole('tooltip').innerText(), /Made by Nessie/)
+    assert.match(await trustExplanation.getByRole('tooltip').innerText(), /Nessie checked this version/)
     await page.screenshot({ path: resolve(directory, `catalog-${viewportName}-trust-explanation.png`), fullPage: true })
     await trustExplanation.press('Escape')
     assert.equal(await trustExplanation.getByRole('tooltip').count(), 0)
@@ -59,8 +60,12 @@ try {
       await page.goto(`${fixture}&at=/admin/apps/${slug}`)
       await page.getByTestId('app-detail-hero').waitFor()
       const text = await page.getByTestId('app-detail-hero').innerText()
-      assert.equal(text.includes('Nessie approved'), approved)
-      assert.equal(text.includes('Made by Nessie'), authored)
+      assert.equal(text.includes('Reviewed by Nessie'), approved)
+      assert.equal(text.includes('Made by Nessie'), authored && !approved)
+      assert.equal(text.includes('Not reviewed'), !approved && !authored)
+      // The help says why to be careful only where Nessie has not checked; nothing repeats the chip.
+      assert.equal(await page.getByTestId('app-trust-help').count(), !approved && !authored ? 1 : 0)
+      assert.equal(text.includes('Not currently approved'), false)
       assert.equal(await page.getByTestId('catalog-review').getByRole('link').count(), approved ? 1 : 0)
       assert.ok(await page.getByTestId('app-detail-cta').isEnabled())
       await page.screenshot({ path: resolve(directory, `catalog-${viewportName}-${slug}.png`), fullPage: true })
@@ -69,7 +74,7 @@ try {
     for (const review of ['expired', 'withdrawn']) {
       await page.goto(`${fixture}&at=/admin/apps/chatter-3&review=${review}`)
       await page.getByTestId('app-detail-hero').waitFor()
-      assert.equal((await page.getByTestId('app-detail-hero').innerText()).includes('Nessie approved'), false)
+      assert.equal((await page.getByTestId('app-detail-hero').innerText()).includes('Reviewed by Nessie'), false)
       if (review === 'withdrawn') assert.equal(await page.getByTestId('app-detail-cta').count(), 0)
       await page.screenshot({ path: resolve(directory, `catalog-${viewportName}-${review}.png`), fullPage: true })
     }

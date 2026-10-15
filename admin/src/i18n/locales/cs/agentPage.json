@@ -44,7 +44,8 @@
     "researchGrant": "Výzkum je poskytován na stránce výzkumné služby.",
     "toolsAndApps": "Nástroje a aplikace",
     "accountGrant": "Připojte nebo znovu připojte své účty, aby je agent mohl použít, když ho o to požádáte.",
-    "openAccounts": "Otevřít připojené účty"
+    "openAccounts": "Otevřít připojené účty",
+    "email": "E-mail"
   },
   "activity": {
     "conversations": "Konverzace",

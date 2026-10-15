@@ -373,7 +373,13 @@ Local unattended consent is advertised as `personalBackgroundConsentRevision` on
 
 Personal results and terminations always pass through original signed receipt custody before encrypted journal/termination intent deletion, including live sessions. The read-only `/api/local-inference/daemon/receipts/status` authenticates a typed original recovery receipt using historical result authority and returns only `{acknowledged:true,resultDigest:string|null}` from that exact stored attempt. It neither settles the recovery body nor reads prompt/result bytes, admits work, renews a profile or dispatches inference. Retained origins whose live ACK lost local custody state recover automatically from this server proof and resubmit their exact original termination; no usage or provider-stop proof is invented.
 
-Per-automation product grants are explicit owner actions at `POST /api/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference is default-deny and requires both current local consent and the exact owner grant at dispatch and acceptance. The grant control lives on the existing saved private automation detail page.
+Per-automation product grants are explicit owner actions at `POST /api/triggers/:triggerId/personal-inference-authorization` with `{authorize, expectedRevision}`. Grants bind the current private scheduled trigger definition, exact owner/team/principal, observed source/model/binding and local background consent. Revocation increments the retained revision and removes the grant. No creator identity, admin status or model-authored tool call grants permission. Unattended inference is default-deny and requires both current local consent and the exact owner grant at dispatch and acceptance. The grant control lives on the existing saved private automation detail page
+as one switch named for the agent. Pressed while local background consent is
+still missing, it waits — the status is read again every five seconds and the
+page says “Waiting for you to allow it on Studio Mac” with the computer's name —
+and makes the same explicit grant once the computer agrees; there is no
+separate check-again step. A grant stays per automation; the switch never
+grants an agent's other scheduled tasks.
 
 The automation grant action belongs to the trigger lifecycle registrar. Malformed
 retained principal/source/inventory metadata refuses with the same actionable

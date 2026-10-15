@@ -411,7 +411,9 @@
       "lockedKeys_many": "{{count}} keys locked above",
       "ownKeys_few": "{{count}} keys available to this team",
       "ownKeys_many": "{{count}} keys available to this team"
-    }
+    },
+    "inOrganization": "a team in {{organization}}",
+    "inOrganizationTitle": "A team in {{organization}}"
   },
   "organization": {
     "settingsSections": "Organization settings sections",
