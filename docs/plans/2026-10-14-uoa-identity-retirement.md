@@ -164,3 +164,10 @@ legacy-row fixture and existing card flows; API typecheck passed 36/36 tasks.
 Rendered-card verification remains pending; earlier message-author browser
 proofs do not cover it. Other historical/person readers and all listed
 writer/migration/background-authority dependencies remain open.
+
+Machine-access presentation contracts accept nullable trigger-author names,
+standing-policy author labels and ticket-session policy-author labels. An
+unresolved name does not remove or replace the corresponding stable author ID
+or change policy/action eligibility. The dependent reader cutover, fixtures,
+Admin neutral states and combined verification are still pending at this
+contract checkpoint; background notices remain a separate open dependency.
