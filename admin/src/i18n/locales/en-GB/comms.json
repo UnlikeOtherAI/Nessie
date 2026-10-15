@@ -275,7 +275,7 @@
       "unsupported": "This detail cannot be added to the current CRM record.",
       "confirmation_pending": "Another person is confirming this addition. This card will update when they finish.",
       "crm_changed": "This team's CRM changed. Recheck the message before creating a record.",
-      "identity_lookup_unavailable": "We couldn't check this CC address against the CRM. Check the email mapping or connection, then recheck.",
+      "identity_lookup_unavailable": "The CRM could not confirm this email is new. Check its connection and email field settings, then recheck.",
       "identity_in_progress": "This CC email is being added from another message. Check again after that is resolved.",
       "outcome_unknown": "This may have been created. Review the CRM record before trying again."
     },

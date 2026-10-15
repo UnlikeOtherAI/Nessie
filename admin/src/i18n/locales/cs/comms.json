@@ -276,7 +276,7 @@
       "unsupported": "Tento údaj nelze přidat do aktuálního záznamu CRM.",
       "confirmation_pending": "Přidání potvrzuje jiný uživatel. Karta se po dokončení aktualizuje.",
       "crm_changed": "CRM tohoto týmu se změnilo. Před vytvořením záznamu znovu zkontrolujte zprávu.",
-      "identity_lookup_unavailable": "Tuto adresu v kopii se nepodařilo ověřit v CRM. Zkontrolujte mapování e-mailu nebo připojení a znovu ověřte zprávu.",
+      "identity_lookup_unavailable": "CRM nemohlo potvrdit, že je tento e-mail nový. Zkontrolujte připojení a nastavení e-mailového pole a znovu ověřte zprávu.",
       "identity_in_progress": "Tato e-mailová adresa v kopii se již přidává z jiné zprávy. Po dokončení ji znovu zkontrolujte.",
       "outcome_unknown": "Záznam mohl být vytvořen. Než to zkusíte znovu, zkontrolujte CRM."
     },

@@ -275,7 +275,7 @@
       "unsupported": "Cette information ne peut pas être ajoutée à la fiche CRM actuelle.",
       "confirmation_pending": "Une autre personne confirme cet ajout. La carte sera mise à jour une fois terminé.",
       "crm_changed": "Le CRM de cette équipe a changé. Revérifiez le message avant de créer une fiche.",
-      "identity_lookup_unavailable": "Impossible de vérifier cette adresse en copie dans le CRM. Vérifiez le mappage des e-mails ou la connexion, puis revérifiez le message.",
+      "identity_lookup_unavailable": "Le CRM n'a pas pu confirmer que cet e-mail est nouveau. Vérifiez la connexion et les paramètres du champ e-mail, puis revérifiez le message.",
       "identity_in_progress": "Cette adresse en copie est déjà en cours d'ajout depuis un autre message. Revérifiez-la une fois terminé.",
       "outcome_unknown": "Cet enregistrement a peut-être été créé. Vérifiez le CRM avant de réessayer."
     },
