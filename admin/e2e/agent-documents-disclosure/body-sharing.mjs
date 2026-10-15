@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { ADMIN_URL, API_URL, databaseUrl } from '../navigation/lib/config.mjs'
@@ -24,8 +25,8 @@ try {
   const me = (await meResponse.json()).data
   const agentResponse = await fetch(`${API_URL}/api/agents`, { method: 'POST',
     headers: { authorization: `Bearer ${seed.token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ name: 'Published body reviewer fixture', role: 'assistant' }) })
-  assert.equal(agentResponse.status, 201)
+    body: JSON.stringify({ name: `Published body reviewer ${randomUUID().slice(0, 8)}`, role: 'assistant' }) })
+  assert.equal(agentResponse.status, 201, await agentResponse.clone().text())
   const agent = (await agentResponse.json()).data
   admin = await startAdmin({ reuseExisting: false })
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
