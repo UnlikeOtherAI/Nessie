@@ -418,3 +418,31 @@ unit suite and unchanged headless journeys were not rerun. Previously recorded
 affected author/drawer rendering evidence remains separate.
 Both sessions exited zero; owned child/listener counts were zero and the
 compiler reservation was explicitly released. This note changes evidence only.
+
+## Agent-card canonical people rendering
+
+The parent 9aff8ab29 checkpoint includes identity ccb2f9091's canonical
+waiting/resolution/chat-answer readers. No Admin production change was needed:
+the existing ChannelMessageFeed and AgentCardMessage renderers already consume
+the unchanged presenter contract. The focused agent-card-people fixture renders
+the actual card through both channel and reply-thread message surfaces.
+
+On Maxis, headless 1280/390 checks passed all 14 distinct viewport/state
+combinations (28 rendered surfaces): exact Czech/Chinese waiting names,
+unresolved waiting names using the existing generic answer text, actionable
+cards with unresolved people, named/null resolvers, and named/null chat answers.
+The actionable case preserves the enabled control and sends exactly one POST
+with the original card/action key; both surfaces refresh to the resolved state.
+Card/message/thread IDs and resolution user IDs remain stable. No viewer-name
+substitution, literal null/undefined, page exception or horizontal overflow was
+observed in passing cases. All 14 settled screenshots were visually inspected
+under the external admin-audit-20261014/agent-card-people evidence directory.
+
+The first attempt corrected a harness-only expected POST payload to include
+its existing empty values/secrets objects. A later full run passed seven desktop
+and three phone states before a phone title-load timeout; the remaining four
+phone states then passed in one targeted run with added diagnostics. This is
+coverage across scoped runs, not a single uninterrupted full-matrix pass.
+Changed fixture lint and whitespace checks passed. The controlled HTTP fixture
+proves renderer behavior; it does not claim live UOA, database or authorization
+coverage. No compiler, ordinary unit suite or previous UI journey was rerun.
