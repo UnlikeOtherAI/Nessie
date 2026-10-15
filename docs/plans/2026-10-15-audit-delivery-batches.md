@@ -588,6 +588,17 @@ place DB build metadata inside the cached dist/** boundary so it accompanies
 its emitted output. Preserve old metadata/artifacts; no cleanup, forced build,
 manual emitted export or runtime retry before checkpoint review/fresh allocation.
 The passed root5 and Prisma generation must not repeat.
+
+Parent accepted correctionf485ff901950e4fec2ffabcaa6daa057ad6c1bd3/treee209d98c
+after reviewing all four paths and cache-chain evidenceD338ADB62941700500549DCC00A5BDC47FB058590370303C265CAE02798AADBB.
+The parent delivery branch now contains that exact pushed checkpoint; canonical
+reconciliation5216d1272 takes the DB setting and documentation while preserving
+its existing route handlers and scoping delivery evidence explicitly.
+After Boundary's verified17:24:44Z release and fresh17:32:14Z combined capacity,
+Workflow received the sole allocation at exactcleanf485: unchanged read-only
+preflight, failed normal four-file API gate and conditional normal production-source
+API typecheck, concurrency1/max5120. No root5, generation, forced build or manual
+artifact repair repeats. The STARTACK was received; results remain pending.
 No original45-case/63-case/protocol36/browser/native/provider repeat,
 PostgreSQL coverage claim or fifth PR follows this source-only acceptance.
 
