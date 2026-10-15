@@ -280,3 +280,22 @@ Admin work, copied-name fallback or storage neutralization is authorized by
 source presence. Review IDs/history/actions and genuine local no-IdP behavior
 remain required; publisher/org mirror reads remain open until real authority
 and the consuming integration are accepted. Blocked UOA execution stays blocked.
+
+Clients conversation list/detail assignee presentation now shares
+`api/src/services/comms/assignee-display.ts` after existing selected-team and
+all-stream conversation admission. The reader uses the original human actor's
+subject/org/team/epoch through `organizationPersonNames`; it selects stable
+assignee references rather than local profile names or active membership joins.
+The existing `CommsConversationSummary.assignedUserLabel` contract is nullable.
+Canonical null and unresolved targets retain `assignedUserId`, rows, history,
+ordering and actions. Refused viewer authority is explicit 403; dependency
+outage is retryable 503. Genuine no-IdP people retain locally owned names.
+
+The bounded assignee regressions in `api/test/comms-assignee-display.test.ts`
+are authored but not executed: this source-only slice has no compiler/server
+allocation. Existing Admin queue/picker consumers still need their own null-state
+and rendered verification before delivery; a null label must not be treated as
+an unassigned conversation or replaced from an older cached label. Assignment
+eligibility/roster reads, Clients message authors, latest-message snapshots,
+announcement audiences and background producers are outside this cutover and
+remain open. No UOA action, stored-copy cleanup or schema migration is included.
