@@ -49,6 +49,7 @@ export const replyRequest = (submitted: NonNullable<ReplyDraft['submitted']>): C
     inReplyToMessageId: submitted.inReplyToMessageId,
     idempotencyKey: submitted.idempotencyKey,
     attachmentIds: submitted.attachmentIds ?? [],
+    ...(submitted.translationSource ? { translationSource: submitted.translationSource } : {}),
   }
 }
 

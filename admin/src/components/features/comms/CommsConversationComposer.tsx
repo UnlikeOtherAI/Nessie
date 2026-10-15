@@ -6,6 +6,7 @@ import type {
   CommsConversationDetail,
   CommsEmailDraft,
   CommsMessage,
+  CommsReplyTranslationSource,
 } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
@@ -225,7 +226,11 @@ export const CommsConversationComposer = ({
     }
   }
 
-  const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft, translatedBody?: string) => {
+  const submit = async (
+    event?: FormEvent,
+    aiEmail?: CommsEmailDraft,
+    translated?: { body: string; source: CommsReplyTranslationSource },
+  ) => {
     event?.preventDefault()
     if (aiEmail && (!canReply || activeMode !== 'reply')) return
     setError(null)
@@ -239,7 +244,7 @@ export const CommsConversationComposer = ({
       } catch { setError({ message: t('reader.actionError'), endpointId: null }) }
       return
     }
-    const reply = translatedBody ?? aiEmail?.body ?? replyDraft.draft.body
+    const reply = translated?.body ?? aiEmail?.body ?? replyDraft.draft.body
     if ((!reply.trim() && replyFiles.length === 0) || filesNotReady || emailDraft.isPending) return
     const replyUsage = selectedStream
       ? measureReply(reply.trim(), selectedStream.replyLimit, i18n.language) : null
@@ -255,6 +260,7 @@ export const CommsConversationComposer = ({
       expectedSendFenceRevision: aiEmail?.expectedSendFenceRevision ?? conversation.sendFenceRevision,
       streamId: aiEmail?.streamId ?? selectedStream.id,
       inReplyToMessageId: aiEmail?.inReplyToMessageId ?? replyTo.id,
+      ...(translated ? { translationSource: translated.source } : {}),
     })
     replyDraft.setDraft(started)
     setEmailOpen(false)
