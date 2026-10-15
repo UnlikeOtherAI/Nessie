@@ -28,12 +28,9 @@ interface MessageMarkdownProps {
   /** A contained preview can resolve only its own reviewed image inventory. */
   renderImage?: (image: { src?: string; alt?: string }) => ReactNode
   /**
-   * Remote images are loaded by default (a channel message is written by people
-   * and agents in the room). Pass `false` where the markdown is model-authored
-   * and shown without anyone asking for it — a streamed document popup opens by
-   * itself, so an `![](https://attacker/beacon.png)` in it would report the
-   * viewer's IP, user agent and reading time before a human saw a word. Those
-   * images render as an inert placeholder and fetch nothing.
+   * Only a caller with known human-authored content may opt in. Model-authored
+   * and unknown prose renders remote images as inert placeholders, so reading
+   * a message never grants the model permission to contact another origin.
    */
   allowRemoteImages?: boolean
   children: string
@@ -42,8 +39,8 @@ interface MessageMarkdownProps {
    * Resolve `![alt](/api/attachments/<id>)` — the inline-image form a ticket
    * description and its comments use — through the authed blob fetch, since a
    * bare `<img src>` cannot carry the bearer token. Every other image renders
-   * as it would without the prop. Off by default: chat and every other caller
-   * are unchanged.
+   * according to the remote-image policy. On by default so authorized attached
+   * images remain usable even when external image requests are refused.
    */
   resolveAttachmentImages?: boolean
   renderInlineText: (text: string) => ReactNode
@@ -79,9 +76,9 @@ const ImagePlaceholder = ({ alt }: { alt?: string }) => {
 }
 
 export const MessageMarkdown = ({
-  allowRemoteImages = true,
+  allowRemoteImages = false,
   children,
-  resolveAttachmentImages = false,
+  resolveAttachmentImages = true,
   renderImage,
   renderLink,
   renderInlineText,

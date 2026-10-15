@@ -164,7 +164,10 @@ export const useUpdateProject = () => {
         undefined,
         ProjectRecordSchema,
       ),
-    onSuccess: () => {
+    onSuccess: (updated) => {
+      queryClient.setQueryData<ProjectRecord[]>(projectKeys.all, (projects) =>
+        projects?.map((project) => project.id === updated.id ? updated : project),
+      )
       void queryClient.invalidateQueries({ queryKey: projectKeys.all })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })
     },
