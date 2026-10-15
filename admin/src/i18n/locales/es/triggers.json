@@ -1001,20 +1001,16 @@
     "openChannelToJoin": "Abrir el canal para unirse"
   },
   "personal": {
-    "title": "ChatGPT para esta automatización",
-    "description": "Tu ordenador envía las solicitudes de IA de esta automatización a OpenAI y utiliza tu cuota personal de ChatGPT. Nessie no cobra ninguna tarifa de inferencia.",
-    "allow": "Permitir esta automatización",
-    "revoke": "Desactivar para esta automatización",
-    "checkAgain": "Volver a comprobar",
-    "computers": "Abrir ordenadores",
+    "description": "Tu ordenador envía las solicitudes de IA de esta tarea a OpenAI con tu plan de ChatGPT. Nessie no cobra ninguna tarifa de inferencia.",
     "error": "No se pudo cambiar este permiso. Comprueba la cuenta actual e inténtalo de nuevo.",
     "status": {
-      "authorized": "Esta automatización puede utilizar tu plan de ChatGPT mientras tu ordenador esté conectado.",
-      "needs_authorization": "Esta automatización necesita tu permiso para utilizar tu plan de ChatGPT.",
-      "local_consent_required": "Abre Nessie en el ordenador con esta cuenta y permite el trabajo en segundo plano. Después vuelve a comprobarlo aquí.",
       "source_unavailable": "Tu ordenador de ChatGPT, tu cuenta o tus permisos necesitan atención.",
-      "not_connected": "Este agente ya no tiene seleccionada tu conexión de ChatGPT.",
-      "not_private": "Solo tus automatizaciones privadas pueden utilizar esta cuenta."
-    }
+      "not_connected": "Este agente ya no tiene seleccionada tu conexión de ChatGPT."
+    },
+    "label": "Permitir que {{name}} use tu plan de ChatGPT para esta tarea programada mientras tu ordenador esté encendido",
+    "labelNoName": "Usar tu plan de ChatGPT para esta tarea programada mientras tu ordenador esté encendido",
+    "waiting": "Esperando a que lo permitas en {{computer}}",
+    "waitingNoName": "Esperando a que lo permitas en tu ordenador",
+    "openComputer": "Abrir ordenador"
   }
 }

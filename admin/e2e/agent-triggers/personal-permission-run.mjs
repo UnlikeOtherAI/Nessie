@@ -11,9 +11,12 @@ await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 const states = ['needs_authorization', 'authorized', 'local_consent_required', 'source_unavailable', 'not_private']
+const locales = process.env.NESSIE_PERSONAL_AUTOMATION_LOCALES?.split(',')
+  ?? ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
 let proofs = 0
+const turned = (section, toggle, checked) => toggle.and(section.locator(`[aria-checked="${checked}"]`)).waitFor()
 try {
-  for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
+  for (const locale of locales) {
     const words = JSON.parse(await readFile(resolve('src/i18n/locales', locale, 'triggers.json'), 'utf8')).personal
     for (const width of [1280, 390]) {
       for (const state of states) {
@@ -25,22 +28,43 @@ try {
           await page.getByText('My appointment check', { exact: true }).waitFor()
           assert.equal(await section.count(), 0)
         } else {
-          await section.waitFor()
-          await section.getByText(words.status[state], { exact: true }).waitFor()
+          // One switch, named for the agent; the page never asks to check again.
+          const toggle = section.getByRole('switch', { name: words.label.replace('{{name}}', 'CTO'), exact: true })
+          await toggle.waitFor()
+          assert.equal(await toggle.isChecked(), state === 'authorized')
+          assert.equal(await page.getByRole('button', { name: /check again/i }).count(), 0)
+          if (state === 'source_unavailable') {
+            await section.getByText(words.status.source_unavailable, { exact: false }).waitFor()
+            await section.getByRole('link', { name: words.openComputer, exact: true }).waitFor()
+            assert.equal(await toggle.isEnabled(), false)
+          }
           await assertNoSidewaysScroll(page, `${locale}/${width}/${state}`)
           await settled(page)
           await page.screenshot({ path: resolve(output, `${locale}-${width}-${state}.png`) })
           if (state === 'needs_authorization') {
-            const allow = section.getByRole('button', { name: words.allow, exact: true })
-            await allow.focus()
+            await toggle.focus()
             await page.keyboard.press('Enter')
-            await section.getByText(words.status.authorized, { exact: true }).waitFor()
-            await section.getByRole('button', { name: words.revoke, exact: true }).click()
-            await section.getByText(words.status.needs_authorization, { exact: true }).waitFor()
-            const writes = await posted(page)
-            assert.deepEqual(writes.map(entry => entry.body), [
+            await turned(section, toggle, true)
+            await toggle.click()
+            await turned(section, toggle, false)
+            assert.deepEqual((await posted(page)).map(entry => entry.body), [
               { authorize: true, expectedRevision: 0 }, { authorize: false, expectedRevision: 1 },
             ])
+          }
+          if (state === 'local_consent_required') {
+            // Pressed before the computer agrees, the switch waits for it rather than asking again.
+            await toggle.click()
+            await turned(section, toggle, true)
+            await section.getByText(words.waiting.replace('{{computer}}', 'Studio Mac'), { exact: true }).waitFor()
+            assert.deepEqual(await posted(page), [])
+            await settled(page)
+            await page.screenshot({ path: resolve(output, `${locale}-${width}-waiting.png`) })
+            await page.evaluate(() => window.__personalPermissionFixture.agree())
+            await page.waitForFunction(() => window.__agentTriggersFixture.posted.length === 1, null,
+              { timeout: 20_000 })
+            assert.deepEqual((await posted(page)).map(entry => entry.body), [{ authorize: true, expectedRevision: 0 }])
+            await turned(section, toggle, true)
+            assert.equal(await section.getByRole('status').count(), 0, 'the waiting line goes once it is allowed')
           }
         }
         assert.deepEqual(errors, [])

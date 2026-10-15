@@ -1001,20 +1001,16 @@
     "openChannelToJoin": "Ouvrir le canal pour le rejoindre"
   },
   "personal": {
-    "title": "ChatGPT pour cette automatisation",
-    "description": "Votre ordinateur envoie les requêtes IA de cette automatisation à OpenAI en utilisant votre quota personnel ChatGPT. Nessie ne facture aucun frais d’inférence.",
-    "allow": "Autoriser cette automatisation",
-    "revoke": "Désactiver pour cette automatisation",
-    "checkAgain": "Vérifier à nouveau",
-    "computers": "Ouvrir les ordinateurs",
+    "description": "Votre ordinateur envoie les requêtes IA de cette tâche à OpenAI avec votre forfait ChatGPT. Nessie ne facture aucun frais d’inférence.",
     "error": "Impossible de modifier cette autorisation. Vérifiez le compte actuel et réessayez.",
     "status": {
-      "authorized": "Cette automatisation peut utiliser votre abonnement ChatGPT tant que votre ordinateur est connecté.",
-      "needs_authorization": "Cette automatisation a besoin de votre autorisation pour utiliser votre abonnement ChatGPT.",
-      "local_consent_required": "Ouvrez Nessie sur l’ordinateur associé à ce compte et autorisez le travail en arrière-plan. Vérifiez ensuite à nouveau ici.",
       "source_unavailable": "Votre ordinateur ChatGPT, votre compte ou vos autorisations nécessitent votre attention.",
-      "not_connected": "Votre connexion ChatGPT n’est plus sélectionnée pour cet agent.",
-      "not_private": "Seules vos automatisations privées peuvent utiliser ce compte."
-    }
+      "not_connected": "Votre connexion ChatGPT n’est plus sélectionnée pour cet agent."
+    },
+    "label": "Autoriser {{name}} à utiliser votre forfait ChatGPT pour cette tâche planifiée quand votre ordinateur est allumé",
+    "labelNoName": "Utiliser votre forfait ChatGPT pour cette tâche planifiée quand votre ordinateur est allumé",
+    "waiting": "En attente de votre accord sur {{computer}}",
+    "waitingNoName": "En attente de votre accord sur votre ordinateur",
+    "openComputer": "Ouvrir l’ordinateur"
   }
 }
