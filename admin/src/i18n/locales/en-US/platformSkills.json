@@ -8,7 +8,6 @@
   "defaultCategory": "Product guidance",
   "cancel": "Cancel",
   "saving": "Saving…",
-  "saveDetails": "Save details",
   "writeInstructions": "Write instructions",
   "saveError": "Could not save the skill.",
   "loadError": "Could not load skills.",
@@ -25,7 +24,6 @@
   "publish": "Publish skill",
   "unpublish": "Unpublish skill",
   "conflict": "This skill changed. Refresh before saving; your edit is kept.",
-  "detailsSaved": "Details saved. Publish the skill when ready.",
   "versionSaved": "Version saved. Publish the skill when ready.",
   "publishedNotice": "Skill published. Agents can load this guidance.",
   "withdrawWarning": "Agents will lose access to this skill, including earlier published versions. You can publish it again later.",
@@ -128,5 +126,7 @@
   "endorsementHelp": "Approval applies to the current instructions and details. Editing them removes the approval until you approve the new version.",
   "licenseNotices": "License and notices",
   "distribution": "Distributed version",
-  "reloadLatest": "Reload latest"
+  "reloadLatest": "Reload latest",
+  "creating": "Creating…",
+  "detailRequired": "A skill needs a name and a description."
 }

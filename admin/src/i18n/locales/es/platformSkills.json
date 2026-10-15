@@ -8,7 +8,6 @@
   "defaultCategory": "Guías del producto",
   "cancel": "Cancelar",
   "saving": "Guardando…",
-  "saveDetails": "Guardar detalles",
   "writeInstructions": "Escribir instrucciones",
   "saveError": "No se pudo guardar la habilidad.",
   "loadError": "No se pudieron cargar las habilidades.",
@@ -25,7 +24,6 @@
   "publish": "Publicar habilidad",
   "unpublish": "Retirar publicación",
   "conflict": "Esta habilidad ha cambiado. Actualiza antes de guardar; tu edición se conserva.",
-  "detailsSaved": "Detalles guardados. Publica la habilidad cuando esté lista.",
   "versionSaved": "Versión guardada. Publica la habilidad cuando esté lista.",
   "publishedNotice": "Habilidad publicada. Los agentes pueden cargar estas instrucciones.",
   "withdrawWarning": "Los agentes perderán acceso a esta habilidad, incluidas las versiones publicadas anteriormente. Podrás volver a publicarla.",
@@ -128,5 +126,7 @@
   "endorsementHelp": "La aprobación se aplica a las instrucciones y los datos actuales. Si se modifican, hay que aprobar la nueva versión.",
   "licenseNotices": "Licencia y avisos",
   "distribution": "Versión distribuida",
-  "reloadLatest": "Cargar la última versión"
+  "reloadLatest": "Cargar la última versión",
+  "creating": "Creando…",
+  "detailRequired": "Una habilidad necesita un nombre y una descripción."
 }

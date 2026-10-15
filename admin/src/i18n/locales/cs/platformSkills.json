@@ -8,7 +8,6 @@
   "defaultCategory": "Pokyny k produktu",
   "cancel": "Zrušit",
   "saving": "Ukládání…",
-  "saveDetails": "Uložit podrobnosti",
   "writeInstructions": "Napsat pokyny",
   "saveError": "Dovednost se nepodařilo uložit.",
   "loadError": "Dovednosti se nepodařilo načíst.",
@@ -25,7 +24,6 @@
   "publish": "Zveřejnit dovednost",
   "unpublish": "Zrušit zveřejnění",
   "conflict": "Dovednost se změnila. Před uložením ji znovu načtěte; vaše úprava zůstává zachována.",
-  "detailsSaved": "Podrobnosti byly uloženy. Až bude dovednost připravena, zveřejněte ji.",
   "versionSaved": "Verze byla uložena. Až bude dovednost připravena, zveřejněte ji.",
   "publishedNotice": "Dovednost byla zveřejněna. Agenti mohou načíst tyto pokyny.",
   "withdrawWarning": "Agenti ztratí přístup k této dovednosti i k dřívějším zveřejněným verzím. Později ji můžete znovu zveřejnit.",
@@ -128,5 +126,7 @@
   "endorsementHelp": "Schválení platí pro aktuální pokyny a údaje. Po úpravě je nutné novou verzi znovu schválit.",
   "licenseNotices": "Licence a oznámení",
   "distribution": "Distribuovaná verze",
-  "reloadLatest": "Načíst aktuální verzi"
+  "reloadLatest": "Načíst aktuální verzi",
+  "creating": "Vytváření…",
+  "detailRequired": "Dovednost potřebuje název i popis."
 }

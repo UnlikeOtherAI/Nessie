@@ -7,12 +7,9 @@
   "linkOptional": "Lien (facultatif)",
   "linkHelp": "Utilisez un chemin Nessie comme /projects ou une URL externe. Le bandeau entier ouvre le lien.",
   "showEveryone": "Afficher ce bandeau à tout le monde",
-  "saving": "Enregistrement…",
-  "saveStrip": "Enregistrer le bandeau",
-  "stripSaved": "Le bandeau est enregistré pour cette installation.",
   "stripSaveFailed": "Impossible d’enregistrer le bandeau.",
   "imageTooLarge": "Choisissez une image de moins de 5 Mo.",
-  "imageHelp": "Vous pouvez aussi importer une image PNG, JPEG, WebP ou GIF de 5 Mo maximum. Elle remplacera l’URL de l’image à l’enregistrement.",
+  "imageHelp": "Vous pouvez aussi importer une image PNG, JPEG, WebP ou GIF de 5 Mo maximum. Elle remplace l’URL de l’image.",
   "editArticle": "Modifier l’article",
   "newArticle": "Nouvel article",
   "header": "Titre",
@@ -26,7 +23,6 @@
   "published": "Publié pour tout le monde",
   "draft": "Brouillon",
   "delete": "Supprimer",
-  "saveArticle": "Enregistrer l’article",
   "articleSaved": "Article publié.",
   "draftSaved": "Brouillon enregistré.",
   "articleSaveFailed": "Impossible d’enregistrer l’article.",
@@ -56,5 +52,9 @@
   "newsTitle": "Actualités",
   "notificationFallback": "Ouvrez les actualités depuis le menu de votre compte.",
   "advanced": "Avancé",
-  "pageRange": "{{start}}–{{end}} sur {{count}}"
+  "pageRange": "{{start}}–{{end}} sur {{count}}",
+  "createArticle": "Créer l’article",
+  "creating": "Création…",
+  "close": "Fermer",
+  "stripTextRequired": "Le bandeau doit avoir un texte."
 }
