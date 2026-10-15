@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:call-person-display": "node --test --test-concurrency=1 --import tsx test/call-person-display.test.ts test/call-state-machine.test.ts test/call-action-response.test.ts",
     "test:dm-participant-display": "node --test --test-concurrency=1 --import tsx test/channel-participant-display.test.ts test/channel-last-message.test.ts test/channel-visibility-reads.test.ts test/personal-assistant-presence.test.ts test/channel-dms.test.ts",
     "test:machine-access-people": "node --test --test-concurrency=1 --import tsx test/machine-access-people.test.ts test/standing-policy-routes.test.ts test/message-author-display.test.ts test/message-author-display-postgres.test.ts test/agent-card-people.test.ts",
     "test:agent-card-people": "node --test --test-concurrency=1 --import tsx test/agent-card-people.test.ts test/agent-card-chat-answer.test.ts test/agent-card-choice-press.test.ts test/agent-card-browser-field.test.ts test/agent-model-replacement-card.test.ts",

@@ -250,3 +250,16 @@ added. The event publisher and persisted realtime/push profile copies remain
 untouched and unaccepted background-writer work. Admitted GET projection and
 dependent Admin incoming verification/neutral presentation are pending at this
 contract checkpoint; it grants no new authority and changes no stored data.
+
+The dependent call source separates pure call facts from person presentation.
+API call queries no longer join stored User profiles. The existing admitted GET
+projects all caller/participant/invite references with original channel-org and
+current original viewer proof; null/former/404 people keep stable IDs. Bound
+human/group DM captions are structurally neutral. Authenticated ACKs resolve
+local no-IdP display or neutral bound references only after commit and without
+UOA profile calls; optional display failure preserves the accepted call facts.
+The signed invite-action path, call-start shared producer, realtime publisher,
+push payloads and their stored profile copies are unchanged and remain outside
+this interactive acceptance. Focused tests and real PostgreSQL admitted GET/
+cancel fixtures are authored; runtime/compiler and Admin incoming verification,
+scope/revision/ring/null-state checks remain pending for the combined checkpoint.

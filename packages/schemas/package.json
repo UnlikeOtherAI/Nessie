@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:call-person-display": "node --test --import tsx src/__tests__/call-person-display.test.ts",
     "test:dm-participant-display": "node --test --import tsx src/__tests__/dm-participant-display.test.ts",
     "test:personal-inference": "node --test --import tsx src/__tests__/personal-inference-authority.test.ts",
     "test:kelpie": "node --test --import tsx src/__tests__/kelpie.test.ts",

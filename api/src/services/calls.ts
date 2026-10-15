@@ -1,23 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { parseChannelId, parseUserId } from '@nessie/schemas'
+import { callRecordInclude as callInclude, mapCallRecord, type CallRecordRow as CallWithPeople } from './call-record.js'
+import { projectCallPeople, type CallPersonViewer } from './call-person-display.js'
+import type { HistoricalPeopleDeps } from '@nessie/team-admin'
 import { enqueueCallRingCancellation } from '@nessie/team-admin'
 import type { CallRecord } from '../contracts/team.js'
+export { mapCallRecord } from './call-record.js'
 type DbClient = PrismaClient | Prisma.TransactionClient
 
-const callInclude = {
-  channel: { select: { label: true } },
-  startedBy: { select: { displayName: true } },
-  invites: {
-    include: { user: { select: { displayName: true, id: true } } },
-    orderBy: { userId: 'asc' },
-  },
-  participants: {
-    include: { user: { select: { displayName: true, id: true } } },
-    orderBy: { joinedAt: 'asc' },
-  },
-} satisfies Prisma.CallInclude
-
-type CallWithPeople = Prisma.CallGetPayload<{ include: typeof callInclude }>
 type CallStatus = CallRecord['status']
 
 export class CallStateError extends Error {
@@ -28,34 +17,6 @@ export class CallStateError extends Error {
 }
 
 const terminalStatuses = new Set<CallStatus>(['cancelled', 'declined', 'ended', 'missed'])
-
-export const mapCallRecord = (call: CallWithPeople): CallRecord => ({
-  id: call.id,
-  channelId: parseChannelId(call.channelId),
-  channelName: call.channel.label,
-  roomId: call.roomId,
-  provider: call.provider as CallRecord['provider'],
-  meetingUri: call.meetingUri,
-  status: call.status as CallStatus,
-  startedById: parseUserId(call.startedById),
-  startedByDisplayName: call.startedBy.displayName,
-  startedAt: call.startedAt.toISOString(),
-  ringExpiresAt: call.ringExpiresAt?.toISOString() ?? null,
-  endedAt: call.endedAt?.toISOString() ?? null,
-  revision: call.revision,
-  participants: call.participants.map((participant) => ({
-    userId: parseUserId(participant.userId),
-    displayName: participant.user.displayName,
-    joinedAt: participant.joinedAt.toISOString(),
-    leftAt: participant.leftAt?.toISOString() ?? null,
-  })),
-  invites: call.invites.map((invite) => ({
-    userId: parseUserId(invite.userId),
-    displayName: invite.user.displayName,
-    state: invite.state as CallRecord['invites'][number]['state'],
-    respondedAt: invite.respondedAt?.toISOString() ?? null,
-  })),
-})
 
 const loadCall = async (prisma: DbClient, callId: string): Promise<CallWithPeople> => {
   const call = await prisma.call.findUnique({ where: { id: callId }, include: callInclude })
@@ -82,13 +43,17 @@ export const getCallInOrganization = async (
 export const getLiveCallForChannel = async (
   prisma: PrismaClient,
   channelId: string,
+  viewer?: CallPersonViewer,
+  deps: HistoricalPeopleDeps = {},
 ): Promise<CallRecord | null> => {
   const call = await prisma.call.findFirst({
     where: { channelId, status: { in: ['ringing', 'active'] } },
     include: callInclude,
     orderBy: { startedAt: 'desc' },
   })
-  return call ? mapCallRecord(call) : null
+  if (!call) return null
+  const record = mapCallRecord(call)
+  return viewer ? projectCallPeople(prisma, record, call.channel, viewer, 'read', deps) : record
 }
 
 export type CallTransition = { call: CallRecord; changed: boolean }

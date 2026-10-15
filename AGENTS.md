@@ -159,6 +159,9 @@ Interactive task/source human attribution uses the existing `test:ticket-display
 gate; MCP preserves `UOA_SESSION_REQUIRED` for refusal and returns retryable
 `UOA_PEOPLE_UNAVAILABLE` for historical-person outages. Worker/raw-mapper
 retirement remains separate; see [ticket-work](docs/standards/ticket-work.md).
+Call person presentation uses `test:call-person-display` through Turbo on API
+and schemas with the exclusive migrated database; incoming publisher/push copies
+remain separate open work. See [calls](docs/standards/calls.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 

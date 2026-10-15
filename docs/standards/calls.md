@@ -1,5 +1,39 @@
 # Provider-linked calls + ringing
 
+The admitted `GET /api/channels/:channelId/call` resolves nullable caller,
+participant and invitee names through the shared UOA historical-person reader,
+using the call channel's original organization and current original viewer
+proof after the existing selected-team/channel visibility gate. Target-only
+404 keeps stable person references; viewer refusal is 403 and dependency outage
+is retryable 503. No stored name, directory entry or newest account link is a
+fallback. Bound human/group DM captions are structurally generic, while standard
+room and agent-home captions remain product-owned. Call IDs, revision, status,
+times, participants, invites, provider, room and meeting URI are unchanged.
+
+The pure call query/mapper carries product facts and neutral human references,
+without User profile joins or profile I/O inside transactions. Authenticated
+mutation acknowledgements add optional local/neutral display after commit:
+bound names stay neutral without external reads; genuine no-IdP names remain
+local. Optional display failure keeps the accepted product outcome and a generic
+caption, while a proven foreign original organization remains forbidden. Signed
+invite-action responses remain 204 and retain their existing token authority.
+
+The existing Admin incoming/caller dialogs, banner and call hooks must read
+the admitted DTO before presenting copied incoming-event person/DM-caption
+fields; null caller presentation must not hide the existing call controls.
+The incoming-event caller-name type is nullable for that existing DTO reuse.
+The publisher and persisted realtime/push profile copies are unchanged and
+remain explicit open N03 writer work; this read cutover does not accept them.
+
+`test:call-person-display` runs through Turbo on API and schemas with an
+exclusive migrated `DATABASE_URL`, `TZ=UTC` and hosted test encryption ring.
+The new cases are authored but not yet run: nullable/former/404/refusal/outage,
+original provenance, pure/no-external-I/O acknowledgements, product/local labels,
+actual admitted GET and cancel over PostgreSQL, plus existing call state/token
+regressions and the nullable event contract. New PostgreSQL fixtures clean up
+only after success, retain stable IDs on failure and always disconnect. Runtime,
+compiler and dependent Admin verification remain pending for this source.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
 it is read when the work touches calls rather than loaded into every session.
 `AGENTS.md` → "Architecture" carries the one-line summary and points here;
