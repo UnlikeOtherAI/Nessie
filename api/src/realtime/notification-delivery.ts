@@ -94,6 +94,7 @@ export type UserSseConnection = {
    * channel event reaches the connection.
    */
   teamId?: string
+  uoaIdentity?: UoaSessionIdentity
   userId: string
 }
 
@@ -132,6 +133,7 @@ export type AddUserSseConnectionInput = {
    * channel event reaches the connection.
    */
   teamId?: string
+  uoaIdentity?: UoaSessionIdentity
   userId: string
 }
 
@@ -418,6 +420,7 @@ export const createWsNotificationDelivery = (input: {
       channel: (channelId: string) => Promise<boolean>
       dashboard: (dashboardId: string) => Promise<boolean>
       organization: (organizationId: string) => Promise<boolean>
+      team: (key: string) => Promise<boolean>
     }
   >()
 
