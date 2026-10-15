@@ -667,7 +667,8 @@ export default [
     // (with this block's allowlist temporarily emptied, or the offenders are
     // invisible to the run). mobile/ lints against its own standalone
     // eslint.config.js and is outside this ratchet until that changes.
-    files: ['**/*.ts', '**/*.tsx'],
+    // The lint policy itself follows the same code-line boundary.
+    files: ['**/*.ts', '**/*.tsx', 'eslint.config.js'],
     ignores: [
       '**/*.test.ts',
       '**/*.test.tsx',
@@ -688,10 +689,7 @@ export default [
       // would have to be split instead of listed.
       'admin/src/components/features/knowledge/spreadsheet/SpreadsheetPane.tsx', // 514
       'admin/src/components/features/mailbox-connections/MailboxConnectionForm.tsx', // 541
-      'api/src/routes/agents.ts', // 878
-      'api/src/routes/dashboards.ts', // 592
       'api/src/routes/knowledge-base-files.ts', // 571
-      'api/src/routes/knowledge-base.ts', // 674
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
       'executor/src/state-store.ts', // 588

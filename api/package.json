@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:route-size-boundaries": "node --test --test-concurrency=1 --import tsx test/route-size-boundaries.test.ts test/agent-avatar.test.ts test/agent-binding-teams.test.ts test/agent-todo-create-routes.test.ts",
     "test:identity-ci-correction": "node --test --test-concurrency=1 --import tsx test/invitation-alert-display.test.ts test/public-origin.test.ts test/mcp-managed-instance-routes.test.ts",
     "test:boundary-protocol": "node --test --test-concurrency=1 --import tsx test/request-log-url.test.ts test/board-webhook-boundary.test.ts test/board-source-webhook-idempotency.test.ts test/zip-preview.test.ts test/voice-ledger-relay.test.ts",
     "test:identity-readers-delivery": "node --test --test-concurrency=1 --import tsx test/invitation-alert-display.test.ts test/announcement-confirmation-display.test.ts test/mcp-credential-selected-team-postgres.test.ts test/app-connection-recovery.test.ts",
