@@ -1,0 +1,284 @@
+import type { PrismaClient } from '@prisma/client'
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import type { CommsContactAgentRequest, AuthorizedActionContext } from '@nessie/schemas'
+import { openSecret, sealSecret } from '@nessie/runtime'
+import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized,
+  findAgentChannelRole, smsAgentGrantAuthorized } from '@nessie/team-admin'
+import { z } from 'zod'
+
+import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
+import { visibleCommsTeamIds } from '../access.js'
+import { createCrmRecordService } from '../crm-records/service.js'
+import { createCrmProfileSetupService } from '../crm-records/profile-setup.js'
+import { CrmRecordError } from '../crm-records/provider.js'
+import type { RouteDeps } from '../../../routes/types.js'
+import { assignContactIdentity, identityAssignmentViews } from './assignment.js'
+import { contactEndpoints, contactStandings } from './access.js'
+import { createContactServiceDeps } from './deps.js'
+import { ContactActionError, contactNotFound } from './errors.js'
+
+const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
+  'This agent cannot manage that identity in the selected team.')
+const affiliationPurpose = 'comms.crm.agent-affiliation-confirmation'
+const AffiliationConfirmation = z.object({
+  continuation: z.string(), originRunId: z.string().uuid(), sponsorId: z.string().uuid(),
+  organizationId: z.string().uuid(), teamId: z.string().uuid(),
+  provider: z.enum(['deepcrm', 'hubspot']), expiresAt: z.number(),
+})
+
+const toolFor = (operation: CommsContactAgentRequest['action']['operation']): string => {
+  switch (operation) {
+    case 'identity_lookup': return 'clients_identity_lookup'
+    case 'crm_search': return 'clients_identity_crm_search'
+    case 'assign': return 'clients_identity_assign'
+    case 'affiliation_prepare': return 'clients_affiliation_prepare'
+    case 'affiliation_create': return 'clients_affiliation_create'
+    case 'affiliation_confirm': return 'clients_affiliation_confirm'
+  }
+}
+
+const sponsorFor = async (deps: Pick<RouteDeps, 'prisma'>, request: CommsContactAgentRequest):
+Promise<AuthorizedActionContext> => {
+  const { actorContext, agentId, runId } = request
+  const teamId = actorContext.tenant.teamId
+  const sponsorId = actorContext.actor.actorType === 'user' ? actorContext.actor.actorId
+    : actorContext.actionContext.effectiveUserId
+  const toolId = toolFor(request.action.operation)
+  if (!teamId || !sponsorId || actorContext.actionContext.agentId !== agentId
+    || (actorContext.actor.actorType === 'user' && actorContext.actionContext.effectiveUserId
+      && actorContext.actionContext.effectiveUserId !== sponsorId)
+    || actorContext.actionContext.toolId !== toolId) throw forbidden()
+  const run = await deps.prisma.run.findFirst({
+    where: { id: runId, agentId, status: 'running',
+      agent: { organizationId: actorContext.tenant.organizationId, teamId, visibility: 'team',
+        agentKind: 'shared', systemManaged: false, executionMode: 'inference', deletedAt: null } },
+    select: { id: true, threadId: true, triggerMessage: { select: {
+      userId: true, agentId: true, onBehalfOfUserId: true, role: true, threadId: true,
+    } } },
+  })
+  if (!run || run.triggerMessage?.role !== 'user' || run.triggerMessage.userId !== sponsorId
+    || run.triggerMessage.agentId || run.triggerMessage.onBehalfOfUserId
+    || run.triggerMessage.threadId !== run.threadId) throw forbidden()
+  const organization = await deps.prisma.organization.findUnique({
+    where: { id: actorContext.tenant.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) throw forbidden()
+  let roles = actorContext.actionContext.uoaTeamRoles
+  let role = actorContext.actor.roles
+  if (organization.externalOrgId) {
+    const uoa = actorContext.actionContext.uoaIdentity
+    if (!uoa || uoa.organizationId !== organization.externalOrgId || uoa.tokenVersion === null) throw forbidden()
+    const sponsorUser = await deps.prisma.user.findUnique({ where: { id: sponsorId }, select: { uoaSub: true } })
+    if (!sponsorUser?.uoaSub || sponsorUser.uoaSub !== uoa.subject) throw forbidden()
+    const live = await authorizeUoaRequest(organization.externalOrgId, uoa)
+    if (live.status !== 'allowed') throw forbidden()
+    roles = live.teamRoles ?? {}
+    role = [live.role]
+  }
+  const sponsor: AuthorizedActionContext = {
+    ...actorContext,
+    actor: { actorType: 'user', actorId: sponsorId, ...(role ? { roles: role } : {}) },
+    actionContext: { ...actorContext.actionContext, ...(roles ? { uoaTeamRoles: roles } : {}) },
+  }
+  if (!(await visibleCommsTeamIds(deps.prisma, sponsor)).includes(teamId)) throw forbidden()
+  const agentChannels = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
+    agentId, organizationId: sponsor.tenant.organizationId,
+    endpoint: { teamId, status: { not: 'disconnected' } },
+  }, select: { endpointId: true, grantedByUserId: true,
+    endpoint: { select: { provider: true } } } })
+  let activeChannel = false
+  for (const channel of agentChannels) {
+    const standing = channel.endpoint.provider === 'sms' ? smsAgentGrantAuthorized
+      : commsAgentRoleAuthorized
+    if (!await standing(deps.prisma, { endpointId: channel.endpointId,
+      grantedByUserId: channel.grantedByUserId, organizationId: sponsor.tenant.organizationId })) continue
+    if (channel.endpoint.provider === 'email' && !await authorizeCommsMailboxAgent(deps.prisma, {
+      endpointId: channel.endpointId, agentId,
+    })) continue
+    activeChannel = true
+    break
+  }
+  if (!activeChannel) throw forbidden()
+  return sponsor
+}
+
+const authorizedAgentEndpoints = async (prisma: PrismaClient,
+  request: CommsContactAgentRequest, sponsor: AuthorizedActionContext, contactId: string) => {
+  const endpoints = (await contactEndpoints(prisma, [contactId])).get(contactId) ?? []
+  const standing = (await contactStandings(prisma, sponsor, [contactId])).get(contactId)
+  if (endpoints.length === 0 || !standing?.canAct) return false
+  for (const endpoint of endpoints) {
+    const current = await prisma.commsEndpoint.findFirst({ where: {
+      id: endpoint.id, organizationId: sponsor.tenant.organizationId,
+      teamId: sponsor.tenant.teamId, status: { not: 'disconnected' } },
+      select: { provider: true },
+    })
+    const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: request.agentId })
+    if (!current || !role) return false
+    const authority = current.provider === 'sms' ? smsAgentGrantAuthorized
+      : commsAgentRoleAuthorized
+    if (!await authority(prisma, { endpointId: endpoint.id, grantedByUserId: role.grantorUserId,
+      organizationId: sponsor.tenant.organizationId })) return false
+    if (current.provider === 'email' && !await authorizeCommsMailboxAgent(prisma, {
+      endpointId: endpoint.id, agentId: request.agentId,
+    })) return false
+  }
+  return true
+}
+
+/** One API-owned execution path for both the internal route and embedded worker. */
+export const createCommsContactAgentOperation = (deps: RouteDeps) => {
+  const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
+    identity: deps.deepCrmMcpIdentity ?? null }
+  const contacts = createContactServiceDeps({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+    deepCrm, embeddingModel: null })
+  const crm = createCrmRecordService({ prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  const profiles = createCrmProfileSetupService({ prisma: deps.prisma,
+    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+    deepCrm, encryptionKeyRing: deps.encryptionKeyRing })
+  return async (request: CommsContactAgentRequest): Promise<unknown> => {
+    const sponsor = await sponsorFor(deps, request)
+    const teamId = sponsor.tenant.teamId!
+    const { action } = request
+    if (action.operation === 'crm_search') {
+      const directory = await crm.list(sponsor,
+        action.kind === 'person' ? 'contacts' : 'businesses',
+        { teamId, query: action.query, limit: 10 })
+      return { kind: action.kind, scopes: directory.scopes,
+        records: directory.records.map((record) => ({
+          id: record.id, label: record.displayName, provider: record.provider,
+          objectId: record.objectId, teamId: record.teamId,
+        })) }
+    }
+    if (action.operation === 'assign') {
+      // The shared writer resolves a CRM target before its transactional grant recheck.
+      // Reject an unheld source or existing destination before that provider read.
+      const source = await deps.prisma.commsContact.findFirst({ where: {
+        id: action.contactId, organizationId: sponsor.tenant.organizationId, teamId,
+      }, select: { id: true } })
+      if (!source) throw contactNotFound()
+      const replay = await deps.prisma.commsContactIdentityAssignment.findUnique({
+        where: { requestId: action.assignment.requestId },
+        select: { identityId: true, sourceContactId: true, resultContactId: true },
+      })
+      if (replay) {
+        if (replay.identityId !== action.identityId || replay.sourceContactId !== action.contactId
+          || !await authorizedAgentEndpoints(deps.prisma, request, sponsor, replay.resultContactId)) {
+          throw forbidden()
+        }
+      } else {
+        const identity = await deps.prisma.commsContactIdentity.findFirst({ where: {
+          id: action.identityId, contactId: source.id,
+          organizationId: sponsor.tenant.organizationId, teamId,
+        }, select: { id: true } })
+        if (!identity || !await authorizedAgentEndpoints(deps.prisma, request, sponsor, source.id)) {
+          throw contactNotFound()
+        }
+      }
+      if (!replay && action.assignment.target?.kind === 'person') {
+        const authority = await deps.prisma.commsCrmAuthority.findFirst({ where: {
+          organizationId: sponsor.tenant.organizationId, teamId,
+          provider: action.assignment.target.provider,
+        }, select: { id: true } })
+        if (!authority) throw contactNotFound()
+        const destinations = await deps.prisma.commsContactRecordLink.findMany({ where: {
+          authorityId: authority.id, providerRecordId: action.assignment.target.recordId,
+          revokedAt: null, contact: { organizationId: sponsor.tenant.organizationId,
+            teamId, mergedIntoId: null },
+        }, select: { contactId: true }, take: 3 })
+        for (const destination of destinations) {
+          if (destination.contactId !== source.id && !await authorizedAgentEndpoints(deps.prisma,
+            request, sponsor, destination.contactId)) throw forbidden()
+        }
+      }
+      const result = await assignContactIdentity(contacts, sponsor, action.contactId,
+        action.identityId, action.assignment, { kind: 'agent', agentId: request.agentId,
+          managerUserId: sponsor.actor.actorId })
+      return result
+    }
+    if (action.operation === 'affiliation_confirm') {
+      let pending: z.infer<typeof AffiliationConfirmation>
+      try {
+        pending = AffiliationConfirmation.parse(JSON.parse(
+          openSecret(deps.encryptionKeyRing, action.continuation, affiliationPurpose)))
+      } catch { throw new CrmRecordError(400, 'CRM_CONFIRMATION_INVALID') }
+      if (pending.originRunId === request.runId || pending.sponsorId !== sponsor.actor.actorId
+        || pending.organizationId !== sponsor.tenant.organizationId || pending.teamId !== teamId
+        || pending.provider !== action.provider || pending.expiresAt <= Date.now()) {
+        throw new CrmRecordError(403, 'CRM_CONFIRMATION_INVALID')
+      }
+      const catalog = await profiles.catalog(sponsor, { provider: action.provider, teamId })
+      const objectId = catalog.mapping?.objects.affiliation
+      if (!objectId) throw new CrmRecordError(409, 'CRM_MODEL_UNCONFIGURED')
+      return crm.confirm(sponsor, { kind: 'objects', provider: action.provider, teamId, objectId },
+        pending.continuation)
+    }
+    if (action.operation === 'affiliation_prepare' || action.operation === 'affiliation_create') {
+      const scope = { provider: action.provider, teamId }
+      const catalog = await profiles.catalog(sponsor, scope)
+      const mapping = catalog.mapping
+      if (!mapping?.objects.person || !mapping.objects.business || !mapping.objects.affiliation) {
+        throw new CrmRecordError(409, 'CRM_MODEL_UNCONFIGURED')
+      }
+      const affiliation = { kind: 'objects' as const, ...scope, objectId: mapping.objects.affiliation }
+      const [person, business, schema] = await Promise.all([
+        crm.get(sponsor, { kind: 'objects', ...scope, objectId: mapping.objects.person }, action.personId),
+        crm.get(sponsor, { kind: 'objects', ...scope, objectId: mapping.objects.business }, action.businessId),
+        crm.schema(sponsor, affiliation),
+      ])
+      if (action.operation === 'affiliation_prepare') return {
+        provider: action.provider, person: { id: person.record.id, name: person.record.displayName,
+          objectId: mapping.objects.person },
+        business: { id: business.record.id, name: business.record.displayName,
+          objectId: mapping.objects.business },
+        authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
+      }
+      if (action.authorityVersion !== schema.authorityVersion
+        || action.schemaVersion !== schema.schemaVersion) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
+      const result = await crm.write(sponsor, affiliation, { operation: 'create',
+        authorityVersion: action.authorityVersion, schemaVersion: action.schemaVersion,
+        values: { name: `${person.record.displayName} at ${business.record.displayName}`.slice(0, 200),
+          person: { objectId: mapping.objects.person, recordId: action.personId,
+            displayName: person.record.displayName },
+          business: { objectId: mapping.objects.business, recordId: action.businessId,
+            displayName: business.record.displayName },
+          ...(action.title ? { title: action.title } : {}) },
+      })
+      if (result.state !== 'confirmation') return result
+      return { ...result, continuation: sealSecret(deps.encryptionKeyRing,
+        JSON.stringify({ continuation: result.continuation, originRunId: request.runId,
+          sponsorId: sponsor.actor.actorId, organizationId: sponsor.tenant.organizationId,
+          teamId, provider: action.provider, expiresAt: Date.now() + 14 * 60_000 }),
+        affiliationPurpose) }
+    }
+    const identities = await deps.prisma.commsContactIdentity.findMany({
+      where: { organizationId: sponsor.tenant.organizationId, teamId,
+        ...(action.identityId ? { id: action.identityId } : { OR: [
+          { senderKey: { equals: action.query!, mode: 'insensitive' } },
+          { handle: { equals: action.query!, mode: 'insensitive' } },
+        ] }) },
+      select: { id: true, provider: true, senderKey: true, senderLabel: true,
+        contactId: true, contact: { select: { revision: true, mergedIntoId: true } } },
+      take: 10,
+    })
+    const allowed: typeof identities = []
+    for (const identity of identities) {
+      if (identity.contact.mergedIntoId || !await authorizedAgentEndpoints(deps.prisma,
+        request, sponsor, identity.contactId)) continue
+      allowed.push(identity)
+    }
+    if (action.identityId && allowed.length === 0) throw contactNotFound()
+    const views = await identityAssignmentViews(contacts, sponsor, allowed.map((row) => row.id))
+    return { identities: allowed.map((row) => {
+      const assignment = views.get(row.id) ?? null
+      return { identityId: row.id, contactId: row.contactId,
+        provider: row.provider, senderKey: row.senderKey,
+        senderLabel: row.senderLabel, revision: row.contact.revision,
+        assignmentKey: assignment ? { kind: assignment.kind, provider: assignment.provider,
+          recordId: assignment.recordId } : null,
+        assignment }
+    }) }
+  }
+}

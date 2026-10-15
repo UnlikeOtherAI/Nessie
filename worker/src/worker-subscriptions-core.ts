@@ -70,6 +70,7 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
   const {
     abortSignal,
     cloudBrowser,
+    clientsIdentityOperation,
     config,
     deepCrm,
     deepSignalMcpIdentity,
@@ -134,6 +135,7 @@ subscribe(
     await executeRunJob(
       {
         cloudBrowser,
+        clientsIdentityOperation,
         decisionClient,
         deepCrm,
         deepSignalMcpIdentity,
@@ -168,6 +170,7 @@ subscribe(
     await executeRunCompletionFollowup(
       {
         cloudBrowser,
+        clientsIdentityOperation,
         decisionClient,
         deepCrm,
         deepSignalMcpIdentity,

@@ -21,6 +21,7 @@ export type WorkerConfig = ReturnType<typeof loadConfig>
 type RunDependencies = Parameters<typeof executeRunJob>[0]
 
 export type WorkerCoreSubscriptionDeps = {
+  clientsIdentityOperation?: RunDependencies['clientsIdentityOperation']
   abortSignal: AbortSignal
   cloudBrowser: CloudBrowserDeps
   config: WorkerConfig

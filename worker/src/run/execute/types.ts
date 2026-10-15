@@ -1,5 +1,6 @@
 import type { ChannelSystemType, PrismaClient, RunReplyPlacement } from '@prisma/client'
 import type { AgentEffort, AgentRunLimits } from '@nessie/schemas'
+import type { CommsContactAgentRequest } from '@nessie/schemas'
 import type { CloudBrowserDeps } from '@nessie/browser-cloud'
 import type { ExecutorLeaseCarryOutcome } from '@nessie/executor-manage'
 import type { SecretResolver, SecretStore } from '@nessie/mcp-manage'
@@ -28,6 +29,7 @@ import type {
 export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nessie/executor-manage'
 
 export type ExecutionDependencies = {
+  clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */
   atRestEncryptionKeyRing?: EncryptionKeyRingInput
   /**
