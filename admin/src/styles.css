@@ -8012,6 +8012,10 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
   line-clamp: 2;
 }
 
+.comms-bubble-language-flag {
+  margin-right: 4px;
+}
+
 .comms-bubble-alternate-toggle {
   margin-top: 1px;
   font-size: 11px;
