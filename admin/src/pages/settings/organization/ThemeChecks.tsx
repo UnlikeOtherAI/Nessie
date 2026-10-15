@@ -5,7 +5,7 @@ import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsR
 
 /**
  * What this palette does to the text on it
- * (docs/plans/2026-09-05-organisation-custom-theme.md §7.5).
+ * (docs/done/2026-09-05-organisation-custom-theme.md §7.5).
  *
  * The guaranteed ratios are shown as well as the failures, because "why is this
  * fine?" is as real a question as "why is this refused?", and a palette that

@@ -41,7 +41,7 @@ const KNOWLEDGE_INTENT: SurfaceIntent = {
   Someone who has never chosen a style keeps the cookie's view, Tree included.
   The strip writes the style back (Tree → Tree, Columns or List → Classic) and
   the cookie keeps only the classic view, so choosing Tree forgets neither
-  ([2026-09-29-navigation-style-preference.md](../2026-09-29-navigation-style-preference.md)).
+  ([2026-09-29-navigation-style-preference.md](../../done/2026-09-29-navigation-style-preference.md)).
 - `?sort=` — one of the ten sort keys (§6), `useTabParam('sort', FINDER_SORTS, cookieDefault)`.
 - `?folder=<pageId>` — the deepest open folder. Read with `useSearchParams`,
   written with `replace` on every browse, deleted at a root. On load the

@@ -153,7 +153,7 @@ and known. Before sign-in nobody knows which organisation the visitor belongs
 to — and an instance routinely holds many — so `/login` renders the visitor's
 own last built-in theme, or Sandstone. That is the same claim on the same
 shared screen the instance brand exists to keep out of one tenant's hands. See
-[docs/plans/2026-09-05-organisation-custom-theme.md](../plans/2026-09-05-organisation-custom-theme.md)
+[docs/done/2026-09-05-organisation-custom-theme.md](../done/2026-09-05-organisation-custom-theme.md)
 §4.3. Migration
 `20260816100000_organization_instance_brand` backfills the designation on a
 single-organisation instance, replacing the earlier implicit rule ("the
