@@ -176,7 +176,8 @@ try {
     try {
       const url = `${adminUrl}/comms/conversations/${fixture.ids.conversation}`
       await page.goto(url, { waitUntil: 'domcontentloaded' })
-      await page.getByText('Xin chào, tôi cần giúp đỡ với chuyến giao hàng ngày mai.', { exact: true }).waitFor()
+      const original = 'Xin chào, tôi cần giúp đỡ với chuyến giao hàng ngày mai.'
+      await page.getByText(original, { exact: true }).waitFor()
       await page.getByRole('button', { name: 'Translate this conversation' }).click()
       await page.getByText('Hello, I need help with tomorrow’s delivery.', { exact: true }).first().waitFor()
       await page.getByText('Translated from Vietnamese', { exact: true }).first().waitFor()
