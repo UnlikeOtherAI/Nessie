@@ -7,7 +7,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { useUoaBillingCredits } from '../../../facades/billing/hooks'
-import { regionCurrencyValue } from '../../../facades/billing/credit-offers'
+import { creditsFigure, regionCurrencyValue } from '../../../facades/billing/credit-offers'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
@@ -209,16 +209,22 @@ const BalanceActions = ({
 
 export const UoaBillingCreditsPanel = ({
   afterBalance,
+  billedIn,
   onViewStatement,
 }: {
   /** What the page shows between the balance and the usage: the plan and its add-ons. */
   afterBalance?: ReactNode
+  /** The organisation's billing currency once its region is set; the organisation's page names it. */
+  billedIn?: string | null
   /** Omitted when the viewer's capability grant has no readable statement. */
   onViewStatement?: () => void
 } = {}) => {
-  const { t } = useTranslation('billing')
+  const { t, i18n } = useTranslation('billing')
   const credits = useUoaBillingCredits()
   const data = credits.data
+  // What the balance is worth in a GBP or EUR region, as UOA values it (credits protocol 2.3.0). It leads, and
+  // its credits read as about what they are; a USD organisation's balance stays in exact credits.
+  const value = regionCurrencyValue(data?.credit_balance.value)
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false)
   const [autoTopUpOpen, setAutoTopUpOpen] = useState(false)
 
@@ -239,21 +245,26 @@ export const UoaBillingCreditsPanel = ({
                     ? t('credits.fullTeamDetail')
                     : t('credits.yourUsageTeamTotals')}
                 </Pill>
+                {billedIn && (
+                  <Pill size="sm" tone="outline" data-testid="billing-region-currency">
+                    {t('region.billedIn', { currency: billedIn })}
+                  </Pill>
+                )}
               </div>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <div
-                    className="text-[28px] font-semibold tracking-tight text-[color:var(--tx)]"
-                    data-testid="remaining-credits"
-                  >
-                    {data.credit_balance.display}
+                  <div className="flex flex-wrap items-baseline gap-x-2" data-testid="remaining-credits">
+                    <span className="text-[28px] font-semibold tracking-tight text-[color:var(--tx)]">
+                      {value ? <span data-testid="remaining-credits-value">{value.label}</span>
+                        : data.credit_balance.display}
+                    </span>
+                    {value && (
+                      <span className="text-base text-[color:var(--tx2)]">
+                        ({creditsFigure(data.credit_balance, true, (key, values) => t(key, values),
+                          i18n.resolvedLanguage)})
+                      </span>
+                    )}
                   </div>
-                  {/* What the balance is worth in the region currency, as UOA values it (credits protocol 2.3.0). */}
-                  {regionCurrencyValue(data.credit_balance.value) && (
-                    <p className="text-base font-medium text-[color:var(--tx)]" data-testid="remaining-credits-value">
-                      {data.credit_balance.value?.label}
-                    </p>
-                  )}
                   <p className="mt-1 max-w-2xl text-sm text-[color:var(--tx2)]">
                     {data.credit_balance.label} · {data.credit_balance.description}
                   </p>
@@ -292,14 +303,10 @@ export const UoaBillingCreditsPanel = ({
                 <div className="mt-4"><BillingFundingRequest request={data.funding_request} /></div>
               )}
               <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />
-              <p className="mt-3 text-xs text-[color:var(--tx3)]">
-                {data.conversion.description}
-                {/* The rate the next credits used are valued at, in UOA's words (credits protocol 2.3.0), beside a
-                    balance valued in the region's currency; a USD organisation's says nothing new. */}
-                {regionCurrencyValue(data.credit_balance.value) && data.region_rate && (
-                  <span data-testid="billing-region-rate"> · {data.region_rate.display}</span>
-                )}
-              </p>
+              {/* UOA's credits-to-dollars line is for a USD organisation; a GBP or EUR one sees no dollar figure. */}
+              {!value && (
+                <p className="mt-3 text-xs text-[color:var(--tx3)]">{data.conversion.description}</p>
+              )}
             </div>
 
             {afterBalance}

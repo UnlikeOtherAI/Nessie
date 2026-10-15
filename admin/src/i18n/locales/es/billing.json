@@ -73,34 +73,27 @@
       "auto_top_up_paused": "La recarga automática se ha detenido."
     },
     "fundingRequestSending": "Enviando…",
-    "fundingRequestDelivered": "Se ha avisado al responsable de facturación.",
+    "fundingRequestDelivered": "Se lo hemos dicho al responsable de facturación.",
     "fundingRequestNotDelivered": "No se pudo entregar el aviso. Contacta con el administrador del equipo.",
-    "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
+    "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    "about": "unos {{credits}} créditos",
+    "askForCredits": "Pedir créditos"
   },
   "buy": {
     "redirecting": "Redirigiendo…",
     "buyAmount": "Comprar {{amount}}",
     "offers": "Ofertas",
-    "offerTerms": "Precio: {{price}} · recibes {{credits}}",
-    "regionOfferTerms": "{{price}} compra ≈{{credits}} (≈ {{usd}})",
+    "offerTerms": "{{price}} — {{credits}}",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "No hay ofertas disponibles",
-    "unavailable": "No disponible"
+    "unavailable": "No disponible",
+    "rate": "Tipo de cambio de hoy: {{unit}} ≈ {{credits}} créditos"
   },
   "autoTopUp": {
     "title": "Recarga automática",
-    "threshold": "Recargar por debajo de",
-    "notSet": "Sin definir",
-    "monthlyCap": "Límite mensual",
-    "chargedThisMonth": "Cobrado este mes",
-    "capRemaining": "Límite restante",
-    "paymentMethod": "Método de pago",
+    "chargedThisMonth": "Cobrado este mes: {{amount}}",
     "options": "Opciones de recarga automática",
-    "selected": "Seleccionado",
-    "refillPrice": "Precio de la recarga",
-    "refillCredits": "Créditos añadidoscréditos añadidos",
-    "regionThreshold": "{{value}} (≈{{credits}})",
-    "regionCredits": "≈{{credits}}"
+    "option": "Cuando los créditos bajen de {{threshold}}, añadir {{price}} ({{credits}}). Como máximo {{cap}} al mes."
   },
   "cancellation": {
     "close": "Cerrar",
@@ -377,7 +370,6 @@
   "recovery": {
     "creditsExhausted": "No hay créditos suficientes para la siguiente respuesta.",
     "manage": "Gestionar créditos",
-    "viewUsage": "Ver créditos",
     "member": "Un responsable de facturación puede añadir créditos.",
     "unavailable": "No podemos comprobar el acceso a facturación ahora.",
     "retry": "Intentar de nuevo",
@@ -393,22 +385,23 @@
     "title": "Región de facturación",
     "loading": "Cargando la región de facturación…",
     "loadFailed": "No se ha podido cargar la región de facturación.",
-    "explanation": "Elija dónde se factura esta organización. Los precios de números de teléfono y los cargos de SMS van en su moneda.",
+    "explanation": "Los créditos, los números de teléfono y los SMS se cobran en esta moneda.",
     "creationHelp": "Los precios y cargos serán en {{currency}}. No se podrá cambiar más adelante.",
     "names": {
       "UK": "Reino Unido",
       "US": "Estados Unidos",
       "EUROPE": "Europa"
     },
-    "save": "Guardar",
-    "confirmTitle": "Establecer la región de facturación",
-    "confirmBody": "La región de facturación no se podrá cambiar más adelante. Los precios y cargos de esta organización serán en {{currency}}.",
-    "confirm": "Establecer en {{region}}",
-    "cancel": "Cancelar",
-    "fixed": "La región de facturación no se puede cambiar.",
     "managerChooses": "Un propietario o administrador de la organización elige la región de facturación.",
     "unsetTitle": "Elige la región de facturación",
-    "unsetBody": "La organización se ha creado, pero no se ha podido establecer su región de facturación. Elígela a continuación."
+    "unsetBody": "La organización se ha creado, pero no se ha podido establecer su región de facturación. Elígela a continuación.",
+    "permanent": "No se podrá cambiar más adelante.",
+    "billIn": {
+      "UK": "Facturar en libras (GBP)",
+      "US": "Facturar en dólares estadounidenses (USD)",
+      "EUROPE": "Facturar en euros (EUR)"
+    },
+    "billedIn": "Facturado en {{currency}}"
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Elija primero la región de facturación de esta organización.",
