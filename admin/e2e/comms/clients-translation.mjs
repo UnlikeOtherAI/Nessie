@@ -10,6 +10,17 @@ import { createCommsFixtures } from './fixtures.mjs'
 
 const locales = ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']
 const viewports = [[1280, 900], [390, 844]]
+const inboundClientMessage = 'Xin chào, tôi cần giúp đỡ với chuyến giao hàng ngày mai. '
+  + 'Vui lòng bao gồm số lượng pallet và biểu mẫu hải quan vì hãng vận chuyển '
+  + 'cần mọi thứ trước buổi trưa.'
+const inboundOperatorTranslation = 'Hello, I need help with tomorrow’s delivery. '
+  + 'Please include the pallet count and customs forms, because the carrier needs everything before noon.'
+const operatorReply = 'Thanks Casey. I will send the plan tomorrow. '
+  + 'I will also include the pallet count, customs forms, and the carrier’s deadline '
+  + 'so everything is in one place.'
+const clientReply = 'Cảm ơn Casey. Tôi sẽ gửi kế hoạch vào ngày mai. '
+  + 'Tôi cũng sẽ bao gồm số lượng pallet, biểu mẫu hải quan và thời hạn của hãng '
+  + 'vận chuyển để mọi thứ ở cùng một nơi.'
 const shots = process.env.COMMS_SHOTS_DIR
   || join(homedir(), '.nessie', 'testing', 'clients-translation')
 await mkdir(shots, { recursive: true })
@@ -111,9 +122,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
         response.data.messages = response.data.messages.map((message) => message.id === fixture.ids.inbound
           ? {
               ...message,
-              body: 'Xin chào, tôi cần giúp đỡ với chuyến giao hàng ngày mai. '
-                + 'Vui lòng bao gồm số lượng pallet và biểu mẫu hải quan vì hãng vận chuyển '
-                + 'cần mọi thứ trước buổi trưa.',
+              body: inboundClientMessage,
             }
           : message)
         return route.fulfill({ ...options, body: JSON.stringify(response) })
@@ -131,8 +140,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   await context.route('**/api/comms/conversations/*/messages/*/translation', (route, request) => {
     const targetLanguage = request.postDataJSON().targetLanguage
     return json(route, translationResult(
-      'Hello, I need help with tomorrow’s delivery. Please include the pallet count and '
-        + 'customs forms, because the carrier needs everything before noon.',
+      inboundOperatorTranslation,
       'vi',
       targetLanguage,
     ))
@@ -140,7 +148,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   await context.route('**/api/comms/conversations/*/reply-translation', (route, request) => {
     const targetLanguage = request.postDataJSON().targetLanguage
     return json(route, translationResult(
-      'Cảm ơn Casey. Tôi sẽ gửi kế hoạch.',
+      clientReply,
       'en',
       targetLanguage,
     ))
@@ -199,30 +207,22 @@ try {
     try {
       const url = `${adminUrl}/comms/conversations/${fixture.ids.conversation}`
       await page.goto(url, { waitUntil: 'domcontentloaded' })
-      const original = 'Xin chào, tôi cần giúp đỡ với chuyến giao hàng ngày mai. '
-        + 'Vui lòng bao gồm số lượng pallet và biểu mẫu hải quan vì hãng vận chuyển '
-        + 'cần mọi thứ trước buổi trưa.'
-      await page.getByText(original, { exact: true }).waitFor()
+      await page.getByText(inboundClientMessage, { exact: true }).waitFor()
       await page.getByRole('button', { name: 'Translate this conversation' }).click()
-      const operatorTranslation = 'Hello, I need help with tomorrow’s delivery. '
-        + 'Please include the pallet count and customs forms, because the carrier needs everything before noon.'
-      await page.getByText(operatorTranslation, { exact: true }).first().waitFor()
+      await page.getByText(inboundOperatorTranslation, { exact: true }).first().waitFor()
       await page.getByText('Customer wrote in Vietnamese', { exact: true }).first().waitFor()
-      await page.getByText(original, { exact: true }).waitFor()
+      await page.getByText(inboundClientMessage, { exact: true }).waitFor()
 
       const reply = page.getByRole('textbox', { name: 'Reply' })
-      await reply.fill('Thanks Casey. I will send the plan.')
+      await reply.fill(operatorReply)
       await page.getByRole('button', { name: 'Translate reply', exact: true }).click()
       const dialog = page.getByRole('dialog')
       await dialog.waitFor()
       await dialog.getByRole('button', { name: 'Translate reply', exact: true }).click()
       const translated = dialog.getByRole('textbox', { name: 'Translated reply' })
-      const clientReply = 'Cảm ơn Casey. Tôi sẽ gửi kế hoạch vào ngày mai. '
-        + 'Tôi cũng sẽ bao gồm số lượng pallet, biểu mẫu hải quan và thời hạn của hãng '
-        + 'vận chuyển để mọi thứ ở cùng một nơi.'
       await translated.fill(clientReply)
       await page.getByRole('button', { name: 'Send translated reply', exact: true }).click()
-      await page.getByText('Thanks Casey. I will send the plan.', { exact: true }).waitFor()
+      await page.getByText(operatorReply, { exact: true }).waitFor()
       await page.getByText(clientReply, { exact: true }).waitFor()
       const alternate = page.getByText('Sent to customer in Vietnamese', { exact: true }).locator('..')
       await alternate.getByRole('button', { name: 'Show more', exact: true }).waitFor()
@@ -236,14 +236,14 @@ try {
       const replyBody = JSON.parse(replyCall.body)
       assert.equal(replyBody.body, clientReply)
       assert.deepEqual(replyBody.translationSource, {
-        body: 'Thanks Casey. I will send the plan.',
+        body: operatorReply,
         sourceLanguage: 'en',
         targetLanguage: 'vi',
       })
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByText(operatorTranslation, { exact: true }).first().waitFor()
+      await page.getByText(inboundOperatorTranslation, { exact: true }).first().waitFor()
       await page.getByText('Customer wrote in Vietnamese', { exact: true }).first().waitFor()
-      await page.getByText('Thanks Casey. I will send the plan.', { exact: true }).waitFor()
+      await page.getByText(operatorReply, { exact: true }).waitFor()
       await page.getByText('Sent to customer in Vietnamese', { exact: true }).waitFor()
       assert.equal(await page.getByText(clientReply, { exact: true })
         .getAttribute('data-clamped'), 'true')
