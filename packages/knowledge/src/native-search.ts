@@ -1,3 +1,4 @@
+import { releasedSearchVersions, releasedProjectBodyProjection } from './project-body-projection.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { htmlToPlainText } from '@nessie/schemas'
 import { clampLimit, parseCursor, trimPage } from './pagination.js'
@@ -22,6 +23,7 @@ export const searchNativePages = async (
   prisma: PrismaClient,
   input: SearchPagesInput,
 ): Promise<KnowledgePageCursorPage<KnowledgeSearchHit>> => {
+  const releases = await releasedSearchVersions(prisma, input)
   const limit = clampLimit(input.limit)
   const cursor = parseCursor(input.cursor)
   const query = input.query?.trim()
@@ -35,7 +37,7 @@ export const searchNativePages = async (
            CASE WHEN access.full_access THEN COALESCE(p.summary, p.title) ELSE visible_version.body END AS snippet
     FROM knowledge_pages p
     JOIN knowledge_spaces s ON s.id = p.space_id
-    ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly)}
+    ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly, [...releases.keys()])}
     WHERE p.organization_id = ${input.organizationId}::uuid
       AND (access.full_access OR visible_version.id IS NOT NULL)
       AND p.deleted_at IS NULL
@@ -89,10 +91,14 @@ export const searchNativePages = async (
     },
     include: { ...pageInclude, versions: { ...pageInclude.versions, take: undefined } },
   })
-  const readable = pages.map(page =>
-    readableKnowledgePageFromVersions(
+  const readable = pages.map(page => {
+    const release = page.publishedVersionId ? releases.get(page.publishedVersionId) : null
+    const ordinary = readableKnowledgePageFromVersions(
       mapPage(page), page.versions, input.disclosureViewer ?? null, input.publishedOnly,
-    ))
+    )
+    return release && (input.publishedOnly || !ordinary)
+      ? releasedProjectBodyProjection(mapPage(page), release) : ordinary
+  })
   const pagesById = new Map(readable.filter(page => page !== null).map(page => [page.id, page]))
   const hits: Array<KnowledgeSearchHit & { id: string; updatedAt: string }> = rows
     .map((row) => {

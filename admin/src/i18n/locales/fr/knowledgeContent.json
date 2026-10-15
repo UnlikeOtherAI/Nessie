@@ -198,5 +198,17 @@
   "backToParentPage": "Retour à la page parente",
   "backToSpace": "Retour à l’espace",
   "versionUploadFailed": "Impossible de téléverser la version. Réessayez.",
-  "documentLocation": "Emplacement du document"
+  "documentLocation": "Emplacement du document",
+  "bodySharing": {
+    "review": "Vérifier le partage de la version publiée",
+    "title": "Partager le texte publié avec le projet",
+    "destination": "Version {{version}} · {{project}}",
+    "consequence": "Partagez seulement le texte publié ci-dessous avec les lecteurs actuels du projet, y compris les réponses par e-mail autorisées. Les brouillons privés et les sources originales restent protégés. Toute nouvelle version nécessite une nouvelle vérification.",
+    "shared": "Ce texte est partagé avec le projet.",
+    "share": "Partager ce texte avec le projet",
+    "stop": "Arrêter le partage du texte",
+    "loadError": "Le texte publié n’a pas pu être chargé.",
+    "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez.",
+    "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié."
+  }
 }

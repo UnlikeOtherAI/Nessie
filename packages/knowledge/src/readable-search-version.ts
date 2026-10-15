@@ -22,8 +22,13 @@ const versionReadable = (viewer?: DisclosureViewer): Prisma.Sql => {
 }
 
 /** Full metadata remains gated by every version; otherwise search only published bytes. */
-export const readableSearchVersionJoin = (viewer?: DisclosureViewer, publishedOnly = false): Prisma.Sql => {
+export const readableSearchVersionJoin = (
+  viewer?: DisclosureViewer, publishedOnly = false, releasedVersionIds: string[] = [],
+): Prisma.Sql => {
   const readable = versionReadable(viewer)
+  const publishedReadable = releasedVersionIds.length
+    ? Prisma.sql`((${readable}) OR v.id IN (${Prisma.join(releasedVersionIds.map(id => Prisma.sql`${id}::uuid`))}))`
+    : readable
   const fullAccess = viewer?.kind === 'denied' || publishedOnly ? Prisma.sql`FALSE` : Prisma.sql`NOT EXISTS (
     SELECT 1 FROM knowledge_page_versions v WHERE v.page_id = p.id AND NOT (${readable})
   )`
@@ -33,7 +38,7 @@ export const readableSearchVersionJoin = (viewer?: DisclosureViewer, publishedOn
     ) access ON TRUE
     LEFT JOIN LATERAL (
       SELECT v.id, v.body, v.created_at FROM knowledge_page_versions v
-      WHERE v.page_id = p.id AND (${readable})
+      WHERE v.page_id = p.id AND (${publishedReadable})
         AND (access.full_access OR (p.kind IN ('document'::"KnowledgePageKind"
           ${publishedOnly ? Prisma.sql`, 'file'::"KnowledgePageKind"` : Prisma.empty}) AND v.id = p.published_version_id))
       ORDER BY v.version_number DESC LIMIT 1

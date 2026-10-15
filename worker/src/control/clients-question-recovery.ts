@@ -5,33 +5,28 @@ import { PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessi
 import { isThreadRunSlotBusy } from '../run/thread-serialization.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
-
-/** A failed pre-inference issuer check has no provider effects to replay. Everything else stays terminal. */
-const failedBeforeInference = (kickoff: string, agentId: string) => ({
-  agentId, triggerMessageId: kickoff, continuationOfRunId: null, restartOfRunId: null,
-  status: 'failed' as const, cancelRequestedAt: null, checkpoint: null,
-  invocations: { none: {} }, toolCalls: { none: {} }, toolEffects: { none: {} }, thinkingChunks: { none: {} },
-  tasks: { some: { events: { some: { eventType: 'run.failed',
-    payload: { path: ['message'], equals: 'UOA_AUTHORIZATION_DENIED' } } } } },
-})
+import { findEmptyQuestionFailure, QUESTION_RECOVERY_MANIFEST_FAILURE } from './clients-question-recovery-proof.js'
 
 /** Preserve the failed record and mint one newly authorized, empty-context wake under a durable question binding. */
 export const recoverClientsQuestionAnswer = async (
   prisma: PrismaClient, questionId: string, authorityDeps: ResolveLiveEntitlementsDeps = {},
 ): Promise<string | null> => {
   const question = await prisma.commsQuestion.findFirst({ where: { id: questionId,
-    answerRecoveryRunId: null, answeredAt: { not: null }, answerKickoffMessageId: { not: null } },
+    answeredAt: { not: null }, answerKickoffMessageId: { not: null } },
   include: { conversation: { select: { organizationId: true, agentThreadId: true } } } })
   const kickoff = question?.answerKickoffMessageId
   const threadId = question?.conversation.agentThreadId
   if (!question || !kickoff || !threadId) return null
-  const failed = await prisma.run.findFirst({ where: failedBeforeInference(kickoff, question.agentId),
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { id: true } })
+  const emptyFailure = { agentId: question.agentId, kickoff, threadId }
+  const failed = await findEmptyQuestionFailure(prisma, emptyFailure)
   if (!failed) return null
+  const recoveryId = question.answerRecoveryRunId
+  if (recoveryId && !await findEmptyQuestionFailure(prisma, { ...emptyFailure,
+    runId: recoveryId, originalRunId: failed.id })) return null
   const organizationId = question.conversation.organizationId
   // Online manager, monitor and answerer proofs are obtained BEFORE any Clients/card/slot lock.
   const authority = await prepareCommsQuestionReplyAuthority(prisma, { organizationId,
-    agentId: question.agentId, runId: failed.id, purpose: CLIENTS_REPLY_PURPOSE,
+    agentId: question.agentId, runId: recoveryId ?? failed.id, purpose: CLIENTS_REPLY_PURPOSE,
     conversationId: question.conversationId, receipt: { c: question.conversationId,
       s: question.streamId, m: question.inboundMessageId,
       r: question.conversationRevision + 1, f: question.sendFenceRevision + 1 } }, authorityDeps)
@@ -40,11 +35,12 @@ export const recoverClientsQuestionAnswer = async (
     await lockCommsConversation(tx, question.conversationId)
     await tx.$queryRaw`SELECT id FROM comms_questions WHERE id = ${question.id}::uuid FOR UPDATE`
     const [current, original] = await Promise.all([
-      tx.commsQuestion.findFirst({ where: { id: question.id, answerRecoveryRunId: null,
+      tx.commsQuestion.findFirst({ where: { id: question.id, answerRecoveryRunId: recoveryId,
         answerKickoffMessageId: kickoff, answerNoteId: question.answerNoteId } }),
-      tx.run.findFirst({ where: { id: failed.id, ...failedBeforeInference(kickoff, question.agentId) },
-        select: { id: true } }),
+      findEmptyQuestionFailure(tx, { ...emptyFailure, runId: failed.id }),
     ])
+    if (recoveryId && !await findEmptyQuestionFailure(tx, { ...emptyFailure,
+      runId: recoveryId, originalRunId: failed.id })) return null
     const owed = await tx.commsMessage.findFirst({ where: { id: question.inboundMessageId,
       conversationId: question.conversationId, repliedAt: null, noReplyNeededAt: null }, select: { id: true } })
     const receipt = await tx.commsConversation.findFirst({ where: { id: question.conversationId,
@@ -80,7 +76,13 @@ export const recoverClientsQuestionAnswers = async (prisma: PrismaClient, afterI
     JOIN LATERAL (SELECT r.id, r.status FROM runs r
       WHERE r.trigger_message_id = q.answer_kickoff_message_id AND r.agent_id = q.agent_id
       AND r.continuation_of_run_id IS NULL ORDER BY r.created_at, r.id LIMIT 1) original ON true
-    WHERE q.answer_recovery_run_id IS NULL AND q.answered_at IS NOT NULL AND original.status = 'failed'
+    WHERE q.answered_at IS NOT NULL AND original.status = 'failed'
+    AND (q.answer_recovery_run_id IS NULL OR EXISTS (SELECT 1 FROM runs recovery
+      JOIN tasks recovery_task ON recovery_task.run_id = recovery.id
+      JOIN task_events recovery_event ON recovery_event.task_id = recovery_task.id
+      WHERE recovery.id = q.answer_recovery_run_id AND recovery.status = 'failed'
+      AND recovery.restart_of_run_id = original.id AND recovery_event.event_type = 'run.failed'
+      AND recovery_event.payload->>'message' = ${QUESTION_RECOVERY_MANIFEST_FAILURE}))
     AND (${afterId}::uuid IS NULL OR q.id > ${afterId}::uuid)
     AND EXISTS (SELECT 1 FROM tasks t JOIN task_events e ON e.task_id = t.id
       WHERE t.run_id = original.id AND e.event_type = 'run.failed'

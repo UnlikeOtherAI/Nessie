@@ -23,7 +23,7 @@ const liveGrantFilter = (now: Date) => ({
   OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
 })
 
-type MessageGrantRow = { grantedByUserId: string; messageId: string }
+type MessageGrantRow = { grantedByUserId: string; messageId: string | null }
 export type DisclosureSource = {
   sourceAuthorUserId: string | null
   sourceChannelId: string

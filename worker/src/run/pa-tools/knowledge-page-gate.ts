@@ -3,11 +3,13 @@ import {
   canReadKnowledgePageVersion,
   canReadSpace,
   createNativeKnowledgeProvider,
+  releasedPublishedPage,
   htmlToPlainText,
   isMarkdownAttachment,
   type KnowledgePageRecord,
   type KnowledgeSpaceRecord,
 } from '@nessie/knowledge'
+import type { KnowledgePageVersionRecord } from '@nessie/knowledge'
 import type { DisclosureViewer } from '@nessie/runtime'
 
 import { fileServiceFor } from '../file-service.js'
@@ -82,6 +84,7 @@ const VERSION_SELECT = {
 } satisfies Prisma.KnowledgePageVersionSelect
 
 export type ReadableVersion = Prisma.KnowledgePageVersionGetPayload<{ select: typeof VERSION_SELECT }>
+  & Pick<KnowledgePageVersionRecord, 'projectBodyDisclosureId'>
 
 /** One version of an opened page, if it is this page's and its own disclosure basis admits the viewer. */
 export const loadReadableVersion = async (
@@ -101,6 +104,11 @@ export const loadReadableVersion = async (
     select: VERSION_SELECT,
   })
   if (!version) return { refused: `Knowledge page version not found: ${versionId}` }
+  if (versionId === readable.page.publishedVersionId) {
+    const released = await releasedPublishedPage(context.prisma, readable.page, readable.disclosureViewer)
+    if (released?.publishedVersion) return { ...released.publishedVersion,
+      createdAt: new Date(released.publishedVersion.createdAt) }
+  }
   if (!emailReplyKnowledgeVersionAllowed(context, version, readable.reviewedInstructionAgentIds)) {
     return { refused: ACCESS_DENIED_MESSAGE }
   }

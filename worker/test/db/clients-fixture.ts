@@ -77,6 +77,8 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
   await prisma.agentBinding.deleteMany({ where: { agentId } })
   await prisma.commsEndpoint.updateMany({ where: { organizationId }, data: { roomChannelId: null } })
   await prisma.channel.deleteMany({ where: { organizationId, systemChannelType: 'client_channel' } })
+  // Real run preparation may provision the agent's canonical Documents home.
+  await prisma.knowledgeSpace.deleteMany({ where: { organizationId, ownerAgentId: agentId } })
   await prisma.agent.delete({ where: { id: agentId } })
 }
 
