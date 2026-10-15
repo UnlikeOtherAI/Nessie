@@ -92,9 +92,8 @@ const createFixture = () => {
         const target = body.target ? {
           ...body.target,
           status: 'ready', label: body.target.kind === 'business'
-            ? body.target.recordId === crm.records.businesses.id
-              ? crm.records.businesses.displayName : 'Harbour Workshop'
-            : 'Casey Morgan',
+            ? crm.records.businesses.displayName
+            : body.target.kind === 'location' ? crm.records.locations.displayName : 'Casey Morgan',
         } : null
         assignments.set(id, target)
         revision += 1
