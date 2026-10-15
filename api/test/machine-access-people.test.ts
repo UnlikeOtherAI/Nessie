@@ -118,14 +118,19 @@ test('machine people reject missing/replaced viewer proof, refusal and outages w
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('real legacy machine-access rows retain author/history while canonical labels change', async () => {
   const prisma = new PrismaClient()
-  const seed = await seedStandingPolicyRoutes(prisma, randomUUID())
+  const fixtureId = randomUUID()
+  let seed: Awaited<ReturnType<typeof seedStandingPolicyRoutes>> | undefined
+  let retainedPolicyId: string | undefined
+  let passed = false
   try {
+    seed = await seedStandingPolicyRoutes(prisma, fixtureId)
     const policy = await prisma.executorStandingPolicy.create({ data: {
       organizationId: seed.organizationId, authorUserId: seed.authorId, agentId: seed.agentId,
       triggerId: seed.triggerId, hostProfile: {}, triggerDigest: 'historical-display-fixture',
       executors: { create: { executorId: seed.minis, position: 0,
         descriptorConfigDigest: 'fixture', localPolicyDigest: 'fixture' } },
     } })
+    retainedPolicyId = policy.id
     const proof = { ...identity, subject: `machine-author-${seed.authorId}`,
       organizationId: `machine-org-${seed.organizationId}` }
     await prisma.organization.update({ where: { id: seed.organizationId },
@@ -152,15 +157,27 @@ dbTest('real legacy machine-access rows retain author/history while canonical la
     assert.equal(retained.authorUserId, seed.authorId)
     assert.equal(retained.triggerDigest, 'historical-display-fixture')
     assert.equal(retained.status, 'preparing')
+    passed = true
   } finally {
-    const executorIds = [seed.minis, seed.bare]
-    await prisma.executorContinuation.deleteMany({ where: { executorId: { in: executorIds } } })
-    await prisma.executorPrivateAssignment.deleteMany({ where: { executorId: { in: executorIds } } })
-    await prisma.executorAgentOperationGrant.deleteMany({ where: { executorId: { in: executorIds } } })
-    await prisma.executorStandingPolicy.deleteMany({ where: { organizationId: seed.organizationId } })
-    await prisma.executor.deleteMany({ where: { id: { in: executorIds } } })
-    await prisma.organization.delete({ where: { id: seed.organizationId } })
-    await prisma.user.deleteMany({ where: { id: { in: [seed.authorId, seed.colleagueId] } } })
-    await prisma.$disconnect()
+    try {
+      if (passed && seed) {
+        const executorIds = [seed.minis, seed.bare]
+        await prisma.executorContinuation.deleteMany({ where: { executorId: { in: executorIds } } })
+        await prisma.executorPrivateAssignment.deleteMany({ where: { executorId: { in: executorIds } } })
+        await prisma.executorAgentOperationGrant.deleteMany({ where: { executorId: { in: executorIds } } })
+        await prisma.executorStandingPolicy.deleteMany({ where: { organizationId: seed.organizationId } })
+        await prisma.executor.deleteMany({ where: { id: { in: executorIds } } })
+        await prisma.organization.delete({ where: { id: seed.organizationId } })
+        await prisma.user.deleteMany({ where: { id: { in: [seed.authorId, seed.colleagueId] } } })
+      } else {
+        console.warn('Failed machine-access people fixture retained', {
+          fixtureId, organizationId: seed?.organizationId, policyId: retainedPolicyId,
+          authorId: seed?.authorId, colleagueId: seed?.colleagueId,
+          executorIds: seed ? [seed.minis, seed.bare] : undefined,
+        })
+      }
+    } finally {
+      await prisma.$disconnect()
+    }
   }
 })
