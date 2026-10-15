@@ -42,6 +42,8 @@ import type { resolveCustomerProvider } from '../services/comms/customer-provide
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
 import { commsConversationAutomation, loadCommsAutomationContext } from '../services/comms/automation.js'
+import { conversationTranslationState } from '../services/comms/translation.js'
+import { routeCommsRespondersByLanguage } from '../services/comms/language-routing.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { loadContactSummaries } from '../services/comms/contacts/read.js'
@@ -191,11 +193,12 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
+    const teamId = conversation.streams[0]?.stream.endpoint.teamId
     // Opening the conversation is a person reading it (this route answers
     // people only). The marker is written before the messages are read, so it
     // covers nothing this read could miss.
     await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
-    const [user, messagePage, latestMessages, lastInbound, automation, unread] = await Promise.all([
+    const [user, messagePage, latestMessages, lastInbound, automation, unread, translation] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
@@ -213,6 +216,16 @@ export const registerCustomerCommsConversationRoutes = (
         threadIds: conversation.agentThreadId ? [conversation.agentThreadId] : [],
       }),
       loadCommsUnreadCounts(prisma, [conversation.id], actor.actor.actorId),
+      teamId ? conversationTranslationState(prisma, {
+        conversationId: conversation.id,
+        teamId,
+        userId: actor.actor.actorId,
+      }) : Promise.resolve({
+        mode: 'inherit' as const,
+        targetLanguage: null,
+        active: false,
+        available: false,
+      }),
     ])
     const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
     const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
@@ -226,6 +239,9 @@ export const registerCustomerCommsConversationRoutes = (
     if (contactRow && !contactRow.mergedIntoId) await evaluateSuggestionsForContact(contacts, actor, contactRow)
     const contact = contactRow && scope
       ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
+    const clientLanguagePolicy = contactRow
+      ? await prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contactRow.id } })
+      : null
     const stageNames = contactRef?.stage
       ? await loadCommsStageNames(lifecycle, actor, request.id, [contactRef.teamId]) : null
     return createApiResponse(CommsConversationDetailSchema.parse({
@@ -265,6 +281,13 @@ export const registerCustomerCommsConversationRoutes = (
         contact,
       },
       messages: messagePage.messages,
+      translation,
+      clientLanguagePolicy: clientLanguagePolicy ? {
+        languages: clientLanguagePolicy.languages,
+        preferredLanguage: clientLanguagePolicy.preferredLanguage,
+        handling: clientLanguagePolicy.handling,
+        revision: clientLanguagePolicy.revision,
+      } : null,
       ...(messagePage.nextCursor ? { nextMessagesCursor: messagePage.nextCursor } : {}),
     }))
   })
@@ -297,7 +320,14 @@ export const registerCustomerCommsConversationRoutes = (
       (link) => link.stream.endpointId,
     )
     const users = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
-    return createApiResponse(CommsAssigneeListResponseSchema.parse({ assignees: users }))
+    const routed = teamIds.length === 1 ? await routeCommsRespondersByLanguage(prisma, {
+      users,
+      teamId: teamIds[0]!,
+      identityIds: access.conversation.streams.flatMap(
+        ({ stream }) => stream.identityId ? [stream.identityId] : [],
+      ),
+    }) : []
+    return createApiResponse(CommsAssigneeListResponseSchema.parse({ assignees: routed }))
   })
 
   app.post('/api/comms/conversations/:id/notes', async (request, reply) => {
@@ -327,6 +357,21 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access?.permissions.canClaim) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
+    }
+    const claimTeamIds = [...new Set(access.conversation.streams.map(
+      ({ stream }) => stream.endpoint.teamId,
+    ))]
+    const claimEligible = claimTeamIds.length === 1
+      ? await routeCommsRespondersByLanguage(prisma, {
+        users: [{ id: actor.actor.actorId }],
+        teamId: claimTeamIds[0]!,
+        identityIds: access.conversation.streams.flatMap(
+          ({ stream }) => stream.identityId ? [stream.identityId] : [],
+        ),
+      }) : []
+    if (claimEligible.length === 0) {
+      return sendApiError(reply, 409, 'ASSIGNEE_LANGUAGE_REQUIRED',
+        'This client requires an operator who speaks one of their languages.')
     }
     const claimed = await prisma.$transaction(async (tx) => {
       const changed = await tx.commsConversation.updateMany({
@@ -399,7 +444,14 @@ export const registerCustomerCommsConversationRoutes = (
         (link) => link.stream.endpointId,
       )
       const eligible = await eligibleCommsResponders(prisma, actor, teamIds, endpointIds)
-      if (!eligible.some((user) => user.id === input.assignedUserId)) {
+      const routed = teamIds.length === 1 ? await routeCommsRespondersByLanguage(prisma, {
+        users: eligible,
+        teamId: teamIds[0]!,
+        identityIds: access.conversation.streams.flatMap(
+          ({ stream }) => stream.identityId ? [stream.identityId] : [],
+        ),
+      }) : []
+      if (!routed.some((user) => user.id === input.assignedUserId)) {
         return sendApiError(reply, 409, 'ASSIGNEE_NOT_ELIGIBLE', 'Assignee cannot access this conversation')
       }
     }

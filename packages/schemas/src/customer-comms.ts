@@ -3,6 +3,10 @@ import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
+import {
+  CommsContactLanguagePolicySchema,
+  CommsConversationTranslationStateSchema,
+} from './comms-translation.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
 import { CommsDeliveryStateSchema, CommsLatestDeliverySchema } from './customer-comms-receipts.js'
 
@@ -275,6 +279,13 @@ export const CommsConversationDetailSchema = z.object({
     contact: CommsContactSummarySchema.nullable(),
   }),
   messages: z.array(CommsMessageSchema),
+  translation: CommsConversationTranslationStateSchema.default({
+    mode: 'inherit',
+    targetLanguage: null,
+    active: false,
+    available: false,
+  }),
+  clientLanguagePolicy: CommsContactLanguagePolicySchema.nullable().default(null),
   nextMessagesCursor: z.string().min(1).optional(),
 })
 export type CommsConversationDetail = z.infer<typeof CommsConversationDetailSchema>
