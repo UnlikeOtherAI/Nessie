@@ -4,7 +4,7 @@ import type { ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { CallRecord } from '../src/lib/api-client'
 import {
-  asIncomingCall, incomingCallScope, initialScopedIncomingCalls, mayPresentCall,
+  asIncomingCall, incomingCallScope, initialScopedIncomingCalls, isCurrentCallVerification, mayPresentCall,
   readIncomingCall, reduceScopedIncomingCalls,
 } from '../src/facades/calls/incoming-call-admission'
 import { readActiveCall, refreshCallAfterMutation } from '../src/facades/calls/call-query-admission'
@@ -80,7 +80,7 @@ test('a terminal frame synchronously fences an in-flight read and URL intent', a
   assert.equal(state.events.calls.size, 0)
   assert.equal(state.events.admittedCalls.size, 0)
   assert.equal(state.events.lastEventId, 2n)
-  assert.equal(mayPresentCall(state, scope, result), false)
+  assert.equal(mayPresentCall(state, scope, result, 0), false)
 })
 
 test('new incoming request generation fences older reads even when the revision is equal', async () => {
@@ -111,7 +111,7 @@ test('account, team-generation and session switches reject old deferred admissio
       expectedRevision: 1, expectedEventId: '1', expectedAttempt: 0, now: NOW })
     assert.equal(state.scope, nextScope)
     assert.equal(state.events.admittedCalls.size, 0)
-    assert.equal(mayPresentCall(state, scope, raw()), false)
+    assert.equal(mayPresentCall(state, scope, raw(), 0), false)
   }
 })
 
@@ -140,6 +140,39 @@ test('same-event replay refusal fences an older successful verification attempt 
       call: asIncomingCall(record({ startedByDisplayName: 'Current reader', revision: 8 }))!,
       expectedRevision: 1, expectedEventId: '1', expectedAttempt: 2, now: NOW })
     assert.equal(state.events.admittedCalls.get(CALL)?.caller.displayName, 'Current reader')
+    assert.equal(state.events.lastEventId, 1n)
+  }
+})
+
+test('URL reads share verification attempts with same-ID replay before presentation or accept eligibility', async () => {
+  for (const status of [null, 403, 503]) {
+    let state = reduceScopedIncomingCalls(receive(), { type: 'verify', scope, callId: CALL, eventId: '1' })
+    state = reduceScopedIncomingCalls(state, { type: 'verify-intent', scope, callId: CALL })
+    const urlAttempt = state.verificationAttempts.get(CALL)!
+    assert.equal(urlAttempt, 2)
+    const olderUrl = deferred<CallRecord>(), newerReplay = deferred<CallRecord | null>()
+    const urlRead = olderUrl.promise
+    state = receive(state, '1')
+    state = reduceScopedIncomingCalls(state, { type: 'verify', scope, callId: CALL, eventId: '1' })
+    const replayRead = readIncomingCall(api(async () => {
+      const value = await newerReplay.promise
+      if (status) throw Object.assign(new Error('Refused'), { status })
+      return value
+    }), raw(), VIEWER, () => NOW)
+    newerReplay.resolve(null)
+    assert.equal(await replayRead, null)
+    olderUrl.resolve(record({ revision: 9 }))
+    const incoming = asIncomingCall(await urlRead)!
+    assert.equal(mayPresentCall(state, scope, incoming, urlAttempt), false)
+    assert.equal(isCurrentCallVerification(state, scope, CALL, urlAttempt), false)
+    assert.equal(state.events.lastEventId, 1n)
+    assert.equal(state.events.incomingEventIds.get(CALL), '1')
+    assert.equal(mayPresentCall(state, scope, incoming, 3), true)
+    // A newer URL lookup also fences an earlier SSE read, without needing a frame.
+    state = reduceScopedIncomingCalls(state, { type: 'verify-intent', scope, callId: CALL })
+    state = reduceScopedIncomingCalls(state, { type: 'admitted', scope, call: incoming,
+      expectedRevision: 1, expectedEventId: '1', expectedAttempt: 3, now: NOW })
+    assert.equal(state.events.admittedCalls.size, 0)
     assert.equal(state.events.lastEventId, 1n)
   }
 })

@@ -234,6 +234,24 @@ try {
     await noDialog(); assert.equal(await count('starts'), 0)
     await screenshot('settled')
   })
+  for (const intent of ['Incoming link', 'Accept link']) await run(`url-same-event-${intent}`, 390,
+    async ({ page, emit, setReply, holdReads, reads, waitFor, pendingReads, noDialog, count, writes, screenshot }) => {
+      setReply({ data: null }); await emit(); await waitFor(() => reads.length === 1)
+      await page.waitForFunction(() => window.callReadSettled === 1)
+      holdReads(); await page.getByRole('button', { name: intent, exact: true }).click()
+      await waitFor(() => reads.length === 2)
+      await page.getByRole('button', { name: 'Renew connection', exact: true }).click()
+      await page.waitForFunction(() => window.callStreams?.at(-1)?.['last-event-id'] === '1')
+      await emit(); await waitFor(() => reads.length === 3)
+      const olderUrl = pendingReads.shift(), newerReplay = pendingReads.shift()
+      await newerReplay.fulfill({ status: 403, json: { error: { code: 'REFUSED', message: 'Unavailable' } } })
+      await page.waitForFunction(() => window.callReadSettled === 2)
+      await olderUrl.fulfill({ json: { data: record('Old URL canonical person', 9) } })
+      await page.waitForFunction(() => window.callReadSettled === 3)
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+      await noDialog(); assert.equal(await count('starts'), 0); assert.equal(writes.length, 0)
+      await screenshot('settled')
+    })
   for (const intent of ['Incoming link', 'Accept link']) await run(`intent-${intent}`, 390,
     async ({ page, emit, holdReads, reads, waitFor, releaseRead, noDialog, writes }) => {
       holdReads(); await page.getByRole('button', { name: intent, exact: true }).click()

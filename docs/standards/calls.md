@@ -64,6 +64,8 @@ verification attempts also fence repeated delivery of the identical SSE ID,
 so an older successful read cannot survive a newer refused read. Presentation and
 late action completions belong to the current account, team generation and
 session. Local instances retain their existing event-authoritative behavior.
+URL intent reads share that attempt sequence with SSE verification; only the
+current attempt may present a deep link or initiate its accept action.
 Start/cancel acknowledgements retain structural action success; bound callers
 refresh the existing active-call query before showing its roster, without
 inserting ACK people into that cache. Missing names render the shared unknown

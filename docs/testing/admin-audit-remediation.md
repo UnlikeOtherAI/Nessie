@@ -773,3 +773,33 @@ and zero oscillator starts after both reads settled. The settled screenshot
 was inspected; the original failure image remains. No 26-case matrix,
 unrelated journey, unit/compiler or native task was rerun for this correction.
 Owned browser/Vite child and 5584/5585 listener counts returned to zero.
+
+### URL intent versus same-event replay
+
+Follow-up review found the equivalent race in URL intent GETs, whose old guard
+captured only the incoming event ID. The controlled shared-stream fixture
+first observes SSE ID 1, starts and holds an incomingCall URL GET, renews the
+connection with Last-Event-ID 1 and replays the identical ID. After the newer
+replay GET returns 403, the older URL GET returns revision 9. This reproduced
+the reopened dialog; the inspected failure image is retained externally as
+390-url-same-event-Incoming link-failure.png.
+
+Bound URL reads now begin a verification attempt through the same scoped
+reducer and per-call sequence as stream reads. The URL result must match that
+attempt before either displaying a dialog or initiating acceptCall's POST.
+Deep-link presentation retains the attempt for render-time checks, and late
+URL accept completions check it as well. Starting a newer URL verification
+also fences an earlier SSE read; successful acceptance keeps its existing
+terminal-invite/open-call behavior because completion checks the attempt,
+rather than interpreting that acceptance as a fresh admission failure.
+
+The added focused unit regression covers null/403/503 replacement results,
+unchanged SSE ID/cursor, pre-presentation/pre-accept eligibility and the
+reverse URL-over-SSE ordering. It is authored, not yet run. Only this affected
+headless race ran after the fix, in Incoming link and Accept link variants:
+both passed after all three reads settled, with no dialog, zero oscillator
+starts and zero mutation writes. Both settled screenshots were inspected and
+the original failure image remains. The 26-case matrix, earlier passing
+journeys and unit/compiler tasks were not rerun. Changed-file lint and
+whitespace checks pass; owned browser/Vite children and listeners on 5584/5585
+are zero. The shared compiler allocation remains pending.

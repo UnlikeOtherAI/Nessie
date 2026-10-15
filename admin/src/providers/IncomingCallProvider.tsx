@@ -15,7 +15,8 @@ import {
   liveIncomingCalls,
 } from '../facades/calls/incoming-call-reducer'
 import {
-  asIncomingCall, incomingCallScope, initialScopedIncomingCalls, isLiveInviteFor, mayPresentCall,
+  asIncomingCall, incomingCallScope, initialScopedIncomingCalls,
+  isCurrentCallVerification, isLiveInviteFor, mayPresentCall,
   readIncomingCall, reduceScopedIncomingCalls,
   type IncomingCallAction,
 } from '../facades/calls/incoming-call-admission'
@@ -127,7 +128,9 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const scopeIsCurrent = useCallback(() => scopeRef.current === scope
     && isCurrentTeamContent(context), [context, scope])
   const [now, setNow] = useState(Date.now())
-  const [deepLinkedCall, setDeepLinkedCall] = useState<{ scope: string; call: CallIncomingEvent } | null>(null)
+  const [deepLinkedCall, setDeepLinkedCall] = useState<{
+    scope: string; call: CallIncomingEvent; attempt: number
+  } | null>(null)
   const [presentedCall, setPresentedCall] = useState<PresentedCall | null>(null)
   const [dismissedCallIds, setDismissedCallIds] = useState<Set<string>>(() => new Set())
   const [pending, setPending] = useState(false)
@@ -194,7 +197,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const shownPresentation = presentedCall?.scope === scope ? presentedCall : null
   const shownDeepLink = deepLinkedCall?.scope === scope
     && (!requiresAdmission || (Date.parse(deepLinkedCall.call.expiresAt) > now
-      && mayPresentCall(state, scope, deepLinkedCall.call)))
+      && mayPresentCall(state, scope, deepLinkedCall.call, deepLinkedCall.attempt)))
     ? deepLinkedCall.call : null
   const displayedCall = shownPresentation?.call ?? shownDeepLink ?? currentIncomingCall
   const presentation: IncomingCallPresentation = shownPresentation?.presentation ?? 'ringing'
@@ -268,29 +271,33 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
 
     let cancelled = false
     if (requiresAdmission) {
+      dispatch({ type: 'verify-intent', scope, callId: requestedCallId })
       setDeepLinkedCall(null)
       setPresentedCall(null)
     }
     const requestedEventId = stateRef.current.events.incomingEventIds.get(requestedCallId)
+    const expectedAttempt = stateRef.current.verificationAttempts.get(requestedCallId) ?? 0
+    const verificationIsCurrent = () => !requiresAdmission
+      || isCurrentCallVerification(stateRef.current, scope, requestedCallId, expectedAttempt)
     const consumeUrlIntent = async () => {
       const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
       if (cancelled || !scopeIsCurrent() || !call || call.id !== requestedCallId || call.channelId !== channelId) return
       const incoming = asIncomingCall(call)
-      if (!incoming || (requiresAdmission && (!mayPresentCall(stateRef.current, scope, incoming)
+      if (!incoming || (requiresAdmission && (!mayPresentCall(stateRef.current, scope, incoming, expectedAttempt)
         || stateRef.current.events.incomingEventIds.get(requestedCallId) !== requestedEventId))) return
       if (acceptCallId) {
         try {
           const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${call.id}/accept`, {})
-          if (!cancelled && scopeIsCurrent()) setPresentedCall({ scope, call: incoming,
+          if (!cancelled && scopeIsCurrent() && verificationIsCurrent()) setPresentedCall({ scope, call: incoming,
             presentation: mapAcceptResponse(result.code) })
         } catch (error) {
-          if (!cancelled && scopeIsCurrent()) setPresentedCall({
+          if (!cancelled && scopeIsCurrent() && verificationIsCurrent()) setPresentedCall({
             scope, call: incoming,
             presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
           })
         }
       } else if (isLiveInviteFor(call, currentUserId, Date.now()) && !cancelled) {
-        setDeepLinkedCall({ scope, call: incoming })
+        setDeepLinkedCall({ scope, call: incoming, attempt: expectedAttempt })
       }
     }
     void consumeUrlIntent().catch(() => {
@@ -300,7 +307,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       cancelled = true
     }
     // `callIntent.serial` re-runs this for a second link to the same call.
-  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, incomingCallId,
+  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, dispatch, incomingCallId,
     requiresAdmission, scope, scopeIsCurrent])
 
   return (
