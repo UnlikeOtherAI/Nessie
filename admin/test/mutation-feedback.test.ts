@@ -43,8 +43,10 @@ const MUTATE_CALL = /\.mutate(?:Async)?\(/
 // or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
 // the billing helper, or the SMS one (facades/sms/error-message.ts), which
 // renders a refusal's code as a sentence beside the action.
+// `useAutosave` (hooks/useAutosave.ts) counts too: it hands every refusal to
+// the screen's `SaveStatus` line and draws the control back.
 const READS_ITS_OWN_ERROR =
-  /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b/
+  /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b|\buseAutosave\b/
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/
