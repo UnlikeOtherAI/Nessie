@@ -4,6 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:live-entitlements": "node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
+    "test:ui:live-entitlements": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts",
+    "test:e2e:live-entitlements": "node --import tsx e2e/live-entitlements/run.mjs",
+    "test:admin-mutations": "node scripts/run-tests.mjs unit test/patch-queue-rollback.test.ts test/entry-document-csp.test.ts",
+    "test:ui:admin-mutations": "node scripts/run-tests.mjs ui test/message-markdown-attachment-images.test.ts",
+    "test:e2e:admin-mutations": "node e2e/audit-remediation/mutations.mjs",
     "test:boundary-protocol": "node scripts/run-tests.mjs unit test/team-voice-outbox.test.ts test/voice-call-client-catalog.test.ts",
     "test:identity-consumers": "node scripts/run-tests.mjs unit test/team-invitation-cache.test.ts",
     "test:ui:identity-consumers": "node scripts/run-tests.mjs ui test/team-invitation-label.test.ts test/announcement-confirmation-people.test.tsx",

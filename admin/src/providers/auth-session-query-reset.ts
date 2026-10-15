@@ -1,5 +1,6 @@
 import type { MeResponse } from '@nessie/schemas'
 import type { SessionPayload } from '@nessie/client-core'
+import { isSameMeResponse } from './me-response-identity'
 
 type TenantQueryResetInput = {
   cacheScope?: (me: MeResponse) => string
@@ -35,6 +36,33 @@ export const isCurrentSessionResponse = (
   current: MeResponse | null,
   response: MeResponse,
 ): boolean => Boolean(current && !hasSessionBoundaryChanged(current, response))
+
+/** Live /me echoes obey the same entitlement fence as token renewal. */
+export const createLiveMeResponseApplier = (input: {
+  readCurrentMe: () => MeResponse | null
+  readCurrentToken: () => string | null
+  beforeApply: (payload: Pick<SessionPayload, 'me'>) => Promise<void>
+  commit: (me: MeResponse) => void
+}) => {
+  let revision = 0
+  let pendingBoundary: Promise<void> | null = null
+  return async (nextMe: MeResponse): Promise<void> => {
+    const current = input.readCurrentMe()
+    if (!isCurrentSessionResponse(current, nextMe)) return
+    if (!pendingBoundary && isSameMeResponse(current, nextMe)) return
+    const request = ++revision
+    const token = input.readCurrentToken()
+    const isFresh = () => request === revision && token === input.readCurrentToken()
+      && current === input.readCurrentMe()
+    const boundary = pendingBoundary
+      ? pendingBoundary.then(() => isFresh() ? input.beforeApply({ me: nextMe }) : undefined)
+      : input.beforeApply({ me: nextMe })
+    pendingBoundary = boundary
+    try { await boundary } finally { if (pendingBoundary === boundary) pendingBoundary = null }
+    if (!isFresh()) return
+    input.commit(nextMe)
+  }
+}
 
 /**
  * Startup restoration may overlap a proactive refresh. A snapshot fetched with
