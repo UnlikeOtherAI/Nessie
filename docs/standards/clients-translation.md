@@ -49,15 +49,19 @@ never fall back to the server's default model or another provider.
 
 Language detection happens as part of a requested translation. The model
 returns a BCP 47 source-language tag beside the translated body and the UI
-labels the result. Country, phone prefix, name, or transport is never treated
-as proof of language. A person may record the client's languages explicitly on
-the contact after checking the evidence.
+labels the result. Text with no discernible natural language uses `und`
+(unknown language); provider-specific `root` results are normalised to `und`
+before they are cached or shown. Country, phone prefix, name, or transport is
+never treated as proof of language. A person may record the client's languages
+explicitly on the contact after checking the evidence.
 
 For `shared_language_required`, the assignable list and Claim accept only
 operators whose `clientsSpokenLanguages` overlap the client's languages. For
 `translation_allowed`, shared-language operators are ordered first; other
 authorised responders remain eligible only while team translation is enabled.
 With no client language recorded, the ordinary Clients access rules apply.
+When strict routing refuses a takeover, the reader explains that a shared
+language is required instead of presenting a generic save failure.
 
 Outbound translation is always reviewed. The operator writes in their own
 language, requests a translation into one of the client's declared languages,

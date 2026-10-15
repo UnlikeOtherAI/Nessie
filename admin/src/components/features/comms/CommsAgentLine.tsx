@@ -24,6 +24,11 @@ export const agentLineOffersTakeOver = (conversation: Conversation): boolean =>
   TAKE_OVER_STATES.has(conversation.automation.state)
   && conversation.permissions.canClaim && !conversation.assignedUserId
 
+export const takeOverRefusalKey = (cause: unknown): string =>
+  cause instanceof ApiClientError && cause.code === 'ASSIGNEE_LANGUAGE_REQUIRED'
+    ? 'agentLine.languageRequired'
+    : 'reader.actionError'
+
 const activityPath = (endpointId: string, activity: NonNullable<Conversation['automation']['activity']>): string =>
   `/comms/accounts/${encodeURIComponent(endpointId)}/activity?thread=${encodeURIComponent(activity.threadId)}`
 
@@ -102,7 +107,8 @@ export const CommsAgentLine = ({ conversation }: { conversation: Conversation })
             <button
               className={buttonClass}
               disabled={mutation.claim.isPending}
-              onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision), () => t('reader.actionError'))}
+              onClick={() => void run(() => mutation.claim.mutateAsync(conversation.revision),
+                (cause) => t(takeOverRefusalKey(cause)))}
               type="button"
             >
               {t('agentLine.takeOver')}

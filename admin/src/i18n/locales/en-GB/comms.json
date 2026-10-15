@@ -581,6 +581,7 @@
     "activity": "Agent activity",
     "noResponder": "No agent answers this channel any more, so auto replies can't resume.",
     "changed": "The conversation changed. Check the latest message and try again.",
+    "languageRequired": "This client requires an operator who speaks one of their languages.",
     "emailOnRequest": "{{agent}} drafts when asked · a person presses Send",
     "emailOnDraft": "{{agent}} prepares drafts · a person presses Send",
     "emailWorking": "{{agent}} is preparing an email draft…",
