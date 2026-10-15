@@ -232,7 +232,7 @@ export const ThreadReplyPanel = ({
   const replyCanPost = Boolean(root) && !rootDeleted && !root?.requiresConfirmation
     && activeChannel.viewerCanPost !== false
   const focusReplyComposer = useCallback(() => mentionRef.current?.focus(), [mentionRef])
-  // Opened from a thinking bubble's reply control: the caret is in the composer.
+  // Opened from the main chat's "Open thread" row: the caret is in the composer.
   useArrivalComposerFocus(focusReplyComposer, replyCanPost)
   const roomAgents = useMemo(
     () => [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)),
@@ -241,7 +241,7 @@ export const ThreadReplyPanel = ({
   // The main chat's steering predicate on this reply thread's exchange.
   const steering = useFeedSteering({
     activeChannel, activeThreadId, agents: roomAgents, canPost: replyCanPost, currentUserId: meUserId,
-    exchangeRootId: openRootMessageId ?? null, focusComposer: focusReplyComposer,
+    exchangeRootId: openRootMessageId ?? null,
     idlePlaceholder: t('thread.replyPlaceholder'), jumpHere: messageJump.jumpToMessage, messages: threadMessages,
     openThread: thread.openThread, pending: conversationPendingMessages, users: channelUsers,
   })
