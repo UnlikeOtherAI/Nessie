@@ -33,10 +33,11 @@
   "picker": {
     "open": "Respuestas guardadas",
     "empty": "No se encontraron respuestas publicadas.",
-    "unavailable": "Esta respuesta ya no está disponible. Actualiza la lista y elige otra."
+    "unavailable": "Esta respuesta ya no está disponible. Actualiza la lista y elige otra.",
+    "slashTip": "Consejo: escribe / mientras redactas para buscarlas",
+    "saveDraft": "Guardar lo que escribiste como respuesta…"
   },
   "save": {
-    "open": "Guardar como respuesta",
     "title": "Guardar borrador de respuesta",
     "name": "Título de la respuesta",
     "body": "Respuesta",

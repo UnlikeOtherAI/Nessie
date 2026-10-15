@@ -8233,24 +8233,17 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
   color: var(--on-accent);
 }
 
-/* The picker's last row, when it was opened from its button: the `/` tip and
-   the one way to save what is in the editor as a reply of its own. */
+/* The picker's last rows, when it was opened from its button: the one way to
+   save what is in the editor as a reply of its own, then the `/` tip, each on
+   its own line so neither is cut short in the narrow popover. */
 .comms-reply-picker-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
   border-top: 1px solid var(--sep);
   padding: 6px 10px;
   color: var(--tx3);
   font-size: 12px;
-}
-
-.comms-reply-tip {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* The epic a child's card sits in (KanbanCardContent): the epic's mark and its

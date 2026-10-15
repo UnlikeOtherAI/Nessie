@@ -2,7 +2,7 @@
 // → "One composer"). Send here is a word as wide as its label in the reader's
 // language and the mode — "Notiz hinzufügen" against "Send" — and a textarea
 // paints its placeholder through its own padding. So at 320, 390 and 1280 px,
-// in Reply and Internal note, at rest and open, the hint ends in an ellipsis
+// in Reply and Note, at rest and open, the hint ends in an ellipsis
 // clear of Send and the toolbar keeps clear of it too.
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -23,7 +23,7 @@ const assert = (value, message) => { if (!value) throw new Error(message) }
 
 const labels = (locale) => {
   const comms = JSON.parse(readFileSync(join(localesRoot, locale, 'comms.json'), 'utf8'))
-  return { send: comms.composer.sendAsIs, addNote: comms.reader.addNote, note: comms.reader.internalNote }
+  return { send: comms.composer.send, addNote: comms.reader.addNote, note: comms.reader.internalNote }
 }
 
 /** Where the bottom line's text can end, against where Send starts. */
