@@ -109,7 +109,9 @@ const startInstance = async (input: {
       )
     },
   })
-  const lane = createDocumentLane({ canAccessKnowledgePage: async () => true })
+  const lane = createDocumentLane({
+    canAccessOrganizationEvent: async () => true, canAccessKnowledgePage: async () => true,
+  })
 
   const written: string[] = []
   const connection = {
@@ -118,6 +120,7 @@ const startInstance = async (input: {
     spaceId: 'space',
     organizationId: input.organizationId,
     userId: input.userId,
+    teamId: input.organizationId,
     clientId: `${input.label}-pane`,
     saturated: false,
     response: {

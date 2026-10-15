@@ -13,4 +13,3 @@ export const fetchPage = async (
   })
   return page ? mapPage(page) : null
 }
-

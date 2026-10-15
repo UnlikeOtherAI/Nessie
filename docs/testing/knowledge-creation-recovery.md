@@ -51,7 +51,8 @@ live sibling position plus one under the shared space tree lock. Same parent
 with omitted position is a no-op after revision, ownership and required core
 document guards. Explicit positions remain explicit.
 
-Human publication accepts optional `{ expectedVersionId }` and `If-Match`.
+Human publication retains the required strict `{ expectedVersionId: UUID }`
+body from the normal publish menu and accepts optional `If-Match`.
 Both are checked under the same page write lock as version writers. A stale
 revision receives `409 KNOWLEDGE_PAGE_REVISION_CONFLICT`; a superseded version
 receives `409 KNOWLEDGE_MUTATION_CONFLICT`. Publish does not increment revision.

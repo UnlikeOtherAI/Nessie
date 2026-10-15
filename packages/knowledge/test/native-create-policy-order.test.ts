@@ -1,19 +1,29 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import { PrismaClient, type Prisma } from '@prisma/client'
 import { lockKnowledgeSourcePolicyAgentIdsInTransaction } from '@nessie/db'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('native creation waits for inherited source policy before claiming a shared attachment', async (t) => {
-  const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `native-create-order-${randomUUID()}` } })
+const retainedFixture = (t: TestContext, count = 1) => {
+  const prisma = new PrismaClient(), organizationIds = Array.from({ length: count }, () => randomUUID())
+  let successful = false
   t.after(async () => {
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.$disconnect()
+    try {
+      if (successful) await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } })
+      else t.diagnostic(`Retained native creation fixture: ${JSON.stringify({ organizationIds })}`)
+    } finally { await prisma.$disconnect() }
   })
+  return { prisma, organizationIds, markSuccessful: () => { successful = true } }
+}
+
+dbTest('native creation waits for inherited source policy before claiming a shared attachment', async (t) => {
+  const { prisma, organizationIds, markSuccessful } = retainedFixture(t)
+  const org = await prisma.organization.create({ data: {
+    id: organizationIds[0], name: `native-create-order-${randomUUID()}`,
+  } })
   const project = await prisma.project.create({ data: { name: 'Project', organizationId: org.id } })
   const agent = await prisma.agent.create({ data: { name: 'Actual private owner', organizationId: org.id,
     projectId: project.id } })
@@ -78,15 +88,14 @@ dbTest('native creation waits for inherited source policy before claiming a shar
   assert.equal(updated!.revision, 1)
   assert.equal(created.latestVersion!.attachmentId, attachment.id)
   assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 3)
+  markSuccessful()
 })
 
 dbTest('creation revalidates an owner deleted while its policy lock was held', async (t) => {
-  const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `vanished-create-owner-${randomUUID()}` } })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.$disconnect()
-  })
+  const { prisma, organizationIds, markSuccessful } = retainedFixture(t)
+  const org = await prisma.organization.create({ data: {
+    id: organizationIds[0], name: `vanished-create-owner-${randomUUID()}`,
+  } })
   const project = await prisma.project.create({ data: { name: 'Project', organizationId: org.id } })
   const owner = await prisma.agent.create({ data: { name: 'Vanishing owner', organizationId: org.id } })
   const space = await prisma.knowledgeSpace.create({ data: { name: 'Docs', organizationId: org.id,
@@ -127,16 +136,17 @@ dbTest('creation revalidates an owner deleted while its policy lock was held', a
   assert.equal(pageWrites, 0)
   assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 0)
   assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.id } })).knowledgePageId, null)
+  markSuccessful()
 })
 
 dbTest('invalid private source owners leave staged attachments and page state untouched', async (t) => {
-  const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `invalid-create-owner-${randomUUID()}` } })
-  const other = await prisma.organization.create({ data: { name: `foreign-create-owner-${randomUUID()}` } })
-  t.after(async () => {
-    await prisma.organization.deleteMany({ where: { id: { in: [org.id, other.id] } } })
-    await prisma.$disconnect()
-  })
+  const { prisma, organizationIds, markSuccessful } = retainedFixture(t, 2)
+  const org = await prisma.organization.create({ data: {
+    id: organizationIds[0], name: `invalid-create-owner-${randomUUID()}`,
+  } })
+  const other = await prisma.organization.create({ data: {
+    id: organizationIds[1], name: `foreign-create-owner-${randomUUID()}`,
+  } })
   const project = await prisma.project.create({ data: { name: 'Project', organizationId: org.id } })
   const foreign = await prisma.agent.create({ data: { name: 'Foreign private owner', organizationId: other.id } })
   const space = await prisma.knowledgeSpace.create({ data: { name: 'Docs', organizationId: org.id,
@@ -173,4 +183,5 @@ dbTest('invalid private source owners leave staged attachments and page state un
   assert.equal(await prisma.knowledgePage.count({ where: { organizationId: org.id } }), 0)
   assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 0)
   assert.equal((await prisma.attachment.findUniqueOrThrow({ where: { id: attachment.id } })).knowledgePageId, null)
+  markSuccessful()
 })

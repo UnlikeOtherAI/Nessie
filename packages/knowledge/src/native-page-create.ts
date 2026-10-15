@@ -66,14 +66,14 @@ export const createPageInTransaction = async (
   }
   await lockKnowledgeSourcePolicyAgentIdsInTransaction(tx, sourceOwner ? [sourceOwner.id] : [])
   if (sourceOwner) {
-    const locked = await tx.$queryRaw<Array<{ id: string; organizationId: string }>>`
+    const locked = await tx.$queryRaw<Array<{ id: string; organizationId: string }>>(Prisma.sql`
       SELECT id, organization_id::text AS "organizationId" FROM agents
-      WHERE id = ${sourceOwner.id}::uuid FOR SHARE`
+      WHERE id = ${sourceOwner.id}::uuid FOR SHARE`)
     if (!locked[0] || locked[0].organizationId !== input.organizationId.toLowerCase()) {
       throw new KnowledgeConflictError('Knowledge source owner is unavailable in this organization')
     }
   }
-  await tx.$queryRaw`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`
+  await tx.$queryRaw(Prisma.sql`SELECT id FROM knowledge_spaces WHERE id = ${space.id}::uuid FOR SHARE`)
   const currentSpace = await tx.knowledgeSpace.findFirst({
     where: { id: space.id, organizationId: input.organizationId, deletedAt: null },
   })

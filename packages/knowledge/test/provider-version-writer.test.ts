@@ -96,7 +96,7 @@ test('native createPage persists the taskId envelope column and returns it on th
       }),
     },
     knowledgePage: {
-      count: async () => 0,
+      aggregate: async () => ({ _max: { position: null } }),
       create: async (args: QueryArgs) => {
         createCalls.push(args.data ?? {})
         return { id: pageId }
@@ -160,7 +160,7 @@ test('native createPage defaults taskId to null when not supplied', async () => 
       }),
     },
     knowledgePage: {
-      count: async () => 0,
+      aggregate: async () => ({ _max: { position: null } }),
       create: async (args: QueryArgs) => {
         createCalls.push(args.data ?? {})
         return { id: pageId }
@@ -223,7 +223,7 @@ test('native createPage refuses a ticket outside the destination space project',
     },
     task: { findFirst: async () => null },
     knowledgePage: {
-      count: async () => 0,
+      aggregate: async () => ({ _max: { position: null } }),
       create: async (args: QueryArgs) => {
         createCalls.push(args.data ?? {})
         return { id: pageId }

@@ -4,7 +4,8 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider } from '@nessie/knowledge'
 import { linkMessageAttachments } from '../src/services/message-attachment-link.js'
-import { cleanupWaitingCard, prismaForRaces, seedWaitingCard } from './agent-card-waiting-fixture.js'
+import { cleanupWaitingCard, prismaForRaces, seedWaitingCard,
+  type WaitingCardSeed } from './agent-card-waiting-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -31,10 +32,26 @@ const observedAttachmentLock = (prisma: PrismaClient, entered: () => void, hold?
 
 dbTest('both race orderings give chat or a document exclusive ownership, and historical restores remain usable', async (t) => {
   const prisma = prismaForRaces(), second = prismaForRaces()
-  const seed = await seedWaitingCard(prisma)
+  let seeded: WaitingCardSeed | undefined, organizationId: string | undefined, successful = false
   t.after(async () => {
-    await cleanupWaitingCard(prisma, seed); await prisma.$disconnect(); await second.$disconnect()
+    try {
+      if (successful && seeded) await cleanupWaitingCard(prisma, seeded)
+      else t.diagnostic(`Retained attachment race fixture: ${JSON.stringify({ organizationId })}`)
+    } finally { await Promise.all([prisma.$disconnect(), second.$disconnect()]) }
   })
+  const recording = new Proxy(prisma, { get(target, key) {
+    if (key !== 'organization') return Reflect.get(target, key)
+    return new Proxy(target.organization, { get(delegate, operation) {
+      if (operation !== 'create') return Reflect.get(delegate, operation)
+      return async (args: Parameters<typeof delegate.create>[0]) => {
+        const organization = await delegate.create(args)
+        organizationId = organization.id
+        return organization
+      }
+    } })
+  } })
+  const seed = await seedWaitingCard(recording)
+  seeded = seed
   const space = await prisma.knowledgeSpace.create({ data: { createdBy: seed.user.id, name: 'Race documents',
     organizationId: seed.organization.id, projectId: seed.team.projectId, teamId: seed.team.id, visibility: 'project' } })
   for (const winner of ['knowledge', 'chat'] as const) {
@@ -77,4 +94,5 @@ dbTest('both race orderings give chat or a document exclusive ownership, and his
       assert.equal(await prisma.knowledgePageVersion.count({ where: { attachmentId: attachment.id } }), 0)
     }
   }
+  successful = true
 })
