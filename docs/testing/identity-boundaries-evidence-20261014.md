@@ -18,6 +18,27 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | b59c30d1b | Narrow recovery: 7/7 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 9.38s. Both real PostgreSQL author cases and all five handoff cases passed. API typecheck: 36/36 passed, 31 cached, 1m36.926s. |
 | 9c5aacd7a (reviewed agent-card source ccb2f9091 merged with parent 9aff8ab29) | Agent-card people: 28/28 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 1m11.637s. API typecheck: 36/36 passed, 35 cached, 45.416s, including the actual API compiler. |
 | 6c4660553 (exact Git tree of reviewed parent 85032ef02) | Machine-access/shared historical people: 22/22 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 4 cached, 5m36.396s. API typecheck: 36/36 passed, 4 cached, 5m39.466s. Both gates compiled the required changed dependency chain; source remained frozen. |
+| aac330978 (exact Git tree of reviewed parent 946098204) | DM/PA participant display: API 27/27 and schemas 2/2 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 4 cached, 5m10.01s. API typecheck: 35/36 passed, 4 cached, 5m12.441s; three branded-ID Set lookup type errors in the new channel projector. |
+| 363d99101 | API typecheck: 36/36 passed, 35 cached, 37.815s after explicitly typing the DM lookup as Set<string>. This is a type-only correction; the preceding 29 passing runtime cases were not repeated. |
+
+The DM/PA focused runtime gate verifies canonical/null/target-404 people,
+original proof and channel membership, refusal/outage, deduplication, group
+and local no-IdP presentation. The actual channel-list group-key regression
+passed with canonical and null labels; it does not supply a precomputed group
+flag. The real PostgreSQL case passed neutral generic ACK/omitted participant
+projection, admitted null display, retained stored labels and unchanged message
+history. Existing channel visibility, PA presence, DM creation and recency cases
+passed in the same run. The two schema cases preserve unresolved participant
+and PA binding/principal references.
+
+Both gate sources were frozen during execution. The compiler-only correction
+changes no runtime behavior; only the failed API compiler task was repeated,
+with its normal cached dependency prerequisites. No fixture failed and no
+failed records or schemas were deleted or reset. Owned compiler/test processes
+ended before explicit slot release; the intentional SSH helper and exclusive
+database remain. Admin consumer/render/cache-merge verification is recorded
+separately; neither these server checks nor the type-only fix completes wider
+N03 mirror/writer/background/provisioning retirement.
 
 The expanded gate passed deferred compatible/incompatible cold-read,
 repeated-refusal and exact verified-recovery regressions. Compatible cold
