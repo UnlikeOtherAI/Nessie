@@ -9,6 +9,9 @@ export const usePersonalAutomationAuthorization = (triggerId: string, enabled: b
   return useQuery({ queryKey: triggerKeys.personalAuthorization(triggerId), enabled,
     queryFn: async () => PersonalAutomationAuthorizationStatusSchema.parse(
       await api.get(`/api/triggers/${triggerId}/personal-inference-authorization`)),
+    // While the computer has still to agree, the answer changes there, not
+    // here: read it again until it does, so nobody has to ask twice.
+    refetchInterval: query => query.state.data?.status === 'local_consent_required' ? 5_000 : false,
   })
 }
 

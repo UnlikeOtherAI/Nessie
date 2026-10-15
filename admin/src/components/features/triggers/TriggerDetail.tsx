@@ -47,8 +47,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
   const emailFacts = useEmailTriggerFacts(trigger)
   const internalEventFacts = useInternalEventFacts(trigger)
   const email = emailStateFromTrigger(trigger)
+  const agent = registry.agentsById.get(trigger.agentId ?? '')
+  const agentName = agent?.name
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
-    && registry.agentsById.get(trigger.agentId ?? '')?.agentKind === 'personal_assistant'
+    && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.
   const acts = trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0
@@ -62,7 +64,10 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
         <p className="text-sm leading-6 text-[color:var(--tx2)]">{trigger.description}</p>
       ) : null}
 
-      {trigger.type === 'scheduled' ? <PersonalAutomationPermission key={trigger.id} triggerId={trigger.id} /> : null}
+      {trigger.type === 'scheduled' ? (
+        <PersonalAutomationPermission agentId={trigger.agentId ?? null} key={trigger.id} triggerId={trigger.id}
+          {...(agentName ? { agentName } : {})} />
+      ) : null}
 
       {/* Facts: one definition list, no repeated facts */}
       <KeyValueList

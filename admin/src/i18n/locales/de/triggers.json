@@ -1001,20 +1001,16 @@
     "openChannelToJoin": "Kanal zum Beitreten öffnen"
   },
   "personal": {
-    "title": "ChatGPT für diese Automatisierung",
-    "description": "Ihr Computer sendet die KI-Anfragen dieser Automatisierung an OpenAI und nutzt Ihr persönliches ChatGPT-Kontingent. Nessie erhebt keine Inferenzgebühr.",
-    "allow": "Diese Automatisierung erlauben",
-    "revoke": "Für diese Automatisierung ausschalten",
-    "checkAgain": "Erneut prüfen",
-    "computers": "Computer öffnen",
+    "description": "Ihr Computer sendet die KI-Anfragen dieser Aufgabe über Ihr ChatGPT-Abo an OpenAI. Nessie erhebt keine Inferenzgebühr.",
     "error": "Die Berechtigung konnte nicht geändert werden. Prüfen Sie das aktuelle Konto und versuchen Sie es erneut.",
     "status": {
-      "authorized": "Diese Automatisierung kann Ihren ChatGPT-Tarif nutzen, solange Ihr Computer verbunden ist.",
-      "needs_authorization": "Diese Automatisierung benötigt Ihre Erlaubnis, Ihren ChatGPT-Tarif zu nutzen.",
-      "local_consent_required": "Öffnen Sie Nessie auf dem Computer mit diesem Konto und erlauben Sie Hintergrundarbeit. Prüfen Sie dann hier erneut.",
       "source_unavailable": "Ihr ChatGPT-Computer, Ihr Konto oder Ihre Berechtigungen benötigen Ihre Aufmerksamkeit.",
-      "not_connected": "Für diesen Agenten ist Ihre ChatGPT-Verbindung nicht mehr ausgewählt.",
-      "not_private": "Nur Ihre privaten Automatisierungen können dieses Konto nutzen."
-    }
+      "not_connected": "Für diesen Agenten ist Ihre ChatGPT-Verbindung nicht mehr ausgewählt."
+    },
+    "label": "{{name}} darf für diese geplante Aufgabe Ihr ChatGPT-Abo nutzen, solange Ihr Computer eingeschaltet ist",
+    "labelNoName": "Für diese geplante Aufgabe Ihr ChatGPT-Abo nutzen, solange Ihr Computer eingeschaltet ist",
+    "waiting": "Warten, bis Sie es auf {{computer}} erlauben",
+    "waitingNoName": "Warten, bis Sie es auf Ihrem Computer erlauben",
+    "openComputer": "Computer öffnen"
   }
 }
