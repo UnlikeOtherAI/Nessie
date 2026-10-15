@@ -34,14 +34,17 @@ export const readIncomingCall = async (
 export const incomingCallScope = (generation: string, userId: string | null, sessionId?: string): string =>
   JSON.stringify([generation, userId, sessionId])
 
-export type ScopedIncomingCalls = { scope: string; events: IncomingCallState }
+export type ScopedIncomingCalls = {
+  scope: string; events: IncomingCallState; verificationAttempts: Map<string, number>
+}
 export const initialScopedIncomingCalls = (scope: string): ScopedIncomingCalls =>
-  ({ scope, events: initialIncomingCallState() })
+  ({ scope, events: initialIncomingCallState(), verificationAttempts: new Map() })
 export type IncomingCallAction = { scope: string } & (
   | { type: 'reset' }
   | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
   | { type: 'verify'; callId: string; eventId: string }
-  | { type: 'admitted'; call: CallIncomingEvent; expectedRevision: number; expectedEventId: string; now: number }
+  | { type: 'admitted'; call: CallIncomingEvent; expectedRevision: number; expectedEventId: string;
+    expectedAttempt: number; now: number }
 )
 export const reduceScopedIncomingCalls = (
   state: ScopedIncomingCalls, action: IncomingCallAction,
@@ -52,8 +55,12 @@ export const reduceScopedIncomingCalls = (
     if (state.events.incomingEventIds.get(action.callId) !== action.eventId) return state
     const admittedCalls = new Map(state.events.admittedCalls)
     admittedCalls.delete(action.callId)
-    return { ...state, events: { ...state.events, admittedCalls } }
+    const verificationAttempts = new Map(state.verificationAttempts)
+    verificationAttempts.set(action.callId, (verificationAttempts.get(action.callId) ?? 0) + 1)
+    return { ...state, events: { ...state.events, admittedCalls }, verificationAttempts }
   }
+  if (action.type === 'admitted'
+    && (state.verificationAttempts.get(action.call.callId) ?? 0) !== action.expectedAttempt) return state
   const events = action.type === 'event' ? reduceIncomingCallEvent(state.events, action.value)
     : admitIncomingCall(state.events, action.call, action.expectedRevision, action.expectedEventId, action.now)
   return events === state.events ? state : { ...state, events }

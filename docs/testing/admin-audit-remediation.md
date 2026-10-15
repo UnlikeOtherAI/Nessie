@@ -751,3 +751,25 @@ test:e2e:call-readers and stays outside CI. Unit/typecheck results are pending
 the shared compiler allocation. Controlled API/session fixtures do not prove
 live UOA, server admission or background publisher/push storage; those remain
 separate work. Wider N03 remains open.
+
+### Same-event replay verification race
+
+Parent review identified a separate case from equal-revision/new-event-ID
+replacement: reconnect can replay the identical SSE ID while its first GET is
+still pending. A second refused read then left the older successful read able
+to admit and ring. The actual shared-stream reconnect fixture reproduced the
+dialog reopening after the second GET returned 403 and the first returned a
+newer revision. Its failure screenshot is retained externally as
+390-same-event-refusal-failure.png.
+
+Scoped incoming state now increments a per-call verification attempt on every
+verification, including replay of an unchanged SSE ID. Admission checks that
+attempt as well as the original event/revision/scope guards; sound is enabled
+only when that exact admitted object survived the reducer. SSE ordering and
+tombstones are unchanged. The focused unit regression covers null/403/503
+replacement results and the current attempt's valid newer GET. Only the
+affected same-event reconnect browser case was rerun: it passed with no dialog
+and zero oscillator starts after both reads settled. The settled screenshot
+was inspected; the original failure image remains. No 26-case matrix,
+unrelated journey, unit/compiler or native task was rerun for this correction.
+Owned browser/Vite child and 5584/5585 listener counts returned to zero.
