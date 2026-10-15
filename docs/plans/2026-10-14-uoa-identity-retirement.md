@@ -240,3 +240,13 @@ reviewed parent 8f80070d7; API typecheck passed 36/36 tasks. The same Admin owne
 records the separate picker/null/cache/rendered-flow checks in its evidence
 ledger. Neither that UI proof nor this server pass accepts the remaining raw
 joins, background/writer paths, duplicate stores or migration.
+
+The next calls contract checkpoint makes caller, participant and invitee names
+nullable in the existing API/client-core call DTO. The incoming-event caller
+name type is nullable solely because existing presentation reconstructs that
+event shape from the admitted call DTO. Call/channel/person IDs, revision,
+status, times, room/provider and actions are unchanged. No new avatar field is
+added. The event publisher and persisted realtime/push profile copies remain
+untouched and unaccepted background-writer work. Admitted GET projection and
+dependent Admin incoming verification/neutral presentation are pending at this
+contract checkpoint; it grants no new authority and changes no stored data.
