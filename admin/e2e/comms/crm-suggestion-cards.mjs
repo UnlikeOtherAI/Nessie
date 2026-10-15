@@ -350,7 +350,7 @@ const walk = async (browser, width) => {
     fixture.suggestions.set(ccId, { ...fixture.suggestions.get(ccId), status: 'open',
       canAct: false, canCancel: true, actionReason: 'identity_lookup_unavailable' })
     await page.reload()
-    await cc.getByText("We couldn't check this CC address against the CRM.", { exact: false }).waitFor()
+    await cc.getByText('The CRM could not confirm this email is new.', { exact: false }).waitFor()
     await cc.getByRole('link', { name: 'Check CRM settings' }).waitFor()
     assert.equal(await cc.getByRole('button', { name: 'Create' }).count(), 0)
     await capture(page, `${width}-cc-lookup-unavailable`, ccId)
