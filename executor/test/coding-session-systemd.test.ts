@@ -143,9 +143,9 @@ test('each start of a session\'s host gets a unit of its own, known by its main 
     })
     // The second start finds the first host's unit still there, as a follow-up does a moment after a host exits.
     const starts = [await start(), await start()]
+    assert.deepEqual(starts.map((spawned) => spawned.mode), ['unit', 'unit'], 'never refused for a name an earlier start holds')
     const units: string[] = []
     for (const spawned of starts) {
-      assert.equal(spawned.mode, 'unit', 'never refused for a name an earlier start holds')
       assert.ok(spawned.pid !== undefined && alive(spawned.pid), 'the unit\'s main process is the running host')
       const cgroups = (await readFile(`/proc/${spawned.pid}/cgroup`, 'utf8')).split('\n')
       const unit = cgroups.map((line) => /\/(nessie-coding-[0-9a-f-]+\.service)$/u.exec(line)?.[1]).find(Boolean)
