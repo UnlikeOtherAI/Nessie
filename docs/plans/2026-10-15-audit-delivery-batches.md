@@ -126,7 +126,9 @@ The second batch [PR #1337](https://github.com/UnlikeOtherAI/Nessie/pull/1337)
 merged at 13:45:35 UTC as `ebfd3482f90b85f453907d5354579090f1dca64b` after
 all twelve required checks succeeded on exact reviewed head `4a0120f0c`.
 CI38741624204 and Desktop38741624265 both succeeded. Main CI38745448485 and
-Desktop38745448707 are running; automatic Deploy38745448532 is pending.
+Desktop38745448707 were started; main CI remains running without observed failures.
+Initial Deploy38745448532 completed successfully with image publication and actual
+deployment skipped. Follow the automatic promotion after the verification gate.
 Production promotion remains unconfirmed. No manual deployment or cleanup was performed. Original branches and
 failed evidence remain, and no whole audit issue is closed by this batch.
 
@@ -142,13 +144,25 @@ pass selected team/current role and complete secret-writer access. Its existing
 actual PostgreSQL recovery case joins the focused assembled-tree gate.
 No runtime, compiler, database or browser check has run on this assembly.
 
-The existing Admin owner is now the sole SOURCE/LIGHT consumer writer in its
-original owned tree on `fix/sol-audit-identity-admin-delivery-20261015` from
-exact `8dec514ed`. Assemble the existing nullable invitation/confirmation
-consumers and cached-read refusal/retry behavior, with focused unit/local-render
-and headless sources. Identity is released and idle. Parent reviews and
-integrates the consumer checkpoint before allocating combined verification;
-no third PR is open and no heavy resource is allocated.
+Parent reviewed the existing Admin owner's `c24a2c5ac` from exact `8dec514ed`
+and fast-forwarded/pushed the combined delivery branch to
+`c24a2c5ac87b7b4658f7b6ba72f2a654b5d32eb1`, tree
+`5b396ee4ed3c93a10316035d039492e7d3d8ff8a`. The thirteen scoped production,
+test and browser fixture blobs equal the reviewed canonical sources. Nullable
+rows, stable-ID acceptance and cached-read refusal/Retry are included together;
+the bootstrap imports only the two intended modes beside existing Documents.
+Focused unit and local-render tasks retain normal prerequisites, and UI tests
+stay excluded from ordinary unit CI. No third PR is open.
+
+After prior explicit releases and fresh combined capacity at 13:53:28 UTC,
+Identity received the sole Nessie backend allocation on the exact combined tree.
+Check released isolated605 database compatibility read-only, then run the focused
+API/MCP gate, actual changed-worker build through normal prerequisites and API
+production-source typecheck serially with concurrency1/max5120MiB. Preserve606
+database, all failed rows and existing tunnels. Admin remains runtime idle until
+backend release and a fresh capacity check permit its minimal assembled-tree
+unit/local-render/type/headless verification. The blocked UOA reservation remains
+unreassigned. No new combined-tree runtime pass is claimed yet.
 
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
@@ -173,11 +187,11 @@ the earlier original-tree call-start proof remains valid for that tree only.
 Keep the invitation and announcement API/schema contracts and their actual Admin
 consumers in the same eventual PR. Admin implementation begins only after the
 parent reviews and integrates the backend prerequisite. No new UI or unrelated
-people modes. This source assembly has no compiler/database/browser allocation;
-required focused checks follow a clean reviewed combined freeze and fresh
-capacity. Existing original-tree proofs are retained without being claimed as
-proof of the newly assembled batch. PR1337 CI/green merge remains the immediate
-delivery priority; no third PR is opened from an incomplete server-only slice.
+people modes. The reviewed combined backend allocation is recorded above;
+consumer runtime checks follow its explicit release and fresh capacity.
+Existing original-tree proofs are retained without being claimed as proof of
+the newly assembled batch. PR1337 automatic production promotion remains under
+supervision; the third PR requires complete server and consumer verification.
 ## Later identity and UOA delivery
 
 Keep nullable contracts, canonical reader projections and their actual Admin
