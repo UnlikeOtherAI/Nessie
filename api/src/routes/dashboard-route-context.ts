@@ -1,3 +1,4 @@
+import type { FastifyRequest, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import {
   DashboardAccessError,
@@ -41,7 +42,7 @@ const sendDashboardError = (reply: Parameters<typeof sendApiError>[0], error: un
   }
   if (error instanceof DashboardRevisionConflictError) {
     sendRevisionConflict(
-      reply as never,
+      reply,
       error.code,
       error.message,
       error.currentRevision,
@@ -63,8 +64,8 @@ const sendDashboardError = (reply: Parameters<typeof sendApiError>[0], error: un
 export const createDashboardRouteContext = (deps: DashboardRouteDeps) => {
   const { prisma, requireActorContext, requireUserActor, realtimeHub } = deps
 
-  const contextFor = async (request: unknown, reply: never) => {
-    const actorContext = requireActorContext(request as never, reply)
+  const contextFor = async (request: FastifyRequest, reply: FastifyReply) => {
+    const actorContext = requireActorContext(request, reply)
     if (!actorContext) return null
     if (!requireUserActor(actorContext, reply)) return null
 
