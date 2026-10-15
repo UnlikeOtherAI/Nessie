@@ -117,7 +117,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
           WHERE id = ${found.row.id}::uuid FOR UPDATE`)
         const current = await tx.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: found.row.id } })
         if (current.status !== 'open') throw new CrmRecordError(409, 'CRM_SUGGESTION_DECIDED')
-        return createSuggestionRecord(deps.prisma, crm, actor, current)
+        return createSuggestionRecord(tx, crm, actor, current)
       }, { maxWait: 15_000, timeout: 120_000 })
       await publish(result.row)
       return createApiResponse(CommsCrmSuggestionDecisionResponseSchema.parse({
@@ -141,7 +141,7 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
           WHERE id = ${found.row.id}::uuid FOR UPDATE`)
         const current = await tx.commsCrmMessageSuggestion.findUniqueOrThrow({ where: { id: found.row.id } })
         if (current.status !== 'open') throw new CrmRecordError(409, 'CRM_SUGGESTION_DECIDED')
-        return confirmSuggestionRecord(deps.prisma, crm, actor, current, body.continuation)
+        return confirmSuggestionRecord(tx, crm, actor, current, body.continuation)
       }, { maxWait: 15_000, timeout: 120_000 })
       await publish(result.row)
       return createApiResponse(CommsCrmSuggestionDecisionResponseSchema.parse({
