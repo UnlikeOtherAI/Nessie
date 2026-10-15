@@ -63,7 +63,8 @@ This is one selected native case, not a repeated service suite, desktop bundle
 or MSI build. Preserve its actual executed/filtered totals, full output and
 final membership on failure. Do not rerun unchanged server/63-case/UI suites.
 No native compiler, test, installer, server, database or browser has run for
-this source checkpoint; Boundary retains the sole runtime allocation.
+this source checkpoint. The later allocated attempt stopped at prerequisite
+discovery as recorded below; no allocation is retained.
 
 ## Source checks and retained evidence
 
@@ -86,3 +87,50 @@ the same external directory has SHA-256
 `9B2C9FE10BFD6E42307F2E714A1067184DCDDDB56C579FA64D1732669AF16199`.
 Original branches, 605/606 databases, SSH 55446/55456 and all failed logs remain
 preserved. No runtime allocation is held by this source task.
+
+## Allocated native attempt — blocked before Cargo
+
+On 2026-10-15 the parent allocated the single exact case on Maxis after
+Boundary's release and a fresh capacity check. Reviewed source
+`3b415cabb495bae272f3e0715de6cb710a498b66`, tree
+`e11850191a33f27d1ac47cf5c46f8312b15c2333`, was clean and pushed with
+diff 0 at STARTACK. The intended limits were `CARGO_BUILD_JOBS=1` and one
+test thread; Cargo was never launched, so no compiler flags were applied.
+
+Bounded read-only toolchain discovery found installed stable Windows
+`cargo.exe` and `rustc.exe`, but no discoverable MSVC linker or Windows SDK:
+
+- `cl.exe` and `link.exe` were absent from PATH; `vswhere.exe` was absent.
+- Both normal Program Files Visual Studio roots and `C:/BuildTools` were absent.
+- The normal `Windows Kits/10/Lib` directory was absent.
+- Both Visual Studio SxS VS7 registry locations and Windows Kits Installed Roots
+  registry key were absent; the repository had no `.cargo` override configuration.
+
+The Windows build guide names MSVC as a normal prerequisite. Under the explicit
+instruction to stop on unavailable native prerequisites and make no toolchain
+changes, the attempt stopped here. No installation, alternate compiler/host,
+lockfile edit, native compiler, fixture process or test execution occurred.
+There is no native compiler/test stdout/stderr or exit code: neither process
+was started. **Executed cases: 0; ignored and filtered totals were not emitted.**
+The target remains unvalidated locally; neither this block nor a future single
+case pass establishes stable flakiness elimination.
+
+ALL-CHILD release was sent at **16:03:14.3626495Z**, before evidence edits.
+Native roots were `[]`; owned-path Cargo/rustc/link/cl/test-binary/cmd checks,
+the exact test command, prior wrapper PID creation times and recursive
+descendants had remaining `[]`. SSH 55446 (PID 35564) and 55456 (PID 50340)
+were still listening with the original command lines. Both 605/606 databases,
+original branches and all prior failures remain unchanged. No allocation is held.
+
+Durable prerequisite/release records in the same external evidence directory:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `windows-custody-native-prerequisite-3b415cabb.json` | `315CD50FCED366091BDEAB7DE8222E887946C0CD956A90EEE0FA7CE5D9D7836D` |
+| `windows-custody-native-release-3b415cabb.json` | `46191EF479090551577051D6683A7B416E47F62460DBA2C50F9E15DB2E0F05A0` |
+
+Evidence self-review distinguishes prerequisite discovery from a failed native
+case, retains the original CI failure and makes no passing acceptance claim.
+Only this guide changes after the frozen attempt; test/production/Cargo inputs
+are unchanged. A compatible normal Windows build environment and a fresh
+parent allocation are required before the exact-case command can run.
