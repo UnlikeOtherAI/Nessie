@@ -161,8 +161,10 @@ unchanged respondent IDs. Missing canonical names use the existing neutral card
 states without a mirrored-name or subject fallback. Its focused server gate
 passed 28/28 cases with zero skips on 9c5aacd7a, including a real PostgreSQL
 legacy-row fixture and existing card flows; API typecheck passed 36/36 tasks.
-Rendered-card verification remains pending; earlier message-author browser
-proofs do not cover it. Other historical/person readers and all listed
+Scoped rendered-card verification subsequently passed across 14 desktop/phone
+states on both existing message surfaces; see the agent-card section of
+[Admin evidence](../testing/admin-audit-remediation.md). This controlled HTTP
+proof is separate from server authority coverage. Other historical/person readers and all listed
 writer/migration/background-authority dependencies remain open.
 
 Machine-access presentation contracts accept nullable trigger-author names,
@@ -171,3 +173,20 @@ unresolved name does not remove or replace the corresponding stable author ID
 or change policy/action eligibility. The dependent reader cutover, fixtures,
 Admin neutral states and combined verification are still pending at this
 contract checkpoint; background notices remain a separate open dependency.
+
+The dependent machine-attribution source now resolves trigger author/ended-by,
+executor policy list and ticket-session policy-author names through the shared
+`team-admin/historical-people` reader. It preserves stable row/principal IDs,
+original organization provenance and current original viewer proof; policy
+eligibility, owner keys and ticket visibility remain separate product checks.
+The shared message/card wrapper delegates to that same extracted resolver with
+its original thread-provenance check retained. Refusal/outage/target-404 and
+no-IdP behavior are unchanged by the extraction. Listing policy presentation
+lives beside the other team-admin standing-policy views; mutation/lifecycle
+authority stays in executor-manage. The focused combined gate is authored but
+not yet run. Earlier message/card passes do not verify this extraction.
+
+The legacy trigger machine-access helper has no confirmed production renderer;
+its server fixture is not UI reachability evidence. Existing Computers policy
+and coding-session surfaces remain the intended consumers. Wider background
+notices, profile/hierarchy writers and migration acceptance remain open.

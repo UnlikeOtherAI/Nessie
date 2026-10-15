@@ -1,31 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
-import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
-  readUoaHistoricalDisplay, UoaRosterIdentityError, UoaRosterRejectedError,
+  loadHistoricalPeople, HistoricalPeopleReadError as MessageAuthorDisplayError,
+  neutralHistoricalPerson as neutralMessageAuthor,
+  type HistoricalPeopleViewer as MessageAuthorViewer,
+  type HistoricalPeopleDeps as MessageAuthorDisplayDeps,
 } from '@nessie/team-admin'
 import type { MessageAuthor, ThreadMessageRecord } from '../contracts/messaging.js'
 
-export type MessageAuthorViewer = {
-  organizationId?: string
-  userId?: string
-  uoaIdentity?: UoaSessionIdentity
-}
-export type MessageAuthorDisplayDeps = { readDisplay?: typeof readUoaHistoricalDisplay }
+export { MessageAuthorDisplayError, neutralMessageAuthor }
+export type { MessageAuthorViewer, MessageAuthorDisplayDeps }
 export type MessageAuthorReference = { threadId: string; userId?: string | null }
-
-export class MessageAuthorDisplayError extends Error {
-  constructor(public readonly statusCode: 403 | 503) {
-    super(statusCode === 403
-      ? 'Sign in with UnlikeOtherAI to read these people.'
-      : 'UnlikeOtherAI could not read these people. Please retry.')
-    this.name = 'MessageAuthorDisplayError'
-  }
-}
-
-/** Stable authorship survives missing, retired or unresolved human display. */
-export const neutralMessageAuthor = (id: string): MessageAuthor => ({
-  id, displayName: null, avatarAvailable: false, avatarUrl: null, avatarAttachmentId: null,
-})
 
 const applyAuthors = (records: readonly ThreadMessageRecord[], authors: ReadonlyMap<string, MessageAuthor>) =>
   records.map((record) => ({ ...record,
@@ -53,59 +37,8 @@ const loadAuthors = async (
     || viewer.organizationId && viewer.organizationId !== source.organizationId) {
     throw new MessageAuthorDisplayError(403)
   }
-  const authors = new Map<string, MessageAuthor>(ids.map((id) => [id, neutralMessageAuthor(id)]))
-  const externalOrgId = source.organization.externalOrgId
-  if (externalOrgId === null) {
-    // Only a genuine local no-IdP principal owns these local profile fields.
-    const users = await prisma.user.findMany({ where: { id: { in: ids } },
-      select: { id: true, uoaSub: true, displayName: true, avatarUrl: true, avatarAttachmentId: true } })
-    for (const user of users) {
-      if (user.uoaSub === null) authors.set(user.id, { id: user.id, displayName: user.displayName,
-        avatarUrl: user.avatarUrl ?? undefined, avatarAttachmentId: user.avatarAttachmentId ?? undefined })
-    }
-    return authors
-  }
-  if (!externalOrgId) throw new MessageAuthorDisplayError(503)
-  // Committed acknowledgements and autonomous reads carry references only.
-  // No external profile request belongs inside a write or its commit outcome.
-  if (!readRemote || !viewer.userId) return authors
-  const identity = viewer.uoaIdentity
-  if (!identity || identity.organizationId !== externalOrgId || identity.tokenVersion === null) {
-    throw new MessageAuthorDisplayError(403)
-  }
-  const users = await prisma.user.findMany({ where: { id: { in: [...new Set([...ids, viewer.userId])] } },
-    select: { id: true, uoaSub: true } })
-  if (users.find((user) => user.id === viewer.userId)?.uoaSub !== identity.subject) {
-    throw new MessageAuthorDisplayError(403)
-  }
-  const bySubject = new Map<string, string[]>()
-  for (const user of users) {
-    if (!ids.includes(user.id) || !user.uoaSub) continue
-    bySubject.set(user.uoaSub, [...(bySubject.get(user.uoaSub) ?? []), user.id])
-  }
-  const subjects = [...bySubject.keys()]
-  const readDisplay = deps.readDisplay ?? readUoaHistoricalDisplay
-  // Bound request concurrency and deduplicate repeated authors within this read.
-  // Nothing survives this request as a profile cache or stored fallback.
-  for (let offset = 0; offset < subjects.length; offset += 4) {
-    await Promise.all(subjects.slice(offset, offset + 4).map(async (subject) => {
-      try {
-        const display = await readDisplay({ externalOrgId, subject, identity })
-        if (display.id !== subject) throw new MessageAuthorDisplayError(503)
-        for (const id of bySubject.get(subject) ?? []) authors.set(id, {
-          id, displayName: display.name, avatarAvailable: !display.deleted && Boolean(display.avatar_image_url),
-          avatarUrl: null, avatarAttachmentId: null,
-        })
-      } catch (error) {
-        if (error instanceof UoaRosterRejectedError && error.statusCode === 404) return
-        if (error instanceof MessageAuthorDisplayError) throw error
-        const refused = error instanceof UoaRosterIdentityError
-          || error instanceof UoaRosterRejectedError && [401, 403].includes(error.statusCode)
-        throw new MessageAuthorDisplayError(refused ? 403 : 503)
-      }
-    }))
-  }
-  return authors
+  return loadHistoricalPeople(prisma, { organizationId: source.organizationId,
+    externalOrgId: source.organization.externalOrgId }, ids, viewer, readRemote, deps)
 }
 
 export const loadReadMessageAuthors = (

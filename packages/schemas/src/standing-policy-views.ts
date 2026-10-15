@@ -64,7 +64,7 @@ export const TriggerMachineAccessViewSchema = z
     triggerId: uuid,
     state: TriggerMachineAccessStateSchema,
     /** The trigger's author: the only person who can set it up. */
-    author: z.object({ userId: uuid, name: z.string().min(1).nullable() }).strict().nullable(),
+    author: z.object({ userId: uuid, name: z.string().nullable() }).strict().nullable(),
     viewerIsAuthor: z.boolean(),
     /** The policy this section speaks for: the binding one, else the card still out, else the last ended. */
     policy: z
@@ -74,7 +74,7 @@ export const TriggerMachineAccessViewSchema = z
         suspendedReason: ExecutorStandingPolicySuspendedReasonSchema.nullable(),
         endedReason: ExecutorStandingPolicyEndedReasonSchema.nullable(),
         endedAt: timestamp.nullable(),
-        endedByName: z.string().min(1).nullable(),
+        endedByName: z.string().nullable(),
         confirmedAt: timestamp.nullable(),
         createdAt: timestamp,
         machineCount: z.number().int().min(1).max(2),
@@ -158,7 +158,7 @@ export const ExecutorStandingPolicyRowSchema = z
     suspendedReason: ExecutorStandingPolicySuspendedReasonSchema.nullable(),
     trigger: z.object({ id: uuid, name: z.string().min(1) }).strict().nullable(),
     agentName: z.string().min(1).nullable(),
-    authorName: z.string().min(1).nullable(),
+    authorName: z.string().nullable(),
     confirmedAt: timestamp.nullable(),
     createdAt: timestamp,
     /** Tickets working on this machine under it now. */

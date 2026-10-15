@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:machine-access-people": "node --test --test-concurrency=1 --import tsx test/machine-access-people.test.ts test/standing-policy-routes.test.ts test/message-author-display.test.ts test/message-author-display-postgres.test.ts test/agent-card-people.test.ts",
     "test:agent-card-people": "node --test --test-concurrency=1 --import tsx test/agent-card-people.test.ts test/agent-card-chat-answer.test.ts test/agent-card-choice-press.test.ts test/agent-card-browser-field.test.ts test/agent-model-replacement-card.test.ts",
     "test:message-author-recovery": "node --test --test-concurrency=1 --import tsx test/message-author-display-postgres.test.ts test/integration-handoffs-atomicity.test.ts",
     "test:message-author-authority": "node --test --test-concurrency=1 --import tsx test/message-author-display.test.ts test/message-author-display-postgres.test.ts test/route-size-boundaries.test.ts test/executor-conversation-lease-postgres.test.ts test/executor-lease-resume-paths.test.ts test/thread-activity-contract.test.ts test/disclosure-read-paths.test.ts test/disclosure-grants-service.test.ts test/agent-card-disclosure.test.ts test/message-idempotency.test.ts test/message-create-atomicity.test.ts test/integration-handoffs-atomicity.test.ts test/agent-conversations-postgres.test.ts",
