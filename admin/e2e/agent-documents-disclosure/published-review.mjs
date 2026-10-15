@@ -57,7 +57,7 @@ export const seedPublishedReview = async ({ prisma, token, seed, agentId }) => {
   return { agentId, organizationId, pageId: baseline.id, provider, publicCaption, secret,
     publishedVersionId: published.publishedVersionId, draftVersionId: drafted.latestVersion.id,
     ownerId: me.user.id, privateChannelId: privateChannel.id,
-    spaceId: space.id, token, readerToken: readerSession.token }
+    spaceId: space.id, token, readerId: reader.id, readerToken: readerSession.token }
 }
 
 export const assertPublishedHttp = async fixture => {
