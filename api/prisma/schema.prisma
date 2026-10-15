@@ -12034,6 +12034,7 @@ enum CommsActivityKind {
   contact_merged
   contact_unmerged
   identity_moved
+  identity_assigned
   suggestion_dismissed
   suggestion_reopened
   sender_paused
@@ -12687,6 +12688,7 @@ model CommsCrmAuthority {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   recordLinks CommsContactRecordLink[]
+  identityAssignments CommsContactIdentityAssignment[]
 
   @@unique([organizationId, teamId])
   @@map("comms_crm_authorities")
@@ -12730,6 +12732,11 @@ enum CommsContactMergeCrmState {
   failed
   approval_required
   denied
+}
+
+enum CommsContactAssignmentKind {
+  person
+  business
 }
 
 // Nessie's grouping of one person's channel identities inside one Clients
@@ -12787,12 +12794,40 @@ model CommsContactIdentity {
   contact       CommsContact               @relation(fields: [contactId], references: [id], onDelete: NoAction)
   streams       CommsStream[]
   nameEmbedding CommsContactNameEmbedding?
+  assignments   CommsContactIdentityAssignment[]
 
   @@unique([organizationId, teamId, provider, providerScope, senderKey])
   @@index([contactId])
   @@index([organizationId, teamId, provider, handle])
   @@index([organizationId, teamId, nameKey])
   @@map("comms_contact_identities")
+}
+
+// The current typed CRM target for one sender, plus every earlier decision.
+// A null kind is an explicit unassignment. The partial unique index in the
+// migration allows just one unrevoked decision per identity. CRM values stay
+// upstream; objectId records which live mapped object was checked at write.
+model CommsContactIdentityAssignment {
+  id               String                      @id @default(uuid()) @db.Uuid
+  identityId       String                      @map("identity_id") @db.Uuid
+  authorityId      String?                     @map("authority_id") @db.Uuid
+  kind             CommsContactAssignmentKind?
+  objectId         String?                     @map("object_id")
+  providerRecordId String?                     @map("provider_record_id")
+  requestId        String                      @unique @map("request_id") @db.Uuid
+  sourceContactId  String                      @map("source_contact_id") @db.Uuid
+  resultContactId  String                      @map("result_contact_id") @db.Uuid
+  resultRevision   Int                         @map("result_revision")
+  actorUserId      String                      @map("actor_user_id") @db.Uuid
+  assignedAt       DateTime                    @default(now()) @map("assigned_at")
+  revokedAt        DateTime?                   @map("revoked_at")
+
+  identity  CommsContactIdentity @relation(fields: [identityId], references: [id], onDelete: Cascade)
+  authority CommsCrmAuthority?    @relation(fields: [authorityId], references: [id], onDelete: NoAction)
+
+  @@index([authorityId, kind, providerRecordId, revokedAt])
+  @@index([identityId, assignedAt])
+  @@map("comms_contact_identity_assignments")
 }
 
 // A projection of senderLabel for the model-judged shortlist; never an
