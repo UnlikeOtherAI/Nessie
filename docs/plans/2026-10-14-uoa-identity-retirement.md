@@ -153,3 +153,12 @@ User profile fields; committed UOA acknowledgements retain neutral author
 references rather than introducing profile I/O into transaction outcomes.
 Local no-IdP presentation remains local. This source's focused runtime/compiler
 and Admin consumer verification remain required; the contract alone is not proof.
+
+Agent-card waiting respondents, press resolvers and chat-answer labels now
+reuse that original-thread display reader in source. The card query retains
+only the resolver's stable ID; waiting/action eligibility remains based on its
+unchanged respondent IDs. Missing canonical names use the existing neutral card
+states without a mirrored-name or subject fallback. This follow-on source's
+focused runtime/compiler and rendered-card verification remain pending; earlier
+message-author proofs do not cover it. Other historical/person readers and all
+listed writer/migration/background-authority dependencies remain open.

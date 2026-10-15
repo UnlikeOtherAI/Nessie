@@ -27,6 +27,7 @@ import {
 
 import { toInputJson } from '../db/prisma-json.js'
 import { findThreadForUser } from './message-read-state.js'
+import { loadReadMessageAuthors, type MessageAuthorDisplayDeps } from './message-author-display.js'
 
 /**
  * Reading and answering an agent chat card.
@@ -93,7 +94,7 @@ export const loadReadableCard = async (
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
-      resolvedBy: { select: { displayName: true, id: true } },
+      resolvedByUserId: true,
       respondentUserIds: true,
       secretOutcomes: true,
       spec: true,
@@ -171,6 +172,7 @@ export const presentAgentCard = async (
   prisma: PrismaClient,
   card: LoadedAgentCard,
   viewerUserId: string,
+  people: { uoaIdentity?: UoaSessionIdentity; deps?: MessageAuthorDisplayDeps } = {},
 ): Promise<AgentCardPresenter | null> => {
   const parsed = AgentCardSpecSchema.safeParse(card.spec)
   if (!parsed.success) return null
@@ -186,15 +188,18 @@ export const presentAgentCard = async (
     card.respondentUserIds.length === 0 || card.respondentUserIds.includes(viewerUserId)
   const action = status === 'open' && isRespondent ? ('respond' as const) : ('none' as const)
 
-  const waitingFor =
-    status === 'open' && card.respondentUserIds.length > 0
-      ? (
-          await prisma.user.findMany({
-            select: { displayName: true, id: true },
-            where: { id: { in: card.respondentUserIds } },
-          })
-        ).map((user) => user.displayName)
-      : []
+  const waitingIds = status === 'open' ? card.respondentUserIds : []
+  const personIds = [...new Set([...waitingIds, ...(card.resolvedByUserId ? [card.resolvedByUserId] : [])])]
+  const authors = await loadReadMessageAuthors(prisma,
+    personIds.map((userId) => ({ threadId: card.threadId, userId })),
+    { organizationId: card.organizationId, userId: viewerUserId, uoaIdentity: people.uoaIdentity }, people.deps)
+  const resolvedByName = card.resolvedByUserId ? authors.get(card.resolvedByUserId)?.displayName ?? null : null
+  // Respondent IDs still determine actionability. Unresolved presentation uses
+  // the existing generic waiting state, never a copied name or a raw subject.
+  const waitingFor = waitingIds.flatMap((id) => {
+    const name = authors.get(id)?.displayName
+    return name ? [name] : []
+  })
 
   const secretLabels: Record<string, string> = {}
   // Where a typed value goes: a credential store, or — for a secure entry —
@@ -250,7 +255,7 @@ export const presentAgentCard = async (
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
   // Answered in words rather than by a press: no action, so no resolution.
   const chatAnswer = isAgentCardChatAnswer({ ...card, status })
-    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: card.resolvedBy?.displayName ?? null }
+    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: resolvedByName }
     : null
 
   return {
@@ -292,8 +297,8 @@ export const presentAgentCard = async (
               spec.actions.find((candidate) => candidate.key === card.resolvedActionKey)?.label
               ?? card.resolvedActionKey,
             at: (card.resolvedAt ?? new Date()).toISOString(),
-            byName: card.resolvedBy?.displayName ?? null,
-            byUserId: card.resolvedBy?.id ?? null,
+            byName: resolvedByName,
+            byUserId: card.resolvedByUserId,
             ownAnswers,
             secrets: Object.fromEntries(
               Object.keys(secretOutcomes).map((key) => [key, 'provided' as const]),
