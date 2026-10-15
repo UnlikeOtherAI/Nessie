@@ -1,3 +1,4 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -8,11 +9,12 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { REFRESH_COOKIE_NAME } from '../src/lib/refresh-cookie.js'
 import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
 import { LANDING_TEAMS_PATH, registerAuthLandingTeamsRoute } from '../src/routes/auth-landing-teams.js'
-import {
-  clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
+
+const { remember: rememberUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => ({ subject: 'uoa-subject-a', organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 3 }),
+)
 
 const LANDING = 'https://nessie.works'
 const LANDING_WWW = 'https://www.nessie.works'

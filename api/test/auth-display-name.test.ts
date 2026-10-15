@@ -1,3 +1,4 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -6,6 +7,11 @@ import type { PrismaClient, User } from '@prisma/client'
 import type { SessionTokenClaims } from '../src/auth/session.js'
 import { buildMeResponse } from '../src/services/auth.js'
 import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
+
+
+const { remember: rememberUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => claims.uoaIdentity!,
+)
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -67,6 +73,7 @@ const makePrisma = () => {
 }
 
 test('buildMeResponse no longer manufactures a display name from the email', async () => {
+  rememberUoaTeamDirectory(userId, { entries: [], pendingInvites: undefined })
   // The live canonical null is preserved even beside a populated local mirror.
   const { prisma, updates } = makePrisma()
   const me = await buildMeResponse(
@@ -82,6 +89,7 @@ test('buildMeResponse no longer manufactures a display name from the email', asy
 })
 
 test('buildMeResponse writes nothing while hydrating a session', async () => {
+  rememberUoaTeamDirectory(userId, { entries: [], pendingInvites: undefined })
   const { prisma, updates } = makePrisma()
   const me = await buildMeResponse(
     prisma,

@@ -27,6 +27,7 @@ import {
   mapMessageRecordWithAttachments,
 } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
+import { projectCommittedMessageAuthor } from '../services/message-author-display.js'
 import { sendAnnouncementAudienceError } from './announcement-audience-errors.js'
 import type { RouteDeps } from './types.js'
 
@@ -245,7 +246,7 @@ export const registerCreateThreadMessageRoute = (
       return reply.code(200).send(
         createApiResponse({
           message: ThreadMessageRecordSchema.parse(
-            await mapMessageRecordWithAttachments(prisma, result.message),
+            await mapMessageRecordWithAttachments(prisma, result.message, undefined, 'committed'),
           ),
           pendingAgentInvites: [],
         }),
@@ -273,7 +274,10 @@ export const registerCreateThreadMessageRoute = (
     return reply.code(201).send(
       createApiResponse({
         message: ThreadMessageRecordSchema.parse(
-          mapMessageRecord(result.message, result.linkedAttachmentCount),
+          await projectCommittedMessageAuthor(prisma,
+            mapMessageRecord(result.message, result.linkedAttachmentCount), {
+              organizationId: actorContext.tenant.organizationId,
+            }),
         ),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first

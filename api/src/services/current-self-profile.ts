@@ -7,6 +7,7 @@ import {
 import type { SessionTokenClaims } from '../auth/session.js'
 
 type ProfileFields = Pick<MeUser, 'email' | 'displayName' | 'avatarUrl' | 'avatarAttachmentId' | 'pronouns'>
+type ProfileUser = Pick<User, 'email' | 'displayName' | 'uoaSub' | 'avatarUrl' | 'avatarAttachmentId' | 'pronouns'>
 export type SelfProfileReader = typeof readUoaSelfProfile
 
 export class CurrentSelfProfileError extends Error {
@@ -20,8 +21,8 @@ export class CurrentSelfProfileError extends Error {
 
 /** Canonical self fields stay transient; product preferences and references stay local. */
 export const loadCurrentSelfProfile = async (
-  user: User,
-  claims: SessionTokenClaims,
+  user: ProfileUser,
+  claims: Pick<SessionTokenClaims, 'providerType' | 'uoaIdentity'>,
   externalOrgId: string | null | undefined,
   readProfile: SelfProfileReader = readUoaSelfProfile,
 ): Promise<ProfileFields> => {

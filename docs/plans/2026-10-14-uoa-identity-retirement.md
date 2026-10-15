@@ -6,28 +6,31 @@ identity-authority standard even when described as non-authoritative mirrors.
 Do not add another mirror, operator fallback, synthetic identity or parallel
 local-password account to complete this work.
 
-`packages/team-admin/src/uoa-profile-authority.ts` is an internal, machine-only
+`packages/team-admin/src/uoa-profile-authority.ts` is an internal backend
 typed adapter for the draft self and historical display contracts. It uses the
 original asserted subject/team/epoch and exact original-org scope, validates
 response subjects, and discards unsupported fields. It has no database writes,
-durable cache or local display fallback. It is not yet wired into consumer DTOs
-or public routes: upstream runtime/provisioning acceptance and the full reader,
-writer and data migration remain mandatory before cutover.
+durable cache or local display fallback. Current-self, signed-in account and
+human avatar GET consumers use canonical authority; their 42 focused tests and
+36-task API typecheck passed at source `9dd8a6a84`. Historical/background readers,
+remaining writers, invalidation/provisioning acceptance and the data migration
+remain required before the full retirement can finish.
 
 ## Required upstream contracts
 
 The UOA API audit branch's `Docs/Auth/profile-authority.md`,
 `API/src/routes/root/schema.profile.ts` and `schema.directory.ts` define the
-following source contracts. Their HTTP/PostgreSQL and accessible provisioning
-gates are not yet accepted; source presence alone does not authorize cutover.
+following source contracts. Scoped upstream HTTP/PostgreSQL proof was provided
+for the profile-consumer work; exhaustive writer/invalidation, provisioning and
+combined release acceptance remain open. Source presence alone is insufficient.
 
 `GET/PATCH /profile/me` uses the active domain pairing and exactly one current
 person access token or original-subject assertion. PATCH currently supports
 name and pronouns; email is read-only. Self and exact-org display image URLs
-are authenticated byte endpoints, so existing Nessie avatar BFF routes need
+are authenticated byte endpoints; existing Nessie avatar BFF GET routes use
 the current authorized assertion. A browser image URL cannot carry the
-product secret. Current domain-only `/domain/users/:subject/avatar` relays
-must be adapted as part of the same cutover.
+product secret. Avatar PUT/DELETE still require the exact original-self mutation
+contract from the existing UOA API owner; GET has no domain-only fallback.
 
 Background `GET /directory/v1/organisations/:orgId/subjects/:userId/standing`
 requires a separate purpose-bound directory credential and exact-org
@@ -65,9 +68,9 @@ at exchange and refresh. `uoa-roles.ts` persists org/team roles, and
 
 Organization/team provisioning, rename and refresh paths in the API and
 `packages/team-admin` retain UOA hierarchy labels. The directory memory cache
-is allowed only while bounded and non-authoritative, but its local degraded
-fallback and invitation-alert name/inviter payloads still persist or reuse
-UOA-owned display fields. PA DM creation currently persists a recipient's
+is allowed only while bounded and non-authoritative. The cold local-derived
+directory fallback is removed; invitation-alert name/inviter payloads still
+persist UOA-owned display fields. PA DM creation currently persists a recipient's
 name in the channel label; an API-backed participant display must replace that
 label before the corresponding stored copies are cleared.
 
@@ -131,3 +134,22 @@ The current-self DTO accepts a nullable canonical `displayName`: a UOA profile
 without a name remains null, with neutral presentation at existing consumers.
 An absent canonical name never selects a local mirrored name or an email-derived
 identity. Local no-IdP profiles keep their existing nonempty name.
+
+The current-self/account directory no longer derives a cold response from local
+hierarchy or membership rows. Verified in-memory metadata or a signed live UOA
+read supplies the switcher; definitive refusal invalidates the cache, and an
+unavailable cold read remains retryable. Legacy hierarchy writers and other
+readers still require retirement before the stored copies can be cleared.
+
+The message-author DTO accepts a nullable canonical name and optional
+`avatarAvailable`. A human row retains its stable author ID even when its
+canonical display cannot be resolved; an explicit null must never become the
+viewer's name or a stored roster label. `avatarAvailable: false` suppresses
+stale image sources independently of whether a canonical name is present.
+Absent author metadata remains distinct from an explicitly unresolved human.
+Feed/reply/Threads-inbox historical readers share exact-original-org display
+projection with original viewer proof. Shared message queries no longer join
+User profile fields; committed UOA acknowledgements retain neutral author
+references rather than introducing profile I/O into transaction outcomes.
+Local no-IdP presentation remains local. This source's focused runtime/compiler
+and Admin consumer verification remain required; the contract alone is not proof.

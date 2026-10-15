@@ -14,7 +14,8 @@ test('funding attribution maps local team references to UOA directory ids and re
   rememberUoaTeamDirectory(userId, {
     entries: [{ organizationId: externalOrgId, teamId: externalTeamId, label: 'FullSend' }],
     pendingInvites: [],
-  })
+  }, Date.now(), { subject: 'viewer-subject', organizationId: externalOrgId,
+    teamId: externalTeamId, tokenVersion: 1 })
   const list = uoaIdentityDirectory.list
   uoaIdentityDirectory.list = async () => [
     { uoaSub: 'supplier-subject', displayName: 'Connection Supplier' } as TeamMemberRecord,

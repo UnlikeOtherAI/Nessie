@@ -113,6 +113,7 @@ Project-optional billing admission and null-safe root proof use `test:run-billin
 
 Workflow admission, durable approval effects and exact-version publication use `test:workflow-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see [workflow recovery verification](docs/testing/workflow-admission-recovery.md).
 Approval-effect fixture corrections use the narrower `test:approval-effect-recovery` gate with the same database and environment; see the same guide.
+Route responsibility refactors use `test:route-size-boundaries` through Turbo with an exclusive migrated database; the enforced cap and focused gate follow [route size boundaries](docs/standards/route-size-boundaries.md).
 Document creation receipts, guarded publication and omitted-position moves use the same gate; see [document write recovery](docs/testing/knowledge-creation-recovery.md).
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
@@ -137,6 +138,8 @@ Live paired/voice admission, realtime freshness, selected-team directories, pres
 Canonical current-self/profile and authenticated avatar reads use the focused
 `test:uoa-profile-consumers` Turbo gate; remaining UOA mirror retirement follows
 [the identity migration](docs/plans/2026-10-14-uoa-identity-retirement.md).
+Historical message authors and committed acknowledgements use `test:message-author-authority`
+through Turbo with an exclusive migrated `DATABASE_URL`; see [identity boundaries](docs/testing/identity-boundaries.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 
