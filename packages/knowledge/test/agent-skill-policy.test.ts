@@ -168,6 +168,20 @@ dbTest('policy scopes, stale writes, direct references, continuation, restrictio
       unavailableSelections: resolvedExclusion.unavailableSelections })
     assert.deepEqual((await readPortableAgentSkillPolicy(prisma, agentId)).selections,
       [{ slug: excludedSlug, loadMode: 'excluded' }])
+    // Every published skill can be switched off while all of them are offered; a
+    // selected-only list leaves one out by not selecting it.
+    const offered = await getAgentSkillPolicy(prisma, actor, agentId)
+    await assert.rejects(saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'selected_only',
+      revision: offered.revision, selections: [{ skillId: skills[1], loadMode: 'excluded' }] }), /default/)
+    const switchedOff = await saveAgentSkillPolicy(prisma, actor, agentId, { mode: 'all_published',
+      revision: offered.revision, selections: [{ skillId: skills[1], loadMode: 'excluded' }] })
+    assert.equal(switchedOff.effective.find(row => row.skillId === skills[1])!.loadMode, 'excluded')
+    await assert.rejects(readAgentPublishedSkill(prisma, agentId, { skillId: skills[1]! }), /cannot use/)
+    assert.equal((await listAgentPublishedSkills(prisma, agentId, { limit: 20 })).data
+      .some(row => row.id === skills[1]), false)
+    const offSlug = (await getPlatformSkill(prisma, skills[1]!)).slug
+    assert.ok((await readPortableAgentSkillPolicy(prisma, agentId)).selections
+      .some(row => row.slug === offSlug && row.loadMode === 'excluded'))
   } finally {
     await prisma.agent.deleteMany({ where: { id: { in: [agentId, otherAgentId] } } })
     await prisma.platformSkillAudit.deleteMany({ where: { skillId: { in: skills } } })
