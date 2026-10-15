@@ -69,8 +69,10 @@ zero attachments and existing providers. Its confirmed human preview must load;
 missing/mismatched author, assistant and agent-attributed user messages must
 render blocked placeholders and issue no foreign image request. The assistant
 case deliberately retains a conflicting human author projection, so the role
-itself must refuse the opt-in. No identity/profile/directory or card reads are
-permitted by these inert messages. This is actual body coverage, not a full
+itself must refuse the opt-in. The existing task-list component reads projects
+even with absent list metadata; exactly that read and the authenticated image
+read are permitted, with no identity/profile/directory, attachment-list or
+additional API reads. This is actual body coverage, not a full
 channel-page browser claim. The six-scope run and expected 14 screenshots are
 unchanged; caller assertions extend the existing image checkpoint at both widths.
 
@@ -162,3 +164,50 @@ unrelated check_mk_agent.exe created on October 14 and remained untouched.
 Runtime was released before this source/evidence correction. Passing
 unit/UI/typecheck gates are retained without repeats. Only the failed focused
 headless journey needs a new parent freeze and separately allocated runtime.
+
+## Second browser attempt and existing projects-read contract
+
+The browser-only attempt on frozen
+182f0c002dd60d6ea19fbb5e2eba6ac4eaec5973 (tree
+c94f699daea50d37a246f6728608eab562fabfad) exited 1 at the strict API-read
+assertion. The four 1280 form scopes passed again. Unlike the first attempt,
+the exact image lookups completed, the confirmed actual channel preview
+finished loading, all four negative caller cases rendered blocked placeholders
+with zero images, and the foreign beacon-request array was empty. Those
+assertions preceded this failure. The actual requests were one /api/projects
+and one /api/attachments/10000000-0000-4000-8000-000000000002; the harness
+incorrectly expected the attachment read alone. Neither CSP case nor any
+390 case ran, and no complete browser pass is claimed.
+
+Source review traced the extra read to unchanged TaskListPresentation:
+useProjects() executes before its absent-list return. ChannelMessageBody
+unconditionally mounts that existing component. The controlled fixture already
+serves the project response, so no endpoint, response, provider or product
+change is needed. The bounded correction compares sorted copies of the actual
+and expected request arrays, requiring exactly one existing projects read and
+one authenticated image read regardless of arrival order. Duplicate or other
+API reads still fail. Every caller/placeholder/beacon assertion is retained.
+
+All five produced PNGs were inspected. Four form captures and the failure PNG,
+plus HTTP 200/@vite/client health JSON, remain in
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/run-nlak9Z/`.
+The first run-PtN4cL and all its artifacts remain intact. The second raw files
+are in the same external parent directory:
+
+| Artifact | SHA256 |
+| --- | --- |
+| gate-182f0c002-browser.log | 8664F2078C7DC67A1E656E31C59D7409F2E07DFD27C64E37F6F9C7D39B570809 |
+| gate-182f0c002-release.json | 025462F6F9C8F91A4A0A652F61E51DBBB2E4A24466E216056C414BF2DFAECE68 |
+| gate-182f0c002-release-followup.json | 788895B57A3FA1CA539B8BF2900628E22853B28B6BFEC137816012309EF835C5 |
+
+Manifest:
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/gate-182f0c002-manifest.json`,
+SHA256 A7AC115DA92F1044B9D7A2308EA383A280F573130FBAADAC9752005BC4EB0EE5,
+preserves all nine artifact lengths and hashes. The all-child release at
+20:36:47Z found zero owned roots/recursive descendants and zero 5584/5585
+listeners. Gate-window PowerShell 46832 and node 67472 had null command lines;
+the 20:36:58Z followup confirmed both and parent 27656 gone. Nothing was
+killed, and no unrelated process, tunnel, database or UOA state changed.
+Runtime was released before this two-path source-only correction. Passing
+unit/UI/typecheck/build proof was not repeated; the failed focused browser
+journey awaits a new parent freeze and separately allocated runtime.

@@ -180,8 +180,9 @@ try {
       assert.equal(await body.getByRole('img').count(), 0, `${label} cannot render a remote image`)
     }
     await page.waitForTimeout(250); assert.deepEqual(remote, [])
-    assert.deepEqual(apiReads, ['/api/attachments/10000000-0000-4000-8000-000000000002'],
-      'inert channel messages issue no directory, profile, card or attachment-list reads')
+    assert.deepEqual([...apiReads].sort(), [
+      '/api/projects', '/api/attachments/10000000-0000-4000-8000-000000000002',
+    ].sort(), 'exactly the existing task-list projects read and authenticated image read; no other API reads')
     await page.screenshot({ path: resolve(output, `${width}-markdown-image-policy.png`), fullPage: true })
     await context.close()
     const cspContext = await browser.newContext({ viewport: { width, height: 900 } }); const cspPage = await cspContext.newPage()
