@@ -135,6 +135,20 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     assert.equal(visible.find((item) => item.id === phone.id)?.targetDisplayName, 'Casey Morgan')
     assert.equal(visible.find((item) => item.id === businessPhone.id)?.targetDisplayName,
       'Harbour Holdings')
+    const blockedAddress = await make({ kind: 'location', displayName: 'Unlinked office',
+      values: { address: { line1: '14 Sea Road' } }, businessRecordId: 'harbour-1',
+      companyName: 'Harbour Holdings' })
+    const noAddressLinkCrm = { ...crm,
+      schema: async (_actor: unknown, scope: { kind: CrmObject['kind']; objectId?: string }) => {
+        const current = schema(scope.kind, scope.objectId ?? 'person')
+        return current.objectId === 'address' ? { ...current,
+          fields: current.fields.filter((item) => item.key !== 'entity') } : current
+      },
+    } as unknown as SuggestionCrmService
+    const blockedViews = await listConversationSuggestions(prisma, actor, noAddressLinkCrm,
+      conversation.id, team.id)
+    assert.equal(blockedViews.find((item) => item.id === blockedAddress.id)?.actionReason, 'unsupported')
+    assert.equal(blockedViews.find((item) => item.id === blockedAddress.id)?.canAct, false)
     assert.equal(authority.teamId, team.id)
     const invalid = await make({ kind: 'location', displayName: 'Missing address', values: {} })
     await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, invalid),

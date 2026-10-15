@@ -58,6 +58,8 @@ as `{target:{kind,provider,objectId,recordId}}`; the server validates the
 current mapped object and reads that record as the actor before the claim.
 An address/location
 proposal must have a writable composite address field or Create is disabled.
+For a business-linked address, the conversation read also checks the mapped
+address object's live writable `entity` reference before offering Create.
 When a proposed person is linked to a known business, Create writes the person
 and a separate Affiliation. The company label is shown only with a resolved
 business record ID; a sole current affiliation can establish the sender's
