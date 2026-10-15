@@ -72,9 +72,6 @@
     "hubSpotDescription": "Používejte dál svůj HubSpot. Vložte servisní token portálu vyhrazeného tomuto týmu.",
     "serviceToken": "Token soukromé aplikace HubSpot",
     "dedicatedScope": "Potvrzuji, že token patří vyhrazenému portálu tohoto týmu.",
-    "save": "Uložit",
-    "saved": "Uloženo.",
-    "deepCrmReady": "Záznamy Nessie jsou pro tento tým připravené.",
     "saveFailed": "Volbu se nepodařilo uložit.",
     "loadFailed": "Nastavení záznamů o zákaznících se nepodařilo načíst.",
     "noTeams": "Aktuální tým není dostupný. Přepněte tým a zkuste to znovu.",
@@ -96,12 +93,11 @@
     },
     "phoneAttribute": "Telefonní atribut (volitelné)",
     "phoneAttributeHelp": "Atribut s telefonním číslem zákazníka. Bez něj se čísla z WhatsAppu nepárují se záznamy v DeepCRM.",
-    "deepCrmReadyAgents": "Agenti ho používají jménem osoby, za kterou jednají — nástroje vyberete na kartě Přístup u každého agenta.",
-    "openAgents": "Otevřít agenty",
     "hubSpotSync": "Synchronizace HubSpotu",
     "advanced": "Názvy polí záznamů",
     "advancedHelp": "Jen pro DeepCRM s vlastními typy záznamů. Standardní nastavení tu nic měnit nemusí.",
-    "serviceTokenHelp": "V HubSpotu: Nastavení › Integrace › Soukromé aplikace. Aplikace potřebuje oprávnění ke kontaktům a firmám."
+    "serviceTokenHelp": "V HubSpotu: Nastavení › Integrace › Soukromé aplikace. Aplikace potřebuje oprávnění ke kontaktům a firmám.",
+    "connectHubSpot": "Připojit HubSpot"
   },
   "detail": {
     "title": "Zákazník",

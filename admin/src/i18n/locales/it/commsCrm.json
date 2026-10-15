@@ -72,9 +72,6 @@
     "hubSpotDescription": "Continua a usare il tuo HubSpot. Incolla un token di servizio di un portale dedicato a questo team.",
     "serviceToken": "Token dell’app privata HubSpot",
     "dedicatedScope": "Confermo che questo token appartiene a un portale dedicato a questo team.",
-    "save": "Salva",
-    "saved": "Salvato.",
-    "deepCrmReady": "Le schede di Nessie sono pronte per questo team.",
     "saveFailed": "Non è stato possibile salvare la scelta.",
     "loadFailed": "Non è stato possibile caricare le impostazioni delle schede clienti.",
     "noTeams": "Il team attuale non è disponibile. Cambia team e riprova.",
@@ -96,12 +93,11 @@
     },
     "phoneAttribute": "Attributo telefono (facoltativo)",
     "phoneAttributeHelp": "L'attributo che contiene il numero di telefono di un cliente. Senza di esso i numeri WhatsApp non vengono abbinati alle schede DeepCRM.",
-    "deepCrmReadyAgents": "Gli agenti lo usano per conto della persona per cui agiscono: scegli gli strumenti nella scheda Accesso di ogni agente.",
-    "openAgents": "Apri gli agenti",
     "hubSpotSync": "Sincronizzazione HubSpot",
     "advanced": "Nomi dei campi delle schede",
     "advancedHelp": "Solo per un DeepCRM con tipi di scheda propri. La configurazione standard non ha bisogno di modifiche qui.",
-    "serviceTokenHelp": "In HubSpot: Impostazioni › Integrazioni › App private. L’app ha bisogno degli ambiti contatti e aziende."
+    "serviceTokenHelp": "In HubSpot: Impostazioni › Integrazioni › App private. L’app ha bisogno degli ambiti contatti e aziende.",
+    "connectHubSpot": "Collega HubSpot"
   },
   "detail": {
     "title": "Cliente",
