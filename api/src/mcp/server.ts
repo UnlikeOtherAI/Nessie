@@ -1,4 +1,4 @@
-import { UoaRosterIdentityError } from '@nessie/team-admin'
+import { HistoricalPeopleReadError, UoaRosterIdentityError } from '@nessie/team-admin'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 import { McpScopeError } from './scopes.js'
@@ -83,7 +83,11 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
           if (error instanceof McpScopeError) {
             return toolResult({ error: error.message, scope: error.required }, true)
           }
-          if (error instanceof UoaRosterIdentityError) {
+          if (error instanceof HistoricalPeopleReadError && error.statusCode === 503) {
+            return toolResult({ code: 'UOA_PEOPLE_UNAVAILABLE',
+              error: 'UnlikeOtherAI could not read ticket people. Please retry.' }, true)
+          }
+          if (error instanceof UoaRosterIdentityError || error instanceof HistoricalPeopleReadError) {
             return toolResult({ code: 'UOA_SESSION_REQUIRED',
               error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
           }

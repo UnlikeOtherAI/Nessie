@@ -78,16 +78,20 @@ export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): Ticket
  * names an epic of its own board the viewer can read. Every task response a
  * route sends goes through it — an id never confirms a ticket exists.
  */
+// Existing mutation doorways default to committed display; getTask explicitly
+// selects read presentation after its own admission gate.
 export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
   prisma: PrismaClient,
   task: T,
   viewer: TaskViewer,
+  presentation: 'read' | 'committed' = 'committed',
 ): Promise<T> => {
   const projected = await projectReadableParents(prisma, [task], { isReadable: taskReadableBy(prisma, viewer) })
   const readable = projected[0] ?? task
   return (await projectTicketActors(prisma, [readable], {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer),
+    projectHumanNames: true,
+    personNames: organizationPersonNames(prisma, { ...viewer, viewerUserId: viewer.userId, presentation }),
   }))[0]!
 }
 
@@ -108,7 +112,8 @@ export const listTasks = async (
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
-    personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) })
+    projectHumanNames: true,
+    personNames: organizationPersonNames(prisma, { organizationId, viewerUserId: userId, uoaIdentity }) })
 }
 
 /**
@@ -154,7 +159,8 @@ export const listBoardTasksForUser = async (
   const epics = groups.flatMap(group => group.epics)
   return { tasks: await projectTicketActors(prisma, cards, {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer),
+    projectHumanNames: true,
+    personNames: organizationPersonNames(prisma, { ...viewer, viewerUserId: viewer.userId }),
   }), truncated, epics }
 }
 
@@ -169,7 +175,7 @@ export const getTask = async (
   const task = await getProjectTask(prisma, taskId, organizationId, visibility)
   const viewer = { organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId }
   if (!task || !(await taskReadableBy(prisma, viewer)(task))) return null
-  return projectTaskForViewer(prisma, task, viewer)
+  return projectTaskForViewer(prisma, task, viewer, 'read')
 }
 
 /**
@@ -279,7 +285,8 @@ export const searchTasksForUser = async (
       && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,
-    personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) }) }
+    projectHumanNames: true,
+    personNames: organizationPersonNames(prisma, { organizationId, viewerUserId: userId, uoaIdentity }) }) }
 }
 export const listAssignableUsers = listAssignableProjectTaskUsers
 export const isValidTransition = isProjectTaskTransitionValid

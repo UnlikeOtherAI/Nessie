@@ -34,8 +34,8 @@ const ListQuerySchema = z.object({
 export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
-  const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>) =>
-    ticketDisplayViewer(prisma, access.actorContext)
+  const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>, presentation: 'read' | 'committed' = 'committed') =>
+    ticketDisplayViewer(prisma, access.actorContext, presentation)
 
   // The ticket's own team: the gate admitted it inside the caller's team.
   const publish = async (organizationId: string, taskId: string, projectId: string | null) => {
@@ -55,7 +55,7 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     return createApiResponse(TaskCommentListSchema.parse({ ...result, comments:
-      await projectTicketComments(prisma, result.comments, display(access)) }))
+      await projectTicketComments(prisma, result.comments, display(access, 'read')) }))
   })
 
   app.post('/api/tasks/:taskId/comments', async (request, reply) => {

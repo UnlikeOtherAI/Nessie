@@ -91,11 +91,12 @@ export const loadHistoricalPeople = async (
 export const readOrganizationPeople = async (
   prisma: PrismaClient, organizationId: string, ids: readonly string[], viewer: HistoricalPeopleViewer,
   deps: HistoricalPeopleDeps = {},
+  readRemote = true,
 ): Promise<Map<string, HistoricalPerson>> => {
   if (ids.length === 0) return new Map()
   const organization = await prisma.organization.findUnique({ where: { id: organizationId },
     select: { externalOrgId: true } })
   if (!organization) throw new HistoricalPeopleReadError(503)
   return loadHistoricalPeople(prisma, { organizationId, externalOrgId: organization.externalOrgId },
-    ids, viewer, true, deps)
+    ids, viewer, readRemote, deps)
 }
