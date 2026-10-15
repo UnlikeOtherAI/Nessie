@@ -130,8 +130,9 @@ corrected named custody case passed within59 service tests, zero failed/ignored/
 filtered. This automatic CI proof resolves the native acceptance requirement;
 the local Maxis attempt remains blocked before Cargo and is not a local pass.
 Full raw hash and original failure are in the native test guide. Main
-CI38769527024 and automatic Deploy38769526780 are pending; actual production
-publication/deployment has not yet been confirmed. Preserve the branch and
+CI38769527024 is pending. Automatic Deploy38769526780 and38772661154 completed
+successfully but skipped actual publication/deployment; production is not yet
+confirmed. Follow the next automatic verified promotion. Preserve the branch and
 failure evidence. The chronological checkpoints below retain their original scope.
 
 Current delivery: [PR #1341](https://github.com/UnlikeOtherAI/Nessie/pull/1341)
@@ -406,17 +407,21 @@ accepted third-batch correction before final verification and PR delivery.
 ## Fourth batch: callback and upstream protocol boundaries
 
 Current delivery: [PR1343](https://github.com/UnlikeOtherAI/Nessie/pull/1343)
-is open and attached at pushed7df77e8567b657d4f01e440c10ae0f5502a4cf4b,
+merged at16:57:04Z as27c96acc558bd5b3f5a6736a00fdc3490aaedfe6 after all twelve
+required checks passed on pushed7df77e8567b657d4f01e440c10ae0f5502a4cf4b,
 tree764f2e7d2095e7cefda39f423b9dad608c5e826d, with28 scoped paths.
 The actual accepted third3b head is a merge parent. Its only add/add conflict
 was the native evidence guide; the complete reviewed guide retained both the
 local prerequisite block and accepted CI proof. Relative to previous6fcb,
 only that guide changed, preserving all tested protocol source/tasks/fixtures.
 The accepted36-case gate and API/Admin types retain their frozen scope without
-repetition. Current CI38769761183/Desktop38769760931 must pass all twelve
-required checks before merge, then automatic production must be confirmed.
-All Nessie runtime owners are released; no new local gate or provider operation
-is allocated. The submitted body is preserved as `.codex-pr-boundary-body.md`.
+repetition. CI38769761183/Desktop38769760931 and aggregate Test116553652889
+succeeded. Parent verified third746 and fourth27c96 are ancestors of fetched
+main27c96. MainCI38773248631/Desktop38773248529 started; initial automatic
+Deploy38773248500 succeeded with publication/deployment skipped, so actual
+production remains pending. No fourth local gate is repeated. The separate fifth
+verification below belongs to Workflow. The submitted body is preserved as
+`.codex-pr-boundary-body.md`.
 
 Parent accepted pushed source checkpoint
 `dd3b00da4ff6a56508d44cb0fa738f403d6710bf`, tree
@@ -487,32 +492,42 @@ are accepted. No whole issue closure follows source extraction.
 
 ## Fifth batch: route responsibility boundaries
 
-The existing Workflow owner is assigned SOURCE/LIGHT N39 assembly in its
-original `sol-audit-fixes-workflow-20261014` tree, preserving all original
-branches, failed fixtures and retained databases. Start a new
-`fix/sol-audit-route-boundaries-delivery-20261015` branch from exact pushed
-fourth7df77e8567b657d4f01e440c10ae0f5502a4cf4b,
-tree764f2e7d2095e7cefda39f423b9dad608c5e826d. No runtime is allocated.
+Parent reviewed the existing Workflow owner's22-path checkpoint
+`4671d0d974861d0023cd4cc49ef0f3e4797aef7b`, tree
+`3a492165e2c2a88af7920c91433634b19189f6c6`, from exact fourth7df/tree764.
+Parent independently verified47 complete route registrations/handlers,14 shared
+initializers, import/order/provider/context wiring and every committed source
+manifest entry, then fast-forwarded and pushed the same freeze on
+`fix/sol-audit-route-delivery-20261015`. Workflow retains its original owned tree
+and `fix/sol-audit-route-boundaries-delivery-20261015`; earlier branches remain.
 
-That base still has1043-line agent and729-line dashboard route modules and
-their unrestricted size exemptions. Reconcile the existing reviewed N39
-responsibility extraction against these current handlers and shared contexts.
-Knowledge-base is already376 lines after the Documents delivery; retain its
-coherent current structure and remove its named exemption without forcing an
-old snapshot or unnecessary split. The existing500-code-line rule remains the
-limit. Other grandfathered exemptions are outside this batch.
+The reviewed base had1043-line agent and729-line dashboard route modules.
+Their responsibilities now have coherent owners, with no new production module
+above358 physical lines. Knowledge-base remains376 lines and byte-identical to
+the accepted Documents source. Only the three named size exemptions were removed;
+the root lint policy follows the same existing500-code-line cap. Other exemptions
+are outside this batch. Current handler text and shared closures are preserved;
+no older canonical handler or held identity contract was copied.
 
-Preserve exact current method/path registrations, handler behavior, shared
-access/context caches, selected-team authority, errors and consumers. Use
-source/AST evidence with actual new-base counts; the original56-route count
-and45-case gate are historical evidence, not a new assembly result. No new UI,
-unaccepted identity/avatar/AgentStore contract or broad source inventory.
-Prepare scoped regressions, additive normal Turbo tasks, documentation and
-self-review as a pushed checkpoint. No compiler, runtime test, dependency
-installation, Prisma, database, browser or provider allocation precedes parent
-review, a pushed combined freeze and fresh capacity. Accepted later fourth
-corrections must be included before final fifth verification. No issue closes
-from this source assembly or the independently pending PR1343 delivery.
+After prior explicit releases and fresh combined capacity at16:55:59Z,
+Workflow received the sole Nessie allocation: root five static regressions,
+the four-file API `test:route-size-boundaries` normal Turbo gate, then normal
+API production-source typecheck if green, concurrency1/max5120MiB. Exact clean
+STARTACK and zero scoped children were confirmed, with55446/55456 retained.
+The generated-client prerequisite then stopped the chain before any gate or
+database connection: local Prisma schema/DMMF did not match the frozen source.
+Zero tests or compiler jobs ran;605 database compatibility remains unverified.
+The owner explicitly released all children without changing source or generating
+anything. Parent independently verified the prerequisite manifest and17:00:30Z
+release, hashes A99464204205B8DE7EA5376747C3DBC6CE96ED1D4FDE861B2BDA345036B116B8
+and A407DB7F760554721365F5DEDFF01B31E13B0589F579FD15B94B51BC7F93AEFD, stored in
+the external workflow-20261014 evidence directory. Fresh17:00:56Z combined capacity
+then preceded a new same-owner allocation for the existing `pnpm prisma:generate`
+once, source/DMMF verification, still-unrun read-only605 checks and the same serial
+focused gates if green. No migration, reset, installation or copied client is
+authorized. New results and final all-child release remain pending.
+No original45-case/63-case/protocol36/browser/native/provider repeat,
+PostgreSQL coverage claim or fifth PR follows this source-only acceptance.
 
 ## Later identity and UOA delivery
 
