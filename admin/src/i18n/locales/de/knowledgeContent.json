@@ -210,5 +210,7 @@
     "loadError": "Der veröffentlichte Text konnte nicht geladen werden.",
     "failed": "Die Freigabe konnte nicht geändert werden. Prüfen Sie die aktuelle Version und versuchen Sie es erneut.",
     "stale": "Diese Prüfung ist nicht mehr aktuell. Schließen Sie sie und prüfen Sie den veröffentlichten Text erneut."
-  }
+  },
+  "spaceNameRequired": "Ein Bereich braucht einen Namen. Bis dahin behält er den bisherigen.",
+  "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen."
 }

@@ -210,5 +210,7 @@
     "loadError": "The published body could not be reviewed.",
     "failed": "Sharing could not be changed. Review the current version and try again.",
     "stale": "This review is no longer current. Close it and review the published body again."
-  }
+  },
+  "spaceNameRequired": "A space needs a name. Until it has one, it keeps the old name.",
+  "folderNameRequired": "A folder needs a name. Until it has one, it keeps the old name."
 }

@@ -210,5 +210,7 @@
     "loadError": "Le texte publié n’a pas pu être chargé.",
     "failed": "Le partage n’a pas pu être modifié. Vérifiez la version actuelle et réessayez.",
     "stale": "Cette vérification n’est plus à jour. Fermez-la et vérifiez à nouveau le texte publié."
-  }
+  },
+  "spaceNameRequired": "Un espace a besoin d’un nom. D’ici là, il garde l’ancien.",
+  "folderNameRequired": "Un dossier a besoin d’un nom. D’ici là, il garde l’ancien."
 }
