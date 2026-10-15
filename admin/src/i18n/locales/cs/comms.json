@@ -357,7 +357,7 @@
   "messages": {
     "inbound": "Zákazník",
     "outbound": "Odpověď",
-    "note": "Interní poznámka",
+    "note": "Poznámka",
     "unknownAuthor": "Neznámý odesílatel",
     "unsent": "Odeslání této zprávy bylo zrušeno.",
     "sentFrom": "Odesláno z aplikace {{provider}}",
@@ -527,7 +527,7 @@
     "needsReply": "Potřebuje odpověď",
     "copyText": "Kopírovat text",
     "messageActions": "Akce zprávy",
-    "noteLabel": "Interní poznámka · {{author}} · {{time}}"
+    "noteLabel": "Poznámka · {{author}} · {{time}}"
   },
   "composer": {
     "fromTo": "Od {{from}} → {{to}}",

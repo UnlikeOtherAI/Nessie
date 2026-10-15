@@ -35,6 +35,9 @@ try {
       await page.getByRole('textbox', { name: 'Note', exact: true }).fill('Keep the email note internal.')
       await page.getByRole('button', { name: 'Add note', exact: true }).click()
       await page.getByText('Keep the email note internal.', { exact: true }).waitFor()
+      // A posted note is labelled as the tab that wrote it: Note, then who and when.
+      await page.locator('.comms-note-label').filter({ hasText: /^Note · .+ · / }).last().waitFor()
+      assert.equal(await page.getByText('Internal note').count(), 0, 'a note still says Internal note')
       await h.shot('email', 'reply-and-note')
       results.push(viewport + ': email reply uses its stream, note stays internal, no SMS meter')
       await walkInbox(h)
