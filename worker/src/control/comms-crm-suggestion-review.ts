@@ -255,6 +255,13 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
       }, data: { status: 'done', reviewedAt: new Date(), contextReviewedAt: new Date(),
         lastError: null } })
       if (claimed.count !== 1) return false
+    } else {
+      await tx.commsCrmMessageReview.createMany({ data: [{ messageId: message.id,
+        status: 'pending' }], skipDuplicates: true })
+      const claimed = await tx.commsCrmMessageReview.updateMany({ where: {
+        messageId: message.id, reviewGeneration: null, status: { not: 'done' },
+      }, data: { status: 'done', reviewedAt: new Date(), lastError: null } })
+      if (claimed.count !== 1) return false
     }
     for (const candidate of candidates) {
       if (!message.body.includes(candidate.sourceText) || knownValue(knownFor(candidate), candidate)) continue
@@ -315,11 +322,6 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
         id: { in: staleIds }, status: 'open',
       }, data: { status: 'cancelled', supersededAt: new Date() } })
       changed ||= retired.count > 0
-    }
-    if (!payload.contextProvided) {
-      await tx.commsCrmMessageReview.upsert({ where: { messageId: message.id },
-        create: { messageId: message.id, status: 'done', reviewedAt: new Date() },
-        update: { status: 'done', reviewedAt: new Date(), lastError: null } })
     }
     return true
   }, { timeout: 15000 })
