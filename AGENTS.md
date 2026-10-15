@@ -143,6 +143,10 @@ through Turbo with an exclusive migrated `DATABASE_URL`; `test:message-author-re
 reruns the PostgreSQL history and handoff fixtures after setup corrections; see [identity boundaries](docs/testing/identity-boundaries.md).
 Agent-card respondent and resolver labels use `test:agent-card-people` through
 Turbo with an exclusive migrated `DATABASE_URL`; see [agent cards](docs/standards/agent-cards.md).
+Existing Admin standing/session labels use the focused `test:machine-attribution` Turbo gate;
+see [Admin audit verification](docs/testing/admin-audit-remediation.md#machine-access-human-attribution).
+Admitted DM people and nullable PA presence use Admin `test:dm-people` through Turbo;
+see [DM people verification](docs/testing/admin-audit-remediation.md#admitted-dm-people-and-nullable-pa-presence).
 Machine-access historical attribution and the shared person projector use
 `test:machine-access-people` through Turbo with an exclusive migrated `DATABASE_URL`;
 see [machine access](docs/standards/ticket-work-machine-access.md).

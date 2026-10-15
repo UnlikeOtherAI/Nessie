@@ -498,3 +498,94 @@ truncation. No page exceptions or document overflow occurred in passing runs.
 Changed-file lint and whitespace checks passed. Controlled HTTP/callback proof
 does not claim live UOA, database or server authorization coverage. Vite/browser
 children ended and owned ports 5584/5585 had no listeners.
+
+The exact three-file Admin gate is `test:machine-attribution`, using the existing
+unit-only run-tests runner. Export DATABASE_URL and TZ=UTC, then invoke
+`pnpm exec turbo run test:machine-attribution --filter=@nessie/admin --concurrency=1`.
+It retains the normal `^build` prerequisite and dependency caches, passes those
+two environment variables and disables caching of the test result. It does not
+append these files to the ordinary full suite or audit gate. This command is
+configuration checkpoint; execution and the subsequent Admin typecheck awaited an
+explicit compiler allocation. Its frontend tests do not claim database coverage.
+
+### Combined machine-attribution validation
+
+The allocated Maxis gate froze b64e0a5dce7537a948e8022930b6eb69537c6091,
+tree 49c4b5839b5e18f22b7f240e70b7ff51a7ff7c4c, identical to parent ee5f05d2f
+including the canonical machine readers and shared historical-person projector.
+The dedicated three-file `test:machine-attribution` gate passed 21 tests,
+zero skips: all 10 Turbo tasks succeeded, 7 cached, in 8.045 seconds.
+Subsequent Admin typecheck passed all 11 tasks, 9 cached, in 36.156 seconds;
+client-core and Admin checks actually ran. Both sessions exited zero.
+
+The normal dependency chains remained intact. Commands used the installed
+Turbo CLI through Node, serial concurrency 1, a 5 GiB heap, TZ=UTC and the
+exported frontend dummy DATABASE_URL. No PostgreSQL/live-provider coverage is
+claimed. Source stayed frozen throughout; no ordinary/full/audit unit suite,
+completed headless journey or native build was rerun. After both gates, the
+worktree was clean, scoped owned child count and 5584/5585 listener count were
+zero, and the compiler reservation was explicitly released. This follow-up
+changes evidence only.
+
+## Admitted DM people and nullable PA presence
+
+The reviewed contract prerequisite is identity 1b89004a8 via parent 044fd692a.
+Existing sidebar people and quiet starred-person rows now consume admitted
+directMessageParticipants independently of broad UserRecord membership. Explicit
+null/false defeats directory names, stored channel labels and stale image URLs
+or attachments. Current-self presentation still comes from canonical me; an
+omitted local no-IdP projection retains its prior behavior. SidebarNav supplies
+its existing structural UOA context so an unprojected bound mutation ACK remains
+neutral and does not request a portrait. Generic channel ACK cache updates retain
+an existing canonical label/participant/PA projection; an explicit new projection
+replaces it, including null/false or an empty array.
+
+The existing PA feed, reactor, member-avatar label, participant drawer and mention
+picker use canonical names or their existing generic Personal Assistant label.
+Own PA presentation retains its translated product label. A null mention token
+never enters token-string sorting/matching, while picker selections retain the
+agent/principal address and binding identity. The renderer also handles a channel
+whose only mentionable entities are PA presences. No new surface or identity
+writer is introduced. Existing canonical server channel labels continue to name
+person/group DM views and group/sidebar entries; the broad UserRecord contract
+is unchanged.
+
+Four focused presentation/cache-merge cases and one enriched-channel persistence
+regression are authored. The existing allowlist is unchanged: channel list and
+single reads, including participant names/availability and PA names/tokens, are
+excluded from disk. The regression pins serialization exclusion and refusal of
+old enriched snapshots without rewriting current admitted IDs or product data.
+These unit checks await the combined compiler allocation; no execution is
+claimed yet.
+
+The Maxis source-backed headless fixture uses actual SidebarMenu/channel-menu
+rows, useChannels/useStartChannelConversation, ChannelMessageFeed, the PA member
+row, useChannelMentions and MentionInput. Named-to-null/false updates and uncached
+neutral ACK-to-canonical-read journeys passed at 1280/390. It uses the existing
+development-only source aliases so the new schema is read without a compiler.
+Assertions pin current-self labels, stable person/channel/favorite/mention IDs,
+current selection, unread count, exact conversation POST, image revocation without
+new BFF/stale-source reads, and structured PA mention selection after null names.
+Group fixtures carry the real list contract's isGroupDm flag and canonical/generic
+labels. They are controlled HTTP evidence, not live list-producer or UOA proof.
+
+Initial screenshots exposed a quiet starred ACK portrait before canonical
+admission. Those two before-fix images are preserved. After the structural UOA
+fallback correction, only the affected ACK journeys were repeated at both widths,
+including the favorite-target assertion. Eight final-state screenshots were
+inspected under external admin-audit-20261014/dm-people evidence. Fixture output
+showing callback IDs is diagnostic-only. No unrelated UI journey or heavy gate
+was run. Changed-file lint/whitespace checks passed; browser/Vite children ended
+and owned ports 5584/5585 had no listeners.
+
+The dedicated `test:dm-people` Turbo gate selects exactly
+dm-people-presentation.test.ts, sidebar-dm-conversations.test.ts,
+channel-mentions-agent-entitlement.test.ts and read-query-cache.test.ts through
+the existing unit-only runner, with normal `^build`, cache false, DATABASE_URL
+and TZ environment forwarding. It avoids adding unrelated full/audit tests via
+passthrough. Execute only after the combined checkpoint receives a compiler
+allocation; the new focused task has not yet run. A separate drawer-only journey
+passed at 1280/390 using the actual PA participant drawer after canonical null,
+with its generic title/name, existing Close action and no stale agent name.
+Those two settled screenshots were inspected alongside the eight source-state
+screenshots. No completed journey was repeated for that drawer-only proof.
