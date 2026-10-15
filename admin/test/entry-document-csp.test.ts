@@ -30,6 +30,13 @@ const adminConf = fs.readFileSync(
 
 const scriptTags = [...entryDocument.matchAll(/<script\b[^>]*>/g)].map(([tag]) => tag)
 
+test('announcement frames have one exact provider origin beside existing local document previews', () => {
+  const policy = /set\s+\$csp\s+"([^"]+)"/.exec(adminConf)
+  assert.ok(policy)
+  const frame = policy[1].split(';').map((part) => part.trim()).find((part) => part.startsWith('frame-src '))
+  assert.equal(frame, "frame-src 'self' blob: https://www.youtube-nocookie.com")
+})
+
 test('the entry document carries no inline script for the CSP to refuse', () => {
   const inline = scriptTags.filter((tag) => !/\ssrc\s*=/.test(tag))
   assert.deepEqual(
