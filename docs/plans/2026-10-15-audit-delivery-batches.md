@@ -117,6 +117,57 @@ PR, runtime allocation or repeated acceptance check is needed for this source
 reconciliation. The N-31 issue row remains open. Next, reconcile the existing
 N-37 connector descriptor checkpoint from its recorded paths and dependencies.
 
+### Remaining delivery: N-37 persisted connector descriptors
+
+Parent reconciled recorded checkpoint `c6d75b46791e9d0409d577684aed48b355df89bb`
+(owner `7a74cd57a`) at canonical `b7bee325b7e530bf439ceefa2b0b1249bf943a29`
+against fetched main `7951897749ead23e79833cfa56e5cf9d60d0e5fe`.
+Unlike N-30/N-31, this component has an unshipped source delta: one shared
+descriptor converter and its four existing callers. Its extraction is six
+production paths, with no new surface, grant, schema or upstream UOA dependency.
+
+| Production path | Canonical blob | Main blob / extraction |
+| --- | --- | --- |
+| `packages/mcp-manage/src/mcp-registry-descriptor.ts` | `fce4e65ff408acbd5a2ac9f6a7b4e191c928516c` | Absent; add the converter |
+| `packages/mcp-manage/src/index.ts` | `ba4baeee4b1102d1309634d942b77158602ab1c8` | `7ddc521d6076b70fa699accbf4a1e42c84b67c89`; add only the descriptor export |
+| `api/src/services/app-connection-request-presenter.ts` | `28616f5fb9c0c8f50be6458f73c6bb0e4f035c69` | `91a85a4181ad75e4a5f844f330bceab6d716ed0c`; replace only descriptor conversion |
+| `packages/mcp-manage/src/apps/app-agent-access.ts` | `3c02b2f50e70f26cd757df6dcd45ee421362d0f5` | `b0379a9c1ea0b721919bf7039713042646c9a520`; replace descriptor conversion |
+| `packages/mcp-manage/src/agent-tool-policy-registry.ts` | `fc2b70462bc0a84206a97ac53809d8502f52cc69` | `0eabb0d77622552cb4f44e4c7bf092f53d869c78`; replace only descriptor conversion |
+| `worker/src/run/mcp-registry-row.ts` | `ff412e343dff9ea76d995a55227b0a5e79197f24` | `89c8f6b08a42df16bf83b969d72f73a82d6c4593`; retain the existing adapter exports |
+
+Three direct primitives are identical on both trees: `mcp-tool-grant-fingerprint.ts`
+(`407520cc6a05979207e27b6a57a052e21ceb269c`), `mcp-tool-registry-projection.ts`
+(`a722cd23a6baf8d948e575bc12c281cc7d555bf5`) and `mcp-tool-access.ts`
+(`536f46ac3e7c6bd26c748b58f885012a70ed6af9`). The converter retains configured
+tool-name precedence, the existing last-colon fallback, malformed/null handling,
+namespaced descriptor annotations and the same fingerprint inputs. Apps,
+connection cards, grant creation and worker dispatch remain its consumers.
+
+Preserve main's presenter entitlement/recovery signature and policy transaction
+structure. The canonical `prepareAppConnectionPresenterRead`/`entitlementDeps`,
+`setAgentToolPoliciesForRegistryEntriesInTransaction` and separate
+`agent-tool-catalog-access` export are outside this extraction. Copying those
+whole files would mix separate checkpoints into the descriptor refactor.
+
+Missing acceptance is a reviewed extraction freeze, focused name/fingerprint
+compatibility coverage and current consumer checks for Apps access, request-card
+availability, protected grants and worker tool availability, including stale
+descriptor refusal. Existing candidate tests are `app-agent-access-explicit-grant`,
+`app-connection-request-presenter`, `protected-mcp-tool-grants` and `mcp-toolset`.
+The prior MCP 11-case boundary task selects instance/probe tests, and the prior
+worker 16-case task selects agent configuration/catalogue/access tests; neither
+is fresh acceptance of this extracted descriptor component. Normal changed-package
+typechecks and the required worker build remain unrun for the new delivery.
+No browser surface changed. Required PR CI, merge and actual production promotion
+follow accepted local proof; no issue closure follows source reconciliation alone.
+
+The existing Boundary owner was sent this source-only extraction and focused
+proof-preparation task in its existing worktree, preserving its dashboard branch
+and artifacts. The request is not an owner acknowledgement or runtime allocation.
+Tests, compilers, builds, installation, generation, databases and servers remain
+unallocated until parent review of a clean pushed freeze, prior all-child release
+and fresh combined Maxis/Fedora capacity. All Nessie runtime slots remain released.
+
 ### Delivered next-stage component: N-38 dashboard request typing
 
 The complete source, acceptance and production record is preserved in the
