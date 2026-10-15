@@ -33,7 +33,12 @@
     "openOutput": "Gespeicherte Ausgabe öffnen",
     "openReceiver": "Öffnen Sie das Gespräch mit dem Empfänger",
     "receiverDelivery": "Empfängerlieferung: {{status}}",
-    "deliveryStatuses": { "none": "Nicht gesendet", "pending": "Ausstehend", "delivered": "Zugestellt", "blocked": "Blockiert" },
+    "deliveryStatuses": {
+      "none": "Nicht gesendet",
+      "pending": "Ausstehend",
+      "delivered": "Zugestellt",
+      "blocked": "Blockiert"
+    },
     "processor": "Prozessor · {{model}}",
     "order": "Ein Artikel nach dem anderen, in der unten angegebenen Reihenfolge.",
     "processorUnavailable": "Der lokale Prozessor ist nicht verfügbar. Überprüfen Sie die Einrichtung, bevor Sie fortfahren.",
@@ -48,7 +53,6 @@
     "openItem": "Element {{sequence}} öffnen",
     "edit": "Aufgabensatz bearbeiten",
     "configuration": "Konfiguration",
-    "saveConfiguration": "Konfiguration speichern",
     "noInstructions": "Keine gemeinsamen Anweisungen.",
     "addItemDialog": "Artikel hinzufügen",
     "itemDialog": "Aufgabensatzelement",
@@ -87,10 +91,11 @@
     "selectedPrerequisites": "Ausgewählte Voraussetzungen",
     "removePrerequisite": "Voraussetzung {{id}} entfernen",
     "remove": "Entfernen",
-    "saving": "Wird gespeichert…",
-    "save": "Artikel speichern",
     "add": "Artikel hinzufügen",
-    "itemId": "Element {{id}}"
+    "itemId": "Element {{id}}",
+    "adding": "Wird hinzugefügt…",
+    "instructionsRequired": "Ein Element braucht Anweisungen. Bis dahin behält es die bisherigen.",
+    "jsonInvalid": "Das ist noch kein gültiges JSON. Gespeichert wird, sobald es gültig ist."
   },
   "form": {
     "work": "Arbeiten",
@@ -127,7 +132,8 @@
     "receiverConversation": "Gespräch mit dem Empfänger",
     "chooseConversation": "Wählen Sie ein Gespräch",
     "receiverInstructions": "Anleitung zum Empfänger",
-    "checkField": "Aktivieren Sie dieses Feld."
+    "checkField": "Aktivieren Sie dieses Feld.",
+    "creating": "Wird erstellt…"
   },
   "source": {
     "intro": "Fügen Sie einzelne Aufgaben hinzu, nachdem Sie den Satz erstellt haben, oder wählen Sie eine Datei aus, um deren Datensätze der Reihe nach zu verarbeiten.",
