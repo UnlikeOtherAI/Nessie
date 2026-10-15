@@ -151,3 +151,36 @@ slot was explicitly released before this evidence edit. Baseline SSH PID 35564
 still owns loopback forwarding on 55446. The older failed fixture and every
 original log remain untouched. No full gate, typecheck, Admin, browser, native,
 UOA or unrelated verification ran under the one-case allocation.
+
+## CI provider fixture protocol correction
+
+PR 1337 CI run `38737215589`, other-packages job `116429739306`, reported
+knowledge 219 passed and five failed out of 224. Five cases in `provider.test.ts`
+failed before their intended assertions because the strict public-page fixture
+did not recognize the new source-policy owner lookup. The affected assertions
+cover archived publication, canonical required instruction name/location,
+body-only file revisions, stale downloaded file versions and organization-scoped
+move cycle walks.
+
+The fixture now recognizes only the complete normalized page/space/core-owner
+query and checks its exact page and organization parameters. It returns the
+fixture's explicit empty agent-owner set. Its unexpected-query default, page
+and space lock admission, and all original provider assertions remain intact.
+No production lock, query, authority or error contract changed.
+
+The proposed narrow gate, unrun pending explicit allocation, runs just that
+ten-case unit file through the normal dependency chain:
+
+```sh
+pnpm exec turbo run test:documents-provider-fixture --filter=@nessie/knowledge --concurrency=1
+```
+
+Use the standard exported database/UTC/test-ring environment and 5 GiB bound.
+These fake-provider cases do not claim PostgreSQL coverage. They do not repeat
+the Documents database, typecheck, browser or native gates.
+
+The complete failed CI proof remains outside the worktree at
+`C:/Users/ondre/.codex/audit-evidence/documents-delivery-20261015/ci-38737215589-other-packages-116429739306-complete.log`,
+SHA-256 `38cfe732e80c73d93924dd2b252f7237dbcac97f99f631cb016b515fd318b3ec`.
+The initial zero-byte raw capture is retained separately. Original failed
+database fixtures, older logs, schema and owned tunnel remain preserved.
