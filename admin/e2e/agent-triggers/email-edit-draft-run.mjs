@@ -7,53 +7,64 @@ const snapshot = async (page, name, width) => {
   await page.screenshot({ path: shot(name, width), fullPage: true })
 }
 
-/** Cancel and the dialog's own close both discard a saved edit's local changes, without a server write. */
+const TRIGGER_PATH = '/api/triggers/60000000-0000-4000-8000-000000000086'
+const saves = async (page) => (await posted(page)).filter((entry) => entry.path === TRIGGER_PATH)
+const waitForSaves = async (page, count) => {
+  await page.waitForFunction(({ path, count: expected }) => window.__agentTriggersFixture.posted
+    .filter((entry) => entry.path === path).length >= expected, { path: TRIGGER_PATH, count })
+  assert.equal((await saves(page)).length, count, 'one save per committed change')
+}
+
+/**
+ * A saved trigger's editor saves as it changes: a select at once, a typed field
+ * once when it is left, never per keystroke. There is no Save or Cancel; Close
+ * sends what was just typed, and reopening reads what was saved.
+ */
 export const emailEditDraftJourneys = async (browser, { name, options }) => {
-  for (const action of ['cancel', 'dismiss']) {
-    const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
-    try {
-      const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
-      const title = dialog.getByLabel('Trigger name', { exact: true })
-      const instructions = dialog.getByLabel('Instructions', { exact: true })
-      const channel = dialog.getByLabel('Channel', { exact: true })
-      const baseline = { name: await title.inputValue(), prompt: await instructions.inputValue(),
-        channel: await channel.inputValue() }
-      const changed = { name: 'Dočasná změna', prompt: 'Jen nová rozhodnutí, pls 🙂',
-        channel: '60000000-0000-4000-8000-000000000002' }
-      await title.fill(changed.name)
-      await instructions.fill(changed.prompt)
-      await channel.selectOption(changed.channel)
-      // The draft is held locally while the dialog is open; closing either way throws it away.
-      await page.waitForFunction(expected => Object.values(localStorage).some(value => {
-        try { return JSON.parse(value).name === expected } catch { return false }
-      }), changed.name)
-      await snapshot(page, 'email-edit-' + action + '-draft', options.viewport.width)
-      await dialog.getByRole('button', { name: action === 'cancel' ? 'Cancel' : 'Close', exact: true }).click()
-      await dialog.waitFor({ state: 'detached' })
-      assert.deepEqual(await posted(page), [], 'closing never changes the saved trigger')
-      await page.getByRole('button', { name: 'Edit trigger', exact: true }).click()
-      await dialog.waitFor()
-      const expected = baseline
-      assert.equal(await title.inputValue(), expected.name)
-      assert.equal(await instructions.inputValue(), expected.prompt)
-      assert.equal(await channel.inputValue(), expected.channel)
-      await snapshot(page, 'email-edit-' + action + '-reopened', options.viewport.width)
-      await title.fill('Intentional later save')
-      await dialog.getByRole('button', { name: 'Save changes', exact: true }).scrollIntoViewIfNeeded()
-      await snapshot(page, 'email-edit-' + action + '-ready-to-save', options.viewport.width)
-      await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
-      await dialog.waitFor({ state: 'detached' })
-      const [saved] = await posted(page)
-      assert.equal(saved.path, '/api/triggers/60000000-0000-4000-8000-000000000086')
-      assert.equal(saved.body.name, 'Intentional later save')
-      assert.equal(saved.body.targetChannelId, expected.channel)
-      assert.equal(saved.body.config.prompt, expected.prompt)
-      const readback = await page.evaluate(() => window.__emailTriggerReadback)
-      assert.equal(readback.name, saved.body.name)
-      assert.equal(readback.targetChannelId, expected.channel)
-      assert.equal(readback.config.prompt, expected.prompt)
-      await snapshot(page, 'email-edit-' + action + '-saved', options.viewport.width)
-      assert.deepEqual(errors, [], name)
-    } finally { await context.close() }
-  }
+  const width = options.viewport.width
+  const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
+  try {
+    const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
+    const title = dialog.getByLabel('Trigger name', { exact: true })
+    const instructions = dialog.getByLabel('Instructions', { exact: true })
+    const channel = dialog.getByLabel('Channel', { exact: true })
+    await title.waitFor()
+    for (const gone of ['Save changes', 'Cancel']) {
+      assert.equal(await dialog.getByRole('button', { name: gone, exact: true }).count(), 0, `${gone} is gone`)
+    }
+    await title.fill('')
+    await title.pressSequentially('Dočasná změna')
+    assert.equal((await saves(page)).length, 0, 'typing alone saves nothing yet')
+    await title.press('Tab')
+    await waitForSaves(page, 1)
+    assert.equal((await saves(page))[0].body.name, 'Dočasná změna')
+    await snapshot(page, 'email-edit-saved-name', width)
+    await instructions.fill('Jen nová rozhodnutí, pls 🙂')
+    await instructions.blur()
+    await waitForSaves(page, 2)
+    assert.equal((await saves(page))[1].body.config.prompt, 'Jen nová rozhodnutí, pls 🙂')
+    await channel.selectOption('60000000-0000-4000-8000-000000000002')
+    await waitForSaves(page, 3)
+    const last = (await saves(page))[2]
+    assert.equal(last.body.targetChannelId, '60000000-0000-4000-8000-000000000002', 'a select saves at once')
+    assert.equal(last.body.name, 'Dočasná změna', 'every save sends the trigger as it stands')
+    await snapshot(page, 'email-edit-saved-channel', width)
+    // Typed and closed straight away: Close sends it.
+    await title.fill('Intentional later save')
+    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+    await dialog.waitFor({ state: 'detached' })
+    await waitForSaves(page, 4)
+    assert.equal((await saves(page))[3].body.name, 'Intentional later save')
+    const readback = await page.evaluate(() => window.__emailTriggerReadback)
+    assert.equal(readback.name, 'Intentional later save')
+    assert.equal(readback.targetChannelId, '60000000-0000-4000-8000-000000000002')
+    assert.equal(readback.config.prompt, 'Jen nová rozhodnutí, pls 🙂')
+    await page.getByRole('button', { name: 'Edit trigger', exact: true }).click()
+    await dialog.waitFor()
+    assert.equal(await title.inputValue(), 'Intentional later save', 'reopening reads what was saved')
+    assert.equal(await instructions.inputValue(), 'Jen nová rozhodnutí, pls 🙂')
+    assert.equal(await channel.inputValue(), '60000000-0000-4000-8000-000000000002')
+    await snapshot(page, 'email-edit-reopened', width)
+    assert.deepEqual(errors, [], name)
+  } finally { await context.close() }
 }

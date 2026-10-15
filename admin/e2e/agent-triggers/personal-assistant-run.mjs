@@ -62,8 +62,10 @@ export const savedScheduleEdit = async (browser, { name, options }) => {
   await dialog.waitFor()
   await dialog.getByRole('switch', { name: 'Roll quiet runs into one status message' }).click()
   await assertNoSidewaysScroll(page, `${name} saved schedule edit`)
+  // The switch saves when it is pressed.
+  await page.waitForFunction((count) => window.__agentTriggersFixture.posted.length >= count, 1)
   await page.screenshot({ path: resolve(SHOTS, `pa-settings-only-edit-${width}.png`) })
-  await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await dialog.waitFor({ state: 'detached' })
   const [updated] = await posted(page)
   assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000052')

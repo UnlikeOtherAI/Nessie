@@ -23,6 +23,7 @@ import {
   getFormTriggerTypeLabel,
   pinTriggerTarget,
   triggerTargetChannels,
+  type BuildSubmitResult,
   type DefaultTarget,
   type TriggerFormState,
   type TriggerTargetPin,
@@ -40,6 +41,7 @@ import { groupTicketRefusals } from './ticket-trigger-form'
 import type { TriggerFieldErrors } from './trigger-refusals'
 import { ScheduledTriggerFields } from './ScheduledTriggerFields'
 import { useTriggerTargetSelection } from './useTriggerTargetSelection'
+import { TriggerSaveHeld, useTriggerEditAutosave } from './useTriggerEditAutosave'
 import { TriggerMetaFields } from './TriggerMetaFields'
 import { WebhookTriggerFields } from './WebhookTriggerFields'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
@@ -196,11 +198,74 @@ export const TriggerEditorDialog = ({
   useTriggerTargetSelection({ agentChannels, eligibleAgents, form, selectedAgent, selectedWorkflowInstallation,
     setForm, targetPin, workflowInstallations })
 
-  // Cancel and the dialog's own close (×, Escape, Back) both discard: reopening
-  // starts from the saved trigger or the doorway's defaults. Only leaving for
-  // another page — the Join channel doorway — keeps the unsent draft.
+  // Existing email edits preserve their saved source and filter.
+  const payloadFor = (current: TriggerFormState) => buildSubmitPayload(
+    catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, trigger)
+
+  const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
+    if (result.field) setFieldErrors({ [result.field]: result.error })
+    else setFormError(result.error)
+  }
+
+  const showRefusal = (error: unknown, current: TriggerFormState) => {
+    if (error instanceof ApiClientError && error.code === 'TRIGGER_CONFIG_REFUSED') {
+      // Field by field, where the person has to change it.
+      const refused = isDocumentTrigger
+        ? groupDocumentRefusals(error.details)
+        : catalogueEvent
+          ? groupInternalEventRefusals(error.details, catalogueEvent.name)
+          : groupTicketRefusals(error.details)
+      setFieldErrors(refused.fields)
+      setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
+      return
+    }
+    const emailErrorKey = isEmail && error instanceof ApiClientError && error.code
+      ? emailTriggerSetupErrorKeys[error.code] : undefined
+    if (isEmail && error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED') {
+      setJoinChannelId(current.targetChannelId || trigger?.targetChannelId || null)
+    }
+    setFormError(emailErrorKey ? t(emailErrorKey) : formErrorMessage(error, t('errors.saveFailed')))
+  }
+
+  // One committed change of a saved trigger: the whole trigger as it stands.
+  const saveEdit = async (current: TriggerFormState) => {
+    if (!trigger) return
+    const result = payloadFor(current)
+    if ('error' in result) {
+      showInvalid(result)
+      throw new TriggerSaveHeld()
+    }
+    const payload = result.payload
+    try {
+      await updateTrigger.mutateAsync({
+        triggerId: trigger.id,
+        name: payload.name,
+        description: payload.description ?? null,
+        enabled: payload.enabled,
+        config: payload.config,
+        nextRunAt: payload.nextRunAt ?? undefined,
+        ...(trigger.agentId && current.targetChannelId && eventChannel !== 'event_owned'
+          ? { targetChannelId: current.targetChannelId }
+          : {}),
+      })
+    } catch (error) {
+      showRefusal(error, current)
+      throw error
+    }
+    setFormError(null)
+    setFieldErrors({})
+    setJoinChannelId(null)
+  }
+  const edit = useTriggerEditAutosave({ enabled: open && mode === 'edit', form, save: saveEdit })
+
+  // A create keeps its unsent draft when closed, as a page left part-way does.
+  // An edit has nothing unsent: closing sends what was just typed and forgets
+  // the local copy, so reopening reads the saved trigger.
   const handleClose = () => {
-    triggerDraft.clear()
+    if (mode === 'edit') {
+      edit.flush()
+      triggerDraft.clear()
+    }
     setFormError(null)
     setFieldErrors({})
     onClose()
@@ -214,44 +279,29 @@ export const TriggerEditorDialog = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // Enter in a saved trigger's field commits it; there is no Save to press.
+    if (mode === 'edit') {
+      edit.flush()
+      return
+    }
     setFormError(null)
     setJoinChannelId(null)
     setFieldErrors({})
 
-    if (isEmail && mode === 'create') {
+    if (isEmail) {
       await emailSave.submit(form, selectedAgent?.agentKind === 'personal_assistant',
         defaultTarget?.targetKind === 'agent' ? defaultTarget.targetChannelId : undefined,
         defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined)
       return
     }
-    // Existing email edits preserve their saved source and filter.
-    const eventForm = catalogueOffered && !isEmail ? form : { ...form, internalEvent: undefined }
-    const result = buildSubmitPayload(eventForm, mode, trigger)
+    const result = payloadFor(form)
     if ('error' in result) {
-      if (result.field) setFieldErrors({ [result.field]: result.error })
-      else setFormError(result.error)
+      showInvalid(result)
       return
     }
     const payload = result.payload
 
     try {
-      if (mode === 'edit' && trigger) {
-        const updated = await updateTrigger.mutateAsync({
-          triggerId: trigger.id,
-          name: payload.name,
-          description: payload.description ?? null,
-          enabled: payload.enabled,
-          config: payload.config,
-          nextRunAt: payload.nextRunAt ?? undefined,
-          ...(trigger.agentId && form.targetChannelId && eventChannel !== 'event_owned'
-            ? { targetChannelId: form.targetChannelId }
-            : {}),
-        })
-        onSaved(updated)
-        closeSaved()
-        return
-      }
-
       if (form.targetKind === 'agent') {
         if (!form.agentId) {
           setFormError(t('errors.chooseAgent'))
@@ -299,23 +349,7 @@ export const TriggerEditorDialog = ({
       onSaved(created)
       closeSaved()
     } catch (error) {
-      if (error instanceof ApiClientError && error.code === 'TRIGGER_CONFIG_REFUSED') {
-        // Field by field, where the person has to change it.
-        const refused = isDocumentTrigger
-          ? groupDocumentRefusals(error.details)
-          : catalogueEvent
-            ? groupInternalEventRefusals(error.details, catalogueEvent.name)
-            : groupTicketRefusals(error.details)
-        setFieldErrors(refused.fields)
-        setFormError(refused.rest.length > 0 ? refused.rest.join(' ') : t('errors.fixMarkedFields'))
-        return
-      }
-      const emailErrorKey = isEmail && error instanceof ApiClientError && error.code
-        ? emailTriggerSetupErrorKeys[error.code] : undefined
-      if (isEmail && error instanceof ApiClientError && error.code === 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED') {
-        setJoinChannelId(form.targetChannelId || trigger?.targetChannelId || null)
-      }
-      setFormError(emailErrorKey ? t(emailErrorKey) : formErrorMessage(error, t('errors.saveFailed')))
+      showRefusal(error, form)
     }
   }
 
@@ -347,14 +381,15 @@ export const TriggerEditorDialog = ({
             ? t('editor.createDescriptionFor', { name: lockedTargetName })
             : t('editor.createDescription')
       }
-      dismissDisabled={isSubmitting}
+      dismissDisabled={mode === 'create' && isSubmitting}
       initialFocusRef={nameInputRef}
       onClose={handleClose}
       open={open}
       size="lg"
       title={mode === 'edit' ? t('editor.editTitle') : t('editor.createTitle')}
     >
-      <form className="grid max-h-[80dvh] gap-4 overflow-y-auto pr-1" onSubmit={handleSubmit}>
+      <form className="grid max-h-[80dvh] gap-4 overflow-y-auto pr-1" onSubmit={handleSubmit}
+        {...(mode === 'edit' ? edit.formProps : {})}>
           <TriggerMetaFields
             agentChannels={agentChannels}
             {...(worksInProject
@@ -440,7 +475,8 @@ export const TriggerEditorDialog = ({
           <TriggerEditorFooter form={form} setForm={setForm} error={formError} joinChannelId={joinChannelId}
             submitting={isSubmitting}
             saveBlocked={emailSave.readBlocked}
-            mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleClose} />
+            mode={mode} managedEmailSource={isEmail && mode === 'create'} onCancel={handleClose}
+            autosave={mode === 'edit' ? { state: edit.state, held: edit.held, retry: edit.retry } : undefined} />
       </form>
     </Dialog>
   )

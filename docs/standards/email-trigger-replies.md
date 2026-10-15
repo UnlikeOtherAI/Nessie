@@ -15,14 +15,16 @@ accounts support this permission. Microsoft continues to offer its existing
 review path. Shared Clients mail uses the existing Clients responder role and
 customer receipt, never this private permission.
 
-**For the owner, Save is the approval.** With Reply automatically chosen, the
-builder states the terms in one sentence ("{agent} will reply to {address} from
+**For the owner, creating the watch is the approval.** With Reply automatically
+chosen, the builder states the terms in one sentence ("{agent} will reply to {address} from
 {address}, in the same email thread. It never copies anyone in or starts new
-emails.") beside **Allow for** (30 days by default). Save calls the setup writer,
+emails.") beside **Allow for** (30 days by default). **Create trigger** calls the setup writer,
 then the existing request route for that watch's current scope, then the
 existing approve route for exactly that request with the chosen duration. A
-refused request or approval leaves the dialog open with its reason; Save again
-reuses the same saved watch. When the trigger's permission is off — never
+refused request or approval leaves the dialog open with its reason; pressing it
+again reuses the same saved watch. An Edit keeps the saved mailbox, address and
+behaviour (it saves its other fields as they change), so a later approval is the
+trigger page's one press. When the trigger's permission is off — never
 allowed, stopped, expired or invalidated by an edit — the trigger detail offers
 the same one press (**Allow automatic replies**, with optional project
 information and **Allow for**).
@@ -35,7 +37,7 @@ only the owner can activate it. The trigger detail answers it in one line,
 **Allow** and **Decline** (Decline is the existing revoke). The review card's
 **Review permission** action is navigation only: it opens that trigger without
 answering or claiming the card, posting a reply or waking the agent. Only the
-owner's own press — Save, **Allow automatic replies** or **Allow** — calls the
+owner's own press — **Create trigger**, **Allow automatic replies** or **Allow** — calls the
 approve route, which refuses agent actors and paired credentials.
 Only an active grant shows **Ends** or an indefinite duration; a pending or
 invalidated request never appears allowed until the owner grants it.

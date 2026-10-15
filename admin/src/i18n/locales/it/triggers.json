@@ -322,9 +322,7 @@
     "enableTrigger": "Attiva trigger",
     "enabled": "Attivo",
     "cancel": "Annulla",
-    "saving": "Salvataggio…",
     "creating": "Creazione…",
-    "saveChanges": "Salva modifiche",
     "createTrigger": "Crea trigger"
   },
   "machineAccess": {

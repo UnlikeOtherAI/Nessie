@@ -71,11 +71,13 @@ validator under the account/trigger locks after preparing the live selected-team
 requester proof. A channel move resolves a matching destination thread; omitting
 it preserves the existing target. The trigger ID, email source and filter survive
 that edit, and project-qualified channel labels distinguish each General.
-Cancel and the dialog's own close (×, Escape, Back) both discard the editor's
-local name, instructions and channel changes, on a create or an Edit; reopening
-reads the saved values or the doorway's defaults. Only leaving for another page,
-such as the Join channel doorway, keeps the unsent draft. None of them changes
-the stored trigger.
+An existing Edit saves as it changes, with no Save or Cancel: the channel at
+once when chosen, a name or instructions when the field is left, and Close
+sends what was just typed. Each save is that same generic update with the whole
+trigger as it stands, so a refusal (a membership Join, a routing conflict) is
+said on the dialog's one status line and the stored trigger keeps its last
+saved values. Mailbox, correspondent and What happens next stay fixed in Edit;
+a create keeps its draft and **Create trigger**.
 The captured launch person must remain a channel member, even in a public room:
 ordinary readable browsing does not grant standing unattended posts. Setup and
 Edit check the saved person, not just the current editor; omitted destinations
