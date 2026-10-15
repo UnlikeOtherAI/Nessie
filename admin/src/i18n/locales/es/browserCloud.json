@@ -6,9 +6,6 @@
     "close": "Cerrar",
     "done": "Hecho",
     "cancel": "Cancelar",
-    "save": "Guardar",
-    "saving": "Guardando…",
-    "clear": "Borrar",
     "notAvailable": "No disponible",
     "unknown": "Desconocido",
     "agent": "Agente"
@@ -117,10 +114,9 @@
     "label": "Página de inicio",
     "help": "Página que muestra el navegador abierto con esta cuenta antes de que el agente navegue. Déjalo vacío para seguir la dirección atenuada: la del nivel superior o la predeterminada de Nessie si nadie ha elegido otra.",
     "placeholderUrl": "https://example.com",
-    "cleared": "Página de inicio borrada.",
-    "saved": "Página de inicio guardada.",
     "invalidAddress": "Introduce una dirección pública http:// o https:// sin nombre de usuario ni contraseña.",
-    "saveFailed": "No se pudo guardar."
+    "saveFailed": "No se pudo guardar esa dirección.",
+    "clear": "Borrar la página de inicio"
   },
   "navigation": {
     "back": "Atrás",
