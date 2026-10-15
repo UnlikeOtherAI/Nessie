@@ -105,7 +105,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setHighlighted((index) => Math.min(options.length - 1, index + 1))
+      setHighlighted((index) => Math.max(0, Math.min(options.length - 1, index + 1)))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setHighlighted((index) => Math.max(0, index - 1))
@@ -119,9 +119,9 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
     <CreateCrmRecordDialog
       kind={creating}
       onClose={() => setCreating(null)}
-      onCreated={(id, scope) => {
+      onCreated={(id, scope, name) => {
         choose({ kind: creating === 'contacts' ? 'person' : 'business',
-          provider: scope.provider, recordId: id, label: draft.trim() || t('assignment.newRecord') })
+          provider: scope.provider, recordId: id, label: name || t('assignment.newRecord') })
         setCreating(null)
       }}
       scope={authority ? { kind: creating, provider: authority.provider, teamId: contact.teamId } : undefined}
@@ -134,7 +134,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
         {!active ? (
           <RowList label={t('assignment.chooseAddress')}>
             {contact.identities.map((identity) => (
-              <Row key={identity.id} onClick={() => chooseIdentity(identity as AssignedIdentity)}
+              <Row key={identity.id} onClick={() => chooseIdentity(identity)}
                 title={identity.senderKey} subtitle={identity.senderLabel ?? undefined} />
             ))}
           </RowList>
@@ -182,6 +182,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
                 <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
                   <span>{t('assignment.search')}</span>
                   <Input autoComplete="off" aria-autocomplete="list" aria-controls="assignment-options"
+                    aria-expanded={Boolean(query || suggested.length)}
                     aria-activedescendant={options[highlighted] ? `assignment-option-${highlighted}` : undefined}
                     onChange={(event) => { setDraft(event.target.value); setHighlighted(0) }}
                     onKeyDown={onKeyDown} role="combobox" type="search" value={draft} />

@@ -39,7 +39,7 @@ export const CrmRecordForm = ({
   onCancel?: () => void
   onSaved?: () => void
   onDirty?: () => void
-  onCreated?: (id: string) => void
+  onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
 }) => {
   const { t } = useTranslation('commsCrm')
@@ -81,7 +81,8 @@ export const CrmRecordForm = ({
   const action = useCrmAction(schema, (result) => {
     draft.clear({})
     onSaved?.()
-    if (result.recordId) onCreated?.(result.recordId)
+    if (result.recordId) onCreated?.(result.recordId,
+      typeof changed[schema.nameField] === 'string' ? changed[schema.nameField] as string : '')
   })
   const frozen = action.pending || action.result?.state === 'confirmation'
   useEffect(() => {

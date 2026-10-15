@@ -26,6 +26,8 @@ const createFixture = () => {
   let conflictNext = false
   let canAct = true
   let statusOverride = null
+  let authorityEnabled = true
+  let selectedTeam = crm.ids.team
   const identities = () => [
     { id: crm.ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
       senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: crm.ids.endpoint, label: 'Support' }],
@@ -47,9 +49,25 @@ const createFixture = () => {
     conflictOnce: () => { conflictNext = true },
     setStanding: (value) => { canAct = value },
     setStatus: (value) => { statusOverride = value },
+    setAuthority: (value) => { authorityEnabled = value },
+    setSelectedTeam: (value) => { selectedTeam = value },
     async respond(route, request) {
       const url = new URL(request.url())
       const path = url.pathname
+      if (path === '/api/auth/me' && selectedTeam !== crm.ids.team) {
+        return crm.respond({ fulfill: (answer) => {
+          const body = JSON.parse(answer.body)
+          body.data.context.teamId = selectedTeam
+          return route.fulfill({ ...answer, body: JSON.stringify(body) })
+        } }, request)
+      }
+      if (path === '/api/comms/crm-authorities' && !authorityEnabled) {
+        return crm.respond({ fulfill: (answer) => {
+          const body = JSON.parse(answer.body)
+          body.data.authorities = []
+          return route.fulfill({ ...answer, body: JSON.stringify(body) })
+        } }, request)
+      }
       if (path === `/api/comms/contacts/${crm.ids.contact}` && request.method() === 'GET') {
         return reply(route, { status: 'ready', contact: {
           id: crm.ids.contact, teamId: crm.ids.team, label: 'Casey Morgan', seed: crm.ids.contact,
@@ -72,7 +90,10 @@ const createFixture = () => {
         assert.equal(typeof body.requestId, 'string')
         const target = body.target ? {
           ...body.target, objectId: body.target.kind === 'business' ? '0-2' : '0-1',
-          status: 'ready', label: body.target.kind === 'business' ? 'Harbour Workshop' : 'Casey Morgan',
+          status: 'ready', label: body.target.kind === 'business'
+            ? body.target.recordId === crm.records.businesses.id
+              ? crm.records.businesses.displayName : 'Harbour Workshop'
+            : 'Casey Morgan',
         } : null
         assignments.set(id, target)
         revision += 1
@@ -154,6 +175,20 @@ const run = async () => {
       await dialog.getByRole('button', { name: 'Remove assignment', exact: true }).last().click()
       await dialog.waitFor({ state: 'hidden' })
       await page.getByText('Not assigned').first().waitFor()
+      await page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+        .getByRole('button', { name: 'Assign', exact: true }).click()
+      await page.getByRole('dialog', { name: 'Assign address or number' })
+        .getByRole('button', { name: 'Add business' }).click()
+      const create = page.getByRole('dialog', { name: 'Add business' })
+      await create.getByLabel(/^Name\s*\*?$/).fill('New Workshop')
+      await capture(page, '07b-create-business-desktop')
+      await create.getByRole('button', { name: 'Create business' }).click()
+      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
+      await dialog.getByText('Assign casey@acme.example to New Workshop?').waitFor()
+      await capture(page, '07c-new-business-review-desktop')
+      await dialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      await page.getByText('Business: New Workshop').waitFor()
       await page.getByRole('listitem').filter({ hasText: '+447700900123' })
         .getByRole('button', { name: 'Assign', exact: true }).click()
       dialog = page.getByRole('dialog', { name: 'Assign address or number' })
@@ -203,6 +238,27 @@ const run = async () => {
         await mobileDialog.getByText('Only this address or number will change.').waitFor()
         await capture(mobile.page, '14-assignment-mobile')
       } finally { await mobile.context.close() }
+      const noCrm = createFixture()
+      noCrm.setAuthority(false)
+      const withoutCrm = await createCommsPage(browser, noCrm, 1280, 900)
+      try {
+        await withoutCrm.page.goto(`${adminUrl}/comms/customers/${noCrm.ids.contact}`)
+        await withoutCrm.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+          .getByRole('button', { name: 'Assign', exact: true }).click()
+        await withoutCrm.page.getByText('This contact\'s team has no CRM yet.').waitFor()
+        await capture(withoutCrm.page, '15-no-crm-desktop')
+      } finally { await withoutCrm.context.close() }
+      const otherTeam = createFixture()
+      otherTeam.setSelectedTeam(otherTeam.ids.otherTeam)
+      const wrongTeam = await createCommsPage(browser, otherTeam, 1280, 900)
+      try {
+        await wrongTeam.page.goto(`${adminUrl}/comms/customers/${otherTeam.ids.contact}`)
+        await wrongTeam.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+          .getByRole('button', { name: 'Assign', exact: true }).click()
+        await wrongTeam.page.getByText('Switch to this contact’s team to assign it.').waitFor()
+        await capture(wrongTeam.page, '16-wrong-team-desktop')
+        assert.equal(otherTeam.writes.length, 0)
+      } finally { await wrongTeam.context.close() }
       assert.deepEqual(errors, [])
       process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)
     } finally { if (context.pages().length) await context.close() }
