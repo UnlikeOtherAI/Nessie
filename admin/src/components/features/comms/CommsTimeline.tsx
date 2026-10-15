@@ -9,6 +9,7 @@ import { CommsAttachmentActionsContext, type CommsAttachmentActions } from './co
 import { useCommsChatScroll } from './useCommsChatScroll'
 import { CommsMessageGroup } from './CommsMessageGroup'
 import { buildTimeline, timelineDayLabel } from './timeline-groups'
+import { projectCommsHumanDisplay } from './message-display'
 
 /**
  * The conversation's messages, oldest first, as day-separated author runs
@@ -48,10 +49,8 @@ export const CommsTimeline = ({
   }
   const messages = useMemo(() => {
     const byId = new Map<string, CommsMessage>()
-    for (const page of history.data?.pages ?? []) {
-      for (const message of page.messages) byId.set(message.id, message)
-    }
-    for (const message of latestMessages) byId.set(message.id, message)
+    const loaded = [...(history.data?.pages.flatMap((page) => page.messages) ?? []), ...latestMessages]
+    for (const message of projectCommsHumanDisplay(loaded)) byId.set(message.id, message)
     return [...byId.values()].sort((left, right) =>
       left.occurredAt.localeCompare(right.occurredAt) || left.id.localeCompare(right.id))
   }, [history.data, latestMessages])

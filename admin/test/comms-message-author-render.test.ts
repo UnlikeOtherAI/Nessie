@@ -6,6 +6,7 @@ import { I18nextProvider } from 'react-i18next'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { CommsMessageGroup } from '../src/components/features/comms/CommsMessageGroup.js'
 import { AuthSessionContext } from '../src/providers/auth-session-context.js'
+import { projectCommsHumanDisplay } from '../src/components/features/comms/message-display.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 await initializeLocalization()
@@ -19,12 +20,27 @@ const message = (patch: Partial<CommsMessage> = {}): CommsMessage => ({
   deliveryState: null, replyDisposition: null, deliveredAt: null, readAt: null, attachments: [],
   deletedByCustomer: false, deliveryErrorCode: null, ...patch,
 })
-const render = (patch: Partial<CommsMessage>, readOnly = false) => renderToStaticMarkup(
+const renderMessages = (messages: CommsMessage[], readOnly = false) => renderToStaticMarkup(
   createElement(I18nextProvider, { i18n: i18n.cloneInstance({ lng: 'en-GB' }) },
     createElement(AuthSessionContext.Provider, { value: { token: 'fixture-token' } as never },
-      createElement(CommsMessageGroup, { conversation, messages: [message(patch)],
+      createElement(CommsMessageGroup, { conversation, messages,
         onDisposition: () => {}, readOnly }))),
 )
+const render = (patch: Partial<CommsMessage>, readOnly = false) => renderMessages([message(patch)], readOnly)
+
+test('older named first row renders neutral when the loaded same-human group contains a current null', () => {
+  const older = message({ authorLabel: 'Copied older human', body: 'Older retained words.' })
+  const current = message({ id: '82000000-0000-4000-8000-000000000003', body: 'Current retained words.' })
+  for (const readOnly of [false, true]) {
+    const html = renderMessages(projectCommsHumanDisplay([older, current]), readOnly)
+    assert.match(html, /Unknown sender/)
+    assert.match(html, /<span>N<\/span>/)
+    assert.doesNotMatch(html, /Copied older human|<span>CO<\/span>/)
+    assert.match(html, /Older retained words\./)
+    assert.match(html, /Current retained words\./)
+    assert.equal(older.authorLabel, 'Copied older human')
+  }
+})
 
 test('null human text stays Unknown sender while its shared avatar uses neutral raw-null initials', () => {
   for (const readOnly of [false, true]) {
