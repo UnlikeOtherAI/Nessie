@@ -916,3 +916,48 @@ scoped command-line, gate-window and ancestry audit reported zero owned
 children, zero scoped-shell descendants and zero listeners on 5584/5585.
 The compiler/browser slot was explicitly released before this evidence-only
 commit; unrelated processes and the held UOA reservation were untouched.
+
+### Invitation display and refetch-error admission follow-up
+
+The invitation home remains the existing Alerts bell and `/alerts`, sharing
+AlertRow and the existing acceptance hook. Nullable canonical team/organisation
+labels use the existing localized team noun or generic invitation caption;
+null inviter uses the existing anonymous branch. Stable invitation,
+organisation and team IDs, expiry, mark-read and acceptance navigation remain
+unchanged. The acceptance hook accepts its actual three-ID target instead of
+requiring presentation fields from the switcher's pending-invitation DTO.
+Named switcher labels retain their existing output.
+
+The bell previously rendered retained successful query data after a later
+403/503. It now uses the same QueryState error/retry branch as `/alerts`, so
+cached invitation people and Accept are hidden until a successful read.
+Announcement status had the same distinct gap: its error sentence appeared
+beside cached groups and reminder actions. Its status body now also uses
+QueryState. Neither change deletes cached facts, rewrites metadata or changes
+authorization, cache policy, invitation membership or the separate own
+announcement Seen/acknowledgment path.
+
+Authored focused gates: `test:invitation-people` covers alert exclusion from
+durable read-cache serialization/hydration, current canonical-null retention
+and rejection of a late prior-recipient API response. Local-only
+`test:ui:invitation-people` covers the actual row's named/null captions and
+metadata/Accept preservation. `test:e2e:invitation-people` uses the real bell,
+query and acceptance navigation at 1280/390, with named/null and targeted
+403/503→Retry recovery cases. Session switching is recorded by the fixture;
+it does not contact a real IdP. Acceptance bodies and destination IDs, one
+mark-read and absence of unintended writes are asserted.
+
+The existing local-only `test:ui:announcement-confirmation-people` has a
+separate refusal case checking cached raw facts, hidden groups/reminders and
+Retry recovery. Run the existing headless command with
+`ANNOUNCEMENT_REFUSAL_ONLY=1` for only the two targeted 1280/390 refusal cases;
+each also checks own acknowledgment remains available and subsequent actions
+keep the same message ID and bodies. Do not repeat the completed four-case
+named/null matrix above for this follow-up. Its prior evidence remains valid;
+the newly identified refetch-error gap is open pending these focused checks.
+
+Changed-source ESLint and whitespace checks pass. No invitation unit/UI gate,
+new announcement refusal gate, typecheck or browser run has executed at this
+source checkpoint. Combined source review and explicit runtime allocation
+must precede those checks. All UI gates remain local-only; no broad suites,
+native builds, background UOA work or production actions are included.

@@ -4,7 +4,12 @@ import { JSDOM } from 'jsdom'
 import * as React from 'react'
 import { createRoot } from 'react-dom/client'
 
-test('the actual confirmation query renders null people without changing groups, IDs or reminder actions', async () => {
+test('the actual confirmation query renders null people without changing groups, IDs or reminder actions',
+  () => confirmationPeople(false))
+test('confirmation refetch refusals hide cached people and reminder actions until Retry succeeds',
+  () => confirmationPeople(true))
+
+async function confirmationPeople(refusals: boolean) {
   const dom = new JSDOM('<div id="app"></div>', { url: 'https://nessie.example.test' })
   const names = ['window', 'document', 'React', 'IS_REACT_ACT_ENVIRONMENT'] as const
   const saved = new Map(names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]))
@@ -26,7 +31,11 @@ test('the actual confirmation query renders null people without changing groups,
     unseen: [person('subject-c', 'Local name')],
   }
   const writes: Array<{ path: string; body: unknown }> = []
-  const api = { get: async () => structuredClone(data), post: async (path: string, body: unknown) => {
+  let failure: number | null = null
+  const api = { get: async () => {
+    if (failure) throw new Error(`HTTP ${failure}`)
+    return structuredClone(data)
+  }, post: async (path: string, body: unknown) => {
     writes.push({ path, body }); data.unseen[0]!.reminderPending = true; return { queued: 1 }
   } } as unknown as import('@nessie/client-core').ApiClient
   const root = createRoot(dom.window.document.getElementById('app')!)
@@ -44,6 +53,19 @@ test('the actual confirmation query renders null people without changing groups,
     const before = structuredClone(data)
     assert.deepEqual([...dom.window.document.querySelectorAll('h4')].map((item) => item.textContent),
       ['Acknowledged (1)', 'Seen, awaiting confirmation (1)', 'Not seen (1)'])
+    if (refusals) for (const code of [403, 503]) {
+      failure = code
+      await React.act(async () => { await client.invalidateQueries({ queryKey: statusKey }); await flush() })
+      assert.equal(dom.window.document.querySelectorAll('li, h4').length, 0)
+      assert(!dom.window.document.body.textContent?.includes('Žofie Černá 🍵'))
+      assert(!dom.window.document.body.textContent?.includes('Remind unconfirmed'))
+      assert.deepEqual(client.getQueryData(statusKey), before)
+      assert.deepEqual(writes, [])
+      failure = null
+      await React.act(async () => { button('Retry').click(); await flush() })
+      assert.equal(dom.window.document.querySelectorAll('li').length, 3)
+      assert(dom.window.document.body.textContent?.includes('Žofie Černá 🍵'))
+    }
     for (const group of [data.acknowledged, data.seen, data.unseen]) for (const entry of group) entry.displayName = null
     await React.act(async () => { await client.invalidateQueries({ queryKey: statusKey }); await flush() })
     const rows = [...dom.window.document.querySelectorAll('li')].map((item) => item.textContent)
@@ -68,4 +90,4 @@ test('the actual confirmation query renders null people without changing groups,
       else Reflect.deleteProperty(globalThis, name)
     }
   }
-})
+}

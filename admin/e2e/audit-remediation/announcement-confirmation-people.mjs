@@ -19,7 +19,8 @@ try {
   const health = await fetch(ADMIN_URL), html = await health.text()
   assert.equal(health.status, 200); assert(html.includes('@vite/client'))
   await writeFile(resolve(output, 'health.json'), JSON.stringify({ status: health.status, viteClient: true }))
-  for (const width of [1280, 390]) for (const mode of ['named', 'null']) {
+  const modes = process.env.ANNOUNCEMENT_REFUSAL_ONLY === '1' ? ['refusal'] : ['named', 'null']
+  for (const width of [1280, 390]) for (const mode of modes) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
       timezoneId: 'UTC', reducedMotion: 'reduce' })
     let page
@@ -27,6 +28,7 @@ try {
       page = await context.newPage()
       const writes = [], statusReads = [], errors = [], unexpected = []
       let unavailable = mode === 'null', reminderPending = false
+      let refusal = null
       const own = { eligible: true, seen: false, acknowledged: false }
       const person = (id, name) => ({ id, displayName: unavailable ? null : name, seenAt: null,
         acknowledgedAt: null, reminderSent: false, reminderPending: false, reminderError: null })
@@ -42,6 +44,8 @@ try {
           return route.fulfill({ json: { data: own } })
         }
         if (request.method() === 'GET' && path === `/api/messages/${MESSAGE}/confirmation-status`) {
+          if (refusal) return route.fulfill({ status: refusal,
+            json: { error: { code: 'UNAVAILABLE', message: 'Confirmation read unavailable' } } })
           const data = status(); statusReads.push(data)
           return route.fulfill({ json: { data } })
         }
@@ -68,12 +72,28 @@ try {
       assert.deepEqual(await panel.locator('h4').allTextContents(),
         ['Acknowledged (1)', 'Seen, awaiting confirmation (1)', 'Not seen (1)'])
       assert.equal(await panel.locator('li').count(), 3)
-      if (mode === 'named') {
+      if (mode !== 'null') {
         await panel.getByText('Žofie Černá 🍵', { exact: true }).waitFor()
       } else assert((await panel.locator('li').allTextContents()).every((name) => name.includes('Unknown user')))
       await shot('status')
       const initialIds = ['acknowledged', 'seen', 'unseen'].map((group) => statusReads[0][group].map((entry) => entry.id))
-      if (mode === 'named') {
+      if (mode !== 'null') {
+        if (mode === 'refusal') for (const code of [403, 503]) {
+          refusal = code
+          await page.getByRole('button', { name: 'Refresh confirmation names', exact: true }).click()
+          await panel.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+          assert.equal(await panel.locator('li, h4').count(), 0)
+          assert.equal(await panel.getByRole('button', { name: 'Remind unconfirmed', exact: true }).count(), 0)
+          assert(!(await panel.innerText()).includes('Žofie Černá 🍵'))
+          assert(!(await panel.innerText()).includes('李明'))
+          assert.equal(writes.filter((entry) => entry.path.endsWith('/remind-unconfirmed')).length, 0)
+          assert.equal(await page.getByRole('button', { name: 'Acknowledge', exact: true }).isEnabled(), true)
+          await shot(`refused-${code}`)
+          refusal = null
+          await panel.getByRole('button', { name: 'Retry', exact: true }).click()
+          await panel.getByText('Žofie Černá 🍵', { exact: true }).waitFor()
+          await shot(`recovered-${code}`)
+        }
         unavailable = true
         await page.getByRole('button', { name: 'Refresh confirmation names', exact: true }).click()
         await panel.getByText('Unknown user', { exact: true }).first().waitFor()
