@@ -370,10 +370,12 @@ key) and the Advanced pattern in `admin-organization-surfaces.ts`.
   and that it must match the tariff in UnlikeOtherAI.
 - **Offer only these in the model picker** — the `enabled` default.
 - **Organisations can't set their own levels** — the lock.
-- One Save for all of it — the value is sent even with no level, since the
-  two numbers stand on their own; Discard; the catalogue-unreadable notice as
-  on AI models. A saved level whose model Ledger withdrew is flagged on its
-  row.
+- No Save: the whole value is written each time it changes — a model, a
+  switch at once, a level's name once it rests or is left, a number when it
+  is left — and one status line says how it went. It is sent even with no
+  level, since the two numbers stand on their own; a number out of range is
+  held on its field, unsent. The catalogue-unreadable notice as on AI models.
+  A saved level whose model Ledger withdrew is flagged on its row.
 
 ## Who builds what
 
@@ -478,15 +480,15 @@ Fixture suite cases (wave 3), each at both widths unless said:
    puts the switch back and says so.
 8. A built-in agent and a reader: no switch, today's tab.
 9. Default model levels: five rows, the preview line under each saved level,
-   "appears once this is saved" after its model is changed, one `PUT` with
-   the whole value (`referenceCredits`, `creditsPerUsd` — blank as null —
-   `enabled`, `tiers` without estimates) and `locked`, the answer's new
-   preview drawn, a conversion out of range refused on its field; not the
-   operator: the gate's sentence.
+   a changed model written at once as one `PUT` with the whole value
+   (`referenceCredits`, `creditsPerUsd` — blank as null — `enabled`, `tiers`
+   without estimates) and `locked`, the answer's new preview drawn, a
+   conversion out of range refused on its field and not sent, no Save button;
+   not the operator: the gate's sentence.
 10. AI models, organisation: with an installation ladder the source choice
-    appears, "use the installation's" shows it read-only and Save sends
-    `value: null`; under an installation lock the section is greyed and says
-    the installation locked it.
+    appears, and choosing "use the installation's" shows it read-only and
+    sends `value: null` at once; under an installation lock the section is
+    greyed and says the installation locked it.
 
 API and database (wave 1): the cascade at each of the six row combinations,
 both locks, an estimate on an organisation's and a team's own level from the

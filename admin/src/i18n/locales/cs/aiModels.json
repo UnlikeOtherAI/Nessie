@@ -202,8 +202,7 @@
     "offerOnlyOff": "Nechat lidi vybrat libovolný model",
     "needsOne": "Aby se zobrazovaly jen tyto volby, vyberte model alespoň pro jednu z nich.",
     "lock": "Každý tým používá tyto volby",
-    "lockDetail": "Jinak může vlastník nebo správce dát týmu vlastní.",
-    "discard": "Zahodit změny"
+    "lockDetail": "Jinak může vlastník nebo správce dát týmu vlastní."
   },
   "profiles": {
     "title": "Profily modelů",
@@ -247,7 +246,9 @@
       "offerDetail": "Vypnuto: uložený, ale nikdo si ho nemůže vybrat.",
       "offerOn": "Nabízet tento profil",
       "offerOff": "Přestat nabízet tento profil",
-      "create": "Vytvořit profil"
+      "create": "Vytvořit profil",
+      "nameRequired": "Profil potřebuje název.",
+      "creating": "Vytváření…"
     },
     "starters": {
       "discovery": "Rychlý průzkum",
@@ -261,7 +262,6 @@
       "review": "Kontrola a ověření",
       "reviewGuidance": "Zkontrolujte výsledky proti zadání a podkladům."
     },
-    "saved": "Profil uložen.",
     "saveFailed": "Profil se nepodařilo uložit.",
     "loading": "Načítání profilů…",
     "loadFailed": "Profily se nepodařilo načíst.",

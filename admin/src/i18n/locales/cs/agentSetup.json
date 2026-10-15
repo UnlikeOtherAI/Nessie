@@ -103,8 +103,6 @@
     "restrictDetail": "Zapnuto: úplný výběr modelu místo všech modelů zobrazuje úrovně. Vypnuto: zobrazuje všechny modely a jednoduché nastavení dál nabízí úrovně.",
     "lock": "Organizace si nemohou nastavit vlastní úrovně",
     "lockDetail": "Tyto úrovně používají všechny organizace a týmy. Jinak si vlastník nebo správce může nastavit vlastní.",
-    "save": "Uložit úrovně",
-    "saved": "Výchozí úrovně modelů byly uloženy.",
     "saveFailed": "Úrovně se nepodařilo uložit. Nic se nezměnilo.",
     "loading": "Načítání výchozích úrovní modelů…",
     "loadFailed": "Výchozí úrovně modelů se nepodařilo načíst.",
