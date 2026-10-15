@@ -92,8 +92,10 @@ test('affiliation tools carry exact CRM records and stale-check versions', async
 
 test('a stale assignment is surfaced once; a new observed revision is a new tool call', async () => {
   const { calls, context } = fixture()
-  (context as { clientsIdentityOperation: (request: CommsContactAgentRequest) => Promise<unknown> })
-    .clientsIdentityOperation = async (request: CommsContactAgentRequest) => {
+  const operationContext = context as {
+    clientsIdentityOperation: (request: CommsContactAgentRequest) => Promise<unknown>
+  }
+  operationContext.clientsIdentityOperation = async (request: CommsContactAgentRequest) => {
     calls.push(request)
     if (calls.length === 1) throw new Error('CONTACT_CHANGED')
     return { revision: 4 }
