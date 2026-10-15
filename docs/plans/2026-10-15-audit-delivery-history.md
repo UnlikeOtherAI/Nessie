@@ -77,3 +77,145 @@ trustworthy proof does not prevent valid newer work from recovering. Do not
 claim those historical records were repaired or substitute another actor.
 
 Return to the [current delivery queue](2026-10-15-audit-delivery-batches.md#delivery-priority-and-next-stage-plan).
+
+### Delivered next-stage component: N-38 dashboard request typing
+
+Parent reconciled the recorded N-38 checkpoint at canonical
+`2fffab472b353bab6e4f7a9d56d12874428c3edf` against reviewed main
+`7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8`, limited to the dashboard
+context, its three route callers and their direct request/reply dependencies.
+Main's ServerContext, sendApiError and If-Match helpers already accept Fastify's
+real request/reply types. The remaining impossible casts can be removed without
+changing authorization, endpoints, schemas, grants or held upstream contracts.
+
+| Delivery boundary | Source or acceptance requirement |
+| --- | --- |
+| Shared context and complete callers | Type contextFor with FastifyRequest/FastifyReply in dashboard-route-context.ts; remove matching never casts there and in dashboards.ts, dashboard-sources-routes.ts and dashboard-sharing-routes.ts |
+| Preserve main behavior | Retain the DashboardRouteContext alias, caller type imports, source-notes handler location, registrar order, comments and authorization/error responses; do not copy unrelated donor relocation or comment removal |
+| Excluded dependencies | Main dashboard wire schemas and existing API/If-Match helpers remain unchanged; no Knowledge, U3, identity, service, worker or product-surface change |
+| Missing verification | Parent review of the exact extracted diff and a clean pushed freeze, then normal API production-source typecheck through Turbo's existing prerequisites; do not repeat unchanged N-39/API11/browser suites or add implementation-mirroring tests |
+
+The existing Boundary owner assembled the source in its original worktree on
+`fix/sol-audit-dashboard-typing-delivery-20261015`. Parent accepted pushed
+`1736bad7a147b1d59138c4454454077a939f677e`, tree
+`d5960d3a95136433d1279130c6d2a8ae82210052`, directly atop reviewed main7b02.
+All five paths were reviewed: four production files and the
+[focused guide](../testing/dashboard-request-typing-delivery.md).
+Independent exact text transformation confirmed only 30 erased assertions,
+the type-only import and the request/reply annotations changed. The seven
+direct dependency/registrar/test paths checked stayed byte-identical to main.
+The parent delivery branch `fix/sol-audit-dashboard-typing-integration-20261015`
+is pushed at the same freeze. Canonical already retains the typed source;
+the guide is integrated without replacing its later route contracts.
+Owner source ESLint/Markdown and parent diff checks passed. At source review,
+runtime acceptance was unrun. Any compiler allocation requires the prior explicit
+releases, fresh combined Maxis/Fedora capacity and sole-Nessie-owner rules.
+No unchanged N-39 tests, browser suites, database or provider work is needed.
+This establishes the extraction's source scope, not N-38 acceptance or closure.
+
+After canonical integration2b60af3ba and the pushed delivery freeze, parent
+allocated only the normal API typecheck to the existing Boundary owner on
+Windows Maxis. Fresh combined capacity at22:35:20-21Z showed26.07GiB free and
+3% CPU on Maxis; Fedora had9372MiB available,5787MiB swap free, zero memory/IO
+pressure and83% sampled idle despite elevated CPU contention. No VM work was
+allocated. Prior explicit releases remain accepted; the UOA reservation stays
+unreassigned. The owner START ACKed exact clean/pushed1736 at22:36:29Z with
+zero previous owned Node/Turbo/pnpm/shell roots, a PID/parent/creation baseline
+and both original SSH identities/listeners preserved. The normal chain uses
+max5120/concurrency1 and UTC; raw results and explicit recursive release remain
+pending. No install, separate
+build, generation, test, server, database, browser or provider work is allocated.
+DeliveryCI38818032376 is running on1736 and Desktop38818032387 passed; these
+statuses do not establish the pending local compiler result or a merged PR.
+
+The allocation ended with exit2 at22:40:06Z after30/32 successful tasks,
+seven cached,3m22.221s. Team-admin compiler cache miss0930fb5c9423faa2
+reported missing generated CommsMessage.ccAddresses at its unchanged mailbox
+consumer; the API compiler was never reached. The checked-in schema contains
+the field but the worktree's generated schema does not. Parent verified the
+raw log/result/release sizes and hashes and reviewed owner evidence-only
+cedc7e0b190c7510b25a7d7548963cd25c3399f0; all four product blobs are unchanged.
+All16 observed process identities were gone at22:40:53Z, with recursive
+follow-up at22:41:07Z and the original SSH tunnels intact. The first failure
+and generated prerequisite evidence must remain preserved.
+
+The next required step is the documented serialized `pnpm prisma:generate`
+prerequisite, then the same normal filtered API typecheck on frozen1736.
+This corrects generated files from the already-reviewed schema; it changes no
+schema, migration, source, database or test boundary. Before authorizing it,
+parent must record this review, retain the clean pushed source freeze, verify
+fresh combined capacity and allocate only the existing Boundary owner.
+Preserve the old generated client before regeneration and do not bypass Turbo
+prerequisites, clear caches or repeat passing suites. A new raw compiler result
+and explicit all-child release remain required; CI's passing Type Check alone
+does not satisfy the pending local acceptance.
+
+After pushing the reviewed failure record as1c95781d4, parent authorized that
+prerequisite correction and failed-check retry in the same Boundary worktree.
+Fresh22:43:46-47Z capacity showed Maxis26.12GiB free/CPU3%; Fedora9464MiB
+available/5787MiB swap free, zero memory/IO PSI and83% sampled idle despite
+CPU contention. No VM work is allocated. The owner must preserve the old client
+outside the checkout, keep cedc's evidence branch, check out exact pushed1736
+without reset, and capture a new baseline/START ACK before normal generation.
+The generation and typecheck have separate new logs; the first failure remains
+intact. The same one-owner, bounded-heap and explicit-release requirements apply.
+No database operation, migration, source correction, installation, separate
+build or passing-suite repeat is authorized. The UOA reservation is unchanged.
+
+The owner START ACKed exact clean detached1736 at22:44:32Z after preserving the
+old generated client:18 files/90,092,867bytes. Parent independently matched every
+backup file and its2,750-byte manifest SHA
+`9fcef984e1f8cb01395c716d3bed87f5583883aa1c29f0935e040db6e38b8eff`.
+Normal generation ran once and passed at22:45:11Z. An intervening literal-spacing
+guard stopped on Prisma's formatting; its false result remains preserved and
+the normalized field declarations match. No second generation or source change
+occurred. The same normal API typecheck passed36/36 tasks,30cached,2m26.607s,
+with actual API compiler cache missddc9eaa429127280 and the normal5GiB bound.
+
+Parent accepted all13 final artifact sizes/hashes and manifest SHA
+`5d0dfa1da8db4a00996990d767a389b2f9d9fd730b00ee84fbbe9cf3149f58f7`.
+Explicit all-child release22:48:35Z and follow-up22:48:46Z confirm all17 observed
+identities gone, owned/recursive/new-engine/listener sets empty and original
+tunnels intact. Reviewed owner checkpointdbf0fc6b637b948f53967ed57b042eb75702683a
+changes only the focused guide, with all four production blobs unchanged.
+Parent integrated that evidence canonically and opened/attached PR1354 from the
+unchanged delivery freeze; the actual tenth submitted body is preserved in
+`.codex-pr-dashboard-typing-body.md`. Local compiler acceptance is complete.
+At submission, the parent CI still had three API shards running and no aggregate
+Test; the displayed required Test failure came from owner run38817915766/job
+116710476311 on the same SHA. It is not the parent delivery aggregate result.
+All12 required checks and actual parent Test remain the merge gate. No extra
+runtime is allocated and no whole finding or overall remediation is closed.
+
+Delivery CI38818032376 subsequently passed, including all eight test legs and
+actual aggregate Test116715300783. All12 current-head required checks were
+independently confirmed green, and parent merged PR1354 in the same turn at
+22:58:23Z as73a3467756995e59bfe0101afef98ccec5b14f36. Fetched origin/main was
+that exact merge; ancestry verification passed. The actual tenth PR body records
+the accepted proof and merge. MainCI38820648599/mainDesktop38820648662 and
+automaticDeploy38820648705 started22:58:26Z. Follow automatic promotion to
+actual app/admin/web publications and Hetzner deployment, retaining any skipped
+wake; a skipped overall-success run does not establish production completion.
+The next-stage remaining-component list and precise upstream holds above remain
+in force. No new runtime, passing repeat, broad audit or whole-issue closure.
+
+Initial automatic Deploy38820648705 completed overall success with gate116716386050
+passed, but actual publication116716481181 and Hetzner116716481758 skipped.
+That wake is retained and is not production completion. Main CI and the
+subsequent automatic promotion were followed without manual workflow action.
+
+Main CI38820648599 and automatic Deploy38823097091 subsequently succeeded.
+The actual web/admin/app publication jobs116724220403/116724220477/116724221099
+passed; their publication steps ended23:22:25Z/23:22:20Z/23:25:44Z respectively.
+Hetzner116725458844 explicitly targeted73a3467756995e59bfe0101afef98ccec5b14f36;
+its Deploy prebuilt images step passed23:29:57Z and the job ended23:29:59Z.
+The workflow metadata head was newer main795189774, so commit-filtered run
+discovery initially missed it. The selected deployment SHA is the evidence;
+discover future promotions by workflow and selected SHA, not metadata alone.
+At23:33Z parent fetched origin/main7951897749ead23e79833cfa56e5cf9d60d0e5fe
+and verified deployed73a ancestry with exit0. This completes all ten submitted
+deliveries. Next, reconcile one existing remaining component from the scoped
+plan above, recording its exact source and missing acceptance or prerequisite.
+No broader runtime, new audit, cleanup or whole-finding closure is implied.
+
+Return to the [current delivery queue](2026-10-15-audit-delivery-batches.md#delivery-priority-and-next-stage-plan).
