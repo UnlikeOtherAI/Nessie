@@ -95,6 +95,20 @@ export const createEntitlementGate = <TKey extends string>(
   }
 }
 
+const canAccessLocalTeam = async (prisma: PrismaClient, input: {
+  organizationId: string; teamId: string; userId: string
+}): Promise<boolean> => {
+  const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
+    project: { organizationId: input.organizationId } }, select: { id: true } })
+  if (!team) return false
+  const member = await prisma.organizationMember.findUnique({ where: {
+    organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
+  }, select: { role: true } })
+  if (isAdminRole(member?.role)) return true
+  return await prisma.teamMember.count({ where: { teamId: input.teamId,
+    userId: input.userId } }) > 0
+}
+
 /**
  * The production predicates, read live from Postgres.
  *
@@ -111,15 +125,7 @@ export const createRealtimeDeliveryEntitlements = (
     const live = await resolveLiveEntitlements(prisma, input)
     if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
     if (live.kind !== 'local') return false
-    const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
-      project: { organizationId: input.organizationId } }, select: { id: true } })
-    if (!team) return false
-    const member = await prisma.organizationMember.findUnique({ where: {
-      organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
-    }, select: { role: true } })
-    if (isAdminRole(member?.role)) return true
-    return await prisma.teamMember.count({ where: { teamId: input.teamId,
-      userId: input.userId } }) > 0
+    return canAccessLocalTeam(prisma, input)
   },
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
   // A connection does not carry its selected team yet, so an agent's events
@@ -145,7 +151,9 @@ export const createRealtimeDeliveryEntitlements = (
       organizationId: input.organizationId, userId: input.userId,
       ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }),
     })
-    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
+    if (live.kind === 'uoa') return live.teamIds.includes(input.teamId)
+    if (live.kind !== 'local') return false
+    return canAccessLocalTeam(prisma, input)
   },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
