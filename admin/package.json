@@ -8,6 +8,8 @@
     "test:machine-attribution": "node scripts/run-tests.mjs unit test/executor-standing-access.test.ts test/machine-access-presentation.test.ts test/computer-page-data.test.ts",
     "test:dm-people": "node scripts/run-tests.mjs unit test/dm-people-presentation.test.ts test/sidebar-dm-conversations.test.ts test/channel-mentions-agent-entitlement.test.ts test/read-query-cache.test.ts",
     "test:ticket-people": "node scripts/run-tests.mjs unit test/task-assignee-presentation.test.ts test/read-query-cache.test.ts",
+    "test:call-readers": "node scripts/run-tests.mjs unit test/call-reader-admission.test.ts test/read-query-cache.test.ts test/shared-event-stream.test.ts",
+    "test:e2e:call-readers": "node e2e/audit-remediation/call-readers.mjs",
     "test:e2e:audit-admin": "node e2e/audit-remediation/run.mjs",
     "test:e2e:project-docs": "node e2e/project-docs/run.mjs",
     "test:e2e:owned-catalog": "node e2e/agent-store/run-owned-catalog.mjs",

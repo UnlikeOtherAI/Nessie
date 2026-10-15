@@ -1,6 +1,6 @@
 import { SourcesSettingsSection } from '../../src/pages/project/settings/SourcesSettingsSection'
 import { TicketAssigneePill } from '../../src/components/features/projects/kanban/ticket-meta'
-import type { TaskRecord } from '../../src/lib/api-client'
+import type { TaskRecord } from '@nessie/schemas'
 
 const params = new URLSearchParams(location.search)
 const name = params.get('person') === 'null' ? null : '李明'
