@@ -5,7 +5,6 @@ import {
 } from '@nessie/team-admin'
 
 import type { ContactServiceDeps } from './deps.js'
-import { evaluateSuggestionsForTeam } from './suggestions.js'
 
 const STREAM_BATCH = 100
 
@@ -92,8 +91,10 @@ export const reconcileCommsContacts = async (
   const streams = await backfillCommsStreamIdentities(prisma)
   const names = await backfillContactNames(prisma, { embeddingModel: crm?.embeddingModel ?? null })
   const teams = new Map([...streams.teams, ...names.namedTeams].map((team) => [team.teamId, team]))
+  const evaluateSuggestionsForTeam = crm
+    ? (await import('./suggestions.js')).evaluateSuggestionsForTeam : null
   for (const team of teams.values()) {
-    if (!crm) {
+    if (!crm || !evaluateSuggestionsForTeam) {
       await evaluateLocalContactEvidenceForTeam(prisma, team)
       continue
     }
