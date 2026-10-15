@@ -281,3 +281,13 @@ product-owned scope never becomes a human administrator role.
 `storeInstanceSecret` takes the complete resolved access and refuses an
 unreachable instance before writing to the vault. Narrow credential placement
 does not substitute for instance reach.
+
+The Designer's existing protected-access grant and inspect verbs resolve the
+original run person's live authority before any grant transaction. Bound
+selected-team admission comes from UOA; genuine local mode additionally checks
+current membership in the selected team. Their instance list receives that
+exact team and normalized current role, with project/channel reach intersected
+with product membership. Managing a team's connectors never lets the Designer
+grant another person's private connection or an unjoined private room's tools.
+The focused CI correction and retained failure evidence are described in
+[identity CI verification](../testing/identity-ci-correction.md).

@@ -76,6 +76,27 @@ test('one original-recipient read replaces copied labels and retains all stable 
   assert.equal(alert.metadata?.invitedBy, 'Copied inviter')
 })
 
+test('concurrent invitation projections coalesce only the read in flight and read again after settlement', async () => {
+  const wire = transport(body())
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  let reads = 0
+  const deps = { ...wire.deps, fetchImpl: (async (url, init) => {
+    reads += 1
+    await held
+    return wire.deps.fetchImpl(url, init)
+  }) as PinnedFetch }
+  const pending = [projectInvitationAlertDisplay(fake(), actor, [alert], deps),
+    projectInvitationAlertDisplay(fake(), actor, [alert], deps)]
+  try {
+    await new Promise<void>(resolve => setImmediate(resolve))
+    assert.equal(reads, 1)
+  } finally { release() }
+  for (const result of await Promise.all(pending)) assert.equal(result[0]?.metadata?.teamName, current.teamName)
+  await projectInvitationAlertDisplay(fake(), actor, [alert], deps)
+  assert.equal(reads, 2)
+})
+
 test('canonical null and a verified empty list retain metadata IDs, rows and action references', async () => {
   for (const payload of [body([{ ...current, teamName: null, orgName: null, invitedBy: null }]), body([])]) {
     const [projected] = await projectInvitationAlertDisplay(fake(), actor, [alert], transport(payload).deps)
