@@ -315,12 +315,26 @@ Parent accepted source `50ea2ef6a` and documentation-only
 third delivery branch and PR1341. Source-scoped lint passed; the expanded
 legacy-test lint failure remains recorded without a waiver. Generated Prisma
 fields/schema still match the accepted683 artifact, so no generation is repeated.
-After prior releases and fresh15:29:24Z combined capacity, Identity acknowledged
-the exact clean/pushed freeze and owns the sole Nessie runtime allocation.
-Read-only605 migration/checksum/exclusive-session preflight passed. The normal
-serial correction gate is active, with actual changed-worker build before API;
-API production-source typecheck follows only success. No new result or release
-is claimed. Current CI38760735546/Desktop38760735828 is pending.
+After prior releases and fresh15:29:24Z combined capacity, Identity verified
+the exact clean/pushed freeze. Read-only605 migration/checksum/exclusive-session
+preflight passed. The normal correction gate passed63/63 (runtime5, worker32,
+API26), zero failures/skips/filters, Turbo38/38 with9cached in3m47.778s.
+Actual changed-worker prerequisite build ran before the consumers; normal API
+production-source typecheck passed36/36 with9cached in3m20.201s. Parent verified
+all five raw hashes and the15:40:55.8926900Z ALL-CHILD release, remaining[].
+Evidence-only `a8a7278850eacde6d8317bfdbbb659f3c3aae06a` was reviewed and
+fast-forwarded/pushed to PR1341. Current delivery CI38763062901 and
+Desktop38763062921 now target a8. The prior13 failures remain preserved.
+
+An earlier owner-branch Windows Native job116510453941 on the same f723 source
+failed one custody test (58passed/1failed): the post-exit kernel job membership
+had not cleared at its immediate assertion. Parent retained complete log
+`ci-38760547835-116510453941-complete.log`, SHA256
+`FD783F5BFC5C72A24DA193F63981CAE424E9AE200E1DD23F82403241EB6AB34D`.
+Existing Identity owns SOURCE/LIGHT diagnosis of this exact test and its
+kernel synchronization contract; no runtime allocation or weakened custody
+guard is authorized. The delivery f723 Windows run was automatically cancelled
+by the evidence push, not a passing result. No manual retry/cancel was used.
 
 Exacta484 CI38754282407 completed with thirteen failing cases across five test
 jobs. Runtime's reader-policy assertion detected the direct invitation
@@ -361,10 +375,20 @@ source atop accepted third correction f723 as
 `fea8879fd68e6978d2fbbb204bb6920619d14953`, on pushed
 `fix/sol-audit-boundary-delivery-20261015`. Three adjacent task additions were
 resolved by retaining both definitions. All123 Turbo definitions and36 reviewed
-donor source/test/document blobs are preserved exactly. Boundary has no allocated
-job; new-tree checks wait for Identity's explicit release and fresh capacity.
-No fourth PR is open. Any further third correction must be integrated before
-fourth final verification.
+donor source/test/document blobs are preserved exactly. Parent then integrated
+Identity's evidence-only a8 as `38731db3c76ddd064d9ce012613a345cd30ab8cf`,
+tree `2cedeab79a5c8ba8dc73104816cffe4ed3c97b24`, and verified source unchanged.
+After Identity's explicit release and fresh15:45:26Z capacity (Maxis26.4GiBfree,
+CPU4%; Fedora6472MiBavailable/5876MiBswapfree, load3.63/2.86/2.15, no current
+swap/blocked/I/O wait), Boundary has the sole Nessie runtime allocation.
+It acknowledged exact clean38731/tree2cede/diff0 in the same owned tree on new
+`fix/sol-audit-boundary-protocol-verification-20261015`, preserving dd3 and
+all original branches; the unchanged base was not pushed again. Read-only605
+compatibility/exclusivity and generated-client checks precede normal serial
+test:boundary-protocol API/Admin/worker, then API production-source and Admin
+typechecks only if green. Normal prerequisites, concurrency1/max5120 remain.
+No result or release is claimed yet. No fourth PR is open. Any further third
+correction must be integrated before fourth final verification.
 
 The existing Boundaries owner will assemble N20–N25 in its original owned tree
 on `fix/sol-audit-boundary-protocol-delivery-20261015`, starting from exact third
@@ -389,8 +413,8 @@ Provide the complete producer/consumer source, scoped tests/tasks, rollout
 limitations and self-review as a pushed checkpoint. Select minimal normal Turbo
 checks after assembly; do not run the original broad boundary gate or claim its
 old frozen results cover this tree. Code delivery does not rotate earlier exposed
-callback tokens or prove a live provider integration. No compiler, database,
-browser or provider execution is allocated now. PR1341 CI/green merge retains
+callback tokens or prove a live provider integration. Assembly used no runtime;
+the subsequent bounded allocation is recorded above. PR1341 CI/green merge retains
 priority; this fourth batch cannot open until its dependencies and local checks
 are accepted. No whole issue closure follows source extraction.
 
