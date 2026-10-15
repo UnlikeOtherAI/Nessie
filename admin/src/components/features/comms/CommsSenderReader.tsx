@@ -12,6 +12,7 @@ import { CommsSenderActivity, type SenderActivityPage } from './CommsSenderActiv
 import { useCommsSenderDraft } from './useCommsSenderDraft'
 import { ProjectedThreadMessage } from '../channels/ProjectedThreadMessage'
 import { CommsMessageGroup } from './CommsMessageGroup'
+import { projectCommsHumanDisplay } from './message-display'
 import { CommsSenderComposer } from './CommsSenderComposer'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { useCommsChatScroll } from './useCommsChatScroll'
@@ -39,9 +40,8 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
   const [historyError, setHistoryError] = useState(false)
   const messages = useMemo(() => {
     const map = new Map<string, CommsSenderMessage>()
-    for (const page of [...query.data?.pages ?? []].reverse()) {
-      for (const message of page.messages) map.set(message.id, message)
-    }
+    const loaded = [...query.data?.pages ?? []].reverse().flatMap((page) => page.messages)
+    for (const message of projectCommsHumanDisplay(loaded)) map.set(message.id, message)
     return [...map.values()].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt) || a.id.localeCompare(b.id))
   }, [query.data])
   const sources = useMemo(() => new Map(([...query.data?.pages ?? []].reverse()).flatMap((page) => page.sources)
