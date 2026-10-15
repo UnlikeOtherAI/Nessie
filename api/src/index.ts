@@ -429,7 +429,9 @@ export const startApiServer = async () => {
   // starts that skipped the deploy reconciliation job. Never revive a grant.
   await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
 
-  const { app, lifecycle, localInferenceFrames, clientsIdentityOperation, realtimeHub } = await buildApp({ serverContext })
+  const { app, lifecycle, localInferenceFrames, clientsIdentityOperation, realtimeHub } = await buildApp({
+    serverContext,
+  })
   const initialBootstrapState = await resolveBootstrapState()
   if (initialBootstrapState) {
     logBootstrapUrl(initialBootstrapState)
