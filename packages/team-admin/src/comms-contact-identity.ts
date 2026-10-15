@@ -5,21 +5,23 @@ import { normalizeAddress } from '@nessie/agent-mail'
 import type { CommsContactEvidence, CommsContactJobOrigin } from '@nessie/schemas'
 
 import { claimContactNameEmbeddingInTransaction, contactNameKey } from './comms-contact-names.js'
+import { SmsE164 } from './sms-provider-request.js'
 
 /**
  * Channel identities (contact-identities/identity-model.md §1-2). A key is a
  * fact the transport supplied; Nessie never derives one from message content.
- * Every capture path — the shared-mailbox intake today, the WhatsApp and
- * Instagram adapters when they land — calls `resolveContactIdentity`.
+ * Every stream capture path calls `resolveContactIdentity`.
  */
 
 export type SenderFacts =
   | { provider: 'email'; from: string | null }
+  | { provider: 'sms'; number: string }
   | { provider: 'whatsapp'; waId: string; profileName: string | null }
   | { provider: 'instagram'; igsid: string; username: string | null; profileName: string | null }
+  | { provider: 'facebook'; psid: string; profileName: string | null }
 
 type IdentityKey = {
-  provider: 'email' | 'whatsapp' | 'instagram'
+  provider: 'email' | 'sms' | 'whatsapp' | 'instagram' | 'facebook'
   providerScope: string
   senderKey: string
   senderLabel: string | null
@@ -55,11 +57,27 @@ const identityKeyFor = (
       senderLabel: emailSenderLabel(facts.from), handle: null,
     }
   }
+  if (facts.provider === 'sms') {
+    const number = SmsE164.safeParse(facts.number.trim())
+    if (!number.success) return null
+    return {
+      provider: 'sms', providerScope: '', senderKey: number.data,
+      senderLabel: null, handle: null,
+    }
+  }
   if (facts.provider === 'whatsapp') {
     const digits = facts.waId.replace(/\D/g, '')
     if (!digits) return null
     return {
       provider: 'whatsapp', providerScope: '', senderKey: `+${digits}`,
+      senderLabel: trimmedOrNull(facts.profileName), handle: null,
+    }
+  }
+  if (facts.provider === 'facebook') {
+    const psid = facts.psid.trim()
+    if (!psid) return null
+    return {
+      provider: 'facebook', providerScope: endpoint.externalAccountId, senderKey: psid,
       senderLabel: trimmedOrNull(facts.profileName), handle: null,
     }
   }
