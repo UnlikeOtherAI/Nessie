@@ -72,9 +72,6 @@
     "hubSpotDescription": "Continuez avec votre HubSpot. Collez un jeton de service d’un portail réservé à cette équipe.",
     "serviceToken": "Jeton d’application privée HubSpot",
     "dedicatedScope": "Je confirme que ce jeton appartient à un portail dédié à cette équipe.",
-    "save": "Enregistrer",
-    "saved": "Enregistré.",
-    "deepCrmReady": "Les fiches Nessie sont prêtes pour cette équipe.",
     "saveFailed": "Le choix n’a pas pu être enregistré.",
     "loadFailed": "Les réglages des fiches clients n’ont pas pu être chargés.",
     "noTeams": "L’équipe actuelle n’est pas disponible. Changez d’équipe et réessayez.",
@@ -96,12 +93,11 @@
     },
     "phoneAttribute": "Attribut téléphone (facultatif)",
     "phoneAttributeHelp": "L'attribut qui contient le numéro de téléphone d'un client. Sans lui, les numéros WhatsApp ne sont pas rapprochés des fiches DeepCRM.",
-    "deepCrmReadyAgents": "Les agents l’utilisent au nom de la personne pour laquelle ils agissent — choisissez les outils dans l’onglet Accès de chaque agent.",
-    "openAgents": "Ouvrir les agents",
     "hubSpotSync": "Synchronisation HubSpot",
     "advanced": "Noms des champs des fiches",
     "advancedHelp": "Seulement pour un DeepCRM doté de ses propres types de fiches. La configuration standard n’a rien à changer ici.",
-    "serviceTokenHelp": "Dans HubSpot : Paramètres › Intégrations › Applications privées. L’application a besoin des portées contacts et entreprises."
+    "serviceTokenHelp": "Dans HubSpot : Paramètres › Intégrations › Applications privées. L’application a besoin des portées contacts et entreprises.",
+    "connectHubSpot": "Connecter HubSpot"
   },
   "detail": {
     "title": "Client",
