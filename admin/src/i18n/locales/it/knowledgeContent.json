@@ -208,6 +208,7 @@
     "share": "Condividi il testo con il progetto",
     "stop": "Interrompi condivisione del testo",
     "loadError": "Impossibile caricare il testo pubblicato.",
-    "failed": "Impossibile modificare la condivisione. Verifica la versione attuale e riprova."
+    "failed": "Impossibile modificare la condivisione. Verifica la versione attuale e riprova.",
+    "stale": "Questa revisione non è più aggiornata. Chiudila e controlla nuovamente il testo pubblicato."
   }
 }

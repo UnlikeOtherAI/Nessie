@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useQuery } from '@tanstack/react-query'
 import { KnowledgeBodyDisclosureReviewSchema, type KnowledgeBodyDisclosureReview } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
@@ -24,3 +25,6 @@ export const usePublishedBodyDisclosure = (pageId: string, open: boolean) => {
   })
   return { review, share, revoke }
 }
+
+export const publishedBodyReviewIsStale = (error: unknown): boolean =>
+  error instanceof ApiClientError && error.status === 409 && error.code === 'DOCUMENT_BODY_DISCLOSURE_UNAVAILABLE'
