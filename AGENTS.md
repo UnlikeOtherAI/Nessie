@@ -979,7 +979,7 @@ resource blocks follow [personal-assistant tools](docs/standards/personal-assist
 Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
 
-Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas` through Turbo; see [Documents recovery delivery](docs/testing/documents-recovery-delivery.md). Admin consumers use the same focused unit task, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](docs/testing/documents-recovery-consumers.md).
+Documents creation receipts, scoped retry and publication CAS, native policy/page/attachment ordering and document stream recovery use `test:documents-recovery` and the narrow `test:documents-publication-cas`/`test:documents-provider-fixture` through Turbo; see [Documents recovery delivery](docs/testing/documents-recovery-delivery.md). Admin consumers use the same focused unit task, the single-case `test:documents-draft-identity`, local-only `test:ui:documents-recovery` and headless `test:e2e:documents-recovery`; see [consumer ownership and verification](docs/testing/documents-recovery-consumers.md).
 
 App-connection continuation fairness uses `test:app-recovery-sweep` through Turbo with an exclusive migrated `DATABASE_URL`; see [recovery sweep verification](docs/testing/app-recovery-sweep.md).
 
