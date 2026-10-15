@@ -41,6 +41,9 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })
+  page.on('response', (response) => {
+    if (response.status() >= 500) errors.push(`${response.status()} ${response.url()}`)
+  })
   await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
   let preferences = {
     clientsSpokenLanguages: ['en', 'vi'],
