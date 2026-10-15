@@ -32,19 +32,23 @@ export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
   const firstSeen = new Date(identity.firstSeenAt).toLocaleDateString(i18n.language, { dateStyle: 'medium' })
   const reason = standing ?? (only ? t('contact.lastIdentity') : undefined)
   const assignment = identity.assignment
+  const assignmentLabel = assignment?.status === 'ready' && assignment.label
+    ? t(assignment.kind === 'business' ? 'assignment.currentBusiness' : 'assignment.currentPerson',
+      { name: assignment.label })
+    : assignment ? t(`assignment.${assignment.status}`) : t('assignment.unassigned')
+  const seen = t('contact.seen', {
+    first: firstSeen, last: formatRelativeTime(identity.lastSeenAt, i18n.language),
+  })
+  const via = identity.endpoints.length
+    ? t('contact.via', { endpoints: identity.endpoints.map((endpoint) => endpoint.label).join(', ') })
+    : null
   return (
     <Row
       leading={<CommsProviderMark provider={identity.provider} size={16} />}
-      subtitle={[
-        assignment?.status === 'ready' && assignment.label
-          ? t(assignment.kind === 'business' ? 'assignment.currentBusiness' : 'assignment.currentPerson',
-            { name: assignment.label })
-          : assignment ? t(`assignment.${assignment.status}`) : t('assignment.unassigned'),
-        identity.endpoints.length
-          ? t('contact.via', { endpoints: identity.endpoints.map((endpoint) => endpoint.label).join(', ') })
-          : null,
-        t('contact.seen', { first: firstSeen, last: formatRelativeTime(identity.lastSeenAt, i18n.language) }),
-      ].filter(Boolean).join(' · ')}
+      subtitle={<span className="block">
+        <span className="block whitespace-normal">{assignmentLabel}</span>
+        <span className="block truncate">{[via, seen].filter(Boolean).join(' · ')}</span>
+      </span>}
       title={identity.senderLabel && identity.senderLabel !== key ? (
         <span className="block whitespace-normal">
           <span className="block font-semibold">{identity.senderLabel}</span>
