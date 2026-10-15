@@ -301,7 +301,7 @@ Clients assignee/message labels, announcement confirmations and invitation alert
 - Private automation permission controls use the local headless `@nessie/admin test:e2e:personal-automation` journey; see [personal inference verification](docs/testing/executor-personal-inference.md).
 
 - UI tests stay local, and every UI change gets targeted headless Playwright visual verification; follow [browser usability evaluations](docs/standards/testing.md#browser-usability-evaluations).
-- Project visibility, remote Markdown images, board binding bursts, patch rollback, announcement embed CSP and newsletter edit/undo use the focused [Admin mutation delivery gates](docs/testing/admin-mutations-delivery.md).
+- Project visibility, remote Markdown images, board binding bursts, patch rollback, announcement embed CSP and newsletter edit/undo use the focused [Admin mutation delivery gates](docs/testing/admin-mutations-delivery.md); live `/me` retirement, unchanged-permission refresh and StrictMode restored reads use [live entitlement delivery gates](docs/testing/live-entitlements-delivery.md).
 
 - Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
 

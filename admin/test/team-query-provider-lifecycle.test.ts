@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import { act, createElement as h, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { MeResponse } from '@nessie/schemas'
+import { makeMe, project } from '../e2e/live-entitlements/data'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { TeamQueryProvider } from '../src/providers/TeamQueryProvider'
 import { readCacheScope } from '../src/providers/read-cache-policy'
@@ -20,12 +20,7 @@ test('StrictMode keeps admitted hydrated products; real retirement clears them a
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
-  const me = { user: { id: 'person', roleIds: ['member'], superAdmin: false },
-    context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
-  } as MeResponse
-  const project = { id: '11111111-1111-4111-8111-111111111111',
-    organizationId: '22222222-2222-4222-8222-222222222222', name: 'Saved product',
-    avatarEmoji: null, avatarAttachmentId: null, memberCount: 1, createdAt: '2026-10-14T00:00:00Z' }
+  const me = makeMe('member')
   let client: QueryClient | undefined
   const Capture = () => { client = useQueryClient(); return null }
   const root = createRoot(dom.window.document.getElementById('root')!)

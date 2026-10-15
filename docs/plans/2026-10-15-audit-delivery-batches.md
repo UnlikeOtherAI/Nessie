@@ -93,6 +93,28 @@ Focused unit checks, normal Admin typecheck and the local headless journey at
 work is required for these controlled browser checks; no upstream hold is
 released by them. N-29 stays open until its own complete acceptance is recorded.
 
+The first source assembly is pushed at `258c6ca5d6968e6879560d615ced29bcf763e107`,
+tree `fbb89a0397cc3f112c7fe6dad707b53fb83f4411`. Parent reviewed its 18 paths
+and confirmed the excluded identity work stayed outside the extraction.
+Review found one race in the existing helper: a queued old-session echo could
+start its boundary reset after credentials changed, before the final stale
+publication guard rejected it. The same owner is correcting freshness checks
+before queued boundary execution and adding the focused regression. This is
+still source-only; runtime acceptance waits for the corrected reviewed freeze.
+
+Parent accepted corrected `08023123344a5975149f35f73fa0a829cec30df8`,
+tree `d1feb94d48f6762c3059c06e49505c2290ba0f83`, after reviewing its exact
+three-file helper/test/guide delta. The queued boundary now checks captured
+token, current response and revision before any reset, and keeps the final
+publication guard. Its regression preserves newly admitted content when two
+old-session echoes overlap a credential/team switch. Canonical integrates the
+correction and focused evaluation files without replacing its later identity
+contracts. This is the source freeze for nine unit cases, one local renderer
+case, normal Admin typecheck and the 1280/390 headless journey; all remain
+unrun until the separate sole-owner allocation and fresh combined capacity check.
+The [focused guide](../testing/live-entitlements-delivery.md) retains both
+source checkpoints and the exact commands.
+
 The UOA execution restriction remains in force throughout. This plan does not
 resume, rephrase or indirectly run the rejected work. Existing owners retain
 their ownership; any future runtime allocation needs the same explicit release,

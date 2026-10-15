@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:live-entitlements": "node scripts/run-tests.mjs unit test/live-entitlements.test.ts test/auth-session-me-identity.test.ts",
+    "test:ui:live-entitlements": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts",
+    "test:e2e:live-entitlements": "node --import tsx e2e/live-entitlements/run.mjs",
     "test:admin-mutations": "node scripts/run-tests.mjs unit test/patch-queue-rollback.test.ts test/entry-document-csp.test.ts",
     "test:ui:admin-mutations": "node scripts/run-tests.mjs ui test/message-markdown-attachment-images.test.ts",
     "test:e2e:admin-mutations": "node e2e/audit-remediation/mutations.mjs",
