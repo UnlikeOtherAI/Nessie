@@ -193,7 +193,12 @@ export const createHubSpotCustomerProvider = (input: {
       const found = readPage(await request(new URL(`${BASE_URL}/search`), 'POST', {
         filterGroups, limit: FIND_BY_IDENTITY_LIMIT, properties: PROPERTIES,
       })).records
-      return found.filter((record) => (email ? record.emails.includes(email) : record.phones.includes(phone!)))
+      const verified = found.filter((record) =>
+        (email ? record.emails.includes(email) : record.phones.includes(phone!)))
+      if (email && found.length > 0 && verified.length === 0) {
+        throw new CustomerProviderError('UNAVAILABLE', 'CRM email search result could not be verified.')
+      }
+      return verified
     },
     async listByLifecycle({ stage, cursor, limit }) {
       const found = readPage(await request(new URL(`${BASE_URL}/search`), 'POST', {

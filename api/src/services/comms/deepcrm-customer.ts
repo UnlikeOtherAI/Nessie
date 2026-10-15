@@ -220,8 +220,13 @@ export const createDeepCrmCustomerProvider = (input: {
         filter: { attribute, op: 'eq', value },
         limit: FIND_BY_IDENTITY_LIMIT,
       }))
-      return summaries(payload.records).filter((record) =>
+      const results = summaries(payload.records)
+      const verified = results.filter((record) =>
         email ? record.emails.includes(email) : record.phones.includes(value))
+      if (email && results.length > 0 && verified.length === 0) {
+        throw new CustomerProviderError('UNAVAILABLE', 'CRM email search result could not be verified.')
+      }
+      return verified
     },
     async listByLifecycle({ stage, cursor, limit }) {
       const payload = toolPayload(await input.call('crm_records_query', {
