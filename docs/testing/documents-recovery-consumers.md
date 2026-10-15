@@ -215,3 +215,38 @@ radiogroup's current `vN` option from the saved page, asserts it is checked and
 waits for both selected/current rendered version bodies to contain the exact
 fixture words. The result records that current version number. This proves
 the owning history read rendered after the real saves, beyond its dialog shell.
+
+## Accepted desktop standalone and retained phone overflow failure
+
+On frozen 9361ef0130de1a0a6bf47e5b710a0ee08749a984 (tree
+892bed5ff7bb2fad3d88a0443f4c58530bd1df05), 1280 standalone passed the full
+attachment, real saves, retained replacement draft, selected v5, both exact
+version bodies and History Close assertions. The previously unrun 390 matrix
+completed its creation/reload/loss/move/quota, exact publication/sharing and
+standalone draft assertions, then timed out finding the compact History button.
+The retained phone screenshot shows that action moved into the real overflow
+menu. Skills did not start. This remains a failing overall runner, with an
+accepted desktop standalone subset, not a claim that every case passed.
+
+All 17 PNGs in external `run-JLiPNE` were inspected. Its failure JSON preserves
+the accepted 1280 result/current v5, phone draft checkpoints, effects counts,
+zero unexpected requests and zero browser/server errors. health.json records
+200/@vite/client. Raw `gate-9361ef013-documents-headless.log` SHA-256:
+`4BE1CF23C1A8FB8A303BFF7C71623EC669B86D358464C5E52925DF2DBE19AD70`.
+
+Owned runtime descendants and listeners were zero after normal cleanup.
+The initial raw inventory recorded two recent shell/node candidates already
+gone on targeted follow-up; a repeat recorded a transient pwsh whose verified
+parent was the pre-existing Codex app-server, also gone on follow-up. None was
+stopped or represented as an owned browser child. Both raw release inventories
+and `gate-9361ef013-release-candidate-followup.json` remain intact. The sole
+owned runtime slot was explicitly released before this fixture-only correction.
+
+The existing responsive descriptor preserves the History label in its overflow
+menu while its visible compact button uses Version history as its accessible
+name. The fixture now uses the visible button or the real More page actions
+menu's exact History menuitem. Selected/current version and body checks remain
+unchanged. Next allocation selects `DOCUMENTS_RECOVERY_CASES=390:standalone`
+with real saves before History, followed by the still-unrun Skills-only journey;
+neither passed 1280 nor either creation matrix needs repeating. ESLint, syntax
+and whitespace checks pass; no runtime retry ran on this checkpoint.

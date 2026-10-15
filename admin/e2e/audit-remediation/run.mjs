@@ -160,7 +160,15 @@ try {
         hold: () => { holdDocument = true; held = null },
         release: () => { holdDocument = false; held?.(); held = null },
         waitFor: { held: () => waitFor(() => Boolean(held), 'existing save held'), ready: waitFor } })
-      await page.getByRole('button', { name: 'Version history', exact: true }).click()
+      const historyAction = page.getByRole('button', { name: 'Version history', exact: true })
+        .filter({ visible: true })
+      if (await historyAction.count()) await historyAction.click()
+      else {
+        await page.getByRole('button', { name: 'More page actions', exact: true })
+          .filter({ visible: true }).click()
+        await page.getByRole('menu', { name: 'More page actions', exact: true })
+          .getByRole('menuitem', { name: 'History', exact: true }).click()
+      }
       const history = page.getByRole('dialog', { name: 'Version history', exact: true })
       await history.waitFor()
       const historyVersion = creation.pages.get(EXISTING).latestVersion
