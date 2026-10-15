@@ -296,7 +296,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
-Clients historical assignee labels use `test:comms-assignee-display` through Turbo with `DATABASE_URL`, `TZ=UTC` and the CI test encryption ring exported; see [the identity retirement plan](docs/plans/2026-10-14-uoa-identity-retirement.md).
+Clients historical assignee labels and human message authors use `test:comms-assignee-display` and `test:comms-message-display` through Turbo with exported `DATABASE_URL`, `TZ=UTC` and the CI test encryption ring; see [identity retirement](docs/plans/2026-10-14-uoa-identity-retirement.md).
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](docs/testing/executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 

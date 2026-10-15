@@ -328,3 +328,42 @@ are not claimed typechecked. Raw logs and exact scope are recorded in
 The slot was explicitly released with no owned compiler/test/server children;
 the exclusive database and SSH helper remain. No other suites or UOA actions
 were run. Broader N03 dependencies above remain open.
+
+## Clients human message authors — source prerequisite
+
+`CommsMessage.authorLabel` was already nullable, with independent stable
+`authorUserId`; contract comments and the Inbox specification now explicitly
+forbid a copied snapshot fallback for a human. The shared
+`serializeCommsMessageRows` reader receives the original current human actor
+from admitted conversation detail, cursor history and sender feeds. Before
+profile I/O it checks each retained source conversation's original organization
+and rejects mixed/missing provenance. Person references are deduplicated through
+the accepted exact-org historical reader. Canonical null/target-404 keeps the
+message ID, human reference, body, timestamp, order, cursor and delivery facts;
+refusal/outage remains explicit sanitized 403/503. Genuine no-IdP names remain
+local. Customer/provider labels and product-agent names keep their own authority.
+No mutation acknowledgement or transaction gains external profile I/O.
+
+The actual latest-message producer, `services/comms/message-preview.ts`, and
+`CommsLatestMessageSchema` contain kind/content/time/attachment only: no author
+identity field, local person join or human-name snapshot exists there. This
+tranche adds no preview author field or UI. Other stored message-label writers
+and background publishers remain open; no copies are cleared.
+
+Actual doorways are GET `/api/comms/conversations/:id`, `/:id/messages` and
+`/:id/sender`. Admin's existing `CommsMessageGroup` unknown-author presentation
+and `timeline-groups.ts` stable-human-ID grouping are the dependent review
+surfaces; parent owns their release and rendered verification. No separate
+Admin instruction or new UI is included in this source prerequisite.
+
+Five helper regressions plus an actual PostgreSQL producer regression are
+authored in `comms-message-display*.test.ts`. The producer registers all three
+GET routes/shared error handler, retains 201 messages over cursor boundaries,
+checks deduplication/canonical null/refusal/outage/recovery/local authority and
+leaves stored snapshots unchanged. Failed fixtures retain their allocated IDs
+and rows; only a fully successful fixture cleans up, with unconditional client
+disconnect. Run `pnpm exec turbo run test:comms-message-display
+--filter=@nessie/api --concurrency=1` with an exclusive migrated `DATABASE_URL`,
+`TZ=UTC` and the CI test encryption ring exported; normal `^build` prerequisites
+and disabled test caching apply. This gate and production source typecheck are
+**unexecuted**: no compiler/test/server allocation exists for this tranche.

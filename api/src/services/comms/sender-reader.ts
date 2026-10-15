@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { commsAutomationOff, CommsSenderDetailSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import type { HistoricalPeopleDeps } from '@nessie/team-admin'
 import { loadCommsSenderScope } from './sender-scope.js'
 import { loadCommsConversationAccess } from './access.js'
 import { serializeCommsMessageRows } from './message-page.js'
@@ -14,6 +15,7 @@ export class CommsSenderReadError extends Error {}
 export const readCommsSender = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { anchorId: string; identityId: string; endpointId?: string | undefined; before?: string | undefined },
+  historicalPeople: HistoricalPeopleDeps = {},
 ) => {
   const scope = await loadCommsSenderScope(prisma, actor, input.anchorId, input.identityId, input.endpointId)
   if (!scope) return null
@@ -50,7 +52,7 @@ export const readCommsSender = async (
         author: 'person', humanAgentTag: false, now: new Date() }), replyLimit: commsReplyLimit(stream.endpoint.provider),
     })),
   }] : [])
-  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page)
+  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor, historicalPeople)
   // Only conversations actually represented on this page are opened. A later intake is never marked.
   if (page.length) await prisma.$executeRaw(Prisma.sql`
     INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)
