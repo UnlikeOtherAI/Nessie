@@ -425,3 +425,63 @@ hashes and release evidence are in
 The compiler slot was explicitly released with no owned descendants. Consumer
 rendered verification remains separately owned; no broader announcement suite,
 prior Clients gate, server or UOA action was started.
+
+## Invitation alert metadata — bounded dependency report
+
+Source-only inspection after the announcement work found a separate durable
+profile/hierarchy bypass. `syncTeamInviteAlerts` in `team-invite-alerts.ts`
+serializes `teamName`, optional `orgName` and optional `invitedBy` alongside
+`inviteId`, the inviting UOA `organizationId`/`teamId` and optional expiry into
+`UserAlert.metadata`. Login/session directory refresh and integration refresh
+call this writer. These rows deliberately have null `actorUserId` and
+`actorAgentId`, so ordinary alert-actor canonicalization cannot replace the
+metadata labels. The old self-reconciling-copy exception in that writer's
+comment is not a new identity-authority exemption; these copies remain open.
+
+The row's own organization is the recipient's current local bell organization,
+not the inviting organization: cross-org invitations must remain reachable before
+membership in their target. GET `/api/alerts` admits the current recipient in
+their current org/selected team, then `listUserAlerts` maps `alertMetadata`
+through `TeamInvitationAlertMetadataSchema` directly. It does not re-read
+invitation display. That schema requires a nonempty `teamName` and exposes
+optional `orgName`/`invitedBy`; stable inviter subject is not retained or present
+in `UoaPendingTeamInvite`. Existing `organizationPersonNames` for actor IDs uses
+the recipient's own org authority and cannot supply a cross-org inviter/org/team
+display or infer an inviter by name/email.
+
+`AlertRow` renders these labels through `teamInvitationLabel` and the localized
+invited-by/invited-to captions; the shared row appears in `AlertsBell` and
+`AlertsPage` (`/alerts`). The same metadata carries stable invite/org/team IDs
+into the existing Accept action. Losing metadata on a name-parse failure would
+also remove that action. No new surface is needed. Preserve the alert ID,
+recipient ownership, event key, timestamps/read state, paging and invitation
+target IDs independently of presentation. Genuine local no-IdP behavior must
+not be replaced by a bound-identity fallback.
+
+An existing recipient-purpose read does exist: `/org/me` returns
+`org.pending_invites`. `uoa-directory-refresh.ts` uses the original session
+subject, own org/team and epoch in its short-lived signed assertion;
+`parseUoaTeamDirectoryPayload` parses invite/org/team IDs and current labels
+without requiring target-org membership. This is the available seam for current
+pending-invite display, not the historical exact-target-org person reader and
+not a new grant. Its existing refresh also reconciles/writes durable alerts;
+an interactive display cutover must not simply call that writer as its reader.
+
+There are concrete limits to resolve before a cutover: the current adapter
+requires `teamName` to parse an invite, has no canonical nullable label/result
+contract, no stable inviter subject, and no historical individual-invitation
+display operation in the checked source. Missing/non-array or wholly malformed
+pending lists mean unknown, not empty; a mixed valid/invalid list currently
+keeps parsed entries and is not proof that every retained alert was resolved.
+Definitive session refusal, retryable outage, unresolved/nonpending invitation
+and verified empty pending list must remain distinct. Do not silently filter
+alert rows, expose copied names, substitute target-org/operator credentials or
+erase payloads to bridge those states. Existing acceptance still uses UOA's
+invite operation and stable target IDs; this report authorizes no action or
+acceptance change. Parent review must choose a bounded recipient-read adapter
+and nullable metadata contract with explicit unresolved semantics before source
+or consumer work. No UOA contract, grant or historical authority is invented.
+
+This report adds documentation only: no runtime/compiler/test/server request,
+upstream execution, writer refactor, payload neutralization, UI or schema change
+was performed. Source availability is not new upstream acceptance evidence.
