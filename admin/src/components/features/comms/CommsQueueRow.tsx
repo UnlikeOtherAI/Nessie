@@ -16,6 +16,7 @@ import { latestMessagePreview } from './latest-preview'
 import { lifecycleStageTone } from './lifecycle-stage'
 import { customerName } from './provider-names'
 import { queueRowOwner } from './queue-row-owner'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 
 /**
  * One Inbox row (docs/plans/2026-09-28-comms/inbox.md §2), laid out as
@@ -38,6 +39,7 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
   // customer", never a Page-scoped id.
   const name = customerName(t, conversation.provider, conversation.customerLabel)
   const owner = queueRowOwner(conversation)
+  const assigneeName = userDisplayLabel(conversation.assignedUserLabel)
   const latest = conversation.latestMessage
   const inbound = latest?.kind === 'inbound'
   const unread = conversation.unreadCount > 0
@@ -145,16 +147,17 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
               </span>
             </span>
           ) : conversation.assignedUserId ? (
-            <span className="ml-auto shrink-0" title={t('reader.assignedTo', { name: conversation.assignedUserLabel ?? '' })}>
+            <span className="ml-auto shrink-0" title={t('reader.assignedTo', { name: assigneeName })}>
               <UserAvatar
-                displayName={conversation.assignedUserLabel ?? ''}
+                avatarAvailable={conversation.assignedUserLabel !== null}
+                displayName={conversation.assignedUserLabel}
                 presenceRingWidth={1.5}
                 showPresence
                 size={18}
                 token={token}
                 userId={conversation.assignedUserId}
               />
-              <span className="sr-only">{t('reader.assignedTo', { name: conversation.assignedUserLabel ?? '' })}</span>
+              <span className="sr-only">{t('reader.assignedTo', { name: assigneeName })}</span>
             </span>
           ) : null}
         </span>

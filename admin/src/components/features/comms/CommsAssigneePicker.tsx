@@ -10,6 +10,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { usePresenceLookup } from '../../../providers/PresenceProvider'
 import { useCommsAssignees, useCommsMutation, type CommsDetail } from '../../../facades/comms/hooks'
 import { agentLineOffersTakeOver } from './CommsAgentLine'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 
 type Conversation = CommsDetail['conversation']
 
@@ -45,8 +46,9 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
     onError('')
     action().catch(() => onError(t('reader.actionError')))
   }
-  const avatar = (userId: string, name: string, size: number, ringColor?: string) =>
-    <UserAvatar displayName={name} ringColor={ringColor} showPresence size={size} token={token} userId={userId} />
+  const avatar = (userId: string, name: string | null, size: number, ringColor?: string) =>
+    <UserAvatar avatarAvailable={name !== null} displayName={name} ringColor={ringColor}
+      showPresence size={size} token={token} userId={userId} />
   const assign = (assignedUserId: string | null) => onAction(() => mutation.update.mutateAsync({
     assignedUserId, expectedRevision: conversation.revision,
   }))
@@ -81,9 +83,9 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       onSelect: () => { if (holder !== null) assign(null) },
     })
   }
-  const holderName = conversation.assignedUserLabel ?? ''
+  const holderName = userDisplayLabel(conversation.assignedUserLabel)
   const face = holder
-    ? avatar(holder, holderName, 20, 'var(--main)')
+    ? avatar(holder, conversation.assignedUserLabel, 20, 'var(--main)')
     : <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
   const name = holder ? holderName : t('reader.unassigned')
   const busy = mutation.claim.isPending || mutation.update.isPending

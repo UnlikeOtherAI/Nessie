@@ -832,3 +832,38 @@ premature message incorrectly stated that the global process list was empty;
 it was corrected immediately. The release audit is scoped to this worktree's
 owned processes, not unrelated machine activity. The held UOA reservation
 was untouched. Wider N03/background attribution work remains open.
+
+## Clients historical assignee presentation
+
+Prerequisite Identity 0237eff4a / parent b4dbdc515 keeps the existing nullable
+assignedUserLabel contract and stable assignedUserId after admitted historical
+display lookup. The owning surfaces remain the Clients Inbox row's assignee
+slot and the conversation reader header's assignee picker; the existing row
+link is the in-context doorway. No screen, roster source or action is added.
+
+queueRowOwner now gives a retained human ID priority over answering/helping
+agents even when its canonical label is null. Text/title uses the shared
+localized unknown-user label; raw nullable names go to UserAvatar, with image
+resolution suppressed immediately for null. This also removes an already
+resolved picture when the same holder's admitted name becomes null. The
+picker's current roster options, selected-ID checks, permission gates and
+claim/assign/unassign ID/revision payloads are unchanged. A former assignee
+remains displayed but is not introduced as a selectable roster entry.
+
+ACK inspection found no identity cache insertion: existing useCommsMutation
+ignores ACK display data and invalidates list/detail queries. Comms queries
+remain outside the persisted-query allowlist. Neither path needs a cache-policy
+change, fallback or new authority. Other Clients author/preview/roster work is
+outside this slice, as is Agent Store.
+
+The focused unit gate is Admin test:comms-assignee-people, selecting only
+comms-channel-presentation.test.ts. Its authored regressions cover null-named
+human priority across agent states, multilingual/local names, absent-ID stale
+labels, genuine agent/help and unassigned distinctions. The authored local
+headless fixture uses the actual list/detail hooks, CommsQueueRow and
+CommsAssigneePicker at 1280/390 for named/null holders, a same-ID named-to-null
+transition, current eligible options and stable assignment/unassignment writes;
+it supplies copied ACK labels to prove they do not become presentation data.
+Changed-file lint and whitespace checks pass. Unit/typecheck and Vite/browser
+execution await explicit shared-resource allocation; no runtime proof is
+claimed at this source checkpoint.
