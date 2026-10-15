@@ -291,12 +291,13 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   page continues to use **Save version**. The **trigger editor** decides when
   automation fires, so re-arming a live schedule on every keystroke is not a
   save. All four still buffer locally, so nothing is lost.
-- **Cancel on a saved trigger edit discards that local edit.** It calls the same
-  draft primitive's `clear()` before closing, so reopening starts from the saved
-  name, instructions, destination and other fields. A later Save cannot carry
-  canceled values. Passive Close, Escape and navigation retain the draft;
-  unfinished creates retain their draft when canceled as before. None of these
-  closing actions updates or re-arms the saved trigger.
+- **Closing the trigger editor discards its local draft.** Cancel and the
+  dialog's own close (×, Escape, Back) call the same draft primitive's `clear()`
+  before closing, on a create and an edit alike, so reopening starts from the
+  saved trigger or the doorway's defaults and a later Save cannot carry
+  abandoned values. Only leaving for another page with the dialog open (the
+  Join channel doorway) keeps the draft. None of these closing actions updates
+  or re-arms the saved trigger.
 - **A draft is written from a person's edit, never from a mount effect.** The
   agent form (`useAgentDesigner`, behind an agent's page and New agent) mirrors
   its reducer into the draft and once did so on mount,

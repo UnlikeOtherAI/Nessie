@@ -154,10 +154,10 @@ export const useSetMailSyncSettings = (accountId: string) => {
   })
 }
 
-export const useMailAutomationSettings = (accountId: string) => {
+export const useMailAutomationSettings = (accountId: string, enabled = true) => {
   const client = useApiClient()
   const teamId = useAuthSession().me?.context.teamId ?? null
-  return useQuery({ queryKey: accountKeys.mailAutomation(accountId, teamId), placeholderData: undefined,
+  return useQuery({ queryKey: accountKeys.mailAutomation(accountId, teamId), placeholderData: undefined, enabled,
     queryFn: () => client.get(`${path(accountId)}/mail-automation`, MailAutomationSettingsSchema) })
 }
 export const useSetMailAutomationSettings = (accountId: string) => {

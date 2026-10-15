@@ -276,8 +276,9 @@ natural follow-up and manual configuration evidence.
   answer, resumes after a colleague's reply and delivers one correctly threaded
   email to the original sender through the approved sending path.
 - [ ] A PA Email received trigger names one registered correspondent; its
-  automatic preference alone creates no permission to send. The owner's exact
-  trigger review names From, Only reply to, instructions, project and duration.
+  automatic preference alone creates no permission to send until the owner's
+  own Save or Allow, which names From, Reply only to emails from, instructions
+  and duration (project information on the trigger page).
 - [ ] The PA or Designer can read, request and revoke that permission through
   the corresponding `email_trigger_reply_permission_*` tools; activation remains
   the owner's review action, with no agent self-approval verb.

@@ -91,11 +91,13 @@ const RecentDeliveries = ({ triggerId }: { triggerId: string }) => {
 const TriggerRow = ({
   activity,
   actions,
+  agentName,
   trigger,
   readOnly = false,
 }: {
   activity: AgentTriggerActivityRecord | undefined
   actions: RowActions
+  agentName: string
   trigger: AgentTriggerRecord
   readOnly?: boolean
 }) => {
@@ -139,7 +141,7 @@ const TriggerRow = ({
             {readOnly ? <p className="mt-1 text-xs text-[color:var(--tx3)]">
               {getScheduleSummary(trigger)}
             </p> : null}
-            <EmailTriggerSourceSummary trigger={trigger} />
+            <EmailTriggerSourceSummary agentName={agentName} trigger={trigger} />
             {healthMessage ? (
               <p className="mt-1 text-sm text-[color:var(--danger-text)]" role="status">{healthMessage}</p>
             ) : null}
@@ -321,6 +323,7 @@ export const AgentTriggerPanel = ({ agent, channelId, threadId, dashboardId, tit
                 <TriggerRow
                   actions={actions}
                   activity={findTriggerActivity(activity, trigger.id)}
+                  agentName={displayName}
                   key={trigger.id}
                   trigger={trigger}
                   readOnly={Boolean(dashboardId) || !isOrganizationAdmin}
