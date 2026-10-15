@@ -3,10 +3,12 @@ import type {
   AuthorizedActionContext, CommsContactAssignInput, CommsContactAssignResult,
   CommsContactAssignment, CommsContactAssignmentKey,
 } from '@nessie/schemas'
+import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
 
 import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
 import { visibleCommsTeamIds } from '../access.js'
+import { CustomerProviderError } from '../customer-provider.js'
 import { CrmRecordError } from '../crm-records/provider.js'
 import { resolveCrmRecordProvider } from '../crm-records/resolution.js'
 import { customerViewer } from '../customer-provider-resolution.js'
@@ -15,6 +17,7 @@ import type { ContactServiceDeps } from './deps.js'
 import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
 
 type Tx = Prisma.TransactionClient
+export type ContactAssignmentAdmission = { kind: 'agent'; agentId: string; managerUserId: string }
 type RecordTarget = { authority: CommsCrmAuthority; objectId: string; recordId: string;
   kind: 'person' | 'business'; label: string }
 
@@ -26,7 +29,7 @@ const assignmentKey = (row: CommsContactIdentityAssignment & {
   authority: CommsCrmAuthority | null
 } | null): CommsContactAssignmentKey | null =>
   row?.kind && row.authority && row.providerRecordId
-    ? { kind: row.kind, provider: row.authority.provider, recordId: row.providerRecordId }
+    ? { kind: row.kind, provider: row.provider ?? row.authority.provider, recordId: row.providerRecordId }
     : null
 
 const crmProviderFor = async (deps: ContactServiceDeps, actor: AuthorizedActionContext,
@@ -45,6 +48,7 @@ const visibleTarget = async (deps: ContactServiceDeps, actor: AuthorizedActionCo
   const schema = await provider.schema()
   const record = await provider.get(key.recordId)
   if (!record?.id || !record.displayName) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
+  if (record.id !== key.recordId) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
   return { authority, objectId: schema.objectId, recordId: record.id,
     kind: key.kind, label: record.displayName }
 }
@@ -55,7 +59,8 @@ const currentForIdentity = (tx: Tx, identityId: string) =>
   })
 
 /** Recheck grants inside the same serialised mutation as the move. */
-const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, contactIds: string[]) => {
+const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, contactIds: string[],
+  admission?: ContactAssignmentAdmission) => {
   const identities = await tx.commsContactIdentity.findMany({
     where: { contactId: { in: contactIds } },
     select: { contactId: true, streams: { select: { endpoint: { select: { id: true, label: true } } } } },
@@ -67,6 +72,15 @@ const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, con
     byContact.set(identity.contactId, endpoints)
   }
   const allIds = [...new Set([...byContact.values()].flatMap((rows) => [...rows.keys()]))]
+  if (allIds.length) {
+    // A grant change waits until this assignment commits, so the manager and
+    // agent role checks below describe the same mutation boundary.
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_endpoint_grants
+      WHERE endpoint_id IN (${Prisma.join(allIds)}) ORDER BY id FOR UPDATE`)
+    if (admission) await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_endpoint_agent_access
+      WHERE endpoint_id IN (${Prisma.join(allIds)}) AND agent_id = ${admission.agentId}::uuid
+      ORDER BY id FOR UPDATE`)
+  }
   const managed = new Set((await tx.commsEndpointGrant.findMany({
     where: { endpointId: { in: allIds }, userId: actor.actor.actorId, role: 'manager' },
     select: { endpointId: true },
@@ -78,7 +92,29 @@ const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, con
     throw new ContactActionError(403, 'CONTACT_FORBIDDEN',
       'Only a manager of the contact’s channels can change this contact.', { endpoints: missing })
   }
+  if (admission) {
+    const agent = await tx.agent.findFirst({ where: {
+      id: admission.agentId, organizationId: actor.tenant.organizationId, deletedAt: null,
+    }, select: { id: true } })
+    if (!agent) throw new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
+      'This agent is not available to work on these channels')
+    for (const endpointId of allIds) {
+      const role = await findAgentChannelRole(tx, { endpointId, agentId: admission.agentId })
+      if (!role || !await commsAgentRoleAuthorized(tx, {
+        endpointId, grantedByUserId: role.grantorUserId,
+        organizationId: actor.tenant.organizationId,
+      })) {
+        throw new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
+          'This agent is not authorized on every affected channel')
+      }
+    }
+  }
 }
+
+const attribution = (actor: AuthorizedActionContext, admission?: ContactAssignmentAdmission) => ({
+  actorUserId: admission ? null : actor.actor.actorId,
+  actorAgentId: admission?.agentId ?? null,
+})
 
 const activePersonLink = (tx: Tx, contactId: string, authorityId: string) =>
   tx.commsContactRecordLink.findFirst({
@@ -86,14 +122,14 @@ const activePersonLink = (tx: Tx, contactId: string, authorityId: string) =>
   })
 
 const revokePersonLink = async (tx: Tx, contactId: string, authorityId: string,
-  actor: AuthorizedActionContext) => {
+  actor: AuthorizedActionContext, admission?: ContactAssignmentAdmission) => {
   const link = await activePersonLink(tx, contactId, authorityId)
   if (!link) return
   await tx.commsContactRecordLink.update({ where: { id: link.id },
     data: { revokedAt: new Date(), revokedReason: 'identity_reassigned' } })
   await tx.commsActivity.create({ data: {
     organizationId: actor.tenant.organizationId, contactId,
-    actorUserId: actor.actor.actorId, kind: 'contact_record_unlinked',
+    ...attribution(actor, admission), kind: 'contact_record_unlinked',
     detail: { linkId: link.id, reason: 'identity_reassigned' },
   } })
 }
@@ -102,8 +138,10 @@ const revokePersonLink = async (tx: Tx, contactId: string, authorityId: string,
 export const assignContactIdentity = async (
   deps: ContactServiceDeps, actor: AuthorizedActionContext,
   sourceContactId: string, identityId: string, input: CommsContactAssignInput,
+  admission?: ContactAssignmentAdmission,
 ): Promise<CommsContactAssignResult> => {
-  if (actor.actor.actorType !== 'user') throw contactNotFound()
+  if (actor.actor.actorType !== 'user'
+    || (admission && admission.managerUserId !== actor.actor.actorId)) throw contactNotFound()
   const source = await deps.prisma.commsContact.findFirst({
     where: { id: sourceContactId, organizationId: actor.tenant.organizationId,
       teamId: actor.tenant.teamId },
@@ -118,7 +156,10 @@ export const assignContactIdentity = async (
   })
   if (replay) {
     if (replay.identityId !== identityId || replay.sourceContactId !== sourceContactId
-      || replay.actorUserId !== actor.actor.actorId || !sameKey(assignmentKey(replay), input.target)) {
+      || replay.actorUserId !== (admission ? null : actor.actor.actorId)
+      || replay.actorAgentId !== (admission?.agentId ?? null)
+      || replay.sponsorUserId !== (admission?.managerUserId ?? null)
+      || !sameKey(assignmentKey(replay), input.target)) {
       throw new ContactActionError(409, 'CONTACT_REQUEST_REUSED', 'This request ID belongs to another assignment')
     }
     return { contactId: replay.resultContactId, identityId,
@@ -129,6 +170,20 @@ export const assignContactIdentity = async (
   const authority = target?.authority ?? await loadVisibleCustomerAuthority(deps.prisma, actor, source.teamId)
   if (!authority) throw new ContactActionError(409, 'CRM_UNAVAILABLE', 'Choose a CRM for this team first')
   return withCustomerAuthorityLock(deps.prisma, source, async (tx) => {
+    const committed = await tx.commsContactIdentityAssignment.findUnique({
+      where: { requestId: input.requestId }, include: { authority: true },
+    })
+    if (committed) {
+      if (committed.identityId !== identityId || committed.sourceContactId !== sourceContactId
+        || committed.actorUserId !== (admission ? null : actor.actor.actorId)
+        || committed.actorAgentId !== (admission?.agentId ?? null)
+        || committed.sponsorUserId !== (admission?.managerUserId ?? null)
+        || !sameKey(assignmentKey(committed), input.target)) {
+        throw new ContactActionError(409, 'CONTACT_REQUEST_REUSED', 'This request ID belongs to another assignment')
+      }
+      return { contactId: committed.resultContactId, identityId,
+        revision: committed.resultRevision, target: await assignmentView(deps, actor, committed) }
+    }
     const currentAuthority = await tx.commsCrmAuthority.findUnique({ where: { id: authority.id } })
     if (!currentAuthority || currentAuthority.provider !== authority.provider
       || currentAuthority.connectionRef !== authority.connectionRef
@@ -148,6 +203,10 @@ export const assignContactIdentity = async (
     if (!sameKey(assignmentKey(previous), input.expectedTarget)) {
       throw new ContactActionError(409, 'CONTACT_ASSIGNMENT_CHANGED', 'Assignment changed; reload it')
     }
+    if (previous?.kind && previous.provider !== authority.provider && input.target) {
+      throw new ContactActionError(409, 'CRM_AUTHORITY_CHANGED',
+        'CRM choice changed; clear the old assignment before assigning a new record')
+    }
     let destination = live
     let targetLink: Awaited<ReturnType<typeof activePersonLink>> = null
     if (target?.kind === 'person') {
@@ -165,7 +224,7 @@ export const assignContactIdentity = async (
         destination = found
       }
     }
-    await requireContactManager(tx, actor, [...new Set([live.id, destination.id])])
+    await requireContactManager(tx, actor, [...new Set([live.id, destination.id])], admission)
     const sourceLink = await activePersonLink(tx, live.id, authority.id)
     const count = await tx.commsContactIdentity.count({ where: { contactId: live.id } })
     const sourceMatches = target?.kind === 'person'
@@ -186,37 +245,37 @@ export const assignContactIdentity = async (
         data: { contactId: destination.id, judgedAt: null } })
       await pruneEvidenceForMovedIdentity(tx, { contactId: live.id, identityId })
       await tx.commsActivity.createMany({ data: [live.id, destination.id].map((contactId) => ({
-        organizationId: live.organizationId, contactId, actorUserId: actor.actor.actorId,
+        organizationId: live.organizationId, contactId, ...attribution(actor, admission),
         kind: 'identity_moved' as const,
         detail: { identityId, fromContactId: live.id, toContactId: destination.id },
       })) })
       if (count === 1) {
-        await revokePersonLink(tx, live.id, authority.id, actor)
+        await revokePersonLink(tx, live.id, authority.id, actor, admission)
         await tx.commsContact.update({ where: { id: live.id },
           data: { mergedIntoId: destination.id } })
       }
     }
     if (destination.id === live.id && count === 1 && !target?.kind) {
-      await revokePersonLink(tx, live.id, authority.id, actor)
+      await revokePersonLink(tx, live.id, authority.id, actor, admission)
     }
     if (destination.id === live.id && count === 1 && target?.kind === 'business') {
-      await revokePersonLink(tx, live.id, authority.id, actor)
+      await revokePersonLink(tx, live.id, authority.id, actor, admission)
     }
     if (target?.kind === 'person') {
       targetLink = await activePersonLink(tx, destination.id, authority.id)
       if (targetLink && targetLink.providerRecordId !== target.recordId) {
-        await revokePersonLink(tx, destination.id, authority.id, actor)
+        await revokePersonLink(tx, destination.id, authority.id, actor, admission)
         targetLink = null
       }
       if (!targetLink) {
         targetLink = await tx.commsContactRecordLink.create({ data: {
           contactId: destination.id, authorityId: authority.id,
           recordType: target.objectId, providerRecordId: target.recordId,
-          source: 'manual', linkedByUserId: actor.actor.actorId,
+          source: 'manual', linkedByUserId: admission ? null : actor.actor.actorId,
         } })
         await tx.commsActivity.create({ data: {
           organizationId: live.organizationId, contactId: destination.id,
-          actorUserId: actor.actor.actorId, kind: 'contact_record_linked',
+          ...attribution(actor, admission), kind: 'contact_record_linked',
           detail: { linkId: targetLink.id, via: 'identity_assignment' },
         } })
       }
@@ -228,14 +287,15 @@ export const assignContactIdentity = async (
         data: { revision: { increment: 1 } } })
     await tx.commsContactIdentityAssignment.create({ data: {
       identityId, authorityId: target ? authority.id : null, kind: target?.kind ?? null,
+      provider: target ? authority.provider : null,
       objectId: target?.objectId ?? null, providerRecordId: target?.recordId ?? null,
       requestId: input.requestId, sourceContactId: live.id,
       resultContactId: destination.id, resultRevision: resultContact.revision,
-      actorUserId: actor.actor.actorId,
+      ...attribution(actor, admission), sponsorUserId: admission?.managerUserId ?? null,
     } })
     await tx.commsActivity.create({ data: {
       organizationId: live.organizationId, contactId: destination.id,
-      actorUserId: actor.actor.actorId, kind: 'identity_assigned',
+      ...attribution(actor, admission), kind: 'identity_assigned',
       detail: { identityId, fromContactId: live.id, toContactId: destination.id,
         previousKind: previous?.kind ?? null, kind: target?.kind ?? null,
         objectId: target?.objectId ?? null, requestId: input.requestId },
@@ -251,9 +311,10 @@ export const assignmentView = async (deps: ContactServiceDeps, actor: Authorized
   row: CommsContactIdentityAssignment & { authority: CommsCrmAuthority | null },
 ): Promise<CommsContactAssignment | null> => {
   if (!row.kind || !row.authority || !row.providerRecordId || !row.objectId) return null
-  const base = { kind: row.kind, provider: row.authority.provider,
+  const base = { kind: row.kind, provider: row.provider ?? row.authority.provider,
     recordId: row.providerRecordId, objectId: row.objectId }
   if (row.authority.teamId !== actor.tenant.teamId) return { ...base, label: null, status: 'restricted' }
+  if (row.provider !== row.authority.provider) return { ...base, label: null, status: 'unavailable' }
   try {
     const provider = await crmProviderFor(deps, actor, row.authority, row.kind)
     const schema = await provider.schema()
@@ -262,6 +323,10 @@ export const assignmentView = async (deps: ContactServiceDeps, actor: Authorized
     return record ? { ...base, label: record.displayName, status: 'ready' }
       : { ...base, label: null, status: 'restricted' }
   } catch (error) {
+    if (error instanceof CustomerProviderError) {
+      return { ...base, label: null,
+        status: error.code === 'UNAUTHORIZED' ? 'restricted' : 'unavailable' }
+    }
     if (error instanceof CrmRecordError) {
       return { ...base, label: null, status: error.status === 404 || error.status === 403
         ? 'restricted' : 'unavailable' }
@@ -286,10 +351,10 @@ export const listIdentitiesForTarget = async (deps: ContactServiceDeps,
   }
   const target = await visibleTarget(deps, actor, teamId, key)
   const rows = await deps.prisma.commsContactIdentityAssignment.findMany({
-    where: { authorityId: target.authority.id, kind: key.kind,
+    where: { authorityId: target.authority.id, kind: key.kind, provider: key.provider,
       objectId: target.objectId, providerRecordId: target.recordId, revokedAt: null,
       identity: { organizationId: actor.tenant.organizationId, teamId } },
-    include: { identity: true }, orderBy: { assignedAt: 'desc' }, take: 100,
+    include: { identity: true }, orderBy: { assignedAt: 'desc' },
   })
   const legacyLinks = key.kind === 'person' ? await deps.prisma.commsContactRecordLink.findMany({
     where: { authorityId: target.authority.id, providerRecordId: target.recordId,

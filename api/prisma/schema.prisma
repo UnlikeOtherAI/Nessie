@@ -12812,21 +12812,24 @@ model CommsContactIdentityAssignment {
   identityId       String                      @map("identity_id") @db.Uuid
   authorityId      String?                     @map("authority_id") @db.Uuid
   kind             CommsContactAssignmentKind?
+  provider         CommsCrmProvider?
   objectId         String?                     @map("object_id")
   providerRecordId String?                     @map("provider_record_id")
   requestId        String                      @unique @map("request_id") @db.Uuid
   sourceContactId  String                      @map("source_contact_id") @db.Uuid
   resultContactId  String                      @map("result_contact_id") @db.Uuid
   resultRevision   Int                         @map("result_revision")
-  actorUserId      String                      @map("actor_user_id") @db.Uuid
+  actorUserId      String?                     @map("actor_user_id") @db.Uuid
+  actorAgentId     String?                     @map("actor_agent_id") @db.Uuid
+  sponsorUserId    String?                     @map("sponsor_user_id") @db.Uuid
   assignedAt       DateTime                    @default(now()) @map("assigned_at")
   revokedAt        DateTime?                   @map("revoked_at")
 
   identity  CommsContactIdentity @relation(fields: [identityId], references: [id], onDelete: Cascade)
   authority CommsCrmAuthority?    @relation(fields: [authorityId], references: [id], onDelete: NoAction)
 
-  @@index([authorityId, kind, providerRecordId, revokedAt])
-  @@index([identityId, assignedAt])
+  @@index([authorityId, kind, providerRecordId, revokedAt], map: "comms_contact_identity_assignments_authority_target_idx")
+  @@index([identityId, assignedAt], map: "comms_contact_identity_assignments_identity_history_idx")
   @@map("comms_contact_identity_assignments")
 }
 
