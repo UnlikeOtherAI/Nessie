@@ -169,7 +169,9 @@ try {
       try {
         await page.goto(`${adminUrl}/comms/translation-settings`, { waitUntil: 'domcontentloaded' })
         await page.locator('h1').waitFor()
-        await page.getByText('GPT-6 Luna', { exact: false }).waitFor()
+        const model = page.locator('select').last()
+        await model.waitFor()
+        assert.equal(await model.inputValue(), JSON.stringify(['openai', 'gpt-6-luna']))
         await assertPage(page)
         await page.screenshot({ path: join(shots, `settings-${locale}-${width}.png`), fullPage: true })
         process.stdout.write(`PASS settings ${locale} ${width}px\n`)
