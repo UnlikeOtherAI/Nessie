@@ -157,11 +157,13 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
   const personAssignment = message.stream.identity && authority
     ? await deps.prisma.commsContactIdentityAssignment.findFirst({ where: {
       identityId: message.stream.identity.id, revokedAt: null, kind: 'person', provider: authority.provider,
+      authorityId: authority.id,
     }, select: { providerRecordId: true } }) : null
   const companyAssignment = message.stream.identity && authority
     ? await deps.prisma.commsContactIdentityAssignment.findFirst({ where: {
       identityId: message.stream.identity.id, revokedAt: null, kind: 'business',
       provider: authority.provider,
+      authorityId: authority.id,
     }, select: { providerRecordId: true } }) : null
   // A viewer's live read may have resolved one current affiliation even if
   // the sender has no direct business identity assignment.
@@ -189,14 +191,14 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
     if (knownValue(known, candidate)) continue
     const existingIdentity = await deps.prisma.commsContactIdentity.findFirst({
       where: { organizationId, teamId, provider: 'email', senderKey: String(candidate.values.email) },
-      select: { contactId: true, assignments: { where: { revokedAt: null, kind: 'person',
+      select: { assignments: { where: { revokedAt: null, kind: 'person',
         ...(authority ? { provider: authority.provider, authorityId: authority.id } : {}) },
       select: { id: true }, take: 1 } },
     })
     if (authority && existingIdentity?.assignments.length) continue
     const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
       organizationId, teamId, conversationId: message.conversationId,
-      messageId: message.id, contactId: existingIdentity?.contactId ?? null,
+      messageId: message.id,
       candidateKey: candidateKey(candidate, authority), ...pin(authority),
       kind: candidate.kind, displayName: candidate.displayName, companyName: null,
       businessRecordId: null,
