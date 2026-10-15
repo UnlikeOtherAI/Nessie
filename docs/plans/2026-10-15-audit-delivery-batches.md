@@ -1,0 +1,121 @@
+# Audit remediation delivery batches
+
+Ondrej approved a limited number of coherent delivery PRs on 2026-10-15 so
+independently verified work can reach CI and deployment before every finding is
+resolved. This replaces the earlier requirement to wait for all assignments and
+open one final PR per repository. The [canonical tracker](2026-10-14-astra-audit-remediation.md)
+retains every issue and acceptance gap; extracting a batch does not close it.
+
+## First delivery: workflow and continuation recovery
+
+Base: `3dfeb83bcd9004f288f56a52ee5dca3c453eef5c` on Nessie main. Existing owners
+confirmed that this server-only scope has no new Admin or unmerged UOA identity
+prerequisite. Workflow and Boundaries are assembling source in their existing
+owned trees on new delivery branches, preserving their original branches.
+No runtime slot is allocated yet. The parent alone will assemble and open the PR.
+
+- Workflow branch: `fix/sol-audit-workflow-delivery-20261015`.
+- Boundaries branch: `fix/sol-audit-continuation-delivery-20261015`.
+- Planned parent branch: `fix/sol-audit-recovery-delivery-20261015`, assembled in
+  the existing parent integration worktree; preserve the canonical integration
+  branch and return to it for tracker updates.
+
+Workflow owns admission, durable approval effects, maintenance retry and overlap
+recovery. Its source donors are the Workflow portions of `9e7ecc595`,
+`b76c92566`, `aa1dbd3c8`, `8b3c98cd4`, the approval-effect delivery/test portions
+of `45bf4444a`, and the focused approval fixture/task correction `773d0fdce`.
+Reconstruct scoped changes on current main, not whole historical snapshots.
+Retain the four immutable migrations in order:
+
+- `20261014211900_workflow_admission_context`
+- `20261014212000_workflow_approval_effect_recovery`
+- `20261014220000_workflow_authority_retry`
+- `20261014223000_workflow_execution_admission`
+
+Keep corresponding WorkflowRun/ApprovalRequest schema fields, runtime exports,
+actual route/service regressions, worker consumers and documentation together.
+Current main already supplies selected-team predicates, live entitlement
+decisions and exact-version publication locks. Preserve them. Exclude historical
+knowledge implementation changes, N39 route extraction, profile retirement and
+unrelated request-log changes. Preserve main's existing app continuation sweep
+when changing maintenance lifecycle wiring; apply the N42 contribution below
+separately.
+
+The Boundaries contribution is only N42: keyset traversal and per-item failure
+isolation in `sweepAppConnectionContinuations`, plus the two focused regressions,
+task and evidence. Preserve current `settleAppConnectionRequest` behavior and
+original authority. Source donors: the sweep hunk of `c6d75b467`, fixtures
+`2528df1db`/`b863a7e00`, and evidence `fe6264dd9`/`a816ab040`. Do not copy the
+whole final continuation service or bring in unrelated OAuth/UI work.
+
+Existing proof includes Workflow worker19/19, knowledge15/15, API92/93 with the
+sole new backlog fixture omission corrected by approval12/12, and N42 real-PG
+2/2 at `116227daca`. These are historical source checkpoints, not verification
+of this new main-based tree. After source review, allocate one bounded owner for
+the shipped Workflow/approval/migration and N42 cases plus affected compilation
+through normal Turbo prerequisites. Required CI must pass before merge. There
+is no UI/native change in this cut.
+
+Historical DeepCRM decisions without actual presser identity and old runs
+without captured starter authority stay intact and fail closed. Their lack of
+trustworthy proof does not prevent valid newer work from recovering. Do not
+claim those historical records were repaired or substitute another actor.
+
+## Subsequent delivery: documents and dependent client recovery
+
+Keep receipt/CAS/move/publication contracts, native creation and attachment
+ordering with the existing Documents/Platform Skills editor recovery. This is
+one dependency closure; neither a server-only nor frontend-only extraction
+completes it. Other independent Boundary fixes can join only with their complete
+existing consumers. No source assembly or runtime is assigned for this batch yet.
+
+Relevant Workflow donors include `dfd0dd8ef`, `43a23e727`, `1400b45ab`,
+`20105af6c`, knowledge portions of `45bf4444a`, `7bd6c7726`, `bd6735b3b` and
+`f5969b147`. Boundary native/attachment/receipt donors include `3a2d3765f`,
+`c34b1448f`, core portions of `0d1bb8d03`, `cd086fe5d`, `1adb645a9`,
+`1d4439493`, `f352f5cf1`, `7e80a88b8`, `4667d5f22`, `a4cf2ed2b`,
+`7d81e59b5` and `f43437964`. Admin recovery donors include the coherent editor
+and recovery portions of `55539dad7`, `a5ba20485`, `6866e72f6`, `ada76a6b1`
+and `eeb24819f`, with evidence `927059233`.
+
+Current main added publication provenance, published body sharing and
+`expectedVersionId` in the normal publish menu. Preserve those contracts while
+adding creation receipts, location CAS and delayed-save ownership. Main's
+native writers take `lockNativePage` before `getMutablePage`; transplanting only
+the latter risks inverted lock ordering. Copying the entire audit knowledge
+snapshot would instead remove newer disclosure/publication features. Reconcile
+the shared policy/page/attachment ordering while retaining reader serialization
+and current public behavior. The assembled combination needs focused proof.
+
+Admin fixture/task closure matters: final audit fixtures import later people
+modes, and final `test:audit-admin` includes identity tests. Reconstruct the
+earlier recovery fixture/task slice and preserve newer main additions rather
+than copying either entire snapshot. The actual editor, standalone document
+window, draft ownership and Platform Skills adaptations must travel together.
+Existing controlled desktop/phone journeys remain valid evidence for their
+original trees; add only checks needed for the newly combined publication,
+body-sharing and recovery behavior.
+
+N02 document streams can join this batch as a bounded original-proof/TTL/EOF
+closure. Its donors `878c274c2`, `02abf84c0`, `73e90ca12` must not pull in
+unrelated identity user/thread replay from whole realtime service snapshots.
+
+## Later identity and UOA delivery
+
+Keep nullable contracts, canonical reader projections and their actual Admin
+consumers together. Identity will report the known accepted-versus-unmerged UOA
+dependencies after its current bounded N11 checkpoint. Preserve current-main
+SMS behavior when merging the nullable avatar change in CommsMessageGroup.
+Agent Store moderation display is product-approved but its upstream purpose
+contract is unimplemented. Background/writer/avatar/invalidation/migration
+acceptance remains open. These dependencies must not delay an independent first
+recovery PR or be concealed by premature cutover.
+
+UOA execution remains subject to the recorded automatic-review restriction;
+batching does not authorize resuming, rephrasing or indirectly running the
+rejected validation. Existing UOA source/evidence and failed schemas stay intact.
+No UOA delivery branch or additional compiler allocation is created by this plan.
+
+Aim for a few substantial PRs rather than per-issue PRs. Record exact included
+issues, commits and verification for each assembled batch, attach each PR, fix
+required CI and merge green. Cleanup follows final delivery only.
