@@ -436,6 +436,16 @@ image artifacts and exact-SHA/no-rollback checks remain mandatory. No manual
 dispatch, retry, publication, production SSH or second runtime is authorized.
 Workflow retains the sole Nessie runtime allocation for the fifth batch.
 
+Parent reviewed the five-path source checkpoint0d3e93a240 and verified the full
+failed gate log, SHA640F3F40F9282BE3F626D9326A21F1D53C97442E7ACD5657CBEFF383029B9CE7.
+The helper retains10-second deadlines, at most three metadata reads and250/500ms
+pauses; all eligibility/publication decisions remain unchanged. Acceptance is
+pending a narrow source follow-up: an aborted response body may report AbortError,
+so recovery must recognize that error only when its own signal has a TimeoutError
+reason, while unrelated cancellation remains immediate failure. The regression
+must exercise that signal ownership. Boundary remains source/light; no runtime,
+integration, new PR or production result is claimed from this checkpoint.
+
 Parent accepted pushed source checkpoint
 `dd3b00da4ff6a56508d44cb0fa738f403d6710bf`, tree
 `70f8a342cdf47bd6ad6f7a79e1cb8c68c83348cc`, after reviewing all27paths.
@@ -539,6 +549,18 @@ then preceded a new same-owner allocation for the existing `pnpm prisma:generate
 once, source/DMMF verification, still-unrun read-only605 checks and the same serial
 focused gates if green. No migration, reset, installation or copied client is
 authorized. New results and final all-child release remain pending.
+That generation subsequently exited0 and produced the previously accepted
+EA793629 schema hash and369 models. Complete receipt15/reverse and DisclosureGrant17
+DMMF checks passed. The raw-byte comparison stopped before database connection
+or gates because Prisma formatting and four declaration reorderings changed the
+schema text. Parent independently compared all589 source/generated blocks with
+quoted literals preserved and found zero semantic differences or extra blocks.
+Both prerequisite stops remain retained; no second generation is authorized.
+Parent verified all five raw artifacts and the17:06:42Z all-child release,
+ownedRemaining[], zero gates/DBconnections and retained tunnels. After fresh
+combined capacity17:15:14Z, the same Workflow owner was allocated only the
+still-unrun read-only605 preflight and serial root/API/type checks above at exact467.
+No result has yet been accepted for those checks.
 No original45-case/63-case/protocol36/browser/native/provider repeat,
 PostgreSQL coverage claim or fifth PR follows this source-only acceptance.
 
