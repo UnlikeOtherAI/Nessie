@@ -19,7 +19,8 @@ export const isProjectPublishedBodySharingHome = (page: {
   userId?: string | null; deletedAt?: string | Date | null
 }, space: {
   projectId: string; visibility: string; sensitivityTier: string; ownerAgentId: string | null
-  ownerUserId?: string | null; userId?: string | null; privateToAgentId?: string | null; deletedAt?: string | Date | null
+  ownerUserId?: string | null; userId?: string | null
+  privateToAgentId?: string | null; deletedAt?: string | Date | null
 } | null): boolean => Boolean(space && page.kind === 'document' && page.status !== 'archived'
   && page.publishedVersionId && page.projectId === space.projectId
   && page.visibility === 'project' && page.sensitivityTier === 'normal'
