@@ -854,6 +854,7 @@
     "remove": "Rimuovi {{name}}",
     "help": "Tocca un nome per modificarlo o la sua icona per cambiare il simbolo. Le fasi rimosse restano nei record storici.",
     "invalid": "Mantieni almeno una fase con nome. Puoi avere fino a 30 fasi.",
+    "updatedElsewhere": "Appena modificato da qualcun altro",
     "add": "Aggiungi fase",
     "icons": {
       "signpost": "Segnavia predefinito",

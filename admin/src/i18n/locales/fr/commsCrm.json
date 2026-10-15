@@ -854,6 +854,7 @@
     "remove": "Supprimer {{name}}",
     "help": "Touchez un nom pour le modifier ou son icône pour changer le symbole. Les étapes supprimées restent dans les anciens enregistrements.",
     "invalid": "Conservez au moins une étape nommée. Vous pouvez avoir jusqu’à 30 étapes.",
+    "updatedElsewhere": "Modifié à l’instant par quelqu’un d’autre",
     "add": "Ajouter une étape",
     "icons": {
       "signpost": "Panneau par défaut",

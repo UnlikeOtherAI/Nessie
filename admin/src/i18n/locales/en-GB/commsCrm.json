@@ -854,6 +854,7 @@
     "remove": "Remove {{name}}",
     "help": "Tap a name to rename it, or its icon to change the mark. Removed stages stay on historical records.",
     "invalid": "Keep at least one stage, with a name for each. You can have up to 30 stages.",
+    "updatedElsewhere": "Updated by someone else just now",
     "add": "Add stage",
     "icons": {
       "signpost": "Default signpost",

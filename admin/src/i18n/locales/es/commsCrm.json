@@ -854,6 +854,7 @@
     "remove": "Eliminar {{name}}",
     "help": "Pulsa un nombre para cambiarlo o su icono para elegir otro. Las etapas eliminadas se conservan en los registros históricos.",
     "invalid": "Mantén al menos una etapa con nombre. Puedes tener hasta 30 etapas.",
+    "updatedElsewhere": "Otra persona lo acaba de cambiar",
     "add": "Añadir etapa",
     "icons": {
       "signpost": "Indicador predeterminado",

@@ -854,6 +854,7 @@
     "remove": "{{name}} entfernen",
     "help": "Tippen Sie auf einen Namen zum Umbenennen oder auf das Symbol zum Ändern. Entfernte Phasen bleiben in historischen Datensätzen erhalten.",
     "invalid": "Behalten Sie mindestens eine benannte Phase. Bis zu 30 Phasen sind möglich.",
+    "updatedElsewhere": "Gerade von jemand anderem geändert",
     "add": "Phase hinzufügen",
     "icons": {
       "signpost": "Standardwegweiser",
