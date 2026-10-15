@@ -55,6 +55,10 @@ const walk = async (browser, provider, width) => {
     await dialog.getByLabel('Job title', { exact: true }).fill('Director')
     await dialog.getByLabel('Start date', { exact: true }).fill('2024-01-01')
     await capture(page, `${provider}-${width}-affiliation-review`)
+    if (width === 390) {
+      await dialog.getByRole('button', { name: 'Create record', exact: true }).scrollIntoViewIfNeeded()
+      await capture(page, `${provider}-${width}-affiliation-submit`)
+    }
     await dialog.getByRole('button', { name: 'Create record', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     await page.getByRole('heading', { name: label, exact: true }).waitFor()
