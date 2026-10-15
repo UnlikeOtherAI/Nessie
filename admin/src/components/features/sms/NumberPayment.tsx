@@ -10,9 +10,9 @@ import { SmsError, SmsQuery } from './SmsPage'
 /**
  * One number's payment, as one row: the number and its monthly price, a line only when something is happening,
  * and the one press it needs — Pay, or Don't add this number. Its status refreshes by itself; once billing
- * confirms the payment the number is added without another press, and the row reads "Added" (or "Not added"). While nothing can
- * have been paid, not adding the number needs no confirmation; once a payment is being processed it does, since
- * that payment has to be refunded.
+ * confirms the payment the number is added without another press, and the row reads "Added" (or "Not added").
+ * While nothing can have been paid, not adding the number needs no confirmation; once a payment is being
+ * processed it does, since that payment has to be refunded.
  */
 export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }: {
   operationId: string; active: boolean
