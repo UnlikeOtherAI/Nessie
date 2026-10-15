@@ -11,6 +11,7 @@ type AcceptTeamInvitationResponse = {
   organizationId: string
   teamId: string
 }
+type TeamInvitationTarget = Pick<UoaPendingTeamInvite, 'inviteId' | 'organizationId' | 'teamId'>
 
 /** One acceptance path shared by the switcher, bell, and full alerts page. */
 export const useAcceptTeamInvitation = () => {
@@ -20,7 +21,7 @@ export const useAcceptTeamInvitation = () => {
   const { switchUoaTeam } = useAuthSession()
 
   return useMutation({
-    mutationFn: async (invite: UoaPendingTeamInvite) => {
+    mutationFn: async (invite: TeamInvitationTarget) => {
       const accepted = await apiClient.post<AcceptTeamInvitationResponse>(
         `/api/team/invitations/${encodeURIComponent(invite.inviteId)}/accept`,
         {

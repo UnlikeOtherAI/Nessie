@@ -75,3 +75,21 @@ test('an invitation with no organisation name still renders its team', () => {
   assert.match(html, />You’re invited to Bravo Three</)
   assert.doesNotMatch(html, /·/)
 })
+
+test('nullable target labels use existing neutral text while metadata still enables Accept', () => {
+  assert.equal(teamInvitationLabel({ teamName: null, orgName: 'Bravo Org' }), 'Team · Bravo Org')
+  assert.equal(teamInvitationLabel({ teamName: null, orgName: null }), 'Team')
+  for (const names of [{ teamName: null, orgName: null, invitedBy: null },
+    { teamName: null, orgName: 'Bravo Org', invitedBy: null },
+    { teamName: 'General', orgName: null, invitedBy: null }]) {
+    const metadata = { ...invitation.metadata!, ...names }
+    const before = structuredClone(metadata)
+    const html = renderToStaticMarkup(createElement(AlertRow, {
+      alert: { ...invitation, metadata }, onAcceptInvitation: () => {},
+    }))
+    assert.match(html, />Accept</)
+    assert.doesNotMatch(html, /null|undefined|invited you/)
+    assert.deepEqual(metadata, before)
+    if (names.teamName === null && names.orgName === null) assert.match(html, /You’ve been invited to a team/)
+  }
+})
