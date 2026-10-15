@@ -1,6 +1,6 @@
 import type { AgentEffortValue } from '../../../../facades/designer/types'
 import { AgentContextStrategySchema } from '@nessie/schemas'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUpdateAgent } from '../../../../facades/agents/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
@@ -24,6 +24,10 @@ import type { AgentConfigForm } from './useAgentConfigForm'
  * Name, role, instructions and model keep their fixed ids (`agent-name`,
  * `agent-role`, `agent-system-prompt`, `agent-model`): the Design Assistant's
  * reveal (`designer/reveal-control.ts`) finds them with `getElementById`.
+ *
+ * Every control edits through `form.edit`: on an existing agent a choice saves
+ * when it is made, a name when it is left or Enter is pressed, and the
+ * instructions and manner when typing rests (`useAgentAutosave`).
  */
 
 type FieldsProps = {
@@ -33,6 +37,11 @@ type FieldsProps = {
 
 const highlight = (form: AgentConfigForm, field: string): string =>
   form.state.streamingField === field ? STREAMING_HIGHLIGHT_CLASS : ''
+
+/** Enter finishes a one-line field, as leaving it does. */
+const commitOnEnter = (commit: () => void) => (event: KeyboardEvent<HTMLInputElement>) => {
+  if (event.key === 'Enter') commit()
+}
 
 export const AgentNameRoleFields = ({
   form,
@@ -45,11 +54,18 @@ export const AgentNameRoleFields = ({
     className={['grid gap-5 border-0 p-0', sideBySide ? 'md:grid-cols-2' : ''].filter(Boolean).join(' ')}
     disabled={readOnly}
   >
-    <FormField id="agent-name" label={t('config.name')}>
+    <FormField
+      // An existing agent keeps the name it has until it is given another.
+      error={form.isEdit && !form.state.name.trim() ? t('config.nameRequired') : undefined}
+      id="agent-name"
+      label={t('config.name')}
+    >
       <Input
         autoComplete="off"
         className={highlight(form, 'name')}
-        onChange={(event) => form.actions.setName(event.target.value)}
+        onBlur={form.edit.commitName}
+        onChange={(event) => form.edit.name(event.target.value)}
+        onKeyDown={commitOnEnter(form.edit.commitName)}
         placeholder={t('config.namePlaceholder')}
         value={form.state.name}
       />
@@ -58,7 +74,9 @@ export const AgentNameRoleFields = ({
       <Input
         autoComplete="off"
         className={highlight(form, 'role')}
-        onChange={(event) => form.actions.setRole(event.target.value)}
+        onBlur={form.edit.commitRole}
+        onChange={(event) => form.edit.role(event.target.value)}
+        onKeyDown={commitOnEnter(form.edit.commitRole)}
         placeholder={t('config.rolePlaceholder')}
         value={form.state.role}
       />
@@ -89,7 +107,8 @@ export const AgentInstructionsField = ({ form, readOnly }: FieldsProps) => {
         autoComplete="off"
         className={['resize-none', highlight(form, 'systemPrompt')].filter(Boolean).join(' ')}
         mono
-        onChange={(event) => form.actions.setSystemPrompt(event.target.value)}
+        onBlur={form.edit.commitText}
+        onChange={(event) => form.edit.systemPrompt(event.target.value)}
         placeholder={t('config.instructionsPlaceholder')}
         rows={12}
         size="compact"
@@ -103,7 +122,8 @@ export const AgentInstructionsField = ({ form, readOnly }: FieldsProps) => {
 export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
   <AgentMannerField
     disabled={readOnly}
-    onSpeakingStyleChange={form.actions.setSpeakingStyle}
+    onCommit={form.edit.commitText}
+    onSpeakingStyleChange={form.edit.speakingStyle}
     speakingStyle={form.state.speakingStyle}
   />
 )
@@ -150,7 +170,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
         label={t('config.effort')}
       >
         <Select
-          onChange={(event) => form.actions.setEffort(event.target.value as AgentEffortValue)}
+          onChange={(event) => form.edit.effort(event.target.value as AgentEffortValue)}
           value={form.state.effort}
         >
           {efforts.map((effort) => (
@@ -163,7 +183,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
       <FormField id="agent-context-strategy" label={t('config.contextStrategy')} help={t('config.contextHelp')}>
         <Select
           value={form.state.contextStrategy}
-          onChange={(event) => form.actions.setContextStrategy(AgentContextStrategySchema.parse(event.target.value))}
+          onChange={(event) => form.edit.contextStrategy(AgentContextStrategySchema.parse(event.target.value))}
         >
           <option value="standard">{t('config.contextStandard')}</option>
           <option value="agent_managed">{t('config.contextManaged')}</option>
@@ -172,7 +192,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
     </fieldset>
     <AgentVoiceField
       disabled={readOnly}
-      onVoiceNameChange={form.actions.setVoiceName}
+      onVoiceNameChange={form.edit.voiceName}
       voiceName={form.state.voiceName}
     />
   </div>
@@ -182,8 +202,8 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
 /**
  * The to-dos switch. Turning it on or off is an organisation owner's change
  * (the route's own `todosEnabled` gate), so anybody else sees it fixed with
- * who can change it. It saves as it is pressed, apart from the page's Save:
- * the agent's stored value is what it draws, and a refusal turns it back.
+ * who can change it. It saves as it is pressed, through its own write: the
+ * agent's stored value is what it draws, and a refusal turns it back.
  */
 export const AgentTodosSetting = ({
   agent,

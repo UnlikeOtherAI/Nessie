@@ -130,7 +130,8 @@
     "contextStrategy": "Contexte de travail",
     "contextStandard": "Standard",
     "contextManaged": "Géré par l’agent",
-    "contextHelp": "Laissez l’agent décider de ce qu’il conserve, raccourcit ou récupère pendant son travail. Cela peut améliorer les tâches longues ; le coût et la qualité dépendent du modèle."
+    "contextHelp": "Laissez l’agent décider de ce qu’il conserve, raccourcit ou récupère pendant son travail. Cela peut améliorer les tâches longues ; le coût et la qualité dépendent du modèle.",
+    "nameRequired": "Donnez un nom à l’agent. D’ici là, il garde son nom actuel."
   },
   "create": {
     "back": "Retour",
@@ -174,11 +175,7 @@
     "discard": "Abandonner les modifications",
     "leaveBody": "Vos modifications de cet agent ne sont pas enregistrées.",
     "leaveTitle": "Abandonner vos modifications ?",
-    "stay": "Rester",
-    "allSaved": "Toutes les modifications enregistrées.",
-    "saveChanges": "Enregistrer les modifications",
-    "saving": "Enregistrement…",
-    "unsavedChanges": "Modifications non enregistrées"
+    "stay": "Rester"
   },
   "settings": {
     "aiModels": "Modèles d'IA",
@@ -208,5 +205,20 @@
     "subAgents": "Sous-agents",
     "todos": "Tâches",
     "skills": "Compétences"
+  },
+  "proposal": {
+    "body": "L’assistant a modifié : {{fields}}. Rien n’est enregistré tant que vous ne l’appliquez pas.",
+    "apply": "Appliquer",
+    "discard": "Ignorer",
+    "fields": {
+      "name": "le nom",
+      "role": "la description courte",
+      "systemPrompt": "les instructions",
+      "speakingStyle": "le ton",
+      "model": "le modèle",
+      "effort": "l’effort",
+      "contextStrategy": "le contexte de travail",
+      "voiceName": "la voix"
+    }
   }
 }

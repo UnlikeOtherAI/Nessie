@@ -34,8 +34,8 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/agents/designer/useAgentDesigner.ts',
-    key: "draftKey('agent-designer', agentId ?? 'new')",
-    label: 'the agent designer',
+    key: "draftKey('agent-designer', agentId ? null : 'new')",
+    label: 'New agent',
   },
   {
     file: 'components/features/knowledge/PageEditor.tsx',

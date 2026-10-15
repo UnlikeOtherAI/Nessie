@@ -341,6 +341,7 @@
     "saving": "Ukládání…",
     "saved": "Uloženo",
     "failed": "Nepodařilo se uložit.",
-    "retry": "Zkusit znovu"
+    "retry": "Zkusit znovu",
+    "conflict": "Právě to upravil někdo jiný."
   }
 }

@@ -469,11 +469,6 @@
         "nameAndModel": "Añade un nombre y elige un modelo para crear este agente.",
         "name": "Añade un nombre para crear este agente.",
         "model": "Elige un modelo para crear este agente."
-      },
-      "save": {
-        "nameAndModel": "Añade un nombre y elige un modelo para guardar los cambios.",
-        "name": "Añade un nombre para guardar los cambios.",
-        "model": "Elige un modelo para guardar los cambios."
       }
     },
     "localOllamaPrefix": "Para ejecutar este agente en local, conecta Ollama en tu ordenador en"
