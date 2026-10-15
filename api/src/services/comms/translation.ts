@@ -159,7 +159,7 @@ const translateText = async (input: TranslateTextInput) => {
 
 export const translateCommsMessage = async (
   prisma: PrismaClient,
-  input: Omit<TranslateTextInput, 'model' | 'provider' | 'sourceText' | 'teamId'> & {
+  input: Omit<TranslateTextInput, 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
     messageId: string
     conversationId: string
     teamId: string
@@ -199,6 +199,7 @@ export const translateCommsMessage = async (
   }
   const translated = await translateText({
     ...input,
+    prisma,
     sourceText: message.body,
     model: policy.model,
     provider: policy.provider,
@@ -224,7 +225,7 @@ export const translateCommsMessage = async (
 
 export const translateCommsReply = async (
   prisma: PrismaClient,
-  input: Omit<TranslateTextInput, 'model' | 'provider' | 'sourceText' | 'teamId'> & {
+  input: Omit<TranslateTextInput, 'model' | 'prisma' | 'provider' | 'sourceText' | 'teamId'> & {
     body: string
     teamId: string
   },
@@ -232,6 +233,7 @@ export const translateCommsReply = async (
   const policy = await sendableTranslationPolicy(prisma, input.teamId)
   const translated = await translateText({
     ...input,
+    prisma,
     sourceText: input.body,
     model: policy.model,
     provider: policy.provider,

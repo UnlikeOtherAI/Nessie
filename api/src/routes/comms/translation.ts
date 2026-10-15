@@ -28,6 +28,7 @@ import {
   translateCommsReply,
 } from '../../services/comms/translation.js'
 import { listTeamModelCatalog } from '../../services/team-inference-model-catalog.js'
+import type { PrismaClient as WidenedPrismaClient } from '../../services/inference-control-plane-core.js'
 import { contactStandings, loadVisibleContact, sendContactForbidden } from '../../services/comms/contacts/access.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
@@ -57,6 +58,7 @@ export const registerCommsTranslationRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma } = deps
+  const widenedPrisma = prisma as unknown as WidenedPrismaClient
   const actorFor = (request: FastifyRequest, reply: FastifyReply) => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null
@@ -76,10 +78,10 @@ export const registerCommsTranslationRoutes = (
       throw new CommsTranslationError(409, 'TRANSLATION_TEAM_MISMATCH',
         'This conversation does not belong to one selected team.')
     }
-    return teamIds[0]
+    return teamIds[0]!
   }
   const modelOptions = async (actor: AuthorizedActionContext, teamId: string) => {
-    const page = await listTeamModelCatalog(prisma, {
+    const page = await listTeamModelCatalog(widenedPrisma, {
       config: deps.config.model,
       ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
       organizationId: actor.tenant.organizationId,

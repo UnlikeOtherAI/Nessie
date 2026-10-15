@@ -100,7 +100,8 @@ export const loadContactDetail = async (
       languagePolicy: languagePolicy ? {
         languages: languagePolicy.languages,
         preferredLanguage: languagePolicy.preferredLanguage,
-        handling: languagePolicy.handling,
+        handling: languagePolicy.handling === 'shared_language_required'
+          ? 'shared_language_required' : 'translation_allowed',
         revision: languagePolicy.revision,
       } : {
         languages: [],
