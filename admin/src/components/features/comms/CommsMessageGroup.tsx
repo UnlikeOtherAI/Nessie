@@ -30,6 +30,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
   const first = messages[0]!
   const provider = conversation.streams.find((stream) => stream.id === first.streamId)?.provider
     ?? conversation.provider
+  const unavailableHuman = first.authorKind === 'person' && first.authorLabel === null
   const authorName = first.authorKind === 'provider'
     ? t('messages.sentFrom', { provider: providerName(t, provider) })
     : first.authorLabel
@@ -71,7 +72,9 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
         {inbound ? (
           <CustomerIdentityTile name={authorName} pictureUrl={conversation.pictureUrl} seed={customerSeed} size={28} />
         ) : (
-          <UserAvatar displayName={authorName} size={28} token={token} userId={first.authorUserId ?? undefined} />
+          <UserAvatar avatarAvailable={unavailableHuman ? false : undefined}
+            displayName={unavailableHuman ? null : authorName} size={28} token={token}
+            userId={first.authorUserId ?? undefined} />
         )}
       </span>
       <div className={`flex min-w-0 max-w-[72%] flex-col gap-1 ${inbound ? 'items-start' : 'items-end'}`}>

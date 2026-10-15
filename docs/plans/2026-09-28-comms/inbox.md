@@ -33,6 +33,13 @@ null display is rendered by the existing unknown-author presentation. The
 `CommsLatestMessage` content preview has no author identity fields, so this
 cutover adds neither author data nor new preview UI. Source integration and
 verification are tracked in the identity retirement plan.
+An unavailable human author keeps that localized unknown-author text while
+the shared message-group avatar receives raw null and suppresses all image
+resolution. Customer/provider labels and product-agent presentation retain
+their existing paths. The same renderer serves detail, earlier history and
+sender-feed messages; stable-ID grouping and actions are unchanged. The
+opt-in Admin `test:ui:comms-message-people` render gate is local-only, never CI;
+see [consumer verification](../../testing/admin-audit-remediation.md#clients-human-message-avatar-presentation).
 The existing Inbox owner slot classifies a person by `assignedUserId`, before
 agent automation; canonical null uses the localized unknown-user caption and
 neutral shared avatar. The reader header's assignee control uses the same
