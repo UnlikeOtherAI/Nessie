@@ -3,19 +3,45 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { sweepAppConnectionContinuations } from '../src/services/app-connection-continuation.js'
-import { cleanupWaitingCard, seedWaitingCard } from './agent-card-waiting-fixture.js'
+import { cleanupWaitingCard, seedWaitingCard, type WaitingCardSeed } from './agent-card-waiting-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('a real continuation beyond 200 retained requests progresses despite independent old failures', async (t) => {
   const prisma = new PrismaClient()
-  const parked = await seedWaitingCard(prisma)
-  t.after(async () => { await cleanupWaitingCard(prisma, parked) })
-  const ready = await seedWaitingCard(prisma)
-  t.after(async () => { await cleanupWaitingCard(prisma, ready); await prisma.$disconnect() })
   const prefix = randomUUID().slice(0, 8)
   const ids = Array.from({ length: 201 }, (_, index) =>
     `${prefix}-0000-4000-8000-${String(index).padStart(12, '0')}`)
+  const seeds: WaitingCardSeed[] = []
+  const organizationIds: string[] = []
+  let passed = false
+  t.after(async () => {
+    try {
+      if (passed) {
+        for (const seed of seeds) await cleanupWaitingCard(prisma, seed)
+      } else {
+        t.diagnostic(`Retained N42 fixture: ${JSON.stringify({ organizationIds,
+          requestRange: [ids[0], ids[200]], runs: seeds.map((seed) => seed.run.id) })}`)
+      }
+    } finally { await prisma.$disconnect() }
+  })
+  // Record each organization as it is created, so a partially failed seed is
+  // discoverable even when seedWaitingCard never returns its completed tuple.
+  const recording = new Proxy(prisma, { get(target, property) {
+    if (property !== 'organization') return Reflect.get(target, property)
+    return new Proxy(target.organization, { get(delegate, operation) {
+      if (operation !== 'create') return Reflect.get(delegate, operation)
+      return async (args: Parameters<typeof delegate.create>[0]) => {
+        const organization = await delegate.create(args)
+        organizationIds.push(organization.id)
+        return organization
+      }
+    } })
+  } })
+  const parked = await seedWaitingCard(recording)
+  seeds.push(parked)
+  const ready = await seedWaitingCard(recording)
+  seeds.push(ready)
   const candidateId = randomUUID()
   const expiresAt = new Date(Date.now() + 60 * 60_000)
   const rows = ids.map((id, index) => {
@@ -91,4 +117,5 @@ dbTest('a real continuation beyond 200 retained requests progresses despite inde
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: ready.run.id } }), 1)
   assert.deepEqual(await prisma.agentAppConnectionRequest.findMany({ where: retainedWhere, orderBy: { id: 'asc' } }),
     before)
+  passed = true
 })
