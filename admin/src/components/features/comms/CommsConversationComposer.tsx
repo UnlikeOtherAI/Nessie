@@ -243,7 +243,11 @@ export const CommsConversationComposer = ({
     if ((!reply.trim() && replyFiles.length === 0) || filesNotReady || emailDraft.isPending) return
     const replyUsage = selectedStream
       ? measureReply(reply.trim(), selectedStream.replyLimit, i18n.language) : null
-    if (!selectedStream || !replyTo || replyDraft.draft.submitted || replyUsage?.over) return
+    if (replyUsage?.over) {
+      setError({ message: t('composer.tooLong'), endpointId: null })
+      return
+    }
+    if (!selectedStream || !replyTo || replyDraft.draft.submitted) return
     const started = beginReply({ ...replyDraft.draft, body: reply, aiEmail: undefined }, {
       body: reply,
       attachmentIds: replyFiles,
