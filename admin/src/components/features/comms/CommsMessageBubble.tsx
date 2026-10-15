@@ -12,7 +12,7 @@ import { providerName } from './provider-names'
 import { smsBillingFailure } from './sms-credit-recovery'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { useTranslateMessage } from '../../../facades/comms/translation'
-import { languageName } from './LanguagePicker'
+import { translationSourceLanguageName } from './LanguagePicker'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -159,7 +159,11 @@ export const CommsMessageBubble = ({
             {translatedVisible && currentTranslation ? (
               <div className="comms-bubble-footer text-[color:var(--tx3)]">
                 {t('translation.translatedFrom', {
-                  language: languageName(currentTranslation.sourceLanguage, i18n.language),
+                  language: translationSourceLanguageName(
+                    currentTranslation.sourceLanguage,
+                    i18n.language,
+                    t('translation.unknownLanguage'),
+                  ),
                 })}
               </div>
             ) : null}
