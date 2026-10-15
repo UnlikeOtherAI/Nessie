@@ -84,24 +84,24 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     category: 'clients',
-    description: 'Search the selected team’s live CRM for a person or business by name. Returns recordId, '
+    description: 'Search the selected team’s live CRM for a person, business or location by name. Returns recordId, '
       + 'provider and objectId; choose a specific result before assigning an observed identity. '
       + 'A business assignment says who owns an address; employment is a separate CRM relationship.',
     id: CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID,
     label: 'Search Client Records For Identity',
     parameters: { type: 'object', properties: {
-      kind: { type: 'string', enum: ['person', 'business'] },
+      kind: { type: 'string', enum: ['person', 'business', 'location'] },
       query: { type: 'string', description: 'Name or organisation to search.' },
     }, required: ['kind', 'query'] },
     safe: true,
     sharedAgentOnly: true,
     requiresLiveRequester: true,
-    summary: 'Search live CRM people or businesses for an identity assignment.',
+    summary: 'Search live CRM people, businesses or locations for an identity assignment.',
   },
   {
     category: 'clients',
     description: 'Assign, correct or clear exactly one observed sender identity. Use contactId, identityId, '
-      + 'revision and assignmentKey from clients_identity_lookup, and a recordId/provider from '
+      + 'revision and assignmentKey from clients_identity_lookup, and a recordId/provider/objectId from '
       + 'clients_identity_crm_search. Set target to null to clear. The expected values refuse stale changes; '
       + 'a failed stale call must be looked up again, not blindly retried. This never merges CRM records.',
     id: CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
@@ -111,10 +111,12 @@ export const CLIENTS_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       expectedRevision: { type: 'number' },
       expectedTarget: { description: 'Current assignment key from lookup, or null.',
         anyOf: [{ type: 'object', properties: { kind: { type: 'string' }, provider: { type: 'string' },
-          recordId: { type: 'string' } }, required: ['kind', 'provider', 'recordId'] }, { type: 'null' }] },
-      target: { description: 'Chosen person or business key, or null to clear.',
+          objectId: { type: 'string' }, recordId: { type: 'string' } },
+        required: ['kind', 'provider', 'objectId', 'recordId'] }, { type: 'null' }] },
+      target: { description: 'Chosen person, business or location key, or null to clear.',
         anyOf: [{ type: 'object', properties: { kind: { type: 'string' }, provider: { type: 'string' },
-          recordId: { type: 'string' } }, required: ['kind', 'provider', 'recordId'] }, { type: 'null' }] },
+          objectId: { type: 'string' }, recordId: { type: 'string' } },
+        required: ['kind', 'provider', 'objectId', 'recordId'] }, { type: 'null' }] },
     }, required: ['contactId', 'identityId', 'expectedRevision', 'expectedTarget', 'target'] },
     safe: false,
     sharedAgentOnly: true,

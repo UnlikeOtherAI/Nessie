@@ -13135,6 +13135,7 @@ enum CommsContactMergeCrmState {
 enum CommsContactAssignmentKind {
   person
   business
+  location
 }
 
 // Nessie's grouping of one person's channel identities inside one Clients

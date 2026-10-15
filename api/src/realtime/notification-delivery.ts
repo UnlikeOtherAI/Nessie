@@ -4,7 +4,7 @@ import {
   type RealtimeReplayEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type WsScope } from '@nessie/schemas'
+import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -116,6 +116,7 @@ export type WsConnection = {
    * channel event reaches the connection.
    */
   teamId?: string
+  uoaIdentity?: UoaSessionIdentity
   userId: string
 }
 
@@ -240,6 +241,7 @@ export const shouldDeliverWsNotification = async (
     canAccessChannel: (channelId: string) => Promise<boolean>
     canAccessDashboard?: (dashboardId: string) => Promise<boolean>
     canAccessOrganization: (organizationId: string) => Promise<boolean>
+    canAccessTeam?: (organizationId: string, teamId: string) => Promise<boolean>
     connectionScopes: WsScope[]
     notificationScopes: WsScope[]
   },
@@ -305,12 +307,15 @@ export const shouldDeliverWsNotification = async (
   // again, so a deactivated member kept the org feed and a person who lost
   // sight of an agent kept its updates for as long as the socket stayed open.
   // Both are now re-asked here, the same shape the channel branch above pays.
-  // A team scope is inside an organisation, so it asks the same question.
+  // Team content needs the selected team's live entitlement, not just
+  // organisation membership. A revoked UOA team must stop receiving events.
   for (const scope of notificationScopes) {
-    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory' || scope.kind === 'team')
+    if ((scope.kind === 'organization' || scope.kind === 'executor_inventory')
       && !(await input.canAccessOrganization(scope.organizationId))) {
       return false
     }
+    if (scope.kind === 'team' && (!input.canAccessTeam
+      || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
     if (scope.kind === 'agent' && !(await input.canAccessAgent(scope.agentId))) {
       return false
     }
@@ -425,7 +430,8 @@ export const createWsNotificationDelivery = (input: {
    */
   const gatesFor = (
     connection: object,
-    identity: { organizationId: string; teamId?: string; userId: string },
+    identity: { organizationId: string; teamId?: string; userId: string;
+      uoaIdentity?: UoaSessionIdentity },
     fallback: {
       channel: (channelId: string) => boolean
       dashboard: (dashboardId: string) => boolean
@@ -445,6 +451,15 @@ export const createWsNotificationDelivery = (input: {
       clock,
     )
     const gates = {
+      team: createEntitlementGate(async (key: string) => {
+        const [organizationId, teamId] = key.split(':')
+        if (!organizationId || !teamId || identity.teamId !== teamId) return false
+        return input.entitlements?.canAccessTeamEvent
+          ? input.entitlements.canAccessTeamEvent({ organizationId, teamId,
+              selectedTeamId: identity.teamId, userId: identity.userId,
+              uoaIdentity: identity.uoaIdentity })
+          : false
+      }, clock),
       agent: createEntitlementGate(
         async (agentId: string) =>
           input.entitlements?.canAccessAgentEvent
@@ -639,7 +654,8 @@ export const createWsNotificationDelivery = (input: {
 
       const gates = gatesFor(
         connection,
-        { organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId },
+        { organizationId: connection.organizationId, teamId: connection.teamId,
+          userId: connection.userId, uoaIdentity: connection.uoaIdentity },
         {
           channel: (channelId) => connection.channelIds.has(channelId),
           dashboard: () => false,
@@ -652,6 +668,7 @@ export const createWsNotificationDelivery = (input: {
         canAccessChannel: gates.channel,
         canAccessDashboard: gates.dashboard,
         canAccessOrganization: gates.organization,
+        canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
       })
 
       if (!shouldDeliver) continue
@@ -684,7 +701,8 @@ export const createWsNotificationDelivery = (input: {
     for (const connection of wsConnections) {
       const gates = gatesFor(
         connection,
-        { organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId },
+        { organizationId: connection.organizationId, teamId: connection.teamId,
+          userId: connection.userId, uoaIdentity: connection.uoaIdentity },
         {
           // The declared-scope match in `shouldDeliverWsNotification` already
           // reads `connection.scopes` live, so this fallback only answers the
@@ -703,6 +721,7 @@ export const createWsNotificationDelivery = (input: {
         canAccessChannel: gates.channel,
         canAccessDashboard: gates.dashboard,
         canAccessOrganization: gates.organization,
+        canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
       })
 
       if (!shouldDeliver) continue

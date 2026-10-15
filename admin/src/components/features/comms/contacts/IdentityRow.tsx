@@ -1,6 +1,7 @@
 import type { CommsContactIdentity } from '@nessie/schemas'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 
 import { formatRelativeTime } from '../../../../i18n/formatters'
 import { ContextMenu } from '../../../overlays/ContextMenu'
@@ -9,6 +10,7 @@ import { Icon } from '../../../primitives/icons'
 import { Row } from '../../../shared/RowList'
 import { CommsProviderMark } from '../CommsProviderMark'
 import { channelKey } from './contact-presentation'
+import { crmRecordPath } from '../../../../facades/comms-crm/records'
 
 /**
  * One way a person reached us (surfaces.md §3.2): the channel's mark, the name
@@ -16,7 +18,7 @@ import { channelKey } from './contact-presentation'
  * and its exact CRM assignment. A manager can correct that assignment or move
  * the identity to a separate contact. Identities are created by traffic.
  */
-export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
+export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing, teamId }: {
   identity: CommsContactIdentity
   onAssign: (identity: CommsContactIdentity) => void
   onMoveOut: (identity: CommsContactIdentity) => void
@@ -24,6 +26,7 @@ export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
   only: boolean
   /** Why the reader may not act, when they may not. */
   standing: string | undefined
+  teamId: string
 }) => {
   const { t, i18n } = useTranslation('commsCrm')
   const menu = useContextMenu()
@@ -33,7 +36,8 @@ export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
   const reason = standing ?? (only ? t('contact.lastIdentity') : undefined)
   const assignment = identity.assignment
   const assignmentLabel = assignment?.status === 'ready' && assignment.label
-    ? t(assignment.kind === 'business' ? 'assignment.currentBusiness' : 'assignment.currentPerson',
+    ? t(assignment.kind === 'business' ? 'assignment.currentBusiness'
+      : assignment.kind === 'location' ? 'assignment.currentLocation' : 'assignment.currentPerson',
       { name: assignment.label })
     : assignment ? t(`assignment.${assignment.status}`) : t('assignment.unassigned')
   const seen = t('contact.seen', {
@@ -46,7 +50,14 @@ export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
     <Row
       leading={<CommsProviderMark provider={identity.provider} size={16} />}
       subtitle={<span className="block">
-        <span className="block whitespace-normal">{assignmentLabel}</span>
+        {assignment?.status === 'ready' ? (
+          <Link className="block whitespace-normal text-[color:var(--link)] hover:underline"
+            to={crmRecordPath({ provider: assignment.provider, teamId,
+              kind: assignment.kind === 'person' ? 'contacts' : assignment.kind === 'business'
+                ? 'businesses' : 'objects', objectId: assignment.objectId }, assignment.recordId)}>
+            {assignmentLabel}
+          </Link>
+        ) : <span className="block whitespace-normal">{assignmentLabel}</span>}
         <span className="block truncate">{[via, seen].filter(Boolean).join(' · ')}</span>
       </span>}
       title={identity.senderLabel && identity.senderLabel !== key ? (

@@ -10,7 +10,7 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 const Lookup = z.object({ identityId: z.string().uuid().optional(),
   query: z.string().trim().min(1).max(200).optional() }).strict()
-const Search = z.object({ kind: z.enum(['person', 'business']),
+const Search = z.object({ kind: z.enum(['person', 'business', 'location']),
   query: z.string().trim().min(1).max(200) }).strict()
 const Assign = CommsContactAssignInputSchema.omit({ requestId: true }).extend({
   contactId: z.string().uuid(), identityId: z.string().uuid(),

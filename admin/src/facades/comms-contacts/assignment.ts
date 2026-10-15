@@ -33,6 +33,25 @@ export const useAssignmentBusinesses = (teamId: string, query: string, enabled: 
   })
 }
 
+/** Search the CRM's mapped locations without mixing their record IDs with businesses. */
+export const useAssignmentLocations = (teamId: string, objectId: string, query: string,
+  enabled: boolean) => {
+  const api = useApiClient()
+  const identity = useCrmIdentity()
+  return useInfiniteQuery<ReturnType<typeof CrmDirectorySchema.parse>>({
+    queryKey: [...commsCrmKeys.recordDirectory(identity, 'objects'), 'assignment-location',
+      teamId, objectId, query],
+    enabled: enabled && Boolean(teamId && objectId && query.trim()),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    queryFn: async ({ pageParam }) => {
+      const params = new URLSearchParams({ teamId, objectId, query: query.trim(), limit: '10' })
+      if (pageParam) params.set('cursor', String(pageParam))
+      return CrmDirectorySchema.parse(await api.get(`/api/comms/crm-records/objects?${params}`))
+    },
+  })
+}
+
 /** Addresses and numbers explicitly assigned to one CRM record. */
 export const useRecordAssignments = (key: AssignmentTarget & { teamId: string }, enabled: boolean) => {
   const api = useApiClient()
@@ -43,6 +62,7 @@ export const useRecordAssignments = (key: AssignmentTarget & { teamId: string },
     queryFn: async () => {
       const params = new URLSearchParams({
         teamId: key.teamId, kind: key.kind, provider: key.provider, recordId: key.recordId,
+        objectId: key.objectId,
       })
       return CommsContactAssignmentsResponseSchema.parse(
         await api.get(`/api/comms/contact-assignments?${params}`),

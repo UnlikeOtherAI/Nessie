@@ -36,7 +36,8 @@ const fixture = (changes: Record<string, unknown> = {}) => {
 }
 
 const assign = { contactId: CONTACT, identityId: IDENTITY, expectedRevision: 1,
-  expectedTarget: null, target: { kind: 'business', provider: 'hubspot', recordId: 'company-1' } }
+  expectedTarget: null, target: { kind: 'business', provider: 'hubspot', objectId: '0-2',
+    recordId: 'company-1' } }
 
 test('the assign tool pins one request id to its run/tool call and sends exact revision and target', async () => {
   const { calls, context } = fixture()
