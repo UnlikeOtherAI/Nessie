@@ -705,10 +705,6 @@
     "saving": "Guardando…",
     "saveSecretError": "No se pudo guardar este secreto.",
     "approvalGate": {
-      "approveAction": "Aprobar acción",
-      "rejectAction": "Rechazar acción",
-      "approveTitle": "¿Aprobar esta acción?",
-      "rejectTitle": "¿Rechazar esta acción?",
       "pageWaiting": "Hay una página pendiente de publicación.",
       "todoWaiting": "Hay una plantilla de tareas pendiente de aprobación.",
       "agentWaiting": "El agente está esperando para ejecutar {{tool}}.",
@@ -729,9 +725,7 @@
       "loadingFullEmail": "Cargando el correo completo…",
       "emailUnavailable": "Ya no se puede leer el correo completo. No se puede aprobar.",
       "approvalUnavailable": "Los detalles de aprobación ya no están disponibles.",
-      "decision": "Decisión de aprobación",
       "approve": "Aprobar",
-      "reject": "Rechazar",
       "stopEmailAsking": "No volver a preguntar antes de enviar correo",
       "durationAria": "Cuánto tiempo dejar de preguntar",
       "saveRuleError": "No se pudo guardar la regla",
@@ -739,10 +733,7 @@
       "alwaysApproved": "Aprobado — no volveré a preguntar",
       "alwaysApprove": "Aprobar y no volver a preguntar",
       "gmailRuleDescription": "Añade una regla en Cuentas conectadas: este agente puede enviar desde esta cuenta de Gmail sin confirmación. No se aplica a programaciones ni automatizaciones.",
-      "approveResume": "Esto permite que el agente reanude y vuelva a intentar exactamente la acción propuesta.",
-      "rejectEnd": "Esto termina la ejecución en espera; el agente no ejecutará esta acción.",
       "cancel": "Cancelar",
-      "resolving": "Resolviendo…",
       "statusPending": "Pendiente",
       "statusApproved": "Aprobada",
       "statusRejected": "Rechazada",
@@ -756,7 +747,8 @@
       "screenshotLoading": "Cargando captura de pantalla…",
       "screenshotUnavailable": "Captura no disponible. No se puede aprobar el comentario.",
       "ticketDraftLoading": "Cargando el comentario exacto…",
-      "ticketDraftUnavailable": "Este borrador no está disponible o ha finalizado el acceso al trabajo. Prepara un nuevo borrador."
+      "ticketDraftUnavailable": "Este borrador no está disponible o ha finalizado el acceso al trabajo. Prepara un nuevo borrador.",
+      "send": "Enviar"
     },
     "documentStream": {
       "errBudget": "La ejecución alcanzó su límite antes de guardar el documento.",

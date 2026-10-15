@@ -705,10 +705,6 @@
     "saving": "Wird gespeichert…",
     "saveSecretError": "Dieser Schlüssel konnte nicht gespeichert werden.",
     "approvalGate": {
-      "approveAction": "Aktion genehmigen",
-      "rejectAction": "Aktion ablehnen",
-      "approveTitle": "Diese Aktion genehmigen?",
-      "rejectTitle": "Diese Aktion ablehnen?",
       "pageWaiting": "Eine Seite wartet auf Veröffentlichung.",
       "todoWaiting": "Eine Aufgaben-Vorlage wartet auf Genehmigung.",
       "agentWaiting": "Der Agent wartet, bevor er {{tool}} ausführen kann.",
@@ -729,9 +725,7 @@
       "loadingFullEmail": "Vollständige E-Mail wird geladen…",
       "emailUnavailable": "Die vollständige E-Mail ist nicht mehr verfügbar und kann nicht genehmigt werden.",
       "approvalUnavailable": "Genehmigungsdetails sind nicht mehr verfügbar.",
-      "decision": "Genehmigungsentscheidung",
       "approve": "Genehmigen",
-      "reject": "Ablehnen",
       "stopEmailAsking": "Vor dem Senden nicht mehr fragen",
       "durationAria": "Wie lange nicht fragen",
       "saveRuleError": "Regel konnte nicht gespeichert werden",
@@ -739,10 +733,7 @@
       "alwaysApproved": "Genehmigt — ich frage nicht mehr",
       "alwaysApprove": "Genehmigen und nicht mehr fragen",
       "gmailRuleDescription": "Fügt unter Verbundene Konten eine Regel hinzu: Dieser Agent darf ohne Bestätigung von diesem Gmail-Konto senden. Gilt nie für Zeitpläne oder Automatisierungen.",
-      "approveResume": "Der Agent kann fortfahren und genau die vorgeschlagene Aktion erneut versuchen.",
-      "rejectEnd": "Dieser Vorgang wird beendet; der Agent führt diese Aktion nicht aus.",
       "cancel": "Abbrechen",
-      "resolving": "Wird aufgelöst…",
       "statusPending": "Ausstehend",
       "statusApproved": "Genehmigt",
       "statusRejected": "Abgelehnt",
@@ -756,7 +747,8 @@
       "screenshotLoading": "Screenshot wird geladen…",
       "screenshotUnavailable": "Screenshot nicht verfügbar. Der Kommentar kann nicht genehmigt werden.",
       "ticketDraftLoading": "Der genaue Kommentar wird geladen…",
-      "ticketDraftUnavailable": "Dieser Entwurf ist nicht verfügbar oder die Arbeitsberechtigung ist abgelaufen. Erstellen Sie einen neuen Entwurf."
+      "ticketDraftUnavailable": "Dieser Entwurf ist nicht verfügbar oder die Arbeitsberechtigung ist abgelaufen. Erstellen Sie einen neuen Entwurf.",
+      "send": "Senden"
     },
     "documentStream": {
       "errBudget": "Der Lauf hat sein Budget erreicht, bevor das Dokument gespeichert wurde.",

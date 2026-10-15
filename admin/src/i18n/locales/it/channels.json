@@ -705,10 +705,6 @@
     "saving": "Salvataggio…",
     "saveSecretError": "Impossibile salvare questo segreto.",
     "approvalGate": {
-      "approveAction": "Approva azione",
-      "rejectAction": "Rifiuta azione",
-      "approveTitle": "Approvare questa azione?",
-      "rejectTitle": "Rifiutare questa azione?",
       "pageWaiting": "Una pagina attende la pubblicazione.",
       "todoWaiting": "Un modello di attività attende l’approvazione.",
       "agentWaiting": "L’agente è in attesa di poter eseguire {{tool}}.",
@@ -729,9 +725,7 @@
       "loadingFullEmail": "Caricamento dell’email completa…",
       "emailUnavailable": "L’email completa non è più disponibile e non può essere approvata.",
       "approvalUnavailable": "Dettagli di approvazione non più disponibili.",
-      "decision": "Decisione di approvazione",
       "approve": "Approva",
-      "reject": "Rifiuta",
       "stopEmailAsking": "Non chiedere prima di inviare email",
       "durationAria": "Per quanto non chiedere",
       "saveRuleError": "Impossibile salvare la regola",
@@ -739,10 +733,7 @@
       "alwaysApproved": "Approvato — non chiederò più",
       "alwaysApprove": "Approva e non chiedere più",
       "gmailRuleDescription": "Aggiunge una regola ad Account collegati: l’agente può inviare da questo account Gmail senza conferma. Non vale per pianificazioni o automazioni.",
-      "approveResume": "L’agente può riprendere e riprovare esattamente l’azione proposta.",
-      "rejectEnd": "Termina l’esecuzione in attesa; l’agente non eseguirà questa azione.",
       "cancel": "Annulla",
-      "resolving": "Risoluzione…",
       "statusPending": "In attesa",
       "statusApproved": "Approvata",
       "statusRejected": "Rifiutata",
@@ -756,7 +747,8 @@
       "screenshotLoading": "Caricamento dello screenshot…",
       "screenshotUnavailable": "Screenshot non disponibile. Il commento non può essere approvato.",
       "ticketDraftLoading": "Caricamento del commento esatto…",
-      "ticketDraftUnavailable": "Questa bozza non è disponibile o l’accesso al lavoro è terminato. Prepara una nuova bozza."
+      "ticketDraftUnavailable": "Questa bozza non è disponibile o l’accesso al lavoro è terminato. Prepara una nuova bozza.",
+      "send": "Invia"
     },
     "documentStream": {
       "errBudget": "Il processo ha raggiunto il limite prima di salvare il documento.",
