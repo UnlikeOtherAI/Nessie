@@ -125,17 +125,29 @@ export const CommsTranslationSettingsPage = () => {
                     onChange={(event) => setEnabled(event.target.checked)} type="checkbox" />
                   {t('translation.enableForTeam')}
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-                  {t('translation.model')}
-                  <Select disabled={!settings.data.canManage} onChange={(event) => setPair(event.target.value)} value={pair}>
-                    <option value="">{t('translation.chooseModel')}</option>
-                    {settings.data.availableModels.map((option) => (
-                      <option key={pairValue(option.provider, option.model)} value={pairValue(option.provider, option.model)}>
-                        {option.displayName} · {option.providerDisplayName}
-                      </option>
-                    ))}
-                  </Select>
-                </label>
+                {settings.data.canManage ? (
+                  <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
+                    {t('translation.model')}
+                    <Select onChange={(event) => setPair(event.target.value)} value={pair}>
+                      <option value="">{t('translation.chooseModel')}</option>
+                      {settings.data.availableModels.map((option) => (
+                        <option key={pairValue(option.provider, option.model)}
+                          value={pairValue(option.provider, option.model)}>
+                          {option.displayName} · {option.providerDisplayName}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                ) : (
+                  <div className="grid gap-2 text-sm">
+                    <span className="font-medium text-[color:var(--tx)]">{t('translation.model')}</span>
+                    <span className="text-[color:var(--tx2)]">
+                      {settings.data.model && settings.data.provider
+                        ? `${settings.data.model} · ${settings.data.provider}`
+                        : t('translation.chooseModel')}
+                    </span>
+                  </div>
+                )}
                 {!settings.data.canManage ? <Notice tone="neutral">{t('translation.adminOnly')}</Notice> : null}
                 {settings.data.canManage ? (
                   <div className="flex items-center gap-3">
