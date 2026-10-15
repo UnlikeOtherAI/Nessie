@@ -185,9 +185,15 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
       return route.fulfill({ ...options, body: JSON.stringify(response) })
     },
   }, request))
+  let failNextPolicy = false
   await context.route(`**/api/comms/contacts/${fixture.ids.contact}/language-policy`, (route, request) => {
     const body = request.postDataJSON()
     contactWrites.push(body)
+    if (failNextPolicy) {
+      failNextPolicy = false
+      return route.fulfill({ status: 503, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'Unavailable' } }) })
+    }
     if (body.revision !== contactPolicy.revision) return refuse(route, 'CONTACT_LANGUAGE_POLICY_CHANGED')
     contactPolicy = { ...body, revision: contactPolicy.revision + 1 }
     return json(route, contactPolicy)
@@ -195,6 +201,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   return { contactWrites, context, errors, fixture, page, preferenceWrites, replyTranslations, settingsWrites,
     nextTranslation: (outcome) => { nextTranslation = outcome },
     releaseTranslation: () => releaseTranslation(),
+    failNextPolicy: () => { failNextPolicy = true },
     setContactPolicy: (next) => { contactPolicy = next },
     setSettings: (next) => { settings = { ...settings, ...next } },
   }
@@ -264,6 +271,7 @@ try {
       await spoken.getByRole('combobox', { name: 'Add a language' }).selectOption('fr')
       await waitFor(() => writes().length === 1, 'adding a language did not save')
       assert.deepEqual(writes()[0], { clientsSpokenLanguages: ['en', 'vi', 'fr'] })
+      await page.getByRole('status').filter({ hasText: 'Saved' }).first().waitFor()
       await spoken.getByRole('button', { name: 'Remove Vietnamese' }).click()
       await waitFor(() => writes().length === 2, 'removing a language did not save')
       assert.deepEqual(writes()[1], { clientsSpokenLanguages: ['en', 'fr'] })
@@ -401,7 +409,7 @@ try {
   }
 
   for (const [width, height] of viewports) {
-    const { contactWrites, context, errors, fixture, page, setContactPolicy } =
+    const { contactWrites, context, errors, failNextPolicy, fixture, page, setContactPolicy } =
       await createTranslationPage(width, height)
     try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`, { waitUntil: 'domcontentloaded' })
@@ -416,6 +424,7 @@ try {
       await waitFor(() => contactWrites.length === 1, 'the routing rule did not save')
       assert.deepEqual(contactWrites[0], { languages: ['vi'], preferredLanguage: 'vi',
         handling: 'shared_language_required', revision: 1 })
+      await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
       await speaks.getByRole('combobox', { name: 'Add a language' }).selectOption('en')
       await waitFor(() => contactWrites.length === 2, 'adding a language did not save')
       assert.deepEqual(contactWrites[1], { languages: ['vi', 'en'], preferredLanguage: 'vi',
@@ -449,6 +458,23 @@ try {
       assert.equal(await page.getByText('Updated by someone else just now').count(), 0,
         'the notice outlives the next change')
       assert.deepEqual(errors, [])
+
+      // A save that fails draws the control back and offers to send it again.
+      const checkedBecomes = async (value) => {
+        for (let tries = 0; tries < 200 && await only.isChecked() !== value; tries += 1) await page.waitForTimeout(50)
+        assert.equal(await only.isChecked(), value)
+      }
+      failNextPolicy()
+      // A click, not uncheck(): the box is drawn back as soon as the refusal lands.
+      await only.click()
+      await page.getByText('Couldn’t save.').waitFor()
+      await checkedBecomes(true)
+      await page.screenshot({ path: join(shots, `client-languages-failed-${width}.png`), fullPage: true })
+      await page.getByRole('button', { name: 'Retry', exact: true }).click()
+      await waitFor(() => contactWrites.length === 7, 'Retry did not send the change again')
+      assert.deepEqual(contactWrites[6], { languages: ['fr'], preferredLanguage: null,
+        handling: 'translation_allowed', revision: 10 })
+      await checkedBecomes(false)
       process.stdout.write(`PASS client languages ${width}px\n`)
     } catch (error) {
       await failWith(page, errors, `client-languages-${width}`, error)

@@ -4,22 +4,21 @@ import { ApiClientError } from '@nessie/client-core'
 import type { CommsContactDetail, CommsContactLanguagePolicy } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
-import { usePatchQueue } from '../../../../hooks/usePatchQueue'
+import { useAutosave } from '../../../../hooks/useAutosave'
 import { useUpdateContactLanguagePolicy } from '../../../../facades/comms/translation'
 import { commsContactKeys } from '../../../../facades/comms-contacts/keys'
 import { Checkbox } from '../../../primitives/Checkbox'
 import { Select } from '../../../shared/FormControls'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { LanguagePicker, languageName } from '../LanguagePicker'
 
 type Contact = Extract<CommsContactDetail, { status: 'ready' }>['contact']
 type Policy = Omit<CommsContactLanguagePolicy, 'revision'>
-type Refusal = 'changed' | 'forbidden' | 'failed'
 
-const REFUSALS: Record<Refusal, string> = {
-  changed: 'translation.changedElsewhere',
-  forbidden: 'translation.clientPolicyPermissionChanged',
-  failed: 'translation.clientPolicySaveFailed',
-}
+const samePolicy = (left: Policy, right: Policy) =>
+  left.handling === right.handling && left.preferredLanguage === right.preferredLanguage
+  && left.languages.length === right.languages.length
+  && left.languages.every((language, index) => language === right.languages[index])
 
 const Row = ({ children, label, labelId }: { children: ReactNode; label: string; labelId?: string }) => (
   <div className="grid min-w-0 gap-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-baseline">
@@ -33,8 +32,9 @@ const Row = ({ children, label, labelId }: { children: ReactNode; label: string;
  * (docs/plans/2026-10-15-clients-ui-simplification.md §4): what they speak,
  * which of those replies go out in once there is a choice, and whether only
  * people who share one may handle them. Every change saves the whole policy
- * with the revision the section last saw; a refusal because someone else
- * changed it shows their values and says so once.
+ * with the revision the section last saw (`useAutosave`); a refusal because
+ * someone else changed it shows their values and says so on the one status
+ * line.
  */
 export const ContactLanguagePolicySection = ({ contact, standing }: {
   contact: Contact
@@ -45,31 +45,35 @@ export const ContactLanguagePolicySection = ({ contact, standing }: {
   const update = useUpdateContactLanguagePolicy(contact.id)
   const cache = useQueryClient()
   const live = contact.languagePolicy
-  // What the person last chose, shown until the contact read catches up with it.
+  // What the person last chose, shown until the contact read says the same.
   const [chosen, setChosen] = useState<Policy | null>(null)
-  const [refusal, setRefusal] = useState<Refusal | null>(null)
+  const refused = useRef<Policy | null>(null)
   const revision = useRef(live.revision)
-  const { save, saving } = usePatchQueue<Policy>(async (policy) => {
+  const autosave = useAutosave<Policy>(async (policy) => {
     const saved = await update.mutateAsync({ ...policy, revision: revision.current })
     revision.current = saved.revision
-  }, (_policy, error) => {
+  }, (policy, error) => {
     setChosen(null)
-    const status = error instanceof ApiClientError ? error.status : 0
-    setRefusal(status === 409 ? 'changed' : status === 403 ? 'forbidden' : 'failed')
-    if (status === 409) void cache.invalidateQueries({ queryKey: commsContactKeys.detail(contact.id) })
+    refused.current = policy
+    if (error instanceof ApiClientError && error.status === 409) {
+      void cache.invalidateQueries({ queryKey: commsContactKeys.detail(contact.id) })
+    }
   })
   useEffect(() => {
     if (!chosen) revision.current = live.revision
-    else if (!saving && live.revision >= revision.current) setChosen(null)
-  }, [chosen, live.revision, saving])
+    else if (samePolicy(chosen, live)) setChosen(null)
+  }, [chosen, live])
 
   const policy: Policy = chosen ?? live
   const change = (next: Partial<Policy>) => {
     const merged = { ...policy, ...next }
     setChosen(merged)
-    setRefusal(null)
-    save(merged)
+    autosave.save(merged)
   }
+  const status = autosave.error instanceof ApiClientError ? autosave.error.status : 0
+  // Someone else's change, or a permission that went away, is not fixed by trying again.
+  const refusal = status === 409 ? t('translation.changedElsewhere')
+    : status === 403 ? t('translation.clientPolicyPermissionChanged') : null
   const replyIn = policy.preferredLanguage ?? policy.languages[0] ?? ''
   return (
     <div className="grid max-w-2xl gap-3" title={contact.canAct ? undefined : standing}>
@@ -98,12 +102,9 @@ export const ContactLanguagePolicySection = ({ contact, standing }: {
           onChange={(only) => change({ handling: only ? 'shared_language_required' : 'translation_allowed' })}
           target="touch" />
       ) : null}
-      {refusal ? (
-        <p className={`text-sm ${refusal === 'changed' ? 'text-[color:var(--tx2)]' : 'text-[color:var(--danger-text)]'}`}
-          role={refusal === 'changed' ? 'status' : 'alert'}>
-          {t(REFUSALS[refusal])}
-        </p>
-      ) : null}
+      <SaveStatus error={refusal}
+        onRetry={refusal ? undefined : () => { if (refused.current) change(refused.current) }}
+        state={autosave.state} />
     </div>
   )
 }

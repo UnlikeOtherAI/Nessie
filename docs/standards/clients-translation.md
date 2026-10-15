@@ -37,13 +37,17 @@ The in-context doorways are:
   "Replies are sent in {language}" and translates the reply as it goes out
   (below).
 
-Every control on both surfaces saves when it is changed; there is no Save
-button and no explanatory paragraph. The contact's policy is sent whole with
-the revision the section last saw, one request at a time, and the team policy
-carries `expectedRevision`. A refusal because someone else changed it
+Every control on both surfaces saves when it is changed, through the shared
+`useAutosave` hook, and each part — the contact's Languages section, *Your
+languages* and *This team* — shows one `SaveStatus` line (Saving…, Saved,
+Couldn't save · Retry); there is no Save button and no explanatory paragraph
+([design system](design-system.md)). The contact's policy is sent whole with
+the revision the section last saw, and the team policy carries
+`expectedRevision`. A refusal because someone else changed it
 (`CONTACT_LANGUAGE_POLICY_CHANGED`, `TRANSLATION_SETTINGS_CHANGED`) reloads the
-live values and says "Updated by someone else just now" until the next change.
-Operator preferences are a patch of the one field that moved.
+live values and the status line says "Updated by someone else just now", with
+no Retry, until the next change. Operator preferences are a patch of the
+fields that moved.
 
 ## Authority and team boundary
 

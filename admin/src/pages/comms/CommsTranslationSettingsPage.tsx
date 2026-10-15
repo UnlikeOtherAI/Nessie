@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { UserPreferences } from '@nessie/schemas'
 
@@ -6,10 +6,12 @@ import { LanguagePicker, languageName } from '../../components/features/comms/La
 import { CommsTeamTranslationGroup } from '../../components/features/comms/CommsTeamTranslationGroup'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
+import { SaveStatus } from '../../components/shared/SaveStatus'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Select } from '../../components/shared/FormControls'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { useUpdatePreferences } from '../../facades/auth/hooks'
+import { useAutosave } from '../../hooks/useAutosave'
 import { useCommsTranslationSettings } from '../../facades/comms/translation'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 
@@ -39,7 +41,15 @@ export const CommsTranslationSettingsPage = () => {
   // queue one behind another, and an earlier one landing must not draw a
   // later choice back.
   const [chosen, setChosen] = useState<Partial<Mine>>({})
-  const [failed, setFailed] = useState(false)
+  const refused = useRef<Partial<Mine> | null>(null)
+  const autosave = useAutosave<Partial<Mine>>((next) => mutateAsync({
+    ...(next.languages ? { clientsSpokenLanguages: next.languages } : {}),
+    ...(next.targetLanguage ? { clientsTranslationLanguage: next.targetLanguage } : {}),
+    ...(next.mode ? { clientsTranslationMode: next.mode } : {}),
+  }), (next) => {
+    refused.current = next
+    setChosen({})
+  })
   useEffect(() => {
     const stored = mineFrom(preferences)
     setChosen((current) => {
@@ -52,15 +62,7 @@ export const CommsTranslationSettingsPage = () => {
 
   const change = (next: Partial<Mine>) => {
     setChosen((current) => ({ ...current, ...next }))
-    setFailed(false)
-    void mutateAsync({
-      ...(next.languages ? { clientsSpokenLanguages: next.languages } : {}),
-      ...(next.targetLanguage ? { clientsTranslationLanguage: next.targetLanguage } : {}),
-      ...(next.mode ? { clientsTranslationMode: next.mode } : {}),
-    }).catch(() => {
-      setChosen({})
-      setFailed(true)
-    })
+    autosave.save(next)
   }
   const targetChoices = [...new Set([...mine.languages, mine.targetLanguage])]
     .filter(Boolean)
@@ -71,7 +73,11 @@ export const CommsTranslationSettingsPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={t('translation.settingsTitle')} />
       <PageBody>
-        <SettingsGroup title={t('translation.yourLanguages')}>
+        <SettingsGroup
+          description={<SaveStatus onRetry={() => { if (refused.current) change(refused.current) }}
+            state={autosave.state} />}
+          title={t('translation.yourLanguages')}
+        >
           <SettingsRow layout="stacked" title={t('translation.spokenLanguages')}>
             <LanguagePicker label={t('translation.spokenLanguages')}
               onChange={(languages) => change({ languages })} value={mine.languages} />
@@ -93,11 +99,6 @@ export const CommsTranslationSettingsPage = () => {
               <option value="automatic">{t('translation.modeAutomatic')}</option>
             </Select>
           </SettingsRow>
-          {failed ? (
-            <p className="settings-group-feedback text-sm text-[color:var(--danger-text)]" role="alert">
-              {t('translation.saveFailed')}
-            </p>
-          ) : null}
         </SettingsGroup>
         <QueryState errorLabel={t('translation.loadFailed')} loadingLabel={t('translation.loading')} query={settings}>
           {() => settings.data?.canManage ? <CommsTeamTranslationGroup settings={settings.data} /> : null}
