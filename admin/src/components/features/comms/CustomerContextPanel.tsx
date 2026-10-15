@@ -9,6 +9,7 @@ import { QueryState } from '../../shared/QueryState'
 import { ContactDialogs } from './contacts/ContactDialogs'
 import { ContactNotices } from './contacts/ContactNotices'
 import { standingEndpoint } from './contacts/contact-presentation'
+import { identityLinkLabel } from './contacts/IdentityRow'
 import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 
@@ -119,24 +120,21 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
                 {t('assignment.addresses')}
               </div>
               {streamIdentities.map(({ stream, identity }) => identity ? (
-                <div className="flex flex-wrap items-center gap-2" key={stream.id}>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium text-[color:var(--tx)]">{identity.senderKey}</div>
-                    <div className="text-xs text-[color:var(--tx3)]">
-                      {identity.assignment?.status === 'ready' && identity.assignment.label
-                        ? t(identity.assignment.kind === 'business'
-                          ? 'assignment.currentBusiness' : 'assignment.currentPerson',
-                        { name: identity.assignment.label })
-                        : identity.assignment ? t(`assignment.${identity.assignment.status}`)
-                          : t('assignment.unassigned')}
-                    </div>
-                  </div>
-                  <button className="admin-button admin-button-secondary admin-button-compact"
+                // casey@acme.example → Casey Morgan · Change
+                <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5" key={stream.id}>
+                  <span className="min-w-0 break-all font-medium text-[color:var(--tx)]">{identity.senderKey}</span>
+                  <span aria-hidden="true" className="text-[color:var(--tx3)]">→</span>
+                  <span className="text-[color:var(--tx2)]">
+                    {identity.assignment?.status === 'ready' && identity.assignment.label
+                      ? identity.assignment.label : identityLinkLabel(t, identity)}
+                  </span>
+                  <span aria-hidden="true" className="text-[color:var(--tx3)]">·</span>
+                  <button className="text-[color:var(--lnk)] hover:underline disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11"
                     disabled={!canAct} onClick={() => open({ assign: identity.id })}
                     title={standing} type="button">
                     {t(identity.assignment ? 'assignment.change' : 'assignment.assign')}
                   </button>
-                </div>
+                </p>
               ) : null)}
               {!contact && detail.isPending ? <span>{t('context.loading')}</span> : null}
               {!contact && detail.isError ? <span role="alert">{t('context.unavailable')}</span> : null}
