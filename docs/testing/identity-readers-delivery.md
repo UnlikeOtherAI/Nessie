@@ -56,13 +56,11 @@ and organisation/system scope; an autonomous agent needs an active exact-team
 channel rather than a synthesized human role. Fakes are not live UOA or
 Postgres evidence.
 
-No runtime, compiler, database or browser checks have run on this assembled
-delivery tree. Earlier audit evidence belongs to its original frozen trees
-and does not validate this assembly. Parent review and resource allocation
-precede those checks; preserve the existing exclusive database and fixtures.
-The worker connector context also changes to pass its admitted live role and
-selected team into this shared predicate; its required rebuild remains pending
-the parent's allocation, so no running embedded worker has been updated here.
+The first allocated combined-tree attempt stopped during a prerequisite build;
+its exact failed-run evidence is below. Earlier audit evidence belongs to its
+original frozen trees and does not validate this assembly. The changed worker
+connector context's build remains pending: no running embedded worker has been
+updated here. Preserve both retained databases and all failed fixtures.
 
 Source self-review checked that the full principal guard and product predicates
 accompany the Postgres case, all additions preserve stable action/receipt keys,
@@ -81,8 +79,55 @@ access to the secret writer. The focused API task includes the existing
 credential submission together. Typed-401 classification and failed fixture
 retention semantics stay intact. No recovery fixtures or behavior were replaced
 at this checkpoint.
-Changed code files remain under 500 lines. `git diff --check` is the only
-verification performed at this checkpoint; it is not a behavioral pass.
+Changed code files remain under 500 lines. Source review and
+`git diff --check` passed; neither is a behavioral pass.
+
+## Combined-tree attempt — 2026-10-15
+
+Frozen source `c24a2c5ac87b7b4658f7b6ba72f2a654b5d32eb1`, tree
+`5b396ee4ed3c93a10316035d039492e7d3d8ff8a`, was clean and pushed before
+runtime. The sole allocated job ran locally on Maxis with serial Turbo,
+`TURBO_CONCURRENCY=1`, 5120 MiB heaps, UTC, exported isolated `DATABASE_URL`
+and the hosted test encryption ring. No browser, Admin or native check ran.
+
+Read-only preflight of the released `nessie_documents_delivery_20261015`
+database on Fedora's existing `liveness-pg`, through retained SSH port 55456,
+matched all 605 source migrations: missing 0, extra 0, checksum differences 0,
+unfinished 0, duplicate 0, other database sessions 0. The retained original
+606-migration database and Boundary's SSH port 55446 were unchanged. No
+migration, reset, schema change or fixture deletion ran.
+
+The normal focused Turbo gate started at `13:56:18.4449820Z` and exited **2**
+at `14:00:19.7166468Z`: 28 successful / 31 total tasks, 4 cache hits,
+4m0.644s. Its first failure was `@nessie/knowledge#build`, reporting
+TS2353/TS2339 for missing `DisclosureGrant.knowledgeVersionId`, `teamId`,
+`contentHash`, `basisHash` and the version/audience unique selector. A bounded
+source comparison confirmed the local generated Prisma schema still had the
+old message-only model while the reviewed source schema had these document
+fields. No production change was made. The existing normal
+`@nessie/api prisma:generate` repair was identified but not executed after the
+failure; the chain stopped for parent review.
+
+**No test process started**: executed tests 0; no TAP skipped/filtered totals
+were emitted. The worker build was not reached and the subsequent API
+production-source typecheck did not start. This attempt proves neither test
+behavior nor a successful worker build/typecheck.
+
+At `14:01:01Z`, the recursive release audit of root PID 50180 and its recorded
+PowerShell/pnpm/node/Turbo/cmd/compiler/conhost wrappers found no remaining
+owned descendants. Both retained tunnels remained listening (55446 PID 35564;
+55456 PID 50340). The parent received an explicit ALL-CHILD release; no runtime
+allocation is retained by this evidence checkpoint.
+
+Full logs and diagnosis are outside the checkout under
+`C:/Users/ondre/.codex/audit-evidence/identity-readers-delivery-20261015/`:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `migration-preflight-c24a2c5ac.log` | `5A1B355A9DAF65C108ECD1708E0059058163AF6AC160538AFB6A0399000C0163` |
+| `gate-c24a2c5ac.log` | `56C1F20E04A78A9C484BD87A0A9B0B0692832FF49ADE868A429615CB9A415E4B` |
+| `gate-failure-diagnosis.json` | `84758917EC2209F6C6B4068924A70834EFD8EE1C2D1CB24E4AE42A35E0D465DE` |
+| `release-after-gate-failure.json` | `987AB85035441FC5E6870B4AF783538FD18ACB9F60A6A8C70314C920DCCC3A52` |
 
 ## Deferred call-start dependency
 
