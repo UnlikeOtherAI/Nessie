@@ -91,3 +91,17 @@ row, and rejects the action with `CRM_AUTO_CREATE_UNAVAILABLE`. The interface
 must not offer an inert Always button. If UOA later supplies an explicit,
 revocable automation grant, its scope and live checks must be designed before
 that button is enabled.
+
+An interactive, human-requested Clients agent can list and decide these same
+cards with `clients_crm_suggestions`, `clients_crm_suggestion_decide`, and
+`clients_crm_suggestion_confirm`. The internal API rechecks the human sponsor's
+live UOA team standing, manager grants on every conversation channel, and the
+agent's exact conversation-channel grants. Web Create, Cancel, Confirm and
+Reconcile require those same manager grants. A contact-detail card with a known
+person or business target reads its label from the pinned live CRM record, so
+the user sees the record the write will update; an unavailable label stays blank.
+The
+agent uses the same selected-team claim, provider write, card status and
+confirmation service as the web UI. A customer-triggered reply run holds none
+of these tools. If a provider asks for confirmation, an agent must show the
+message and wait for a new human-triggered run; a same-run confirm is refused.

@@ -14,6 +14,8 @@ const runId = '44444444-4444-4444-8444-444444444444'
 const sponsorId = '55555555-5555-4555-8555-555555555555'
 const threadId = '66666666-6666-4666-8666-666666666666'
 const endpointId = '77777777-7777-4777-8777-777777777777'
+const otherEndpointId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const conversationId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 
 const requestBody = () => ({ agentId, runId, actorContext: {
   actor: { actorType: 'user', actorId: sponsorId },
@@ -36,7 +38,18 @@ const fixture = (changes: { humanOrigin?: boolean; teamMember?: boolean; manager
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     teamMember: { findFirst: async () => changes.teamMember === false ? null : { teamId } },
     commsEndpointAgentAccess: { findMany: async () => [{ endpointId, grantedByUserId: sponsorId,
-      endpoint: { provider: 'facebook' } }] },
+      endpoint: { provider: 'facebook' } }],
+      findUnique: async (query: { where: { endpointId_agentId: { endpointId: string } } }) =>
+        query.where.endpointId_agentId.endpointId === endpointId
+          ? { agentId, mode: 'respond', grantedByUserId: sponsorId } : null },
+    commsEndpoint: { findMany: async () => [{ id: endpointId, teamId },
+      { id: otherEndpointId, teamId }] },
+    commsConversation: { findFirst: async () => ({ streams: [{ stream: {
+      endpointId: otherEndpointId, endpoint: { teamId, grants: [] },
+    } }] }) },
+    commsConversationStream: { findMany: async () => [{ stream: { endpoint: {
+      id: otherEndpointId, organizationId, teamId, provider: 'facebook', status: 'active',
+    } } }] },
     commsEndpointGrant: { findUnique: async () => ({ role: changes.manager === false ? 'viewer' : 'manager' }),
       findMany: async () => [] },
     organizationMember: { count: async () => 1 },
@@ -104,5 +117,17 @@ test('agent assignment refuses an unmanaged source before any CRM target read', 
     const response = await post(app, body)
     assert.equal(response.statusCode, 404, response.body)
     assert.match(response.body, /CONTACT_NOT_FOUND/)
+  } finally { await app.close() }
+})
+
+test('a sponsored agent cannot read CRM suggestions on another channel in the same team', async () => {
+  const { app } = fixture()
+  try {
+    const body = { ...requestBody(), actorContext: { ...requestBody().actorContext,
+      actionContext: { ...requestBody().actorContext.actionContext, toolId: 'clients_crm_suggestions' } },
+      action: { operation: 'suggestions_list', conversationId } }
+    const response = await post(app, body)
+    assert.equal(response.statusCode, 403, response.body)
+    assert.match(response.body, /CONTACT_AGENT_FORBIDDEN/)
   } finally { await app.close() }
 })

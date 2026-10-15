@@ -26,7 +26,7 @@ export const restoreDefinitiveRefusal = async (prisma: PrismaClient, id: string,
   if (!(error instanceof CrmRecordError) || !definitiveRefusals.has(error.code)) return false
   const changed = await prisma.commsCrmMessageSuggestion.updateMany({ where: { id, status: 'unknown' },
     data: { status: 'open', continuation: null, continuationStage: null,
-      confirmationMessage: null, decidedByUserId: null } })
+      confirmationMessage: null, confirmationOriginRunId: null, decidedByUserId: null } })
   return changed.count === 1
 }
 
