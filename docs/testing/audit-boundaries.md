@@ -194,3 +194,7 @@ retry every retained request without duplicating the completed continuation.
 The database fixture scopes only its candidate reads to its two organisations;
 it keeps the production eligibility predicates, ID ordering and batch size.
 No stuck product records are deleted or repaired to make the sweep progress.
+The fixture cleans up only after every assertion passes. On failure it retains
+all rows and reports organization IDs, the request-ID range and completed seed
+run IDs, including organizations recorded during partial setup. Prisma always
+disconnects even when either seed or an assertion fails.
