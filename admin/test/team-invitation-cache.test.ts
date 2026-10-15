@@ -12,6 +12,7 @@ const metadata = { inviteId: 'invite-one', organizationId: 'inviting-org', teamI
 const named = [{ id: 'alert-one', kind: 'team_invitation', metadata }]
 const current = [{ ...named[0], metadata: { ...metadata, teamName: null, orgName: null, invitedBy: null } }]
 const key = alertKeys.list(6, false)
+const updatedAt = 1_800_000_000_000
 
 test('invitation labels never serialize or hydrate over a current canonical-null alert', () => {
   const values = new Map<string, string>()
@@ -20,21 +21,24 @@ test('invitation labels never serialize or hydrate over a current canonical-null
     removeItem: (entry: string) => { values.delete(entry) } }
   const client = new QueryClient()
   const cache = createReadQueryCache({ queryClient: client, project: projectCachedRead,
-    storage: () => storage, now: () => 1_800_000_000_000 })
-  client.setQueryData(key, named)
+    storage: () => storage, now: () => updatedAt })
+  client.setQueryData(key, named, { updatedAt })
   cache.activate('recipient-a'); cache.flush()
   assert(!storage.getItem(READ_CACHE_KEY)?.includes('Copied team'))
   cache.stop()
   storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'recipient-b', entries: [
-    { key, data: named, updatedAt: 1_800_000_000_000 },
+    { key, data: named, updatedAt },
   ] }))
   client.clear()
-  client.setQueryData(key, current)
+  client.setQueryData(key, current, { updatedAt })
   const restored = createReadQueryCache({ queryClient: client, project: projectCachedRead,
-    storage: () => storage, now: () => 1_800_000_000_000 })
+    storage: () => storage, now: () => updatedAt })
   restored.activate('recipient-b')
   assert.equal(client.getQueryData(key), current)
+  // Activation admits hydration; the normal snapshot writer owns disk replacement.
+  restored.flush()
   assert(!storage.getItem(READ_CACHE_KEY)?.includes('Copied inviter'))
+  assert.equal(client.getQueryData(key), current)
   restored.stop(); client.clear()
 })
 
