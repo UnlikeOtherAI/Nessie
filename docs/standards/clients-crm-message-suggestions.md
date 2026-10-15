@@ -28,7 +28,9 @@ Without that global constraint, the card shows `identity_lookup_unavailable`.
 A short database-only lock reserves the normalized email across Cc and
 message-text cards in the selected CRM before a provider call;
 another card shows `identity_in_progress` until the first is reconciled,
-confirmed or found live. The lock never holds a transaction through the
+confirmed or found live. A completed card reserves a brief provider-indexing
+window; after that, live lookup and the provider's uniqueness constraint decide.
+The lock never holds a transaction through the
 provider call.
 On an outbound message, the author is our own person or agent, so Jev is told
 not to propose that author as a new customer. The conversation's customer
