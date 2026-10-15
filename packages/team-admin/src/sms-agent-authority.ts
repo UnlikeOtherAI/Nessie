@@ -7,7 +7,7 @@ import { NESSIE_UOA_ROLE_GRANTS, NESSIE_ORGANIZATION_MANAGE_CAPABILITY } from '.
 /** Standing role recheck uses existing stored-subject admission, never local membership for a bound org. */
 export const smsAgentGrantAuthorized = async (client: PrismaClient | Prisma.TransactionClient, input: {
   endpointId: string; grantedByUserId: string; organizationId: string
-}) => {
+}, resolveEntitlements: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision) => {
   const endpoint = await client.commsEndpoint.findFirst({ where: {
     id: input.endpointId, organizationId: input.organizationId, provider: 'sms',
   }, select: { teamId: true } })
@@ -16,7 +16,7 @@ export const smsAgentGrantAuthorized = async (client: PrismaClient | Prisma.Tran
     endpointId: input.endpointId, userId: input.grantedByUserId,
   } }, select: { role: true } })
   if (grant?.role !== 'manager') return false
-  const decision = await resolveLiveEntitlementDecision(client, { organizationId: input.organizationId,
+  const decision = await resolveEntitlements(client, { organizationId: input.organizationId,
     userId: input.grantedByUserId, allowStoredIdentity: true })
   if (decision.status !== 'allowed') return false
   const live = decision.entitlements
