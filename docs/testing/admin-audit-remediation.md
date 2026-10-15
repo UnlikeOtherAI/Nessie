@@ -858,3 +858,28 @@ pending. The successful Clients proof was not repeated: its completed assignee
 section is preserved exactly in linked history to keep this active guide
 within its size limit. Clients message proof and its archived call history
 remain unchanged. No broad announcement/audit suite or UOA/Store work is added.
+
+### Announcement UI fixture timer correction
+
+The first allocated UI gate froze clean ed0f5a072e9943eeb42a563bb1f18fc8ac1dc8e4,
+tree 8f65d49bf896a41eb4b2cdf87975724c757990ea identical to parent db09adc4d.
+Its one actual-consumer test printed an assertion pass (1038.254 ms), but the
+runner did not exit, so this is not a completed green gate. The original log
+is retained externally as announcement-confirmation-people/gate-ed0f5a072-ui.log.
+Admin typecheck and the browser journey did not start.
+
+Source inspection of the installed TanStack implementation identified the
+fixture's browser mutation GC timers: mutation observer removal schedules the
+default five-minute timeout, while MutationCache.clear clears its sets without
+destroying those timers. The fixture had set query gcTime to Infinity only.
+It now also sets mutation gcTime to Infinity, preserving normal unmount/cache
+cleanup without a blanket process force-exit or product change.
+
+Before repair, the exact owned PNPM wrapper/task and descendant worktree
+ancestry were verified and saved as gate-ed0f5a072-owned-hang.json. Only that
+ephemeral test tree was stopped; the interrupted runner exited 1. Follow-up
+inventory found zero recorded-tree survivors, zero owned worktree children
+and zero listeners on 5584/5585. The slot was explicitly released before the
+test-only correction. Unrelated processes and the held UOA reservation were
+untouched. No runtime retry occurred at this correction checkpoint; source
+lint/whitespace checks pass and fresh review/allocation precede a rerun.
