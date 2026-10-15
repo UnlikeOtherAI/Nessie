@@ -1,63 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { type TestContext } from 'node:test'
-import Fastify from 'fastify'
-import { PrismaClient, type Prisma } from '@prisma/client'
-import { createNativeKnowledgeProvider, type NativeKnowledgeProviderOptions } from '@nessie/knowledge'
-import type { AuthorizedActionContext } from '@nessie/schemas'
-import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
+import test from 'node:test'
 import { knowledgeCreationHashes } from '../src/services/knowledge-page-creations.js'
+import { seedKnowledgeCreation as seed } from './support/knowledge-creation-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-const seed = async (
-  t: TestContext, options: NativeKnowledgeProviderOptions = {}, onReceiptLockAttempt?: () => void,
-) => {
-  const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `creation-recovery-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `${randomUUID()}@test.local`, displayName: 'Writer' } })
-  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
-  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project' } })
-  const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
-  const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: user.id, roles: ['owner'] },
-    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: randomUUID() } }
-  for (const action of ['create', 'view', 'edit', 'approve'] as const) {
-    await prisma.policyRule.create({ data: { organizationId: org.id, scope: 'organization', scopeId: org.id,
-      resourceType: 'knowledge_page', action, effect: 'allow', createdBy: user.id,
-      bindings: { create: { actorType: 'role', actorId: '*' } } } })
-  }
-  const space = await prisma.knowledgeSpace.create({ data: {
-    organizationId: org.id, projectId: project.id, teamId: team.id, createdBy: user.id, name: 'Docs',
-    visibility: 'organization',
-  } })
-  const provider = createNativeKnowledgeProvider(prisma, options)
-  const routePrisma = onReceiptLockAttempt ? new Proxy(prisma, { get(target, key) {
-    if (key !== '$transaction') return Reflect.get(target, key)
-    return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => target.$transaction((tx) =>
-      work(new Proxy(tx, { get(client, method) {
-        if (method !== '$executeRaw') return Reflect.get(client, method)
-        return (...args: Parameters<typeof client.$executeRaw>) => {
-          if (typeof args[1] === 'string' && args[1].startsWith('{')) onReceiptLockAttempt()
-          return client.$executeRaw(...args)
-        }
-      } })))
-  } }) : prisma
-  const app = Fastify()
-  const deps = { prisma: routePrisma, knowledgeProvider: provider, requireActorContext: () => actor }
-  registerKnowledgeBaseRoutes(app, deps as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1])
-  t.after(async () => {
-    await app.close()
-    await prisma.knowledgePageCreationReceipt.deleteMany({ where: { organizationId: org.id } })
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
-    await prisma.$disconnect()
-  })
-  const create = (key: string, payload: Record<string, unknown>) => app.inject({ method: 'POST',
-    url: `/api/knowledge-base/spaces/${space.id}/pages`, headers: { 'idempotency-key': key }, payload })
-  const receipt = (key: string) => app.inject({ method: 'GET',
-    url: `/api/knowledge-base/spaces/${space.id}/page-creations/${key}` })
-  return { prisma, org, user, project, team, actor, space, app, provider, create, receipt }
-}
 
 for (const outcome of ['commit', 'rollback'] as const) {
   dbTest(`a recovery GET waits for in-flight creation ${outcome} before resolving an unknown outcome`, async (t) => {
@@ -66,7 +13,7 @@ for (const outcome of ['commit', 'rollback'] as const) {
     const barrier = new Promise<void>((resolve) => { release = resolve })
     const readAttempt = new Promise<void>((resolve) => { reading = resolve })
     let attempts = 0
-    const { create, receipt } = await seed(t, { onVersionCreated: async () => {
+    const { create, receipt, markSuccessful } = await seed(t, { onVersionCreated: async () => {
       entered(); await barrier
       if (outcome === 'rollback') throw new Error('Controlled rollback')
     } }, () => { attempts += 1; if (attempts === 2) reading() })
@@ -84,13 +31,14 @@ for (const outcome of ['commit', 'rollback'] as const) {
     assert.equal(recovered.statusCode, outcome === 'commit' ? 200 : 404, recovered.body)
     if (outcome === 'commit') assert.equal(recovered.json().data.page.id, created.json().data.id)
     else assert.equal(recovered.json().error.code, 'KNOWLEDGE_CREATION_NOT_FOUND')
+    markSuccessful()
   })
 }
 
 dbTest('lost create response and concurrent remount retry converge on one authorized page and one version event', async (t) => {
   let versions = 0
   const fixture = await seed(t, { onVersionCreated: async () => { versions += 1 } })
-  const { prisma, org, create, receipt, provider } = fixture
+  const { prisma, org, create, receipt, provider, markSuccessful } = fixture
   const key = randomUUID(), body = { title: 'Poznámky', body: '<p>Nový text bez ztráty</p>', labels: ['Žluťoučký'] }
   assert.equal((await receipt(key)).statusCode, 404)
   const responses = await Promise.all([create(key, body), create(key.toUpperCase(), body)])
@@ -116,11 +64,12 @@ dbTest('lost create response and concurrent remount retry converge on one author
   assert.equal(changed.json().error.code, 'KNOWLEDGE_CREATION_CONFLICT')
   assert.equal(changed.json().error.details.pageId, page.id)
   assert.equal(await prisma.knowledgePage.count({ where: { organizationId: org.id } }), 1)
+  markSuccessful()
 })
 
 dbTest('failed creation rolls back its receipt and hooks; retained tombstones refuse resurrection', async (t) => {
   let fail = true
-  const { prisma, org, create, receipt } = await seed(t, { onVersionCreated: async () => {
+  const { prisma, org, create, receipt, markSuccessful } = await seed(t, { onVersionCreated: async () => {
     if (fail) throw new Error('Controlled version event failure')
   } })
   const key = randomUUID(), body = { title: 'Recoverable', body: '<p>Keep this</p>' }
@@ -140,10 +89,11 @@ dbTest('failed creation rolls back its receipt and hooks; retained tombstones re
   assert.equal((await receipt(key)).statusCode, 410)
   assert.equal((await create(key, body)).statusCode, 410)
   assert.equal(await prisma.knowledgePage.count({ where: { organizationId: org.id } }), 0)
+  markSuccessful()
 })
 
 dbTest('receipts are scoped to actor and selected team; conflict details require current page authorization', async (t) => {
-  const { prisma, org, actor, project, create, receipt, space } = await seed(t)
+  const { prisma, org, actor, project, create, receipt, space, markSuccessful } = await seed(t)
   const key = randomUUID(), body = { title: 'Private original' }
   const created = await create(key, body)
   assert.equal(created.statusCode, 201, created.body)
@@ -167,11 +117,12 @@ dbTest('receipts are scoped to actor and selected team; conflict details require
   assert.equal((await receipt(key)).statusCode, 404)
   assert.notEqual(project.id, siblingProject.id)
   assert.notEqual(space.id, siblingSpace.id)
+  markSuccessful()
 })
 
 dbTest('human publication requires the known revision and exact version; replay announces once', async (t) => {
   let publications = 0
-  const { create, app, provider, org, user } = await seed(t, {
+  const { create, app, provider, org, user, markSuccessful } = await seed(t, {
     onPagePublished: async () => { publications += 1 },
   })
   const first = await create(randomUUID(), { title: 'Publish', body: '<p>Approved words</p>' })
@@ -193,10 +144,11 @@ dbTest('human publication requires the known revision and exact version; replay 
   assert.equal((await publish(1, page.latestVersion.id)).statusCode, 409)
   assert.equal((await publish(1, changed!.latestVersion!.id)).statusCode, 200)
   assert.equal(publications, 2)
+  markSuccessful()
 })
 
 dbTest('omitted move position appends under the tree lock and same-parent replay preserves guarded revision', async (t) => {
-  const { create, app, prisma, org, space, provider } = await seed(t)
+  const { create, app, prisma, org, space, provider, markSuccessful } = await seed(t)
   const folder = (await create(randomUUID(), { title: 'Folder', kind: 'folder' })).json().data
   const folderReceiptKey = randomUUID()
   const emptyFolder = await create(folderReceiptKey, { title: 'Empty', kind: 'folder' })
@@ -215,4 +167,5 @@ dbTest('omitted move position appends under the tree lock and same-parent replay
   assert.equal((await move(a.id, 0, folder.id)).statusCode, 409)
   assert.equal((await provider.getPage(org.id, sibling.id))!.position, 40)
   assert.equal(await prisma.knowledgePage.count({ where: { spaceId: space.id, parentPageId: folder.id } }), 3)
+  markSuccessful()
 })
