@@ -69,6 +69,24 @@ findings,2 closed and103 open.
 | Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
 | Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
 
+### Source reconciliation: N-30 standalone document consumers
+
+The recorded checkpoint is `55539dad762e07038b5870af154cab98d6e38c93`
+(owner source `9c3cd57d5`). At canonical `d66bec7277f75c7885a0f975b846c0a703a7d57c`,
+parent compared only its two recorded owning files with fetched main
+`7951897749ead23e79833cfa56e5cf9d60d0e5fe`. Both files are byte-identical:
+
+| Recorded owning file | Blob on both canonical and main |
+| --- | --- |
+| `admin/src/pages/DocumentWindowPage.tsx` | `c44dd088e3df111bcc6c7e2acca07f924d48dea0` |
+| `admin/src/components/features/knowledge/KnowledgeWorkspace.tsx` | `a11a206e88235ce8bd265d6a72dd6ccdf22168dc` |
+
+There is no remaining source delta to extract from these files. The earlier
+documents delivery and its accepted evidence remain preserved; no additional PR,
+runtime allocation or repeated check is needed for this reconciliation. This
+does not reassess every N-30 acceptance criterion or close its issue row.
+Continue with another existing checkpoint from the remaining source plan.
+
 ### Delivered next-stage component: N-38 dashboard request typing
 
 Parent reconciled the recorded N-38 checkpoint at canonical
