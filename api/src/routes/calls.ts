@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   CallLinkError,
@@ -9,9 +10,11 @@ import {
   startCallForUser,
   CallStartError,
   verifyCallActionToken,
+  type HistoricalPeopleDeps,
 } from '@nessie/team-admin'
 import { z } from 'zod'
-import { CallRecordSchema, EmptyBodySchema } from '../contracts/team.js'
+import { CallRecordSchema, EmptyBodySchema, type CallRecord } from '../contracts/team.js'
+import { projectCommittedCallPeople } from '../services/call-person-display.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   acceptCallInvite,
@@ -42,7 +45,9 @@ const sendStateError = (reply: FastifyReply, error: CallStateError): void => {
   sendApiError(reply, status, code, message)
 }
 
-export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerCallRoutes = (
+  app: FastifyInstance, deps: RouteDeps & { callPersonDisplay?: HistoricalPeopleDeps },
+): void => {
   const {
     authSecret,
     encryptionKeyRing,
@@ -52,6 +57,9 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     getChannelIfMember,
     getVisibleChannel,
   } = deps
+  const committed = (call: CallRecord, actor: AuthorizedActionContext) => projectCommittedCallPeople(prisma, call,
+    { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+      uoaIdentity: actor.actionContext.uoaIdentity })
 
   const publishStarted = async (callId: string): Promise<void> => {
     try {
@@ -94,7 +102,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         },
         { callLink: { encryptionSecret: encryptionKeyRing } },
       )
-      const call = CallRecordSchema.parse(mapCallRecord(created))
+      const call = CallRecordSchema.parse(await committed(mapCallRecord(created), actorContext))
       await publishStarted(call.id)
       return reply.code(201).send(createApiResponse(call))
     } catch (error) {
@@ -129,7 +137,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       }
       try {
         const result = await transition(prisma, callId, actorContext.actor.actorId)
-        const call = CallRecordSchema.parse(result.call)
+        const call = CallRecordSchema.parse(await committed(result.call, actorContext))
         if (result.changed) {
           await publishTransition(call.id, [actorContext.actor.actorId])
         }
@@ -189,7 +197,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
     try {
       const result = await cancelCall(prisma, callId, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(result.call)
+      const call = CallRecordSchema.parse(await committed(result.call, actorContext))
       await publishTransition(call.id, call.invites.filter((invite) => invite.state === 'cancelled').map((invite) => invite.userId))
       return createApiResponse(call)
     } catch (error) {
@@ -218,7 +226,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
     try {
       const result = await endCall(prisma, liveCall.id, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(result.call)
+      const call = CallRecordSchema.parse(await committed(result.call, actorContext))
       const ringingInviteeIds = call.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId)
       await publishTransition(call.id, ringingInviteeIds)
       return createApiResponse(call)
@@ -241,7 +249,10 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply
     }
-    const result = await getLiveCallForChannel(prisma, channelId)
+    const result = await getLiveCallForChannel(prisma, channelId, {
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, deps.callPersonDisplay)
     return createApiResponse(result ? CallRecordSchema.parse(result) : null)
   })
 }
