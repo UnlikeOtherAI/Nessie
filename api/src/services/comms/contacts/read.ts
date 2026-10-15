@@ -13,6 +13,8 @@ import type {
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
 import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
+import { identityAssignmentViews } from './assignment.js'
+import type { ContactServiceDeps } from './deps.js'
 
 /**
  * What a screen shows for a contact (contact-identities/identity-model.md §3,
@@ -178,13 +180,15 @@ export const loadContactLabels = async (
 
 /** A contact's identities as the wire shows them, newest first. */
 export const loadContactIdentities = async (
-  prisma: PrismaClient,
+  deps: ContactServiceDeps,
+  actor: AuthorizedActionContext,
   contactId: string,
 ): Promise<CommsContactIdentity[]> => {
-  const rows = await prisma.commsContactIdentity.findMany({
+  const rows = await deps.prisma.commsContactIdentity.findMany({
     where: { contactId },
     include: { streams: { select: { endpoint: { select: { id: true, label: true } } } } },
   })
+  const assignments = await identityAssignmentViews(deps, actor, rows.map((row) => row.id))
   return rows.sort(newestFirst).map((row) => ({
     id: row.id,
     provider: row.provider,
@@ -192,6 +196,7 @@ export const loadContactIdentities = async (
     senderKey: row.senderKey,
     senderLabel: row.senderLabel,
     handle: row.handle,
+    assignment: assignments.get(row.id) ?? null,
     endpoints: identityEndpoints(row),
     firstSeenAt: row.firstSeenAt.toISOString(),
     lastSeenAt: row.lastSeenAt.toISOString(),
