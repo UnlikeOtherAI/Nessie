@@ -8,6 +8,7 @@ import Fastify from 'fastify'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
 
 import { registerBoardSourceWebhookRoutes } from '../src/routes/board-sources/webhooks.js'
+import { registerRawBodyJsonParser } from '../src/lib/raw-body-json-parser.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 /**
@@ -28,20 +29,28 @@ const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const buildApp = async (prisma: PrismaClient) => {
   const app = Fastify()
+  registerRawBodyJsonParser(app)
   registerBoardSourceWebhookRoutes(app, { prisma } as unknown as RouteDeps)
-  await app.ready()
-  return app
+  try {
+    await app.ready()
+    return app
+  } catch (error) {
+    await app.close()
+    throw error
+  }
 }
 
 const jobsWithKey = (prisma: PrismaClient, key: string) =>
   prisma.queueJob.count({ where: { idempotencyKey: key } })
 
-runDatabaseTest('a redelivered webhook with the same delivery id is one job', async () => {
+runDatabaseTest('a redelivered webhook with the same delivery id is one job', async (t) => {
   // Linear registers unconditionally — its adapter always offers a personal
   // API key — so this exercises the real `parseWebhook`, not a stand-in.
   registerBoardSourceAdaptersFromEnv({})
   const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
   const app = await buildApp(prisma)
+  t.after(() => app.close())
   const suffix = randomUUID()
   const [tokenA, tokenB] = [`a-${suffix}`, `b-${suffix}`]
   const webhookId = `wh-${suffix}`
@@ -54,6 +63,7 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
   const delivery = `${webhookId}:issue-1:1757000000000`
   const keyA = `board-source-webhook:linear:${tokenA}:${delivery}`
   const keyB = `board-source-webhook:linear:${tokenB}:${delivery}`
+  let successful = false
   try {
     for (const attempt of [1, 2, 3]) {
       const response = await app.inject({
@@ -81,16 +91,18 @@ runDatabaseTest('a redelivered webhook with the same delivery id is one job', as
     })
     assert.equal(scoped.statusCode, 202)
     assert.equal(await jobsWithKey(prisma, keyB), 1, 'a second callback token is a second job')
+    successful = true
   } finally {
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [keyA, keyB] } } })
-    await app.close()
-    await prisma.$disconnect()
+    if (successful) await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: [keyA, keyB] } } })
+    else t.diagnostic(`Retained synthetic webhook fixture keys: ${JSON.stringify([keyA, keyB])}`)
   }
 })
 
-runDatabaseTest('a provider with no delivery id falls back to the body hash', async () => {
+runDatabaseTest('a provider with no delivery id falls back to the body hash', async (t) => {
   const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
   const app = await buildApp(prisma)
+  t.after(() => app.close())
   const token = `site-${randomUUID()}`
   // Jira sends no delivery id at all, so the bytes it re-sent are the identity.
   const payload = {
@@ -103,6 +115,7 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
     `board-source-webhook:jira:${token}:body:${
       createHash('sha256').update(JSON.stringify(body)).digest('hex')
     }`
+  let successful = false
   try {
     for (const attempt of [1, 2]) {
       const response = await app.inject({
@@ -122,11 +135,10 @@ runDatabaseTest('a provider with no delivery id falls back to the body hash', as
     })
     assert.equal(other.statusCode, 202)
     assert.equal(await jobsWithKey(prisma, keyFor(later)), 1)
+    successful = true
   } finally {
-    await prisma.queueJob.deleteMany({
-      where: { idempotencyKey: { in: [keyFor(payload), keyFor(later)] } },
-    })
-    await app.close()
-    await prisma.$disconnect()
+    const keys = [keyFor(payload), keyFor(later)]
+    if (successful) await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: keys } } })
+    else t.diagnostic(`Retained synthetic webhook fixture keys: ${JSON.stringify(keys)}`)
   }
 })

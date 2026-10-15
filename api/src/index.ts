@@ -1,3 +1,4 @@
+import { redactRequestLogUrl } from './lib/request-log-url.js'
 import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 import { loadRootEnvFile } from './lib/api-environment.js'
 import { pathToFileURL } from 'node:url'
@@ -94,7 +95,7 @@ export const buildApp = async (
         paths: ['req.url'],
         censor: (value: unknown) =>
           typeof value === 'string'
-            ? value.replace(/([?&])token=[^&]*/gi, '$1token=[REDACTED]')
+            ? redactRequestLogUrl(value)
             : value,
       },
     },
