@@ -6,7 +6,18 @@ message or send settlement. History imports, unsent drafts and transport replays
 do not create duplicate jobs. Mailbox sync adds a separate one-time Cc review
 when the sent-message copy reveals Cc recipients after the initial send.
 The owning surface is the Clients conversation: proposals sit immediately after
-the source message, including one card per distinct Cc email address. A Cc
+the source message as one compact "Found in this message" block, one row per
+proposal, including one per distinct Cc email address
+([UI simplification §2](../plans/2026-10-15-clients-ui-simplification.md)).
+A row is its sentence ("Jessica · new person at Harbour Holdings") with **Add**
+and **×** (Cancel); a Cc person without a name has a name box beside Add; a
+contact point whose owner the message does not prove ("whose number?") offers
+the likely owners as chips — the person the conversation's contact is linked
+to and the business the message named — beside **Someone else…**, which opens
+the shared record picker; pressing a chip adds with that target at once. A
+row that cannot be acted on shows one muted sentence in place of Add, with
+Recheck where rechecking is the remedy. An added row collapses to "… · added";
+a cancelled one leaves the block. A Cc
 identity known only to communications still receives a CRM proposal; a local
 assignment alone cannot suppress one without a live exact-email check. Cc alone
 never implies employment at the sender's company. The Cc proposal remains
@@ -64,7 +75,8 @@ review receipt only if that generation still owns the review. Ordinary stream
 polling does not retry that failure; explicit Retry does.
 `reviewStatus` is `pending` only while a runnable queue job exists, `done` when
 all visible messages were evaluated, and `deferred` when no lawful origin or
-runnable job exists. A person can press Retry, which calls
+runnable job exists. The conversation says nothing while a review is pending;
+a deferred review is one small line with Retry. A person can press Retry, which calls
 `POST /api/comms/conversations/:id/crm-suggestions/retry` with the current
 session. A content-free `comms.updated` hint refreshes an open stream after
 new proposals and decisions.
@@ -104,7 +116,9 @@ the provider twice. A successful outcome persists the record ID and `created`
 state; a confirmation returns it to `open` until the user confirms. A process
 crash or uncertain provider error stays `unknown`, and Create cannot be retried
 blindly. `POST /api/comms/crm-suggestions/:id/reconcile` accepts an exact live
-provider `{recordId}` from the user or an authorized agent; it verifies the
+provider `{recordId}` from an authorized agent (the conversation no longer
+takes a pasted record link: an unknown outcome reads "Jessica · couldn't
+confirm it was added" with **Open records**); it verifies the
 name and proposed fields, or the person/business references on an affiliation,
 before resolving. A verified person with a still-missing affiliation returns
 to `open` with its person ID retained, so Create can finish only that link.
@@ -117,7 +131,7 @@ team. No current UOA-bound provider has the revocable standing needed for that
 write: DeepCRM requires human delegation and HubSpot still requires current
 team entitlement. The API reports `canAlways: false`, keeps no preference
 row, and rejects the action with `CRM_AUTO_CREATE_UNAVAILABLE`. The interface
-must not offer an inert Always button. If UOA later supplies an explicit,
+does not offer an Always button. If UOA later supplies an explicit,
 revocable automation grant, its scope and live checks must be designed before
 that button is enabled.
 
@@ -125,8 +139,8 @@ An interactive, human-requested Clients agent can list and decide these same
 cards with `clients_crm_suggestions`, `clients_crm_suggestion_decide`, and
 `clients_crm_suggestion_confirm`. The internal API rechecks the human sponsor's
 live UOA team standing, manager grants on every conversation channel, and the
-agent's exact conversation-channel grants. Web Create, Cancel, Confirm and
-Reconcile require those same manager grants. A contact-detail card with a known
+agent's exact conversation-channel grants. Web Add, × (Cancel) and Confirm, and
+Reconcile, require those same manager grants. A contact-detail card with a known
 person or business target reads its label from the pinned live CRM record, so
 the user sees the record the write will update; an unavailable label stays blank.
 The

@@ -51,6 +51,7 @@ export const CreateCrmRecordBody = ({
   context,
   formClassName,
   formId,
+  initialName,
   initialValues,
   kind,
   onCancel,
@@ -66,6 +67,8 @@ export const CreateCrmRecordBody = ({
   formClassName?: string
   /** The host draws the buttons and submits by this id; the form then draws none. */
   formId?: string
+  /** Prefills the record's name field when that field is plain text. */
+  initialName?: string | undefined
   initialValues?: Record<string, unknown> | undefined
   kind: CrmRecordKind
   onCancel?: () => void
@@ -85,6 +88,8 @@ export const CreateCrmRecordBody = ({
   const scope = authority ? { ...explicitScope, kind, provider: authority.provider, teamId } : null
   const query = useCrmRecordSchema(scope)
   const schema = query.isSuccess ? query.data : null
+  const named = initialName && schema?.fields.some((field) => field.key === schema.nameField && field.type === 'text')
+    ? { [schema.nameField]: initialName, ...initialValues } : initialValues
   const canConfigure = authorities.data?.teams.find((team) => team.id === teamId)?.canConfigure ?? false
   return (
     <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={authorities}>
@@ -99,7 +104,7 @@ export const CreateCrmRecordBody = ({
                   beforeActions={beforeActions}
                   draftContext={context?.key}
                   formId={formId}
-                  initialValues={initialValues}
+                  initialValues={named}
                   onCancel={onCancel}
                   onCreated={(id, name) => onCreated(id, schema, name)}
                   onPendingChange={onPendingChange}

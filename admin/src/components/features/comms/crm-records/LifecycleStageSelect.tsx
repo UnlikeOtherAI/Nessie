@@ -12,7 +12,10 @@ export const LifecycleStageSelect = ({ value, onChange, options, emptyLabel, dis
 }) => {
   const { t } = useTranslation('commsCrm')
   const overlayOwner = useOverlayOwner()
-  const [editing, setEditing] = useState(false)
+  // The stages being edited keep the schema they were opened with: each save
+  // moves the CRM's versions on and refetches it, and the editor must not
+  // vanish or restart while that read is in flight.
+  const [editing, setEditing] = useState<{ schema: CrmObject; field: CrmField } | null>(null)
   const field = schema?.fields.find((item) => isLifecycleField(item.key) && item.type === 'select')
   const label = (name: string) => variant === 'filter' ? t('contacts.chips.stage', { name }) : name
   const canEdit = !overlayOwner && schema?.canConfigure && field && field.config?.optionsEditable !== false
@@ -21,7 +24,7 @@ export const LifecycleStageSelect = ({ value, onChange, options, emptyLabel, dis
       <Select aria-label={t('lifecycle.label')} disabled={disabled}
         size={variant === 'filter' ? 'compact' : 'default'}
         value={value} onChange={(event) => {
-        if (event.target.value === '__edit_lifecycle__') setEditing(true)
+        if (event.target.value === '__edit_lifecycle__') setEditing(schema && field ? { schema, field } : null)
         else onChange(event.target.value)
       }}>
         <option value="">{emptyLabel}</option>
@@ -30,8 +33,8 @@ export const LifecycleStageSelect = ({ value, onChange, options, emptyLabel, dis
         {options.map((option) => <option key={option.value} value={option.value}>{label(option.label)}</option>)}
         {canEdit ? <option value="__edit_lifecycle__">{t('lifecycle.editOption')}</option> : null}
       </Select>
-      {editing && schema && field ? <LifecycleStageEditor field={field} key={`${schema.teamId}:${schema.authorityVersion}`}
-        onClose={() => setEditing(false)} schema={schema} /> : null}
+      {editing ? <LifecycleStageEditor field={editing.field} onClose={() => setEditing(null)}
+        schema={editing.schema} /> : null}
     </>
   )
 }
