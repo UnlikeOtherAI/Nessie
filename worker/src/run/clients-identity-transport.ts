@@ -10,7 +10,7 @@ export const createClientsIdentityTransport = (input: { origins: readonly string
         const response = await fetch(new URL(COMMS_CONTACT_AGENT_INTERNAL_PATH, origin), {
           method: 'POST',
           headers: { authorization: `Bearer ${input.secret}`, 'content-type': 'application/json' },
-          body: JSON.stringify(request), signal: AbortSignal.timeout(20_000),
+          body: JSON.stringify(request), redirect: 'error', signal: AbortSignal.timeout(20_000),
         })
         const raw = await response.text()
         if (raw.length > 1_048_576) throw new Error('Clients identity API returned too much data.')

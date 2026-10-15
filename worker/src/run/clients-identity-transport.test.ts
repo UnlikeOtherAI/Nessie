@@ -24,8 +24,10 @@ test('an uncertain CRM create is never replayed on another replica', async () =>
 test('an idempotent assignment can survive one disconnected replica', async () => {
   const originalFetch = globalThis.fetch
   let calls = 0
-  globalThis.fetch = (async () => {
+  globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
     calls += 1
+    assert.equal(init?.redirect, 'error', 'an API replica cannot redirect the worker credential')
+    assert.match(String(url), /^http:\/\/replica-(one|two)\/api\/internal\/comms\/contact-identity$/)
     if (calls === 1) throw new TypeError('replica down')
     return new Response(JSON.stringify({ data: { revision: 2 } }), { status: 200 })
   }) as typeof fetch
