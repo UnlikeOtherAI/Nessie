@@ -223,6 +223,19 @@
   },
   "crmSuggestions": {
     "found": "Found in this message",
+    "folded": {
+      "details": "{{count}} details added",
+      "details_one": "{{count}} detail added",
+      "details_other": "{{count}} details added",
+      "added": "{{count}} added",
+      "added_one": "{{count}} added",
+      "added_other": "{{count}} added",
+      "notAdded": "{{count}} not added",
+      "notAdded_one": "{{count}} not added",
+      "notAdded_other": "{{count}} not added"
+    },
+    "show": "Show",
+    "hide": "Hide",
     "describe": {
       "person": "new person",
       "personAt": "new person at {{company}}",
