@@ -138,3 +138,26 @@ listeners remained. The transient follow-up was also empty. Baseline SSH
 parent received explicit all-child release before returning to the retained
 evidence branch and making this documentation-only update. Parent delivery
 remains frozen at `1736bad7a`; no PR, source repair or extra verification ran.
+
+## Parent delivery — PR1354
+
+Parent accepted the local proof and reviewed the evidence-only guide checkpoint
+`dbf0fc6b637b948f53967ed57b042eb75702683a`. All four production blobs remained
+identical to frozen1736; the delivery head was not pushed for evidence alone.
+All12 required checks passed on that exact head. Delivery CI38818032376 passed,
+including its actual aggregate Test116715300783 and all eight test legs;
+Desktop CI38818032387 passed. The duplicate owner run was not substituted for
+the parent delivery Test result.
+
+[PR1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) merged in the same
+turn at2026-10-15 22:58:23 UTC as
+`73a3467756995e59bfe0101afef98ccec5b14f36`. Parent fetched exact origin/main and
+verified merge ancestry. Main CI38820648599 and automatic Deploy38820648705
+started22:58:26Z. Production is still pending actual app/admin/web publications,
+the actual Hetzner Deploy prebuilt images step and overall run completion.
+No local passing check was repeated and no runtime remains allocated.
+
+Initial automatic Deploy38820648705 completed overall success: gate116716386050
+passed, but actual Publish116716481181 and Hetzner116716481758 were skipped.
+Preserve that wake as skipped evidence, not production completion. Follow the
+green main CI and subsequent automatic promotion; no manual workflow action.

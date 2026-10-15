@@ -19,7 +19,7 @@ No new audit or rejected UOA execution is part of this stage.
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
 | N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks on exact080231233/tree d1feb94d4. MainCI38814901650 and automaticDeploy38816071922 succeeded; actual admin/app/web publication jobs116701040591/116701040620/116701040885 passed, and Hetzner116702423504 Deploy prebuilt images succeeded22:24:58Z on exact7b02. Parent fetched exact main and verified deployed ancestry | None; retain initial skipped Deploy38814901637 and accepted local/CI evidence without polling or rerunning |
-| N-38 dashboard request typing, [PR1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) | Open/attached at frozen1736bad7a/tree d5960d3a9 from main7b02. Local normal API typecheck accepted36/36 after restoring the normal generated prerequisite; initial failure retained. All-child release confirmed; deliveryCI38818032376 still awaits three API shards/aggregate Test, Desktop38818032387 passed | All12 current-head checks plus actual parent delivery aggregate Test, then merge and automatic actual promotion |
+| N-38 dashboard request typing, [PR1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) | Merged22:58:23Z as73a3467756995e59bfe0101afef98ccec5b14f36 after all12 required checks on exact1736bad7a/tree d5960d3a9 and accepted local compiler proof. DeliveryCI38818032376/actualTest116715300783 and Desktop38818032387 succeeded; fetched main ancestry verified | MainCI38820648599 and automatic promotion; verify actual three publications, Hetzner deployment step and main ancestry |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -49,7 +49,8 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-All nine submitted batches are merged and production-confirmed.
+All ten submitted batches are merged; nine are production-confirmed and
+PR1354's automatic promotion is pending.
 N-29 is the first additional delivery from the next-stage reconciliation;
 overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
@@ -177,6 +178,23 @@ Test; the displayed required Test failure came from owner run38817915766/job
 116710476311 on the same SHA. It is not the parent delivery aggregate result.
 All12 required checks and actual parent Test remain the merge gate. No extra
 runtime is allocated and no whole finding or overall remediation is closed.
+
+Delivery CI38818032376 subsequently passed, including all eight test legs and
+actual aggregate Test116715300783. All12 current-head required checks were
+independently confirmed green, and parent merged PR1354 in the same turn at
+22:58:23Z as73a3467756995e59bfe0101afef98ccec5b14f36. Fetched origin/main was
+that exact merge; ancestry verification passed. The actual tenth PR body records
+the accepted proof and merge. MainCI38820648599/mainDesktop38820648662 and
+automaticDeploy38820648705 started22:58:26Z. Follow automatic promotion to
+actual app/admin/web publications and Hetzner deployment, retaining any skipped
+wake; a skipped overall-success run does not establish production completion.
+The next-stage remaining-component list and precise upstream holds above remain
+in force. No new runtime, passing repeat, broad audit or whole-issue closure.
+
+Initial automatic Deploy38820648705 completed overall success with gate116716386050
+passed, but actual publication116716481181 and Hetzner116716481758 skipped.
+That wake is retained and is not production completion. Follow main CI and the
+subsequent automatic promotion; no manual workflow action is authorized.
 
 ### Delivered next-stage component: N-29 live entitlement cache reset
 
@@ -335,76 +353,8 @@ The actual submitted Skills body records this merge and skipped wake.
 
 ## First delivery: workflow and continuation recovery
 
-Base: `3dfeb83bcd9004f288f56a52ee5dca3c453eef5c` on Nessie main. Existing owners
-confirmed that this server-only scope has no new Admin or unmerged UOA identity
-prerequisite. Workflow and Boundaries are assembling source in their existing
-owned trees on new delivery branches, preserving their original branches.
-Parent assembled and pushed `826ba8af8507afc605962dce9140680ef5aaf675`, tree
-`4b72f86fd56a24f5020128dcd1830e0a6ed520d8`, on the parent delivery branch:
-Workflow `fd7ad9614` plus reviewed N42 `6af333c4c`, integrated as `826ba8af8`.
-Only adjacent task additions conflicted; both tasks and their normal dependency
-chains were retained. Source review confirmed all Workflow runtime blobs match
-the already reviewed canonical implementation except the narrow entry-point
-shutdown/export changes; tests and four migrations retain their reviewed blobs.
-Main's publication/UOA/Admin behavior and the N42 pre-sweep implementation remain.
-[PR #1335](https://github.com/UnlikeOtherAI/Nessie/pull/1335) merged at 12:44:08Z on 2026-10-15 as `843abfea0924d3cf21a8a89b2c0458ad6f6b61a2`, after all twelve required checks on `cc7f508d0741ea68dc3eb3fc5f68d4c1ad2ee61a` passed (CI38733668837 and Desktop38733668889). Main CI is pending; the initial Deploy wake-up skipped promotion, so production delivery is not yet claimed. The original ca866 CI failed three test fixtures; all eleven non-Test required names passed. Corrections b3803d8f6/123711d71/b62b652bb/61127d40a preserve production guards and original assertions while using selected-team and captured-starter fixtures. The minimal worker retry exposed an unsupported fixture context field; its rows/log remain retained. Correction f27ed36a7 constructs schema-valid authority, and all five affected cases then passed separately (worker1/API4), zero failures/skips/cancellations. Parent verified raw hashes and accepted evidence-only c577; its production/test source is identical to f27. Required CI at that earlier checkpoint was pending. Earlier same-source f27 CI38730586176 worker db2 failed447/448 because newsletter-send.test.ts required an exact10/20 claim split and observed14/16. The reviewed fdd3332f1 fixture correction preserves production and all23case names, with22unrelated case ASTs unchanged. One allocated PostgreSQL case then passed with0fail/skip/cancel, checking actual30recipientIDs, exclusive bounded ownership and matching sends once. Parent verified rawhash/totals and explicit child/55452release; evidencecc7f508d0 is pushed with sourceidenticalfdd. Required final-head CI subsequently passed and the PR merged; no broader local gate repeated. No full95-case repeat or issue closure is implied.
-
-The frozen source passed Workflow 93/93 (API66, worker19, team-admin8), N42
-2/2 including the real database case beyond 200 requests, and normal API
-production-source typecheck36/36. Tests had zero failures/skips/cancellations.
-Parent verified the actual totals and all five raw log hashes in the delivery
-branch's scoped evidence document. The new isolated database applied all604
-migrations; retained606 database and failed fixtures were preserved. Gates ran
-sequentially on Maxis with Fedora PostgreSQL, concurrency one/max5GiB, after
-explicit release and fresh combined load. Workflow explicitly released all
-children and closed its owned55452 tunnel/listener. That allocation is released; the current document allocation is recorded below. The blocked UOA reservation remains unreassigned.
-
-- Workflow branch: `fix/sol-audit-workflow-delivery-20261015`.
-- Boundaries branch: `fix/sol-audit-continuation-delivery-20261015`.
-- Planned parent branch: `fix/sol-audit-recovery-delivery-20261015`, assembled in
-  the existing parent integration worktree; preserve the canonical integration
-  branch and return to it for tracker updates.
-
-Workflow owns admission, durable approval effects, maintenance retry and overlap
-recovery. Its source donors are the Workflow portions of `9e7ecc595`,
-`b76c92566`, `aa1dbd3c8`, `8b3c98cd4`, the approval-effect delivery/test portions
-of `45bf4444a`, and the focused approval fixture/task correction `773d0fdce`.
-Reconstruct scoped changes on current main, not whole historical snapshots.
-Retain the four immutable migrations in order:
-
-- `20261014211900_workflow_admission_context`
-- `20261014212000_workflow_approval_effect_recovery`
-- `20261014220000_workflow_authority_retry`
-- `20261014223000_workflow_execution_admission`
-
-Keep corresponding WorkflowRun/ApprovalRequest schema fields, runtime exports,
-actual route/service regressions, worker consumers and documentation together.
-Current main already supplies selected-team predicates, live entitlement
-decisions and exact-version publication locks. Preserve them. Exclude historical
-knowledge implementation changes, N39 route extraction, profile retirement and
-unrelated request-log changes. Preserve main's existing app continuation sweep
-when changing maintenance lifecycle wiring; apply the N42 contribution below
-separately.
-
-The Boundaries contribution is only N42: keyset traversal and per-item failure
-isolation in `sweepAppConnectionContinuations`, plus the two focused regressions,
-task and evidence. Preserve current `settleAppConnectionRequest` behavior and
-original authority. Source donors: the sweep hunk of `c6d75b467`, fixtures
-`2528df1db`/`b863a7e00`, and evidence `fe6264dd9`/`a816ab040`. Do not copy the
-whole final continuation service or bring in unrelated OAuth/UI work.
-
-Existing proof includes Workflow worker19/19, knowledge15/15, API92/93 with the
-sole new backlog fixture omission corrected by approval12/12, and N42 real-PG
-2/2 at `116227daca`. These are historical source checkpoints, not verification
-of this new main-based tree. After source review, allocate one bounded owner for
-the shipped Workflow/approval/migration and N42 cases plus affected compilation
-through normal Turbo prerequisites. Required CI must pass before merge. There
-is no UI/native change in this cut.
-
-Historical DeepCRM decisions without actual presser identity and old runs
-without captured starter authority stay intact and fail closed. Their lack of
-trustworthy proof does not prevent valid newer work from recovering. Do not
-claim those historical records were repaired or substitute another actor.
+The complete original first-delivery record is preserved in the
+[delivery history](2026-10-15-audit-delivery-history.md#first-delivery-workflow-and-continuation-recovery).
 
 ## Subsequent delivery: documents and dependent client recovery
 
