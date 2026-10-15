@@ -106,6 +106,22 @@ not dispatch another workflow or retry any publication or remote command.
 Focused policy regressions live in `scripts/deploy-gate.test.mjs`, which also
 imports the transport cases in `scripts/deploy-gate-request.test.mjs`.
 
+Focused verification on Maxis at checkpoint
+`16a5d7bf32e1252004473652966296c4c3b892e6`, tree
+`6f51aa50b7b6a360fb336603cf3f796c0a3c8c07`, ran only
+`node --test scripts/deploy-gate.test.mjs`: 37 passed (seven transport and 30
+policy cases), zero failed/skipped/cancelled, exit 0, 807.1941 ms. These are
+controlled fixtures, not live GitHub recovery or production-delivery evidence.
+Raw log `deploy-gate-tests-16a5d7bf3.log` and process proof
+`release-16a5d7bf3.json` are retained outside the checkout under
+`C:/Users/ondre/.codex/audit-evidence/deploy-recovery-20261015/`; log SHA-256 is
+`0f515e542967610a85de27ec1bdc37eaa56a6e1806db1a371a67e803150f6a67`.
+The tracked tree stayed unchanged during the run. At 17:24:44.1058565 UTC on
+2026-10-15, zero owned runner/shell roots, wrappers or recursive descendants
+remained; baseline SSH processes 35564/50340 retained their original creation
+identities and 55446/55456 listeners. The parent received this explicit release
+before the evidence edit. The original failed gate log remains preserved.
+
 **Manual:** use **Run workflow** for `Deploy` from `main`. It uses the same CI
 gate and does not promote the UI-selected revision or bypass a
 failed/cancelled CI run; unlike an automatic wake-up it ships even when the
