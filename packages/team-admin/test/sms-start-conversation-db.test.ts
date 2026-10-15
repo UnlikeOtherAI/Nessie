@@ -21,7 +21,9 @@ test('a first text opens the conversation, held by its sender, and a known numbe
       try {
         await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0, teamId: f.teams[0]!.id,
           name: 'SMS', description: '' })
-        const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+        const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+          where: { numberId: f.number.id, endedAt: null },
+        })
         await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
         await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
         await f.prisma.commsEndpointGrant.create({ data: { endpointId: allocation.endpointId, userId: user.id,
@@ -55,6 +57,11 @@ test('a first text opens the conversation, held by its sender, and a known numbe
           include: { messages: true, streams: { include: { stream: true } } } })
         assert.equal(conversation.assignedUserId, user.id, 'the sender holds the conversation it opened')
         assert.equal(conversation.streams[0]?.stream.customerAddress, '+447700900456')
+        const identity = await f.prisma.commsContactIdentity.findUniqueOrThrow({
+          where: { id: conversation.streams[0]!.stream.identityId! },
+        })
+        assert.deepEqual([identity.provider, identity.providerScope, identity.senderKey, identity.teamId],
+          ['sms', '', '+447700900456', f.teams[0]!.id])
         assert.deepEqual(conversation.messages.map((row) => [row.kind, row.replyToMessageId, row.authorUserId]),
           [['outbound', null, user.id]])
         // The same key reports the first send; a new key to the same number opens nothing and sends nothing.
