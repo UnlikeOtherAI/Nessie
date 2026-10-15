@@ -15,6 +15,7 @@ import {
   type CommsMessageListResponse,
   type CommsConversationState,
   type CommsConversationSummary,
+  type CommsReplyTranslationSource,
   type CommsTypingInput,
 } from '@nessie/schemas'
 import { z } from 'zod'
@@ -37,6 +38,8 @@ export type CommsReplyInput = {
   body: string
   /** Finished uploads sent with the words; email and Facebook only. */
   attachmentIds?: string[]
+  /** Operator-language source retained beside a translated client-facing body. */
+  translationSource?: CommsReplyTranslationSource
 }
 
 export const useCommsEndpoints = (enabled = true) => {

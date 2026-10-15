@@ -6,6 +6,7 @@ import { CommsEndpointProviderSchema } from './comms-provider.js'
 import {
   CommsContactLanguagePolicySchema,
   CommsConversationTranslationStateSchema,
+  CommsReplyTranslationSourceSchema,
 } from './comms-translation.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
 import { CommsDeliveryStateSchema, CommsLatestDeliverySchema } from './customer-comms-receipts.js'
@@ -249,6 +250,8 @@ export const CommsMessageSchema = z.object({
   deletedByCustomer: z.boolean().default(false),
   /** A `MetaErrorCode` for a failed send. */
   deliveryErrorCode: z.string().nullable().default(null),
+  /** Operator-language source for a translated outbound body. */
+  translationSource: CommsReplyTranslationSourceSchema.nullable().default(null),
 })
 export type CommsMessage = z.infer<typeof CommsMessageSchema>
 
@@ -379,6 +382,8 @@ export const CommsReplyInputSchema = z.object({
   body: z.string().max(100_000),
   /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
   attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
+  /** Present only when a person reviewed and sent an AI-translated reply. */
+  translationSource: CommsReplyTranslationSourceSchema.optional(),
 }).strict().refine(
   (value) => value.body.trim().length > 0 || value.attachmentIds.length > 0,
   { message: 'A reply needs words or a file', path: ['body'] },

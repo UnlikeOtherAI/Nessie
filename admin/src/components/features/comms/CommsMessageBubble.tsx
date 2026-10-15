@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationDetail, CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
@@ -50,6 +50,40 @@ const MessageBody = ({ body }: { body: string }) => {
   )
 }
 
+/** The other participant's language stays available without taking over the bubble. */
+const AlternateLanguageBody = ({ body, label }: { body: string; label: string }) => {
+  const { t } = useTranslation('comms')
+  const text = useRef<HTMLParagraphElement | null>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [overflows, setOverflows] = useState(false)
+  useLayoutEffect(() => {
+    const element = text.current
+    if (!element || expanded) return undefined
+    const measure = () => setOverflows(element.scrollHeight > element.clientHeight + 1)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [body, expanded])
+  return (
+    <div className="comms-bubble-alternate">
+      <span className="comms-bubble-alternate-label">{label}</span>
+      <p className="comms-bubble-alternate-body" data-clamped={expanded ? undefined : 'true'} ref={text}>{body}</p>
+      {overflows || expanded ? (
+        <button className="comms-text-button comms-bubble-alternate-toggle"
+          onClick={() => setExpanded((value) => !value)} type="button">
+          {expanded ? t('timeline.showLess') : t('timeline.showMore')}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+/** Broad language matching keeps `en` and `en-GB` in the same operator lane. */
+const sharesBaseLanguage = (left: string, right: string): boolean =>
+  left.split('-', 1)[0]?.toLowerCase() === right.split('-', 1)[0]?.toLowerCase()
+
 /**
  * One message in a timeline group (docs/plans/2026-09-28-comms/inbox.md §4):
  * the bubble, its full time as a title, and a ⋯ menu that appears on hover
@@ -76,29 +110,42 @@ export const CommsMessageBubble = ({
   const { t: billingText } = useTranslation('billing')
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
-  const translated = useTranslateMessage(conversationId, message.id)
-  const attemptedAutomatic = useRef<string | null>(null)
   const [manualTranslation, setManualTranslation] = useState(false)
   const [showOriginal, setShowOriginal] = useState(false)
   const targetLanguage = translation?.targetLanguage ?? null
+  const retainedSource = message.kind === 'outbound' ? message.translationSource : null
+  const retainedSourceMatches = Boolean(translation?.active && targetLanguage && retainedSource
+    && sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage))
+  const automaticTranslation = Boolean(translation?.active && targetLanguage && message.body
+    && !message.deletedByCustomer && (message.kind === 'inbound'
+      || (message.kind === 'outbound' && retainedSource
+        && !sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage))))
+  const translated = useTranslateMessage(
+    conversationId,
+    message.id,
+    targetLanguage,
+    manualTranslation || automaticTranslation,
+  )
   const currentTranslation = translated.data?.targetLanguage === targetLanguage ? translated.data : null
+  const retainedSourceVisible = retainedSourceMatches && !showOriginal
   const translatedVisible = Boolean(currentTranslation && !showOriginal
-    && (manualTranslation || (translation?.active && message.kind === 'inbound')))
-  const displayedBody = translatedVisible ? currentTranslation?.body ?? message.body : message.body
-  useEffect(() => {
-    if (!translation?.active) {
-      attemptedAutomatic.current = null
-      return
-    }
-    if (!targetLanguage || message.kind !== 'inbound' || !message.body
-      || message.deletedByCustomer || translated.isPending || currentTranslation
-      || attemptedAutomatic.current === targetLanguage) return
-    attemptedAutomatic.current = targetLanguage
-    translated.mutate(targetLanguage, {
-      onError: () => setShowOriginal(true),
-    })
-  }, [currentTranslation, message.body, message.deletedByCustomer, message.kind,
-    targetLanguage, translated, translation?.active])
+    && (manualTranslation || (translation?.active && message.kind !== 'note')))
+  const operatorLanguageVisible = translatedVisible || retainedSourceVisible
+  const displayedBody = translatedVisible
+    ? currentTranslation?.body ?? message.body
+    : retainedSourceVisible ? retainedSource?.body ?? message.body : message.body
+  const alternateBody = operatorLanguageVisible && displayedBody.trim() !== message.body.trim()
+    ? message.body : null
+  const alternateLanguage = translatedVisible && currentTranslation
+    ? currentTranslation.sourceLanguage : retainedSource?.targetLanguage ?? null
+  const alternateLabel = alternateLanguage ? t(message.kind === 'outbound'
+    ? 'translation.sentToClientIn' : 'translation.customerWroteIn', {
+    language: translationSourceLanguageName(
+      alternateLanguage,
+      i18n.language,
+      t('translation.unknownLanguage'),
+    ),
+  }) : null
   const items: ContextMenuItem[] = []
   const disposable = canUpdateState && message.kind === 'inbound'
     && (message.replyDisposition === 'needs_reply' || message.replyDisposition === 'no_reply_needed')
@@ -111,21 +158,19 @@ export const CommsMessageBubble = ({
   }
   if (message.body && !message.deletedByCustomer) {
     if (translation?.available && targetLanguage) {
-      items.push(currentTranslation ? {
+      items.push(currentTranslation || retainedSourceMatches ? {
         kind: 'item', id: 'translation-toggle',
-        label: translatedVisible ? t('translation.showOriginal') : t('translation.showTranslation'),
+        label: operatorLanguageVisible ? t('translation.showOriginal') : t('translation.showTranslation'),
         onSelect: () => {
           setManualTranslation(true)
-          setShowOriginal(translatedVisible)
+          setShowOriginal(operatorLanguageVisible)
         },
       } : {
         kind: 'item', id: 'translate', label: t('translation.translateMessage'),
         onSelect: () => {
           setManualTranslation(true)
           setShowOriginal(false)
-          translated.mutate(targetLanguage, {
-            onError: () => setShowOriginal(true),
-          })
+          void translated.refetch()
         },
       })
     }
@@ -150,22 +195,14 @@ export const CommsMessageBubble = ({
         ) : (
           <>
             {message.body ? <MessageBody body={displayedBody} /> : null}
-            {translated.isPending ? (
+            {alternateBody && alternateLabel ? (
+              <AlternateLanguageBody body={alternateBody} label={alternateLabel} />
+            ) : null}
+            {translated.isFetching ? (
               <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('translation.translating')}</div>
             ) : null}
             {translated.isError ? (
               <div className="comms-bubble-footer text-[color:var(--danger-text)]">{t('translation.translateFailed')}</div>
-            ) : null}
-            {translatedVisible && currentTranslation ? (
-              <div className="comms-bubble-footer text-[color:var(--tx3)]">
-                {t('translation.translatedFrom', {
-                  language: translationSourceLanguageName(
-                    currentTranslation.sourceLanguage,
-                    i18n.language,
-                    t('translation.unknownLanguage'),
-                  ),
-                })}
-              </div>
             ) : null}
             <CommsMessageAttachments message={message} provider={provider} />
           </>
