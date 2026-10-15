@@ -605,10 +605,24 @@ artifact repair repeats. The STARTACK was received. At17:42Z the normal four-fil
 gate had passed11 cases with no failures/skips/cancellations,36/36Turbo tasks,
 8cached,2m30.869s. Parent verified the raw log and all nine output/cache snapshot
 hashes: the repaired DB cache now contains matching metadata and emitted exports.
-API production-source typecheck is still active; final release/acceptance remains
-pending. The current CI runs are38778159864 and Desktop38778159948.
-No original45-case/63-case/protocol36/browser/native/provider repeat,
-PostgreSQL coverage claim or fifth PR follows this source-only acceptance.
+The serial normal API production-source typecheck then passed36/36 tasks,
+zero cached,5m57.069s. Parent verified its raw hash80D74A25BC740B584AC5B92C848A2BC072DB451CFEA9BD809C189AB6CAEA7E84
+and final17:43:42.9035473Z ALL-CHILD release33E135126C768053DA06D2C526F3F1C664ACB4DC50E30F1DBD286A4E22DC8C5A:
+251 PID/creation records, all owned roots/recursive descendants/harness and concrete
+compiler-engine-wrapper candidates gone, original tunnels/listeners retained.
+Evidence-only b45ddb25f changes the route guide after release; its exact evidence
+diff was accepted into canonical without replacing the earlier canonical route
+contract. Delivery f485 remains stable to avoid restarting CI for documentation.
+PR1345 https://github.com/UnlikeOtherAI/Nessie/pull/1345 is open and attached at
+f485,24paths, with the accepted root5/API11/typecheck/cache proof and explicit
+HTTP/in-memory coverage limits. The actual submitted .codex-pr-route-body.md is
+retained. Current delivery CI38778159864/Desktop38778159948 remains active;
+owner duplicate38778025784 was automatically cancelled on its evidence push,
+so its aggregate failure is not a concrete source failure or accepted pass.
+All twelve current delivery checks must pass before the same-turn merge and
+automatic production confirmation. All Nessie runtime allocations are released.
+No original45-case/63-case/protocol36/browser/native/provider repeat or
+PostgreSQL mutation coverage is claimed. Canonical combined acceptance remains pending.
 
 ## Later identity and UOA delivery
 

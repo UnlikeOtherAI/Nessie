@@ -100,13 +100,11 @@ The narrow correction places DB build metadata at
 `./dist/tsconfig.build.tsbuildinfo`, relative to `packages/db/tsconfig.build.json`.
 It stays in the existing cached output and remains separate from the source-only
 typecheck metadata. Normal compiler commands and Turbo prerequisite chains are
-unchanged. The new metadata path was absent before correction; the next normal
-build must establish it. No cache, old metadata or failed output was deleted,
-and no generated export was edited. Runtime confirmation remains pending: rerun
-only the failed normal four-file gate, then API production-source typecheck if
-the gate passes, after review and resource allocation. Retain the root five-case
-pass without repeating it. No new compiler, generator or runtime ran for this
-repair checkpoint.
+unchanged. The new metadata path was absent before correction. No cache, old
+metadata or failed output was deleted, and no generated export was edited.
+The repair source checkpoint `f485ff901950e4fec2ffabcaa6daa057ad6c1bd3`
+preceded the allocated runtime confirmation below. The root five-case pass was
+retained without repeating it; Prisma generation was not repeated.
 
 Repair self-review and static checks passed: TypeScript configuration parsing
 resolved the two distinct metadata paths without creating a compiler program;
@@ -127,3 +125,52 @@ Durable raw evidence is retained outside the worktree under
 The release record confirms all owned build/test descendants exited and both
 preserved SSH tunnels remained unchanged. Archive copies, source/output snapshots
 and original metadata remain available; the repair does not overwrite them.
+
+## Verified repair consumers
+
+The normal gates ran on Maxis against exact clean, pushed source
+`f485ff901950e4fec2ffabcaa6daa057ad6c1bd3`, tree
+`e209d98c1f2e69abe565a45e8132c71e8820ce00`, with concurrency one and 5120 MiB
+compiler heaps. Unchanged generated/source schema hashes and the same isolated
+605-migration database passed read-only preflight again; there were no other
+sessions. These fixtures remain HTTP/in-memory coverage, not PostgreSQL mutation
+or browser coverage.
+
+- Normal `test:route-size-boundaries --filter=@nessie/api --concurrency=1`:
+  **11 passed, zero failures, skips or cancellations**, across the four selected
+  files. All 36 Turbo tasks passed (35 prerequisite builds), eight cached;
+  Turbo duration 2m30.869s, test-runner duration 15924.6236ms.
+- Then normal `typecheck --filter=@nessie/api --concurrency=1`:
+  **36/36 tasks passed**, zero cached, duration 5m57.069s. The API task used
+  `tsc --noEmit -p tsconfig.json`, including production `src` only, with the
+  normal `^typecheck` dependency chain.
+
+The ordinary DB build missed cache and created `9b6b296ca0881617` without a
+separate repair build. Its archive contains the index, helper JavaScript,
+declarations and new `dist/tsconfig.build.tsbuildinfo`; all four archived byte
+hashes match their actual outputs. The helper's metadata fingerprint matches
+the unchanged source, and both emitted JavaScript and declarations export
+`lockKnowledgePageSourcePoliciesInTransaction`. The real route consumers loaded
+those outputs successfully. The old root metadata remains byte-identical.
+
+The final post-harness ALL-CHILD release at 17:43:42 UTC compared 251 observed
+root/recursive descendant records by PID and exact creation time. No owned
+descendant, harness or concrete compiler/engine/wrapper remained. Both original
+SSH tunnels and listeners were preserved, with port 55452 still closed. The
+earlier prerelease, taken while the harness's console exited, remains preserved;
+the final record confirms that console and the ephemeral inspector processes
+also exited. No runtime allocation is retained.
+
+Additional evidence under the same external directory:
+
+| Evidence file | SHA-256 |
+| --- | --- |
+| `f485ff901-database-prerequisites.json` | `7ebcc8876feb4b2b59d383d54bb29e672a68a54fd6c9ca3d60e3e68177b9b789` |
+| `f485ff901-route-size-boundaries.log` | `1271fc2f092fc0cf5b9bb759ed170d5e8484c3a9e81199bc2554682cfe560312` |
+| `f485ff901-api-typecheck.log` | `80d74a25bc740b584ac5b92c848a2bc072db451cfea9bd809c189ab6caea7e84` |
+| `f485ff901-db-cache-repair/manifest.json` | `c52ba5af0905b1255810b202f3a0761a0216aa2d8082c15345c4e44e143a9f41` |
+| `f485ff901-all-child-release.json` | `33e135126c768053da06d2c526f3f1c664acb4dc50e30f1dbd286a4e22dc8c5a` |
+
+This evidence update changes documentation only after release. No further
+build, typecheck, test, generation, database mutation, browser, native, provider
+or UOA execution is included or claimed.
