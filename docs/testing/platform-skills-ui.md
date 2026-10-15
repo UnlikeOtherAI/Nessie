@@ -55,6 +55,17 @@ pnpm --filter @nessie/admin test:e2e:platform-skills
 The production journey uses the actual `main.tsx`, lazy routes, navigation
 ledger and Admin shell. Its transport fixtures follow the shared schemas and
 replace only network responses; they do not replace product components.
+Set `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` to stop after the introduction and
+delayed-save ownership checks. Set `PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY=1`
+to run the remaining authoring, history, publication and access checks from a
+fresh fixture, without replaying the introduction or save-ownership checks.
+The focused modes are mutually exclusive; leaving both unset runs the full
+journey. Each success message names only the scope that actually ran.
+Publication/access mode uses the normal fixture's existing bundle, document
+tree and version history; it does not depend on the ownership journey's writes.
+These controlled transport checks establish browser behavior, not live UOA
+authorization, PostgreSQL mutation or provider behavior.
+
 It verifies the Advanced doorway; catalogue filters and continuation;
 opening a percent-encoded spaced/Unicode Markdown reference; real Back and
 reload; preserving words after a 409; moving a document; history continuation
