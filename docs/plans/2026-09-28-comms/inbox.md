@@ -381,14 +381,20 @@ One card with the design-system radius, a 1px `--sep` border and `--panel`
 surface. In note mode it switches to `--warning-soft`, `--warning-border` and a
 "Only your team sees this" hint.
 
-```
-[Reply | Internal note]              From Help email → casey@acme.example ▾
-Write a reply… Type / for saved replies
-[📑] [＋ Save as reply]                                              [Send ▸]
+```text
+[Reply | Note]                       From Help email → casey@acme.example ▾
+Write a reply…
+[📎] [saved replies] [✨]                                             [Send]
 ```
 
-- **Tabs**: the shared `TabBar` in its compact size. A mode the viewer lacks
-  is absent, as today.
+Amended by the [Clients UI simplification](../2026-10-15-clients-ui-simplification.md)
+§1: one Send on every channel, one ✨ button on email, Save as reply inside the
+saved-replies popover, and a translated conversation's replies translated as
+they go out.
+
+- **Tabs**: the shared `TabBar` in its compact size, **Reply** and **Note**;
+  the note tint and its "Only your team sees this" hint say what a note is. A
+  mode the viewer lacks is absent, as today.
 - **Sender line** (reply mode only): "From {endpoint label} → {customer
   address}". When there is more than one reply stream, it is a compact picker
   over the existing `streamChoice`. The rules for the default and the stream
@@ -400,18 +406,36 @@ Write a reply… Type / for saved replies
   the text after the slash. Arrow keys and Enter choose; Escape closes and
   leaves the slash. Choosing replaces the slash token with the reply. The
   existing toolbar button opens the same picker. There is no second picker.
+  The placeholder is "Write a reply…"; the `/` shortcut is taught in the
+  picker's last row ("Tip: type / while writing to search these") when it is
+  opened from its button.
   **As built:** whitespace ends the token, so the query is one word and a
   sentence typed after a stray slash can never pick a reply by Enter.
   Picking from the toolbar button appends the reply after a blank line, as
   before. The caret line is found by laying the text out again in an unseen
   copy (`lib/textarea-caret.ts`).
-- **Toolbar**: 28px icon buttons for Saved replies and Save as reply (the
-  existing `SaveAsReply` component with its current body rule), then the send
-  button on the right: accent, "Send" or "Add note", disabled until there is
-  text. The delivery states from `reply-draft-state.ts` (sending, check
+- **Toolbar**: 28px icon buttons, each drawn only where it applies — the
+  paperclip (below), Saved replies (when the team has reply spaces) and, on an
+  email stream, ✨ **Draft with AI**, which prepares the AI email in a dialog
+  titled "Email draft" ([AI email replies](../../testing/clients-ai-email.md)).
+  **Save what you wrote as a reply…** is the last row of the saved-replies
+  popover opened from its button, enabled while the draft has text, and opens
+  the existing `SaveAsReply` dialog; there is no separate bookmark button.
+  Then the send button on the right: accent, **Send** on every channel or
+  **Add note**, disabled until there is text. A one-line hint after the
+  icons says what is happening: "Only your team sees this" in a note,
+  "Drafting…", "Translating…", or "Replies are sent in {language}" while the
+  conversation is being translated. The card is the same shape on every
+  channel. The delivery states from `reply-draft-state.ts` (sending, check
   delivery, failed with retry) keep their behaviour and show as one line under
-  the toolbar. "Reply sent." becomes a status line that clears on the next
-  keystroke.
+  the toolbar (`CommsReplyStatus`). "Reply sent." becomes a status line that
+  clears on the next keystroke.
+- **Translated conversations**: Send translates the reply into the client's
+  language as it goes out (`useReplyTranslation`), with no review dialog; the
+  operator's own words travel as `translationSource` and show in the sent
+  bubble above the translation. A reply already in the client's language goes
+  out as written, and a failed translation sends nothing and keeps the draft
+  ([Clients translation](../../standards/clients-translation.md)).
 - **Files**: on an email or Facebook stream the toolbar starts with a
   paperclip (`CommsComposerFiles.tsx`). Files are staged through the chat
   composer's own upload path (`useComposerAttachments`, `POST /api/uploads`)

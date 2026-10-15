@@ -20,18 +20,30 @@ controls:
 
 The owning surface is **Admin › Clients › Languages & translation**. Every
 operator sets their own languages and default there. A selected team's admin or
-the organisation's admin can also enable AI translation and select its exact
-provider/model pair there.
+the organisation's admin also sees **This team**: the AI translation switch and
+its exact provider/model pair. The switch turns on only once a model is chosen;
+members do not see the team rows.
 
 The in-context doorways are:
 
-- **Clients contact › Communication languages** for the client's language and
-  routing rule;
+- **Clients contact › Languages** for the client's language and routing rule:
+  *Speaks* (chips and an add select), *Reply in* (only with two or more
+  languages) and one checkbox, "Only people who speak one of these languages
+  may handle this client", which is `shared_language_required`;
 - the Languages button in a conversation header for that conversation's
   override;
 - **Translate message** in a message's action menu; and
-- **Translate reply** in the reply composer, which opens an editable review
-  before the existing durable send flow receives the translated text.
+- **Send** itself while a conversation is being translated: the composer says
+  "Replies are sent in {language}" and translates the reply as it goes out
+  (below).
+
+Every control on both surfaces saves when it is changed; there is no Save
+button and no explanatory paragraph. The contact's policy is sent whole with
+the revision the section last saw, one request at a time, and the team policy
+carries `expectedRevision`. A refusal because someone else changed it
+(`CONTACT_LANGUAGE_POLICY_CHANGED`, `TRANSLATION_SETTINGS_CHANGED`) reloads the
+live values and says "Updated by someone else just now" until the next change.
+Operator preferences are a patch of the one field that moved.
 
 ## Authority and team boundary
 
@@ -65,11 +77,22 @@ With no client language recorded, the ordinary Clients access rules apply.
 When strict routing refuses a takeover, the reader explains that a shared
 language is required instead of presenting a generic save failure.
 
-Outbound translation is always reviewed. The operator writes in their own
-language, requests a translation into one of the client's declared languages,
-edits the translated text, and explicitly sends it. The resulting text enters
-the existing reply admission, idempotency, reply-window, length, attachment,
-and delivery-recovery path.
+Outbound translation is automatic. While a conversation is being translated
+and the client's language is known — the contact's *Reply in* language, else
+its one declared language, else the language the latest customer message was
+found to be in when that differs from the reader's — pressing Send (or
+Cmd/Ctrl+Enter) translates the reply into it, with no review step. The draft is
+locked and Send disabled while it translates, and the composer's hint reads
+"Translating…". If the model finds the reply already in the client's language,
+it goes out as written with no `translationSource`. Otherwise the translated
+body is sent and the operator's original is kept as `translationSource` (body,
+source and target language), so the sent bubble shows their own words with
+"Sent to customer in {language}" and the translation beneath it: the check
+happens after the fact, in the conversation. A translation that fails sends
+nothing, keeps the draft editable, and says "Could not translate the reply. It
+was not sent." The resulting text enters the existing reply admission,
+idempotency, reply-window, length, attachment and delivery-recovery path. AI
+email drafts and notes are never translated.
 
 ## Model prompt and cache
 
@@ -96,11 +119,20 @@ After applying the migration to an exclusive test database, verify:
    cache;
 5. shared-language routing filters Claim and assignment;
 6. translation-assisted routing orders shared-language operators first; and
-7. the reviewed outbound text, including edits, is the exact body admitted by
-   the ordinary reply route.
+7. the automatically translated outbound text is the exact body admitted by
+   the ordinary reply route, with the operator's original as its
+   `translationSource`.
 
 Run the focused routing contract with
 `pnpm exec turbo run test:clients-translation --filter=@nessie/api`, then the
 affected API and admin checks through Turbo with `DATABASE_URL` exported.
-Visually verify the settings page, contact section, conversation translation,
-and reply-review dialog headlessly at desktop and phone widths.
+The headless browser journey is
+`pnpm --filter @nessie/admin test:e2e:clients-translation` (mocked API, this
+worktree's ports, screenshots under `COMMS_SHOTS_DIR`). At 1280 and 390 px it
+covers the settings page in all seven locales with no Save button, each
+setting saving on change and the team switch's revision refusal; the
+conversation's automatic outbound translation (the "Translating…" hold, the
+reply body and `translationSource`, no dialog, the bilingual bubble after a
+reload), a failed translation that sends nothing, and a reply already in the
+client's language sent as written; and the contact's Languages section saving
+every change and reloading after a concurrent edit.
