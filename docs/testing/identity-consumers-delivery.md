@@ -190,3 +190,56 @@ The release audit at 14:38:15Z found no owned process/recursive descendant,
 5584/5585 listener or gate-window candidate. Runtime was released before the
 fixture correction. No retained database/tunnel/UOA state changed; announcements
 remain unrun. Existing unit/UI/typecheck passes are retained without repeats.
+
+## Accepted consumer browser proof
+
+The serial headless browser runs at clean/pushed
+b7d97a92fe03560d99c7a15cc40b467ed86fc223, tree
+ed8802e70c73a5ef779216f4528d25a441df5a2b, all exited 0 on Maxis.
+They used fixed API/admin ports 5584/5585, TZ=UTC and a 5120 MiB heap bound.
+Each run independently recorded HTTP 200 and @vite/client. The prior 01169
+unit/UI/typecheck passes remain the proof for unchanged production sources;
+those gates were not repeated for the two browser-harness corrections.
+
+| Journey | Cases passed | Log capture interval (UTC) | Evidence run |
+| --- | --- | --- | --- |
+| Invitation named/null/refusal at 1280/390 | 6 | 14:40:38.044–14:40:59.787 | invitation-people/run-Bd4vsz |
+| Announcement named/null at 1280/390 | 4 | 14:41:10.411–14:41:22.721 | announcement-confirmation-people/run-asjl4H |
+| Announcement refusal only at 1280/390 | 2 | 14:41:42.241–14:41:52.969 | announcement-confirmation-people/run-VRYYPX |
+
+Intervals above are raw log creation/last-write timestamps, not per-case
+durations. Run directories are under the external
+`C:/Users/ondre/.nessie/testing/admin-audit-20261014/` root. All 42 PNGs were
+individually inspected: 18 invitation, 10 announcement display and 14 refusal.
+At both widths, the actual controls and labels fit; null captions retain
+actions, refused reads hide names/Accept/reminders, and successful Retry restores
+the names and controls. Own announcement acknowledgment remains available during
+status refusal. Earlier failed runs and screenshots remain intact.
+
+Every invitation result retains the same alert ID in mark-read, exact invite
+URL and organisation/team body, recorded accepted session target, one address
+lookup for inviting-team and navigation to /channels. Every announcement result
+retains subject-a/b/c group IDs and exactly one Seen, reminder and acknowledgment
+write to the same message ID with empty bodies. Both refusal suites exercise
+403 and 503 followed by Retry and canonical-null refresh; strict unexpected
+request and page-error assertions passed. No assertion or timeout was relaxed.
+These controlled-HTTP consumer journeys do not establish live UOA admission;
+the separately accepted backend evidence owns that claim.
+
+Raw evidence in the external identity-consumers-delivery directory:
+
+| File | SHA256 |
+| --- | --- |
+| gate-b7d97a92f-invitation.log | F56129B6A63A50A9C5A1297575DEACBC52AE283F2A9464E5209E5C86A7BA1707 |
+| gate-b7d97a92f-announcement.log | BBCB53AA1E4336C390310DDEF6274EC002397887A55F404C8CF6C5A7ABAD9D70 |
+| gate-b7d97a92f-announcement-refusal.log | 867F827A14FC6036DD77419FC3A68D5882483888BFE06DC1BEEBBCF83F18C8FC |
+| gate-b7d97a92f-release.json | 06C5191DCEE3138341A63791B7FD7E819E74204F2FDED8D92E94F3AA4683FEEF |
+
+The external gate-b7d97a92f-manifest.json records every raw log, health/result
+JSON and PNG hash; its SHA256 is
+F62EA4435E037CE8DBB53E487C09F98C96C96008EFF5A6973EBE58829E1E1B86.
+The explicit all-child release at 14:42:16Z found no owned
+command-line root/recursive descendant, no listener on 5584/5585, and no
+gate-window runtime candidate. Runtime was released before this evidence-only
+documentation update. No backend, previous UI suite, native build, guest
+database or UOA operation ran in this allocation; retained tunnels are untouched.
