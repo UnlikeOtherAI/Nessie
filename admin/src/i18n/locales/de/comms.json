@@ -224,7 +224,6 @@
   "crmSuggestions": {
     "card": "Vorschlag für Kundendatensatz: {{name}}",
     "fromCc": "In Kopie dieser E-Mail",
-    "fromMessage": "In dieser Nachricht gefunden",
     "ccPerson": "Person für {{email}} hinzufügen",
     "kind": {
       "person": "Neue Person: {{name}}",

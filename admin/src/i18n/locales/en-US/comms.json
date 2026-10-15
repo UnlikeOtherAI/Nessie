@@ -224,7 +224,6 @@
   "crmSuggestions": {
     "card": "Customer record suggestion for {{name}}",
     "fromCc": "CC on this email",
-    "fromMessage": "Found in this message",
     "ccPerson": "Add a person for {{email}}",
     "kind": {
       "person": "New person: {{name}}",
