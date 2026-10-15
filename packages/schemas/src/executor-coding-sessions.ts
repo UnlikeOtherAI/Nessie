@@ -365,7 +365,7 @@ export const ExecutorCodingSessionRecordSchema = ExecutorCodingSessionSummarySch
      */
     ticketWork: z
       .object({
-        authorName: z.string().min(1),
+        authorName: z.string().min(1).nullable(),
         ticket: z
           .object({ taskId: z.string().uuid(), projectId: z.string().uuid(), title: z.string().min(1) })
           .strict()
