@@ -480,6 +480,7 @@ Start with an active number with conversation history, pending work and renewal.
 | LIFE-05 | Release times out or provider already released it | Reconcile before retry; no false Active state or second release operation |
 | LIFE-06 | Receive a previously seen callback and a delayed first callback after release/reallocation | Preserve historical team attribution using immutable provider routing/ownership evidence; resolving the current allocation when the callback arrives is insufficient. Do not expose past messages to a later team or newly acquired number owner |
 | LIFE-07 | Archive business after dependencies are cleared | Archive succeeds under retention policy; historical business attribution is retained without making its files globally available |
+| LIFE-08 | Edit number: change the name, leave the field; change the description; reopen after someone else saved | Each saves as the person leaves the field or stops typing, with the revision last read, and says so on the one status line (Saving…, Saved); the dialog has no Save or Cancel, only Close; a save someone else beat reloads their values and says "Updated by someone else just now" |
 
 ### J15 — Scope, permissions and failure recovery everywhere
 

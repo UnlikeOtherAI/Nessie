@@ -31,7 +31,6 @@
   "loading": "Loading…",
   "loadFailed": "This information could not be loaded.",
   "notFound": "This record is unavailable.",
-  "saveChanges": "Save changes",
   "saving": "Saving…",
   "continue": "Continue",
   "confirm": "Confirm",
@@ -325,7 +324,7 @@
     "summary_other": "Each number is paid separately: {{count}} payments of {{price}} a month. Texts are paid from team credits.",
     "monthly": "{{price}}/month",
     "added": "Added",
-    "notAdded": "Not added.",
+    "notAdded": "Not added",
     "cancelTitle": "Don’t add this number?"
   },
   "prepaid": {
@@ -456,5 +455,6 @@
   "findNumbersWith": "Find numbers with {{digits}}",
   "showDifferentNumbers": "Show different numbers",
   "numberNameFor": "Name for {{number}} (optional)",
-  "numberNameOptional": "Name (optional)"
+  "numberNameOptional": "Name (optional)",
+  "updatedElsewhere": "Updated by someone else just now"
 }

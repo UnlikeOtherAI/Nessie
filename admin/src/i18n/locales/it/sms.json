@@ -31,7 +31,6 @@
   "loading": "Caricamento…",
   "loadFailed": "Impossibile caricare queste informazioni.",
   "notFound": "Questo record non è disponibile.",
-  "saveChanges": "Salva modifiche",
   "saving": "Salvataggio…",
   "continue": "Continua",
   "confirm": "Conferma",
@@ -325,7 +324,7 @@
     "summary_other": "Ogni numero si paga a parte: {{count}} pagamenti da {{price}} al mese. Gli SMS si pagano con i crediti del team.",
     "monthly": "{{price}}/mese",
     "added": "Aggiunto",
-    "notAdded": "Non aggiunto.",
+    "notAdded": "Non aggiunto",
     "cancelTitle": "Non aggiungere questo numero?"
   },
   "prepaid": {
@@ -456,5 +455,6 @@
   "findNumbersWith": "Trova numeri con {{digits}}",
   "showDifferentNumbers": "Mostra altri numeri",
   "numberNameFor": "Nome per {{number}} (facoltativo)",
-  "numberNameOptional": "Nome (facoltativo)"
+  "numberNameOptional": "Nome (facoltativo)",
+  "updatedElsewhere": "Appena modificato da qualcun altro"
 }

@@ -31,7 +31,6 @@
   "loading": "Wird geladen…",
   "loadFailed": "Diese Informationen konnten nicht geladen werden.",
   "notFound": "Dieser Datensatz ist nicht verfügbar.",
-  "saveChanges": "Änderungen speichern",
   "saving": "Wird gespeichert…",
   "continue": "Weiter",
   "confirm": "Bestätigen",
@@ -325,7 +324,7 @@
     "summary_other": "Jede Nummer wird einzeln bezahlt: {{count}} Zahlungen zu je {{price}} pro Monat. SMS werden mit dem Guthaben des Teams bezahlt.",
     "monthly": "{{price}}/Monat",
     "added": "Hinzugefügt",
-    "notAdded": "Nicht hinzugefügt.",
+    "notAdded": "Nicht hinzugefügt",
     "cancelTitle": "Diese Nummer nicht hinzufügen?"
   },
   "prepaid": {
@@ -456,5 +455,6 @@
   "findNumbersWith": "Nummern mit {{digits}} finden",
   "showDifferentNumbers": "Andere Nummern anzeigen",
   "numberNameFor": "Name für {{number}} (optional)",
-  "numberNameOptional": "Name (optional)"
+  "numberNameOptional": "Name (optional)",
+  "updatedElsewhere": "Gerade von jemand anderem geändert"
 }

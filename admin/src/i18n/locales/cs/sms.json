@@ -31,7 +31,6 @@
   "loading": "Načítání…",
   "loadFailed": "Tyto údaje se nepodařilo načíst.",
   "notFound": "Tento záznam není dostupný.",
-  "saveChanges": "Uložit změny",
   "saving": "Ukládání…",
   "continue": "Pokračovat",
   "confirm": "Potvrdit",
@@ -328,7 +327,7 @@
     "summary_other": "Každé číslo se platí zvlášť: {{count}} plateb po {{price}} měsíčně. SMS se hradí z kreditů týmu.",
     "monthly": "{{price}}/měsíc",
     "added": "Přidáno",
-    "notAdded": "Nepřidáno.",
+    "notAdded": "Nepřidáno",
     "cancelTitle": "Nepřidávat toto číslo?"
   },
   "prepaid": {
@@ -459,5 +458,6 @@
   "findNumbersWith": "Najít čísla s {{digits}}",
   "showDifferentNumbers": "Zobrazit jiná čísla",
   "numberNameFor": "Název pro {{number}} (nepovinné)",
-  "numberNameOptional": "Název (nepovinné)"
+  "numberNameOptional": "Název (nepovinné)",
+  "updatedElsewhere": "Právě to upravil někdo jiný"
 }

@@ -10,7 +10,7 @@ import { SmsError, SmsQuery } from './SmsPage'
 /**
  * One number's payment, as one row: the number and its monthly price, a line only when something is happening,
  * and the one press it needs — Pay, or Don't add this number. Its status refreshes by itself; once billing
- * confirms the payment the number is added without another press, and the row reads "Added". While nothing can
+ * confirms the payment the number is added without another press, and the row reads "Added" (or "Not added"). While nothing can
  * have been paid, not adding the number needs no confirmation; once a payment is being processed it does, since
  * that payment has to be refunded.
  */
@@ -65,7 +65,7 @@ export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }:
   }, [acquired, cancelled, operationId, result?.id])
   const stop = () => cancel.mutate(undefined, { onSuccess: () => setConfirmCancel(false) })
   // A line only when it carries news: nothing while the row waits for its Pay press.
-  const status = preparing ? 'payment.preparing' : cancelled ? 'payment.notAdded' : cancelling
+  const status = preparing ? 'payment.preparing' : cancelled ? null : cancelling
     ? result?.paymentState === 'refund_required' ? 'payment.states.refund_required' : 'payment.states.ending'
     : acquired || canPay ? null : needsPaymentStart ? 'operationReady'
     : needsNumberRecovery ? result?.state === 'acquisition_billing_pending'
@@ -82,6 +82,7 @@ export const NumberPayment = ({ operationId, active, begun, onSettled, onOpen }:
         <div className="flex flex-wrap items-center gap-2">
           {acquired && <span className="inline-flex items-center gap-1.5 text-sm font-medium
             text-[color:var(--success-text)]"><Icon name="check" size="sm" />{t('payment.added')}</span>}
+          {cancelled && <span className="text-sm text-[color:var(--tx2)]">{t('payment.notAdded')}</span>}
           {canStop && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
             onClick={() => { cancel.reset(); if (unpaid) stop(); else setConfirmCancel(true) }}>
             {t('payment.cancel')}</button>}
