@@ -99,7 +99,8 @@ test('agent assignment refuses an unmanaged source before any CRM target read', 
       action: { operation: 'assign', contactId: '88888888-8888-4888-8888-888888888888',
         identityId: '99999999-9999-4999-8999-999999999999',
         assignment: { requestId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', expectedRevision: 1,
-          expectedTarget: null, target: { kind: 'person', provider: 'hubspot', recordId: 'someone' } } } }
+          expectedTarget: null, target: { kind: 'person', provider: 'hubspot', objectId: '0-1',
+            recordId: 'someone' } } } }
     const response = await post(app, body)
     assert.equal(response.statusCode, 404, response.body)
     assert.match(response.body, /CONTACT_NOT_FOUND/)

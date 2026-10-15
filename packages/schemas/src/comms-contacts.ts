@@ -16,14 +16,14 @@ export const CommsContactProviderSchema = CommsEndpointProviderSchema
 export type CommsContactProvider = z.infer<typeof CommsContactProviderSchema>
 
 export const CommsContactAssignmentKeySchema = z.object({
-  kind: z.enum(['person', 'business']),
+  kind: z.enum(['person', 'business', 'location']),
   provider: z.enum(['deepcrm', 'hubspot']),
+  objectId: z.string().min(1).max(200),
   recordId: z.string().min(1).max(200),
 }).strict()
 export type CommsContactAssignmentKey = z.infer<typeof CommsContactAssignmentKeySchema>
 
 export const CommsContactAssignmentSchema = CommsContactAssignmentKeySchema.extend({
-  objectId: z.string().min(1),
   status: z.enum(['ready', 'restricted', 'unavailable']),
   label: z.string().nullable(),
 }).strict()

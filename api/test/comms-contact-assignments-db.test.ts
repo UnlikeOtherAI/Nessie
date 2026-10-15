@@ -13,11 +13,11 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 const prisma = new PrismaClient()
 test.after(async () => { await prisma.$disconnect() })
 
-const recordProvider = (kind: 'contacts' | 'businesses', hidden: Set<string>,
+const recordProvider = (kind: 'contacts' | 'businesses' | 'objects', hidden: Set<string>,
   reads: string[] = []): CrmRecordProvider => {
   const unused = async (): Promise<never> => { throw new Error('Unexpected CRM mutation') }
   return {
-    schema: async () => ({ objectId: kind === 'contacts' ? '0-1' : '0-2',
+    schema: async () => ({ objectId: kind === 'contacts' ? '0-1' : kind === 'businesses' ? '0-2' : '0-3',
       objectType: kind, nameField: 'name', schemaVersion: 'test', fields: [] }),
     list: async () => ({ records: [], nextCursor: null }),
     get: async (id) => {
@@ -48,8 +48,8 @@ dbTest('individual person and business assignments preserve siblings, retry rece
       expectedTarget: unknown, target: unknown, requestId = randomUUID()) =>
       api.send('PUT', path(contactId, identityId), { requestId, expectedRevision: revision,
         expectedTarget, target })
-    const person = { kind: 'person', provider: 'hubspot', recordId: 'p1' }
-    const business = { kind: 'business', provider: 'hubspot', recordId: 'b1' }
+    const person = { kind: 'person', provider: 'hubspot', objectId: '0-1', recordId: 'p1' }
+    const business = { kind: 'business', provider: 'hubspot', objectId: '0-2', recordId: 'b1' }
     const first = CommsContactAssignResultSchema.parse((await put(email.contactId, email.id, 1,
       null, person)).json().data)
     assert.equal(first.contactId, email.contactId)
@@ -75,7 +75,7 @@ dbTest('individual person and business assignments preserve siblings, retry rece
     assert.equal(grouped.contact.label, 'Person p1')
     assert.equal(grouped.contact.identities.length, 2)
     assert.ok(grouped.contact.identities.every((row) => row.assignment?.recordId === 'p1'))
-    const personRows = await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=person&provider=hubspot&recordId=p1`)
+    const personRows = await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=person&provider=hubspot&objectId=0-1&recordId=p1`)
     assert.equal(personRows.statusCode, 200, personRows.body)
     assert.deepEqual(new Set(personRows.json().data.identities.map((row: { id: string }) => row.id)),
       new Set([email.id, phone.id]))
@@ -92,7 +92,7 @@ dbTest('individual person and business assignments preserve siblings, retry rece
     assert.equal(await prisma.commsContactRecordLink.count({ where: {
       contactId: other.contactId, revokedAt: null,
     } }), 0, 'a business alone does not create a person link')
-    const businessRows = await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=business&provider=hubspot&recordId=b1`)
+    const businessRows = await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=business&provider=hubspot&objectId=0-2&recordId=b1`)
     assert.deepEqual(businessRows.json().data.identities.map((row: { id: string }) => row.id), [other.id])
 
     const moved = await put(email.contactId, phone.id, second.revision, person, business)
@@ -132,13 +132,13 @@ dbTest('assignment refuses stale state, hidden records, nonmanagers, foreign tea
     const path = `/api/comms/contacts/${email.contactId}/identities/${email.id}/assignment`
     const request = (expectedRevision: number, expectedTarget: unknown, target: unknown) =>
       api.send('PUT', path, { requestId: randomUUID(), expectedRevision, expectedTarget, target })
-    const person = { kind: 'person', provider: 'deepcrm', recordId: 'p1' }
+    const person = { kind: 'person', provider: 'deepcrm', objectId: '0-1', recordId: 'p1' }
     api.as(seed.responder.id)
     assert.equal((await request(1, null, person)).statusCode, 403)
     assert.deepEqual(reads, [], 'a nonmanager cannot probe whether a CRM target exists')
     api.as(seed.outsider.id)
     assert.equal((await request(1, null, person)).statusCode, 404)
-    assert.equal((await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=person&provider=deepcrm&recordId=p1`)).statusCode, 404)
+    assert.equal((await api.get(`/api/comms/contact-assignments?teamId=${seed.teamA}&kind=person&provider=deepcrm&objectId=0-1&recordId=p1`)).statusCode, 404)
     api.as(seed.manager.id)
     assert.equal((await request(1, null, { ...person, recordId: 'hidden' })).statusCode, 404)
     assert.equal((await request(2, null, person)).statusCode, 409)
@@ -149,11 +149,44 @@ dbTest('assignment refuses stale state, hidden records, nonmanagers, foreign tea
     await prisma.commsCrmAuthority.update({ where: { id: authority.id }, data: {
       provider: 'hubspot', connectionRef: 'switched',
     } })
-    const stale = await request(2, person, { kind: 'person', provider: 'hubspot', recordId: 'p2' })
+    const stale = await request(2, person, { kind: 'person', provider: 'hubspot', objectId: '0-1', recordId: 'p2' })
     assert.equal(stale.statusCode, 409, stale.body)
     assert.equal(await prisma.commsContactIdentityAssignment.count({ where: {
       identityId: email.id, revokedAt: null,
     } }), 1)
+  } finally {
+    await api.app.close()
+    await seed.cleanup()
+  }
+})
+
+dbTest('location and business assignments keep identical CRM record ids distinct', async () => {
+  const seed = await seedContacts(prisma)
+  const api = contactsApp(prisma, seed, stubCrm(), async ({ kind }) =>
+    recordProvider(kind === 'objects' ? 'objects' : kind === 'businesses' ? 'businesses' : 'contacts',
+      new Set()))
+  try {
+    const authority = await seed.authority(seed.teamA, 'hubspot')
+    await prisma.commsCrmAuthority.update({ where: { id: authority.id }, data: {
+      profileModel: { version: 1, objects: { person: '0-1', business: '0-2', location: '0-3' },
+        relations: {}, presentations: [] },
+    } })
+    const email = await seed.hear(seed.endpoints.mail, { provider: 'email', from: 'office@example.test' })
+    const phone = await seed.hear(seed.endpoints.chat, { provider: 'whatsapp', waId: '447123456788' })
+    const location = { kind: 'location', provider: 'hubspot', objectId: '0-3', recordId: 'same-id' }
+    const business = { kind: 'business', provider: 'hubspot', objectId: '0-2', recordId: 'same-id' }
+    const put = (contactId: string, identityId: string, target: unknown) => api.send('PUT',
+      `/api/comms/contacts/${contactId}/identities/${identityId}/assignment`,
+      { requestId: randomUUID(), expectedRevision: 1, expectedTarget: null, target })
+    assert.equal((await put(email.contactId, email.id, location)).statusCode, 200)
+    assert.equal((await put(phone.contactId, phone.id, business)).statusCode, 200)
+    const reverse = (key: typeof location) => api.get('/api/comms/contact-assignments?'
+      + new URLSearchParams({ teamId: seed.teamA, ...key }))
+    assert.deepEqual((await reverse(location)).json().data.identities.map((row: { id: string }) => row.id),
+      [email.id])
+    assert.deepEqual((await reverse(business)).json().data.identities.map((row: { id: string }) => row.id),
+      [phone.id])
+    assert.equal((await put(email.contactId, email.id, { ...location, objectId: '0-2' })).statusCode, 404)
   } finally {
     await api.app.close()
     await seed.cleanup()
@@ -182,8 +215,8 @@ dbTest('a legacy person-linked group exposes its effective owner and isolates on
     const changed = await api.send('PUT',
       `/api/comms/contacts/${email.contactId}/identities/${phone.id}/assignment`, {
         requestId: randomUUID(), expectedRevision: before.contact.revision,
-        expectedTarget: { kind: 'person', provider: 'hubspot', recordId: 'legacy-person' },
-        target: { kind: 'business', provider: 'hubspot', recordId: 'office' },
+        expectedTarget: { kind: 'person', provider: 'hubspot', objectId: 'contacts', recordId: 'legacy-person' },
+        target: { kind: 'business', provider: 'hubspot', objectId: '0-2', recordId: 'office' },
       })
     assert.equal(changed.statusCode, 200, changed.body)
     const result = CommsContactAssignResultSchema.parse(changed.json().data)

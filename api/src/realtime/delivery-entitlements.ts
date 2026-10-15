@@ -56,6 +56,10 @@ export type RealtimeDeliveryEntitlements = {
     organizationId: string
     userId: string
   }) => Promise<boolean>
+  canAccessTeamEvent?: (input: {
+    organizationId: string; teamId: string; selectedTeamId?: string;
+    userId: string; uoaIdentity?: UoaSessionIdentity
+  }) => Promise<boolean>
   resolveThreadChannelId: (threadId: string) => Promise<string | null>
 }
 
@@ -125,6 +129,14 @@ export const createRealtimeDeliveryEntitlements = (
         userId: input.userId,
       },
     })) > 0,
+  canAccessTeamEvent: async (input) => {
+    if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
+    const live = await resolveLiveEntitlements(prisma, {
+      organizationId: input.organizationId, userId: input.userId,
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }),
+    })
+    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
+  },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.
   resolveThreadChannelId: async (threadId) =>

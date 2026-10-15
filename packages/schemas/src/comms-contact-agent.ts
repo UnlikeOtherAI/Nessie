@@ -10,7 +10,7 @@ export const CommsContactAgentOperationSchema = z.discriminatedUnion('operation'
   z.object({ operation: z.literal('identity_lookup'),
     identityId: Uuid.optional(), query: z.string().trim().min(1).max(200).optional() })
     .strict(),
-  z.object({ operation: z.literal('crm_search'), kind: z.enum(['person', 'business']),
+  z.object({ operation: z.literal('crm_search'), kind: z.enum(['person', 'business', 'location']),
     query: z.string().trim().min(1).max(200) }).strict(),
   z.object({ operation: z.literal('assign'), contactId: Uuid, identityId: Uuid,
     assignment: CommsContactAssignInputSchema }).strict(),

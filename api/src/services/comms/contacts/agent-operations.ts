@@ -18,6 +18,7 @@ import { assignContactIdentity, identityAssignmentViews } from './assignment.js'
 import { contactEndpoints, contactStandings } from './access.js'
 import { createContactServiceDeps } from './deps.js'
 import { ContactActionError, contactNotFound } from './errors.js'
+import { publishContactChange } from './realtime.js'
 
 const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
   'This agent cannot manage that identity in the selected team.')
@@ -149,8 +150,9 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
     const { action } = request
     if (action.operation === 'crm_search') {
       const directory = await crm.list(sponsor,
-        action.kind === 'person' ? 'contacts' : 'businesses',
-        { teamId, query: action.query, limit: 10 })
+        action.kind === 'person' ? 'contacts' : action.kind === 'business' ? 'businesses' : 'objects',
+        { teamId, query: action.query, limit: 10,
+          ...(action.kind === 'location' ? { role: 'location' as const } : {}) })
       return { kind: action.kind, scopes: directory.scopes,
         records: directory.records.map((record) => ({
           id: record.id, label: record.displayName, provider: record.provider,
@@ -201,6 +203,8 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
       const result = await assignContactIdentity(contacts, sponsor, action.contactId,
         action.identityId, action.assignment, { kind: 'agent', agentId: request.agentId,
           managerUserId: sponsor.actor.actorId })
+      await publishContactChange(deps.realtimeHub, sponsor.tenant.organizationId, teamId)
+        .catch(() => undefined) // The committed decision remains successful; polling repairs a missed hint.
       return result
     }
     if (action.operation === 'affiliation_confirm') {
@@ -317,7 +321,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps) => {
         provider: row.provider, senderKey: row.senderKey,
         senderLabel: row.senderLabel, revision: row.contact.revision,
         assignmentKey: assignment ? { kind: assignment.kind, provider: assignment.provider,
-          recordId: assignment.recordId } : null,
+          objectId: assignment.objectId, recordId: assignment.recordId } : null,
         assignment }
     }) }
   }

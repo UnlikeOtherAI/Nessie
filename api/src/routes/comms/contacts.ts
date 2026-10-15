@@ -40,6 +40,7 @@ import { countContacts, listContacts, searchContacts } from '../../services/comm
 import { mergeContacts } from '../../services/comms/contacts/merge.js'
 import { linkContactRecord, unlinkContactRecord } from '../../services/comms/contacts/record-links.js'
 import { splitContactIdentity } from '../../services/comms/contacts/unmerge.js'
+import { publishContactChange } from '../../services/comms/contacts/realtime.js'
 import type { RouteDeps } from '../types.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import { registerCommsContactListRoutes } from './contact-lists.js'
@@ -65,6 +66,7 @@ export type ContactRouteHelpers = {
   mutatorFor: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
   /** Answer a named refusal or a CRM failure; false when the error is neither. */
   sendKnownError: (reply: FastifyReply, error: unknown) => boolean
+  publishChange: (organizationId: string, teamId: string) => Promise<void>
 }
 
 export const registerCommsContactRoutes = (
@@ -99,6 +101,10 @@ export const registerCommsContactRoutes = (
         return true
       }
       return false
+    },
+    publishChange: async (organizationId, teamId) => {
+      try { await publishContactChange(deps.realtimeHub, organizationId, teamId) }
+      catch (error) { app.log.warn({ error }, 'Contact update broadcast failed') }
     },
   }
   const { prisma } = deps
@@ -211,6 +217,7 @@ export const registerCommsContactRoutes = (
     if (!contact) return reply
     try {
       const link = await linkContactRecord(contacts, actor, contact, body)
+      await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(201).send(createApiResponse(CommsContactRecordLinkSchema.parse(link)))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -225,6 +232,9 @@ export const registerCommsContactRoutes = (
     if (!actor || !params || !body) return reply
     try {
       const result = await assignContactIdentity(contacts, actor, params.id, params.identityId, body)
+      const changedContact = await prisma.commsContact.findUnique({ where: { id: result.contactId },
+        select: { organizationId: true, teamId: true } })
+      if (changedContact) await helpers.publishChange(changedContact.organizationId, changedContact.teamId)
       return createApiResponse(CommsContactAssignResultSchema.parse(result))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -241,6 +251,7 @@ export const registerCommsContactRoutes = (
     if (!contact) return reply
     try {
       await unlinkContactRecord(contacts, actor, contact)
+      await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(204).send()
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
@@ -260,6 +271,7 @@ export const registerCommsContactRoutes = (
     }
     try {
       const { result } = await mergeContacts(contacts, actor, survivor, body)
+      await helpers.publishChange(survivor.organizationId, survivor.teamId)
       if (result.crm.state === 'approval_required') {
         // The local merge stands; the CRM step waits for DeepCRM's approval.
         return sendApiError(reply, 409, 'CRM_APPROVAL_REQUIRED',
@@ -285,6 +297,7 @@ export const registerCommsContactRoutes = (
     }
     try {
       const created = await splitContactIdentity(contacts, actor, contact, params.identityId)
+      await helpers.publishChange(contact.organizationId, contact.teamId)
       return reply.code(201).send(createApiResponse(CommsContactSplitResultSchema.parse(created)))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply

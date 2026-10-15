@@ -5,15 +5,16 @@
 An observed email address, phone number, or provider-scoped sender ID belongs to
 one Clients contact in one selected team. A Clients contact groups channel
 identities and conversation history; it is not a sign-in account or a second
-customer profile. The selected CRM owns person and business records. UOA
+customer profile. The selected CRM owns person, business and location records. UOA
 continues to own Nessie users, authentication, organisations, and teams.
 
 Assignment is a decision about **one observed identity**, not every identity
-on its contact. It can point to a CRM person or business. A business-only
-assignment is valid when the sender's name is unknown. Assigning a business
-does not invent a person or an employment relationship. When both are known,
-the person's affiliation to the business is a native CRM affiliation record
-created from the person's Affiliations or the business's People tab.
+on its contact. It can point to a CRM person, business or location. A
+business-only assignment is valid when the sender's name is unknown. Assigning
+a business or location does not invent a person or an employment relationship.
+When a person and workplace are known, each concurrent or past position is a
+separate native CRM affiliation with its own business or location, role, title
+and dates.
 
 Contact merge remains a separate, reviewable operation. An assignment never
 merges CRM records. If a person assignment moves one identity into an existing
@@ -28,17 +29,22 @@ links are migrated or explicitly resolved.
 | --- | --- | --- |
 | Clients → Inbox → conversation → Customer details | Assign beside the exact sender address or number | Current owner, person/business chooser, and review before save |
 | Clients → Contacts → contact | Assign or Change on each identity row | All observed identities, their separate owners, and the conversations they carry |
-| Clients → person/business record | Assigned addresses and numbers → Change | Reverse list of channel identities linked to this CRM record, with a route to the exact identity |
-| Clients → business → People / person → Affiliations | Add affiliation | Native CRM relationship between a known person and business |
+| Clients → person/business/location record | Assigned addresses and numbers → View contact | Reverse list of channel identities linked to this CRM record, with a route to the exact identity |
+| Clients → business/location → People / person → Affiliations | Add affiliation | Multiple current and past CRM positions, each with role and dates |
 
-The chooser searches the selected team's CRM for people and businesses. Results
+The chooser searches the selected team's CRM for people, businesses and locations. Results
 name their type and show distinguishing context. A suggested person is offered
-as a choice, not silently accepted. The user can create a person or business
+as a choice, not silently accepted. The user can create a person, business or location
 through the existing CRM form, then reviews the exact identity and destination
 before confirming. Remove assignment uses the same review. Empty search,
-restricted CRM access, no CRM authority, wrong selected team, concurrent change,
-and temporary provider failure have distinct visible states. Reopening after a
-conflict obtains the latest identity revision and owner.
+restricted CRM access, no CRM authority, concurrent change and temporary
+provider failure have distinct visible states. The selected team is already
+fixed by the session. An open form receives team-scoped WebSocket hints,
+refreshes the contact, preserves the draft and requires a new explicit review
+before saving against the latest revision. The same hint refreshes a contact
+being viewed, its CRM reverse list and the conversation customer panel.
+Reconnection refetches these reads. Revoked team access stops event delivery
+after a bounded entitlement recheck.
 
 ## One service for human and agent work
 
@@ -74,11 +80,11 @@ conversation screen; their author IDs need a separate comment-to-identity
 migration and doorway if comments later become contact context.
 
 The ordinary process is: observe a sender → see an unassigned identity →
-search the current team's CRM → choose a person or business → review the exact
+search the current team's CRM → choose a person, business or location → review the exact
 address and target → save. Corrections select that same identity and replace
 or remove its assignment. Suggestions can guide a human but cannot silently
 claim that an email and phone are the same person. The reverse CRM view makes
-the result findable later. Employment is handled in the CRM relation, not in
+the result findable later. Employment and job history are handled in CRM relations, not in
 channel identity or UOA membership.
 
 ## Verification
@@ -87,9 +93,10 @@ The API and intake use focused database/provider tests for team boundaries,
 grant refusal, stale writes, idempotency, moves, and backfill. The Admin's
 `test:e2e:identity-assignment` drives the real routed interface against
 stateful test-only HTTP responses at desktop and phone widths. It checks the
-submitted identity and target, person/business assignment, removal, reverse
-lookup, conversation doorway, no match, conflict, restricted and unavailable
-records, and lack of channel-manager standing. The Admin's
+submitted identity and target, person/business/location assignment, removal,
+reverse lookup, conversation doorway, no match, conflict, live updates while
+viewing and editing, restricted and unavailable records, and lack of
+channel-manager standing. The Admin's
 `test:e2e:crm-affiliation` creates a native CRM affiliation for a named person
 and business, then checks the business People and person Affiliations views for
 HubSpot and DeepCRM at desktop and phone widths. The inspected screenshot gallery

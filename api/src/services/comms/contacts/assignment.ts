@@ -3,6 +3,7 @@ import type {
   AuthorizedActionContext, CommsContactAssignInput, CommsContactAssignResult,
   CommsContactAssignment, CommsContactAssignmentKey,
 } from '@nessie/schemas'
+import { ClientProfileMappingSchema } from '@nessie/schemas'
 import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
 
 import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
@@ -19,23 +20,26 @@ import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
 type Tx = Prisma.TransactionClient
 export type ContactAssignmentAdmission = { kind: 'agent'; agentId: string; managerUserId: string }
 type RecordTarget = { authority: CommsCrmAuthority; objectId: string; recordId: string;
-  kind: 'person' | 'business'; label: string }
+  kind: CommsContactAssignmentKey['kind']; label: string }
 
 const sameKey = (a: CommsContactAssignmentKey | null, b: CommsContactAssignmentKey | null) =>
   a === null || b === null ? a === b
-    : a.kind === b.kind && a.provider === b.provider && a.recordId === b.recordId
+    : a.kind === b.kind && a.provider === b.provider && a.objectId === b.objectId
+      && a.recordId === b.recordId
 
 const assignmentKey = (row: CommsContactIdentityAssignment & {
   authority: CommsCrmAuthority | null
 } | null): CommsContactAssignmentKey | null =>
-  row?.kind && row.authority && row.providerRecordId
-    ? { kind: row.kind, provider: row.provider ?? row.authority.provider, recordId: row.providerRecordId }
+  row?.kind && row.authority && row.providerRecordId && row.objectId
+    ? { kind: row.kind, provider: row.provider ?? row.authority.provider,
+      objectId: row.objectId, recordId: row.providerRecordId }
     : null
 
 const crmProviderFor = async (deps: ContactServiceDeps, actor: AuthorizedActionContext,
-  authority: CommsCrmAuthority, kind: 'person' | 'business') =>
+  authority: CommsCrmAuthority, kind: CommsContactAssignmentKey['kind'], objectId?: string) =>
   (deps.resolveRecordProvider ?? resolveCrmRecordProvider)({
-    kind: kind === 'person' ? 'contacts' : 'businesses', authority,
+    kind: kind === 'person' ? 'contacts' : kind === 'business' ? 'businesses' : 'objects',
+    ...(kind === 'location' ? { objectId } : {}), authority,
     viewer: customerViewer(actor, actor.actionContext.requestId),
     secretResolver: deps.secretResolver, deepCrm: deps.deepCrm,
   })
@@ -44,8 +48,15 @@ const visibleTarget = async (deps: ContactServiceDeps, actor: AuthorizedActionCo
   teamId: string, key: CommsContactAssignmentKey): Promise<RecordTarget> => {
   const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, teamId)
   if (!authority || authority.provider !== key.provider) throw contactNotFound()
-  const provider = await crmProviderFor(deps, actor, authority, key.kind)
+  if (key.kind === 'location') {
+    const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
+    if (!mapping.success || mapping.data.objects.location !== key.objectId) {
+      throw new CrmRecordError(404, 'CRM_OBJECT_NOT_FOUND')
+    }
+  }
+  const provider = await crmProviderFor(deps, actor, authority, key.kind, key.objectId)
   const schema = await provider.schema()
+  if (schema.objectId !== key.objectId) throw new CrmRecordError(404, 'CRM_OBJECT_NOT_FOUND')
   const record = await provider.get(key.recordId)
   if (!record?.id || !record.displayName) throw new CrmRecordError(404, 'CRM_RECORD_NOT_FOUND')
   if (record.id !== key.recordId) throw new CrmRecordError(409, 'CRM_RECORD_CHANGED')
@@ -205,7 +216,8 @@ export const assignContactIdentity = async (
     const previous = await currentForIdentity(tx, identityId)
     const sourceLink = await activePersonLink(tx, live.id, authority.id)
     const inherited = !previous && sourceLink
-      ? { kind: 'person' as const, provider: authority.provider, recordId: sourceLink.providerRecordId }
+      ? { kind: 'person' as const, provider: authority.provider, objectId: sourceLink.recordType,
+        recordId: sourceLink.providerRecordId }
       : null
     const currentKey = previous ? assignmentKey(previous) : inherited
     if (!sameKey(currentKey, input.expectedTarget)) {
@@ -271,7 +283,8 @@ export const assignContactIdentity = async (
     if (destination.id === live.id && count === 1 && !target?.kind) {
       await revokePersonLink(tx, live.id, authority.id, actor, admission)
     }
-    if (destination.id === live.id && count === 1 && target?.kind === 'business') {
+    if (destination.id === live.id && count === 1 &&
+      (target?.kind === 'business' || target?.kind === 'location')) {
       await revokePersonLink(tx, live.id, authority.id, actor, admission)
     }
     if (target?.kind === 'person') {
@@ -329,7 +342,7 @@ export const assignmentView = async (deps: ContactServiceDeps, actor: Authorized
   if (row.authority.teamId !== actor.tenant.teamId) return { ...base, label: null, status: 'restricted' }
   if (row.provider !== row.authority.provider) return { ...base, label: null, status: 'unavailable' }
   try {
-    const provider = await crmProviderFor(deps, actor, row.authority, row.kind)
+    const provider = await crmProviderFor(deps, actor, row.authority, row.kind, row.objectId)
     const schema = await provider.schema()
     if (schema.objectId !== row.objectId) return { ...base, label: null, status: 'unavailable' }
     const record = await provider.get(row.providerRecordId)
@@ -377,9 +390,9 @@ export const identityAssignmentViews = async (deps: ContactServiceDeps,
       recordId: link.providerRecordId, objectId: link.recordType }
     try {
       const provider = await crmProviderFor(deps, actor, link.authority, 'person')
-      const [schema, record] = await Promise.all([provider.schema(), provider.get(link.providerRecordId)])
+      const record = await provider.get(link.providerRecordId)
       inherited.set(contactId, record
-        ? { ...base, objectId: schema.objectId, label: record.displayName, status: 'ready' }
+        ? { ...base, label: record.displayName, status: 'ready' }
         : { ...base, label: null, status: 'restricted' })
     } catch (error) {
       inherited.set(contactId, { ...base, label: null,

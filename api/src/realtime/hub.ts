@@ -293,6 +293,7 @@ export const createRealtimeHub = async (input: {
         organizationId: string
         send: (message: WsEventMessage) => void
         teamId?: string
+        uoaIdentity?: UoaSessionIdentity
         userId: string
       },
     ): WsConnection => {
@@ -302,6 +303,7 @@ export const createRealtimeHub = async (input: {
         scopes: [],
         send: input.send,
         teamId: input.teamId,
+        uoaIdentity: input.uoaIdentity,
         userId: input.userId,
       }
       wsConnections.add(connection)

@@ -1,4 +1,4 @@
-import { type CommsUpdatedEvent } from './comms-realtime.js'
+import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorStatusChanged } from './executor-realtime.js'
 import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from './ids.js'
 import { type AgentStatus, type RunStatus, type TaskStatus } from './lifecycle.js'
@@ -8,6 +8,7 @@ import { type MessageReactionEvent } from './realtime-sse.js'
 
 export type WsEventMap = {
   'comms.updated': CommsUpdatedEvent
+  'comms.contacts.updated': CommsContactsUpdatedEvent
   'mail.changed': { accountId: string; source: 'mailbox' | 'gmail' | 'microsoft' }
   'executor.status.changed': ExecutorStatusChanged
   'executor.inventory.changed': Record<string, never>

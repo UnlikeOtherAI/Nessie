@@ -60,6 +60,7 @@ import { TeamSwitcher } from './admin-shell/TeamSwitcher';
 import { useAttentionSummary } from '../facades/alerts/hooks';
 import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
 import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
+import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
 import { useDeepCrmProductEvents } from '../facades/integrations/deep-crm-events';
 import { useUnreadDirectMessages } from '../facades/threads/unread-direct-messages';
@@ -154,6 +155,7 @@ const AuthenticatedAdminShellLayout = () => {
   // connection's replay was cut short, and the answer is one REST bootstrap for
   // every surface reading from it, not one per subscriber.
   useRealtimeGapRecovery();
+  useCommsRealtime();
   // Once for the whole shell: a DeepWater research changed, so every card,
   // list row and brief showing it re-reads it for this viewer. Nothing polls.
   useDeepWaterRunEvents();

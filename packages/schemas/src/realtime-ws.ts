@@ -1,5 +1,5 @@
 import { MailChangedEventSchema } from './mail-events.js'
-import { CommsUpdatedEventSchema } from './comms-realtime.js'
+import { CommsUpdatedEventSchema, CommsContactsUpdatedEventSchema } from './comms-realtime.js'
 import { ExecutorStatusChangedSchema } from './executor-realtime.js'
 import { AppConnectionUpdatedEventSchema } from './app-connection-request.js'
 import { z } from 'zod'
@@ -25,6 +25,7 @@ export type { WsEventMap } from './realtime-ws-event-map.js'
 
 export const WsEventNameSchema = z.enum([
   'comms.updated',
+  'comms.contacts.updated',
   'mail.changed',
   'agent.status',
   'agent.tool.start',
@@ -156,6 +157,8 @@ export type WsSubscribed = z.infer<typeof WsSubscribedSchema>
 export const WsEventSchema = z.union([
   z.object({ type: z.literal('event'), event: z.literal('comms.updated'),
     data: CommsUpdatedEventSchema, ts: TimestampSchema }),
+  z.object({ type: z.literal('event'), event: z.literal('comms.contacts.updated'),
+    data: CommsContactsUpdatedEventSchema, ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('mail.changed'),
     data: MailChangedEventSchema, ts: TimestampSchema }),
   z.object({

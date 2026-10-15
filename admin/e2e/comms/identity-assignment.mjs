@@ -14,7 +14,7 @@ const shots = process.env.IDENTITY_SHOTS_DIR || join(homedir(), '.nessie', 'test
 const now = '2026-10-15T10:00:00.000Z'
 const smsId = 'ffffffff-ffff-4fff-8fff-fffffffffff2'
 const reply = (route, data, status = 200) => route.fulfill({
-  body: JSON.stringify(status === 200 ? { data } : { error: { code: 'CONTACT_CONFLICT', message: 'Changed' } }),
+  body: JSON.stringify(status === 200 ? { data } : { error: { code: 'CONTACT_CHANGED', message: 'Changed' } }),
   contentType: 'application/json', status,
 })
 
@@ -86,10 +86,11 @@ const createFixture = () => {
         if (conflictNext) { conflictNext = false; revision += 1; return reply(route, null, 409) }
         assert.equal(body.expectedRevision, revision)
         assert.deepEqual(body.expectedTarget, assignments.get(id)
-          ? Object.fromEntries(['kind', 'provider', 'recordId'].map((key) => [key, assignments.get(id)[key]])) : null)
+          ? Object.fromEntries(['kind', 'provider', 'objectId', 'recordId']
+            .map((key) => [key, assignments.get(id)[key]])) : null)
         assert.equal(typeof body.requestId, 'string')
         const target = body.target ? {
-          ...body.target, objectId: body.target.kind === 'business' ? '0-2' : '0-1',
+          ...body.target,
           status: 'ready', label: body.target.kind === 'business'
             ? body.target.recordId === crm.records.businesses.id
               ? crm.records.businesses.displayName : 'Harbour Workshop'
@@ -132,6 +133,27 @@ const capture = async (page, name) => {
   await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
 }
 
+const connectActivity = async (page) => {
+  let socket
+  let ready
+  const connected = new Promise((resolve) => { ready = resolve })
+  await page.routeWebSocket('**/api/activity*', (connection) => {
+    socket = connection
+    ready()
+    connection.onMessage((raw) => {
+      const frame = JSON.parse(String(raw))
+      if (frame.type === 'set_subscriptions') connection.send(JSON.stringify({
+        type: 'subscribed', scopes: frame.scopes, snapshot: { agents: [] },
+      }))
+    })
+  })
+  return {
+    connected,
+    notify: () => socket.send(JSON.stringify({ type: 'event', event: 'comms.contacts.updated',
+      data: {}, ts: new Date().toISOString() })),
+  }
+}
+
 const run = async () => {
   await mkdir(shots, { recursive: true })
   const admin = await startAdmin()
@@ -160,10 +182,10 @@ const run = async () => {
       let dialog = page.getByRole('dialog', { name: 'Assign address or number' })
       await dialog.getByText('Only this address or number will change.').waitFor()
       await capture(page, '02-exact-address-review-desktop')
-      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('nobody')
-      await dialog.getByText('No matching people or businesses.').waitFor()
+      await dialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('nobody')
+      await dialog.getByText('No matching people, businesses or locations.').waitFor()
       await capture(page, '03-no-match-desktop')
-      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('Harbour')
+      await dialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Harbour')
       await dialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).waitFor()
       await capture(page, '03b-business-options-desktop')
       await dialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).click()
@@ -182,7 +204,9 @@ const run = async () => {
       await page.getByText('Assigned addresses and numbers').waitFor()
       await page.getByText('casey@acme.example').waitFor()
       await capture(page, '06-business-reverse-lookup-desktop')
-      await page.getByRole('link', { name: 'Change', exact: true }).click()
+      await page.getByRole('link', { name: 'View contact', exact: true }).click()
+      await page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+        .getByRole('button', { name: 'Change', exact: true }).click()
       dialog = page.getByRole('dialog', { name: 'Assign address or number' })
       await dialog.getByRole('button', { name: 'Remove assignment' }).click()
       await dialog.getByText('Remove the assignment for casey@acme.example?').waitFor()
@@ -207,27 +231,20 @@ const run = async () => {
       await page.getByRole('listitem').filter({ hasText: '+447700900123' })
         .getByRole('button', { name: 'Assign', exact: true }).click()
       dialog = page.getByRole('dialog', { name: 'Assign address or number' })
-      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('Casey')
+      await dialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Casey')
       await dialog.getByRole('option', { name: /Casey Morgan/ }).waitFor()
       await capture(page, '07d-person-options-desktop')
       await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
       fixture.conflictOnce()
       await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
-      await dialog.getByText(/contact changed since you opened it/).waitFor()
+      await dialog.getByRole('status').getByText(/contact changed/).waitFor()
       assert.equal(conflictResponses, 1, 'the stale assignment was refused once')
       assert(await dialog.getByRole('alert').evaluate((element) => element === document.activeElement))
-      await dialog.getByRole('button', { name: 'Close', exact: true }).last().waitFor()
+      await dialog.getByRole('button', { name: 'Review current assignment' }).waitFor()
       assert.equal(await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).count(), 0)
       await capture(page, '08-conflict-desktop')
-      await page.keyboard.press('Escape')
-      await dialog.waitFor({ state: 'hidden' })
-      await page.getByRole('listitem').filter({ hasText: '+447700900123' })
-        .getByRole('button', { name: 'Assign', exact: true }).click()
-      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
-      const personSearch = dialog.getByRole('combobox', { name: 'Find a person or business' })
-      await personSearch.fill('Casey')
-      await dialog.getByRole('option', { name: /Casey Morgan/ }).waitFor()
-      await personSearch.press('Enter')
+      await dialog.getByRole('button', { name: 'Review current assignment' }).click()
+      await dialog.getByText('Assign +447700900123 to Casey Morgan?').waitFor()
       await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
       await dialog.waitFor({ state: 'hidden' })
       await page.getByText('Person: Casey Morgan').waitFor()
@@ -260,9 +277,9 @@ const run = async () => {
         const mobileDialog = mobile.page.getByRole('dialog', { name: 'Assign address or number' })
         await mobileDialog.getByText('Only this address or number will change.').waitFor()
         await capture(mobile.page, '14-assignment-mobile')
-        const mobileSearch = mobileDialog.getByRole('combobox', { name: 'Find a person or business' })
+        const mobileSearch = mobileDialog.getByRole('combobox', { name: 'Find a person, business or location' })
         await mobileSearch.fill('nobody')
-        await mobileDialog.getByText('No matching people or businesses.').waitFor()
+        await mobileDialog.getByText('No matching people, businesses or locations.').waitFor()
         await capture(mobile.page, '14b-no-match-mobile')
         await mobileSearch.fill('New Workshop')
         await mobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).waitFor()
@@ -272,19 +289,12 @@ const run = async () => {
         await capture(mobile.page, '14c-business-confirm-mobile')
         fixture.conflictOnce()
         await mobileDialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
-        await mobileDialog.getByText(/contact changed since you opened it/).waitFor()
+        await mobileDialog.getByRole('status').getByText(/contact changed/).waitFor()
         assert(await mobileDialog.getByRole('alert').evaluate((element) => element === document.activeElement))
         await capture(mobile.page, '14cc-conflict-mobile')
-        await mobileDialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+        await mobileDialog.getByRole('button', { name: 'Review current assignment' }).click()
+        await mobileDialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
         await mobileDialog.waitFor({ state: 'hidden' })
-        await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
-          .getByRole('button', { name: 'Change', exact: true }).click()
-        const refreshedMobileDialog = mobile.page.getByRole('dialog', { name: 'Assign address or number' })
-        await refreshedMobileDialog.getByRole('combobox', { name: 'Find a person or business' })
-          .fill('New Workshop')
-        await refreshedMobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).click()
-        await refreshedMobileDialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
-        await refreshedMobileDialog.waitFor({ state: 'hidden' })
         await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
           .getByText('Business: New Workshop').waitFor()
         assert.equal(fixture.writes.at(-1).id, smsId)
@@ -330,19 +340,74 @@ const run = async () => {
         await withoutCrm.page.setViewportSize({ width: 390, height: 844 })
         await capture(withoutCrm.page, '15b-no-crm-mobile')
       } finally { await withoutCrm.context.close() }
-      const otherTeam = createFixture()
-      otherTeam.setSelectedTeam(otherTeam.ids.otherTeam)
-      const wrongTeam = await createCommsPage(browser, otherTeam, 1280, 900)
+      const shared = createFixture()
+      const viewer = await createCommsPage(browser, shared, 1280, 900, false, true)
+      const editor = await createCommsPage(browser, shared, 1280, 900, false, true)
       try {
-        await wrongTeam.page.goto(`${adminUrl}/comms/customers/${otherTeam.ids.contact}`)
-        await wrongTeam.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+        const viewerSocket = await connectActivity(viewer.page)
+        const editorSocket = await connectActivity(editor.page)
+        await Promise.all([viewer.page.goto(`${adminUrl}/comms/customers/${shared.ids.contact}`),
+          editor.page.goto(`${adminUrl}/comms/customers/${shared.ids.contact}`)])
+        await Promise.all([viewerSocket.connected, editorSocket.connected])
+        await viewer.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
           .getByRole('button', { name: 'Assign', exact: true }).click()
-        await wrongTeam.page.getByText('Switch to this contact’s team to assign it.').waitFor()
-        await capture(wrongTeam.page, '16-wrong-team-desktop')
-        await wrongTeam.page.setViewportSize({ width: 390, height: 844 })
-        await capture(wrongTeam.page, '16b-wrong-team-mobile')
-        assert.equal(otherTeam.writes.length, 0)
-      } finally { await wrongTeam.context.close() }
+        const viewerDialog = viewer.page.getByRole('dialog', { name: 'Assign address or number' })
+        await viewerDialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Casey')
+        await viewerDialog.getByRole('option', { name: /Casey Morgan/ }).click()
+        await editor.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+          .getByRole('button', { name: 'Assign', exact: true }).click()
+        const editorDialog = editor.page.getByRole('dialog', { name: 'Assign address or number' })
+        await editorDialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Harbour')
+        await editorDialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).click()
+        await editorDialog.getByRole('button', { name: 'Assign to Harbour Workshop' }).click()
+        await editorDialog.waitFor({ state: 'hidden' })
+        viewerSocket.notify()
+        await viewerDialog.getByText('Business: Harbour Workshop').waitFor()
+        await viewerDialog.getByRole('button', { name: 'Review current assignment' }).waitFor()
+        await capture(viewer.page, '16-live-change-while-editing-desktop')
+        await viewerDialog.getByRole('button', { name: 'Review current assignment' }).click()
+        await viewerDialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
+        await viewerDialog.waitFor({ state: 'hidden' })
+        editorSocket.notify()
+        await editor.page.getByText('Person: Casey Morgan').waitFor()
+        await capture(editor.page, '17-live-change-while-viewing-desktop')
+      } finally { await viewer.context.close(); await editor.context.close() }
+      const place = createFixture()
+      const placePage = await createCommsPage(browser, place, 1280, 900)
+      try {
+        await placePage.page.goto(`${adminUrl}/comms/customers/${place.ids.contact}`)
+        await placePage.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+          .getByRole('button', { name: 'Assign', exact: true }).click()
+        let placeDialog = placePage.page.getByRole('dialog', { name: 'Assign address or number' })
+        await placeDialog.getByRole('combobox', { name: 'Find a person, business or location' }).fill('Office')
+        await placeDialog.getByRole('option', { name: /Harbour Office.*Location/ }).click()
+        await capture(placePage.page, '18-location-review-desktop')
+        await placeDialog.getByRole('button', { name: 'Assign to Harbour Office' }).click()
+        await placeDialog.waitFor({ state: 'hidden' })
+        await placePage.page.getByText('Location: Harbour Office').waitFor()
+        await capture(placePage.page, '19-location-assigned-desktop')
+        await placePage.page.getByRole('link', { name: 'Location: Harbour Office' }).click()
+        await placePage.page.getByText('Assigned addresses and numbers').waitFor()
+        await placePage.page.getByRole('link', { name: 'View contact' }).waitFor()
+        await capture(placePage.page, '20-location-reverse-desktop')
+        await placePage.page.getByRole('link', { name: 'View contact' }).click()
+        await placePage.page.getByRole('listitem').filter({ hasText: 'casey@acme.example' })
+          .getByRole('button', { name: 'Change', exact: true }).click()
+        placeDialog = placePage.page.getByRole('dialog', { name: 'Assign address or number' })
+        await placeDialog.getByRole('button', { name: 'Add location' }).click()
+        const addPlace = placePage.page.getByRole('dialog', { name: 'Add location' })
+        await addPlace.getByLabel(/^Name\s*\*?$/).fill('Second Office')
+        await capture(placePage.page, '21-create-location-desktop')
+        await addPlace.getByRole('button', { name: /Create/ }).click()
+        placeDialog = placePage.page.getByRole('dialog', { name: 'Assign address or number' })
+        await placeDialog.getByText('Assign casey@acme.example to Second Office?').waitFor()
+        await capture(placePage.page, '22-new-location-review-desktop')
+        await placeDialog.getByRole('button', { name: 'Assign to Second Office' }).click()
+        await placeDialog.waitFor({ state: 'hidden' })
+        await placePage.page.getByText('Location: Second Office').waitFor()
+        await placePage.page.setViewportSize({ width: 390, height: 844 })
+        await capture(placePage.page, '23-location-assigned-mobile')
+      } finally { await placePage.context.close() }
       assert.deepEqual(errors.filter((message) =>
         !message.includes('the server responded with a status of 409 (Conflict)')), [])
       process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)

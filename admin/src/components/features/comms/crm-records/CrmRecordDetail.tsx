@@ -192,9 +192,10 @@ export const CrmRecordDetail = ({ below, kind }: {
                                 record={detail.record}
                                 schema={detail.schema}
                               />
-                              {(role === 'person' || role === 'business') && scope ? (
+                              {(role === 'person' || role === 'business' || role === 'location') && scope ? (
                                 <CrmAssignedChannels
-                                  target={{ kind: role, provider: scope.provider, recordId: detail.record.id }}
+                                  target={{ kind: role, provider: scope.provider,
+                                    objectId: detail.schema.objectId, recordId: detail.record.id }}
                                   teamId={scope.teamId}
                                 />
                               ) : null}

@@ -134,6 +134,7 @@ export const CommsContactDetailPage = () => {
                   {contact.identities.map((identity) => (
                     <IdentityRow
                       identity={identity}
+                      teamId={contact.teamId}
                       key={identity.id}
                       onAssign={() => open({ assign: identity.id })}
                       onMoveOut={setMoving}

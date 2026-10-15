@@ -29,6 +29,7 @@ export const createCrmFixture = (provider) => {
   const objectIds = {
     contacts: provider === 'hubspot' ? '0-1' : 'obj-person',
     businesses: provider === 'hubspot' ? '0-2' : 'obj-company',
+    locations: provider === 'hubspot' ? '0-3' : 'obj-location',
   }
   const name = provider === 'hubspot' ? 'firstname' : 'name'
   const fields = {
@@ -41,6 +42,10 @@ export const createCrmFixture = (provider) => {
       field('name', 'Name', 'text', { required: true, custom: false, archivable: false }),
       field('turnover', 'Turnover', 'number'),
       field('private', 'Private note'),
+    ],
+    locations: [
+      field('name', 'Name', 'text', { required: true, custom: false, archivable: false }),
+      field('kind', 'Kind', 'select', { options: [{ value: 'office', label: 'Office' }] }),
     ],
   }
   const records = {
@@ -58,6 +63,10 @@ export const createCrmFixture = (provider) => {
       values: { name: 'Harbour Workshop', turnover: 10 },
       redactedKeys: ['private'],
     },
+    locations: {
+      id: 'location-1', displayName: 'Harbour Office', version: '1',
+      values: { name: 'Harbour Office', kind: 'office' }, redactedKeys: [],
+    },
   }
   const schema = (kind, routeKind = kind) => ({
     kind: routeKind,
@@ -65,7 +74,7 @@ export const createCrmFixture = (provider) => {
     teamId: base.ids.team,
     authorityId: 'fixture-authority',
     objectId: objectIds[kind],
-    objectType: kind === 'businesses' ? 'company' : 'person',
+    objectType: kind === 'businesses' ? 'company' : kind === 'locations' ? 'location' : 'person',
     nameField: kind === 'contacts' ? name : 'name',
     authorityVersion: String(revision),
     schemaVersion: String(revision),
@@ -161,7 +170,7 @@ export const createCrmFixture = (provider) => {
           objects: Object.entries(objectIds).map(([kind, id]) => ({
             id,
             key: kind,
-            label: kind === 'contacts' ? 'Contacts' : 'Businesses',
+            label: kind === 'contacts' ? 'Contacts' : kind === 'businesses' ? 'Businesses' : 'Locations',
             nameField: kind === 'contacts' ? name : 'name',
           })),
           relations: [],
@@ -173,7 +182,8 @@ export const createCrmFixture = (provider) => {
           },
           mapping: {
             version: 1,
-            objects: { person: objectIds.contacts, business: objectIds.businesses },
+            objects: { person: objectIds.contacts, business: objectIds.businesses,
+              location: objectIds.locations },
             relations: {},
             presentations: [],
           },
@@ -183,6 +193,9 @@ export const createCrmFixture = (provider) => {
       const parts = path.split('/')
       const routeKind = parts[4]
       let kind = routeKind
+      if (kind === 'objects' && parts.length === 5) {
+        kind = Object.keys(objectIds).find((key) => objectIds[key] === url.searchParams.get('objectId'))
+      }
       if (parts[7] === 'objects') {
         kind = Object.keys(objectIds).find((key) => objectIds[key] === parts[8])
         parts.splice(7, 2)
@@ -242,7 +255,7 @@ export const createCrmFixture = (provider) => {
         records[kind].values = { ...records[kind].values, ...body.values }
         records[kind].displayName = String(records[kind].values[kind === 'contacts' ? name : 'name'])
         records[kind].version = String(Number(records[kind].version) + 1)
-        if (request.method() === 'POST') records[kind].id = 'created-business'
+        if (request.method() === 'POST') records[kind].id = kind === 'locations' ? 'created-location' : 'created-business'
       }
       revision += 1
       if (uncertainCreate && operation === 'records' && request.method() === 'POST') {
@@ -254,7 +267,8 @@ export const createCrmFixture = (provider) => {
       }
       return json(route, {
         state: 'done',
-        ...(operation === 'records' && request.method() === 'POST' ? { recordId: 'created-business' } : {}),
+        ...(operation === 'records' && request.method() === 'POST'
+          ? { recordId: kind === 'locations' ? 'created-location' : 'created-business' } : {}),
       })
     },
   }
