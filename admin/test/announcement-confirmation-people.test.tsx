@@ -13,7 +13,9 @@ test('the actual confirmation query renders null people without changing groups,
   const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
   const { ApiClientProvider } = await import('@nessie/client-core')
   const { AnnouncementConfirmationControl } = await import('../src/components/features/channels/AnnouncementConfirmationControl.js')
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } })
+  const client = new QueryClient({ defaultOptions: {
+    queries: { retry: false, gcTime: Infinity }, mutations: { gcTime: Infinity },
+  } })
   const messageId = '84000000-0000-4000-8000-000000000001'
   const statusKey = ['announcement-confirmation', messageId, 'status'] as const
   const person = (id: string, displayName: string | null) => ({ id, displayName, seenAt: null as string | null,
