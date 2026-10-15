@@ -128,7 +128,8 @@ unchecked here until integration and verification are recorded there.
 - [ ] N-19: manual workflow trigger dispatch uses the shared overlap admission.
 - [ ] N-39: agent, dashboard and knowledge route responsibilities are split;
   their unrestricted exemptions are removed and the lint policy is capped.
-  Focused source/cap checks pass; the API gate remains queued. See
+  Cap checks pass 4/4, API build 36/36 and focused route gate 45/45 without skips.
+  Canonical tracker completion remains the orchestrator's integration step. See
   [route size boundaries](../standards/route-size-boundaries.md).
 - [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited
   active-sweep barrier.

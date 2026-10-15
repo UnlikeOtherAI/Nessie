@@ -55,6 +55,12 @@ Export an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the documented hosted
 fixture encryption ring. The task retains dependency builds and does not cache
 database results. It covers the 56-endpoint registration/authentication barrier,
 agent avatar/binding/creation guards, knowledge access/shares/history, durable
-creation receipts and guarded publication/moves. Compilation and that gate are
-queued until the coordinated compiler slot is available. Unchanged worker,
-knowledge-package, native and browser suites are not rerun for this refactor.
+creation receipts and guarded publication/moves.
+
+At frozen `9b2977ae8`, the API dependency build passed 36/36 on Windows Maxis
+(one compiler, 5 GiB heap). The uncached route gate passed 45/45 with no skips
+against the exclusive Fedora database; all 35 prerequisite builds were cached.
+Its registration case exercised all 56 owned endpoints and authentication before
+database access. The cap regression passed 4/4; changed-source ESLint, markdown,
+whitespace and test discovery passed. Unchanged worker, knowledge-package,
+native and browser suites were not rerun for this refactor.
