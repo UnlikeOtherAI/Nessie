@@ -3,11 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { KnowledgeBodyDisclosureReviewSchema, type KnowledgeBodyDisclosureReview } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { knowledgeKeys } from './keys'
 
 export const usePublishedBodyDisclosure = (pageId: string, open: boolean) => {
   const api = useApiClient()
   const review = useQuery({
-    queryKey: ['knowledge-body-disclosure', pageId], enabled: open, staleTime: 0,
+    queryKey: knowledgeKeys.bodyDisclosure(pageId), enabled: open, staleTime: 0,
     queryFn: async () => KnowledgeBodyDisclosureReviewSchema.parse(await api.get(
       `/api/knowledge-base/pages/${pageId}/project-body-disclosure`,
     )),

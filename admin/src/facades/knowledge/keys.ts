@@ -14,6 +14,7 @@ export const knowledgeKeys = {
   // that page: editing a page invalidates them along with its body.
   backlinks: (pageId?: string) =>
     ['knowledge-page', pageId ?? 'none', 'backlinks'] as const,
+  bodyDisclosure: (pageId: string) => ['knowledge-body-disclosure', pageId] as const,
   myDocs: ['knowledge-my-docs'] as const,
   projectDocuments: (projectId?: string) =>
     ['knowledge-spaces', 'project-documents', projectId ?? 'none'] as const,
