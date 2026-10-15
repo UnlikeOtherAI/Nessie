@@ -341,11 +341,20 @@ and integrated into PR1341, fourth0b4910414647d1d5e3e0547460d156e67cc34c57
 and canonical2cc1d0069. It releases the exited fixture-child handle, observes
 exact kernel membership before the original clearance assertion and cleans up
 only its own child handles on panic. Production rules/Cargo/CI are unchanged.
-After Boundary's release and fresh15:58:36Z combined capacity, Identity owns
-the sole runtime allocation for the one exact native Cargo test on3b, with
-one build job and test thread. Result/release is pending; no full59-case suite,
-MSI, server, protocol or UI repeat. Current PR1341 CI38765145247 and
-Desktop38765145770 target3b. The original failure remains preserved.
+After Boundary's release and fresh15:58:36Z combined capacity, Identity received
+the one-case native allocation on3b, with one build job and test thread.
+Read-only prerequisite discovery found Rust but no discoverable MSVC linker or
+Windows SDK. The attempt stopped before Cargo; zero tests executed and no native
+compiler/test exit or ignored/filtered totals exist. Explicit ALL-CHILD release
+at16:03:14.3626495Z confirmed no owned roots/recursive children/wrappers, with
+both SSH tunnels retained. No toolchain change, alternate host or local pass.
+Parent reviewed evidence-only42bfcabe5 and pushed it into canonical4067a4ee3
+and fourth6fcbba291; complete manifests/hashes are in the native test guide.
+PR1341 remains at3b while CI38765145247/Desktop38765145770 finish; the blocker
+is disclosed in its body without a documentation-only head push. Acceptance
+still requires the actual current-head Windows test result and all12 required
+checks. The original failure and local prerequisite block remain preserved;
+no full local59-case suite, MSI, server, protocol or UI repeat is allocated.
 
 Canonical reconciliation of the accepted reader/Designer correction is now
 complete as a scoped source integration. Its directory error class, existing
@@ -417,9 +426,11 @@ tunnels. A corrected empty-array loop affected only the release diagnostic;
 its identified shell14556 was terminated after tests exited, with no runner,
 fixture or tunnel stopped. Evidence-only52ff9c69990246666c53fb431f27c380e2b2638f
 was reviewed and fast-forwarded/pushed to the fourth delivery branch, with
-source identical38731. All Nessie runtime is released. No fourth PR is open;
-the pending third-batch custody-test correction must enter the final assembly.
-The passing protocol checks are retained without repetition.
+source identical38731. The native3b correction and its42b prerequisite-block
+evidence are now integrated on fourth6fcbba291, with source unchanged0b491.
+All Nessie runtime is released. No fourth PR is open; actual current-head
+Windows proof and the third delivery dependency remain pending. The passing
+protocol checks are retained without repetition.
 
 The existing Boundaries owner will assemble N20–N25 in its original owned tree
 on `fix/sol-audit-boundary-protocol-delivery-20261015`, starting from exact third
