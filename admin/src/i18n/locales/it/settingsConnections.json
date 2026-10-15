@@ -9,9 +9,6 @@
     "noDecisions": "Ancora nessuna attività",
     "sentCount": "Invii: {{count}}",
     "askedCount": "Richieste di conferma: {{count}}",
-    "edit": "Modifica",
-    "save": "Salva",
-    "cancel": "Annulla",
     "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "empty": "Ancora nessuna attività.",
     "listLabel": "Permessi per le azioni del calendario",
@@ -810,8 +807,6 @@
     "description": "Ricevi aggiornamenti immediati quando il provider li supporta, con un controllo regolare delle email mancanti.",
     "interval": "Intervallo di controllo (minuti, facoltativo)",
     "defaultHint": "Lascia vuoto per controllare ogni 10 minuti. Scegli 1–1440 minuti.",
-    "save": "Salva",
-    "saved": "Salvato.",
     "saveError": "Salvataggio non riuscito. Riprova.",
     "everyMinutes": "Controllo ogni {{minutes}} minuti."
   },

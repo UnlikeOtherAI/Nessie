@@ -9,9 +9,6 @@
     "noDecisions": "Zatím nic",
     "sentCount": "Odesláno: {{count}}",
     "askedCount": "Dotazů na vás: {{count}}",
-    "edit": "Upravit",
-    "save": "Uložit",
-    "cancel": "Zrušit",
     "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
     "empty": "Zatím nic.",
     "listLabel": "Oprávnění k akcím kalendáře",
@@ -810,8 +807,6 @@
     "description": "Pokud je poskytovatel podporuje, přijímejte okamžité aktualizace a pravidelně kontrolujte zmeškanou poštu.",
     "interval": "Interval kontroly (minuty, volitelné)",
     "defaultHint": "Prázdné pole znamená kontrolu každých 10 minut. Zvolte 1–1440 minut.",
-    "save": "Uložit",
-    "saved": "Uloženo.",
     "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
     "everyMinutes": "Kontrola každých {{minutes}} minut."
   },

@@ -9,9 +9,6 @@
     "noDecisions": "Nothing yet",
     "sentCount": "Sent: {{count}}",
     "askedCount": "Asked you: {{count}}",
-    "edit": "Edit",
-    "save": "Save",
-    "cancel": "Cancel",
     "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "empty": "Nothing yet.",
     "listLabel": "Calendar action permissions",
@@ -810,8 +807,6 @@
     "description": "Receive instant updates when your provider supports them, with a regular check for missed mail.",
     "interval": "Check interval (minutes, optional)",
     "defaultHint": "Leave blank to check every 10 minutes. Choose 1–1440 minutes.",
-    "save": "Save",
-    "saved": "Saved.",
     "saveError": "Could not save. Try again.",
     "everyMinutes": "Check every {{minutes}} minutes."
   },

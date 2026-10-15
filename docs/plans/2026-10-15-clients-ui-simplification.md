@@ -279,8 +279,14 @@ As built, where the design left a state open:
   automatically; a Review watch reads every sender.
 - The mailbox section keeps its title, Folder actions, and every choice saves
   when it is made; choosing a folder's default again removes it from the list.
-- Cancel and × discard on a create as well as an edit; Escape and Back are the
-  same close in the dialog shell, so they discard too.
+- The Edit trigger dialog saves as it changes (§7), so the Cancel/× item
+  became Close with one save status. Reply automatically and its duration can
+  only be chosen on a create, because an Edit keeps the saved mailbox, address
+  and behaviour; the owner's approval is therefore part of Create trigger, and
+  the trigger page's Allow covers a later re-approval. A create keeps its
+  draft when closed.
+- The calendar note saves on blur or a starter pick, never on a pause, because
+  each change re-grants for 30 days; a note left empty is held with its rule.
 - The sharing button falls back to "Let the project read this" until the
   project's name has loaded; the dialog keeps its Close button.
 

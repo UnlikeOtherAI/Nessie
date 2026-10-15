@@ -9,9 +9,6 @@
     "noDecisions": "Rien pour le moment",
     "sentCount": "Envois : {{count}}",
     "askedCount": "Questions posées : {{count}}",
-    "edit": "Modifier",
-    "save": "Enregistrer",
-    "cancel": "Annuler",
     "description": "Ces autorisations concernent les actions du calendrier à votre demande, jamais les tâches planifiées ou automatisations. Ces autorisations du calendrier ne permettent pas d’envoyer des e-mails.",
     "empty": "Rien pour le moment.",
     "listLabel": "Autorisations des actions du calendrier",
@@ -810,8 +807,6 @@
     "description": "Recevez des mises à jour instantanées si votre fournisseur les prend en charge, avec une vérification régulière des e-mails manqués.",
     "interval": "Intervalle de vérification (minutes, facultatif)",
     "defaultHint": "Laissez vide pour vérifier toutes les 10 minutes. Choisissez 1–1440 minutes.",
-    "save": "Enregistrer",
-    "saved": "Enregistré.",
     "saveError": "Enregistrement impossible. Réessayez.",
     "everyMinutes": "Vérification toutes les {{minutes}} minutes."
   },
