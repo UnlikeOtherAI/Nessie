@@ -57,6 +57,35 @@ databaseTest('a delivery replayed twice stores one message', async () => {
     assert.deepEqual([first.stored, second.stored], [1, 0])
     const stream = await streamOf(fixture, customerId)
     assert.equal(await fixture.prisma.commsMessage.count({ where: { streamId: stream.id } }), 1)
+    const identity = await fixture.prisma.commsContactIdentity.findUniqueOrThrow({
+      where: { id: stream.identityId! },
+    })
+    assert.deepEqual([identity.provider, identity.providerScope, identity.senderKey, identity.teamId],
+      ['facebook', fixture.pageId, customerId, fixture.teamId])
+    assert.equal(await fixture.prisma.commsContactIdentity.count({ where: { id: identity.id } }), 1)
+  })
+})
+
+databaseTest('Facebook and Instagram use distinct account-scoped identities for the same sender id', async () => {
+  await withMetaChannel(async (fixture) => {
+    const customerId = graphId()
+    await importCommsMetaEvents(fixture.prisma, { endpointId: fixture.facebookEndpointId,
+      events: [metaEvent(fixture, { customerId })], mode: 'live',
+      lookupCustomer: async () => ({ name: 'Marta Novak' }) })
+    const instagram = { ...fixture, pageId: fixture.instagramAccountId }
+    await importCommsMetaEvents(fixture.prisma, { endpointId: fixture.instagramEndpointId,
+      events: [metaEvent(instagram, { provider: 'instagram', customerId })], mode: 'history' })
+    const facebookStream = await streamOf(fixture, customerId)
+    const instagramStream = await streamOf(fixture, customerId, fixture.instagramEndpointId)
+    assert.notEqual(facebookStream.identityId, instagramStream.identityId)
+    const identities = await fixture.prisma.commsContactIdentity.findMany({
+      where: { id: { in: [facebookStream.identityId!, instagramStream.identityId!] } },
+    })
+    assert.deepEqual(identities.map((row) => [row.provider, row.providerScope]).sort(),
+      [['facebook', fixture.pageId], ['instagram', fixture.instagramAccountId]].sort())
+    assert.equal(identities.find((row) => row.provider === 'facebook')?.senderLabel, 'Marta Novak')
+    assert.equal((await conversationOf(fixture, customerId)).state, 'needs_reply')
+    assert.equal(instagramStream.conversations[0]?.conversation.state, 'resolved')
   })
 })
 
