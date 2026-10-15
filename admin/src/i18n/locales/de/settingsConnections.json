@@ -459,11 +459,8 @@
       "actionFailed": "Nessie konnte diese lokale Ollama-Verbindung nicht aktualisieren. Bitte versuchen Sie es erneut.",
       "loadFailed": "Ihre lokalen Ollama-Verbindungen konnten nicht geladen werden.",
       "loading": "Lokale Ollama-Verbindungen werden geladen…",
-      "pairedExecutor": "Gekoppelter Executor",
-      "sharedCapacity": "Gemeinsame Kapazität: {{count}}. Das Pausieren betrifft alle lokalen Modelle, die diese Ressource nutzen.",
-      "parallelRequests": "Gemeinsame parallele Anfragen",
+      "sharedCapacity": "Alle lokalen Modelle auf diesem Computer teilen sich diese Anfragen. Pausieren stoppt alle.",
       "capacityFailed": "Die gemeinsame Kapazität konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
-      "openExecutor": "Executor öffnen",
       "resume": "Lokale Modelle fortsetzen",
       "pause": "Lokale Modelle pausieren",
       "disconnect": "Lokale Modelle trennen",
@@ -476,12 +473,10 @@
     },
     "chatgpt": {
       "setup": "Melden Sie sich lokal auf einem unterstützten verbundenen Computer bei ChatGPT an und wählen Sie es dann für Ihre privaten Agenten.",
-      "openComputer": "Computer öffnen",
       "terminationUncertain": "Die vorherige Anfrage läuft möglicherweise noch bei OpenAI. Prüfen Sie sie auf diesem Computer, bevor Sie fortfahren.",
       "actionFailed": "Ihre ChatGPT-Verbindung konnte nicht geändert werden. Versuchen Sie es erneut.",
       "loadFailed": "Ihre ChatGPT-Computer konnten nicht geladen werden.",
       "loading": "ChatGPT-Computer werden geladen…",
-      "parallelRequests": "Gleichzeitige Anfragen",
       "capacityFailed": "Gleichzeitige Anfragen konnten nicht geändert werden. Versuchen Sie es erneut.",
       "resume": "ChatGPT fortsetzen",
       "pause": "ChatGPT pausieren",
@@ -489,7 +484,10 @@
       "disconnectBody": "Ihre privaten Agenten verwenden diese Verbindung nicht mehr. Melden Sie sich auf dem Computer ab, um die lokale ChatGPT-Anmeldung zu entfernen.",
       "disconnectTitle": "ChatGPT von Nessie trennen?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Computer öffnen",
+    "advanced": "Erweitert",
+    "requestsAtOnce": "Anfragen gleichzeitig"
   },
   "accountsPresentation": {
     "statusConnected": "Verbunden",
