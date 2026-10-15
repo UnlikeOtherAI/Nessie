@@ -48,7 +48,9 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
-    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('console', message => {
+      if (message.type() === 'error') errors.push({ text: message.text(), url: message.location().url })
+    })
     await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${f.spaceId}?pageId=${f.pageId}`, { timeout: 120_000 })
     const doorway = page.getByRole('button', { name: 'Review published sharing', exact: true })
     await doorway.waitFor()
