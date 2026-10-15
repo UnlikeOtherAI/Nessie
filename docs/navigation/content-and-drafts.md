@@ -361,3 +361,12 @@ calls `useDraft` with its entity key and carries no discard confirm),
 `api/test/message-idempotency.test.ts`,
 `api/test/if-match-conditional-writes.test.ts`, and
 `packages/knowledge/test/page-revision-db.test.ts`.
+
+Documents save completion belongs to the exact mounted, uncovered editor and
+submitted draft snapshot. A late success preserves newer words and replacement
+editors. Native new-document drafts persist the original operation UUID and
+request before sending; explicit retries resolve that immutable receipt before
+using its saved revision/version for updates, moves or publication. Current
+menu publication remains pinned to the reviewed version. Platform Skills uses
+the shared editor with its own provider's acknowledged ID/revision while mounted.
+See [Documents consumer recovery](../testing/documents-recovery-consumers.md).

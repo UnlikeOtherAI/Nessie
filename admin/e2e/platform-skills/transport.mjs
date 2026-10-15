@@ -106,6 +106,11 @@ export const installTransport = async (context) => {
     }
     if (path.startsWith('/api/platform-skills')) {
       state.calls.push({ path: path + url.search, method, body })
+      if (state.holdPageWrite && /\/pages(?:\/[^/]+)?$/.test(path) && ['POST', 'PATCH'].includes(method)) {
+        state.heldPageWrite = true
+        await new Promise((resolve) => { state.releasePageWrite = resolve })
+        state.heldPageWrite = false
+      }
       if (Number(url.searchParams.get('limit')) > 50) return error(400, 'Page size exceeds management contract')
       if (!state.superAdmin || state.denied) return error(403, 'Platform superuser access required')
       if (method !== 'GET' && state.failNext) {

@@ -99,3 +99,11 @@ The management journey passed at 1280 and 390 pixels; the agent journey passed
 all seven locales at both sizes. It uses synthetic check evidence for browser
 states, while the focused server gate verifies actual persisted digest and
 release boundaries against a migrated dedicated Postgres database.
+
+The focused `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` branch of the existing real
+router journey checks delayed create/edit acknowledgments at 1280/390, newer
+typing, cancel/reopen replacement ownership and explicit same-page retry using
+the acknowledged revision. It shares PageEditor with Documents but does not use
+native creation receipts. Set PLATFORM_SKILLS_SCREENSHOT_DIRECTORY to a fresh
+durable external directory; no runtime pass for this assembled batch is claimed
+before the [Documents consumer gates](documents-recovery-consumers.md) run.
