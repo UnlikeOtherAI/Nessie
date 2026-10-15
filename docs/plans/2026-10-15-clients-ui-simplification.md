@@ -21,7 +21,8 @@ form in front of them.
    grouped emails) → read, translated if needed → claim → write → send →
    resolve. The cuts: one Send; AI help is one button on email; translation
    is one switch per conversation that covers reading *and* replying, so the
-   per-reply "Translate reply" button and the "Send as it is" label go; saved
+   per-reply "Translate reply" button and the "Send as it is" label go, and the
+   translation itself happens as the reply goes out, with no review step; saved
    replies live in one place; "Internal note" becomes "Note" because the tint
    and its hint already say who sees it.
 2. **Having an agent write the email.** Three mechanisms reach the same end —
@@ -92,11 +93,17 @@ Write a reply…
 - The email-specific second action row and its CSS are removed; the card is
   the same shape on every channel.
 
-**Translate dialog.** Opens already translating into the preselected language
-(the client's preferred language, else their only language); the person lands
-on the translated text, edits it and presses **Send**. The language select
-appears only when the client has more than one language and changing it
-translates again. Title: "Translate reply". The explanatory paragraph is gone.
+**Translation is automatic as a reply goes out.** While a conversation is
+being translated, Send translates what the person wrote into the client's
+language (their stated preference, else their one stated language, else the
+language their latest message was found to be in) and sends it, with no
+review step. The toolbar says so ("Replies are sent in Vietnamese"), reads
+"Translating…" while it works, and the bubble keeps the person's own words
+with "Sent to customer in Vietnamese" and the translated text beneath, which
+is the after-the-fact check. A reply found to be in the client's language
+already is sent as written. A translation that fails is not sent: the
+composer says "Could not translate the reply. It was not sent." and keeps the
+draft. There is no translate dialog.
 
 **Sender view composer** (grouped emails from one sender): wording only.
 Button **Draft replies** instead of "Prepare reply"; placeholder "What should
@@ -371,4 +378,4 @@ the same as above.
 - [Contact identities surfaces §3, §5, §7](2026-09-28-comms/contact-identities/surfaces.md)
   — the Languages section and the link dialog.
 - [Clients translation](../standards/clients-translation.md) — save on change,
-  the translate dialog's immediate translation.
+  automatic outbound translation in place of the reviewed dialog.
