@@ -451,8 +451,11 @@ seven transport and30 unchanged policy cases, zero fail/skip/cancel,807.1941ms.
 The raw log/release hashes and17:24:44Z explicit release are recorded in
 the deployment guide. Evidence10825bfec was reconciled only into canonical;
 the delivery head stayed16a5. PR1344 merged17:26:24Z as1ae582723 after all twelve
-required checks passed (CI38776588463/Desktop38776588392). Its actual automatic
-promotion remains pending; initialDeploy38777346857 skipped publication/deploy.
+required checks passed (CI38776588463/Desktop38776588392). InitialDeploy38777346857
+skipped publication/deploy. Subsequent automaticDeploy38777919043 completed all
+three actual image publications and Hetzner rollout at17:36:49Z on exact merged
+1ae5827235a1e7ceab8fffccd2c3f35c2a80f67d; parent fetched and verified that SHA on
+main. PR1344 is production-delivered, with the initial skipped wake retained.
 
 Third/fourth production is confirmed separately: automaticDeploy38775886205
 published all three images and completed its actual Hetzner deployment step at
@@ -598,7 +601,12 @@ After Boundary's verified17:24:44Z release and fresh17:32:14Z combined capacity,
 Workflow received the sole allocation at exactcleanf485: unchanged read-only
 preflight, failed normal four-file API gate and conditional normal production-source
 API typecheck, concurrency1/max5120. No root5, generation, forced build or manual
-artifact repair repeats. The STARTACK was received; results remain pending.
+artifact repair repeats. The STARTACK was received. At17:42Z the normal four-file
+gate had passed11 cases with no failures/skips/cancellations,36/36Turbo tasks,
+8cached,2m30.869s. Parent verified the raw log and all nine output/cache snapshot
+hashes: the repaired DB cache now contains matching metadata and emitted exports.
+API production-source typecheck is still active; final release/acceptance remains
+pending. The current CI runs are38778159864 and Desktop38778159948.
 No original45-case/63-case/protocol36/browser/native/provider repeat,
 PostgreSQL coverage claim or fifth PR follows this source-only acceptance.
 
