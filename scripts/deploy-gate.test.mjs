@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parseDocument } from 'yaml'
 import { CI_WORKFLOW_NAME, decideDeployGate } from './deploy-gate.mjs'
+import './deploy-gate-request.test.mjs'
 
 const repository = 'UnlikeOtherAI/Nessie'
 const olderSha = '1'.repeat(40)
