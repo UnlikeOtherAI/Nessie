@@ -19,7 +19,8 @@ export const CommsCrmSuggestionSchema = z.object({
   canAct: z.boolean(),
   canCancel: z.boolean(),
   actionReason: z.enum(['crm_not_configured', 'no_access', 'needs_name',
-    'needs_target', 'unsupported', 'outcome_unknown', 'confirmation_pending', 'crm_changed']).nullable(),
+    'needs_target', 'unsupported', 'outcome_unknown', 'confirmation_pending', 'crm_changed',
+    'identity_lookup_unavailable', 'identity_in_progress']).nullable(),
   canAlways: z.boolean(),
   autoCreateEnabled: z.boolean(),
   createdAutomatically: z.boolean(),
@@ -72,5 +73,6 @@ export const CommsCrmSuggestionReviewJobPayloadSchema = z.object({
   companyName: z.string().max(200).nullable().optional(),
   businessRecordId: z.string().max(200).nullable().optional(),
   contextProvided: z.boolean().optional(),
+  reviewGeneration: z.string().uuid().optional(),
   force: z.boolean().optional(),
 }).strict()

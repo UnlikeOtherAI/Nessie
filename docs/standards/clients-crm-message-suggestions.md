@@ -7,10 +7,21 @@ do not create duplicate jobs. Mailbox sync adds a separate one-time Cc review
 when the sent-message copy reveals Cc recipients after the initial send.
 The owning surface is the Clients conversation: proposals sit immediately after
 the source message, including one card per distinct Cc email address. A Cc
-identity known only to communications still receives a CRM proposal; an
-active assignment to this team's current CRM person suppresses it. Cc alone
+identity known only to communications still receives a CRM proposal; a local
+assignment alone cannot suppress one without a live exact-email check. Cc alone
 never implies employment at the sender's company. The Cc proposal remains
 message-scoped and is never bound to the sender's or recipient's contact.
+Before offering Create, the signed-in reader searches the selected CRM's live
+person email field for that exact Cc address. A matching person suppresses the
+open proposal; a missing or unreadable mapping leaves it visible with
+`identity_lookup_unavailable` and Recheck, without a Create action. The write
+path repeats the lookup before its claim and immediately before the provider
+call, so a stale card cannot create a duplicate. Name or company similarity
+never establishes this match. A short database-only lock reserves that email
+across all open message cards in the selected CRM before a provider call;
+another card shows `identity_in_progress` until the first is reconciled,
+confirmed or found live. The lock never holds a transaction through the
+provider call.
 On an outbound message, the author is our own person or agent, so Jev is told
 not to propose that author as a new customer. The conversation's customer
 identity does not establish an outbound author's company.
@@ -35,6 +46,12 @@ and monitor rules authorize specific agent activity, but they are not an
 ambient human session for this separate model review. On a signing deployment,
 message review stays deferred until a signed-in person opens the conversation.
 That read queues a review with the viewer's UOA origin and the live CRM card.
+If a linked person or business card cannot be read, the review remains
+`unavailable` without an empty substitute card or a `reviewedAt` receipt.
+Every viewer job carries a durable review generation. A later failed card
+read invalidates the old generation, and the worker commits its proposals and
+review receipt only if that generation still owns the review. Ordinary stream
+polling does not retry that failure; explicit Retry does.
 `reviewStatus` is `pending` only while a runnable queue job exists, `done` when
 all visible messages were evaluated, and `deferred` when no lawful origin or
 runnable job exists. A person can press Retry, which calls
