@@ -363,7 +363,7 @@ const approvalsMailSendPreview = async ({ browser, fixture }) => {
     // The approval is answered where it was asked. There is no list to open.
     await page.goto(`${adminUrl}/channels/${fixture.ids.channel}`)
     await page.getByTestId('approval-gate').waitFor()
-    const approve = page.getByTestId('approval-gate-open-confirm')
+    const approve = page.getByTestId('approval-gate-approve')
     await approve.waitFor()
     assert(await approve.isDisabled(), 'mail approval was enabled before its exact private preview loaded')
     fixture.releasePendingGmailApprovalPreview()

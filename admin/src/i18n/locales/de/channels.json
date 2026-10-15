@@ -705,10 +705,6 @@
     "saving": "Wird gespeichert…",
     "saveSecretError": "Dieser Schlüssel konnte nicht gespeichert werden.",
     "approvalGate": {
-      "approveAction": "Aktion genehmigen",
-      "rejectAction": "Aktion ablehnen",
-      "approveTitle": "Diese Aktion genehmigen?",
-      "rejectTitle": "Diese Aktion ablehnen?",
       "pageWaiting": "Eine Seite wartet auf Veröffentlichung.",
       "todoWaiting": "Eine Aufgaben-Vorlage wartet auf Genehmigung.",
       "agentWaiting": "Der Agent wartet, bevor er {{tool}} ausführen kann.",
@@ -729,9 +725,7 @@
       "loadingFullEmail": "Vollständige E-Mail wird geladen…",
       "emailUnavailable": "Die vollständige E-Mail ist nicht mehr verfügbar und kann nicht genehmigt werden.",
       "approvalUnavailable": "Genehmigungsdetails sind nicht mehr verfügbar.",
-      "decision": "Genehmigungsentscheidung",
       "approve": "Genehmigen",
-      "reject": "Ablehnen",
       "stopEmailAsking": "Vor dem Senden nicht mehr fragen",
       "durationAria": "Wie lange nicht fragen",
       "saveRuleError": "Regel konnte nicht gespeichert werden",
@@ -739,10 +733,7 @@
       "alwaysApproved": "Genehmigt — ich frage nicht mehr",
       "alwaysApprove": "Genehmigen und nicht mehr fragen",
       "gmailRuleDescription": "Fügt unter Verbundene Konten eine Regel hinzu: Dieser Agent darf ohne Bestätigung von diesem Gmail-Konto senden. Gilt nie für Zeitpläne oder Automatisierungen.",
-      "approveResume": "Der Agent kann fortfahren und genau die vorgeschlagene Aktion erneut versuchen.",
-      "rejectEnd": "Dieser Vorgang wird beendet; der Agent führt diese Aktion nicht aus.",
       "cancel": "Abbrechen",
-      "resolving": "Wird aufgelöst…",
       "statusPending": "Ausstehend",
       "statusApproved": "Genehmigt",
       "statusRejected": "Abgelehnt",
@@ -756,7 +747,8 @@
       "screenshotLoading": "Screenshot wird geladen…",
       "screenshotUnavailable": "Screenshot nicht verfügbar. Der Kommentar kann nicht genehmigt werden.",
       "ticketDraftLoading": "Der genaue Kommentar wird geladen…",
-      "ticketDraftUnavailable": "Dieser Entwurf ist nicht verfügbar oder die Arbeitsberechtigung ist abgelaufen. Erstellen Sie einen neuen Entwurf."
+      "ticketDraftUnavailable": "Dieser Entwurf ist nicht verfügbar oder die Arbeitsberechtigung ist abgelaufen. Erstellen Sie einen neuen Entwurf.",
+      "send": "Senden"
     },
     "documentStream": {
       "errBudget": "Der Lauf hat sein Budget erreicht, bevor das Dokument gespeichert wurde.",
@@ -1260,28 +1252,15 @@
     "seesAfterFinish": "{{agent}} sieht das, sobald die Arbeit fertig ist",
     "composer": {
       "afterFinish": "Nachricht an {{agent}} — wird gelesen, sobald die Arbeit fertig ist",
-      "inThread": "{{agent}} antwortet in einem Thread. Antworten Sie dort, um die Arbeit zu ändern",
-      "openThread": "Im Thread von {{agent}} antworten",
-      "thought": "{{agent}} lenken — wird beim nächsten Schritt gelesen"
-    },
-    "reply": {
-      "message": "Nachricht an {{agent}}",
-      "thread": "Im Thread von {{agent}} antworten"
+      "inThread": "{{agent}} antwortet in einem Thread",
+      "openThread": "Thread öffnen",
+      "thought": "Nachricht an {{agent}}"
     },
     "thought": {
-      "audience": "Alle, die den Gedankenprozess von {{agent}} öffnen können, können das lesen",
-      "finished": "{{agent}} war fertig, bevor das gelesen wurde",
       "jump": "Zur Nachricht springen",
-      "noFiles": "Ein Gedankenprozess nimmt nur Text an. Senden Sie Dateien im Chat.",
-      "notSteerable": "{{agent}} arbeitet nicht mehr; senden Sie das stattdessen in den Chat",
-      "paused": "{{agent}} wurde pausiert, bevor das gelesen wurde",
-      "sendToChat": "In den Chat senden",
-      "sendToChatFailed": "Senden in den Chat fehlgeschlagen.",
-      "sendingToChat": "Wird gesendet…",
-      "sentToChat": "In den Chat gesendet",
       "agentAuthor": "Agent",
-      "stopped": "{{agent}} wurde gestoppt, bevor das gelesen wurde",
-      "suspended": "{{agent}} wartet auf eine Freigabe und hat das nicht gelesen"
+      "note": "{{agent}} liest das beim nächsten Schritt · bleibt im Gedankenprozess",
+      "notRead": "{{agent}} hat das nicht gelesen"
     }
   }
 }

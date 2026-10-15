@@ -76,13 +76,17 @@ test('non-email Clients retain generic approval; unknown provider refuses approv
   assert.match(other.body.textContent ?? '', /PREAMBLE clients_reply/)
   assert.ok(other.querySelector('[data-testid="approval-gate"]'))
   assert.equal(other.querySelector('textarea'), null)
-  assert.equal(other.querySelector<HTMLButtonElement>('[data-testid="approval-gate-open-confirm"]')?.disabled, false)
+  assert.equal(other.querySelector<HTMLButtonElement>('[data-testid="approval-gate-approve"]')?.disabled, false)
+  // One primary button named for the action, one Cancel, and no Approve | Reject choice.
+  assert.equal(other.querySelector('[data-testid="approval-gate-approve"]')?.textContent, 'Approve')
+  assert.equal(other.querySelector('[data-testid="approval-gate-cancel"]')?.textContent, 'Cancel')
+  assert.equal(other.querySelector('[role="radiogroup"]'), null)
   assert.match(render('facebook', 'rejected').body.textContent ?? '', /PREAMBLE clients_reply/)
   const unknown = render(null)
   assert.doesNotMatch(unknown.body.textContent ?? '', /PREAMBLE|clients_reply/)
   assert.equal(unknown.querySelector('textarea'), null)
   assert.equal(button(unknown, i18n.t('compose.send', { ns: 'mailConnections' })), undefined)
-  assert.equal(unknown.querySelector<HTMLButtonElement>('[data-testid="approval-gate-open-confirm"]')?.disabled, true)
+  assert.equal(unknown.querySelector<HTMLButtonElement>('[data-testid="approval-gate-approve"]')?.disabled, true)
 })
 
 test('a previous or failed approval read cannot paint retained private context or open its source', () => {
