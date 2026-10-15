@@ -153,11 +153,22 @@ the parent delivery Test result.
 turn at2026-10-15 22:58:23 UTC as
 `73a3467756995e59bfe0101afef98ccec5b14f36`. Parent fetched exact origin/main and
 verified merge ancestry. Main CI38820648599 and automatic Deploy38820648705
-started22:58:26Z. Production is still pending actual app/admin/web publications,
-the actual Hetzner Deploy prebuilt images step and overall run completion.
+started22:58:26Z. At merge, production still required actual app/admin/web
+publications, the Hetzner deployment step and overall run completion.
 No local passing check was repeated and no runtime remains allocated.
 
 Initial automatic Deploy38820648705 completed overall success: gate116716386050
 passed, but actual Publish116716481181 and Hetzner116716481758 were skipped.
-Preserve that wake as skipped evidence, not production completion. Follow the
-green main CI and subsequent automatic promotion; no manual workflow action.
+Preserve that wake as skipped evidence, not production completion.
+
+Main CI38820648599 and automatic Deploy38823097091 subsequently succeeded.
+Actual web116724220403, admin116724220477 and app116724221099 publication
+steps/jobs passed, with publication steps ending23:22:25Z,23:22:20Z and23:25:44Z.
+Actual Hetzner116725458844 targeted the exact merge73a346775; its Deploy
+prebuilt images step succeeded23:29:57Z and the job completed23:29:59Z.
+The workflow metadata head795189774 differed from its selected deployment SHA;
+commit-filtered discovery initially missed this automatic run. The selected
+job and its successful deployment step establish which commit was promoted.
+Parent fetched origin/main7951897749ead23e79833cfa56e5cf9d60d0e5fe at23:33Z
+and verified deployed73a346775 ancestry with exit0. Production delivery is
+confirmed. No manual workflow action, passing repeat or new runtime was needed.

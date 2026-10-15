@@ -19,7 +19,7 @@ No new audit or rejected UOA execution is part of this stage.
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
 | N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks on exact080231233/tree d1feb94d4. MainCI38814901650 and automaticDeploy38816071922 succeeded; actual admin/app/web publication jobs116701040591/116701040620/116701040885 passed, and Hetzner116702423504 Deploy prebuilt images succeeded22:24:58Z on exact7b02. Parent fetched exact main and verified deployed ancestry | None; retain initial skipped Deploy38814901637 and accepted local/CI evidence without polling or rerunning |
-| N-38 dashboard request typing, [PR1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) | Merged22:58:23Z as73a3467756995e59bfe0101afef98ccec5b14f36 after all12 required checks on exact1736bad7a/tree d5960d3a9 and accepted local compiler proof. DeliveryCI38818032376/actualTest116715300783 and Desktop38818032387 succeeded; fetched main ancestry verified | MainCI38820648599 and automatic promotion; verify actual three publications, Hetzner deployment step and main ancestry |
+| N-38 dashboard request typing, [PR1354](https://github.com/UnlikeOtherAI/Nessie/pull/1354) | Merged22:58:23Z as73a3467756995e59bfe0101afef98ccec5b14f36 after all12 required checks on exact1736bad7a/tree d5960d3a9 and accepted local compiler proof. MainCI38820648599 and automaticDeploy38823097091 succeeded; actual web/admin/app publications116724220403/116724220477/116724221099 passed, and Hetzner116725458844 Deploy prebuilt images succeeded23:29:57Z on exact73a. Parent fetched main795189774 and verified deployed73a ancestry | None; retain initial skipped Deploy38820648705 and accepted local/CI evidence without polling or rerunning |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -49,8 +49,7 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-All ten submitted batches are merged; nine are production-confirmed and
-PR1354's automatic promotion is pending.
+All ten submitted batches are merged and production-confirmed.
 N-29 is the first additional delivery from the next-stage reconciliation;
 overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
@@ -70,7 +69,7 @@ findings,2 closed and103 open.
 | Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
 | Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
 
-### Next component: N-38 dashboard request typing
+### Delivered next-stage component: N-38 dashboard request typing
 
 Parent reconciled the recorded N-38 checkpoint at canonical
 `2fffab472b353bab6e4f7a9d56d12874428c3edf` against reviewed main
@@ -193,8 +192,22 @@ in force. No new runtime, passing repeat, broad audit or whole-issue closure.
 
 Initial automatic Deploy38820648705 completed overall success with gate116716386050
 passed, but actual publication116716481181 and Hetzner116716481758 skipped.
-That wake is retained and is not production completion. Follow main CI and the
-subsequent automatic promotion; no manual workflow action is authorized.
+That wake is retained and is not production completion. Main CI and the
+subsequent automatic promotion were followed without manual workflow action.
+
+Main CI38820648599 and automatic Deploy38823097091 subsequently succeeded.
+The actual web/admin/app publication jobs116724220403/116724220477/116724221099
+passed; their publication steps ended23:22:25Z/23:22:20Z/23:25:44Z respectively.
+Hetzner116725458844 explicitly targeted73a3467756995e59bfe0101afef98ccec5b14f36;
+its Deploy prebuilt images step passed23:29:57Z and the job ended23:29:59Z.
+The workflow metadata head was newer main795189774, so commit-filtered run
+discovery initially missed it. The selected deployment SHA is the evidence;
+discover future promotions by workflow and selected SHA, not metadata alone.
+At23:33Z parent fetched origin/main7951897749ead23e79833cfa56e5cf9d60d0e5fe
+and verified deployed73a ancestry with exit0. This completes all ten submitted
+deliveries. Next, reconcile one existing remaining component from the scoped
+plan above, recording its exact source and missing acceptance or prerequisite.
+No broader runtime, new audit, cleanup or whole-finding closure is implied.
 
 ### Delivered next-stage component: N-29 live entitlement cache reset
 
