@@ -200,9 +200,9 @@ display to the existing channel record and permits nullable PA presence names
 and mention labels. Stable channel, member, binding, agent and principal IDs
 remain the identity; a missing name must not drop a PA participant or select
 a stored DM label, directory name or raw subject. Existing local no-IdP
-presentation stays explicit. Reader projection, Admin consumers and durable
-query-snapshot exclusion are dependent work still pending at this contract
-checkpoint. Stored channel-label writers and their later migration remain open;
+presentation stays explicit. The reader and Admin consumer source are integrated;
+their focused server proof and separate Admin verification are recorded below.
+Stored channel-label writers and their later migration remain open;
 this contract does not clear historical rows or grant background authority.
 
 The dependent reader source now shares one admitted list/single-channel
@@ -212,6 +212,8 @@ and target-404 people keep stable references; PA presences are not dropped.
 Bound human/group-DM labels are current or neutral; generic mutation ACKs omit
 the participant projection and use neutral labels without external profile I/O.
 Local no-IdP and product-owned agent presentation remain explicit. The focused
-API/schema gate and real PostgreSQL fixture are authored but not yet run.
-Admin consumers, cache merge and existing snapshot-exclusion regressions remain
-dependent verification; stored-label writers/migration remain open.
+gate passed 27 API and 2 schema cases with zero skips on aac330978, including
+the real PostgreSQL fixture and actual list/group-key regression. API typecheck
+passed 36/36 tasks on 363d99101 after a type-only Set<string> correction.
+Admin consumer/cache-merge/rendered verification remains separately scoped;
+stored-label writers/migration and wider N03 authority dependencies remain open.
