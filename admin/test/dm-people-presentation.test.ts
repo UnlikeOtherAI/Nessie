@@ -41,6 +41,7 @@ test('bound missing projections stay neutral while local omitted projections ret
   const local = { ...me, auth: { providerType: 'local-bootstrap' } } as MeResponse
   assert.equal(resolvePeopleDirectory(local, [mirror], [room])[1]?.label, mirror.displayName)
   assert.equal(resolvePeopleDirectory(local, [mirror], [room])[1]?.avatarUrl, mirror.avatarUrl)
+  assert.equal(resolvePeopleDirectory(local, [], [room]).length, 1, 'Local directory admission is unchanged')
   assert.equal(personOfDirectMessage(channel({ directMessageParticipants: [] }))?.label, 'Unknown user')
   const staleGroup = channel({ id: 'group', isGroupDm: true, dmUserId: null,
     directMessageParticipants: [{ userId: 'peer', displayName: 'Old group label', avatarAvailable: true }] })
