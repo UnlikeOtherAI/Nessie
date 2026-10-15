@@ -883,3 +883,36 @@ and zero listeners on 5584/5585. The slot was explicitly released before the
 test-only correction. Unrelated processes and the held UOA reservation were
 untouched. No runtime retry occurred at this correction checkpoint; source
 lint/whitespace checks pass and fresh review/allocation precede a rerun.
+
+### Completed announcement consumer verification
+
+The corrected allocation froze clean e42b1330de5b1a6a09333c410de947314bd03013,
+tree acbd8f3cdf07a90d04d38033cf784aee4f2b1f35 identical to parent d7f9fa662.
+The one-case local-only actual-consumer UI gate passed with zero skips and
+exited normally: all 10 Turbo tasks successful, 9 cached, 4.249 seconds,
+exit zero. The mutation timer correction fixed fixture cleanup without a
+forced process exit. Serial Admin typecheck passed all 11 tasks, 10 cached,
+35.346 seconds, exit zero; Admin actually ran. Both used Maxis, normal Turbo
+dependencies, concurrency 1, a 5 GiB heap, TZ=UTC and an exported frontend
+dummy DATABASE_URL. Source stayed frozen through every check.
+
+All four authored named/null headless cases passed at 1280/390, exit zero.
+All ten screenshots in external announcement-confirmation-people/run-fekTUk
+were inspected: status, named-to-null refresh and reminded/acknowledged states.
+The existing View confirmations doorway rendered three honest groups with
+the same stable subject IDs and counts. Null names used Unknown user while
+reminder markers remained. Each case issued one visibility-driven Seen, one
+acknowledgment and one manual reminder POST to the same message ID with the
+same empty bodies. Queued feedback, pending-reminder button removal and the
+disabled acknowledged control remained intact. The run's health.json records
+HTTP 200 and @vite/client startup verification. Controlled API fixtures are
+not PostgreSQL or live UOA/eligibility proof.
+
+Logs use the gate-e42b1330d prefix under that external evidence root. The
+original interrupted ed0 timer-hang log and owned-tree diagnostic remain
+preserved. No old Clients/call suite, broad announcement/audit suite, native
+task or UOA work was repeated. After normal runner/browser/Vite exit, the
+scoped command-line, gate-window and ancestry audit reported zero owned
+children, zero scoped-shell descendants and zero listeners on 5584/5585.
+The compiler/browser slot was explicitly released before this evidence-only
+commit; unrelated processes and the held UOA reservation were untouched.
