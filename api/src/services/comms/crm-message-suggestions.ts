@@ -207,14 +207,34 @@ export const listConversationSuggestions = async (
     suggestionConversation(prisma, actor, conversationId),
   ])
   const canManage = Boolean(scope?.access.permissions.canManage)
+  let linkedAddressWritable: boolean | null = null
+  if (canManage && authority && configuredAuthority && rows.some((row) =>
+    row.status === 'open' && row.kind === 'location' && row.businessRecordId
+    && suggestionAuthorityMatches(row, configuredAuthority))) {
+    const mapping = ClientProfileMappingSchema.safeParse(configuredAuthority.profileModel)
+    const addressObjectId = mapping.success ? mapping.data.objects.address : null
+    if (addressObjectId) {
+      try {
+        const addressSchema = await crm.schema(actor, { provider: configuredAuthority.provider,
+          teamId, kind: 'objects', objectId: addressObjectId })
+        linkedAddressWritable = addressSchema.objectId === addressObjectId
+          && addressSchema.fields.some((field) => field.type === 'location' && !field.readOnly)
+          && addressSchema.fields.some((field) => field.key === 'entity'
+            && field.type === 'reference' && !field.readOnly)
+      } catch { /* A transient provider error must not masquerade as an unsupported schema. */ }
+    }
+  }
   return Promise.all(rows.map(async (row) => {
-    const reason = suggestionActionReason(row, configuredAuthority, Boolean(authority) && canManage)
+    const reason = row.kind === 'location' && row.businessRecordId && linkedAddressWritable === false
+      ? 'unsupported' : suggestionActionReason(row, configuredAuthority, Boolean(authority) && canManage)
     let targetDisplayName: string | null = null
-    if (row.kind === 'contact_point' && row.targetRecordId && row.targetKind
+    if (row.kind === 'contact_point' && row.targetRecordId
+      && (row.targetKind === 'person' || row.targetKind === 'business')
       && configuredAuthority && suggestionAuthorityMatches(row, configuredAuthority)) {
       const mapping = ClientProfileMappingSchema.safeParse(configuredAuthority.profileModel)
       const targetKind = row.targetKind === 'person' ? 'contacts' : 'businesses'
-      const objectId = mapping.success ? mapping.data.objects[row.targetKind] : null
+      const objectId = mapping.success ? row.targetKind === 'person'
+        ? mapping.data.objects.person : mapping.data.objects.business : null
       if (objectId) {
         try {
           const target = await crm.get(actor, { provider: configuredAuthority.provider,
