@@ -104,7 +104,9 @@ const extractCandidates = async (deps: ReviewDeps, input: {
       ledgerIdentity: deps.ledgerIdentity }),
   })
   await recordInferenceUsage(deps.prisma, { attribution, invocations: result.invocations })
-  if (result.status !== 'completed') throw new Error('CRM suggestion extraction did not complete')
+  if (result.status !== 'completed' || !result.finalAnswer) {
+    throw new Error('CRM suggestion extraction did not complete')
+  }
   return Extraction.parse(JSON.parse(result.finalAnswer)).candidates
 }
 
