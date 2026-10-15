@@ -12,6 +12,7 @@ import {
   type CommsLifecycleStage,
 } from '@nessie/schemas'
 import { appendCommsConversationNote, commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
+import type { HistoricalPeopleDeps } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -29,6 +30,7 @@ import {
 } from '../services/comms/conversation-query.js'
 import { loadCommsSenderList } from '../services/comms/sender-list.js'
 import { commsConversationSummary } from '../services/comms/conversation-summary.js'
+import { commsAssigneeNames } from '../services/comms/assignee-display.js'
 import { loadConversationContacts } from '../services/comms/conversation-contacts.js'
 import { loadCommsUnreadCounts, markCommsConversationRead } from '../services/comms/conversation-reads.js'
 import {
@@ -68,6 +70,8 @@ export const registerCustomerCommsConversationRoutes = (
     lifecycle?: CommsLifecycleReader
     /** The CRM a contact's record is read from; tests put a stub CRM here. */
     resolveProvider?: typeof resolveCustomerProvider
+    /** The historical display transport; admission and projection stay in the route/reader. */
+    historicalPeople?: HistoricalPeopleDeps
   } = {},
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
@@ -130,14 +134,10 @@ export const registerCustomerCommsConversationRoutes = (
 
     const page = senderPage ? senderPage.groups.flatMap((group) => rows.filter((row) => row.id === group.anchorId))
       : rows.slice(0, 50)
-    // Five queries for the page, whatever its size: the assignees' names, the
-    // latest messages, the channels' responders, the runs in flight on its
-    // threads and the viewer's unread messages.
-    const [users, latestMessages, automation, unread] = await Promise.all([
-      prisma.user.findMany({
-        where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
-        select: { id: true, displayName: true },
-      }),
+    // Historical assignee display is read as this original viewer, after
+    // conversation admission, without changing assignment or filtering rows.
+    const [labels, latestMessages, automation, unread] = await Promise.all([
+      commsAssigneeNames(prisma, actor, page, options.historicalPeople),
       loadCommsLatestMessages(prisma, page.map((row) => row.id)),
       loadCommsAutomationContext(prisma, {
         endpointIds: page.flatMap((row) => row.streams.map(({ stream }) => stream.endpointId)),
@@ -146,7 +146,6 @@ export const registerCustomerCommsConversationRoutes = (
       loadCommsUnreadCounts(prisma, senderPage?.groups.flatMap((group) => group.conversationIds)
         ?? page.map((row) => row.id), actor.actor.actorId),
     ])
-    const labels = new Map(users.map((user) => [user.id, user.displayName]))
     // The contacts' records and the team's stage names are both CRM reads,
     // taken side by side; one team's names serve every row. The replies'
     // ticks are a database read beside them.
@@ -195,12 +194,8 @@ export const registerCustomerCommsConversationRoutes = (
     // people only). The marker is written before the messages are read, so it
     // covers nothing this read could miss.
     await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
-    const [user, messagePage, latestMessages, lastInbound, automation, unread] = await Promise.all([
-      conversation.assignedUserId
-        ? prisma.user.findUnique({
-          where: { id: conversation.assignedUserId },
-          select: { displayName: true },
-        }) : null,
+    const [labels, messagePage, latestMessages, lastInbound, automation, unread] = await Promise.all([
+      commsAssigneeNames(prisma, actor, [conversation], options.historicalPeople),
       loadCommsMessagePage(prisma, conversation),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
@@ -231,7 +226,7 @@ export const registerCustomerCommsConversationRoutes = (
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
         ...commsConversationSummary(
-          conversation, user?.displayName ?? null, {
+          conversation, conversation.assignedUserId ? labels.get(conversation.assignedUserId) ?? null : null, {
             message: latestMessages.get(conversation.id) ?? null,
             delivery: latestDeliveries.get(conversation.id) ?? null,
           }, contactRef,
