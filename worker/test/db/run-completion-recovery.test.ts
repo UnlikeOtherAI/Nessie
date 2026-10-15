@@ -6,6 +6,7 @@ import { Pool } from 'pg'
 import { PgRealtimeTransport, QueueRetryAfterError } from '@nessie/runtime'
 import { startWorkflowRunForActor } from '@nessie/team-admin'
 import {
+  AuthorizedActionContextSchema,
   RunCompletionFollowupJobPayloadSchema,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
@@ -126,18 +127,17 @@ runDatabaseTest('completion commit survives a follow-up fault and replays withou
       type: 'message',
     },
   })
-  const actorContext: RunExecuteJobPayload['actorContext'] = {
+  const actorContext = AuthorizedActionContextSchema.parse({
     actor: { actorId: ids.user, actorType: 'user', roles: ['owner'] },
     actionContext: {
       channelId: channel.id,
-      projectId: project.id,
       requestId: `completion-recovery-${randomUUID()}`,
       taskId: task.id,
       teamId: team.id,
       threadId: thread.id,
     },
     tenant: { organizationId: organization.id, teamId: team.id },
-  }
+  })
   const workflowTemplate = await prisma.workflowTemplate.create({
     data: {
       createdByActorId: ids.user,

@@ -244,6 +244,49 @@ Sibling `-plain.log` files strip terminal control characters. Required aggregate
 CI Test recovery and parent acceptance remain pending; no other CI leg was
 cancelled or rerun during this repair.
 
+## First allocated correction gate: retained failure
+
+At frozen `61127d40a6124e19dbd77d8c79279dd955200a5d`, tree
+`dcc41d88c8bab69fef0466e0c36e91a14925e722`, the worker completion gate ran one
+actual case and failed its new authority equality assertion (zero passes,
+one failure, zero skips/cancellations; exit 1). Turbo reported 32 successful
+tasks of 33, 32 cached prerequisites and 13.216 seconds. The runner duration
+was 11,927.2152 ms; the case took 8,433.5744 ms. The API four-case gate did not
+start. This is a failed run, not new passing evidence for either correction.
+
+The retained fixture reached the injected memory and post-answer publication
+faults and the continuation deduplication assertion. The new equality check
+then compared the canonical continuation authority with an unparsed fixture
+object containing `actionContext.projectId`. In
+`packages/schemas/src/access-context.ts`, `ActionContextSchema` does not declare
+`projectId`; its object parser strips that unknown field. The durable authority
+loader uses `AuthorizedActionContextSchema.parse`, so the actual continuation
+correctly omitted it while preserving actor, roles, organisation, selected
+team, request, task, thread and channel. Project scope is a tenant field, not
+an action-context field. The fixture now constructs its original authority
+through that same schema before calling the canonical starter and omits the
+unsupported action-context property. Strict equality and every original
+fault/replay assertion remain unchanged; no production schema or parser changed.
+
+The failure-retention guard kept the new fixture intact in the existing
+`nessie_recovery_delivery_20261015` database (604 migrations, zero failed
+migrations confirmed by the read-only preflight):
+
+- Organisation: `d0ee3c1f-94e4-408c-8a79-47eed218e6f5`
+- Owner: `585f6695-2964-4757-bbb3-645ea9ed6d58`
+- Mentioned user: `dc906b0d-0792-4a69-b421-26406c5a89e7`
+- Child run: `5fbae69b-48db-4902-a4d2-13a27e44cae9`
+- Message: `9484010a-6801-41da-a0ab-171cdb5f52e3`
+- Workflow run: `3dad469b-7a63-427f-a6a5-d7185bcf6e45`
+
+The raw log `61127d40a-workflow-completion-recovery.log` remains in the external
+evidence directory above, SHA-256
+`9922f30dc5fbd65a1601b35b20fe3a7b2856a0b78817fab84bf4c8e06fce1b68`.
+All owned verification children exited and the owned SSH tunnel (PID 51608)
+closed; no 55452 listener remained before the fixture-only correction. No
+retained database row or failed fixture was changed. The correction is unrun;
+both minimal gates require a new parent allocation after source review.
+
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
 are excluded. Browser and native inputs are unchanged. Parent owns integration,
