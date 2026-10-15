@@ -2,13 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { SmsError } from './SmsPage'
-import { NumberPayment } from './NumberPayment'
+import { NumberPayments } from './NumberPayments'
 
 export const SmsOperation = ({ operation }: { operation: { id: string; kind: string; state: string } }) => {
   const { t } = useTranslation('sms')
   const action = useSmsAction()
   if (operation.kind === 'acquire' && ['awaiting_payment', 'payment_cancellation_pending', 'cancelled'].includes(operation.state)) {
-    return <NumberPayment operationId={operation.id} />
+    return <NumberPayments operationIds={[operation.id]} />
   }
   const pending = ['pending', 'dispatching', 'uncertain', 'reserved',
     'acquisition_billing_pending', 'released_billing_pending'].includes(operation.state)
