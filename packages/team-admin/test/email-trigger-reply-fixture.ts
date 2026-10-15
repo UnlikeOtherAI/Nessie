@@ -6,22 +6,30 @@ import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import { ensurePersonalAssistantHome } from '../src/personal-assistant-home.js'
 
 export const EMAIL_REPLY_TEST_KEY = 'email-trigger-reply-isolated-test-key'
-export const emailReplyFixture = async (t: TestContext) => {
+export const emailReplyFixture = async (t: TestContext, options: { retainOnFailure?: boolean } = {}) => {
   const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `email-reply-${randomUUID()}` } })
+  const organizationId = randomUUID()
   const userIds: string[] = []
+  let successful = !options.retainOnFailure
   t.after(async () => {
-    await prisma.queueJob.deleteMany({ where: { OR: [
-      { payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: org.id } },
-      { payload: { path: ['organizationId'], equals: org.id } },
-    ] } })
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.deleteMany({ where: { id: { in: userIds } } })
-    await prisma.$disconnect()
+    try {
+      if (!successful) {
+        t.diagnostic(`Retained email-reply fixture: ${JSON.stringify({ organizationId, userIds })}`)
+        return
+      }
+      await prisma.queueJob.deleteMany({ where: { OR: [
+        { payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organizationId } },
+        { payload: { path: ['organizationId'], equals: organizationId } },
+      ] } })
+      await prisma.organization.deleteMany({ where: { id: organizationId } })
+      await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+    } finally { await prisma.$disconnect() }
   })
+  const org = await prisma.organization.create({ data: { id: organizationId, name: `email-reply-${randomUUID()}` } })
   const owner = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Owner' } })
+  userIds.push(owner.id)
   const other = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Other' } })
-  userIds.push(owner.id, other.id)
+  userIds.push(other.id)
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Project decisions' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Reply test' } })
   await prisma.organizationMember.createMany({ data: [owner, other].map(user => ({
@@ -53,7 +61,8 @@ export const emailReplyFixture = async (t: TestContext) => {
     agentId: agent.id, grantedByUserId: owner.id } })
   const source = { version: 1, account: { kind: 'mailbox', id: mailbox.id },
     senderAccount: { kind: 'mailbox', id: correspondent.id } }
-  const config = { createdByUserId: owner.id, launchOrigin: { organizationId: org.id, teamId: team.id, userId: owner.id },
+  const config = { createdByUserId: owner.id,
+    launchOrigin: { organizationId: org.id, teamId: team.id, userId: owner.id },
     events: ['comms.email.received'], filter: { connectionId: mailbox.id }, emailSource: source,
     emailReplyBehavior: 'automatic', prompt: 'Reply only if needed. Use our project decisions. Otherwise remain silent.' }
   const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, name: 'Allowed replies',
@@ -71,5 +80,5 @@ export const emailReplyFixture = async (t: TestContext) => {
     return { runId: run.id, agentId: agent.id, threadId: thread.id, organizationId: org.id, interactive: false }
   }
   return { prisma, org, owner, other, project, team, actor, agent, channel, thread, mailbox, correspondent,
-    trigger, config, source, createRun }
+    trigger, config, source, createRun, markSuccessful: () => { successful = true } }
 }

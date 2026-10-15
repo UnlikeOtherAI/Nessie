@@ -6,10 +6,26 @@ export const deploymentPageTransaction = <T extends object>(tx: T): T => new Pro
   get(target, property) {
     if (property === '$queryRaw') return async (query: Prisma.Sql) => {
       const statement = query.sql.replace(/\s+/g, ' ').trim()
+      if (statement === [
+        'SELECT DISTINCT a.id::text AS id FROM knowledge_pages p',
+        'JOIN knowledge_spaces s ON s.id = p.space_id',
+        'JOIN agents a ON a.id = COALESCE(p.private_to_agent_id, s.private_to_agent_id)',
+        'OR EXISTS (SELECT 1 FROM agent_core_documents d WHERE d.page_id = p.id AND d.agent_id = a.id)',
+        'WHERE p.id = ?::uuid AND p.organization_id = ?::uuid ORDER BY id',
+      ].join(' ')) {
+        assert.deepEqual(query.values, [pageId, organizationId], 'look up source policy owners for the exact fixture page')
+        return [] // This deployment-owned fixture has no agent source policy owner.
+      }
       if (statement === 'SELECT id FROM knowledge_pages WHERE id = ?::uuid'
-        + ' AND organization_id = ?::uuid AND deleted_at IS NULL FOR UPDATE') {
+        + ' AND organization_id = ?::uuid AND deleted_at IS NULL FOR UPDATE'
+        || statement === 'SELECT id FROM knowledge_pages WHERE id = ?::uuid'
+        + ' AND organization_id = ?::uuid FOR NO KEY UPDATE') {
         assert.deepEqual(query.values, [pageId, organizationId], 'lock the exact fixture page and tenant')
         return [{ id: pageId }]
+      }
+      if (statement === 'SELECT id FROM knowledge_spaces WHERE id = ?::uuid FOR SHARE') {
+        assert.deepEqual(query.values, [spaceId])
+        return [{ id: spaceId }]
       }
       if (query.sql.includes('SELECT DISTINCT a.id::text AS id FROM knowledge_page_versions')) return []
       if (query.sql.includes('RETURNING v.embedding_source AS source')) return [{ source: 'deployment' }]

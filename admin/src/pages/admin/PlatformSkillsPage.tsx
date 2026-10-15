@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   PlatformSkillIdParamsSchema, PlatformSkillPageParamsSchema, type PlatformSkill, type PlatformSkillPage,
 } from '@nessie/schemas'
@@ -20,6 +20,8 @@ import { FinderFolderColumn } from '../../components/features/knowledge/finder/F
 import { KnowledgePane } from '../../components/features/knowledge/KnowledgePane'
 import { DocumentBody } from '../../components/features/knowledge/DocumentBody'
 import { PageEditor } from '../../components/features/knowledge/PageEditor'
+import { createRecoverablePageSave } from '../../components/features/knowledge/recoverable-page-save'
+import type { PageSaveAttempt } from '../../components/features/knowledge/page-save-attempt'
 import { SkillDetailsDialog, type SkillDetailsInput } from '../../components/features/platform-skills/SkillDetailsDialog'
 import { SkillCatalogue } from '../../components/features/platform-skills/SkillCatalogue'
 import { SkillCategoriesDialog } from '../../components/features/platform-skills/SkillCategoriesDialog'
@@ -58,6 +60,11 @@ export const PlatformSkillsPage = () => {
 const PlatformSkillsWorkspace = () => {
   const { t } = useTranslation('platformSkills')
   const navigate = useNavigate()
+  const location = useLocation()
+  const locationRef = useRef(location)
+  locationRef.current = location
+  const creationOwners = useRef(new Map<string, object>())
+  const saveCreation = useRef(createRecoverablePageSave<PlatformSkillPage>())
   const route = useParams()
   const parsed = route.pageId ? PlatformSkillPageParamsSchema.safeParse(route)
     : PlatformSkillIdParamsSchema.safeParse(route)
@@ -128,15 +135,27 @@ const PlatformSkillsWorkspace = () => {
     if (!skill) navigate(`${PLATFORM_SKILLS_HOME}/${result.id}?edit=new&title=SKILL.md`)
     else setNotice(t('detailsSaved'))
   }
-  const saveDocument = async (input: SavePageInput) => {
-    const result = await run({ method: pageId ? 'patch' : 'post', result: 'page',
-      path: `${skillPath(skillId!)}/pages${pageId ? `/${pageId}` : ''}`, body: {
-        title: page?.kind === 'folder' || input.title.endsWith('.md') ? input.title : `${input.title}.md`,
-        parentPageId: input.parentPageId ?? null,
-        ...(page?.kind === 'folder' ? {} : { body: input.body ?? '', changeComment: input.changeComment ?? undefined }),
-        ...(pageId ? { revision: page!.revision } : { kind: 'document' }),
+  const editorDraftIdentity = `platform-skill:${skillId}:${pageId ?? folder?.id ?? 'new'}`
+  const saveDocument = async (input: SavePageInput, _publish?: boolean, attempt?: PageSaveAttempt) => {
+    const locationKey = location.key
+    attempt?.bindEditorOwner(() => locationRef.current.key === locationKey)
+    const write = async (values: SavePageInput, target?: PlatformSkillPage) => await run({
+      method: target ? 'patch' : 'post', result: 'page',
+      path: `${skillPath(skillId!)}/pages${target ? `/${target.id}` : ''}`, body: {
+        title: target?.kind === 'folder' || values.title.endsWith('.md') ? values.title : `${values.title}.md`,
+        parentPageId: values.parentPageId ?? null,
+        ...(target?.kind === 'folder' ? {} : { body: values.body ?? '', changeComment: values.changeComment ?? undefined }),
+        ...(target ? { revision: target.revision } : { kind: 'document' }),
       },
     }) as PlatformSkillPage
+    let owner = creationOwners.current.get(editorDraftIdentity)
+    if (!owner) { owner = {}; creationOwners.current.set(editorDraftIdentity, owner) }
+    const result = pageId && page ? await write(input, page) : await saveCreation.current({
+      editor: owner, values: input, publish: false, create: (values) => write(values),
+      update: (values, previous) => write(values, previous),
+    })
+    if (locationRef.current.key !== locationKey || attempt?.completeDraft() === false) return
+    creationOwners.current.delete(editorDraftIdentity)
     setNotice(t('versionSaved'))
     navigate(result.kind === 'folder' ? `${skillHome}?folder=${result.id}` : `${skillHome}/pages/${result.id}`,
       { replace: true })
@@ -316,7 +335,7 @@ const PlatformSkillsWorkspace = () => {
       priority={50} swipeable={false}>
       {editing ? <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
         query={pageId ? pageQuery : skillQuery}>{() => <PageEditor bodyFormat="markdown" createAction="save"
-          draftIdentity={`platform-skill:${skillId}:${pageId ?? folder?.id ?? 'new'}`}
+          draftIdentity={editorDraftIdentity}
           editorTitle={page?.kind === 'folder' ? t('editFolder') : undefined}
           errorMessage={message} submissionError={error}
           initialTitle={params.get('title') ?? 'instructions.md'} labelsEditable={false}

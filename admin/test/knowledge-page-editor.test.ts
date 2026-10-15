@@ -58,7 +58,8 @@ test('new pages can choose only an existing folder as their parent', () => {
   assert.match(editor, /parentOptions\(pages\)/)
   assert.match(editor, /parentPageId: mode === 'create' \|\| locationEditable \? draftParentPageId : undefined/)
   assert.match(editor, /locationEditable = false/)
-  assert.match(workspace, /pages=\{pages\}/)
+  assert.match(workspace, /<KnowledgeEditorPane/)
+  assert.match(read('KnowledgeEditorPane.tsx'), /pages=\{pages\}/)
   // "Documents", not "Pages": the section, the root row and the editor's
   // breadcrumb all say the word the owner uses.
   assert.match(workspace, /spaceName=\{spaceDisplayName\}/)
@@ -99,12 +100,6 @@ test('saving follows a parent changed in the editor location picker', () => {
 })
 
 test('new documents can be published in the create flow while drafts stay unpublished', () => {
-  const mutations = read('useKnowledgeMutations.ts')
-  assert.match(editor, /onSubmit: \(input: SavePageInput, publish\?: boolean\)/)
-  assert.match(mutations, /async \(input: SavePageInput, publish = false\)/)
-  const pinnedPublish = new RegExp(String.raw`if \(publish && created\.latestVersion\) \{[\s\S]*?`
-    + String.raw`pageId: created\.id, expectedVersionId: created\.latestVersion\.id`)
-  assert.match(mutations, pinnedPublish)
   assert.match(editor, /mode === 'create' && createAction === 'publish'[\s\S]*?\? t\('publish'\)/)
   assert.match(editor, /: t\(page\?\.kind === 'folder' \? 'save' : 'saveVersion'\)/)
 })

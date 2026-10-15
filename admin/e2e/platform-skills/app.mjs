@@ -6,6 +6,7 @@ import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installTransport } from './transport.mjs'
+import { verifySkillSaveOwnership } from './save-ownership.mjs'
 
 const output = resolve(process.env.PLATFORM_SKILLS_SCREENSHOT_DIRECTORY ?? 'e2e/platform-skills/screenshots')
 const home = '/admin/advanced/skills'
@@ -87,6 +88,10 @@ try {
       await open(`${home}/${id(1)}`)
       await row('SKILL.md').waitFor()
       await shoot('bundle')
+      await verifySkillSaveOwnership({ page, state, action, shoot })
+      if (process.env.PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY === '1') continue
+      await open(`${home}/${id(1)}`)
+      await row('SKILL.md').waitFor()
       state.reviewState = 'blocked'
       await page.reload()
       await page.getByText('Check: Needs changes', { exact: true }).last().waitFor()

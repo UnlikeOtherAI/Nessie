@@ -14,10 +14,14 @@ import { KnowledgePane } from './KnowledgePane'
 import { knowledgePageAncestors } from './page-ancestors'
 import { isKnowledgeHtml } from '../../../lib/knowledge-body'
 import { RichTextEditor } from './RichTextEditor'
+import type { PageSaveAttempt } from './page-save-attempt'
+import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
+import { readPageCreationRecovery, type PageCreationRecovery } from '../../../facades/knowledge/page-creation-recovery-state'
 
 // One unsent page edit. Kept whole so leaving the editor loses nothing,
 // including where a new page will sit in the hierarchy.
 type PageDraft = {
+  creation?: PageCreationRecovery
   body: string
   changeComment: string
   labels: string
@@ -25,6 +29,11 @@ type PageDraft = {
   parentPageId: string | null
   title: string
 }
+
+// Recovery acknowledgements are bookkeeping, not a newer authored edit.
+const authoredDraftSignature = (draft: PageDraft): string => JSON.stringify([
+  draft.body, draft.changeComment, draft.labels, draft.labelInput ?? '', draft.parentPageId, draft.title,
+])
 
 type PageEditorProps = {
   /** The owning document scope may require literal Markdown and have no labels. */
@@ -43,11 +52,12 @@ type PageEditorProps = {
   mode: 'create' | 'edit'
   onBack?: () => void
   onCancel: () => void
-  onSubmit: (input: SavePageInput, publish?: boolean) => Promise<void>
+  onSubmit: (input: SavePageInput, publish?: boolean, attempt?: PageSaveAttempt) => Promise<void>
   page?: KnowledgePageRecord | null
   pages: KnowledgePageRecord[]
   parentPageId?: string | null
   pending?: boolean
+  spaceId?: string
   spaceName: string
 }
 
@@ -89,7 +99,14 @@ const splitLabels = (raw: string): string[] =>
     .map((label) => label.trim())
     .filter(Boolean)
 
-export const PageEditor = ({
+export const PageEditor = (props: PageEditorProps) => {
+  const { spaceId, parentPageId, draftIdentity, page, mode } = props
+  const newDraftIdentity = spaceId ? JSON.stringify(['new', spaceId, parentPageId ?? null]) : undefined
+  const storageKey = draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity)
+  return <PageEditorSession {...props} key={`${mode}:${storageKey ?? 'none'}`} storageKey={storageKey} />
+}
+
+const PageEditorSession = ({
   bodyFormat,
   createAction = 'publish',
   errorMessage,
@@ -98,7 +115,6 @@ export const PageEditor = ({
   labelsEditable = true,
   locationEditable = false,
   editorTitle,
-  draftIdentity,
   mode,
   onBack,
   onCancel,
@@ -108,13 +124,21 @@ export const PageEditor = ({
   parentPageId,
   pending,
   spaceName,
-}: PageEditorProps) => {
+  spaceId,
+  storageKey,
+}: PageEditorProps & { storageKey: string | null }) => {
   const { t } = useTranslation('knowledgeContent')
   const formId = useId()
   const titleErrorId = `${formId}-title-error`
   const [titleError, setTitleError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | undefined>()
   const publishOnCreate = useRef(true)
+  const submitting = useRef(false)
+  const mounted = useRef(true)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  const covered = useOverlayLayerCovered()
+  const coveredRef = useRef(covered)
+  coveredRef.current = covered
 
   // The page as stored — the draft's baseline, so opening a page and leaving
   // it untouched stores nothing. Summary is deliberately not an authoring
@@ -136,7 +160,7 @@ export const PageEditor = ({
   // `KnowledgePageVersion`, so a debounced flush would turn one edit into
   // dozens of versions and bury the history the version panel exists for.
   // "Save version" therefore stays the deliberate act.
-  const pageDraft = useDraft<PageDraft>(draftKey('kb-page', draftIdentity ?? page?.id ?? 'new'), {
+  const pageDraft = useDraft<PageDraft>(storageKey, {
     initial: baseline,
   })
   const { body, changeComment, labels, parentPageId: draftParentPageId, title } = pageDraft.draft
@@ -179,6 +203,7 @@ export const PageEditor = ({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting.current || pending) return
     const shouldPublish = mode === 'create' && createAction === 'publish' && publishOnCreate.current
     publishOnCreate.current = true
     if (!title.trim()) {
@@ -187,17 +212,41 @@ export const PageEditor = ({
     }
     setTitleError(undefined)
     setFormError(undefined)
+    submitting.current = true
+    const submitted = authoredDraftSignature(pageDraft.readDraft())
+    let ownsEditor = () => true
+    const ownsCurrentDraft = () => mounted.current && !coveredRef.current && ownsEditor()
+      && authoredDraftSignature(pageDraft.readDraft()) === submitted
+    const attempt: PageSaveAttempt = {
+      bindEditorOwner: (guard) => { ownsEditor = guard },
+      completeDraft: () => {
+        if (!ownsCurrentDraft()) return false
+        pageDraft.clear()
+        return true
+      },
+      ownsCurrentDraft,
+    }
     try {
-      await onSubmit({
+      const input: SavePageInput = {
         title: title.trim(),
         labels: [...committedLabels, ...splitLabels(labelInput)],
         body,
         changeComment: changeComment.trim() || null,
         parentPageId: mode === 'create' || locationEditable ? draftParentPageId : undefined,
-      }, shouldPublish)
-      pageDraft.clear()
+      }
+      if (mode === 'create' && spaceId) {
+        const creation = readPageCreationRecovery(pageDraft.readDraft().creation)
+          ?? { key: crypto.randomUUID(), originalInput: input }
+        patchDraft({ creation })
+        await pageDraft.flush({ requireLocal: true })
+        attempt.creation = creation
+      }
+      await onSubmit(input, shouldPublish, attempt)
+      attempt.completeDraft()
     } catch (error) {
       setFormError(errorMessage?.(error) ?? toFormErrors(error).formError ?? t('saveError'))
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -306,6 +355,7 @@ export const PageEditor = ({
               </p>
             ) : null}
 
+            <FormError className="mt-4">{formError ?? submissionError}</FormError>
             {page?.kind !== 'folder' ? <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
               {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (
                 <textarea
@@ -381,7 +431,6 @@ export const PageEditor = ({
                 />
               </div>
             </div> : null}
-            <FormError className="mb-8">{formError ?? submissionError}</FormError>
           </div>
         </div>
       </KnowledgePane>
