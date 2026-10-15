@@ -162,3 +162,12 @@ Existing branches and old evidence remain intact. No install, compiler,
 typecheck, unit suite, production build, database/migration or live UOA/provider
 operation ran. Controlled local-superuser transport proves browser behavior;
 it does not establish live UOA, PostgreSQL or provider acceptance.
+
+PR1347 CI38798098591 at evidence head de3f8683 failed both Lint and Build
+at the same prerequisite: the inherited AGENTS.md had 1006 lines against the
+1000-line documentation limit. Main's existing correction debe9bc13 consolidates
+the Clients standards signposts without changing their linked contracts. That
+exact correction is included in delivery head 3da2cb4f8; the normal markdown
+structure check passes there with AGENTS.md at 999 lines. The Skills runner is
+unchanged, so the accepted browser journey was not repeated. Both failed job
+logs remain preserved; required checks must pass again on the corrected head.

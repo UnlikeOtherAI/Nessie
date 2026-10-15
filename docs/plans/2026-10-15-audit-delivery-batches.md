@@ -41,11 +41,25 @@ integrated/pushed on the delivery branch; canonical takes the identical45-line
 evidence addition as959e52bcc while preserving its existing guide.
 [PR1347](https://github.com/UnlikeOtherAI/Nessie/pull/1347) is open/attached at
 de3f8683ca6d4050b339bfa20061832e402159dc, treeb8baae238d99bbbe21f3a3b2b8d92fe8c3f36087.
-Only runner and guide change. The actual submitted `.codex-pr-skills-body.md`
+At that checkpoint only runner and guide changed. The actual submitted `.codex-pr-skills-body.md`
 is preserved alongside the six earlier bodies. Required current-head CI is
 pending; merge when all12 pass, then verify automatic promotion. Runtime is
 released; no passing local check repeats. Raw evidence and coverage limits are
 in [the Skills guide](../testing/platform-skills-ui.md#focused-publication-and-access-verification-2026-10-15).
+
+CI38798098591 subsequently failed Lint and Build on the inherited AGENTS.md
+1006-line violation, before compilation. Parent reviewed main's existing
+debe9bc13 correction and included its exact signpost consolidation in pushed
+3da2cb4f83f37468af073de9219ed0a8e133c99b (tree
+fc4ab0879664ac6652669f2200d3b1da328211e3). The normal markdown structure check
+passes on this delivery branch; browser source and accepted evidence are unchanged.
+The actual submitted PR body records the correction and current-head CI pending.
+Failed Lint/Build job logs are preserved in the parent workspace as
+`.codex-skills-ci-38798098591-lint.log` (SHA256
+F78B45EB3DDAFE0C08724B051314B02671CF891619947A3FCD4B20C150AAB57F)
+and `.codex-skills-ci-38798098591-build.log` (SHA256
+83DEA679147E529CE97F7FCD0CCD37FBAA4261937FFEF07BB6D23B176670DCDF).
+No browser, unit, typecheck or build was repeated locally for this docs-only correction.
 
 ## First delivery: workflow and continuation recovery
 
