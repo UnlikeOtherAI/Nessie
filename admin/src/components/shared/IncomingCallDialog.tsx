@@ -3,6 +3,7 @@ import { isReactNativeWebView } from '../../lib/native-shell'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from './Dialog'
 import type { CallIncomingEvent } from '@nessie/schemas'
+import { userDisplayLabel } from '../../lib/user-display-label'
 
 export type IncomingCallPresentation = 'missed' | 'open' | 'retry' | 'ringing'
 
@@ -60,7 +61,9 @@ export const IncomingCallDialog = ({
       {call ? (
         <div className="grid gap-4">
           <div className="grid gap-1">
-            <p className="text-sm font-medium text-[color:var(--tx)]">{t('incomingCall.started', { name: call.caller.displayName })}</p>
+            <p className="text-sm font-medium text-[color:var(--tx)]">
+              {t('incomingCall.started', { name: userDisplayLabel(call.caller.displayName) })}
+            </p>
             <p className="text-sm text-[color:var(--tx2)]">{t('incomingCall.inChannel', { channel: call.channelName })}</p>
           </div>
 

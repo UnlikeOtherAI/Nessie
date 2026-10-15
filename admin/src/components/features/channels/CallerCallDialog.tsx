@@ -8,6 +8,7 @@ import {
   presentStartCallFailure,
 } from '../../../facades/calls/call-presentation'
 import { Dialog } from '../../shared/Dialog'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 type CallerCallDialogProps = {
@@ -157,7 +158,7 @@ export const CallerCallDialog = ({
                   className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
                   key={invite.userId}
                 >
-                  <span className="truncate text-[color:var(--tx)]">{invite.displayName}</span>
+                  <span className="truncate text-[color:var(--tx)]">{userDisplayLabel(invite.displayName)}</span>
                   <span className="flex-shrink-0 text-[color:var(--tx3)]">
                     {t(invitationStateKey[invite.state])}
                   </span>

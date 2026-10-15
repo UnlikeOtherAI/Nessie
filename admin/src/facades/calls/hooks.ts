@@ -12,6 +12,8 @@ import { callKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { readActiveCall, refreshCallAfterMutation } from './call-query-admission'
 
 type CallRealtimeEvent =
   | { data: CallInviteUpdatedEvent; event: 'call.invite.updated' }
@@ -79,15 +81,7 @@ export const useActiveCall = (channelId: string | undefined) => {
 
   return useQuery<CallRecord | null>({
     queryKey,
-    queryFn: async () => {
-      try {
-        return await apiClient.get<CallRecord | null>(
-          `/api/channels/${channelId}/call`,
-        )
-      } catch {
-        return null
-      }
-    },
+    queryFn: () => readActiveCall(apiClient, channelId!),
     enabled: !!channelId,
     staleTime: 10_000,
     refetchInterval: (query) => (query.state.data ? 5_000 : 30_000),
@@ -97,14 +91,13 @@ export const useActiveCall = (channelId: string | undefined) => {
 export const useStartCall = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const { me } = useAuthSession()
 
   return useMutation({
     mutationFn: (channelId: string) =>
       apiClient.post<CallRecord>(`/api/channels/${channelId}/call`),
-    onSuccess: (data, channelId) => {
-      queryClient.setQueryData(callKeys.forChannel(channelId), data)
-      void queryClient.invalidateQueries({ queryKey: callKeys.forChannel(channelId) })
-    },
+    onSuccess: (data, channelId) => refreshCallAfterMutation(queryClient, channelId, data,
+      me?.auth?.providerType === 'uoa'),
   })
 }
 
@@ -124,13 +117,12 @@ export const useEndCall = () => {
 export const useCancelCall = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const { me } = useAuthSession()
 
   return useMutation({
     mutationFn: (callId: string) =>
       apiClient.post<CallRecord>(`/api/calls/${callId}/cancel`, {}),
-    onSuccess: (data) => {
-      queryClient.setQueryData(callKeys.forChannel(data.channelId), data)
-      void queryClient.invalidateQueries({ queryKey: callKeys.forChannel(data.channelId) })
-    },
+    onSuccess: (data) => refreshCallAfterMutation(queryClient, data.channelId, data,
+      me?.auth?.providerType === 'uoa'),
   })
 }
