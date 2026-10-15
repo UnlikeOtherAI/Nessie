@@ -99,3 +99,65 @@ files across 41 packages; Admin layering checked 2267 files with seven existing
 allowlisted edges. These checks execute no regression tests or compiler. The
 only production change beyond the reviewed donor code is clarification of the
 patch queue's existing rollback callback documentation.
+
+## First assembled verification and exact-image locator correction
+
+Normal serial Turbo verification on frozen
+7fcdbe8e899d0df325a975b2500d2d5d52208d54 (tree
+00e28bff913cd5abb9b17321cbd7c9ae6da93bfb) passed on Maxis:
+
+| Gate | Actual result | Turbo tasks/cache | Time |
+| --- | --- | --- | --- |
+| Unit | 8 passed, zero failed/skipped/cancelled | 10/10, 0 cached | 44.357 s; tests 421.8847 ms |
+| Local renderer | 6 passed, zero failed/skipped/cancelled | 10/10, 9 cached | 7.146 s; tests 6533.1709 ms |
+| Admin typecheck | Passed | 11/11, 0 cached | 1m13.15s |
+
+Normal dependency builds actually ran. Commands used concurrency 1, max
+5120 MiB, TZ=UTC and the explicit frontend dummy DATABASE_URL. No database,
+generation, install or cache workaround occurred.
+
+The headless journey then exited 1 after all four 1280 form scopes passed:
+protected project name-only patch, combined board bindings, serialized
+newsletter edit/undo and discarded optimistic rollback. Its first Markdown
+checkpoint stopped at the original `getByRole('img', { name: 'human' })`
+lookup: the newly added actual channel image's alt text also includes human,
+so Playwright correctly refused the ambiguous two-image match. The existing
+attachment lookup had completed. The actual caller admission assertions,
+foreign-image request assertion, API-read assertion and Markdown checkpoint
+completion were below that failing lookup and were not reached. Neither CSP
+case nor any 390 case ran. No complete browser pass is claimed.
+
+The inspected failure PNG shows the confirmed channel preview and blocked
+missing/mismatched-author, assistant and agent placeholders, along with the
+existing image examples. That observation does not substitute for the
+unreached assertions. The bounded harness correction adds exact:true only to
+the original human and reviewed image locators. The actual channel locator was
+already exact. No timeout, assertion, fixture behavior or product source changes.
+
+The run's HTTP 200/@vite/client health JSON, four form PNGs and failure PNG
+remain at `C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/run-PtN4cL/`.
+Raw logs and release inventories remain in its external parent directory:
+
+| Artifact | SHA256 |
+| --- | --- |
+| gate-7fcdbe8e8-unit.log | C4356A5A5E918940274034538B659CC25210E74E560B5FB09FDCCB54D0436225 |
+| gate-7fcdbe8e8-ui.log | E852DB17038EBB63E7C6AD5EB6F3EF0FB487655DAADBCBC3370CEF9521FA0F1A |
+| gate-7fcdbe8e8-typecheck.log | 50CAD5034C869C3F8C4A3127DF8BFE587C628C56980415226C1E4022E23A86DD |
+| gate-7fcdbe8e8-browser.log | F87C19E19C676D6BF5F4D9CFB14E3F145187E7669765C4F3EEB21C7897B7EA6F |
+| gate-7fcdbe8e8-release.json | 5D3ABA48B783817E1676B890D0361C7361D4126608193A98F3CAE5F0F5BEE4E4 |
+| gate-7fcdbe8e8-release-followup.json | 24A721BF593130986BA4D6F0D6A74060DF2404D8910036F4358740707678116A |
+
+The full manifest is
+`C:/Users/ondre/.nessie/testing/admin-mutations-delivery-20261015/gate-7fcdbe8e8-manifest.json`,
+SHA256 E8BBA98F76F04CC27AFE395773230BABD9BCF3034AA88E9E2911494107069EEE.
+It preserves every raw evidence file's hash and size, including the observed
+compiler/wrapper PID/creation-time inventory. No artifact was overwritten.
+
+All-child release at 20:32:26Z found zero owned roots/recursive descendants,
+zero 5584/5585 listeners and none of the six observed compiler/wrapper PIDs.
+Two gate-window PowerShell candidates, 40564/57432, had null command lines;
+the read-only followup confirmed both gone. Their parent 61636 was the
+unrelated check_mk_agent.exe created on October 14 and remained untouched.
+Runtime was released before this source/evidence correction. Passing
+unit/UI/typecheck gates are retained without repeats. Only the failed focused
+headless journey needs a new parent freeze and separately allocated runtime.
