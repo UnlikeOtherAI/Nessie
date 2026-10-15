@@ -49,8 +49,10 @@ takes no stage, account or search beside it.
 
 In the admin a list is a row under **Contacts** in the Clients menu and a view
 of the Contacts page (`?view=all&list=<id>`). The menu's **+** makes one; its
-row's menu and the page's header rename and delete it; a contact's row joins
-one (**Add to list**) and, on a list's page, leaves it (**Remove**).
+name is renamed where it stands, on its page's title (press, type, Enter or
+leave the field, saved through the one autosave line); its row's menu and the
+page's header delete it; a contact's row joins one (**Add to list**) and, on a
+list's page, leaves it (**Remove**).
 
 ## Import sources
 

@@ -1080,10 +1080,8 @@
       "taken": "Il tuo team ha già un elenco chiamato {{name}}."
     },
     "rename": {
-      "title": "Rinomina elenco",
-      "submit": "Rinomina",
-      "pending": "Ridenominazione…",
-      "failed": "Non è stato possibile rinominare l’elenco. Riprova."
+      "failed": "Non è stato possibile rinominare l’elenco. Riprova.",
+      "label": "Rinomina elenco"
     },
     "delete": {
       "action": "Elimina elenco",

@@ -341,6 +341,7 @@
     "saving": "Wird gespeichert…",
     "saved": "Gespeichert",
     "failed": "Konnte nicht gespeichert werden.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "conflict": "Gerade von jemand anderem geändert."
   }
 }

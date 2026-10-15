@@ -341,6 +341,7 @@
     "saving": "Salvataggio…",
     "saved": "Salvato",
     "failed": "Impossibile salvare.",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "conflict": "Aggiornato da qualcun altro proprio ora."
   }
 }

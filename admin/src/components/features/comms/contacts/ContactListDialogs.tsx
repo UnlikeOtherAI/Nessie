@@ -3,7 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  useAddContactListMembers, useCreateContactList, useDeleteContactList, useRenameContactList, type CommsContactList,
+  useAddContactListMembers, useCreateContactList, useDeleteContactList, type CommsContactList,
 } from '../../../../facades/comms-contact-lists/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Dialog } from '../../../shared/Dialog'
@@ -17,42 +17,36 @@ const taken = (failure: unknown): boolean =>
   failure instanceof ApiClientError && failure.code === 'CONTACT_LIST_NAME_TAKEN'
 
 /**
- * A list's name: making a new list, or renaming one. A new list is opened
- * once it is made, so the next thing to do — put people in it — is on screen.
- * A name the team already uses is refused here, where it can still be changed.
+ * Making a new list. It is opened once it is made, so the next thing to do —
+ * put people in it — is on screen. A name the team already uses is refused
+ * here, where it can still be changed. A list is renamed on its own page, by
+ * pressing its name.
  */
-export const ListNameDialog = ({ list, lists, onClose, onCreated }: {
-  /** The list being renamed; absent for a new one. */
-  list?: Pick<CommsContactList, 'id' | 'name'> | undefined
+export const NewListDialog = ({ lists, onClose, onCreated }: {
   lists: ReadonlyArray<Pick<CommsContactList, 'id' | 'name'>>
   onClose: () => void
   onCreated?: ((id: string) => void) | undefined
 }) => {
   const { t } = useTranslation('commsCrm')
   const create = useCreateContactList()
-  const rename = useRenameContactList()
-  const [name, setName] = useState(list?.name ?? '')
+  const [name, setName] = useState('')
   const [failure, setFailure] = useState<'failed' | 'taken' | null>(null)
-  const pending = create.isPending || rename.isPending
-  const words = list ? 'lists.rename' : 'lists.new'
-  const clash = newListNameTaken(lists.filter((row) => row.id !== list?.id), name)
-  const unchanged = Boolean(list) && name.trim() === list?.name
+  const pending = create.isPending
+  const clash = newListNameTaken(lists, name)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (pending || !name.trim() || clash) return
-    if (unchanged) { onClose(); return }
     setFailure(null)
     try {
-      if (list) await rename.mutateAsync({ id: list.id, name: name.trim() })
-      else onCreated?.((await create.mutateAsync(name.trim())).id)
+      onCreated?.((await create.mutateAsync(name.trim())).id)
       onClose()
     } catch (error) {
       setFailure(taken(error) ? 'taken' : 'failed')
     }
   }
   return (
-    <Dialog description={list ? undefined : t('lists.new.lead')} dismissDisabled={pending} onClose={onClose} open
-      title={t(`${words}.title`)}>
+    <Dialog description={t('lists.new.lead')} dismissDisabled={pending} onClose={onClose} open
+      title={t('lists.new.title')}>
       <form className="grid gap-4 pt-4" onSubmit={(event) => void submit(event)}>
         <FormField
           error={clash || failure === 'taken' ? t('lists.new.taken', { name: name.trim() }) : undefined}
@@ -68,13 +62,13 @@ export const ListNameDialog = ({ list, lists, onClose, onCreated }: {
             value={name}
           />
         </FormField>
-        <FormError>{failure === 'failed' ? t(`${words}.failed`) : undefined}</FormError>
+        <FormError>{failure === 'failed' ? t('lists.new.failed') : undefined}</FormError>
         <FormActions>
           <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
             {t('lists.new.cancel')}
           </button>
           <button className="admin-button admin-button-primary" disabled={pending || !name.trim() || clash} type="submit">
-            {t(pending ? `${words}.pending` : `${words}.submit`)}
+            {t(pending ? 'lists.new.pending' : 'lists.new.submit')}
           </button>
         </FormActions>
       </form>

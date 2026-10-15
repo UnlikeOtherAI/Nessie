@@ -56,7 +56,6 @@
     "setHereDescription": "Vous pouvez le modifier ici.",
     "setHereReadOnly": "Seuls ses administrateurs peuvent le modifier.",
     "name": "Nom :",
-    "rename": "Renommer",
     "agents": "Agents autorisés à l’utiliser :",
     "agentsNone": "aucun pour l’instant",
     "chooseAgents": "Choisir les agents",
@@ -78,7 +77,8 @@
     "appsNone": "Aucune application pour l’instant",
     "models": "IA qui tourne sur cet ordinateur",
     "modelsNone": "Aucun modèle n’y est encore prêt",
-    "manageModels": "Les éteindre ou les allumer"
+    "manageModels": "Les éteindre ou les allumer",
+    "renameHint": "Appuyez sur le nom en haut de la page pour le modifier."
   },
   "agents": {
     "title": "Agents autorisés à l’utiliser",
@@ -183,11 +183,7 @@
     }
   },
   "rename": {
-    "title": "Renommer l’ordinateur",
-    "description": "Le nom que tout le monde voit dans Nessie. L’ordinateur garde son propre nom.",
-    "label": "Nom",
-    "cancel": "Annuler",
-    "save": "Enregistrer"
+    "label": "Renommer l’ordinateur"
   },
   "errors": {
     "agent": "Impossible de modifier l’accès de cet agent. Réessayez.",

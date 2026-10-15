@@ -176,9 +176,10 @@ holds Back, the OS mark, the name and the **Turn off or remove** menu; the
 status pill, its line and the tab strip sit below the rule.
 
 **Overview** says whether it can take work right now (with what the computer
-reported when it has a problem), what is set in Nessie — its name, with
-**Rename** (`PATCH /api/executors/:executorId {label}`, the lifecycle's manage
-check, audited as `executor.renamed`), the agents allowed and who can use it —
+reported when it has a problem), what is set in Nessie — its name, renamed by
+pressing it in the page's title (`PATCH /api/executors/:executorId {label}`,
+the lifecycle's manage check, audited as `executor.renamed`), the agents
+allowed and who can use it —
 and, set on the computer itself, the folders, programs and apps of its signed
 report in force, the AI models it runs (with their shared host controls), its
 local apps' last reported status, and, inside Nessie Desktop, the device's own

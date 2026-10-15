@@ -1094,10 +1094,8 @@
       "taken": "Váš tým už má seznam s názvem {{name}}."
     },
     "rename": {
-      "title": "Přejmenovat seznam",
-      "submit": "Přejmenovat",
-      "pending": "Přejmenovávání…",
-      "failed": "Seznam se nepodařilo přejmenovat. Zkuste to znovu."
+      "failed": "Seznam se nepodařilo přejmenovat. Zkuste to znovu.",
+      "label": "Přejmenovat seznam"
     },
     "delete": {
       "action": "Smazat seznam",

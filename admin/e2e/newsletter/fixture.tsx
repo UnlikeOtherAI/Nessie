@@ -113,7 +113,7 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
     onCreateContact: () => undefined,
     onCreateList: () => undefined,
     onDeleteList: () => undefined,
-    onRenameList: () => undefined,
+
     pathname, search, t: { comms },
     teamOpenCounts: {}, teams: [],
   })
