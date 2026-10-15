@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:mcp-credential-targets": "node --test --test-concurrency=1 --import tsx test/mcp-credential-selected-team-postgres.test.ts",
     "test:invitation-alert-display": "node --test --test-concurrency=1 --import tsx test/invitation-alert-display.test.ts",
     "test:announcement-confirmation-display": "node --test --test-concurrency=1 --import tsx test/announcement-confirmation-display.test.ts",
     "test:comms-message-display": "node --test --test-concurrency=1 --import tsx test/comms-message-display.test.ts test/comms-message-display-postgres.test.ts",
