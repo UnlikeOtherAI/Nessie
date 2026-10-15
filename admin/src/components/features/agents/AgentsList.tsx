@@ -85,7 +85,7 @@ export const AgentsList = () => {
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <div className="settings-panel-content">
+        <div className="settings-panel-content flex flex-col gap-4">
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
             {tabCopy(scope).description}
           </p>
@@ -94,6 +94,7 @@ export const AgentsList = () => {
             items={AGENT_LIST_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
             onChange={setActiveTab}
             role="radiogroup"
+            touchTarget
             value={scope}
           />
           <AgentsTable

@@ -19,13 +19,13 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
   await shoot(page, 'agents-shared')
 
   for (const [tab, name, scope] of [
-    ['Mine', 'My Helper', 'mine'], ['Built-in', 'Built-in Helper', 'built-in'],
+    ['Shared', 'Shared Helper', 'shared'], ['Mine', 'My Helper', 'mine'], ['Built-in', 'Built-in Helper', 'built-in'],
   ]) {
     await radio(tab).click()
     await row(name).waitFor()
     assert.equal(await radio(tab).getAttribute('aria-checked'), 'true')
     assert.equal(new URL(`http://fixture${await routerLocation(page)}`).searchParams.get('scope'), scope)
-    assert.equal(await row('Shared Helper').count(), 0)
+    if (scope !== 'shared') assert.equal(await row('Shared Helper').count(), 0)
     await shoot(page, `agents-${scope}`)
     await row(name).click()
     await expectEventually(() => routerLocation(page), `/admin/agents/${AGENT_ID}?tab=settings`, 'row opens settings')

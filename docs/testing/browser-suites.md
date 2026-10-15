@@ -410,6 +410,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   one `PUT`, and an organisation inheriting with `value: null` or locked out.
   The contract is
   [`docs/plans/2026-10-05-agent-setup-modes.md`](../plans/2026-10-05-agent-setup-modes.md).
+  Add `--list-only` to verify the Admin directory at both widths: Mine, Shared
+  and Built-in stay separate, rows open Settings, Back restores the list tab,
+  Message is absent, empty Built-in stays selected, and Agent Store and
+  Automations open from the header (the shared More menu on narrow screens).
 - **DeepWater research coverage:** run
   `pnpm --filter @nessie/admin test:e2e:research-brief`. A pure fixture suite
   (`NESSIE_RESEARCH_BRIEF_E2E_FIXTURE`) over the real brief dialog, research
