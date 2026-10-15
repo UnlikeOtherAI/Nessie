@@ -33,6 +33,11 @@ type SavedReplyPickerProps = {
    */
   query?: string
   keyboardRef?: Ref<SavedReplyKeyboard>
+  /**
+   * Saves what is in the editor as a reply of its own; absent while there is
+   * nothing written. Offered from the toolbar button, never over a `/`.
+   */
+  onSaveDraft?: () => void
 }
 
 const SEARCH_DEBOUNCE_MS = 200
@@ -43,7 +48,7 @@ const SEARCH_DEBOUNCE_MS = 200
  * published version; a visible writer draft is never reply text.
  */
 export const SavedReplyPicker = ({
-  anchorRect = null, anchorRef, keyboardRef, onClose, onSelect, open, query, teamId,
+  anchorRect = null, anchorRef, keyboardRef, onClose, onSaveDraft, onSelect, open, query, teamId,
 }: SavedReplyPickerProps) => {
   const { t } = useTranslation('commsSavedReplies')
   const api = useApiClient()
@@ -167,6 +172,16 @@ export const SavedReplyPicker = ({
               </button> : null}
             </div>}
           </QueryState>
+          {query === undefined ? (
+            <div className="comms-reply-picker-foot">
+              <span className="comms-reply-tip">{t('picker.slashTip')}</span>
+              {onSaveDraft ? (
+                <button className="comms-text-button shrink-0" onClick={onSaveDraft} type="button">
+                  {t('picker.saveDraft')}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </> : <p className="p-3 text-sm text-[color:var(--tx2)]">
           {t('noSpaces')}{' '}<Link to="/comms/saved-replies">{t('manage')}</Link>
         </p>}

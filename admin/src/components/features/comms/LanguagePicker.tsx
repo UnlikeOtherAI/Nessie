@@ -19,6 +19,10 @@ export const languageName = (tag: string, locale: string): string => {
   }
 }
 
+/** Broad language matching keeps `en` and `en-GB` in the same operator lane. */
+export const sharesBaseLanguage = (left: string, right: string): boolean =>
+  left.split('-', 1)[0]?.toLowerCase() === right.split('-', 1)[0]?.toLowerCase()
+
 /** ICU calls the und language "root"; Clients presents the translated unknown label instead. */
 export const translationSourceLanguageName = (
   tag: string,

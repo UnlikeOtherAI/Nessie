@@ -13,7 +13,7 @@ export const CommsEmailDraftDialog = ({ draft, open, pending, error, attachments
 }) => {
   const { t } = useTranslation('comms')
   const email = draft.draft.aiEmail
-  return <Dialog open={open && Boolean(email)} size="lg" title={t('composer.aiEmail')}
+  return <Dialog open={open && Boolean(email)} size="lg" title={t('composer.emailDraft')}
     onClose={() => { void draft.flush(); onClose() }}>
     <MailDraftForm draft={email ? { ...email, text: email.body } : undefined}
       attachments={attachments} loading={false} failed={false} pending={pending} error={error}

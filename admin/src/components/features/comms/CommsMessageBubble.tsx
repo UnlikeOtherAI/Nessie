@@ -12,7 +12,7 @@ import { providerName } from './provider-names'
 import { smsBillingFailure } from './sms-credit-recovery'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { useTranslateMessage } from '../../../facades/comms/translation'
-import { languageFlagEmoji, translationSourceLanguageName } from './LanguagePicker'
+import { languageFlagEmoji, sharesBaseLanguage, translationSourceLanguageName } from './LanguagePicker'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -82,10 +82,6 @@ const AlternateLanguageBody = ({ body, flag, label }: { body: string; flag: stri
     </div>
   )
 }
-
-/** Broad language matching keeps `en` and `en-GB` in the same operator lane. */
-const sharesBaseLanguage = (left: string, right: string): boolean =>
-  left.split('-', 1)[0]?.toLowerCase() === right.split('-', 1)[0]?.toLowerCase()
 
 /**
  * One message in a timeline group (docs/plans/2026-09-28-comms/inbox.md §4):

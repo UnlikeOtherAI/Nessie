@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CommsReplyTranslationSource, CommsTranslationResult } from '@nessie/schemas'
 
@@ -6,100 +6,125 @@ import { useTranslateReply } from '../../../facades/comms/translation'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Select, Textarea } from '../../shared/FormControls'
 import { Dialog } from '../../shared/Dialog'
-import { languageName } from './LanguagePicker'
+import { languageName, sharesBaseLanguage } from './LanguagePicker'
 
+/**
+ * The review a translated reply goes through before it is sent
+ * (docs/standards/clients-translation.md): it opens already translating into
+ * the client's language, the person reads or edits the result and presses
+ * Send. A reply found to be in the client's language already needs no review
+ * and is sent as written. The language is a choice only when the client is
+ * known to speak more than one.
+ */
 export const CommsReplyTranslationDialog = ({
   body,
   conversationId,
   languages,
   onClose,
   onSend,
+  onSendOriginal,
   open,
   pending,
-  preferredLanguage,
+  targetLanguage,
 }: {
   body: string
   conversationId: string
   languages: string[]
   onClose: () => void
   onSend: (translated: { body: string; source: CommsReplyTranslationSource }) => void
+  onSendOriginal: () => void
   open: boolean
   pending: boolean
-  preferredLanguage: string | null
+  targetLanguage: string
 }) => {
   const { t, i18n } = useTranslation('comms')
-  const translate = useTranslateReply(conversationId)
-  const [targetLanguage, setTargetLanguage] = useState(preferredLanguage ?? languages[0] ?? '')
+  const { isPending: translating, mutateAsync: translate } = useTranslateReply(conversationId)
+  const [language, setLanguage] = useState(targetLanguage)
   const [translatedBody, setTranslatedBody] = useState('')
   const [result, setResult] = useState<CommsTranslationResult | null>(null)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    if (!open) return
-    setTargetLanguage(preferredLanguage ?? languages[0] ?? '')
-    setTranslatedBody('')
+  const [failed, setFailed] = useState(false)
+  // The composer hands a fresh callback every render; the translation that is
+  // already running must call the latest one without starting again.
+  const sendOriginal = useRef(onSendOriginal)
+  useEffect(() => { sendOriginal.current = onSendOriginal })
+
+  const run = async (target: string) => {
+    setFailed(false)
     setResult(null)
-    setError('')
-  }, [body, languages, open, preferredLanguage])
-  const prepare = async () => {
-    if (!body.trim() || !targetLanguage) return
-    setError('')
+    setTranslatedBody('')
     try {
-      const result = await translate.mutateAsync({ body, targetLanguage })
-      setTranslatedBody(result.body)
-      setResult(result)
+      const next = await translate({ body, targetLanguage: target })
+      if (sharesBaseLanguage(next.sourceLanguage, next.targetLanguage)) {
+        sendOriginal.current()
+        return
+      }
+      setResult(next)
+      setTranslatedBody(next.body)
     } catch {
-      setError(t('translation.translateFailed'))
+      setFailed(true)
     }
   }
+  const runRef = useRef(run)
+  useEffect(() => { runRef.current = run })
+  useEffect(() => {
+    if (!open || !targetLanguage) return
+    setLanguage(targetLanguage)
+    void runRef.current(targetLanguage)
+  }, [body, open, targetLanguage])
+
+  const choices = languages.length > 1 ? languages : []
   return (
-    <Dialog dismissDisabled={pending || translate.isPending} onClose={onClose} open={open}
-      size="lg" title={t('translation.reviewReplyTitle')}>
+    <Dialog dismissDisabled={pending || translating} onClose={onClose} open={open}
+      size="lg" title={t('translation.replyTitle')}>
       <div className="grid gap-4">
-        <p className="text-sm text-[color:var(--tx2)]">{t('translation.reviewReplyDescription')}</p>
-        <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-          {t('translation.translateInto')}
-          <Select disabled={translate.isPending || Boolean(translatedBody)}
-            onChange={(event) => setTargetLanguage(event.target.value)} value={targetLanguage}>
-            {languages.map((language) => (
-              <option key={language} value={language}>{languageName(language, i18n.language)}</option>
-            ))}
-          </Select>
-        </label>
-        <div className="grid gap-1">
-          <span className="text-sm font-medium text-[color:var(--tx)]">{t('translation.yourOriginal')}</span>
-          <p className="whitespace-pre-wrap rounded-lg bg-[color:var(--overlay)] p-3 text-sm text-[color:var(--tx2)]">
-            {body}
-          </p>
-        </div>
-        {translatedBody ? (
+        {choices.length ? (
           <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
-            {t('translation.translatedReply')}
+            {t('translation.translateInto')}
+            <Select disabled={translating || pending}
+              onChange={(event) => { setLanguage(event.target.value); void run(event.target.value) }}
+              value={language}>
+              {choices.map((choice) => (
+                <option key={choice} value={choice}>{languageName(choice, i18n.language)}</option>
+              ))}
+            </Select>
+          </label>
+        ) : null}
+        {translating ? (
+          <p className="text-sm text-[color:var(--tx2)]" role="status">{t('translation.translating')}</p>
+        ) : null}
+        {failed ? (
+          <div className="grid justify-items-start gap-2">
+            <FormError>{t('translation.translateFailed')}</FormError>
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => void run(language)} type="button">{t('translation.tryAgain')}</button>
+          </div>
+        ) : null}
+        {result ? (
+          <label className="grid gap-2 text-sm font-medium text-[color:var(--tx)]">
+            {t('translation.inLanguage', { language: languageName(result.targetLanguage, i18n.language) })}
             <Textarea onChange={(event) => setTranslatedBody(event.target.value)} rows={8} value={translatedBody} />
           </label>
         ) : null}
-        <FormError>{error}</FormError>
+        <div className="grid gap-1">
+          <span className="text-xs font-medium text-[color:var(--tx3)]">{t('translation.yourOriginal')}</span>
+          <p className="whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{body}</p>
+        </div>
         <FormActions>
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+          <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
             {t('translation.cancel')}
           </button>
-          {!translatedBody ? (
-            <button className="admin-button admin-button-primary" disabled={!targetLanguage || translate.isPending}
-              onClick={() => void prepare()} type="button">
-              {translate.isPending ? t('translation.translating') : t('translation.translateReply')}
-            </button>
-          ) : (
-            <button className="admin-button admin-button-primary" disabled={!translatedBody.trim() || pending || !result}
-              onClick={() => result && onSend({
-                body: translatedBody,
-                source: {
-                  body,
-                  sourceLanguage: result.sourceLanguage,
-                  targetLanguage: result.targetLanguage,
-                },
-              })} type="button">
-              {pending ? t('translation.sending') : t('translation.sendTranslated')}
-            </button>
-          )}
+          <button className="admin-button admin-button-primary"
+            disabled={!result || !translatedBody.trim() || pending || translating}
+            onClick={() => result && onSend({
+              body: translatedBody,
+              source: {
+                body,
+                sourceLanguage: result.sourceLanguage,
+                targetLanguage: result.targetLanguage,
+              },
+            })} type="button">
+            {pending ? t('translation.sending') : t('composer.send')}
+          </button>
         </FormActions>
       </div>
     </Dialog>
