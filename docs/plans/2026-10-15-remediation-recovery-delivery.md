@@ -325,6 +325,52 @@ default suites, browser/native and UOA tests were not repeated. Required CI and
 parent acceptance remain the delivery gate; this record does not imply a merge
 or production deployment.
 
+## Newsletter claim CI correction
+
+CI run `38730586176`, worker database shard 2/2 job `116407305317`, passed
+447/448 tests. Its sole failure was test 255, `two workers on one campaign never
+hold, or send, the same row`, at the original `newsletter-send.test.ts:135`:
+the test required sorted batch counts `[10, 20]` but observed `[14, 16]`.
+
+`worker/src/control/newsletter/recipients.ts` claims using ordered
+`FOR UPDATE SKIP LOCKED` scans with a per-statement limit of 20. It does not
+serialize entire batches on a campaign lock. Locks acquired by either scan
+can make the other skip those rows before either scan has filled its limit.
+The 14/16 observation is consistent with exclusive bounded claims; a 10/20
+partition is not part of the production contract. No production defect was
+established and no production code changed.
+
+The test now observes the actual SQL-returned claim receipts separately for
+each worker, without changing statements or results. The existing two-session
+barrier keeps either worker from sending until both have claimed. Assertions
+require positive batches bounded by 20, exactly 30 unique disjoint/exhaustive
+recipient IDs, matching worker-owned email/Message-ID sends once, persisted
+sent rows, aggregate address uniqueness/exhaustiveness and the campaign count.
+There is no fixed partition, sleep, automatic retry or substituted claim result.
+
+The original 712-line send test file was split cohesively into ordinary send,
+send recovery and the single overlap case. All 23 original case names and 133
+unrelated assertion AST calls were preserved exactly. Shared test data/read
+builders moved into the existing newsletter fixture. Every changed test file
+is below 500 lines. Its lifecycle now covers preflight and setup failures,
+retains rows and reports IDs on failure, deletes only successful fixture rows in one
+transaction and always disconnects Prisma.
+
+The only proposed verification, pending parent allocation, is the focused
+`test:newsletter-overlap` Turbo command in the
+[newsletter verification contract](../standards/newsletter.md#verification).
+It selects one actual database case with normal prerequisites, declared
+database/TZ/encryption-ring environment, uncached results and a bounded test
+timeout. No newsletter, old 95-case, default, compiler, browser or UOA test was
+started during source repair. No retained database or original CI log changed.
+
+The original job bytes remain at
+`C:/Users/ondre/.codex/audit-evidence/workflow-20261014/ci-38730586176-worker-db2-116407305317-raw.log`
+(574,137 bytes), SHA-256
+`420f89252f0b9f24cb471fbd50d5a0fac4137654c2928270049e2852dfafc036`.
+The sibling `-plain.log` strips terminal controls for inspection. This is an
+unrun test correction; required CI and parent review remain pending.
+
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
 are excluded. Browser and native inputs are unchanged. Parent owns integration,

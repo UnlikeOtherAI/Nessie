@@ -655,6 +655,17 @@ element is there is in
 
 ## Verification
 
+- `pnpm exec turbo run test:newsletter-overlap --filter=@nessie/worker --concurrency=1`
+  with an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted test
+  encryption ring: one real PostgreSQL two-worker claim/send case, normal
+  `^build`, uncached. `SKIP LOCKED` takes row locks as scans advance, so concurrent
+  batches may split 30 rows as 14/16 or 10/20. The test observes each worker's
+  actual returned claim IDs and checks positive batches bounded by 20, disjoint
+  and exhaustive ownership, and exactly one matching send per owned ID. It does
+  not require a particular split. Both sessions wait until both claims finish;
+  no sleep or retry selects a favorable schedule. Failed fixtures retain their
+  IDs and rows; only successful scoped cleanup deletes them, and Prisma always
+  disconnects. The full newsletter gate remains the broader subsystem check.
 - `pnpm exec turbo run test:newsletter` with `DATABASE_URL` and `TZ=UTC`
   exported: the schemas, agent-mail, team-admin, API and worker suites. The
   worker's (`worker/test/db/newsletter-*.test.ts`) cover the follow-up job and

@@ -143,13 +143,17 @@ export const assertNoForeignNewsletterWork = async (prisma: PrismaClient, organi
 export const withNewsletter = async (run: (fixture: NewsletterFixture) => Promise<void>): Promise<void> => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  await assertGlobalQueuesQuiet(prisma)
-  const member = await prisma.user.create({
-    data: { email: `newsletter-worker-${suffix}@example.test`, displayName: 'Dana Sender' },
-  })
-  const organization = await prisma.organization.create({ data: { name: `Newsletter worker ${suffix}` } })
+  const ids = { member: randomUUID(), organization: randomUUID() }
   const campaignIds: string[] = []
+  let successful = false
   try {
+    await assertGlobalQueuesQuiet(prisma)
+    const member = await prisma.user.create({
+      data: { id: ids.member, email: `newsletter-worker-${suffix}@example.test`, displayName: 'Dana Sender' },
+    })
+    const organization = await prisma.organization.create({
+      data: { id: ids.organization, name: `Newsletter worker ${suffix}` },
+    })
     await prisma.organizationMember.create({
       data: { organizationId: organization.id, role: 'admin', userId: member.id },
     })
@@ -222,16 +226,51 @@ export const withNewsletter = async (run: (fixture: NewsletterFixture) => Promis
         sendNewsletterBatch(fixture.deps(mailbox), { campaignId }, { signal }),
     }
     await run(fixture)
+    successful = true
   } finally {
-    for (const id of campaignIds) {
-      await prisma.$executeRaw(Prisma.sql`
-        DELETE FROM queue_jobs WHERE topic = ${NEWSLETTER_SEND_TOPIC} AND payload->>'campaignId' = ${id}
-      `)
+    try {
+      if (!successful) console.error('Retained newsletter fixture:', { ...ids, campaignIds })
+      else await prisma.$transaction(async (tx) => {
+        for (const id of campaignIds) await tx.$executeRaw(Prisma.sql`
+          DELETE FROM queue_jobs WHERE topic = ${NEWSLETTER_SEND_TOPIC} AND payload->>'campaignId' = ${id}`)
+        await tx.commsConversation.deleteMany({ where: { organizationId: ids.organization } })
+        await tx.commsEndpoint.deleteMany({ where: { organizationId: ids.organization } })
+        await tx.organization.delete({ where: { id: ids.organization } })
+        await tx.user.delete({ where: { id: ids.member } })
+      })
+    } catch (error) {
+      console.error('Retained newsletter fixture after cleanup failure:', { ...ids, campaignIds })
+      throw error
+    } finally {
+      await prisma.$disconnect()
     }
-    await prisma.commsConversation.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.commsEndpoint.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.delete({ where: { id: member.id } })
-    await prisma.$disconnect()
   }
 }
+
+export const people = (count: number, prefix = 'p'): string[] =>
+  Array.from({ length: count }, (_, index) => `${prefix}${String(index + 1).padStart(3, '0')}@example.com`)
+
+export const campaignOf = (fixture: NewsletterFixture, id: string) =>
+  fixture.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id } })
+
+export const states = async (fixture: NewsletterFixture, id: string): Promise<Record<string, string>> =>
+  Object.fromEntries([...await fixture.recipients(id)].map(([email, row]) => [email, row.state]))
+
+/** How far ahead of the database's clock the campaign's pause ends. */
+export const pausedForMs = async (fixture: NewsletterFixture, id: string): Promise<number> => {
+  const [row] = await fixture.prisma.$queryRaw<Array<{ ms: number | null }>>(Prisma.sql`
+    SELECT (extract(epoch FROM paused_until - now()) * 1000)::float8 AS ms
+    FROM newsletter_campaigns WHERE id = ${id}::uuid
+  `)
+  return row?.ms ?? 0
+}
+
+/** The claims a worker left behind long enough ago to be past the horizon. */
+export const ageClaims = async (fixture: NewsletterFixture, id: string): Promise<void> => {
+  await fixture.prisma.$executeRaw(Prisma.sql`
+    UPDATE newsletter_recipients SET claimed_at = claimed_at - interval '5 minutes'
+    WHERE campaign_id = ${id}::uuid AND state = 'sending'
+  `)
+}
+
+export const unique = (values: string[]): boolean => new Set(values).size === values.length
