@@ -52,8 +52,8 @@
     "update": "Update"
   },
   "connection": {
-    "title": "Unable to connect",
-    "description": "Check your internet connection, then try again.",
+    "title": "Can’t reach Nessie",
+    "description": "Check your connection, or try again in a minute.",
     "retry": "Retry",
     "retrying": "Connecting…"
   }

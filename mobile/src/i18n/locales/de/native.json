@@ -52,8 +52,8 @@
     "update": "Aktualisieren"
   },
   "connection": {
-    "title": "Verbindung nicht möglich",
-    "description": "Prüfe deine Internetverbindung und versuche es erneut.",
+    "title": "Nessie ist nicht erreichbar",
+    "description": "Prüfe deine Verbindung oder versuche es in einer Minute erneut.",
     "retry": "Erneut versuchen",
     "retrying": "Verbindung wird hergestellt…"
   }
