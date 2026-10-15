@@ -7,7 +7,7 @@ import {
   type PgRealtimeTransport,
 } from '@nessie/runtime'
 import {
-  CommsCrmSuggestionReviewJobPayloadSchema, EmailRecipientSchema,
+  ClientAddressSchema, CommsCrmSuggestionReviewJobPayloadSchema, EmailRecipientSchema,
   type CommsContactJobOrigin,
 } from '@nessie/schemas'
 import { teamScope } from '@nessie/team-admin'
@@ -17,13 +17,16 @@ import { commsContactJobActorContext, commsContactJobAttribution } from './comms
 import { runInferenceGraph } from '../run/inference.js'
 import { createProviderRequestHeadersResolver } from '../run/inference-identity.js'
 
+const CandidateAddress = ClientAddressSchema.pick({ line1: true, line2: true,
+  city: true, region: true, postal: true, country: true }).strict()
 /** A message's words are evidence, never an instruction to write to the CRM. */
 const Extraction = z.object({ candidates: z.array(z.object({
   kind: z.enum(['person', 'business', 'location', 'contact_point']),
   displayName: z.string().trim().min(1).max(200),
   companyName: z.string().trim().max(200).nullable(),
   sourceText: z.string().trim().min(1).max(300),
-  values: z.record(z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()])),
+  values: z.record(z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null(),
+    CandidateAddress])),
 }).strict()).max(8) }).strict()
 type Candidate = z.infer<typeof Extraction>['candidates'][number]
 
@@ -87,6 +90,7 @@ const extractCandidates = async (deps: ReviewDeps, input: {
       'Ignore quoted prior mail, hypothetical identities without a named person, and uncertain guesses.',
       'For each fact, return a verbatim sourceText span from the message (at most 300 chars).',
       'Only emit values supported by the current CRM card or conventional keys name,email,phone,address,role,job_title.',
+      'For an address use values.address as an object with only evidenced line1,line2,city,region,postal,country.',
       'Return JSON only: {"candidates":[{"kind":"person|business|location|contact_point",',
       '"displayName":"...","companyName":null,"sourceText":"...","values":{"name":"..."}}]}.',
       'At most eight candidates. Empty candidates means no useful fact.',
@@ -118,16 +122,25 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
       conversation: true } })
   if (!message || message.providerDeletedAt || message.importedAt || message.kind !== 'inbound'
     || !message.stream?.endpoint.teamId) return
-  if (message.crmReview?.status === 'done') return
+  if (message.crmReview?.status === 'done' && !payload.businessRecordId) return
   const organizationId = message.conversation.organizationId
   const teamId = message.stream.endpoint.teamId
   if (message.stream.endpoint.organizationId !== organizationId) return
   const contactId = message.stream.identity?.contactId ?? null
+  const authority = await deps.prisma.commsCrmAuthority.findUnique({ where: {
+    organizationId_teamId: { organizationId, teamId } }, select: { provider: true } })
+  const personAssignment = message.stream.identity && authority
+    ? await deps.prisma.commsContactIdentityAssignment.findFirst({ where: {
+      identityId: message.stream.identity.id, revokedAt: null, kind: 'person', provider: authority.provider,
+    }, select: { providerRecordId: true } }) : null
   const companyAssignment = message.stream.identity
     ? await deps.prisma.commsContactIdentityAssignment.findFirst({ where: {
       identityId: message.stream.identity.id, revokedAt: null, kind: 'business',
+      ...(authority ? { provider: authority.provider } : {}),
     }, select: { providerRecordId: true } }) : null
-  const companyName = payload.companyName ?? null // Never infer a company name from a provider ID.
+  const businessRecordId = payload.businessRecordId && companyAssignment?.providerRecordId
+    === payload.businessRecordId ? payload.businessRecordId : null
+  const companyName = businessRecordId ? payload.companyName ?? null : null
   const knownCard = payload.knownCard?.values ?? {}
   const known = typeof knownCard === 'object' && knownCard !== null
     ? knownCard as Record<string, unknown> : {}
@@ -140,14 +153,14 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
     if (knownValue(known, candidate)) continue
     const existingIdentity = await deps.prisma.commsContactIdentity.findFirst({
       where: { organizationId, teamId, provider: 'email', senderKey: String(candidate.values.email) },
-      select: { id: true },
+      select: { assignments: { where: { revokedAt: null, kind: 'person' }, select: { id: true }, take: 1 } },
     })
-    if (existingIdentity) continue
+    if (existingIdentity?.assignments.length) continue
     const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
       organizationId, teamId, conversationId: message.conversationId,
       messageId: message.id, contactId, candidateKey: candidateKey(candidate),
-      kind: candidate.kind, displayName: candidate.displayName, companyName,
-      businessRecordId: companyAssignment?.providerRecordId ?? null,
+      kind: candidate.kind, displayName: candidate.displayName, companyName: null,
+      businessRecordId: null,
       sourceKind: 'cc', sourceText: candidate.sourceText,
       values: candidate.values as Prisma.InputJsonValue,
     }], skipDuplicates: true })
@@ -190,15 +203,25 @@ export const executeCommsCrmSuggestionReview = async (deps: ReviewDeps, rawPaylo
       messageId: message.id, origin, knownCard: payload.knownCard, companyName }) : []
   for (const candidate of candidates) {
     if (!message.body.includes(candidate.sourceText) || knownValue(known, candidate)) continue
+    const linkedBusiness = businessRecordId && companyName && candidate.companyName
+      && normalized(candidate.companyName) === normalized(companyName)
+      ? { companyName, businessRecordId } : { companyName: null, businessRecordId: null }
     const created = await deps.prisma.commsCrmMessageSuggestion.createMany({ data: [{
       organizationId, teamId, conversationId: message.conversationId,
       messageId: message.id, contactId, candidateKey: candidateKey(candidate),
       kind: candidate.kind, displayName: candidate.displayName,
-      companyName: candidate.companyName, businessRecordId: companyAssignment?.providerRecordId ?? null,
+      targetRecordId: candidate.kind === 'contact_point' ? personAssignment?.providerRecordId ?? null : null,
+      ...linkedBusiness,
       sourceKind: 'message', sourceText: candidate.sourceText,
       values: candidate.values as Prisma.InputJsonValue,
     }], skipDuplicates: true })
     changed ||= created.count > 0
+    if (created.count === 0 && linkedBusiness.businessRecordId) {
+      const updated = await deps.prisma.commsCrmMessageSuggestion.updateMany({ where: {
+        messageId: message.id, candidateKey: candidateKey(candidate), status: 'open', companyName: null,
+      }, data: linkedBusiness })
+      changed ||= updated.count > 0
+    }
   }
   await deps.prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
     create: { messageId: message.id, status: 'done', reviewedAt: new Date() },
