@@ -12,6 +12,46 @@ no confirmation step for a reversible action, a switch saves when it is
 pressed, a rare action lives in a menu, and words a first-time person would
 use.
 
+## The journeys, and where the cuts land
+
+Every change below was decided from the journey a person is on, not from the
+form in front of them.
+
+1. **Answering a customer.** Inbox → open the conversation (or the sender's
+   grouped emails) → read, translated if needed → claim → write → send →
+   resolve. The cuts: one Send; AI help is one button on email; translation
+   is one switch per conversation that covers reading *and* replying, so the
+   per-reply "Translate reply" button and the "Send as it is" label go; saved
+   replies live in one place; "Internal note" becomes "Note" because the tint
+   and its hint already say who sees it.
+2. **Having an agent write the email.** Three mechanisms reach the same end —
+   the channel agent drafting on its own, asking the agent from the sender
+   view, and the one-shot "AI Email" — and a person should not have to know
+   which they are using. They keep their different jobs but one vocabulary:
+   *Draft* (the composer's ✨ "Draft with AI", the sender view's "Draft
+   replies"), one review form, and one primary button named "Send".
+3. **Keeping the customer record right.** A message mentions a colleague, a
+   number, an address → Nessie proposes it → the person adds it or not. The
+   cut: a proposal is one row with one press, not a form; the proposals never
+   push the conversation off the screen; what cannot be added says why in one
+   sentence; "Always" and the paste-a-record-link recovery go.
+4. **Knowing who this is.** An address or number reaches us → it is linked
+   to a person or business in the CRM → that record is what every surface
+   shows. The cut: "assign" becomes "link"; linking is one press on a search
+   result with no confirmation; unlink is a menu item; nothing explains the
+   mechanism ("only this address or number will change").
+5. **Setting up language handling.** The client's languages and the
+   operator's own are settings a person touches once. The cut: controls save
+   as they change, with no Save buttons and no paragraphs of policy.
+
+A larger cut was considered and not made here: Clients › Contacts ("All")
+and Contacts › Records are two lists of people — Nessie's channel contacts
+and the CRM's person records — and a person cannot tell why. Merging them
+into one People list is a data-model change (a contact may have no record
+and a record no contact) and is proposed as its own piece of work; this plan
+makes the link between the two one press and one word so the split costs as
+little as it can until then.
+
 ## 1. The reply composer
 
 **Before.** On an email conversation the card held: `Reply | Internal note`
