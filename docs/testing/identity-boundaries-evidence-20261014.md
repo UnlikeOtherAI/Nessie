@@ -16,6 +16,7 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | 3bad86800 | Historical-author gate: 73/75 passed, two PostgreSQL fixture setup failures, zero skips/cancellations; 35/36 Turbo tasks, 31 cached, 4m57.646s. Both failures preceded projection: standard channels lacked a project reference. Actual team-admin, dashboard, mcp-manage and worker dependency builds passed. |
 | d2f766728 | Narrow recovery: 5/7 passed, two setup failures, zero skips. Supplying the project reference exposed the standard-channel slug requirement. The complete handoff read fake removed the optional-display TypeError notices. |
 | b59c30d1b | Narrow recovery: 7/7 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 9.38s. Both real PostgreSQL author cases and all five handoff cases passed. API typecheck: 36/36 passed, 31 cached, 1m36.926s. |
+| 9c5aacd7a (reviewed agent-card source ccb2f9091 merged with parent 9aff8ab29) | Agent-card people: 28/28 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 1m11.637s. API typecheck: 36/36 passed, 35 cached, 45.416s, including the actual API compiler. |
 
 The expanded gate passed deferred compatible/incompatible cold-read,
 repeated-refusal and exact verified-recovery regressions. Compatible cold
@@ -35,6 +36,17 @@ recovery, unchanged legacy rows and content, stable author references, and local
 no-IdP names/images. The five handoff cases passed with the complete scoped read
 fake. The unchanged 73 passing cases were not repeated. The final API compiler
 gate passed on b59c30d1b; the earlier 103-case result remains a separate checkpoint.
+
+The later agent-card gate verifies canonical/non-English/null waiting labels,
+unchanged respondent eligibility, stable resolver IDs, chat-answer attribution,
+target-only 404, viewer refusal, dependency outage and local no-IdP names. Its
+real PostgreSQL case retains stale User fields and original message content while
+showing canonical/null presentation. Existing chat-answer, choice, browser-field
+and model-replacement flows passed in the same 28-case run. No earlier message,
+profile or full identity suite was repeated. Source stayed frozen during both
+gates, and all owned compiler/test processes ended before the slot was released.
+Rendered-card verification remains pending; these are server/runtime and
+compiler results only. Wider N03 writer/migration/background retirement remains open.
 
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity
