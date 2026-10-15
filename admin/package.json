@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:identity-consumers": "node scripts/run-tests.mjs unit test/team-invitation-cache.test.ts",
+    "test:ui:identity-consumers": "node scripts/run-tests.mjs ui test/team-invitation-label.test.ts test/announcement-confirmation-people.test.tsx",
+    "test:e2e:invitation-people": "node e2e/audit-remediation/invitation-people.mjs",
+    "test:e2e:announcement-confirmation-people": "node e2e/audit-remediation/announcement-confirmation-people.mjs",
     "test:documents-draft-identity": "node --test --experimental-test-isolation=none --import tsx --test-name-pattern=\"^the knowledge page editor keeps its draft through useDraft, keyed by its entity$\" test/draft-surfaces.test.ts",
     "test:documents-recovery": "node scripts/run-tests.mjs unit test/recover-page-creation.test.ts test/page-creation-recovery-state.test.ts test/recoverable-page-save.test.ts test/knowledge-page-editor.test.ts test/knowledge-local-back.test.ts test/realtime-gap-bootstrap.test.ts",
     "test:ui:documents-recovery": "node scripts/run-tests.mjs ui test/use-draft.test.ts test/content-mutation-identity.test.ts test/documents-publication-consumer.test.tsx",

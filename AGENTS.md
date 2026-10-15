@@ -915,7 +915,7 @@ crypto in-process (`packages/push`, RFC 8291/8292) — authoritative guide:
 [docs/web-push.md](docs/web-push.md). Direct @mentions write durable
 per-recipient `UserAlert` rows (mute suppresses push, never the row);
 read [`docs/standards/user-alerts.md`](docs/standards/user-alerts.md)
-before writing code here; nullable display contracts and the focused gate are in [identity readers](docs/testing/identity-readers-delivery.md).
+before writing code here; nullable display contracts and the focused gate are in [identity readers](docs/testing/identity-readers-delivery.md). Invitation/announcement consumers use `test:identity-consumers`, local-only `test:ui:identity-consumers`, and headless `test:e2e:invitation-people`/`test:e2e:announcement-confirmation-people`; see [consumer verification](docs/testing/identity-consumers-delivery.md).
 
 ## Provider-linked calls + ringing
 
