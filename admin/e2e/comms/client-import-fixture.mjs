@@ -196,6 +196,10 @@ export const clientImportFixture = (createCommsFixtures, {
         return json(route, { rows: ids.map((id) => ({ kind: 'record', record: summary(id), seed: id })),
           meta: { hasMore: false, nextCursor: null, prevCursor: null, total: ids.length } })
       }
+      // An imported person's record page asks what newsletters know of them: nothing yet.
+      if (pathname.startsWith('/api/comms/newsletter/records/') && method === 'GET') {
+        return json(route, { recent: [], skipped: [] })
+      }
       if (pathname.startsWith('/api/comms/contact-lists')) return this.respondLists(route, request, pathname, method)
       if (pathname.startsWith('/api/comms/import-sources')) return this.respondSources(route, request, pathname, method)
       if (!pathname.startsWith('/api/comms/customer-imports')) return base.respond(route, request)
