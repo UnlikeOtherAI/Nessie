@@ -20,6 +20,7 @@ import {
 } from '@nessie/schemas'
 
 import { mapMessageRecord } from './message-read-model.js'
+import { projectCommittedMessageAuthor } from './message-author-display.js'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 
 export type ExecutorRunLaunchResult =
@@ -61,7 +62,7 @@ export const launchExecutorRun = async (
     threadId: string
   },
 ): Promise<ExecutorRunLaunchResult> => {
-  return prisma.$transaction(async (tx) => {
+  const result: ExecutorRunLaunchResult = await prisma.$transaction(async (tx) => {
     const thread = await tx.thread.findFirst({
       where: {
         id: input.threadId,
@@ -217,4 +218,8 @@ export const launchExecutorRun = async (
       taskId: task.id,
     }
   })
+  if (result.kind !== 'launched') return result
+  return { ...result, message: await projectCommittedMessageAuthor(prisma, result.message, {
+    organizationId: actorContext.tenant.organizationId,
+  }) }
 }

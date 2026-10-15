@@ -7,12 +7,12 @@ import { resolveDisclosureViewer } from '@nessie/runtime'
 
 import type { ThreadActivityRecord } from '../contracts/thread-activity.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
+import { loadReadMessageAuthors, neutralMessageAuthor } from './message-author-display.js'
 
 const DEFAULT_LIMIT = 50
 const MAX_LIMIT = 200
 
 const activityMessageInclude = {
-  user: { select: { id: true, displayName: true, avatarUrl: true, avatarAttachmentId: true } },
   basisScopes: { select: { scopeType: true, scopeId: true } },
   disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
 } satisfies Prisma.MessageInclude
@@ -27,14 +27,7 @@ const toActivityMessage = (message: ActivityMessage) => ({
   content: message.deletedAt ? '' : message.content,
   createdAt: message.createdAt.toISOString(),
   agentId: message.agentId ? parseAgentId(message.agentId) : undefined,
-  author: message.user
-    ? {
-        id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
-      }
-    : undefined,
+  author: message.userId ? neutralMessageAuthor(message.userId) : undefined,
 })
 
 /**
@@ -175,9 +168,20 @@ export const listThreadActivity = async (
   const first = page.at(0)
   const last = page.at(-1)
   const hasMore = filtered.length > limit
+  const authors = await loadReadMessageAuthors(prisma, page.flatMap((record) => [
+    { threadId: record.threadId, userId: record.root.author?.id },
+    { threadId: record.threadId, userId: record.latestReply.author?.id },
+  ]), { organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity })
   return {
     data: {
-      items: page.map(({ sort: _sort, ...record }) => record),
+      items: page.map(({ sort: _sort, ...record }) => ({ ...record,
+        root: { ...record.root, author: record.root.author
+          ? authors.get(record.root.author.id) ?? neutralMessageAuthor(record.root.author.id) : undefined },
+        latestReply: { ...record.latestReply,
+          author: record.latestReply.author
+            ? authors.get(record.latestReply.author.id) ?? neutralMessageAuthor(record.latestReply.author.id)
+            : undefined },
+      })),
       unreadTotal: records.filter((record) => record.unread).length,
     },
     meta: {

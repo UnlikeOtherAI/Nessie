@@ -147,5 +147,9 @@ canonical display cannot be resolved; an explicit null must never become the
 viewer's name or a stored roster label. `avatarAvailable: false` suppresses
 stale image sources independently of whether a canonical name is present.
 Absent author metadata remains distinct from an explicitly unresolved human.
-Canonical historical reader wiring and its consumer verification are the next
-scoped implementation; the contract change alone does not close that work.
+Feed/reply/Threads-inbox historical readers share exact-original-org display
+projection with original viewer proof. Shared message queries no longer join
+User profile fields; committed UOA acknowledgements retain neutral author
+references rather than introducing profile I/O into transaction outcomes.
+Local no-IdP presentation remains local. This source's focused runtime/compiler
+and Admin consumer verification remain required; the contract alone is not proof.
