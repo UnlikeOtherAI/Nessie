@@ -149,6 +149,16 @@ export const mergeContacts = async (
       }
     }
     await lockContacts(tx, [survivor.id, merged.id])
+    const assigned = await tx.commsContactIdentityAssignment.findMany({
+      where: { revokedAt: null, identity: { contactId: { in: [survivor.id, merged.id] } } },
+      select: { kind: true, authorityId: true, providerRecordId: true },
+    })
+    const assignedPeople = new Set(assigned.map((row) =>
+      row.kind === 'person' ? `${row.authorityId}:${row.providerRecordId}` : row.kind ?? 'unassigned'))
+    if (assignedPeople.has('business') || assignedPeople.size > 1) {
+      throw new ContactActionError(409, 'CONTACT_ASSIGNMENT_CONFLICT',
+        'These addresses have different assignments; move each address before merging contacts')
+    }
     const kept = await tx.commsContact.updateMany({
       where: { id: survivor.id, teamId: survivor.teamId, mergedIntoId: null, revision: input.survivorRevision },
       data: { revision: { increment: 1 } },

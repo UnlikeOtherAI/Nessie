@@ -81,7 +81,7 @@ export const loadContactDetail = async (
   const [summaries, standings, identities, suggestions, merges] = await Promise.all([
     loadContactSummaries(deps, actor, [contact], scope),
     contactStandings(deps.prisma, actor, [contact.id]),
-    loadContactIdentities(deps.prisma, contact.id),
+    loadContactIdentities(deps, actor, contact.id),
     loadVisibleSuggestions(deps, actor, { teamIds: [contact.teamId], status: 'open', contactId: contact.id }),
     loadContactMerges(deps, actor, contact.id),
   ])
