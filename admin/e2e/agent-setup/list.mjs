@@ -35,6 +35,17 @@ export const listCases = async ({ open, close, shoot, viewport }) => {
     assert.equal(await radio(tab).getAttribute('aria-checked'), 'true', 'Back restores selected list')
   }
 
+  await page.evaluate(() => window.__agentSetupRouter.navigate(
+    '/admin/agents?scope=shared&cursor=shared-page-2&page=1&direction=forward',
+  ))
+  await row('Shared Helper').waitFor()
+  await radio('Built-in').click()
+  await row('Built-in Helper').waitFor()
+  const changedScope = new URL(`http://fixture${await routerLocation(page)}`)
+  for (const key of ['cursor', 'page', 'direction']) {
+    assert.equal(changedScope.searchParams.has(key), false, `${key} belongs to the previous tab`)
+  }
+
   // The shared header places secondary links beside New agent on wide screens;
   // on phones its More menu preserves both destinations without clipping.
   for (const [name, path] of [['Agent Store', '/admin/agent-store'], ['Automations', '/admin/automations']]) {
