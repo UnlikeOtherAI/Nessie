@@ -154,6 +154,25 @@ live in `executor/windows-common`; run its tests as well as each native host.
   2026-09-27, publishing nothing. `scripts/turbo-scoped.test.mjs` runs each
   root script's Turbo step through the host shell in the Windows Native check.
 
+## Database incremental build cache
+
+`@nessie/db` keeps its build metadata at
+`packages/db/dist/tsconfig.build.tsbuildinfo`, inside Turbo's existing `dist/**`
+output. Its normal `tsc -p tsconfig.build.json` build therefore restores emitted
+JavaScript, declarations and the source fingerprints that describe them together.
+The source-only `tsconfig.json` typecheck retains its separate default metadata
+path, `packages/db/tsconfig.tsbuildinfo`; it cannot mark the build outputs current.
+
+Keeping build metadata outside the cached output allowed a cache hit to restore
+older JavaScript while leaving newer source fingerprints in the worktree. A later
+cache miss then emitted the changed index but skipped an unchanged helper whose
+restored JavaScript lacked the index's named export. The compiler exited zero;
+the real route consumers failed during module loading. Preserve failed artifacts
+when diagnosing this state. The changed metadata path lets the next normal build
+emit from its own state without deleting old metadata or editing generated code.
+See [route size boundaries](route-size-boundaries.md#retained-runtime-failure-and-repair)
+for the captured failure and outstanding consumer verification.
+
 ## Migrations are immutable
 
 Prisma migration folders under `api/prisma/migrations/` are immutable once committed: never rename, renumber, delete, or edit one. `pnpm lint:migrations` (part of root `pnpm lint`) enforces this against the merge-base and warns on non-`CONCURRENTLY` index creation on `messages`/`task_events`/`runs`/`audit_logs`. The `upgrade-path` CI job restores the checked-in baseline fixture (`api/prisma/upgrade-fixtures/baseline.sql.gz`, regenerable via `scripts/generate-upgrade-fixture.mjs`) and proves `prisma migrate deploy` from HEAD converges it; see [docs/deployment.md](../deployment.md) "Supported upgrade paths".
