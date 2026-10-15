@@ -164,3 +164,6 @@ the source and rendered verification boundary.
   `Idempotency-Key`, so replay is one message, one run and one accounted call.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
+
+Strict Ledger response and exact usage acknowledgements, including retained
+Admin outbox reports, follow [protocol boundary verification](../testing/boundary-protocol-delivery.md).

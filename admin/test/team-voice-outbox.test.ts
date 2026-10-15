@@ -29,7 +29,7 @@ test('a held voice submission cannot clear a returning Team generation or drain 
       const started = new Promise<void>((resolve) => { entered = resolve })
       const held = new Promise<void>((resolve) => { release = resolve })
       let sends = 0
-      const send = async () => { sends += 1; entered(); await held }
+      const send = async () => { sends += 1; entered(); await held; return { acceptedSequence: 1, complete: false } }
       const drain = kind === 'transcript'
         ? drainTranscriptOutbox({ send }, origin) : drainUsageOutbox({ send }, origin)
       await started
@@ -79,6 +79,7 @@ test('a rejected old call remains queued while a newer call drains', async () =>
     await drainUsageOutbox({ send: async (report) => {
       sent.push(report.voiceSessionId)
       if (report.voiceSessionId === 'old') throw { status: 403 }
+      return { acceptedSequence: report.sequence, complete: report.complete }
     } })
     assert.deepEqual(sent, ['new', 'old'])
     assert.deepEqual(pendingUsageReports().map((report) => [report.voiceSessionId, report.failureStatus]),
@@ -131,6 +132,31 @@ test('a corrupt persisted usage queue blocks new calls without overwriting saved
     values.set(scoped, '')
     assert.throws(() => assertUsageOutboxReadable(), /Saved call usage could not be read/)
     assert.equal(values.get(scoped), '')
+  } finally {
+    retireTeamContent()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('unacknowledged responses retain the exact queued report until real acceptance', async () => {
+  const values = new Map<string, string>()
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+  } } })
+  try {
+    activateTeamContent(identity)
+    const report = { voiceSessionId: 'call', sequence: 2, model: 'voice', usage: null, complete: true }
+    enqueueUsageReport(report)
+    for (const response of [undefined, {}, { acceptedSequence: 1, complete: true },
+      { acceptedSequence: 2, complete: false }]) {
+      await drainUsageOutbox({ send: async () => response as never })
+      assert.deepEqual(pendingUsageReports(), [report])
+    }
+    await drainUsageOutbox({ send: async () => ({ acceptedSequence: 2, complete: true }) })
+    assert.deepEqual(pendingUsageReports(), [])
   } finally {
     retireTeamContent()
     if (previous) Object.defineProperty(globalThis, 'window', previous)

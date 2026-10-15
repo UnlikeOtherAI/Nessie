@@ -87,7 +87,7 @@ export const removeUsageReport = (
 
 export type UsageDrainDeps = {
   /** Posts one report; resolves on acceptance, rejects to keep it queued. */
-  send: (report: UsageReport) => Promise<void>
+  send: (report: UsageReport) => Promise<{ acceptedSequence: number; complete: boolean }>
 }
 
 /**
@@ -105,7 +105,13 @@ export const drainUsageOutbox = async (deps: UsageDrainDeps, context = readTeamC
       continue
     }
     try {
-      await deps.send(report)
+      const acknowledgement = await deps.send(report)
+      if (!acknowledgement || !Number.isSafeInteger(acknowledgement.acceptedSequence)
+        || acknowledgement.acceptedSequence !== report.sequence
+        || typeof acknowledgement.complete !== 'boolean'
+        || (report.complete && !acknowledgement.complete)) {
+        throw new Error('Usage report was not acknowledged')
+      }
       if (!isCurrentTeamContent(context)) return
       removeUsageReport(report.voiceSessionId, report.sequence, context)
     } catch (error) {
