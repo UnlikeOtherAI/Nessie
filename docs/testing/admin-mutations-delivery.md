@@ -328,3 +328,28 @@ initial gate-window inventory; the 20:46:09Z followup confirmed both gone.
 No process was killed, and unrelated processes, tunnels, database and UOA state
 were untouched. Runtime was explicitly released and every PNG inspected before
 this documentation-only checkpoint. No further runtime or manual CI action ran.
+
+## CI runner line-length correction
+
+PR 1350's CI run 38804403900 failed Lint (116661792208), Build
+(116661792363) and the Admin production image (116661792103) on the same
+two max-len violations in mutations.mjs. The combined CSP-context/page
+declaration was 129 characters and the announcement-context/page declaration
+was 156 characters. Earlier scoped ESLint covered changed TypeScript/fixture
+files but missed this JavaScript runner. This was a lint prerequisite failure,
+not a browser or product failure.
+
+The correction splits only those two declarations onto separate lines,
+preserving their tokens, semicolons and behavior. Targeted ESLint now includes
+the actual .mjs runner, alongside node --check and git diff --check. Existing
+f217 browser evidence and the evidence-only dcb0136ae checkpoint are retained;
+no browser/unit/UI/typecheck/build gate is repeated for this whitespace change.
+All runtime remains released; the parent owns the PR update and automatic CI.
+
+The complete failed CI logs remain in the parent integration worktree:
+
+| Artifact | Bytes | SHA256 |
+| --- | --- | --- |
+| .codex-admin-ci-38804403900-lint.raw.log | 107322 | D818A4616D54C48FC6D1E3B1702B007E2D812093779E7628DBF048F6C4BE113B |
+| .codex-admin-ci-38804403900-build.raw.log | 107279 | 6F03C0E0C6865514955A58697EC71EDE40B59B4225790EB782C14D3A825DC717 |
+| .codex-admin-ci-38804403900-admin-image.raw.log | 101243 | 63035DB7FA83AB3A4D2413E23073A69933A33EB0966D48FCC876E9DB21038E94 |
