@@ -162,12 +162,14 @@ provider body. This retained pair lets the operator's wording remain primary
 after a reload or an idempotent send recovery.
 
 The other participant's language appears directly below the primary body in
-smaller text. It is limited to two lines by default and offers localized Show
-more and Show less controls only when it overflows. The row says whether the
-customer wrote it or it was sent to the customer and names the language. The
-message menu's original-language view shows the provider body by itself. Copy
-uses the body currently presented as primary. Turning conversation translation
-off returns the timeline to provider bodies alone.
+smaller text, led by the regional emoji flag derived from that text's language
+tag. Unknown languages omit the flag rather than guessing a country. The text
+is limited to two lines by default and offers localized Show more and Show less
+controls only when it overflows. The row says whether the customer wrote it or
+it was sent to the customer and names the language. The message menu's
+original-language view shows the provider body by itself. Copy uses the body
+currently presented as primary. Turning conversation translation off returns
+the timeline to provider bodies alone.
 
 Moving copy into a catalog translates it; it does not rewrite it. A status
 label translates the reviewed label, never the code it maps from: ticket work

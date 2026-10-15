@@ -26,6 +26,20 @@ export const translationSourceLanguageName = (
   unknownLanguage: string,
 ): string => tag === 'und' ? unknownLanguage : languageName(tag, locale)
 
+/** A language tag's likely region gives bilingual message text a compact visual cue. */
+export const languageFlagEmoji = (tag: string): string | null => {
+  if (tag === 'und') return null
+  try {
+    const region = new Intl.Locale(tag).maximize().region?.toUpperCase()
+    if (!region || region.length !== 2) return null
+    const letters = [...region]
+    if (letters.some((letter) => letter < 'A' || letter > 'Z')) return null
+    return String.fromCodePoint(...letters.map((letter) => 0x1F1E6 + letter.charCodeAt(0) - 65))
+  } catch {
+    return null
+  }
+}
+
 export const LanguagePicker = ({ disabled = false, label, onChange, value }: {
   disabled?: boolean
   label: string
