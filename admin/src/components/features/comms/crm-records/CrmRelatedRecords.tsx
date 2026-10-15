@@ -108,6 +108,8 @@ export const CrmRelatedRecords = ({
     selected &&
     !((isParent || isTurnover) && selected.direction === 'to') &&
     !mapped?.relations.affiliation_person?.includes(selected.relation.id) &&
+    !mapped?.relations.affiliation_business?.includes(selected.relation.id) &&
+    !mapped?.relations.affiliation_location?.includes(selected.relation.id) &&
     !(parentField?.readOnly && !isParent && !isTurnover) &&
     !mapped?.relations.observation_entity?.includes(selected.relation.id),
   )

@@ -70,6 +70,10 @@ const walk = async (browser, provider, width) => {
     await page.goto(recordPath('business', 'second-business'))
     await section(page, 'People')
     await page.getByRole('link', { name: new RegExp(`^${label}`) }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Unlink', exact: true }).count(), 0,
+      'A dated position must not expose the generic unlink action')
+    assert.equal(await page.getByRole('button', { name: 'Choose a record', exact: true }).count(), 0,
+      'A new position starts with Add affiliation, not an unreviewed relation link')
     await capture(page, `${provider}-${width}-business-people`)
 
     fixture.add('location', 'office-1', { name: 'London office' })
