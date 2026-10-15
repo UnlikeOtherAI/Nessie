@@ -32,6 +32,8 @@ export type ReconcileSummary = {
   protectedGrantsCreated: number
   contactNamesFolded: number
   contactNamesClaimed: number
+  contactStreamsLinked: number
+  contactStreamsUnresolved: number
 }
 
 export type ReconcileLog = (message: string) => void
