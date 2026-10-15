@@ -10,6 +10,7 @@ export const customerCommsKeys = {
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
   endpoints: () => ['customer-comms', 'endpoints'] as const,
   assignees: (id: string) => ['customer-comms', 'assignees', id] as const,
+  translationSettings: () => ['customer-comms', 'translation-settings'] as const,
   grants: (id: string) => ['customer-comms', 'grants', id] as const,
   grantCandidates: (id: string) => ['customer-comms', 'grant-candidates', id] as const,
   accountActivity: (id: string | undefined, threadId: string | null) =>

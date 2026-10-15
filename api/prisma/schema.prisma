@@ -1390,6 +1390,7 @@ model User {
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
   commsConversationReads                CommsConversationRead[]
+  commsConversationTranslationPreferences CommsConversationTranslationPreference[]
   userAlerts                            UserAlert[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
@@ -1659,6 +1660,7 @@ model Organization {
   commsActivities CommsActivity[]
   commsContacts CommsContact[]
   commsContactIdentities CommsContactIdentity[]
+  commsTranslationPolicy CommsTranslationPolicy?
   commsContactJudgements CommsContactJudgement[]
   commsMetaPageConnections CommsMetaPageConnection[]
   commsMetaComments CommsMetaComment[]
@@ -12719,6 +12721,7 @@ model CommsConversation {
   activities CommsActivity[]
   userAlerts UserAlert[]
   reads CommsConversationRead[]
+  translationPreferences CommsConversationTranslationPreference[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
@@ -12799,6 +12802,7 @@ model CommsMessage {
 
   conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   stream CommsStream? @relation(fields: [streamId], references: [id], onDelete: Restrict)
+  translations CommsMessageTranslation[]
 
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
@@ -13113,9 +13117,83 @@ model CommsContact {
   mergesAsSurvivor CommsContactMerge[]      @relation("CommsContactMergeSurvivor")
   mergesAsMerged   CommsContactMerge[]      @relation("CommsContactMergeMerged")
   activities       CommsActivity[]
+  languagePolicy   CommsContactLanguagePolicy?
 
   @@index([organizationId, teamId, mergedIntoId])
   @@map("comms_contacts")
+}
+
+/// The team's explicit opt-in and exact model for AI translation. There is no
+/// fallback: a disabled or incomplete row means the capability is unavailable.
+model CommsTranslationPolicy {
+  teamId           String   @id @map("team_id") @db.Uuid
+  enabled          Boolean  @default(false)
+  provider         String?
+  model            String?
+  revision         Int      @default(1)
+  updatedByActorId String?  @map("updated_by_actor_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@map("comms_translation_policies")
+}
+
+/// Product-specific communication facts for a client. CRM remains the profile
+/// authority; these fields only control Clients routing and translation.
+model CommsContactLanguagePolicy {
+  contactId         String   @id @map("contact_id") @db.Uuid
+  languages         String[]
+  preferredLanguage String?  @map("preferred_language")
+  handling          String   @default("translation_allowed")
+  revision          Int      @default(1)
+  updatedByUserId   String?  @map("updated_by_user_id") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  contact CommsContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@map("comms_contact_language_policies")
+}
+
+/// A person's explicit override for one conversation. `inherit` follows their
+/// product preference, while `translate` and `original` remain local to it.
+model CommsConversationTranslationPreference {
+  conversationId String   @map("conversation_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  mode           String   @default("inherit")
+  targetLanguage String?  @map("target_language")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("comms_conversation_translation_preferences")
+}
+
+/// Exact translation of an immutable message body for one target/model/policy
+/// combination. Source hashing also protects the cache if imported data is repaired.
+model CommsMessageTranslation {
+  id             String   @id @default(uuid()) @db.Uuid
+  messageId      String   @map("message_id") @db.Uuid
+  targetLanguage String   @map("target_language")
+  sourceHash     String   @map("source_hash")
+  sourceLanguage String   @map("source_language")
+  translatedBody String   @map("translated_body")
+  modelProvider  String   @map("model_provider")
+  model          String
+  policyRevision Int      @map("policy_revision")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  message CommsMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, targetLanguage, sourceHash, modelProvider, model, policyRevision])
+  @@index([messageId, targetLanguage])
+  @@map("comms_message_translations")
 }
 
 // One provider-stable way a person reached a team's endpoint, with the sender

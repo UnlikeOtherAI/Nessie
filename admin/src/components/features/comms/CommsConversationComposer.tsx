@@ -1,12 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { BookText } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import type { CommsConversationDetail, CommsEmailDraft, CommsMessage } from '@nessie/schemas'
+import type {
+  CommsContactLanguagePolicy,
+  CommsConversationDetail,
+  CommsEmailDraft,
+  CommsMessage,
+} from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../primitives/TabBar'
 import type { PopoverAnchorRect } from '../../overlays/placePopover'
 import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { CommsEmailDraftDialog } from './CommsEmailDraftDialog'
+import { CommsReplyTranslationDialog } from './CommsReplyTranslationDialog'
 import { useCommsEmailDraft } from '../../../facades/comms/email-draft'
 import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hooks'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
@@ -70,11 +76,15 @@ const latestInbound = (messages: CommsMessage[], streamId: string): CommsMessage
  * server counts, and offers only a note once every window has closed.
  */
 export const CommsConversationComposer = ({
+  clientLanguagePolicy,
   conversation,
   messages,
+  translation,
 }: {
+  clientLanguagePolicy: CommsContactLanguagePolicy | null
   conversation: CommsConversationDetail['conversation']
   messages: CommsMessage[]
+  translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
   const mutation = useCommsMutation(conversation.id)
@@ -90,6 +100,7 @@ export const CommsConversationComposer = ({
   const [error, setError] = useState<ComposerError | null>(null)
   const [notice, setNotice] = useState('')
   const [emailOpen, setEmailOpen] = useState(false)
+  const [translationOpen, setTranslationOpen] = useState(false)
   const editor = useRef<HTMLTextAreaElement | null>(null)
   const pickerButton = useRef<HTMLButtonElement | null>(null)
   const pickerKeys = useRef<SavedReplyKeyboard | null>(null)
@@ -214,7 +225,7 @@ export const CommsConversationComposer = ({
     }
   }
 
-  const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft) => {
+  const submit = async (event?: FormEvent, aiEmail?: CommsEmailDraft, translatedBody?: string) => {
     event?.preventDefault()
     if (aiEmail && (!canReply || activeMode !== 'reply')) return
     setError(null)
@@ -228,9 +239,11 @@ export const CommsConversationComposer = ({
       } catch { setError({ message: t('reader.actionError'), endpointId: null }) }
       return
     }
-    const reply = aiEmail?.body ?? replyDraft.draft.body
+    const reply = translatedBody ?? aiEmail?.body ?? replyDraft.draft.body
     if ((!reply.trim() && replyFiles.length === 0) || filesNotReady || emailDraft.isPending) return
-    if (!selectedStream || !replyTo || replyDraft.draft.submitted || usage?.over) return
+    const replyUsage = selectedStream
+      ? measureReply(reply.trim(), selectedStream.replyLimit, i18n.language) : null
+    if (!selectedStream || !replyTo || replyDraft.draft.submitted || replyUsage?.over) return
     const started = beginReply({ ...replyDraft.draft, body: reply, aiEmail: undefined }, {
       body: reply,
       attachmentIds: replyFiles,
@@ -241,6 +254,7 @@ export const CommsConversationComposer = ({
     })
     replyDraft.setDraft(started)
     setEmailOpen(false)
+    setTranslationOpen(false)
     typing.stop()
     try {
       await replyDraft.flush()
@@ -427,6 +441,14 @@ export const CommsConversationComposer = ({
               {emailDraft.isPending ? t('composer.aiEmailPreparing') : t('composer.aiEmail')}
             </button>
           ) : null}
+          {activeMode === 'reply' && translation?.available
+            && clientLanguagePolicy && clientLanguagePolicy.languages.length > 0 ? (
+              <button className="admin-button admin-button-secondary admin-button-compact"
+                disabled={submitted || mutation.reply.isPending || !replyTo || !body.trim() || filesNotReady}
+                onClick={() => setTranslationOpen(true)} type="button">
+                {t('translation.translateReply')}
+              </button>
+            ) : null}
           <button className="admin-compose-send comms-compose-send" disabled={sendDisabled} type="submit">
             {activeMode === 'reply'
               ? t(selectedStream?.provider === 'email' ? 'composer.sendAsIs' : 'composer.send') : t('reader.addNote')}
@@ -437,6 +459,16 @@ export const CommsConversationComposer = ({
         pending={mutation.reply.isPending || filesNotReady} error={error?.message ?? null}
         attachments={sendsFiles ? <ComposerAttachments attachments={files} /> : null}
         onClose={() => setEmailOpen(false)} onSend={(email) => void submit(undefined, email)} />
+      <CommsReplyTranslationDialog
+        body={replyDraft.draft.body}
+        conversationId={conversation.id}
+        languages={clientLanguagePolicy?.languages ?? []}
+        onClose={() => setTranslationOpen(false)}
+        onSend={(translated) => void submit(undefined, undefined, translated)}
+        open={translationOpen && canReply}
+        pending={mutation.reply.isPending || filesNotReady}
+        preferredLanguage={clientLanguagePolicy?.preferredLanguage ?? null}
+      />
       {savedReplies ? (
         <SavedReplyPicker
           anchorRect={picker === 'slash' ? slash?.rect ?? null : null}
