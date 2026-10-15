@@ -126,8 +126,7 @@
     "seats": "Sitzplätze",
     "notBilled": "Nicht berechnet — nur Vorschau",
     "close": "Schließen",
-    "notConnected": "Noch nicht mit der Abrechnung verbunden",
-    "save": "Speichern"
+    "notConnected": "Noch nicht mit der Abrechnung verbunden"
   },
   "addons": {
     "title": "Abonnements und Extras",
@@ -198,12 +197,10 @@
     "loadError": "Speicherkontingente sind nicht verfügbar. Bitte erneut versuchen.",
     "used": "{{used}} von {{limit}} gespeichert",
     "unlimited": "unbegrenzter Speicher",
-    "scopeLabel": "Speicherbereich",
-    "selectScope": "Bereich auswählen",
     "limitLabel": "Limit in GB (leer für unbegrenzt)",
-    "saving": "Wird gespeichert…",
-    "save": "Speicherlimit speichern",
-    "saveError": "Das Speicherlimit konnte nicht gespeichert werden. Bitte erneut versuchen."
+    "saveError": "Das Speicherlimit konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "limitFor": "Limit in GB für {{scope}}",
+    "limitInvalid": "Geben Sie eine Zahl in GB ein oder lassen Sie das Feld für unbegrenzt leer."
   },
   "budgets": {
     "heldRunsTitle": "Zurückgehaltene Läufe",
@@ -225,12 +222,10 @@
     "loading": "Creditbudgets werden geladen…",
     "loadError": "Creditbudgets sind nicht verfügbar. Bitte erneut versuchen.",
     "empty": "Für dieses Team sind keine Creditbudgets eingerichtet.",
-    "edit": "Bearbeiten",
     "delete": "Löschen",
     "deleteTitle": "Guthabenbudget löschen",
     "deleteBody": "Dieses Budget gilt dann nicht mehr. Kostenpflichtige Arbeit folgt den übrigen Guthabenbudgets.",
     "newTitle": "Neues Creditbudget",
-    "editTitle": "Creditbudget bearbeiten",
     "scopeLabel": "Bereich",
     "projectLabel": "Projekt",
     "selectProject": "Projekt auswählen",
@@ -241,11 +236,7 @@
     "warnLabel": "Warnung bei %",
     "degradeProvider": "Ersatzanbieter",
     "degradeModel": "Ersatzmodell",
-    "saving": "Wird gespeichert…",
-    "save": "Budget speichern",
-    "cancel": "Abbrechen",
     "saveError": "Das Creditbudget konnte nicht gespeichert werden. Bitte erneut versuchen.",
-    "saved": "Creditbudget aktualisiert.",
     "limit": "{{amount}} Credits",
     "spentHeld": "{{spent}} verbraucht · {{held}} reserviert",
     "remaining": "{{amount}} verbleibend",
@@ -270,7 +261,10 @@
       "unlimited": "Kein Limit in diesem Bereich"
     },
     "openConversation": "Unterhaltung öffnen",
-    "replaceLegacy": "Durch verbindliches Limit ersetzen"
+    "add": "Budget hinzufügen",
+    "modeFor": "Regel für {{budget}}",
+    "limitFor": "Creditlimit für {{budget}}",
+    "legacyHint": "Dieses Budget nutzt eine ältere Regel. Wählen Sie eine neue, um sie zu ersetzen."
   },
   "cycles": {
     "view": "Rechnungszeiträume anzeigen",
