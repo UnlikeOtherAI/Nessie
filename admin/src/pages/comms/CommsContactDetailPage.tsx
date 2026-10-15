@@ -133,12 +133,14 @@ export const CommsContactDetailPage = () => {
                 <RowList label={t('contact.identities')}>
                   {contact.identities.map((identity) => (
                     <IdentityRow
+                      contactId={contact.id}
                       identity={identity}
                       teamId={contact.teamId}
                       key={identity.id}
                       onAssign={() => open({ assign: identity.id })}
                       onMoveOut={setMoving}
                       only={contact.identities.length === 1}
+                      revision={contact.revision}
                       standing={standing}
                     />
                   ))}

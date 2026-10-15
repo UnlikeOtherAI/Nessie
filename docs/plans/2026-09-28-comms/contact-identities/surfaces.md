@@ -174,14 +174,18 @@ Body, top to bottom, no nesting:
    - the most recent merge into this contact while it can still be undone:
      neutral, "{M} was merged into this contact by {actor}, {relative time}.
      **Unmerge**".
-2. **Identities**: a `RowList`. Row: provider mark; `senderLabel` bold with
-   `senderKey` beside it in `--tx2` (the key alone when there is no label);
-   second line "via {endpoint label}" (from the identity's streams) and
-   "first seen {date} · last {relative}"; overflow menu with **Move to a new
-   contact** (a `ConfirmDialog`, `blocking`, refused inline with "This is the
-   contact's only identity" when it is). There is no **Add identity**:
-   identities come from traffic, and an address that has not written is a CRM
-   field, not a channel identity.
+2. **Emails and numbers** (the identities): a `RowList`. Row: provider mark;
+   `senderLabel` bold with `senderKey` beside it in `--tx2` (the key alone
+   when there is no label); the record this one address is linked to —
+   "Linked to Casey Morgan" as a link to that record, or "Not linked" — then
+   "via {endpoint label}" (from the identity's streams) and "first seen {date}
+   · last {relative}"; **Link** or **Change** opening the link dialog (§5)
+   with `?assign=<identity>`; overflow menu with **Unlink** (acts at once, no
+   confirmation: linking again undoes it) and **Move to a new contact** (a
+   `ConfirmDialog`, `blocking`, refused inline with "This is the contact's
+   only email or number" when it is). There is no **Add identity**: identities
+   come from traffic, and an address that has not written is a CRM field, not
+   a channel identity.
 3. **CRM record**: linked → the live summary (name, company, lifecycle, owner)
    with **Open in HubSpot** (`https://app.hubspot.com/contacts/{providerAccountId}/record/0-1/{recordId}`;
    DeepCRM is headless and has no page to open), **Change** and **Unlink**
@@ -298,6 +302,22 @@ form beneath ("Create in HubSpot" / "Create in DeepCRM"). Linking closes the
 dialog and refreshes the contact. When a `link` suggestion exists, its record
 is pinned at the top with the evidence chip.
 
+**Link an email or number**, `AssignmentDialog`, `?assign=<identityId>`, or
+`?link=1` for a contact with several addresses and none chosen
+([identity assignment](../../2026-10-15-clients-identity-assignment.md),
+[UI simplification §3](../../2026-10-15-clients-ui-simplification.md)). One
+step, titled "Link casey@acme.example to…": a search field "Search people and
+businesses" over the team's CRM people, businesses and locations, the
+contact's suggested person first while nothing is typed, each result naming
+its type on the right ("Suggested match", "Person", "Business", "Location").
+Pressing a result links and closes. Once something is typed, **New person
+"…"**, **New business "…"** and (when the CRM maps locations) **New location
+"…"** sit under the results; each opens the existing create form prefilled
+with the search text, and the created record is linked at once. Opened with
+`?link=1` and several addresses, it first lists them as rows ("Link an email
+or number"); choosing one goes to the search, with no button back. A refused
+write shows "This contact just changed. Try again." and reloads the contact.
+
 **Merge into…**, a picker `Dialog`: a search over the team's contacts (local,
 same fields as the list search); choosing one sets `?review=with:<id>`.
 
@@ -348,7 +368,10 @@ the moment a person reads the conversation.
 
 **As built (wave 2):** the panel hosts the review and link dialogs itself on
 `/comms/conversations/:id/client` (`ContactDialogs`, shared with the contact's
-page), and after a merge it opens the survivor. Its notices are the
+page), and after a merge it opens the survivor. Under **Emails and numbers**
+each address the conversation came through reads
+`casey@acme.example → Casey Morgan · Change` or `+44… → Not linked · Link`,
+and Change or Link opens the same link dialog. Its notices are the
 suggestions only; merge and CRM notices stay on the contact's page. The CRM
 line reads the conversation's own contact summary, and acting on it needs the
 contact's read for `canAct`.
@@ -433,7 +456,8 @@ load-bearing en-GB strings:
 | `merge.crmFailed` / `.crmApproval` / `.retry` | The CRM records were not merged: {error} · Approve the merge in DeepCRM, then retry · Retry |
 | `merge.undone` / `.unmerge` | {name} was merged into this contact by {actor}, {when} · Unmerge |
 | `merge.hubSpotUnmerge` | The HubSpot contacts were merged and cannot be separated; link this contact again if it needs its own record. |
-| `contact.identities` / `.moveOut` / `.lastIdentity` | Identities · Move to a new contact · This is the contact's only identity |
+| `contact.identities` / `.moveOut` / `.lastIdentity` | Emails and numbers · Move to a new contact · This is the contact's only email or number |
+| `assignment.title` / `.unassigned` / `.assign` / `.change` / `.unlink` / `.linkedTo` | Link {address} to… · Not linked · Link · Change · Unlink · Linked to {name} |
 | `contact.record` / `.link` / `.change` / `.unlink` / `.openHubSpot` | CRM record · Link CRM record · Change record · Unlink · Open in HubSpot |
 | `contact.mergedFrom` | Opened from a contact that was merged into this one |
 | `contact.standing` | Only a manager of {endpoint} can merge contacts |

@@ -112,7 +112,7 @@ const run = async () => {
     await assertHeaderOnScreen(page, 'after the reply')
     await shot(page, 'conversation-desktop')
     await page.getByRole('button', { name: 'Customer details' }).click()
-    await page.getByText('Not assigned').first().waitFor()
+    await page.getByText('Not linked').first().waitFor()
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
@@ -387,7 +387,7 @@ const run = async () => {
         `${width}px tablet draft overlaps Send: ${JSON.stringify(composerBounds)}`)
       await shot(tablet.page, `conversation-android-tablet-${width}`)
       await tablet.page.getByRole('button', { name: 'Customer details' }).click()
-      await tablet.page.getByText('Not assigned').first().waitFor()
+      await tablet.page.getByText('Not linked').first().waitFor()
       await shot(tablet.page, `customer-context-android-tablet-${width}`)
       if (width === 686) {
         // A direct nested route starts with no prior measurement. Widening while
