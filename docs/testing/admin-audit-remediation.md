@@ -589,3 +589,35 @@ passed at 1280/390 using the actual PA participant drawer after canonical null,
 with its generic title/name, existing Close action and no stale agent name.
 Those two settled screenshots were inspected alongside the eight source-state
 screenshots. No completed journey was repeated for that drawer-only proof.
+
+### Combined DM/PA validation
+
+The initial exact four-file gate on frozen 692230c1e passed 36 tests and failed
+one new fixture assertion, zero skips (9/10 Turbo tasks, 8 cached, 6.368 seconds).
+TanStack structurally shared the value when it was inserted, before hydration.
+The corrected fixture captures admitted list/single cache values after insertion
+and proves hydration preserves those references plus the complete expected data.
+No product behavior changed for that repair.
+
+On frozen 0f5d9bb5f78d8f550d3dd3fda31588f56e856f94, matching parent 0407b2f81's
+tree 5750ab64845f2879013a6c2818d1e5c3a88d1a01, test:dm-people passed all 37
+tests, zero skips: 10/10 tasks, 9 cached, 3.602 seconds, exit zero. Admin typecheck
+then reported branded map/array inference, an unbranded fixture self ID and an
+optional avatar-name type (10/11 tasks, 9 cached, 36.336 seconds). Reviewed typing
+corrections use explicit string lookup keys, the same canonical self ID bytes and
+the existing pure name helper inside the already-guarded PA branch. The next
+typecheck on da0c48d2a found only the standalone fixture's omitted required
+channelId (10/11 tasks, 10 cached, 33.803 seconds); explicit null preserves the
+previous standalone behavior. Both unsuccessful typecheck sessions exited 2.
+
+Final Admin typecheck on frozen d5a995f2ef36d96513af4494c2c73f803e3e04cd,
+tree 01569a945beaedd4e376899cc3c9f3ef22f1aeb2 identical to parent 5500cc9e2,
+passed all 11 tasks, 10 cached, 35.542 seconds, exit zero; Admin actually ran.
+The passing unit gate and completed UI journeys were not repeated for the
+reviewed typing/fixture corrections. All gates ran on Maxis through normal
+Turbo prerequisites, serial concurrency 1, a 5 GiB heap, TZ=UTC and the exported
+frontend dummy DATABASE_URL. No PostgreSQL/live-UOA coverage is claimed here.
+The source stayed frozen during each runner. After the final runner, the owned
+worktree was clean, child count and 5584/5585 listener count were zero, and the
+compiler reservation was explicitly released. This checkpoint changes evidence
+only; the wider N03 audit remains open.
