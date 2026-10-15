@@ -505,7 +505,7 @@ unit-only run-tests runner. Export DATABASE_URL and TZ=UTC, then invoke
 It retains the normal `^build` prerequisite and dependency caches, passes those
 two environment variables and disables caching of the test result. It does not
 append these files to the ordinary full suite or audit gate. This command is
-prepared configuration; execution and the subsequent Admin typecheck await an
+configuration checkpoint; execution and the subsequent Admin typecheck awaited an
 explicit compiler allocation. Its frontend tests do not claim database coverage.
 
 ### Combined machine-attribution validation

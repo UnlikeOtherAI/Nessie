@@ -42,16 +42,24 @@ export const PersonalAssistantPresenceParticipantSchema = z.object({
   id: z.string().uuid(),
   agentId: AgentIdSchema,
   principalUserId: UserIdSchema,
-  displayName: z.string(),
-  // The canonical stored token is public for every reader. Only rendering
-  // projects it to `Personal Assistant` for its owner.
-  mentionName: z.string(),
+  displayName: z.string().nullable(),
+  // Current display only; structured binding/agent/principal IDs carry identity.
+  // A missing canonical person name cannot revive a stored mention label.
+  mentionName: z.string().nullable(),
   avatarAttachmentId: z.string().uuid().nullish(),
   isPersonalAssistant: z.literal(true),
 })
 export type PersonalAssistantPresenceParticipant = z.infer<
   typeof PersonalAssistantPresenceParticipantSchema
 >
+
+/** Transient display for the actual human participants of an admitted DM. */
+export const DirectMessageParticipantSchema = z.object({
+  userId: UserIdSchema,
+  displayName: z.string().nullable(),
+  avatarAvailable: z.boolean(),
+})
+export type DirectMessageParticipant = z.infer<typeof DirectMessageParticipantSchema>
 
 export const ChannelRecordSchema = z.object({
   /** Integrated conversation: access and lifetime belong to this dashboard. */
@@ -151,6 +159,7 @@ export const ChannelRecordSchema = z.object({
   // producers omit it and clients refresh their channel-list entry after a
   // mutation rather than treating a generic record as an authority.
   personalAssistantPresences: PersonalAssistantPresenceParticipantSchema.array().optional(),
+  directMessageParticipants: DirectMessageParticipantSchema.array().optional(),
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,
 }).refine((record) => record.systemChannelType === 'client_channel'

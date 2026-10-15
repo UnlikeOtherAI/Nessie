@@ -27,8 +27,10 @@ existing Computers consumers.
 `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring. It combines the
 machine-attribution fixtures, existing historical policy/session routes and the
 message/card authority fixtures affected by extracting their shared historical
-person resolver to `@nessie/team-admin`. Runtime, compiler and rendered-flow
-verification remain pending for this source checkpoint.
+person resolver to `@nessie/team-admin`. The focused gate passed 22/22 cases
+with zero skips on 6c4660553; API typecheck passed 36/36 tasks. The separate
+[Admin ledger](../testing/admin-audit-remediation.md) records controlled
+HTTP/headless proof on the existing Computers consumers.
 
 The machine-attribution PostgreSQL fixture cleans up only after all assertions
 pass. Failure retains its records and reports stable fixture/organization/policy/
