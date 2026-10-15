@@ -613,14 +613,20 @@ compiler-engine-wrapper candidates gone, original tunnels/listeners retained.
 Evidence-only b45ddb25f changes the route guide after release; its exact evidence
 diff was accepted into canonical without replacing the earlier canonical route
 contract. Delivery f485 remains stable to avoid restarting CI for documentation.
-PR1345 https://github.com/UnlikeOtherAI/Nessie/pull/1345 is open and attached at
+PR1345 https://github.com/UnlikeOtherAI/Nessie/pull/1345 is merged and attached at
 f485,24paths, with the accepted root5/API11/typecheck/cache proof and explicit
 HTTP/in-memory coverage limits. The actual submitted .codex-pr-route-body.md is
-retained. Current delivery CI38778159864/Desktop38778159948 remains active;
+retained. Delivery CI38778159864/Desktop38778159948 completed SUCCESS;
 owner duplicate38778025784 was automatically cancelled on its evidence push,
 so its aggregate failure is not a concrete source failure or accepted pass.
-All twelve current delivery checks must pass before the same-turn merge and
-automatic production confirmation. All Nessie runtime allocations are released.
+All twelve required current-head checks passed, including delivery aggregate
+Test116585764342. Parent merged the same turn at18:03:56Z as
+8feafbf3fa06eea1d23e81021b9d35b9eb54a261 and verified that exact fetched main.
+MainCI38782516458/Desktop38782516429 started. Initial automaticDeploy38782516436
+completed overallSUCCESS with actual Publish116586203976 and Hetzner116586204755
+SKIPPED, so production confirmation remains pending. Follow subsequent automatic
+actual publication/deployment and main ancestry; no manual workflow action.
+All Nessie runtime allocations are released.
 No original45-case/63-case/protocol36/browser/native/provider repeat or
 PostgreSQL mutation coverage is claimed. Canonical combined acceptance remains pending.
 
