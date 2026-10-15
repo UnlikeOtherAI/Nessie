@@ -18,6 +18,25 @@ local. Optional display failure keeps the accepted product outcome and a generic
 caption, while a proven foreign original organization remains forbidden. Signed
 invite-action responses remain 204 and retain their existing token authority.
 
+The shared `startCallForUser` create result reads scalar invites/participants
+without `startedBy.displayName` or nested invitee/participant `User` relations.
+REST consumes it through the neutral `mapCallRecord` and optional post-commit
+local/neutral projector; the PA tool consumes only call ID, URI, provider and
+status. Invite/participant scalar facts and their existing result order remain,
+as do transaction membership guards, provider link creation, room/state/revision,
+IDs and atomic timeout/ring jobs. Genuine local no-IdP display still comes from
+the existing post-commit path. The channel-label read, realtime publishers,
+push dispatch and background membership authority remain outside this
+minimization; their remaining copied profile/caption fields stay open.
+
+The focused source regression is `test:call-start-facts` on `@nessie/team-admin`
+through normal Turbo `^build`, with exported `DATABASE_URL`, `TZ=UTC` and the
+hosted test ring. It exercises the actual start producer with a scoped Prisma
+fake, rejects profile relation selection and retains scalar invite order,
+membership rechecks and timeout/ring job payloads. It is not PostgreSQL or live
+provider proof. This new gate and affected production typecheck are unexecuted
+pending resource allocation; prior call suites are not a required repeat.
+
 The existing Admin incoming/caller dialogs, banner and call hooks must read
 the admitted DTO before presenting copied incoming-event person/DM-caption
 fields; null caller presentation must not hide the existing call controls.

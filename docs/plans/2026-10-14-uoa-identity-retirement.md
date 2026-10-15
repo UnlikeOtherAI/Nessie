@@ -551,3 +551,35 @@ Exact source, scope, logs/hashes and ownership-scoped release evidence are in
 The sole compiler slot was released with no owned descendants; DB606/SSH55456
 remain. Consumer verification and writer/storage retirement remain separate;
 no prior suite, server, reconciliation or UOA action was run.
+
+## Shared call-start result minimization — source checkpoint
+
+Bounded consumer inspection found only REST `routes/calls.ts` and the PA
+`worker/src/run/pa-tools/calls.ts` consuming `startCallForUser` in production.
+REST passes its result through pure `mapCallRecord` plus the existing optional
+post-commit local/neutral display projection. PA reads call ID, meeting URI,
+provider and status. Neither uses `startedBy.displayName` or nested invitee/
+participant user profiles. The shared transactional create now includes scalar
+`invites` and `participants` only, retaining the existing channel-label read.
+No order, scalar field, membership guard, provider/room/state/ID, queued timeout
+or invite-ring behavior changes. Genuine local no-IdP display remains in the
+existing committed presentation path.
+
+One focused regression in `packages/team-admin/test/call-start-facts.test.ts`
+exercises the actual provider/start/transaction/queue producer with a scoped
+Prisma fake. It rejects any joined starter or nested invitee/participant profile,
+retains scalar invitation order and verifies live transaction membership checks,
+provider/state/time/room/revision and timeout/ring job payloads. It creates no
+database fixture and makes no network/provider/UOA call. Run only
+`pnpm exec turbo run test:call-start-facts --filter=@nessie/team-admin
+--concurrency=1` with normal `^build`, exported `DATABASE_URL`, `TZ=UTC` and CI
+ring. Relevant production-source typecheck must cover the shared package and
+its REST/worker consumers; API-filtered Turbo typecheck includes that dependency
+closure. Both checks are **unexecuted**, pending allocation. No prior call gate
+was repeated, and no compiler/browser/server job was started for this checkpoint.
+
+This removes unused query data, not background identity authority. Realtime
+publisher and call-ring-dispatch copied caller/channel presentation, shared
+start membership decisions, other background readers/writers and stored-copy
+retirement remain explicitly open. No native/UI, persisted record, migration,
+neutralization, new grant, fallback or UOA action is included.
