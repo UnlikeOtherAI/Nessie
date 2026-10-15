@@ -40,6 +40,7 @@ const doorway = (
   overrides: Partial<ConversationRenameDoorway> = {},
 ): ConversationRenameDoorway => ({
   conversation: { isGeneral: false, startedByUserId: ME },
+  editing: null,
   onRename: () => undefined,
   viewerCanManageChannel: false,
   viewerUserId: ME,
@@ -103,7 +104,12 @@ describe('the rename doorway on a conversation header', () => {
     assert.deepEqual(actionIds(null), [])
   })
 
-  it('is one action in the header\'s own list, and opens the dialog when it is picked', () => {
+  it('steps aside while the title is the field: the field is the rename', () => {
+    const editing = { ariaLabel: 'Name', error: null, onChange: () => undefined, placeholder: '', value: 'Draft' }
+    assert.deepEqual(actionIds(doorway({ editing })), [])
+  })
+
+  it('is one action in the header\'s own list, and starts the rename when it is picked', () => {
     let opened = 0
     const actions = renameConversationHeaderActions(
       doorway({ onRename: () => { opened += 1 } }),
@@ -201,15 +207,17 @@ describe('saving a renamed conversation', () => {
     )
   })
 
-  it('says what the name is for, and holds the field to the same bound', () => {
-    const dialog = source('components/features/channels/RenameConversationDialog.tsx')
-    assert.match(dialog, /title=\{t\('child\.rename\.title'\)\}/)
-    assert.match(dialog, /help=\{t\('child\.rename\.help'\)\}/)
-    assert.match(dialog, /maxLength=\{CONVERSATION_TITLE_MAX_CHARS\}/)
-    // The refusal lands on the field (`FormField`'s `error` renders
-    // `FormFieldError`), and only a failure that never reached the server
-    // becomes a `Notice` for the whole dialog.
-    assert.match(dialog, /error=\{fieldError\}/)
-    assert.match(dialog, /<FormError>\{noticeError\}<\/FormError>/)
+  it('renames in the title itself, held to the same bound, with the refusal under it', () => {
+    const edit = source('components/features/channels/useConversationTitleEdit.ts')
+    const header = source('components/features/channels/ChannelHeader.tsx')
+    assert.match(edit, /maxLength: CONVERSATION_TITLE_MAX_CHARS/)
+    assert.match(edit, /autoFocus: true/)
+    // Enter or leaving the field saves; Escape keeps the name.
+    assert.match(edit, /onCommit: \(\) => void commit\(\)/)
+    assert.match(edit, /onCancel: stop/)
+    assert.match(header, /titleInput=\{conversationRename\?\.editing \?\? undefined\}/)
+    assert.match(header, /role="alert">\{conversationRename\.editing\.error\}/)
+    assert.equal(source('components/features/channels/workspace/ChannelOverlays.tsx').includes('RenameConversation'),
+      false, 'there is no rename dialog')
   })
 })

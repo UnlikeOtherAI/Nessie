@@ -10,14 +10,16 @@
  * no control anywhere that reached either, which is the gap Rule zero names.
  *
  * The doorway is the conversation header, because that is where the title is
- * being read. The rule and the action live here rather than inside
- * `ChannelHeader` so both can be pinned without a DOM, exactly as the agent
- * tools' doorway is (`tool-rail/chat-tools.ts`).
+ * being read, and the rename happens in that title (`useConversationTitleEdit`).
+ * The rule and the action live here rather than inside `ChannelHeader` so both
+ * can be pinned without a DOM, exactly as the agent tools' doorway is
+ * (`tool-rail/chat-tools.ts`).
  */
 
 
 import { CONVERSATION_TITLE_MAX_CHARS } from '@nessie/schemas'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
+import type { PageHeaderTitleInput } from '../../shared/page-header-title-input'
 
 export const RENAME_CONVERSATION_ACTION_ID = 'rename-conversation'
 
@@ -35,9 +37,14 @@ export type RenameableConversation = {
   startedByUserId: string | null
 }
 
+/** The title while it is being renamed: the header's field, and what the server said about it. */
+export type ConversationTitleEditor = PageHeaderTitleInput & { error: string | null }
+
 export type ConversationRenameDoorway = {
   /** The open conversation, or null in a room's General thread. */
   conversation: RenameableConversation | null
+  /** The title as a field, while it is being renamed; null otherwise. */
+  editing: ConversationTitleEditor | null
   onRename: () => void
   /** `viewerCanManage` on the channel row the conversation lives in. */
   viewerCanManageChannel: boolean
@@ -56,7 +63,7 @@ export const mayRenameConversation = ({
   conversation,
   viewerCanManageChannel,
   viewerUserId,
-}: Omit<ConversationRenameDoorway, 'onRename'>): boolean => {
+}: Omit<ConversationRenameDoorway, 'editing' | 'onRename'>): boolean => {
   if (conversation === null || conversation.isGeneral) return false
   const startedByViewer =
     viewerUserId !== null && conversation.startedByUserId === viewerUserId
@@ -72,7 +79,8 @@ export const renameConversationHeaderActions = (
   doorway: ConversationRenameDoorway | null,
   t: (key: string) => string,
 ): PageHeaderAction[] =>
-  doorway !== null && mayRenameConversation(doorway)
+  // While the title is a field, the field is the rename; the action would only start it again.
+  doorway !== null && doorway.editing === null && mayRenameConversation(doorway)
     ? [
         {
           compact: true,
@@ -87,7 +95,7 @@ export const renameConversationHeaderActions = (
     : []
 
 /**
- * When Save commits something. The server trims and holds the same 1–80 bound
+ * When leaving the title renames the conversation. The server trims and holds the same 1–80 bound
  * (`RenameThreadBodySchema`), so the comparison is between trimmed values:
  * adding a trailing space is not a rename, and a title that is only whitespace
  * is not a title.

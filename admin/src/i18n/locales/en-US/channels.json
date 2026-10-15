@@ -405,11 +405,6 @@
   },
   "child": {
     "rename": {
-      "title": "Rename conversation",
-      "help": "Anyone who can see this conversation sees the name.",
-      "name": "Name",
-      "cancel": "Cancel",
-      "save": "Save",
       "failed": "This conversation could not be renamed.",
       "offline": "The rename could not be sent. Check your connection and try again.",
       "headerAction": "Rename",
@@ -1060,11 +1055,6 @@
     "alreadyInConversation": "People already in this conversation are not shown.",
     "noPeopleAvailable": "No people are available to add.",
     "responsesPermission": "Only members of this channel, or an organization owner or admin, can change how its agents respond.",
-    "decisionsChanged": "These decisions changed while you were editing. Load the latest version before saving.",
-    "loadLatest": "Load latest decisions",
-    "saved": "Saved.",
-    "saving": "Saving…",
-    "save": "Save",
     "name": "Name",
     "topic": "Topic",
     "channelAbout": "What is this channel about?",
@@ -1143,15 +1133,16 @@
     "visibility": {
       "public": "Public",
       "publicDescription": "Everyone in the organization can find it and join.",
-      "publicConsequence": "Once saved, everyone in the organization can find this channel and join it.",
+      "publicConsequence": "Choosing Public applies at once: everyone in the organization can find this channel and join it.",
       "protected": "Protected",
       "protectedDescription": "Only people in it can read it. Everyone else must be added.",
-      "protectedConsequence": "Once saved, people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
+      "protectedConsequence": "Choosing Protected applies at once: people outside this channel can no longer find it, and any computer access a ticket automation has here ends."
     },
     "peopleCount": "{{count}} people",
     "peopleCount_few": "{{count}} people",
     "agentCount": "{{count}} agents",
-    "agentCount_few": "{{count}} agents"
+    "agentCount_few": "{{count}} agents",
+    "nameRequired": "A channel needs a name. Until it has one, it keeps the old name."
   },
   "reminders": {
     "title": "Follow-up reminders",

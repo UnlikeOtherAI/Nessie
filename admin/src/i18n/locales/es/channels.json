@@ -405,11 +405,6 @@
   },
   "child": {
     "rename": {
-      "title": "Cambiar nombre de la conversación",
-      "help": "Cualquiera que pueda ver esta conversación verá su nombre.",
-      "name": "Nombre",
-      "cancel": "Cancelar",
-      "save": "Guardar",
       "failed": "No se pudo cambiar el nombre de esta conversación.",
       "offline": "No se pudo enviar el cambio de nombre. Comprueba tu conexión e inténtalo de nuevo.",
       "headerAction": "Cambiar nombre",
@@ -1060,11 +1055,6 @@
     "alreadyInConversation": "No se muestran las personas que ya están en esta conversación.",
     "noPeopleAvailable": "No hay personas disponibles para añadir.",
     "responsesPermission": "Solo los miembros del canal, el propietario o los administradores de la organización pueden cambiar cómo responden sus agentes.",
-    "decisionsChanged": "Estas decisiones cambiaron mientras las editabas. Carga la última versión antes de guardar.",
-    "loadLatest": "Cargar las últimas decisiones",
-    "saved": "Guardado.",
-    "saving": "Guardando…",
-    "save": "Guardar",
     "name": "Nombre",
     "topic": "Tema",
     "channelAbout": "¿De qué trata este canal?",
@@ -1143,15 +1133,16 @@
     "visibility": {
       "public": "Público",
       "publicDescription": "Cualquier persona de la organización puede encontrar el canal y unirse.",
-      "publicConsequence": "Al guardar, cualquier persona de la organización podrá encontrar este canal y unirse.",
+      "publicConsequence": "Elegir Público se aplica al momento: cualquier persona de la organización podrá encontrar este canal y unirse.",
       "protected": "Protegido",
       "protectedDescription": "Solo sus miembros pueden leerlo. Hay que añadir a las demás personas.",
-      "protectedConsequence": "Al guardar, las personas ajenas al canal ya no podrán encontrarlo. También terminará el acceso informático que las automatizaciones de tareas tengan aquí."
+      "protectedConsequence": "Elegir Protegido se aplica al momento: las personas ajenas al canal ya no podrán encontrarlo y terminará el acceso informático que las automatizaciones de tareas tengan aquí."
     },
     "peopleCount": "{{count}} personas",
     "peopleCount_few": "{{count}} personas",
     "agentCount": "{{count}} agentes",
-    "agentCount_few": "{{count}} agentes"
+    "agentCount_few": "{{count}} agentes",
+    "nameRequired": "Un canal necesita un nombre. Hasta entonces conserva el anterior."
   },
   "reminders": {
     "title": "Recordatorios de seguimiento",

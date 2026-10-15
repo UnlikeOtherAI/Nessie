@@ -405,11 +405,6 @@
   },
   "child": {
     "rename": {
-      "title": "Unterhaltung umbenennen",
-      "help": "Alle, die diese Unterhaltung sehen können, sehen auch den Namen.",
-      "name": "Name",
-      "cancel": "Abbrechen",
-      "save": "Speichern",
       "failed": "Diese Unterhaltung konnte nicht umbenannt werden.",
       "offline": "Die Umbenennung konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
       "headerAction": "Umbenennen",
@@ -1060,11 +1055,6 @@
     "alreadyInConversation": "Personen, die bereits an dieser Unterhaltung teilnehmen, werden nicht angezeigt.",
     "noPeopleAvailable": "Es sind keine Personen zum Hinzufügen verfügbar.",
     "responsesPermission": "Nur Mitglieder dieses Kanals sowie Organisationsinhaber oder -administratoren können das Antwortverhalten der Agenten ändern.",
-    "decisionsChanged": "Diese Entscheidungen wurden während der Bearbeitung geändert. Laden Sie vor dem Speichern die aktuelle Version.",
-    "loadLatest": "Aktuelle Entscheidungen laden",
-    "saved": "Gespeichert.",
-    "saving": "Wird gespeichert…",
-    "save": "Speichern",
     "name": "Name",
     "topic": "Thema",
     "channelAbout": "Worum geht es in diesem Kanal?",
@@ -1143,15 +1133,16 @@
     "visibility": {
       "public": "Öffentlich",
       "publicDescription": "Alle in der Organisation können den Kanal finden und ihm beitreten.",
-      "publicConsequence": "Nach dem Speichern können alle in der Organisation diesen Kanal finden und ihm beitreten.",
+      "publicConsequence": "Öffentlich gilt sofort: Alle in der Organisation können diesen Kanal finden und ihm beitreten.",
       "protected": "Geschützt",
       "protectedDescription": "Nur die Mitglieder können ihn lesen. Alle anderen müssen hinzugefügt werden.",
-      "protectedConsequence": "Nach dem Speichern können Personen außerhalb dieses Kanals ihn nicht mehr finden. Auch Computerzugriffe durch Ticket-Automatisierungen hier enden."
+      "protectedConsequence": "Geschützt gilt sofort: Personen außerhalb dieses Kanals können ihn nicht mehr finden, und Computerzugriffe durch Ticket-Automatisierungen hier enden."
     },
     "peopleCount": "{{count}} Personen",
     "peopleCount_few": "{{count}} Personen",
     "agentCount": "{{count}} Agents",
-    "agentCount_few": "{{count}} Agents"
+    "agentCount_few": "{{count}} Agents",
+    "nameRequired": "Ein Kanal braucht einen Namen. Bis dahin behält er den bisherigen."
   },
   "reminders": {
     "title": "Erinnerungen zur Nachverfolgung",

@@ -146,7 +146,7 @@ const Board = ({ theme }: { theme: string }) => {
             chatToolAgents={[]}
             hideConversations={false}
             conversation={{ eyebrow: 'Project room', title: 'Channel with agent' }}
-            conversationRename={{ conversation: { isGeneral: false, startedByUserId: 'owner' },
+            conversationRename={{ conversation: { isGeneral: false, startedByUserId: 'owner' }, editing: null,
               viewerUserId: 'owner', viewerCanManageChannel: false, onRename: () => undefined }}
             externalAgentIdentity={null}
             isExternalAgentConversation={false}

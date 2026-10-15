@@ -381,13 +381,14 @@ const selectStripAgent = async (page, agent) => {
 }
 
 /**
- * Open the rename dialog from the header action a person can actually press.
+ * Start renaming from the header action a person can actually press: the
+ * title becomes a field holding the name.
  *
  * The action is deliberately not `primary` (`rename-conversation.ts`), so a
  * narrow header sweeps it into "More" rather than dropping it — which is the
- * behaviour worth pinning: both routes reach the same dialog.
+ * behaviour worth pinning: both routes reach the same field.
  */
-const openRenameDialog = async (page) => {
+const startRename = async (page) => {
   const direct = page.locator('[data-page-header-action="rename-conversation"]:visible')
   if (await direct.count() > 0) {
     await direct.last().click()
@@ -395,9 +396,9 @@ const openRenameDialog = async (page) => {
     await page.getByRole('button', { name: 'More page actions' }).last().click()
     await page.getByRole('menuitem', { name: 'Rename' }).click()
   }
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Rename conversation' }).last()
-  await dialog.waitFor({ timeout: 30_000 })
-  return dialog
+  const field = page.getByRole('textbox', { name: 'Rename this conversation' }).last()
+  await field.waitFor({ timeout: 30_000 })
+  return field
 }
 
 const main = async () => {
@@ -840,27 +841,23 @@ const main = async () => {
     await gallery.capture('rename', async (page, viewport) => {
       await goto(page, `${room}/threads/${alphaThreadId}`)
       await expectTopHeading(page, ALPHA_QUESTION, `the header shows the current name (${viewport})`)
-      const dialog = await openRenameDialog(page)
-      const field = dialog.locator('input').first()
+      const field = await startRename(page)
       assert.equal(await field.inputValue(), ALPHA_QUESTION,
-        `the field arrives holding the name being changed (${viewport})`)
+        `the title becomes a field holding the name being changed (${viewport})`)
       assert.equal(await field.getAttribute('maxlength'), '80',
         'and holds the server’s own bound rather than letting a refusal be typed')
-      assert.equal(
-        await dialog.getByRole('button', { name: 'Save' }).isDisabled(), true,
-        'Save commits nothing until something has changed',
-      )
+      assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'there is no Save to press')
     })
-    // Cancel closes the desktop copy; the rename itself is done once, there.
-    await desktop.getByRole('dialog').last().getByRole('button', { name: 'Cancel' }).click()
-    const renameDialog = await openRenameDialog(desktop)
-    const renameField = renameDialog.locator('input').first()
+    // Escape keeps the name on the desktop copy; the rename itself is done once, there.
+    const leftAlone = desktop.getByRole('textbox', { name: 'Rename this conversation' }).last()
+    await leftAlone.press('Escape')
+    await expectTopHeading(desktop, ALPHA_QUESTION, 'Escape keeps the name it had')
+    const renameField = await startRename(desktop)
     await renameField.press('ControlOrMeta+A')
     await renameField.pressSequentially(RENAMED_TITLE)
-    const save = renameDialog.getByRole('button', { name: 'Save' })
-    assert.equal(await save.isDisabled(), false, 'a changed title enables Save')
-    await save.click()
-    await renameDialog.waitFor({ state: 'detached', timeout: 30_000 })
+    // Enter is the save.
+    await renameField.press('Enter')
+    await renameField.waitFor({ state: 'detached', timeout: 30_000 })
     await expectTopHeading(desktop, RENAMED_TITLE, 'the header takes the new name')
     await openConversationsColumn(desktop, 'desktop', fixture.agent.name)
     await desktop.waitForFunction((needle) => [...document.querySelectorAll(
