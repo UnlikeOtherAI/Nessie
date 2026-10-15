@@ -36,6 +36,11 @@ const translationResult = (body, sourceLanguage, targetLanguage) => ({
 const createTranslationPage = async (width, height, locale = 'en-GB') => {
   const fixture = createCommsFixtures()
   const { context, page } = await createCommsPage(browser, fixture, width, height)
+  const errors = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
   await context.addInitScript((language) => localStorage.setItem('nessie.language', language), locale)
   let preferences = {
     clientsSpokenLanguages: ['en', 'vi'],
@@ -143,7 +148,7 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
     contactPolicy = { ...request.postDataJSON(), revision: contactPolicy.revision + 1 }
     return json(route, contactPolicy)
   })
-  return { contactWrites, context, fixture, page, preferenceWrites }
+  return { contactWrites, context, errors, fixture, page, preferenceWrites }
 }
 
 const assertPage = async (page) => {
@@ -157,7 +162,7 @@ try {
   await warmAdmin(browser, '/comms/translation-settings')
   for (const [width, height] of viewports) {
     for (const locale of locales) {
-      const { context, page } = await createTranslationPage(width, height, locale)
+      const { context, errors, page } = await createTranslationPage(width, height, locale)
       try {
         await page.goto(`${adminUrl}/comms/translation-settings`, { waitUntil: 'domcontentloaded' })
         await page.locator('h1').waitFor()
@@ -168,6 +173,7 @@ try {
       } catch (error) {
         await page.screenshot({ path: join(shots, `settings-failed-${locale}-${width}.png`), fullPage: true })
         process.stderr.write(`${(await page.locator('body').innerText()).slice(0, 5_000)}\n`)
+        process.stderr.write(`${errors.join('\n')}\n`)
         throw error
       } finally {
         await context.close()
