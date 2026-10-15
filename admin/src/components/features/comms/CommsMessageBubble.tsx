@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationDetail, CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
@@ -110,15 +110,23 @@ export const CommsMessageBubble = ({
   const { t: billingText } = useTranslation('billing')
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
-  const translated = useTranslateMessage(conversationId, message.id)
-  const attemptedAutomatic = useRef<string | null>(null)
   const [manualTranslation, setManualTranslation] = useState(false)
   const [showOriginal, setShowOriginal] = useState(false)
   const targetLanguage = translation?.targetLanguage ?? null
-  const currentTranslation = translated.data?.targetLanguage === targetLanguage ? translated.data : null
   const retainedSource = message.kind === 'outbound' ? message.translationSource : null
   const retainedSourceMatches = Boolean(translation?.active && targetLanguage && retainedSource
     && sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage))
+  const automaticTranslation = Boolean(translation?.active && targetLanguage && message.body
+    && !message.deletedByCustomer && (message.kind === 'inbound'
+      || (message.kind === 'outbound' && retainedSource
+        && !sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage))))
+  const translated = useTranslateMessage(
+    conversationId,
+    message.id,
+    targetLanguage,
+    manualTranslation || automaticTranslation,
+  )
+  const currentTranslation = translated.data?.targetLanguage === targetLanguage ? translated.data : null
   const retainedSourceVisible = retainedSourceMatches && !showOriginal
   const translatedVisible = Boolean(currentTranslation && !showOriginal
     && (manualTranslation || (translation?.active && message.kind !== 'note')))
@@ -138,23 +146,6 @@ export const CommsMessageBubble = ({
       t('translation.unknownLanguage'),
     ),
   }) : null
-  useEffect(() => {
-    if (!translation?.active) {
-      attemptedAutomatic.current = null
-      return
-    }
-    const needsAutomaticTranslation = message.kind === 'inbound'
-      || (message.kind === 'outbound' && retainedSource
-        && !sharesBaseLanguage(retainedSource.sourceLanguage, targetLanguage ?? ''))
-    if (!targetLanguage || !needsAutomaticTranslation || !message.body
-      || message.deletedByCustomer || translated.isPending || currentTranslation
-      || attemptedAutomatic.current === targetLanguage) return
-    attemptedAutomatic.current = targetLanguage
-    translated.mutate(targetLanguage, {
-      onError: () => setShowOriginal(true),
-    })
-  }, [currentTranslation, message.body, message.deletedByCustomer, message.kind,
-    retainedSource, targetLanguage, translated, translation?.active])
   const items: ContextMenuItem[] = []
   const disposable = canUpdateState && message.kind === 'inbound'
     && (message.replyDisposition === 'needs_reply' || message.replyDisposition === 'no_reply_needed')
@@ -179,9 +170,7 @@ export const CommsMessageBubble = ({
         onSelect: () => {
           setManualTranslation(true)
           setShowOriginal(false)
-          translated.mutate(targetLanguage, {
-            onError: () => setShowOriginal(true),
-          })
+          void translated.refetch()
         },
       })
     }
@@ -209,7 +198,7 @@ export const CommsMessageBubble = ({
             {alternateBody && alternateLabel ? (
               <AlternateLanguageBody body={alternateBody} label={alternateLabel} />
             ) : null}
-            {translated.isPending ? (
+            {translated.isFetching ? (
               <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('translation.translating')}</div>
             ) : null}
             {translated.isError ? (
