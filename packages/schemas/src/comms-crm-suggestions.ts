@@ -9,6 +9,7 @@ export const CommsCrmSuggestionSchema = z.object({
   displayName: z.string(),
   companyName: z.string().nullable(),
   businessRecordId: z.string().nullable(),
+  targetKind: z.enum(['person', 'business']).nullable().optional(),
   sourceKind: z.enum(['message', 'cc']),
   sourceText: z.string().nullable(),
   values: z.record(z.unknown()),
@@ -16,7 +17,7 @@ export const CommsCrmSuggestionSchema = z.object({
   canAct: z.boolean(),
   canCancel: z.boolean(),
   actionReason: z.enum(['crm_not_configured', 'no_access', 'needs_name',
-    'needs_target', 'unsupported', 'outcome_unknown', 'confirmation_pending']).nullable(),
+    'needs_target', 'unsupported', 'outcome_unknown', 'confirmation_pending', 'crm_changed']).nullable(),
   canAlways: z.boolean(),
   autoCreateEnabled: z.boolean(),
   createdAutomatically: z.boolean(),
@@ -33,6 +34,9 @@ export type CommsCrmSuggestionListResponse = z.infer<typeof CommsCrmSuggestionLi
 export const CommsCrmSuggestionDecisionInputSchema = z.object({
   action: z.enum(['create', 'cancel', 'always']),
   name: z.string().trim().min(1).max(200).optional(),
+  target: z.object({ kind: z.enum(['person', 'business']),
+    provider: z.enum(['deepcrm', 'hubspot']), objectId: z.string().trim().min(1).max(200),
+    recordId: z.string().trim().min(1).max(200) }).strict().optional(),
 }).strict()
 export const CommsCrmSuggestionConfirmInputSchema = z.object({
   continuation: z.string().min(1).max(100_000),
@@ -40,6 +44,9 @@ export const CommsCrmSuggestionConfirmInputSchema = z.object({
 }).strict()
 export const CommsCrmSuggestionReconcileInputSchema = z.object({
   recordId: z.string().trim().min(1).max(200),
+}).strict()
+export const CommsCrmSuggestionRetryInputSchema = z.object({
+  messageId: z.string().uuid().optional(),
 }).strict()
 export const CommsCrmSuggestionDecisionResponseSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('done'), suggestion: CommsCrmSuggestionSchema }).strict(),
@@ -56,7 +63,12 @@ export const CommsCrmSuggestionReviewJobPayloadSchema = z.object({
     values: z.record(z.unknown()),
     redactedKeys: z.array(z.string()).max(200),
   }).strict().optional(),
+  knownBusinessCard: z.object({
+    displayName: z.string().max(300).nullable(), values: z.record(z.unknown()),
+    redactedKeys: z.array(z.string()).max(200),
+  }).strict().optional(),
   companyName: z.string().max(200).nullable().optional(),
   businessRecordId: z.string().max(200).nullable().optional(),
   contextProvided: z.boolean().optional(),
+  force: z.boolean().optional(),
 }).strict()

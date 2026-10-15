@@ -21,8 +21,14 @@ bounded extractor with a short verbatim evidence span and up to eight facts.
 It can propose a first-name-only colleague such as Jessica, a contact point or
 an address. Address candidates carry evidenced structured `line1`, `line2`,
 `city`, `region`, `postal` and `country` values; no field is invented from text.
+Jev receives the live person and business cards when available. A field already
+on the relevant card, including a structurally matching address, is not new.
 The worker deduplicates by message and candidate. It never treats a message as
 an instruction to write to the CRM.
+Each proposal pins the selected team's CRM authority, provider and connection.
+If that connection changes, Create is disabled with `crm_changed`. Retry
+reviews the message under the current CRM, then retires the stale open proposal
+while retaining it for audit.
 
 Provider arrival has no UOA user session. The existing mailbox responder grant
 and monitor rules authorize specific agent activity, but they are not an
@@ -45,7 +51,12 @@ used as a person's name: Create can carry an editable `{name}` and the first
 name alone is enough. `POST /api/comms/crm-suggestions/:id/decision` accepts
 Create or Cancel. Create checks the viewer's live selected-team CRM authority
 and writable schema. A contact-point proposal updates its linked person with
-a live record version; it never creates a duplicate person. An address/location
+the live record version, or its evidenced business when the business is the
+owner; it never creates a duplicate person. If the message cannot prove the
+owner, Create accepts a selected person or business target from the directory
+as `{target:{kind,provider,objectId,recordId}}`; the server validates the
+current mapped object and reads that record as the actor before the claim.
+An address/location
 proposal must have a writable composite address field or Create is disabled.
 When a proposed person is linked to a known business, Create writes the person
 and a separate Affiliation. The company label is shown only with a resolved
