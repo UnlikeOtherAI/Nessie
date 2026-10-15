@@ -47,7 +47,7 @@ an explicitly exported frontend dummy DATABASE_URL. No PostgreSQL proof is
 implied. Proposed minimal gates:
 
 1. `pnpm exec turbo run test:live-entitlements --filter=@nessie/admin --concurrency=1`
-   runs five focused cases plus three existing me-identity cases. The extracted
+   runs six focused cases plus three existing me-identity cases (nine unit cases). The extracted
    live ordering/stale-token case and cache scope-switch regression retain their
    original assertions. Additional cases cover unchanged permissions/preference
    echoes, overlapping updates and organizationWide scope changes.
@@ -96,3 +96,24 @@ test discovery (2924 files across 41 packages), Admin layers (2267 files,
 seven existing allowlisted edges) and Markdown structure (896 tracked files).
 The AGENTS signpost shares the existing verification line to retain its
 1000-line cap. These are source checks, not regression or compiler results.
+
+## Source-review correction before runtime freeze
+
+Checkpoint 258c6ca5d6968e6879560d615ced29bcf763e107 remains preserved as
+the initial source-review assembly; no runtime pass occurred there. Parent
+review found that a second live echo queued behind a blocked boundary could
+enter beforeApply after credentials/current /me had changed. Its final stale
+guard prevented publication but could not undo clearing the new team's valid
+content.
+
+Queued work now checks its captured token, current-response identity and request
+revision before invoking beforeApply. The final post-await freshness guard is
+retained. Same-session newest-wins behavior, including a queued unchanged echo
+after a prior reset, remains covered by the existing overlap case.
+The added regression blocks the first reset, queues a second old-session echo,
+then installs a new token/current team and valid query content before releasing
+the first. It requires exactly one boundary call/reset, zero commits, the new
+session unchanged and its admitted query data intact. This correction changes
+only the existing helper, focused unit file and guide. Expected focused unit
+count increases from eight to nine; all unit/UI/compiler/browser checks remain
+UNRUN pending parent review/freeze and a separate allocation.
