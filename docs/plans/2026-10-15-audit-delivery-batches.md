@@ -309,21 +309,41 @@ the newly assembled batch. PR1337 production promotion is confirmed above;
 the third PR requires complete server and consumer verification.
 ### Third-batch current CI correction
 
-At15:09 UTC the exacta484 CI38754282407 had three failing test jobs. Runtime's
-reader-policy assertion detected the direct invitation `/org/me` reader;
-worker unit had five DeepCRM/managed-connector failures and worker database had
-one Designer group-grant failure. Full raw logs and hashes are retained in the
-canonical progress entry. Existing Identity owns this source/light correction
+Exacta484 CI38754282407 completed with thirteen failing cases across five test
+jobs. Runtime's reader-policy assertion detected the direct invitation
+`/org/me` reader; worker unit had five DeepCRM/managed-connector failures,
+worker database had one Designer group-grant failure, and API had five
+public-origin OAuth failures plus one managed-lifecycle failure. Full raw logs,
+original assertions, per-leg totals/skips and hashes remain in the canonical
+progress entries. A base-only owner-branch push automatically started
+CI38758298091/Desktop38758297923 on unchanged a484; those runs include no fix.
+Existing Identity owns this source/light correction
 from a484, preserving the accepted683 authority rules, current selected-team
 boundaries and all original success/refusal assertions. Diagnose shared reader
 compatibility rather than merely exempting the new caller. Fixture corrections
 must model the actual contract; any product defect needs its owning source fix.
 Parent review and a new pushed freeze precede fresh capacity and minimal checks.
 No runtime allocation or passing-suite repeat is authorized by this assignment.
+The Designer correction must pass selected-team full access with live bound
+authority or current genuine-local membership, preserving the existing
+unjoined-private-channel refusal. Management reach cannot become grant reach.
+Keep the existing protected-access PostgreSQL consumer and four live-authority
+helper contracts in the minimal gate; preserve failed fixture rows. All external
+authority reads precede grant transactions. The API fixture corrections retain
+their origin/proxy/configuration and lifecycle refusal/no-mutation assertions.
 Fourth-batch assembly may continue on a484, but its integration must include the
 accepted third-batch correction before final verification and PR delivery.
 
 ## Fourth batch: callback and upstream protocol boundaries
+
+Parent accepted pushed source checkpoint
+`dd3b00da4ff6a56508d44cb0fa738f403d6710bf`, tree
+`70f8a342cdf47bd6ad6f7a79e1cb8c68c83348cc`, after reviewing all27paths.
+The complete voice sender/outbox contract, bounded ZIP stream, callback admission
+and exact-byte queueing, focused tasks and retained-failure fixtures are included.
+Auth hook, raw parser, provider verifier and schema prerequisites already present
+on a484 remain unchanged. No runtime pass is claimed. Boundary has no allocated
+job; integration and new-tree checks wait for the accepted third-batch correction.
 
 The existing Boundaries owner will assemble N20–N25 in its original owned tree
 on `fix/sol-audit-boundary-protocol-delivery-20261015`, starting from exact third
