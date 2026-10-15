@@ -64,7 +64,7 @@ export type TeamRecord = {
 }
 
 export type CallParticipantRecord = {
-  displayName: string
+  displayName: string | null
   joinedAt: string
   leftAt: string | null
   userId: string
@@ -76,7 +76,7 @@ export type CallRecord = {
   endedAt: string | null
   id: string
   invites: Array<{
-    displayName: string
+    displayName: string | null
     respondedAt: string | null
     state: 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled'
     userId: string
@@ -88,7 +88,7 @@ export type CallRecord = {
   ringExpiresAt: string | null
   roomId: string | null
   startedAt: string
-  startedByDisplayName: string
+  startedByDisplayName: string | null
   startedById: string
   status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
 }

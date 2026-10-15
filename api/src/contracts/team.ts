@@ -73,14 +73,14 @@ export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
 
 export const CallParticipantRecordSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   joinedAt: TimestampSchema,
   leftAt: TimestampSchema.nullable(),
 })
 
 export const CallInviteRecordSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   state: z.enum(['ringing', 'accepted', 'declined', 'missed', 'cancelled']),
   respondedAt: TimestampSchema.nullable(),
 })
@@ -94,7 +94,7 @@ export const CallRecordSchema = z.object({
   meetingUri: z.string().url().nullable(),
   status: z.enum(['ringing', 'active', 'ended', 'missed', 'declined', 'cancelled']),
   startedById: UserIdSchema,
-  startedByDisplayName: z.string(),
+  startedByDisplayName: z.string().nullable(),
   startedAt: TimestampSchema,
   ringExpiresAt: TimestampSchema.nullable(),
   endedAt: TimestampSchema.nullable(),
