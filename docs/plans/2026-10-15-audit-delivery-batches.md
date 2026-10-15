@@ -397,8 +397,18 @@ all original branches; the unchanged base was not pushed again. Read-only605
 compatibility/exclusivity and generated-client checks precede normal serial
 test:boundary-protocol API/Admin/worker, then API production-source and Admin
 typechecks only if green. Normal prerequisites, concurrency1/max5120 remain.
-No result or release is claimed yet. No fourth PR is open. Any further third
-correction must be integrated before fourth final verification.
+The exact38731 protocol gate passed36/36 (API25/Admin7/worker4), zero failures
+or skips, Turbo40/40 with36cached in56.867s. The actual normal worker build ran.
+Serial API production-source typecheck passed36/36 with34cached in1m21.081s;
+Admin passed11/11 with10cached in40.213s. Parent verified raw hashes and the
+15:54:31Z ALL-CHILD release, zero roots/wrappers/recursive descendants and retained
+tunnels. A corrected empty-array loop affected only the release diagnostic;
+its identified shell14556 was terminated after tests exited, with no runner,
+fixture or tunnel stopped. Evidence-only52ff9c69990246666c53fb431f27c380e2b2638f
+was reviewed and fast-forwarded/pushed to the fourth delivery branch, with
+source identical38731. All Nessie runtime is released. No fourth PR is open;
+the pending third-batch custody-test correction must enter the final assembly.
+The passing protocol checks are retained without repetition.
 
 The existing Boundaries owner will assemble N20–N25 in its original owned tree
 on `fix/sol-audit-boundary-protocol-delivery-20261015`, starting from exact third
