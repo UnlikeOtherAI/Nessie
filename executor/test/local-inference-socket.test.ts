@@ -92,14 +92,24 @@ const host = async (t: TestContext, fetchImpl: OllamaFetch = ollama([])) => {
     onError: () => undefined,
   })
   stop = session.stop
+  // Every claim the host makes, from its first, so a test can tell when the host has gone quiet.
+  const claiming = { started: 0, settled: 0 }
+  const claimOnce = session.loop.claimOnce.bind(session.loop)
+  session.loop.claimOnce = async () => {
+    claiming.started += 1
+    try { return await claimOnce() } finally { claiming.settled += 1 }
+  }
   await session.connected
   // Connecting is itself an announcement: owed receipts and tokens are settled first.
   await until(() => nessie.requestsOf('claim').length === 1)
-  return { nessie, session }
+  return { nessie, session, claiming }
 }
 
 test('an attempt_available push starts a claim with every timer held still, signed for this connection', async (t) => {
-  const { nessie } = await host(t)
+  const { nessie, claiming } = await host(t)
+  // The connection's own claim has settled and its chain has ended, so only the push can start another.
+  await until(() => claiming.settled === claiming.started)
+  await new Promise((resolve) => setImmediate(resolve))
   // From here no timer fires, so a claim that waited for one — a poll, a debounce, a retry — never comes.
   // What the push does start is its own coordinator's file work, then the request, however busy the machine.
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
