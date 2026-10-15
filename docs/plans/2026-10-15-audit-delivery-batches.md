@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Unit8/8, renderer6/6 and normal typecheck11tasks accepted; full1280/390 browser journey passed onf217,14PNGs inspected/all18hashes verified and runtime released. Three fixture failures retained. Currenta244e5b4e/tree4d43bdf01 fixes only two runner line wraps after CI lint failure and includes accepted evidence | All twelve required current-head checks, same-turn merge, automatic actual three-image publication/Hetzner step and main ancestry |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Unit8/8, renderer6/6 and initial7fcd typecheck11tasks accepted; full1280/390 browser journey passed onf217,14PNGs inspected/all18hashes verified. CI38805436008 actual Test116666101946 passed, but Type Check found four unbranded fixture IDs and an invalid local provider enum. Reviewed/pushed9ea65af85/tree59d024c14 corrects the fixture with existing schema parsers and local-bootstrap; normal Admin typecheck is allocated, result pending | Corrected fixture typecheck, all twelve required current-head checks including the actual delivery Test aggregate, same-turn merge, automatic actual three-image publication/Hetzner step and main ancestry |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
@@ -28,8 +28,14 @@ the exact structural author relationship and existing main contract; no new
 UOA reader, grant or profile consumer belongs in this extraction.
 The source and focused fixtures are reviewed and integrated. Final browser
 verification passed and every allocation ended with explicit all-child release.
-Current CI correction changes only whitespace in the runner; retain all accepted
-local proof without repeats. Original fixture and CI failures remain in the
+The earlier runner line-wrap correction preserved behavior. The subsequent
+typed fixture correction retains the literal IDs and corrects local auth to its
+existing schema contract; it does not alter product source or browser assertions.
+The initial typecheck predates that fixture declaration, so it does not establish
+current fixture typing. Only the failed normal Admin typecheck is allocated after
+parent review, clean pushed freeze, prior all-child release and fresh combined
+Maxis/Fedora capacity. Retain passing browser/unit/renderer proof without repeats.
+Original fixture and CI failures remain in the
 [delivery guide](../testing/admin-mutations-delivery.md). Prior broad passes
 remain evidence for their original trees. Already-identical N-59
 production source and its passing checks are outside this batch.
