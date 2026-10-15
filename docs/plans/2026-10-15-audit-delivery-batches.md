@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
-| N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Open on exact080231233/tree d1feb94d4; focused unit9/renderer1/normal Admin typecheck11 and headless1280/390 accepted on Maxis; all owned runtime released21:59:38Z | Current deliveryCI38813627871 pending actual aggregate Test, Multi-Instance Smoke and admin image; Desktop38813627864 succeeded. Merge after all12 required checks, then verify actual automatic image publication and Hetzner promotion |
+| N-29 live entitlement cache reset, [PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) | Merged22:07:17Z as7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8 after all12 required checks passed on exact080231233/tree d1feb94d4; deliveryCI38813627871 including actual Test116695443522 and Desktop38813627864 succeeded. Focused local proof remains accepted; fetched exact main and ancestry verified | MainCI38814901650 pending. Initial automaticDeploy38814901637 succeeded overall but actual Publish116697103779 and Hetzner116697104459 skipped; production remains pending actual three-image publication and Hetzner promotion |
 | Admin N-27/N-28/N-32/N-33/N-35/N-36, [PR1350](https://github.com/UnlikeOtherAI/Nessie/pull/1350) | Merged21:10:17Z as ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a after all12 required checks passed on exact9ea65af85/tree59d024c14. MainCI38807802183 and automaticDeploy38809190722 succeeded; actual admin/app/web publications116677929737/116677929833/116677929898 passed, and Hetzner116679629139 Deploy prebuilt images succeeded21:29:26Z on exactec1. Parent fetched exact main and verified ancestry | None; retain initial skipped Deploy38807802119 and accepted local/CI evidence without polling or rerunning |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
@@ -48,9 +48,10 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-The eight earlier submitted batches are merged and production-confirmed.
-N-29 is the first additional delivery from the next-stage reconciliation and
-is now submitted as PR1352; overall remediation remains open. The next-stage output is
+All nine submitted batches are merged; the eight earlier batches are
+production-confirmed and N-29 PR1352 awaits automatic production promotion.
+N-29 is the first additional delivery from the next-stage reconciliation;
+overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
 item's exact source, missing acceptance check or upstream prerequisite. Parent
 starts with source-only reconciliation of one existing component/checkpoint;
@@ -72,10 +73,10 @@ findings,2 closed and103 open.
 
 Parent compared only the recorded N-29 component and its direct dependencies
 at canonical `c8143275750a2919003a4db9362b6a501fb43cff` against reviewed main
-`ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a`. Live `/me` responses still bypass
-the existing entitlement reset on main. The completed canonical seam can be
-assembled independently against the existing `MeResponse` contract; main
-already supplies the optional `organizationWide` membership flag.
+`ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a`. Live `/me` responses bypassed
+the existing entitlement reset at that baseline. The completed canonical seam
+was assembled against the existing `MeResponse` contract, which already supplied
+the optional `organizationWide` membership flag. PR1352 now contains that seam.
 
 | Extraction | Exact source and dependency boundary |
 | --- | --- |
@@ -132,7 +133,17 @@ remains preserved. Evidence-only3d1dcba1c changes only the focused guide and
 is integrated canonically; the tested PR1352 head stays080.
 Actual submitted `.codex-pr-live-entitlements-body.md` is preserved as the
 ninth body. All runtime is released. No passing gate repeats or whole-finding
-closure follow from this scoped proof; PR1352 CI/merge/production remain pending.
+closure follow from this scoped proof.
+
+All12 required checks then passed on the unchanged080 delivery head. Parent
+verified the actual delivery Test aggregate116695443522, separately from the
+earlier owner run sharing its SHA, and merged PR1352 at22:07:17Z as
+`7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8`. Fetched origin/main matched
+that commit and ancestry passed. MainCI38814901650 is pending. Initial automatic
+Deploy38814901637 completed overall SUCCESS but skipped actual publication
+116697103779 and Hetzner116697104459. Preserve that result; production acceptance
+requires the later automatic actual three-image publication and Hetzner step.
+No local gate repeat, delivery-head push or new runtime allocation is needed.
 
 The UOA execution restriction remains in force throughout. This plan does not
 resume, rephrase or indirectly run the rejected work. Existing owners retain

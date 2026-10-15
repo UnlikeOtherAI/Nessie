@@ -163,3 +163,19 @@ with observedRemaining, previousGateWindowRemaining, owned and listeners all
 empty. No process was killed to obtain release. The first audit is preserved.
 Only this evidence guide changed after runtime release. Overall N-29 remains
 open; these results establish only the scoped live-entitlement delivery.
+
+## Merge and production promotion
+
+[PR1352](https://github.com/UnlikeOtherAI/Nessie/pull/1352) merged at
+2026-10-15T22:07:17Z as `7b02c1b13d38f3ee0bc9e08800b83d58d3ddc4e8`.
+All12 required checks passed on unchanged source080231233/tree d1feb94d4:
+deliveryCI38813627871, its actual aggregate Test116695443522, and
+Desktop38813627864 succeeded. The owner run sharing the SHA was not used as
+a substitute for the delivery aggregate. Parent fetched exact origin/main and
+verified the merge ancestry. Accepted local gates were not repeated.
+
+MainCI38814901650 is pending. Initial automatic Deploy38814901637 completed
+overall SUCCESS but actual Publish116697103779 and Hetzner116697104459 skipped.
+Production acceptance remains pending actual publication of all three images,
+the Hetzner Deploy prebuilt images step and deployed main ancestry. The initial
+skipped wake is preserved; no manual dispatch or rerun was requested.
