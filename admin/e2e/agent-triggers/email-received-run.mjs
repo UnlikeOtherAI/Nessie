@@ -19,7 +19,8 @@ export const emailDestinationMembershipJourneys = async (browser, { name, option
         await dialog.getByLabel('Mailbox', { exact: true }).selectOption('0')
       }
       await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
-      await dialog.getByRole('button', { name: edit ? 'Save changes' : 'Create trigger', exact: true }).click()
+      // An Edit saves the channel as it is chosen; a create waits for Create trigger.
+      if (!edit) await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
       await dialog.getByRole('alert').filter({ hasText: 'The person who set up this email trigger needs to join this channel.' }).waitFor()
       const link = dialog.getByRole('link', { name: 'Open channel to join', exact: true })
       await page.waitForFunction(() => {
@@ -110,9 +111,8 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     const { context, page, errors } = await openPage(browser, options, 'email-review-edit')
     const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
     await dialog.getByLabel('Channel', { exact: true }).selectOption({ label: 'Nessie / #engineering' })
+    await page.waitForFunction((count) => window.__agentTriggersFixture.posted.length >= count, 1)
     await snapshot(page, 'email-shared-edit-destination', width)
-    await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
-    await dialog.waitFor({ state: 'detached' })
     const [updated] = await posted(page)
     assert.equal(updated.path, '/api/triggers/60000000-0000-4000-8000-000000000086')
     assert.equal(updated.body.targetChannelId, '60000000-0000-4000-8000-000000000002')
@@ -125,8 +125,9 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     assert.deepEqual(readback.config.filter, updated.body.config.filter)
     assert.deepEqual(readback.config.emailSource,
       { version: 1, account: { kind: 'mailbox', id: '60000000-0000-4000-8000-000000000081' } })
-    await page.getByText('CTO in Nessie / #engineering', { exact: true }).waitFor()
-    await snapshot(page, 'email-shared-edit-readback', width)
+    await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
+    await dialog.waitFor({ state: 'detached' })
+    assert.equal((await posted(page)).length, 1, 'closing after a save sends nothing more')
     assert.deepEqual(errors, [], name)
     await context.close()
   }
@@ -252,10 +253,11 @@ export const emailReceivedJourneys = async (browser, { name, options }) => {
     const dialog = page.getByRole('dialog', { name: 'Edit trigger', exact: true })
     await dialog.getByLabel('Mailbox', { exact: true }).waitFor()
     assert.equal(await dialog.getByLabel('Mailbox', { exact: true }).isDisabled(), true)
-    await dialog.getByLabel('Instructions', { exact: true }).fill('A deliberate update to the existing notification.')
+    const instructions = dialog.getByLabel('Instructions', { exact: true })
+    await instructions.fill('A deliberate update to the existing notification.')
+    await instructions.blur()
+    await page.waitForFunction((count) => window.__agentTriggersFixture.posted.length >= count, 1)
     await snapshot(page, 'email-legacy-edit', width)
-    await dialog.getByRole('button', { name: 'Save changes', exact: true }).click()
-    await dialog.waitFor({ state: 'detached' })
     const [saved] = await posted(page)
     assert.deepEqual(saved.body.config.filter, { source: 'mailbox', connectionId: '60000000-0000-4000-8000-000000000082' })
     assert.equal(Object.hasOwn(saved.body.config, 'emailSource'), false)

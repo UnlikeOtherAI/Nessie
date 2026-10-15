@@ -322,9 +322,7 @@
     "enableTrigger": "Activer le déclencheur",
     "enabled": "Activé",
     "cancel": "Annuler",
-    "saving": "Enregistrement…",
     "creating": "Création…",
-    "saveChanges": "Enregistrer les modifications",
     "createTrigger": "Créer le déclencheur"
   },
   "machineAccess": {

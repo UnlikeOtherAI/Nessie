@@ -322,9 +322,7 @@
     "enableTrigger": "Activar activador",
     "enabled": "Activado",
     "cancel": "Cancelar",
-    "saving": "Guardando…",
     "creating": "Creando…",
-    "saveChanges": "Guardar cambios",
     "createTrigger": "Crear activador"
   },
   "machineAccess": {

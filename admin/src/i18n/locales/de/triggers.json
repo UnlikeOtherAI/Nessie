@@ -322,9 +322,7 @@
     "enableTrigger": "Auslöser aktivieren",
     "enabled": "Aktiviert",
     "cancel": "Abbrechen",
-    "saving": "Wird gespeichert…",
     "creating": "Wird erstellt…",
-    "saveChanges": "Änderungen speichern",
     "createTrigger": "Auslöser erstellen"
   },
   "machineAccess": {
