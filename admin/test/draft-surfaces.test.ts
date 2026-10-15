@@ -39,7 +39,8 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/knowledge/PageEditor.tsx',
-    key: "draftKey('kb-page', draftIdentity ?? page?.id ?? 'new')",
+    // Provider-owned drafts and existing pages win; new native drafts belong to one space/folder.
+    key: "draftKey('kb-page', draftIdentity ?? page?.id ?? newDraftIdentity)",
     label: 'the knowledge page editor',
   },
   {
@@ -68,6 +69,13 @@ for (const surface of ADOPTED_SURFACES) {
       source.includes(surface.key),
       `${surface.file} must key its draft on ${surface.key}`,
     )
+    if (surface.file === 'components/features/knowledge/PageEditor.tsx') {
+      assert.match(source,
+        /const newDraftIdentity = spaceId \? JSON\.stringify\(\['new', spaceId, parentPageId \?\? null\]\)/,
+        'new document drafts must stay distinct across destination spaces and parent folders')
+      assert.match(source, /\buseDraft<PageDraft>\(storageKey,/,
+        'the entity-scoped storage key must reach the durable draft hook')
+    }
   })
 
   test(`${surface.label} never asks whether to discard a draft`, () => {
