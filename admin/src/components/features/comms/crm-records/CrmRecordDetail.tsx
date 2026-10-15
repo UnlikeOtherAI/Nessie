@@ -22,6 +22,8 @@ import { QueryState } from '../../../shared/QueryState'
 import { CrmRecordForm } from './CrmRecordForm'
 import { CrmRelatedRecords } from './CrmRelatedRecords'
 import { CrmAffiliationEnd } from './CrmAffiliationEnd'
+import { CrmAssignedChannels } from './CrmAssignedChannels'
+import { CrmPersonAffiliations } from './CrmPersonAffiliations'
 
 export const CrmRecordDetail = ({ below, kind }: {
   /** What another part of Clients knows about this record, drawn under its own details. */
@@ -191,8 +193,22 @@ export const CrmRecordDetail = ({ below, kind }: {
                                 record={detail.record}
                                 schema={detail.schema}
                               />
+                              {(role === 'person' || role === 'business' || role === 'location') && scope ? (
+                                <CrmAssignedChannels
+                                  target={{ kind: role, provider: scope.provider,
+                                    objectId: detail.schema.objectId, recordId: detail.record.id }}
+                                  teamId={scope.teamId}
+                                />
+                              ) : null}
                               {below?.(detail.record.id)}
                             </div>
+                          ) : section.value === 'affiliations' && role === 'person' && catalog.data ? (
+                            <CrmPersonAffiliations
+                              key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.record.id}`}
+                              catalog={catalog.data}
+                              schema={detail.schema}
+                              record={detail.record}
+                            />
                           ) : catalog.data ? (
                             <CrmRelatedRecords
                               key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.schema.objectId}:${detail.record.id}:${section.value}`}

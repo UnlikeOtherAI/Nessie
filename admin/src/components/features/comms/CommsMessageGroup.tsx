@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
+import type { CommsConversationDetail, CommsCrmSuggestion, CommsMessage } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { CommsMessageBubble } from './CommsMessageBubble'
+import { CommsCrmSuggestionCard } from './CommsCrmSuggestionCard'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { timeLabel } from './inbox-format'
 import { customerName, isMetaProvider, providerName } from './provider-names'
@@ -19,11 +20,13 @@ type Conversation = CommsConversationDetail['conversation']
  * from Meta's own apps says so, an agent's carries its pill, and a customer
  * Meta could not name reads as where they wrote from.
  */
-export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false, translation }: {
+export const CommsMessageGroup = ({ conversation, messages, onDisposition, readOnly = false,
+  suggestionsByMessage, translation }: {
   readOnly?: boolean
   conversation: Conversation
   messages: CommsMessage[]
   onDisposition: (message: CommsMessage) => void
+  suggestionsByMessage?: Map<string, CommsCrmSuggestion[]>
   translation?: CommsConversationDetail['translation']
 }) => {
   const { t, i18n } = useTranslation('comms')
@@ -39,16 +42,22 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
         : '')
       || t('messages.unknownAuthor')
   const time = timeLabel(first.occurredAt, i18n.language)
+  const hasSuggestions = messages.some((message) =>
+    (suggestionsByMessage?.get(message.id)?.length ?? 0) > 0)
   const bubbles = messages.map((message) => (
-    <CommsMessageBubble
-      canUpdateState={!readOnly && conversation.permissions.canUpdateState}
-      key={message.id}
-      message={message}
-      onDisposition={onDisposition}
-      provider={conversation.streams.find((stream) => stream.id === message.streamId)?.provider ?? provider}
-      conversationId={conversation.id}
-      translation={translation}
-    />
+    <div className="grid min-w-0 gap-2" key={message.id}>
+      <CommsMessageBubble
+        canUpdateState={!readOnly && conversation.permissions.canUpdateState}
+        message={message}
+        onDisposition={onDisposition}
+        provider={conversation.streams.find((stream) => stream.id === message.streamId)?.provider ?? provider}
+        conversationId={conversation.id}
+        translation={translation}
+      />
+      {!readOnly ? suggestionsByMessage?.get(message.id)?.map((suggestion) => (
+        <CommsCrmSuggestionCard conversationId={conversation.id} key={suggestion.id} suggestion={suggestion} />
+      )) : null}
+    </div>
   ))
   if (first.kind === 'note') {
     return (
@@ -77,7 +86,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
           <UserAvatar displayName={authorName} size={28} token={token} userId={first.authorUserId ?? undefined} />
         )}
       </span>
-      <div className={`flex min-w-0 max-w-[72%] flex-col gap-1 ${inbound ? 'items-start' : 'items-end'}`}>
+      <div className={`flex min-w-0 ${hasSuggestions ? 'max-w-[88%]' : 'max-w-[72%]'} flex-col gap-1 ${inbound ? 'items-start' : 'items-end'}`}>
         <div className="comms-message-meta">
           <span className="min-w-0 truncate">{authorName}</span>
           {first.authorKind === 'agent' ? (

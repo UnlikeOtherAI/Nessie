@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
+import type { CommsConversationDetail, CommsCrmSuggestion, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
 import { useMarkCommsSeen } from '../../../facades/comms/seen'
@@ -9,6 +9,8 @@ import { CommsAttachmentActionsContext, type CommsAttachmentActions } from './co
 import { useCommsChatScroll } from './useCommsChatScroll'
 import { CommsMessageGroup } from './CommsMessageGroup'
 import { buildTimeline, timelineDayLabel } from './timeline-groups'
+import { useCommsCrmSuggestions } from '../../../facades/comms/crm-suggestions'
+import { Notice } from '../../primitives/Notice'
 
 /**
  * The conversation's messages, oldest first, as day-separated author runs
@@ -29,6 +31,7 @@ export const CommsTimeline = ({
 }) => {
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
+  const crmSuggestions = useCommsCrmSuggestions(conversation.id)
   const mutation = useCommsMutation(conversation.id)
   useMarkCommsSeen(conversation, latestMessages)
   const [error, setError] = useState('')
@@ -58,6 +61,15 @@ export const CommsTimeline = ({
       left.occurredAt.localeCompare(right.occurredAt) || left.id.localeCompare(right.id))
   }, [history.data, latestMessages])
   const items = useMemo(() => buildTimeline(messages), [messages])
+  const suggestionsByMessage = useMemo(() => {
+    const byMessage = new Map<string, CommsCrmSuggestion[]>()
+    for (const suggestion of crmSuggestions.data?.suggestions ?? []) {
+      const rows = byMessage.get(suggestion.messageId) ?? []
+      rows.push(suggestion)
+      byMessage.set(suggestion.messageId, rows)
+    }
+    return byMessage
+  }, [crmSuggestions.data])
   const { scroller, content, startPrepend, finishPrepend, onScroll } = useCommsChatScroll(conversation.id, messages)
   const hasEarlier = history.data ? history.hasNextPage : Boolean(nextMessagesCursor)
   const loadEarlier = async () => {
@@ -124,9 +136,25 @@ export const CommsTimeline = ({
             key={item.key}
             messages={item.messages}
             onDisposition={(message) => void disposition(message)}
+            suggestionsByMessage={suggestionsByMessage}
             translation={translation}
           />
         ))}
+        {crmSuggestions.data?.reviewStatus === 'pending' ? (
+          <Notice role="status" tone="neutral">{t('crmSuggestions.checkPending')}</Notice>
+        ) : null}
+        {crmSuggestions.isError || crmSuggestions.data?.reviewStatus === 'deferred' ? (
+          <Notice role={crmSuggestions.isError ? 'alert' : undefined} tone="warning">
+            {t('crmSuggestions.checkDeferred')}{' '}
+            <button className="underline" disabled={crmSuggestions.retry.isPending}
+              onClick={() => crmSuggestions.retry.mutate(undefined)} type="button">
+              {t('crmSuggestions.retry')}
+            </button>
+            {crmSuggestions.retry.isError ? (
+              <span className="ml-1" role="alert">{t('crmSuggestions.retryFailed')}</span>
+            ) : null}
+          </Notice>
+        ) : null}
         </div>
       </div>
       {attachmentViewer}

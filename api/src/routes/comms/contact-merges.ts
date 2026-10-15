@@ -43,7 +43,9 @@ export const registerCommsContactMergeRoutes = (
     const merge = await visibleMerge(actor, params.id)
     if (!merge) return sendApiError(reply, 404, 'MERGE_NOT_FOUND', 'Merge not found')
     try {
-      return createApiResponse(CommsContactUnmergeResultSchema.parse(await unmergeContacts(contacts, actor, merge)))
+      const result = await unmergeContacts(contacts, actor, merge)
+      await helpers.publishChange(merge.organizationId, merge.teamId)
+      return createApiResponse(CommsContactUnmergeResultSchema.parse(result))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
       throw error

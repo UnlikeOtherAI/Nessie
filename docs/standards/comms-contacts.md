@@ -4,6 +4,40 @@ A contact groups one person's channel identities inside one Clients team,
 carries no profile of its own, and is merged with another only on structural
 evidence, exact name equality or a model's judgement that a person accepts
 ([design](../plans/2026-09-28-comms/contact-identities/overview.md)).
+The conversation shows a live CRM/contact name when available. A transport
+address is only a fallback; a later provider profile name replaces that
+fallback in the conversation heading without changing the contact's identity.
+
+Assign one observed address or number to a CRM person, business or location through its
+identity row, the conversation's Customer details, or the CRM record's reverse
+list. This assignment is separate from contact and CRM merges; other identities
+keep their own targets. The pairing process, review and agent admission are in
+[Clients identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
+
+The built-in `clients_identity_*` tools look up an exact observed identity,
+search live CRM people, businesses or locations, then assign with the observed contact
+revision and assignment key. `clients_affiliation_*` prepares and records a
+separate native CRM person-business relation. They require an interactive run
+started by a human in the selected team. The API verifies the live sponsor,
+channel-manager standing and agent channel access before a CRM read, then
+rechecks grants in the assignment transaction. The worker reaches the API
+through its authenticated internal route; browser writes stay human-only.
+The writer records agent and sponsor attribution, a request receipt, and the
+prior assignment. A retry with the same request ID returns its result; a stale
+revision, changed target or changed CRM authority refuses the write. A
+team-scoped, content-free WebSocket hint refreshes open contact and CRM views;
+an in-progress choice is retained for explicit review against the new state.
+Delivery rechecks the socket's selected team. In a local organisation, an
+active member must still belong to that team unless they are an organisation
+owner or admin; a UOA-bound organisation uses its current UOA team list.
+A stale open socket cannot turn organisation membership alone into access to
+another team's contact or CRM suggestion updates.
+
+Run `DATABASE_URL=… pnpm exec turbo run test:clients-identity --filter=@nessie/api
+--filter=@nessie/team-admin` against a dedicated migrated database for server
+coverage. The headless `@nessie/admin` `test:e2e:identity-assignment` journey
+proves the rendered chooser and its stateful request flow at desktop and phone
+widths; it does not write to a live CRM provider.
 
 ## The name shortlist distance
 

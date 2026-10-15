@@ -260,6 +260,19 @@ test('HubSpot finds a person by email or phone with exact filters and normalises
   assert.equal((calls[1]!.body as { limit: number }).limit, 10)
 })
 
+test('an email search hit with hidden email cannot certify that the address is new', async () => {
+  const hubspot = createHubSpotCustomerProvider({ ...scope, accessToken: 'test',
+    fetchImpl: async () => new Response(JSON.stringify({ results: [
+      hubSpotContact('hidden', { firstname: 'Hidden', email: null }),
+    ] }), { status: 200 }) })
+  await assert.rejects(hubspot.findByIdentity({ email: 'hidden@example.test' }),
+    { code: 'UNAVAILABLE' })
+  const deepcrm = deepCrmAnswering(() => ok({ records: [{ id: 'hidden',
+    display_name: 'Hidden', data: {}, redacted_attributes: ['emails'] }] }))
+  await assert.rejects(deepcrm.provider.findByIdentity({ email: 'hidden@example.test' }),
+    { code: 'UNAVAILABLE' })
+})
+
 test('HubSpot merges into the kept contact, cannot unmerge, and pages a lifecycle stage', async () => {
   const { calls, provider } = hubSpot((url) => url.endsWith('/merge')
     ? hubSpotContact('kept', { firstname: 'Jana' })

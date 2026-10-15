@@ -256,6 +256,12 @@ Every change must keep documentation and stated goals in sync with the code. Thi
 - When a change alters a project goal or scope, update the goal where it is stated (`docs/brief.md`, the relevant spec, and this file if the standard itself changes).
 - When a feature is removed or superseded, delete or move its doc to `docs/done/` — do not leave stale specs describing code that no longer exists.
 - A change that touches the MCP surface, ports, build steps, or workflow must update `AGENTS.md` accordingly.
+- Built-in Clients identity tools search selected-team CRM people, businesses
+  and locations, assign an exact record with stale-change guards, and create
+  affiliations with an optional editable record name; see [contact identities](docs/standards/comms-contacts.md)
+  and [CRM records](docs/standards/clients-crm-records.md).
+- Live Clients messages propose evidenced CRM details in the conversation; see
+  [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md).
 - If a change has no documentation impact, that is fine — but the decision to skip must be deliberate, not forgotten.
 - **This file carries only what every session needs.** A rule
   that belongs to one subsystem or one activity lives in its own file —
@@ -699,6 +705,11 @@ when one changes, the same turn updates it, not this section.
   with 24 hours and nothing else.
   Read [`docs/standards/clients-meta-channels.md`](docs/standards/clients-meta-channels.md)
   before writing code here.
+- **Clients sender identities are assigned one address or number at a time.**
+  The contact, conversation and CRM record share one typed assignment flow;
+  an agent acts through the same writer with a live sponsoring manager.
+  Read [`docs/standards/comms-contacts.md`](docs/standards/comms-contacts.md)
+  before changing these routes or tools.
 - **A contact list is its team's, and a member is a CRM record by reference.**
   Every source an import reads — a file, pasted text, Mailchimp, LinkedIn,
   HubSpot — is staged as one table and takes the importer's one path; another

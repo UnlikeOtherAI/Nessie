@@ -24,6 +24,7 @@ const Attribute = z.object({
   config: z.record(z.unknown()).default({}),
   is_multi: z.boolean().default(false),
   is_required: z.boolean().default(false),
+  is_unique: z.boolean().default(false),
   is_system: z.boolean().default(false),
   group: z.string().nullable().optional(),
   value_source: z.string(),
@@ -147,6 +148,7 @@ export const createDeepCrmRecordProvider = (input: {
           ...attribute.config,
           nativeType: attribute.type,
           nativeWritable: attribute.value_source === 'stored',
+          nativeUnique: attribute.is_unique,
         },
         ...(attribute.group
           ? {

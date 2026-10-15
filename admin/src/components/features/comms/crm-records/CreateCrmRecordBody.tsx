@@ -69,7 +69,7 @@ export const CreateCrmRecordBody = ({
   initialValues?: Record<string, unknown> | undefined
   kind: CrmRecordKind
   onCancel?: () => void
-  onCreated: (id: string, schema: CrmObject) => void
+  onCreated: (id: string, schema: CrmObject, name: string) => void
   onLeave: () => void
   onPendingChange: (pending: boolean) => void
   scope?: CrmScope | undefined
@@ -101,7 +101,7 @@ export const CreateCrmRecordBody = ({
                   formId={formId}
                   initialValues={initialValues}
                   onCancel={onCancel}
-                  onCreated={(id) => onCreated(id, schema)}
+                  onCreated={(id, name) => onCreated(id, schema, name)}
                   onPendingChange={onPendingChange}
                   schema={schema}
                 />

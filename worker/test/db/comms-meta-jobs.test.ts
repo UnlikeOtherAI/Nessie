@@ -34,6 +34,7 @@ test.after(async () => { await rm(await storageDir, { recursive: true, force: tr
 
 const jobDeps = async (fixture: WorkerMetaFixture, client: ReturnType<typeof fakeWorkerMetaClient>['client'] | null) => ({
   prisma: fixture.prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client,
+  realtimeTransport: { publishWs: async () => undefined },
   fileService: createFileService({
     prisma: fixture.prisma,
     storage: getStorage({ provider: 'filesystem', localPath: await storageDir }),
@@ -168,7 +169,9 @@ databaseTest('a refused profile lookup still stores the message and claims recon
     }), 1)
     const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.facebookEndpointId } })
     assert.deepEqual([endpoint.syncHealthCode, endpoint.healthRevision], ['provider_needs_reauthorization', 1])
-    const connection = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({ where: { id: fixture.connectionId } })
+    const connection = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({
+      where: { id: fixture.connectionId },
+    })
     assert.equal(connection.status, 'needs_reauthorization')
   })
 })
@@ -206,7 +209,9 @@ databaseTest('the history job imports only messages older than the channel and l
     assert.ok(stream.messages.every((row) => row.importedAt !== null))
     assert.equal(stream.customerDisplayName, 'Giulia Rossi')
     assert.equal(stream.conversations[0]!.conversation.state, 'resolved')
-    const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({ where: { id: fixture.instagramEndpointId } })
+    const endpoint = await fixture.prisma.commsEndpoint.findUniqueOrThrow({
+      where: { id: fixture.instagramEndpointId },
+    })
     assert.equal(endpoint.syncHealthCode, 'healthy')
     assert.deepEqual([endpoint.syncClaimId, endpoint.syncLeaseUntil], [null, null], 'the lease is released')
     assert.ok(endpoint.lastSyncedAt && endpoint.historyCompleteAt)
@@ -235,7 +240,9 @@ databaseTest('the verify job subscribes a Page again once and claims reconnectin
     })
     await verifyCommsMetaConnection(await jobDeps(fixture, unsubscribed.client), { connectionId: fixture.connectionId })
     assert.equal(unsubscribed.callsTo('subscribePage').length, 1)
-    const verified = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({ where: { id: fixture.connectionId } })
+    const verified = await fixture.prisma.commsMetaPageConnection.findUniqueOrThrow({
+      where: { id: fixture.connectionId },
+    })
     assert.equal(verified.pageName, 'Harbour Books & Café')
     assert.ok(verified.lastVerifiedAt)
 

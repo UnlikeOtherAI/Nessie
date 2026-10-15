@@ -353,6 +353,20 @@ dbTest(
       )
       assert.equal(readTeams.length, beforeSibling, 'another team’s read never enters a provider')
     }
+    const actingAgentId = randomUUID()
+    const current = await prisma.commsCrmAuthority.findUniqueOrThrow({ where: { id: authority.id } })
+    await service.write({ ...actor, actionContext: { ...actor.actionContext,
+      agentId: actingAgentId, toolId: 'clients_affiliation_create' } },
+    { kind: 'businesses', provider: 'deepcrm', teamId: team.id }, {
+      operation: 'create', authorityVersion: current.updatedAt.toISOString(),
+      schemaVersion: 'schema-1', values: { note: 'via agent' },
+    })
+    const createdAudit = await prisma.auditLog.findFirst({
+      where: { organizationId: org.id, action: 'comms.crm.record_created' },
+      orderBy: { createdAt: 'desc' },
+    })
+    assert.ok(createdAudit)
+    assert.equal((createdAudit.metadata as Record<string, unknown>)['agentId'], actingAgentId)
     actor = { ...actor, actor: { ...actor.actor, actorType: 'agent' } }
     const agent = await app.inject({
       method: 'POST',

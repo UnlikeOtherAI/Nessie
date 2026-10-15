@@ -28,6 +28,7 @@ import { createRealtimeHub } from './realtime/hub.js'
 import { runReconcile } from './db/reconcile-cli.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
+import { createCommsContactAgentOperation } from './services/comms/contacts/agent-operations.js'
 import { createThoughtService } from './services/thoughts.js'
 import { createLocalInferenceRelayHub } from './services/local-inference-wake.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
@@ -405,7 +406,8 @@ export const buildApp = async (
   // the live connections the hub tracks (Fastify's own close leaves in-flight
   // requests alone, and an open SSE stream is an in-flight request) and has to
   // flip the flag the health routes read (`src/lifecycle.ts`).
-  return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames, realtimeHub }
+  return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames,
+    clientsIdentityOperation: createCommsContactAgentOperation(deps), realtimeHub }
 }
 
 export const startApiServer = async () => {
@@ -428,7 +430,9 @@ export const startApiServer = async () => {
   // starts that skipped the deploy reconciliation job. Never revive a grant.
   await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
 
-  const { app, lifecycle, localInferenceFrames, realtimeHub } = await buildApp({ serverContext })
+  const { app, lifecycle, localInferenceFrames, clientsIdentityOperation, realtimeHub } = await buildApp({
+    serverContext,
+  })
   const initialBootstrapState = await resolveBootstrapState()
   if (initialBootstrapState) {
     logBootstrapUrl(initialBootstrapState)
@@ -448,7 +452,7 @@ export const startApiServer = async () => {
       console.log(`[reconcile] ${message}`)
     })
     const { startWorker } = await import('@nessie/worker')
-    const embeddedWorker = await startWorker({ localInferenceFrames })
+    const embeddedWorker = await startWorker({ localInferenceFrames, clientsIdentityOperation })
     app.addHook('onClose', async () => {
       await embeddedWorker.stop()
     })

@@ -100,6 +100,7 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
       customerWrites: async (text, customerId = graphId()) => {
         await processCommsMetaWebhookJob({
           prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+          realtimeTransport: { publishWs: async () => undefined },
         }, {
           rawBody: delivery(base.pageId, customerId, text), receivedAt: new Date().toISOString(),
         })

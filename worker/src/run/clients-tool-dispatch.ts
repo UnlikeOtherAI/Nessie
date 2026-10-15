@@ -1,5 +1,14 @@
 import {
+  CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
+  CLIENTS_AFFILIATION_CREATE_TOOL_ID,
+  CLIENTS_AFFILIATION_PREPARE_TOOL_ID,
   CLIENTS_HANDOVER_TOOL_ID,
+  CLIENTS_IDENTITY_ASSIGN_TOOL_ID,
+  CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID,
+  CLIENTS_IDENTITY_LOOKUP_TOOL_ID,
+  CLIENTS_CRM_SUGGESTIONS_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID,
   CLIENTS_LIST_TOOL_ID,
   CLIENTS_READ_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
@@ -14,6 +23,7 @@ import {
   runClientsReplyTool,
 } from './pa-tools/clients-tools.js'
 import { runClientsTextTool } from './pa-tools/clients-text-tool.js'
+import { runClientsIdentityTool } from './pa-tools/clients-identity-tool.js'
 import { runClientsAskTool } from './pa-tools/clients-question.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
@@ -42,6 +52,16 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsHandoverTool(context, args))
     case CLIENTS_TEXT_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsTextTool(context, args))
+    case CLIENTS_IDENTITY_LOOKUP_TOOL_ID:
+    case CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID:
+    case CLIENTS_IDENTITY_ASSIGN_TOOL_ID:
+    case CLIENTS_AFFILIATION_PREPARE_TOOL_ID:
+    case CLIENTS_AFFILIATION_CREATE_TOOL_ID:
+    case CLIENTS_AFFILIATION_CONFIRM_TOOL_ID:
+    case CLIENTS_CRM_SUGGESTIONS_TOOL_ID:
+    case CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID:
+    case CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsIdentityTool(toolName, context, args))
     default:
       return null
   }

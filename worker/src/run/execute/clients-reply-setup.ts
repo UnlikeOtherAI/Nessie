@@ -1,5 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_TEXT_TOOL_ID, CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
+  CLIENTS_AFFILIATION_CREATE_TOOL_ID, CLIENTS_AFFILIATION_PREPARE_TOOL_ID,
+  CLIENTS_IDENTITY_ASSIGN_TOOL_ID, CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID,
+  CLIENTS_IDENTITY_LOOKUP_TOOL_ID, CLIENTS_TEXT_TOOL_ID, CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { CLIENTS_CRM_SUGGESTIONS_TOOL_ID, CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID,
+  CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
 
@@ -35,7 +40,13 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
 export const clientsReplyRunHolds = (toolName: string): boolean => {
   if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
-  if (toolName === CLIENTS_TEXT_TOOL_ID) return false
+  if (toolName === CLIENTS_TEXT_TOOL_ID || toolName === CLIENTS_IDENTITY_ASSIGN_TOOL_ID
+    || toolName === CLIENTS_IDENTITY_CRM_SEARCH_TOOL_ID || toolName === CLIENTS_IDENTITY_LOOKUP_TOOL_ID
+    || toolName === CLIENTS_AFFILIATION_PREPARE_TOOL_ID || toolName === CLIENTS_AFFILIATION_CREATE_TOOL_ID
+    || toolName === CLIENTS_AFFILIATION_CONFIRM_TOOL_ID
+    || toolName === CLIENTS_CRM_SUGGESTIONS_TOOL_ID
+    || toolName === CLIENTS_CRM_SUGGESTION_DECIDE_TOOL_ID
+    || toolName === CLIENTS_CRM_SUGGESTION_CONFIRM_TOOL_ID) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
