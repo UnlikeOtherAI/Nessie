@@ -540,3 +540,14 @@ test:invitation-alert-display --filter=@nessie/api --concurrency=1` with normal
 typecheck are **unexecuted**, pending allocation. Parent owns consumer release to
 the existing shared `AlertRow`/`teamInvitationLabel` in bell and `/alerts`; no Admin
 edits, new UI, background work or runtime jobs are included here.
+
+Subsequent reviewed allocation on frozen `359316f54` (exact tree of parent
+`f817f2ffb`) passed the eight invitation-display cases with zero skips. Turbo
+reported 36/36 successful tasks, four cached, 4m26.965s. Serial API production
+typecheck passed 36/36 tasks, four cached, 5m0.908s. This is scoped-fake and
+pinned-fake-HTTP proof, not PostgreSQL/live UOA or test-file static typing.
+Exact source, scope, logs/hashes and ownership-scoped release evidence are in
+[the ledger](../testing/identity-boundaries-evidence-20261014.md#invitation-alert-read-projection-verification--2026-10-15).
+The sole compiler slot was released with no owned descendants; DB606/SSH55456
+remain. Consumer verification and writer/storage retirement remain separate;
+no prior suite, server, reconciliation or UOA action was run.
