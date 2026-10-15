@@ -438,7 +438,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, { status: 'ready', contact: {
         ...contact, revision: 1, canAct: true, suggestions: [], merges: [],
         identities: [{ id: ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
-          senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: ids.endpoint, label: 'Support' }],
+          senderLabel: 'Casey Morgan', handle: null, assignment: null,
+          endpoints: [{ id: ids.endpoint, label: 'Support' }],
           firstSeenAt: '2026-09-25T08:15:00.000Z', lastSeenAt: now }],
       } })
     }

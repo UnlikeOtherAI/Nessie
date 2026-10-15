@@ -40,6 +40,9 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
     return next
   }, { replace: true })
   const provider = conversation.data?.conversation.provider
+  const streamIdentities = conversation.data?.conversation.streams
+    .map((stream) => ({ stream, identity: contact?.identities.find((row) => row.id === stream.identityId) }))
+    .filter((row) => row.identity) ?? []
   const others = (summary?.providers ?? []).filter((item) => item !== provider)
   const alsoOn = others.length
     ? new Intl.ListFormat(i18n.language, { style: 'long', type: 'conjunction' })
@@ -94,7 +97,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
             >
               {t('context.open')}
             </Link>
-            <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3 text-sm">
+            {link ? <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3 text-sm">
               <div className="text-xs font-semibold uppercase text-[color:var(--tx3)]">{t('contact.record')}</div>
               {link?.status === 'ready' ? (
                 <div className="grid gap-0.5">
@@ -109,20 +112,34 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
                   {link.status === 'restricted' ? t('contact.restricted')
                     : t('contact.unavailable', { provider: t(PROVIDER_KEYS[link.key.provider]) })}
                 </span>
-              ) : (
-                <>
-                  <span className="text-[color:var(--tx2)]">{t('contact.notLinked')}</span>
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact justify-self-start"
-                    disabled={!canAct}
-                    onClick={() => open({ link: '1' })}
-                    title={standing}
-                    type="button"
-                  >
-                    {t('contact.link')}
+              ) : null}
+            </div> : null}
+            <div className="grid gap-2 border-t border-[color:var(--sep)] pt-3 text-sm">
+              <div className="text-xs font-semibold uppercase text-[color:var(--tx3)]">
+                {t('assignment.addresses')}
+              </div>
+              {streamIdentities.map(({ stream, identity }) => identity ? (
+                <div className="flex flex-wrap items-center gap-2" key={stream.id}>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium text-[color:var(--tx)]">{identity.senderKey}</div>
+                    <div className="text-xs text-[color:var(--tx3)]">
+                      {identity.assignment?.status === 'ready' && identity.assignment.label
+                        ? t(identity.assignment.kind === 'business'
+                          ? 'assignment.currentBusiness' : 'assignment.currentPerson',
+                        { name: identity.assignment.label })
+                        : identity.assignment ? t(`assignment.${identity.assignment.status}`)
+                          : t('assignment.unassigned')}
+                    </div>
+                  </div>
+                  <button className="admin-button admin-button-secondary admin-button-compact"
+                    disabled={!canAct} onClick={() => open({ assign: identity.id })}
+                    title={standing} type="button">
+                    {t(identity.assignment ? 'assignment.change' : 'assignment.assign')}
                   </button>
-                </>
-              )}
+                </div>
+              ) : null)}
+              {!contact && detail.isPending ? <span>{t('context.loading')}</span> : null}
+              {!contact && detail.isError ? <span role="alert">{t('context.unavailable')}</span> : null}
             </div>
             {contact ? (
               <ContactNotices
@@ -136,6 +153,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
       </QueryState>
       <ContactDialogs
         contact={contact}
+        onAssigned={() => undefined}
         onMerged={(result) => void navigate(`/comms/customers/${encodeURIComponent(result.survivorId)}`)}
       />
     </section>

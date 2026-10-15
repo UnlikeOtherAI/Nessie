@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+// Manual browser journey against the real Clients UI with stateful, test-only HTTP responses.
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+
+import { createCrmFixture } from '../crm-records/fixtures.mjs'
+import { createCommsPage } from './page.mjs'
+import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
+
+const shots = process.env.IDENTITY_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-identity')
+const now = '2026-10-15T10:00:00.000Z'
+const smsId = 'ffffffff-ffff-4fff-8fff-fffffffffff2'
+const reply = (route, data, status = 200) => route.fulfill({
+  body: JSON.stringify(status === 200 ? { data } : { error: { code: 'CONTACT_CONFLICT', message: 'Changed' } }),
+  contentType: 'application/json', status,
+})
+
+const createFixture = () => {
+  const crm = createCrmFixture('hubspot')
+  const assignments = new Map()
+  const writes = []
+  let revision = 1
+  let conflictNext = false
+  let canAct = true
+  let statusOverride = null
+  const identities = () => [
+    { id: crm.ids.identity, provider: 'email', providerScope: '', senderKey: 'casey@acme.example',
+      senderLabel: 'Casey Morgan', handle: null, endpoints: [{ id: crm.ids.endpoint, label: 'Support' }],
+      firstSeenAt: now, lastSeenAt: now },
+    { id: smsId, provider: 'sms', providerScope: '', senderKey: '+447700900123',
+      senderLabel: null, handle: null, endpoints: [{ id: crm.ids.endpoint, label: 'Support' }],
+      firstSeenAt: now, lastSeenAt: now },
+  ].map((row) => ({ ...row, assignment: statusOverride && row.id === smsId
+    ? { kind: 'business', provider: 'hubspot', recordId: 'record-1', objectId: '0-2',
+      status: statusOverride, label: null }
+    : assignments.get(row.id) ?? null }))
+  const person = {
+    key: { provider: 'hubspot', orgId: 'portal-123', teamId: 'portal-123', recordId: 'record-1' },
+    displayName: 'Casey Morgan', companyLabel: 'Harbour Workshop', lifecycle: 'Customer',
+    ownerLabel: 'Maya', sourceVersion: '2', fetchedAt: now, emails: [], phones: [],
+  }
+  return {
+    ...crm, writes,
+    conflictOnce: () => { conflictNext = true },
+    setStanding: (value) => { canAct = value },
+    setStatus: (value) => { statusOverride = value },
+    async respond(route, request) {
+      const url = new URL(request.url())
+      const path = url.pathname
+      if (path === `/api/comms/contacts/${crm.ids.contact}` && request.method() === 'GET') {
+        return reply(route, { status: 'ready', contact: {
+          id: crm.ids.contact, teamId: crm.ids.team, label: 'Casey Morgan', seed: crm.ids.contact,
+          pictureUrl: null, providers: ['email', 'sms'], channels: identities().map((row) => ({
+            provider: row.provider, senderKey: row.senderKey, handle: null, endpoints: row.endpoints,
+          })), identityCount: 2, recordLink: null, lifecycle: null, email: 'casey@acme.example',
+          phone: '+447700900123', openConversations: 1, hasOpenSuggestion: false,
+          lastSeenAt: now, revision, canAct, suggestions: [], merges: [], identities: identities(),
+        } })
+      }
+      if (path.startsWith(`/api/comms/contacts/${crm.ids.contact}/identities/`)
+        && path.endsWith('/assignment') && request.method() === 'PUT') {
+        const id = path.split('/')[6]
+        const body = request.postDataJSON()
+        writes.push({ id, body })
+        if (conflictNext) { conflictNext = false; return reply(route, null, 409) }
+        assert.equal(body.expectedRevision, revision)
+        assert.deepEqual(body.expectedTarget, assignments.get(id)
+          ? Object.fromEntries(['kind', 'provider', 'recordId'].map((key) => [key, assignments.get(id)[key]])) : null)
+        assert.equal(typeof body.requestId, 'string')
+        const target = body.target ? {
+          ...body.target, objectId: body.target.kind === 'business' ? '0-2' : '0-1',
+          status: 'ready', label: body.target.kind === 'business' ? 'Harbour Workshop' : 'Casey Morgan',
+        } : null
+        assignments.set(id, target)
+        revision += 1
+        return reply(route, { contactId: crm.ids.contact, identityId: id, revision, target })
+      }
+      if (path === '/api/comms/contact-assignments') {
+        const kind = url.searchParams.get('kind')
+        const recordId = url.searchParams.get('recordId')
+        return reply(route, { identities: identities().filter((row) =>
+          row.assignment?.kind === kind && row.assignment.recordId === recordId).map((row) => ({
+          id: row.id, contactId: crm.ids.contact, provider: row.provider,
+          senderKey: row.senderKey, senderLabel: row.senderLabel,
+        })) })
+      }
+      if (path === '/api/comms/customers' && request.method() === 'GET') {
+        const search = url.searchParams.get('query')?.toLowerCase() ?? ''
+        return reply(route, { records: !search || ['casey', 'harbour'].some((word) => word.includes(search))
+          ? [person] : [],
+          scopes: [{ teamId: crm.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }],
+          nextCursor: null })
+      }
+      if (path === '/api/comms/crm-records/businesses' && url.searchParams.get('query') === 'nobody') {
+        return reply(route, { records: [], scopes: [], nextCursor: null })
+      }
+      return crm.respond(route, request)
+    },
+  }
+}
+
+const capture = async (page, name) => {
+  await page.screenshot({ path: join(shots, `${name}.png`), fullPage: true })
+}
+
+const run = async () => {
+  await mkdir(shots, { recursive: true })
+  const admin = await startAdmin()
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+  try {
+    await warmAdmin(browser, '/comms/customers')
+    const fixture = createFixture()
+    const { context, page } = await createCommsPage(browser, fixture, 1280, 900)
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    try {
+      await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
+      await page.getByText('casey@acme.example').first().waitFor()
+      await page.getByText('Not assigned').first().waitFor()
+      await capture(page, '01-contact-unassigned-desktop')
+      const emailRow = page.getByRole('listitem').filter({ hasText: 'casey@acme.example' }).first()
+      await emailRow.getByRole('button', { name: 'Assign', exact: true }).click()
+      let dialog = page.getByRole('dialog', { name: 'Assign address or number' })
+      await dialog.getByText('Only this address or number will change.').waitFor()
+      await capture(page, '02-exact-address-review-desktop')
+      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('nobody')
+      await dialog.getByText('No matching people or businesses.').waitFor()
+      await capture(page, '03-no-match-desktop')
+      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('Harbour')
+      await dialog.getByRole('option', { name: /Harbour Workshop.*Business/ }).click()
+      await dialog.getByText('Assign casey@acme.example to Harbour Workshop?').waitFor()
+      await capture(page, '04-business-confirm-desktop')
+      await dialog.getByRole('button', { name: 'Assign to Harbour Workshop' }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      await page.getByText('Business: Harbour Workshop').waitFor()
+      assert.equal(fixture.writes.at(-1).id, fixture.ids.identity)
+      await capture(page, '05-business-assigned-desktop')
+      await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`)
+      await page.getByRole('button', { name: 'Customer details' }).click()
+      await page.getByText('Business: Harbour Workshop').waitFor()
+      await capture(page, '05b-conversation-doorway-desktop')
+      await page.goto(`${adminUrl}/comms/businesses/hubspot/${fixture.ids.team}/record-1`)
+      await page.getByText('Assigned addresses and numbers').waitFor()
+      await page.getByText('casey@acme.example').waitFor()
+      await capture(page, '06-business-reverse-lookup-desktop')
+      await page.getByRole('link', { name: 'Change', exact: true }).click()
+      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
+      await dialog.getByRole('button', { name: 'Remove assignment' }).click()
+      await dialog.getByText('Remove the assignment for casey@acme.example?').waitFor()
+      await capture(page, '07-clear-confirm-desktop')
+      await dialog.getByRole('button', { name: 'Remove assignment', exact: true }).last().click()
+      await dialog.waitFor({ state: 'hidden' })
+      await page.getByText('Not assigned').first().waitFor()
+      await page.getByRole('listitem').filter({ hasText: '+447700900123' })
+        .getByRole('button', { name: 'Assign', exact: true }).click()
+      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
+      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('Casey')
+      await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
+      fixture.conflictOnce()
+      await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
+      await dialog.getByText(/contact changed since you opened it/).waitFor()
+      await capture(page, '08-conflict-desktop')
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      await page.getByRole('listitem').filter({ hasText: '+447700900123' })
+        .getByRole('button', { name: 'Assign', exact: true }).click()
+      dialog = page.getByRole('dialog', { name: 'Assign address or number' })
+      await dialog.getByRole('combobox', { name: 'Find a person or business' }).fill('Casey')
+      await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
+      await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
+      await dialog.waitFor({ state: 'hidden' })
+      await page.getByText('Person: Casey Morgan').waitFor()
+      await capture(page, '09-person-assigned-desktop')
+      fixture.setStatus('restricted')
+      await page.reload()
+      await page.getByText('Assigned record is unavailable to you').waitFor()
+      await capture(page, '10-restricted-desktop')
+      fixture.setStatus('unavailable')
+      await page.reload()
+      await page.getByText('Assigned record is temporarily unavailable').waitFor()
+      await capture(page, '11-unavailable-desktop')
+      fixture.setStatus(null)
+      fixture.setStanding(false)
+      await page.reload()
+      await page.getByRole('listitem').filter({ hasText: '+447700900123' })
+        .getByRole('button', { name: 'Change', exact: true }).waitFor()
+      assert(await page.getByRole('listitem').filter({ hasText: '+447700900123' })
+        .getByRole('button', { name: 'Change', exact: true }).isDisabled())
+      await capture(page, '12-no-standing-desktop')
+      fixture.setStanding(true)
+      await context.close()
+      const mobile = await createCommsPage(browser, fixture, 390, 844)
+      try {
+        await mobile.page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
+        await mobile.page.getByText('+447700900123').first().waitFor()
+        await capture(mobile.page, '13-contact-mobile')
+        await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
+          .getByRole('button', { name: 'Change', exact: true }).click()
+        const mobileDialog = mobile.page.getByRole('dialog', { name: 'Assign address or number' })
+        await mobileDialog.getByText('Only this address or number will change.').waitFor()
+        await capture(mobile.page, '14-assignment-mobile')
+      } finally { await mobile.context.close() }
+      assert.deepEqual(errors, [])
+      process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)
+    } finally { if (context.pages().length) await context.close() }
+  } finally { await browser.close(); await admin.stop() }
+}
+
+run().catch((error) => { process.stderr.write(`${error.stack || error}\n`); process.exitCode = 1 })

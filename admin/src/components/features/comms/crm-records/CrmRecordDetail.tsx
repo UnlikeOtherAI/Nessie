@@ -22,6 +22,7 @@ import { QueryState } from '../../../shared/QueryState'
 import { CrmRecordForm } from './CrmRecordForm'
 import { CrmRelatedRecords } from './CrmRelatedRecords'
 import { CrmAffiliationEnd } from './CrmAffiliationEnd'
+import { CrmAssignedChannels } from './CrmAssignedChannels'
 
 export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
   const [saved, setSaved] = useState('')
@@ -187,6 +188,12 @@ export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
                                 record={detail.record}
                                 schema={detail.schema}
                               />
+                              {(role === 'person' || role === 'business') && scope ? (
+                                <CrmAssignedChannels
+                                  target={{ kind: role, provider: scope.provider, recordId: detail.record.id }}
+                                  teamId={scope.teamId}
+                                />
+                              ) : null}
                             </div>
                           ) : catalog.data ? (
                             <CrmRelatedRecords
