@@ -140,3 +140,12 @@ hierarchy or membership rows. Verified in-memory metadata or a signed live UOA
 read supplies the switcher; definitive refusal invalidates the cache, and an
 unavailable cold read remains retryable. Legacy hierarchy writers and other
 readers still require retirement before the stored copies can be cleared.
+
+The message-author DTO accepts a nullable canonical name and optional
+`avatarAvailable`. A human row retains its stable author ID even when its
+canonical display cannot be resolved; an explicit null must never become the
+viewer's name or a stored roster label. `avatarAvailable: false` suppresses
+stale image sources independently of whether a canonical name is present.
+Absent author metadata remains distinct from an explicitly unresolved human.
+Canonical historical reader wiring and its consumer verification are the next
+scoped implementation; the contract change alone does not close that work.
