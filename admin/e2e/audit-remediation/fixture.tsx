@@ -2,7 +2,7 @@ import { ApiClientProvider as CoreApiProvider, createApiClient } from '@nessie/c
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes } from 'react-router-dom'
 import { AgentCardProse } from '../../src/components/features/channels/AgentCardBlocks'
 import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
 import { StreamingMessageRow } from '../../src/components/features/channels/ChannelTransientMessageRows'
@@ -34,6 +34,7 @@ import { ApiClientProvider } from '../../src/providers/ApiClientProvider'
 import { TeamQueryProvider } from '../../src/providers/TeamQueryProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
+import { HistoricalAuthors } from './historical-authors-fixture'
 import { campaigns } from '../newsletter/mock-data'
 import '../../src/styles.css'
 
@@ -205,6 +206,7 @@ const Fixture = () => mode === 'project' ? <Project /> : mode === 'board' ? <Boa
   : mode === 'newsletter' ? <Newsletter /> : mode === 'drafts' ? <Drafts /> : mode === 'rollback' ? <Rollback />
   : mode === 'late-ack' ? <LateAcknowledgement />
   : mode === 'creation-recovery' ? <CreationRecovery />
+  : mode === 'historical-authors' ? <HistoricalAuthors />
   : mode === 'attachment' ? <Attachment /> : mode === 'announcement' ? <NewsContent /> : mode === 'document' ? <Routes>
     <Route path="/documents/:spaceId/:pageId" element={<DocumentWindowPage />} />
   </Routes> : <Markdown />
@@ -213,11 +215,14 @@ activateTeamContent({ apiOrigin: location.origin, userId: ID, organizationId: ID
 document.documentElement.dataset.theme = 'nessie'
 await initializeLocalization()
 const root = document.getElementById('root')!
+const FixtureFrame = () => <LocalBackProvider><ToastProvider>
+  <main className="h-screen overflow-auto p-6"><Fixture /></main>
+</ToastProvider></LocalBackProvider>
 createRoot(root).render(<QueryClientProvider client={queries}>
   {mode === 'entitlements' ? <AuthSessionProvider><ApiClientProvider><Entitlements /></ApiClientProvider></AuthSessionProvider>
     : <AuthSessionContext.Provider value={session}><CoreApiProvider client={client}>
-      <MemoryRouter initialEntries={[`/documents/${ID}/${ID}`]}><LocalBackProvider><ToastProvider>
-        <main className="h-screen overflow-auto p-6"><Fixture /></main>
-      </ToastProvider></LocalBackProvider></MemoryRouter>
+      {mode === 'historical-authors' ? <RouterProvider router={createMemoryRouter([
+        { path: '*', element: <FixtureFrame /> },
+      ])} /> : <MemoryRouter initialEntries={[`/documents/${ID}/${ID}`]}><FixtureFrame /></MemoryRouter>}
     </CoreApiProvider></AuthSessionContext.Provider>}
 </QueryClientProvider>)
