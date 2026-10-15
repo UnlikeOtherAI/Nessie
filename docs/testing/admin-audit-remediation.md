@@ -924,3 +924,39 @@ scoped shells and zero 5584/5585 listeners; the slot was released before this
 selector repair. No browser rerun or unit/typecheck repeat occurred at this
 correction checkpoint. The original 7-test/11-task typecheck passes remain
 recorded; four-case browser completion still awaits explicit reallocation.
+
+### Clients completed browser verification
+
+The final allocated browser-only run froze clean
+26844f9b3b123984cde255ea8f79a1d593887f9f, tree
+e1bd656ca97795e79027581227676f840385d281 identical to the integrated parent.
+All four named/null cases passed at 1280/390, exit zero. Own Vite health was
+200 with @vite/client; the documented source aliases ran the fixture without
+a production bundle. All ten new screenshots in external
+comms-assignee-people/run-5NsM7A were inspected: named/null resting holders and
+menus at both widths, plus both same-ID named-to-null transitions. The menu
+is the existing popover on desktop and bottom sheet on phone. Neither
+previous failed run was overwritten or removed.
+
+The run verified the retained human slot with an answering agent attached,
+localized unknown-user captions, immediate removal of a resolved picture on
+canonical null and no new avatar request for that null holder. A retained
+former holder was not offered as a roster option, Unassigned was not falsely
+selected, and current eligible people and Assign to me remained available.
+Choosing the eligible person or Assign to me used the existing PATCH endpoint
+with the selected stable ID and expectedRevision 7; a retained null-named
+holder was not mistaken for a claimable unassigned conversation. Unassigned
+then sent null with revision 8 and restored the genuine agent owner slot.
+Copied ACK labels never appeared; the real hooks reread list/detail data.
+
+The runner and browser/Vite children exited. The final command-line/ancestry
+audit found zero owned worktree children and zero 5584/5585 listeners. Its
+time-window candidates included platform MCP helpers; their commands and
+parent chains were inspected, attributed to Codex connector launchers and
+left untouched. No owned test/compiler/browser descendant remained, and the
+browser slot was explicitly released. Only evidence changes followed.
+The previously passing 7-test focused gate and 11-task Admin typecheck were
+not repeated for either harness-only correction. These controlled frontend
+fixtures do not establish live UOA, API/entitlement or PostgreSQL coverage.
+Other Clients author/preview/roster work, Agent Store and wider N03 remain
+outside this completed consumer slice.
