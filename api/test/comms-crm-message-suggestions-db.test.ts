@@ -232,6 +232,13 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     releaseWrite()
     assert.equal((await firstCcCreate).state, 'done')
     assert.equal(ccWrites, 1, 'different message cards cannot create the same email concurrently')
+    await prisma.commsCrmMessageSuggestion.update({ where: { id: cc.id }, data: {
+      decidedAt: new Date(Date.now() - 10 * 60_000),
+    } })
+    const settledViews = await listConversationSuggestions(prisma, actor, crm,
+      conversation.id, team.id)
+    assert.equal(settledViews.find((item) => item.id === otherCc.id)?.actionReason,
+      'needs_name', 'a completed card cannot block future rechecks indefinitely')
     const ninaMessage = await prisma.commsMessage.create({ data: { conversationId: conversation.id,
       kind: 'inbound', body: 'Nina <nina@example.test> will join.', occurredAt: new Date() } })
     const ninaPerson = await make({ kind: 'person', displayName: 'Nina',
