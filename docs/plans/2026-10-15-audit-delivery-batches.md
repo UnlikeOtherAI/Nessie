@@ -66,6 +66,33 @@ findings,2 closed and103 open.
 | Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
 | Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
 
+### First remaining component: N-29 live entitlement cache reset
+
+Parent compared only the recorded N-29 component and its direct dependencies
+at canonical `c8143275750a2919003a4db9362b6a501fb43cff` against reviewed main
+`ec1ddd69b9f58d3fa2496fd1841cf6bc2e17b73a`. Live `/me` responses still bypass
+the existing entitlement reset on main. The completed canonical seam can be
+assembled independently against the existing `MeResponse` contract; main
+already supplies the optional `organizationWide` membership flag.
+
+| Extraction | Exact source and dependency boundary |
+| --- | --- |
+| Apply live permissions after clearing old content | `AuthSessionProvider`, `auth-session-query-reset`, the async `auth-session-context` signature and all three `facades/auth/hooks` consumers; reuse main's existing session boundary and team-content retirement |
+| Keep cache generations separate | Only the scope-change cancellation/clear in `read-query-cache.activate`, the `organizationWide` addition to `readCacheScope`, and `TeamQueryProvider`'s StrictMode cleanup correction |
+| Focused acceptance | Extract the existing N-29 helper/cache tests and real AuthSessionProvider/useSessionMe/TeamQueryProvider browser lane; retain stale-response, revoked-project, generation and delayed disk-write assertions, plus unchanged-permission usability and restored-read behavior |
+| Held adjacent work | Do not extract identity disk projections, legacy snapshot sanitization, `team-query-state` sanitization, U3 readers or avatar implementation. The existing avatar callback only follows the async function signature; it receives no new acceptance claim |
+
+Existing Admin owner received source-only assembly in its original worktree,
+on `fix/sol-audit-live-entitlements-delivery-20261015` from the reviewed main
+above. It must report a clean pushed head/tree, complete path manifest, focused
+commands and its self-review. Parent then reviews and integrates the assembled
+source before any runtime allocation. The prior broad Admin passes belong to
+their original trees and do not establish this extraction's acceptance.
+Focused unit checks, normal Admin typecheck and the local headless journey at
+1280/390 remain **unrun** on the new assembly. No live UOA, PostgreSQL or provider
+work is required for these controlled browser checks; no upstream hold is
+released by them. N-29 stays open until its own complete acceptance is recorded.
+
 The UOA execution restriction remains in force throughout. This plan does not
 resume, rephrase or indirectly run the rejected work. Existing owners retain
 their ownership; any future runtime allocation needs the same explicit release,
