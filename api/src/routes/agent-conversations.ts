@@ -31,6 +31,7 @@ import { createThreadMessage } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { mapMessageRecord } from '../services/message-read-model.js'
+import { projectCommittedMessageAuthor } from '../services/message-author-display.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import type { RouteDeps } from './types.js'
 
@@ -416,8 +417,11 @@ const postOpeningMessage = async (input: {
     userId: actorContext.actor.actorId,
     ...(body.clientMessageId ? { clientMessageId: body.clientMessageId } : {}),
   })
-  if (result.kind === 'replayed') return mapMessageRecord(result.message, 0)
-  if (result.kind !== 'created') return null
+  if (result.kind !== 'created' && result.kind !== 'replayed') return null
+  const present = () => projectCommittedMessageAuthor(deps.prisma, mapMessageRecord(result.message, 0), {
+    organizationId: actorContext.tenant.organizationId,
+  })
+  if (result.kind === 'replayed') return present()
 
   await deliverCreatedMessage(deps, {
     actorContext,
@@ -425,5 +429,5 @@ const postOpeningMessage = async (input: {
     result,
     thread,
   })
-  return mapMessageRecord(result.message, 0)
+  return present()
 }

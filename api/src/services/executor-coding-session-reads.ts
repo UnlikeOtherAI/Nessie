@@ -64,6 +64,7 @@ export const listExecutorCodingSessions = async (
     row.scopeKind === 'private'
       ? loadTicketSessionOwners(prisma, {
           executorId, isOrganizationAdmin: isAdminActor(actor), organizationId, sessions, viewerUserId: userId,
+          uoaIdentity: actor.actionContext.uoaIdentity,
         })
       : new Map<string, never>(),
   ])

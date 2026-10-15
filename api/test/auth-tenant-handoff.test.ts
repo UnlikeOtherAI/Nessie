@@ -1,3 +1,4 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import cookie from '@fastify/cookie'
@@ -6,7 +7,7 @@ import Fastify from 'fastify'
 import { issueSessionToken } from '../src/auth/session.js'
 import { registerAuthTenantHandoffRoute } from '../src/routes/auth-tenant-handoff.js'
 import { hashRefreshToken } from '../src/services/refresh-token-crypto.js'
-import { rememberUoaTeamDirectory, clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
 import { verifyTenantSessionHandoff } from '../src/services/tenant-session-handoff.js'
 
 process.env.UOA_DOMAIN ??= 'api.example.test'
@@ -16,6 +17,10 @@ process.env.UOA_REDIRECT_URL ??= 'https://app.example.test/login'
 process.env.UOA_CONFIG_JWT_KID ??= 'test-kid'
 process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 ??= Buffer.from('not-a-real-key').toString('base64')
 process.env.UOA_CLIENT_SECRET ??= 'test-client-secret'
+
+const { remember: rememberUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => IDENTITY,
+)
 
 const SECRET = 'handoff-mint-test-secret'
 const SLOT = '0123456789abcdef'

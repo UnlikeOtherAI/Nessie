@@ -9,6 +9,7 @@ import {
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { readSignedInAccounts } from '../services/signed-in-accounts.js'
 import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
+import type { SelfProfileReader } from '../services/current-self-profile.js'
 import type { RouteDeps } from './types.js'
 
 export const SIGNED_IN_ACCOUNTS_PATH = '/api/auth/accounts'
@@ -19,6 +20,7 @@ type AccountsRouteDeps = Pick<
 > & {
   /** Test seam; production reads UOA's directory exactly as `/api/auth/me` does. */
   uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
+  readSelfProfile?: SelfProfileReader
 }
 
 /**
@@ -58,7 +60,7 @@ export const registerAuthAccountsRoute = (
     const { accounts, endedSlots } = await readSignedInAccounts(
       deps.prisma,
       readPresentedRefreshCookies(request),
-      deps.uoaDirectoryRefreshDeps ? { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps } : {},
+      { uoaDirectoryRefreshDeps: deps.uoaDirectoryRefreshDeps, readSelfProfile: deps.readSelfProfile },
     )
     for (const slot of endedSlots) clearAccountSlotCookie(reply, deps.config.mode, slot)
     return createApiResponse(SignedInAccountsResponseSchema.parse({ accounts }))

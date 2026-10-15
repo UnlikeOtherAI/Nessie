@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { UserAvatar } from '../../shared/UserAvatar'
+import { UserAvatar, type AvatarSources } from '../../shared/UserAvatar'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 import { identityRingRadius } from '../../../lib/identity-shape'
 import { AgentAvatar, type AgentAvatarSource } from '../../shared/AgentAvatar'
 
@@ -10,12 +11,12 @@ type MessageAuthorAvatarProps = {
   agent?: AgentAvatarSource | null
   /** Lets the agent identity directory resolve a portrait the row lacks. */
   agentId?: string | null
-  displayName: string
+  displayName: string | null
   isAgent: boolean
   /** Absent when the author is not openable (a deleted user, a system post). */
   onOpen?: (event: React.MouseEvent<HTMLButtonElement>) => void
   token: string | null
-  user: { avatarAttachmentId?: string; avatarUrl?: string; userId?: string }
+  user: AvatarSources
 }
 
 /**
@@ -41,6 +42,7 @@ export const MessageAuthorAvatar = ({
     <AgentAvatar agent={agent} agentId={agentId} size={MESSAGE_AVATAR_SIZE} token={token} />
   ) : (
     <UserAvatar
+      avatarAvailable={user.avatarAvailable}
       avatarAttachmentId={user.avatarAttachmentId}
       avatarUrl={user.avatarUrl}
       displayName={displayName}
@@ -56,7 +58,7 @@ export const MessageAuthorAvatar = ({
 
   return (
     <button
-      aria-label={t('messageFeed.openAuthor', { name: displayName })}
+      aria-label={t('messageFeed.openAuthor', { name: userDisplayLabel(displayName) })}
       className="outline-none transition focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
       onClick={onOpen}
       style={{ borderRadius: identityRingRadius(MESSAGE_AVATAR_SIZE, 1) }}

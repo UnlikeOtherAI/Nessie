@@ -5,6 +5,42 @@ per-trigger machine pool, second permission card, offline wait duration or
 per-ticket machine budget. Configure the workflow through Project Manager in
 Configure Board Settings; grant or revoke machine access in Computers.
 
+## Historical policy attribution
+
+Retained standing-policy and ticket-session reads use the record's original
+organization and the current viewer's original UOA subject/org/team/epoch proof
+to resolve human labels. Names are nullable, including trigger author, policy
+author and ending person; a missing target retains its stable product reference.
+Canonical display does not change policy eligibility, owner keys, ticket access
+or history. Viewer refusal is 403 and dependency outage is retryable 503. Local
+no-IdP presentation keeps locally owned names. No external profile read belongs
+inside a policy mutation or a committed outcome.
+
+The standing-access panel and ticket coding-session rows use the existing
+Computers surfaces. The retained trigger machine-access REST view is historical;
+its old presentation helper has no confirmed production renderer. Do not count
+helper tests as a reachable UI or recreate the retired per-trigger setup. That
+reachability status remains explicit alongside rendered verification of the
+existing Computers consumers.
+
+`test:machine-access-people` runs through Turbo with an exclusive migrated
+`DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring. It combines the
+machine-attribution fixtures, existing historical policy/session routes and the
+message/card authority fixtures affected by extracting their shared historical
+person resolver to `@nessie/team-admin`. The focused gate passed 22/22 cases
+with zero skips on 6c4660553; API typecheck passed 36/36 tasks. The separate
+[Admin ledger](../testing/admin-audit-remediation.md) records controlled
+HTTP/headless proof on the existing Computers consumers.
+
+The machine-attribution PostgreSQL fixture cleans up only after all assertions
+pass. Failure retains its records and reports stable fixture/organization/policy/
+principal/executor IDs; even seed failure disconnects the database client. No
+credential or upstream profile content belongs in that diagnostic output.
+
+Background trigger/edit
+notices still read legacy labels and require their separate accepted authority
+and writer-retirement work; this interactive cutover does not accept them.
+
 ## Binding and command delivery
 
 `bindTicketExecutors` validates the stored work record against the run's exact

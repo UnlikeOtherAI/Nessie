@@ -126,10 +126,11 @@ unchecked here until integration and verification are recorded there.
 - [ ] N-18: admitted pending work reserves concurrency capacity under the
   installation lock.
 - [ ] N-19: manual workflow trigger dispatch uses the shared overlap admission.
-- [ ] N-39: broad oversized-file lint exemptions remain maintenance debt; owned
-  workflow route files have no such exemption. Approval delivery was separated
-  coherently as part of this fix, rather than mechanically moving unrelated
-  routes.
+- [ ] N-39: agent, dashboard and knowledge route responsibilities are split;
+  their unrestricted exemptions are removed and the lint policy is capped.
+  Cap checks pass 4/4, API build 36/36 and focused route gate 45/45 without skips.
+  Canonical tracker completion remains the orchestrator's integration step. See
+  [route size boundaries](../standards/route-size-boundaries.md).
 - [ ] N-41: source-confirmed timer-only shutdown replaced by an awaited
   active-sweep barrier.
 

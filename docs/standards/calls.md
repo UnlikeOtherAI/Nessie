@@ -1,5 +1,42 @@
 # Provider-linked calls + ringing
 
+The admitted `GET /api/channels/:channelId/call` resolves nullable caller,
+participant and invitee names through the shared UOA historical-person reader,
+using the call channel's original organization and current original viewer
+proof after the existing selected-team/channel visibility gate. Target-only
+404 keeps stable person references; viewer refusal is 403 and dependency outage
+is retryable 503. No stored name, directory entry or newest account link is a
+fallback. Bound human/group DM captions are structurally generic, while standard
+room and agent-home captions remain product-owned. Call IDs, revision, status,
+times, participants, invites, provider, room and meeting URI are unchanged.
+
+The pure call query/mapper carries product facts and neutral human references,
+without User profile joins or profile I/O inside transactions. Authenticated
+mutation acknowledgements add optional local/neutral display after commit:
+bound names stay neutral without external reads; genuine no-IdP names remain
+local. Optional display failure keeps the accepted product outcome and a generic
+caption, while a proven foreign original organization remains forbidden. Signed
+invite-action responses remain 204 and retain their existing token authority.
+
+The existing Admin incoming/caller dialogs, banner and call hooks must read
+the admitted DTO before presenting copied incoming-event person/DM-caption
+fields; null caller presentation must not hide the existing call controls.
+The incoming-event caller-name type is nullable for that existing DTO reuse.
+The publisher and persisted realtime/push profile copies are unchanged and
+remain explicit open N03 writer work; this read cutover does not accept them.
+
+`test:call-person-display` runs through Turbo on API and schemas with an
+exclusive migrated `DATABASE_URL`, `TZ=UTC` and hosted test encryption ring.
+The focused gate passed 11 API and 1 schema case with zero skips on 269da1aa9
+(exact tree of reviewed parent d5ea98ea5): nullable/former/404/refusal/outage,
+original provenance, pure/no-external-I/O acknowledgements, product/local labels,
+actual admitted GET and cancel over PostgreSQL, plus existing call state/token
+regressions and the nullable event contract. New PostgreSQL fixtures clean up
+only after success, retain stable IDs on failure and always disconnect. API
+typecheck passed 36/36 tasks on that same freeze. Exact server results are in
+[the identity ledger](../testing/identity-boundaries-evidence-20261014.md);
+Admin incoming concurrency/ring/rendered verification remains separately scoped.
+
 Authoritative standard, moved verbatim out of [`AGENTS.md`](../../AGENTS.md) so
 it is read when the work touches calls rather than loaded into every session.
 `AGENTS.md` → "Architecture" carries the one-line summary and points here;
@@ -20,6 +57,28 @@ a synchronous user gesture in a shell), never an asynchronous `window.open`.
 acting member and call the same `@nessie/team-admin` functions as the
 routes; `call_start` resolves membership from its target channel's organisation
 and stamps `Call.createdViaAgentId`.
+
+For UOA-bound interactive readers, incoming stream frames prove delivery only.
+Both live and replayed rings stay undisplayed and silent until the current
+channel-call GET admits the viewer and supplies nullable canonical people and
+the channel caption. Terminal frames and replacement incoming requests fence
+late reads without advancing the SSE cursor a second time. Per-call
+verification attempts also fence repeated delivery of the identical SSE ID,
+so an older successful read cannot survive a newer refused read. Presentation and
+late action completions belong to the current account, team generation and
+session. Local instances retain their existing event-authoritative behavior.
+URL intent reads share that attempt sequence with SSE verification; only the
+current attempt may present a deep link or initiate its accept action.
+Start/cancel acknowledgements retain structural action success; bound callers
+refresh the existing active-call query before showing its roster, without
+inserting ACK people into that cache. Missing names render the shared unknown
+user label; the call banner and Join action remain reachable with a null name.
+Calls remain outside the persisted read-query allowlist.
+
+Focused frontend verification is Admin `test:call-readers` through Turbo with
+`DATABASE_URL` exported; `test:e2e:call-readers` is local and headless only.
+Evidence and the limits of the controlled fixtures are recorded in
+[admin audit remediation](../testing/admin-audit-remediation.md).
 
 `createCallLinkForTeamUser` (`packages/team-admin/src/call-links.ts`) takes a
 required `organizationId` — the caller's own tenant, never derived from the

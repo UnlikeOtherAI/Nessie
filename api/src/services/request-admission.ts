@@ -22,6 +22,7 @@ import {
   type UoaRequestAuthorization,
 } from './uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from './uoa-selected-team-admission.js'
+import type { SelfProfileReader } from './current-self-profile.js'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
@@ -35,6 +36,7 @@ type RequestAdmissionDependencies = {
   getAuthorizationToken: (request: FastifyRequest) => string | null
   isSessionRevokedById: (sessionId: string) => Promise<boolean>
   prisma: PrismaClient
+  readSelfProfile?: SelfProfileReader
   authorizeUoaRequest?: (
     organizationId: string,
     identity: SessionTokenClaims['uoaIdentity'],
@@ -140,7 +142,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
       me: await buildMeResponse(deps.prisma, user, {
         ...verification.claims,
         roles: actorContext.actor.roles ?? [],
-      }, deps.config),
+      }, deps.config, {}, deps.readSelfProfile),
     }
   }
 }

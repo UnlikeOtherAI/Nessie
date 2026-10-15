@@ -2,9 +2,10 @@ import { agentWorkingInTeamWhere } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { parseUserId, type DelegatedTicketOwner } from '@nessie/schemas'
 import type { ProjectTaskRecord } from './project-task-records.js'
+import { HistoricalPeopleReadError } from './historical-people.js'
 
 /** Supplied by the relying party's canonical people reader; never a durable profile mirror. */
-export type TicketPersonNames = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string>>
+export type TicketPersonNames = (userIds: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
 export type TicketActorDisplay =
   | { kind: 'agent'; id: string; name: string }
   | { kind: 'delegated'; owner: DelegatedTicketOwner }
@@ -41,20 +42,37 @@ export const readTicketActorDisplay = async (
 /** All task endpoints use the same presentation; stored assignment and audit lineage are untouched. */
 export const projectTicketActors = async <T extends ProjectTaskRecord>(
   prisma: PrismaClient, tasks: readonly T[],
-  input: { organizationId: string; teamId: string; viewerUserId: string | null; personNames: TicketPersonNames },
+  input: { organizationId: string; teamId: string; viewerUserId: string | null; personNames: TicketPersonNames;
+    projectHumanNames?: boolean },
 ): Promise<T[]> => {
-  const agents = await readTicketActorDisplay(prisma, { ...input,
+  if (input.projectHumanNames && tasks.some((task) => task.organizationId !== input.organizationId)) {
+    throw new HistoricalPeopleReadError(403)
+  }
+  // This map belongs only to this admitted projection, never to a session or
+  // durable profile store. Private-owner and ordinary references share reads.
+  const resolved = new Map<string, string | null>()
+  const personNames: TicketPersonNames = input.projectHumanNames ? async (ids) => {
+    const missing = [...new Set(ids)].filter(id => !resolved.has(id))
+    if (missing.length) {
+      const names = await input.personNames(missing)
+      for (const id of missing) resolved.set(id, names.get(id) ?? null)
+    }
+    return new Map(ids.map(id => [id, resolved.get(id) ?? null]))
+  } : input.personNames
+  const agents = await readTicketActorDisplay(prisma, { ...input, personNames,
     agentIds: tasks.flatMap((task) => [task.agentId, task.assigneeAgentId].filter((id): id is string => Boolean(id))),
   })
-  // Ordinary assignments retain their established projection. Only private
-  // actor paths need an owner attribution; they never read a profile mirror.
-  if (![...agents.values()].some((actor) => actor.kind !== 'agent')) return [...tasks]
-  const names = await input.personNames(tasks.flatMap((task) =>
+  // The default worker mode retains its established projection. Interactive
+  // callers explicitly replace ordinary human names as well as private owners.
+  if (!input.projectHumanNames && ![...agents.values()].some((actor) => actor.kind !== 'agent')) return [...tasks]
+  const names = await personNames(tasks.flatMap((task) =>
     [task.assigneeUserId, task.ownerUserId].filter((id): id is string => Boolean(id))))
   return tasks.map((task) => {
     const creator = task.agentId ? agents.get(task.agentId) : undefined
     const assignee = task.assigneeAgentId ? agents.get(task.assigneeAgentId) : undefined
-    if ((!creator || creator.kind === 'agent') && (!assignee || assignee.kind === 'agent')) return task
+    if (!input.projectHumanNames && (!creator || creator.kind === 'agent') && (!assignee || assignee.kind === 'agent')) {
+      return task
+    }
     return {
       ...task,
       assigneeName: task.assigneeUserId ? names.get(task.assigneeUserId) ?? null : task.assigneeName,

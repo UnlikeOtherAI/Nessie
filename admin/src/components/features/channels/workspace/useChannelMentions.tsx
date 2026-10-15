@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import i18n from '../../../../i18n/i18n'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import { getAgentGlyph } from '../../../shared/AgentAvatar'
 import { useNavigateToAgentDm } from '../../../../facades/channels/dm-navigation'
@@ -96,10 +97,9 @@ export const buildPersonalAssistantMentionEntities = (
 ): MentionEntity[] =>
   presences.map((presence) => ({
     id: presence.agentId,
-    insertName: presence.mentionName,
-    name: translatedOwnName
-      ? personalAssistantDisplayName(presence, viewerUserId, translatedOwnName)
-      : presence.displayName,
+    ...(presence.mentionName === null ? {} : { insertName: presence.mentionName }),
+    name: personalAssistantDisplayName(presence, viewerUserId,
+      translatedOwnName ?? i18n.t('child.personalAssistantName', { ns: 'channels' })),
     principalUserId: presence.principalUserId,
     type: 'agent' as const,
     trigger: '@' as const,
@@ -231,6 +231,8 @@ export const useChannelMentions = ({
     () =>
       new Map(
         [...personalAssistantPresences]
+          .filter((presence): presence is PersonalAssistantPresenceParticipant & { mentionName: string } =>
+            presence.mentionName !== null)
           // If two entries have the same public token, keep the viewer's own
           // projection when available. The persisted entity still carries the
           // pair of ids; this map is only content rendering.
@@ -251,7 +253,7 @@ export const useChannelMentions = ({
 
   const renderContent = useCallback(
     (text: string): ReactNode => {
-      if (!mentionEntityMap.size && !channelCandidates.length) return text
+      if (!mentionEntityMap.size && !channelCandidates.length && !presenceMentionMap.size) return text
       const parts: ReactNode[] = []
       let cursor = 0
 

@@ -10,12 +10,16 @@ export type IncomingCallEvent =
   | { data: CallUpdatedEvent; event: 'call.updated' }
 
 export type IncomingCallState = {
+  admittedCalls: Map<string, CallIncomingEvent>
+  incomingEventIds: Map<string, string>
   calls: Map<string, CallIncomingEvent>
   lastEventId: bigint | null
   tombstones: Map<string, number>
 }
 
 export const initialIncomingCallState = (): IncomingCallState => ({
+  admittedCalls: new Map(),
+  incomingEventIds: new Map(),
   calls: new Map(),
   lastEventId: null,
   tombstones: new Map(),
@@ -58,6 +62,8 @@ export const reduceIncomingCallEvent = (
   if (eventId === null || (state.lastEventId !== null && eventId <= state.lastEventId)) return state
 
   const next: IncomingCallState = {
+    admittedCalls: new Map(state.admittedCalls),
+    incomingEventIds: new Map(state.incomingEventIds),
     calls: new Map(state.calls),
     lastEventId: eventId,
     tombstones: new Map(state.tombstones),
@@ -73,6 +79,8 @@ export const reduceIncomingCallEvent = (
       && (tombstoneRevision === undefined || event.data.revision > tombstoneRevision)
     ) {
       next.calls.set(event.data.callId, event.data)
+      next.admittedCalls.delete(event.data.callId)
+      next.incomingEventIds.set(event.data.callId, input.eventId)
     }
     return next
   }
@@ -83,6 +91,8 @@ export const reduceIncomingCallEvent = (
       if (isNewer(currentTombstone, event.data.revision)) {
         next.tombstones.set(event.data.callId, event.data.revision)
         next.calls.delete(event.data.callId)
+        next.admittedCalls.delete(event.data.callId)
+        next.incomingEventIds.delete(event.data.callId)
       }
     }
     return next
@@ -93,9 +103,23 @@ export const reduceIncomingCallEvent = (
     if (isNewer(currentTombstone, event.data.revision)) {
       next.tombstones.set(event.data.callId, event.data.revision)
       next.calls.delete(event.data.callId)
+      next.admittedCalls.delete(event.data.callId)
+      next.incomingEventIds.delete(event.data.callId)
     }
   }
   return next
+}
+
+/** A read completes the existing event; it never consumes an SSE sequence number again. */
+export const admitIncomingCall = (
+  state: IncomingCallState, call: CallIncomingEvent, expectedRevision: number, expectedEventId: string, now: number,
+): IncomingCallState => {
+  const pending = state.calls.get(call.callId)
+  if (!pending || pending.channelId !== call.channelId || pending.revision !== expectedRevision
+    || state.incomingEventIds.get(call.callId) !== expectedEventId
+    || call.revision < expectedRevision || Date.parse(call.expiresAt) <= now
+    || (state.tombstones.get(call.callId) ?? -1) >= call.revision) return state
+  return { ...state, admittedCalls: new Map(state.admittedCalls).set(call.callId, call) }
 }
 
 export const liveIncomingCalls = (state: IncomingCallState, now: number): CallIncomingEvent[] =>

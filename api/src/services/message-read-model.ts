@@ -10,21 +10,24 @@ import {
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import {
-  parseAgentId,
-  parseThreadId,
-  parseUserId,
   TicketWorkThreadEventSchema,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
 
 import type { ThreadMessageRecord } from '../contracts/messaging.js'
+import { mapThreadMessageRecord } from './message-record.js'
+import {
+  projectCommittedMessageAuthor, projectReadMessageAuthor, projectReadMessageAuthors,
+} from './message-author-display.js'
+export { mapMessageRecord } from './message-record.js'
 
 /**
  * How a message row is loaded, shaped and paged for a reader.
  *
  * This is the bottom of the messaging stack: the Prisma `include` every writer
- * and reader shares, the row → wire mapper, and the thread feed. It owns no
+ * and reader shares, disclosure checks and the thread feed. `message-record.ts`
+ * maps product facts; `message-author-display.ts` owns transient identity. It owns no
  * mutation and no read cursor, so `message-create.ts` can depend on it without
  * the two files importing each other — the cycle that used to exist while the
  * shared shape lived in a module that also wrote.
@@ -66,100 +69,6 @@ export const loadAttachmentCounts = async (
   }
   return counts
 }
-
-const mapThreadMessageRecord = (
-  message: MessageWithReactions,
-  // Omitted when the caller genuinely cannot know: the client then falls back
-  // to fetching the attachment list, so a real attachment is never hidden.
-  attachmentCount?: number,
-  // True when the caller does not satisfy this message's disclosure basis. The
-  // row is still returned — the client renders a placeholder — but never its
-  // content. Withholding the row entirely would leave an unexplained gap.
-  withheld = false,
-  // Whether the caller satisfies the basis *directly*, rather than through a
-  // grant someone gave them. Only a direct reader may share onward: a grant
-  // recipient's share is refused by the server anyway, so offering them the
-  // control was an affordance that could only fail. Defaults true for callers
-  // that cannot distinguish, which is the pre-existing behaviour.
-  readableWithoutGrant = true,
-  // A private-conversation reply is shareable only by its original author, and
-  // nothing is shareable in a room whose one reader is this viewer
-  // (`isSoleReader`): there is nobody else to share it with.
-  viewerMayShare = true,
-): ThreadMessageRecord => ({
-  attachmentCount: withheld ? 0 : attachmentCount,
-  ...(withheld
-    ? { restricted: true as const }
-    : message.basisScopes.length > 0 && readableWithoutGrant && viewerMayShare
-      // Readable on their own entitlement, and drew on restricted sources — so
-      // this reader is the one who can share it. Private material offers no
-      // standing rule.
-      ? {
-          restrictedSources: true as const,
-          canShareStanding: message.disclosureSources.length === 0
-            && !message.basisScopes.some((s) => s.scopeType === 'user'),
-        }
-      : {}),
-  id: message.id,
-  threadId: parseThreadId(message.threadId),
-  agentId: message.agentId ? parseAgentId(message.agentId) : undefined,
-  onBehalfOfUserId: message.onBehalfOfUserId ?? undefined,
-  userId: message.userId ? parseUserId(message.userId) : undefined,
-  author: message.user
-    ? {
-        id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
-      }
-    : undefined,
-  role: message.role,
-  isAnnouncement: message.isAnnouncement,
-  requiresConfirmation: message.requiresConfirmation,
-  // Soft-deleted rows are returned as tombstones — content is already blanked
-  // at delete time, but never surface stale content even if that changes.
-  // A withheld message is the same shape: the row exists, the content does not.
-  content: message.deletedAt || withheld ? '' : message.content,
-  createdAt: message.createdAt.toISOString(),
-  // Reply threads (#233): set on replies; the materialized reply metadata is
-  // carried on root messages.
-  rootMessageId: message.rootMessageId ?? undefined,
-  replyCount: message.replyCount,
-  lastReplyAt: message.lastReplyAt ? message.lastReplyAt.toISOString() : undefined,
-  editedAt: message.editedAt ? message.editedAt.toISOString() : null,
-  deletedAt: message.deletedAt ? message.deletedAt.toISOString() : null,
-  // Metadata is derived from the content it accompanies — tool activity, watch
-  // status text, run-stop reasons, document references, embed ids — and the
-  // admin renders cards from it *outside* the placeholder branch, including an
-  // actionable Continue button. A withheld row carries none of it.
-  metadata:
-    !withheld
-    && message.metadata
-    && typeof message.metadata === 'object'
-    && !Array.isArray(message.metadata)
-      ? (message.metadata as Record<string, unknown>)
-      : undefined,
-  // The social envelope names people, not just volume: who reacted to material
-  // you cannot read, and who is in the sub-conversation about it. `replyCount`
-  // and `lastReplyAt` stay — replies carry their own basis and are gated
-  // independently, so a reader may well be entitled to some of them, and a
-  // placeholder that admits a conversation exists is honest.
-  replyParticipantIds: withheld ? [] : message.replyParticipantIds,
-  reactions: withheld ? [] : message.reactions.map((r) => ({
-    id: r.id,
-    messageId: r.messageId,
-    agentId: r.agentId ? parseAgentId(r.agentId) : undefined,
-    onBehalfOfUserId: r.onBehalfOfUserId ?? undefined,
-    userId: r.userId ? parseUserId(r.userId) : undefined,
-    emoji: r.emoji,
-    createdAt: r.createdAt.toISOString(),
-  })),
-})
-
-export const mapMessageRecord = (
-  message: MessageWithReactions,
-  attachmentCount?: number,
-): ThreadMessageRecord => mapThreadMessageRecord(message, attachmentCount)
 
 /** What `soleReaderOfChannel` needs of a room: at most two members tell. */
 const soleReaderChannelSelect = {
@@ -203,11 +112,16 @@ export const mapMessageRecordWithAttachments = async (
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
+  presentation: 'read' | 'committed' = 'read',
 ): Promise<ThreadMessageRecord> => {
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
+  const project = presentation === 'committed' ? projectCommittedMessageAuthor : projectReadMessageAuthor
+  const present = (record: ThreadMessageRecord) => project(prisma, record, {
+    organizationId: viewer?.organizationId, userId: viewer?.userId, uoaIdentity: viewer?.uoaIdentity,
+  })
   if (!viewer || message.basisScopes.length === 0) {
-    return mapThreadMessageRecord(message, count)
+    return present(mapThreadMessageRecord(message, count))
   }
   // Two questions, not one: may they read it, and is that on their own
   // entitlement? A grant recipient reads it but may not pass it on.
@@ -239,7 +153,7 @@ export const mapMessageRecordWithAttachments = async (
         organizationId: viewer.organizationId,
       }),
     ])
-    return mapThreadMessageRecord(
+    return present(mapThreadMessageRecord(
       message,
       count,
       false,
@@ -250,7 +164,7 @@ export const mapMessageRecordWithAttachments = async (
       && !isSoleReader(channel, viewer.userId)
       && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
-    )
+    ))
   }
   const readable = await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId,
@@ -262,7 +176,7 @@ export const mapMessageRecordWithAttachments = async (
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
-  return mapThreadMessageRecord(message, count, !readable, false)
+  return present(mapThreadMessageRecord(message, count, !readable, false))
 }
 
 /**
@@ -464,7 +378,7 @@ export const listThreadMessages = async (
   }
 
   return {
-    data: page
+    data: await projectReadMessageAuthors(prisma, page
       .slice()
       .reverse()
       .map((row) =>
@@ -483,7 +397,9 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
-        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })),
+        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })), {
+      organizationId: options.organizationId, userId: options.viewerUserId, uoaIdentity: options.uoaIdentity,
+    }),
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,

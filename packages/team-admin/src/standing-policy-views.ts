@@ -20,11 +20,13 @@ import {
   type StandingPolicyMachineOption,
   type TriggerMachineAccessState,
   type TriggerMachineAccessView,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
 import { isProjectAccessibleToUser, projectOwningTeamId } from './project-structure.js'
 import { agentTriggerScopeWhere } from './trigger-lifecycle.js'
 import { ticketWorkThreadTitle } from './ticket-work-thread.js'
+import { readOrganizationPeople, type HistoricalPeopleDeps } from './historical-people.js'
 
 /**
  * What a ticket trigger's Machine access section reads, and the machines its
@@ -54,7 +56,7 @@ const stateOf = (status: string | null): TriggerMachineAccessState => {
 const POLICY_SELECT = {
   authorUserId: true, confirmedAt: true, createdAt: true, endedAt: true, endedReason: true, hostProfile: true,
   id: true, pinnedTerms: true, status: true, suspendedReason: true,
-  endedBy: { select: { displayName: true } },
+  endedByUserId: true,
   executors: { orderBy: { position: 'asc' as const }, select: { executor: { select: { id: true, label: true } } } },
 } as const
 
@@ -83,7 +85,9 @@ const cardLocationOf = async (
 /** A ticket trigger's machine access, for someone who may read its page; null when it is no ticket trigger here. */
 export const loadTriggerMachineAccess = async (
   prisma: PrismaClient,
-  input: { organizationId: string; triggerId: string; viewerUserId: string },
+  input: { organizationId: string; triggerId: string; viewerUserId: string;
+    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity },
+  peopleDeps: HistoricalPeopleDeps = {},
 ): Promise<TriggerMachineAccessView | null> => {
   const trigger = await prisma.agentTrigger.findFirst({
     where: agentTriggerScopeWhere({ organizationId: input.organizationId, triggerId: input.triggerId }),
@@ -91,9 +95,6 @@ export const loadTriggerMachineAccess = async (
   })
   if (!trigger || trigger.type !== 'ticket_changed') return null
   const authorUserId = authorOf(trigger.config)
-  const author = authorUserId
-    ? await prisma.user.findUnique({ where: { id: authorUserId }, select: { displayName: true, id: true } })
-    : null
   const policies = await prisma.executorStandingPolicy.findMany({
     where: { organizationId: input.organizationId, triggerId: trigger.id },
     orderBy: { createdAt: 'desc' },
@@ -104,8 +105,13 @@ export const loadTriggerMachineAccess = async (
   const binding = policies.find((policy) => policy.status === 'live' || policy.status === 'suspended')
   const preparing = policies.find((policy) => policy.status === 'preparing')
   const shown = binding ?? preparing ?? policies[0] ?? null
-  const executorIds = shown?.executors.map((row) => row.executor.id) ?? []
   const viewerIsAuthor = authorUserId === input.viewerUserId
+  const people = viewerIsAuthor || input.isOrganizationAdmin
+    ? await readOrganizationPeople(prisma, input.organizationId,
+      [authorUserId, shown?.endedByUserId].filter((id): id is string => Boolean(id)),
+      { organizationId: input.organizationId, userId: input.viewerUserId, uoaIdentity: input.uoaIdentity }, peopleDeps)
+    : new Map<string, { displayName: string | null }>()
+  const executorIds = shown?.executors.map((row) => row.executor.id) ?? []
   const administered = await executorsAdministeredBy(prisma, {
     executorIds, organizationId: input.organizationId, userId: input.viewerUserId,
   })
@@ -129,7 +135,7 @@ export const loadTriggerMachineAccess = async (
   return {
     triggerId: trigger.id,
     state: stateOf(status),
-    author: author ? { name: author.displayName, userId: author.id } : null,
+    author: authorUserId ? { name: people.get(authorUserId)?.displayName ?? null, userId: authorUserId } : null,
     viewerIsAuthor,
     policy: shown && status ? {
       id: shown.id,
@@ -137,7 +143,7 @@ export const loadTriggerMachineAccess = async (
       suspendedReason: suspended.success ? suspended.data : null,
       endedReason: ended.success ? ended.data : null,
       endedAt: shown.endedAt?.toISOString() ?? null,
-      endedByName: shown.endedBy?.displayName ?? null,
+      endedByName: shown.endedByUserId ? people.get(shown.endedByUserId)?.displayName ?? null : null,
       confirmedAt: shown.confirmedAt?.toISOString() ?? null,
       createdAt: shown.createdAt.toISOString(),
       machineCount: Math.min(2, Math.max(1, shown.executors.length)),
@@ -275,4 +281,55 @@ const reviewedFactsOf = async (prisma: PrismaClient, executorId: string) => {
   return descriptor?.success && offersReviewedCodingSessions(descriptor.data)
     ? descriptor.data.codingSessions ?? null
     : null
+}
+
+/**
+ * Every policy not yet ended whose pool names this machine, for a person who
+ * administers it (the caller checks that). The trigger and agent are named as
+ * the machine page names its other holders; the author always is.
+ */
+export const listExecutorStandingPolicies = async (
+  client: PrismaClient,
+  input: { executorId: string; organizationId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+  peopleDeps: HistoricalPeopleDeps = {},
+): Promise<ExecutorStandingPolicyRow[]> => {
+  const policies = await client.executorStandingPolicy.findMany({
+    where: {
+      executors: { some: { executorId: input.executorId } },
+      organizationId: input.organizationId,
+      status: { not: 'ended' },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 100,
+    select: {
+      agent: { select: { name: true } },
+      authorUserId: true,
+      confirmedAt: true,
+      createdAt: true,
+      id: true,
+      status: true,
+      suspendedReason: true,
+      trigger: { select: { id: true, name: true } },
+      _count: { select: { ticketWork: { where: { executorId: input.executorId, status: 'active' } } } },
+    },
+  })
+  const people = await readOrganizationPeople(client, input.organizationId,
+    policies.map((policy) => policy.authorUserId),
+    { organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity }, peopleDeps)
+  return policies.map((policy) => {
+    const suspended = ExecutorStandingPolicySuspendedReasonSchema.safeParse(policy.suspendedReason)
+    return {
+      activeTickets: policy._count.ticketWork,
+      agentName: policy.agent.name || null,
+      authorName: people.get(policy.authorUserId)?.displayName ?? null,
+      confirmedAt: policy.confirmedAt?.toISOString() ?? null,
+      createdAt: policy.createdAt.toISOString(),
+      id: policy.id,
+      status: ExecutorStandingPolicyStatusSchema.parse(policy.status),
+      suspendedReason: suspended.success ? suspended.data : null,
+      trigger: policy.trigger ? { id: policy.trigger.id, name: policy.trigger.name || 'Untitled trigger' } : null,
+      // Whoever reads this panel administers the machine, so they may end what runs on it.
+      viewerCanEnd: true,
+    }
+  })
 }

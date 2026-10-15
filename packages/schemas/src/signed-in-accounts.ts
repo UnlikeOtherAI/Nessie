@@ -33,9 +33,9 @@ export const MAX_SIGNED_IN_ACCOUNTS = 6
  *
  * Only what the account menu and the team switcher draw: who it is, which
  * team a switch to it lands on, and the teams it can reach — UOA's directory
- * for an SSO session, the local membership tree otherwise. The profile fields
- * are the same non-authoritative mirror `GET /api/auth/me` renders; nothing
- * here is stored anywhere new.
+ * for an SSO session, the local membership tree otherwise. UOA self fields
+ * are read from current canonical authority under that sign-in's original
+ * proof, including a nullable name; no profile response is persisted.
  */
 export const SignedInAccountSchema = z.object({
   /** The slot this sign-in's cookie lives in; `null` is the original cookie. */

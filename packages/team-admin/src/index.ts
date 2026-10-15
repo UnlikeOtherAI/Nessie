@@ -485,3 +485,4 @@ export { EmailTriggerSetupError } from './email-trigger-conflicts.js'
 
 export * from './workflow-execution-context.js'
 export * from './workflow-overlap-recovery.js'
+export * from './historical-people.js'

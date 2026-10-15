@@ -5,6 +5,7 @@ import { getAgentScope } from '../agent-scope'
 import { AgentVisibilityPill } from '../AgentVisibilityPill'
 import { Pill } from '../../primitives/Pill'
 import { AgentAvatar } from '../AgentAvatar'
+import { personalAssistantDisplayName } from '../../features/channels/personal-assistant-presence'
 import { CloneIcon, CloseIcon, ViewIcon } from './icons'
 import { actionBtnClass, rowClass } from './styles'
 
@@ -145,7 +146,7 @@ export const CurrentPersonalAssistantRow = ({
         agent={{
           avatarAttachmentId: presence.avatarAttachmentId,
           id: presence.agentId,
-          name: presence.displayName,
+          name: personalAssistantDisplayName(presence, currentUserId, t('members.personalAssistant')),
           role: t('members.personalAssistant'),
         }}
         size="sm"

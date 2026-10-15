@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../i18n/i18n'
@@ -97,7 +98,7 @@ export const SettingsProfilePage = () => {
         {/* What people see beside the name comes straight after the picture. */}
         <StatusesSection />
         <SettingsGroup title={t('profile.detailsGroup')}>
-          <SettingsRow description={activeStatus?.label ?? me.user.email} title={me.user.displayName}>
+          <SettingsRow description={activeStatus?.label ?? me.user.email} title={userDisplayLabel(me.user.displayName)}>
             {activeStatus?.emoji ? <span aria-label={activeStatus.label}>{activeStatus.emoji}</span> : null}
           </SettingsRow>
           <SettingsRow layout="compact-action" title={t('profile.organisation')}>{organizationName}</SettingsRow>

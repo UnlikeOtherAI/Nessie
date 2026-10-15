@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../../../lib/user-display-label'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../../../facades/integrations/hooks'
@@ -245,7 +246,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
-  const callerName = activeCall?.startedByDisplayName ?? null
   const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
   // The main chat's steering: its composer's promise, the bubbles' reply control,
   // the line under the viewer's own message and what a run's thought process takes.
@@ -285,8 +285,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
 
       <AgentPreviewBanner />
 
-      {activeCall?.meetingUri && callerName ? (
-        <CallBanner callerName={callerName} meetingUri={activeCall.meetingUri} />
+      {activeCall?.meetingUri ? (
+        <CallBanner callerName={activeCall.startedByDisplayName} meetingUri={activeCall.meetingUri} />
       ) : null}
 
       {activeChannel?.type === 'standard' && activeChannel.mandatoryAnnouncements
@@ -349,7 +349,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     avatarAttachmentId: me.user.avatarAttachmentId,
                     avatarUrl: me.user.avatarUrl,
                   }}
-                  meDisplayName={me.user.displayName}
+                  meDisplayName={userDisplayLabel(me.user.displayName)}
                   meUserId={me.user.id}
                   optimisticMessages={composer.optimisticMessages}
                   pendingMessages={pendingMessages}

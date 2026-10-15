@@ -9,6 +9,128 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | d72acfece | Runtime 9/9, team-admin 11/11, MCP 42/42 passed, zero skips. Worker build stopped on missing private package artifacts; API/worker tests not reached. |
 | 5b1654b17 | Worker build passed; worker 7/7 and shared 9/11/42 tests passed, zero skips. API 132/147 passed, 15 failed, zero skips. Failures identified duplicate presence binding, unnecessary empty-directory assertion, incomplete scoped fixture and unrealistic EOF counter. |
 | c9a346015 | API 155/156 passed, one failed, zero skips. All prior failures, final replay/catch/late-pending/no-later-event cases and original-proof organization-wide doorway cases passed. Real N09 activation exposed the old organization-wide active-status unique index. |
+| ef5912e1a (source 7f2354250) | API 156/156 passed, zero failures/skips; 36/36 Turbo tasks, 35 cached, 2m25.842s. API typecheck passed all 36 tasks, 6 cached, 7m19.702s, including actual worker/API checks and the required dependency chain. |
+| 9ddb9213e | Profile-consumer gate: 41/42 passed, one failure, zero skips. All required dependency builds, including worker, passed; the unbound-team avatar miss overwrote private/no-store with the old cache header. |
+| 9dd8a6a84 | Profile-consumer gate: 42/42 passed, zero failures/skips; 36/36 Turbo tasks, 35 cached, 23.817s. API typecheck: 36/36 passed, 4 cached, 5m21.97s, including actual worker/API checks. |
+| b6edaa3b8 (reviewed parent ec4c74b21 merged with 2e63f1d4c) | Expanded profile-consumer gate: 103/103 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 54.894s. API typecheck: 36/36 passed, zero cached, 4m44.088s. All 606 exclusive-database migrations applied; genuine Prisma 6.19.3 generation passed in 5.12s. |
+| 3bad86800 | Historical-author gate: 73/75 passed, two PostgreSQL fixture setup failures, zero skips/cancellations; 35/36 Turbo tasks, 31 cached, 4m57.646s. Both failures preceded projection: standard channels lacked a project reference. Actual team-admin, dashboard, mcp-manage and worker dependency builds passed. |
+| d2f766728 | Narrow recovery: 5/7 passed, two setup failures, zero skips. Supplying the project reference exposed the standard-channel slug requirement. The complete handoff read fake removed the optional-display TypeError notices. |
+| b59c30d1b | Narrow recovery: 7/7 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 9.38s. Both real PostgreSQL author cases and all five handoff cases passed. API typecheck: 36/36 passed, 31 cached, 1m36.926s. |
+| 9c5aacd7a (reviewed agent-card source ccb2f9091 merged with parent 9aff8ab29) | Agent-card people: 28/28 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 35 cached, 1m11.637s. API typecheck: 36/36 passed, 35 cached, 45.416s, including the actual API compiler. |
+| 6c4660553 (exact Git tree of reviewed parent 85032ef02) | Machine-access/shared historical people: 22/22 passed, zero failures/skips/cancellations; 36/36 Turbo tasks, 4 cached, 5m36.396s. API typecheck: 36/36 passed, 4 cached, 5m39.466s. Both gates compiled the required changed dependency chain; source remained frozen. |
+| aac330978 (exact Git tree of reviewed parent 946098204) | DM/PA participant display: API 27/27 and schemas 2/2 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 4 cached, 5m10.01s. API typecheck: 35/36 passed, 4 cached, 5m12.441s; three branded-ID Set lookup type errors in the new channel projector. |
+| 363d99101 | API typecheck: 36/36 passed, 35 cached, 37.815s after explicitly typing the DM lookup as Set<string>. This is a type-only correction; the preceding 29 passing runtime cases were not repeated. |
+| 2a3295cff (exact Git tree of reviewed parent 8f80070d7; tree fb3c6f91927ed2b369a5c309616b2c276ca69ac8) | Ticket/source display: API 30/30 and team-admin 3/3 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 31 cached, 1m53.153s. API typecheck: 36/36 passed, 31 cached, 1m37.855s. Source remained frozen through both gates. |
+| 269da1aa9 (exact Git tree of reviewed parent d5ea98ea5; tree af9d283e8e96cb527d57fd22e1cdafb3e777fa08) | Call person display: API 11/11 and schemas 1/1 passed, zero failures/skips/cancellations; 37/37 Turbo tasks, 4 cached, 4m43.286s. API typecheck: 36/36 passed, 4 cached, 4m56.72s. Both gates used the normal required dependency chain with source frozen. |
+
+The call gate passed canonical/null/former/target-404 names, original-org/viewer
+provenance, deduplication, viewer refusal and retryable outage. Pure API mapping
+has no User profile joins; bound human/group-DM captions are structurally neutral
+and product/local captions remain intact. Committed display performs no external
+profile read; optional metadata failure retains accepted product facts with a
+neutral caption, while known foreign scope stays forbidden.
+
+Both real PostgreSQL HTTP cases passed: admission refusal precedes profile I/O,
+the admitted GET uses original proof, replaced proof is denied, and a real cancel
+acknowledgement does not depend on profile availability. Caller/participant/
+invite IDs, revision/action facts, original start time and meeting URI are kept;
+legacy User names and stored DM labels are unchanged. Genuine local no-IdP GET
+and acknowledgement names passed. Existing call state/idempotency/race and signed
+invite-action regressions plus the nullable incoming-event contract also passed.
+
+No fixture failed and no failed records or schemas were deleted/reset. All owned
+compiler/test processes ended before explicit slot release; the intentional SSH
+helper and exclusive 606-migration database remain available. No earlier broad,
+worker-runtime, native, DM or machine gate was repeated. Admin incoming attempt,
+scope/revision/ring and rendered evidence is separately owned and recorded in
+[the Admin ledger](admin-audit-remediation.md). Shared call-start, realtime/push
+profile copies and their background-writer retirement remain explicitly open.
+
+The ticket/source gate passed ordinary canonical/null/former/target-404 names,
+original viewer proof and task/source provenance checks, private-agent
+concealment and per-projection owner deduplication. The unchanged default worker
+mode, local no-IdP display, neutral committed acknowledgements without external
+profile I/O, sanitized optional metadata failure and MCP refusal/retryable-outage
+cases passed. The real PostgreSQL fixture retained its old local User name and
+task assignment/title while returning canonical null presentation. Existing task,
+comment, attachment and private-work route cases passed in the same focused gate.
+
+No fixture failed and no failed records or schemas were deleted or reset. Owned
+compiler/test process inventory was empty before explicit slot release; the
+intentional SSH helper and exclusive database remain available. Only the API and
+team-admin focused tasks and API typecheck ran; no broad worker/native/DM/machine
+suite was repeated. The Admin owner's separate controlled rendered-flow evidence
+and pending owner-specific checks are in [the Admin ledger](admin-audit-remediation.md).
+Raw task/source profile joins, worker/background consumers, writers and migration
+remain explicitly open N03 work; these 33 passing cases do not retire them.
+
+The DM/PA focused runtime gate verifies canonical/null/target-404 people,
+original proof and channel membership, refusal/outage, deduplication, group
+and local no-IdP presentation. The actual channel-list group-key regression
+passed with canonical and null labels; it does not supply a precomputed group
+flag. The real PostgreSQL case passed neutral generic ACK/omitted participant
+projection, admitted null display, retained stored labels and unchanged message
+history. Existing channel visibility, PA presence, DM creation and recency cases
+passed in the same run. The two schema cases preserve unresolved participant
+and PA binding/principal references.
+
+Both gate sources were frozen during execution. The compiler-only correction
+changes no runtime behavior; only the failed API compiler task was repeated,
+with its normal cached dependency prerequisites. No fixture failed and no
+failed records or schemas were deleted or reset. Owned compiler/test processes
+ended before explicit slot release; the intentional SSH helper and exclusive
+database remain. Admin consumer/render/cache-merge verification is recorded
+separately; neither these server checks nor the type-only fix completes wider
+N03 mirror/writer/background/provisioning retirement.
+
+The expanded gate passed deferred compatible/incompatible cold-read,
+repeated-refusal and exact verified-recovery regressions. Compatible cold
+requests wait for one signed read before returning canonical metadata;
+incompatible subject/org/team/epoch proofs perform independent admission.
+Twenty repeated refused reads remain 403 without another upstream call, and a
+renewed proof cannot clear the old proof's refusal. A verified exact-proof
+login/rotation restores its own entry. All affected account, landing, host,
+funding and directory fixtures use the exact proof they hold. The earlier
+42-case result remains a separate, narrower checkpoint.
+
+The historical message-author gate passed authority, original-org/viewer,
+null/retired/404, refusal/outage, bounded-concurrency and committed-outcome cases.
+Its two PostgreSQL fixtures then passed in the narrow recovery gate after their
+standard-channel setup was corrected. That run verifies HTTP refusal/outage/
+recovery, unchanged legacy rows and content, stable author references, and local
+no-IdP names/images. The five handoff cases passed with the complete scoped read
+fake. The unchanged 73 passing cases were not repeated. The final API compiler
+gate passed on b59c30d1b; the earlier 103-case result remains a separate checkpoint.
+
+The later agent-card gate verifies canonical/non-English/null waiting labels,
+unchanged respondent eligibility, stable resolver IDs, chat-answer attribution,
+target-only 404, viewer refusal, dependency outage and local no-IdP names. Its
+real PostgreSQL case retains stale User fields and original message content while
+showing canonical/null presentation. Existing chat-answer, choice, browser-field
+and model-replacement flows passed in the same 28-case run. No earlier message,
+profile or full identity suite was repeated. Source stayed frozen during both
+gates, and all owned compiler/test processes ended before the slot was released.
+That checkpoint supplied server/runtime and compiler results only. Subsequent
+rendered-card proof is recorded separately in the Admin ledger linked below.
+Wider N03 writer/migration/background retirement remains open.
+
+The subsequent 22-case gate verifies the extracted shared resolver on existing
+message/card authority fixtures, plus trigger author/ended-by, executor policy
+list and ticket-session attribution. Original viewer proof, exact organization,
+nullable/canonical/former/target-404 names, refusal/outage, bounded deduplication,
+stable owner keys and local no-IdP behavior passed. The new real PostgreSQL case
+retains stale local names and original policy IDs/state/digest while returning
+canonical null; existing historical policy/session HTTP routes also passed.
+No fixture failed, so the failure-retention path was not exercised by this run.
+Its source retains failed records and logs stable IDs, with unconditional client
+disconnect. No failed records or schemas were reset or deleted.
+
+The compiler/test process inventory was empty before explicit slot release;
+the intentional SSH database helper and exclusive database remain available.
+The 75/103/156-case broad gates and native/UI suites were not repeated. Admin's
+separate controlled HTTP/headless card and Computers presentation evidence is in
+[the Admin ledger](admin-audit-remediation.md); it is distinct from these server
+authority and PostgreSQL checks. The legacy trigger setup renderer stays retired.
 
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity
@@ -16,11 +138,25 @@ and memory packages. Only genuine compiled `dist` artifacts were copied into
 this worktree's ignored dependencies; no stubs, cross-worktree links or tokens.
 
 Migration `20261014223000_team_status_activation_scope` applied successfully to
-the exclusive database (602 migrations). Its same-team/legacy handoff and
-concurrent edit/activation tests remain pending the next runtime gate.
+the exclusive database (602 migrations). The actual PostgreSQL regression now
+passes sibling-team presence/status isolation, active legacy handoff, competing
+team claims, five edit/activation races, concurrent different-template activation
+inside one team and clear isolation. Templates, rules and schedules are retained.
 
-N03 remains incomplete: the canonical profile adapters have passing pinned
-transport fixtures, but consumer retirement and the neutralization migration
-are not delivered. See the [remaining migration](../plans/2026-10-14-uoa-identity-retirement.md).
+The profile-consumer gate verifies fresh self fields beside unchanged stale
+local rows, nullable names, missing/replaced/cross-org original proof, sanitized
+refusal/outage/recovery and local no-IdP behavior. The existing account route
+uses each held refresh family's original proof, retaining cookies and sibling
+accounts on refusal. Canonical self/exact-org avatar requests carry actual
+signed subject assertions in headers, return no bytes on refusal and preserve
+private/no-store on successes, errors and misses. This is pinned transport and
+HTTP admission evidence, plus a real selected-team PostgreSQL fixture; it does
+not claim a live upstream production connection.
+
+N03 remains incomplete: current self, signed-in accounts and human avatar GET
+consumers now use canonical authority, but historical/hierarchy/background
+consumers, remaining profile writers, invalidation coverage, client durable
+caches, avatar PUT/DELETE cutover and the neutralization migration remain open.
+See the [remaining migration](../plans/2026-10-14-uoa-identity-retirement.md).
 Browser verification belongs to the admin owner; these results do not claim
 production-provider, native bundle or rendered-flow verification.

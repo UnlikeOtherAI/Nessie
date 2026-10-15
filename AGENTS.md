@@ -113,6 +113,7 @@ Project-optional billing admission and null-safe root proof use `test:run-billin
 
 Workflow admission, durable approval effects and exact-version publication use `test:workflow-recovery` through Turbo with an exclusive migrated `DATABASE_URL`; see [workflow recovery verification](docs/testing/workflow-admission-recovery.md).
 Approval-effect fixture corrections use the narrower `test:approval-effect-recovery` gate with the same database and environment; see the same guide.
+Route responsibility refactors use `test:route-size-boundaries` through Turbo with an exclusive migrated database; the enforced cap and focused gate follow [route size boundaries](docs/standards/route-size-boundaries.md).
 Document creation receipts, guarded publication and omitted-position moves use the same gate; see [document write recovery](docs/testing/knowledge-creation-recovery.md).
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
@@ -134,6 +135,33 @@ see [authentication](docs/deployment-modes-and-auth-spec/authentication.md#refre
 Live paired/voice admission, realtime freshness, selected-team directories, presence and import scopes use
 `test:identity-boundaries` through Turbo with an exclusive migrated `DATABASE_URL`; see
 [identity boundaries](docs/testing/identity-boundaries.md).
+Canonical current-self/profile and authenticated avatar reads use the focused
+`test:uoa-profile-consumers` Turbo gate; remaining UOA mirror retirement follows
+[the identity migration](docs/plans/2026-10-14-uoa-identity-retirement.md).
+Historical message authors and committed acknowledgements use `test:message-author-authority`
+through Turbo with an exclusive migrated `DATABASE_URL`; `test:message-author-recovery`
+reruns the PostgreSQL history and handoff fixtures after setup corrections; see [identity boundaries](docs/testing/identity-boundaries.md).
+Agent-card respondent and resolver labels use `test:agent-card-people` through
+Turbo with an exclusive migrated `DATABASE_URL`; see [agent cards](docs/standards/agent-cards.md).
+Existing Admin standing/session labels use the focused `test:machine-attribution` Turbo gate;
+see [Admin audit verification](docs/testing/admin-audit-remediation.md#machine-access-human-attribution).
+Admitted DM people and nullable PA presence use Admin `test:dm-people` through Turbo;
+see [DM people verification](docs/testing/admin-audit-remediation.md#admitted-dm-people-and-nullable-pa-presence).
+Ticket assignee/source-owner presentation uses Admin `test:ticket-people` through Turbo;
+see [ticket people verification](docs/testing/admin-audit-remediation.md#ticket-assignee-and-source-owner-presentation).
+Machine-access historical attribution and the shared person projector use
+`test:machine-access-people` through Turbo with an exclusive migrated `DATABASE_URL`;
+see [machine access](docs/standards/ticket-work-machine-access.md).
+DM and PA participant presentation uses `test:dm-participant-display` through
+Turbo on API and schemas with an exclusive migrated `DATABASE_URL`; see
+[identity boundaries](docs/testing/identity-boundaries.md).
+Interactive task/source human attribution uses the existing `test:ticket-display`
+gate; MCP preserves `UOA_SESSION_REQUIRED` for refusal and returns retryable
+`UOA_PEOPLE_UNAVAILABLE` for historical-person outages. Worker/raw-mapper
+retirement remains separate; see [ticket-work](docs/standards/ticket-work.md).
+Call person presentation uses `test:call-person-display` through Turbo on API
+and schemas with the exclusive migrated database; incoming publisher/push copies
+remain separate open work. See [calls](docs/standards/calls.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 
@@ -917,6 +945,8 @@ read [`docs/standards/user-alerts.md`](docs/standards/user-alerts.md)
 before writing code here.
 
 ## Provider-linked calls + ringing
+
+Interactive call-reader admission uses Admin `test:call-readers` through Turbo and the local headless `test:e2e:call-readers` journey; see [calls](docs/standards/calls.md).
 
 Calls are provider links (Meet/Jitsi/Teams), never an embedded media surface;
 realtime publishes one message per audience, and push never carries an

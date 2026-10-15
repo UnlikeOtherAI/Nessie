@@ -2,11 +2,14 @@ import { useAuthedObjectUrl, useAuthedObjectUrlFromPath } from '../../lib/upload
 import { AvatarBadges } from './AvatarBadges'
 import { IdentityTile } from '../primitives/IdentityTile'
 import { identityInitials } from '../../lib/identity-shape'
+import { userDisplayLabel } from '../../lib/user-display-label'
 
 // Everything that can identify a picture for a user. Precedence: the picture
 // UnlikeOtherAI holds for them, then a locally uploaded attachment, then the
 // provider (Google) picture, then initials.
 export type AvatarSources = {
+  /** Canonical historical availability; false suppresses every image source immediately. */
+  avatarAvailable?: boolean
   avatarAttachmentId?: string
   avatarUrl?: string
   // Nessie user id. It resolves the UnlikeOtherAI-hosted avatar through the API
@@ -35,10 +38,10 @@ export type AvatarSources = {
  * to a third party to render a fallback that initials already cover.
  */
 export const resolveAvatarSource = (
-  sources: Pick<AvatarSources, 'avatarUrl'>,
+  sources: Pick<AvatarSources, 'avatarUrl' | 'avatarAvailable'>,
   resolved: { customUrl: string | null; uoaUrl: string | null },
 ): string | null =>
-  resolved.uoaUrl ?? resolved.customUrl ?? sources.avatarUrl ?? null
+  sources.avatarAvailable === false ? null : resolved.uoaUrl ?? resolved.customUrl ?? sources.avatarUrl ?? null
 
 /**
  * Which authenticated relay serves this person's UnlikeOtherAI picture. A
@@ -48,8 +51,9 @@ export const resolveAvatarSource = (
  * Members page is served from before relaying any bytes.
  */
 export const uoaAvatarPath = (
-  sources: Pick<AvatarSources, 'userId' | 'uoaSub'>,
+  sources: Pick<AvatarSources, 'userId' | 'uoaSub' | 'avatarAvailable'>,
 ): string | null => {
+  if (sources.avatarAvailable === false) return null
   if (sources.userId) return `/api/users/${sources.userId}/avatar`
   if (sources.uoaSub) {
     return `/api/team/members/${encodeURIComponent(sources.uoaSub)}/avatar`
@@ -65,7 +69,8 @@ export const useResolvedAvatarUrl = (
   sources: AvatarSources,
   token: string | null,
 ): string | null => {
-  const customUrl = useAuthedObjectUrl(sources.avatarAttachmentId ?? null, token)
+  const attachment = sources.avatarAvailable === false ? null : sources.avatarAttachmentId ?? null
+  const customUrl = useAuthedObjectUrl(attachment, token)
   // The relay answers image/png, image/jpeg, image/webp or (for UOA's generated
   // avatars) image/svg+xml, so the blob type is not pinned — it is rendered in
   // an <img>, which never runs scripts in an SVG, and the API allowlists the
@@ -84,7 +89,7 @@ export const useResolvedAvatarUrl = (
 }
 
 type UserAvatarProps = AvatarSources & {
-  displayName: string
+  displayName: string | null
   token: string | null
   // Rendered edge length in pixels.
   size?: number
@@ -121,9 +126,9 @@ export const UserAvatar = ({
       background="var(--accent)"
       className={className}
       color="var(--on-accent)"
-      fallback={{ kind: 'initials', text: identityInitials(displayName) }}
+      fallback={{ kind: 'initials', text: identityInitials(displayName ?? '') }}
       imageUrl={url}
-      label={displayName}
+      label={userDisplayLabel(displayName)}
       size={size}
     />
   )

@@ -4,6 +4,9 @@ import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 
 import { sendApiError } from './api.js'
+import { CurrentSelfProfileError } from '../services/current-self-profile.js'
+import { UoaDirectoryReadError } from '../services/uoa-directory-refresh.js'
+import { MessageAuthorDisplayError } from '../services/message-author-display.js'
 
 /**
  * Fastify's own errors (unsupported content-type, request/body too large, a
@@ -33,6 +36,21 @@ const isClientFastifyError = (
  */
 export const registerApiErrorHandler = (app: FastifyInstance): void => {
   app.setErrorHandler((error: unknown, request: FastifyRequest, reply: FastifyReply) => {
+    if (error instanceof MessageAuthorDisplayError) {
+      sendApiError(reply, error.statusCode,
+        error.statusCode === 403 ? 'UOA_AUTHOR_ACCESS_REVOKED' : 'UOA_AUTHORS_UNAVAILABLE', error.message)
+      return
+    }
+    if (error instanceof UoaDirectoryReadError) {
+      sendApiError(reply, error.statusCode,
+        error.statusCode === 403 ? 'UOA_DIRECTORY_ACCESS_REVOKED' : 'UOA_DIRECTORY_UNAVAILABLE', error.message)
+      return
+    }
+    if (error instanceof CurrentSelfProfileError) {
+      sendApiError(reply, error.statusCode,
+        error.statusCode === 403 ? 'UOA_PROFILE_ACCESS_REVOKED' : 'UOA_PROFILE_UNAVAILABLE', error.message)
+      return
+    }
     if (error instanceof ZodError) {
       sendApiError(
         reply,

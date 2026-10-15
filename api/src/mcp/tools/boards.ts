@@ -345,7 +345,7 @@ export const boardTools = (): McpToolDefinition[] => [
       } as Parameters<typeof createHumanTask>[1])
 
       if ('error' in result) return describeWriteFailure(result)
-      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext), 'committed') }
     },
   },
   {
@@ -416,7 +416,7 @@ export const boardTools = (): McpToolDefinition[] => [
           fallbackTeamId: selectedTeamIdOf(context.actorContext.tenant),
         })], result.id, result.status as TaskStatus)
       }
-      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext), 'committed') }
     },
   },
   {
@@ -452,7 +452,7 @@ export const boardTools = (): McpToolDefinition[] => [
       )
       if ('error' in result) return describeWriteFailure(result)
       return {
-        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)),
+        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext), 'committed'),
         ...(result.leftEpicId ? { note: 'The task left its epic, which stays on its own board.' } : {}),
       }
     },

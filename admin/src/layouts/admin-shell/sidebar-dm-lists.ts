@@ -1,3 +1,4 @@
+import { userDisplayLabel } from '../../lib/user-display-label'
 import {
   isExternalAgentChannel,
   isGlobalAgentChannel,
@@ -81,6 +82,20 @@ export const isListedPersonDm = (
   return Number.isFinite(lastMessageAt) && now - lastMessageAt < DM_QUIET_WINDOW_MS
 }
 
+/** A starred quiet DM uses the same admitted counterpart as its ordinary row. */
+export const personOfDirectMessage = (channel: ChannelRecord, canonicalPeople = false): SidebarPerson | undefined => {
+  if (!channel.dmUserId) return undefined
+  const person = channel.directMessageParticipants?.find((entry) => entry.userId === channel.dmUserId)
+  return {
+    id: channel.dmUserId, dmChannelId: channel.id,
+    label: person ? userDisplayLabel(person.displayName)
+      : !canonicalPeople && channel.directMessageParticipants === undefined ? channel.label : userDisplayLabel(null),
+    ...(!canonicalPeople && channel.directMessageParticipants === undefined ? {} : {
+      displayName: person?.displayName ?? null, avatarAvailable: person?.avatarAvailable ?? false,
+    }),
+  }
+}
+
 /**
  * Every person the viewer could hold a DM with, resolved to their DM channel
  * when one exists. It backs the starred lookup — starring somebody IS adding
@@ -90,14 +105,22 @@ export const resolvePeopleDirectory = (
   me: MeResponse | null,
   users: UserRecord[],
   channels: ChannelRecord[],
+  missingNameLabel = userDisplayLabel(null),
 ): SidebarPerson[] => {
   if (!me) return []
 
-  const currentUser = users.find((user) => user.id === me.user.id)
-  const people = [
+  const currentUser = me.auth?.providerType === 'uoa' ? undefined : users.find((user) => user.id === me.user.id)
+  // The person's own DM projection outranks a group entry retained in the list cache.
+  const canonicalChannels = [...channels.filter((channel) => !isUserDmChannel(channel)),
+    ...channels.filter(isUserDmChannel)]
+  const canonicalPeople = new Map<string, NonNullable<ChannelRecord['directMessageParticipants']>[number]>(
+    canonicalChannels.flatMap((channel) => channel.directMessageParticipants ?? [])
+    .map((person) => [person.userId, person]))
+  const people: SidebarPerson[] = [
     {
       id: me.user.id,
-      label: me.user.displayName,
+      label: me.user.displayName ?? missingNameLabel,
+      displayName: me.user.displayName,
       avatarUrl: currentUser?.avatarUrl ?? me.user.avatarUrl ?? null,
       avatarAttachmentId: currentUser?.avatarAttachmentId ?? me.user.avatarAttachmentId ?? null,
       isViewer: true,
@@ -112,8 +135,27 @@ export const resolvePeopleDirectory = (
       })),
   ]
 
+  // An admitted counterpart may no longer be in the broad team directory.
+  const known = new Set(people.map((person) => person.id))
+  const counterparts: string[] = channels.filter(isUserDmChannel)
+    .flatMap((channel) => channel.dmUserId ? [channel.dmUserId] : [])
+  for (const id of [...canonicalPeople.keys(), ...(me.auth?.providerType === 'uoa' ? counterparts : [])]) {
+    if (known.has(id)) continue
+    known.add(id)
+    people.push({ id, label: missingNameLabel })
+  }
+
   return people.map((person) => ({
     ...person,
+    ...(!person.isViewer && canonicalPeople.has(person.id) ? {
+      label: canonicalPeople.get(person.id)!.displayName ?? missingNameLabel,
+      displayName: canonicalPeople.get(person.id)!.displayName,
+      avatarAvailable: canonicalPeople.get(person.id)!.avatarAvailable,
+      avatarUrl: null,
+      avatarAttachmentId: null,
+    } : !person.isViewer && me.auth?.providerType === 'uoa' && counterparts.includes(person.id) ? {
+      label: missingNameLabel, displayName: null, avatarAvailable: false, avatarUrl: null, avatarAttachmentId: null,
+    } : {}),
     // `dmUserId` is the counterpart the server resolved for this viewer, so it
     // names the person's DM directly instead of intersecting channel-id lists.
     dmChannelId: channels.find(

@@ -1,3 +1,4 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
@@ -5,16 +6,17 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { PinnedFetch } from '@nessie/runtime'
 
-import {
-  clearUoaTeamDirectoryCache,
-  readUoaTeamDirectory,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
 import {
   clearUoaDirectoryRefreshState,
   refreshStaleUoaTeamDirectory,
+  UoaDirectoryReadError,
 } from '../src/services/uoa-directory-refresh.js'
 import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
+
+const { remember: rememberUoaTeamDirectory, read: readUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => identity,
+)
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
   format: 'pem', type: 'pkcs8',
@@ -304,30 +306,29 @@ test('a refused subject assertion stops attempts until a verified read', async (
       resolveHost,
     }
 
-    await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)
+    await assert.rejects(refreshStaleUoaTeamDirectory(prisma, refreshInput, deps),
+      (error) => error instanceof UoaDirectoryReadError && error.statusCode === 403)
     assert.equal(calls, 1)
 
     // 401/403 is UOA rejecting the assertion itself: the epoch moved on, or the
     // account was deactivated. A minute later it says the same thing, so
-    // nothing is attempted for the rest of the cached copy's life.
-    await refreshStaleUoaTeamDirectory(
+    // repeated reads remain refused without retrying upstream.
+    await assert.rejects(refreshStaleUoaTeamDirectory(
       prisma,
       { ...refreshInput, now: Date.now() + 61_000 },
       deps,
-    )
-    await refreshStaleUoaTeamDirectory(
+    ), UoaDirectoryReadError)
+    await assert.rejects(refreshStaleUoaTeamDirectory(
       prisma,
       { ...refreshInput, now: Date.now() + 20 * 60_000 },
       deps,
-    )
+    ), UoaDirectoryReadError)
     assert.equal(calls, 1, `status ${status} kept retrying`)
-    // The copy is kept, never evicted — that is what this path did before an
-    // on-demand read existed at all.
-    assert.deepEqual(readUoaTeamDirectory(userId), staleDirectory)
+    assert.equal(readUoaTeamDirectory(userId), undefined)
 
     // A login or rotation writing a verified directory lifts the suppression.
     rememberUoaTeamDirectory(userId, staleDirectory, Date.now() - 61_000)
-    await refreshStaleUoaTeamDirectory(prisma, refreshInput, deps)
+    await assert.rejects(refreshStaleUoaTeamDirectory(prisma, refreshInput, deps), UoaDirectoryReadError)
     assert.equal(calls, 2, `status ${status} stayed suppressed after a login`)
   }
 })

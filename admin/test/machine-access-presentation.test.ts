@@ -29,6 +29,20 @@ const view = (patch: Partial<TriggerMachineAccessView>): TriggerMachineAccessVie
   triggerId: '10000000-0000-4000-8000-000000000003', viewerIsAuthor: true, ...patch,
 })
 
+test('machine-access attribution preserves canonical names and neutral null without changing entitlement', () => {
+  for (const name of ['Žofie Černá 🍵', '李明', null]) {
+    const input = view({ author: { ...AUTHOR, name }, viewerIsAuthor: true, state: 'awaiting_confirmation' })
+    assert.ok(machineAccessStateLine(input).startsWith(`${name ?? 'the person who set it up'} has a card`))
+    assert.equal(input.author?.name, name)
+    assert.equal(input.author?.userId, AUTHOR.userId)
+    assert.equal(input.viewerIsAuthor, true)
+    const ended = machineAccessStateLine(view({ ...input, state: 'ended',
+      policy: { ...POLICY, status: 'ended', endedByName: name, endedReason: 'person' } }))
+    assert.equal(ended.includes('by null'), false)
+    if (name) assert.ok(ended.includes(`by ${name}`))
+  }
+})
+
 test('each state reads as one sentence, and names machines only when the read carries them', () => {
   assert.match(machineAccessStateLine(view({})), /^Tickets this trigger picks up wait for machine access\./)
   assert.match(machineAccessStateLine(view({ policy: { ...POLICY, status: 'preparing' }, state: 'awaiting_confirmation' })),

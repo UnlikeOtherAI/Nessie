@@ -20,6 +20,7 @@ import {
 import { UserAvatar } from '../../../components/shared/UserAvatar'
 import type { ChannelRecord } from '../../../lib/api-client'
 import { GroupDmSidebarLabel } from '../GroupDmSidebarLabel'
+import { personOfDirectMessage } from '../sidebar-dm-lists'
 import type {
   SidebarAgentDm,
   SidebarGroupDm,
@@ -150,9 +151,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       ),
       leading: (
         <UserAvatar
+          avatarAvailable={person.avatarAvailable}
           avatarAttachmentId={person.avatarAttachmentId ?? undefined}
           avatarUrl={person.avatarUrl ?? undefined}
-          displayName={person.label}
+          displayName={person.displayName === undefined ? person.label : person.displayName}
           presenceRingWidth={input.touch ? 3 : undefined}
           ringColor={input.touch ? 'var(--sb)' : undefined}
           showPresence={input.touch}
@@ -368,7 +370,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     if (channel.isGroupDm === true) return groupDmRow({ dmChannelId: channel.id, label: channel.label })
     if (!channel.dmUserId) return undefined
     const person = input.sidebarPeople.find((held) => held.dmChannelId === channel.id)
-      ?? { dmChannelId: channel.id, id: channel.dmUserId, label: channel.label }
+      ?? personOfDirectMessage(channel, input.canonicalPeople)!
     return personRow(person, true)
   }
 
