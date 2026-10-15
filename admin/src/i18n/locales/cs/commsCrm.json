@@ -858,6 +858,7 @@
     "remove": "Odebrat {{name}}",
     "help": "Klepnutím na název jej přejmenujete, klepnutím na ikonu změníte symbol. Odebrané fáze zůstanou v historických záznamech.",
     "invalid": "Ponechte alespoň jednu pojmenovanou fázi. Můžete mít až 30 fází.",
+    "updatedElsewhere": "Právě to upravil někdo jiný",
     "add": "Přidat fázi",
     "icons": {
       "signpost": "Výchozí rozcestník",

@@ -7,6 +7,15 @@ import { createCrmFixture } from './fixtures.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
+/** Waits for the fixture to hold what an autosave should have sent. */
+const until = async (check, message) => {
+  for (const started = Date.now(); Date.now() - started < 10_000;) {
+    if (check()) return
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  assert.fail(message)
+}
+
 const shots = process.env.CRM_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-lifecycle', 'screenshots')
 await mkdir(shots, { recursive: true })
 const admin = await startAdmin()
@@ -62,27 +71,37 @@ try {
       assert.equal(await editor.locator('input:not([type=color])').count(), 0, 'A hex box is still drawn')
       assert.equal(await editor.getByText('Lead', { exact: true }).count(), 1, 'The stage name is repeated')
       await page.screenshot({ path: join(shots, `${provider}-${width}-editor.png`), fullPage: true })
+      const stages = () => fixture.fields.contacts.find((item) => item.key === fieldKey).options
+      assert.equal(await editor.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'Stages save as they change')
+      assert.equal(await editor.getByRole('button', { name: 'Cancel', exact: true }).count(), 0)
       await editor.getByRole('button', { name: 'Lead', exact: true }).click()
       await editor.getByLabel('Stage name', { exact: true }).fill('Trial')
+      await editor.getByLabel('Stage name', { exact: true }).press('Enter')
+      await until(() => stages()[0].label === 'Trial', 'A rename did not save on Enter')
       await editor.getByRole('button', { name: 'Change icon for Trial', exact: true }).click()
       const icons = page.getByRole('dialog', { name: 'Choose an icon', exact: true })
       await icons.waitFor()
       await page.screenshot({ path: join(shots, `${provider}-${width}-icons.png`), fullPage: true })
       await icons.getByRole('button', { name: 'Star', exact: true }).click()
       await icons.waitFor({ state: 'hidden' })
+      await until(() => stages()[0].icon === 'star', 'An icon pick did not save')
       await editor.getByLabel('Colour for Trial', { exact: true }).fill('#123456')
+      await until(() => stages()[0].color === '#123456', 'A colour pick did not save')
       await editor.getByRole('button', { name: 'Remove Customer', exact: true }).click()
+      await until(() => stages().length === 1, 'Remove did not save')
       await editor.getByRole('button', { name: 'Add stage', exact: true }).click()
+      await until(() => stages().length === 2, 'Add stage did not save')
       await editor.getByRole('button', { name: 'New stage', exact: true }).click()
       await editor.getByLabel('Stage name', { exact: true }).fill('Qualified')
-      await editor.getByRole('button', { name: 'Save', exact: true }).click()
+      await until(() => stages()[1].label === 'Qualified', 'A rename did not save once typing rested')
+      await editor.getByRole('status').filter({ hasText: /Saving…|Saved/ }).waitFor()
+      await page.screenshot({ path: join(shots, `${provider}-${width}-autosaved.png`), fullPage: true })
+      await editor.getByRole('button', { name: 'Close', exact: true }).click()
       await editor.waitFor({ state: 'hidden' })
-      const saved = fixture.fields.contacts.find((item) => item.key === fieldKey)
-      assert.equal(saved.options[0].value, 'lead', 'renaming changed the stage identity')
-      assert.equal(saved.options[0].label, 'Trial')
-      assert.equal(saved.options[0].icon, 'star')
-      assert.equal(saved.options[0].color, '#123456')
-      assert.equal(saved.options[1].label, 'Qualified')
+      assert.equal(stages()[0].value, 'lead', 'renaming changed the stage identity')
+      assert.deepEqual(stages().map(({ label, icon, color }) => ({ label, icon, color: color ?? null })).slice(0, 1),
+        [{ label: 'Trial', icon: 'star', color: '#123456' }])
+      assert.equal(stages()[1].label, 'Qualified')
       assert.equal(fixture.records.contacts.values[fieldKey], 'lead', 'editing stages mutated contact assignments')
       assert.equal(await select.inputValue(), 'lead', 'editing changed the selected filter')
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -106,20 +125,24 @@ try {
       }
       await select.selectOption('__edit_lifecycle__')
       editor = page.getByRole('dialog', { name: 'Edit lifecycle stages', exact: true })
-      await editor.getByRole('button', { name: 'Trial', exact: true }).click()
-      await editor.getByLabel('Stage name', { exact: true }).fill('Discard me')
-      await editor.getByRole('button', { name: 'Cancel', exact: true }).click()
-      assert.equal(saved.options[0].label, 'Trial', 'Cancel persisted the draft')
-      await select.selectOption('__edit_lifecycle__')
       await editor.getByRole('button', { name: 'Remove Trial', exact: true }).click()
+      await until(() => stages().length === 1, 'Removing one of two stages did not save')
       await editor.getByRole('button', { name: 'Remove Qualified', exact: true }).click()
-      await editor.getByRole('button', { name: 'Save', exact: true }).click()
-      await editor.getByRole('alert').waitFor()
-      await editor.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await editor.getByRole('alert').getByText('Keep at least one stage', { exact: false }).waitFor()
+      await page.waitForTimeout(1_000)
+      assert.deepEqual(stages().map((stage) => stage.label), ['Qualified'],
+        'A list with no stage was sent instead of held')
+      await page.screenshot({ path: join(shots, `${provider}-${width}-held.png`), fullPage: true })
+      await editor.getByRole('button', { name: 'Close', exact: true }).click()
+      await editor.waitFor({ state: 'hidden' })
+      await select.selectOption('__edit_lifecycle__')
+      await editor.getByRole('button', { name: 'Qualified', exact: true }).waitFor()
+      assert.equal(await editor.getByRole('button', { name: /^Remove / }).count(), 1, 'The held removal was kept')
       await page.screenshot({ path: join(shots, `${provider}-${width}-saved.png`), fullPage: true })
+      await editor.getByRole('button', { name: 'Close', exact: true }).click()
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'horizontal overflow')
       assert.deepEqual(errors, [])
-      console.log(`${provider} ${width}px: stage selection, rename, icons, colour, add/remove, persistence and Cancel passed`)
+      console.log(`${provider} ${width}px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed`)
     } finally { await context.close() }
   }
 } finally {

@@ -164,8 +164,15 @@ export const useCrmAction = (
         ),
       ),
   })
-  const run = async (input: Parameters<typeof mutation.mutateAsync>[0]) => {
-    if (running.current) return
+  const refresh = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
+    queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
+    queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
+    queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
+  ])
+  /** The outcome, or null when the write was refused, skipped, or landed after its surface left. */
+  const run = async (input: Parameters<typeof mutation.mutateAsync>[0]): Promise<CrmMutationResult | null> => {
+    if (running.current) return null
     running.current = true
     resultFence.current = fence
     setProcessing(true)
@@ -173,22 +180,22 @@ export const useCrmAction = (
     setResult(null)
     try {
       const outcome = await mutation.mutateAsync(input)
-      if (!live.current.mounted || live.current.fence !== fence) return
+      const changed = outcome.state === 'done' || outcome.state === 'partial'
+      if (!live.current.mounted || live.current.fence !== fence) {
+        // A write that lands after its surface closed still refreshes what it changed.
+        if (changed) void refresh()
+        return null
+      }
       setResult(outcome)
       if (outcome.state === 'done') onDone(outcome)
-      if (outcome.state === 'done' || outcome.state === 'partial') {
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: commsCrmKeys.all }),
-          queryClient.invalidateQueries({ queryKey: commsContactKeys.all }),
-          queryClient.invalidateQueries({ queryKey: customerCommsKeys.overview }),
-          queryClient.invalidateQueries({ queryKey: customerCommsKeys.all }),
-        ])
-      }
+      if (changed) await refresh()
+      return outcome
     } catch (failure) {
       if (live.current.mounted && live.current.fence === fence) {
         setError(failure instanceof ApiClientError ? (failure.code ?? 'failed') : 'failed')
         await queryClient.invalidateQueries({ queryKey: commsCrmKeys.all })
       }
+      return null
     } finally {
       running.current = false
       if (live.current.mounted && live.current.fence === fence) setProcessing(false)
