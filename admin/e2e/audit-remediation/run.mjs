@@ -163,10 +163,23 @@ try {
       await page.getByRole('button', { name: 'Version history', exact: true }).click()
       const history = page.getByRole('dialog', { name: 'Version history', exact: true })
       await history.waitFor()
+      const historyVersion = creation.pages.get(EXISTING).latestVersion
+      const currentVersion = history.getByRole('radiogroup', { name: 'Versions', exact: true })
+        .getByRole('radio', { name: `v${historyVersion.versionNumber}`, exact: true })
+      await currentVersion.waitFor()
+      assert.equal(await currentVersion.getAttribute('aria-checked'), 'true')
+      const versionContent = history.locator('.min-h-28')
+      await waitFor(async () => {
+        const bodies = await versionContent.allTextContents()
+        return bodies.length === 2 && bodies.every((body) => body.trim() === 'Existing document words.')
+      }, 'History renders the selected and current version bodies')
+      assert.deepEqual((await versionContent.allTextContents()).map((body) => body.trim()),
+        ['Existing document words.', 'Existing document words.'])
       await shot('standalone-history')
       await history.getByRole('button', { name: 'Close', exact: true }).first().click()
       assert.deepEqual(errors, []); assert.deepEqual(serverErrors, []); assert.deepEqual(unexpected, [])
-      results.push({ width, phase, ...publicationProof, counts: { ...creation.state.counts }, attachmentReads,
+      results.push({ width, phase, ...publicationProof, historyVersionNumber: historyVersion.versionNumber,
+        counts: { ...creation.state.counts }, attachmentReads,
         grants: structuredClone(creation.state.grants), requests: creation.state.requests.map((request) => ({
           ...request, ...(request.headers ? { headers: {
             'if-match': request.headers['if-match'], 'idempotency-key': request.headers['idempotency-key'],
