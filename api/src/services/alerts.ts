@@ -148,7 +148,7 @@ const budgetScopeNamesFor = async (
 const mapAlertRecord = (
   alert: AlertWithRelations,
   budgetScopeNames: BudgetScopeNames,
-  personNames?: ReadonlyMap<string, string>,
+  personNames?: ReadonlyMap<string, string | null>,
 ): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
@@ -230,7 +230,7 @@ export const listUserAlerts = async (
     limit?: number
     unreadOnly?: boolean
     currentTeamIds?: string[]
-    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>
+    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
   },

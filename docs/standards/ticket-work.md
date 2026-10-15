@@ -1,5 +1,35 @@
 # Ticket workflows
 
+Interactive task assignee/owner and source-connection-owner presentation uses
+the record's original organization, stable principal references and current
+original viewer proof through the shared UOA historical-person reader. Canonical
+null/former/target-404 names remain nullable at the existing ticket and source
+surfaces. All admitted ordinary and delegated task names are projected; private
+agents remain concealed and product-owned agent names remain product data.
+The projector validates task/source provenance before human display reads and
+deduplicates owner/ordinary references within the admitted projection. Managed
+source visibility and counts are resolved before human display I/O.
+
+REST and MCP mutation acknowledgements explicitly use committed presentation:
+bound names are neutral without UOA profile calls, genuine local no-IdP names
+remain local, and optional display failure cannot erase the committed result.
+MCP viewer refusal keeps `UOA_SESSION_REQUIRED`; a display outage returns
+`UOA_PEOPLE_UNAVAILABLE` with a sanitized retry instruction. HTTP uses the
+existing shared 403/refusal and retryable 503 person-read mapping. No profile is
+persisted. The default worker presenter remains unchanged; its authority and
+raw mapper/profile joins are separate open N03 work, not covered by this cutover.
+
+The existing `test:ticket-display` Turbo gate on API and team-admin now includes
+ordinary/delegated canonical/null names, default-worker stability, original-org
+checks, committed no-external-I/O/local cases, MCP refusal/outage and a real
+PostgreSQL stale-row/history fixture. Export the exclusive migrated database,
+`TZ=UTC` and hosted test encryption ring. These new cases are authored but not
+yet run at this checkpoint. The PostgreSQL fixture only cleans up on success,
+retains stable IDs on failure and always disconnects. Admin owns the existing
+assignee picker/caption and persistence regressions; no new surface is added.
+The bounded ticket DTO search found no separate reviewer-name field; it does
+not establish reviewer coverage elsewhere.
+
 Project Manager is the built-in specialist for configuring ticket work. Its home
 is the requesting person's private global-agent conversation. The in-context
 doorway is **Projects → board → Configure Board Settings → Project Manager**.

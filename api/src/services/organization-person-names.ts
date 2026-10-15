@@ -1,35 +1,27 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { UoaRosterIdentityError, type TicketPersonNames } from '@nessie/team-admin'
-import { uoaIdentityDirectory, type UoaIdentityDirectory } from './uoa-identity-directory.js'
+import { HistoricalPeopleReadError, readOrganizationPeople,
+  type HistoricalPeopleDeps, type TicketPersonNames } from '@nessie/team-admin'
 
-/** The existing people directory, joined only by stable subject references. Nothing is persisted. */
+/** Stable product references, original viewer proof and transient historical display only. */
 export const organizationPersonNames = (
   prisma: PrismaClient,
-  input: { organizationId: string; uoaIdentity: UoaSessionIdentity | undefined },
-  directory: UoaIdentityDirectory = uoaIdentityDirectory,
+  input: { organizationId: string; viewerUserId: string | null; uoaIdentity: UoaSessionIdentity | undefined;
+    presentation?: 'read' | 'committed' },
+  deps: HistoricalPeopleDeps = {},
 ): TicketPersonNames => async (userIds) => {
   const ids = [...new Set(userIds)]
-  if (!ids.length) return new Map()
-  const organization = await prisma.organization.findUnique({
-    where: { id: input.organizationId }, select: { externalOrgId: true },
-  })
-  if (!organization) return new Map()
-  const where = { id: { in: ids }, organizationMembers: { some: { organizationId: input.organizationId } } }
-  if (!organization.externalOrgId) {
-    const people = await prisma.user.findMany({ where, select: { id: true, displayName: true } })
-    return new Map(people.map((person) => [person.id, person.displayName]))
+  try {
+    const people = await readOrganizationPeople(prisma, input.organizationId, ids,
+      { organizationId: input.organizationId, userId: input.viewerUserId ?? undefined, uoaIdentity: input.uoaIdentity },
+      deps, input.presentation !== 'committed')
+    return new Map(ids.map((id) => [id, people.get(id)?.displayName ?? null]))
+  } catch (error) {
+    if (input.presentation !== 'committed'
+      || error instanceof HistoricalPeopleReadError && error.statusCode === 403) throw error
+    console.warn('Committed ticket person presentation unavailable', {
+      errorType: error instanceof Error ? error.constructor.name : 'unknown',
+    })
+    return new Map(ids.map((id) => [id, null]))
   }
-  if (!input.uoaIdentity || input.uoaIdentity.organizationId !== organization.externalOrgId) {
-    throw new UoaRosterIdentityError('A current UOA session for this organization is required to read people.')
-  }
-  const [members, references] = await Promise.all([
-    directory.list({ externalOrgId: organization.externalOrgId, identity: input.uoaIdentity }),
-    prisma.user.findMany({ where, select: { id: true, uoaSub: true } }),
-  ])
-  const namesBySubject = new Map(members.map((member) => [member.uoaSub, member.displayName]))
-  return new Map(references.flatMap((person) => {
-    const name = person.uoaSub ? namesBySubject.get(person.uoaSub) : undefined
-    return name ? [[person.id, name] as const] : []
-  }))
 }

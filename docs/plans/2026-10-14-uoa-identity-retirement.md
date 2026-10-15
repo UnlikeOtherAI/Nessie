@@ -217,3 +217,22 @@ the real PostgreSQL fixture and actual list/group-key regression. API typecheck
 passed 36/36 tasks on 363d99101 after a type-only Set<string> correction.
 Admin consumer/cache-merge/rendered verification remains separately scoped;
 stored-label writers/migration and wider N03 authority dependencies remain open.
+
+The subsequent interactive ticket/source slice is staged at the existing
+nullable `assigneeName`, `ownerName` and `connectionOwnerDisplayName` fields;
+their stable IDs and actions are unchanged. `organizationPersonNames` uses
+the shared historical reader with the current original viewer ID/proof and
+no local-membership/active-roster filter. Admitted API/MCP task presenters
+explicitly opt into ordinary human projection, keeping private-agent concealment;
+the default worker mode stays unchanged. Source list/detail admission and managed
+visibility/count projection precede canonical owner display. Committed API/MCP
+acknowledgements use neutral bound names without external profile I/O and explicit
+local no-IdP display. Existing alert/ticket-work callbacks forward their original
+viewer ID through that same reader; no new authority or background grant is added.
+
+The shared raw `projectTaskInclude` assignee/owner profile joins and
+`board-source-structure` owner profile join remain inventoried violations for
+their remaining worker/raw-mapper consumers. This interactive projection does
+not claim those joins, writers, copies or migration retired. No separate reviewer
+DTO was found in the bounded ticket seams. Focused runtime/compiler and dependent
+Admin picker/null/cache verification remain pending for this source checkpoint.

@@ -51,6 +51,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
     const result = await listUserAlerts(prisma, {
       personNames: organizationPersonNames(prisma, {
         organizationId: actorContext.tenant.organizationId,
+        viewerUserId: actorContext.actor.actorId,
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       }),
       currentTeamIds,

@@ -21,7 +21,6 @@ import {
   createBoardSource,
   createTaskFieldDefinition,
   deleteBoardSource,
-  getBoardSourceDetail,
   findBoard,
   isBoardSourceError,
   listBoardSources,
@@ -36,7 +35,8 @@ import {
 } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
-import { boardSourceRecordsForViewer } from '../../services/linear-source-records.js'
+import { boardSourceAckForViewer, boardSourceRecordsForViewer,
+  getBoardSourceDetailForViewer } from '../../services/linear-source-records.js'
 import type { RouteDeps } from '../types.js'
 import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../../services/board-source-webhook-removal.js'
 
@@ -330,7 +330,8 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       payload: { sourceId: result.id },
       topic: BOARD_SOURCE_SYNC_INITIAL_TOPIC,
     })
-    return reply.code(201).send(createApiResponse(BoardSourceRecordSchema.parse(result)))
+    return reply.code(201).send(createApiResponse(BoardSourceRecordSchema.parse(
+      await boardSourceAckForViewer(prisma, actorContext, result))))
   })
 
   app.get('/api/projects/:projectId/sources/:sourceId', async (request, reply) => {
@@ -367,7 +368,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       source.provider,
       source.container as Record<string, unknown>,
     )
-    const detail = await getBoardSourceDetail(prisma, project.id, sourceId, description)
+    const detail = await getBoardSourceDetailForViewer(prisma, actorContext, project.id, sourceId, description)
     if (isBoardSourceError(detail)) {
       sourceError(reply, detail)
       return reply
@@ -396,7 +397,8 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       sourceError(reply, result)
       return reply
     }
-    return createApiResponse(BoardSourceRecordSchema.parse(result))
+    return createApiResponse(BoardSourceRecordSchema.parse(
+      await boardSourceAckForViewer(prisma, actorContext, result)))
   })
 
   app.put('/api/projects/:projectId/sources/:sourceId/mappings', async (request, reply) => {
@@ -426,7 +428,8 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       sourceError(reply, result)
       return reply
     }
-    return createApiResponse(BoardSourceRecordSchema.parse(result))
+    return createApiResponse(BoardSourceRecordSchema.parse(
+      await boardSourceAckForViewer(prisma, actorContext, result)))
   })
 
   // The explicit health transitions. Recovery is a person's decision, never a
