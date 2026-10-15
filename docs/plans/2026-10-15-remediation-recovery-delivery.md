@@ -230,8 +230,8 @@ It selects the one branch roundtrip and all three secrets cases because those
 three share the corrected fixture. It keeps normal `^build`, uncached results
 and the exclusive database/TZ/encryption-ring environment. Together with the
 one-case worker completion gate above, this verifies five affected cases
-without repeating the previous 95 tests. Neither gate has run for these
-corrections; no runtime, compiler or database process was started during repair.
+without repeating the previous 95 tests. Neither gate ran during source repair;
+the subsequent allocated results are recorded below.
 
 Original raw logs remain under the external evidence directory recorded above:
 
@@ -284,8 +284,46 @@ evidence directory above, SHA-256
 `9922f30dc5fbd65a1601b35b20fe3a7b2856a0b78817fab84bf4c8e06fce1b68`.
 All owned verification children exited and the owned SSH tunnel (PID 51608)
 closed; no 55452 listener remained before the fixture-only correction. No
-retained database row or failed fixture was changed. The correction is unrun;
-both minimal gates require a new parent allocation after source review.
+retained database row or failed fixture was changed. At this point the correction
+was unrun; both minimal gates required a new allocation after source review.
+
+## Corrected consumer verification, 2026-10-15
+
+After review and a fresh resource allocation, both minimal gates passed serially
+on frozen `f27ed36a7a45bb7aa4b7be6e7e83dda8352e6148`, tree
+`f5c0ff51948fdb7130759906c880c4eb380112e6`, on Windows Maxis with the existing
+exclusive Fedora database. Normal `^build`, concurrency one, the 5 GiB compiler
+bound and `DATABASE_URL`/`TZ=UTC`/CI encryption-ring environment were retained.
+
+| Gate | Actual cases | Exit | Turbo tasks | Cached | Elapsed |
+| --- | --- | --- | --- | --- | --- |
+| Worker `test:workflow-completion-recovery` | 1 passed, zero failed/skipped/cancelled | 0 | 33/33 | 32 | 12.682s |
+| API `test:workflow-authoring-recovery` | 4 passed, zero failed/skipped/cancelled | 0 | 36/36 | 34 | 17.476s |
+
+The completion case took 8,483.0529 ms (runner 11,855.7497 ms), reaching all
+original injected-fault/replay assertions and the unchanged strict authority
+equality. The API runner took 8,617.3322 ms and covered the graph branch
+roundtrip, plaintext/config secret refusal and both redaction cases. These are
+five actual passing cases, not database skips or replayed test results.
+
+A read-only database check confirmed 604 completed migrations, zero failed
+migrations, and continued presence of the prior failed fixture's organisation
+and workflow run. No retained rows, failed schemas or original CI logs were
+repaired or deleted. Successful new fixtures performed their scoped teardown.
+All owned verification children exited; the owned SSH tunnel (PID 16756) closed
+and its 55452 listener disappeared before this evidence update.
+
+Raw logs remain in the external evidence directory above:
+
+| Log | SHA-256 |
+| --- | --- |
+| `f27ed36a7-workflow-completion-recovery.log` | `b0b119673b90ea50bde93c1131e6287d4d99a883aa1e636f8b3eb48803d664b1` |
+| `f27ed36a7-workflow-authoring-recovery.log` | `8d9daa50a359f9772d1ae493b7df685a44a2db5d26798ce716c70bf447fc102c` |
+
+The previous 95-case gates, separate typecheck, generic/classifier validation,
+default suites, browser/native and UOA tests were not repeated. Required CI and
+parent acceptance remain the delivery gate; this record does not imply a merge
+or production deployment.
 
 Document creation receipts, move recovery, Admin editor consumers, source-policy
 and attachment locking, N-39 route extraction, and unrelated identity/UI work
