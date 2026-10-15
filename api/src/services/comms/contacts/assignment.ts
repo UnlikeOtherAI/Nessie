@@ -76,9 +76,9 @@ const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, con
     // A grant change waits until this assignment commits, so the manager and
     // agent role checks below describe the same mutation boundary.
     await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_endpoint_grants
-      WHERE endpoint_id IN (${Prisma.join(allIds)}) ORDER BY id FOR UPDATE`)
+      WHERE endpoint_id = ANY(${allIds}::uuid[]) ORDER BY id FOR UPDATE`)
     if (admission) await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_endpoint_agent_access
-      WHERE endpoint_id IN (${Prisma.join(allIds)}) AND agent_id = ${admission.agentId}::uuid
+      WHERE endpoint_id = ANY(${allIds}::uuid[]) AND agent_id = ${admission.agentId}::uuid
       ORDER BY id FOR UPDATE`)
   }
   const managed = new Set((await tx.commsEndpointGrant.findMany({
