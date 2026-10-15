@@ -850,6 +850,7 @@
     "showTranslation": "Zobrazit překlad",
     "translating": "Překládání…",
     "translatedFrom": "Přeloženo z jazyka {{language}}",
+    "unknownLanguage": "Neznámý jazyk",
     "translateFailed": "Zprávu se nepodařilo přeložit. Zkuste to znovu.",
     "translateReply": "Přeložit odpověď",
     "reviewReplyTitle": "Zkontrolovat přeloženou odpověď",

@@ -840,6 +840,7 @@
     "showTranslation": "Übersetzung anzeigen",
     "translating": "Wird übersetzt…",
     "translatedFrom": "Aus {{language}} übersetzt",
+    "unknownLanguage": "Unbekannte Sprache",
     "translateFailed": "Diese Nachricht konnte nicht übersetzt werden. Versuchen Sie es erneut.",
     "translateReply": "Antwort übersetzen",
     "reviewReplyTitle": "Übersetzte Antwort prüfen",

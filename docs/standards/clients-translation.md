@@ -51,8 +51,10 @@ Language detection happens as part of a requested translation. The model
 returns a BCP 47 source-language tag beside the translated body and the UI
 labels the result. Text with no discernible natural language uses `und`
 (unknown language); provider-specific `root` results are normalised to `und`
-before they are cached or shown. Country, phone prefix, name, or transport is
-never treated as proof of language. A person may record the client's languages
+before they are cached or shown, and the UI renders `und` as its translated
+"Unknown language" label rather than ICU's internal "root" name. Country,
+phone prefix, name, or transport is never treated as proof of language. A
+person may record the client's languages
 explicitly on the contact after checking the evidence.
 
 For `shared_language_required`, the assignable list and Claim accept only

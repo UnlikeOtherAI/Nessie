@@ -840,6 +840,7 @@
     "showTranslation": "Show translation",
     "translating": "Translating…",
     "translatedFrom": "Translated from {{language}}",
+    "unknownLanguage": "Unknown language",
     "translateFailed": "This message could not be translated. Try again.",
     "translateReply": "Translate reply",
     "reviewReplyTitle": "Review translated reply",
