@@ -391,7 +391,7 @@ or deleted; the database/tunnel and unrelated processes remain. Realtime/push
 copied caller/channel presentation, shared/background membership authority and
 stored-copy retirement remain open. This pass does not close N03.
 
-## N-11 selected-team credential targets — authored checkpoint
+## N-11 selected-team credential targets — registered-route PostgreSQL proof
 
 The directly relevant `mcp-credential-routes`, `mcp-credential-audit` and managed
 instance fixtures do not prove selected-team org-shared credential principal
@@ -418,8 +418,41 @@ organization and people, and every path disconnects. No existing failed data or
 schema is removed/reset. The exact gate is `pnpm exec turbo run
 test:mcp-credential-targets --filter=@nessie/api --concurrency=1`, with normal
 `^build`, exported exclusive migrated `DATABASE_URL`, `TZ=UTC` and CI test ring;
-test caching is disabled. This checkpoint is **unexecuted** pending parent
-review/allocation: no compiler/test/server/browser job has started and no
-PostgreSQL result is claimed. There is no production change or new authority;
-production should change only for a concrete failure this scoped proof reveals.
-This does not close N-11 or the wider identity/UOA retirement.
+test caching is disabled. After parent review, the allocated focused run passed
+1/1 with zero skips on the frozen source below. No production change or new
+authority was needed. This local principal-target proof does not establish
+live UOA admission or close the broader identity/UOA retirement.
+
+Frozen source `1a154999d4af462d8ee9e79ab65c4fb2577a6326`, tree
+`dd5b24ed2cb86856238789c8378b0bc1474519f4`, exactly matches reviewed canonical
+`46e9b37e15dc1961dae6e820769e6c213257cc5e`. The run used the allocated Maxis
+Windows slot, normal Turbo `^build`, concurrency one, maximum 5 GiB Node heaps,
+exported `DATABASE_URL`, `TZ=UTC` and the hosted CI test ring. A read-only Prisma
+check compared the existing database's applied migration names/checksums against
+all source migrations: 606 applied / 606 source, no unfinished/missing/extra
+migrations and no checksum differences. No migration, reset or schema change ran.
+
+| Check | Result | Turbo tasks | Cached | Time |
+| --- | --- | --- | --- | --- |
+| `test:mcp-credential-targets --filter=@nessie/api --concurrency=1` | 1/1 actual PostgreSQL case, zero skips/failures/cancellations | 36/36 | 31 | 54.86s |
+
+The PostgreSQL case took 5,420.213 ms; total test runtime was 11,754.7568 ms.
+It verified seven authorized principal configurations and five sibling targets
+across real registered list/PUT/DELETE routes. Sibling refusals retained the
+exact override rows and produced no vault write or successful mutation audit;
+authorized writes/deletes and the remaining sibling records passed. List did
+not disclose sibling configuration or opaque vault references. The successful
+fixture cleaned up normally. No failed fixture path was exercised and no
+failed record/schema was removed or reset.
+
+The durable raw log is
+`C:/Users/ondre/.codex/audit-evidence/identity-20261014/mcp-credential-targets-1a154999d.log`,
+SHA256 `DE077935DBE0FE9499C4CF6884697FB910D9F5198261870E9C40B44452AE7457`.
+The gate exited zero; an ownership-scoped process check found no identity-tree
+node/pnpm/Turbo/compiler/test command lines or observed gate-window wrapper/
+descendant PIDs before explicit ALL-CHILD release. No server was started; the
+exclusive 606-migration database and baseline SSH port 55456 remain.
+No production typecheck, earlier identity/call/invitation suite, broad suite,
+browser/native/UI or live UOA/IdP check was repeated. This test-only change
+establishes local selected-team principal containment, not static typing of
+test files or acceptance of unverified upstream identity contracts.

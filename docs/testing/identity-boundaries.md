@@ -90,6 +90,13 @@ all preallocated IDs on failure and always disconnects. No UOA/runtime or
 production typecheck proof is implied by authoring this test; its execution
 status is recorded in the evidence ledger.
 
+The one-case local PostgreSQL principal-target gate passed on frozen
+`1a154999d` (exact canonical `46e9b37e1` tree): 1/1 with zero skips, Turbo 36/36
+tasks, 31 cached, 54.86s. No production change was required; no live UOA/IdP or
+test-file static typing is claimed. Exact source, read-only 606-migration
+compatibility, retained-state/side-effect checks, raw hash and slot release are
+in [the evidence ledger](identity-boundaries-evidence-20261014.md#n-11-selected-team-credential-targets--registered-route-postgresql-proof).
+
 The wider identity migration is incomplete: existing UOA profile mirrors,
 membership projections, hierarchy labels and background consumers still need
 API-backed adapters and a data migration. The boundary fixes do not make those
