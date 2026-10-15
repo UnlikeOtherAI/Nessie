@@ -182,6 +182,19 @@ include this recovery consumer file in the focused gate. Runtime remains release
 review/integrate the complete correction before fresh capacity and a new freeze.
 Admin is idle; no third PR or whole-issue closure follows these partial results.
 
+The correction was subsequently reviewed and integrated with the preserved
+failure evidence and whitespace-only lint fix as `68394420c3f2da750d905ca4d73ee27b16f7049c`,
+tree `694af79f114f9f3bd96d734cb21dd8d130f38823`, pushed on the delivery branch.
+The actual recovery consumer file remains byte-for-byte unchanged; the selected
+team tests now explicitly distinguish local current membership from bound UOA
+standing, including demotion, deactivation and absent-role refusals. After the
+previous release and fresh combined capacity at14:11:14 UTC, Identity received
+the sole new allocation for normal Prisma generation, the focused API/MCP gate
+with actual worker prerequisite build, then API production-source typecheck.
+All run serially/concurrency1/max5120MiB. No database migration/reset is allocated;
+both databases and tunnels remain. Admin waits for release and fresh capacity.
+Corrected-tree behavioral and compiler outcomes remain pending.
+
 The backend assembly used the existing Identity owner as sole writer in
 its original owned worktree on `fix/sol-audit-identity-readers-delivery-20261015`
 from exact second-delivery `4a0120f0c5ccda2ea14af5c93e08dace60846a9f`.
