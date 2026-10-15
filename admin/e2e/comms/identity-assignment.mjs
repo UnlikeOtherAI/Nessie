@@ -136,7 +136,11 @@ const run = async () => {
     const fixture = createFixture()
     const { context, page } = await createCommsPage(browser, fixture, 1280, 900)
     const errors = []
+    let conflictResponses = 0
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('response', (response) => {
+      if (response.status() === 409 && response.url().includes('/assignment')) conflictResponses += 1
+    })
     page.on('console', (message) => {
       if (message.type() === 'error') errors.push(message.text())
     })
@@ -205,6 +209,7 @@ const run = async () => {
       fixture.conflictOnce()
       await dialog.getByRole('button', { name: 'Assign to Casey Morgan' }).click()
       await dialog.getByText(/contact changed since you opened it/).waitFor()
+      assert.equal(conflictResponses, 1, 'the stale assignment was refused once')
       assert(await dialog.getByRole('alert').evaluate((element) => element === document.activeElement))
       await capture(page, '08-conflict-desktop')
       await page.keyboard.press('Escape')
@@ -260,7 +265,8 @@ const run = async () => {
         await capture(mobile.page, '14c-business-confirm-mobile')
         await mobileDialog.getByRole('button', { name: 'Assign to New Workshop' }).click()
         await mobileDialog.waitFor({ state: 'hidden' })
-        await mobile.page.getByText('Business: New Workshop').waitFor()
+        await mobile.page.getByRole('listitem').filter({ hasText: '+447700900123' })
+          .getByText('Business: New Workshop').waitFor()
         assert.equal(fixture.writes.at(-1).id, smsId)
         await capture(mobile.page, '14d-business-assigned-mobile')
         fixture.setStatus('restricted')
@@ -272,6 +278,9 @@ const run = async () => {
         await mobile.page.getByText('Assigned record is temporarily unavailable').waitFor()
         await capture(mobile.page, '14f-unavailable-mobile')
         fixture.setStatus(null)
+      } catch (error) {
+        await capture(mobile.page, 'failure-mobile').catch(() => undefined)
+        throw error
       } finally { await mobile.context.close() }
       const noCrm = createFixture()
       noCrm.setAuthority(false)
@@ -298,7 +307,8 @@ const run = async () => {
         await capture(wrongTeam.page, '16b-wrong-team-mobile')
         assert.equal(otherTeam.writes.length, 0)
       } finally { await wrongTeam.context.close() }
-      assert.deepEqual(errors, [])
+      assert.deepEqual(errors.filter((message) =>
+        !message.includes('the server responded with a status of 409 (Conflict)')), [])
       process.stdout.write(`Identity assignment browser journey passed; screenshots: ${shots}\n`)
     } catch (error) {
       await capture(page, 'failure').catch(() => undefined)
