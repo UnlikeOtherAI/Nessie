@@ -65,7 +65,7 @@ try {
       // Without the quotation authority there is no priced button, no estimate and no bypass.
       assert.equal(await dialog.getByRole('button', { name: /^Add \d+ numbers? ·/ }).count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).count(), 0)
-      assert.equal(await dialog.getByText(/EUR [0-9]/).count(), 0)
+      assert.equal(await dialog.getByText(/€\s?[0-9]|EUR [0-9]/).count(), 0)
       await shot(page, 'production-quotes-unavailable-' + width)
       // An assigned number that was never set up sets up its messaging by itself once.
       const current = (await read('/api/sms/directory', metadata.ownerToken)).numbers.find((row) => row.id === number.id)

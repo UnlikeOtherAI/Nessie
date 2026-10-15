@@ -343,7 +343,7 @@ remain mocked. Test number acquisition separately from messaging activation.
 | --- | --- | --- |
 | BUY-01 | Search/filter available numbers; select an SMS-capable mobile; vary required address between none/any/local/foreign | Country, actual type, capability and recurring cost are clear; required address is collected or a compatible saved address is used before purchase. Bundle approval alone cannot bypass AddressSid requirements; result is not described as reserved before it is |
 | BUY-02 | Select SMS-incapable result or exhaust inventory | Incapable number cannot satisfy this wizard; empty inventory offers retry without losing approval/draft |
-| BUY-03 | Review number, legal business, recurring charge, currency and any applicable fees; confirm purchase | One monthly final price and "SMS is charged per message"; only final customer prices appear, never provider cost or internal markup. The primary button carries the price ("Add number · EUR 5.50/month") and pressing it is the charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
+| BUY-03 | Review number, legal business, recurring charge, currency and any applicable fees; confirm purchase | One monthly final price and "SMS is charged per message"; only final customer prices appear, never provider cost or internal markup. The primary button carries the price ("Add 1 number · €5.50/month") and pressing it is the charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
 | BUY-04 | Change price or remove selected number before confirmation | Updated quote requires confirmation or new number choice; no silent replacement or extra charge |
 | BUY-05 | Double-click Buy; time out before/after provider acceptance; reload | One acquisition operation; uncertain state says Checking purchase; reconcile existing purchase before offering retry |
 | BUY-06 | Inject insufficient funds, provider suspension, permission denial or rejected regulatory assignment | Meaningful reason and next action; no false number ownership; application and selected evidence retained |
@@ -756,7 +756,7 @@ settlement and final prices remain UOA-owned.
 | PAY-01 | Select a mobile number and accept the displayed monthly price | Save one exact number operation and show its payment step; no provider purchase before paid proof |
 | PAY-02 | Close checkout unpaid; reload the wizard | The same operation and reusable payment page remain available; no new subscription or number request |
 | PAY-03 | Return from checkout without a confirmed payment | Explain processing or unpaid status; never show success from the return URL alone |
-| PAY-04 | Receive delayed payment confirmation | While the payment screen is showing, its status is checked every four seconds (a hidden tab is not polled); once UOA confirms payment the number is added without another press, exactly once. A failed completion leaves Finish adding number as the retry; there is no "I've already paid" |
+| PAY-04 | Receive delayed payment confirmation | While the payment screen is showing, any payment that has not settled is checked every four seconds, and a cancellation being processed is asked again on the same interval (a hidden tab is not polled), so the row has no Check status; once UOA confirms payment the number is added without another press, exactly once, and its row reads "Added". A failed completion leaves Finish adding number as the retry; there is no "I've already paid" |
 | PAY-05 | Continue after payment; double-click or retry | Buy the exact accepted number at most once and attach its provider identity to that paid resource |
 | PAY-06 | Price display expires after payment | Honour the frozen accepted terms; do not request payment again or silently change the price |
 | PAY-07 | Number becomes unavailable after payment | Explain cancellation/refund recovery; never substitute another number without a new choice |
@@ -874,7 +874,7 @@ an operation is claimed or the provider is called. Transport ambiguity never ret
 
 ## Add number, cancellation and Phase 5 journeys
 
-The seamless Add number journey (SEAM cases: tick boxes, Name your numbers,
+The seamless Add number journey (SEAM cases: tick boxes named in place,
 digit search, one payment row per number, the register check, refusals in
 place, one press moves on) and cancelling an application and starting again
 (CANCEL cases) are in

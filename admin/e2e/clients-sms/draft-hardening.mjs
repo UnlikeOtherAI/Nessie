@@ -101,7 +101,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     await page.goto(origin + purchasePath)
     const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
     await purchaseNumbers(dialog, { names: { '+44 7700 900789': 'Recoverable request' } })
-    await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
+    await dialog.getByRole('button', { name: 'Pay', exact: true }).waitFor()
     const operationId = new URL(page.url()).searchParams.get('operation')
     const savedUrl = page.url()
     for (const [acquisitionState, paymentState] of [
@@ -109,7 +109,9 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     ]) {
       await control({ operationId, acquisitionState, paymentState })
       await page.reload()
-      await dialog.getByRole('button', { name: 'Check status', exact: true }).waitFor()
+      // The row refreshes by itself and offers the number's own page, where its setup continues.
+      await dialog.getByRole('button', { name: 'Number details', exact: true }).waitFor()
+      assert.equal(await dialog.getByRole('button', { name: 'Check status', exact: true }).count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Choose number', exact: true }).count(), 0)
       assert.equal(await dialog.getByRole('checkbox').count(), 0)
     }
