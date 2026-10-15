@@ -115,3 +115,47 @@ Raw evidence lives outside the checkout at
 The chain stopped at this failure. UI, typecheck and browser gates remain unrun;
 no backend gate was repeated. The correction receives source/light checks only
 before parent review and a fresh runtime allocation.
+
+## Corrected gate and first browser failure
+
+At clean 01169e83c585acb67dbc4e7da8288177c7a420ad (tree
+02561251af75d735b0524b35d515f6294a5eb769), serial normal Turbo gates passed:
+two unit cases (945.0148 ms; 10 tasks, 9 cached, 1.619 s), seven local UI cases
+(4618.1921 ms; 10 tasks, 9 cached, 5.214 s), and Admin typecheck (11 tasks,
+9 cached, 37.868 s). Unit/UI totals have zero failures, cancellations or skips.
+The explicit frontend dummy DATABASE_URL, TZ=UTC, concurrency 1 and 5120 MiB
+heap bound were used. No backend or database gate was repeated.
+
+The following headless invitation run stopped at its first 1280/named case:
+`locator.click` timed out after 30000 ms waiting for the existing bell selector
+`button[aria-haspopup="menu"]`. Zero browser cases completed. Its external
+evidence directory is
+`C:/Users/ondre/.nessie/testing/admin-audit-20261014/invitation-people/run-bxVZKD`.
+`health.json` records HTTP 200 and @vite/client. The inspected failure PNG is
+entirely blank, including the fixture heading. The selector exists in the real
+component; these artifacts do not establish whether module loading or bootstrap
+failed or was delayed. All announcement cases remain unrun.
+
+The bounded harness correction only persists page errors, console errors,
+failed-request URLs, body/root state and existing Vite output on failure.
+It changes no timeout, selector, assertion, production code or fixture behavior.
+This closes the missing-diagnostics gap before a newly allocated attempt.
+
+Raw logs in the same external identity-consumers-delivery directory:
+
+| File | SHA256 |
+| --- | --- |
+| gate-01169e83c-unit.log | C25811750AD67A17128540EB4C80229645185CB7301A518E75075E1E2D5F249F |
+| gate-01169e83c-ui.log | 68E9B3944E37AF016623C7896FF4660E72A4D85EE3D94710648DD21AB0D81A47 |
+| gate-01169e83c-typecheck.log | B9BAFF5BFA75EE2A943E5610502016A81C77B8CD4EEAD449F90BECC8BD96CB9C |
+| gate-01169e83c-invitation.log | 9C9944017AE111F9EF9805C66DA17D50F1BE31886E1634F204E845727BD090C1 |
+| gate-01169e83c-release.json | ECB36C2DA59C3622536E2EC44F9A722E43EA170B50469A633A6CD0D929D9296F |
+| gate-01169e83c-release-followup.json | 7DA0799DEC1370E428F25E3BBF15605B06E353934DE887929098D872F2FECD1F |
+
+Release audited worktree-command-line roots and recursive descendants, excluding
+the audit shell ancestry: owned processes and 5584/5585 listeners were zero.
+The gate-window inventory retained short-lived null-command-line PowerShell
+35664 and node 65376 (parent 65752); a read-only followup confirmed all three
+gone. Nothing was killed, and no retained tunnel, database or UOA state changed.
+Runtime was released before these harness/documentation edits. Passing gates
+are retained; no compiler or unit/UI repeat is needed for failure diagnostics.

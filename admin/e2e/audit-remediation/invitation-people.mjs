@@ -36,12 +36,19 @@ try {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
       timezoneId: 'UTC', reducedMotion: 'reduce' })
     let page
+    const diagnostics = { pageErrors: [], consoleErrors: [], requestFailures: [] }
     try {
       page = await context.newPage()
-      const errors = [], writes = [], addressReads = [], unexpected = []
+      const errors = diagnostics.pageErrors, writes = [], addressReads = [], unexpected = []
       let missing = mode === 'null', read = false, accepted = false
       let refusal = null
       page.on('pageerror', (error) => errors.push(error.message))
+      page.on('console', (message) => {
+        if (message.type() === 'error') diagnostics.consoleErrors.push(message.text())
+      })
+      page.on('requestfailed', (request) => diagnostics.requestFailures.push({
+        url: request.url(), error: request.failure()?.errorText,
+      }))
       await page.addInitScript(() => {
         const original = window.fetch.bind(window)
         window.fetch = async (input, options) => {
@@ -133,6 +140,12 @@ try {
       results.push({ width, mode, writes, addressReads, acceptedTarget: JSON.parse(acceptedTarget) })
       console.log(`PASS ${width} ${mode}`)
     } catch (error) {
+      await writeFile(resolve(output, `${width}-${mode}-failure.json`), JSON.stringify({
+        error: String(error), ...diagnostics,
+        body: await page?.locator('body').innerText().catch(() => null),
+        root: await page?.locator('#root').innerHTML().catch(() => null),
+        serverOutput: server.output(),
+      }, null, 2))
       await page?.screenshot({ path: resolve(output, `${width}-${mode}-failure.png`), fullPage: true }).catch(() => {})
       throw error
     } finally { await context.close() }
