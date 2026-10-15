@@ -151,7 +151,7 @@ const createFixture = () => {
         const cancelled = body.action === 'cancel'
         const next = { ...item, displayName: body.name || item.displayName,
           status: cancelled ? 'cancelled' : 'created', actionReason: null, canCancel: false,
-          autoCreateEnabled: body.action === 'always', confirmation: null }
+          autoCreateEnabled: body.action === 'always', confirmation: undefined }
         suggestions.set(id, next)
         return reply(route, { state: 'done', suggestion: next })
       }
