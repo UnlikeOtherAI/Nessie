@@ -9,7 +9,8 @@ import { CrmRecordError } from '../src/services/comms/crm-records/provider.js'
 import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from
   '../src/services/comms/crm-message-suggestion-decisions.js'
 import type { SuggestionCrmService } from '../src/services/comms/crm-message-suggestions.js'
-import { suggestionView } from '../src/services/comms/crm-message-suggestions.js'
+import { listConversationSuggestions, suggestionView } from
+  '../src/services/comms/crm-message-suggestions.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -74,7 +75,8 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
         schema(scope.kind, scope.objectId ?? 'person'),
       get: async (_actor: unknown, scope: { kind: CrmObject['kind']; objectId?: string }, id: string) => ({
         schema: schema(scope.kind, scope.objectId ?? 'person'),
-        record: { id, displayName: id === 'record-1' ? 'Jessica' : 'Casey Morgan', version: 'v4',
+        record: { id, displayName: scope.kind === 'businesses' ? 'Harbour Holdings'
+          : id === 'record-1' ? 'Jessica' : 'Casey Morgan', version: 'v4',
           values: { phones: ['+441111111111'] }, redactedKeys: [] },
       }),
       write: async (_actor: unknown, scope: { objectId?: string }, input: { operation: string;
@@ -129,6 +131,10 @@ dbTest('CRM suggestions create a first-name person with affiliation, a composite
     assert.equal(updatedBusiness.row.status, 'created')
     assert.equal(writes[5]?.scope, 'business')
     assert.equal(writes[5]?.operation, 'update')
+    const visible = await listConversationSuggestions(prisma, actor, crm, conversation.id, team.id)
+    assert.equal(visible.find((item) => item.id === phone.id)?.targetDisplayName, 'Casey Morgan')
+    assert.equal(visible.find((item) => item.id === businessPhone.id)?.targetDisplayName,
+      'Harbour Holdings')
     assert.equal(authority.teamId, team.id)
     const invalid = await make({ kind: 'location', displayName: 'Missing address', values: {} })
     await assert.rejects(preflightSuggestionRecord(prisma, crm, actor, invalid),
