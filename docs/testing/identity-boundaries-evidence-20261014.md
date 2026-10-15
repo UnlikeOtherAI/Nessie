@@ -24,6 +24,12 @@ login/rotation restores its own entry. All affected account, landing, host,
 funding and directory fixtures use the exact proof they hold. The earlier
 42-case result remains a separate, narrower checkpoint.
 
+The subsequent historical message-author tranche has authored authority,
+original-org/viewer, null/retired/404, refusal/outage, bounded-concurrency,
+committed-outcome and two real-PostgreSQL HTTP/local-mode fixtures. Its focused
+`test:message-author-authority` runtime and API compiler gate remain pending;
+the earlier 103-case and compiler results do not verify this later source.
+
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity
 and memory packages. Only genuine compiled `dist` artifacts were copied into

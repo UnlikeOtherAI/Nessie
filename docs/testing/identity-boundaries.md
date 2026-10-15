@@ -111,3 +111,29 @@ their own admission and cannot consume a sibling cache or clear its refusal.
 Repeated refused reads remain 403 without upstream retry storms until that exact
 proof has a verified login/rotation/read; a renewed proof has independent state.
 Metadata invalidation cannot restore refused authority. All maps are bounded.
+
+Historical author presentation belongs to the existing conversation feed,
+reply detail and Threads inbox; author tiles retain the stable person doorway.
+Their shared projector derives the original organization from the message's
+thread, checks the original viewer subject and reads exact-org U3 historical
+display. Repeated authors are deduplicated with at most four concurrent reads.
+Canonical null, retired/deleted labels and an unknown target never select a
+stored name or portrait. Viewer refusal is 403; UOA dependency failure is retryable
+503, while target-only 404 retains an unresolved stable author reference.
+
+The shared message query and pure wire mapper carry product facts and neutral
+author references, without joining local user profiles. Committed UOA send/edit/
+delete/conversation/handoff acknowledgements keep those neutral references and
+do not perform external profile reads; the ordinary REST read supplies current
+presentation. Local no-IdP reads and acknowledgements retain their local names
+and images. `avatarAvailable: false` forbids stale image fallback independently
+of a nullable name. No canonical author profile is added to durable realtime
+events or product records. Existing message-query persistence exclusions must
+continue to exclude these DTOs. Run `test:message-author-authority` through Turbo
+with an exclusive migrated database and the hosted test encryption ring.
+Optional post-commit display unavailability returns the committed product facts
+with a neutral author reference; it cannot turn a saved send/run into an unknown
+outcome. Original-organization mismatch remains forbidden, and read responses
+keep their refusal/unavailability errors. Message edit/delete registration lives
+in the cohesive `thread-message-mutations.ts` module, preserving the existing
+URLs, gates and announcements while keeping source files within the size cap.
