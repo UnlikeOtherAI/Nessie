@@ -13,5 +13,14 @@ export const upsertChannel = (
     return [channel, ...current]
   }
 
-  return current.map((entry) => (entry.id === channel.id ? channel : entry))
+  return current.map((entry) => entry.id !== channel.id ? entry : {
+    ...channel,
+    // A generic mutation ACK is not a new canonical people read.
+    ...(channel.directMessageParticipants === undefined && entry.directMessageParticipants !== undefined ? {
+      label: entry.label, directMessageParticipants: entry.directMessageParticipants,
+    } : {}),
+    ...(channel.personalAssistantPresences === undefined && entry.personalAssistantPresences !== undefined ? {
+      personalAssistantPresences: entry.personalAssistantPresences,
+    } : {}),
+  })
 }

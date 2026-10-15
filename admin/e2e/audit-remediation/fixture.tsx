@@ -37,6 +37,7 @@ import { ToastProvider } from '../../src/providers/ToastProvider'
 import { HistoricalAuthors } from './historical-authors-fixture'
 import { AgentCardPeople } from './agent-card-people-fixture'
 import { MachineAttribution } from './machine-attribution-fixture'
+import { DmPeople } from './dm-people-fixture'
 import { campaigns } from '../newsletter/mock-data'
 import '../../src/styles.css'
 
@@ -211,6 +212,7 @@ const Fixture = () => mode === 'project' ? <Project /> : mode === 'board' ? <Boa
   : mode === 'historical-authors' ? <HistoricalAuthors />
   : mode === 'agent-card-people' ? <AgentCardPeople />
   : mode === 'machine-attribution' ? <MachineAttribution />
+  : mode === 'dm-people' ? <DmPeople />
   : mode === 'attachment' ? <Attachment /> : mode === 'announcement' ? <NewsContent /> : mode === 'document' ? <Routes>
     <Route path="/documents/:spaceId/:pageId" element={<DocumentWindowPage />} />
   </Routes> : <Markdown />
@@ -225,7 +227,7 @@ const FixtureFrame = () => <LocalBackProvider><ToastProvider>
 createRoot(root).render(<QueryClientProvider client={queries}>
   {mode === 'entitlements' ? <AuthSessionProvider><ApiClientProvider><Entitlements /></ApiClientProvider></AuthSessionProvider>
     : <AuthSessionContext.Provider value={session}><CoreApiProvider client={client}>
-      {mode === 'historical-authors' || mode === 'agent-card-people' ? <RouterProvider router={createMemoryRouter([
+      {['historical-authors', 'agent-card-people', 'dm-people'].includes(mode) ? <RouterProvider router={createMemoryRouter([
         { path: '*', element: <FixtureFrame /> },
       ])} /> : <MemoryRouter initialEntries={[`/documents/${ID}/${ID}`]}><FixtureFrame /></MemoryRouter>}
     </CoreApiProvider></AuthSessionContext.Provider>}

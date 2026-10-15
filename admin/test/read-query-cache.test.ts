@@ -231,6 +231,41 @@ test('unsupported legacy message snapshots cannot replace current product histor
   cache.stop(); queryClient.clear()
 })
 
+test('enriched DM list/single records never serialize and legacy hydration cannot replace admitted people', () => {
+  const storage = save(), queryClient = client()
+  const room = { id: 'dm', label: 'Žofie Černá 🍵', type: 'dm', dmUserId: 'peer',
+    directMessageParticipants: [{ userId: 'peer', displayName: 'Canonical DM person', avatarAvailable: true }],
+    personalAssistantPresences: [{ id: 'binding', agentId: 'agent', principalUserId: 'peer',
+      displayName: 'Canonical PA', mentionName: 'Canonical token' }] }
+  const entries = [[channelKeys.all, [room]], [channelKeys.detail('dm'), room]] as const
+  const cache = createReadQueryCache({
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
+  })
+  cache.activate('account-a')
+  for (const [key, data] of entries) queryClient.setQueryData(key, data, { updatedAt: NOW })
+  cache.flush()
+  const raw = storage.getItem(READ_CACHE_KEY)!
+  for (const forbidden of ['Canonical DM person', 'Canonical PA', 'Canonical token', 'avatarAvailable', 'binding']) {
+    assert.equal(raw.includes(forbidden), false)
+  }
+  cache.stop()
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: entries.map(([key, data]) =>
+    ({ key, data, updatedAt: NOW })) }))
+  const current = { ...room, label: 'Direct Message', directMessageParticipants: [
+    { userId: 'peer', displayName: null, avatarAvailable: false }] }
+  queryClient.setQueryData(channelKeys.all, [current], { updatedAt: NOW })
+  queryClient.setQueryData(channelKeys.detail('dm'), current, { updatedAt: NOW })
+  const restored = createReadQueryCache({
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
+  })
+  restored.activate('account-a')
+  assert.equal(queryClient.getQueryData<typeof current[]>(channelKeys.all)?.[0], current)
+  assert.equal(queryClient.getQueryData(channelKeys.detail('dm')), current)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical DM person'), false)
+  assert.equal(current.directMessageParticipants[0]?.userId, 'peer')
+  restored.stop(); queryClient.clear()
+})
+
 test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {
   const agentId = '33333333-3333-4333-8333-333333333333'
   const channelId = '44444444-4444-4444-8444-444444444444'
