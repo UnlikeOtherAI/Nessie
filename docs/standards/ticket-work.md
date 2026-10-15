@@ -23,8 +23,11 @@ The existing `test:ticket-display` Turbo gate on API and team-admin now includes
 ordinary/delegated canonical/null names, default-worker stability, original-org
 checks, committed no-external-I/O/local cases, MCP refusal/outage and a real
 PostgreSQL stale-row/history fixture. Export the exclusive migrated database,
-`TZ=UTC` and hosted test encryption ring. These new cases are authored but not
-yet run at this checkpoint. The PostgreSQL fixture only cleans up on success,
+`TZ=UTC` and hosted test encryption ring. The combined focused gate passed 30
+API and 3 team-admin cases with zero skips on 2a3295cff (exact tree of reviewed
+parent 8f80070d7); API typecheck passed 36/36 tasks. Exact results are retained in
+[the identity ledger](../testing/identity-boundaries-evidence-20261014.md).
+The PostgreSQL fixture only cleans up on success,
 retains stable IDs on failure and always disconnects. Admin owns the existing
 assignee picker/caption and persistence regressions; no new surface is added.
 The bounded ticket DTO search found no separate reviewer-name field; it does
