@@ -12,6 +12,7 @@ import {
 import { isPersonalAssistantChannelType, loadPersonalAssistantStateRecord } from '../services/personal-assistant-state.js'
 import {
   canModifyProject,
+  canActorReadWorkflowInstallation,
   isAgentAccessibleToActor as isAgentAccessibleToActorShared,
   isAgentTriggerAccessibleToActor,
   isAgentVisibleToUser as isAgentVisibleToUserShared,
@@ -51,16 +52,10 @@ export const createRequestHelpers = (prisma: PrismaClient) => {
   const { getVisibleChannel, isChannelMember, getChannelIfMember,
     canAccessChannelRealtimeEvent, canAccessDashboardRealtimeEvent } = createChannelViewerAccess(prisma)
 
-  const isWorkflowInstallationAccessibleToActor = async (
+  const isWorkflowInstallationAccessibleToActor = (
     actorContext: AuthorizedActionContext,
     workflowInstallationId: string,
-  ): Promise<boolean> =>
-    (await prisma.workflowInstallation.count({
-      where: {
-        id: workflowInstallationId,
-        organizationId: actorContext.tenant.organizationId,
-      },
-    })) > 0
+  ): Promise<boolean> => canActorReadWorkflowInstallation(prisma, actorContext, workflowInstallationId)
 
   const isTriggerTargetWritableByActor = async (
     actorContext: AuthorizedActionContext,

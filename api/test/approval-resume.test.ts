@@ -9,6 +9,7 @@ import {
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { resolveApprovalRequest } from '../src/services/approvals.js'
+import { deliverApprovalEffect, sweepApprovalEffects } from '../src/services/approval-effect-delivery.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -159,6 +160,7 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
   if (!result || 'error' in result) return
   assert.equal('resumeState' in result.approval, false)
   assert.equal('continuationToken' in result.approval, false)
+  assert.equal('effectActorContext' in result.approval, false)
 
   const continuation = await prisma.run.findFirst({
     where: { continuationOfRunId: suspended.run.id },
@@ -175,6 +177,89 @@ runDatabaseTest('approving a tool gate claims its checkpoint and queues one appr
   assert.equal(job.length, 1)
   assert.equal(job[0]?.payload.actorContext.approval.approvalId, suspended.approval.id)
   assert.equal(job[0]?.payload.actorContext.approval.approvalProof, suspended.approval.continuationToken)
+  const resolved = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })
+  assert.ok(resolved.effectCompletedAt)
+  assert.equal((resolved.effectActorContext as AuthorizedActionContext).actor.actorId, seed.userId)
+})
+
+runDatabaseTest('a committed approval decision recovers its effect after a lost delivery lease', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  const suspended = await seedSuspendedApproval(prisma, seed)
+  // State left by a resolver process dying after its durable decision/claim.
+  await prisma.approvalRequest.update({ where: { id: suspended.approval.id }, data: {
+    status: 'approved', resolution: 'approved', resolverId: seed.userId, resolvedAt: new Date(),
+    effectActorContext: actorFor(seed), effectClaimedAt: new Date(Date.now() - 6 * 60_000),
+  } })
+  await sweepApprovalEffects(prisma)
+  await deliverApprovalEffect(prisma, suspended.approval.id)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: suspended.run.id } }), 1)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: 'run:approval:' },
+    payload: { path: ['threadId'], equals: seed.threadId } } }), 1)
+  const recovered = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: suspended.approval.id } })
+  assert.ok(recovered.effectCompletedAt)
+})
+
+runDatabaseTest('an effect claim failure does not prevent another approval intent from completing', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  const other = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await cleanup(prisma, other); await prisma.$disconnect() })
+  const failed = await seedSuspendedApproval(prisma, seed)
+  await prisma.approvalRequest.update({ where: { id: failed.approval.id }, data: {
+    status: 'approved', resolverId: seed.userId, effectActorContext: actorFor(seed),
+    resolvedAt: new Date(Date.now() - 1000),
+  } })
+  const second = await seedSuspendedApproval(prisma, other)
+  await prisma.approvalRequest.update({ where: { id: second.approval.id }, data: {
+    status: 'approved', resolverId: other.userId, effectActorContext: actorFor(other), resolvedAt: new Date(),
+  } })
+  const failingClaim = new Proxy(prisma, { get(target, key) {
+    if (key !== 'approvalRequest') return Reflect.get(target, key)
+    return new Proxy(target.approvalRequest, { get(delegate, operation) {
+      if (operation !== 'updateMany') return Reflect.get(delegate, operation)
+      return (...args: Parameters<typeof delegate.updateMany>) => {
+        if (args[0]?.where?.id === failed.approval.id) throw new Error('Controlled claim failure')
+        return delegate.updateMany(...args)
+      }
+    } })
+  } })
+  await sweepApprovalEffects(failingClaim)
+  const untouched = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: failed.approval.id } })
+  assert.equal(untouched.effectCompletedAt, null)
+  const completed = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: second.approval.id } })
+  assert.ok(completed.effectCompletedAt)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: second.run.id } }), 1)
+})
+
+runDatabaseTest('an approval backlog reaches untried work at actual sixty-second recovery ticks', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma)
+  t.after(async () => { await cleanup(prisma, seed); await prisma.$disconnect() })
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const malformedIds = Array.from({ length: 50 }, () => randomUUID())
+  await prisma.approvalRequest.createMany({ data: malformedIds.map((id, index) => ({
+    id, organizationId: seed.organizationId, action: 'tool.invoke', requesterId: seed.agentId,
+    agentId: seed.agentId, continuationToken: randomUUID(), expiresAt: new Date(now + 3_600_000),
+    reason: 'Historical execution proof is malformed', status: 'approved', resolverId: seed.userId,
+    effectActorContext: {}, resolvedAt: new Date(now - 100_000 + index),
+  })) })
+  const ready = await seedSuspendedApproval(prisma, seed)
+  await prisma.approvalRequest.update({ where: { id: ready.approval.id }, data: {
+    status: 'approved', resolverId: seed.userId, effectActorContext: actorFor(seed), resolvedAt: new Date(now),
+  } })
+  await sweepApprovalEffects(prisma)
+  const before = await prisma.approvalRequest.findUniqueOrThrow({ where: { id: ready.approval.id } })
+  assert.equal(before.effectCompletedAt, null)
+  t.mock.timers.tick(60_000)
+  await sweepApprovalEffects(prisma)
+  t.mock.timers.tick(60_000)
+  await sweepApprovalEffects(prisma)
+  assert.ok((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: ready.approval.id } })).effectCompletedAt)
+  assert.equal(await prisma.run.count({ where: { continuationOfRunId: ready.run.id } }), 1)
+  assert.equal(await prisma.approvalRequest.count({ where: { id: { in: malformedIds }, effectCompletedAt: null } }), 50)
 })
 
 runDatabaseTest('concurrent approvers can create only one continuation', async (t) => {

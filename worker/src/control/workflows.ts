@@ -613,7 +613,7 @@ const releaseWorkflowOverlapSlot = async (
       if (next) {
         await enqueueQueueJob(tx, {
           idempotencyKey: `workflow-run:start:${next.id}`,
-          payload: { workflowRunId: next.id },
+          payload: { actorContext: next.actorContext, workflowRunId: next.id },
           topic: 'workflow.run.execute',
         })
       }
