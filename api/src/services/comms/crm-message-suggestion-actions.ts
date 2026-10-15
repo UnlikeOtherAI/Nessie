@@ -2,7 +2,7 @@ import type { CommsCrmMessageSuggestion, PrismaClient } from '@prisma/client'
 import { ClientProfileMappingSchema, type AuthorizedActionContext,
   type CrmObject } from '@nessie/schemas'
 
-import { CrmRecordError } from './crm-records/provider.js'
+import { CrmRecordError, validateCrmValues } from './crm-records/provider.js'
 import type { SuggestionCrmService } from './crm-message-suggestions.js'
 
 type DecisionResult =
@@ -11,11 +11,29 @@ type DecisionResult =
 
 const scopeFor = (row: CommsCrmMessageSuggestion, provider: 'deepcrm' | 'hubspot',
   mapping: ReturnType<typeof ClientProfileMappingSchema.safeParse>) => {
-  const role = row.kind === 'business' ? 'business' : row.kind === 'location' ? 'location' : 'person'
+  const role = row.kind === 'business' ? 'business' : row.kind === 'location'
+    ? row.businessRecordId ? 'address' : 'location' : 'person'
   const mapped = mapping.success ? mapping.data.objects[role] : undefined
   return { provider, teamId: row.teamId,
     kind: role === 'business' ? 'businesses' as const : role === 'person' ? 'contacts' as const
       : 'objects' as const, ...(mapped ? { objectId: mapped } : {}) }
+}
+
+const addressValues = (row: CommsCrmMessageSuggestion, schema: CrmObject,
+  mapping: ReturnType<typeof ClientProfileMappingSchema.safeParse>): Record<string, unknown> => {
+  const values = writeValues(row, schema)
+  if (row.kind !== 'location' || !row.businessRecordId) return values
+  const businessObjectId = mapping.success ? mapping.data.objects.business : undefined
+  const addressObjectId = mapping.success ? mapping.data.objects.address : undefined
+  if (!businessObjectId || !addressObjectId || schema.objectId !== addressObjectId) {
+    throw new CrmRecordError(409, 'CRM_ADDRESS_MODEL_UNCONFIGURED')
+  }
+  if (!schema.fields.some((field) => field.key === 'entity' && !field.readOnly)) {
+    throw new CrmRecordError(409, 'CRM_ADDRESS_LINK_UNAVAILABLE')
+  }
+  values.entity = { objectId: businessObjectId, recordId: row.businessRecordId,
+    ...(row.companyName ? { displayName: row.companyName } : {}) }
+  return values
 }
 
 /** Keep extracted values inside the live writable CRM schema. */
@@ -86,6 +104,38 @@ const affiliationValues = async (crm: SuggestionCrmService, actor: AuthorizedAct
   return { scope, schema, values }
 }
 
+/** Validate read-only prerequisites before the durable unknown-outcome claim. */
+export const preflightSuggestionRecord = async (prisma: PrismaClient, crm: SuggestionCrmService,
+  actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion): Promise<void> => {
+  const authority = await prisma.commsCrmAuthority.findUnique({ where: { organizationId_teamId: {
+    organizationId: row.organizationId, teamId: row.teamId } } })
+  if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
+  const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
+  const scope = scopeFor(row, authority.provider, mapping)
+  if (row.kind === 'contact_point') {
+    if (!row.targetRecordId) throw new CrmRecordError(409, 'CRM_CONTACT_POINT_TARGET_REQUIRED')
+    const { schema, record } = await crm.get(actor, scope, row.targetRecordId)
+    validateCrmValues(schema, contactPointValues(row, schema, record), record)
+    return
+  }
+  if (row.kind === 'location') {
+    const values = row.values && typeof row.values === 'object' && !Array.isArray(row.values)
+      ? row.values as Record<string, unknown> : {}
+    if (!values.address || typeof values.address !== 'object') {
+      throw new CrmRecordError(409, 'CRM_ADDRESS_VALUE_REQUIRED')
+    }
+  }
+  if (!row.providerRecordId) {
+    const schema = await crm.schema(actor, scope)
+    validateCrmValues(schema, addressValues(row, schema, mapping))
+  }
+  if (row.kind === 'person' && row.businessRecordId) {
+    const affiliation = await affiliationValues(crm, actor, row, authority.provider,
+      mapping, row.providerRecordId ?? 'pending-person')
+    validateCrmValues(affiliation.schema, affiliation.values)
+  }
+}
+
 /** A successful person creation continues into its explicitly evidenced employment. */
 const finishPerson = async (prisma: PrismaClient, crm: SuggestionCrmService,
   actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion,
@@ -106,7 +156,8 @@ const finishPerson = async (prisma: PrismaClient, crm: SuggestionCrmService,
     schemaVersion: affiliation.schema.schemaVersion, values: affiliation.values })
   if (created.state === 'confirmation') {
     const pending = await prisma.commsCrmMessageSuggestion.update({ where: { id: row.id },
-      data: { status: 'open', continuation: created.continuation, continuationStage: 'affiliation' } })
+      data: { status: 'open', continuation: created.continuation, continuationStage: 'affiliation',
+        confirmationMessage: created.message, decidedByUserId: actor.actor.actorId } })
     return { state: 'confirmation', row: pending, message: created.message,
       continuation: created.continuation }
   }
@@ -133,7 +184,8 @@ export const createSuggestionRecord = async (prisma: PrismaClient, crm: Suggesti
       schemaVersion: schema.schemaVersion, values: contactPointValues(row, schema, record) })
     if (result.state === 'confirmation') {
       const pending = await prisma.commsCrmMessageSuggestion.update({ where: { id: row.id },
-        data: { status: 'open', continuation: result.continuation, continuationStage: 'record' } })
+        data: { status: 'open', continuation: result.continuation, continuationStage: 'record',
+          confirmationMessage: result.message, decidedByUserId: actor.actor.actorId } })
       return { state: 'confirmation', row: pending, message: result.message,
         continuation: result.continuation }
     }
@@ -155,10 +207,11 @@ export const createSuggestionRecord = async (prisma: PrismaClient, crm: Suggesti
   const schema = await crm.schema(actor, scope)
   const result = await crm.write(actor, scope, { operation: 'create',
     authorityVersion: schema.authorityVersion, schemaVersion: schema.schemaVersion,
-    values: writeValues(row, schema) })
+    values: addressValues(row, schema, mapping) })
   if (result.state === 'confirmation') {
     const pending = await prisma.commsCrmMessageSuggestion.update({ where: { id: row.id },
-      data: { status: 'open', continuation: result.continuation, continuationStage: 'record' } })
+      data: { status: 'open', continuation: result.continuation, continuationStage: 'record',
+        confirmationMessage: result.message, decidedByUserId: actor.actor.actorId } })
     return { state: 'confirmation', row: pending, message: result.message,
       continuation: result.continuation }
   }
@@ -187,7 +240,8 @@ export const confirmSuggestionRecord = async (prisma: PrismaClient, crm: Suggest
   const result = await crm.confirm(actor, scope, continuation)
   if (result.state === 'confirmation') {
     const pending = await prisma.commsCrmMessageSuggestion.update({ where: { id: row.id },
-      data: { status: 'open', continuation: result.continuation } })
+      data: { status: 'open', continuation: result.continuation,
+        confirmationMessage: result.message, decidedByUserId: actor.actor.actorId } })
     return { state: 'confirmation', row: pending, message: result.message,
       continuation: result.continuation }
   }
@@ -259,7 +313,7 @@ export const reconcileSuggestionRecord = async (prisma: PrismaClient, crm: Sugge
     const values = row.kind === 'contact_point'
       ? row.values && typeof row.values === 'object' && !Array.isArray(row.values)
         ? row.values as Record<string, unknown> : {}
-      : writeValues(row, schema)
+      : addressValues(row, schema, mapping)
     for (const [key, value] of Object.entries(values)) {
       if (key === schema.nameField || key === 'name') continue
       const typed = schema.fields.filter((field) => field.type === key && !field.readOnly)

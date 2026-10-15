@@ -28,16 +28,18 @@ export const suggestionConversation = async (prisma: PrismaClient, actor: Author
 }
 
 const view = (row: CommsCrmMessageSuggestion, canAct: boolean,
-  actionReason: CommsCrmSuggestion['actionReason']): CommsCrmSuggestion => {
+  actionReason: CommsCrmSuggestion['actionReason'], actorUserId: string): CommsCrmSuggestion => {
   const values = row.values && !Array.isArray(row.values) && typeof row.values === 'object'
     ? row.values as Record<string, unknown> : {}
   return CommsCrmSuggestionSchema.parse({
     id: row.id, messageId: row.messageId, kind: row.kind, displayName: row.displayName,
     companyName: row.companyName, businessRecordId: row.businessRecordId,
     sourceKind: row.sourceKind, sourceText: row.sourceText, values,
-    status: row.status, canAct: canAct && row.status === 'open', actionReason,
-    canCancel: row.status === 'open',
+    status: row.status, canAct: canAct && row.status === 'open' && !row.continuation, actionReason,
+    canCancel: row.status === 'open' && !row.providerRecordId && !row.continuation,
     canAlways: false, autoCreateEnabled: false, createdAutomatically: false,
+    ...(canAct && row.continuation && row.confirmationMessage && row.decidedByUserId === actorUserId
+      ? { confirmation: { message: row.confirmationMessage, continuation: row.continuation } } : {}),
   })
 }
 
@@ -46,6 +48,7 @@ export const suggestionView = view
 export const suggestionActionReason = (row: CommsCrmMessageSuggestion,
   configured: boolean, visible: boolean): CommsCrmSuggestion['actionReason'] => {
   if (row.status === 'unknown') return 'outcome_unknown'
+  if (row.continuation) return 'confirmation_pending'
   if (!configured) return 'crm_not_configured'
   if (!visible) return 'no_access'
   if (row.kind === 'contact_point' && !row.targetRecordId) return 'needs_target'
@@ -127,9 +130,12 @@ export const enqueueConversationSuggestionReviews = async (
   profile: SuggestionProfile, conversationId: string, teamId: string, force = false,
 ): Promise<'pending' | 'done' | 'deferred'> => {
   const pending = await prisma.commsMessage.findMany({ where: {
-    conversationId, kind: 'inbound', importedAt: null, providerDeletedAt: null,
-    OR: [{ crmReview: null }, { crmReview: { status: { not: 'done' } } },
-      { crmSuggestions: { some: { kind: 'person', sourceKind: 'message', companyName: null } } }],
+    conversationId, kind: { in: ['inbound', 'outbound'] },
+    importedAt: null, providerDeletedAt: null,
+    OR: [{ kind: 'inbound' }, { deliveryState: 'sent' }],
+    AND: [{ OR: [{ crmReview: null }, { crmReview: { status: { not: 'done' } } },
+      { crmReview: { status: 'done', contextReviewedAt: null },
+        crmSuggestions: { some: { kind: 'person', sourceKind: 'message', companyName: null } } }] }],
   }, include: { stream: { select: { identityId: true } }, crmReview: true },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], take: 100 })
   if (pending.length === 0) return 'done'
@@ -151,7 +157,7 @@ export const enqueueConversationSuggestionReviews = async (
       force ? randomUUID() : Math.floor(Date.now() / 3_600_000)}`
     const inserted = await enqueueQueueJob(prisma, { topic: COMMS_CRM_SUGGESTION_REVIEW_TOPIC,
       idempotencyKey,
-      payload: { messageId: message.id, origin, ...card }, maxAttempts: 12 })
+      payload: { messageId: message.id, origin, contextProvided: true, ...card }, maxAttempts: 12 })
     if (inserted) runnable += 1
     else {
       const job = await prisma.queueJob.findUnique({ where: { idempotencyKey }, select: { status: true } })
@@ -174,6 +180,7 @@ export const listConversationSuggestions = async (
   ])
   return rows.map((row) => {
     const reason = suggestionActionReason(row, Boolean(configuredAuthority), Boolean(authority))
-    return view(row, Boolean(authority) && !['needs_target', 'unsupported'].includes(reason ?? ''), reason)
+    return view(row, Boolean(authority) && !['needs_target', 'unsupported'].includes(reason ?? ''),
+      reason, actor.actor.actorId)
   })
 }
