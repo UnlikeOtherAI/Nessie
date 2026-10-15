@@ -638,7 +638,10 @@ sign-in reaches.
 `loadUoaTeamDirectory` — a verified bounded in-memory directory or signed live
 freshness read. A cold unavailable read is retryable and never reconstructs UOA
 hierarchy from local mirrors; definitive refusal invalidates the cache. Nothing
-new is stored. Each entry links to the team's
+new is stored. Scoped cache and refresh admission use the original subject/org/team/epoch.
+Compatible cold requests share their pending read; a refused proof stays refused
+until independently verified again and cannot consume another proof's cache.
+Each entry links to the team's
 address from the same UOA lookup `/api/hosts/address` uses, at `/channels`,
 where `TenantHostGate` runs the ordinary silent switch; with no address it
 links to the app's canonical origin (`NESSIE_ADMIN_PUBLIC_URL`). Without an

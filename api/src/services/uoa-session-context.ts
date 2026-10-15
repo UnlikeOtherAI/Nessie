@@ -334,7 +334,7 @@ export const syncUoaDirectoryAfterSessionCommit = async (
   },
 ): Promise<void> => {
   if (!input.teamDirectory) return
-  rememberUoaTeamDirectory(input.userId, input.teamDirectory)
+  rememberUoaTeamDirectory(input.userId, input.teamDirectory, Date.now(), input.nextIdentity)
   // An answer that did not state its invitations reconciles none of them:
   // `syncTeamInviteAlerts` deletes everything the list omits, so a structurally
   // partial `pending_invites` would empty this person's bell.

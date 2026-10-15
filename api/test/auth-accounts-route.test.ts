@@ -1,3 +1,4 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -12,13 +13,14 @@ import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
 import type { SelfProfileReader } from '../src/services/current-self-profile.js'
 import { UoaRosterRejectedError } from '@nessie/team-admin'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
-import {
-  clearUoaTeamDirectoryCache,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
 
 // `GET /api/auth/accounts`: the accounts one browser is signed into, read from
 // the refresh cookies it presented without consuming any of them.
+
+const { remember: rememberUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => ({ subject: 'uoa-subject-work', organizationId: 'uoa-org-work', teamId: 'uoa-team-work', tokenVersion: 3 }),
+)
 
 const APP = 'https://app.nessie.works'
 const SLOT_B = '0123456789abcdef'

@@ -13,6 +13,11 @@ container over an SSH tunnel; `DATABASE_URL` and `TZ=UTC` were exported.
 | 9ddb9213e | Profile-consumer gate: 41/42 passed, one failure, zero skips. All required dependency builds, including worker, passed; the unbound-team avatar miss overwrote private/no-store with the old cache header. |
 | 9dd8a6a84 | Profile-consumer gate: 42/42 passed, zero failures/skips; 36/36 Turbo tasks, 35 cached, 23.817s. API typecheck: 36/36 passed, 4 cached, 5m21.97s, including actual worker/API checks. |
 
+The later cold-directory retirement and proof-scoped cache corrections have
+authored deferred compatible/incompatible cold-read, repeated-refusal and exact
+verified-recovery regressions. Their expanded runtime gate and API typecheck
+remain pending; the earlier 42-case result does not verify these later changes.
+
 Private artifact repair compared SHA256 for all 64 source files and package
 metadata against the passing boundary worktree's pinned `@deep/agent`, identity
 and memory packages. Only genuine compiled `dist` artifacts were copied into
