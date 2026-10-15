@@ -62,9 +62,16 @@ current Documents or identity bootstrap/runners, change their defaults, or
 import held people/history contracts. Existing form assertions retain the
 exact project patch, combined A/B board binding, serialized newsletter undo
 and three-switch rollback. The image case retains zero beacon requests plus
-human opt-in, authenticated attachment and reviewed-image rendering. Its human
-preview exercises the explicit renderer opt-in; the ChannelMessageBody author
-guard is preserved and source-reviewed, not a full channel-page browser claim.
+human opt-in, authenticated attachment and reviewed-image rendering. The fixture
+also renders the actual ChannelMessageBody with typed messages, inert metadata,
+zero attachments and existing providers. Its confirmed human preview must load;
+missing/mismatched author, assistant and agent-attributed user messages must
+render blocked placeholders and issue no foreign image request. The assistant
+case deliberately retains a conflicting human author projection, so the role
+itself must refuse the opt-in. No identity/profile/directory or card reads are
+permitted by these inert messages. This is actual body coverage, not a full
+channel-page browser claim. The six-scope run and expected 14 screenshots are
+unchanged; caller assertions extend the existing image checkpoint at both widths.
 
 Announcement cases apply the exact nginx policy to the actual NewsContent Play
 flow and retain the foreign-frame negative test. Only the Vite development

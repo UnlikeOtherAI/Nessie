@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { AgentCardProse } from '../../src/components/features/channels/AgentCardBlocks'
+import { ChannelMessageBody } from '../../src/components/features/channels/ChannelMessageBody'
 import { MessageMarkdown } from '../../src/components/features/channels/MessageMarkdown'
 import { StreamingMessageRow } from '../../src/components/features/channels/ChannelTransientMessageRows'
 import { NewsContent } from '../../src/components/features/announcements/NewsContent'
@@ -14,6 +15,7 @@ import { useProjects } from '../../src/facades/projects/hooks'
 import { projectKeys } from '../../src/facades/projects/keys'
 import { usePatchQueue } from '../../src/hooks/usePatchQueue'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import type { ThreadMessageRecord } from '../../src/lib/api-client'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ProjectGeneralSection } from '../../src/pages/project/settings/ProjectGeneralSection'
@@ -73,7 +75,35 @@ const Newsletter = () => {
   </>
 }
 
+const channelMessage: ThreadMessageRecord = {
+  id: '10000000-0000-4000-8000-000000000010', threadId: ID, role: 'user', userId: ID,
+  author: { id: ID, displayName: 'Fixture human' }, agentId: null, metadata: {}, attachmentCount: 0,
+  content: '', createdAt: '2026-10-15T12:00:00.000Z', reactions: [],
+}
+const channelCases: Array<{ label: string; image: string; patch: Partial<ThreadMessageRecord> }> = [
+  { label: 'confirmed human', image: 'https://human.example/channel-confirmed.png', patch: {} },
+  { label: 'missing author', image: 'https://beacon.example/channel-missing', patch: { author: null } },
+  { label: 'mismatched author', image: 'https://beacon.example/channel-mismatch',
+    patch: { author: { id: '10000000-0000-4000-8000-000000000003', displayName: 'Other fixture human' } } },
+  // A conflicting human author projection must not override the assistant role.
+  { label: 'assistant', image: 'https://beacon.example/channel-assistant', patch: { role: 'assistant' } },
+  { label: 'agent', image: 'https://beacon.example/channel-agent', patch: { agentId: ID } },
+]
+const ignoreAction = () => {}
+const ChannelImages = () => <>{channelCases.map(({ label, image, patch }, index) => (
+  <section aria-label={`Channel ${label}`} key={label}>
+    <ChannelMessageBody canDelete={false} canEdit={false} editingContent="" isEditingMessage={false}
+      isExternalAgentConversation={false} meUserId={ID} readOnly renderContent={plain}
+      message={{ ...channelMessage, ...patch, id: `10000000-0000-4000-8000-${String(20 + index).padStart(12, '0')}`,
+        content: `![channel-${label.replaceAll(' ', '-')} within channel](${image})` }}
+      onAddReaction={ignoreAction} onCancelEdit={ignoreAction} onChangeEditingContent={ignoreAction}
+      onConfirmDelete={ignoreAction} onStartEdit={ignoreAction} onSubmitEdit={ignoreAction}
+      resolveReactorName={() => 'Fixture human'} token="audit-fixture" updatePending={false} />
+  </section>
+))}</>
+
 const Markdown = () => <>
+  <ChannelImages />
   <section aria-label="Agent prose"><AgentCardProse className="p-4" markdown="![agent](https://beacon.example/agent)" /></section>
   <section aria-label="Unknown prose"><MessageMarkdown renderInlineText={plain}>
     {'![unknown](https://beacon.example/unknown)'}
@@ -110,7 +140,8 @@ document.documentElement.dataset.theme = 'nessie'
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<QueryClientProvider client={queries}>
   <AuthSessionContext.Provider value={session}><ApiClientProvider client={client}>
-    <MemoryRouter><LocalBackProvider><ToastProvider><main className="h-screen overflow-auto p-6">
+    <MemoryRouter><LocalBackProvider><ToastProvider>
+      <main className={mode === 'markdown' ? 'min-h-screen p-6' : 'h-screen overflow-auto p-6'}>
       {mode === 'project' ? <Project /> : mode === 'board' ? <Board />
         : mode === 'newsletter' ? <Newsletter /> : mode === 'rollback' ? <Rollback />
         : mode === 'announcement' ? <NewsContent /> : <Markdown />}
