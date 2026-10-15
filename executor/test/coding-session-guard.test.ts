@@ -32,7 +32,7 @@ import { alive, createCodingHarness, waitUntil } from './coding-session-harness.
 const EXECUTOR_DIR = fileURLToPath(new URL('..', import.meta.url))
 const EXECUTOR_ENTRY = fileURLToPath(new URL('../src/index.ts', import.meta.url))
 const GUARD_HOST = fileURLToPath(new URL('./fixtures/agent-guard-host.ts', import.meta.url))
-const SESSION_UNIT = 'nessie-coding-0f0e0d0c-0b0a-4908-8706-050403020100'
+const SESSION_UNIT = 'nessie-coding-0f0e0d0c-0b0a-4908-8706-050403020100-0a1b2c3d'
 
 /** Kills a process the way a crash or `kill -9` does: `taskkill /F` on Windows, SIGKILL elsewhere. */
 const hardKill = (pid: number): void => {

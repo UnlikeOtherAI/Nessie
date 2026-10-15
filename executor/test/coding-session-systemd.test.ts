@@ -21,9 +21,11 @@ import { alive, createCodingHarness, waitUntil } from './coding-session-harness.
  * running. A stand-in executor unit with that kill mode starts a real bridge
  * and a held turn and is restarted; the suite then drives the same session
  * from outside it: still working, the same agent, the turn finishes, and a
- * follow-up is served by that agent. A second case proves that systemd names a
- * host it started as the unit's main process, which is how the bridge waits for
- * one still loading rather than starting another beside it. Both need a user
+ * follow-up is served by that agent. A second case proves that each start of a
+ * session's host gets a unit of its own, even while an earlier one is still
+ * there, and that systemd names the host as that unit's main process, which is
+ * how the bridge waits for one still loading rather than starting another
+ * beside it. Both need a user
  * manager that answers, and say why they skipped when there is none (a
  * container, CI, WSL without systemd).
  */
@@ -54,6 +56,12 @@ const userManager = async (): Promise<UserManager | string> => {
 
 const lastResultText = (body: Record<string, unknown>): string => (body.lastResult as { text?: string } | undefined)?.text ?? ''
 
+/** The units a session's hosts run in: each start names its own, `nessie-coding-<sessionId>-<start>`. */
+const sessionUnits = async (sessionId: string, env: NodeJS.ProcessEnv): Promise<string[]> => (
+  (await run('systemctl', ['--user', 'list-units', '--all', '--plain', '--no-legend', `nessie-coding-${sessionId}-*.service`], env))
+    .stdout.split('\n').map((line) => line.trim().split(/\s+/u)[0]!).filter(Boolean)
+)
+
 test('restarting the executor\'s unit mid-turn leaves the coding session running', { timeout: 240_000 }, async (t) => {
   const manager = await userManager()
   if (typeof manager === 'string') {
@@ -83,7 +91,9 @@ test('restarting the executor\'s unit mid-turn leaves the coding session running
     const control = createCodingProcessControl('linux', {})
     const agent = await control.identify(agentPid)
     assert.ok(agent?.startedAt)
-    const hostUnit = `nessie-coding-${sessionId}.service`
+    const [hostUnit, ...others] = await sessionUnits(sessionId, env)
+    assert.ok(hostUnit, 'the host runs in a unit of its own')
+    assert.deepEqual(others, [], 'one host started')
     assert.equal(await isActive(hostUnit), 'active', 'the host runs in a unit of its own, not in the executor\'s')
 
     const firstLife = await mainPid()
@@ -114,7 +124,7 @@ test('restarting the executor\'s unit mid-turn leaves the coding session running
   }
 })
 
-test('a host started in its unit is known by the unit\'s main process while it loads', { timeout: 60_000 }, async (t) => {
+test('each start of a session\'s host gets a unit of its own, known by its main process', { timeout: 60_000 }, async (t) => {
   const manager = await userManager()
   if (typeof manager === 'string') {
     t.skip(manager)
@@ -122,22 +132,30 @@ test('a host started in its unit is known by the unit\'s main process while it l
   }
   const dir = await mkdtemp(join(tmpdir(), 'nessie-coding-unit-pid-'))
   const sessionId = randomUUID()
-  const unit = `nessie-coding-${sessionId}.service`
   try {
     const paths = codingSessionPaths(dir, sessionId)
     await mkdir(paths.dir, { recursive: true })
     // A host still loading the executor: running, and not yet holding the lock.
     const entry = join(dir, 'slow-host.mjs')
     await writeFile(entry, 'setTimeout(() => {}, 60_000)\n')
-    const spawned = await spawnCodingSessionHost({ configPath: join(dir, 'c.json'), entry, paths, sessionId }, {
+    const start = () => spawnCodingSessionHost({ configPath: join(dir, 'c.json'), entry, paths, sessionId }, {
       userManager: () => manager,
     })
-    assert.equal(spawned.mode, 'unit')
-    assert.ok(spawned.pid !== undefined && alive(spawned.pid), 'the unit\'s main process is the running host')
-    const cgroups = (await readFile(`/proc/${spawned.pid}/cgroup`, 'utf8')).split('\n')
-    assert.ok(cgroups.some((line) => line.endsWith(`/${unit}`)), 'in its own unit\'s cgroup')
+    // The second start finds the first host's unit still there, as a follow-up does a moment after a host exits.
+    const starts = [await start(), await start()]
+    assert.deepEqual(starts.map((spawned) => spawned.mode), ['unit', 'unit'], 'never refused for a name an earlier start holds')
+    const units: string[] = []
+    for (const spawned of starts) {
+      assert.ok(spawned.pid !== undefined && alive(spawned.pid), 'the unit\'s main process is the running host')
+      const cgroups = (await readFile(`/proc/${spawned.pid}/cgroup`, 'utf8')).split('\n')
+      const unit = cgroups.map((line) => /\/(nessie-coding-[0-9a-f-]+\.service)$/u.exec(line)?.[1]).find(Boolean)
+      assert.ok(unit?.startsWith(`nessie-coding-${sessionId}-`), 'in its own unit\'s cgroup')
+      units.push(unit)
+    }
+    assert.notEqual(units[0], units[1])
+    assert.deepEqual((await sessionUnits(sessionId, manager.environment)).sort(), [...units].sort())
   } finally {
-    await run('systemctl', ['--user', 'stop', unit], manager.environment)
+    await run('systemctl', ['--user', 'stop', `nessie-coding-${sessionId}-*.service`], manager.environment)
     await rm(dir, { recursive: true, force: true })
   }
 })
