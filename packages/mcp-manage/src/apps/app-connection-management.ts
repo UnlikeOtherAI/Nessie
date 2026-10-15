@@ -18,8 +18,8 @@ type AppConnectionManagementContext = {
 
 /**
  * The one authorisation predicate for an account-management control on
- * `/admin/apps`. It reads the live membership row, matching the disconnect write, so
- * a row never offers an action the route will reject.
+ * `/admin/apps`. It resolves current local membership or the original admitted
+ * UOA role, matching the disconnect write, so the control and write agree.
  */
 export const canManageAppConnectionScope = async (
   context: AppConnectionManagementContext,

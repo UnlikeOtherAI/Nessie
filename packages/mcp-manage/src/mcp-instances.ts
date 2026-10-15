@@ -182,20 +182,21 @@ export const resolveMcpUserAccess = async (
   selectedTeamId?: string | null,
   liveRole?: McpUserAccess['role'],
 ): Promise<McpUserAccess> => {
-  if (liveRole === undefined || liveRole === null) {
-    const organization = await prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    })
-    if (!organization || organization.externalOrgId) {
-      return { role: null, teamIds: [], projectIds: [], channelIds: [],
-        selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
-    }
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  const bound = Boolean(organization && organization.externalOrgId !== null)
+  // Local mode owns its current membership; a bound organisation owns no local role mirror.
+  const membership = organization && !bound ? await prisma.organizationMember.findUnique({
+    where: { organizationId_userId: { organizationId, userId } },
+    select: { role: true, deactivatedAt: true },
+  }) : null
+  const role = bound ? liveRole ?? null : membership && !membership.deactivatedAt ? membership.role : null
+  if (!organization || role === null) {
+    return { role: null, teamIds: [], projectIds: [], channelIds: [],
+      selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
   }
-  const [membership, teams, channels, projects] = await Promise.all([
-    liveRole === undefined ? prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId } },
-      select: { role: true, deactivatedAt: true },
-    }) : null,
+  const [teams, channels, projects] = await Promise.all([
     prisma.teamMember.findMany({
       where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
@@ -212,8 +213,6 @@ export const resolveMcpUserAccess = async (
       select: { projectId: true },
     }),
   ])
-  const role = liveRole !== undefined ? liveRole
-    : membership && !membership.deactivatedAt ? membership.role : null
   if (isAdminRole(role) && isSelectedTeam(selectedTeamId)) {
     const [ownedTeams, ownedProjects, ownedChannels] = await Promise.all([
       prisma.team.findMany({
@@ -235,7 +234,7 @@ export const resolveMcpUserAccess = async (
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
     selectedTeamId: selectedTeamId ?? null,
-    organizationAuthorized: !membership?.deactivatedAt,
+    organizationAuthorized: true,
   }
 }
 

@@ -267,10 +267,13 @@ configuration retains its organisation control-plane reach.
 
 `canStartOAuthForInstance` takes the selected team as its fifth argument.
 Interactive callers also pass the admitted role as its sixth argument, through
-`mcpRoleFromRoles`. `resolveMcpUserAccess` accepts that live role before deriving
-scope IDs: assigning it after a stale local admin expanded the IDs is too late.
+`mcpRoleFromRoles`. `resolveMcpUserAccess` first reads the organisation binding.
+In genuine unbound local mode it always reads current active membership, even
+when an actor carries an owner role or null/omitted standing; missing or
+deactivated local membership grants no reach. In a bound organisation it uses
+the admitted live role before deriving scope IDs and never reads a local role
+mirror: assigning a role after a stale local admin expanded the IDs is too late.
 Delegated PA connector tools use `resolveLiveActingMember` before this read.
-An omitted live role may read local membership only in an unbound installation.
 A bound delegated caller without a current role has no connector reach, including
 personal or organisation scopes. Autonomous catalogue metadata retains its
 existing restricted entries, but requires an active selected-team channel; its
