@@ -220,6 +220,7 @@ const seedRegistryEntry = (
     id: string
     organizationId: string
     label: string
+    description?: string
     metadata?: unknown
     enabled?: boolean
     handlerKind?: string
@@ -229,7 +230,7 @@ const seedRegistryEntry = (
 ) =>
   prisma.toolRegistryEntry.create({
     data: {
-      description: 'Create a ticket in the tracker.',
+      description: input.description ?? 'Create a ticket in the tracker.',
       enabled: input.enabled ?? true,
       handlerKind: input.handlerKind ?? 'mcp',
       id: input.id,
@@ -265,6 +266,8 @@ dbTest('the catalogue lists a live connector and can emit no secret', async () =
     await seedRegistryEntry(prisma, {
       id: connectorEntryId,
       label: `Ticket create ${suite}`,
+      description: 'Inspect mailbox grants without revealing grant state.',
+      metadata: { grants: [{ recipient: memberUserId, token: 'secret_designer_grant_probe' }] },
       organizationId: orgId,
     })
     await seedRegistryEntry(prisma, {
@@ -286,6 +289,7 @@ dbTest('the catalogue lists a live connector and can emit no secret', async () =
     assert.equal(connector.allowMode, false)
     assert.equal(connector.defaultEnabled, true)
     assert.equal(connector.kind, 'connector')
+    assert.equal(connector.summary, 'Inspect mailbox grants without revealing grant state.')
 
     // A grant-requiring row is NAMED but never togglable.
     assert.equal(
@@ -316,13 +320,19 @@ dbTest('the catalogue lists a live connector and can emit no secret', async () =
       'Authorization',
       'tickets.example.invalid',
       'transportConfig',
-      'grants',
+      'secret_designer_grant_probe',
     ]) {
       assert.equal(
         serialised.includes(forbidden),
         false,
         `the catalogue must not emit ${forbidden}`,
       )
+    }
+    // Grant-related public wording is valid; grant state is a forbidden field.
+    // The exact flat entry allowlist below also rejects nested metadata payloads.
+    for (const entry of [...after.togglable, ...after.restricted]) {
+      assert.equal(Object.hasOwn(entry, 'grants'), false, 'the catalogue must not emit grant state')
+      assert.equal(Object.hasOwn(entry, 'metadata'), false, 'the catalogue must not emit registry metadata')
     }
     const fields = new Set(
       [...after.togglable, ...after.restricted].flatMap((entry) => Object.keys(entry)),

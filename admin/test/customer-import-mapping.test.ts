@@ -39,7 +39,8 @@ test('mapping review refuses required, duplicate and read-only targets before co
   const mappings = completeImportMappings(batch)
   const missing: CommsCustomerImportMapping[] = mappings.map((row) => ({ ...row, destination: { kind: 'ignore' } }))
   assert.equal(importMappingProblem(batch, missing), 'required')
-  assert.equal(importMappingProblem(batch, [...mappings, { column: 1, destination: { kind: 'existing', key: 'name' } }]), 'duplicate')
+  const stage = (column: number): CommsCustomerImportMapping => ({ column, destination: { kind: 'existing', key: 'stage' } })
+  assert.equal(importMappingProblem(batch, [...mappings, stage(1), stage(3)]), 'duplicate')
   assert.equal(importMappingProblem(batch, [mappings[0]!, { column: 4, destination: { kind: 'existing', key: 'derived' } }]), 'invalid')
 })
 
@@ -95,4 +96,50 @@ test('structural source/owner/authority loss clears context while ordinary CRM r
   for (const code of ['CRM_UNAUTHORIZED', 'CRM_INPUT_REQUIRED', 'CRM_APPROVAL_REQUIRED', 'INVALID_MAPPING']) {
     assert.equal(importContextLost(new ApiClientError('bounded refusal', code, 403)), false)
   }
+})
+
+test('a name split over two columns is one mapping; every other property still takes one column', () => {
+  const split: CommsCustomerImportMapping[] = [
+    { column: 0, destination: { kind: 'existing', key: 'name' } }, { column: 2, destination: { kind: 'existing', key: 'name' } },
+    { column: 4, destination: { kind: 'ignore' } },
+  ]
+  assert.equal(importMappingProblem(batch, split), null, 'given and family name in two columns were refused')
+  const stage = (column: number): CommsCustomerImportMapping => ({ column, destination: { kind: 'existing', key: 'stage' } })
+  assert.equal(importMappingProblem(batch, [split[0]!, stage(2), stage(4)]), 'duplicate')
+})
+
+test('reading another service, pasted text and a spent sign-in each have words of their own', () => {
+  const key = (code: string) => importErrorKey(new ApiClientError('provider text is never shown', code, 400))
+  assert.equal(key('IMPORT_REMOTE_UNAUTHORIZED'), 'import.errors.signInEnded')
+  assert.equal(key('IMPORT_REMOTE_BUSY'), 'import.errors.remoteBusy')
+  assert.equal(key('IMPORT_REMOTE_TOO_LARGE'), 'import.errors.remoteTooLarge')
+  assert.equal(key('IMPORT_TEXT_NO_PEOPLE'), 'import.errors.textNoPeople')
+  assert.equal(key('IMPORT_TEXT_TOO_LONG'), 'import.errors.textTooLong')
+  assert.equal(key('ARCHIVE_TABLE'), 'import.errors.archiveTable')
+  assert.equal(key('CONTACT_LIST_NOT_FOUND'), 'import.errors.listGone')
+  // A source still being read sends a reopened dialog back to its start, never to a step that would write.
+  assert.equal(recoveredImportStep({ ...batch, state: 'reading', reading: { rows: 12 } }), 'source')
+})
+
+test('the review reads people after a cursor and saves the choice as source rows and a list', async () => {
+  const requests: Array<{ body?: unknown; method: string; path: string }> = []
+  const people = { people: [], nextCursor: null, total: 0, addable: 0, blank: 0 }
+  const api = customerImportApi({
+    get: async (path: string) => { requests.push({ method: 'GET', path }); return people },
+    post: async (path: string, body: unknown) => { requests.push({ body, method: 'POST', path }); return batch },
+    put: async (path: string, body: unknown) => { requests.push({ body, method: 'PUT', path }); return batch },
+  } as unknown as ApiClient)
+  await api.people(batch.id, 1001)
+  await api.choose(batch.id, { includedOrdinals: [2, 5], listId: null })
+  await api.prepare(batch.id)
+  await api.continueReading(batch.id)
+  const root = `/api/comms/customer-imports/${batch.id}`
+  assert.deepEqual(requests, [
+    { method: 'GET', path: `${root}/people?afterOrdinal=1001` },
+    { body: { includedOrdinals: [2, 5], listId: null }, method: 'PUT', path: `${root}/choice` },
+    { body: {}, method: 'POST', path: `${root}/prepare` },
+    { body: {}, method: 'POST', path: `${root}/read` },
+  ])
+  // A choice that names something other than rows and a list never leaves the browser.
+  await assert.rejects(api.choose(batch.id, { includedOrdinals: [0], listId: null }))
 })

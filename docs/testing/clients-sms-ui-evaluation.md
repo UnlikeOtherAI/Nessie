@@ -1,6 +1,8 @@
 # Clients SMS: UI journeys and evaluation
 
 Status: **country-first modal wizard and API wiring implemented; focused mock and actual-API browser journeys passed**.
+The [14 October number setup contract](sms-number-setup.md) supersedes the older team-selection, provider-settings and destination-control journeys below. Provider setup is automatic; the one incoming destination choice is Clients inbox or an eligible selected-team agent.
+
 Product decisions and Twilio documentation checked on **8 October 2026**.
 This is the review and test contract for building directly into Nessie's existing
 Admin, Teams and Clients screens. The mock preview and actual-API/provider-fixture
@@ -30,15 +32,17 @@ The owning surfaces and their entry points are:
 
 | Home | Entry and contents | Responsibility |
 | --- | --- | --- |
-| Organisation → Admin → Phone numbers | Numbers and Applications tabs → Add number → country first; inventory row → number detail; unfinished application → Resume | Acquisition, business details and documents inside applications, country approval and status, number name/description/settings, allocation to a team |
-| Team → Phone numbers | Assigned numbers list → number detail | Assign the responsible agent from this team; manage its SMS responsibility |
+| Organisation → Admin → Phone numbers | Numbers and Applications tabs → Add number → country first; inventory row → number detail; unfinished application → Resume | Acquisition, business details and documents inside applications, country approval and status, optional number name/description, automatic selected-team setup, incoming destination and international support |
+| Team → Phone numbers | Assigned numbers list → number detail | Reuse the incoming destination control; selected-team responder and prepaid authority |
 | Clients → existing channels/inbox | Existing inbox-type selector → SMS; SMS conversation row → existing reader/composer | Customer messages, agent replies and human takeover within the selected team |
 
 SMS is the **third inbox type** in Clients. Reuse the existing channels/inbox
 surface and navigation. Do not create another SMS application, duplicate inbox,
 agent-profile settings editor, setup dashboard or cross-section shortcut system.
-Organisation number detail assigns the **team**; team number detail assigns the
-**agent**. An agent selector must not appear in organisation number allocation.
+The already selected team owns the new number. Number detail resolves incoming
+destination candidates and the chosen agent through the selected-team projection,
+never the organisation-wide inventory projection. Both owning views reuse the
+same destination control.
 
 Use the real navigation framework, screen bars, lists, forms and detail patterns.
 The table above establishes ownership, not new route spellings: implementation
@@ -843,6 +847,13 @@ ordinary Vite Admin against the actual API fixture started with
 `SMS_API_FIXTURE_UNCONFIGURED=1`; it intercepts nothing.
 
 ### Application draft recovery regression
+
+`admin/e2e/clients-sms/evaluation-feedback.mjs` reopens a draft with saved representative names and feedback from a
+missing identity document at 390 and 1280 pixels. Opening reads the existing provider evaluation once: its document
+attributes stay on the document requirement, never on the same-named business inputs. The values and corrected
+feedback survive reload. Changing submitted fields or selected evidence retires the old evaluation's feedback;
+contact-only and no-op saves retain it. The authenticated API regression also verifies that recovery makes no
+provider mutation and cannot restore an old evaluation after the local evidence changes.
 
 `admin/e2e/clients-sms/draft-hardening.mjs` runs in the existing SMS journey
 (including `--recovery-only`) at 390 and 1280 pixels. It holds an accepted

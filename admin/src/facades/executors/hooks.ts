@@ -272,7 +272,7 @@ export const useRejectExecutorAccessChange = () => {
 export type ExecutorListRecord = z.infer<typeof ExecutorListRecordSchema>
 
 /** The Computers list: every computer the reader may use, a page at a time, each saying how they reach it. */
-export const useExecutorList = () => usePagedList<ExecutorListRecord>({
+export const useExecutorList = () => usePagedList<ExecutorListRecord>({ preferenceKey: 'computers',
   path: '/api/executors', queryKey: executorKeys.index, schema: ExecutorListRecordSchema.array(),
   params: { index: '1' }, scope: 'all',
   structuralSharing: (previous, next) => {

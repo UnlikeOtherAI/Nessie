@@ -38,7 +38,8 @@ export const buildAgentCardsBlock = (
     + 'A simple question or confirmation stays in chat unless its workflow requires a specific card. '
     + 'Whatever you would have said about the card goes in the '
     + 'card\'s own `message` field, which renders above it in the same message; having '
-    + 'posted one, end your turn without repeating yourself in prose.'
+    + 'posted one, end your turn without repeating yourself in prose. Add separate text only '
+    + 'for missing context or a necessary next action the card cannot convey.'
     )
     : ''
   return [card, buildBrowserbaseSetupPrompt(facts)].filter(Boolean).join('\n\n')

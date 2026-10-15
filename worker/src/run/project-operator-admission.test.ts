@@ -255,7 +255,10 @@ test('the gate admits an operator verb to a shared agent on the operator arm alo
 test('standing work and account discovery run only on a live person\'s turn, on every arm', () => {
   const live = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run',
     'ticket_board_column_create', 'ticket_board_column_update', 'kb_space_create', 'account_connections_list',
-    'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job']
+    'kelpie_browsers', 'kelpie_browser', 'kelpie_collect', 'kelpie_job',
+      'email_account_actions_set', 'email_account_clients_access', 'email_account_sync_settings', 'project_delete',
+      'email_trigger_setup_read', 'email_trigger_setup',
+      'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
     [...live, 'agent_design_discover', 'app_connect_request'].sort(),
@@ -269,6 +272,14 @@ test('standing work and account discovery run only on a live person\'s turn, on 
       authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'personal_assistant', {}),
       { allowed: false, reason: 'live_requester_required' },
       toolId,
+    )
+    // An identity arm cannot turn a captured requester into a live person.
+    assert.deepEqual(
+      authorizeToolCall(toolId, allEnabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared', {
+        identityToolIds: new Set([toolId]), liveRequester: false,
+      }),
+      { allowed: false, reason: 'live_requester_required' },
+      `${toolId} on an unattended identity arm`,
     )
   }
   // A PA-only verb the capability did not add keeps its arm as it was.

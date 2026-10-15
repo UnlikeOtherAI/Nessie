@@ -1,0 +1,194 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Nessie agent email transport; DNS and SES identity are managed separately.
+Parameters:
+  Domain:
+    Type: String
+    Default: nessie.works
+    AllowedPattern: '[a-z0-9.-]+'
+  RawRetentionDays:
+    Type: Number
+    Default: 30
+    MinValue: 7
+Resources:
+  InboundBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Sub 'nessie-agent-mail-${AWS::AccountId}-${AWS::Region}'
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireTransportStaging
+            Status: Enabled
+            Prefix: inbound/
+            ExpirationInDays: !Ref RawRetentionDays
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+  InboundBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref InboundBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: ReceiveOnlyFromThisSesRule
+            Effect: Allow
+            Principal:
+              Service: ses.amazonaws.com
+            Action: s3:PutObject
+            Resource: !Sub '${InboundBucket.Arn}/inbound/*'
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:receipt-rule-set/nessie-agent-mail:receipt-rule/agent-subdomains'
+          - Sid: RequireTls
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource:
+              - !GetAtt InboundBucket.Arn
+              - !Sub '${InboundBucket.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+  MailTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: nessie-agent-mail
+  MailTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics:
+        - !Ref MailTopic
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: SesFromThisAccount
+            Effect: Allow
+            Principal:
+              Service: ses.amazonaws.com
+            Action: sns:Publish
+            Resource: !Ref MailTopic
+            Condition:
+              StringEquals:
+                AWS:SourceAccount: !Ref AWS::AccountId
+              ArnLike:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:*'
+  FailedDeliveries:
+    Type: AWS::SQS::Queue
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      QueueName: nessie-agent-mail-failed-deliveries
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+  FailedDeliveriesPolicy:
+    Type: AWS::SQS::QueuePolicy
+    Properties:
+      Queues:
+        - !Ref FailedDeliveries
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sns.amazonaws.com
+            Action: sqs:SendMessage
+            Resource: !GetAtt FailedDeliveries.Arn
+            Condition:
+              ArnEquals:
+                aws:SourceArn: !Ref MailTopic
+  ReceiptRuleSet:
+    Type: AWS::SES::ReceiptRuleSet
+    Properties:
+      RuleSetName: nessie-agent-mail
+  ReceiptRule:
+    Type: AWS::SES::ReceiptRule
+    DependsOn:
+      - InboundBucketPolicy
+      - MailTopicPolicy
+    Properties:
+      RuleSetName: !Ref ReceiptRuleSet
+      Rule:
+        Name: agent-subdomains
+        Enabled: true
+        TlsPolicy: Require
+        ScanEnabled: true
+        Recipients:
+          - !Sub '.${Domain}'
+        Actions:
+          - S3Action:
+              BucketName: !Ref InboundBucket
+              ObjectKeyPrefix: inbound/
+              TopicArn: !Ref MailTopic
+  ConfigurationSet:
+    Type: AWS::SES::ConfigurationSet
+    Properties:
+      Name: nessie-agent-mail
+  Feedback:
+    Type: AWS::SES::ConfigurationSetEventDestination
+    DependsOn: MailTopicPolicy
+    Properties:
+      ConfigurationSetName: !Ref ConfigurationSet
+      EventDestination:
+        Name: sns
+        Enabled: true
+        MatchingEventTypes:
+          - BOUNCE
+          - COMPLAINT
+          - DELIVERY
+        SnsDestination:
+          TopicARN: !Ref MailTopic
+  RuntimeUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: nessie-agent-mail-runtime
+      Policies:
+        - PolicyName: agent-mail-runtime
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}'
+                  - !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/nessie-agent-mail'
+                Condition:
+                  StringLike:
+                    ses:FromAddress: !Sub '*@*.${Domain}'
+              - Effect: Allow
+                Action: ses:GetEmailIdentity
+                Resource: !Sub 'arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/${Domain}'
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:DeleteObject
+                Resource: !Sub '${InboundBucket.Arn}/inbound/*'
+              - Effect: Allow
+                Action: sns:ConfirmSubscription
+                Resource: !Ref MailTopic
+Outputs:
+  InboundBucket:
+    Value: !Ref InboundBucket
+  TopicArn:
+    Value: !Ref MailTopic
+  FailedDeliveriesArn:
+    Value: !GetAtt FailedDeliveries.Arn
+  ReceiptRuleSet:
+    Value: !Ref ReceiptRuleSet
+  ConfigurationSet:
+    Value: !Ref ConfigurationSet
+  RuntimeUser:
+    Value: !Ref RuntimeUser

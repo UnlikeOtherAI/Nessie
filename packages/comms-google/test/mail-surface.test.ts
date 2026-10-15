@@ -47,6 +47,7 @@ test('Gmail conversation sanitizes provider HTML before returning it', async () 
         { name: 'Subject', value: 'Hi' },
         { name: 'Message-ID', value: ' <Reply@Example.Test> ' },
         { name: 'In-Reply-To', value: ' <Parent@Example.Test> ' },
+        { name: 'Reply-To', value: '"Petra, finance" <petra@example.test>' },
       ], mimeType: 'text/html',
       body: { data: b64('<script>bad()</script><img src="https://remote.test/a">safe') },
     }, threadId: 'thread-1',
@@ -56,6 +57,7 @@ test('Gmail conversation sanitizes provider HTML before returning it', async () 
   assert.equal(conversation.messages[0]?.blockedRemoteContent, true)
   assert.equal(conversation.messages[0]?.messageId, 'reply@example.test')
   assert.equal(conversation.messages[0]?.inReplyTo, 'parent@example.test')
+  assert.equal(conversation.messages[0]?.replyTo, '"Petra, finance" <petra@example.test>')
 })
 
 test('Gmail conversation clamps provider data to the connected-mail contract', async () => {

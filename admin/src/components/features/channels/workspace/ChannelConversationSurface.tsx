@@ -11,6 +11,7 @@ import type {
 } from '../../../../lib/api-client'
 import { CallBanner } from '../../../shared/CallBanner'
 import { AgentPreviewBanner } from '../../agents/setup/AgentPreviewBanner'
+import { AgentPersonalPlanUsage } from '../../local-inference/AgentPersonalPlanUsage'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { ChannelComposer } from '../ChannelComposer'
 import { channelRoomControls } from '../channel-room-controls'
@@ -54,6 +55,7 @@ type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord;
 export interface ChannelConversationSurfaceProps {
   /** An owning editor supplies its own contextual bar over the same conversation. */
   header?: ReactNode
+  emptyState?: ReactNode
   sessionHome?: AgentSessionHomeProps | null
   /** An agent DM's conversations as a column below the header, where one fits. */
   conversationsColumn: AgentDmConversations | null
@@ -179,6 +181,7 @@ export interface ChannelConversationSurfaceProps {
 export const ChannelConversationSurface = (props: ChannelConversationSurfaceProps) => {
   const {
   header,
+  emptyState,
   activeCall,
   activeChannel,
   activeThreadId,
@@ -362,7 +365,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                         identity={externalAgentIdentity}
                         onSelectStarter={(prompt) => void composer.sendText(prompt)}
                       />
-                    ) : undefined
+                    ) : emptyState
                   }
                   shareRestrictedMessage={async (messageId, input) => {
                     await shareRestricted.mutateAsync({ messageId, ...input })
@@ -392,6 +395,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               ) : null}
 
               <ChannelTabPanels
+                activeThreadId={activeThreadId}
                 activeChannel={activeChannel}
                 boundAgents={boundAgents}
                 conversationAgent={conversationAgent}
@@ -424,6 +428,10 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   </label>
                 ) : null}
               {steering.threadLink}
+              {conversationAgent && activeChannel?.type === 'dm' && !activeChannel.isGroupDm
+                && activeChannel.dmUserId === me.user.id ? <div className="px-5">
+                  <AgentPersonalPlanUsage agentId={conversationAgent.id} />
+                </div> : null}
             <ChannelComposer canSetGoal={Boolean(conversationAgent)}
               attachments={composer.attachments}
               inviteErrors={composer.inviteErrors}

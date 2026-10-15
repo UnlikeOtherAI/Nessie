@@ -25,7 +25,8 @@
     "whatItMayUse": "A cosa può servire",
     "whereItWorks": "Dove funziona",
     "whoManages": "Chi lo gestisce",
-    "workingUsing": "Funzionante: utilizzando {{tool}}."
+    "workingUsing": "Funzionante: utilizzando {{tool}}.",
+    "skillAccessHelp": "Le competenze guidano il lavoro dell’agente. Accesso decide quali strumenti e dati può usare."
   },
   "access": {
     "appGrant": "Le app connesse che può utilizzare vengono scelte negli agenti di ciascuna app con accesso.",
@@ -82,7 +83,8 @@
       "schedule": "Tutto ciò che sveglia questo agente: pianificazioni, intervalli, colonne della scheda e controlli dei documenti.",
       "settings": "Il suo nome, ruolo, modello, impegno, budget di crediti, voce, proprietà e cose da fare.",
       "subAgents": "esaminare la struttura degli specialisti; continuare in chat per progettare e salvare un team",
-      "todos": "Crea, consulta e gestisci le attività e i modelli riutilizzabili di questo agente."
+      "todos": "Crea, consulta e gestisci le attività e i modelli riutilizzabili di questo agente.",
+      "skills": "scegliere le competenze che questo agente può usare"
     },
     "continueFailedBody": "La bozza resta qui; riprova.",
     "continueFailedTitle": "Impossibile continuare nella chat",
@@ -97,7 +99,9 @@
   "config": {
     "effort": "Sforzo",
     "effortHelp": "Quanto pensa il modello. Non limita la spesa che un'attività può spendere.",
+    "personalEffortRequired": "Questo modello ChatGPT richiede ragionamento. Seleziona un livello supportato o un altro modello.",
     "effortHints": {
+      "max": "sforzo di ragionamento massimo",
       "high": "ragionamento approfondito in più passaggi",
       "low": "ragionamento rapido e superficiale",
       "medium": "bilanciato — predefinito",
@@ -105,6 +109,7 @@
       "ultra": "ragionamento più approfondito offerto dal modello"
     },
     "efforts": {
+      "max": "Massimo",
       "high": "Alto",
       "low": "Basso",
       "medium": "Medio",
@@ -201,6 +206,7 @@
     "schedule": "Programma",
     "settings": "Impostazioni",
     "subAgents": "Sottoagenti",
-    "todos": "Attività"
+    "todos": "Attività",
+    "skills": "Competenze"
   }
 }

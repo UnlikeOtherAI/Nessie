@@ -1,4 +1,15 @@
 {
+  "catalog": {
+    "approved": "Aprobado por Nessie",
+    "approvedHelp": "Nessie ha probado la configuración de conexión mostrada durante el período de validez de la revisión.",
+    "madeByNessie": "Creado por Nessie",
+    "madeByNessieHelp": "Nessie es el autor. La autoría por sí sola no confirma compatibilidad ni seguridad.",
+    "notApproved": "Actualmente no está aprobada por Nessie.",
+    "reviewDates": "Probada el {{tested}} · aprobación válida hasta {{expires}}",
+    "reviewEvidence": "Leer la revisión",
+    "unavailableForNewConnections": "Esta app no está disponible para nuevas conexiones. Puedes seguir gestionando las cuentas existentes.",
+    "capabilitiesUnavailable": "Las funciones de esta app no están disponibles."
+  },
   "category": {
     "communication": "Comunicación",
     "development": "Desarrollo",
@@ -253,9 +264,9 @@
   },
   "trust": {
     "nessie": "Nessie",
-    "nessieHelp": "Creado y revisado por Nessie.",
-    "verified": "Verificada",
-    "verifiedHelp": "Revisada por Nessie y confirmada con su editor.",
+    "nessieHelp": "Publicado por Nessie. La aprobación de una revisión vigente se muestra por separado.",
+    "verified": "Editor confirmado",
+    "verifiedHelp": "Confirmado por su editor. La aprobación de una revisión vigente de Nessie se muestra por separado.",
     "community": "Comunidad",
     "communityHelp": "Publicada por un miembro de la comunidad y no revisada por Nessie.",
     "unknown": "Desconocido",
@@ -486,5 +497,65 @@
       "empty": "Tu organización no tiene aplicaciones bloqueadas. Puedes bloquear una en su página, en Aplicaciones."
     },
     "you": "tú"
+  },
+  "curation": {
+    "edit": "Editar",
+    "title": "Editar {{name}}",
+    "name": "Nombre",
+    "shortDescription": "Descripción breve",
+    "description": "Descripción",
+    "classificationLabel": "Clasificación",
+    "moreDetails": "Más detalles",
+    "category": "Categoría",
+    "tags": "Etiquetas",
+    "aliases": "Nombres de búsqueda",
+    "commaSeparated": "Separa los nombres con comas.",
+    "vendor": "Editor",
+    "websiteUrl": "Sitio web",
+    "documentationUrl": "Documentación",
+    "repositoryUrl": "Repositorio de origen",
+    "agentSummary": "Resumen para los agentes",
+    "save": "Guardar cambios",
+    "saveAndCheck": "Guardar y comprobar",
+    "saving": "Guardando…",
+    "apply": "Aplicar cambios",
+    "applying": "Aplicando…",
+    "denied": "No tienes acceso para editar esta aplicación.",
+    "loadError": "No se pudo cargar esta aplicación para editarla.",
+    "conflict": "Alguien ha hecho cambios desde que abriste la aplicación.",
+    "reload": "Cargar la última versión",
+    "unsavedCopy": "Copia de tus cambios sin guardar",
+    "checkHelpTitle": "Qué incluye esta comprobación",
+    "checkHelp": "Las comprobaciones incluyen el texto del catálogo y las instrucciones capturadas. Debe estar disponible toda la información sobre herramientas, recursos y prompts. El contenido de cuentas autenticadas y las plantillas de prompts no disponibles no se pueden comprobar aquí. Las aplicaciones remotas pueden cambiar después de una comprobación. Los permisos y las aprobaciones de herramientas siguen vigentes.",
+    "classification": {
+      "nessie_made": "Creado por Nessie",
+      "nessie_approved": "Aprobado por Nessie",
+      "checked": "Comprobado contra la inyección de prompts",
+      "public_unverified": "Público sin verificar"
+    },
+    "help": {
+      "nessie_made": "Nessie creó o adaptó este contenido del catálogo. El estado de comprobación se muestra abajo.",
+      "nessie_approved": "Nessie recomienda esta versión del catálogo. El estado de comprobación se muestra abajo.",
+      "checked": "Solicita una comprobación de esta versión. La etiqueta aparece tras una comprobación completa satisfactoria.",
+      "public_unverified": "Contenido de la comunidad sin una comprobación satisfactoria actual."
+    },
+    "check": {
+      "notChecked": "Comprobación: Sin comprobar",
+      "checking": "Comprobación: En curso…",
+      "checked": "Comprobación: Comprobado",
+      "changed": "Comprobación: Cambios pendientes de comprobar",
+      "needsChanges": "Comprobación: Necesita cambios",
+      "tooLarge": "Comprobación: Demasiado grande para comprobarlo por completo",
+      "uncertain": "Comprobación: Contenido no confirmado",
+      "unavailable": "Comprobación: No disponible"
+    },
+    "badgeHelp": {
+      "nessie_made": "Nessie creó o adaptó este contenido del catálogo.",
+      "nessie_approved": "Nessie recomienda esta versión del catálogo.",
+      "checked": "Esta versión del catálogo superó una comprobación completa del contenido contra la inyección de prompts.",
+      "public_unverified": "Esta versión del catálogo no tiene una comprobación del contenido actual superada."
+    },
+    "incompleteHelp": "Este editor necesita metadatos públicos completos de herramientas y recursos, sin acceso a cuentas ni plantillas de prompt sin resolver. Pide al editor un endpoint público compatible en los ajustes de transporte y compruébalo de nuevo. Los cambios guardados siguen disponibles; la clasificación puede cambiar si el texto no cambia.",
+    "unavailableHelp": "La comprobación no pudo iniciarse. Restablece el endpoint público de metadatos o el servicio de comprobación, y vuelve a guardar y comprobar. Los cambios guardados siguen disponibles."
   }
 }

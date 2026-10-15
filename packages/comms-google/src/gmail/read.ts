@@ -43,6 +43,8 @@ export type GmailMessageDetail = {
   receivedAt: string
   body: string
   attachments: { attachmentId: string; filename: string; mimeType: string; sizeBytes: number }[]
+  /** Provider header facts for original-message reply admission, never identity authority. */
+  replyHeaders?: Array<{ name: string; value: string }>
 }
 
 type RawHeader = { name?: unknown; value?: unknown }
@@ -234,6 +236,10 @@ export const getGmailMessage = async (
     receivedAt: parseInternalDate(message.internalDate),
     body: collected.body,
     attachments: collected.attachments,
+    replyHeaders: headers.flatMap(header => typeof header.name === 'string' && typeof header.value === 'string'
+      && ['from', 'reply-to', 'to', 'message-id', 'auto-submitted', 'precedence', 'list-id', 'content-type',
+        'return-path', 'list-unsubscribe', 'x-auto-response-suppress', 'x-autoreply', 'x-autorespond']
+        .includes(header.name.toLowerCase()) ? [{ name: header.name, value: header.value }] : []),
   }
 }
 

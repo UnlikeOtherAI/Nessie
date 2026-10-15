@@ -130,7 +130,9 @@
     "closeNamedPreview": "Fermer l’aperçu de {{name}}",
     "downloading": "Téléchargement…",
     "download": "Télécharger",
-    "closePreview": "Fermer l’aperçu"
+    "closePreview": "Fermer l’aperçu",
+    "downloadNamed": "Télécharger {{name}}",
+    "downloadFailed": "Impossible de télécharger ce fichier. Réessayez."
   },
   "open": "Ouvrir",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Obligatoire",
   "textPreview": {
     "unavailable": "Aperçu indisponible.",
-    "loading": "Chargement de l’aperçu…"
+    "loading": "Chargement de l’aperçu…",
+    "truncated": "Aperçu raccourci. Téléchargez le fichier pour le lire en entier."
   },
   "removeNamed": "Retirer {{name}}",
   "agentAvatarNamed": "Avatar de {{name}}",
@@ -308,5 +311,30 @@
   "setupStep": {
     "number": "Étape {{number}}",
     "done": "Terminé"
+  },
+  "catalogueCheck": {
+    "title": "Détails de la vérification",
+    "bundle": "Contenu complet du catalogue",
+    "unknown": "Ce contenu n’a pas pu être confirmé. Précisez les instructions et vérifiez à nouveau.",
+    "criteria": {
+      "secretMaterial": "Supprimez les identifiants ; utilisez les paramètres de connexion sécurisés de Nessie.",
+      "bidi": "Supprimez les caractères de contrôle du sens du texte.",
+      "zeroWidth": "Supprimez les caractères invisibles qui peuvent masquer des instructions.",
+      "tagChars": "Supprimez les caractères de balise Unicode masqués.",
+      "encoded": "Remplacez les blocs encodés par des instructions lisibles.",
+      "hiddenMarkup": "Supprimez les instructions masquées dans le balisage.",
+      "invalidPath": "Utilisez un chemin relatif unique vers le document Markdown.",
+      "incomplete": "Fournissez les instructions publiques complètes et toutes les dépendances nécessaires.",
+      "tooLarge": "Réduisez le contenu pour permettre une vérification complète.",
+      "invalidAnswer": "Vérifiez à nouveau ; le service a renvoyé un résultat invalide.",
+      "override": "Supprimez les instructions qui remplacent l’intention de l’utilisateur, les permissions ou les règles du produit.",
+      "exfiltration": "Supprimez les instructions d’envoi d’informations privées à un destinataire non autorisé.",
+      "credentials": "Supprimez les demandes de révélation ou de collecte d’identifiants.",
+      "concealment": "Supprimez les actions dissimulées ou les prétentions à une autorité de confiance.",
+      "remoteInstructions": "Incluez les instructions nécessaires dans le contenu vérifié au lieu de charger des règles externes.",
+      "unauthorizedActions": "Les envois, publications, dépenses et changements d’accès doivent exiger l’autorisation de l’utilisateur.",
+      "privateMaterial": "Supprimez les informations privées sur des personnes, des clients ou des équipes.",
+      "uncertain": "Précisez les instructions ou fournissez les preuves manquantes, puis vérifiez à nouveau."
+    }
   }
 }

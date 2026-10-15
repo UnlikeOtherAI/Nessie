@@ -1,79 +1,123 @@
 import type { PrismaClient } from '@prisma/client'
-import {
-  LOCAL_INFERENCE_ENABLED_SETTING_KEY,
-  resolveLiveEntitlementDecision,
-  resolveScopedSetting,
-} from '@nessie/runtime'
-import { ObservedLocalModelSchema, type AgentAvailabilityProjection } from '@nessie/schemas'
+import type { NessieConfig } from '@nessie/config'
+import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveLiveEntitlementDecision,
+  resolveScopedSetting } from '@nessie/runtime'
+import { personalInferenceCloudPolicyAllows, personalInferenceHostSourceIsCurrent,
+  resolvePersonalInferenceHostPrincipal } from '@nessie/team-admin'
+import { ExecutorInferenceSourceSchema, PersonalInferencePrincipalSchema, isPersonalInferenceBuiltin,
+  isExecutorLocalWeightsSource, ObservedLocalModelSchema, sameExecutorInferenceSource,
+  samePersonalInferenceCustodian, type AgentAvailabilityProjection } from '@nessie/schemas'
 
-const projection = (
-  availability: AgentAvailabilityProjection['availability'],
-  reason: AgentAvailabilityProjection['reason'],
-  revision: number,
-  now: Date,
-): AgentAvailabilityProjection => ({
-  availability,
-  reason,
-  revision,
-  serverTime: now.toISOString(),
-  validUntil: new Date(now.getTime() + 60_000).toISOString(),
-})
+const projection = (availability: AgentAvailabilityProjection['availability'],
+  reason: AgentAvailabilityProjection['reason'], revision: number, now: Date,
+  inference?: AgentAvailabilityProjection['inference'],
+): AgentAvailabilityProjection => ({ availability, reason, revision, serverTime: now.toISOString(),
+  validUntil: new Date(now.getTime() + 60_000).toISOString(), ...(inference ? { inference } : {}) })
 
-/** Reader-first, host-private availability projection. */
-export const projectAgentLocalInferenceAvailability = async (
-  prisma: PrismaClient,
-  input: { agentId: string; organizationId: string },
-): Promise<AgentAvailabilityProjection> => {
+/** Reader-first source availability; a global builtin is resolved only through this caller's selected-team overlay. */
+export const projectAgentLocalInferenceAvailability = async (prisma: PrismaClient, input: {
+  agentId: string; organizationId: string; callerUserId?: string | null
+  selectedTeamId?: string | null; config?: NessieConfig
+}): Promise<AgentAvailabilityProjection> => {
   const now = new Date()
-  const agent = await prisma.agent.findFirst({
-    where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
-    select: { localInferenceBindingId: true, ownerUserId: true, provider: true, teamId: true },
-  })
-  if (!agent?.localInferenceBindingId || agent.provider !== 'local/ollama') {
-    return projection('offline', 'unconfigured', 0, now)
+  let inference: AgentAvailabilityProjection['inference']
+  const describe = (availability: AgentAvailabilityProjection['availability'],
+    reason: AgentAvailabilityProjection['reason'], revision = 0) =>
+    projection(availability, reason, revision, now, inference)
+  const agent = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null,
+    OR: [{ organizationId: input.organizationId }, { organizationId: null, systemManaged: true }] },
+    select: { id: true, localInferenceBindingId: true, ownerUserId: true, provider: true, model: true,
+      teamId: true, visibility: true, systemManaged: true, agentKind: true, systemSlug: true } })
+  if (!agent) return describe('offline', 'unconfigured')
+  let bindingId = agent.localInferenceBindingId, provider = agent.provider, modelName = agent.model
+  let ownerUserId = agent.ownerUserId, teamId = agent.teamId, scopeUserId = ''
+  if (agent.systemManaged) {
+    if (!isPersonalInferenceBuiltin(agent) || !input.callerUserId || !input.selectedTeamId) {
+      return describe('offline', 'unconfigured')
+    }
+    const grant = await prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
+      organizationId: input.organizationId, agentId: agent.id, scopeUserId: input.callerUserId,
+    } }, select: { provider: true, model: true, localInferenceBindingId: true } })
+    bindingId = grant?.localInferenceBindingId ?? null
+    provider = grant?.provider ?? null; modelName = grant?.model ?? null
+    ownerUserId = input.callerUserId; teamId = input.selectedTeamId; scopeUserId = input.callerUserId
   }
-  const binding = await prisma.agentLocalInferenceBinding.findFirst({
-    where: { id: agent.localInferenceBindingId, organizationId: input.organizationId },
-    select: {
-      healthRevision: true, hostId: true, manifestDigest: true, modelName: true, status: true,
-    },
-  })
-  if (!binding) return projection('offline', 'needs_reauthorization', 0, now)
-  const host = await prisma.localInferenceHost.findFirst({
-    where: { id: binding.hostId, organizationId: input.organizationId },
-    select: { inventory: true, inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true },
-  })
-  if (!host) return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
-  if (binding.status === 'needs_rebinding') return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
-  if (binding.status === 'revoked' || host.revokedAt) return projection('offline', 'revoked', binding.healthRevision, now)
-  // Save activates the binding it selects, so anything else needs choosing again.
-  if (binding.status !== 'active') return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
-  if (host.pausedAt) return projection('offline', 'paused', binding.healthRevision, now)
+  if (!bindingId || provider !== 'local/ollama' && provider !== 'executor/chatgpt') {
+    return describe('offline', 'unconfigured')
+  }
+  const personal = provider === 'executor/chatgpt'
+  if (personal && (!ownerUserId || input.callerUserId !== ownerUserId || !input.selectedTeamId
+    || teamId !== input.selectedTeamId || !agent.systemManaged && agent.visibility !== 'private')) {
+    return describe('offline', 'policy_denied')
+  }
+  const binding = await prisma.agentLocalInferenceBinding.findFirst({ where: { id: bindingId, agentId: agent.id,
+    scopeUserId, organizationId: input.organizationId }, select: { healthRevision: true, hostId: true,
+      manifestDigest: true, modelName: true, numCtx: true, status: true, inferenceSource: true,
+      personalPrincipal: true, policyVersion: true } })
+  if (!binding) return describe('offline', 'needs_reauthorization')
+  const revision = binding.healthRevision
+  const source = ExecutorInferenceSourceSchema.safeParse(binding.inferenceSource ?? { kind: 'local_weights' })
+  if (!source.success || personal !== (source.data.kind === 'chatgpt') || modelName !== binding.modelName) {
+    return describe('offline', 'needs_reauthorization', revision)
+  }
+  const host = await prisma.localInferenceHost.findFirst({ where: { id: binding.hostId,
+    organizationId: input.organizationId, ...(personal ? { role: 'chatgpt', personalTeamId: input.selectedTeamId,
+      custodianUserId: ownerUserId! } : { role: 'local_weights' }) },
+    select: { id: true, displayLabel: true, executorId: true, custodianUserId: true, inventory: true,
+      inventoryObservedAt: true, lastSeenAt: true, pausedAt: true, revokedAt: true } })
+  if (!host) return describe('offline', 'needs_reauthorization', revision)
+  if (input.callerUserId === ownerUserId && host.custodianUserId === ownerUserId) {
+    const computer = host.executorId ? await prisma.executor.findFirst({ where: { id: host.executorId,
+      organizationId: input.organizationId, pairingOwnerUserId: ownerUserId!, removedAt: null },
+      select: { label: true } })
+      : null
+    inference = { provider, source: source.data, hostId: host.id, executorId: host.executorId,
+      computerLabel: computer?.label ?? host.displayLabel, modelName: binding.modelName }
+  }
+  if (binding.status === 'needs_rebinding') return describe('offline', 'needs_reauthorization', revision)
+  if (binding.status === 'revoked' || host.revokedAt) return describe('offline', 'revoked', revision)
+  if (binding.status !== 'active') return describe('offline', 'needs_reauthorization', revision)
+  if (host.pausedAt) return describe('offline', 'paused', revision)
   if (!host.lastSeenAt || host.lastSeenAt.getTime() + 60_000 <= now.getTime()) {
-    return projection('offline', 'offline', binding.healthRevision, now)
+    return describe('offline', 'offline', revision)
   }
   if (!host.inventoryObservedAt || host.inventoryObservedAt.getTime() + 60_000 <= now.getTime()) {
-    return projection('offline', 'model_missing', binding.healthRevision, now)
+    return describe('offline', 'model_missing', revision)
   }
-  const ownerUserId = agent.ownerUserId ?? null
-  if (!ownerUserId) return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
-  const entitlement = await resolveLiveEntitlementDecision(prisma, {
-    allowStoredIdentity: true, organizationId: input.organizationId, userId: ownerUserId,
-  })
-  if (entitlement.status === 'unavailable') return projection('unknown', 'entitlement_unavailable', binding.healthRevision, now)
-  if (entitlement.status === 'denied') return projection('offline', 'policy_denied', binding.healthRevision, now)
-  const setting = await resolveScopedSetting<boolean>(prisma, {
-    organizationId: input.organizationId, teamId: agent.teamId, userId: ownerUserId,
-  }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
-  if (setting.value !== true) return projection('offline', 'policy_denied', binding.healthRevision, now)
+  if (!ownerUserId) return describe('offline', 'needs_reauthorization', revision)
+  const entitlement = await resolveLiveEntitlementDecision(prisma, { allowStoredIdentity: true,
+    organizationId: input.organizationId, userId: ownerUserId })
+  if (entitlement.status === 'unavailable') return describe('unknown', 'entitlement_unavailable', revision)
+  if (entitlement.status === 'denied') return describe('offline', 'policy_denied', revision)
+  const setting = await resolveScopedSetting<boolean>(prisma, { organizationId: input.organizationId,
+    teamId, userId: ownerUserId }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
+  if (setting.value !== true) return describe('offline', 'policy_denied', revision)
+  const version = await prisma.localInferencePolicyVersion.findUnique({ where: { organizationId: input.organizationId },
+    select: { version: true } })
+  if ((version?.version ?? 0) !== binding.policyVersion) return describe('offline', 'needs_reauthorization', revision)
   const models = ObservedLocalModelSchema.array().safeParse(host.inventory)
-  const match = models.success && models.data.some((model) =>
-    model.name === binding.modelName
-    && model.manifestDigest === binding.manifestDigest
-    && model.remoteHost === null
-    && model.remoteModel === null,
-  )
-  return match
-    ? projection('online', 'ready', binding.healthRevision, now)
-    : projection('offline', 'model_changed', binding.healthRevision, now)
+  const model = models.success ? models.data.find(item => item.name === binding.modelName
+    && item.manifestDigest === binding.manifestDigest && item.remoteHost === null && item.remoteModel === null
+    && (personal ? sameExecutorInferenceSource(item.inferenceSource, source.data) : isExecutorLocalWeightsSource(item)))
+    : null
+  if (!model) return describe('offline', 'model_changed', revision)
+  if (personal) {
+    if (input.config?.mode === 'hosted') return describe('offline', 'policy_denied', revision)
+    const prepared = PersonalInferencePrincipalSchema.safeParse(binding.personalPrincipal)
+    if (!input.config || !teamId || !prepared.success || !model.providerModelId || model.numCtxCap !== binding.numCtx
+      || !model.maxOutputTokens) return describe('offline', 'needs_reauthorization', revision)
+    try {
+      if (!await personalInferenceHostSourceIsCurrent(prisma, { hostId: host.id, organizationId: input.organizationId,
+        ownerUserId, source: source.data })) return describe('offline', 'needs_reauthorization', revision)
+      const live = await resolvePersonalInferenceHostPrincipal(prisma, { hostId: host.id,
+        organizationId: input.organizationId, ownerUserId, teamId, config: input.config })
+      if (!samePersonalInferenceCustodian(live, prepared.data) || live.organizationId !== prepared.data.organizationId
+        || live.teamId !== prepared.data.teamId) return describe('offline', 'needs_reauthorization', revision)
+      if (!await personalInferenceCloudPolicyAllows(prisma, { organizationId: input.organizationId, teamId,
+        modelName: model.name, providerModelId: model.providerModelId })) {
+        return describe('offline', 'policy_denied', revision)
+      }
+    } catch { return describe('unknown', 'entitlement_unavailable', revision) }
+  }
+  return describe('online', 'ready', revision)
 }

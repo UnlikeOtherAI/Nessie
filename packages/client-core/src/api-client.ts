@@ -184,12 +184,15 @@ export const createApiClient = ({
     schema?: ApiResponseDataSchema<TData>,
     retried = false,
   ): Promise<ApiResponse<TData>> => {
+    // Other requests on this client may renew activeToken while this one is in flight.
+    // Admission must judge only the bearer actually sent by this request.
+    const requestToken = activeToken
     const headers = new Headers(init?.headers)
     if (!headers.has('content-type') && init?.body) {
       headers.set('content-type', 'application/json')
     }
-    if (activeToken) {
-      headers.set('authorization', `Bearer ${activeToken}`)
+    if (requestToken) {
+      headers.set('authorization', `Bearer ${requestToken}`)
     }
 
     const response = await fetch(`${resolvedBaseUrl}${path}`, {
@@ -213,7 +216,7 @@ export const createApiClient = ({
       if (admission && isAdmissionRefusal(response.status, error.code)) {
         // A retried request is still reported: its refusal of the renewed
         // bearer is what tells the host that the renewal did not help.
-        const renewedToken = await admission.refused({ code: error.code, token: activeToken })
+        const renewedToken = await admission.refused({ code: error.code, token: requestToken })
         if (renewedToken && !retried) {
           activeToken = renewedToken
           return requestEnvelope<TData>(path, init, schema, true)
@@ -222,7 +225,7 @@ export const createApiClient = ({
       throw error
     }
 
-    admission?.admitted(activeToken)
+    admission?.admitted(requestToken)
 
     if (response.status === 204) {
       return { data: undefined as TData }

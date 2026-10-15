@@ -10,11 +10,18 @@
     }
   },
   "scripts": {
+    "test:mail-reply": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/mailbox-mail-surface.test.ts",
+    "test:email-trigger-replies": "node --test --test-concurrency=1 --import tsx test/email-trigger-reply-headers.test.ts",
+    "test:agent-email": "node --test --test-concurrency=1 --import tsx test/**/*.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --experimental-test-isolation=none --import tsx test/**/*.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
-    "test:clients-email": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/classification.test.ts test/mailbox-protocols.test.ts test/mailbox-mail-surface.test.ts"
+    "test:clients-email": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/classification.test.ts test/mailbox-protocols.test.ts test/mailbox-mail-surface.test.ts test/mailbox-thread-discovery.test.ts test/mailbox-arrival-range.test.ts test/mailbox-disposition.test.ts",
+    "test:agent-email-processing": "node --test --test-concurrency=1 --import tsx test/mail-processing.test.ts test/mime-and-events.test.ts",
+    "test:email-attachments": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/mailbox-protocols.test.ts",
+    "test:mail-product": "node --test --import tsx test/mailbox-folders.test.ts",
+    "test:newsletter": "node --test --test-concurrency=1 --import tsx test/mime-and-events.test.ts test/mailbox-protocols.test.ts test/smtp-refusal.test.ts test/delivery-report.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1068.0",
@@ -23,6 +30,7 @@
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "mailparser": "^3.9.20",
+    "postcss": "8.5.26",
     "sanitize-html": "^2.17.7"
   },
   "devDependencies": {

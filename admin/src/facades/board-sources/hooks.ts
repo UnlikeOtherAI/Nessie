@@ -241,9 +241,9 @@ export const useSourceAction = (projectId: string) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: { id: string; action: 'sync' | 'pause' | 'resume' | 'retry' }) =>
+    mutationFn: (input: { id: string; action: 'sync' | 'pause' | 'resume' | 'retry'; sourceProjectId?: string }) =>
       apiClient.post<{ ok: true }>(
-        `/api/projects/${projectId}/sources/${input.id}/${input.action}`,
+        `/api/projects/${input.sourceProjectId ?? projectId}/sources/${input.id}/${input.action}`,
         {},
       ),
     onSuccess: () => invalidateSources(queryClient, projectId),

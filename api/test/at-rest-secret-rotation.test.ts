@@ -60,7 +60,8 @@ const legacyUoaRow = () => {
 test('rotates batch-bound import staging and cannot restore a concurrently cancelled batch', async () => {
   const rotationRing = { ...ring, keys: { '2026-06': 'prior-import-root', ...ring.keys } }
   const stage = { workbook: [], selection: null, properties: [], mappings: [], schemaHash: null,
-    suggestion: { state: 'idle' as const, code: null, message: null }, validation: null, propertyAttempts: [] }
+    suggestion: { state: 'idle' as const, code: null, message: null }, validation: null, propertyAttempts: [],
+    remote: null, included: null }
   const rows = ['batch-a', 'batch-b'].map((id) => ({ id,
     stagingCiphertext: sealImportStaging({ ...rotationRing, activeVersion: '2026-06' }, id, stage) as string | null }))
   const original = rows.map((row) => ({ ...row }))

@@ -13,6 +13,7 @@ import { hasPersonalAgentTodoScope } from '@nessie/schemas'
 export const AGENT_PAGE_TABS = [
   'about',
   'instructions',
+  'skills',
   'access',
   'todos',
   'sub-agents',
@@ -27,6 +28,7 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
   access: 'tabs.access',
   activity: 'tabs.activity',
   instructions: 'tabs.instructions',
+  skills: 'tabs.skills',
   todos: 'tabs.todos',
   schedule: 'tabs.schedule',
   settings: 'tabs.settings',
@@ -41,16 +43,17 @@ const TAB_KEYS: Record<AgentPageTab, string> = {
  * built-in agent gets the tabs supported by its entitled reads, with private
  * to-dos available on that owner's page.
  */
-const BUILT_IN_TABS: readonly AgentPageTab[] = ['about', 'instructions', 'access', 'settings']
+const BUILT_IN_TABS: readonly AgentPageTab[] = ['about', 'instructions', 'skills', 'access', 'settings']
 const DELIVERY_MANAGER_TABS: readonly AgentPageTab[] = [
-  'about', 'instructions', 'access', 'sub-agents', 'settings',
+  'about', 'instructions', 'skills', 'access', 'sub-agents', 'settings',
 ]
 
 export const isBuiltInAgent = (agent: Pick<AgentRecord, 'systemManaged'>): boolean =>
   agent.systemManaged === true
 
 export const agentPageTabs = (
-  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord, 'parentAgentId' | 'systemSlug' | 'agentKind' | 'todosEnabled'>>,
+  agent: Pick<AgentRecord, 'systemManaged'> & Partial<Pick<AgentRecord,
+    'parentAgentId' | 'systemSlug' | 'agentKind' | 'todosEnabled'>>,
 ): readonly AgentPageTab[] => {
   if (!isBuiltInAgent(agent)) return agent.parentAgentId
     ? AGENT_PAGE_TABS.filter((tab) => tab !== 'sub-agents')
@@ -92,6 +95,7 @@ const DESCRIPTION_KEYS: Record<AgentPageTab, string> = {
   access: 'assistant.context.access',
   activity: 'assistant.context.activity',
   instructions: 'assistant.context.instructions',
+  skills: 'assistant.context.skills',
   todos: 'assistant.context.todos',
   schedule: 'assistant.context.schedule',
   settings: 'assistant.context.settings',

@@ -233,6 +233,18 @@ test('every header action the old sidebar and header carried has a home', () => 
   )
 })
 
+test('a scoped Finder without a destination never offers a no-op space creation', () => {
+  const actions = buildFinderToolbarActions({
+    agentDraftCount: 0, canManageSpace: false, canWrite: false,
+    isRootColumn: true, isVirtualColumn: false, needsReviewOnly: false,
+    onCreateDocument: () => undefined, onOpenSettings: () => undefined,
+    onSelectSort: () => undefined, onSelectView: () => undefined,
+    onToggleNeedsReview: () => undefined, onUploadFile: () => undefined,
+    showViewAction: true, sort: 'name', view: 'columns',
+  })
+  assert.equal(actions.some((action) => action.id === 'new'), false)
+})
+
 test('exactly one action is primary, and it is the creation', () => {
   const actions = buildFinderToolbarActions({
     agentDraftCount: 0,

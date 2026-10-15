@@ -5,6 +5,7 @@ import {
   INTERNAL_EVENT_PAYLOAD_MAX_BYTES,
   type InternalEventDefinition,
 } from './internal-event-definition.js'
+import { NEWSLETTER_ACTIVITY_INTERNAL_EVENT } from './internal-events/newsletter-activity.js'
 import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment.js'
 
 /**
@@ -21,11 +22,13 @@ import { SOCIAL_PAGE_COMMENT_EVENT } from './internal-events/social-page-comment
 
 /**
  * The shipped catalogue: a public comment on a connected Page or Instagram
- * account (`social.page_comment`). Every derivation below reads it at call
- * time, so a registered fixture joins it like a shipped entry.
+ * account (`social.page_comment`), and what a newsletter campaign's
+ * recipients did (`newsletter.activity`). Every derivation below reads it at
+ * call time, so a registered fixture joins it like a shipped entry.
  */
 export const INTERNAL_EVENTS = [
   SOCIAL_PAGE_COMMENT_EVENT,
+  NEWSLETTER_ACTIVITY_INTERNAL_EVENT,
 ] as const satisfies readonly InternalEventDefinition[]
 
 /** A shipped entry, for the typed payload of a source's fire. */

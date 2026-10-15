@@ -184,3 +184,40 @@ test('only two parser workers are admitted and permits release after success and
   await Promise.allSettled([first, second])
   assert.equal((await parseCustomerImportWorkbook(Buffer.from('name\nD'), 'after.csv'))[0]?.rows[1]?.values[0], 'D')
 })
+
+// LinkedIn's own export: a preamble of notes above the heading, in an archive of CSV tables.
+const CONNECTIONS = ['Notes:', '"When exporting your connection data, you may notice that some of the email addresses are missing."', '',
+  'First Name,Last Name,URL,Email Address,Company,Position,Connected On',
+  'Jana,Nováková,https://www.linkedin.com/in/jana,jana@example.test,"Acme, s.r.o.",CTO,02 Jan 2024',
+  '太郎,山田,https://www.linkedin.com/in/taro,,例の会社,営業部長,04 Mar 2024'].join('\n')
+
+test('an export archive is read as its connections table, or as the only CSV table it holds', async () => {
+  const archive = (files: Record<string, string>) => {
+    const zip = new AdmZip()
+    for (const [name, text] of Object.entries(files)) zip.addFile(name, Buffer.from(text))
+    return zip.toBuffer()
+  }
+  const whole = await parseCustomerImportWorkbook(archive({ 'messages.csv': 'FROM,TO\nA,B', 'Connections.csv': CONNECTIONS,
+    '__MACOSX/._Connections.csv': 'resource fork', 'Profile.csv': 'First Name\nOndrej' }), 'Basic_LinkedInDataExport_10-13-2026.zip')
+  assert.equal(whole.length, 1)
+  assert.deepEqual(whole[0]!.rows.map((row) => row.ordinal), [1, 2, 3, 4, 5, 6])
+  assert.deepEqual(whole[0]!.rows[3]!.values, ['First Name', 'Last Name', 'URL', 'Email Address', 'Company', 'Position', 'Connected On'])
+  assert.deepEqual(whole[0]!.rows[4]!.values.slice(0, 5), ['Jana', 'Nováková', 'https://www.linkedin.com/in/jana', 'jana@example.test', 'Acme, s.r.o.'])
+  assert.deepEqual(whole[0]!.rows[5]!.values.slice(0, 2), ['太郎', '山田'])
+  // The same table on its own, as a person who unpacked the archive would choose it.
+  assert.deepEqual(await parseCustomerImportWorkbook(Buffer.from(CONNECTIONS), 'Connections.csv'), whole)
+
+  const single = await parseCustomerImportWorkbook(archive({ 'export/people.CSV': 'Name;Email\nMarek;marek@example.test', '.hidden.csv': 'x' }), 'people.zip')
+  assert.deepEqual(single[0]!.rows[1]!.values, ['Marek', 'marek@example.test'])
+
+  // An archive with several tables and none named, with no table, or that is no archive, is refused whole.
+  await assert.rejects(parseCustomerImportWorkbook(archive({ 'a.csv': 'Name\nA', 'b.csv': 'Name\nB' }), 'two.zip'), code('ARCHIVE_TABLE'))
+  await assert.rejects(parseCustomerImportWorkbook(archive({ 'x/Connections.csv': 'Name\nA', 'y/connections.csv': 'Name\nB' }), 'twice.zip'),
+    code('ARCHIVE_TABLE'))
+  await assert.rejects(parseCustomerImportWorkbook(archive({ 'readme.txt': 'hello' }), 'none.zip'), code('ARCHIVE_TABLE'))
+  await assert.rejects(parseCustomerImportWorkbook(archive({ 'Connections.csv': '' }), 'empty.zip'), code('EMPTY_SOURCE'))
+  await assert.rejects(parseCustomerImportWorkbook(Buffer.from('Name\nA'), 'renamed.zip'), code('INVALID_SOURCE'))
+  const big = new AdmZip()
+  big.addFile('Connections.csv', Buffer.alloc(COMMS_CUSTOMER_IMPORT_LIMITS.bytes + 1, 65))
+  await assert.rejects(parseCustomerImportWorkbook(big.toBuffer(), 'big.zip'), code('INPUT_TOO_LARGE'))
+})

@@ -1,3 +1,4 @@
+import { PersonalInferenceRunSnapshotSchema } from '@nessie/schemas'
 import type { AgentRunNotice } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
@@ -257,7 +258,10 @@ export const cancelRunAtClaim = async (
   payload: RunExecuteJobPayload,
   context: RunContext,
 ): Promise<boolean> => {
-  const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit' })
+  const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit',
+    personalInferenceSnapshot: context.run.personalInferenceSnapshot
+      ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null,
+  })
   if (!claim.claimed) return false
   await handleCancelStop(deps, payload, context, null, {
     invocations: [], iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0,

@@ -3,10 +3,12 @@ import { connect, createServer, type Server, type Socket } from 'node:net'
 import { after, describe, test } from 'node:test'
 
 import { ImapSession, type ImapPart } from '../src/imap.js'
-import { MAX_MAILBOX_SEARCH_WINDOWS, searchMailboxUids } from '../src/mailbox-client.js'
+import { MAX_MAILBOX_SEARCH_WINDOWS, mailboxSendSessionOver, searchMailboxUids } from '../src/mailbox-client.js'
 import { MailWire, MailWireError } from '../src/wire.js'
-import { closeSmtpSession, runSmtpHandshake, sendOverSmtp } from '../src/smtp.js'
+import { closeSmtpSession, deliverOverSmtp, runSmtpHandshake, sendOverSmtp, SmtpError } from '../src/smtp.js'
+import { classifySmtpRefusal } from '../src/smtp-refusal.js'
 import { dialPlain, dialTls } from '../src/dial.js'
+import { buildOutboundMime, parseInboundEmail } from '../src/mime.js'
 import type { MailEndpoint } from '../src/dial.js'
 
 /**
@@ -81,7 +83,7 @@ describe('SMTP client', () => {
     )
   })
 
-  test('greets, authenticates and delivers a message', async () => {
+  test('greets, authenticates and delivers a message with binary files', async () => {
     const seen: string[] = []
     let body = ''
     let inData = false
@@ -127,6 +129,14 @@ describe('SMTP client', () => {
       mime: 'Subject: Hi\r\n\r\nHello\r\n.\r\nnot the end\r\n',
       recipients: ['someone@example.org'],
     })
+    await sendOverSmtp(session, {
+      from: 'agent@example.com',
+      mime: buildOutboundMime({ fromAddress: 'agent@example.com', to: ['someone@example.org'],
+        messageId: 'wire@example.com', subject: 'Hi', text: 'Hello\r\n.\r\nnot the end\r\n',
+        attachments: [{ filename: 'žluťoučký.pdf', contentType: 'application/pdf', content: Buffer.from([0, 255, 1]) }],
+      }),
+      recipients: ['someone@example.org'],
+    })
     closeSmtpSession(session)
 
     const auth = seen.find((line) => line.startsWith('AUTH PLAIN'))
@@ -141,6 +151,10 @@ describe('SMTP client', () => {
     // early and the rest would be interpreted as SMTP commands.
     assert.ok(body.includes('..'), 'the lone dot was stuffed')
     assert.ok(body.includes('not the end'), 'the body continued past the stuffed dot')
+    const parsed = await parseInboundEmail(body.slice(body.indexOf('From: agent@example.com')))
+    assert.equal(parsed.attachments[0]?.filename, 'žluťoučký.pdf')
+    assert.equal(parsed.attachments[0]?.contentType, 'application/pdf')
+    assert.deepEqual(parsed.attachments[0]?.content, Buffer.from([0, 255, 1]))
   })
 
   test('refuses to authenticate over a STARTTLS server that does not offer it', async () => {
@@ -176,6 +190,196 @@ describe('SMTP client', () => {
       (error: unknown) => (error as { kind?: string }).kind === 'auth',
       'only this shape flips a connection to needs_reauthorization',
     )
+  })
+})
+
+describe('an SMTP session carrying several messages', () => {
+  /**
+   * A submission server that answers each step of a transaction from the
+   * test's own table. `body` answering null says nothing after the message.
+   */
+  const submission = async (answers: {
+    mail?: () => string
+    rcpt?: (to: string) => string
+    body?: (to: string) => string | null
+    /** A server that takes its time over what it was handed before it answers. */
+    bodyAnswerAfterMs?: number
+    dropAt?: 'MAIL'
+  } = {}) => {
+    const seen: string[] = []
+    const bodies: string[] = []
+    let to = ''
+    let body: string | null = null
+    const port = await scriptedServer((line, socket) => {
+      if (body !== null) {
+        if (line !== '.') { body += `${line}\n`; return }
+        bodies.push(body)
+        body = null
+        const reply = answers.body ? answers.body(to) : '250 2.0.0 Ok: queued'
+        if (reply === null) return
+        if (answers.bodyAnswerAfterMs) setTimeout(() => socket.write(`${reply}\r\n`), answers.bodyAnswerAfterMs)
+        else socket.write(`${reply}\r\n`)
+        return
+      }
+      seen.push(line)
+      if (line.startsWith('EHLO')) socket.write('250-mail.example.com\r\n250 AUTH PLAIN\r\n')
+      else if (line.startsWith('AUTH')) socket.write('235 2.7.0 Authentication successful\r\n')
+      else if (line.startsWith('MAIL FROM')) {
+        if (answers.dropAt === 'MAIL') socket.destroy()
+        else socket.write(`${answers.mail?.() ?? '250 2.1.0 Ok'}\r\n`)
+      } else if (line.startsWith('RCPT TO')) {
+        to = line.slice('RCPT TO:<'.length, -1)
+        socket.write(`${answers.rcpt?.(to) ?? '250 2.1.5 Ok'}\r\n`)
+      } else if (line === 'DATA') { body = ''; socket.write('354 Go ahead\r\n') }
+      else if (line === 'RSET') socket.write('250 2.0.0 Ok\r\n')
+      else if (line === 'QUIT') socket.write('221 2.0.0 Bye\r\n')
+    }, '220 mail.example.com ESMTP\r\n')
+    return { bodies, port, seen }
+  }
+
+  const signIn = async (port: number, timeoutMs = 2_000) => runSmtpHandshake(
+    await openSocket(port), endpoint('tls'), { password: 'hunter2', username: 'news@example.com' },
+    { clientName: 'example.com', timeoutMs },
+  )
+
+  const copyFor = (to: string) => ({
+    from: 'news@example.com',
+    mime: `Subject: October news\r\nMessage-ID: <nl-${to}>\r\n\r\nHello ${to}\r\n`,
+    recipients: [to],
+  })
+
+  test('signs in once and hands over each message in its own transaction', async () => {
+    const server = await submission()
+    const session = await signIn(server.port)
+    for (const to of ['ada@example.org', 'bao@example.org', 'cyd@example.org']) {
+      assert.deepEqual(await deliverOverSmtp(session, copyFor(to)), { outcome: 'accepted' })
+    }
+    closeSmtpSession(session)
+
+    assert.equal(server.seen.filter((line) => line.startsWith('AUTH')).length, 1)
+    assert.equal(server.seen.filter((line) => line.startsWith('MAIL FROM')).length, 3)
+    assert.deepEqual(server.bodies.map((body) => /Message-ID: <nl-([^>]+)>/.exec(body)?.[1]),
+      ['ada@example.org', 'bao@example.org', 'cyd@example.org'])
+  })
+
+  test('a refused recipient is an answer about that recipient, and the session carries on', async () => {
+    const server = await submission({
+      rcpt: (to) => to.startsWith('gone') ? '550 5.1.1 The email account does not exist' : '250 2.1.5 Ok',
+    })
+    const session = await signIn(server.port)
+    assert.equal((await deliverOverSmtp(session, copyFor('ada@example.org'))).outcome, 'accepted')
+    const refused = await deliverOverSmtp(session, copyFor('gone@example.org'))
+    assert.equal(refused.outcome, 'refused')
+    assert.ok(refused.outcome === 'refused')
+    assert.deepEqual(
+      { code: refused.error.code, enhanced: refused.error.enhanced, stage: refused.error.stage },
+      { code: 550, enhanced: '5.1.1', stage: 'rcpt' },
+    )
+    assert.equal(refused.error.reply, '550 5.1.1 The email account does not exist', "the server's own words are kept")
+    assert.equal(classifySmtpRefusal(refused.error), 'recipientGone')
+    assert.equal(refused.sessionOpen, true)
+    assert.equal((await deliverOverSmtp(session, copyFor('cyd@example.org'))).outcome, 'accepted')
+    closeSmtpSession(session)
+
+    // The refused transaction is reset before the next one opens, and its body never left.
+    const reset = server.seen.indexOf('RSET')
+    assert.ok(reset > server.seen.indexOf('RCPT TO:<gone@example.org>'))
+    assert.ok(reset < server.seen.indexOf('RCPT TO:<cyd@example.org>'))
+    assert.equal(server.bodies.length, 2)
+    assert.ok(server.bodies.every((body) => !body.includes('gone@example.org')))
+  })
+
+  test('421 is the server closing the channel: nothing more is asked of it', async () => {
+    const server = await submission({ rcpt: () => '421 4.7.0 Too many messages, try again later' })
+    const session = await signIn(server.port)
+    const refused = await deliverOverSmtp(session, copyFor('ada@example.org'))
+    assert.ok(refused.outcome === 'refused')
+    assert.equal(refused.sessionOpen, false)
+    assert.equal(classifySmtpRefusal(refused.error), 'notNow')
+    assert.ok(!server.seen.includes('RSET'))
+    session.close()
+  })
+
+  test('a reply after the body is an answer; only silence is unknown', async () => {
+    const answered = await submission({ body: () => '554 5.2.0 Submission quota exceeded' })
+    const session = await signIn(answered.port)
+    const refused = await deliverOverSmtp(session, copyFor('ada@example.org'))
+    assert.ok(refused.outcome === 'refused')
+    assert.equal(refused.error.stage, 'body')
+    assert.equal(refused.error.deliveryMayHaveStarted, true, 'the one-message callers keep their own reading')
+    assert.equal(classifySmtpRefusal(refused.error), 'notNow', 'a refused body is never about the address')
+    assert.equal(refused.sessionOpen, true)
+    closeSmtpSession(session)
+
+    const silent = await submission({ body: () => null })
+    const stalled = await signIn(silent.port, 150)
+    const unknown = await deliverOverSmtp(stalled, copyFor('ada@example.org'))
+    assert.equal(unknown.outcome, 'unknown')
+    assert.equal(silent.bodies.length, 1, 'the server has the whole message and never said so')
+    stalled.close()
+
+    // Only a 4yz or 5yz is a "no": anything else after the body says nothing about whether it arrived.
+    for (const odd of ['252 2.0.0 Queued, probably', '', '354 Go on']) {
+      const strange = await submission({ body: () => odd })
+      const confused = await signIn(strange.port)
+      assert.equal((await deliverOverSmtp(confused, copyFor('ada@example.org'))).outcome, 'unknown', odd)
+      confused.close()
+    }
+  })
+
+  test('the answer to the body may be waited for longer than any other read', async () => {
+    const slow = await submission({ bodyAnswerAfterMs: 400 })
+    const impatient = await signIn(slow.port, 150)
+    assert.equal((await deliverOverSmtp(impatient, copyFor('ada@example.org'))).outcome, 'unknown',
+      'at one read\'s deadline a slow scan is a message nobody can account for')
+    impatient.close()
+
+    const patient = await signIn(slow.port, 150)
+    assert.deepEqual(
+      await deliverOverSmtp(patient, copyFor('bao@example.org'), { bodyAnswerTimeoutMs: 2_000 }),
+      { outcome: 'accepted' },
+    )
+    // Only that read waits: the next command is held to the ordinary deadline again.
+    assert.deepEqual(await deliverOverSmtp(patient, copyFor('cyd@example.org'), { bodyAnswerTimeoutMs: 2_000 }),
+      { outcome: 'accepted' })
+    closeSmtpSession(patient)
+  })
+
+  test('a connection lost before the body left delivered nothing, and says so by throwing', async () => {
+    const server = await submission({ dropAt: 'MAIL' })
+    const session = await signIn(server.port)
+    await assert.rejects(deliverOverSmtp(session, copyFor('ada@example.org')), MailWireError)
+    assert.equal(server.bodies.length, 0)
+    session.close()
+  })
+
+  test('a refusal names its step and the status that agrees with its code', async () => {
+    const server = await submission({ mail: () => '451 4.7.0 Try again later' })
+    const session = await signIn(server.port)
+    const sender = await deliverOverSmtp(session, copyFor('ada@example.org'))
+    assert.ok(sender.outcome === 'refused')
+    assert.deepEqual({ enhanced: sender.error.enhanced, stage: sender.error.stage }, { enhanced: '4.7.0', stage: 'mail' })
+    await assert.rejects(sendOverSmtp(session, copyFor('ada@example.org')),
+      (error: unknown) => error instanceof SmtpError && error.stage === 'mail' && error.kind === 'transient')
+    closeSmtpSession(session)
+
+    const second = await submission({ rcpt: () => '550 4.2.2 A status that contradicts its code' })
+    const other = await signIn(second.port)
+    const recipient = await deliverOverSmtp(other, copyFor('ada@example.org'))
+    assert.ok(recipient.outcome === 'refused')
+    assert.equal(recipient.error.enhanced, null)
+    closeSmtpSession(other)
+  })
+
+  test('a message that cannot be formed never reaches the wire', async () => {
+    const server = await submission()
+    const sending = mailboxSendSessionOver(await signIn(server.port), 'news@example.com')
+    const email = { messageId: 'nl-1@example.com', subject: 'October news', text: 'Hello' }
+    assert.equal((await sending.deliver({ ...email, to: ['not an address'] })).outcome, 'invalid')
+    assert.ok(!server.seen.some((line) => line.startsWith('MAIL FROM')))
+    assert.deepEqual(await sending.deliver({ ...email, to: ['ada@example.org'] }), { outcome: 'accepted' })
+    sending.close()
+    assert.match(server.bodies[0] ?? '', /^From: news@example\.com$/m)
   })
 })
 

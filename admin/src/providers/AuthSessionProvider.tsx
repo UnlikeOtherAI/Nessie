@@ -37,7 +37,6 @@ import i18n from '../i18n/i18n'
 import {
   clearSessionIfCurrent,
   createImportedSessionApplyTracker,
-  isSessionCredentialCurrent,
   resolveSessionRefreshAction,
   type SessionCredentialSnapshot,
 } from '../lib/imported-session-policy'
@@ -53,11 +52,15 @@ import { useAdmissionRecovery } from './useAdmissionRecovery'
 import { useAccountSessions } from './useAccountSessions'
 import { useSessionLogout } from './useSessionLogout'
 import { useSessionRestoration } from './useSessionRestoration'
+import { restoreSessionSnapshot } from './session-snapshot-restoration'
+import { useTenantHandoffRestoration } from './useTenantHandoffRestoration'
 import { useTeamSessionRecovery } from './useTeamSessionRecovery'
 import { useCrossTabSessionRecovery } from './useCrossTabSessionRecovery'
 import { authKeys } from '../facades/auth/keys'
 
-export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
+export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefined }: PropsWithChildren<{
+  onHandoffConsumed?: (path: string) => void | Promise<void>
+}>) => {
   const queryClient = useQueryClient()
   // Decided once, before the first render: a mount behind the terminal fence
   // starts signed out instead of waiting on a restore the fence refuses.
@@ -303,60 +306,9 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const refreshSessionFor = useCallback(async (
     expected: SessionCredentialSnapshot,
   ): Promise<void> => {
-    // A terminal fence/logout ends every ambient path at once, synchronously:
-    // no startup-restore fetch, no refresh-cookie consumption.
-    if (ambientRefreshGate.isBlocked()) return
-    const isCurrent = (): boolean => isSessionCredentialCurrent({
-      currentImportedToken: importedSessionTokenRef.current,
-      currentToken: tokenRef.current,
-      expected,
-    })
-    if (!isCurrent()) return
-    setSessionState((current) => current === 'authenticated' ? current : 'loading')
-    let snapshot: Awaited<ReturnType<typeof authApi.fetchSession>>
-    try {
-      snapshot = await authApi.fetchSession(expected.token)
-    } catch (error) {
-      if (!isCurrent()) return
-      throw error
-    }
-    if (!isCurrent()) return
-
-    if (snapshot.kind === 'unauthenticated') {
-      // The access token may simply have expired — try the refresh cookie before
-      // giving up, so a returning user with a live refresh token stays signed in.
-      await refreshAccessToken(expected)
-      return
-    }
-
-    if (snapshot.kind === 'refused') {
-      // Retrying `/me` with the same bearer would be refused forever.
-      await admission.refused({ code: snapshot.code, token: expected.token })
-      return
-    }
-
-    if (snapshot.kind === 'bootstrap') {
-      await sessionQueryBoundary.clear()
-      if (!isCurrent()) return
-      setBootstrapState(snapshot.bootstrap)
-      meRef.current = null
-      setMe(null)
-      setSessionState('bootstrap')
-      return
-    }
-
-    await sessionQueryBoundary.beforeApply(snapshot)
-    if (!isCurrent()) return
-    activateTeamContent({
-      apiOrigin: getBaseUrl() || window.location.origin,
-      userId: snapshot.me.user.id,
-      organizationId: snapshot.me.context.organizationId,
-      teamId: snapshot.me.context.teamId,
-    })
-    setBootstrapState(null)
-    meRef.current = snapshot.me
-    setMe(snapshot.me)
-    setSessionState('authenticated')
+    await restoreSessionSnapshot({ admission, ambientRefreshGate, authApi, expected,
+      importedSessionTokenRef, meRef, refreshAccessToken, sessionQueryBoundary,
+      setBootstrapState, setMe, setSessionState, tokenRef })
   }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
 
   const refreshSession = useCallback(
@@ -364,7 +316,10 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     [readSessionCredential, refreshSessionFor],
   )
 
-  useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor })
+  const startupRestore = useTenantHandoffRestoration({
+    ambientRefreshGate, clearSession, onConsumed: onHandoffConsumed, sessionMutations,
+  })
+  useSessionRestoration({ ambientRefreshGate, readSessionCredential, refreshSessionFor, startupRestore })
 
   useAccessTokenRenewal({
     clearImportedSession,

@@ -1,0 +1,171 @@
+import type { PrismaClient } from '@prisma/client'
+import { knowledgeSpaceInTeamWhere } from '@nessie/db'
+import type {
+  NewsletterFollowUp,
+  NewsletterPicturesFolder,
+  NewsletterSettings,
+  NewsletterSettingsUpdate,
+} from '@nessie/schemas'
+
+import type { NewsletterDb } from './newsletter-campaign-view.js'
+import { NewsletterError, type NewsletterScope } from './newsletter-errors.js'
+import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
+
+/**
+ * What every newsletter of a team shares (docs/standards/newsletter.md →
+ * "Pictures", "Follow-up"): who is told what recipients did, the Documents
+ * folder its pictures are kept in, and the postal address in the footer.
+ */
+
+const FOLDER_DEPTH = 64
+
+/**
+ * The folder as a person reads it, while it is still a folder of this team's
+ * Documents. A folder that was deleted, or whose space left the team, is no
+ * longer the team's to publish pictures from and answers nothing.
+ */
+export const findNewsletterPicturesFolder = async (
+  db: NewsletterDb,
+  scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
+  folder: { pageId: string; spaceId: string },
+): Promise<NewsletterPicturesFolder | null> => {
+  const page = await db.knowledgePage.findFirst({
+    where: {
+      deletedAt: null,
+      id: folder.pageId,
+      kind: 'folder',
+      organizationId: scope.organizationId,
+      space: { is: { AND: [{ deletedAt: null }, knowledgeSpaceInTeamWhere(scope.teamId)] } },
+      spaceId: folder.spaceId,
+    },
+    select: { parentPageId: true, space: { select: { name: true } }, title: true },
+  })
+  if (!page) return null
+  const above: string[] = []
+  let parentId = page.parentPageId
+  for (let depth = 0; parentId && depth < FOLDER_DEPTH; depth += 1) {
+    const parent: { parentPageId: string | null; title: string } | null = await db.knowledgePage.findFirst({
+      where: { deletedAt: null, id: parentId, spaceId: folder.spaceId },
+      select: { parentPageId: true, title: true },
+    })
+    if (!parent) break
+    above.unshift(parent.title)
+    parentId = parent.parentPageId
+  }
+  return {
+    name: page.title,
+    pageId: folder.pageId,
+    path: [page.space.name, ...above].join(' / '),
+    spaceId: folder.spaceId,
+  }
+}
+
+/** The folder the team chose, or nothing when it chose none or the one it chose is gone. */
+export const readNewsletterPicturesFolder = async (
+  db: NewsletterDb,
+  scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
+): Promise<NewsletterPicturesFolder | null> => {
+  const settings = await db.newsletterSettings.findFirst({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId },
+    select: { picturesFolderPageId: true, picturesSpaceId: true },
+  })
+  return settings?.picturesFolderPageId && settings.picturesSpaceId
+    ? findNewsletterPicturesFolder(db, scope, {
+        pageId: settings.picturesFolderPageId, spaceId: settings.picturesSpaceId,
+      })
+    : null
+}
+
+/** Who follows up for the team, and for the lists asked about (every list of the team when none is named). */
+export const readNewsletterFollowUp = async (
+  db: NewsletterDb,
+  scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
+  listId?: string | null,
+): Promise<NewsletterFollowUp> => {
+  const [settings, lists] = await Promise.all([
+    db.newsletterSettings.findFirst({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { defaultAgentId: true },
+    }),
+    listId === null ? [] : db.newsletterListAgent.findMany({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId, ...(listId ? { listId } : {}) },
+      select: { agentId: true, listId: true },
+    }),
+  ])
+  return {
+    byList: Object.fromEntries(lists.map((row) => [row.listId, row.agentId])),
+    defaultAgentId: settings?.defaultAgentId ?? null,
+  }
+}
+
+export const readNewsletterSettings = async (db: NewsletterDb, scope: NewsletterScope): Promise<NewsletterSettings> => {
+  const [settings, followUp, picturesFolder] = await Promise.all([
+    db.newsletterSettings.findFirst({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { postalAddress: true },
+    }),
+    readNewsletterFollowUp(db, scope),
+    readNewsletterPicturesFolder(db, scope),
+  ])
+  return { followUp, picturesFolder, postalAddress: settings?.postalAddress ?? '' }
+}
+
+export const updateNewsletterSettings = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  patch: NewsletterSettingsUpdate,
+): Promise<NewsletterSettings> => {
+  await prisma.$transaction(async (tx) => {
+    const current = await tx.newsletterSettings.findFirst({
+      where: { organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { defaultAgentId: true },
+    })
+    if (patch.defaultAgentId && patch.defaultAgentId !== current?.defaultAgentId) {
+      await chooseNewsletterFollowUpAgent(tx, scope, patch.defaultAgentId)
+    }
+    if (patch.picturesFolder && !await findNewsletterPicturesFolder(tx, scope, patch.picturesFolder)) {
+      throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
+    }
+    const changes = {
+      ...(patch.defaultAgentId !== undefined ? { defaultAgentId: patch.defaultAgentId } : {}),
+      ...(patch.picturesFolder !== undefined ? {
+        picturesFolderPageId: patch.picturesFolder?.pageId ?? null,
+        picturesSpaceId: patch.picturesFolder?.spaceId ?? null,
+      } : {}),
+      ...(patch.postalAddress !== undefined ? { postalAddress: patch.postalAddress } : {}),
+    }
+    await tx.newsletterSettings.upsert({
+      where: { teamId: scope.teamId },
+      create: { organizationId: scope.organizationId, teamId: scope.teamId, ...changes },
+      update: changes,
+    })
+  })
+  return readNewsletterSettings(prisma, scope)
+}
+
+/** Who follows up on one list's campaigns; nobody returns it to the team's default. */
+export const setNewsletterListAgent = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  listId: string,
+  agentId: string | null,
+): Promise<NewsletterSettings> => {
+  await prisma.$transaction(async (tx) => {
+    const list = await tx.commsContactList.findFirst({
+      where: { id: listId, organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { id: true, newsletterAgent: { select: { agentId: true } } },
+    })
+    if (!list) throw new NewsletterError('NEWSLETTER_LIST_NOT_FOUND', 'Contact list not found')
+    if (!agentId) {
+      await tx.newsletterListAgent.deleteMany({ where: { listId: list.id } })
+      return
+    }
+    if (agentId !== list.newsletterAgent?.agentId) await chooseNewsletterFollowUpAgent(tx, scope, agentId)
+    await tx.newsletterListAgent.upsert({
+      where: { listId: list.id },
+      create: { agentId, listId: list.id, organizationId: scope.organizationId, teamId: scope.teamId },
+      update: { agentId },
+    })
+  })
+  return readNewsletterSettings(prisma, scope)
+}

@@ -353,7 +353,7 @@ export const ThreadReplyPanel = ({
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {t('overhaul.confirmAnnouncement')}
               </div>
-            ) : activeChannel.viewerCanPost === false ? (
+            ) : activeChannel.scope === 'clients' ? null : activeChannel.viewerCanPost === false ? (
               <div className="flex-shrink-0 px-5 pb-[14px] text-xs text-[color:var(--tx3)]">
                 {activeChannel.adminOnlyPosting
                   ? t('overhaul.adminsReplyOnly')

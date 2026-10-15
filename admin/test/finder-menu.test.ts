@@ -147,6 +147,11 @@ test('a draft document offers Publish; a published one does not', () => {
   assert.ok(!labels({ kind: 'page', page: page(), virtual: false }).includes('Publish'))
 })
 
+test('published-only projections expose Open without history, sharing, information or write controls', () => {
+  assert.deepEqual(ids({ kind: 'page', virtual: false,
+    page: page({ publishedReadOnly: true, access: 'view' }) }, caps({ canWrite: true })), ['open'])
+})
+
 test('Retry indexing appears only on a row whose pipeline actually failed', () => {
   const failed = page({ indexing: { stage: 'extract', state: 'failed' } })
   assert.ok(labels({ kind: 'page', page: failed, virtual: false }).includes('Retry indexing'))

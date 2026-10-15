@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Ellipsis, UserRound } from 'lucide-react'
+import { Ellipsis, Languages, UserRound } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -19,6 +19,7 @@ import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
 import { customerName, providerName } from './provider-names'
+import { useUpdateConversationTranslation } from '../../../facades/comms/translation'
 
 /**
  * The open conversation (docs/plans/2026-09-28-comms/inbox.md §3): one header
@@ -34,6 +35,8 @@ export const CommsReader = ({ id }: { id: string }) => {
   const detail = useCommsConversation(id)
   const endpoints = useCommsEndpoints()
   const conversation = detail.data?.conversation
+  const translation = detail.data?.translation
+  const updateTranslation = useUpdateConversationTranslation(id)
   const moreMenu = useContextMenu()
   const moreButton = useRef<HTMLButtonElement | null>(null)
   const now = useNow(60_000)
@@ -49,6 +52,18 @@ export const CommsReader = ({ id }: { id: string }) => {
   const channel = endpoints.data?.endpoints
     .find((endpoint) => endpoint.id === conversation?.endpointId)?.label ?? t('queue.accountUnavailable')
   const lastActive = detail.data ? customerLastActiveAt(detail.data) : null
+  const toggleTranslation = async () => {
+    if (!translation?.targetLanguage) return
+    setActionError('')
+    try {
+      await updateTranslation.mutateAsync({
+        mode: translation.active ? 'original' : 'translate',
+        targetLanguage: translation.targetLanguage,
+      })
+    } catch {
+      setActionError(t('translation.changeFailed'))
+    }
+  }
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
@@ -86,6 +101,21 @@ export const CommsReader = ({ id }: { id: string }) => {
                 </div>
                 <CommsAssigneePicker conversation={conversation} onError={setActionError} />
                 <CommsStateControl conversation={conversation} onError={setActionError} />
+                {translation?.available ? (
+                  <button
+                    aria-label={translation.active
+                      ? t('translation.showOriginalConversation') : t('translation.translateConversation')}
+                    aria-pressed={translation.active}
+                    className="comms-icon-button"
+                    disabled={updateTranslation.isPending}
+                    onClick={() => void toggleTranslation()}
+                    title={translation.active
+                      ? t('translation.showOriginalConversation') : t('translation.translateConversation')}
+                    type="button"
+                  >
+                    <Languages aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+                  </button>
+                ) : null}
                 <button
                   aria-label={t('reader.customerDetails')}
                   aria-pressed={detailsOpen}
@@ -133,8 +163,12 @@ export const CommsReader = ({ id }: { id: string }) => {
               conversation={conversation}
               latestMessages={detail.data?.messages ?? []}
               nextMessagesCursor={detail.data?.nextMessagesCursor}
+              translation={detail.data?.translation}
             />
-            <CommsConversationComposer conversation={conversation} messages={detail.data?.messages ?? []} />
+            <CommsConversationComposer key={conversation.id}
+              clientLanguagePolicy={detail.data?.clientLanguagePolicy ?? null}
+              conversation={conversation} messages={detail.data?.messages ?? []}
+              translation={detail.data?.translation} />
           </>
         ) : null}
       </QueryState>

@@ -88,6 +88,29 @@ fn current_user_sid() -> Result<OwnedSid, NativeError> {
     sid
 }
 
+/// A machine attestation may run only in the installed service account or
+/// SYSTEM's session zero. An elevated administrator is not a substitute.
+pub fn verify_service_context() -> Result<(), NativeError> {
+    let user = current_user_sid()?;
+    let service = service_sid()?;
+    let system = local_system_sid()?;
+    if unsafe { EqualSid(user.pointer(), service.pointer()) } == 0
+        && unsafe { EqualSid(user.pointer(), system.pointer()) } == 0 {
+        return Err(NativeError::new(REJECTED));
+    }
+    let mut token: HANDLE = INVALID_HANDLE_VALUE;
+    if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) } == 0 {
+        return Err(NativeError::new(IO_FAILURE));
+    }
+    let mut session = u32::MAX;
+    let mut needed = 0;
+    let read = unsafe { GetTokenInformation(token, windows_sys::Win32::Security::TokenSessionId,
+        (&mut session as *mut u32).cast(), std::mem::size_of::<u32>() as u32, &mut needed) };
+    unsafe { CloseHandle(token) };
+    if read == 0 || session != 0 { return Err(NativeError::new(REJECTED)); }
+    Ok(())
+}
+
 /// The SID Windows stamps as owner on objects **this token creates**.
 ///
 /// It is the token user for an ordinary account, and the Administrators

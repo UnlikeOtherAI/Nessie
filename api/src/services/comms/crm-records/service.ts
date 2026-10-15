@@ -9,8 +9,9 @@ import type {
   AuditAction,
   ClientProfileRole,
 } from '@nessie/schemas'
-import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema } from '@nessie/schemas'
+import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema, isLifecycleField } from '@nessie/schemas'
 import { z } from 'zod'
+import { MAX_LIFECYCLE_STAGES } from '../customer-provider.js'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
@@ -58,6 +59,7 @@ const Pending = z.object({
   recordId: z.string().optional(),
   canonicalValues: z.record(z.unknown()).optional(),
   canonicalField: CrmFieldDefinitionSchema.optional(),
+  canonicalObject: z.object({ id: z.string(), type: z.string() }).optional(),
   fieldKeys: z.array(z.string()),
   tool: z.string(),
   args: z.record(z.unknown()),
@@ -91,17 +93,21 @@ export const createCrmRecordService = (deps: {
       secretResolver: deps.secretResolver,
       deepCrm: deps.deepCrm,
     })
-  const schemaFor = async (
-    actor: AuthorizedActionContext,
-    scope: CrmScope,
-    authority: CommsCrmAuthority,
-  ) => ({
-    ...(await (await providerFor(actor, scope, authority)).schema()),
-    ...scope,
-    authorityId: authority.id,
-    authorityVersion: authority.updatedAt.toISOString(),
-    canConfigure: canConfigureTeamCrm(actor, authority.externalTeamId),
-  })
+  const schemaFor = async (actor: AuthorizedActionContext, scope: CrmScope, authority: CommsCrmAuthority) => {
+    const schema = await (await providerFor(actor, scope, authority)).schema()
+    const styles = readProfileMapping(authority)?.optionStyles ?? []
+    return {
+      ...schema, ...scope, authorityId: authority.id,
+      authorityVersion: authority.updatedAt.toISOString(),
+      canConfigure: canConfigureTeamCrm(actor, authority.externalTeamId),
+      fields: schema.fields.map((field) => ({ ...field, options: field.options.map((option) => {
+        const style = styles.find((item) => item.objectId === schema.objectId
+          && item.fieldKey === field.key && item.optionKey === option.value)
+        return { ...option, ...(style?.icon ? { icon: style.icon } : {}),
+          ...(style?.color ? { color: style.color } : {}) }
+      }) })),
+    }
+  }
   const finish = async (
     actor: AuthorizedActionContext,
     scope: CrmScope,
@@ -113,6 +119,7 @@ export const createCrmRecordService = (deps: {
       recordId?: string
       canonicalValues?: Record<string, unknown>
       canonicalField?: CrmFieldDefinition
+      canonicalObject?: { id: string; type: string }
     },
     result: CrmProviderMutation,
   ): Promise<CrmMutationResult> => {
@@ -137,6 +144,25 @@ export const createCrmRecordService = (deps: {
       return { state: 'confirmation', message: result.message, continuation }
     }
     if (result.state === 'done') {
+      const existingMapping = readProfileMapping(authority)
+      if (input.canonicalField && input.canonicalObject && (
+        input.canonicalField.options.some((option) => option.icon || option.color)
+        || existingMapping?.optionStyles?.length
+      )) {
+        const object = input.canonicalObject
+        const mapping = existingMapping ?? { version: 1 as const, objects: {}, relations: {}, presentations: [] }
+        mapping.optionStyles = [
+          ...(mapping.optionStyles ?? []).filter((item) =>
+            item.objectId !== object.id || item.fieldKey !== input.canonicalField!.key),
+          ...input.canonicalField.options.filter((option) => option.icon || option.color).map((option) => ({
+            objectId: object.id, objectType: object.type, fieldKey: input.canonicalField!.key,
+            optionKey: option.value, ...(option.icon ? { icon: option.icon } : {}),
+            ...(option.color ? { color: option.color } : {}),
+          })),
+        ]
+        await deps.prisma.commsCrmAuthority.update({ where: { id: authority.id },
+          data: { profileModel: mapping as import('@prisma/client').Prisma.InputJsonValue } })
+      }
       // Every replica's contact summary cache keys include this revision.
       await deps.prisma.commsCrmAuthority.update({
         where: { id: authority.id },
@@ -295,7 +321,14 @@ export const createCrmRecordService = (deps: {
             }
             result = await provider.defineField(input.field)
           } else {
-            if (!existing?.custom || !existing.archivable)
+            const lifecycleEdit = input.operation === 'edit' && existing?.type === 'select'
+              && isLifecycleField(fieldKey) && existing.config?.optionsEditable !== false
+            if (lifecycleEdit && input.operation === 'edit'
+              && (!input.field.options.length || input.field.options.length > MAX_LIFECYCLE_STAGES
+                || new Set(input.field.options.map((option) => option.value)).size !== input.field.options.length)) {
+              throw new CrmRecordError(400, 'CRM_FIELD_VALUE_INVALID')
+            }
+            if (!existing || (!lifecycleEdit && (!existing.custom || !existing.archivable)))
               throw new CrmRecordError(403, 'CRM_FIELD_PROTECTED')
             if (input.operation === 'edit') {
               if (input.field.type !== existing.type || input.field.multiple !== existing.multiple) {
@@ -303,7 +336,8 @@ export const createCrmRecordService = (deps: {
               }
               result = await provider.updateField(
                 input.field,
-                JSON.stringify(input.field.options) !== JSON.stringify(existing.options),
+                JSON.stringify(input.field.options.map(({ value, label }) => ({ value, label })))
+                  !== JSON.stringify(existing.options.map(({ value, label }) => ({ value, label }))),
               )
             } else result = await provider.archiveField(fieldKey)
           }
@@ -320,7 +354,7 @@ export const createCrmRecordService = (deps: {
             ...('values' in input
               ? { canonicalValues: input.values }
               : 'field' in input
-                ? { canonicalField: input.field }
+                ? { canonicalField: input.field, canonicalObject: { id: schema.objectId, type: schema.objectType } }
                 : {}),
             ...('recordId' in input && input.recordId ? { recordId: input.recordId } : {}),
           },

@@ -381,7 +381,13 @@
     "member": "A billing manager can add credits.",
     "unavailable": "We can’t check billing access right now.",
     "retry": "Try again",
-    "back": "Back to your work"
+    "back": "Back to your work",
+    "smsCreditsNotSent": "Message not sent: your team didn’t have enough credits.",
+    "smsBillingNotSent": "Message not sent: billing could not be confirmed. Try again or contact support.",
+    "smsManagerNext": "Add credits, then send your message again.",
+    "smsMemberNext": "Ask your billing manager to add credits, then send your message again.",
+    "addCredits": "Add credits",
+    "contactSupport": "Contact support"
   },
   "region": {
     "title": "Billing region",

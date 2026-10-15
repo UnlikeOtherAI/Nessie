@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { isProjectOwnedChannelRecord } from '@nessie/schemas'
 import type {
   ChannelRecord,
   ProjectRecord,
@@ -25,7 +26,8 @@ export const buildSidebarTree = ({
   starredProjectIds,
   teams,
 }: UseSidebarTreeArgs) => {
-  const standardChannels = channels.filter((channel) => channel.type !== 'dm')
+  const ordinaryChannels = channels.filter(isProjectOwnedChannelRecord)
+  const standardChannels = ordinaryChannels.filter((channel) => channel.type !== 'dm')
   const standaloneChannels = standardChannels.filter((channel) => channel.scope === 'standalone')
   const projectChannels = standardChannels.filter((channel) => channel.scope !== 'standalone')
   const channelsByProject = new Map<string, ChannelRecord[]>()
@@ -61,7 +63,7 @@ export const buildSidebarTree = ({
         .sort((left, right) => left.createdAt.localeCompare(right.createdAt)),
     }))
     .sort((left, right) => left.createdAt.localeCompare(right.createdAt))
-  const channelById = new Map(channels.map((channel) => [channel.id, channel]))
+  const channelById = new Map(ordinaryChannels.map((channel) => [channel.id, channel]))
   const projectById = new Map(sidebarProjects.map((project) => [project.id, project]))
   const teamIdByProjectId = new Map<string, string>()
 

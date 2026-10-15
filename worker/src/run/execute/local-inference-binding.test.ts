@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { Prisma } from '@prisma/client'
 import test from 'node:test'
 
 import { persistRunLocalInferenceBinding } from './local-inference-binding.js'
@@ -35,7 +36,7 @@ test('local admission pins one exact binding before provider selection', async (
     localInferenceModelDigest: 'a'.repeat(64),
   })
   assert.deepEqual(updates[0]?.where, {
-    id: 'run-id',
+    id: 'run-id', personalInferenceSnapshot: { equals: Prisma.DbNull },
     OR: [
       {
         localInferenceBindingId: null,

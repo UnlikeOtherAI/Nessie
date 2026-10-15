@@ -1,9 +1,11 @@
+import { useTeamContentContext } from '../providers/useTeamContentContext'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ColumnEdgeResizer } from '../components/shared/ColumnEdgeResizer'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { CommsQueue } from '../components/features/comms/CommsQueue'
+import { CommsSenderReader } from '../components/features/comms/CommsSenderReader'
 import { CommsReader } from '../components/features/comms/CommsReader'
 import { CustomerContextPanel } from '../components/features/comms/CustomerContextPanel'
 import {
@@ -17,6 +19,7 @@ import {
   THREE_COLUMN_MIN,
 } from '../components/features/comms/inbox-columns'
 import { useCommsEndpoints } from '../facades/comms/hooks'
+import { useCommsRealtime } from '../facades/comms/realtime'
 import { getStoredJson, setStoredJson } from '../lib/storage'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
@@ -31,9 +34,13 @@ import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvid
  * drag-resizable and remember their widths (`inbox-columns.ts`).
  */
 export const CommsPage = () => {
+  useCommsRealtime()
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
   const { pathname, search } = useLocation()
+  const sender = new URLSearchParams(search).get('sender')
+  const endpointId = new URLSearchParams(search).get('endpoint') ?? undefined
+  const teamContent = useTeamContentContext()
   const layout = useNavigationLayout()
   const navigation = usePhoneNavigation()
   const columnFit = useOptionalColumnFit(QUEUE_AND_READER_MIN)
@@ -92,7 +99,8 @@ export const CommsPage = () => {
         ) : null}
         {/* "Select a conversation" beside a queue that explains why it has
             none would contradict it, so the reader's lane stays blank then. */}
-        {id ? <CommsReader id={id} key={id} /> : adjacentReader && hasChannels ? (
+        {id ? sender ? <CommsSenderReader anchorId={id} endpointId={endpointId} identityId={sender} key={`${teamContent.generation}:${sender}:${endpointId ?? ''}`} />
+          : <CommsReader id={id} key={id} /> : adjacentReader && hasChannels ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
         ) : adjacentReader ? <div className="flex-1" /> : null}
         {customerContextOpen && id ? (

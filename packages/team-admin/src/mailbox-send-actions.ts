@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   buildOutboundMime,
   normalizeOutboundAddress,
@@ -9,7 +9,8 @@ import {
   type OutboundAttachment,
 } from '@nessie/agent-mail'
 import { canonicalDraftFingerprintInput } from '@nessie/comms-google'
-import type { ConnectedMailboxSendInput } from '@nessie/schemas'
+import type { ConnectedMailboxSendInput, ClientsEmailReplyCoverage } from '@nessie/schemas'
+import { commsEmailCoverageEqual, readCommsEmailCoverage } from './comms-email-coverage.js'
 
 import {
   ConnectedMailError,
@@ -116,14 +117,18 @@ export type MailboxSendActionInput = {
   mail: ConnectedMailboxSendInput
   /** Files sent with a Clients reply, as MIME attachments. */
   attachments?: readonly OutboundAttachment[]
+  /** Set only by the server's original-thread automatic reply dispatcher. */
+  automaticReply?: true
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
   commsDispatch?: {
     conversationId: string
     streamId: string
     sendFenceRevision: number
+    replyCoverage?: ClientsEmailReplyCoverage
     author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
+    authorizeDraftSend?: (tx?: Prisma.TransactionClient) => Promise<boolean>
   }
 }
 
@@ -153,13 +158,18 @@ const requireCommsDispatchClaim = async (
   if (!claim.authorizeCurrentActor || !await claim.authorizeCurrentActor()) {
     throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
   }
+  const approvedDraft = claim.author?.kind === 'agent' && await claim.authorizeDraftSend?.() === true
   const admitted = await prisma.$transaction(async (tx) => {
     // Grant changes and ingestion use this endpoint lock. Lock the rows used
     // for the final decision so owner takeover and account disable serialize
     // with admission, then update the durable stream claim in this transaction.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${enrolled.id}))`
     await tx.$queryRaw`SELECT id FROM comms_endpoints WHERE id = ${enrolled.id}::uuid FOR UPDATE`
-    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${claim.conversationId}::uuid FOR UPDATE`
+    const sourceIds = [...new Set([claim.conversationId,
+      ...claim.replyCoverage?.sources.map((source) => source.c) ?? []])].sort()
+    for (const id of sourceIds) {
+      await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${id}::uuid FOR UPDATE`
+    }
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
         where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true,
@@ -202,6 +212,29 @@ const requireCommsDispatchClaim = async (
         agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
       select: { id: true } })
       if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
+      if (!approvedDraft || !await claim.authorizeDraftSend?.(tx)) return false
+    }
+    if (claim.replyCoverage) {
+      if (claim.author?.kind === 'agent' && !approvedDraft) return false
+      const outbound = await tx.commsMessage.findUnique({ where: { clientRequestId: input.clientRequestId },
+        select: { replyToMessageId: true, replyCoverage: true } })
+      if (!outbound?.replyToMessageId
+        || !commsEmailCoverageEqual(outbound.replyCoverage, claim.replyCoverage)) return false
+      const resolved = await readCommsEmailCoverage(tx, { organizationId: input.organizationId, endpointId: enrolled.id,
+        conversationId: claim.conversationId, streamId: claim.streamId, messageId: outbound.replyToMessageId,
+        messageIds: claim.replyCoverage.messageIds })
+      if (!resolved || resolved.coverage.sources.length !== claim.replyCoverage.sources.length) return false
+      for (const source of claim.replyCoverage.sources) {
+        if (!resolved.coverage.sources.some((current) => current.c === source.c && current.s === source.s
+          && current.f === source.f)) return false
+        const available = await tx.commsConversation.count({ where: { id: source.c,
+          organizationId: input.organizationId, sendFenceRevision: source.f,
+          ...(claim.author?.kind === 'agent' ? { assignedUserId: null, automationPausedAt: null }
+            : { assignedUserId: input.ownerUserId }) } })
+        const held = await tx.commsStream.count({ where: { id: source.s, endpointId: enrolled.id,
+          sendClaimId: input.clientRequestId } })
+        if (!available || !held) return false
+      }
     }
     if (admitDispatch) {
       await tx.commsStream.update({
@@ -289,15 +322,27 @@ export const dispatchMailboxSendAction = async (
     })
     throw error
   }
+  let providerStarted = false
   try {
-    await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
+    const send = async () => {
+      providerStarted = true
+      await (deps.sendMailbox ?? sendFromMailbox)(endpoints, {
       bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
-      ...(input.commsDispatch?.author?.kind === 'agent' ? { autoSubmitted: 'auto-replied' as const } : {}),
+      ...(input.automaticReply || input.commsDispatch?.author?.kind === 'agent'
+        ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
-    }, mailboxDialOptions())
+      }, mailboxDialOptions())
+    }
+    if (deps.authorizeDispatch) await deps.authorizeDispatch(send)
+    else await send()
   } catch (error) {
+    if (!providerStarted) {
+      await prisma.mailboxSendAction.updateMany({ where: { id: action.id, state: 'dispatching' },
+        data: { state: 'ready', claimedAt: null } })
+      throw error
+    }
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },

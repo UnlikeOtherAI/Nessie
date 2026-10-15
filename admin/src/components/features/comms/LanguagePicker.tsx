@@ -1,0 +1,71 @@
+import { X } from 'lucide-react'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { Select } from '../../shared/FormControls'
+
+export const CLIENT_LANGUAGE_CHOICES = [
+  'ar', 'bn', 'cs', 'da', 'de', 'el', 'en', 'en-GB', 'en-US', 'es', 'fi', 'fr',
+  'he', 'hi', 'hu', 'id', 'it', 'ja', 'ko', 'ms', 'nl', 'no', 'pl', 'pt',
+  'pt-BR', 'ro', 'ru', 'sk', 'sv', 'th', 'tr', 'uk', 'ur', 'vi', 'zh', 'zh-CN',
+  'zh-TW',
+] as const
+
+export const languageName = (tag: string, locale: string): string => {
+  try {
+    return new Intl.DisplayNames([locale], { type: 'language' }).of(tag) ?? tag
+  } catch {
+    return tag
+  }
+}
+
+/** ICU calls the und language "root"; Clients presents the translated unknown label instead. */
+export const translationSourceLanguageName = (
+  tag: string,
+  locale: string,
+  unknownLanguage: string,
+): string => tag === 'und' ? unknownLanguage : languageName(tag, locale)
+
+export const LanguagePicker = ({ disabled = false, label, onChange, value }: {
+  disabled?: boolean
+  label: string
+  onChange: (languages: string[]) => void
+  value: string[]
+}) => {
+  const { t, i18n } = useTranslation('comms')
+  const choices = useMemo(() => CLIENT_LANGUAGE_CHOICES
+    .filter((language) => !value.includes(language))
+    .map((language) => ({ language, name: languageName(language, i18n.language) }))
+    .sort((left, right) => left.name.localeCompare(right.name, i18n.language)), [i18n.language, value])
+  return (
+    <div className="grid gap-2">
+      <span className="text-sm font-medium text-[color:var(--tx)]">{label}</span>
+      {value.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {value.map((language) => (
+            <span className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[color:var(--overlay)] px-3 text-sm"
+              key={language}>
+              {languageName(language, i18n.language)}
+              {!disabled ? (
+                <button aria-label={t('translation.removeLanguage', { language: languageName(language, i18n.language) })}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-[color:var(--hover)]"
+                  onClick={() => onChange(value.filter((item) => item !== language))} type="button">
+                  <X aria-hidden="true" className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </span>
+          ))}
+        </div>
+      ) : <span className="text-sm text-[color:var(--tx3)]">{t('translation.noLanguages')}</span>}
+      {!disabled && choices.length > 0 ? (
+        <Select aria-label={t('translation.addLanguage')} onChange={(event) => {
+          if (event.target.value) onChange([...value, event.target.value])
+          event.target.value = ''
+        }} value="">
+          <option value="">{t('translation.addLanguage')}</option>
+          {choices.map(({ language, name }) => <option key={language} value={language}>{name}</option>)}
+        </Select>
+      ) : null}
+    </div>
+  )
+}

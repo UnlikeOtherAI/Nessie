@@ -4,6 +4,8 @@ import type { HubSpotSyncConfig, HubSpotSyncRun as SyncRunRecord } from '@nessie
 
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Section } from '../../shared/PageBody'
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { usePagedListReset } from '../../../facades/pagination/usePagedList'
 import { syncFailureKey } from '../../../facades/hubspot-sync/errors'
 import {
   syncErrorCode,
@@ -28,10 +30,11 @@ export const SyncRun = ({
   const { t } = useTranslation('hubspotSync')
   const command = useHubSpotSyncCommand(viewer, team)
   const step = useHubSpotSyncCommand(viewer, team)
-  const [cursor, setCursor] = useState('')
+  const resetPage = usePagedListReset('sync-review-')
   const [error, setError] = useState<string | null>(null)
   const review = canConfigure && run.ownedByViewer && run.state === 'review'
-  const items = useHubSpotSyncItems(viewer, team, run.id, cursor, review)
+  const list = useHubSpotSyncItems(viewer, team, run.id, review)
+  const items = list.query
   useEffect(() => {
     if (
       !canConfigure ||
@@ -52,7 +55,7 @@ export const SyncRun = ({
     setError(null)
     try {
       await command.mutateAsync({ kind: 'action', runId: run.id, action })
-      setCursor('')
+      resetPage()
     } catch (cause) {
       setError(syncErrorCode(cause))
     }
@@ -124,8 +127,8 @@ export const SyncRun = ({
       {items.isError && review ? (
         <FormError>{t(syncFailureKey(syncErrorCode(items.error)))}</FormError>
       ) : null}
-      {review
-        ? items.data?.items.map((item) => (
+      {review ? <div className="max-h-[60dvh] min-h-0 min-w-0 space-y-4 overflow-y-auto">
+        {list.items.map((item) => (
             <SyncReview
               config={config}
               item={item}
@@ -134,30 +137,9 @@ export const SyncRun = ({
               team={team}
               viewer={viewer}
             />
-          ))
-        : null}
-      {review && (cursor || items.data?.nextCursor) ? (
-        <FormActions>
-          {cursor ? (
-            <button
-              className="admin-button admin-button-secondary"
-              onClick={() => setCursor('')}
-              type="button"
-            >
-              {t('review.firstPage')}
-            </button>
-          ) : null}
-          {items.data?.nextCursor ? (
-            <button
-              className="admin-button admin-button-secondary"
-              onClick={() => setCursor(items.data!.nextCursor!)}
-              type="button"
-            >
-              {t('review.nextPage')}
-            </button>
-          ) : null}
-        </FormActions>
-      ) : null}
+          ))}
+      </div> : null}
+      {review ? <PaginationFooter {...list} /> : null}
     </Section>
   )
 }

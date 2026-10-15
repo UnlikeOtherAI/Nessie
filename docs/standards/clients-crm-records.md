@@ -45,7 +45,8 @@ choices or archived from `/comms/fields/:kind`. Keys, types and multiplicity
 are immutable. System and mapped identity definitions are protected. Choice
 updates retain provider-specific metadata and hidden/archived options.
 An edit to a label or description leaves the choice configuration untouched;
-adding or relabelling choices also preserves existing choices absent from the form.
+adding or relabelling choices preserves historical option metadata; options
+removed from the form are archived or hidden rather than deleted.
 The type picker offers the provider's native types: HubSpot email and URL
 custom properties are native plain text, and DeepCRM has plain text without a
 separate textarea definition. HubSpot record detail uses a batch read so a
@@ -188,3 +189,32 @@ JSON schema. Generic object definition retains native confirmation.
 Completed object definitions, model setup/mapping and relationship writes emit
 structural audit events without record values. Repeatable provider, PostgreSQL
 and browser coverage is in [the testing guide](../testing/clients-crm-records.md).
+
+## Lifecycle stages
+
+Contacts' Lifecycle stage dropdown filters the list and offers **Edit those
+lifecycle stages** to team CRM administrators. The same control is used for a
+record's lifecycle field. The shared dialog lists the live stages; pressing a
+name starts inline text editing, pressing its mark opens the Font Awesome
+icon choices (the existing signpost remains the default), and the colour
+control updates its colour. Each colour swatch aligns directly under its icon,
+and its hex value under the stage name. Save applies the draft; Cancel discards it.
+Creating a record keeps schema administration on the directory's dropdown.
+
+Stage keys stay stable through renames. Removing an option archives it in
+DeepCRM or hides it in HubSpot; existing record values remain intact. Other
+provider option metadata and previously archived options are preserved.
+HubSpot's option permission is independent of its protected property definition;
+lifecycle writes send only options, and presentation-only changes need no CRM write.
+At least one stage remains and the lifecycle reader supports at most 30.
+Names and record assignments live only in the CRM. Nessie's existing
+`profileModel.optionStyles` stores only product presentation keyed by object,
+field and option, with validated icon identifiers and hexadecimal colours.
+These styles reach the sidebar and Inbox pills through the lifecycle read;
+completed saves advance the authority revision across replicas and invalidate
+CRM, Contacts, lifecycle, conversation and stage-count reads in the browser.
+The normal team schema-administration and revision gates also cover this editor.
+
+Contacts → Records owns its lifecycle children directly, has the shared row's
+right-hand disclosure and starts collapsed. Its expansion choice is retained
+across reloads in the Records cookie. There is no nested Lifecycle subsection.

@@ -1,4 +1,4 @@
-import type { AuthorizedActionContext, AgentModelOption } from '@nessie/schemas'
+import { ExecutorInferenceSourceSchema, type AuthorizedActionContext, type AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { resolveDirectModelSelection } from '@nessie/runtime'
@@ -56,7 +56,8 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   // A built-in's private local choice is named by the binding it activated.
   const localBinding = grant?.localInferenceBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
     where: { id: grant.localInferenceBindingId, organizationId, agentId: input.agentId, scopeUserId: userId },
-    select: { capabilitySnapshot: true, hostId: true, id: true, manifestDigest: true, modelName: true },
+    select: { capabilitySnapshot: true, hostId: true, id: true,
+      manifestDigest: true, modelName: true, inferenceSource: true },
   }) : null
   const sharedRoute = sharedAgent ? resolveDirectModelSelection(sharedAgent, input.modelConfig) : null
   const sharedDefault: AgentModelOption | null = sharedRoute ? {
@@ -65,12 +66,18 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
   const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
   // A built-in's private Ledger choice: the picker names it from the team's catalogue.
   const subscriptionId = grant?.subscriptionId ?? null
+  const parsedSource = ExecutorInferenceSourceSchema.safeParse(localBinding?.inferenceSource)
+  const personalSource = parsedSource.success && parsedSource.data.kind === 'chatgpt' ? parsedSource.data : null
   const current: AgentModelOption | null = localBinding ? {
-    displayName: localBinding.modelName, model: localBinding.modelName, provider: 'local/ollama',
+    displayName: localBinding.modelName, model: localBinding.modelName,
+    provider: personalSource ? 'executor/chatgpt' : 'local/ollama',
     // Named as the local options name it (local-inference-model-options.ts).
-    providerDisplayName: (localBinding.capabilitySnapshot as { identitySource?: unknown } | null)?.identitySource
-      === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
-    localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest, source: 'local',
+    providerDisplayName: personalSource ? 'ChatGPT'
+      : (localBinding.capabilitySnapshot as { identitySource?: unknown } | null)?.identitySource
+        === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
+    localInferenceHostId: localBinding.hostId, localManifestDigest: localBinding.manifestDigest,
+    source: personalSource ? 'personal_plan' : 'local',
+    ...(personalSource ? { inferenceSource: personalSource } : {}),
   } : grant && !subscriptionId ? {
     displayName: grant.model, model: grant.model, provider: grant.provider,
     providerDisplayName: grant.provider, source: 'ledger',

@@ -11,7 +11,7 @@ import {
 
 import { runDelegate } from './delegate.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS } from './inline-worker-policy.js'
-import { parseOrganizationId } from '@nessie/schemas'
+import { AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION, parseOrganizationId } from '@nessie/schemas'
 
 import type { ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import type { McpToolset } from './mcp-toolset.js'
@@ -194,6 +194,8 @@ test('a delegate sub-agent is never shown the delegate tool itself', async () =>
     String(prompts[0]?.find((message) => message.role === 'system')?.content),
     /call card_post with a secret block/,
   )
+  assert.ok(String(prompts[0]?.find((message) => message.role === 'system')?.content)
+    .includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
 })
 
 test('a sub-agent that calls delegate anyway is refused, not recursed', async () => {

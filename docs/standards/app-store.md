@@ -43,6 +43,27 @@ file is the rule**.
   agent arm cannot name an ordinary agent from another team. System Personal
   Assistant semantics remain unchanged. The PostgreSQL regression is
   `packages/mcp-manage/test/app-selected-team-postgres.test.ts`.
+- **Catalogue curation lives in the app's existing detail page.** Only a live
+  platform superuser sees Edit. The shared dialog edits catalogue text and links,
+  with a classification dropdown for Nessie made, Nessie approved, Checked for
+  prompt injection and Public unverified. Management transport and credential
+  settings retain their existing surface and permissions. A classification is
+  separate from legacy trust/moderation gates; blocked remains blocked, and a
+  historical verified badge is never proof that a content scan ran.
+  Draft saves leave live content intact. Changing content requires a complete,
+  successful check of that exact immutable candidate before Apply. Authorship
+  and endorsement changes for unchanged content remain separate decisions.
+  Registry sync respects the explicit curated-field mask, including intentional
+  clears and text saved equal to upstream. Metadata/configuration/capability
+  changes revoke old review evidence and fence stale candidates through the
+  curation revision. Reviewed resource-template metadata is refreshed with
+  bounded pagination, including changes that leave capability counts unchanged.
+  Account metadata may revoke evidence but never replace global review content.
+  A failed explicit public discovery clears the old complete advertisement and
+  check/endorsement evidence before creating the saved candidate; retained
+  edits cannot be checked or applied against stale advertised content.
+  The UI and focused gates are described in
+  [app curation verification](../testing/app-curation.md).
 - **App Store connect orchestrates the existing OAuth/instance machinery; it is
   never a second stack.** `POST /api/apps/:slug/connect` sequences
   `createInstance` → probe → `startOAuth`. PKCE must be present on BOTH legs —

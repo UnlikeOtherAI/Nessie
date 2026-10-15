@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ApiClientError } from '@nessie/client-core'
 import { useLocation } from 'react-router-dom'
 import { Notice } from '../../../primitives/Notice'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
@@ -9,6 +10,7 @@ import { Input, Textarea } from '../../../shared/FormControls'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
+import { useProjectBoards } from '../../../../facades/boards/hooks'
 import {
   type CreateTaskInput,
   type TaskRecord,
@@ -91,6 +93,8 @@ export const TaskDialog = ({
   // ticket's own (null is the default board, as on the server), else the board
   // the dialog was opened on or told to use.
   const homeBoardId = task ? task.boardId : pickDestination ? destination.boardId : boardId ?? null
+  const { data: homeBoards = [] } = useProjectBoards(fieldsProjectId ?? undefined)
+  const sourceManaged = homeBoards.some(board => board.id === homeBoardId && board.managedSourceId)
 
   const titleRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -306,7 +310,8 @@ export const TaskDialog = ({
       await transition.mutateAsync({ id: task.id, status })
       onClose()
     } catch (cause) {
-      setError(formErrorMessage(cause, t('taskDialog.updateStatusError')))
+      setError(cause instanceof ApiClientError && cause.code === 'SOURCE_MANAGED_COLUMN_REQUIRED'
+        ? t('linearBoards.moveHelp') : formErrorMessage(cause, t('taskDialog.updateStatusError')))
     }
   }
 
@@ -450,6 +455,7 @@ export const TaskDialog = ({
 
         <TaskDialogActions
           archived={archived}
+          canChangeStatus={!sourceManaged}
           canSubmit={canSubmit}
           onCancel={() => setCancelConfirmOpen(true)}
           onClose={handleClose}

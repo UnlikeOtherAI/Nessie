@@ -7,20 +7,26 @@ import {
   internalEventLabel,
   internalEventOfTrigger,
   internalEventSubject,
+  internalEventText,
   isInternalEventTrigger,
 } from './internal-event-presentation'
 
 /**
  * What an internal event's trigger listens to, named, on its own page — the
  * scope as a person knows it. One reader per scope kind: an organisation-wide
- * event listens to the whole organisation; the Clients binding adds its
- * channel's label and provider here.
+ * event listens to the whole organisation, unless its own words
+ * (`internalEvents.<name>.listensTo`) say what narrows it — a newsletter's
+ * follow-up agent hears only of the campaigns it was chosen for; the Clients
+ * binding adds its channel's label and provider here.
  */
 const useInternalEventScopeFacts = (trigger: AgentTriggerRecord): KeyValueItem[] => {
   const { t } = useTranslation('triggers')
   const entry = internalEventOfTrigger(trigger)
   if (!entry || entry.scope) return []
-  return [{ label: t('facts.listensTo'), value: t('facts.wholeOrganisation') }]
+  return [{
+    label: t('facts.listensTo'),
+    value: internalEventText(`internalEvents.${entry.name}.listensTo`, t('facts.wholeOrganisation')),
+  }]
 }
 
 /**

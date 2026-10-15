@@ -37,7 +37,7 @@ const viewer = (scopeRows: Array<{ scopeId: string; scopeType: string }>): Discl
   userId,
 })
 
-test('version reader requires every retained source scope and fails closed for an explicit unknown author', () => {
+test('version reader requires every retained basis and current source room, regardless of original author', () => {
   const scoped = version({
     basisScopes: [{ scopeId: channelId, scopeType: 'channel' }],
     disclosureSources: [{ sourceAuthorUserId: userId, sourceChannelId: channelId }],
@@ -50,7 +50,10 @@ test('version reader requires every retained source scope and fails closed for a
   assert.equal(canReadKnowledgePageVersion(version({
     basisScopes: [{ scopeId: channelId, scopeType: 'channel' }],
     disclosureSources: [{ sourceAuthorUserId: null, sourceChannelId: channelId }],
-  }), viewer([{ scopeId: channelId, scopeType: 'channel' }])), false)
+  }), viewer([{ scopeId: channelId, scopeType: 'channel' }])), true)
+  assert.equal(canReadKnowledgePageVersion(version({
+    disclosureSources: [{ sourceAuthorUserId: null, sourceChannelId: channelId }],
+  }), viewer([])), false)
 })
 
 test('mergeVersionDisclosure keeps inherited lineage and deduplicates the unknown-author marker', () => {

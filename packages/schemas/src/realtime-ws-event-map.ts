@@ -1,0 +1,206 @@
+import { type CommsUpdatedEvent } from './comms-realtime.js'
+import { type ExecutorStatusChanged } from './executor-realtime.js'
+import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from './ids.js'
+import { type AgentStatus, type RunStatus, type TaskStatus } from './lifecycle.js'
+import { type IntegrationProductUpdatedEvent, type IntegrationRunUpdatedEvent } from './integration-run-events.js'
+import { type MessageRole } from './messaging.js'
+import { type MessageReactionEvent } from './realtime-sse.js'
+
+export type WsEventMap = {
+  'comms.updated': CommsUpdatedEvent
+  'mail.changed': { accountId: string; source: 'mailbox' | 'gmail' | 'microsoft' }
+  'executor.status.changed': ExecutorStatusChanged
+  'executor.inventory.changed': Record<string, never>
+  'agent.status': {
+    agentId: AgentId
+    status: AgentStatus
+    since: string
+    currentRunId?: RunId
+    currentToolName?: string
+    currentToolStartedAt?: string
+  }
+  'agent.tool.start':
+    | {
+        agentId: AgentId
+        runId: RunId
+        toolName: string
+        inputSummary: string
+      }
+    | {
+        agentId: AgentId
+        runId: RunId
+        /** The tool input was derived from sources this channel cannot all read. */
+        restricted: true
+      }
+  'agent.tool.end': {
+    agentId: AgentId
+    runId: RunId
+    toolName: string
+    durationMs: number
+    success: boolean
+  }
+  'agent.spawned': { parentId: AgentId; childId: AgentId; taskId: TaskId }
+  /**
+   * Cache invalidation for a change to the agent record itself. Emitted on a
+   * stewardship transfer, which alters *who can see the agent at all* — without
+   * it a newly-owned agent stays invisible to its new steward until an
+   * incidental refetch.
+   */
+  'agent.updated': { agentId: AgentId }
+  /** Id-only cache invalidation: to-do content is always fetched through ACL. */
+  'agent.todo.updated': { agentId: AgentId; todoId: string }
+  'run.updated': { runId: RunId; agentId: AgentId; status: RunStatus }
+  'task.updated': { taskId: TaskId; status: TaskStatus }
+  'approval.needed': {
+    taskId: TaskId
+    approvalId: string
+    agentId: AgentId
+    action: string
+    reason: string
+  }
+  /**
+   * An interactive card reached a terminal state. Content-free by
+   * construction — ids and status only — because WS scopes are channel-wide
+   * and no read-side predicate can close a wire leak.
+   */
+  'card.updated': {
+    cardId: string
+    messageId: string
+    threadId: ThreadId
+    status: 'resolved' | 'expired' | 'cancelled'
+  }
+  /** Id-only invalidation; the authenticated presenter resolves current state. */
+  'app.connection.updated': { requestId: string }
+  'approval.resolved': {
+    approvalId: string
+    taskId: TaskId
+    /**
+     * Absent for an approval a paired MCP credential opened — there is no
+     * `Agent` row behind one. Optional rather than a placeholder id: the sole
+     * consumer invalidates a query and reads no field of this payload, so an
+     * older build during a swap is unaffected, while a manufactured agent id
+     * would be a lie any future reader would believe.
+     */
+    agentId?: AgentId
+    outcome: 'approved' | 'rejected' | 'expired'
+    resolverId?: string
+    resolvedAt: string
+  }
+  'message.new': {
+    agentId?: AgentId
+    authorUserId?: UserId
+    channelId?: ChannelId
+    messageId: string
+    role: MessageRole
+    // Absent exactly when `restricted` is set — see `MessageNewEventSchema`.
+    contentPreview?: string
+    restricted?: true
+    threadId: ThreadId
+  }
+  // sp-messaging slice: message lifecycle events
+  'message.updated': {
+    messageId: string
+    threadId: ThreadId
+    contentPreview?: string
+    restricted?: true
+    editedAt: string
+  }
+  /** A one-reply disclosure grant changed; readers refetch through the ACL. */
+  'message.disclosure.changed': {
+    messageId: string
+    threadId: ThreadId
+  }
+  'message.deleted': {
+    messageId: string
+    threadId: ThreadId
+    deletedAt: string
+  }
+  'message.reaction': MessageReactionEvent
+  // Message-level reply threads (#233): additive kinds so older clients
+  // degrade by ignoring them.
+  'message.reply': {
+    agentId?: AgentId
+    authorUserId?: UserId
+    channelId?: ChannelId
+    messageId: string
+    rootMessageId: string
+    role: MessageRole
+    // Absent exactly when `restricted` is set — see `MessageReplyEventSchema`.
+    contentPreview?: string
+    restricted?: true
+    threadId: ThreadId
+  }
+  'message.reply.meta': {
+    channelId?: ChannelId
+    threadId: ThreadId
+    rootMessageId: string
+    replyCount: number
+    lastReplyAt?: string
+    replyParticipantIds: string[]
+  }
+  'thread.read': {
+    rootMessageId?: string
+    threadId: ThreadId
+  }
+  /** Content-free: a conversation's title changed (`ConversationUpdatedEventSchema`). */
+  'conversation.updated': { agentId: AgentId; channelId: ChannelId; threadId: ThreadId }
+  'agent.iteration': {
+    agentId: string
+    iteration: number
+    runId: string
+  }
+  // User alerts (#246): per-recipient events ride the channel scope of the
+  // recipient's accessible channel; clients filter on `userId`.
+  'alert.created': {
+    userId: UserId
+    isAnnouncement?: boolean
+    // `knowledge_shared` is the reader side of a person-to-person document
+    // share: parseable one deploy before the writer is enabled, because a
+    // replica on the previous build would refuse a kind it does not know.
+    kind: 'mention' | 'task_assigned' | 'knowledge_published' | 'knowledge_shared'
+    messageId?: string
+    threadId?: ThreadId
+    channelId?: ChannelId
+    actorUserId?: UserId
+    actorAgentId?: AgentId
+    createdAt: string
+  }
+  'alert.read': {
+    userId: UserId
+    alertIds: string[]
+    channelId?: ChannelId
+    readAt: string
+  }
+  'call.incoming': {
+    callId: string
+    channelId: ChannelId
+    channelName: string
+    caller: { id: UserId; displayName: string; avatarUrl: string | null }
+    meetingUri: string
+    expiresAt: string
+    revision: number
+  }
+  'call.invite.updated': {
+    callId: string
+    userId: UserId
+    state: 'ringing' | 'accepted' | 'declined' | 'missed' | 'cancelled'
+    revision: number
+  }
+  'call.updated': {
+    callId: string
+    channelId: ChannelId
+    status: 'ringing' | 'active' | 'ended' | 'missed' | 'declined' | 'cancelled'
+    meetingUri: string | null
+    revision: number
+  }
+  /** Content-free revision invalidation; the entitled REST read remains authoritative. */
+  'dashboard.updated': { dashboardId: string; revision: number }
+  /** Content-free: a ticket's comments, attachments or labels changed. */
+  'task.activity': { taskId: TaskId; projectId: string }
+  /** Content-free, and on the holder's user scope only: see the schema. */
+  'executor.lease.changed': { leaseId: string; threadId: ThreadId }
+  /** Content-free: a product integration run (a DeepWater research) changed. */
+  'integration.run.updated': IntegrationRunUpdatedEvent
+  /** Content-free: a team's product (DeepCRM's tools or sync state) changed. */
+  'integration.product.updated': IntegrationProductUpdatedEvent
+}

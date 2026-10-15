@@ -80,6 +80,22 @@ export * from './deepsignal-insight.js'
 export * from './channel-slugs.js'
 export * from './call-links.js'
 export * from './call-action-token.js'
+export * from './newsletter-tokens.js'
+export * from './newsletter-message.js'
+export * from './newsletter-suppression.js'
+export * from './newsletter-errors.js'
+export * from './newsletter-sanitize.js'
+export * from './newsletter-campaign-view.js'
+export * from './newsletter-senders.js'
+export * from './newsletter-choices.js'
+export * from './newsletter-audience.js'
+export * from './newsletter-campaigns.js'
+export * from './newsletter-templates.js'
+export * from './newsletter-settings.js'
+export * from './newsletter-assets.js'
+export * from './newsletter-admission.js'
+export * from './newsletter-tracking.js'
+export * from './newsletter-report.js'
 export * from './call-push-jobs.js'
 export * from './call-realtime.js'
 export * from './call-start.js'
@@ -87,6 +103,7 @@ export * from './comms-connection-management.js'
 export * from './comms-credential-coordinator.js'
 export * from './connected-mail.js'
 export * from './mailbox-send-actions.js'
+export * from './comms-email-coverage.js'
 export * from './ledger-agent-model-catalog.js'
 export * from './policy-check.js'
 export * from './board-structure.js'
@@ -143,6 +160,8 @@ export * from './trigger-internal-event-config.js'
 export * from './trigger-internal-event-write.js'
 export * from './internal-event-install-hooks.js'
 export * from './internal-event-scope.js'
+export * from './newsletter-follow-up-install.js'
+export * from './newsletter-follow-up.js'
 export * from './trigger-health-transition.js'
 export * from './trigger-target-channel.js'
 export * from './document-trigger-enqueue.js'
@@ -175,6 +194,8 @@ export * from './workflow-access.js'
 export * from './workflow-graph-pin.js'
 export * from './workflow-run-references.js'
 export * from './workflow-run-start.js'
+export * from './workflow-execution-context.js'
+export * from './workflow-overlap-recovery.js'
 export * from './workflow-secrets.js'
 export * from './sandboxed-jmespath.js'
 export * from './workflow-jmespath.js'
@@ -183,103 +204,7 @@ export * from './workflow-template-list.js'
 export * from './workflow-template-update.js'
 export * from './workflow-trigger-create.js'
 export * from "./workflow-concurrency.js"
-export {
-  AgentMailboxError,
-  assertMailboxEligible,
-  createAgentMailbox,
-  loadAgentMailbox,
-  resolveMailboxByAddress,
-  retireAgentMailbox,
-  updateAgentMailbox,
-  type CreateMailboxInput,
-  type MailboxAgent,
-  type MailboxRecord,
-  type MailboxRefusal,
-  type UpdateMailboxInput,
-} from './agent-mailbox.js'
-
-export {
-  GmailDraftError,
-  composeDraftForUser,
-  updateDraftForUser,
-  readDraftForUser,
-  sendDraftForUser,
-  dispatchClaimedDraft,
-  resolveStaleGmailDispatches,
-  resolveStaleGmailDraftValidations,
-  resolveStaleGmailDraftUpdates,
-  undoHeldSend,
-  discardDraftForUser,
-  attachDraftMessage,
-  fingerprintDraft,
-  type GmailDraftActionRecord,
-  type GmailDraftDeps,
-  type GmailDraftErrorCode,
-  type SendDraftResult,
-} from './gmail-drafts.js'
-
-export {
-  SEND_GRANT_DURATIONS,
-  expiryForSendGrant,
-  hasStandingSendAuthorization,
-  grantSendAuthorization,
-  revokeSendAuthorization,
-  listSendAuthorizations,
-  resolveStandingConsentForToolCall,
-  loadLiveSendGrant,
-  recordSendDecision,
-  type LiveSendGrant,
-  type StandingConsentDecision,
-  type SendGrantDuration,
-  type SendGrantRecord,
-} from './send-authorization.js'
-
-export {
-  MailboxConnectionError,
-  createMailboxConnection,
-  listMailboxConnectionsForUser,
-  mailboxConnectionFailureMessage,
-  mailboxConnectionTestFailure,
-  mailboxResolutionRefusal,
-  presentMailboxConnection,
-  type ActingMember as MailboxActingMember,
-  type CreateMailboxConnectionInput,
-  type MailboxConnectionRefusal,
-  type MailboxConnectionTestFailure,
-} from './mailbox-connections.js'
-
-export {
-  deleteMailboxConnection,
-  isCredentialRejection,
-  listManageableMailboxConnectionsForUser,
-  loadManageableMailboxConnection,
-  verifyMailboxConnection,
-} from './mailbox-connection-management.js'
-
-export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
-
-export {
-  MailboxCredentialMissingError,
-  mailboxDialOptions,
-  mailboxEndpointsFor,
-  type MailboxConnectionRow,
-} from './mailbox-connection-endpoints.js'
-
-export {
-  MailboxAccessError,
-  listReachableMailboxes,
-  markMailboxNeedsReauthorization,
-  openMailboxEndpoints,
-  resolveMailboxForToolCall,
-  type MailboxAccessErrorCode,
-  type ReachableMailbox,
-} from './mailbox-connection-access.js'
-
-export {
-  ConnectedMailPresentationError,
-  resolveConnectedMailPresentationAccess,
-  type ConnectedMailPresentationAccess,
-} from './connected-mail-presentation.js'
+export * from './mail.js'
 
 export * from './resource-shares.js'
 export * from './board-source-apply-activity.js'
@@ -327,6 +252,8 @@ export * from './comms-media-download.js'
 export * from './sms-provider-media.js'
 export * from './comms-reply-window.js'
 export * from './comms-mailbox-sync.js'
+export * from './newsletter-send.js'
+export * from './newsletter-send-bounce.js'
 export * from './comms-contact-names.js'
 export * from './comms-contact-identity.js'
 export * from './comms-endpoint-monitor.js'
@@ -345,6 +272,10 @@ export * from './comms-delivery-receipts.js'
 export * from './comms-meta-reply.js'
 export * from './comms-channel-responder.js'
 export * from './comms-endpoint-agents.js'
+export * from './comms-question-target.js'
+export * from './comms-question-answer.js'
+export * from './comms-question-reply-authority.js'
+export * from './comms-conversation-note.js'
 export * from './comms-endpoint-room.js'
 export * from './comms-automation-pause.js'
 export * from './task-set-documents.js'
@@ -437,6 +368,7 @@ export * from './agent-store/checks/text-fold.js'
 
 export * from './goal-policy.js'
 export * from './goal-budget.js'
+export * from './run-invocation-ownership.js'
 export * from './goal-assignment.js'
 export * from './goal-service.js'
 export * from './goal-dispatch-events.js'
@@ -447,6 +379,7 @@ export * from './goal-resume.js'
 export * from './run-resume-core.js'
 
 export * from './run-continuation-context.js'
+export * from './run-trigger-lineage.js'
 
 export * from './board-source-remove.js'
 export * from './ticket-comment-display.js'
@@ -487,6 +420,12 @@ export * from './sms-number-allocation.js'
 export * from './sms-number-lifecycle.js'
 export * from './sms-receipt-intake.js'
 export * from './sms-receipt-processing.js'
+export * from './sms-routing-recovery.js'
+export * from './sms-number-readiness.js'
+export * from './sms-inbox-access.js'
+export * from './comms-mailbox-start.js'
+export * from './sms-inbound-recovery.js'
+export * from './sms-receipt-realtime.js'
 export * from './comms-sms-reply.js'
 export * from './comms-sms-start.js'
 export * from './sms-regulatory-requirements.js'
@@ -519,5 +458,27 @@ export * from './sms-agent-prepaid.js'
 export * from './private-mailbox-transfer.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
-export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
+export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority,
+  prepareCommsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
 export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'
+
+export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
+export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
+
+export { encodeClientsReplyToken, decodeClientsReplyToken, clientsReplySendKey } from './comms-agent-reply-token.js'
+export type { ClientsReplyToken } from './comms-agent-reply-token.js'
+
+export * from './personal-inference.js'
+export { readConnectedMailAttachment } from './connected-mail-attachments.js'
+
+export { mailAutomationSettings } from './mail-automation-settings.js'
+
+export { mailSyncSettings } from './mail-sync-settings.js'
+export * from './email-trigger-reply-consent.js'
+export * from './email-trigger-reply-authority.js'
+export * from './email-trigger-reply-dispatch-authority.js'
+export * from './email-trigger-reply.js'
+export { readClientsEmailTriggerSources, readEmailTriggerSetupOptions,
+  readOwnPersonalAssistantTriggerHolder } from './email-trigger-sources.js'
+export { configureEmailTrigger } from './email-trigger-setup.js'
+export { EmailTriggerSetupError } from './email-trigger-conflicts.js'

@@ -40,6 +40,24 @@ file is the rule**.
   scoping) is what makes `agent_bind_channel` / `agent_trigger_create` usable on
   an agent the user merely named. Details: `AGENTS.md` → "Personal assistant —
   team provisioning".
+- **New acting-member mutations use current identity authority.**
+  `resolveLiveActingMember` in `pa-tools/access.ts` reuses the worker's
+  `resolveRunLiveEntitlements` boundary. Bound roles and active selected teams
+  come from fresh UOA authority; denied or unavailable decisions never fall
+  back to local membership mirrors. Only genuine unbound local mode uses the
+  existing local member resolver. The returned `ActingMember` keeps canonical
+  requester attribution and run-team scope for shared route predicates. Caller
+  admission still decides whether the operation requires a live private turn.
+- **Project cleanup mirrors the ordinary project delete.** `project_delete`
+  is callable on the requester's live private PA or Designer turn, resolved
+  with `project_list`; ordinary grants, schedules and shared-room presences
+  cannot invoke it. It uses `resolveLiveActingMember`, `canModifyProject` and
+  the same `deleteProject` transaction as the UI. Soft deletion, selected-team
+  boundaries, project-member/admin parity and every knowledge/executor/UOA-team
+  block remain canonical. The tool reports the full typed result and records
+  `project.deleted` on success; it never erases blockers to hide a failed run.
+  The worker's focused `test:agent-email-identity` gate includes live authority,
+  tool admission and real-database dispatch coverage with `DATABASE_URL` set.
 - **The Personal Assistant holds every builtin, whatever its policy says.**
   It is its person's own delegate, so its policy neither removes a builtin
   (a stored `false` is ignored) nor has to add one (`requiresExplicitGrant`

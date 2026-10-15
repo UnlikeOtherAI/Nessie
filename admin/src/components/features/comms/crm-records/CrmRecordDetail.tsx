@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Notice } from '../../../primitives/Notice'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -24,7 +24,11 @@ import { CrmRelatedRecords } from './CrmRelatedRecords'
 import { CrmAffiliationEnd } from './CrmAffiliationEnd'
 import { CrmAssignedChannels } from './CrmAssignedChannels'
 
-export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
+export const CrmRecordDetail = ({ below, kind }: {
+  /** What another part of Clients knows about this record, drawn under its own details. */
+  below?: (recordId: string) => ReactNode
+  kind: CrmRecordKind
+}) => {
   const [saved, setSaved] = useState('')
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
@@ -194,6 +198,7 @@ export const CrmRecordDetail = ({ kind }: { kind: CrmRecordKind }) => {
                                   teamId={scope.teamId}
                                 />
                               ) : null}
+                              {below?.(detail.record.id)}
                             </div>
                           ) : catalog.data ? (
                             <CrmRelatedRecords

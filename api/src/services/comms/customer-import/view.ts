@@ -2,6 +2,7 @@ import type { AuthorizedActionContext, CommsCustomerImportBatch } from '@nessie/
 import { CommsCustomerImportBatchSchema, CommsCustomerImportSourceSchema } from '@nessie/schemas'
 import { importNow, type CustomerImportDeps } from './deps.js'
 import { loadCustomerImport } from './store.js'
+import { REMOTE_SHEET } from './source-staging.js'
 import { openImportStaging, selectedImportRows } from './staging.js'
 import { literalImportSample } from './model.js'
 import { countsForImportRows, publicImportReceipt } from './receipts.js'
@@ -34,6 +35,9 @@ export const readCustomerImport = async (deps: CustomerImportDeps, actor: Author
   return CommsCustomerImportBatchSchema.parse({
     id: batch.id, teamId: batch.teamId, provider: batch.provider,
     state: expired ? 'expired' : batch.state, source: CommsCustomerImportSourceSchema.parse(batch.source), expiresAt: batch.expiresAt.toISOString(),
+    reading: stage?.remote?.cursor ? {
+      rows: Math.max(0, (stage.workbook.find((sheet) => sheet.name === REMOTE_SHEET)?.rows.length ?? 1) - 1),
+    } : null,
     sheets: stage?.workbook.map((sheet) => ({ name: sheet.name,
       rows: sheet.rows.length, columns: sheet.columns })) ?? [],
     selection: stage?.selection ?? null,
@@ -47,5 +51,8 @@ export const readCustomerImport = async (deps: CustomerImportDeps, actor: Author
     counts: countsForImportRows(allRows, batch.totalRows), rows: page,
     nextRowCursor: last && allRows.some((row) => row.ordinal > last) ? last : null,
     notice: batch.noticeCode ? { code: batch.noticeCode, message: customerImportNotices[batch.noticeCode] ?? 'The import cannot continue under the current CRM policy.' } : null,
+    listId: batch.contactListId, chosenRows: stage?.included ? stage.included.length : null,
+    existingRows: allReceipts.filter((row) => row.outcome === 'skipped'
+      && (row.code === 'EXISTING_IDENTITY' || row.code === 'CRM_DUPLICATE')).length,
   })
 }

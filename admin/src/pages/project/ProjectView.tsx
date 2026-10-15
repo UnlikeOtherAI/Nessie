@@ -355,7 +355,8 @@ export const ProjectView = () => {
       ].join(' ')}
     >
       <ProjectPageHeader
-        actions={onBoard ? boardActions : []}
+        actions={onBoard ? openMembers => boardActions(openMembers)
+          .filter(action => action.id !== 'new-task' || !board?.managedSourceId) : []}
         membersAction={!onBoard}
         project={project}
         tabs={
@@ -410,7 +411,7 @@ export const ProjectView = () => {
                 ) : null}
                 <ProjectBoardTab
                   board={board}
-                  onAddToEpic={board && !board.archivedAt ? setAddToEpicId : undefined}
+                  onAddToEpic={board && !board.archivedAt && !board.managedSourceId ? setAddToEpicId : undefined}
                   onOpenTask={openTask}
                   projectId={projectId}
                 />

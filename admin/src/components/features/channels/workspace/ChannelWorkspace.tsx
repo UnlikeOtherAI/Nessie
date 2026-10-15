@@ -82,7 +82,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     usePersonalAssistant(isPersonalAssistantActiveChannel)
   // The conversation's own record — its title and the room it lives in — read
   // only when one is open. A General thread is the room and needs no read.
-  const conversationQuery = useConversation(inConversation ? threadId : undefined)
+  const conversationQuery = useConversation(inConversation && !scope?.activityOnly ? threadId : undefined)
   const conversationRecord = conversationQuery.data ?? null
   // The agent this conversation is *with*, resolved from the record's id. The
   // placeable-agent list answers for every ordinary and global agent; the
@@ -326,6 +326,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             header={scope?.header(chatToolHeaderActions({
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }))}
+            emptyState={scope?.emptyState}
             sessionHome={sessionHome}
             conversationsColumn={conversationsColumnShown && dmConversations ? dmConversations : null}
             conversationsTab={conversationsTabAvailable && dmConversations ? dmConversations : null}

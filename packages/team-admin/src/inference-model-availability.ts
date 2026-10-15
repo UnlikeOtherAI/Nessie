@@ -47,7 +47,7 @@ export type ModelAvailabilityDecisions = ReadonlyMap<string, boolean>
  * the pairs an owner has actually touched.
  */
 export const loadDisabledModelPairs = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
 ): Promise<Set<string>> => {
   const rows = await prisma.inferenceModel.findMany({
@@ -65,7 +65,7 @@ export const loadDisabledModelPairs = async (
  * it never overrides an organisation-level disable, which callers check first.
  */
 export const loadTeamModelAvailabilityDecisions = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   teamId: string,
 ): Promise<Map<string, boolean>> => {
   const rows = await prisma.teamInferenceModelAvailability.findMany({
@@ -77,7 +77,7 @@ export const loadTeamModelAvailabilityDecisions = async (
 
 /** Every pair this team explicitly disabled, not its inherited org exclusions. */
 export const loadDisabledTeamModelPairs = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   teamId: string,
 ): Promise<Set<string>> => {
   const rows = await prisma.teamInferenceModelAvailability.findMany({
@@ -140,7 +140,7 @@ export type ScopeDisabledModelPairs = {
 }
 
 export const loadScopeDisabledModelPairs = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   organizationId: string,
   teamId: string | null | undefined,
 ): Promise<ScopeDisabledModelPairs> => {

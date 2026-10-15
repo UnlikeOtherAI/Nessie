@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT je připravený",
+      "offline": "Počítač pro ChatGPT je offline",
+      "unknown": "Dostupnost ChatGPT není známá"
+    },
     "online": "Místní model je online",
     "offline": "Místní model je offline",
     "unknown": "Dostupnost místního modelu není známa",
@@ -193,7 +198,8 @@
     "tools": "Nástroje",
     "messages": "Zprávy",
     "documents": "Dokumenty",
-    "email": "E-mail"
+    "email": "E-mail",
+    "schedule": "Spouštěče"
   },
   "activity": {
     "conversations": "Konverzace",
@@ -360,7 +366,7 @@
     "linkSubscription": "Propojit osobní předplatné…",
     "modelSources": {
       "computers": "Vaše počítače",
-      "subscriptions": "Vaše předplatná",
+      "subscriptions": "Vaše AI tarify",
       "ledger": "Modely Ledger",
       "profiles": "Profily podle účelu"
     },
@@ -475,38 +481,22 @@
   },
   "email": {
     "loading": "Načítání e-mailu…",
-    "unavailable": "Hostovaný e-mail není v tomto nasazení dostupný.",
-    "missingPrefix": "Chybí:",
-    "createIntro": "Dejte tomuto agentovi vlastní e-mailovou adresu. Lidé mu pak mohou psát přímo a on může odpovídat — ve výchozím nastavení s vaším schválením.",
-    "ownerCanCreate": "Adresu může tomuto agentovi přidělit vlastník nebo správce organizace.",
-    "claimFailed": "Tuto adresu se nepodařilo získat.",
-    "addressPlaceholder": "podpora",
-    "claiming": "Získávání…",
-    "claimAddress": "Získat adresu",
-    "availableSuggestions": "Dostupné: {{suggestions}}",
-    "openMailbox": "Otevřít poštovní schránku",
+    "unavailable": "E-mail zde zatím není dostupný.",
+    "openMailbox": "Otevřít doručenou poštu",
     "sending": "Odesílání",
-    "policy": {
-      "approval": {
-        "label": "Schválit každé odeslání",
-        "detail": "Každá zpráva čeká před odesláním na vaše schválení. Doporučeno."
-      },
-      "auto_reply": {
-        "label": "Odpovědi odesílat automaticky",
-        "detail": "Odpovědi v existující konverzaci se odešlou hned. Nová konverzace však stále čeká na vaše schválení."
-      },
-      "auto": {
-        "label": "Vše odesílat automaticky",
-        "detail": "Každá zpráva se odešle hned, i lidem, kteří na tuto adresu dosud nepsali."
-      }
-    },
-    "sendPolicyHelpPrefix": "K odesílání je také třeba agentovi povolit nástroj",
-    "sendPolicyHelpSuffix": "na stránce Nástroje. Zpráva vytvořená z čehokoli, k čemu má agent přístup, ale její příjemce nikoli, vždy čeká na vaše schválení bez ohledu na toto nastavení.",
-    "deleteMailbox": "Smazat schránku",
-    "deleteBody": "Na adresu {{address}} už nebude možné přijímat poštu. Bude trvale zrušena a nikdo ji nebude moci znovu získat, takže nikdo nepřevezme kontakty tohoto agenta. Historie konverzací zůstane zachována pouze pro čtení.",
-    "deleteTitle": "Smazat tuto schránku?",
-    "sendPolicyHelp": "Tomuto agentovi musí být na stránce Nástroje povolen také nástroj {{tool}}. Bez ohledu na zásadu vždy čeká na vaše schválení zpráva s informacemi, ke kterým má agent přístup, ale její příjemce ne.",
-    "deleteBodyRetired": "Adresa {{address}} přestane přijímat poštu a bude trvale zrušena. Už ji nikdy nebude možné znovu přidělit, takže nikdo nepřevezme kontakty tohoto agenta. Historie konverzací zůstane zachována pouze pro čtení."
+    "hasEmail": "Tento agent má e-mail",
+    "canSend": "Může posílat e-maily",
+    "proposedAddress": "Navržená adresa: {{address}}",
+    "canSendHelp": "Agent připravuje užitečné odpovědi podle svých pokynů. Každý e-mail zkontrolujete a zvolíte Odeslat nebo Zrušit. Toto oprávnění nikdy neodesílá poštu automaticky.",
+    "disabledHelp": "E-mail je vypnutý. Příjem a odesílání jsou zastavené; adresa a historie zůstávají.",
+    "readOnly": "Tuto schránku můžete číst. Oprávnění k e-mailu může měnit její správce.",
+    "chooseLabel": "Zvolte název adresy",
+    "chooseLabelHelp": "Pro toto jméno je potřeba zvolit název adresy. Použijte písmena, číslice, tečky nebo pomlčky.",
+    "loadFailed": "Nastavení e-mailu se nepodařilo načíst.",
+    "updateFailed": "Nastavení e-mailu se nepodařilo změnit.",
+    "suspended": "E-mail je dočasně pozastavený. Obraťte se na správce.",
+    "previewAddress": "Zobrazit náhled adresy",
+    "previewFailed": "Náhled adresy se nepodařilo vytvořit. Zkuste jiný název."
   },
   "settings": {
     "userAgentsTitle": "Agenti"
@@ -663,13 +653,8 @@
   },
   "mailbox": {
     "title": "{{name}} — poštovní schránka",
-    "policy": {
-      "approval": "odpovědi vyžadují schválení",
-      "autoReply": "odpovědi se odesílají automaticky",
-      "auto": "zprávy se odesílají automaticky"
-    },
     "noAddress": "Zatím bez adresy",
-    "noAddressHelp": "Tento agent nemá e-mailovou adresu. Vlastník nebo správce organizace mu ji může přidělit v části E-mail agenta.",
+    "noAddressHelp": "Tento agent nemá e-mailovou adresu. E-mail lze zapnout na kartě Přístup.",
     "filter": "Filtrovat konverzace",
     "all": "Vše",
     "inbox": "Přijaté",
@@ -679,7 +664,21 @@
     "loadingConversations": "Načítání konverzací…",
     "selectConversation": "Vyberte konverzaci, kterou chcete číst.",
     "conversationFailed": "Konverzaci se nepodařilo načíst.",
-    "loadingMessages": "Načítání zpráv…"
+    "loadingMessages": "Načítání zpráv…",
+    "spam": "Spam",
+    "spamRetention": "Pošta ve Spamu se trvale odstraní sedm dní po přesunutí sem. Obnovením označíte odesílatele v této schránce za důvěryhodného; odpověď se neodešle.",
+    "spamExpires": "Trvale se odstraní {{date}}",
+    "restore": "Obnovit do doručené pošty",
+    "markSpam": "Označit jako Spam",
+    "restored": "Obnoveno do doručené pošty. Odesílatel je pro tuto schránku důvěryhodný; odpověď se neodeslala.",
+    "markedSpam": "Přesunuto do Spamu.",
+    "actionFailed": "Zprávu se nepodařilo změnit.",
+    "search": "Hledat v poště",
+    "searchButton": "Hledat",
+    "noResults": "Žádná odpovídající pošta.",
+    "searchFailed": "V této schránce se nepodařilo hledat.",
+    "searching": "Hledání v poště…",
+    "openAccess": "Otevřít Přístup"
   },
   "personalAssistant": {
     "title": "Osobní asistent"
@@ -795,6 +794,10 @@
       "social": {
         "label": "Veřejné komentáře",
         "description": "Čtení a odpovídání na veřejné komentáře na facebookových stránkách a instagramových účtech, na které tento agent odpovídá."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Příprava newsletterových kampaní a jejich e-mailů a čtení toho, co s nimi udělali příjemci."
       },
       "calls": {
         "label": "Volání",

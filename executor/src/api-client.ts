@@ -1,6 +1,7 @@
 import type {
   ExecutorCommandAttachment,
-  ExecutorCommandEnvelope,
+  ExecutorDaemonCommandPollRequest,
+  ExecutorDaemonCommandPollResponse,
   ExecutorCommandReceipt,
   ExecutorDaemonCommandAttachmentResponse,
   ExecutorSessionViewExchange,
@@ -34,6 +35,9 @@ export type ExecutorApiClient = {
   pairing: (
     baseUrl: string, action: 'start' | 'poll' | 'confirm' | 'cancel' | 'connection' | 'sign-off', input: unknown,
   ) => Promise<unknown>
+  personalChatgpt: (
+    baseUrl: string, action: 'challenge' | 'delegate' | 'disconnect', input: unknown,
+  ) => Promise<unknown>
   cancelPending: () => void
   claim: (baseUrl: string, input: { challenge: string; executorId: string; signature: string }) =>
     Promise<{ connectionEpoch: string; status: string }>
@@ -45,8 +49,8 @@ export type ExecutorApiClient = {
   }>
   pollCommand: (
     baseUrl: string,
-    input: { connectionEpoch: string; executorId: string; observedAt: string; signature: string },
-  ) => Promise<{ command: ExecutorCommandEnvelope | null }>
+    input: Omit<ExecutorDaemonCommandPollRequest, 'executorId'> & { executorId: string },
+  ) => Promise<ExecutorDaemonCommandPollResponse>
   recordCommandReceipt: (
     baseUrl: string,
     input: {
@@ -165,6 +169,10 @@ export const createExecutorApi = (options: {
   return {
     exchangeSessionViews: (baseUrl, input) => post(baseUrl, '/api/executor-daemon/session-views', input),
     pairing: (baseUrl, action, input) => post(baseUrl, `/api/executor-pairing/${action}`, input),
+    personalChatgpt: (baseUrl, action, input) => post(baseUrl,
+      action === 'challenge' ? '/api/local-inference/daemon/personal-challenge'
+        : action === 'delegate' ? '/api/local-inference/daemon/personal-delegation'
+          : '/api/local-inference/daemon/personal-disconnect', input),
     cancelPending: () => {
       for (const controller of pending) controller.abort('cancelled')
     },

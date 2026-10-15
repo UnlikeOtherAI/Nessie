@@ -19,7 +19,7 @@ import { resumeSuspendedRun } from '@nessie/team-admin'
  */
 export const claimOpenAgentCard = async (
   tx: Prisma.TransactionClient,
-  card: { expiresAt: Date | null; id: string },
+  card: { expiresAt: Date | null; id: string; mailCompose?: unknown },
   data: Prisma.AgentCardUncheckedUpdateManyInput,
 ): Promise<boolean> => {
   const claimed = await tx.agentCard.updateMany({
@@ -27,6 +27,7 @@ export const claimOpenAgentCard = async (
     where: {
       id: card.id,
       status: 'open',
+      ...(card.mailCompose ? { resolvedActionKey: null } : {}),
       ...(card.expiresAt ? { expiresAt: { gt: new Date() } } : {}),
     },
   })

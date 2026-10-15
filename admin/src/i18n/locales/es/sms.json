@@ -239,7 +239,7 @@
   "saveAssignment": "Guardar asignación",
   "teamNumber": "Número de teléfono del equipo",
   "help": {
-    "numbers": "La organización posee los números y los asigna a equipos. Los equipos eligen al agente responsable. La aprobación, la asignación y la preparación de mensajería son pasos independientes.",
+    "numbers": "Añade un número SMS para el equipo seleccionado. Elige la bandeja de Clientes o un agente para gestionar los mensajes entrantes. Nessie se ocupa del enrutamiento y los ajustes del proveedor. Contacta con soporte para enviar SMS a otros países.",
     "wizard": "Cada solicitud reúne los datos de la empresa, documentos y estado de revisión de un país. Una solicitud aprobada puede servir para otro número de la misma empresa. El equipo asigna el agente después de añadir el número.",
     "team": "Aquí solo aparecen los números y agentes del equipo seleccionado. Las respuestas automáticas son opcionales; un miembro puede asumir una conversación en Clientes."
   },
@@ -310,7 +310,7 @@
     "next": "Continuar al pago",
     "pay": "Abrir pago seguro",
     "continue": "Terminar de añadir el número",
-    "acquired": "Se ha añadido el número. Ahora puedes asignarlo a un equipo.",
+    "acquired": "El número se ha añadido. Nessie lo preparará para el equipo seleccionado.",
     "states": {
       "payment_required": "Paga la cuota mensual para añadir este número. La página de pago seguro muestra el importe final antes de confirmar.",
       "payment_pending": "Tu pago se está procesando. Comprueba el estado en breve; no hace falta otro pago.",
@@ -448,5 +448,13 @@
     "BILLING_SMS_INSUFFICIENT_CREDITS": "No hay suficientes créditos de prepago. Añada créditos e inténtelo de nuevo.",
     "UOA_BILLING_UPSTREAM_REJECTED": "La facturación lo ha rechazado. Inténtelo de nuevo en unos minutos.",
     "UOA_BILLING_UNCONFIGURED": "La facturación de números de teléfono aún no está configurada en este servidor de Nessie."
-  }
+  },
+  "editNumber": "Editar número",
+  "internationalSms": "SMS internacionales",
+  "internationalSupport": "Para enviar SMS a otros países, escribe a <support>support@nessie.works</support>.",
+  "incomingDestination": "¿Dónde deben llegar los SMS?",
+  "incomingDestinationExplanation": "Elige la bandeja de Clientes para que tu equipo gestione los mensajes, o un agente que los reciba y responda automáticamente. Los agentes usan los créditos de prepago de este equipo.",
+  "clientsInbox": "Bandeja de Clientes",
+  "numberSetupTitle": "Preparando tu número",
+  "numberSetupExplanation": "Nessie configura los mensajes entrantes y prepara tu número automáticamente. La configuración continúa si sales de esta página."
 }

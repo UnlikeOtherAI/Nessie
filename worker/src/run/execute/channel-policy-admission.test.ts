@@ -45,3 +45,13 @@ test('a run acting for anyone but a channel policy is never silenced by its text
   assert.equal(concludesQuietly(runActingAs(undefined), '✅'), false)
   assert.equal(concludesQuietly(runActingAs('chat'), '✅'), false)
 })
+
+test('a saved unattended watch uses the same quiet protocol while real results stay visible', () => {
+  const watch = { ...runActingAs('trigger.schedule'), interactive: false }
+  assert.equal(concludesQuietly(watch, '✅', 'saved-watch'), true)
+  for (const answer of ['Žádný nový mail.', 'cant read teh doc pls share it', 'New reply needs approval']) {
+    assert.equal(concludesQuietly(watch, answer, 'saved-watch'), false)
+  }
+  assert.equal(concludesQuietly(watch, '✅'), false, 'non-trigger background work keeps its existing behavior')
+  assert.equal(concludesQuietly({ ...watch, interactive: true }, '✅', 'saved-watch'), false)
+})

@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
   buildAgentVisibilityWhere,
+  mailboxReadableWhere,
   channelInTeamWhere,
   type AgentVisibilityScope,
 } from '@nessie/db'
@@ -44,6 +45,8 @@ export { agentWorkingInTeamWhere, channelInTeamWhere, selectedTeamIdOf } from '@
  */
 export type ChannelReachScope = Pick<AgentVisibilityScope, 'includeAllOrgChannels' | 'organizationId' | 'userId'> & {
   teamId: string
+  isOrganizationAdmin?: boolean
+  uoaMembershipVerified?: boolean
 }
 
 export const buildAccessibleChannelWhere = (
@@ -56,7 +59,16 @@ export const buildAccessibleChannelWhere = (
   // Integrated chats are opened through their owning resource's live access
   // resolver; stale participation must never widen their audience.
   dashboardId: null,
-  ...channelInTeamWhere(visibility.teamId),
+  // A dedicated operations room is readable only with its mailbox, including
+  // for channel administrators. A reused personal home keeps its normal gate.
+  AND: [channelInTeamWhere(visibility.teamId), { OR: [
+    { systemChannelType: null }, { systemChannelType: { not: 'client_channel' } },
+  ] }, { OR: [
+    { systemChannelType: null },
+    { systemChannelType: { not: 'agent_email' } },
+    { agentMailbox: { is: mailboxReadableWhere({ ...visibility,
+      isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } },
+  ] }],
   ...(visibility.includeAllOrgChannels
     ? {}
     : {
@@ -65,6 +77,8 @@ export const buildAccessibleChannelWhere = (
           // visibility is public. Only ordinary channels are browsable.
           { type: 'standard', systemChannelType: null, visibility: 'public' },
           { members: { some: { userId: visibility.userId } } },
+          { systemChannelType: 'agent_email', agentMailbox: { is: mailboxReadableWhere({ ...visibility,
+            isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } },
         ],
       }),
 })
@@ -73,6 +87,11 @@ export const buildAccessibleThreadWhere = (
   visibility: ChannelReachScope,
 ): Prisma.ThreadWhereInput => ({
   channel: buildAccessibleChannelWhere(visibility),
+  AND: [{ OR: [
+    { emailConversation: { is: null } },
+    { emailConversation: { is: { mailbox: { is: mailboxReadableWhere({ ...visibility,
+      isOrganizationAdmin: visibility.isOrganizationAdmin ?? visibility.includeAllOrgChannels }) } } } },
+  ] }],
 })
 
 /**
@@ -87,7 +106,8 @@ export const buildDisclosureReadableThreadWhere = (
   visibility?: AgentVisibilityScope & { teamId: string },
 ): Prisma.ThreadWhereInput =>
   visibility
-    ? buildAccessibleThreadWhere({ ...visibility, includeAllOrgChannels: false })
+    ? buildAccessibleThreadWhere({ ...visibility, includeAllOrgChannels: false,
+      isOrganizationAdmin: visibility.includeAllOrgChannels })
     : {}
 
 export { buildAgentVisibilityWhere }

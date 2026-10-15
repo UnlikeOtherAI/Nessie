@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import {
+  CommsAccountAttentionSchema,
   CommsConversationCountsSchema,
   CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
@@ -25,6 +26,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
+import { useCrmIdentity } from '../comms-crm/records'
 
 export type {
   CommsConversationCounts,
@@ -53,6 +55,14 @@ const commsCountsQuery = (api: ReturnType<typeof useApiClient>, teamId: string) 
     await api.get(`/api/comms/conversations/counts?${withTeam({}, teamId)}`),
   ),
 })
+
+export const useCommsAccountAttention = (enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: customerCommsKeys.accountAttention, enabled, refetchInterval: 15_000,
+    queryFn: async () => CommsAccountAttentionSchema.parse(await api.get('/api/comms/conversations/account-attention')),
+  })
+}
 
 export const useCommsCounts = (teamId = '') => {
   const api = useApiClient()
@@ -129,10 +139,11 @@ export const useCommsOverviewTrend = (days: CommsOverviewTrendDays, timeZone: st
 
 export const useCommsOverviewLifecycle = (teamId: string, enabled = true) => {
   const api = useApiClient()
+  const identity = useCrmIdentity()
   return useQuery<CommsOverviewLifecycle>({
-    queryKey: customerCommsKeys.overviewLifecycle(teamId),
+    queryKey: customerCommsKeys.overviewLifecycle(teamId, identity),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: undefined,
     queryFn: async () => CommsOverviewLifecycleSchema.parse(await api.get(
       `/api/comms/overview/lifecycle?${withTeam({}, teamId)}`,
     )),

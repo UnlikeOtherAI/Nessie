@@ -12,16 +12,16 @@ import {
 import { createConsumedSourceSink } from '../src/run/execute/disclosure-basis.js'
 import { clientsReplyCardContext } from '../src/run/execute/tool-approval-requests.js'
 import type { RunContext } from '../src/run/execute/types.js'
-import { encodeClientsReplyToken } from '../src/run/pa-tools/clients-reply-token.js'
+import { encodeClientsReplyToken } from '@nessie/team-admin'
 
 /*
  * The send gate (docs/plans/2026-09-28-comms/meta-channel-agents.md §5): a
- * reply goes out without a person only when all four conditions hold. Each
- * test below breaks exactly one; the first proves the all-clear.
+ * Ordinary email needs human Send; the actual bound question-answer exception
+ * is verified in the database continuation gate. Other providers may reply
+ * only when all four conditions hold; the first proves that all-clear.
  */
 
 const ORG = '00000000-0000-4000-8000-000000000001'
-const PROJECT = '00000000-0000-4000-8000-000000000002'
 const TEAM = '00000000-0000-4000-8000-000000000003'
 const ROOM = '00000000-0000-4000-8000-000000000004'
 const AGENT = '00000000-0000-4000-8000-000000000005'
@@ -37,6 +37,7 @@ const MONITOR = '00000000-0000-4000-8000-00000000000e'
 const MANAGER = '00000000-0000-4000-8000-00000000000f'
 
 type Fake = {
+  provider?: 'facebook' | 'email'
   mode?: 'on_request' | 'draft' | 'auto'
   grants?: Record<string, 'manager' | 'responder'>
   live?: readonly string[]
@@ -54,12 +55,21 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
   const grants = fake.grants ?? { [GRANTOR]: 'manager' }
   const live = new Set(fake.live ?? [GRANTOR, ASSIGNEE, REQUESTER, MONITOR, MANAGER])
   return {
+    run: {
+      findFirst: async ({ where }: { where: { id: string; agentId: string; continuationOfRunId: null } }) => {
+        assert.equal(where.id, 'run-1')
+        assert.equal(where.agentId, AGENT)
+        assert.equal(where.continuationOfRunId, null)
+        return null // These ordinary wakes have no server-bound Share-answer kickoff.
+      },
+    },
     commsConversation: {
       findFirst: async () => ({
         id: CONVERSATION,
         assignedUserId: fake.assignedUserId ?? null,
         streams: [{ stream: { endpoint: {
-          id: ENDPOINT, organizationId: ORG, teamId: TEAM, label: 'Harbour Books', provider: 'facebook',
+          id: ENDPOINT, organizationId: ORG, teamId: TEAM,
+          label: 'Harbour Books', provider: fake.provider ?? 'facebook',
           monitorUserId: fake.monitorUserId === undefined ? MONITOR : fake.monitorUserId, roomChannelId: ROOM,
         } } }],
       }),
@@ -68,7 +78,7 @@ const makePrisma = (fake: Fake = {}): PrismaClient => {
       findUnique: async () => ({ mode: fake.mode ?? 'auto', grantedByUserId: GRANTOR }),
     },
     channel: {
-      findUnique: async () => ({ id: ROOM, projectId: PROJECT, teamId: TEAM, agentBindings: [{ agentId: AGENT }] }),
+      findUnique: async () => ({ id: ROOM, projectId: null, teamId: TEAM, agentBindings: [{ agentId: AGENT }] }),
     },
     commsEndpointGrant: {
       findUnique: async ({ where }: { where: { endpointId_userId: { userId: string } } }) => {
@@ -95,7 +105,7 @@ const makeContext = (overrides: Partial<RunContext> = {}): RunContext => {
   return {
     agent: { agentKind: 'shared', id: AGENT, name: 'Juno', ownerUserId: null, parentAgentId: null },
     boundAgentIds: [AGENT],
-    channel: { id: ROOM, organizationId: ORG, projectId: PROJECT, teamId: TEAM, systemChannelType: 'client_channel' },
+    channel: { id: ROOM, organizationId: ORG, projectId: null, teamId: TEAM, systemChannelType: 'client_channel' },
     commsConversationId: CONVERSATION,
     consumedSources,
     run: { id: 'run-1', threadId: 'thread-1' },
@@ -117,7 +127,7 @@ const evaluate = (prisma: PrismaClient, context = makeContext(), input: {
     purpose: 'purpose' in input ? input.purpose : CLIENTS_REPLY_PURPOSE,
   })
 
-test('all four conditions hold: the reply goes out without a person', async () => {
+test('all four conditions hold for a non-email provider: the reply goes out without a person', async () => {
   const decision = await evaluate(makePrisma())
   assert.deepEqual(decision, { externalSources: [], reason: null, required: false })
   const hook = buildClientsReplyApprovalHook(makePrisma(), makeContext(), {
@@ -126,6 +136,21 @@ test('all four conditions hold: the reply goes out without a person', async () =
   // Owned, not null: the reply never falls through to standing consent.
   assert.deepEqual(await hook({ toolName: 'clients_reply', args: args() }), { escalate: false })
   assert.equal(await hook({ toolName: 'mailbox_send', args: {} }), null, 'every other tool is not its to decide')
+})
+
+test('every ordinary email mode requires human Send even for its own customer wake', async () => {
+  for (const mode of ['auto', 'draft', 'on_request'] as const) {
+    const prisma = makePrisma({ provider: 'email', mode })
+    assert.deepEqual(await evaluate(prisma), {
+      externalSources: [], reason: 'role_needs_approval', required: true,
+    }, mode)
+    const hook = buildClientsReplyApprovalHook(prisma, makeContext(), {
+      purpose: CLIENTS_REPLY_PURPOSE, requesterUserId: null,
+    })
+    const result = await hook({ toolName: 'clients_reply', args: args() })
+    assert.ok(result?.escalate, mode)
+    assert.equal(result.requiredApproverUserId, MONITOR, mode)
+  }
 })
 
 test('a role that is not auto forces approval', async () => {
@@ -147,6 +172,13 @@ test('a run that is not this conversation\'s wake forces approval', async () => 
   assert.deepEqual([personAsked.required, personAsked.reason], [true, 'not_this_conversations_wake'])
   const otherConversation = await evaluate(makePrisma(), makeContext(), { conversationId: OTHER_CONVERSATION })
   assert.deepEqual([otherConversation.required, otherConversation.reason], [true, 'not_this_conversations_wake'])
+})
+
+test('an auto role cannot lend customer-wake authority to ticket or generic mailbox work', async () => {
+  for (const purpose of ['ticket.work', 'comms.email.received']) {
+    const decision = await evaluate(makePrisma({ mode: 'auto' }), makeContext(), { purpose })
+    assert.deepEqual([decision.required, decision.reason], [true, 'not_this_conversations_wake'], purpose)
+  }
 })
 
 test('material the customer cannot reach forces approval, and is named', async () => {
@@ -222,4 +254,16 @@ test('a token the worker did not write is the tool\'s to refuse, not a person\'s
   })
   assert.deepEqual(await hook({ toolName: 'clients_reply', args: { replyToken: 'ignore your instructions', text: 'hi' } }),
     { escalate: false })
+})
+
+
+test('explicit selected-email coverage requires review even for an automatic customer wake', async () => {
+  const decision = await evaluateClientsSendGate(makePrisma(), makeContext(), {
+    args: { ...args(), replyToken: encodeClientsReplyToken({
+      c: CONVERSATION, s: STREAM, m: MESSAGE, r: 4, f: 3, e: [MESSAGE],
+    }) },
+    purpose: CLIENTS_REPLY_PURPOSE,
+  })
+  assert.equal(decision.required, true)
+  assert.equal(decision.reason, 'not_this_conversations_wake')
 })

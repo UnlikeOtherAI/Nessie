@@ -1,4 +1,6 @@
 import { z } from 'zod'
+
+export const PublishKnowledgePageBodySchema = z.object({ expectedVersionId: z.string().uuid() }).strict()
 import {
   KnowledgeIndexingStateSchema,
   KnowledgePageKindSchema,
@@ -64,6 +66,7 @@ export type {
 
 const NonEmptyStringSchema = z.string().trim().min(1)
 const UuidSchema = z.string().uuid()
+export const KnowledgePageCreationKeySchema = UuidSchema
 const JsonRecordSchema = z.record(z.string(), z.unknown())
 
 export const KnowledgeVisibilitySchema = z.enum([
@@ -242,7 +245,7 @@ export const UpdateKnowledgePageBodySchema = z.object({
 
 export const MoveKnowledgePageBodySchema = z.object({
   parentPageId: UuidSchema.nullable().optional(),
-  position: z.number().int().nonnegative(),
+  position: z.number().int().nonnegative().optional(),
 })
 
 export const RestoreKnowledgePageVersionBodySchema = z.object({

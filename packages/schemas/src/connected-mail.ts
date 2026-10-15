@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { EmailAttachmentIdsSchema } from './email-attachments.js'
 
 /** Live, provider-owned mail. These records are deliberately never persisted. */
 export const ConnectedMailSourceSchema = z.enum(['gmail', 'mailbox'])
@@ -21,6 +22,8 @@ export const MailSurfaceDoorwayMetadataSchema = z
     source: ConnectedMailSourceSchema,
     accountId: z.string().min(1).max(200),
     mode: MailSurfaceDoorwayModeSchema,
+    /** IMAP UIDs and signed thread references are scoped to this exact folder. */
+    folder: z.string().trim().min(1).max(200).optional(),
     threadId: z.string().min(1).max(500).optional(),
     /** Bounded structural selection for a person to review in Mail. */
     threadIds: z.array(z.string().min(1).max(500)).min(1).max(10).optional(),
@@ -28,6 +31,9 @@ export const MailSurfaceDoorwayMetadataSchema = z
   })
   .strict()
   .superRefine((value, ctx) => {
+    if (value.folder && value.source !== 'mailbox') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Only an IMAP doorway carries a folder.' })
+    }
     if (value.threadIds && new Set(value.threadIds).size !== value.threadIds.length) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A review selection cannot repeat a thread.' })
     }
@@ -62,12 +68,23 @@ export type MailSurfaceDoorwayMetadata = z.infer<typeof MailSurfaceDoorwayMetada
 export const MailPresentToolInputSchema = MailSurfaceDoorwayMetadataSchema
 export type MailPresentToolInput = z.infer<typeof MailPresentToolInputSchema>
 
-export const MailPresentToolOutputSchema = z
+const PostedMailPresentationSchema = z
   .object({
     messageId: z.string().uuid(),
     reviewUrl: z.string().min(1).max(2000),
   })
   .strict()
+const DeferredMailPresentationSchema = z
+  .object({
+    delivery: z.literal('deferred'),
+    reviewUrl: z.string().min(1).max(2000),
+  })
+  .strict()
+/** Unattended mail holds the doorway until its structured notification decision. */
+export const MailPresentToolOutputSchema = z.union([
+  PostedMailPresentationSchema,
+  DeferredMailPresentationSchema,
+])
 export type MailPresentToolOutput = z.infer<typeof MailPresentToolOutputSchema>
 
 export const ConnectedMailAccountRecordSchema = z.object({
@@ -89,6 +106,8 @@ export const ConnectedMailAttachmentSchema = z.object({
   filename: z.string().min(1).max(500),
   contentType: z.string().min(1).max(200),
   sizeBytes: z.number().int().nonnegative(),
+  /** Entitlement-checked live provider read; never a credential or stored copy. */
+  downloadPath: z.string().startsWith('/api/mail/accounts/').max(3000).optional(),
 })
 export type ConnectedMailAttachment = z.infer<typeof ConnectedMailAttachmentSchema>
 
@@ -120,6 +139,8 @@ export const ConnectedMailMessageSchema = z.object({
   from: z.string().max(1000).nullable(),
   to: z.array(z.string().max(1000)).max(100),
   cc: z.array(z.string().max(1000)).max(100),
+  /** The original RFC Reply-To, when supplied; not an outgoing From override. */
+  replyTo: z.string().max(1000).nullable().optional(),
   subject: z.string().max(1000),
   receivedAt: z.string().datetime().nullable(),
   body: z.string().max(100_000),
@@ -127,6 +148,21 @@ export const ConnectedMailMessageSchema = z.object({
   blockedRemoteContent: z.boolean(),
   /** Structural RFC headers identify automatic, bulk and delivery-status mail. */
   automated: z.boolean().optional(),
+  /**
+   * A delivery-status notification's own RFC 3464 fields: what the reporting
+   * server did, its RFC 3463 status, what the refusing server answered, and
+   * the Message-ID of the message that came back. Present only on a
+   * notification that carries them.
+   */
+  deliveryReport: z.object({
+    action: z.string().max(100).nullable(),
+    /** What the refusing server answered, in its own words. */
+    diagnostic: z.string().max(500).nullable(),
+    /** The address the report is about; mail forwarded on reports on where it went. */
+    finalRecipient: z.string().max(1000).nullable(),
+    originalMessageId: z.string().max(1000).nullable(),
+    status: z.string().max(20).nullable(),
+  }).optional(),
   /** Provider arrival time (IMAP INTERNALDATE), independent of the sender-controlled Date header. */
   arrivedAt: z.string().datetime().nullable().optional(),
   attachments: z.array(ConnectedMailAttachmentSchema).max(100),
@@ -146,6 +182,7 @@ export const ConnectedMailAccountsQuerySchema = z.object({}).strict()
 export type ConnectedMailAccountsQuery = z.infer<typeof ConnectedMailAccountsQuerySchema>
 
 export const ConnectedMailThreadsQuerySchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
   cursor: z.string().min(1).max(2000).optional(),
   query: z.string().trim().min(1).max(500).optional(),
   unreadOnly: z.union([
@@ -182,18 +219,20 @@ const BARE_EMAIL_PATTERN = new RegExp(
 // Outbound recipients are envelope addresses, not display headers. Keep this
 // check at the browser/API boundary as well as in the MIME preflight: an
 // invalid address must not even start an SMTP dial.
-const recipient = z.string().trim().min(3).max(320).refine(
+export const EmailRecipientSchema = z.string().trim().min(3).max(320).refine(
   (value) => !/[\r\n]/.test(value),
   'Mail headers cannot contain a line break.',
 ).refine(
   (value) => BARE_EMAIL_PATTERN.test(value),
   'Recipients must be bare email addresses.',
 ).transform((value) => value.toLowerCase())
-const recipients = z.array(recipient).min(1).max(50)
-const optionalRecipients = z.array(recipient).max(50).optional()
+const recipients = z.array(EmailRecipientSchema).min(1).max(50)
+const optionalRecipients = z.array(EmailRecipientSchema).max(50).optional()
 
 /** `from` is intentionally absent: the server derives it from the account. */
 export const ConnectedMailComposeInputSchema = z.object({
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  retainedAttachmentFingerprints: z.array(z.string().min(1).max(1000)).max(10).optional(),
   to: recipients,
   cc: optionalRecipients,
   bcc: optionalRecipients,
@@ -220,6 +259,7 @@ export type ConnectedMailSendInput = z.infer<typeof ConnectedMailSendInputSchema
 
 /** SMTP sends use this id to replay a known action, never a provider call. */
 export const ConnectedMailboxSendInputSchema = ConnectedMailComposeInputSchema.extend({
+  folder: z.string().min(1).max(500).optional(),
   idempotencyKey: z.string().uuid(),
 }).strict()
 export type ConnectedMailboxSendInput = z.infer<typeof ConnectedMailboxSendInputSchema>
@@ -229,3 +269,10 @@ export const ConnectedMailGmailDraftSendInputSchema = z.object({
   expectedFingerprint: z.string().min(1).max(200),
 }).strict()
 export type ConnectedMailGmailDraftSendInput = z.infer<typeof ConnectedMailGmailDraftSendInputSchema>
+
+/** An explicit human-open write, separate from provider PEEK reads. */
+export const ConnectedMailMarkReadInputSchema = z.object({
+  folder: z.string().min(1).max(500).optional(),
+  messageIds: z.array(z.string().min(1).max(500)).min(1).max(200)
+    .refine((ids) => new Set(ids).size === ids.length, 'Messages must be unique'),
+}).strict()

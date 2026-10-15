@@ -40,6 +40,18 @@ Microsoft accounts share Connected accounts’ Mail and calendar tab but are
 different connectors: only Gmail currently exposes the live-mail capability. SMTP/IMAP threads come
 from Message-ID reference structure, never a guessed subject match.
 
+In **Clients → Mailboxes**, the initial order is alphabetical by email domain,
+then by the part before `@`, independent of display labels and API response
+order. Drag a mailbox's grip up or down to choose its position. Keyboard users
+can focus the grip, press Space, move with the arrow keys, and press Space again;
+Escape cancels the move. **All** stays first. The browser saves only the ordered
+mailbox IDs in local storage, scoped to the server, signed-in person,
+organisation and selected team; no database record is changed. Newly connected
+mailboxes follow the saved ones in alphabetical order, and inaccessible or
+disconnected mailboxes cannot be restored by a saved preference. Clearing local
+storage restores the default order. Inbox account and team rows also have a
+stable alphabetical default; CRM lifecycle stages retain their provider's order.
+
 Agents can bring that same surface into chat without copying provider mail into
 message metadata. `mail_present` writes a restricted, content-free doorway for
 an account, thread, or compose flow, and the client checks the current viewer's
@@ -49,6 +61,18 @@ universal card form with Send and Edit. Edit retains the draft in the canonical
 composer without sending it; a later agent send still goes through the existing
 approval rules. Gmail draft doorways render their owner-authorized live preview
 in chat with the same human Send and Edit choices.
+
+The shared reader offers **Reply all** when the original has other recipients.
+It opens the same composer as Reply, keeping the discussion's project mailbox
+in To/Cc, excluding the selected From account, removing duplicate addresses and
+leaving Bcc empty. Review and edit the recipients before Send. Reply and Reply
+all retain separate unsent drafts across Back and reload. Both retain the
+original RFC reply reference; Gmail also retains its provider thread.
+The ordinary `mailbox_compose` tool offers `replyAll: true` for the same reviewed
+card, using an exact IMAP UID/epoch or Gmail thread and provider message ID.
+Its Edit doorway preserves the server's frozen reply reference alongside your
+editable fields. This option never grants unattended sending or expands private
+automatic/customer-question replies. Verification: [Reply all](testing/mail-reply-all.md).
 
 This is agent email **Model A**. The other model gives an agent its own hosted
 address on the deployment's Amazon SES account, with a real mailbox surface

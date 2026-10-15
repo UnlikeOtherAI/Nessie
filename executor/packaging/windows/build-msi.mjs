@@ -20,6 +20,7 @@ import { promisify } from 'node:util'
 import { prepareExecutorRuntime, resolveWindowsPackagedNodeLicense } from '../../scripts/prepare-runtime.mjs'
 import { signWindowsArtifacts } from '../../scripts/windows-sign.mjs'
 import { BUILT_BINARIES, msiFileName, msiVersion } from './msi-plan.mjs'
+import { sealWindowsLaunchConsumers } from './launch-consumers.mjs'
 
 const run = promisify(execFile)
 
@@ -192,6 +193,9 @@ const stage = async () => {
   for (const name of BUILT_BINARIES) {
     await copyFile(sources[name], join(stagingDirectory, name))
   }
+  // Signatures alone cannot distinguish an older signed direct-Node launcher.
+  // Bind the service/tray's final signed bytes into this exact release digest.
+  await sealWindowsLaunchConsumers(stagingDirectory)
 
   const resourcesDirectory = join(stagingDirectory, 'resources')
   await stageResources(resourcesDirectory)

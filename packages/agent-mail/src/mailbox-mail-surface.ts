@@ -1,9 +1,13 @@
 import { createHash } from 'node:crypto'
 
+import { readDeliveryReport } from './delivery-report.js'
 import { ImapError, type ImapSession } from './imap.js'
 import { imapAttachmentParts, imapTextParts, type ImapBodyPart } from './imap-bodystructure.js'
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
+import {
+  assertMailboxUidRange, mailboxMailCursor, mailboxMailWindow, type MailboxUidRange,
+} from './mailbox-mail-window.js'
 import { parseInboundEmail } from './mime.js'
 import type { EmailClassification } from './classification.js'
 import { sanitizeEmailHtml } from './sanitize-html.js'
@@ -72,6 +76,7 @@ export type MailboxThreadHeader = MailboxSummary & {
   arrivedAt?: string | null
   bodyStructure?: ImapBodyPart[]
   cc: string[]
+  replyTo?: string | null
   inReplyTo: string | null
   references: string[]
   snippet: string
@@ -93,6 +98,7 @@ const summarizeThreadHeader = async (
     classification: parsed.classification,
     arrivedAt: arrivedAt ?? null,
     cc: parsed.ccAddresses.map((address) => bounded(address, MAX_ADDRESS_CHARS)).slice(0, 100),
+    replyTo: parsed.replyToAddress,
     hasAttachments: imapAttachmentParts(bodyStructure).length > 0,
     inReplyTo: parsed.inReplyTo,
     references: parsed.references,
@@ -189,37 +195,13 @@ export const validateMailboxThreadMembers = (
   }) === token.rootDigest ? seededGroup.members : null
 }
 
-const decodeCursor = (
-  cursor: string | undefined,
-): { uidValidity: number | null; offset: number; windowUpper: number | null } | null => {
-  if (!cursor) return { offset: 0, uidValidity: null, windowUpper: null }
-  try {
-    const raw = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as unknown
-    if (!raw || typeof raw !== 'object') return null
-    const value = raw as { offset?: unknown; uidValidity?: unknown; windowUpper?: unknown }
-    const windowUpper = value.windowUpper === undefined ? null : Number(value.windowUpper)
-    return Number.isInteger(value.offset) && Number(value.offset) >= 0
-      && (windowUpper === null || (Number.isSafeInteger(windowUpper) && windowUpper >= 0))
-      ? {
-          offset: Number(value.offset),
-          uidValidity: Number.isInteger(value.uidValidity) ? Number(value.uidValidity) : null,
-          windowUpper,
-        }
-      : null
-  } catch { return null }
-}
-
-const encodeCursor = (
-  value: { uidValidity: number | null; offset: number; windowUpper: number },
-): string =>
-  Buffer.from(JSON.stringify(value)).toString('base64url')
-
 export const listMailboxMailThreads = async (
   endpoints: MailboxEndpoints,
   input: {
     accountId: string
     cursor?: string
     folder?: string
+    uidRange?: MailboxUidRange
     pageSize: number
     query?: string
     unreadOnly?: boolean
@@ -230,14 +212,7 @@ export const listMailboxMailThreads = async (
   if (!tokenSecret) throw new ImapError('Mailbox thread tokens are not configured.', 'protocol')
   const folder = input.folder?.trim() || DEFAULT_FOLDER
   const selected = await session.selectFolder(folder)
-  const cursor = decodeCursor(input.cursor)
-  if (!cursor || (cursor.uidValidity !== null && cursor.uidValidity !== selected.uidValidity)) {
-    throw new ImapError('The mailbox folder changed; refresh the list.', 'not_found')
-  }
-  if (selected.uidNext === null) {
-    throw new ImapError('The mail server did not provide a safe mailbox UID window.', 'protocol')
-  }
-  const window = uidWindowEndingAt(cursor.windowUpper ?? selected.uidNext - 1)
+  const { cursor, window, lowerBound } = mailboxMailWindow({ ...input, ...selected, folder })
   if (!window) return { items: [] }
   const criteria = buildCriteria({
     from: undefined,
@@ -250,7 +225,8 @@ export const listMailboxMailThreads = async (
   // Never ask a provider for every UID in a mailbox. A structural group may
   // reappear in an older window, but its root-authenticated token stays safe
   // and the reader says when its bounded view might omit earlier mail.
-  const headers = await fetchThreadHeaders(session, await session.searchUids(withinUidWindow(criteria, window)))
+  const found = await session.searchUids(withinUidWindow(criteria, window))
+  const headers = await fetchThreadHeaders(session, found.filter((uid) => uid >= window.lower && uid <= window.upper))
   const groups = threadHeaders(headers, input.accountId, folder, selected.uidValidity, tokenSecret)
     .sort((left, right) => Math.max(...right.members.map((member) => member.uid))
       - Math.max(...left.members.map((member) => member.uid)))
@@ -282,12 +258,14 @@ export const listMailboxMailThreads = async (
     .sort((left, right) => (right.receivedAt ?? '').localeCompare(left.receivedAt ?? ''))
   const nextOffset = cursor.offset + pageGroups.length
   const nextCursor = nextOffset < groups.length
-    ? encodeCursor({ offset: nextOffset, uidValidity: selected.uidValidity, windowUpper: window.upper })
-    : window.lower > 1
-      ? encodeCursor({
+    ? mailboxMailCursor({ offset: nextOffset, uidValidity: selected.uidValidity, windowUpper: window.upper,
+        folder, ...(input.uidRange ? { uidRange: input.uidRange } : {}) })
+    : window.lower > lowerBound
+      ? mailboxMailCursor({
           offset: 0,
           uidValidity: selected.uidValidity,
           windowUpper: window.lower - 1,
+          folder, ...(input.uidRange ? { uidRange: input.uidRange } : {}),
         })
       : undefined
   return {
@@ -321,39 +299,53 @@ export const discoverRelatedThreadUids = async (
   session: ImapSession,
   rootMessageId: string,
   uidNext: number,
+  uidRange?: MailboxUidRange,
 ): Promise<{ capped: boolean; uids: number[] }> => {
   const uids = new Set<number>()
-  let upper = uidNext - 1
+  let upper = Math.min(uidNext, uidRange?.uidUntil ?? uidNext) - 1
+  const lowerBound = uidRange?.uidFrom ?? 1
   let windows = 0
-  while (upper > 0 && windows < MAX_THREAD_DISCOVERY_WINDOWS && uids.size < MAX_THREAD_DETAIL_UIDS) {
+  while (upper >= lowerBound && windows < MAX_THREAD_DISCOVERY_WINDOWS && uids.size < MAX_THREAD_DETAIL_UIDS) {
     const window = uidWindowEndingAt(upper)
     if (!window) break
-    // References normally retains the structural root for every reply; the
-    // In-Reply-To branch covers the first reply when it has no References field.
-    const criteria = withinUidWindow([
-      'OR HEADER MESSAGE-ID ', { literal: rootMessageId }, ' OR HEADER REFERENCES ', { literal: rootMessageId },
-      ' HEADER IN-REPLY-TO ', { literal: rootMessageId },
-    ], window)
-    for (const uid of await session.searchUids(criteria)) uids.add(uid)
+    window.lower = Math.max(window.lower, lowerBound)
+    // Some providers neither index these headers for SEARCH nor preserve their
+    // relationships in THREAD. Use the same live structural headers as the
+    // list: a UID-only search is bounded even when no related mail is found.
+    const found = await session.searchUids(withinUidWindow(['ALL'], window))
+    const candidates = [...new Set(found.filter((uid) => uid >= window.lower && uid <= window.upper))]
+      .sort((left, right) => right - left)
+      .slice(0, HEADER_WINDOW_LIMIT)
+    const headers = await fetchThreadHeaders(session, candidates)
+    for (const header of headers.sort((left, right) => right.uid - left.uid)) {
+      if (!candidates.includes(header.uid)) continue
+      if (header.messageId === rootMessageId || header.inReplyTo === rootMessageId
+        || header.references.includes(rootMessageId)) uids.add(header.uid)
+      if (uids.size === MAX_THREAD_DETAIL_UIDS) break
+    }
     upper = window.lower - 1
     windows += 1
   }
-  return { capped: upper > 0, uids: [...uids] }
+  return { capped: upper >= lowerBound || uids.size === MAX_THREAD_DETAIL_UIDS, uids: [...uids] }
 }
 
 export const readMailboxMailConversation = async (
   endpoints: MailboxEndpoints,
-  input: { accountId: string; folder?: string; threadId: string },
+  input: { accountId: string; folder?: string; threadId: string; uidRange?: MailboxUidRange },
   options: MailboxClientOptions,
 ): Promise<MailboxMailConversation | null> => withImap(endpoints, options, async (session) => {
   const folder = input.folder?.trim() || DEFAULT_FOLDER
   const selected = await session.selectFolder(folder)
+  if (input.uidRange) assertMailboxUidRange(input.uidRange, selected.uidValidity)
   const token = parseMailboxThreadToken(input.threadId, {
     accountId: input.accountId,
     folder,
     secret: options.threadTokenSecret ?? '',
   })
   if (!token || token.uidValidity !== selected.uidValidity) return null
+  if (input.uidRange && (token.seedUid < input.uidRange.uidFrom || token.seedUid >= input.uidRange.uidUntil)) {
+    return null
+  }
   if (selected.uidNext === null) return null
   const [seed] = await fetchThreadHeaders(session, [token.seedUid])
   if (!seed || mailboxThreadRootDigest({
@@ -362,7 +354,8 @@ export const readMailboxMailConversation = async (
     uidValidity: selected.uidValidity,
   }) !== token.rootDigest) return null
   const rootMessageId = seed.references[0] ?? seed.inReplyTo ?? seed.messageId
-  const discovered = rootMessageId ? await discoverRelatedThreadUids(session, rootMessageId, selected.uidNext)
+  const discovered = rootMessageId
+    ? await discoverRelatedThreadUids(session, rootMessageId, selected.uidNext, input.uidRange)
     : { capped: false, uids: [] }
   const candidateUids = boundedThreadDetailUids([...discovered.uids, token.seedUid], token.seedUid)
   const headers = await fetchThreadHeaders(session, candidateUids)
@@ -372,37 +365,47 @@ export const readMailboxMailConversation = async (
   let remainingBody = MAX_CONVERSATION_BODY_CHARS
   let remainingResponse = MAX_CONVERSATION_RESPONSE_BYTES
   let responseBounded = false
-  for (const member of validatedMembers.sort((left, right) => right.uid - left.uid)
+  for (const member of validatedMembers.filter((candidate) => !input.uidRange
+    || (candidate.uid >= input.uidRange.uidFrom && candidate.uid < input.uidRange.uidUntil))
+    .sort((left, right) => right.uid - left.uid)
     .slice(0, MAX_CONVERSATION_MESSAGES)) {
     const bodyStructure = member.bodyStructure?.length
       ? member.bodyStructure
       : (await session.fetchBodyStructures([member.uid]))[0]?.bodyStructure ?? []
     const textPart = preferredTextPart(bodyStructure)
-    if (!textPart) continue
-    const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
-    const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
-    if (!payload) continue
-    const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
-    if (decoded.byteLength > remainingResponse) {
-      responseBounded = true
-      break
+    let body = ''
+    let blockedRemoteContent = false
+    if (textPart) {
+      const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
+      const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
+      if (!payload) continue
+      const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
+      if (decoded.byteLength > remainingResponse) {
+        responseBounded = true
+        break
+      }
+      remainingResponse -= decoded.byteLength
+      if (payload.byteLength === requestedBytes) responseBounded = true
+      const decodedText = textFromPart(decoded, textPart.charset)
+      const sanitized = textPart.textKind === 'html' ? sanitizeEmailHtml(decodedText) : null
+      body = sanitized?.html ?? decodedText
+      blockedRemoteContent = sanitized?.blockedRemoteContent ?? false
     }
-    remainingResponse -= decoded.byteLength
-    if (payload.byteLength === requestedBytes) responseBounded = true
-    const decodedText = textFromPart(decoded, textPart.charset)
-    const sanitized = textPart.textKind === 'html' ? sanitizeEmailHtml(decodedText) : null
-    const body = sanitized?.html ?? decodedText
     const boundedBody = body.slice(0, Math.min(MAX_BODY_CHARS, remainingBody))
     remainingBody -= boundedBody.length
+    const deliveryReport = member.classification === 'dsn'
+      ? await readDeliveryReport(session, member.uid, bodyStructure) : null
     messages.push({
       attachments: messageAttachments(bodyStructure),
       arrivedAt: member.arrivedAt ?? null,
       automated: member.classification !== undefined && member.classification !== 'normal',
-      blockedRemoteContent: sanitized?.blockedRemoteContent ?? false,
+      ...(deliveryReport ? { deliveryReport } : {}),
+      blockedRemoteContent,
       body: boundedBody,
-      bodyFormat: textPart.textKind === 'html' ? 'html' : 'text',
+      bodyFormat: textPart?.textKind === 'html' ? 'html' : 'text',
       cc: member.cc,
       from: member.from,
+      ...(member.replyTo ? { replyTo: member.replyTo } : {}),
       id: String(member.uid),
       inReplyTo: member.inReplyTo,
       messageId: member.messageId,
@@ -416,6 +419,7 @@ export const readMailboxMailConversation = async (
     earlierMessagesMayExist: discovered.capped || validatedMembers.length > messages.length
       || remainingBody === 0 || responseBounded,
     id: input.threadId,
+    uidValidity: selected.uidValidity ?? undefined,
     messages: messages.sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? '')),
   }
 })

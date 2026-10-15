@@ -220,10 +220,10 @@ test('a send with no draft id grants nothing', async () => {
 
 // A judged grant is consent to DECIDE, not consent to send: the caller must
 // still run the boundary judge before anything leaves.
-test('a judged grant returns the boundary to judge, never a bare proceed', async () => {
+test('a judged Calendar grant returns the boundary to judge, never a bare proceed', async () => {
   const decision = await resolve(
-    'gmail_draft_send',
-    { draftId: 'd1' },
+    'calendar_event_create',
+    { attendees: ['jana@example.test'] },
     prismaWith({
       grant: { expiresAt: null, revokedAt: null, mode: 'judged', boundary: 'Routine only.' },
     }),
@@ -237,8 +237,8 @@ test('a judged grant returns the boundary to judge, never a bare proceed', async
 test('a judged grant with no boundary asks rather than inventing one', async () => {
   assert.equal(
     (await resolve(
-      'gmail_draft_send',
-      { draftId: 'd1' },
+      'calendar_event_create',
+      { attendees: ['jana@example.test'] },
       prismaWith({
         grant: { expiresAt: null, revokedAt: null, mode: 'judged', boundary: '   ' },
       }),
@@ -247,9 +247,15 @@ test('a judged grant with no boundary asks rather than inventing one', async () 
   )
 })
 
-test('an always grant proceeds without a judgement', async () => {
+test('Gmail always asks even with an always standing grant', async () => {
   assert.equal(
     (await resolve('gmail_draft_send', { draftId: 'd1' })).outcome,
-    'proceed',
+    'ask',
   )
+})
+
+test('Gmail never invokes a boundary judge or spends a persisted judged grant', async () => {
+  assert.deepEqual(await resolve('gmail_draft_send', { draftId: 'd1' }, prismaWith({
+    grant: { expiresAt: null, revokedAt: null, mode: 'judged', boundary: 'Routine mail is fine.' },
+  })), { outcome: 'ask' })
 })

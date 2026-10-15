@@ -20,6 +20,7 @@ import {
   STORE_CATALOG_SELECT,
   type StoreCatalogRow,
 } from './app-presenter.js'
+import { loadAppClassifications } from './app-classification.js'
 import { searchStoreApps } from './app-search.js'
 import {
   appHomeSuggestionRegistryNames,
@@ -167,9 +168,11 @@ const presentRows = (
   connections: ConnectionsByApp,
   unreachable: ReadonlySet<string>,
   locks: ReadonlyMap<string, CatalogLock[]>,
+  classifications: ReadonlyMap<string, AppSummaryRecord['classification']>,
 ): AppSummaryRecord[] =>
   rows.map((row) =>
     presentAppSummary(row, {
+      classification: classifications.get(row.id),
       connectionStatuses: (connections.get(row.id) ?? []).map((instance) =>
         deriveConnectionStatus(instance.lifecycleState),
       ),
@@ -420,19 +423,20 @@ export const listStoreApps = async (
   ])
 
   const rendered = [...page.rows, ...featured.rows]
-  const [unreachable, locks] = await Promise.all([
+  const [unreachable, locks, classifications] = await Promise.all([
     loadUnreachableAppIds(prisma, rendered.map((row) => row.id)),
     // Locked for this caller's organisation — the flag or its own row — the
     // same lock the install gate reads, so a card never disagrees with it.
     loadCatalogLocks(prisma, actorContext.tenant.organizationId, rendered),
+    loadAppClassifications(prisma, [...new Set(rendered.map((row) => row.id))]),
   ])
 
   return {
-    apps: presentRows(page.rows, connections, unreachable, locks),
+    apps: presentRows(page.rows, connections, unreachable, locks, classifications),
     // Drawn from everything visible, so the strip survives a search or a
     // category filter narrowing the grid to nothing.
     featured: orderFeatured(
-      presentRows(featured.rows, connections, unreachable, locks),
+      presentRows(featured.rows, connections, unreachable, locks, classifications),
       featured.curated,
     ),
     categories: page.categories,

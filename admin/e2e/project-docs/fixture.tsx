@@ -1,0 +1,104 @@
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
+import { ProjectDocsTab } from '../../src/pages/project/ProjectDocsTab'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { useNavigationLayout } from '../../src/navigation/mobile-shell'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
+import { whenStackSettled } from '../../src/navigation/transition-state'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
+import '../../src/styles.css'
+
+// Real project Docs provider, Finder, editor and navigation; only API transport
+// is isolated. The paged list intentionally omits the canonical folder.
+const projectId = '70000000-0000-4000-8000-000000000001'
+const spaceId = '70000000-0000-4000-8000-000000000002'
+const params = new URLSearchParams(location.search)
+let refused = params.get('state') === 'error'
+const space = {
+  id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
+  canWrite: params.get('state') !== 'readonly', canManageAccess: false,
+  memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
+} as unknown as KnowledgeSpaceRecord
+const pages: KnowledgePageRecord[] = []
+const writes: { path: string; body: unknown }[] = []
+const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
+const get = async (path: string) => {
+  const route = path.split('?')[0]
+  if (route === `/api/knowledge-base/spaces/${spaceId}/pages`) return [...pages]
+  if (route === `/api/knowledge-base/spaces/${spaceId}`) return space
+  if (route === '/api/knowledge-base/spaces') return []
+  if (route === '/api/projects') return [{ id: projectId, name: 'Email decisions' }]
+  if (route === '/api/agents') return []
+  if (route?.startsWith('/api/knowledge-base/pages/')) {
+    const page = pages.find((item) => route === `/api/knowledge-base/pages/${item.id}`)
+    if (page) return page
+    return []
+  }
+  if (route?.endsWith('/document-triggers')) return { reviews: [], canCreate: false }
+  return []
+}
+const client = {
+  get,
+  getPage: async (path: string) => ({ data: await get(path), meta: { total: 0, hasMore: false } }),
+  post: async (path: string, body: SavePageInput) => {
+    writes.push({ path, body })
+    if (path === `/api/knowledge-base/projects/${projectId}/documents`) {
+      if (refused) { refused = false; throw new ApiClientError('Documents unavailable', 'FAILED', 503) }
+      return space
+    }
+    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) {
+      const page = {
+        ...body, id: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+        spaceId, kind: body.kind ?? 'document', parentPageId: body.parentPageId ?? null,
+        status: 'draft', labels: [], metadata: null, summary: null, position: pages.length,
+        latestVersion: {
+          id: 'version', pageId: `70000000-0000-4000-8000-${String(pages.length + 10).padStart(12, '0')}`,
+          body: body.body ?? '', versionNumber: 1, bodyRef: null, attachmentId: null,
+          sourceContentHash: null, authorType: 'user' as const, authorId: 'fixture-user',
+          changeComment: null, createdAt: '2026-10-13T12:00:00Z', sourceRef: 'fixture:version',
+          visibilityReason: 'Project readers', policyChainTrace: [],
+        },
+        publishedVersion: null, publishedVersionId: null,
+        createdAt: '2026-10-13T12:00:00Z', updatedAt: '2026-10-13T12:00:00Z',
+        sourceRef: 'fixture:page', visibilityReason: 'Project readers', policyChainTrace: [],
+      } satisfies KnowledgePageRecord
+      pages.push(page)
+      return page
+    }
+    if (path === '/api/alerts/clear') return { count: 0 }
+    return unexpected(path)
+  },
+  delete: unexpected, patch: unexpected, put: unexpected,
+} as unknown as ApiClient
+Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId, settled: whenStackSettled } })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
+const DocsSurface = () => {
+  const current = useLocation()
+  const layout = useNavigationLayout()
+  return <main className="flex h-screen min-w-0 overflow-clip">
+    <PhoneNavigationViewport layout={layout} pathname={current.pathname}>
+      <div className="flex h-full min-h-0 flex-col"><ProjectDocsTab projectId={projectId} /></div>
+    </PhoneNavigationViewport>
+  </main>
+}
+const router = createMemoryRouter([{
+  path: '*',
+  element: <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
+    <DocsSurface />
+  </ToastProvider></PhoneNavigationProvider></LocalBackProvider>,
+}], { initialEntries: [
+  `/projects/${projectId}/docs?view=${params.get('view') ?? 'columns'}&cursor=unrelated-list-page`,
+] })
+document.documentElement.dataset.theme = 'nessie'
+void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
+    <ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider>
+  </AuthSessionContext.Provider></QueryClientProvider>,
+))

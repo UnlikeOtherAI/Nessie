@@ -6,6 +6,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
 import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSaveBar'
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
+import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
 import { NewAgentFlow } from '../../src/components/features/agents/page/NewAgentFlow'
 import { useAgentConfigForm } from '../../src/components/features/agents/page/useAgentConfigForm'
 import { agentKeys } from '../../src/facades/agents/keys'
@@ -57,7 +58,10 @@ const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
     <div className="flex h-screen min-h-0 flex-col">
       <AgentSaveBar form={form} onSave={() => void form.save()} />
       <div className="flex min-h-0 flex-1 flex-col" data-testid="agent-tab-settings">
-        <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />
+        {params.get('tab') === 'about'
+          ? <AgentAboutTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form}
+            onSelectTab={() => undefined} />
+          : <AgentSettingsTab agent={agent} builtIn={builtIn} canEdit={!reader} form={form} />}
       </div>
     </div>
   )

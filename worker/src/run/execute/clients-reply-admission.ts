@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { countChannelResponders } from '@nessie/team-admin'
+import { clientsResponderOwnsMailArrival, type RunExecuteJobPayload } from '@nessie/schemas'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { commsAgentRoleAuthorized, commsMailboxAgentAuthority, findChannelResponder } from '@nessie/team-admin'
 
 import { isClientsReplyRun } from './clients-reply-setup.js'
 import type { RunContext } from './types.js'
@@ -19,6 +20,10 @@ export const revalidateClientsReplyRunAdmission = async (
   payload: Pick<RunExecuteJobPayload, 'actorContext'>,
 ): Promise<'admitted' | 'cancelled'> => {
   if (!isClientsReplyRun(payload.actorContext)) return 'admitted'
+  const actor = payload.actorContext
+  const payer = actor.actionContext.billingOrigin?.userId
+  if (actor.actor.actorType !== 'agent' || actor.actor.actorId !== context.agent.id
+    || actor.actionContext.effectiveUserId || !payer) return 'cancelled'
   const conversationId = context.commsConversationId
   if (!conversationId) return 'cancelled'
   const [conversation, owed] = await Promise.all([
@@ -26,7 +31,14 @@ export const revalidateClientsReplyRunAdmission = async (
       where: { id: conversationId },
       select: {
         assignedUserId: true, automationPausedAt: true,
-        streams: { select: { stream: { select: { endpointId: true } } } },
+        organizationId: true,
+        streams: { select: { stream: { select: {
+          providerFolderId: true, mailAutomationExcluded: true,
+          messages: { where: { kind: 'inbound', importedAt: null, repliedAt: null, noReplyNeededAt: null },
+            select: { id: true }, take: 1 }, endpoint: { select: {
+          id: true, organizationId: true, teamId: true, provider: true,
+          mailboxConnection: { select: { mailAutomationSettings: true } },
+        } } } } } },
       },
     }),
     prisma.commsMessage.count({
@@ -36,9 +48,22 @@ export const revalidateClientsReplyRunAdmission = async (
   if (!conversation || conversation.assignedUserId || conversation.automationPausedAt || owed === 0) {
     return 'cancelled'
   }
-  const responder = await countChannelResponders(prisma, {
-    endpointIds: conversation.streams.map(({ stream }) => stream.endpointId),
-    agentId: context.agent.id,
-  })
-  return responder > 0 ? 'admitted' : 'cancelled'
+  for (const { stream } of conversation.streams) {
+    const endpoint = stream.endpoint
+    if (stream.messages.length === 0) continue
+    if (endpoint.organizationId !== actor.tenant.organizationId
+      || endpoint.teamId !== actor.tenant.teamId) continue
+    const responder = await findChannelResponder(prisma, endpoint.id)
+    if (responder?.agentId !== context.agent.id || responder.grantorUserId !== payer) continue
+    if (endpoint.provider === 'email') {
+      if (!clientsResponderOwnsMailArrival(endpoint.mailboxConnection?.mailAutomationSettings, endpoint.teamId,
+        stream.providerFolderId ?? 'INBOX', context.agent.id, stream.mailAutomationExcluded)) continue
+      const authority = await commsMailboxAgentAuthority(prisma, { endpointId: endpoint.id, agentId: context.agent.id })
+      if (authority === 'unavailable') throw new QueueRetryAfterError('Mail delegation authority unavailable', 60_000)
+      if (authority === 'allowed') return 'admitted'
+    } else if (await commsAgentRoleAuthorized(prisma, {
+      endpointId: endpoint.id, grantedByUserId: payer, organizationId: endpoint.organizationId,
+    })) return 'admitted'
+  }
+  return 'cancelled'
 }

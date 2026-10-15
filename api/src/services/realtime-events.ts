@@ -1,6 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { parseOrganizationId, parseTeamId, parseUserId, type WsScope } from '@nessie/schemas'
+import {
+  isDelegatedSystemDmChannelType, parseChannelId, parseOrganizationId, parseTeamId, parseUserId, type WsScope,
+} from '@nessie/schemas'
 
 export type { RealtimeReplayEvent } from '@nessie/runtime'
 
@@ -17,6 +19,16 @@ type BuildChannelRealtimeScopes = (input: {
   systemChannelType?: string | null
   visibility?: string
 }) => WsScope[]
+
+/** One scope descriptor for channel publishers and their subscribers. */
+export const buildChannelRealtimeScopes: BuildChannelRealtimeScopes = (input) =>
+  input.visibility !== 'public' || input.systemChannelType === 'client_channel'
+    || isDelegatedSystemDmChannelType(input.systemChannelType)
+    ? [{ kind: 'channel', channelId: parseChannelId(input.channelId) }]
+    : [
+      { kind: 'organization', organizationId: parseOrganizationId(input.organizationId) },
+      { kind: 'channel', channelId: parseChannelId(input.channelId) },
+    ]
 
 /**
  * The team half of authorising a subscription, before its organisation is
@@ -42,6 +54,7 @@ export const buildUserChannelRealtimeScopes = (
   const scopes: WsScope[] = []
 
   for (const channel of channels) {
+    if (channel.systemChannelType === 'client_channel') continue
     for (const scope of buildChannelRealtimeScopes({
       channelId: channel.channelId,
       organizationId: channel.organizationId,

@@ -291,6 +291,12 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   page continues to use **Save version**. The **trigger editor** decides when
   automation fires, so re-arming a live schedule on every keystroke is not a
   save. All four still buffer locally, so nothing is lost.
+- **Cancel on a saved trigger edit discards that local edit.** It calls the same
+  draft primitive's `clear()` before closing, so reopening starts from the saved
+  name, instructions, destination and other fields. A later Save cannot carry
+  canceled values. Passive Close, Escape and navigation retain the draft;
+  unfinished creates retain their draft when canceled as before. None of these
+  closing actions updates or re-arms the saved trigger.
 - **A draft is written from a person's edit, never from a mount effect.** The
   agent form (`useAgentDesigner`, behind an agent's page and New agent) mirrors
   its reducer into the draft and once did so on mount,
@@ -355,3 +361,12 @@ calls `useDraft` with its entity key and carries no discard confirm),
 `api/test/message-idempotency.test.ts`,
 `api/test/if-match-conditional-writes.test.ts`, and
 `packages/knowledge/test/page-revision-db.test.ts`.
+
+Documents save completion belongs to the exact mounted, uncovered editor and
+submitted draft snapshot. A late success preserves newer words and replacement
+editors. Native new-document drafts persist the original operation UUID and
+request before sending; explicit retries resolve that immutable receipt before
+using its saved revision/version for updates, moves or publication. Current
+menu publication remains pinned to the reviewed version. Platform Skills uses
+the shared editor with its own provider's acknowledged ID/revision while mounted.
+See [Documents consumer recovery](../testing/documents-recovery-consumers.md).

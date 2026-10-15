@@ -70,6 +70,7 @@ export const dispatchKbTool = (
     case 'kb_search':
       return wrapTool(inputSummary, () =>
         runKbSearchTool(context, {
+          publishedOnly: args.publishedOnly === true,
           query: String(args.query ?? ''),
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           projectId: typeof args.projectId === 'string' ? args.projectId : undefined,
@@ -80,6 +81,7 @@ export const dispatchKbTool = (
     case 'kb_page_read':
       return wrapTool(inputSummary, () =>
         runKbPageReadTool(context, {
+          publishedOnly: args.publishedOnly === true,
           pageId: String(args.pageId ?? ''),
           versionId: typeof args.versionId === 'string' ? args.versionId : undefined,
           offset: args.offset,
@@ -97,6 +99,7 @@ export const dispatchKbTool = (
     case 'kb_list':
       return wrapTool(inputSummary, () =>
         runKbListTool(context, {
+          publishedOnly: args.publishedOnly === true,
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           taskId: typeof args.taskId === 'string' ? args.taskId : undefined,
         }),
@@ -106,6 +109,7 @@ export const dispatchKbTool = (
         runKbDraftWriteTool(context, {
           spaceId: typeof args.spaceId === 'string' ? args.spaceId : undefined,
           pageId: typeof args.pageId === 'string' ? args.pageId : undefined,
+          baseVersionId: typeof args.baseVersionId === 'string' ? args.baseVersionId : undefined,
           title: typeof args.title === 'string' ? args.title : undefined,
           body: String(args.body ?? ''),
           summary: typeof args.summary === 'string' ? args.summary : undefined,
@@ -162,6 +166,7 @@ export const dispatchKbTool = (
     case 'kb_publish_request':
       return wrapTool(inputSummary, () =>
         runKbPublishRequestTool(context, {
+          publishedOnly: args.publishedOnly === true,
           pageId: String(args.pageId ?? ''),
           reason: typeof args.reason === 'string' ? args.reason : undefined,
         }),

@@ -117,7 +117,14 @@ const makeHarness = (
       },
       // Every retained version of the page is checked against the viewer's
       // disclosure before an edit; these fixtures carry no restricted version.
-      knowledgePageVersion: { findMany: async () => [] },
+      knowledgePage: { findFirst: async () => ({ id: targetPage.id }) },
+      knowledgePageVersion: { findMany: async () => [{
+        id: 'version-1', pageId: targetPage.id, versionNumber: 1, body: 'old text',
+        bodyRef: null, attachmentId: 'attachment-1', sourceContentHash: null,
+        trust: 'trusted', origin: 'user', authorType: 'agent', authorId: 'agent-1',
+        changeComment: null, createdAt: new Date('2026-08-31T00:00:00.000Z'),
+        basisScopes: [], disclosureSources: [],
+      }] },
     },
     run: { id: 'run-1', messageId: 'message-1', threadId: 'thread-1' },
     toolCallId: null,

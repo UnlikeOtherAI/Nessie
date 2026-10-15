@@ -250,14 +250,16 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
   }
 
   const blocked = appUnavailableExplanation(app)
-  const connect = (label: string): AppCardAction =>
-    blocked === null
-      ? { kind: 'connect', label, tone: 'primary' }
-      : { kind: 'disabled', label, title: blocked.text, tone: 'primary' }
+  const action = (label: string, target: 'connect' | 'accounts'): AppCardAction =>
+    blocked !== null
+      ? { kind: 'disabled', label, title: blocked.text, tone: 'primary' }
+      : target === 'accounts'
+        ? { kind: 'link', href: appDetailHref(app, 'accounts'), label, tone: 'secondary' }
+        : { kind: 'connect', label, tone: 'primary' }
 
   switch (app.state) {
     case 'available':
-      return connect(appText('app.connect'))
+      return action(appText('app.connect'), 'connect')
     case 'connecting':
       // Not "Finishing the connection" — an install waiting on a key nobody
       // has entered is in this state indefinitely, and the card must not
@@ -294,9 +296,9 @@ export const appCardAction = (app: AppSummaryRecord): AppCardAction => {
         tone: 'secondary',
       }
     case 'auth_expired':
-      return connect(appText('app.reconnect'))
+      return action(appText('app.reconnect'), 'accounts')
     case 'error':
-      return connect(appText('app.retry'))
+      return action(appText('app.retry'), 'accounts')
     case 'disabled':
     case 'unavailable':
       return { kind: 'none' }

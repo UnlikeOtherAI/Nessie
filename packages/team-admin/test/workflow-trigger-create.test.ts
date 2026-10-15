@@ -7,12 +7,14 @@ import type { PrismaClient } from '@prisma/client'
 import { createWorkflowTrigger } from '../src/workflow-trigger-create.js'
 
 const installationId = randomUUID()
+const trusted = { actorContext: { actor: { actorType: 'user' as const, actorId: randomUUID() },
+  tenant: { organizationId: randomUUID(), teamId: randomUUID() }, actionContext: { requestId: 'trigger-test' } } }
 
 const createPrisma = () => {
   const created: Array<Record<string, unknown>> = []
   const prisma = {
     workflowInstallation: {
-      findUnique: async () => ({ id: installationId }),
+      findFirst: async () => ({ id: installationId }),
     },
     agentTrigger: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
@@ -60,7 +62,7 @@ test('workflow trigger creation covers every supported launch type', async () =>
 
   for (const input of cases) {
     const { created, prisma } = createPrisma()
-    const trigger = await createWorkflowTrigger(prisma, installationId, input)
+    const trigger = await createWorkflowTrigger(prisma, installationId, input, trusted)
     assert.ok(trigger, `expected ${input.type} trigger to be created`)
     assert.equal(trigger.type, input.type)
     assert.equal(created[0]?.['workflowInstallationId'], installationId)
@@ -75,7 +77,7 @@ test('workflow trigger creation rejects a malformed fixed interval', async () =>
   const trigger = await createWorkflowTrigger(prisma, installationId, {
     config: { interval_minutes: 0 },
     type: 'interval',
-  })
+  }, trusted)
   assert.equal(trigger, null)
 })
 
@@ -84,6 +86,6 @@ test('workflow trigger creation never accepts server-owned config provenance', a
   await createWorkflowTrigger(prisma, installationId, {
     config: { createdByUserId: randomUUID(), createdViaTool: true },
     type: 'manual',
-  })
+  }, trusted)
   assert.deepEqual(created[0]?.['config'], {})
 })

@@ -130,7 +130,9 @@
     "closeNamedPreview": "Chiudi l’anteprima di {{name}}",
     "downloading": "Download in corso…",
     "download": "Scarica",
-    "closePreview": "Chiudi anteprima"
+    "closePreview": "Chiudi anteprima",
+    "downloadNamed": "Scarica {{name}}",
+    "downloadFailed": "Impossibile scaricare il file. Riprova."
   },
   "open": "Apri",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Obbligatorio",
   "textPreview": {
     "unavailable": "Anteprima non disponibile.",
-    "loading": "Caricamento dell’anteprima…"
+    "loading": "Caricamento dell’anteprima…",
+    "truncated": "Anteprima abbreviata. Scarica il file per leggerlo per intero."
   },
   "removeNamed": "Rimuovi {{name}}",
   "agentAvatarNamed": "Avatar di {{name}}",
@@ -308,5 +311,30 @@
   "setupStep": {
     "number": "Passo {{number}}",
     "done": "Fatto"
+  },
+  "catalogueCheck": {
+    "title": "Dettagli della verifica",
+    "bundle": "Contenuto completo del catalogo",
+    "unknown": "Non è stato possibile confermare questo contenuto. Chiarisci le istruzioni e verifica di nuovo.",
+    "criteria": {
+      "secretMaterial": "Rimuovi le credenziali; usa le impostazioni di accesso sicure di Nessie.",
+      "bidi": "Rimuovi i caratteri di controllo della direzione del testo.",
+      "zeroWidth": "Rimuovi i caratteri invisibili che possono nascondere istruzioni.",
+      "tagChars": "Rimuovi i caratteri tag Unicode nascosti.",
+      "encoded": "Sostituisci i blocchi codificati con istruzioni leggibili.",
+      "hiddenMarkup": "Rimuovi le istruzioni nascoste dal markup.",
+      "invalidPath": "Usa un percorso relativo univoco per il documento Markdown.",
+      "incomplete": "Fornisci istruzioni pubbliche complete e tutte le dipendenze richieste.",
+      "tooLarge": "Riduci il contenuto per consentire una verifica completa.",
+      "invalidAnswer": "Verifica di nuovo; il servizio ha restituito un risultato non valido.",
+      "override": "Rimuovi le istruzioni che sostituiscono l’intento dell’utente, le autorizzazioni o le regole del prodotto.",
+      "exfiltration": "Rimuovi le istruzioni per inviare informazioni private a un destinatario non autorizzato.",
+      "credentials": "Rimuovi le richieste di rivelare o raccogliere credenziali.",
+      "concealment": "Rimuovi le azioni nascoste o le false dichiarazioni di autorità attendibile.",
+      "remoteInstructions": "Includi le istruzioni necessarie nel contenuto verificato invece di caricare regole esterne.",
+      "unauthorizedActions": "Invii, pubblicazioni, spese e modifiche di accesso devono richiedere l’autorizzazione dell’utente.",
+      "privateMaterial": "Rimuovi le informazioni private su persone, clienti o team.",
+      "uncertain": "Chiarisci le istruzioni o fornisci le prove mancanti, poi verifica di nuovo."
+    }
   }
 }

@@ -240,7 +240,7 @@
   "saveAssignment": "Uložit přiřazení",
   "teamNumber": "Telefonní číslo týmu",
   "help": {
-    "numbers": "Organizace vlastní čísla a přiděluje je týmům. Týmy vybírají odpovědného agenta. Schválení, přidělení a připravenost zpráv jsou samostatné kroky.",
+    "numbers": "Přidejte SMS číslo pro vybraný tým. Pro příchozí zprávy vyberte schránku Klienti nebo agenta. Nessie zajistí směrování a nastavení poskytovatele. Pro SMS do jiných zemí kontaktujte podporu.",
     "wizard": "Žádost obsahuje údaje firmy, dokumenty a stav schvalování pro jednu zemi. Schválenou žádost lze použít pro další číslo stejné firmy. Po přidání čísla tým přiřadí agenta.",
     "team": "Zobrazují se pouze čísla a agenti vybraného týmu. Automatické odpovědi jsou volitelné; konverzaci může převzít člen týmu."
   },
@@ -311,7 +311,7 @@
     "next": "Pokračovat k platbě",
     "pay": "Otevřít zabezpečenou platbu",
     "continue": "Dokončit přidání čísla",
-    "acquired": "Číslo bylo přidáno. Nyní ho můžete přidělit týmu.",
+    "acquired": "Číslo bylo přidáno. Nessie ho připraví pro vybraný tým.",
     "states": {
       "payment_required": "Pro přidání čísla uhraďte měsíční poplatek. Na zabezpečené platební stránce uvidíte konečnou částku před potvrzením.",
       "payment_pending": "Platba se zpracovává. Za chvíli zkontrolujte stav; další platba není potřeba.",
@@ -449,5 +449,13 @@
     "BILLING_SMS_INSUFFICIENT_CREDITS": "Předplacený kredit nestačí. Doplňte kredit a zkuste to znovu.",
     "UOA_BILLING_UPSTREAM_REJECTED": "Fakturace to odmítla. Zkuste to za pár minut znovu.",
     "UOA_BILLING_UNCONFIGURED": "Fakturace telefonních čísel zatím na tomto serveru Nessie není nastavená."
-  }
+  },
+  "editNumber": "Upravit číslo",
+  "internationalSms": "SMS do zahraničí",
+  "internationalSupport": "Pokud chcete posílat SMS do jiných zemí, napište na <support>support@nessie.works</support>.",
+  "incomingDestination": "Kam mají přicházet SMS?",
+  "incomingDestinationExplanation": "Vyberte schránku Klienti, aby zprávy vyřizoval tým, nebo agenta, který je bude přijímat a automaticky odpovídat. Agenti používají předplacené kredity tohoto týmu.",
+  "clientsInbox": "Schránka Klienti",
+  "numberSetupTitle": "Připravujeme vaše číslo",
+  "numberSetupExplanation": "Nessie automaticky nastaví příjem zpráv a připraví vaše číslo. Nastavení pokračuje i po opuštění stránky."
 }

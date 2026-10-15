@@ -8,7 +8,7 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
  * the two widths every state is shot at, and how a scenario is opened.
  */
 
-export const SHOTS = resolve(REPO_ROOT, 'e2e/screenshots/agent-triggers')
+export const SHOTS = process.env.NESSIE_LOG_HISTORY_EVIDENCE_DIR || resolve(REPO_ROOT, 'e2e/screenshots/agent-triggers')
 // The fixture starts the admin's localisation, which follows the browser's
 // language, so the runner pins the source language whose copy it asserts
 // (British English: "labelled") rather than the host's.

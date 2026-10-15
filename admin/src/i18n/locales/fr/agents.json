@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT prêt",
+      "offline": "Ordinateur ChatGPT hors ligne",
+      "unknown": "Disponibilité de ChatGPT inconnue"
+    },
     "online": "Modèle local en ligne",
     "offline": "Modèle local hors ligne",
     "unknown": "Disponibilité du modèle local inconnue",
@@ -192,7 +197,8 @@
     "tools": "Outils",
     "messages": "Messages",
     "documents": "Documents",
-    "email": "E-mail"
+    "email": "E-mail",
+    "schedule": "Déclencheurs"
   },
   "activity": {
     "conversations": "Conversations",
@@ -359,7 +365,7 @@
     "linkSubscription": "Lier un abonnement personnel…",
     "modelSources": {
       "computers": "Vos ordinateurs",
-      "subscriptions": "Vos abonnements",
+      "subscriptions": "Vos abonnements IA",
       "ledger": "Modèles Ledger",
       "profiles": "Profils par usage"
     },
@@ -474,38 +480,22 @@
   },
   "email": {
     "loading": "Chargement des e-mails…",
-    "unavailable": "La messagerie hébergée n’est pas disponible sur ce déploiement.",
-    "missingPrefix": "Manquant :",
-    "createIntro": "Attribuez une adresse e-mail à cet agent. Les personnes pourront lui écrire directement et il pourra répondre — avec votre approbation par défaut.",
-    "ownerCanCreate": "Un propriétaire ou administrateur de l’organisation peut attribuer une adresse à cet agent.",
-    "claimFailed": "Impossible de réserver cette adresse.",
-    "addressPlaceholder": "assistance",
-    "claiming": "Réservation…",
-    "claimAddress": "Réserver l’adresse",
-    "availableSuggestions": "Disponibles : {{suggestions}}",
-    "openMailbox": "Ouvrir la boîte mail",
+    "unavailable": "L’e-mail n’est pas encore disponible ici.",
+    "openMailbox": "Ouvrir la boîte de réception",
     "sending": "Envoi",
-    "policy": {
-      "approval": {
-        "label": "Approuver chaque envoi",
-        "detail": "Chaque message attend votre approbation avant son envoi. Recommandé."
-      },
-      "auto_reply": {
-        "label": "Envoyer les réponses automatiquement",
-        "detail": "Les réponses dans une conversation existante partent immédiatement. Une nouvelle conversation attend toujours votre approbation."
-      },
-      "auto": {
-        "label": "Tout envoyer automatiquement",
-        "detail": "Chaque message part immédiatement, y compris vers des personnes qui n’ont jamais écrit à cette adresse."
-      }
-    },
-    "sendPolicyHelpPrefix": "L’envoi nécessite aussi d’accorder à cet agent l’outil",
-    "sendPolicyHelpSuffix": "dans la page Outils. Tout message fondé sur des éléments auxquels l’agent a accès mais pas son correspondant attend toujours votre approbation, quel que soit ce réglage.",
-    "deleteMailbox": "Supprimer la boîte mail",
-    "deleteBody": "{{address}} ne recevra plus de courrier et sera définitivement retirée. Elle ne pourra jamais être réservée à nouveau, afin que personne ne récupère les contacts de cet agent. L’historique des conversations est conservé en lecture seule.",
-    "deleteTitle": "Supprimer cette boîte mail ?",
-    "sendPolicyHelp": "L’outil {{tool}} doit également être activé pour cet agent dans la page Outils. Quelle que soit la règle, un message contenant des informations accessibles à l’agent mais pas à son destinataire attend toujours votre approbation.",
-    "deleteBodyRetired": "{{address}} ne recevra plus de courrier et l’adresse sera définitivement retirée : elle ne pourra plus jamais être attribuée, afin que personne n’hérite des correspondants de cet agent. L’historique des conversations est conservé en lecture seule."
+    "hasEmail": "Cet agent a une adresse e-mail",
+    "canSend": "Peut envoyer des e-mails",
+    "proposedAddress": "Adresse proposée : {{address}}",
+    "canSendHelp": "L’agent prépare des réponses utiles selon ses instructions. Vous vérifiez chaque e-mail et choisissez Envoyer ou Annuler. Cette autorisation n’envoie jamais d’e-mail automatiquement.",
+    "disabledHelp": "L’e-mail est désactivé. La réception et l’envoi sont arrêtés ; l’adresse et l’historique sont conservés.",
+    "readOnly": "Vous pouvez lire cette boîte. Son gestionnaire peut modifier les autorisations d’e-mail.",
+    "chooseLabel": "Choisir un nom d’adresse",
+    "chooseLabelHelp": "Ce nom nécessite un libellé d’adresse. Utilisez des lettres, chiffres, points ou traits d’union.",
+    "loadFailed": "Impossible de charger les paramètres d’e-mail.",
+    "updateFailed": "Impossible de modifier les paramètres d’e-mail.",
+    "suspended": "L’e-mail est temporairement suspendu. Contactez votre administrateur.",
+    "previewAddress": "Aperçu de l’adresse",
+    "previewFailed": "Impossible d’afficher cette adresse. Essayez un autre nom."
   },
   "settings": {
     "userAgentsTitle": "Agents"
@@ -661,13 +651,8 @@
   },
   "mailbox": {
     "title": "{{name}} — boîte mail",
-    "policy": {
-      "approval": "les réponses nécessitent une approbation",
-      "autoReply": "les réponses sont envoyées automatiquement",
-      "auto": "les messages sont envoyés automatiquement"
-    },
     "noAddress": "Aucune adresse pour le moment",
-    "noAddressHelp": "Cet agent n’a pas d’adresse e-mail. Un propriétaire ou administrateur de l’organisation peut lui en attribuer une depuis la section E-mail de l’agent.",
+    "noAddressHelp": "Cet agent n’a pas d’adresse e-mail. L’e-mail peut être activé dans Accès.",
     "filter": "Filtrer les conversations",
     "all": "Toutes",
     "inbox": "Reçus",
@@ -677,7 +662,21 @@
     "loadingConversations": "Chargement des conversations…",
     "selectConversation": "Sélectionnez une conversation à lire.",
     "conversationFailed": "Impossible de charger cette conversation.",
-    "loadingMessages": "Chargement des messages…"
+    "loadingMessages": "Chargement des messages…",
+    "spam": "Spam",
+    "spamRetention": "Le Spam est supprimé définitivement sept jours après son déplacement ici. La restauration fait confiance à cet expéditeur pour cette boîte ; elle n’envoie pas de réponse.",
+    "spamExpires": "Supprimé définitivement le {{date}}",
+    "restore": "Restaurer dans la boîte de réception",
+    "markSpam": "Marquer comme Spam",
+    "restored": "Restauré dans la boîte de réception. Cet expéditeur est fiable pour cette boîte ; aucune réponse n’a été envoyée.",
+    "markedSpam": "Déplacé dans Spam.",
+    "actionFailed": "Impossible de modifier ce message.",
+    "search": "Rechercher un e-mail",
+    "searchButton": "Rechercher",
+    "noResults": "Aucun e-mail correspondant.",
+    "searchFailed": "Impossible de rechercher dans cette boîte.",
+    "searching": "Recherche d’e-mails…",
+    "openAccess": "Ouvrir Accès"
   },
   "personalAssistant": {
     "title": "Assistant personnel"
@@ -793,6 +792,10 @@
       "social": {
         "label": "Commentaires publics",
         "description": "Lire les commentaires publics des pages Facebook et comptes Instagram auxquels cet agent répond, et y répondre."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Préparer des campagnes de newsletter et leurs e-mails, et consulter ce qu’en ont fait les destinataires."
       },
       "calls": {
         "label": "Appels",

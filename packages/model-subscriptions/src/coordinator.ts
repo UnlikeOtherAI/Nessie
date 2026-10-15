@@ -1,3 +1,4 @@
+import { assertServerSubscriptionProvider } from './retirement.js'
 import { Prisma } from '@prisma/client'
 import type {
   ModelSubscription,
@@ -108,6 +109,7 @@ export const loadSpendableSubscription = async (
       'That personal subscription is no longer linked.',
     )
   }
+  assertServerSubscriptionProvider(subscription.provider)
   if (subscription.status !== 'active') {
     throw new ModelSubscriptionError(
       SUBSCRIPTION_ERROR_CODES.NOT_ACTIVE,
@@ -234,8 +236,8 @@ export const resolveSubscriptionCredential = async (
   deps: SubscriptionCoordinatorDeps,
   input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
 ): Promise<ResolvedSubscriptionCredential> => {
-  const store = requireStore(deps)
   const subscription = await loadSpendableSubscription(deps, input)
+  const store = requireStore(deps)
   const adapter = requireSubscriptionAdapter(subscription.provider)
   const credential = await deps.prisma.modelSubscriptionCredential.findUnique({
     where: { subscriptionId: subscription.id },
@@ -327,6 +329,7 @@ export const recordSubscriptionFailure = async (
     where: {
       credentialEpoch: input.epoch,
       id: input.subscriptionId,
+      provider: { not: 'openai_codex' },
       NOT: { healthReason: reason },
     },
   })
@@ -346,6 +349,7 @@ export const recordSubscriptionSuccess = async (
     where: {
       credentialEpoch: input.epoch,
       id: input.subscriptionId,
+      provider: { not: 'openai_codex' },
     },
   })
   // Clear any previous health problem only when there is one to clear, so a
@@ -355,6 +359,7 @@ export const recordSubscriptionSuccess = async (
     where: {
       credentialEpoch: input.epoch,
       id: input.subscriptionId,
+      provider: { not: 'openai_codex' },
       NOT: { healthReason: 'ok' },
     },
   })
@@ -384,8 +389,8 @@ export const linkSubscription = async (
     subscriptionId?: string
   },
 ): Promise<{ subscription: ModelSubscription; created: boolean }> => {
-  const store = requireStore(deps)
   const adapter = requireSubscriptionAdapter(input.providerKey)
+  const store = requireStore(deps)
   const identity = input.identity ?? (await adapter.verify(input.bundle))
 
   const existing = input.subscriptionId
@@ -530,7 +535,9 @@ export const sweepSubscriptionVaultTombstones = async (
         .update({
           data: {
             attempts: { increment: 1 },
-            lastError: error instanceof Error ? error.message.slice(0, 500) : 'unknown',
+            lastError: tombstone.lastError?.startsWith('server_codex_retirement:')
+              ? 'server_codex_retirement: deletion failed; retry reconciliation.'
+              : error instanceof Error ? error.message.slice(0, 500) : 'unknown',
           },
           where: { id: tombstone.id },
         })

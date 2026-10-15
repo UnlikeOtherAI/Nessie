@@ -50,5 +50,11 @@
     "skip": "Přeskočit tuto verzi",
     "remindTomorrow": "Připomenout zítra",
     "update": "Aktualizovat"
+  },
+  "connection": {
+    "title": "Nelze se připojit",
+    "description": "Zkontrolujte připojení k internetu a zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "retrying": "Připojování…"
   }
 }

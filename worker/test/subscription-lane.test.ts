@@ -305,6 +305,50 @@ test('continuations and restarts inherit the original funding pins and cannot ad
   }
 })
 
+test('admitted, continued and restarted legacy Codex selections fail closed without vault or Ledger fallback', async () => {
+  const id = '11111111-1111-4111-8111-111111111111'
+  for (const lineage of [null, 'continuationOfRunId', 'restartOfRunId'] as const) {
+    const deps = depsWith({ subscription: { id, provider: 'openai_codex', status: 'disconnected',
+      credentialEpoch: 8, organizationId: 'org-1', userId: 'user-1' } })
+    const context = baseContext({ modelSubscriptionId: id, provider: 'subscription/openai_codex' })
+    const pin = { agentId: context.agent.id, modelSubscriptionId: id, modelSubscriptionEpoch: 7,
+      modelFundingVersion: 'funding-1', modelSubscriptionModel: 'glm-4.6', modelContextWindowTokens: 262144 }
+    if (lineage) context.run[lineage] = 'previous-run'
+    else Object.assign(context.run, pin)
+    Object.assign(deps.prisma, { run: { findUnique: async () => pin },
+      modelSubscriptionCredential: { findUnique: async () => { throw new Error('must not resolve credential pointer') } } })
+    deps.subscriptionSecrets = { read: async () => { throw new Error('must not read vault') },
+      write: async () => { throw new Error('must not write vault') }, remove: async () => undefined }
+    const resolution = await resolveRunSubscriptionBinding(deps, context)
+    assert.equal(resolution.kind, 'unavailable', 'retired selection must never become the Ledger lane')
+    if (resolution.kind !== 'unavailable') return
+    assert.match(resolution.reason, /Connect ChatGPT on your computer/)
+    assert.equal(resolution.remedy, 'computer')
+    const notice = subscriptionUnavailableNotice({ reason: resolution.reason, isOwnerViewing: true,
+      remedy: resolution.remedy })
+    assert.doesNotMatch(notice, /Reconnect/)
+    assert.equal(context.run.modelSubscriptionId, id)
+    assert.equal(context.run.modelSubscriptionEpoch, 7)
+    // Already-pinned inference stages also reject before any deployment route.
+    await assert.rejects(resolveStageProviderConfig(deps.prisma, {
+      modelConfig: {} as never, organizationId: 'org-1', providerKey: 'subscription/openai_codex',
+      requestedModel: 'legacy-model', routeSource: 'direct', subscription: {
+        subscriptionId: id, ownerUserId: 'user-1', epoch: 7, secretStore: deps.subscriptionSecrets,
+      },
+    }), { code: 'MODEL_SUBSCRIPTION_PROVIDER_RETIRED' })
+  }
+})
+
+test('retired selections retain the computer repair action even after grant/pointer removal', async () => {
+  const context = baseContext({ modelSubscriptionId: null, provider: 'subscription/openai_codex' })
+  const resolution = await resolveRunSubscriptionBinding(depsWith(), context)
+  assert.equal(resolution.kind, 'unavailable')
+  if (resolution.kind === 'unavailable') {
+    assert.equal(resolution.remedy, 'computer')
+    assert.match(resolution.reason, /Connect ChatGPT on your computer/)
+  }
+})
+
 const privateLedgerDeps = (teamDisabled: Array<{ provider: string; model: string }>) => ({
   prisma: {
     modelSubscriptionAgentGrant: { findUnique: async () => ({

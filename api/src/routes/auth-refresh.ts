@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { sendApiError } from '../lib/api.js'
-import { clearRefreshCookie, readRefreshCookie } from '../lib/refresh-cookie.js'
+import { clearRefreshCookie, readAccountSlot, readRefreshCookie } from '../lib/refresh-cookie.js'
+import { matchesLiveTenantHandoff, verifyTenantSessionHandoff } from '../services/tenant-session-handoff.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { hashRefreshToken } from '../services/refresh-token-crypto.js'
 import {
@@ -28,6 +29,7 @@ import type { RouteDeps } from './types.js'
 
 const RefreshLocaleSchema = z.object({
   locale: z.enum(['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']).optional(),
+  handoff: z.string().min(1).max(2048).optional(),
 }).strict()
 
 export const registerAuthRefreshRoute = (
@@ -67,7 +69,13 @@ export const registerAuthRefreshRoute = (
       sendApiError(reply, 403, 'ORIGIN_FORBIDDEN', 'A permitted browser origin is required')
       return reply
     }
-    const rawToken = readRefreshCookie(request)
+    const handoff = localeInput.data.handoff
+      ? verifyTenantSessionHandoff(localeInput.data.handoff, authSecret, origin ?? '') : null
+    if (localeInput.data.handoff && !handoff) {
+      return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
+    }
+    const accountSlot = handoff ? handoff.accountSlot : readAccountSlot(request)
+    const rawToken = readRefreshCookie(request, accountSlot)
     if (!rawToken) {
       sendApiError(reply, 401, 'NO_REFRESH_TOKEN', 'No refresh token')
       return reply
@@ -103,6 +111,10 @@ export const registerAuthRefreshRoute = (
       ))
     ) {
       return reply
+    }
+
+    if (handoff && !await matchesLiveTenantHandoff(prisma, handoff, rawToken)) {
+      return sendApiError(reply, 401, 'HANDOFF_INVALID', 'Sign in again to open this team address.')
     }
 
     let consumed: Awaited<ReturnType<typeof consumeRefreshToken>>
@@ -143,7 +155,7 @@ export const registerAuthRefreshRoute = (
         || (error instanceof UoaSessionRefreshError && error.definitive)
       if (definitive) {
         await revokeRefreshTokenByRaw(prisma, rawToken)
-        clearRefreshCookie(reply, config)
+        clearRefreshCookie(reply, config, accountSlot)
         sendApiError(
           reply,
           401,
@@ -164,13 +176,14 @@ export const registerAuthRefreshRoute = (
       throw error
     }
     if (!consumed.ok) {
-      clearRefreshCookie(reply, config)
+      clearRefreshCookie(reply, config, accountSlot)
       sendApiError(reply, 401, 'REFRESH_INVALID', 'Refresh token is invalid or expired')
       return reply
     }
 
     return completeConsumedAuthSession(deps, reply, {
       consumed,
+      ...(handoff ? { accountSlot } : {}),
       presentedRawToken: rawToken,
       userAgent: request.headers['user-agent'] ?? null,
     })

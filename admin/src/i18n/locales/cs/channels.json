@@ -577,7 +577,28 @@
       "secretPageHelp": "Zapíše se přímo do pole pro heslo na {{host}}. {{agent}} ho nikdy neuvidí a v tomto chatu se neuchovává.",
       "secretProvided": "Zadáno",
       "secretNotProvided": "Nezadáno",
-      "theAgent": "Agent"
+      "theAgent": "Agent",
+      "customerQuestion": {
+        "title": "Odpověď pro zákazníka",
+        "subtitle": "Sdílením povolíte agentovi použít vaši odpověď v odpovědi tomuto zákazníkovi bez dalšího stisknutí Odeslat.",
+        "resuming": "Odpověď byla sdílena; zákazníkův agent pokračuje.",
+        "customer": "Zákazník",
+        "receivedBy": "Přijato na",
+        "subject": "Předmět",
+        "answer": "Odpověď ke sdílení s tímto zákazníkem",
+        "share": "Sdílet odpověď",
+        "shared": "Odpověď sdílena",
+        "customerMessage": "Zpráva zákazníka",
+        "unavailable": "Tento zákaznický dotaz už není dostupný. Před sdílením odpovědi si přečtěte nejnovější dotaz.",
+        "accessUnavailable": "Přístup je dočasně nedostupný. Odpověď nebyla sdílena. Zkuste to znovu.",
+        "delivery": {
+          "resuming": "Odpověď byla sdílena; zákazníkův agent pokračuje.",
+          "sent": "Odpověď byla odeslána tomuto zákazníkovi.",
+          "access_required": "Odpověď se zastavila, protože přístup nešlo ověřit. Požádejte správce účtu o kontrolu přístupu; sdílená odpověď je uložená.",
+          "review_required": "Odpověď vyžaduje kontrolu. Požádejte správce účtu, aby ji zkontroloval v aktivitě zákazníka.",
+          "stopped": "Odpověď nebyla odeslána. Požádejte správce účtu o kontrolu aktivity zákazníka; sdílená odpověď je uložená."
+        }
+      }
     },
     "documentTarget": {
       "aria": "Změnit umístění uložení dokumentu",
@@ -1101,6 +1122,9 @@
     "agentChangeFailed": "Agenty se nepodařilo změnit.",
     "add": "Přidat",
     "addAgentToChannel": "Přidat agenta {{name}} do kanálu",
+    "agentBindingDifferentTeam": "Tento agent patří jinému týmu. Vyberte agenta z týmu tohoto kanálu.",
+    "agentBindingPrivate": "Soukromí agenti nemohou pracovat ve sdílených kanálech. Před přidáním změňte viditelnost agenta na Tým.",
+    "agentBindingReadOnly": "Agenti nemohou pracovat v kanálu pouze pro čtení. Před přidáním agenta povolte členům přispívat.",
     "removeAgentFromChannel": "Odebrat agenta {{name}} z kanálu",
     "decisionsSaveFailed": "Rozhodnutí se nepodařilo uložit.",
     "channelChangeFailed": "Kanál se nepodařilo změnit.",
@@ -1196,7 +1220,11 @@
     "work_idle": "{{agent}} už nečeká: od {{subject}} nepřišla žádná známka života.",
     "work_idle_one": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minutu žádná známka života.",
     "work_idle_few": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minuty žádná známka života.",
-    "work_idle_other": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minut žádná známka života."
+    "work_idle_other": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minut žádná známka života.",
+    "skill_unavailable": "Požadovaná dovednost není dostupná nebo byla stažena. Opravte výběr na kartě Dovednosti tohoto agenta a zkuste to znovu.",
+    "skill_context_limit": "Vždy načítané dovednosti překračují limit kontextu této úlohy. Na kartě Dovednosti tohoto agenta jich vyberte méně a zkuste to znovu.",
+    "skill_parent_policy": "Delegovaný agent potřebuje dovednost, kterou nadřazený běh nepovoluje. Před dalším pokusem zkontrolujte výběr dovedností obou agentů.",
+    "local_source_permission": "Požadavek obsahuje zdroje, které váš počítač nyní nesmí přijmout. Zkontrolujte oprávnění ke zdrojům nebo použijte oprávněný počítač. Místnímu modelu nebyl požadavek odeslán."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Tady jsem se zastavil, protože tento běh dosáhl {{limit}}. Odpověď výše může být neúplná. {{continuation}}",
@@ -1220,6 +1248,8 @@
     "cancelPartial": "⚠️ Tento běh byl zrušen. Odpověď výše může být neúplná. Pro pokračování pošlete novou zprávu.",
     "cancelEmpty": "⚠️ Tento běh byl zrušen dříve, než vytvořil odpověď. Pošlete novou zprávu a zkusím to znovu.",
     "approvalTool": "⚠️ Než spustím {{toolName}}, potřebuji schválení.",
+    "approvalEmail": "E-mail je připravený ke kontrole. Zvolte Odeslat nebo Zrušit.",
+    "emailExpired": "Platnost kontroly e-mailu vypršela. Žádná zpráva se neodeslala.",
     "approvalReview": "Automatická kontrola vyžaduje schválení před spuštěním {{toolName}}: {{reason}}",
     "approvalTicket": "Než zveřejním tento komentář a jeho snímky obrazovky, potřebuji vaše schválení.",
     "access": "Čekám na přístup k {{resourceRef}} před provedením operace {{operation}}. Úloha tento nedokončený krok uchovává a bude pokračovat až po ověření aktuálního oprávnění.",

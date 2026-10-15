@@ -1,4 +1,15 @@
 {
+  "catalog": {
+    "approved": "Schváleno týmem Nessie",
+    "approvedHelp": "Nessie ověřila uvedenou konfiguraci připojení v době platnosti kontroly.",
+    "madeByNessie": "Vytvořeno týmem Nessie",
+    "madeByNessieHelp": "Autorem je Nessie. Autorství samo o sobě neznamená ověřenou kompatibilitu ani bezpečnost.",
+    "notApproved": "Nessie tuto aplikaci aktuálně neschválila.",
+    "reviewDates": "Ověřeno {{tested}} · schválení platí do {{expires}}",
+    "reviewEvidence": "Zobrazit posouzení",
+    "unavailableForNewConnections": "Tuto aplikaci nelze nově připojit. Stávající účty můžete dál spravovat.",
+    "capabilitiesUnavailable": "Možnosti této aplikace nejsou dostupné."
+  },
   "category": {
     "communication": "Komunikace",
     "development": "Vývoj",
@@ -253,9 +264,9 @@
   },
   "trust": {
     "nessie": "Nessie",
-    "nessieHelp": "Vytvořila a prověřila Nessie.",
-    "verified": "Ověřeno",
-    "verifiedHelp": "Nessie aplikaci prověřila a potvrdila s jejím vydavatelem.",
+    "nessieHelp": "Publikováno Nessie. Aktuální schválení po kontrole se zobrazuje samostatně.",
+    "verified": "Vydavatel potvrzen",
+    "verifiedHelp": "Potvrzeno vydavatelem. Aktuální schválení po kontrole Nessie se zobrazuje samostatně.",
     "community": "Komunitní",
     "communityHelp": "Vydal člen komunity; Nessie aplikaci neprověřila.",
     "unknown": "Neznámý",
@@ -487,5 +498,65 @@
       "empty": "Vaše organizace nemá zamčenou žádnou aplikaci. Aplikaci lze zamknout na její stránce v části Aplikace."
     },
     "you": "vy"
+  },
+  "curation": {
+    "edit": "Upravit",
+    "title": "Upravit {{name}}",
+    "name": "Název",
+    "shortDescription": "Stručný popis",
+    "description": "Popis",
+    "classificationLabel": "Zařazení",
+    "moreDetails": "Další podrobnosti",
+    "category": "Kategorie",
+    "tags": "Štítky",
+    "aliases": "Názvy pro vyhledávání",
+    "commaSeparated": "Názvy oddělte čárkami.",
+    "vendor": "Vydavatel",
+    "websiteUrl": "Web",
+    "documentationUrl": "Dokumentace",
+    "repositoryUrl": "Zdrojový repozitář",
+    "agentSummary": "Shrnutí pro agenty",
+    "save": "Uložit změny",
+    "saveAndCheck": "Uložit a zkontrolovat",
+    "saving": "Ukládání…",
+    "apply": "Použít změny",
+    "applying": "Používání změn…",
+    "denied": "Nemáte oprávnění upravovat tuto aplikaci.",
+    "loadError": "Aplikaci se nepodařilo načíst pro úpravy.",
+    "conflict": "Od otevření někdo provedl změny.",
+    "reload": "Načíst nejnovější",
+    "unsavedCopy": "Kopie vašich neuložených změn",
+    "checkHelpTitle": "Co tato kontrola zahrnuje",
+    "checkHelp": "Kontrola zahrnuje zachycený text katalogu a instrukce aplikace. Musí být dostupné úplné informace o nástrojích, zdrojích a promptech. Obsah přihlášených účtů ani nedostupné šablony promptů zde nelze zkontrolovat. Vzdálené aplikace se po kontrole mohou změnit. Jejich použití nadále řídí oprávnění a schvalování nástrojů.",
+    "classification": {
+      "nessie_made": "Vytvořeno Nessie",
+      "nessie_approved": "Schváleno Nessie",
+      "checked": "Zkontrolováno na manipulaci s instrukcemi",
+      "public_unverified": "Veřejné, neověřené"
+    },
+    "help": {
+      "nessie_made": "Tento obsah katalogu vytvořila nebo upravila Nessie. Stav kontroly je uveden níže.",
+      "nessie_approved": "Nessie doporučuje tuto verzi katalogu. Stav kontroly je uveden níže.",
+      "checked": "Vyžádejte kontrolu této verze. Označení se zobrazí po úspěšné úplné kontrole.",
+      "public_unverified": "Komunitní obsah bez aktuální úspěšné kontroly."
+    },
+    "check": {
+      "notChecked": "Kontrola: Nezkontrolováno",
+      "checking": "Kontrola: Probíhá…",
+      "checked": "Kontrola: Zkontrolováno",
+      "changed": "Kontrola: Změny vyžadují kontrolu",
+      "needsChanges": "Kontrola: Vyžaduje změny",
+      "tooLarge": "Kontrola: Příliš velké pro úplnou kontrolu",
+      "uncertain": "Kontrola: Obsah se nepodařilo potvrdit",
+      "unavailable": "Kontrola: Nedostupná"
+    },
+    "badgeHelp": {
+      "nessie_made": "Nessie tento obsah katalogu vytvořila nebo upravila.",
+      "nessie_approved": "Nessie tuto verzi katalogu doporučuje.",
+      "checked": "Tato verze katalogu prošla úplnou kontrolou obsahu proti prompt injection.",
+      "public_unverified": "Tato verze katalogu nemá aktuální úspěšnou kontrolu obsahu."
+    },
+    "incompleteHelp": "Editor potřebuje úplná veřejná metadata nástrojů a zdrojů bez přístupu k účtu a nevyřešených šablon promptů. Požádejte vydavatele o podporovaný veřejný endpoint v nastavení přenosu a spusťte kontrolu znovu. Uložené změny zůstávají dostupné; při nezměněném textu lze změnit zařazení.",
+    "unavailableHelp": "Kontrolu se nepodařilo spustit. Obnovte veřejný endpoint metadat nebo kontrolní službu, poté změny znovu uložte a zkontrolujte. Uložené změny zůstávají dostupné."
   }
 }

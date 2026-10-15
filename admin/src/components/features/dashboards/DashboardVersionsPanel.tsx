@@ -1,3 +1,4 @@
+import { PaginationFooter } from '../../shared/PaginationFooter'
 /**
  * Version history.
  *
@@ -20,11 +21,13 @@ export const DashboardVersionsPanel = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation('dashboards')
-  const versionsQuery = useDashboardVersions(dashboardId)
-  const versions = versionsQuery.data ?? []
+  const history = useDashboardVersions(dashboardId)
+  const versionsQuery = history.query
+  const versions = history.items
 
   return (
-    <SidePanel className="shrink-0" onClose={onClose} title={t('versions')}>
+    <SidePanel className="shrink-0" footer={<PaginationFooter compact {...history} />}
+      onClose={onClose} title={t('versions')}>
       <div data-testid="dashboard-versions">
         <QueryState
           className="py-2"

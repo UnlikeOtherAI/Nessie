@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT bereit",
+      "offline": "ChatGPT-Computer offline",
+      "unknown": "Verfügbarkeit von ChatGPT unbekannt"
+    },
     "online": "Lokales Modell online",
     "offline": "Lokales Modell offline",
     "unknown": "Verfügbarkeit des lokalen Modells unbekannt",
@@ -192,7 +197,8 @@
     "tools": "Tools",
     "messages": "Nachrichten",
     "documents": "Dokumente",
-    "email": "E-Mail"
+    "email": "E-Mail",
+    "schedule": "Auslöser"
   },
   "activity": {
     "conversations": "Unterhaltungen",
@@ -359,7 +365,7 @@
     "linkSubscription": "Persönliches Abo verknüpfen…",
     "modelSources": {
       "computers": "Deine Computer",
-      "subscriptions": "Deine Abos",
+      "subscriptions": "Deine KI-Abos",
       "ledger": "Ledger-Modelle",
       "profiles": "Zweckprofile"
     },
@@ -474,38 +480,22 @@
   },
   "email": {
     "loading": "E-Mail wird geladen…",
-    "unavailable": "Gehostete E-Mail ist in dieser Bereitstellung nicht verfügbar.",
-    "missingPrefix": "Fehlt:",
-    "createIntro": "Gib diesem Agenten eine eigene E-Mail-Adresse. Andere können ihm dann direkt schreiben und er kann antworten — standardmäßig mit deiner Freigabe.",
-    "ownerCanCreate": "Ein Organisationsinhaber oder Administrator kann diesem Agenten eine Adresse geben.",
-    "claimFailed": "Diese Adresse konnte nicht beansprucht werden.",
-    "addressPlaceholder": "support",
-    "claiming": "Wird beansprucht…",
-    "claimAddress": "Adresse beanspruchen",
-    "availableSuggestions": "Verfügbar: {{suggestions}}",
-    "openMailbox": "Postfach öffnen",
+    "unavailable": "E-Mail ist hier noch nicht verfügbar.",
+    "openMailbox": "Posteingang öffnen",
     "sending": "Senden",
-    "policy": {
-      "approval": {
-        "label": "Jeden Versand freigeben",
-        "detail": "Jede Nachricht wartet vor dem Versand auf dich. Empfohlen."
-      },
-      "auto_reply": {
-        "label": "Antworten automatisch senden",
-        "detail": "Antworten in bestehenden Unterhaltungen werden sofort gesendet. Eine neue Unterhaltung wartet weiterhin auf dich."
-      },
-      "auto": {
-        "label": "Alles automatisch senden",
-        "detail": "Jede Nachricht wird sofort gesendet, auch an Personen, die noch nie an diese Adresse geschrieben haben."
-      }
-    },
-    "sendPolicyHelpPrefix": "Zum Senden muss dem Agenten außerdem das Tool",
-    "sendPolicyHelpSuffix": "auf der Tools-Seite gewährt werden. Nachrichten aus Inhalten, auf die der Agent, aber nicht der Empfänger zugreifen kann, warten unabhängig von dieser Einstellung immer auf deine Freigabe.",
-    "deleteMailbox": "Postfach löschen",
-    "deleteBody": "{{address}} empfängt keine E-Mails mehr und die Adresse wird dauerhaft stillgelegt. Sie kann nie erneut beansprucht werden, damit niemand die Kontakte dieses Agenten übernimmt. Der Gesprächsverlauf bleibt schreibgeschützt erhalten.",
-    "deleteTitle": "Dieses Postfach löschen?",
-    "sendPolicyHelp": "Für diesen Agenten muss außerdem das Tool {{tool}} auf der Seite „Tools“ aktiviert sein. Unabhängig von der Richtlinie wartet eine Nachricht mit Informationen, auf die der Agent, aber nicht der Empfänger zugreifen kann, immer auf deine Freigabe.",
-    "deleteBodyRetired": "{{address}} empfängt keine E-Mails mehr und die Adresse wird dauerhaft stillgelegt. Sie kann nie wieder beansprucht werden, damit niemand die Kontakte dieses Agenten übernimmt. Der Gesprächsverlauf bleibt schreibgeschützt erhalten."
+    "hasEmail": "Dieser Agent hat eine E-Mail-Adresse",
+    "canSend": "Darf E-Mails senden",
+    "proposedAddress": "Vorgeschlagene Adresse: {{address}}",
+    "canSendHelp": "Der Agent bereitet hilfreiche Antworten nach seinen Anweisungen vor. Sie prüfen jede E-Mail und wählen Senden oder Abbrechen. Diese Berechtigung sendet niemals automatisch E-Mails.",
+    "disabledHelp": "E-Mail ist ausgeschaltet. Empfang und Versand sind gestoppt; Adresse und Verlauf bleiben erhalten.",
+    "readOnly": "Sie können dieses Postfach lesen. Seine Verwaltung kann die E-Mail-Berechtigungen ändern.",
+    "chooseLabel": "Adressnamen wählen",
+    "chooseLabelHelp": "Für diesen Namen ist ein Adressname nötig. Verwenden Sie Buchstaben, Zahlen, Punkte oder Bindestriche.",
+    "loadFailed": "E-Mail-Einstellungen konnten nicht geladen werden.",
+    "updateFailed": "E-Mail-Einstellungen konnten nicht geändert werden.",
+    "suspended": "E-Mail ist vorübergehend gesperrt. Wenden Sie sich an Ihre Administration.",
+    "previewAddress": "Adressvorschau",
+    "previewFailed": "Diese Adresse konnte nicht angezeigt werden. Versuchen Sie einen anderen Namen."
   },
   "settings": {
     "userAgentsTitle": "Agenten"
@@ -661,13 +651,8 @@
   },
   "mailbox": {
     "title": "{{name}} — Postfach",
-    "policy": {
-      "approval": "Antworten müssen genehmigt werden",
-      "autoReply": "Antworten werden automatisch gesendet",
-      "auto": "Nachrichten werden automatisch gesendet"
-    },
     "noAddress": "Noch keine Adresse",
-    "noAddressHelp": "Dieser Agent hat keine E-Mail-Adresse. Ein Organisationsinhaber oder Administrator kann ihm im Bereich „E-Mail“ des Agenten eine zuweisen.",
+    "noAddressHelp": "Dieser Agent hat keine E-Mail-Adresse. E-Mail kann unter Zugriff aktiviert werden.",
     "filter": "Unterhaltungen filtern",
     "all": "Alle",
     "inbox": "Posteingang",
@@ -677,7 +662,21 @@
     "loadingConversations": "Unterhaltungen werden geladen…",
     "selectConversation": "Wählen Sie eine Unterhaltung aus.",
     "conversationFailed": "Diese Unterhaltung konnte nicht geladen werden.",
-    "loadingMessages": "Nachrichten werden geladen…"
+    "loadingMessages": "Nachrichten werden geladen…",
+    "spam": "Spam",
+    "spamRetention": "Spam wird sieben Tage nach dem Verschieben endgültig gelöscht. Wiederherstellen vertraut diesem Absender für dieses Postfach; es sendet keine Antwort.",
+    "spamExpires": "Endgültig gelöscht am {{date}}",
+    "restore": "Im Posteingang wiederherstellen",
+    "markSpam": "Als Spam markieren",
+    "restored": "Im Posteingang wiederhergestellt. Diesem Absender wird hier vertraut; keine Antwort wurde gesendet.",
+    "markedSpam": "In Spam verschoben.",
+    "actionFailed": "Diese Nachricht konnte nicht geändert werden.",
+    "search": "E-Mails durchsuchen",
+    "searchButton": "Suchen",
+    "noResults": "Keine passenden E-Mails.",
+    "searchFailed": "Dieses Postfach konnte nicht durchsucht werden.",
+    "searching": "E-Mails werden durchsucht…",
+    "openAccess": "Zugriff öffnen"
   },
   "personalAssistant": {
     "title": "Persönlicher Assistent"
@@ -793,6 +792,10 @@
       "social": {
         "label": "Öffentliche Kommentare",
         "description": "Öffentliche Kommentare auf den Facebook-Seiten und Instagram-Konten lesen und beantworten, für die dieser Agent antwortet."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Newsletter-Kampagnen und ihre E-Mails vorbereiten und lesen, was die Empfänger damit gemacht haben."
       },
       "calls": {
         "label": "Anrufe",

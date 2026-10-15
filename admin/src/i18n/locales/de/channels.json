@@ -575,7 +575,28 @@
       "secretPageHelp": "Geht direkt in das Passwortfeld auf {{host}}. {{agent}} sieht es nie, und es wird in diesem Chat nicht gespeichert.",
       "secretProvided": "Angegeben",
       "secretNotProvided": "Nicht angegeben",
-      "theAgent": "Der Agent"
+      "theAgent": "Der Agent",
+      "customerQuestion": {
+        "title": "Antwort für einen Kunden",
+        "subtitle": "Mit dem Teilen erlauben Sie dem Agenten, Ihre Antwort für diesen Kunden zu verwenden und ohne erneutes Senden zu antworten.",
+        "resuming": "Antwort geteilt; der Agent des Kunden setzt die Antwort fort.",
+        "customer": "Kunde",
+        "receivedBy": "Empfangen von",
+        "subject": "Betreff",
+        "answer": "Antwort für diesen Kunden",
+        "share": "Antwort teilen",
+        "shared": "Antwort geteilt",
+        "customerMessage": "Nachricht des Kunden",
+        "unavailable": "Diese Kundenfrage ist nicht mehr verfügbar. Prüfen Sie die neueste Frage, bevor Sie eine Antwort teilen.",
+        "accessUnavailable": "Der Zugriff ist vorübergehend nicht verfügbar. Ihre Antwort wurde nicht geteilt. Versuchen Sie es erneut.",
+        "delivery": {
+          "resuming": "Antwort geteilt; der Kundenagent fährt fort.",
+          "sent": "Antwort an diesen Kunden gesendet.",
+          "access_required": "Die Antwort wurde gestoppt, weil der Zugriff nicht bestätigt werden konnte. Bitten Sie einen Kontoverwalter, den Zugriff zu prüfen; Ihre geteilte Antwort ist gespeichert.",
+          "review_required": "Die Antwort muss geprüft werden. Bitten Sie einen Kontoverwalter, sie in der Kundenaktivität zu prüfen.",
+          "stopped": "Die Antwort wurde nicht gesendet. Bitten Sie einen Kontoverwalter, die Kundenaktivität zu prüfen; Ihre geteilte Antwort ist gespeichert."
+        }
+      }
     },
     "documentTarget": {
       "aria": "Speicherort dieses Dokuments ändern",
@@ -1099,6 +1120,9 @@
     "agentChangeFailed": "Die Agenten konnten nicht geändert werden.",
     "add": "Hinzufügen",
     "addAgentToChannel": "{{name}} zum Kanal hinzufügen",
+    "agentBindingDifferentTeam": "Dieser Agent gehört zu einem anderen Team. Wählen Sie einen Agenten aus dem Team dieses Kanals.",
+    "agentBindingPrivate": "Private Agenten können nicht in gemeinsamen Kanälen arbeiten. Ändern Sie vor dem Hinzufügen die Sichtbarkeit des Agenten auf Team.",
+    "agentBindingReadOnly": "Agenten können nicht in einem schreibgeschützten Kanal arbeiten. Erlauben Sie Mitgliedern das Schreiben, bevor Sie einen Agenten hinzufügen.",
     "removeAgentFromChannel": "{{name}} aus Kanal entfernen",
     "decisionsSaveFailed": "Die Entscheidungen konnten nicht gespeichert werden.",
     "channelChangeFailed": "Der Kanal konnte nicht geändert werden.",
@@ -1193,7 +1217,11 @@
     "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten.",
     "work_idle": "{{agent}} wartet nicht mehr: {{subject}} hat kein Lebenszeichen gegeben.",
     "work_idle_one": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minute lang kein Lebenszeichen gegeben.",
-    "work_idle_other": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minuten lang kein Lebenszeichen gegeben."
+    "work_idle_other": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minuten lang kein Lebenszeichen gegeben.",
+    "skill_unavailable": "Eine erforderliche Fähigkeit ist nicht verfügbar oder wurde zurückgezogen. Korrigieren Sie die Auswahl unter Fähigkeiten dieses Agenten und versuchen Sie es erneut.",
+    "skill_context_limit": "Immer geladene Fähigkeiten überschreiten das Kontextlimit dieser Aufgabe. Wählen Sie unter Fähigkeiten dieses Agenten weniger aus und versuchen Sie es erneut.",
+    "skill_parent_policy": "Der delegierte Agent benötigt eine Fähigkeit, die der übergeordnete Lauf nicht erlaubt. Prüfen Sie vor einem weiteren Versuch die Auswahl beider Agenten.",
+    "local_source_permission": "Diese Anfrage enthält Quellen, die Ihr Computer derzeit nicht empfangen darf. Prüfen Sie die Quellenberechtigungen oder verwenden Sie einen berechtigten Computer. Es wurde keine Anfrage an das lokale Modell gesendet."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Ich habe hier angehalten, weil dieser Lauf {{limit}} erreicht hat. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",
@@ -1217,6 +1245,8 @@
     "cancelPartial": "⚠️ Dieser Lauf wurde abgebrochen. Die obige Antwort ist möglicherweise unvollständig. Senden Sie eine neue Nachricht, um fortzufahren.",
     "cancelEmpty": "⚠️ Dieser Lauf wurde abgebrochen, bevor er eine Antwort erstellt hat. Senden Sie eine neue Nachricht, um es erneut zu versuchen.",
     "approvalTool": "⚠️ Bevor ich {{toolName}} ausführen kann, brauche ich eine Genehmigung.",
+    "approvalEmail": "Die E-Mail ist zur Prüfung bereit. Wählen Sie Senden oder Abbrechen.",
+    "emailExpired": "Die E-Mail-Prüfung ist abgelaufen. Es wurde keine Nachricht gesendet.",
     "approvalReview": "Die automatische Prüfung verlangt eine Genehmigung vor der Ausführung von {{toolName}}: {{reason}}",
     "approvalTicket": "Bevor ich diesen Kommentar und seine Screenshots veröffentliche, brauche ich Ihre Genehmigung.",
     "access": "Warte auf Zugriff auf {{resourceRef}}, bevor {{operation}} ausgeführt wird. Der Auftrag behält diesen unerledigten Schritt bei und wird erst fortgesetzt, wenn die aktuelle Berechtigung überprüft wurde.",

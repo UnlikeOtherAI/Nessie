@@ -1,3 +1,4 @@
+import { resolvePageLimit } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import {
   forgetThoughtOfRecord,
@@ -66,7 +67,6 @@ import { AgentMemoryError, type MemoryActor } from './agent-memory-actor.js'
 export type { MemoryActor } from './agent-memory-actor.js'
 export type MemoryViewer = MemoryActor & { identity: UoaSessionIdentity & { tokenVersion: number } }
 
-const PAGE_SIZE = 25
 /** The agent id the connection check binds: no agent's memory is read or written. */
 export const CONNECTION_CHECK_AGENT_ID = 'nessie-connection-check'
 
@@ -238,7 +238,7 @@ export const listAgentMemories = async (
   deps: AgentMemoriesDeps,
   actor: AuthorizedActionContext,
   agentId: string,
-  input: { offset?: number; query?: string; scope: AgentMemoryScope; store?: 'local' | 'remember' },
+  input: { offset?: number; query?: string; limit?: number; scope: AgentMemoryScope; store?: 'local' | 'remember' },
 ): Promise<AgentMemoryList> => {
   if (input.store === 'local') return listLocalMemories(deps, actor, agentId, input)
   const client = requireClient(deps)
@@ -253,7 +253,7 @@ export const listAgentMemories = async (
     withCard ? client.human('card', { filters }, person(viewer, agentId)) : Promise.resolve(null),
     client.human('discover', {
       filters,
-      limit: PAGE_SIZE,
+      limit: resolvePageLimit(input.limit),
       mode: 'inspection',
       ...(offset > 0 ? { offset } : {}),
       query,

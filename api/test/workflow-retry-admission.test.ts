@@ -1,0 +1,65 @@
+import { Prisma } from '@prisma/client'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { retryWorkflowRun } from '../src/services/workflow-runs.js'
+import { sweepWorkflowExecutionIdentityFailures } from '../src/services/workflow-execution-recovery.js'
+import { startWorkflowRunForActor } from '@nessie/team-admin'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import { seedWorkflowAudit } from './support/workflow-audit-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+for (const condition of ['allowed', 'sibling-team', 'removed', 'overwritten-proof'] as const) {
+  dbTest(`historical retry requester admission: ${condition}`, async (t) => {
+    const fixture = await seedWorkflowAudit(t)
+    const { prisma, actor, installation, sibling, extraUserIds } = fixture
+    const requester = await prisma.user.create({ data: {
+      email: `${randomUUID()}@test.local`, displayName: 'Retry administrator',
+    } })
+    extraUserIds.push(requester.id)
+    await prisma.organizationMember.create({ data: {
+      organizationId: actor.tenant.organizationId, userId: requester.id, role: 'admin',
+    } })
+    const requestContext: AuthorizedActionContext = { ...actor,
+      actor: { ...actor.actor, actorId: requester.id, roles: ['admin'] },
+      actionContext: { requestId: randomUUID() },
+    }
+    const original = await startWorkflowRunForActor(prisma, actor, installation.id, {})
+    assert.ok(original)
+    await prisma.workflowRun.update({ where: { id: original.id }, data: { status: 'failed' } })
+    const retried = await retryWorkflowRun(prisma, requestContext, original.id)
+    assert.ok(retried)
+    const historicalRequest = condition === 'sibling-team'
+      ? { ...requestContext, tenant: { ...requestContext.tenant, teamId: sibling.id } } : requestContext
+    // The old worker failed this fresh retry before creating any step rows.
+    await prisma.workflowRun.update({ where: { id: retried.id }, data: {
+      status: 'failed', summary: 'Workflow execution actor does not match its durable origin.',
+      admissionActorContext: condition === 'overwritten-proof' ? Prisma.DbNull : historicalRequest,
+      finishedAt: new Date(),
+    } })
+    await prisma.queueJob.update({ where: { idempotencyKey: `workflow-run:start:${retried.id}` }, data: {
+      status: 'done', payload: { workflowRunId: retried.id,
+        actorContext: condition === 'overwritten-proof' ? actor : historicalRequest },
+    } })
+    if (condition === 'removed') await prisma.organizationMember.deleteMany({ where: {
+      organizationId: actor.tenant.organizationId, userId: requester.id,
+    } })
+    await sweepWorkflowExecutionIdentityFailures(prisma)
+    await sweepWorkflowExecutionIdentityFailures(prisma)
+    const recovered = await prisma.workflowRun.findMany({ where: { retriedFromWorkflowRunId: retried.id } })
+    assert.equal(recovered.length, condition === 'allowed' ? 1 : 0)
+    if (condition === 'allowed') {
+      assert.equal(recovered[0]!.startedByActorId, actor.actor.actorId)
+      assert.deepEqual(recovered[0]!.graphSnapshot,
+        (await prisma.workflowRun.findUniqueOrThrow({ where: { id: retried.id } })).graphSnapshot)
+      const job = await prisma.queueJob.findUniqueOrThrow({
+        where: { idempotencyKey: `workflow-run:start:${recovered[0]!.id}` },
+      })
+      assert.equal((job.payload as { actorContext: AuthorizedActionContext }).actorContext.actor.actorId,
+        actor.actor.actorId)
+    } else {
+      assert.equal((await prisma.workflowRun.findUniqueOrThrow({ where: { id: retried.id } })).status, 'failed')
+    }
+  })
+}

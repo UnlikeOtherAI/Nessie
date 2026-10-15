@@ -721,3 +721,48 @@ clearances. `App.tsx` keeps the WebView transport, push/auth queues and bridge
 authority. The display lifecycle lives in `useNativeShellDisplay`; the locale
 cache/page precedence and direct Android update prompt each have their own
 focused hooks. Orientation changes continue to preserve the mounted WebView.
+
+## Connection recovery
+
+If the hosted page fails to load because the device is offline, DNS fails, a
+request times out or the main document returns an HTTP error, iOS and Android
+show a native, centered **Unable to connect** screen with **Retry**. It works
+before sign-in and does not require downloading the admin. Native navigation
+controls are hidden while recovery is visible. Copy follows the cached native
+language; the screen uses the last received theme, with a readable cold-start
+palette. Subresource HTTP errors and cancelled WebKit navigation do not replace
+the app.
+
+Retry remounts the WebView with a fresh document request at the last acknowledged
+route, preserving its query and fragment and replaying pending notification
+links through the existing bridge. **Connecting…** stays visible until the admin
+acknowledges its route. A hung load releases Retry after 30 seconds. Returning
+to the app from network settings also retries a failed document. No messages or
+other writes are queued or replayed by recovery; offline reading/editing is
+outside this feature.
+
+The existing stale/blank-document watchdog remains bounded to four automatic
+retries. Transport failures stop that loop and immediately expose Retry; after
+blank-load retries are exhausted, the same screen appears. A manual retry
+resets that allowance and remains available after repeated failures.
+
+The local-only headless `test:e2e:connection-recovery` journey renders the actual
+native screen and recovery hook through React Native Web at phone and tablet
+sizes. It checks failed load-end ordering, repeated retries, exact route
+retention, hung loads, successful boot, dark/light palettes and German copy.
+Create an ignored preview runtime inside this task's worktree (do not change
+production dependencies):
+
+```sh
+mkdir -p tmp/recovery-web
+printf '{"private":true}\n' > tmp/recovery-web/package.json
+pnpm --dir tmp/recovery-web add --ignore-scripts react@19.2.4 react-dom@19.2.4 react-native-web@0.21.2 esbuild@0.27.7
+NESSIE_RECOVERY_WEB_NODE_MODULES="$PWD/tmp/recovery-web/node_modules" \
+  pnpm --filter @nessie/mobile test:e2e:connection-recovery
+```
+
+Screenshots are saved outside the worktree under `/tmp/nessie-connection-recovery`
+(`NESSIE_RECOVERY_ARTIFACTS` overrides it). Browser proof covers the screen and
+JavaScript lifecycle; a new mobile binary is needed for installed apps, and a
+physical-device offline/reconnect check remains distinct from this preview.
+Set `CHROMIUM_PATH` if Chromium is installed outside Playwright's browser cache.

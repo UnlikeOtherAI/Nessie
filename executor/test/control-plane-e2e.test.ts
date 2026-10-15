@@ -12,6 +12,7 @@ import {
   canonicalExecutorJson,
   canonicalExecutorPayload,
   ExecutorEnrollmentRequestSchema,
+  ExecutorCommandCancellationTargetSchema,
   type ExecutorCommandEnvelope,
   type ExecutorOperationKey,
 } from '@nessie/schemas'
@@ -181,6 +182,15 @@ test('pairing, signed control traffic, and selected-folder enforcement work end 
       }
       if (path === '/api/executor-daemon/commands/poll') {
         assert.equal(body.connectionEpoch, connectionEpoch)
+        if (body.activeCommand) {
+          const { signature, ...payload } = body
+          assertSignature(publicKey, 'nessie.executor.daemon.cancel.v1', payload, signature)
+          assert.deepEqual(ExecutorCommandCancellationTargetSchema.parse(body.activeCommand),
+            ExecutorCommandCancellationTargetSchema.strip().parse(commands.find(command =>
+              command.commandId === (body.activeCommand as { commandId: string }).commandId)))
+          send(response, { command: null, cancellation: null })
+          return
+        }
         assertSignature(publicKey, 'nessie.executor.daemon.poll.v1', {
           connectionEpoch,
           executorId: body.executorId,

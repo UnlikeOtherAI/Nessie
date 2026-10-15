@@ -27,13 +27,21 @@ fi
 test "$(NODE_OPTIONS=--invalid-option nessie-executor --version)" = "nessie-executor $version"
 useradd --create-home nessie-package-test
 test "$(runuser -u nessie-package-test -- nessie-executor teams --json)" = '[]'
-test "$(stat -c '%U:%G' /usr/lib/nessie-executor/nessie-executor-runtime)" = root:root
-test "$(stat -c '%a' /usr/lib/nessie-executor/nessie-executor-runtime)" = 755
-test -x /usr/lib/nessie-executor/nessie-executor-native
+release=$(readlink -f /usr/lib/nessie-executor/current)
+test "$(stat -c '%U:%G' "$release/nessie-executor-runtime")" = root:root
+test "$(stat -c '%a' "$release/nessie-executor-runtime")" = 555
+test "$(stat -c '%a' "$release/nessie-executor.cjs")" = 444
+test "$(sha256sum "$release/manifest.json" | cut -d' ' -f1)" = "$(basename "$release")"
+test -x "$release/nessie-executor-native"
 test -f /usr/lib/systemd/user/nessie-executor@.service
+# Machine custody is durable local state, not package content. Removal must
+# preserve the same fixed admission inode, including unresolved public claims.
+barrier_inode=$(stat -c '%d:%i' /var/lib/nessie-executor/custody-admission.lock)
+test "$(stat -c '%U:%G:%a' /var/lib/nessie-executor/custody-admission.lock)" = root:root:644
 # A package removal must not erase a user's local state.
 runuser -u nessie-package-test -- mkdir -p /home/nessie-package-test/.local/state/nessie-executor
 runuser -u nessie-package-test -- touch /home/nessie-package-test/.local/state/nessie-executor/preserve-me
 if [ "$format" = deb ]; then apt-get remove -y nessie-executor; else dnf remove -y nessie-executor; fi
 test -f /home/nessie-package-test/.local/state/nessie-executor/preserve-me
+test "$(stat -c '%d:%i' /var/lib/nessie-executor/custody-admission.lock)" = "$barrier_inode"
 echo "PASS: $format $version installed with repository signature verification, ran as a user, and preserved state on removal."

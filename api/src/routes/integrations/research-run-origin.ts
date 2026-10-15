@@ -53,6 +53,7 @@ export const resolveBriefOrigin = async (
   // the room is told it does not exist.
   const thread = await findThreadForUser(
     prisma, origin.threadId, userId, organizationId, selectedTeamIdOf(actorContext.tenant),
+    actorContext.actionContext.uoaIdentity,
   )
   if (!thread || thread.channelId !== origin.channelId) throw threadNotFound()
   const channel = await prisma.channel.findUnique({

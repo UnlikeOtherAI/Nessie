@@ -36,12 +36,15 @@ databaseTest('run billing origin survives replay and binds each child to its adm
     const root = await prisma.run.create({ data: {
       agentId: agent.id, threadId: thread.id, status: 'completed', createdAt,
     } })
-    const enqueue = async (runId: string, subject = owner) => {
+    const enqueue = async (runId: string, subject = owner, agentOrigin = false, runThreadId = thread.id) => {
       const job = await prisma.queueJob.create({ data: {
         topic: 'run.execute', status: 'done', payload: {
-          runId, agentId: agent.id, threadId: thread.id,
+          runId, agentId: agent.id, threadId: runThreadId,
           actorContext: { tenant: { organizationId: org.id, teamId: team.id },
-            actionContext: { uoaIdentity: {
+            actor: { actorType: 'agent', actorId: agent.id },
+            actionContext: agentOrigin ? { billingOrigin: { userId: randomUUID(), uoaIdentity: {
+              subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
+            } } } : { uoaIdentity: {
               subject, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7,
             } } },
         },
@@ -98,6 +101,52 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       budget_run_id: root.id, budget_run_started_at: createdAt.toISOString(),
       budget_run_owner_sub: owner,
     })
+    const standingAgent = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: thread.id, status: 'completed', createdAt: childAt,
+    } })
+    await enqueue(standingAgent.id, owner, true)
+    assert.deepEqual(await loadRunBillingOrigin(prisma, { ...attribution, runId: standingAgent.id }, owner), {
+      run_started_at: childAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: standingAgent.id, budget_run_started_at: childAt.toISOString(), budget_run_owner_sub: owner,
+    }, 'an independently captured payer creates a genuine immutable financial origin')
+    const room = await prisma.channel.create({ data: {
+      label: 'Project-free billing', systemChannelType: 'client_channel',
+      organizationId: org.id, teamId: team.id, projectId: null, slug: `free-${suffix}`,
+    } })
+    const freeThread = await prisma.thread.create({ data: { channelId: room.id } })
+    const freeRoot = await prisma.run.create({ data: {
+      agentId: agent.id, threadId: freeThread.id, status: 'completed', createdAt,
+    } })
+    await enqueue(freeRoot.id, owner, true, freeThread.id)
+    const freeAttribution = { ...attribution, runId: freeRoot.id, projectId: null }
+    const freeClaims = { run_started_at: createdAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: freeRoot.id, budget_run_started_at: createdAt.toISOString(), budget_run_owner_sub: owner }
+    assert.equal((await prisma.runBillingOrigin.findUniqueOrThrow({ where: { runId: freeRoot.id } })).projectId, null)
+    assert.deepEqual(await loadRunBillingOrigin(prisma, freeAttribution, owner), freeClaims)
+    let freeParentId = freeRoot.id
+    for (const field of ['continuationOfRunId', 'continuationOfRunId', 'restartOfRunId'] as const) {
+      const resumed = await prisma.run.create({ data: {
+        agentId: agent.id, threadId: freeThread.id, status: 'completed', [field]: freeParentId, createdAt: childAt,
+      } })
+      await enqueue(resumed.id, owner, true, freeThread.id)
+      assert.deepEqual(await loadRunBillingOrigin(prisma, { ...freeAttribution, runId: resumed.id }, owner), {
+        ...freeClaims, run_started_at: childAt.toISOString(),
+      }, 'each project-free continuation retains the original root, birth and owner')
+      freeParentId = resumed.id
+    }
+    const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: org.id } })
+    const siblingTeam = await prisma.team.create({ data: { name: 'Sibling', projectId: siblingProject.id,
+      externalOrgId: uoaOrgId, externalTeamId: `sibling-${suffix}` } })
+    for (const invalid of [
+      { ...freeAttribution, organizationId: randomUUID() },
+      { ...freeAttribution, teamId: siblingTeam.id },
+      { ...freeAttribution, projectId: project.id },
+      { ...freeAttribution, uoaIdentity: { ...attribution.uoaIdentity!, teamId: siblingTeam.externalTeamId! } },
+      { ...attribution, projectId: null },
+    ]) await assert.rejects(loadRunBillingOrigin(prisma, invalid, owner), /captured billing origin/)
+    await assert.rejects(loadRunBillingOrigin(prisma, freeAttribution, 'other-owner'), /captured billing origin/)
+    assert.deepEqual(await loadRunBillingOrigin(prisma,
+      { ...freeAttribution, projectId: undefined }, owner), freeClaims)
     const historical = await prisma.run.create({ data: {
       agentId: agent.id, threadId: thread.id, status: 'completed',
     } })
@@ -119,6 +168,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
     await assert.rejects(prisma.$executeRaw(Prisma.sql`
       UPDATE run_billing_origins SET owner_subject = 'another-owner' WHERE run_id = ${child.id}::uuid
     `), /cannot be changed/)
+    await assert.rejects(prisma.runBillingOrigin.delete({ where: { runId: freeRoot.id } }), /cannot be deleted/)
     await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
     assert.deepEqual(await loadRunBillingOrigin(prisma, attribution, owner), claims)
     const rolledBackRunId = randomUUID()

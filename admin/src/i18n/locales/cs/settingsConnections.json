@@ -2,8 +2,8 @@
   "sendAuthorization": {
     "saveError": "Nepodařilo se uložit změnu. Zkuste to znovu.",
     "revoke": "Odvolat",
-    "judged": "Rozhoduje se podle vašich pokynů a při nejistotě se zeptá",
-    "onRequest": "Odesílá, kdykoli ho požádáte",
+    "judged": "Rozhoduje o kalendáři podle vaší poznámky a při nejistotě se ptá",
+    "onRequest": "Pracuje s kalendářem, kdykoli požádáte",
     "untilRevoked": "Dokud povolení neodvoláte",
     "untilDate": "Do {{date}}",
     "noDecisions": "Zatím nic",
@@ -12,9 +12,9 @@
     "edit": "Upravit",
     "save": "Uložit",
     "cancel": "Zrušit",
-    "description": "Tito agenti mohou jednat vaším jménem, když je o to požádáte, bez schvalování každé akce. Nikdy tak nesmějí jednat z automatizace ani podle plánu a mohou pracovat jen s tím, co jste viděli.",
+    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
     "empty": "Zatím nic.",
-    "listLabel": "Trvalá oprávnění k odesílání",
+    "listLabel": "Oprávnění k akcím kalendáře",
     "revokeError": "Oprávnění se nepodařilo odvolat."
   },
   "page": {
@@ -181,23 +181,23 @@
     "untilRevoke": "Dokud to neodvoláte",
     "until": "Do {{date}}",
     "nothingYet": "Zatím nic",
-    "decidesWithin": "Rozhoduje podle vaší poznámky a při nejistotě se zeptá",
-    "sendsWhenAsked": "Odesílá, když o to požádáte",
-    "acting": "Jednání vaším jménem",
-    "description": "Tito agenti mohou jednat vaším jménem, když je o to požádáte, bez schvalování každé akce. Nikdy nemohou jednat na základě automatizace nebo plánu ani s obsahem, který jste neviděli.",
-    "rowLabel": "Trvalá oprávnění k odesílání",
+    "decidesWithin": "Rozhoduje o kalendáři podle vaší poznámky a při nejistotě se ptá",
+    "sendsWhenAsked": "Pracuje s kalendářem, kdykoli požádáte",
+    "acting": "Pomoc s kalendářem",
+    "description": "Tato oprávnění platí pro akce kalendáře na požádání, nikdy pro plány ani automatizace. Tato oprávnění ke kalendáři neopravňují k odesílání e-mailů.",
+    "rowLabel": "Oprávnění k akcím kalendáře",
     "revoke": "Zrušit",
     "edit": "Upravit",
     "save": "Uložit",
     "cancel": "Zrušit",
-    "add": "Povolit agentovi jednat bez dalšího dotazu…",
+    "add": "Povolit agentovi práci s kalendářem…",
     "agent": "Agent",
     "chooseAgent": "Vyberte agenta…",
-    "allowedWith": "Co smí dělat s účtem {{account}}",
+    "allowedWith": "Akce kalendáře v účtu {{account}}",
     "judged": "Rozhodovat podle mé poznámky",
     "judgedDescription": "Agent provede to, co popíšete, a se vším ostatním se nejprve poradí.",
     "always": "Jednat na mou žádost bez dalšího potvrzení",
-    "alwaysDescription": "Bez žádostí o schválení, včetně událostí kalendáře s hosty.",
+    "alwaysDescription": "Bez schvalování akcí kalendáře včetně událostí s hosty. Každý e-mail stále vyžaduje vaše Odeslat.",
     "scopeNotice": "Toto oprávnění platí pouze při vaší žádosti, nikdy pro plán ani automatizaci a pouze pro tento účet.",
     "chooseAgentError": "Vyberte agenta.",
     "saveError": "To se nepodařilo uložit. Zkuste to prosím znovu.",
@@ -205,14 +205,14 @@
   },
   "boundary": {
     "routine": "Pouze běžné záležitosti",
-    "routineText": "Sám řeš plánování, potvrzení a odpovědi v interních vláknech. Než odešleš cokoli zákazníkovi nebo někomu novému, zeptej se mě.",
+    "routineText": "Běžné změny kalendáře vyřizuj samostatně. Před pozváním někoho nového se mě zeptej.",
     "exceptCommitments": "Vše kromě závazků",
-    "exceptCommitmentsText": "Odesílej bez dotazu, ale před zprávami o penězích, termínech, slibech nebo odmítnutí se mě zeptej.",
+    "exceptCommitmentsText": "Spravuj můj kalendář, ale před zrušením schůzky nebo novým časovým závazkem se mě zeptej.",
     "scheduling": "Pouze plánování",
-    "schedulingText": "Sám odesílej jen pozvánky na schůzky a návrhy termínů. U ostatních e-mailů se mě zeptej.",
+    "schedulingText": "Na požádání vytvářej nebo upravuj události kalendáře a odkazy na schůzky. Před pozváním hostů se mě zeptej.",
     "ariaLabel": "Co může váš asistent rozhodovat za vás",
-    "placeholder": "Běžné záležitosti vyřeš sám. Než odešleš cokoli mimo firmu, zeptej se mě.",
-    "help": "Napište to tak, jak byste zadali úkol člověku. Můžete použít jakýkoli jazyk. Pokud si asistent nebude jistý, zeptá se.",
+    "placeholder": "Vyřizuj běžné změny kalendáře. Před pozváním někoho nového se mě zeptej.",
+    "help": "Popište, o čem smí asistent v kalendáři rozhodovat. Každý e-mail stále vyžaduje vaše Odeslat.",
     "emptyError": "Pokud má asistent rozhodovat za vás, napište, s čím souhlasíte."
   },
   "projectTools": {
@@ -414,6 +414,10 @@
     "privateAgents": "Dalších {{count}} jsou soukromí agenti svých vlastníků, proto se zde nezobrazují."
   },
   "localInference": {
+    "usingChatgptPlan": "Používá váš tarif ChatGPT",
+    "manageChatgptUsage": "Spravovat využití",
+    "personalPlanDisclosure": "Tyto požadavky zpracovává OpenAI v rámci vašeho tarifu ChatGPT. Nessie za AI požadavky neúčtuje nic navíc. Tarif mohou využívat pouze vaši soukromí agenti.",
+    "personalPlanUnavailable": "Váš počítač nebo účet ChatGPT není dostupný. Otevřete Nessie na tomto počítači a připojte účet znovu.",
     "policy": {
       "allow": "Povolit místní Ollamu",
       "descriptionOrganisation": "Umožnit lidem v této organizaci používat model nainstalovaný na vlastním počítači. Tím se povolí pouze nastavení; Nessie nebude ničí počítač vyhledávat, kontrolovat ani aktivovat.",
@@ -468,8 +472,23 @@
       "disconnectTitle": "Odpojit místní modely?"
     },
     "binding": {
-      "createWithHostedModel": "Nejprve tohoto agenta vytvořte s hostovaným modelem. Poté znovu otevřete jeho sekci Model a vyberte model na vlastním počítači.",
       "modelUnavailable": "Tento místní model už není dostupný. Obnovte Připojené účty a vyberte ho znovu."
+    },
+    "chatgpt": {
+      "setup": "Přihlaste se k ChatGPT místně na podporovaném připojeném počítači a pak jej vyberte pro své soukromé agenty.",
+      "openComputer": "Otevřít počítač",
+      "terminationUncertain": "Předchozí požadavek může u OpenAI stále běžet. Před obnovením jej zkontrolujte na tomto počítači.",
+      "actionFailed": "Připojení ChatGPT se nepodařilo změnit. Zkuste to znovu.",
+      "loadFailed": "Počítače s ChatGPT se nepodařilo načíst.",
+      "loading": "Načítání počítačů s ChatGPT…",
+      "parallelRequests": "Souběžné požadavky",
+      "capacityFailed": "Souběžné požadavky se nepodařilo změnit. Zkuste to znovu.",
+      "resume": "Obnovit ChatGPT",
+      "pause": "Pozastavit ChatGPT",
+      "disconnect": "Odpojit ChatGPT od Nessie",
+      "disconnectBody": "Vaši soukromí agenti přestanou toto připojení používat. Místní přihlášení k ChatGPT odstraníte odhlášením na počítači.",
+      "disconnectTitle": "Odpojit ChatGPT od Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {
@@ -478,6 +497,7 @@
     "statusAttention": "Vyžaduje pozornost",
     "statusNotFinished": "Nedokončeno",
     "statusOff": "Vypnuto",
+    "sharedMailboxSetup": "Nastavte přístup agentů a určete akce pro příchozí poštu",
     "noAgentMayUse": "Zatím to nemůže použít žádný agent",
     "oneAgentMayUse": "1 agent to může použít",
     "agentsMayUse": "Mohou použít {{count}} agenti",
@@ -646,8 +666,8 @@
     "googleSignInFailed": "Přihlášení přes Google nelze zahájit. Zkuste to znovu.",
     "permissions": "Oprávnění",
     "googlePermissionsBody": "U každého účtu Google uvidíte udělená oprávnění i ta, která jste zablokovali. O další můžete požádat po jednom, nebo je zablokovat bez žádosti Googlu.",
-    "googleActingTitle": "Povolit agentovi jednat bez dotazu",
-    "googleActingBody": "V nastavení „Jednání vaším jménem“ účtu Google můžete jednomu agentovi povolit odesílat zprávy bez schvalování každé z nich. Neplatí to pro naplánovanou práci ani zprávy, které jste nezkontrolovali.",
+    "googleActingTitle": "Pomoc s kalendářem",
+    "googleActingBody": "Akce kalendáře povolíte v nastavení Pomoc s kalendářem u účtu Google. U každého e-mailu musí člověk stisknout Odeslat.",
     "otherEmail": "Jiný poskytovatel e-mailu",
     "otherEmailDescription": "Pro adresu, kterou Google nepodporuje, se připojte heslem přes poskytovatele s IMAP a SMTP. Nessie najde poštovní servery a čte zprávy živě, aniž by je kopírovala.",
     "services": {
@@ -752,13 +772,13 @@
     "subtitle": "Tým: {{team}}",
     "add": "Přidat adresu",
     "back": "Zpět na e-mailové adresy",
-    "empty": "Zatím tu nejsou žádné e-mailové adresy. Přidejte adresu, kterou váš tým už používá, třeba support@ nebo hello@, a vyberte agenty, kteří s ní budou pracovat.",
+    "empty": "Zatím žádné e-mailové adresy. Připojte schránku v nastavení nebo přidejte adresu svého týmu.",
     "adminRequired": "E-mailové adresy mohou přidávat pouze vlastníci a správci organizace. Pokud ji váš tým potřebuje, požádejte některého z nich.",
     "chooseTeam": "Nejdřív vyberte tým: e-mailová adresa patří týmu, ve kterém právě pracujete.",
     "loading": "Načítání e-mailových adres…",
     "loadError": "E-mailové adresy se nepodařilo načíst.",
     "helpTitle": "Jak to funguje",
-    "help": "Jsou to adresy, které váš tým už používá, třeba support@ nebo hello@, přidané i s heslem. Každá patří týmu, ve kterém právě pracujete. Agenti, kterým to povolíte, ji mohou číst a připravovat odpovědi a každý e-mail, který odešlou, čeká na vaše schválení. Přidejte ji do Klientů a odpovídejte zákazníkům z jedné sdílené schránky.",
+    "help": "Vaše připojené e-mailové účty a sdílené adresy tohoto týmu. Osobní pošta zůstává soukromá. Agenti potřebují stávající přístup a směrování nemění oprávnění k odesílání.",
     "wizard": {
       "agentsTitle": "Kteří agenti ji mohou používat?",
       "agentsLead": "Vyberte, kdo bude pracovat v {{address}}. Každý e-mail, který z ní agent odešle, čeká na vaše schválení.",
@@ -794,5 +814,15 @@
     "saved": "Uloženo.",
     "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
     "everyMinutes": "Kontrola každých {{minutes}} minut."
+  },
+  "mailAutomation": {
+    "title": "Akce složek",
+    "description": "Vyberte agenta, který čte nové e-maily. Zdědit použije výchozí nastavení celé schránky. Stávající oznámení a odpovědi v Klientech mají samostatná nastavení.",
+    "default": "Celá schránka",
+    "inherit": "Zdědit",
+    "none": "Žádná akce",
+    "permissionHint": "K dispozici jsou pouze agenti se stávajícím přístupem. Oprávnění k odesílání a schvalování se nemění.",
+    "clientsResponder": "Odpovědi v Klientech jsou samostatně nastavené pro {{name}}. Výběr příchozího agenta předá nové zprávy této složky tomuto agentovi. Žádná akce zachová nastavené odpovědi v Klientech.",
+    "manageClients": "Spravovat odpovědi v Klientech"
   }
 }

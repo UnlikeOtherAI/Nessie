@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import {
   attachmentPath,
   downloadAuthedPath,
-  useAuthedObjectUrlFromPath,
+  useAuthedObjectUrlStateFromPath,
   type AttachmentRecord,
 } from '../../lib/uploads'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'
 import { PdfPreview } from './PdfPreview'
+import { RetryableTextFilePreview } from './TextFilePreview'
+import { QueryState } from './QueryState'
 
 /**
  * Full-size view of one attachment: the ORIGINAL bytes, not the feed's
@@ -27,7 +29,10 @@ import { PdfPreview } from './PdfPreview'
  */
 
 /** What the viewer needs of an attachment: which bytes, their type, a name. */
-export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mime'>
+export type ViewableAttachment = Pick<AttachmentRecord, 'filename' | 'id' | 'mime'> & {
+  /** Authorized byte route for provider-owned files that have no stored id. */
+  downloadPath?: string
+}
 
 // A blob: URL inherits the admin origin, so an uploaded text/html named "x.pdf"
 // would execute in this session if its own content-type were trusted. The type
@@ -38,10 +43,11 @@ const isViewableImage = (attachment: ViewableAttachment): boolean =>
   attachment.mime.startsWith('image/') && attachment.mime !== 'image/svg+xml'
 
 const isViewablePdf = (attachment: ViewableAttachment): boolean => attachment.mime === PDF_MIME
+const isViewableText = (attachment: ViewableAttachment): boolean => attachment.mime.startsWith('text/')
 
 /** True when opening this attachment full-size shows something meaningful. */
 export const canViewAttachment = (attachment: ViewableAttachment): boolean =>
-  isViewableImage(attachment) || isViewablePdf(attachment)
+  isViewableImage(attachment) || isViewablePdf(attachment) || isViewableText(attachment)
 
 const AttachmentViewerDialog = ({
   attachment,
@@ -64,13 +70,12 @@ const AttachmentViewerDialog = ({
     open: true,
   })
   const [downloading, setDownloading] = useState(false)
+  const [downloadError, setDownloadError] = useState(false)
 
   const pdf = isViewablePdf(attachment)
-  const url = useAuthedObjectUrlFromPath(
-    attachmentPath(attachment.id),
-    token,
-    pdf ? PDF_MIME : undefined,
-  )
+  const text = isViewableText(attachment)
+  const path = attachment.downloadPath ?? attachmentPath(attachment.id)
+  const [previewAttempt, setPreviewAttempt] = useState(0)
 
   // Nothing in the admin locks scroll, so the viewer does it itself: without
   // this the page behind keeps scrolling under the backdrop.
@@ -83,9 +88,10 @@ const AttachmentViewerDialog = ({
   }, [])
 
   const handleDownload = () => {
+    setDownloadError(false)
     setDownloading(true)
-    void downloadAuthedPath(attachmentPath(attachment.id), attachment.filename, token)
-      .catch(() => undefined)
+    void downloadAuthedPath(path, attachment.filename, token)
+      .catch(() => setDownloadError(true))
       .finally(() => setDownloading(false))
   }
 
@@ -129,7 +135,7 @@ const AttachmentViewerDialog = ({
             >
               {attachment.filename}
             </h2>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="attachment-viewer-controls flex shrink-0 items-center gap-1">
               <button
                 className="admin-button admin-button-secondary"
                 disabled={downloading}
@@ -141,7 +147,7 @@ const AttachmentViewerDialog = ({
               <button
                 aria-label={t('attachment.closePreview')}
                 className={[
-                  'flex h-8 w-8 items-center justify-center rounded text-[var(--tx3)]',
+                  'flex h-11 w-11 items-center justify-center rounded text-[var(--tx3)]',
                   'hover:bg-[var(--overlay)] hover:text-[var(--tx)]',
                 ].join(' ')}
                 onClick={close}
@@ -152,27 +158,47 @@ const AttachmentViewerDialog = ({
             </div>
           </header>
 
+          {downloadError ? <p className="px-5 py-2 text-sm text-[color:var(--danger)]" role="alert">{t('attachment.downloadFailed')}</p> : null}
+
           <div
             className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-[var(--scrim)] p-2"
             data-testid="attachment-viewer-body"
           >
-            {!url ? (
-              <p className="p-8 text-sm text-[color:var(--tx3)]">{t('loading')}</p>
-            ) : pdf ? (
-              <div className="h-[calc(100dvh-10rem)] w-full overflow-hidden rounded bg-[var(--panel)]">
-                <PdfPreview title={attachment.filename} url={url} />
-              </div>
+            {text ? (
+              <RetryableTextFilePreview downloadPath={path} token={token}
+                render={({ text: content, truncated }) => (
+                  <div className="w-full">
+                    {truncated ? <p className="px-4 text-sm text-[color:var(--tx2)]">{t('textPreview.truncated')}</p> : null}
+                    <pre className="whitespace-pre-wrap break-words p-4 text-sm text-[color:var(--tx)]">{content}</pre>
+                  </div>
+                )} />
             ) : (
-              <img
-                alt={attachment.filename}
-                className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
-                src={url}
-              />
+              <MediaPreview attachment={attachment} key={`${path}:${previewAttempt}`} path={path} pdf={pdf}
+                retry={() => setPreviewAttempt((attempt) => attempt + 1)} token={token} />
             )}
           </div>
         </div>
       </div>
     </OverlayPortal>
+  )
+}
+
+const MediaPreview = ({ attachment, path, pdf, retry, token }: {
+  attachment: ViewableAttachment; path: string; pdf: boolean; retry: () => void; token: string | null
+}) => {
+  const { t } = useTranslation('common')
+  const source = useAuthedObjectUrlStateFromPath(path, token, pdf ? PDF_MIME : undefined)
+  const [imageFailed, setImageFailed] = useState(false)
+  return (
+    <QueryState errorLabel={t('textPreview.unavailable')} loadingLabel={t('textPreview.loading')}
+      query={{ isError: source.error || imageFailed, isLoading: source.loading, refetch: retry }}>
+      {() => pdf ? (
+        <div className="h-[calc(100dvh-10rem)] w-full overflow-hidden rounded bg-[var(--panel)]">
+          <PdfPreview title={attachment.filename} url={source.url!} />
+        </div>
+      ) : <img alt={attachment.filename} className="max-h-[calc(100dvh-9rem)] max-w-full object-contain"
+        onError={() => setImageFailed(true)} src={source.url!} />}
+    </QueryState>
   )
 }
 

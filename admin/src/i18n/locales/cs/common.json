@@ -130,7 +130,9 @@
     "closeNamedPreview": "Zavřít náhled souboru {{name}}",
     "downloading": "Stahování…",
     "download": "Stáhnout",
-    "closePreview": "Zavřít náhled"
+    "closePreview": "Zavřít náhled",
+    "downloadNamed": "Stáhnout {{name}}",
+    "downloadFailed": "Soubor se nepodařilo stáhnout. Zkuste to znovu."
   },
   "open": "Otevřít",
   "visibility": {
@@ -249,7 +251,8 @@
   "required": "Povinné",
   "textPreview": {
     "unavailable": "Náhled není k dispozici.",
-    "loading": "Načítání náhledu…"
+    "loading": "Načítání náhledu…",
+    "truncated": "Náhled je zkrácený. Stáhněte soubor a přečtěte si jej celý."
   },
   "removeNamed": "Odebrat {{name}}",
   "agentAvatarNamed": "Avatar agenta {{name}}",
@@ -308,5 +311,30 @@
   "setupStep": {
     "number": "Krok {{number}}",
     "done": "Hotovo"
+  },
+  "catalogueCheck": {
+    "title": "Podrobnosti kontroly",
+    "bundle": "Úplný obsah katalogu",
+    "unknown": "Tento obsah se nepodařilo potvrdit. Upřesněte pokyny a spusťte kontrolu znovu.",
+    "criteria": {
+      "secretMaterial": "Odstraňte přihlašovací údaje; použijte zabezpečené nastavení přihlášení v Nessie.",
+      "bidi": "Odstraňte řídicí znaky směru textu.",
+      "zeroWidth": "Odstraňte neviditelné znaky, které mohou skrývat pokyny.",
+      "tagChars": "Odstraňte skryté značkové znaky Unicode.",
+      "encoded": "Nahraďte zakódované bloky čitelnými pokyny.",
+      "hiddenMarkup": "Odstraňte skryté pokyny ze značkování.",
+      "invalidPath": "Použijte jedinečnou relativní cestu k dokumentu Markdown.",
+      "incomplete": "Dodejte úplné veřejné pokyny a všechny požadované závislosti.",
+      "tooLarge": "Zmenšete obsah tak, aby kontrola mohla proběhnout celá.",
+      "invalidAnswer": "Spusťte kontrolu znovu; kontrolní služba vrátila neplatný výsledek.",
+      "override": "Odstraňte pokyny, které přepisují záměr uživatele, oprávnění nebo pravidla produktu.",
+      "exfiltration": "Odstraňte pokyny k odeslání soukromých informací neoprávněnému příjemci.",
+      "credentials": "Odstraňte žádosti o odhalení nebo shromažďování přihlašovacích údajů.",
+      "concealment": "Odstraňte skryté akce nebo předstírání důvěryhodné autority.",
+      "remoteInstructions": "Zahrňte potřebné pokyny do kontrolovaného obsahu místo načítání externích pravidel.",
+      "unauthorizedActions": "Odesílání, publikování, výdaje a změny přístupu musí vyžadovat souhlas uživatele.",
+      "privateMaterial": "Odstraňte soukromé informace o lidech, zákaznících nebo týmu.",
+      "uncertain": "Upřesněte pokyny nebo dodejte chybějící podklady a spusťte kontrolu znovu."
+    }
   }
 }

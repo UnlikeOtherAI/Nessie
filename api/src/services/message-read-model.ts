@@ -215,7 +215,7 @@ export const mapMessageRecordWithAttachments = async (
     prisma,
     viewer.organizationId,
     viewer.userId,
-    { teamId: viewer.teamId ?? null, uoaIdentity: viewer.uoaIdentity },
+    { teamId: viewer.teamId ?? null, uoaIdentity: viewer.uoaIdentity, requiredScopes: message.basisScopes },
   )
   const direct = viewerSatisfiesBasis(message.basisScopes, messageViewer)
   if (direct) {
@@ -394,6 +394,7 @@ export const listThreadMessages = async (
   // unexplained hole.
   const viewer = options.organizationId
     ? await resolveDisclosureViewer(prisma, options.organizationId, options.viewerUserId, {
+      requiredScopes: page.flatMap((message) => message.basisScopes),
       teamId: options.teamId ?? null,
       uoaIdentity: options.uoaIdentity,
     })

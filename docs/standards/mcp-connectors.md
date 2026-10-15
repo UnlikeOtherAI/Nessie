@@ -5,6 +5,25 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Platform catalogue content editing uses the existing Apps detail's Edit dialog,
+not a second administration catalogue. Its API rechecks live platform-superuser
+authority and only reaches public instance-global user-managed rows. Credential
+and transport fields never enter the member-safe presenter or the curation form.
+Explicit checks can capture public unauthenticated advertised metadata; ordinary
+account discovery can invalidate global evidence but never copy personalized
+metadata into it. Missing prompt templates or discovery coverage cannot earn a
+checked badge. See [the App Store](app-store.md) and
+[app curation verification](../testing/app-curation.md).
+The explicit reviewer uses bounded complete metadata discovery through the
+existing MCP connection and egress guards. It covers all tools, resources,
+resource templates and prompt listing pages under one deadline and size budget.
+Repeated cursors, duplicate identifiers, inconsistent counts or any missing
+listing leave coverage incomplete. It never reads a resource's contents or
+invokes a prompt. A canonical opaque configuration fingerprint binds evidence
+to every configuration value without storing credential contents in snapshots.
+Every candidate save rejects structurally detected credential material before
+persisting evidence, including saves that do not request a model check.
+
 - MCP connector management logic (catalog, instances, probe, projection,
   credentials, secret store, library, discovery, OAuth) lives in
   `@nessie/mcp-manage` and is shared by the API routes and the worker's

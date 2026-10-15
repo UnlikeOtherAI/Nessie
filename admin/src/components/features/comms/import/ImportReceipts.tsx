@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../../../facades/pagination/usePageSizePreference'
 import type { CommsCustomerImportBatch, CommsCustomerImportRow } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +20,7 @@ export const ImportReceipts = ({ batch, busy, onContextLost, onRetry, scope, val
 }) => {
   const { t } = useTranslation('commsCrm')
   const [page, setPage] = useState(0)
-  const [pageSize, setPageSize] = useState(25)
+  const [pageSize, setPageSize] = usePageSizePreference('import-receipts')
   const [trail, setTrail] = useState<number[]>([0])
   const query = useImportReceiptPage(scope, batch.id, trail[page] ?? 0, pageSize)
   // A deliberate row replay changes a receipt; show the provider's fresh read.

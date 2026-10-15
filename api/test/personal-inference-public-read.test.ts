@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict'
+import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { LocalInferenceHostListSchema, ObservedLocalModelSchema } from '@nessie/schemas'
+import { registerLocalInferenceRoutes } from '../src/routes/local-inference.js'
+import { projectAgentLocalInferenceAvailability } from '../src/services/local-inference-availability.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { personalAdmissionFixture } from './fixtures/personal-inference-admission.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+for (const builtin of [undefined, 'personal_assistant', 'agent-designer'] as const) {
+  dbTest(`actual ${builtin ?? 'private custom'} availability exposes own cloud source and computer`, async t => {
+    const f = await personalAdmissionFixture(t, builtin)
+    const input = { agentId: f.seed.agentId, organizationId: f.seed.organizationId,
+      callerUserId: f.owner.id, selectedTeamId: f.teamId, config: f.config }
+    const available = await projectAgentLocalInferenceAvailability(f.prisma, input)
+    assert.equal(available.availability, 'online')
+    assert.equal(available.reason, 'ready')
+    assert.deepEqual(available.inference?.source, f.source)
+    assert.equal(available.inference?.provider, 'executor/chatgpt')
+    assert.equal(available.inference?.executorId, f.executorId)
+    assert.equal(available.inference?.computerLabel, 'Admission parent')
+    assert.equal((await projectAgentLocalInferenceAvailability(f.prisma, {
+      ...input, selectedTeamId: randomUUID(),
+    })).inference, undefined)
+    assert.equal((await projectAgentLocalInferenceAvailability(f.prisma, {
+      ...input, callerUserId: randomUUID(),
+    })).inference, undefined)
+    await f.prisma.localInferenceResource.update({ where: { id: f.resource.id },
+      data: { inferenceSource: { ...f.source, accountGeneration: 2 } } })
+    const changed = await projectAgentLocalInferenceAvailability(f.prisma, input)
+    assert.equal(changed.availability, 'offline')
+    assert.equal(changed.reason, 'needs_reauthorization')
+  })
+}
+
+dbTest('actual host list projects closed roles and excludes another team cloud profile', async t => {
+  const f = await personalAdmissionFixture(t)
+  const otherTeam = randomUUID(), otherProfile = randomUUID(), otherExecutor = randomUUID()
+  const otherKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'der', type: 'spki' })
+  const otherPublicKey = otherKey.toString('base64url')
+  const otherFingerprint = `sha256:${createHash('sha256').update(otherKey).digest('hex')}`
+  await f.prisma.executor.create({ data: { id: otherExecutor, organizationId: f.seed.organizationId,
+    pairingOwnerUserId: f.owner.id, pairingTeamId: otherTeam, scopeKind: 'private', label: 'Other team parent' } })
+  const delegation = await f.prisma.executorPersonalInferenceDelegation.create({ data: {
+    ...f.pin.personalAuthority.principal, teamId: otherTeam, profileId: otherProfile, executorId: otherExecutor,
+    publicKey: otherPublicKey, publicKeyFingerprint: otherFingerprint, parentConnectionEpoch: 1n,
+    expiresAt: new Date(Date.now() + 60_000),
+  } })
+  const hidden = await f.prisma.localInferenceHost.create({ data: { organizationId: f.seed.organizationId,
+    custodianUserId: f.owner.id, executorId: otherExecutor, transport: 'executor', role: 'chatgpt',
+    personalProfileId: otherProfile, personalTeamId: otherTeam, personalDelegationId: delegation.id,
+    publicKey: otherPublicKey, publicKeyFingerprint: otherFingerprint, displayLabel: 'Other team ChatGPT' } })
+  const models = ObservedLocalModelSchema.array().parse(f.host.inventory)
+  await f.prisma.localInferenceHost.update({ where: { id: f.host.id }, data: { inventory: [
+    ...models, { ...models[0]!,
+      name: 'chatgpt:other-team:model', inferenceSource: { ...f.source, profileId: otherProfile } },
+  ] } })
+  const weights = await f.prisma.localInferenceHost.create({ data: { organizationId: f.seed.organizationId,
+    custodianUserId: f.owner.id, executorId: f.executorId, transport: 'executor',
+    displayLabel: 'Owned local weights' } })
+  const app = Fastify()
+  registerLocalInferenceRoutes(app, { prisma: f.prisma, config: f.config, encryptionKeyRing: f.ring,
+    requireActorContext: () => ({ actor: { actorType: 'user', actorId: f.owner.id },
+      tenant: { organizationId: f.seed.organizationId, teamId: f.teamId }, actionContext: {} }),
+    requireUserActor: () => true,
+  } as unknown as RouteDeps)
+  try {
+    const response = await app.inject({ method: 'GET', url: '/api/local-inference/hosts' })
+    assert.equal(response.statusCode, 200, response.body)
+    const result = LocalInferenceHostListSchema.parse(response.json().data)
+    assert.equal(result.hosts.some(host => host.id === hidden.id), false)
+    const cloud = result.hosts.find(host => host.id === f.host.id)
+    assert.equal(cloud?.role, 'chatgpt')
+    assert.equal(cloud?.personalTeamId, f.teamId)
+    assert.equal(cloud?.personalProfileId, f.source.profileId)
+    assert.equal(cloud?.models.length, 1)
+    assert.equal(cloud?.models.some(model => model.inferenceSource?.kind === 'chatgpt'
+      && model.inferenceSource.profileId === otherProfile), false)
+    const local = result.hosts.find(host => host.id === weights.id)
+    assert.equal(local?.role, 'local_weights')
+    assert.equal(local?.personalProfileId, null)
+    assert.equal(local?.personalTeamId, null)
+  } finally {
+    await app.close()
+    await f.prisma.localInferenceHost.delete({ where: { id: hidden.id } })
+    await f.prisma.executorPersonalInferenceDelegation.delete({ where: { id: delegation.id } })
+    await f.prisma.executor.delete({ where: { id: otherExecutor } })
+  }
+})

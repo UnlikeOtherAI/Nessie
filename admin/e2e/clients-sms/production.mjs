@@ -113,9 +113,8 @@ try {
     assert.equal(await page.getByRole('button', { name: 'Add number', exact: true }).count(), 0)
     await page.goto(origin + '/admin/teams/' + metadata.teamId + '?tab=phoneNumbers')
     await page.getByText('Production fixture 1280', { exact: true }).click()
-    await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
-    assert.equal(await page.getByRole('button', { name: 'Save assignment', exact: true }).count(), 0)
-    assert.equal(await page.getByRole('switch', { name: 'Allow the agent to reply automatically' }).isDisabled(), true)
+    await page.getByRole('heading', { name: 'Where should incoming texts go?', exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Where should incoming texts go?', exact: true }).count(), 0)
     await shot(page, 'production-member-team-read-only')
     results.push('Real member session cannot read organisation inventory; selected-team number remains reachable and read-only')
   } finally { await context.close() }

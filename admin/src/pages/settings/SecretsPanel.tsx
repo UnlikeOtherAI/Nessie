@@ -1,6 +1,6 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
 
 import {
   CreateSecretDialog,
@@ -119,7 +119,7 @@ export const SecretsPanel = ({ host, scope, teamId: namedTeamId }: SecretsPanelP
   // Per tab, so switching strips does not land a reader on page 4 of a list
   // that has one page, and returning to a tab keeps the page they left on.
   const [pageByTab, setPageByTab] = useState<Record<SecretsTab, number>>({ active: 0, revoked: 0 })
-  const [pageSize, setPageSize] = useState<number>(DEFAULT_PAGE_LIMIT)
+  const [pageSize, setPageSize] = usePageSizePreference(`access-keys:${scope}`)
   const copy = {
     cascade: t(`secrets.cascade.${scope}`),
     eyebrow: t(scope === 'personal' ? 'common.user' : scope === 'team' ? 'team.team' : 'organization.organisation'),

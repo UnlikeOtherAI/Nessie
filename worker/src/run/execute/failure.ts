@@ -1,3 +1,4 @@
+import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { readAgentMessageNotice } from '@nessie/schemas'
 import { rootInputAllowanceDenied } from '../root-allowance-stop.js'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
@@ -129,6 +130,16 @@ export const handleRunExecutionFailure = async (
       ...(input.error instanceof WorkIdleError
         ? { agent: context.agent.name, subject: input.error.subject, minutes: input.error.minutes } : {}),
     } }
+  }
+  // A repaired service must have a doorway back to the original request.
+  // Reuse the authorized restart path; never change its provider or funding
+  // lane here, and never replay unattended or goal-owned work from a chat card.
+  if (isInteractiveRun(payload) && !context.run.goalOwnerId && (
+    failureReason === 'provider_connection_unavailable' || failureReason === 'billing_configuration'
+    || failureReason === 'billing'
+  )) {
+    terminalMessageMetadata = { ...terminalMessageMetadata,
+      runRestart: { restartable: true, runId: context.run.id } }
   }
   let terminalCreatedAt = new Date().toISOString()
   let replyPushMessage: {
@@ -292,6 +303,9 @@ export const handleRunExecutionFailure = async (
       taskId: context.task.id,
     },
   })
+
+  await publishClientsQuestionDelivery(deps.prisma, deps.realtimeTransport, context.run.id)
+    .catch(() => console.warn('[worker] question delivery notice could not be published'))
 
   // The failed run releases the (agent, thread) slot: pended messages are
   // delivered as one batched follow-up run (see thread-serialization.ts).

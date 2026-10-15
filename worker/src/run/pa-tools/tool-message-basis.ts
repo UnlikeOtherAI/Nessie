@@ -110,7 +110,7 @@ export const computeDelegatedPostBasis = (input: {
   destination: {
     channelId: string
     organizationId: string
-    projectId: string
+    projectId: string | null
     teamId: string
   }
   requesterScopes: readonly BasisScope[]

@@ -113,7 +113,9 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   } catch (error) {
     await prisma.smsOperation.update({ where: { organizationId_key: { organizationId: input.organizationId,
       key: input.idempotencyKey } }, data: { state: 'no_dispatch' } })
-    await fail('PREPAID_UNAVAILABLE')
+    // Keep the authoritative shortage for a later reader; an outage is not evidence of exhausted credit.
+    await fail(error instanceof SmsDomainError && error.status === 402
+      && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS' ? error.code : 'PREPAID_UNAVAILABLE')
     throw error
   }
   const admitted = await prisma.$transaction(async (tx) => {

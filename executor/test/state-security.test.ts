@@ -210,5 +210,6 @@ test('a Windows run with no packaged runtime fails closed and names the remedy',
 
 test('the helper is resolved from the packaged runtime directory, never from PATH', () => {
   const resolved = packagedNativeHelperPath()
-  assert.equal(resolved, join(dirname(process.execPath), 'nessie-executor-native.exe'))
+  assert.equal(resolved, join(dirname(process.execPath), process.platform === 'win32'
+    ? 'nessie-executor-native.exe' : 'nessie-executor-native'))
 })

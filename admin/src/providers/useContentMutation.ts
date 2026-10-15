@@ -1,4 +1,5 @@
 import { useTeamContentContext } from './useTeamContentContext'
+import { useCallback } from 'react'
 import {
   useMutation as useTanstackMutation,
   type DefaultError,
@@ -45,14 +46,20 @@ export const useMutation = <TData = unknown, TError = DefaultError, TVariables =
       return options.mutationFn!(...args)
     } : undefined,
   }, queryClient)
+  const nativeMutate = mutation.mutate
+  const nativeMutateAsync = mutation.mutateAsync
+  const mutate = useCallback((variables: TVariables,
+    callbacks?: MutateOptions<TData, TError, TVariables, TContext>) => {
+    if (isCurrentTeamContent(context)) nativeMutate(variables, guardContentMutationCallbacks(context, callbacks))
+  }, [context, nativeMutate])
+  const mutateAsync = useCallback((variables: TVariables,
+    callbacks?: MutateOptions<TData, TError, TVariables, TContext>) => {
+    assertCurrentTeamContent(context)
+    return nativeMutateAsync(variables, guardContentMutationCallbacks(context, callbacks))
+  }, [context, nativeMutateAsync])
   return {
     ...mutation,
-    mutate: (variables: TVariables, callbacks?: MutateOptions<TData, TError, TVariables, TContext>) => {
-      if (isCurrentTeamContent(context)) mutation.mutate(variables, guardContentMutationCallbacks(context, callbacks))
-    },
-    mutateAsync: (variables: TVariables, callbacks?: MutateOptions<TData, TError, TVariables, TContext>) => {
-      assertCurrentTeamContent(context)
-      return mutation.mutateAsync(variables, guardContentMutationCallbacks(context, callbacks))
-    },
+    mutate,
+    mutateAsync,
   }
 }

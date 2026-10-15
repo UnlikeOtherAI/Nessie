@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { DECLARED_ROUTER_FILES } from '../../scripts/lint-navigation-surfaces.mjs'
 
 /**
  * Route-level code splitting gate
  * (docs/plans/2026-09-05-admin-architecture-review/audit/05-pages-routing.md F1,
  * audit/09-boundary-errors-tests.md F5).
  *
- * router.tsx statically imports only the pages a session needs before the
+ * The declared router modules statically import only the pages a session needs before the
  * shell can even decide where to send it: the auth gate (`LoginRoute`,
  * `BootstrapPage`, `ExternalAuthCompletionPage`), the catch-all
  * (`NotFoundPage`), the router's error screen (`RouteErrorPage`, which must
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
  * session lands on. Everything else is `React.lazy`, routed through the
  * router's one `lazyElement` Suspense wrapper (fallback: the shared
  * `Skeleton` primitive, never a second `<h1>` — docs/navigation/verification-
- * and-settle.md §12, §3). This walks the router source as text and holds
+ * and-settle.md §12, §3). This walks the declared router modules as text and holds
  * both lists exact in both directions: the eager set can only shrink on
  * purpose, and a new lazy route must go through `lazyElement`.
  *
@@ -26,14 +26,16 @@ import { fileURLToPath } from 'node:url'
  * scope — they are covered instead by the "direct JSX element" checks below.
  */
 
-const ROUTER_PATH = fileURLToPath(new URL('../src/router.tsx', import.meta.url))
-const source = readFileSync(ROUTER_PATH, 'utf8').replaceAll('\r\n', '\n')
+const routerSources: string[] = DECLARED_ROUTER_FILES.map((file: string) =>
+  readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n'),
+)
+const source = routerSources.join('\n')
 
 // The `lazy()` declarations themselves live beside the router rather than in
 // it: the route table is what a person opens `router.tsx` for. Both halves are
 // still held against each other below — a name may be declared there only if
 // the router mounts it through `lazyElement`, and vice versa.
-const LAZY_PAGES_PATH = fileURLToPath(new URL('../src/router-lazy-pages.ts', import.meta.url))
+const LAZY_PAGES_PATH = new URL('../src/router-lazy-pages.ts', import.meta.url)
 const lazySource = readFileSync(LAZY_PAGES_PATH, 'utf8').replaceAll('\r\n', '\n')
 
 const EAGER_PAGES = [
@@ -105,12 +107,11 @@ test('every lazy declaration imports from ./pages/... and re-exports the name it
 })
 
 test('every lazily declared page is imported by the router, and nothing else is', () => {
-  const importBlock = source.match(/import \{([^}]+)\} from '\.\/router-lazy-pages'/)
-  assert.ok(importBlock, 'router.tsx must import its pages from ./router-lazy-pages')
-  const imported = importBlock[1]
-    .split(',')
-    .map((name) => name.trim())
-    .filter(Boolean)
+  const imported = routerSources.flatMap((moduleSource, index) => {
+    const importBlock = moduleSource.match(/import \{([^}]+)\} from '\.\/router-lazy-pages'/)
+    assert.ok(importBlock, `${DECLARED_ROUTER_FILES[index]} must import its pages from ./router-lazy-pages`)
+    return importBlock[1].split(',').map((name) => name.trim()).filter(Boolean)
+  })
   assert.deepEqual(
     imported.slice().sort(),
     lazyDeclarations.map((decl) => decl.name).slice().sort(),

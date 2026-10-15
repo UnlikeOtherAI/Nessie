@@ -29,7 +29,7 @@ export const AlertsPage = () => {
   // under `alertKeys.all` deliberately, so `useMarkAlertsRead`'s invalidation
   // of that root reaches this page's list too.
   const cacheKey = [...alertKeys.all, 'page']
-  const rows = usePagedList<UserAlertRecord>({
+  const rows = usePagedList<UserAlertRecord>({ preferenceKey: 'alerts',
     params: { unread: unreadOnly ? 'true' : undefined },
     path: '/api/alerts',
     queryKey: cacheKey,

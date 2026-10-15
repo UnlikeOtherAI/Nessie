@@ -50,10 +50,10 @@ export const resolveThemeChoice = (input: ThemeResolutionInput): ThemeResolution
   }
 
   if (choice === 'system') {
-    // Unchanged: System follows the OS between the two built-ins. It does not
+    // System follows the OS between the two built-ins. It does not
     // substitute the organisation palette when the OS mode happens to match its
     // appearance — that person asked for their OS's mode.
-    return { applied: input.systemDark ? 'nebula' : 'daylight', choice }
+    return { applied: input.systemDark ? 'midnight' : 'daylight', choice }
   }
   if (choice === 'organization') {
     // The stored choice is kept even where it cannot render — in an

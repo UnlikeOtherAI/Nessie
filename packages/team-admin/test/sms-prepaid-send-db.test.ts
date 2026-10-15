@@ -6,17 +6,20 @@ import { allocateSmsNumber } from '../src/sms-number-allocation.js'
 import { sendCommsSmsReply } from '../src/comms-sms-reply.js'
 import type { SmsPrepaidAuthority } from '../src/sms-prepaid.js'
 import { recoverSmsFinancialOperation } from '../src/sms-financial-recovery.js'
+import { SmsDomainError } from '../src/sms-domain.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS prepaid tests require DATABASE_URL')
 
-for (const scenario of ['insufficient', 'lost_claim', 'claim_timeout', 'recovered_reserve', 'changed_fence', 'timeout', 'accepted_failed'] as const) {
+for (const scenario of ['insufficient', 'reserve_outage', 'lost_claim', 'claim_timeout', 'recovered_reserve',
+  'changed_fence', 'timeout', 'accepted_failed'] as const) {
   test(`prepaid SMS ${scenario} never duplicates dispatch or refunds uncertain provider cost`, async () => {
     await withSmsNumber(async (f) => {
       const user = await f.prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Fixture' } })
       try {
         await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0, teamId: f.teams[0]!.id,
           name: 'SMS', description: '' })
-        const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+        const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+          where: { numberId: f.number.id, endedAt: null } })
         await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
         await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
         await f.prisma.commsEndpointGrant.create({ data: { endpointId: allocation.endpointId, userId: user.id,
@@ -34,7 +37,8 @@ for (const scenario of ['insufficient', 'lost_claim', 'claim_timeout', 'recovere
           reserve: async (binding) => {
             assert.equal(providerCalls, 0); reserved++
             assert.equal(binding.allocationId, allocation.id); assert.equal(binding.maxSegments, 3)
-            if (scenario === 'insufficient') throw new Error('Insufficient prepaid credits')
+            if (scenario === 'insufficient') throw new SmsDomainError('BILLING_SMS_INSUFFICIENT_CREDITS', 402)
+            if (scenario === 'reserve_outage') throw new Error('Billing temporarily unavailable')
             if (scenario === 'recovered_reserve') {
               const operation = await f.prisma.smsOperation.findUniqueOrThrow({ where: {
                 organizationId_key: { organizationId: f.organizationId, key: binding.dispatchId } } })
@@ -74,7 +78,20 @@ for (const scenario of ['insufficient', 'lost_claim', 'claim_timeout', 'recovere
         assert.equal(released, ['changed_fence', 'recovered_reserve'].includes(scenario) ? 1 : 0)
         const operation = await f.prisma.smsOperation.findUniqueOrThrow({ where: {
           organizationId_key: { organizationId: f.organizationId, key: input.idempotencyKey } } })
-        if (scenario === 'insufficient') assert.equal(operation.state, 'no_dispatch')
+        if (scenario === 'insufficient' || scenario === 'reserve_outage') {
+          assert.equal(operation.state, 'no_dispatch')
+          const saved = await f.prisma.commsMessage.findUniqueOrThrow({ where: {
+            clientRequestId: input.idempotencyKey } })
+          assert.equal(saved.deliveryErrorCode, scenario === 'insufficient'
+            ? 'BILLING_SMS_INSUFFICIENT_CREDITS' : 'PREPAID_UNAVAILABLE')
+          assert.equal(saved.dispatchedAt, null)
+          assert.equal(saved.providerMessageId, null)
+          await recoverSmsFinancialOperation(f.prisma, operation.id, prepaid)
+          const recovered = await f.prisma.commsMessage.findUniqueOrThrow({ where: {
+            clientRequestId: input.idempotencyKey } })
+          assert.equal(recovered.deliveryErrorCode, saved.deliveryErrorCode, 'reconciliation preserves the refusal')
+          assert.equal(providerCalls, 0, 'financial recovery never sends the rejected message')
+        }
         if (scenario === 'claim_timeout') {
           assert.equal(operation.state, 'uncertain')
           assert.equal((await f.prisma.commsMessage.findUniqueOrThrow({ where: {
@@ -83,7 +100,8 @@ for (const scenario of ['insufficient', 'lost_claim', 'claim_timeout', 'recovere
         assert.equal(receipts, scenario === 'accepted_failed' ? 1 : 0)
       } finally {
         await f.prisma.commsEndpointGrant.deleteMany({ where: { userId: user.id } })
-        await f.prisma.commsConversation.updateMany({ where: { organizationId: f.organizationId }, data: { assignedUserId: null } })
+        await f.prisma.commsConversation.updateMany({ where: { organizationId: f.organizationId },
+          data: { assignedUserId: null } })
         await f.prisma.commsMessage.updateMany({ where: { authorUserId: user.id }, data: { authorUserId: null } })
         await f.prisma.user.delete({ where: { id: user.id } })
       }

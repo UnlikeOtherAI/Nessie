@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { ExecutorCommandEnvelopeSchema, type ExecutorCommandEnvelope } from '@nessie/schemas'
+import { EXECUTOR_COMMAND_CANCELLED_RESULT, ExecutorCommandEnvelopeSchema, type ExecutorCommandEnvelope } from '@nessie/schemas'
 import { decryptExecutorCommandJson, encryptExecutorCommandJson, executorCommandDigest } from './executor-command-codec.js'
 import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js'
 import { touchExecutorConversationLeaseForBinding } from './executor-conversation-lease.js'
@@ -104,6 +104,10 @@ export const pollExecutorCommandInTransaction = async (
       orderBy: { createdAt: 'asc' },
     })
     if (!command?.deliveryPayloadCiphertext || !command.payloadExpiresAt) return null
+    if (command.cancelRequestedAt) {
+      await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
+      return null
+    }
     try {
       const current = await assertExecutorCommandBindingCurrent(
         tx,

@@ -29,6 +29,14 @@ export const AppConnectTab = ({ app, onConnect }: AppConnectTabProps) => {
   const blocked = appUnavailableExplanation(app)
   const deepWater = app.slug === DEEP_WATER_PRODUCT_SLUG
 
+  if (!app.availableForNewConnections) {
+    return (
+      <p className="text-sm text-[color:var(--tx2)]" data-testid="app-connect-blocked">
+        {appText('catalog.unavailableForNewConnections')}
+      </p>
+    )
+  }
+
   // A product switches DeepWater on for a team; its controls are the page's
   // own, above the tabs, so this tab only says where they are.
   if (deepWater) {

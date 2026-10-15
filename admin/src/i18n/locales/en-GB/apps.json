@@ -1,4 +1,15 @@
 {
+  "catalog": {
+    "approved": "Nessie approved",
+    "approvedHelp": "Tested by Nessie for the connection configuration shown, within the review period.",
+    "madeByNessie": "Made by Nessie",
+    "madeByNessieHelp": "Authored by Nessie. Authorship alone does not mean it has passed a compatibility or security review.",
+    "notApproved": "Not currently approved by Nessie.",
+    "reviewDates": "Tested {{tested}} · approval valid until {{expires}}",
+    "reviewEvidence": "Read the review",
+    "unavailableForNewConnections": "This app is unavailable for new connections. Existing accounts can still be managed.",
+    "capabilitiesUnavailable": "Capabilities are unavailable for this app."
+  },
   "category": {
     "communication": "Communication",
     "development": "Development",
@@ -253,9 +264,9 @@
   },
   "trust": {
     "nessie": "Nessie",
-    "nessieHelp": "Built and reviewed by Nessie.",
-    "verified": "Verified",
-    "verifiedHelp": "Reviewed by Nessie and confirmed with its publisher.",
+    "nessieHelp": "Published by Nessie. Current review approval is shown separately.",
+    "verified": "Publisher confirmed",
+    "verifiedHelp": "Confirmed with its publisher. Current Nessie review approval is shown separately.",
     "community": "Community",
     "communityHelp": "Published by a community member and not reviewed by Nessie.",
     "unknown": "Unknown",
@@ -486,5 +497,65 @@
       "empty": "No app is locked for your organisation. An app is locked on its own page under Apps."
     },
     "you": "you"
+  },
+  "curation": {
+    "edit": "Edit",
+    "title": "Edit {{name}}",
+    "name": "Name",
+    "shortDescription": "Short description",
+    "description": "Description",
+    "classificationLabel": "Classification",
+    "moreDetails": "More details",
+    "category": "Category",
+    "tags": "Tags",
+    "aliases": "Search names",
+    "commaSeparated": "Separate names with commas.",
+    "vendor": "Publisher",
+    "websiteUrl": "Website",
+    "documentationUrl": "Documentation",
+    "repositoryUrl": "Source repository",
+    "agentSummary": "Summary for agents",
+    "save": "Save changes",
+    "saveAndCheck": "Save and check",
+    "saving": "Saving…",
+    "apply": "Apply changes",
+    "applying": "Applying…",
+    "denied": "You do not have access to edit this app.",
+    "loadError": "Could not load this app for editing.",
+    "conflict": "Someone changed this since you opened it.",
+    "reload": "Reload latest",
+    "unsavedCopy": "Copy of your unsaved changes",
+    "checkHelpTitle": "What this check covers",
+    "checkHelp": "Checks cover captured catalogue text and app instructions. Complete tool, resource and prompt information must be available. Authenticated account content and unavailable prompt templates cannot be checked here. Remote apps can change after a check. Tool permissions and approvals still govern their use.",
+    "classification": {
+      "nessie_made": "Nessie made",
+      "nessie_approved": "Nessie approved",
+      "checked": "Checked for prompt injection",
+      "public_unverified": "Public unverified"
+    },
+    "help": {
+      "nessie_made": "Nessie created or adapted this catalogue content. Its check status is shown below.",
+      "nessie_approved": "Nessie endorses this catalogue version. Its check status is shown below.",
+      "checked": "Request a check of this version. The checked label appears after a complete check passes.",
+      "public_unverified": "Community content without a current successful content check."
+    },
+    "check": {
+      "notChecked": "Check: Not checked",
+      "checking": "Check: Checking…",
+      "checked": "Check: Checked",
+      "changed": "Check: Changes need checking",
+      "needsChanges": "Check: Needs changes",
+      "tooLarge": "Check: Too large to check completely",
+      "uncertain": "Check: Could not confirm this content",
+      "unavailable": "Check: Unavailable"
+    },
+    "badgeHelp": {
+      "nessie_made": "Nessie created or adapted this catalogue content.",
+      "nessie_approved": "Nessie endorses this catalogue version.",
+      "checked": "This catalogue version passed a complete prompt-injection content check.",
+      "public_unverified": "This catalogue version has no current successful content check."
+    },
+    "incompleteHelp": "This editor needs complete public tool and resource metadata without account access or unresolved prompt templates. Ask the publisher to provide a supported public endpoint in transport settings, then check again. Your saved changes remain available; classification can change while the text stays unchanged.",
+    "unavailableHelp": "The check could not run. Restore the public metadata endpoint or the content-check service, then save and check again. Your saved changes remain available."
   }
 }

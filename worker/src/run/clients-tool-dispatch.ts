@@ -10,6 +10,7 @@ import {
   CLIENTS_READ_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   CLIENTS_TEXT_TOOL_ID,
+  CLIENTS_ASK_TOOL_ID,
 } from '@nessie/runtime'
 
 import {
@@ -20,6 +21,7 @@ import {
 } from './pa-tools/clients-tools.js'
 import { runClientsTextTool } from './pa-tools/clients-text-tool.js'
 import { runClientsIdentityTool } from './pa-tools/clients-identity-tool.js'
+import { runClientsAskTool } from './pa-tools/clients-question.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
 
@@ -35,6 +37,8 @@ export const dispatchClientsTool = (
   inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   switch (toolName) {
+    case CLIENTS_ASK_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsAskTool(context, args))
     case CLIENTS_LIST_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsListTool(context, args))
     case CLIENTS_READ_TOOL_ID:

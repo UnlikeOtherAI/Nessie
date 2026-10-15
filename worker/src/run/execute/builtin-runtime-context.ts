@@ -13,9 +13,9 @@ export type GmailSendAuthorization = {
   signal?: AbortSignal
   expiresBy?: Date
   disclosureShareAuthorized?: true
+  hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
-  gmailDraftSendStandingAuthorized?: true
 }
 
 type BuiltinRuntimeContextInput = {
@@ -41,8 +41,13 @@ export const createBuiltinToolExecutor = ({
     toolActorContext: ToolActorContext,
     toolCallId: string,
     authorization: GmailSendAuthorization = {},
-  ) => ({
+  ) => {
+    // Resolve only after the abort check; captured source owns every builtin model call.
+    const personal = context.run.personalInferenceSnapshot != null
+    return ({
     agentId: context.agent.id,
+    admittedSkillIds: context.admittedSkillIds,
+    admittedSkillReleases: context.admittedSkillReleases,
     agentKind: context.agent.agentKind,
     resolvedBuiltinToolIds,
     atRestEncryptionKeyRing: deps.atRestEncryptionKeyRing,
@@ -74,12 +79,12 @@ export const createBuiltinToolExecutor = ({
     learnedMemory: deps.learnedMemory ?? null,
     ledgerIdentity: deps.ledgerIdentity ?? null,
     mcpSecrets: deps.mcpSecrets,
-    memoryCaptureConfig: {
+    memoryCaptureConfig: personal ? undefined : {
       modelClient: deps.modelClient,
       pool: deps.searchConfig.pool,
       ...(deps.decisionClient ? { decisionClient: deps.decisionClient } : {}),
     },
-    modelClient: deps.modelClient,
+    modelClient: personal ? undefined : deps.modelClient,
     prisma: deps.prisma,
     realtimeTransport: deps.realtimeTransport,
     run: {
@@ -104,7 +109,8 @@ export const createBuiltinToolExecutor = ({
     },
     runContext: context,
     toolCallId,
-  })
+    })
+  }
 
   const execute = (
     toolName: string,
@@ -131,9 +137,9 @@ export const createBuiltinToolExecutor = ({
       execution?: { signal?: AbortSignal; expiresBy?: Date },
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
+        hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
-        gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
         disclosureShareAuthorized: authorization.disclosureShareAuthorized,
         signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),

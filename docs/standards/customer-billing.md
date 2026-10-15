@@ -5,6 +5,17 @@ so it is read when the work touches this area rather than loaded into every
 session. `AGENTS.md` carries the one-line invariant and points here; **this
 file is the rule**.
 
+Standing Clients arrivals keep `actorType=agent` and no effective user. Their
+server-authored `actionContext.billingOrigin` captures the actual channel grant
+issuer and, for UOA, that issuer's subject and credential epoch in the exact
+selected team. It supplies paid attribution only and lends no human tool
+identity. Queue admission rechecks the current issuer, manager and mail monitor;
+Ledger's online delegation validates the captured subject/team/epoch at paid
+dispatch. New queue admissions capture the immutable run financial origin
+transactionally. Historical origins and terminal failed jobs are never rewritten
+or assigned invented payers. A fresh arrival or the existing conversation Resume
+action can start newly authorized owed work while retaining the earlier failure.
+
 - Customer tariffs, statements, credits, top-ups, subscriptions, adjustments,
   and Stripe
   lifecycle remain authoritative in UOA. Ledger's raw reporting endpoint is
@@ -144,6 +155,9 @@ file is the rule**.
   birth/owner tuples under the run's current original UOA subject before
   returning dispatch headers. A refused registration prevents that paid call;
   historical roots without captured proof do not acquire invented cap evidence.
+  Project-free Clients runs carry a null project in that immutable origin;
+  their selected team and original UOA owner still bound both the physical run
+  and its root. They never acquire an ambient or fabricated project scope.
   Registration is distinct from the fresh UOA delegation Ledger verifies on
   each physical call.
   A current UOA member may choose an exact enforced cap for their own run in
@@ -225,6 +239,27 @@ Chat run failures carry the same typed reason in the existing
 `orchestrationNotice` metadata. The assistant message renders the shared recovery
 notice, using current UOA capabilities rather than local roles or a balance
 comparison. An already accepted chat message is never resubmitted by this notice.
+
+Clients SMS saves UOA's typed `BILLING_SMS_INSUFFICIENT_CREDITS` refusal on the
+failed message. The localized reason and recovery action remain visible after
+reopening the conversation. Historical `PREPAID_UNAVAILABLE` failures say only
+that billing could not be confirmed and offer the support contact; they never
+claim a confirmed credit shortage or suggest another purchase as the fix.
+The first-message form retains its confirmed shortage with its saved draft.
+Billing managers see Add credits; regular members can use UOA's current enabled
+funding-request action in place, with delivered, undelivered and failed outcomes,
+or open their own credit view. Missing or disabled source actions cannot create
+a request. The same request component serves the billing page. Returning from
+billing keeps the saved reply and never sends it automatically.
+The reply composer saves its attempt key and text before dispatch, then saves a
+definite refusal before enabling another send. With local draft storage available,
+an immediate reload retains the words and the same attempt key. Storage failures
+retain the existing in-memory-only behavior of `useDraft`.
+
+The local `test:e2e:sms-credit-recovery` journey verifies both billing roles in
+all seven languages at desktop and phone widths, including reload, source action
+availability, billing return, draft retention and deliberate resend. Its billing
+and provider boundaries are synthetic; it never charges a card or sends a text.
 
 All hosted billing actions use the shared external authorization opener inside
 their mutation. A shell opening failure therefore stays in the dialog's error

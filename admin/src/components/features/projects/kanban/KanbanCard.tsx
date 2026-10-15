@@ -18,7 +18,7 @@ import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { EpicChip, EpicProgressCount, useBoardEpic } from './board-epics'
 import { markdownToPlainText } from './markdown-excerpt'
-import { KanbanDragHandle } from './KanbanDragHandle'
+import { KanbanDragGrip, KanbanDragHandle } from './KanbanDragHandle'
 
 type KanbanCardProps = {
   nested?: boolean
@@ -167,6 +167,25 @@ export const KanbanLineContent = ({ task, work }: Pick<KanbanCardProps, 'task' |
 
 const LINE_CLASS = 'admin-card relative flex min-h-11 select-none items-center gap-2 py-1 pl-3'
 const CARD_CLASS = 'admin-card relative grid select-none gap-2 p-3'
+const cardClass = (view: BoardView, nested: boolean) => nested
+  ? 'relative flex min-h-11 select-none items-center gap-2 rounded-md py-1 pl-1'
+  : view === 'lines' ? LINE_CLASS : CARD_CLASS
+
+/** The same ticket drawing, without registering another sortable with its id. */
+export const KanbanCardPreview = ({
+  task, showProject, projectName, work, view = 'cards', nested = false, floating = true,
+}: Pick<KanbanCardProps, 'task' | 'showProject' | 'projectName' | 'work' | 'view' | 'nested'> & { floating?: boolean }) => (
+  <div
+    aria-hidden inert
+    className={`${cardClass(view, nested)} pr-12 ${floating ? 'admin-card shadow-lg' : ''}`}
+    data-kanban-drag-preview={floating ? task.id : undefined}
+  >
+    <KanbanDragGrip centered={view === 'lines' || nested} />
+    {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
+      <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
+    )}
+  </div>
+)
 
 // A board card: sortable within its column (vertical priority order) and
 // draggable to another column via dnd-kit. Must live inside a SortableContext.
@@ -213,10 +232,8 @@ export const KanbanCard = ({
     onOpen(task)
   }
 
-  // While dragging, this card becomes the drop placeholder: it stays put in the
-  // slot it would land in (no follow transform) and shows as a dashed, card-sized
-  // rectangle with its contents hidden. Siblings animate to make room
-  // (transition). The board relocates this slot to wherever the cursor hovers.
+  // The dashed source slot stays put during the drag. A separate root-track
+  // insertion marker shows where a child will land when it leaves an epic.
   const style = isDragging
     ? {
         transition,
@@ -236,8 +253,7 @@ export const KanbanCard = ({
       data-kanban-placeholder={isDragging ? 'true' : undefined}
       data-kanban-view={view}
       className={[
-        nested ? 'relative flex min-h-11 select-none items-center gap-2 rounded-md py-1 pl-1'
-          : view === 'lines' ? LINE_CLASS : CARD_CLASS,
+        cardClass(view, nested),
         groupReady ? 'ring-2 ring-[color:var(--accent)] bg-[color:var(--overlay)]' : '',
         dropEdge === 'before' ? 'border-t-2 border-t-[color:var(--accent)]' : '',
         dropEdge === 'after' ? 'border-b-2 border-b-[color:var(--accent)]' : '',
@@ -264,7 +280,6 @@ export const KanbanCard = ({
         {view === 'lines' || nested ? <KanbanLineContent task={task} work={work} /> : (
           <KanbanCardContent projectName={projectName} showProject={showProject} task={task} work={work} />
         )}
-      {groupReady ? <span className="text-xs text-[color:var(--accent)]">{t('ticketGrouping.ready')}</span> : null}
     </div>
   )
 }

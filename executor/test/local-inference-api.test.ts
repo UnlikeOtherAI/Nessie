@@ -41,3 +41,34 @@ test('safe failure summaries omit unrecognized codes and all exception messages'
   assert.deepEqual(failure, { category: 'relay', code: 'local_inference_delivery_failed', status: 503 })
   assert.deepEqual(localInferenceFailure(new Error('prompt and keys')), { category: 'host', code: 'local_inference_host_failed' })
 })
+
+
+test('receipt-only HTTPS methods retain original signed payloads and expose only fixed receipt paths', async () => {
+  const calls: Array<{ url: string; body: unknown }> = []
+  const api = createLocalInferenceDaemonApi({ apiBaseUrl: 'https://nessie.test', fetchImpl: async (url, init) => {
+    calls.push({ url, body: JSON.parse(String(init.body)) })
+    return new Response(JSON.stringify({ data: { acknowledged: true } }))
+  } })
+  const original = { envelope: { connectionEpoch: '3', executorConnectionEpoch: '1' }, receipt: { attemptId: HOST_ID } }
+  await api.resultReceipt(original as Parameters<typeof api.resultReceipt>[0])
+  assert.equal(calls[0]?.url, 'https://nessie.test/api/local-inference/daemon/receipts/result')
+  assert.deepEqual(calls[0]?.body, original)
+})
+
+
+test('original receipt status is fixed-path and exposes only validated stored digest', async () => {
+  const calls: Array<{ url: string; body: unknown }> = []
+  const digest = 'a'.repeat(64)
+  const api = createLocalInferenceDaemonApi({ apiBaseUrl: 'https://nessie.test', fetchImpl: async (url, init) => {
+    calls.push({ url, body: JSON.parse(String(init.body)) })
+    return Response.json({ data: { acknowledged: true, resultDigest: digest } })
+  } })
+  const original = { envelope: { connectionEpoch: '3', executorConnectionEpoch: '1' }, receipt: { attemptId: HOST_ID } }
+  assert.deepEqual(await api.receiptStatus(original as Parameters<typeof api.receiptStatus>[0]),
+    { acknowledged: true, resultDigest: digest })
+  assert.equal(calls[0]?.url, 'https://nessie.test/api/local-inference/daemon/receipts/status')
+  assert.deepEqual(calls[0]?.body, original)
+  const malformed = createLocalInferenceDaemonApi({ apiBaseUrl: 'https://nessie.test',
+    fetchImpl: async () => Response.json({ data: { acknowledged: true, resultDigest: digest, content: 'forbidden' } }) })
+  await assert.rejects(malformed.receiptStatus(original as Parameters<typeof malformed.receiptStatus>[0]))
+})

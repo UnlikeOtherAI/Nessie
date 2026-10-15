@@ -88,6 +88,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  admittedSkillIds?: readonly string[]
+  admittedSkillReleases?: Readonly<Record<string, string>>
   /** Internal transport seam; owner, identity and fresh selected-team checks still run. */
   kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal
@@ -105,10 +107,9 @@ export type BuiltinToolRuntimeContext = {
    * one-time Gmail approval proof was consumed. A raw payload token is never
    * authority for the send handler.
    */
+  hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
-  /** Standing consent already resolved by the authorization chokepoint. */
-  gmailDraftSendStandingAuthorized?: true
   /** Exact one-message disclosure share admitted by the run authorizer. */
   disclosureShareAuthorized?: true
   channel: {
@@ -168,6 +169,8 @@ export type BuiltinToolRuntimeContext = {
    */
   commsMetaClient?: MetaGraphClient | null
   commsMailboxSend?: import('@nessie/team-admin').ConnectedMailDeps['sendMailbox']
+  /** Internal provider transport seam; exact mailbox/UID authority still runs before reading. */
+  commsMailboxRead?: import('@nessie/team-admin').ConnectedMailDeps['readMailboxMessage']
   commsSmsRuntime?: import('@nessie/team-admin').CommsSmsRuntime | null
   /** The authenticated API-owned Contacts operation; never a model-provided URL. */
   clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>

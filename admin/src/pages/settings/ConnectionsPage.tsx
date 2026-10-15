@@ -1,3 +1,4 @@
+import { usePageSizePreference } from '../../facades/pagination/usePageSizePreference'
 import { usePersonalSettingsPath } from '../../navigation/usePersonalSettingsPath'
 import { readIntentValues } from '../../navigation/intent'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
@@ -29,6 +30,7 @@ import {
 } from './connections/connection-tabs'
 import { LocalOllamaSection } from './connections/LocalOllamaSection'
 import { ModelSubscriptionSection } from './connections/ModelSubscriptionSection'
+import { PersonalChatgptSection } from './connections/PersonalChatgptSection'
 import { ProjectToolConnections } from './connections/ProjectToolConnections'
 import { useConnectionLanding } from './connections/useConnectionLanding'
 
@@ -93,7 +95,7 @@ const ConnectedAccounts = () => {
   }
 
   const [initialState] = useState(accountsListStore.load)
-  const [pageSize, setPageSize] = useState(initialState.pageSize)
+  const [pageSize, setPageSize] = usePageSizePreference('connections')
   const [requestedPage, setRequestedPage] = useState(initialState.page)
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize))
   const page = Math.min(requestedPage, totalPages - 1)
@@ -102,8 +104,8 @@ const ConnectedAccounts = () => {
   const rangeEnd = Math.min((page + 1) * pageSize, rows.length)
 
   useEffect(() => {
-    accountsListStore.save({ page, pageSize })
-  }, [page, pageSize])
+    accountsListStore.save({ page })
+  }, [page])
 
   // Each lane brings its own ways in, so the header's actions are the ones
   // that belong to what is on screen rather than a row of every connect button.
@@ -213,6 +215,7 @@ const ConnectedAccounts = () => {
         {tab === 'ai' ? (
           <>
             <ModelSubscriptionSection accounts={rows} loading={accounts.isLoading} />
+            <PersonalChatgptSection />
             <LocalOllamaSection />
           </>
         ) : null}

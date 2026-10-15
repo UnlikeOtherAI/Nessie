@@ -7,6 +7,10 @@ import {
   KELPIE_COLLECT_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   EMAIL_SEND_TOOL_ID,
+  NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID,
+  NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID,
+  NEWSLETTER_CONTENT_SET_TOOL_ID,
+  NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 } from '@nessie/runtime'
 
@@ -32,6 +36,11 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   'ticket_update',
   'workflow_create',
   'workflow_update',
+  // A newsletter is the whole team's to read, and once a person sends it, its list's.
+  NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID,
+  NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID,
+  NEWSLETTER_CONTENT_SET_TOOL_ID,
+  NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
 ])
 
 // A private source can be placed in a URL or typed into an external page.

@@ -1,3 +1,4 @@
+import { admitKnowledgeEmbeddingSourceInTransaction } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { replaceKnowledgePageVersionChunks, type ChunkablePage } from './native-chunks.js'
@@ -46,6 +47,9 @@ export const indexVersionChunks = async (
   // This written gate is shared by create/update/restore and publish. A
   // repeated publish of an already-indexed version must not rewrite chunks or
   // links that already reflect the version's body.
+  const deploymentEmbedding = await admitKnowledgeEmbeddingSourceInTransaction(tx, {
+    versionId: version.id, organizationId: page.organizationId,
+  })
   const written = await replaceKnowledgePageVersionChunks(tx, { page, version })
   if (!written) return
   await replaceKnowledgePageLinks(tx, {
@@ -53,7 +57,7 @@ export const indexVersionChunks = async (
     sourcePageId: page.id,
     bodyHtml: version.body,
   })
-  if (options.onVersionChunksReplaced) {
+  if (deploymentEmbedding && options.onVersionChunksReplaced) {
     await options.onVersionChunksReplaced(tx, {
       organizationId: page.organizationId,
       pageId: page.id,

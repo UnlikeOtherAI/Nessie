@@ -1,8 +1,9 @@
+import { listScheduledTriggers } from '../services/trigger-crud.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentTriggerRecordSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { listTriggerIndex, listOrganizationTriggers } from '../services/trigger-index.js'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { RouteDeps } from './types.js'
 
@@ -42,5 +43,31 @@ export const registerTriggerIndexRoutes = (app: FastifyInstance, deps: RouteDeps
     )
     return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
   })
+  app.get('/api/triggers/scheduled', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+
+    if (!requireOrgAdmin(actorContext, reply)) {
+      return reply
+    }
+
+    const rawLimit = (request.query as { limit?: string }).limit
+    const parsedLimit = rawLimit === undefined ? 50 : Number.parseInt(rawLimit, 10)
+    if (Number.isNaN(parsedLimit)) {
+      sendApiError(reply, 400, 'INVALID_LIMIT', 'limit must be an integer')
+      return reply
+    }
+
+    const triggers = await listScheduledTriggers(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      limit: Math.min(Math.max(parsedLimit, 1), 200),
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+    })
+    return createApiResponse(AgentTriggerRecordSchema.array().parse(triggers))
+  })
+
 
 }

@@ -1,3 +1,4 @@
+import { releasedSearchVersions, releasedProjectBodyProjection } from './project-body-projection.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   fuseHybridCandidates,
@@ -8,7 +9,8 @@ import {
 } from '@nessie/retrieval'
 import { mapPage, pageInclude } from './native-mappers.js'
 import { readableSpaceIdsSqlForViewer } from './native-search-access.js'
-import { readableKnowledgePageVersionsWhere } from './version-disclosure-where.js'
+import { readableSearchVersionJoin } from './readable-search-version.js'
+import { readableKnowledgePageFromVersions } from './readable-page.js'
 import type { SpaceViewer } from './access.js'
 import type {
   HybridSearchPagesInput,
@@ -29,6 +31,7 @@ const MAX_PAGE_LIMIT = 50
 type ChunkCandidateRow = {
   id: string
   pageId: string
+  versionId: string
   content: string
   startOffset: number
   endOffset: number
@@ -37,6 +40,7 @@ type ChunkCandidateRow = {
 
 type ChunkCandidate = RetrievalCandidateBase & {
   pageId: string
+  versionId: string
   content: string
   startOffset: number
   endOffset: number
@@ -81,29 +85,26 @@ const sharedChunkWhere = (input: HybridSearchPagesInput): Prisma.Sql => {
   `
 }
 
-// Only the latest version's chunks are current; older versions' chunk rows
-// must never surface in search.
-const latestVersionJoin = Prisma.sql`
-  JOIN LATERAL (
-    SELECT id FROM knowledge_page_versions v
-    WHERE v.page_id = c.page_id
-    ORDER BY v.version_number DESC
-    LIMIT 1
-  ) lv ON lv.id = c.version_id
+// A viewer holding all sources searches the latest version. Others search only
+// an authorized published version, without admitting the private draft chunks.
+type ReleasedSearchInput = HybridSearchPagesInput & { releasedVersionIds?: string[] }
+const selectedVersionJoin = (input: ReleasedSearchInput): Prisma.Sql => Prisma.sql`
+  ${readableSearchVersionJoin(input.disclosureViewer, input.publishedOnly, input.releasedVersionIds)}
+  JOIN knowledge_page_versions selected ON selected.id = c.version_id AND selected.id = visible_version.id
 `
 
 const runLexicalQuery = (
   prisma: PrismaClient,
-  input: HybridSearchPagesInput,
+  input: ReleasedSearchInput,
   query: string,
 ): Promise<ChunkCandidateRow[]> =>
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
-    SELECT c.id, c.page_id AS "pageId", c.content,
+    SELECT c.id, c.page_id AS "pageId", c.version_id AS "versionId", c.content,
            c.start_offset AS "startOffset", c.end_offset AS "endOffset",
-           p.updated_at AS "updatedAt"
+           CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt"
     FROM knowledge_page_chunks c
     JOIN knowledge_pages p ON p.id = c.page_id
-    ${latestVersionJoin}
+    ${selectedVersionJoin(input)}
     WHERE ${sharedChunkWhere(input)}
       AND c.search_vector @@ websearch_to_tsquery('english', ${query})
     ORDER BY ts_rank_cd(c.search_vector, websearch_to_tsquery('english', ${query})) DESC
@@ -112,16 +113,16 @@ const runLexicalQuery = (
 
 const runSemanticQuery = (
   prisma: PrismaClient,
-  input: HybridSearchPagesInput,
+  input: ReleasedSearchInput,
   vectorLiteral: string,
 ): Promise<ChunkCandidateRow[]> =>
   prisma.$queryRaw<ChunkCandidateRow[]>(Prisma.sql`
-    SELECT c.id, c.page_id AS "pageId", c.content,
+    SELECT c.id, c.page_id AS "pageId", c.version_id AS "versionId", c.content,
            c.start_offset AS "startOffset", c.end_offset AS "endOffset",
-           p.updated_at AS "updatedAt"
+           CASE WHEN access.full_access THEN p.updated_at ELSE visible_version.created_at END AS "updatedAt"
     FROM knowledge_page_chunks c
     JOIN knowledge_pages p ON p.id = c.page_id
-    ${latestVersionJoin}
+    ${selectedVersionJoin(input)}
     WHERE ${sharedChunkWhere(input)}
       AND c.embedding IS NOT NULL
       ${input.embeddingModel
@@ -139,6 +140,7 @@ const toRankedCandidates = (
       id: row.id,
       createdAt: row.updatedAt,
       pageId: row.pageId,
+      versionId: row.versionId,
       content: row.content,
       startOffset: row.startOffset,
       endOffset: row.endOffset,
@@ -148,6 +150,7 @@ const toRankedCandidates = (
 
 export type GroupedPageHit = {
   pageId: string
+  versionId: string
   score: number
   passages: KnowledgeSearchPassage[]
 }
@@ -165,11 +168,12 @@ export const groupFusedChunksByPage = (
   const pageOrder: string[] = []
   for (const result of fused) {
     const { candidate, similarity } = result
-    let entry = byPage.get(candidate.pageId)
+    const key = `${candidate.pageId}:${candidate.versionId}`
+    let entry = byPage.get(key)
     if (!entry) {
-      entry = { pageId: candidate.pageId, score: similarity, passages: [] }
-      byPage.set(candidate.pageId, entry)
-      pageOrder.push(candidate.pageId)
+      entry = { pageId: candidate.pageId, versionId: candidate.versionId, score: similarity, passages: [] }
+      byPage.set(key, entry)
+      pageOrder.push(key)
     }
     if (entry.passages.length < MAX_PASSAGES_PER_PAGE) {
       entry.passages.push({
@@ -231,6 +235,8 @@ export const searchNativePagesHybrid = async (
   prisma: PrismaClient,
   input: HybridSearchPagesInput,
 ): Promise<KnowledgePageCursorPage<KnowledgeSearchHit>> => {
+  const releases = await releasedSearchVersions(prisma, input)
+  const searchInput = { ...input, releasedVersionIds: [...releases.keys()] }
   const limit = clampPageLimit(input.limit)
   const query = input.query.trim()
   if (!query) {
@@ -244,8 +250,8 @@ export const searchNativePagesHybrid = async (
     ? toVectorLiteral(input.queryEmbedding)
     : null
   const [lexicalRows, semanticRows] = await Promise.all([
-    runLexicalQuery(prisma, input, query),
-    vectorLiteral ? runSemanticQuery(prisma, input, vectorLiteral) : Promise.resolve([]),
+    runLexicalQuery(prisma, searchInput, query),
+    vectorLiteral ? runSemanticQuery(prisma, searchInput, vectorLiteral) : Promise.resolve([]),
   ])
 
   const fused = fuseHybridCandidates({
@@ -253,7 +259,7 @@ export const searchNativePagesHybrid = async (
     semanticCandidates: toRankedCandidates(semanticRows),
     limit: FUSED_CANDIDATE_LIMIT,
   })
-  const grouped = groupFusedChunksByPage(fused, limit)
+  const grouped = groupFusedChunksByPage(fused, FUSED_CANDIDATE_LIMIT)
   if (grouped.length === 0) {
     return { data: [], meta: { cursor: null, hasMore: false } }
   }
@@ -264,16 +270,24 @@ export const searchNativePagesHybrid = async (
       organizationId: input.organizationId,
       deletedAt: null,
       status: { not: 'archived' },
-      ...readableKnowledgePageVersionsWhere(input.disclosureViewer),
     },
-    include: pageInclude,
+    include: { ...pageInclude, versions: { ...pageInclude.versions, take: undefined } },
   })
-  const pagesById = new Map(pages.map((page) => [page.id, mapPage(page)]))
+  const readable = pages.map(page => {
+    const release = page.publishedVersionId ? releases.get(page.publishedVersionId) : null
+    const ordinary = readableKnowledgePageFromVersions(
+      mapPage(page), page.versions, input.disclosureViewer ?? null, input.publishedOnly,
+    )
+    return release && (input.publishedOnly || !ordinary)
+      ? releasedProjectBodyProjection(mapPage(page), release) : ordinary
+  })
+  const pagesById = new Map(readable.filter(page => page !== null).map(page => [page.id, page]))
 
   const hits: KnowledgeSearchHit[] = grouped
     .map((group): KnowledgeSearchHit | null => {
       const page = pagesById.get(group.pageId)
-      if (!page) return null
+      // Candidate bytes belong to this immutable version, never a publication selected later.
+      if (!page || page.latestVersion?.id !== group.versionId) return null
       const bestPassage = group.passages[0]
       return {
         page,
@@ -283,6 +297,7 @@ export const searchNativePagesHybrid = async (
       }
     })
     .filter((hit): hit is KnowledgeSearchHit => hit !== null)
+    .slice(0, limit)
 
   return { data: hits, meta: { cursor: null, hasMore: false } }
 }

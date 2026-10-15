@@ -5,6 +5,7 @@ import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
 import { Pool } from 'pg'
+import { createSubscriptionSecretStoreFromEnv, reconcileRetiredServerCodex } from '@nessie/model-subscriptions'
 
 import { reconcileCommsContacts } from '../services/comms/contacts/backfill.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../services/comms/contacts/deps.js'
@@ -44,6 +45,8 @@ export const runReconcile = async (
   /** The CRM reader for the contact backfill's HubSpot evidence; absent, local evidence only. */
   contactCrm: ContactServiceDeps | null = null,
 ): Promise<ReconcileSummary> => {
+  const retirement = await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
+  log(`retired server Codex: ${retirement.deleted} credential(s) deleted; no active or pending authority`)
   await ensureInitialPlatformSkills(prisma, INITIAL_PLATFORM_SKILLS)
   log('platform skills: initial published guides ensured; existing bundles retained')
   // Default policy rules. Every organisation, one advisory-locked transaction

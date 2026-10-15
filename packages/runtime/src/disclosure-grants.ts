@@ -55,7 +55,7 @@ export const canGrantDisclosure = async (
     prisma,
     input.organizationId,
     input.userId,
-    { teamId: input.teamId, uoaIdentity: input.uoaIdentity },
+    { teamId: input.teamId, uoaIdentity: input.uoaIdentity, requiredScopes: input.basis },
   )
   return viewerSatisfiesBasis(input.basis, viewer)
 }
@@ -202,8 +202,8 @@ const loadGrantableMessage = async (
  * release. Old restricted rows have no lineage, so their manual share fails
  * closed instead of treating a missing author as a permit.
  */
-const assertOriginalPrivateConversationAuthor = (
-  message: GrantableMessage,
+export const assertDisclosureOriginalAuthor = (
+  message: Pick<GrantableMessage, 'basisScopes' | 'disclosureSources'>,
   userId: string,
 ): void => {
   if (message.disclosureSources.some((source) => !source.sourceAuthorUserId)) {
@@ -275,7 +275,7 @@ export const grantMessageDisclosure = async (
         409,
       )
     }
-    assertOriginalPrivateConversationAuthor(message, input.userId)
+    assertDisclosureOriginalAuthor(message, input.userId)
 
     // A shared reply stays shared with the room it was shared into: the room
     // reads what was posted, as it would a person's own post. It still ends
@@ -371,7 +371,7 @@ export const grantScopeDisclosure = async (
   input: GrantScopeDisclosureInput,
 ): Promise<{ ids: string[] }> => {
   const message = await loadGrantableMessage(prisma, input)
-  assertOriginalPrivateConversationAuthor(message, input.userId)
+  assertDisclosureOriginalAuthor(message, input.userId)
 
   if (message.disclosureSources.length > 0) {
     throw new DisclosureGrantError(

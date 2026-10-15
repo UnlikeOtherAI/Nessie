@@ -1,5 +1,5 @@
 import type { Dispatch } from 'react'
-import type { AgentContextStrategy } from '@nessie/schemas'
+import type { AgentContextStrategy, AgentEffort } from '@nessie/schemas'
 import type { AgentModelOption } from '../../lib/api-client'
 
 /**
@@ -11,7 +11,7 @@ import type { AgentModelOption } from '../../lib/api-client'
  * `facades/designer/*` from importing the hook that happens to produce them.
  */
 
-export type AgentEffortValue = 'none' | 'low' | 'medium' | 'high' | 'xhigh'
+export type AgentEffortValue = AgentEffort
 export type AgentVisibilityValue = 'private' | 'team'
 
 export type AgentFormState = {

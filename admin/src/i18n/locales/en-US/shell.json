@@ -25,6 +25,8 @@
     "knowledgeRail": "Docs",
     "parents": {
       "back": "Back",
+      "backAgentActivity": "Back to agent activity",
+      "backAccount": "Back to account",
       "backChannels": "Back to Channels",
       "backProjects": "Back to Projects",
       "backKnowledge": "Back to Knowledge",
@@ -60,6 +62,8 @@
       "backToolRegistry": "Back to Tool registry",
       "backYourSettings": "Back to Your settings",
       "backClients": "Back to Clients",
+      "backNewsletter": "Back to Newsletter",
+      "backCampaign": "Back to campaign",
       "backInbox": "Back to Inbox",
       "backContacts": "Back to Contacts",
       "backCustomers": "Back to Customers",
@@ -212,11 +216,12 @@
         "clientChannels": "Channels",
         "savedReplies": "Saved replies",
         "customerRecords": "Customer records",
+        "clientTranslation": "Languages & translation",
         "operationsUsage": "Operations usage",
         "phoneNumbers": "Phone numbers",
         "emailAddresses": "Email addresses",
         "skills": "Skills",
-      "toolFeedback": "System tool feedback"
+        "toolFeedback": "System tool feedback"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",

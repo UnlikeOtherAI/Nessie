@@ -6,13 +6,17 @@ import {
   listPlatformSkillVersions, listPlatformSkills,
   publishPlatformSkill, restorePlatformSkillVersion, unpublishPlatformSkill,
   updatePlatformSkill, updatePlatformSkillPage,
+  createPlatformSkillCategory, updatePlatformSkillCategory, getPlatformSkillReview, checkPlatformSkill,
 } from '@nessie/knowledge'
 import {
   CreatePlatformSkillPageSchema, CreatePlatformSkillSchema, PlatformSkillIdParamsSchema,
   PlatformSkillListQuerySchema, PlatformSkillPageParamsSchema, PublishPlatformSkillSchema,
   RestorePlatformSkillVersionSchema, UpdatePlatformSkillPageSchema, UpdatePlatformSkillSchema,
   PlatformSkillVersionListQuerySchema, PlatformSkillManagementListQuerySchema, PlatformSkillCategoryListQuerySchema,
+  CreatePlatformSkillCategorySchema, UpdatePlatformSkillCategorySchema,
 } from '@nessie/schemas'
+import { z } from 'zod'
+import { CatalogContentReviewError } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -34,7 +38,9 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
   const attempt = async (reply: Parameters<typeof deps.requireActorContext>[1], operation: () => Promise<unknown>) => {
     try { return createApiResponse(await operation()) } catch (error) {
       if (error instanceof DocumentStructureError) return sendApiError(reply, 400, 'VALIDATION_ERROR', error.message)
-      if (error instanceof PlatformSkillError) return sendApiError(reply, error.status, 'PLATFORM_SKILL_ERROR', error.message)
+      if (error instanceof PlatformSkillError || error instanceof CatalogContentReviewError) {
+        return sendApiError(reply, error.status, 'PLATFORM_SKILL_ERROR', error.message)
+      }
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         return sendApiError(reply, 409, 'CONFLICT', 'This skill slug or document path already exists')
       }
@@ -58,6 +64,31 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
     if (!query) return reply
     const result = await listPlatformSkillCategories(deps.prisma, query)
     return createApiResponse(result.data, result.meta)
+  })
+  app.post('/api/platform-skills/categories', async (request, reply) => {
+    const body = parseInput(CreatePlatformSkillCategorySchema, request.body, reply)
+    const author = actorId(request, reply)
+    if (!body || !author) return reply
+    return attempt(reply, () => createPlatformSkillCategory(deps.prisma, author, body))
+  })
+  app.patch('/api/platform-skills/categories/:categoryId', async (request, reply) => {
+    const params = parseInput(z.object({ categoryId: z.string().uuid() }), request.params, reply, 'params')
+    const body = parseInput(UpdatePlatformSkillCategorySchema, request.body, reply)
+    const author = actorId(request, reply)
+    if (!body || !author || !params) return reply
+    return attempt(reply, () => updatePlatformSkillCategory(deps.prisma, author, params.categoryId, body))
+  })
+  app.get('/api/platform-skills/:skillId/check', async (request, reply) => {
+    const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    return attempt(reply, () => getPlatformSkillReview(deps.prisma, params.skillId))
+  })
+  app.post('/api/platform-skills/:skillId/check', async (request, reply) => {
+    const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
+    const body = parseInput(PublishPlatformSkillSchema, request.body, reply)
+    const actor = deps.requireActorContext(request, reply)
+    if (!params || !body || !actor) return reply
+    return attempt(reply, () => checkPlatformSkill(deps.prisma, actor, params.skillId, body.revision))
   })
   app.get('/api/platform-skills/:skillId', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
@@ -116,7 +147,8 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
     return attempt(reply, () => restorePlatformSkillVersion(deps.prisma, author,
       params.skillId, params.pageId, body.versionId, body.revision))
   })
-  for (const [action, operation] of [['publish', publishPlatformSkill], ['unpublish', unpublishPlatformSkill]] as const) {
+  for (const [action, operation] of [['publish', publishPlatformSkill], ['unpublish',
+    unpublishPlatformSkill]] as const) {
     app.post(`/api/platform-skills/:skillId/${action}`, async (request, reply) => {
       const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
       const body = parseInput(PublishPlatformSkillSchema, request.body, reply)

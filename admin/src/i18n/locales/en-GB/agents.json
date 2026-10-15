@@ -1,5 +1,10 @@
 {
   "availability": {
+    "chatgpt": {
+      "online": "ChatGPT ready",
+      "offline": "ChatGPT computer offline",
+      "unknown": "ChatGPT availability unknown"
+    },
     "online": "Local model online",
     "offline": "Local model offline",
     "unknown": "Local model availability unknown",
@@ -192,7 +197,8 @@
     "tools": "Tools",
     "messages": "Messages",
     "documents": "Documents",
-    "email": "Email"
+    "email": "Email",
+    "schedule": "Triggers"
   },
   "activity": {
     "conversations": "Conversations",
@@ -359,7 +365,7 @@
     "linkSubscription": "Link a personal subscription…",
     "modelSources": {
       "computers": "Your computers",
-      "subscriptions": "Your subscriptions",
+      "subscriptions": "Your AI plans",
       "ledger": "Ledger models",
       "profiles": "Purpose profiles"
     },
@@ -474,38 +480,22 @@
   },
   "email": {
     "loading": "Loading email…",
-    "unavailable": "Hosted email is not available on this deployment.",
-    "missingPrefix": "Missing:",
-    "createIntro": "Give this agent its own email address. People can then write to it directly, and it can reply — with your approval by default.",
-    "ownerCanCreate": "An organisation owner or admin can give this agent an address.",
-    "claimFailed": "That address could not be claimed.",
-    "addressPlaceholder": "support",
-    "claiming": "Claiming…",
-    "claimAddress": "Claim address",
-    "availableSuggestions": "Available: {{suggestions}}",
-    "openMailbox": "Open mailbox",
+    "unavailable": "Email is not available here yet.",
+    "openMailbox": "Open inbox",
     "sending": "Sending",
-    "policy": {
-      "approval": {
-        "label": "Approve every send",
-        "detail": "Every message waits for you before it leaves. Recommended."
-      },
-      "auto_reply": {
-        "label": "Replies send automatically",
-        "detail": "Replies within an existing conversation send immediately. Starting a new conversation still waits for you."
-      },
-      "auto": {
-        "label": "Everything sends automatically",
-        "detail": "Every message sends immediately, including messages to people who have never written to this address."
-      }
-    },
-    "sendPolicyHelpPrefix": "Sending also needs the",
-    "sendPolicyHelpSuffix": "tool granted to this agent on the Tools page. Whatever is set here, a message built from anything this agent could reach but its correspondent cannot always waits for you.",
-    "deleteMailbox": "Delete mailbox",
-    "deleteBody": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only.",
-    "deleteTitle": "Delete this mailbox?",
-    "sendPolicyHelp": "This agent must also have the {{tool}} tool enabled on the Tools page. Whatever the policy, a message that includes information this agent can access but its recipient cannot always waits for your approval.",
-    "deleteBodyRetired": "{{address}} will stop receiving mail and the address is retired permanently — it can never be claimed again, so nobody inherits this agent’s correspondents. The conversation history is kept, read-only."
+    "hasEmail": "This agent has an email",
+    "canSend": "Can send emails",
+    "proposedAddress": "Proposed address: {{address}}",
+    "canSendHelp": "The agent prepares useful replies under its instructions. You review each email and choose Send or Cancel. This permission never sends mail automatically.",
+    "disabledHelp": "Email is off. New mail and sending are stopped; the address and history are kept.",
+    "readOnly": "You can read this inbox. Its manager can change email permissions.",
+    "chooseLabel": "Choose an address label",
+    "chooseLabelHelp": "This name needs an address label. Use letters, numbers, dots or hyphens.",
+    "loadFailed": "Could not load email settings.",
+    "updateFailed": "Could not update email settings.",
+    "suspended": "Email is temporarily suspended. Contact your administrator.",
+    "previewAddress": "Preview address",
+    "previewFailed": "Could not preview this address. Try another label."
   },
   "settings": {
     "userAgentsTitle": "Agents"
@@ -661,13 +651,8 @@
   },
   "mailbox": {
     "title": "{{name}} — Mailbox",
-    "policy": {
-      "approval": "replies need approval",
-      "autoReply": "replies send automatically",
-      "auto": "sends automatically"
-    },
     "noAddress": "No address yet",
-    "noAddressHelp": "This agent has no address. An organisation owner or admin can give it one from the agent’s Email section.",
+    "noAddressHelp": "This agent has no email address. Email can be enabled in Access.",
     "filter": "Filter conversations",
     "all": "All",
     "inbox": "Inbox",
@@ -677,7 +662,21 @@
     "loadingConversations": "Loading conversations…",
     "selectConversation": "Select a conversation to read it.",
     "conversationFailed": "Could not load this conversation.",
-    "loadingMessages": "Loading messages…"
+    "loadingMessages": "Loading messages…",
+    "spam": "Spam",
+    "spamRetention": "Mail in Spam is permanently deleted seven days after it was moved here. Restoring trusts that sender for this inbox; it does not send a reply.",
+    "spamExpires": "Permanently deleted on {{date}}",
+    "restore": "Restore to inbox",
+    "markSpam": "Mark as Spam",
+    "restored": "Restored to Inbox. This sender is trusted for this inbox; no reply was sent.",
+    "markedSpam": "Moved to Spam.",
+    "actionFailed": "Could not change this message.",
+    "search": "Search mail",
+    "searchButton": "Search",
+    "noResults": "No matching mail.",
+    "searchFailed": "Could not search this inbox.",
+    "searching": "Searching mail…",
+    "openAccess": "Open Access"
   },
   "personalAssistant": {
     "title": "Personal Assistant"
@@ -793,6 +792,10 @@
       "social": {
         "label": "Public comments",
         "description": "Read and answer public comments on the Facebook Pages and Instagram accounts this agent answers."
+      },
+      "newsletter": {
+        "label": "Newsletter",
+        "description": "Preparing newsletter campaigns and their emails, and reading what their recipients did."
       },
       "calls": {
         "label": "Calls",

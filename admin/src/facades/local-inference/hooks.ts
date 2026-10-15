@@ -2,8 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { localInferenceKeys } from './keys'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
+import { runInAdmittedTeamContent } from '../../lib/team-content-context'
 
 export type LocalInferenceHost = {
+  role: 'local_weights' | 'chatgpt'
+  displayLabel: string
+  personalProfileId: string | null
+  personalTeamId: string | null
   availability: 'online' | 'offline' | 'unknown'
   executorId: string | null
   id: string
@@ -25,11 +31,14 @@ type HostList = { hosts: LocalInferenceHost[]; meta: { total: number } }
 
 export const useLocalInferenceHosts = () => {
   const apiClient = useApiClient()
-  return useQuery<HostList>({
-    queryKey: localInferenceKeys.hosts,
-    queryFn: () => apiClient.get('/api/local-inference/hosts'),
+  const content = useTeamContentContext()
+  const query = useQuery<HostList>({
+    enabled: content.key !== null,
+    queryKey: localInferenceKeys.hostsInContext(content.generation),
+    queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get<HostList>('/api/local-inference/hosts')),
     refetchInterval: 30_000,
   })
+  return { ...query, data: content.key === null ? undefined : query.data }
 }
 
 export const useLocalInferenceHostAction = () => {

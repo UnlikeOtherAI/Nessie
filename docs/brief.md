@@ -4,6 +4,24 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Public MCP catalog (2026-10-13)
+
+Public MCP discovery now uses the separate public Nessie source catalog, with
+independent approval and authorship evidence. Its operating contract is
+[public catalog](standards/mcp-public-catalog.md); the other repository-improvement
+tracks remain research proposals.
+
+## Agent email direction (2026-10-13)
+
+Every persistent agent can opt into a team/organisation-scoped email address.
+Personal Assistants use their person's name with a `.pa` suffix and stable
+organisation-scoped collision numbers. Receiving and permission to send are
+separate; Jev applies user-authored instructions before an incoming email wakes
+the main agent. Admitted message text is searchable through embeddings. Spam
+has no embeddings, expires after seven days, and restoration trusts that sender
+for the mailbox and queues indexing. [Email](emails.md) owns the complete
+contract, infrastructure decisions and delivery status.
+
 ## Personal Kelpie research direction (2026-10-11)
 
 Kelpie installations signed into the same UOA account should appear automatically
@@ -136,6 +154,27 @@ disable the feature; no additional session grants or consent flow. Codex uses
 its native queue; Claude Push requires its native channel connection. Unsupported
 controls remain explicit. See [existing coding sessions](plans/2026-09-26-existing-coding-sessions/overview.md)
 and the [native verification matrix](plans/2026-09-26-existing-coding-sessions/verification.md).
+
+## Personal ChatGPT agents direction (2026-10-13)
+
+The approved [executor ChatGPT plan](plans/2026-10-13-executor-chatgpt.md) moves
+ChatGPT authentication and inference onto the person's computer for their private
+agents and sole-reader personal assistant. Team/shared agents cannot spend that
+personal allowance. OpenAI performs the cloud inference; Nessie adds no inference
+fee. Local/self-hosted activation remains gated on verified native launch and
+credential custody, complete disclosure/accounting consumers and reachable UI.
+Hosted use stays disabled pending official partner approval. While credentials
+are protected, unisolated terminal, coding and custom program execution is
+unavailable, including owner-private work; the connection flow must explain this
+before sign-in. Server-side Codex authentication is retired without changing the
+other personal provider connections.
+
+The installed Linux mock journey passed on 2026-10-14, including a private
+streamed answer, personal attribution with zero inference fee, crash/restart
+without replay, unknown usage, original receipt recovery, disconnect and unpair.
+Windows/macOS activation, background authorization and real OpenAI login remain
+unverified scope; see the plan and its installed evidence before treating this
+as a completed multiplatform capability.
 
 ## Local model agents direction (2026-09-20)
 

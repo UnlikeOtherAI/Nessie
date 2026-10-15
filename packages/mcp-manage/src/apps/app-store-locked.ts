@@ -14,6 +14,7 @@ import { loadUnreachableAppIds } from './app-health.js'
 import { presentLockedApp, STORE_CATALOG_SELECT } from './app-presenter.js'
 import { SHELF_ORDER } from './app-store-list.js'
 import { storeCatalogWhere } from './app-store-visibility.js'
+import { loadAppClassifications } from './app-classification.js'
 
 /**
  * Every app the store lists that is locked for the caller's organisation —
@@ -40,13 +41,14 @@ export const listLockedStoreApps = async (
     orderBy: SHELF_ORDER,
     select: STORE_CATALOG_SELECT,
   })
-  const [instances, locks, unreachable, standing] = await Promise.all([
+  const [instances, locks, unreachable, standing, classifications] = await Promise.all([
     resolveMcpUserAccess(prisma, organizationId, actorContext.actor.actorId,
       selectedTeamIdOf(actorContext.tenant)).then((access) =>
       listInstancesVisibleToUser(prisma, organizationId, actorContext.actor.actorId, access)),
     loadCatalogLocks(prisma, organizationId, rows),
     loadUnreachableAppIds(prisma, rows.map((row) => row.id)),
     loadCatalogLockStanding(prisma, actorContext),
+    loadAppClassifications(prisma, rows.map((row) => row.id)),
   ])
   const connections = groupConnectionsByApp(instances)
 
@@ -57,6 +59,7 @@ export const listLockedStoreApps = async (
         row.integratedProducts.map((product) => product.slug),
       )
       return presentLockedApp(row, {
+        classification: classifications.get(row.id),
         connectionStatuses: (connections.get(row.id) ?? []).map((instance) =>
           deriveConnectionStatus(instance.lifecycleState),
         ),

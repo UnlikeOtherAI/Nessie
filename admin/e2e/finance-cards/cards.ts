@@ -43,6 +43,16 @@ const base = (title: string, overrides: Partial<AgentCardPresenter>): AgentCardP
   ...overrides,
 })
 
+export const permissionReviewCard = base('Review automatic replies', {
+  agentName: 'Personal Assistant',
+  blocks: [{ type: 'fields', items: [{ label: 'From', value: 'business@example.test' },
+    { label: 'Only reply to', value: 'hello@deepwater.test' },
+    { label: 'Project information', value: 'Project decisions' }] },
+  { type: 'text', markdown: 'Review the saved instructions and duration before allowing them.' }],
+  actions: [{ key: 'review', label: 'Review permission', style: 'primary', submits: false,
+    href: '/admin/automations/triggers/60000000-0000-4000-8000-000000000710' }],
+})
+
 const treatment: AgentCardChoiceBlock = {
   key: 'treatment',
   label: 'How should I treat purchases from Screwfix?',
@@ -81,6 +91,18 @@ const purchases: AgentCardChoiceBlock = {
 }
 
 export const cards = {
+  customerQuestion: base('Answer for a customer', {
+    clientsQuestion: true, agentName: 'Support', waitingFor: [],
+    subtitle: 'Share only the answer you intend this customer to receive.',
+    blocks: [
+      { type: 'fields', items: [{ label: 'Customer', value: 'book-customer@example.test' },
+        { label: 'Received by', value: 'support@example.test' }, { label: 'Subject', value: 'Signed book request' }] },
+      { type: 'text', markdown: 'Máme podepsanou Babičku skladem? Odpověď je pro tohoto zákazníka.' },
+      { type: 'details', summary: 'Customer’s message', blocks: [{ type: 'text', markdown: 'Máte podepsanou Babičku? pls check ty' }] },
+      { type: 'input', key: 'answer', label: 'Answer to share with this customer', input: 'textarea',
+        required: true, maxLength: 4000 },
+    ], actions: [{ key: 'share_answer', label: 'Share answer', style: 'primary', submits: true }],
+  }),
   quickChips: base('A supplier I have not seen before', {
     blocks: [treatment],
     message: 'Screwfix appears 37 times this quarter. Tell me once and I will write it into the rulebook.',

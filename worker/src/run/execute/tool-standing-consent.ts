@@ -17,7 +17,6 @@ export const applyToolStandingConsent = async (input: {
 }) => {
   const { prisma, context, toolActorContext, auth, toolName, args, rawPolicyDecision, verifiedApprovalId } = input
   let boundaryReason: string | null = null
-  let gmailDraftSendStandingAuthorized = false
   let structuralApprover: string | null = null
   let structuralContext: Record<string, unknown> | null = null
   const policyDecision = await (async () => {
@@ -28,6 +27,11 @@ export const applyToolStandingConsent = async (input: {
     ) {
       return rawPolicyDecision
     }
+    // Gmail always needs the exact human Send decision; saved standing grants
+    // continue to authorize Calendar only.
+    if (toolName === 'gmail_draft_send') return { ...rawPolicyDecision, allowed: false as const,
+      approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
+      reason: 'approval_required' as const }
     // A family that owns its own escalation answers first and is final for its
     // tools; standing consent is the send-as-you path and does not apply there.
     const familyDecision = auth.structuralGate
@@ -66,7 +70,6 @@ export const applyToolStandingConsent = async (input: {
     })
     if (consent.outcome === 'ask') return escalate()
     if (consent.outcome === 'proceed') {
-      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
       await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
       return rawPolicyDecision
     }
@@ -88,7 +91,6 @@ export const applyToolStandingConsent = async (input: {
       verdict.verdict === 'proceed' ? 'decided' : 'asked',
     ).catch(() => undefined)
     if (verdict.verdict === 'proceed') {
-      gmailDraftSendStandingAuthorized = toolName === 'gmail_draft_send'
       await postAllowedByRuleCard(prisma, context, toolActorContext, { toolName })
       return rawPolicyDecision
     }
@@ -97,5 +99,5 @@ export const applyToolStandingConsent = async (input: {
     return escalate()
   })()
 
-  return { policyDecision, boundaryReason, gmailDraftSendStandingAuthorized, structuralApprover, structuralContext }
+  return { policyDecision, boundaryReason, structuralApprover, structuralContext }
 }

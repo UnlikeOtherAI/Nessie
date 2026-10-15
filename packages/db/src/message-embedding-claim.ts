@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { MESSAGE_EMBED_TOPIC, type MessageEmbedOrigin } from '@nessie/schemas'
+import { admitMessageEmbeddingSourceInTransaction } from './message-embedding-source.js'
 import { enqueueQueueJob } from './queue.js'
 
 export const messageContentHash = (content: string): string =>
@@ -25,6 +26,7 @@ export const claimMessageEmbeddingInTransaction = async (
   tx: Prisma.TransactionClient,
   input: MessageEmbeddingClaimInput,
 ): Promise<boolean> => {
+  if (!await admitMessageEmbeddingSourceInTransaction(tx, input)) return false
   const contentHash = messageContentHash(input.content)
   const claimed = await tx.$executeRaw(Prisma.sql`
     INSERT INTO message_embeddings (
@@ -37,6 +39,7 @@ export const claimMessageEmbeddingInTransaction = async (
       JOIN threads t ON t.id = m.thread_id
       JOIN channels c ON c.id = t.channel_id
       WHERE m.id = ${input.id}::uuid
+        AND m.embedding_source = 'deployment'
         AND m.deleted_at IS NULL
         AND m.role IN ('user', 'assistant')
         AND c.organization_id = ${input.organizationId}::uuid

@@ -1,6 +1,6 @@
 // Verify the existing providers through the same reader/composer changed for SMS.
 import assert from 'node:assert/strict'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -8,6 +8,8 @@ import { chromium } from 'playwright-core'
 import { startAdmin } from '../connected-mail/servers.mjs'
 import { createHarness } from '../comms/meta-harness.mjs'
 import { walkInbox, walkReader, walkComposer } from '../comms/meta-inbox.mjs'
+
+const copy = JSON.parse(await readFile(new URL('../../src/i18n/locales/en-GB/comms.json', import.meta.url), 'utf8'))
 
 const shots = join(process.env.SMS_SHOTS_DIR ?? join(homedir(), '.nessie/testing/clients-sms-admin'), 'providers')
 await mkdir(shots, { recursive: true })
@@ -24,7 +26,7 @@ try {
       await h.goto('/comms/conversations/' + fixture.ids.conversation)
       await page.getByRole('textbox', { name: 'Reply', exact: true }).fill('Email regression: launch date confirmed.')
       assert.equal(await page.getByTestId('sms-segments').count(), 0)
-      await page.getByRole('button', { name: 'Send', exact: true }).click()
+      await page.getByRole('button', { name: copy.composer.sendAsIs, exact: true }).click()
       await page.getByText('Reply sent.', { exact: true }).waitFor()
       const sent = h.posted('POST', '/conversations/' + fixture.ids.conversation + '/replies').at(-1)
       assert.equal(sent.body, 'Email regression: launch date confirmed.')

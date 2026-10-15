@@ -151,6 +151,16 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   const credential = await f.prisma.mailboxConnectionCredential.findUniqueOrThrow({
     where: { connectionId: f.connection.id },
   })
+  const routing = await f.prisma.agentTrigger.create({ data: {
+    agentId: f.agent.id, type: 'event', name: 'Former owner folder route',
+    config: { createdByUserId: f.owner.id, mailboxRouting: { accountId: f.connection.id } },
+  } })
+  await f.prisma.mailboxConnection.update({ where: { id: f.connection.id }, data: {
+    mailAutomationSettings: { version: 1, teams: { [f.team.id]: {
+      defaultAction: f.agent.id, folderActions: {}, routingTriggerIds: { [f.agent.id]: routing.id },
+    } } }, mailFolderStatus: { Requests: { ownershipRevision: 0,
+      status: { messagesVisible: 48, uidNext: 49, uidValidity: 1 } } },
+  } })
   await transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true })
   const row = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })
   assert.equal(row.ownerUserId, f.recipient.id)
@@ -160,6 +170,9 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   assert.equal(row.eventLeaseUntil, null)
   assert.equal(row.mailStatus, null)
   assert.equal(row.lastMailReconciledAt, null)
+  assert.deepEqual(row.mailAutomationSettings, {})
+  assert.deepEqual(row.mailFolderStatus, {})
+  assert.equal((await f.prisma.agentTrigger.findUniqueOrThrow({ where: { id: routing.id } })).enabled, false)
   assert.equal(row.createdByUserId, f.owner.id, 'installer attribution is historical')
   assert.deepEqual(await f.prisma.mailboxConnectionCredential.findUnique({
     where: { connectionId: row.id },

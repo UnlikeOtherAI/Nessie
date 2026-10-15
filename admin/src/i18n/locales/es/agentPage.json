@@ -25,7 +25,8 @@
     "whatItMayUse": "¿Qué puede utilizar?",
     "whereItWorks": "donde funciona",
     "whoManages": "quien lo maneja",
-    "workingUsing": "Trabajando: usando {{tool}}."
+    "workingUsing": "Trabajando: usando {{tool}}.",
+    "skillAccessHelp": "Las habilidades guían el trabajo del agente. Acceso decide qué herramientas y datos puede usar."
   },
   "access": {
     "appGrant": "Las aplicaciones conectadas que puede utilizar se eligen en los Agentes con acceso de cada aplicación.",
@@ -82,7 +83,8 @@
       "schedule": "Todo lo que despierta a este agente: horarios, intervalos, columnas del tablero y vigilancias de documentos.",
       "settings": "Su nombre, rol, modelo, esfuerzo, presupuestos de créditos, voz, propiedad y tareas pendientes.",
       "subAgents": "examinar la estructura de especialistas; continuar en el chat para diseñar y guardar un equipo",
-      "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente."
+      "todos": "Crea, revisa y administra las tareas y plantillas reutilizables de este agente.",
+      "skills": "elegir las habilidades que puede usar este agente"
     },
     "continueFailedBody": "El borrador se queda aquí; intentar otra vez.",
     "continueFailedTitle": "No se pudo continuar en el chat",
@@ -97,7 +99,9 @@
   "config": {
     "effort": "Esfuerzo",
     "effortHelp": "Intensidad del razonamiento del modelo. No limita el gasto permitido para una tarea.",
+    "personalEffortRequired": "Este modelo de ChatGPT requiere razonamiento. Selecciona un nivel compatible u otro modelo.",
     "effortHints": {
+      "max": "esfuerzo de razonamiento máximo",
       "high": "razonamiento exhaustivo en varios pasos",
       "low": "razonamiento rápido y superficial",
       "medium": "equilibrado; valor predeterminado",
@@ -105,6 +109,7 @@
       "ultra": "el razonamiento más profundo que ofrece el modelo"
     },
     "efforts": {
+      "max": "Máximo",
       "high": "Alto",
       "low": "Bajo",
       "medium": "Medio",
@@ -201,6 +206,7 @@
     "schedule": "Cronograma",
     "settings": "Ajustes",
     "subAgents": "Subagentes",
-    "todos": "Tareas"
+    "todos": "Tareas",
+    "skills": "Habilidades"
   }
 }

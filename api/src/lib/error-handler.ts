@@ -65,6 +65,10 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
     // refuses. Fixed wording only, and no log line: a malformed id is a
     // client event, not an operator one.
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2002' && error.meta?.modelName === 'Agent') {
+        sendApiError(reply, 409, 'AGENT_NAME_CONFLICT', 'An agent name or identifier is already reserved in this team.')
+        return
+      }
       if (error.code === 'P2023') {
         sendApiError(reply, 400, 'VALIDATION_ERROR', 'A request parameter was malformed')
         return

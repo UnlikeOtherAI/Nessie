@@ -12,17 +12,8 @@ import type { RunContext } from './types.js'
  * It always does, and that is a decision rather than an omission. A connected
  * mailbox is somebody's real address — a person's own, or a team's shared
  * `support@` — and the credential behind it is a password that reads and sends
- * everything. The Gmail lane can offer standing consent because a grant there
- * is the mailbox owner's to give about their own account; a shared team mailbox
- * has no such single owner, and building one grant table that means two
- * different things is how the exact-key discipline gets lost. Standing grants
- * for connected mailboxes are therefore a later, separate decision, and until
- * then every send is asked.
- *
- * What this gate adds beyond "ask" is *who* is asked and *why*. Without a
- * pinned approver the request is answerable by every member who can read the
- * channel, which is the wrong audience for a message going out as somebody's
- * address.
+ * everything. Every agent email send, including Gmail, needs the person's
+ * exact Send decision; persisted standing grants apply only to Calendar.
  */
 
 export type MailboxSendGateDecision = {

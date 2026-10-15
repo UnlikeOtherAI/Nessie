@@ -1,13 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import type {
   BillingCreditsManagerV1,
   BillingCreditsMemberV1,
   BillingCreditsV1,
 } from '@unlikeotherai/billing-statement-protocol'
 
-import { useUoaBillingCredits, useUoaBillingFundingRequest } from '../../../facades/billing/hooks'
+import { useUoaBillingCredits } from '../../../facades/billing/hooks'
 import { regionCurrencyValue } from '../../../facades/billing/credit-offers'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Icon } from '../../primitives/icons'
@@ -19,6 +18,7 @@ import { Section } from '../../shared/PageBody'
 import { Row, RowList } from '../../shared/RowList'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
+import { BillingFundingRequest } from './BillingFundingRequest'
 
 const isManagerCredits = (
   credits: BillingCreditsV1,
@@ -221,7 +221,6 @@ export const UoaBillingCreditsPanel = ({
   const data = credits.data
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false)
   const [autoTopUpOpen, setAutoTopUpOpen] = useState(false)
-  const fundingRequest = useUoaBillingFundingRequest()
 
   return (
     <section className="min-w-0" data-testid="uoa-billing-credits">
@@ -290,30 +289,7 @@ export const UoaBillingCreditsPanel = ({
                 </Notice>
               )}
               {data.funding_request && (
-                <div className="mt-4 grid justify-items-start gap-2" data-testid="billing-funding-request">
-                  {data.funding_request.disabled_reason && (
-                    <p className="text-sm text-[color:var(--tx2)]">{data.funding_request.disabled_reason}</p>
-                  )}
-                  <button
-                    className="admin-button admin-button-secondary"
-                    disabled={!data.funding_request.enabled || fundingRequest.isPending}
-                    onClick={() => fundingRequest.mutate()}
-                    type="button"
-                  >
-                    {fundingRequest.isPending ? t('credits.fundingRequestSending') : data.funding_request.label}
-                  </button>
-                  {fundingRequest.data && (
-                    <Notice role="status" tone={fundingRequest.data.delivered ? 'success' : 'neutral'}>
-                      {t(fundingRequest.data.delivered
-                        ? 'credits.fundingRequestDelivered' : 'credits.fundingRequestNotDelivered')}
-                    </Notice>
-                  )}
-                  {fundingRequest.isError && (
-                    <Notice role="alert" tone="danger">
-                      {billingActionErrorMessage(fundingRequest.error) ?? t('credits.fundingRequestFailed')}
-                    </Notice>
-                  )}
-                </div>
+                <div className="mt-4"><BillingFundingRequest request={data.funding_request} /></div>
               )}
               <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />
               <p className="mt-3 text-xs text-[color:var(--tx3)]">

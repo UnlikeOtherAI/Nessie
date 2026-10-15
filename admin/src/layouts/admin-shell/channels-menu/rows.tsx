@@ -83,7 +83,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** What the row is called, where that is not the agent's name. */
     label?: string
     labelNode?: ReactNode
-    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId'>
+    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId' | 'systemManaged'>
     leading: SidebarMenuRow['leading']
     name: string
     onSelect: () => void
@@ -107,10 +107,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       kind: 'row',
       label: options.label ?? name,
       labelNode: options.labelNode,
-      labelSuffix: agentId && options.localInference && (options.localInference.provider === 'local/ollama'
-        || options.localInference.localInferenceBindingId) ? <AgentAvailability
+      labelSuffix: agentId && options.localInference ? <AgentAvailability
         agentId={agentId} canRepair={false} compact
         provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
+        systemManaged={options.localInference.systemManaged}
       /> : undefined,
       leading: options.leading,
       onSelect: options.onSelect,

@@ -432,7 +432,7 @@ jobs:
       - name: Test deployment gate policy and root Turbo scope
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
-          node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
+          node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/reuse-ci-image.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from

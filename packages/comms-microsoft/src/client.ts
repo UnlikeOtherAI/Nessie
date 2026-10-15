@@ -30,6 +30,7 @@ export type MicrosoftMailFolder = {
   id?: string
   displayName?: string
   wellKnownName?: string
+  childFolderCount?: number
 }
 
 export type MicrosoftRecipient = {
@@ -50,6 +51,7 @@ export type MicrosoftMessage = {
   sentDateTime?: string
   lastModifiedDateTime?: string
   internetMessageId?: string
+  parentFolderId?: string
   '@removed'?: { reason?: string }
 }
 
@@ -87,6 +89,7 @@ const messageSelect = [
   'sentDateTime',
   'lastModifiedDateTime',
   'internetMessageId',
+  'parentFolderId',
 ].join(',')
 
 /** Fixed-host OAuth/Graph client. It shapes requests but never logs payloads. */
@@ -183,14 +186,25 @@ export class MicrosoftGraphClient {
     return body as MicrosoftGraphUser
   }
 
+  async wellKnownFolderId(accessToken: string, name: 'junkemail' | 'deleteditems' | 'sentitems'): Promise<string> {
+    const { body } = await requestJson(this.fetchImpl, 'mailFolders.known',
+      `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${name}?$select=id`, { headers: bearer(accessToken) })
+    const id = (body as MicrosoftMailFolder).id
+    if (!id) throw new Error('Graph returned no known folder identity')
+    return id
+  }
+
   async listMailFolders(
     accessToken: string,
     pageUrl?: string,
+    parentFolderId?: string,
   ): Promise<MicrosoftFoldersPage> {
     const url = pageUrl
       ? assertGraphPageUrl(pageUrl)
-      : graphQuery(`${MICROSOFT_GRAPH_BASE}/me/mailFolders`, {
-          '$select': 'id,displayName,wellKnownName',
+      : graphQuery(parentFolderId
+          ? `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${encodeURIComponent(parentFolderId)}/childFolders`
+          : `${MICROSOFT_GRAPH_BASE}/me/mailFolders`, {
+          '$select': 'id,displayName,childFolderCount',
           '$top': '100',
           includeHiddenFolders: 'false',
         })
@@ -201,6 +215,49 @@ export class MicrosoftGraphClient {
       { headers: bearer(accessToken) },
     )
     return body as MicrosoftFoldersPage
+  }
+
+  /** Shared bounded discovery for settings and native delta reconciliation. */
+  async listAllMailFolders(accessToken: string): Promise<MicrosoftMailFolder[]> {
+    const folders: MicrosoftMailFolder[] = []
+    const parents: Array<string | undefined> = [undefined]
+    const seen = new Set<string>()
+    for (let parentIndex = 0; parentIndex < parents.length; parentIndex += 1) {
+      let pageUrl: string | undefined
+      for (let pageCount = 0; pageCount < 20; pageCount += 1) {
+        const page = await this.listMailFolders(accessToken, pageUrl, parents[parentIndex])
+        for (const folder of page.value ?? []) {
+          if (!folder.id || seen.has(folder.id)) continue
+          seen.add(folder.id)
+          if (seen.size > 2000) throw new Error('[comms-microsoft] Too many mail folders')
+          folders.push(folder)
+          if ((folder.childFolderCount ?? 0) > 0) parents.push(folder.id)
+        }
+        pageUrl = page['@odata.nextLink']
+        if (!pageUrl) break
+      }
+      if (pageUrl) throw new Error('[comms-microsoft] Graph returned too many mail-folder pages')
+    }
+    return folders
+  }
+
+  async excludedMailFolderIds(accessToken: string): Promise<string[]> {
+    return Promise.all((['junkemail', 'deleteditems', 'sentitems'] as const).map((name) =>
+      this.wellKnownFolderId(accessToken, name)))
+  }
+
+  async readMailAutomationPlacement(
+    accessToken: string, id: string,
+  ): Promise<import('@nessie/comms-connect').MailAutomationPlacement | null> {
+    const { status, body } = await requestJson(this.fetchImpl, 'messages.placement',
+      `${MICROSOFT_GRAPH_BASE}/me/messages/${encodeURIComponent(id)}?$select=id,parentFolderId`,
+      { headers: bearer(accessToken), goneOk: true, notFoundOk: true })
+    if (status === 404 || status === 410) return null
+    const message = body as MicrosoftMessage
+    if (message.id !== id || !message.parentFolderId) return null
+    const automationExcluded = (await this.excludedMailFolderIds(accessToken)).includes(message.parentFolderId)
+    return { folderIds: [message.parentFolderId], automationExcluded,
+      excludedFolderIds: automationExcluded ? [message.parentFolderId] : [] }
   }
 
   async getFolderDelta(

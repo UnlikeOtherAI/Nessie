@@ -1,19 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import type { ClientProfileRole, CrmRecordKind } from '@nessie/schemas'
-import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
-import {
-  crmRecordPath,
-  useCrmIdentity,
-  useCrmRecordSchema,
-  type CrmScope,
-} from '../../../../facades/comms-crm/records'
-import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { crmRecordPath, type CrmScope } from '../../../../facades/comms-crm/records'
 import { Dialog } from '../../../shared/Dialog'
-import { EmptyState } from '../../../shared/EmptyState'
-import { QueryState } from '../../../shared/QueryState'
-import { CrmRecordForm } from './CrmRecordForm'
+import { CreateCrmRecordBody } from './CreateCrmRecordBody'
 
 /** What the dialog calls what it adds: a contact, a business, a location, or a record of the given type. */
 const titleKey = (kind: CrmRecordKind, role?: ClientProfileRole): string =>
@@ -27,17 +18,17 @@ const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =
       : role === 'location' ? 'create.lead.location' : null
 
 /**
- * Add contact, Add business, Add location: one dialog over the one record
- * form, titled for what it adds and with a line saying what that is. Without
- * a CRM for the team there is nothing to add to, and the dialog says where
- * one is chosen.
+ * Add business, Add location, or a record linked from another: one dialog over
+ * the one record form, titled for what it adds and with a line saying what
+ * that is. The Contacts list adds people through Add contacts, which hosts the
+ * same form beside its other ways in.
  */
 export const CreateCrmRecordDialog = ({
   kind,
   onClose,
   onCreated,
   role,
-  scope: explicitScope,
+  scope,
   initialValues,
   context,
 }: {
@@ -55,18 +46,7 @@ export const CreateCrmRecordDialog = ({
 )) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
-  const { me } = useAuthSession()
-  const identity = useCrmIdentity()
-  const authorities = useCustomerAuthorities()
   const [pending, setPending] = useState(false)
-  const teamId = explicitScope?.teamId ?? me?.context.teamId ?? ''
-  const authority = authorities.data?.authorities.find(
-    (row) => row.teamId === teamId && (!explicitScope || row.provider === explicitScope.provider),
-  )
-  const scope = authority ? { ...explicitScope, kind, provider: authority.provider, teamId } : null
-  const query = useCrmRecordSchema(scope)
-  const schema = query.isSuccess ? query.data : null
-  const canConfigure = authorities.data?.teams.find((team) => team.id === teamId)?.canConfigure
   const lead = leadKey(kind, role)
   return (
     <Dialog
@@ -77,61 +57,24 @@ export const CreateCrmRecordDialog = ({
       size="lg"
       title={t(titleKey(kind, role))}
     >
-      <QueryState
-        errorLabel={t('fields.loadFailed')}
-        loadingLabel={t('loading')}
-        query={authorities}
-      >
-        {() =>
-          scope ? (
-            <QueryState
-              errorLabel={t('fields.loadFailed')}
-              loadingLabel={t('loading')}
-              query={query}
-            >
-              {() =>
-                schema ? (
-                  <div className="pt-3">
-                    <CrmRecordForm
-                      key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${context?.key ?? 'global'}`}
-                      initialValues={initialValues}
-                      draftContext={context?.key}
-                      onCancel={onClose}
-                      onCreated={(id, name) => {
-                        if (onCreated) {
-                          onCreated(id, { ...schema, kind }, name)
-                          return
-                        }
-                        onClose()
-                        void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
-                      }}
-                      onPendingChange={setPending}
-                      schema={schema}
-                    />
-                  </div>
-                ) : null
-              }
-            </QueryState>
-          ) : (
-            <EmptyState
-              action={
-                canConfigure ? (
-                  <Link
-                    className="admin-button admin-button-secondary"
-                    onClick={onClose}
-                    to={`/comms/crm-settings?team=${encodeURIComponent(teamId)}`}
-                  >
-                    {t('create.configure')}
-                  </Link>
-                ) : undefined
-              }
-            >
-              <p>{t('create.noCrm')}</p>
-              {!canConfigure ? <p>{t('create.askAdmin')}</p> : null}
-            </EmptyState>
-          )
-        }
-      </QueryState>
+      <CreateCrmRecordBody
+        context={context}
+        formClassName="pt-3"
+        initialValues={initialValues}
+        kind={kind}
+        onCancel={onClose}
+        onCreated={(id, schema, name) => {
+          if (onCreated) {
+            onCreated(id, { ...schema, kind }, name)
+            return
+          }
+          onClose()
+          void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
+        }}
+        onLeave={onClose}
+        onPendingChange={setPending}
+        scope={scope}
+      />
     </Dialog>
   )
 }

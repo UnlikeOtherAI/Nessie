@@ -1,7 +1,7 @@
 import { notifyExecutorStatus } from './executor-status-events.js'
 import {
   claimExecutorConnection,
-  pollAuthorizedExecutorCommand,
+  pollAuthorizedExecutorControl,
   recordAuthorizedExecutorCommandAttachment,
   recordAuthorizedExecutorCommandReceipt,
   recordExecutorDaemonChallenge,
@@ -127,8 +127,8 @@ export const registerExecutorDaemonRoutes = (app: FastifyInstance, deps: RouteDe
       const body = parseInput(ExecutorDaemonCommandPollBodySchema, request.body, reply)
       if (!body) return reply
       try {
-        const command = await pollAuthorizedExecutorCommand(prisma, deps.encryptionKeyRing, body)
-        return createApiResponse(ExecutorDaemonCommandPollSchema.parse({ command }))
+        const control = await pollAuthorizedExecutorControl(prisma, deps.encryptionKeyRing, body)
+        return createApiResponse(ExecutorDaemonCommandPollSchema.parse(control))
       } catch (error) {
         if (sendExecutorError(reply, error)) return reply
         throw error

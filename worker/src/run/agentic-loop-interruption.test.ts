@@ -113,3 +113,26 @@ test('a failure while the run works on is still a failure', async () => {
     executeTool: async () => assert.fail('no call was asked for'),
   }), (error) => error === failure)
 })
+
+for (const kind of ['stop', 'pause'] as const) {
+  test(`a cancelled machine receipt before the ${kind} watch tick is not recorded as a completed call or failure`, async () => {
+    const control = new AbortController()
+    const checkpoints: Recorded[] = []
+    let interrupted = false
+    const result = await runAgenticLoop({
+      budget, callbacks: callbacks(checkpoints), initialMessages, tools: [], runSignal: control.signal,
+      checkCancelled: async () => interrupted && kind === 'stop',
+      checkPaused: async () => interrupted && kind === 'pause',
+      runInference: async () => lookup,
+      executeTool: async () => { interrupted = true; throw new RunInterruption(kind) },
+    })
+    assert.equal(control.signal.aborted, false, 'the cancellation receipt beat the watch')
+    assert.equal(result.cancelled, kind === 'stop')
+    assert.equal(result.paused === true, kind === 'pause')
+    assert(checkpoints.length > 0)
+    for (const state of checkpoints) {
+      assert.equal(state.toolResults['tc-crm'], undefined)
+      assert.deepEqual(state.toolFailureCounts, {})
+    }
+  })
+}

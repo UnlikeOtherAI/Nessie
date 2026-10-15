@@ -14,6 +14,7 @@ import { registerAuthLoginRoute } from './auth-login.js'
 import { registerAuthRefreshRoute } from './auth-refresh.js'
 import { registerAuthSecurityRoutes } from './auth-security.js'
 import { registerAuthUoaTeamRoute } from './auth-uoa-team.js'
+import { registerAuthTenantHandoffRoute } from './auth-tenant-handoff.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -62,6 +63,7 @@ export const registerAuthRoutes = (
   registerAuthRefreshRoute(app, deps)
   registerAuthSecurityRoutes(app, deps, issueRefreshCookie)
   registerAuthUoaTeamRoute(app, deps)
+  registerAuthTenantHandoffRoute(app, deps)
   registerAuthAccountsRoute(app, deps)
   registerAuthLandingTeamsRoute(app, {
     prisma: deps.prisma,

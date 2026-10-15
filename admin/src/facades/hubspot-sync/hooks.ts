@@ -14,6 +14,7 @@ import {
 } from '@nessie/schemas'
 import type { z } from 'zod'
 import { hubSpotSyncKeys } from './keys'
+import { usePagedList } from '../pagination/usePagedList'
 
 export const syncErrorCode = (error: unknown): string =>
   error instanceof ApiClientError ? (error.code ?? 'UNAVAILABLE') : 'UNAVAILABLE'
@@ -88,18 +89,15 @@ export const useHubSpotSyncItems = (
   viewer: string,
   team: string,
   runId: string,
-  cursor: string,
   enabled: boolean,
 ) => {
-  const api = useApiClient()
-  return useQuery({
-    queryKey: hubSpotSyncKeys.items(viewer, team, runId, cursor),
-    enabled,
-    placeholderData: undefined,
-    queryFn: async () =>
-      HubSpotSyncItemsSchema.parse(
-        await api.get(`${path(team)}/runs/${runId}/items${cursor ? `?cursor=${cursor}` : ''}`),
-      ),
+  return usePagedList({
+    preferenceKey: 'hubspot-sync-review', backward: 'trail', limit: 10,
+    queryKey: hubSpotSyncKeys.items(viewer, team, runId, ''), enabled,
+    path: `${path(team)}/runs/${runId}/items`, schema: HubSpotSyncItemsSchema,
+    items: (data) => data.items,
+    meta: (data) => ({ hasMore: Boolean(data.nextCursor), nextCursor: data.nextCursor, prevCursor: null }),
+    paramPrefix: 'sync-review-', scope: runId,
   })
 }
 export const useHubSpotSyncCandidates = (team: string, runId: string, itemId: string) => {

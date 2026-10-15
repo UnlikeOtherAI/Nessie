@@ -3,6 +3,9 @@
     "businesses": "Unternehmen",
     "locations": "Standorte",
     "section": "Klienten",
+    "campaigns": "Kampagnen",
+    "performance": "Leistung",
+    "newsletter": "Newsletter",
     "inbox": "Posteingang",
     "mailboxes": "Postfächer",
     "connectMailbox": "Postfach verbinden",
@@ -17,7 +20,8 @@
     "mergeSuggestions": "Zusammenführungsvorschläge",
     "lifecycle": "Lebenszyklus",
     "crmRecords": "Daten",
-    "businessesAll": "Alle"
+    "businessesAll": "Alle",
+    "lists": "Listen"
   },
   "accounts": {
     "title": "Kanäle",
@@ -312,7 +316,23 @@
     "stageCount_other": "{{count}} Kunden in dieser Phase",
     "stageCount": "{{count}} Kunden in dieser Phase",
     "expand": "{{name}} ausklappen",
-    "collapse": "{{name}} einklappen"
+    "collapse": "{{name}} einklappen",
+    "attentionCount": "Neue Gespräche, die Aufmerksamkeit benötigen: {{count}}",
+    "reorderMailbox": "{{label}} verschieben",
+    "reorderInstructions": "Drücken Sie die Leertaste, um ein Postfach auszuwählen, verschieben Sie es mit den Pfeiltasten und legen Sie es mit der Leertaste ab. Escape bricht ab.",
+    "reorderPosition": "{{label}}, Position {{position}} von {{total}}.",
+    "reorderCancelled": "Verschieben von {{label}} abgebrochen.",
+    "expandRecords": "Datensätze aufklappen",
+    "collapseRecords": "Datensätze zuklappen",
+    "addContacts": "Kontakte hinzufügen",
+    "newList": "Neue Liste",
+    "contactsMenu": "Zu Kontakten hinzufügen",
+    "renameList": "Umbenennen",
+    "deleteList": "Liste löschen",
+    "listMenu": "Mehr zu {{name}}",
+    "listCount_one": "{{count}} Kontakt in dieser Liste",
+    "listCount_other": "{{count}} Kontakte in dieser Liste",
+    "listCount": "{{count}} Kontakte in dieser Liste"
   },
   "chips": {
     "label": "Aktive Filter",
@@ -443,7 +463,11 @@
     "windowClosed": "Meta erlaubt eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "windowClosedExtended": "Meta erlaubt eine Antwort nur innerhalb von 7 Tagen nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Dateien anhängen"
+    "attachFiles": "Dateien anhängen",
+    "sendAsIs": "Unverändert senden",
+    "aiEmail": "KI-E-Mail",
+    "aiEmailPreparing": "Wird vorbereitet…",
+    "aiEmailError": "Die E-Mail-Antwort konnte nicht erstellt werden. Bitte versuche es erneut."
   },
   "connect": {
     "title": "Facebook und Instagram verbinden",
@@ -504,7 +528,7 @@
     "modeHelp": {
       "on_request": "Liest mit und entwirft, wenn jemand darum bittet. Alles, was er sendet, gibt eine Person frei.",
       "draft": "Entwirft eine Antwort auf jede neue Nachricht. Jede gibt eine Person frei.",
-      "auto": "Beantwortet neue Nachrichten selbstständig. Wenn er nicht helfen kann, übergibt er."
+      "auto": "Beantwortet neue Nachrichten selbstständig."
     },
     "roleFor": "Rolle für {{agent}}",
     "unauthorized": "Pausiert: Die Person, die diese Rolle festgelegt hat, verwaltet diesen Kanal nicht mehr.",
@@ -521,7 +545,23 @@
     "accessUnavailable": "Diesem Kanal können keine Agenten hinzugefügt werden.",
     "changeError": "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     "openActivity": "Agentenaktivität öffnen",
-    "anAgent": "Der Agent"
+    "anAgent": "Der Agent",
+    "questionChannelFor": "Kollegen fragen in · {{agent}}",
+    "questionOff": "Keinen Projektkanal fragen",
+    "questionHelp": "Kollegen können eine Antwort für den genannten Kunden teilen. Damit darf der Agent diese Antwort verwenden und dem Kunden ohne erneutes Senden antworten.",
+    "questionOpen": "Fragekanal öffnen",
+    "questionUnavailable": "Der gespeicherte Fragekanal ist nicht mehr verfügbar.",
+    "questionToolDisabled": "Fragen an Kollegen sind für diesen Agenten deaktiviert. Aktivieren Sie das Fragewerkzeug unter",
+    "questionTools": "Agentenwerkzeuge",
+    "emailIntro": "Agenten bereiten Antworten für {{label}} vor. Prüfen und senden Sie die vorgeschlagenen E-Mails selbst.",
+    "emailModes": {
+      "on_request": "Auf Anfrage",
+      "draft": "Entwurf"
+    },
+    "emailModeHelp": {
+      "on_request": "Liest und erstellt Entwürfe auf Anfrage. Prüfen Sie die E-Mail und klicken Sie selbst auf Senden.",
+      "draft": "Bereitet Antworten auf neue Nachrichten vor. Prüfen Sie jede E-Mail und klicken Sie selbst auf Senden."
+    }
   },
   "agentLine": {
     "on": "Automatische Antworten an · {{agent}}",
@@ -540,7 +580,18 @@
     "openChannel": "Kanal öffnen",
     "activity": "Agentenaktivität",
     "noResponder": "Auf diesem Kanal antwortet kein Agent mehr, daher können automatische Antworten nicht fortgesetzt werden.",
-    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut."
+    "changed": "Die Unterhaltung hat sich geändert. Prüfen Sie die neueste Nachricht und versuchen Sie es erneut.",
+    "languageRequired": "Dieser Kunde benötigt eine Person, die eine seiner Sprachen spricht.",
+    "emailOnRequest": "{{agent}} erstellt Entwürfe auf Anfrage · eine Person klickt auf Senden",
+    "emailOnDraft": "{{agent}} bereitet Entwürfe vor · eine Person klickt auf Senden",
+    "emailWorking": "{{agent}} bereitet einen E-Mail-Entwurf vor…",
+    "emailAwaitingApproval": "{{agent}} hat eine E-Mail zum Prüfen und Senden vorbereitet",
+    "emailPausedByPerson": "Entwürfe pausiert",
+    "emailPausedLimit": "Entwürfe pausiert",
+    "emailLimitDetail": "Beim Fortsetzen werden neue Entwürfe erstellt. Jede E-Mail muss weiterhin eine Person mit Senden verschicken.",
+    "emailPausedAuthority": "Entwürfe pausiert: Niemand mit Verwaltungsrechten für dieses Konto hat den Agenten autorisiert",
+    "emailResume": "Entwürfe fortsetzen",
+    "emailNoResponder": "Für dieses Konto erstellt kein Agent mehr Entwürfe. Die Erstellung kann daher nicht fortgesetzt werden."
   },
   "attachments": {
     "image": "Foto",
@@ -582,7 +633,7 @@
       },
       "agents": {
         "title": "Agenten, die antworten",
-        "body": "Ein Agent liest die Dokumente und gespeicherten Antworten Ihres Teams und hilft dann auf Nachfrage, entwirft zur Freigabe oder antwortet selbst. Sie entscheiden pro Kanal."
+        "body": "Agenten nutzen die Dokumente und gespeicherten Antworten Ihres Teams, um auf Anfrage zu helfen oder Antworten vorzubereiten. E-Mails warten immer darauf, dass eine Person auf Senden klickt. Auf anderen Kanälen können Sie automatische Antworten erlauben."
       },
       "records": {
         "title": "Mit wem Sie sprechen",
@@ -604,7 +655,7 @@
       },
       "answer": {
         "title": "Entscheiden, wer antwortet",
-        "body": "Teammitglieder antworten aus dem Posteingang. Ein Agent kann mithelfen: Er liest Ihre Dokumente und gespeicherten Antworten und hilft dann auf Nachfrage, entwirft zur Freigabe oder antwortet selbst.",
+        "body": "Personen antworten aus dem Posteingang. Agenten können E-Mail-Antworten vorbereiten, die eine Person prüft und sendet. Auf anderen Kanälen können Sie auch automatische Antworten erlauben.",
         "open": "Wählen, wer auf {{channel}} antwortet",
         "docs": "Aufschreiben, was Agenten wissen sollen",
         "replies": "Gespeicherte Antworten",
@@ -702,6 +753,103 @@
     "noCredit": "Das Team hat nicht genug Prepaid-Guthaben für diese SMS. Laden Sie Guthaben auf und versuchen Sie es erneut.",
     "billingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server nicht eingerichtet, daher wurde nichts gesendet.",
     "unavailable": "Diese Nummer kann gerade nicht an dieses Ziel senden, daher wurde nichts gesendet.",
-    "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut."
+    "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    "existingSaved": "Für diesen Kunden gibt es bereits eine Unterhaltung. Nichts wurde gesendet; Ihre Nachricht ist hier gespeichert.",
+    "openExisting": "Unterhaltung öffnen"
+  },
+  "sender": {
+    "conversations": "{{count}} Unterhaltungen",
+    "askAgent": "{{agent}} fragen",
+    "selected": "{{count}} ausgewählte E-Mails",
+    "all": "Alle {{count}} E-Mails",
+    "clear": "Auswahl aufheben",
+    "instructions": "Anweisungen für den Agenten",
+    "placeholder": "Sagen Sie dem Agenten, was er prüfen und wie er auf diese E-Mails antworten soll…",
+    "prepare": "Antwort vorbereiten",
+    "noAgent": "Fügen Sie in den Einstellungen dieses E-Mail-Kanals einen antwortenden Agenten hinzu.",
+    "select": "E-Mail auswählen: {{subject}}",
+    "openConversation": "Unterhaltung öffnen",
+    "retry": "Anweisung erneut versuchen",
+    "retryHelp": "Versuchen Sie erneut, die Anweisung wiederherzustellen, bevor Sie sie bearbeiten.",
+    "replyTarget": "Antwort auf diese E-Mail"
+  },
+  "activityHistory": {
+    "work": "Arbeit",
+    "started": "Gestartet",
+    "updated": "Letzte Aktualisierung {{date}}",
+    "noUpdates": "Noch keine Neuigkeiten vom Agenten.",
+    "open": "{{title}} öffnen"
+  },
+  "newMessage": "Neue Nachricht",
+  "newEmail": {
+    "open": "Neue E-Mail",
+    "title": "E-Mail an einen Kunden",
+    "from": "Von",
+    "to": "E-Mail-Adresse",
+    "subject": "Betreff",
+    "message": "Nachricht",
+    "messageHelp": "Wird vom E-Mail-Konto dieses Teams gesendet. Die Unterhaltung wird Ihnen zugewiesen.",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "unavailable": "Dieses Konto kann derzeit nicht senden.",
+    "failed": "Die Zustellung konnte nicht bestätigt werden. Versuchen Sie es erneut, um dieselbe Nachricht zu prüfen.",
+    "changed": "Der vorherige Sendeversuch hatte andere Angaben. Stellen Sie diese vor einem erneuten Versuch wieder her."
+  },
+  "translation": {
+    "settingsTitle": "Sprachen und Übersetzung",
+    "yourLanguages": "Ihre Sprachen",
+    "yourLanguagesDescription": "Legen Sie fest, welche Sprachen Sie sprechen und wie Kundennachrichten angezeigt werden. Eine einzelne Unterhaltung kann diese Vorgabe überschreiben.",
+    "spokenLanguages": "Sprachen, die Sie sprechen",
+    "readMessagesIn": "Kundennachrichten übersetzen in",
+    "defaultMode": "Standard für neue Unterhaltungen",
+    "modeOff": "Originalnachrichten beibehalten",
+    "modeOnRequest": "Auf Anfrage übersetzen",
+    "modeAutomatic": "Automatisch übersetzen",
+    "saveMySettings": "Meine Einstellungen speichern",
+    "teamTranslation": "KI-Übersetzung für dieses Team",
+    "teamTranslationDescription": "Wenn aktiviert, können Mitarbeitende Unterhaltungen mit genau dem hier gewählten Modell übersetzen. Nessie verwendet nie ein Ersatzmodell.",
+    "enableForTeam": "KI-Übersetzung verfügbar machen",
+    "model": "Übersetzungsmodell",
+    "chooseModel": "Modell auswählen",
+    "adminOnly": "Team- oder Organisationsadmins können Verfügbarkeit und Modell ändern.",
+    "saveTeamSettings": "Teameinstellungen speichern",
+    "loading": "Übersetzungseinstellungen werden geladen…",
+    "loadFailed": "Die Übersetzungseinstellungen konnten nicht geladen werden.",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "saveFailed": "Die Spracheinstellungen konnten nicht gespeichert werden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "noLanguages": "Keine Sprachen ausgewählt",
+    "addLanguage": "Sprache hinzufügen",
+    "removeLanguage": "{{language}} entfernen",
+    "clientCommunication": "Kommunikationssprachen",
+    "clientLanguagesDescription": "Diese Regeln steuern die Bearbeitung in Clients. Sie ersetzen nicht das CRM-Profil des Kunden.",
+    "clientLanguages": "Sprachen des Kunden",
+    "preferredClientLanguage": "Bevorzugte Antwortsprache",
+    "noPreference": "Keine Präferenz",
+    "handling": "Zuweisung von Unterhaltungen",
+    "translationAllowed": "Bearbeitung mit Übersetzung",
+    "translationAllowedDescription": "Mitarbeitende mit gemeinsamer Sprache werden bevorzugt. Andere berechtigte Mitarbeitende können übernehmen, wenn die Teamübersetzung verfügbar ist.",
+    "sharedLanguageRequired": "Gemeinsame Sprache erforderlich",
+    "sharedLanguageRequiredDescription": "Dieser Kunde wird nur Mitarbeitenden zugewiesen, die eine dieser Sprachen sprechen.",
+    "saveClientLanguages": "Kundensprachen speichern",
+    "translateConversation": "Diese Unterhaltung übersetzen",
+    "showOriginalConversation": "Unterhaltung in den Originalsprachen anzeigen",
+    "changeFailed": "Die Übersetzungseinstellung konnte nicht geändert werden.",
+    "translateMessage": "Nachricht übersetzen",
+    "showOriginal": "Original anzeigen",
+    "showTranslation": "Übersetzung anzeigen",
+    "translating": "Wird übersetzt…",
+    "translatedFrom": "Aus {{language}} übersetzt",
+    "unknownLanguage": "Unbekannte Sprache",
+    "translateFailed": "Diese Nachricht konnte nicht übersetzt werden. Versuchen Sie es erneut.",
+    "translateReply": "Antwort übersetzen",
+    "reviewReplyTitle": "Übersetzte Antwort prüfen",
+    "reviewReplyDescription": "Nessie übersetzt Ihren Text und wartet. Bearbeiten Sie die Übersetzung, bevor Sie sie senden.",
+    "translateInto": "Übersetzen in",
+    "yourOriginal": "Ihr Original",
+    "translatedReply": "Übersetzte Antwort",
+    "sendTranslated": "Übersetzte Antwort senden",
+    "sending": "Wird gesendet…",
+    "cancel": "Abbrechen"
   }
 }

@@ -1,4 +1,15 @@
 {
+  "catalog": {
+    "approved": "Approuvé par Nessie",
+    "approvedHelp": "Nessie a testé la configuration de connexion affichée pendant la période de validité de la vérification.",
+    "madeByNessie": "Créé par Nessie",
+    "madeByNessieHelp": "Nessie en est l’auteur. Cela ne confirme pas à lui seul la compatibilité ou la sécurité.",
+    "notApproved": "Actuellement non approuvée par Nessie.",
+    "reviewDates": "Testée le {{tested}} · approbation valable jusqu’au {{expires}}",
+    "reviewEvidence": "Lire la vérification",
+    "unavailableForNewConnections": "Cette app ne permet plus de nouvelles connexions. Les comptes existants restent accessibles à la gestion.",
+    "capabilitiesUnavailable": "Les fonctionnalités de cette app sont indisponibles."
+  },
   "category": {
     "communication": "Communication",
     "development": "Développement",
@@ -253,9 +264,9 @@
   },
   "trust": {
     "nessie": "Nessie",
-    "nessieHelp": "Créé et vérifié par Nessie.",
-    "verified": "Vérifié",
-    "verifiedHelp": "Vérifié par Nessie et confirmé auprès de son éditeur.",
+    "nessieHelp": "Publié par Nessie. Une approbation issue d’un examen en cours de validité est indiquée séparément.",
+    "verified": "Éditeur confirmé",
+    "verifiedHelp": "Confirmé par son éditeur. Une approbation issue d’un examen Nessie en cours de validité est indiquée séparément.",
     "community": "Communauté",
     "communityHelp": "Publié par un membre de la communauté et non vérifié par Nessie.",
     "unknown": "Inconnu",
@@ -486,5 +497,65 @@
       "empty": "Aucune application n’est verrouillée pour votre organisation. Le verrouillage se règle sur la page de chaque application."
     },
     "you": "vous"
+  },
+  "curation": {
+    "edit": "Modifier",
+    "title": "Modifier {{name}}",
+    "name": "Nom",
+    "shortDescription": "Description courte",
+    "description": "Description",
+    "classificationLabel": "Classification",
+    "moreDetails": "Plus de détails",
+    "category": "Catégorie",
+    "tags": "Étiquettes",
+    "aliases": "Noms de recherche",
+    "commaSeparated": "Séparez les noms par des virgules.",
+    "vendor": "Éditeur",
+    "websiteUrl": "Site web",
+    "documentationUrl": "Documentation",
+    "repositoryUrl": "Dépôt source",
+    "agentSummary": "Résumé pour les agents",
+    "save": "Enregistrer les modifications",
+    "saveAndCheck": "Enregistrer et vérifier",
+    "saving": "Enregistrement…",
+    "apply": "Appliquer les modifications",
+    "applying": "Application…",
+    "denied": "Vous n’avez pas accès à la modification de cette application.",
+    "loadError": "Impossible de charger cette application pour la modifier.",
+    "conflict": "Quelqu’un a effectué des modifications depuis l’ouverture.",
+    "reload": "Charger la dernière version",
+    "unsavedCopy": "Copie de vos modifications non enregistrées",
+    "checkHelpTitle": "Ce que cette vérification couvre",
+    "checkHelp": "Les vérifications portent sur le texte du catalogue et les instructions capturées. Les informations complètes sur les outils, ressources et prompts doivent être disponibles. Le contenu des comptes authentifiés et les modèles de prompts indisponibles ne peuvent pas être vérifiés ici. Les applications distantes peuvent changer après une vérification. Les autorisations et approbations des outils restent applicables.",
+    "classification": {
+      "nessie_made": "Créé par Nessie",
+      "nessie_approved": "Approuvé par Nessie",
+      "checked": "Vérifié contre l’injection de prompt",
+      "public_unverified": "Public non vérifié"
+    },
+    "help": {
+      "nessie_made": "Nessie a créé ou adapté ce contenu du catalogue. L’état de vérification figure ci-dessous.",
+      "nessie_approved": "Nessie recommande cette version du catalogue. L’état de vérification figure ci-dessous.",
+      "checked": "Demandez une vérification de cette version. Le libellé apparaît après une vérification complète réussie.",
+      "public_unverified": "Contenu communautaire sans vérification réussie actuelle."
+    },
+    "check": {
+      "notChecked": "Vérification : Non vérifié",
+      "checking": "Vérification : En cours…",
+      "checked": "Vérification : Vérifié",
+      "changed": "Vérification : Modifications à vérifier",
+      "needsChanges": "Vérification : Modifications nécessaires",
+      "tooLarge": "Vérification : Trop volumineux pour une vérification complète",
+      "uncertain": "Vérification : Contenu non confirmé",
+      "unavailable": "Vérification : Indisponible"
+    },
+    "badgeHelp": {
+      "nessie_made": "Nessie a créé ou adapté ce contenu du catalogue.",
+      "nessie_approved": "Nessie recommande cette version du catalogue.",
+      "checked": "Cette version du catalogue a passé un contrôle complet du contenu contre les injections de prompt.",
+      "public_unverified": "Cette version du catalogue ne dispose pas d’un contrôle récent réussi du contenu."
+    },
+    "incompleteHelp": "Cet éditeur exige des métadonnées publiques complètes sur les outils et ressources, sans accès à un compte ni modèles de prompt non résolus. Demandez à l’éditeur un point d’accès public pris en charge dans les paramètres de transport, puis vérifiez à nouveau. Les modifications enregistrées restent disponibles ; le classement peut changer si le texte reste identique.",
+    "unavailableHelp": "La vérification n’a pas pu démarrer. Rétablissez le point d’accès public aux métadonnées ou le service de vérification, puis enregistrez et vérifiez à nouveau. Les modifications enregistrées restent disponibles."
   }
 }

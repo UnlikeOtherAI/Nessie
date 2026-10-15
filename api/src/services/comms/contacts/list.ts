@@ -13,6 +13,7 @@ import type { CommsConversationScope } from '../conversation-query.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { ContactActionError } from './errors.js'
+import { listContactListRows } from './list-members.js'
 import { contactCrmProvider, contactViewer } from './record-reader.js'
 import { loadContactSummaries } from './read.js'
 import { loadVisibleSuggestions } from './suggestion-rows.js'
@@ -113,6 +114,9 @@ export const listContacts = async (
   if (query.stage) return listLifecycleContacts(deps, actor, scope, { ...query, teamId: query.teamId!, limit })
   const offset = decodeCursor(query.cursor)
   if (offset === null) throw new ContactActionError(400, 'VALIDATION_ERROR', 'Invalid contact cursor')
+  if (query.listId) {
+    return listContactListRows(deps, actor, scope, { listId: query.listId, offset, limit, cursorAt: encodeCursor })
+  }
   const { ids, total } = await pageContactIds(deps, {
     organizationId: actor.tenant.organizationId,
     teamIds: query.teamId ? [query.teamId] : scope.teamIds,

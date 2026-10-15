@@ -145,7 +145,7 @@ export const processTaskSetItem = async (
       if (recovered) return complete(recovered)
     }
   }
-  await initializeRunTechnicalRoot(deps, { actorContext }, context, priorStatus)
+  await initializeRunTechnicalRoot(deps, { actorContext }, context, priorStatus, fence)
   const local = await resolveRunLocalInferenceBinding(deps, context)
   if (local.kind === 'unavailable') {
     const binding = processor.localInferenceBindingId

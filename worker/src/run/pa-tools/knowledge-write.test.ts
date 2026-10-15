@@ -253,7 +253,11 @@ const buildFakePrisma = (options: FakePrismaOptions = {}) => {
         movePageCalls.push(args)
         return { count: 1 }
       },
-      count: async () => 0,
+      aggregate: async (args: unknown) => {
+        assert.deepEqual(args, { where: { spaceId: options.space?.id ?? 'space-1',
+          parentPageId: null, deletedAt: null }, _max: { position: true } })
+        return { _max: { position: 7 } }
+      },
       create: async (args: { data: Record<string, unknown> }) => {
         createPageCalls.push(args.data)
         return { id: options.page?.id ?? 'page-new', title: args.data['title'] }
@@ -514,6 +518,7 @@ test('kb_draft_write binds a newly created page to its ticket via taskId', async
   assert.equal(result.toolName, 'kb_draft_write')
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], 'task-1')
+  assert.equal(createPageCalls[0]?.['position'], 8, 'append after the highest live sibling position')
   assert.match(result.outputPreview, /Created draft page "Design notes"/)
 })
 
@@ -546,6 +551,7 @@ test('kb_draft_write defaults taskId to null on a new page when not supplied', a
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['taskId'], null)
+  assert.equal(createPageCalls[0]?.['position'], 8)
 })
 
 test('a delegating personal assistant writes with user access but agent authorship', async () => {
@@ -572,6 +578,7 @@ test('a delegating personal assistant writes with user access but agent authorsh
 
   assert.equal(createPageCalls.length, 1)
   assert.equal(createPageCalls[0]?.['createdBy'], 'agent-1')
+  assert.equal(createPageCalls[0]?.['position'], 8)
   assert.equal(createVersionCalls.length, 1)
   assert.equal(createVersionCalls[0]?.['authorType'], 'agent')
   assert.equal(createVersionCalls[0]?.['authorId'], 'agent-1')

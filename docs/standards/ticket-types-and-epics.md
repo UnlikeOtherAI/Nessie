@@ -384,6 +384,13 @@ an epic's tickets. Readability is always the caller's callback — the API's
   as one contiguous block, including undisclosed siblings without returning them.
   Child membership, status and `parentPosition` stay unchanged; projections in
   other columns retain their order. Cross-column header drops are refused.
+- **The ticket follows the pointer.** A drag carries the ticket's actual card
+  or line, including its visible metadata and grip, at its original width and
+  height. The grip stays at the grabbed position as the pointer moves. An epic
+  carries its header and currently visible children. These inert copies use the
+  shared overlay portal, so page clipping and navigation transforms cannot
+  offset or hide them. The source slot and destination marker remain separate
+  from the moving ticket; releasing or cancelling removes the copy.
 - **Placement lock.** Header order and ordinary column moves share
   `withLockedBoardTaskPool`: discover the current source and destination boards'
   task pools, lock their rows in id order, then lock the project and recheck the
@@ -398,16 +405,21 @@ an epic's tickets. Readability is always the caller's callback — the API's
   column reindex writes from deadlocking on each other's placement rows. Ordinary
   moves also keep projections contiguous using the existing parent order.
 - **Drop location decides membership.** Dropping a child into a column's root
-  track or between its root cards removes it from its epic. Dropping into an
+  track or between its root cards removes it from its epic. Dragging toward an
+  outside slot shows an accent insertion marker at the destination; an empty
+  column shows a dashed ticket slot. These previews stay outside the epic and
+  do not move the targets while the pointer hovers. Dropping into an
   epic's header/body or between its children attaches it there. A cross-column
   drop also runs the existing column-move writer: status, pickup and provider
   write-back retain their rules. Other children keep their stages. The dialog's
   Epic field and Remove action remain available for membership edits.
 - **Grouping.** Card edges show an insertion line. Holding over a standard
-  ticket's center for 550 ms highlights grouping; releasing promotes that target
+  ticket's center for 550 ms highlights grouping without changing the card's
+  collision area; releasing promotes that target
   and attaches the source in one transaction. An existing epic header accepts
   children immediately, opening a collapsed group during the preview without
-  moving the epic out of the way. Only the gap above an epic is a root insertion
+  moving the epic out of the way. An expanded group's highlight preserves its
+  height, so dragging past it does not displace the next root ticket. Only the gap above an epic is a root insertion
   slot; child-row edges reorder inside it. Grouping preserves
   each child's stage; dropping into a different column changes its stage.
 - **Atomic write.** `POST /api/tasks/:taskId/group` takes `parentTaskId` and an

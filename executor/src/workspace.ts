@@ -1,6 +1,7 @@
 import { constants } from 'node:fs'
 import { lstat, open, readdir } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
+import { assertPersonalInferenceWorkspace } from './personal-inference-paths.js'
 
 import {
   ExecutorFileListArgumentsSchema,
@@ -26,7 +27,9 @@ const DEFAULT_LIST_ENTRIES = 100
 /** A paired folder's host directory must remain a real, ordinary directory. */
 export const configureWorkspaceFolderPath = async (value: string): Promise<string> => {
   if (!isAbsolute(value)) throw new WorkspacePathError('A workspace folder must be an absolute path.')
-  return configureOrdinaryDirectory(value, 'The workspace folder')
+  const canonical = await configureOrdinaryDirectory(value, 'The workspace folder')
+  await assertPersonalInferenceWorkspace(canonical)
+  return canonical
 }
 
 /**

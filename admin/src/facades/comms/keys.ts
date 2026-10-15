@@ -3,16 +3,24 @@ export const customerCommsKeys = {
   /** Every Inbox list, whatever its criteria. */
   conversationLists: ['customer-comms', 'conversations'] as const,
   conversations: (filters: Record<string, string>) => ['customer-comms', 'conversations', filters] as const,
+  draftApproval: (id: string) => ['customer-comms', 'conversation', id, 'draft-approval'] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
+  sender: (teamKey: string | null, identityId: string, anchorId: string, endpointId?: string) =>
+    ['customer-comms', 'sender', teamKey, identityId, anchorId, endpointId] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
   endpoints: () => ['customer-comms', 'endpoints'] as const,
   assignees: (id: string) => ['customer-comms', 'assignees', id] as const,
+  translationSettings: () => ['customer-comms', 'translation-settings'] as const,
   grants: (id: string) => ['customer-comms', 'grants', id] as const,
   grantCandidates: (id: string) => ['customer-comms', 'grant-candidates', id] as const,
+  accountActivity: (id: string | undefined, threadId: string | null) =>
+    ['customer-comms', 'account-activity', id, threadId] as const,
+  accountActivityHistory: (id: string) => ['customer-comms', 'account-activity-history', id] as const,
   endpointAgents: (id: string) => ['customer-comms', 'endpoint-agents', id] as const,
   endpointAgentCandidates: (id: string) => ['customer-comms', 'endpoint-agent-candidates', id] as const,
   metaStatus: () => ['customer-comms', 'meta', 'status'] as const,
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,
+  accountAttention: ['customer-comms', 'counts', 'account-attention'] as const,
   countsRoot: ['customer-comms', 'counts'] as const,
   counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
   stageCounts: (teamId: string) => ['customer-comms', 'counts', 'stages', teamId] as const,
@@ -25,5 +33,6 @@ export const customerCommsKeys = {
   overviewTeam: (teamId: string) => ['customer-comms', 'overview', 'team', teamId] as const,
   overviewTrend: (days: number, timeZone: string, teamId: string) =>
     ['customer-comms', 'overview', 'trend', days, timeZone, teamId] as const,
-  overviewLifecycle: (teamId: string) => ['customer-comms', 'overview', 'lifecycle', teamId] as const,
+  overviewLifecycle: (teamId: string, identity?: string) =>
+    ['customer-comms', 'overview', 'lifecycle', teamId, ...(identity === undefined ? [] : [identity])] as const,
 }

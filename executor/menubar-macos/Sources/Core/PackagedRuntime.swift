@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Where the bundled CLI and its pinned Node live inside the app.
 ///
@@ -21,6 +22,22 @@ public struct PackagedRuntime: Equatable, Sendable {
     public var nodeURL: URL { root.appendingPathComponent(PackagedRuntime.nodeFileName) }
     public var bundleURL: URL { root.appendingPathComponent(PackagedRuntime.bundleFileName) }
     public var manifestURL: URL { root.appendingPathComponent("manifest.json") }
+
+    /// Selection only. The fixed native creator proves signatures, root
+    /// ownership, immutable files and machine custody before starting Node.
+    public func managedHelperURL(
+        manifest: Data? = nil,
+        fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }
+    ) -> URL? {
+        guard let bytes = manifest ?? (try? Data(contentsOf: manifestURL)), bytes.count <= 65_536 else { return nil }
+        let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        let directory = URL(fileURLWithPath: "/Library/Application Support/Nessie Executor/releases")
+            .appendingPathComponent(digest)
+        let helper = directory.appendingPathComponent("nessie-executor-native")
+        guard fileExists(helper.path), fileExists(directory.appendingPathComponent(Self.nodeFileName).path),
+              fileExists(directory.appendingPathComponent(Self.bundleFileName).path) else { return nil }
+        return helper
+    }
 
     /// The refusal a person sees when the app was assembled without its runtime.
     /// It names the remedy, because a missing runtime is not transient.

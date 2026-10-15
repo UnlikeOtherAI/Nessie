@@ -1,0 +1,951 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "duplicate": "Duplicate",
+    "more": "More",
+    "preview": "Preview",
+    "rename": "Rename",
+    "resend": "Resend…",
+    "viewEmail": "View email",
+    "retry": "Try again"
+  },
+  "status": {
+    "draft": "Draft",
+    "scheduled": "Scheduled",
+    "scheduledFor": "Goes out {{when}}",
+    "sending": "Sending",
+    "sent": "Sent",
+    "sentOn": "Sent {{when}}",
+    "editedOn": "Edited {{when}}",
+    "paused": "Paused",
+    "pausedUntil": "Paused, carries on at {{when}}",
+    "sentSoFar": "Sent to {{sent}} of {{total}}"
+  },
+  "outcomes": {
+    "opened": "Opened",
+    "unopened": "Did not open",
+    "clicked": "Clicked",
+    "bounced": "Bounced",
+    "unsubscribed": "Unsubscribed",
+    "waiting": "Not sent yet",
+    "failed": "Could not be sent"
+  },
+  "reasons": {
+    "notInterested": "No longer interested",
+    "tooMany": "Too many emails",
+    "neverSignedUp": "Never signed up",
+    "notRelevant": "Not relevant to me",
+    "other": "Other",
+    "unspecified": "Did not say"
+  },
+  "home": {
+    "title": "Newsletter",
+    "newCampaign": "New campaign",
+    "firstTime": {
+      "title": "Send your first newsletter",
+      "body": "Pick a list, write the email, press Send. Nessie records who opened it and who clicked, and an agent can follow up with them."
+    },
+    "search": "Search campaigns",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All",
+      "draft": "Drafts",
+      "scheduled": "Scheduled",
+      "sent": "Sent"
+    },
+    "noMatch": "No campaign matches.",
+    "titles": {
+      "performance": "Newsletter performance",
+      "settings": "Newsletter settings"
+    },
+    "loading": "Loading campaigns…",
+    "loadFailed": "The campaigns could not be loaded."
+  },
+  "table": {
+    "label": "Campaigns",
+    "campaign": "Campaign",
+    "noSubject": "No subject yet",
+    "status": "Status",
+    "to": "To",
+    "noList": "No list yet",
+    "people": "{{count, number}} people",
+    "people_one": "{{count, number}} person",
+    "people_other": "{{count, number}} people",
+    "opened": "Opened",
+    "clicked": "Clicked",
+    "left": "Unsubscribed",
+    "ratesLine": "{{opened}} opened · {{clicked}} clicked",
+    "actions": "Actions",
+    "actionsFor": "Actions for {{name}}",
+    "open": "Open {{name}}"
+  },
+  "delete": {
+    "title": "Delete “{{name}}”?",
+    "body": "The draft is thrown away. Nothing has been sent, so nobody notices.",
+    "failed": "The draft could not be deleted. Try again."
+  },
+  "new": {
+    "title": "New campaign",
+    "lead": "One email, sent once to one list. You can change everything on the next screen.",
+    "name": "Name",
+    "nameHelp": "For your team only. Recipients see the subject line, which you write next.",
+    "list": "Send to",
+    "listHelp": "Lists are made under Contacts.",
+    "listLater": "Choose later",
+    "listOption": "{{name}} ({{count, number}} people)",
+    "listOption_one": "{{name}} ({{count, number}} person)",
+    "listOption_other": "{{name}} ({{count, number}} people)",
+    "startFrom": "Start from",
+    "blank": "Blank",
+    "yourTemplates": "Your templates",
+    "create": "Create campaign",
+    "pastCampaign": "A past campaign",
+    "pastCampaignPick": "Which campaign",
+    "failed": "The campaign could not be created. Try again.",
+    "templatesFailed": "Your saved templates could not be loaded.",
+    "tabs": {
+      "layouts": "Layouts",
+      "designs": "Designs",
+      "past": "Past campaigns",
+      "savedShort": "Yours",
+      "pastShort": "Past"
+    }
+  },
+  "setup": {
+    "title": "Check before sending",
+    "scheduledNotice": "Goes out {{when}} to the {{count, number}} people who were on {{list}} when it was scheduled. To change anything, unschedule it; it goes back to a draft.",
+    "scheduledNotice_one": "Goes out {{when}} to the {{count, number}} person who was on {{list}} when it was scheduled. To change anything, unschedule it; it goes back to a draft.",
+    "scheduledNotice_other": "Goes out {{when}} to the {{count, number}} people who were on {{list}} when it was scheduled. To change anything, unschedule it; it goes back to a draft.",
+    "unschedule": "Unschedule",
+    "isResend": "A resend: it goes only to people the original missed.",
+    "recipients": "Recipients",
+    "recipientsHelp": "Which list gets this email.",
+    "recipientsCount": "{{count, number}} people will get it.",
+    "recipientsCount_one": "{{count, number}} person will get it.",
+    "recipientsCount_other": "{{count, number}} people will get it.",
+    "chooseList": "Choose a list",
+    "sender": "From",
+    "senderHelp": "The name and address recipients see, and where replies go.",
+    "chooseSender": "Choose an address",
+    "subject": "Subject",
+    "subjectHelp": "The first thing a recipient reads; most decide here whether to open.",
+    "subjectLine": "Subject line",
+    "subjectPlaceholder": "What is new this month",
+    "previewText": "Preview text",
+    "previewTextHelp": "Shown after the subject in most inboxes, instead of the first words of the email.",
+    "content": "Email",
+    "contentEmpty": "Nothing written yet.",
+    "writeEmail": "Write the email",
+    "editEmail": "Edit the email",
+    "followUp": {
+      "title": "Who follows up",
+      "help": "The agent that sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
+      "fromList": "{{name}}, the list’s agent",
+      "fromDefault": "{{name}}, your usual agent",
+      "nobody": "Nobody"
+    },
+    "testSent": "A test went to {{email}}. Check how it looks before sending.",
+    "ready": "Ready to go to {{list}} ({{count, number}} people).",
+    "ready_one": "Ready to go to {{list}} ({{count, number}} person).",
+    "ready_other": "Ready to go to {{list}} ({{count, number}} people).",
+    "readyScheduled": "Everything is set.",
+    "notReady": "Still needed: {{steps}}.",
+    "steps": {
+      "recipients": "a list",
+      "sender": "a sender",
+      "subject": "a subject",
+      "content": "the email"
+    },
+    "sendTest": "Send a test to my inbox",
+    "schedule": "Schedule…",
+    "send": "Send…",
+    "contentEdited": "Last edited {{when}}",
+    "scheduledNoticeResend": "Goes out {{when}} to the {{count, number}} people the original missed. To change anything, unschedule it; it goes back to a draft.",
+    "scheduledNoticeResend_one": "Goes out {{when}} to the {{count, number}} person the original missed. To change anything, unschedule it; it goes back to a draft.",
+    "scheduledNoticeResend_other": "Goes out {{when}} to the {{count, number}} people the original missed. To change anything, unschedule it; it goes back to a draft.",
+    "listCount": "{{count, number}} people are on this list. Who gets the email is worked out when you send or schedule it.",
+    "listCount_one": "{{count, number}} person is on this list. Who gets the email is worked out when you send or schedule it.",
+    "listCount_other": "{{count, number}} people are on this list. Who gets the email is worked out when you send or schedule it.",
+    "resendTo": {
+      "both": "People who joined {{list}} since the original went out, and people who got it and did not open it.",
+      "newPeople": "People who joined {{list}} since the original went out.",
+      "unopened": "People who got the original and did not open it."
+    },
+    "senderAddress": "Address",
+    "senderName": "Name",
+    "noSender": "No mailbox is connected yet, so there is nothing to send from.",
+    "noSenderLink": "Open Admin › Email addresses",
+    "readyResend": "Ready to go to the people the original missed.",
+    "testFailed": "The test could not be sent. Try again.",
+    "unscheduleFailed": "It could not be unscheduled. Try again.",
+    "loading": "Loading the lists, mailboxes and agents…",
+    "loadFailed": "The lists, mailboxes and agents could not be loaded.",
+    "noPostalAddress": "There is no postal address for the footer yet. Emails go out without one, but in most countries the law asks for it.",
+    "noPostalAddressLink": "Add it in Settings",
+    "stepDone": "Done",
+    "stepNeeded": "Still needed"
+  },
+  "send": {
+    "title": "Send now?",
+    "body": "“{{subject}}” goes to {{count, number}} people on {{list}}.",
+    "body_one": "“{{subject}}” goes to {{count, number}} person on {{list}}.",
+    "body_other": "“{{subject}}” goes to {{count, number}} people on {{list}}.",
+    "irreversible": "A sent email cannot be taken back.",
+    "confirm": "Send to {{count, number}} people",
+    "confirm_one": "Send to {{count, number}} person",
+    "confirm_other": "Send to {{count, number}} people",
+    "bodyResend": "“{{subject}}” goes to {{count, number}} people the original missed.",
+    "bodyResend_one": "“{{subject}}” goes to {{count, number}} person the original missed.",
+    "bodyResend_other": "“{{subject}}” goes to {{count, number}} people the original missed.",
+    "failed": "It could not be sent. Try again."
+  },
+  "schedule": {
+    "title": "Schedule",
+    "when": "When",
+    "help": "Times are in {{zone}}.",
+    "past": "Choose a time in the future.",
+    "summary": "Goes to {{count, number}} people on {{list}} {{when}}.",
+    "summary_one": "Goes to {{count, number}} person on {{list}} {{when}}.",
+    "summary_other": "Goes to {{count, number}} people on {{list}} {{when}}.",
+    "confirm": "Schedule",
+    "usual": "Your past newsletters went out at {{time}}.",
+    "summaryResend": "Goes to {{count, number}} people the original missed {{when}}.",
+    "summaryResend_one": "Goes to {{count, number}} person the original missed {{when}}.",
+    "summaryResend_other": "Goes to {{count, number}} people the original missed {{when}}.",
+    "fixedNow": "It goes to the people who are on the list now. Anyone who joins before it goes out is not included; Resend, to people who joined since, is for them.",
+    "failed": "It could not be scheduled. Try again."
+  },
+  "resend": {
+    "title": "Resend",
+    "lead": "The same email again, to the people who missed it. Nobody who opened it gets it again.",
+    "newPeople": "{{count, number}} people who joined {{list}} since it was sent",
+    "newPeople_one": "{{count, number}} person who joined {{list}} since it was sent",
+    "newPeople_other": "{{count, number}} people who joined {{list}} since it was sent",
+    "newPeopleHelp": "They never received it.",
+    "unopened": "{{count, number}} people who did not open it",
+    "unopened_one": "{{count, number}} person who did not open it",
+    "unopened_other": "{{count, number}} people who did not open it",
+    "unopenedHelp": "Opens are not always counted, so a few of them may have read it.",
+    "subject": "Subject",
+    "subjectHelp": "A different line often opens better the second time: “In case you missed it: …”",
+    "confirm": "Resend to {{count, number}} people",
+    "subjectPrefill": "In case you missed it: {{subject}}",
+    "confirm_one": "Resend to {{count, number}} person",
+    "confirm_other": "Resend to {{count, number}} people",
+    "continue": "Continue",
+    "send": "Resend",
+    "keepDraft": "Keep as a draft",
+    "keptAsDraft": "The resend is saved as a draft under Campaigns. Closing this sends nothing.",
+    "failed": "The resend could not be made. Try again.",
+    "theList": "the list"
+  },
+  "duplicate": {
+    "title": "Duplicate",
+    "lead": "The same email as a new draft. Nothing is sent.",
+    "defaultName": "{{name}} (copy)",
+    "confirm": "Create draft",
+    "failed": "The copy could not be made. Try again."
+  },
+  "rename": {
+    "title": "Rename campaign",
+    "confirm": "Rename",
+    "failed": "The name could not be changed. Try again."
+  },
+  "template": {
+    "title": "Save as template",
+    "lead": "The email as it is now becomes a starting point under New campaign, for the whole team.",
+    "name": "Template name",
+    "placeholder": "Monthly news",
+    "taken": "You already have a template called “{{name}}”.",
+    "save": "Save template",
+    "deleteNamed": "Delete template “{{name}}”",
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "It stops being a starting point under New campaign. Campaigns already started from it keep their email.",
+    "deleteFailed": "The template could not be deleted. Try again.",
+    "saveFailed": "The template could not be saved. Try again."
+  },
+  "preview": {
+    "title": "Preview",
+    "from": "From",
+    "widthLabel": "Preview width",
+    "width": {
+      "desktop": "Desktop",
+      "phone": "Phone"
+    }
+  },
+  "report": {
+    "sentLine": "Sent {{when}} to {{count, number}} people on {{list}}",
+    "sentLine_one": "Sent {{when}} to {{count, number}} person on {{list}}",
+    "sentLine_other": "Sent {{when}} to {{count, number}} people on {{list}}",
+    "subjectLine": "Subject: {{subject}}",
+    "isResendOf": "A resend of",
+    "tabsLabel": "Report sections",
+    "tabs": {
+      "overview": "Overview",
+      "recipients": "Recipients"
+    },
+    "typical": "About your average ({{average}})",
+    "above": "Above your average ({{average}})",
+    "below": "Below your average ({{average}})",
+    "leftDetail": "{{fromList, number}} left this list · {{all, number}} left every newsletter",
+    "nobodyLeft": "Nobody left",
+    "bouncedDetail": "{{rate}} could not be delivered",
+    "delivered": "Delivered",
+    "deliveredValue": "{{count, number}} of {{total, number}}",
+    "deliveredValue_one": "{{count, number}} of {{total, number}}",
+    "deliveredValue_other": "{{count, number}} of {{total, number}}",
+    "firstDay": "The first 24 hours",
+    "firstDayHelp": "When people opened it, counted from the moment it went out.",
+    "hourTick": "+{{count, number}} h",
+    "hourTick_one": "+{{count, number}} h",
+    "hourTick_other": "+{{count, number}} h",
+    "hourAfter": "{{count, number}} hours after sending",
+    "hourAfter_one": "{{count, number}} hour after sending",
+    "hourAfter_other": "{{count, number}} hours after sending",
+    "opens": "Opens",
+    "clicks": "Clicks",
+    "links": "Links clicked",
+    "linksHelp": "What people wanted from this email.",
+    "link": "Link",
+    "peopleClicked": "People",
+    "totalClicks": "Clicks",
+    "reasons": "Why people left",
+    "reasonsHelp": "What they chose on the unsubscribe page. Too many emails is a reason to send less often.",
+    "followUp": "Follow-up",
+    "followUpHelp": "The agent sees who opened, clicked or left, and follows up as its instructions say. Any email it wants to send waits for your approval.",
+    "followUpLine": "{{name}} is following up on this campaign.",
+    "openConversation": "Open the conversation it follows up in",
+    "noFollowUp": "No agent follows up on this campaign. Choose one under Settings, or on the next campaign before sending.",
+    "resends": "Resent",
+    "resendRow": "{{when}} to {{count, number}} people",
+    "resendRow_one": "{{when}} to {{count, number}} person",
+    "resendRow_other": "{{when}} to {{count, number}} people",
+    "justSent": "It has all gone out. Opens and clicks come in over the next day.",
+    "opensCount": "{{count, number}} opens",
+    "opensCount_one": "{{count, number}} open",
+    "opensCount_other": "{{count, number}} opens",
+    "clicksCount": "{{count, number}} clicks",
+    "clicksCount_one": "{{count, number}} click",
+    "clicksCount_other": "{{count, number}} clicks",
+    "sentLineNoList": "Sent {{when}} to {{count, number}} people",
+    "sentLineNoList_one": "Sent {{when}} to {{count, number}} person",
+    "sentLineNoList_other": "Sent {{when}} to {{count, number}} people",
+    "sendingLine": "Going out to {{count, number}} people on {{list}} since {{when}}",
+    "sendingLine_one": "Going out to {{count, number}} person on {{list}} since {{when}}",
+    "sendingLine_other": "Going out to {{count, number}} people on {{list}} since {{when}}",
+    "sendingLineNoList": "Going out to {{count, number}} people since {{when}}",
+    "sendingLineNoList_one": "Going out to {{count, number}} person since {{when}}",
+    "sendingLineNoList_other": "Going out to {{count, number}} people since {{when}}",
+    "goingOut": "Opens, clicks and the rest of the report appear here once it has all gone out. This page keeps itself up to date.",
+    "paused": {
+      "providerLimit": "Your mail provider asked for a pause. Sending carries on by itself at {{when}}.",
+      "senderUnavailable": "The mailbox this is sent from could not be reached. Sending tries again by itself at {{when}}; if it keeps failing, check the mailbox."
+    },
+    "failedSoFar": "{{count, number}} emails could not be sent: the mail server did not take them. Recipients shows which.",
+    "failedSoFar_one": "{{count, number}} email could not be sent: the mail server did not take it. Recipients shows which.",
+    "failedSoFar_other": "{{count, number}} emails could not be sent: the mail server did not take them. Recipients shows which.",
+    "failed": "Not taken by the mail server",
+    "failedValue": "{{count, number}} emails",
+    "failedValue_one": "{{count, number}} email",
+    "failedValue_other": "{{count, number}} emails",
+    "leftOut": "On the list, but left out",
+    "leftOutValue": "{{count, number}} people: {{reasons}}",
+    "leftOutValue_one": "{{count, number}} person: {{reasons}}",
+    "leftOutValue_other": "{{count, number}} people: {{reasons}}",
+    "loading": "Loading the report…",
+    "loadFailed": "The report could not be loaded.",
+    "resendDraft": "{{name}} (not sent yet)",
+    "notToldYet": "Nothing to tell it yet."
+  },
+  "recipients": {
+    "label": "Recipients",
+    "count": "{{count, number}} people",
+    "count_one": "{{count, number}} person",
+    "count_other": "{{count, number}} people",
+    "search": "Search recipients",
+    "filterLabel": "Show",
+    "filters": {
+      "all": "All",
+      "opened": "Opened",
+      "unopened": "Did not open",
+      "clicked": "Clicked",
+      "unsubscribed": "Unsubscribed",
+      "bounced": "Bounced"
+    },
+    "empty": "Nobody matches.",
+    "person": "Person",
+    "did": "What they did",
+    "opens": "Opens",
+    "clicks": "Clicks",
+    "lastActivity": "Last activity",
+    "scope": {
+      "list": "Left this list",
+      "all": "Left every newsletter"
+    },
+    "bounce": {
+      "hard": "Address does not exist",
+      "soft": "Mailbox full or away"
+    },
+    "openContact": "Open {{name}}",
+    "showing": "Showing {{shown, number}} of {{total, number}} — search to find anyone",
+    "loading": "Loading recipients…",
+    "loadFailed": "The recipients could not be loaded.",
+    "more": "Show more",
+    "loadingMore": "Loading…",
+    "failures": {
+      "addressInvalid": "This address cannot be written to",
+      "connectionLost": "The connection to the mail server broke, twice",
+      "outcomeUnknown": "Handed over, but the mail server never answered; not sent again"
+    }
+  },
+  "performance": {
+    "rangeLabel": "Period",
+    "range": {
+      "3m": "Last 3 months",
+      "12m": "Last 12 months",
+      "all": "All time"
+    },
+    "empty": "Nothing was sent in this period.",
+    "avgOpened": "Opened on average",
+    "avgClicked": "Clicked on average",
+    "sentCount": "across {{count, number}} campaigns",
+    "sentCount_one": "across {{count, number}} campaign",
+    "sentCount_other": "across {{count, number}} campaigns",
+    "ofDelivered": "of {{count, number}} emails delivered",
+    "ofDelivered_one": "of {{count, number}} email delivered",
+    "ofDelivered_other": "of {{count, number}} emails delivered",
+    "unsubscribed": "Unsubscribed",
+    "standsOut": "Most unsubscribes: “{{left}}” ({{count, number}} people).",
+    "trend": "Over time",
+    "trendHelp": "Each point is one campaign. A falling line means people are tiring of the emails.",
+    "opened": "Opened",
+    "clicked": "Clicked",
+    "ranked": "Best to worst",
+    "rankedHelp": "Ranked by how many opened. The top ones are the subjects to copy.",
+    "tooltip": "{{opened}} opened · {{clicked}} clicked",
+    "above": "Above average",
+    "below": "Below average",
+    "standsOut_one": "Most unsubscribes: “{{left}}” ({{count, number}} person).",
+    "standsOut_other": "Most unsubscribes: “{{left}}” ({{count, number}} people).",
+    "unsubscribedDetail": "{{rate}} of emails delivered"
+  },
+  "settings": {
+    "followUp": {
+      "title": "Who follows up",
+      "help": "The agent that sees who opened, clicked or left each campaign, and follows up as its instructions say. Any email it wants to send waits for your approval. A campaign can choose another before sending.",
+      "default": "For every newsletter",
+      "defaultHelp": "Unless a list or a campaign chooses otherwise.",
+      "nobody": "Nobody",
+      "sameAsDefault": "Same as every newsletter ({{name}})",
+      "forList": "Agent for {{name}}"
+    },
+    "pictures": {
+      "title": "Pictures",
+      "help": "Pictures in emails come from one folder in Documents, so the team finds them again.",
+      "folder": "Folder in Documents",
+      "none": "No folder chosen yet.",
+      "choose": "Choose a folder",
+      "change": "Change",
+      "dialogTitle": "Pictures folder",
+      "dialogLead": "Uploads from the email builder go here too.",
+      "use": "Use this folder",
+      "needsFolder": "Choose a folder inside the space: pictures are kept in a folder."
+    },
+    "sending": {
+      "title": "Sending",
+      "help": "Every email carries a sender and, in its footer, your postal address, as the law asks.",
+      "from": "Addresses to send from",
+      "address": "Postal address",
+      "addressHelp": "Printed in the footer of every email.",
+      "noAddresses": "No mailbox is connected yet. Connect one here."
+    },
+    "loading": "Loading settings…",
+    "loadFailed": "The settings could not be loaded.",
+    "saved": "Saved."
+  },
+  "help": {
+    "what": {
+      "title": "What this is",
+      "body": "A campaign is one email sent once to one of your contact lists. Nessie records who opened it, who clicked which link, and who unsubscribed, and keeps that on each contact."
+    },
+    "who": {
+      "title": "Who decides what",
+      "body": "Anyone in the team can write and send a campaign. Lists are made under Contacts. Sender addresses are set up under Admin › Email addresses."
+    },
+    "agents": {
+      "title": "What agents do",
+      "body": "The agent you name as the follow-up sees every open, click and unsubscribe and acts on them. Agents can also write, fill and send campaigns themselves, through the same steps you see here."
+    },
+    "terms": {
+      "title": "What the words mean",
+      "campaign": {
+        "term": "Campaign",
+        "meaning": "one email, sent once to one list."
+      },
+      "list": {
+        "term": "List",
+        "meaning": "a named set of contacts, made under Contacts."
+      },
+      "opened": {
+        "term": "Opened",
+        "meaning": "the email was displayed at least once. Some mail apps hide this, so it is a floor, not a count."
+      },
+      "unopened": {
+        "term": "Did not open",
+        "meaning": "no open was recorded."
+      },
+      "clicked": {
+        "term": "Clicked",
+        "meaning": "a link in the email was pressed. Clicked counts as opened."
+      },
+      "bounced": {
+        "term": "Bounced",
+        "meaning": "the email could not be delivered: the address does not exist, or the mailbox refused it."
+      },
+      "unsubscribedList": {
+        "term": "Left this list",
+        "meaning": "the person left one list and still gets your other newsletters."
+      },
+      "unsubscribedAll": {
+        "term": "Left every newsletter",
+        "meaning": "the person asked for no more newsletters from your team at all."
+      },
+      "resend": {
+        "term": "Resend",
+        "meaning": "the same email again, to people who joined the list since, or who did not open it."
+      },
+      "followUp": {
+        "term": "Follow-up",
+        "meaning": "the agent that acts on what recipients did."
+      },
+      "template": {
+        "term": "Template",
+        "meaning": "a saved email to start the next one from."
+      },
+      "leftOut": {
+        "term": "Left out",
+        "meaning": "people on the list the email does not go to: they unsubscribed, their mail bounced before, they have no email address, the CRM does not show them to you, or somebody else on the list has the same address."
+      },
+      "sending": {
+        "term": "Sending",
+        "meaning": "the email is going out. A long list takes a while; the campaign shows how far it has got."
+      },
+      "paused": {
+        "term": "Paused",
+        "meaning": "sending has stopped for now and carries on by itself: the mail provider asked for a pause, or the mailbox could not be reached."
+      }
+    }
+  },
+  "builder": {
+    "back": "Back to campaign",
+    "done": "Done",
+    "saveTemplate": "Save as template…",
+    "panelLabel": "Blocks and settings",
+    "paletteHelp": "Drag a block into the email, or press it to add it after the block you have selected.",
+    "subjectLine": "Subject: {{subject}}",
+    "noSubjectYet": "No subject yet — set it on the campaign page.",
+    "addBlock": "Add block",
+    "editBlock": "Edit {{block}}",
+    "drag": "Drag to move",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "duplicateBlock": "Duplicate {{block}}",
+    "removeBlock": "Remove {{block}}",
+    "emptyCanvas": "Drag a block here, or press one on the left.",
+    "emptyColumn": "Drop a block here",
+    "noPicture": "No picture yet",
+    "placeholders": {
+      "heading": "Your heading",
+      "text": "Write your text here. Keep it short: a newsletter is read in a minute.",
+      "button": "Read more"
+    },
+    "blocks": {
+      "logo": {
+        "name": "Team logo",
+        "help": "Your team’s picture. Nothing to upload."
+      },
+      "heading": {
+        "name": "Heading",
+        "help": "A title or a section name."
+      },
+      "text": {
+        "name": "Text",
+        "help": "A paragraph."
+      },
+      "image": {
+        "name": "Picture",
+        "help": "A picture from your Documents folder."
+      },
+      "button": {
+        "name": "Button",
+        "help": "A link that stands out."
+      },
+      "columns": {
+        "name": "Columns",
+        "help": "Two or three blocks side by side, such as pictures with their words."
+      },
+      "divider": {
+        "name": "Divider",
+        "help": "A thin line between sections."
+      },
+      "spacer": {
+        "name": "Space",
+        "help": "Empty space between blocks."
+      },
+      "section": {
+        "name": "Band",
+        "help": "A strip of colour across the email that holds blocks."
+      }
+    },
+    "settings": {
+      "back": "Blocks",
+      "align": "Alignment",
+      "aligns": {
+        "left": "Left",
+        "center": "Centre",
+        "right": "Right"
+      },
+      "size": "Size",
+      "sizes": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large"
+      },
+      "logoHelp": "Your team’s picture, as set under Admin › Team. Change it there and every email follows.",
+      "text": "Text",
+      "level": "Style",
+      "levels": {
+        "1": "Title",
+        "2": "Section",
+        "h1": "Title",
+        "h2": "Section"
+      },
+      "choosePicture": "Choose a picture",
+      "changePicture": "Change picture",
+      "alt": "Description",
+      "altHelp": "Read aloud to people who cannot see the picture, and shown when it does not load.",
+      "link": "Opens",
+      "linkHelp": "A web address the picture opens when pressed. Leave empty for none.",
+      "width": "Width",
+      "widths": {
+        "full": "Full width",
+        "half": "Half width"
+      },
+      "label": "Button text",
+      "url": "Opens",
+      "urlHelp": "The web address the button opens. Clicks on it are counted in the report.",
+      "dividerHelp": "A divider has nothing to set.",
+      "height": "Height",
+      "pictureFolder": "From Documents › {{path}}",
+      "urlPlaceholder": "https://",
+      "altPlaceholder": "What the picture shows",
+      "columnLayout": "Widths",
+      "columnLayouts": {
+        "equal": "Equal",
+        "wideLeft": "Wider left",
+        "wideRight": "Wider right",
+        "thirds": "Three equal"
+      },
+      "background": "Band colour"
+    },
+    "style": {
+      "title": "Email style",
+      "font": "Font",
+      "fontCategory": {
+        "sans-serif": "Sans serif",
+        "serif": "Serif",
+        "display": "Display",
+        "handwriting": "Handwriting",
+        "monospace": "Monospace"
+      },
+      "fontFallback": "Shows in Apple Mail and on most phones. Gmail and Outlook show {{fallback}} instead.",
+      "textColor": "Text",
+      "accentColor": "Buttons and links",
+      "backgroundColor": "Background"
+    },
+    "pictures": {
+      "title": "Choose a picture",
+      "folderLine": "From Documents › {{path}}. Change the folder under Newsletter › Settings.",
+      "noFolder": "No pictures folder is chosen yet. Choose one under Newsletter › Settings.",
+      "count": "{{count, number}} pictures",
+      "count_one": "{{count, number}} picture",
+      "count_other": "{{count, number}} pictures",
+      "upload": "Upload",
+      "empty": "No pictures in the folder yet. Upload one.",
+      "uploading": "Uploading…",
+      "uploadFailed": "The picture could not be uploaded. Try again.",
+      "gone": "This picture is no longer in the folder."
+    },
+    "footer": {
+      "because": "You are getting this because you joined {{list}} at {{team}}.",
+      "unsubscribe": "Unsubscribe",
+      "stopAll": "Stop all mail from {{team}}",
+      "genericList": "the newsletter"
+    },
+    "designer": {
+      "name": "Newsletter designer",
+      "title": "the email for “{{name}}”",
+      "description": "Tell me what to change, like “shorter heading” or “use our green”, and I do it in the email.",
+      "actions": {
+        "blocks": "adding, moving and removing blocks",
+        "words": "writing or rewriting the text",
+        "style": "fonts and colours",
+        "template": "saving this as a template"
+      },
+      "mockReply": "In the real builder I would make that change now, through the same functions your buttons call. This preview only shows where I sit.",
+      "placeholder": "Ask for a change: “make the heading shorter”, “add a button to the shop”…",
+      "ask": "Ask",
+      "open": "Open Newsletter designer",
+      "failed": "The newsletter designer did not answer. Try again.",
+      "budgetExceeded": "The newsletter designer cannot answer because the available usage budget has been reached. You can go on editing the email yourself."
+    },
+    "emptyCanvasNarrow": "Nothing here yet. Press Add block below.",
+    "undo": "Undo",
+    "redo": "Redo",
+    "loading": "Loading",
+    "conflict": "Somebody else changed this email while it was open here, so your last changes were not saved.",
+    "reload": "Load the newer version",
+    "saveFailed": "Your last change could not be saved.",
+    "retry": "Try again",
+    "save": {
+      "saved": "Saved",
+      "pending": "Saving…",
+      "conflict": "Not saved",
+      "failed": "Not saved"
+    },
+    "side": {
+      "blocks": "Blocks",
+      "outline": "Outline"
+    },
+    "categories": {
+      "content": "Write",
+      "layout": "Arrange"
+    },
+    "actions": {
+      "remove": "Remove",
+      "duplicate": "Duplicate",
+      "selectParent": "Select the two columns"
+    },
+    "outline": {
+      "title": "Outline",
+      "empty": "Nothing in the email yet.",
+      "block": "Block",
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "collapseAll": "Collapse all"
+    },
+    "richText": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "quote": "Quote",
+      "bulletList": "Bulleted list",
+      "numberedList": "Numbered list",
+      "alignLeft": "Align left",
+      "alignCenter": "Align centre",
+      "alignRight": "Align right",
+      "select": "Choose",
+      "link": "Link",
+      "linkPlaceholder": "https://",
+      "linkApply": "Apply",
+      "linkRemove": "Remove link",
+      "linkAddress": "Link address"
+    },
+    "fonts": {
+      "title": "Choose a font",
+      "lead": "{{count, number}} fonts from Google Fonts, the most used first.",
+      "choose": "Choose a font",
+      "search": "Search fonts",
+      "kind": "Kind of font",
+      "all": "All",
+      "none": "No font matches “{{query}}”.",
+      "more": "{{count, number}} more. Keep typing to narrow them down.",
+      "more_one": "{{count, number}} more. Keep typing to narrow it down.",
+      "more_other": "{{count, number}} more. Keep typing to narrow them down."
+    },
+    "paletteHelpNarrow": "Press a block to add it after the one you have selected."
+  },
+  "templates": {
+    "names": {
+      "announcement": "Announcement",
+      "event": "Invitation",
+      "productUpdate": "Product update",
+      "monthlyDigest": "Monthly digest",
+      "plainLetter": "Plain letter"
+    },
+    "copy": {
+      "announcement": {
+        "heading": "Something new",
+        "body": "Say in two sentences what has changed and why it matters to the reader.",
+        "button": "See it"
+      },
+      "event": {
+        "heading": "You are invited",
+        "body": "What, where and when, in that order. Then why it is worth coming.",
+        "button": "Book a seat",
+        "second": "Saturday 10:00"
+      },
+      "productUpdate": {
+        "heading": "What is new this month",
+        "body": "Lead with the one change people asked for most.",
+        "button": "Try it",
+        "second": "Also new"
+      },
+      "monthlyDigest": {
+        "heading": "This month",
+        "body": "Three short items beat one long one. Each gets a heading and a line.",
+        "button": "Read the rest",
+        "second": "Coming up"
+      },
+      "plainLetter": {
+        "heading": "Hello,",
+        "body": "A plain letter, in your own words. No pictures, no buttons: it reads like mail from a person.",
+        "second": "Best wishes"
+      }
+    }
+  },
+  "public": {
+    "ask": {
+      "lead": "Unsubscribing {{email}}.",
+      "what": "What would you like to stop?",
+      "list": "This mailing list",
+      "listHelp": "Other newsletters from {{team}} still arrive.",
+      "all": "Every newsletter from {{team}}",
+      "allHelp": "Nothing more from us, on any list.",
+      "why": "Tell us why, if you like",
+      "confirm": "Unsubscribe",
+      "footnote": "It takes effect at once."
+    },
+    "done": {
+      "list": "Done. You will not get this mailing list from {{team}} any more.",
+      "all": "Done. You will not get any more newsletters from {{team}}.",
+      "mistake": "Changed your mind?",
+      "resubscribe": "Subscribe again"
+    },
+    "already": {
+      "list": "{{email}} no longer gets this mailing list from {{team}}.",
+      "all": "{{email}} no longer gets any newsletter from {{team}}."
+    },
+    "resubscribed": {
+      "lead": "Welcome back. {{email}} gets newsletters from {{team}} again."
+    },
+    "title": "Newsletter",
+    "loading": "One moment…",
+    "failed": "That did not work. Please try again.",
+    "unreachable": "This page could not be loaded. Please try again.",
+    "invalid": {
+      "lead": "This link is not valid.",
+      "help": "Open the newsletter you received and use the link at the bottom of it."
+    }
+  },
+  "campaign": {
+    "notFound": "This campaign does not exist any more.",
+    "loading": "Loading the campaign…",
+    "loadFailed": "The campaign could not be loaded."
+  },
+  "errors": {
+    "notSaved": "That change could not be saved. Try again.",
+    "NEWSLETTER_AGENT_NOT_ALLOWED": "You cannot put that agent in charge. Choose one of yours, or one shared with the team.",
+    "NEWSLETTER_AUDIENCE_NOT_READY": "The list changed while this was open, so who gets it is being worked out again.",
+    "NEWSLETTER_CAMPAIGN_NOT_FOUND": "This campaign does not exist any more.",
+    "NEWSLETTER_CONTENT_CONFLICT": "Somebody else changed the email while it was open here.",
+    "NEWSLETTER_LIST_NOT_FOUND": "The list does not exist any more.",
+    "NEWSLETTER_NOBODY_TO_SEND_TO": "There is nobody to send this to.",
+    "NEWSLETTER_NOT_DRAFT": "This campaign is no longer a draft, so it cannot be changed.",
+    "NEWSLETTER_NOT_READY": "Something is still missing: check the list, the sender, the subject and the email.",
+    "NEWSLETTER_NOT_SCHEDULED": "This campaign is not scheduled any more.",
+    "NEWSLETTER_NOT_SENT": "Only a campaign that has gone out can be resent.",
+    "NEWSLETTER_PICTURES_FOLDER_NOT_FOUND": "That folder is not in Documents any more. Choose another.",
+    "NEWSLETTER_SCHEDULE_IN_PAST": "That time has passed. Choose a time in the future.",
+    "NEWSLETTER_SENDER_UNAVAILABLE": "The mailbox this is sent from cannot be used right now. Check it under Admin › Email addresses, or choose another address.",
+    "NEWSLETTER_TEMPLATE_LIMIT": "The team already keeps as many templates as it can. Delete one under New campaign first.",
+    "NEWSLETTER_TEMPLATE_NOT_FOUND": "That template was deleted. Choose another starting point.",
+    "NEWSLETTER_TEST_NO_ADDRESS": "Your account has no email address, so there is nowhere to send a test.",
+    "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "This link is not valid.",
+    "NEWSLETTER_PICTURE_UNAVAILABLE": "A picture in the email is no longer in the pictures folder, so the email cannot go out. Open it in the builder, which shows which picture.",
+    "CRM_UNAVAILABLE": "The CRM could not be read just now, so who gets it is not known yet.",
+    "CRM_UPSTREAM_ERROR": "The CRM could not be read just now, so who gets it is not known yet.",
+    "CRM_UNAUTHORIZED": "The CRM would not let you read the people on this list. Check your access to the CRM."
+  },
+  "audience": {
+    "starting": "Working out who gets it…",
+    "reading": "Reading the list: {{looked}} of {{total}}",
+    "failed": "Who gets it could not be worked out.",
+    "nobodyLeft": "Nobody can get this email: everyone it could go to is left out.",
+    "nobodyOnList": "There is nobody to send this to.",
+    "changed": "The list changed since it was first read, so it is read again before anything is sent."
+  },
+  "skipped": {
+    "lead": "{{count, number}} people on the list are left out:",
+    "lead_one": "{{count, number}} person on the list is left out:",
+    "lead_other": "{{count, number}} people on the list are left out:",
+    "leadResend": "{{count, number}} of them are left out:",
+    "leadResend_one": "{{count, number}} of them is left out:",
+    "leadResend_other": "{{count, number}} of them are left out:",
+    "unsubscribed": "{{count, number}} unsubscribed",
+    "unsubscribed_one": "{{count, number}} unsubscribed",
+    "unsubscribed_other": "{{count, number}} unsubscribed",
+    "bounced": "{{count, number}} whose mail bounced before",
+    "bounced_one": "{{count, number}} whose mail bounced before",
+    "bounced_other": "{{count, number}} whose mail bounced before",
+    "noEmail": "{{count, number}} with no email address",
+    "noEmail_one": "{{count, number}} with no email address",
+    "noEmail_other": "{{count, number}} with no email address",
+    "unreadable": "{{count, number}} you are not allowed to see in the CRM",
+    "unreadable_one": "{{count, number}} you are not allowed to see in the CRM",
+    "unreadable_other": "{{count, number}} you are not allowed to see in the CRM",
+    "duplicate": "{{count, number}} with an address somebody else on the list has too",
+    "duplicate_one": "{{count, number}} with an address somebody else on the list has too",
+    "duplicate_other": "{{count, number}} with an address somebody else on the list has too"
+  },
+  "record": {
+    "title": "Newsletters",
+    "loadFailed": "What the newsletters know about this person could not be loaded.",
+    "skipped": {
+      "list": "{{email}} unsubscribed from {{list}} on {{when}}.",
+      "all": "{{email}} unsubscribed from every newsletter on {{when}}.",
+      "bounced": "Mail to {{email}} bounced on {{when}}, so newsletters skip it."
+    },
+    "reason": "Reason given: {{reason}}.",
+    "undo": {
+      "unsubscribed": "Subscribe again",
+      "bounced": "Try this address again"
+    },
+    "confirm": {
+      "unsubscribedTitle": "Subscribe {{email}} again?",
+      "unsubscribedBody": "They asked to stop. Do this only if they have asked you to start again.",
+      "bouncedTitle": "Send to {{email}} again?",
+      "bouncedBody": "Newsletters will try this address again. If the mail bounces again, it is skipped again."
+    },
+    "undoFailed": "That could not be done. Try again.",
+    "recent": "The last newsletters they got"
+  },
+  "door": {
+    "sendToList": "Send a newsletter to this list"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 column",
+      "oneColumnBanded": "1 column, banded",
+      "oneTwo": "1:2 columns",
+      "oneTwoBanded": "1:2 columns, banded",
+      "oneTwoOne": "1:2:1 columns",
+      "oneThree": "1:3 columns",
+      "oneThreeBanded": "1:3 columns, banded",
+      "oneThreeOne": "1:3:1 columns",
+      "sideBySide": "Picture beside text"
+    },
+    "copy": {
+      "caption": "A line or two about this.",
+      "itemHeading": "A smaller heading"
+    }
+  },
+  "startEmail": {
+    "title": "Start the email",
+    "lead": "A layout, a design, one of your templates or a past campaign. You can change everything in the builder.",
+    "open": "Open the builder",
+    "failed": "The email could not be started. Try again."
+  }
+}

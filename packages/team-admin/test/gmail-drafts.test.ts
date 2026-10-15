@@ -181,6 +181,7 @@ test('a held send does not reach the provider until the window elapses', async (
     deps(routes(liveDraft(), () => { sendCalls += 1 })),
   )
   assert.equal(result.status, 'held')
+  assert.equal(state.row.heldHumanSendFingerprint, state.row.contentFingerprint)
   assert.equal(sendCalls, 0)
   assert.equal(state.row.state, 'sending')
   assert.deepEqual(state.row.sendAfter, new Date('2026-09-02T10:00:15.000Z'))

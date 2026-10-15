@@ -25,7 +25,8 @@
     "whatItMayUse": "What it may use",
     "whereItWorks": "Where it works",
     "whoManages": "Who manages it",
-    "workingUsing": "Working: using {{tool}}."
+    "workingUsing": "Working: using {{tool}}.",
+    "skillAccessHelp": "Skills guide how this agent works. Access decides which tools and data it can use."
   },
   "access": {
     "appGrant": "Which connected apps it may use is chosen on each app’s Agents with access.",
@@ -82,7 +83,8 @@
       "schedule": "Everything that wakes this agent: schedules, intervals, board columns and document watches.",
       "settings": "Its name, role, model, effort, credit budgets, voice, ownership and to-dos.",
       "subAgents": "inspect the specialist structure; continue in chat to design and save a team",
-      "todos": "Create, review, and manage this agent’s to-dos and reusable templates."
+      "todos": "Create, review, and manage this agent’s to-dos and reusable templates.",
+      "skills": "choose the skills this agent may use"
     },
     "continueFailedBody": "The draft stays here; try again.",
     "continueFailedTitle": "Could not continue in chat",
@@ -97,7 +99,9 @@
   "config": {
     "effort": "Effort",
     "effortHelp": "How hard the model thinks. It does not limit what a task may spend.",
+    "personalEffortRequired": "This ChatGPT model requires reasoning. Select a supported effort or choose a different model.",
     "effortHints": {
+      "max": "maximum reasoning effort",
       "high": "thorough multi-step reasoning",
       "low": "quick, shallow reasoning",
       "medium": "balanced — default",
@@ -105,6 +109,7 @@
       "ultra": "deepest reasoning the model offers"
     },
     "efforts": {
+      "max": "Maximum",
       "high": "High",
       "low": "Low",
       "medium": "Medium",
@@ -201,6 +206,7 @@
     "schedule": "Schedule",
     "settings": "Settings",
     "subAgents": "Sub-agents",
-    "todos": "To-dos"
+    "todos": "To-dos",
+    "skills": "Skills"
   }
 }

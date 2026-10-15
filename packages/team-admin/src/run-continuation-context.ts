@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client'
 
 /** Persisted technical identity and actual wire/context pins; never Goal ownership or credentials. */
 export const runContinuationContextSelect = {
+  personalInferenceSnapshot: true,
   goalBudgetRootRunId: true,
   ticketWorkId: true,
   triggerId: true,
@@ -28,7 +29,9 @@ type Snapshot = Prisma.RunGetPayload<{ select: typeof runContinuationContextSele
 
 /** One projection for every physical continuation of already admitted work. */
 export const inheritRunContextFields = (run: Snapshot, sourceRunId: string) => ({
-  ...(run.ticketWorkId ? { ticketWorkId: run.ticketWorkId, triggerId: run.triggerId } : {}),
+  ...(run.personalInferenceSnapshot ? { personalInferenceSnapshot: run.personalInferenceSnapshot } : {}),
+  ...(run.ticketWorkId ? { ticketWorkId: run.ticketWorkId } : {}),
+  ...(run.triggerId ? { triggerId: run.triggerId } : {}),
   goalBudgetRootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? sourceRunId,
   contextStrategy: run.contextStrategy,
   contextPolicyRevision: run.contextPolicyRevision,

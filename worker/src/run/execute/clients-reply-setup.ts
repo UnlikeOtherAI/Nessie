@@ -6,10 +6,9 @@ import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_AFFILIATION_CONFIRM_TOOL_ID,
 import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
 
-import { executorToolTimeouts } from '../executor-command-timing.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
-import { summarizeToolInput } from '../tool-util.js'
+import { confinedRunToolsets } from './confined-run-toolsets.js'
 
 /*
  * What a run woken by a customer may hold
@@ -80,28 +79,6 @@ export const agentHoldsClientsChannel = (
   input: { organizationId: string; agentId: string },
 ): Promise<boolean> => agentHasClientChannel(prisma, input)
 
-const refused = async (_name: string, args: Record<string, unknown>) => ({
-  inputSummary: summarizeToolInput(args), output: CLIENTS_REPLY_RUN_REFUSAL, success: false,
-})
-
-const confinedMcpToolset = (): McpToolset => ({
-  dispatch: refused,
-  entries: [],
-  managedResearchToolNames: new Set(),
-  timeoutErrorFor: () => null,
-})
-
-const confinedExecutorToolset = (): ExecutorToolset => ({
-  codingSessions: null,
-  descriptors: [],
-  dispatch: refused,
-  handledNames: new Set(),
-  machines: [],
-  mcpCatalog: async () => ({ failure: { inputSummary: '', output: CLIENTS_REPLY_RUN_REFUSAL, success: false } }),
-  finishCatalogRead: async () => undefined,
-  ...executorToolTimeouts(() => undefined),
-})
-
 /**
  * The run's connector and machine toolsets. A customer's wake is never built
  * either — no connector is listed and no machine is bound for it — and holds
@@ -111,7 +88,7 @@ export const runForeignToolsets = async (
   clientsReply: boolean,
   build: { mcp: () => Promise<McpToolset>; executor: () => Promise<ExecutorToolset> },
 ): Promise<{ mcpToolset: McpToolset; executorToolset: ExecutorToolset }> => {
-  if (clientsReply) return { mcpToolset: confinedMcpToolset(), executorToolset: confinedExecutorToolset() }
+  if (clientsReply) return confinedRunToolsets(CLIENTS_REPLY_RUN_REFUSAL)
   const [mcpToolset, executorToolset] = await Promise.all([build.mcp(), build.executor()])
   return { mcpToolset, executorToolset }
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -10,6 +10,7 @@ import {
   TENANT_RETURN_PARAM,
 } from '../../lib/tenant-return'
 import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigation'
+import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 
 /**
  * The two ends of the tenant sign-in round trip. Renders nothing.
@@ -35,7 +36,9 @@ import { isNativeShell, tenantReturnDestination } from '../../lib/tenant-navigat
  */
 export const TenantReturnHandoff = () => {
   const apiClient = useApiClient()
-  const { sessionState } = useAuthSession()
+  const { readCurrentToken, sessionState } = useAuthSession()
+  const [validatedReturn, setValidatedReturn] = useState(readTenantReturn)
+  const leaving = useRef(false)
 
   useEffect(() => {
     const raw = new URL(window.location.href).searchParams.get(TENANT_RETURN_PARAM)
@@ -54,6 +57,7 @@ export const TenantReturnHandoff = () => {
         // not an error worth showing anybody — they still get signed in.
         if (abandoned || !answer?.kind) return
         rememberTenantReturn(candidate.href)
+        setValidatedReturn(candidate.href)
       })
       .catch(() => undefined)
 
@@ -64,7 +68,8 @@ export const TenantReturnHandoff = () => {
 
   useEffect(() => {
     if (sessionState !== 'authenticated') return
-    const stored = readTenantReturn()
+    if (leaving.current) return
+    const stored = validatedReturn
     if (!stored) return
     // Re-check the shape at the moment of use. Nothing cross-origin can write
     // this key, so the stored value is only as suspect as this origin itself —
@@ -80,8 +85,16 @@ export const TenantReturnHandoff = () => {
     // Consume it first: if the navigation is interrupted, a stale address must
     // not hijack the next sign-in in this tab.
     forgetTenantReturn()
-    if (target) window.location.assign(target)
-  }, [sessionState])
+    if (!target) return
+    leaving.current = true
+    void prepareTenantDocumentNavigation(target, readCurrentToken())
+      .then((target) => window.location.assign(target))
+      .catch(() => {
+        // Keep the verified current team's app open if its address cannot be
+        // reached; an unsigned redirect must never substitute for the handoff.
+        leaving.current = false
+      })
+  }, [readCurrentToken, sessionState, validatedReturn])
 
   return null
 }

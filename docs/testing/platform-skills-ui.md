@@ -13,10 +13,11 @@ panes on narrow screens and keeps them beside each other on larger screens.
 
 Only platform
 superusers may manage it. Organisation owner/admin authority never grants
-this access. Category folders group skill bundles; each bundle contains
-`SKILL.md` and optional supporting documents in nested folders. A category
-is skill metadata, so changing a skill's category moves its folder; empty
-categories do not require a separate taxonomy store.
+this access. The library lists skill names, purpose, classification and useful
+publication state, with search, category and publication filters. Categories
+are editable records with stable IDs; Manage categories creates, renames and
+archives them, moving existing skills first when needed. Each bundle contains
+`SKILL.md` and optional supporting documents in nested folders.
 Documents and folders have an Archive confirmation; archiving removes the
 selected subtree and withdraws published releases that include its documents.
 
@@ -26,8 +27,9 @@ Browser automation and Working with Clients supply realistic fixture text.
 The preview has no production route or live mutation.
 
 The production route reads the separate platform document API through its
-own facade. Categories have a paged distinct listing, and bundle listings use
-the selected category as a server filter. Page tree reads fetch at most four
+own facade. Categories have a bounded paged listing, and bundle listings use
+the selected category as a server filter. Old category names resolve through
+durable aliases after rename or movement. Page tree reads fetch at most four
 metadata pages (the server's 200-node bundle bound); document bodies load only
 on opening a document. Revisions accompany metadata, document, folder,
 restore and publication mutations. Publish receipts are `{releaseId}` and
@@ -53,11 +55,13 @@ pnpm --filter @nessie/admin test:e2e:platform-skills
 The production journey uses the actual `main.tsx`, lazy routes, navigation
 ledger and Admin shell. Its transport fixtures follow the shared schemas and
 replace only network responses; they do not replace product components.
-It verifies the Advanced doorway; category and bundle continuation;
+It verifies the Advanced doorway; catalogue filters and continuation;
 opening a percent-encoded spaced/Unicode Markdown reference; real Back and
 reload; preserving words after a 409; moving a document; history continuation
 and restore; raw publication/withdrawal receipts; folder creation, rename and
-move and archival; category editing; creating a bundle and its `SKILL.md`; and access
+move and archival; category creation and rename; pinned import preview and a
+retained commit after failure; check failure details and unavailable checks;
+exact-version endorsement; creating a bundle and its `SKILL.md`; and access
 revocation plus direct organisation owner/admin/member denial without reads.
 Screenshots cover desktop 1280 and touch-enabled phone 390 pixels. Phone
 captures wait for navigation to settle and check the shared Finder's
@@ -73,3 +77,40 @@ mock, including realistic Browser and Clients text and empty/denied states.
 `NESSIE_PLATFORM_SKILLS_E2E_FIXTURE=1` explicitly includes the preview entry
 in a manual fixture bundle. Ordinary production bundles omit it. UI suites
 remain local and headless; CI does not invoke this script.
+
+Every readable agent has a Skills tab, also linked from About and Access. Run
+`pnpm --filter @nessie/admin test:e2e:agent-skills`, using the same port and
+browser environment above. Its
+transport uses the real Agent page, tab framework, shared catalogue and reader.
+It covers all-published and selected-only policy, explicit save/reload,
+inherited default exclusion and restoration, retained search after Back,
+empty search, stale-save conflict, built-in read-only policy, and the human
+source/licence disclosure. It runs en-GB, en-US, Czech, German, French, Italian
+and Spanish at desktop 1280 and phone 390 pixels. The Skills surface keeps
+the agent's identity and tabs while omitting unrelated telemetry and the
+Designer dock. Policy drafts use the existing agent leave guard.
+Conflict-only Reload latest refreshes the saved revision while retaining the
+person's choices for a deliberate Save. Losing live edit authority clears the
+draft. The journey also verifies staying after an unsaved departure and a
+withdrawn default that can be excluded.
+
+The 2026-10-13 verification ran locally on Windows Maxis in headless Chrome.
+The management journey passed at 1280 and 390 pixels; the agent journey passed
+all seven locales at both sizes. It uses synthetic check evidence for browser
+states, while the focused server gate verifies actual persisted digest and
+release boundaries against a migrated dedicated Postgres database.
+
+The focused `PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY=1` branch of the existing real
+router journey checks delayed create/edit acknowledgments at 1280/390, newer
+typing, cancel/reopen replacement ownership and explicit same-page retry using
+the acknowledged revision. It shares PageEditor with Documents but does not use
+native creation receipts. Set PLATFORM_SKILLS_SCREENSHOT_DIRECTORY to a fresh
+durable external directory; no runtime pass for this assembled batch is claimed
+before the [Documents consumer gates](documents-recovery-consumers.md) run.
+
+The assembled Documents delivery's focused ownership branch subsequently
+passed at both 1280/390 on frozen f4942fb4c, with all sixteen screenshots
+inspected and in-run 200/@vite/client verification. Its existing setup and
+ownership-only early-exit coverage, raw log hash, provider limitations and
+explicit resource release are recorded in the linked consumer guide; the
+later full Skills publication/access matrix was not repeated.

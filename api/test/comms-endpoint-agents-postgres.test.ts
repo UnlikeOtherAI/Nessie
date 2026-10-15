@@ -77,8 +77,10 @@ databaseTest('a manager lists, adds, changes and removes the channel\'s agents',
       const listed = (await app.inject({ method: 'GET', url: `${base(fixture)}/agents` })).json().data
       assert.ok(listed.roomChannelId)
       assert.deepEqual(listed.agents, [
-        { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true },
-        { agentId: agents.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true },
+        { agentId: agents.juno, name: 'Juno', visibility: 'team', mode: 'auto', authorized: true,
+          questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
+        { agentId: agents.mira, name: 'Mira', visibility: 'team', mode: 'on_request', authorized: true,
+          questionChannelId: null, questionChannels: [], questionToolPolicy: 'default' },
       ])
       assert.deepEqual((await app.inject({ method: 'GET', url: `${base(fixture)}/agent-candidates` })).json().data,
         { agents: [] })
@@ -116,7 +118,8 @@ databaseTest('the refusal table: not found, unavailable, not eligible, and malfo
       return [answered.statusCode, answered.json().error?.code]
     }
     try {
-      assert.deepEqual(await code(put(agents.juno, email.id)), [409, 'AGENT_ACCESS_UNAVAILABLE'])
+      assert.deepEqual(await code(put(agents.juno, email.id)), [404, 'NOT_FOUND'],
+        'an unattached email endpoint has no shared-mail authority; its manager grant alone cannot add a role')
       assert.deepEqual(await code(put(agents.system)), [409, 'AGENT_NOT_ELIGIBLE'])
       assert.deepEqual(await code(put(agents.archived)), [409, 'AGENT_NOT_ELIGIBLE'])
       assert.deepEqual(await code(put(agents.foreign)), [404, 'NOT_FOUND'], 'another organisation\'s agent')
@@ -134,9 +137,13 @@ databaseTest('the refusal table: not found, unavailable, not eligible, and malfo
         payload: JSON.stringify({ mode: 'auto' }),
       })
       assert.deepEqual([foreignOrigin.statusCode, foreignOrigin.json().error.code], [403, 'ORIGIN_FORBIDDEN'])
-      await prisma.commsEndpoint.update({ where: { id: fixture.instagramEndpointId }, data: { status: 'disconnected' } })
-      assert.deepEqual(await code(put(agents.juno, fixture.instagramEndpointId)), [409, 'AGENT_ACCESS_UNAVAILABLE'])
-      assert.equal(await prisma.commsEndpointAgentAccess.count({ where: { organizationId: fixture.organizationId } }), 0)
+      await prisma.commsEndpoint.update({ where: { id: fixture.instagramEndpointId },
+        data: { status: 'disconnected' } })
+      assert.deepEqual(await code(put(agents.juno, fixture.instagramEndpointId)),
+        [409, 'AGENT_ACCESS_UNAVAILABLE'])
+      assert.equal(await prisma.commsEndpointAgentAccess.count({
+        where: { organizationId: fixture.organizationId },
+      }), 0)
     } finally {
       await app.close()
     }

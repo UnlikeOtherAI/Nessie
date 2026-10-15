@@ -120,6 +120,7 @@ export const resumeSuspendedRun = async (
   const run = await tx.run.findFirst({
     select: {
       goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
+      personalInferenceSnapshot: true,
       agentId: true,
       ticketWorkId: true,
       triggerId: true,

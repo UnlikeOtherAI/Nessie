@@ -112,7 +112,9 @@ export const smsConfigureNumber = async (context: SmsProviderContext, sid: strin
 }
 
 export const smsReadNumberRouting = async (context: SmsProviderContext, sid: string) => {
-  const result = acquired.extend({ sms_url: z.string().url().nullable(), sms_method: z.string() }).parse(
+  // A newly provisioned IE1 number has no webhook yet: Twilio returns both fields as null.
+  // Read that state so recovery can configure it, rather than rejecting the read before the repair.
+  const result = acquired.extend({ sms_url: z.string().url().nullable(), sms_method: z.string().nullable() }).parse(
     await smsProviderRequest(context, 'api-messaging',
       `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
   if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(

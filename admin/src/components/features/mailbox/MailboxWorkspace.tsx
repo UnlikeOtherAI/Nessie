@@ -1,9 +1,12 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EmailConversationRecord } from '@nessie/schemas'
 
 import type { NavigationLayout } from '../../../navigation/layout'
+import { useOptionalColumnFit } from '../../../navigation/useOptionalColumnFit'
+import { getStoredJson, setStoredJson } from '../../../lib/storage'
 import { Icon } from '../../primitives/icons'
+import { ColumnEdgeResizer } from '../../shared/ColumnEdgeResizer'
 import { fullDateLabel, queueDateLabel } from '../comms/inbox-format'
 import { splitMailSender } from './mail-sender'
 
@@ -12,6 +15,17 @@ type MailboxWorkspaceProps = {
   conversationList: ReactNode
   /** The shell owns this decision; the workspace never reads breakpoints itself. */
   layout: NavigationLayout
+  /** Paging controls need room for a readable thread row on a phone. */
+  hasListPagination?: boolean
+}
+
+const LIST_WIDTH_KEY = 'nessie.mail.listWidth'
+const MIN_LIST_WIDTH = 128
+const MIN_READER_WIDTH = 240
+
+const readListWidth = (): number | null => {
+  const value = getStoredJson(LIST_WIDTH_KEY)
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null
 }
 
 export type MailboxThreadSummary = Pick<
@@ -48,25 +62,58 @@ export const MailboxWorkspace = ({
   conversation,
   conversationList,
   layout,
-}: MailboxWorkspaceProps) => (
-  <div
-    className={[
-      'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
-      layout === 'single'
-        ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
-        // The reader owns the majority of a split viewport. The navigation rail
-        // leaves roughly 400px at the narrowest split layout, so an 8rem list
-        // floor preserves a useful 240px+ reader there; on a wide screen the
-        // list stops at the Inbox queue's width rather than growing with it.
-        : 'grid-cols-[minmax(8rem,min(36%,21.25rem))_minmax(0,1fr)] [&>:first-child]:border-r',
-    ].join(' ')}
-    data-layout={layout}
-    data-testid="mailbox-workspace"
-  >
-    {conversationList}
-    {conversation}
-  </div>
-)
+  hasListPagination = false,
+}: MailboxWorkspaceProps) => {
+  const { t } = useTranslation('mailConnections')
+  const allocation = useOptionalColumnFit(0)
+  const [preferredWidth, setPreferredWidth] = useState(readListWidth)
+  const available = allocation.width ?? 0
+  const max = Math.max(MIN_LIST_WIDTH, Math.min(560, available - MIN_READER_WIDTH))
+  // A narrow allocation clamps the drawing only; the saved preference survives
+  // a phone visit, rotation or a temporarily wider navigation sidebar.
+  const width = Math.round(Math.min(max, Math.max(MIN_LIST_WIDTH,
+    preferredWidth ?? Math.min(340, available * 0.36))))
+  const resizable = layout === 'split' && available > MIN_LIST_WIDTH + MIN_READER_WIDTH
+
+  return (
+    <div
+      className={[
+        'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
+        layout === 'single'
+          ? hasListPagination
+            ? 'grid-rows-[minmax(11rem,1fr)_minmax(0,1fr)] [&>:first-child]:border-b'
+            : 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
+          // The reader owns the majority of a split viewport. The navigation rail
+          // leaves roughly 400px at the narrowest split layout, so an 8rem list
+          // floor preserves a useful 240px+ reader there; on a wide screen the
+          // list stops at the Inbox queue's width rather than growing with it.
+          : 'grid-cols-[minmax(8rem,min(36%,21.25rem))_minmax(0,1fr)] [&>:first-child]:border-r',
+      ].join(' ')}
+      data-layout={layout}
+      data-testid="mailbox-workspace"
+      ref={allocation.ref}
+      style={layout === 'split' && available > 0 ? { gridTemplateColumns: `${width}px minmax(0, 1fr)` } : undefined}
+    >
+      <div className="relative flex min-h-0 min-w-0 flex-col">
+        {conversationList}
+        {resizable ? (
+          <ColumnEdgeResizer
+            edge="end"
+            label={t('mail.resizeList')}
+            max={max}
+            min={MIN_LIST_WIDTH}
+            onResize={(next, commit) => {
+              setPreferredWidth(next)
+              if (commit) setStoredJson(LIST_WIDTH_KEY, next)
+            }}
+            width={width}
+          />
+        ) : null}
+      </div>
+      {conversation}
+    </div>
+  )
+}
 
 /**
  * The listbox is one selectable mailbox thread list, not a row of lookalike

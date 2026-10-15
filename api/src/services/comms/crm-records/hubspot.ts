@@ -1,6 +1,7 @@
 import { safeFetch } from '@nessie/runtime'
 import {
   CrmRecordSchema,
+  isLifecycleField,
   type CrmField,
   type CrmFieldDefinition,
   type ClientProfileMapping,
@@ -21,7 +22,8 @@ const Property = z
     calculated: z.boolean().optional(),
     archived: z.boolean().optional(),
     modificationMetadata: z
-      .object({ readOnlyValue: z.boolean().optional(), readOnlyDefinition: z.boolean().optional() })
+      .object({ readOnlyValue: z.boolean().optional(), readOnlyDefinition: z.boolean().optional(),
+        readOnlyOptions: z.boolean().optional() })
       .optional(),
     options: z
       .array(z.object({ value: z.string(), label: z.string(), hidden: z.boolean().optional() }).passthrough())
@@ -107,7 +109,8 @@ export const createHubSpotRecordProvider = (input: {
           property.hubspotDefined !== true &&
           property.modificationMetadata?.readOnlyDefinition !== true &&
           !PROTECTED.includes(property.name),
-        config: {},
+        config: { optionsEditable: (property.modificationMetadata?.readOnlyOptions
+          ?? property.modificationMetadata?.readOnlyDefinition) !== true },
         options: property.options
           .filter((option) => !option.hidden)
           .map((option) => ({ value: option.value, label: option.label })),
@@ -343,20 +346,22 @@ export const createHubSpotRecordProvider = (input: {
       return { state: 'done' }
     },
     async updateField(field, optionsChanged = true) {
+      // Lifecycle edits change choices, never the protected property's definition.
+      if (isLifecycleField(field.key) && !optionsChanged) return { state: 'done' }
       const current = await schema()
       const property = current.properties.find((item) => item.name === field.key)
       if (!property) throw new CrmRecordError(404, 'CRM_FIELD_NOT_FOUND')
-      const shape: Record<string, unknown> = fieldShape(field, optionsChanged)
+      const shape: Record<string, unknown> = isLifecycleField(field.key) ? {} : fieldShape(field, optionsChanged)
       if (field.type === 'select' && optionsChanged) {
         const options = property.options.map((option) => ({
           ...option,
           label: field.options.find((item) => item.value === option.value)?.label ?? option.label,
-          hidden: option.hidden === true,
+          hidden: option.hidden === true || !field.options.some((item) => item.value === option.value),
         }))
         shape.options = [
           ...options,
           ...field.options
-            .map((option, index) => ({ ...option, displayOrder: index, hidden: false }))
+            .map((option, index) => ({ value: option.value, label: option.label, displayOrder: index, hidden: false }))
             .filter((option) => !options.some((item) => item.value === option.value)),
         ]
       }

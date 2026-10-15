@@ -30,6 +30,7 @@ export type { ExecutorLeaseCarryOutcome, ExecutorLeaseRefusalReason } from '@nes
 
 export type ExecutionDependencies = {
   clientsIdentityOperation?: (request: CommsContactAgentRequest) => Promise<unknown>
+  personalInferenceConfig?: import('@nessie/config').NessieConfig
   /** Dedicated deployment ring for every durable secret a builtin reads or writes. */
   atRestEncryptionKeyRing?: EncryptionKeyRingInput
   /**
@@ -100,7 +101,20 @@ export type ExecutionDependencies = {
 }
 
 export type RunContext = {
+  admittedSkillIds?: readonly string[]
+  admittedSkillReleases?: Readonly<Record<string, string>>
+  alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
+    contentHash: string; path: string; body: string }>
+  /** Server-verified unattended mail dispatch; presentation is decided at completion. */
+  mailAutomation?: boolean
+  /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */
+  emailTriggerReply?: import('./email-trigger-reply-confinement.js').EmailReplyConfinement
+  mailAutomationNeedsAttention?: boolean
+  mailAutomationToolFailed?: boolean
+  mailDecisionCardDelivered?: boolean
+  deferredMailDoorway?: import("@nessie/schemas").MailPresentToolInput
   assertContextSources?: () => Promise<void>
+  captureContextSourceReceipts?: () => Promise<import('./context-state-store.js').ContextSourceReceipt[]>
   archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
     requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
@@ -162,8 +176,8 @@ export type RunContext = {
     organizationId: string
     // The destination's own scope chain, used to contain memory recall to what
     // this room already implies (packages/memory `constrainScopesToDestination`).
-    // Non-nullable on `Channel`, so always populated for a real destination.
-    projectId: string
+    // Clients activity rooms are team-owned and deliberately have no project.
+    projectId: string | null
     teamId: string
     /**
      * The team the run acts in: the channel's project's team (`Project.teamId`,
@@ -247,6 +261,8 @@ export type RunContext = {
    */
   ticketWorkScope?: import('./ticket-work-standing-gate.js').TicketWorkScope
   run: {
+    personalInferenceSnapshot?: unknown
+    triggerMessageId?: string | null
     id: string
     goalBudgetRootRunId?: string | null
     goalOwnerKind?: string | null

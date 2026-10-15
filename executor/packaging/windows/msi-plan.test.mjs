@@ -4,10 +4,13 @@
 // enforces silently, and the agreement between this plan and the authoring
 // beside it.
 import { strict as assert } from 'node:assert'
-import { readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { sealWindowsLaunchConsumers } from './launch-consumers.mjs'
 
 import {
   BUILT_BINARIES,
@@ -42,6 +45,25 @@ const packageBuildingWorkflows = {
   'desktop-windows.yml': windowsWorkflow,
 }
 const script = async (name) => readFile(join(packaging, 'scripts', name), 'utf8')
+
+test('the personal installed floor binds the final signed service and tray, refusing incomplete producers', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-consumer-manifest-'))
+  try {
+    const manifest = { format: 1, managedRuntimeGuardVersion: 2, nativeHelper: 'nessie-executor-native.exe' }
+    await writeFile(join(directory, 'manifest.json'), JSON.stringify(manifest))
+    await assert.rejects(sealWindowsLaunchConsumers(directory))
+    await writeFile(join(directory, 'nessie-executor-service.exe'), 'signed-service-bytes-fixture')
+    await writeFile(join(directory, 'nessie-executor-tray.exe'), 'signed-tray-bytes-fixture')
+    const sealed = await sealWindowsLaunchConsumers(directory)
+    assert.equal(sealed.serviceSha256, createHash('sha256').update('signed-service-bytes-fixture').digest('hex'))
+    assert.deepEqual(JSON.parse(await readFile(join(directory, 'manifest.json'), 'utf8')),
+      { ...manifest, windowsLaunchConsumers: sealed })
+    await writeFile(join(directory, 'nessie-executor-tray.exe'), 'replaced-signed-tray-bytes-fixture')
+    assert.notEqual((await sealWindowsLaunchConsumers(directory)).traySha256, sealed.traySha256)
+    await writeFile(join(directory, 'manifest.json'), JSON.stringify({ ...manifest, managedRuntimeGuardVersion: 1 }))
+    await assert.rejects(sealWindowsLaunchConsumers(directory), /managed native runtime/u)
+  } finally { await rm(directory, { recursive: true, force: true }) }
+})
 
 test('the tray build uses the supported no-installer option', () => {
   assert.ok(buildScript.includes("'tauri', 'build', '--no-bundle'"))

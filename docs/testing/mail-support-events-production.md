@@ -1,9 +1,19 @@
 # Support mail and arrival events — production verification
 
-This record captures the UnlikeOtherAI team's mail setup before deploying the
-responder and arrival-event changes on 12 October 2026. It distinguishes
-provisioned resources from tested provider traffic at that point. Subsequent
-live acceptance is recorded in the delivery evidence outside disposable
+This record captures the UnlikeOtherAI team's mail setup and the 13 October
+2026 change to draft suggestions only. Agents must not send mail automatically.
+They judge whether a message warrants attention and propose an unsent draft
+for worthwhile mail; unsolicited promotions and spam do not merit a reply.
+Provider-labelled Spam/Junk is excluded before unattended agent work. Mail
+runs are quiet by default when nothing needs a decision or when they complete
+the user's standing instruction. For Ondrej, job offers are marked read with
+no further action or notification; their meaning is judged by the model.
+Folder action settings inherit the mailbox default, disable work, or choose an
+already authorized agent. Provider Spam/Junk defaults to no action. IMAP Inbox
+keeps IDLE; non-Inbox folders establish content-free baselines and reconcile at
+the account interval. Only new UID ranges in the same UIDVALIDITY are delivered;
+enabling a route or transferring ownership never replays old folder history.
+Live acceptance is recorded in the delivery evidence outside disposable
 worktrees. Follow
 [connected mailboxes](../connected-mailboxes.md) for the product contract.
 
@@ -17,28 +27,45 @@ worktrees. Follow
   address-and-app-password flow and their controlled setup messages were
   visible in the corresponding Nessie inboxes.
 - Support agent: `0147b9e3-99d8-40d8-94bd-5df8bdf3a778`, model
-  `deepseek-flash` (DeepSeek V4.1 Flash), shared with the team. Its tool
-  categories are restricted to Clients. Its verification instruction is to
-  reply once in the incoming conversation with `Hello, I'm a good helper.`
+  `deepseek-flash`, shared with the team. Its tool
+  categories are restricted to Clients. All five responder grants use
+  **Drafts for approval**. Its instructions require model judgement of the
+  actual message, an unsent draft for substantive requests, and no automatic
+  sending or cross-channel workaround. The previous automatic helper reply
+  was superseded before any test reply was sent.
 - The existing `ondrej@unlikeotherai.com` mailbox passed authenticated IMAP
   and SMTP probes using a dedicated app password. Its primary password was
   preserved. It was connected privately as **Business email** using only its
   address and app password; the live inbox loaded successfully. Its connection
-  is `74312ec9-4e8f-40fb-9c00-29aed579ffbb`, with no team or shared-agent grants.
+  is `74312ec9-4e8f-40fb-9c00-29aed579ffbb`, private to Ondrej, with access
+  granted only to his Personal Assistant.
 - `jakub@unlikeotherai.com` received a dedicated mail-app password which passed
   IMAP and SMTP authentication. Its primary password was subsequently reset at
   the user's request; both primary and app passwords passed public TLS IMAP
   and SMTP authentication and are saved in the private Desktop file. Its
   temporary private connection under Ondrej and immediate transfer to Jakub
-  remain pending. The recipient does not accept an invitation: the owner
+  completed through the production UI. Connection
+  `0816338b-3935-4664-ad2c-5e984e199630` changed owner to Jakub, incremented its
+  ownership revision to one, and retained the sealed provider credential.
+  The audit recorded success and the former owner's settings page refused
+  access. Jakub's own authenticated browser session was not impersonated.
+  The recipient does not accept an invitation: the owner
   selects a real person from the selected-team roster in the shared recipient
   picker and transfers ownership directly.
 - The requested Personal Assistant notification scope is exactly
-  `ondrej.rafaj@gmail.com` and `ondrej@unlikeotherai.com`. Notification acceptance
-  is pending; the fifteen shared team mailboxes are excluded.
+  `ondrej.rafaj@gmail.com` and `ondrej@unlikeotherai.com`. Fresh arrivals on both
+  accounts produced private notifications and completed runs. The two active
+  triggers now require substantive-mail judgement and draft suggestions only,
+  keeping quiet for promotions. During the Spam/silent-outcome repair both
+  triggers are temporarily paused, to prevent unwanted notices. They must be
+  resumed and retested after the verified deployment. The fifteen shared team
+  mailboxes are excluded.
 
-The five support mailboxes are enrolled in Clients as receive-only channels;
-activation and automatic-responder acceptance are pending:
+The five support channels are active with complete initial history and healthy
+sync. Controlled fresh arrivals reached all five and queued agent runs.
+Those first runs exposed missing Ledger payer attribution before inference;
+they sent zero replies and remain as failure evidence. Draft execution and
+marketing suppression require the focused repair and fresh acceptance tests.
 
 | Address | Clients endpoint |
 | --- | --- |
@@ -67,11 +94,13 @@ The following resources were created and read back:
 - Retention: one day; acknowledgement deadline: thirty seconds; retry
   backoff: ten to six hundred seconds; no subscription expiry.
 
-The topic, audience, and service-account environment values were saved in the
-host-only Compose environment for the next verified deployment. This did
-not restart services or bypass the exact-SHA promotion gate. Creating the
-subscription alone does not prove Gmail watches, webhook validation, or
-mail arrival delivery; those checks remain pending.
+The topic, audience, and service-account environment values are present in the
+verified API and worker deployment. A fresh Gmail message produced a validated
+numeric-history notification, incremental sync, body-free receipt and event
+dispatch in 4.232 seconds, independently of the ten-minute backup check. Its
+body rendered in the authenticated inbox through exact-message search. Gmail
+classified that controlled message as Spam; this proves push processing, not
+Inbox placement. A business IMAP IDLE arrival was recorded in 1.427 seconds.
 
 ## Post-deployment acceptance checklist
 
@@ -79,11 +108,15 @@ mail arrival delivery; those checks remain pending.
    through the required green pull-request workflow.
 2. Configure private Personal Assistant notifications for the two named accounts
    and verify fresh controlled arrivals, without granting Support access.
-3. Activate the five support channels and assign Support to reply
-   automatically, checking the selected team, monitor, and agent authority.
-4. Send a fresh controlled message to each support address and verify its
-   event wake, model run, SMTP reply, matching sender, and one-reply result.
-   Existing mailbox history must not start automatic replies.
+3. Read back the five active support channels with Support's draft role,
+   checking the selected team, monitor, and agent authority.
+4. Send fresh substantive and promotional controlled messages. Verify event
+   wakes, successful model runs, substantive unsent drafts, model-decided
+   no-reply outcomes for promotions, and zero outgoing SMTP messages.
+   Verify provider Spam/Junk produces no agent run, and a job offer is marked
+   read with no chat message, card, bell, or reaction. Manual mail reads and
+   interactive assistant answers must remain available.
+   Existing mailbox history must not start drafts or automatic replies.
 5. Verify IMAP event ownership and the ten-minute reconciliation default;
    change and read back an optional per-account polling interval in the UI.
 6. Verify authenticated Gmail notification ingestion and durable watch state.

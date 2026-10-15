@@ -109,7 +109,7 @@
   },
   "target": {
     "workflow": "Workflow {{id}}",
-    "agentInChannel": "{{agent}} in #{{channel}}",
+    "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "Agent {{id}}",
     "workflowLower": "Workflow {{id}}",
     "unassigned": "nicht zugewiesen"
@@ -213,7 +213,9 @@
     "pended": "Hat den Agenten in seinem Thread geweckt; er läuft nach dem Lauf, der dort bereits arbeitet.",
     "folded": "Zu einem bereits wartenden Wecken hinzugefügt.",
     "wakeLimit": "Für dieses Thema ({{subject}}) zu oft geweckt; das nächste Wecken nach Ablauf des Limits umfasst, was inzwischen eingegangen ist.",
-    "subject": "Thema"
+    "subject": "Thema",
+    "result": "Ergebnis",
+    "when": "Zeitpunkt"
   },
   "fields": {
     "scheduleMode": "Zeitplanmodus",
@@ -938,6 +940,81 @@
           "limit_reached": "Der Agent hat in diesem Zeitraum bereits so oft geantwortet, wie ein Beitrag erlaubt, daher wurde er nicht geweckt."
         }
       }
+    },
+    "newsletter": {
+      "activity": {
+        "label": "Empfänger öffnen einen Newsletter, klicken darin oder melden sich ab",
+        "description": "Weckt den Agenten mit dem, was die Empfänger eines Newsletters, den er nachverfolgt, seit der letzten Meldung getan haben: wer auf welchen Link geklickt, wer ihn geöffnet und wer sich warum abgemeldet hat. Jede Kampagne hat ihren eigenen Thread.",
+        "subject": "Kampagne",
+        "listensTo": "Die Newsletter, die dieser Agent nachverfolgt; gewählt wird er unter Klienten › Newsletter"
+      }
+    }
+  },
+  "emailReceived": {
+    "readAccessRequired": "Dieser Agent braucht Lesezugriff auf das Postfach und aktivierte E-Mail-Werkzeuge, bevor er neue E-Mails prüfen kann.",
+    "openAccountAccess": "Kontozugriff öffnen",
+    "label": "E-Mail eingegangen",
+    "intro": "Wählen Sie ein registriertes Postfach und die Aktion des Agenten bei eingehenden E-Mails.",
+    "mailbox": "Postfach",
+    "chooseMailbox": "Postfach auswählen",
+    "action": "Was passiert als Nächstes",
+    "review": "E-Mail prüfen",
+    "draft": "Antwort vorbereiten",
+    "automatic": "Automatisch antworten",
+    "ownerApproval": "Automatische Antworten benötigen eine separate Genehmigung des Postfachinhabers für genau diese Überwachung.",
+    "correspondent": "Nur antworten an",
+    "anySender": "Beliebiger Absender · nur prüfen",
+    "chooseCorrespondent": "Wählen Sie das registrierte Konto, dessen E-Mails beantwortet werden dürfen.",
+    "correspondentHelp": "Antworten gehen an diesen registrierten Absender zurück. Das überwachte Postfach versendet sie.",
+    "sourceUnavailable": "Postfach nicht mehr verfügbar",
+    "sourceError": "Die aktuelle E-Mail-Quelle konnte nicht geprüft werden.",
+    "retry": "Erneut versuchen",
+    "routingConflict": "Für den Posteingang ist eine widersprüchliche Aktion eingestellt. Prüfen Sie vor dem Speichern die Eingangsaktionen.",
+    "primaryConflict": "{{name}} übernimmt bereits die Antworten in Clients. Prüfen Sie seine Rolle, bevor Sie dieses Verhalten ändern.",
+    "foldersPreserved": "Explizite Ordneraktionen bleiben erhalten ({{count}}).",
+    "incomingActions": "Eingangsaktionen",
+    "clientsRoles": "Clients-Rollen",
+    "clientsInstructions": "Clients-Antworten verwenden die gespeicherten Anweisungen des Agenten.",
+    "instructionsLink": "Anweisungen öffnen",
+    "legacy": "Bestehende Benachrichtigung. Gespeicherter Postfachfilter und Anweisungen bleiben erhalten; es wird keine Genehmigung für automatische Antworten erteilt.",
+    "sourceLocked": "Dieser Auslöser behält sein gespeichertes Postfach und den Absender. Prüfen Sie die Genehmigung des Inhabers separat.",
+    "sourceActive": "Empfängt Posteingangs-E-Mails",
+    "sourceInactive": "Empfängt keine Posteingangs-E-Mails",
+    "sourceDraft": "Clients bereitet Kundenantworten zur Prüfung vor.",
+    "sourceAutomatic": "Clients antwortet automatisch auf Kunden-E-Mails.",
+    "readOnly": "Dieses Clients-Konto ist schreibgeschützt. Es kann keine Antworten senden.",
+    "sourceBlocked": "Ein allgemeiner Leser übernimmt den Posteingang. Prüfen Sie die Eingangsaktionen dieses Kontos.",
+    "managedInClients": "Diese Quelle in Clients verwalten",
+    "incomingRoot": "Standard-Eingangsaktion",
+    "incomingInbox": "Posteingangsaktion",
+    "noAction": "Keine Aktion",
+    "useDefault": "Standard verwenden",
+    "thisAgent": "Dieser Agent",
+    "anotherAgent": "Ein anderer Agent",
+    "destinationConflict": "Diese Überwachung schreibt bereits in eine andere private Unterhaltung. Öffnen Sie ihren Auslöser, um dies zu ändern.",
+    "automaticUnavailable": "Automatische Antworten sind für diesen Anbieter nicht verfügbar.",
+    "loading": "Auslöser werden geladen…",
+    "loadError": "Auslöser konnten nicht geladen werden.",
+    "incomingInboxOverride": "Ordneraktion für den Posteingang",
+    "destinationUnavailable": "Wählen Sie einen lesbaren Kanal in diesem Team, in dem der Agent bereits anwesend ist.",
+    "destinationJoinRequired": "Die Person, die diesen E-Mail-Auslöser eingerichtet hat, muss diesem Kanal beitreten. Öffne den Kanal und versuche es erneut.",
+    "openChannelToJoin": "Kanal zum Beitreten öffnen"
+  },
+  "personal": {
+    "title": "ChatGPT für diese Automatisierung",
+    "description": "Ihr Computer sendet die KI-Anfragen dieser Automatisierung an OpenAI und nutzt Ihr persönliches ChatGPT-Kontingent. Nessie erhebt keine Inferenzgebühr.",
+    "allow": "Diese Automatisierung erlauben",
+    "revoke": "Für diese Automatisierung ausschalten",
+    "checkAgain": "Erneut prüfen",
+    "computers": "Computer öffnen",
+    "error": "Die Berechtigung konnte nicht geändert werden. Prüfen Sie das aktuelle Konto und versuchen Sie es erneut.",
+    "status": {
+      "authorized": "Diese Automatisierung kann Ihren ChatGPT-Tarif nutzen, solange Ihr Computer verbunden ist.",
+      "needs_authorization": "Diese Automatisierung benötigt Ihre Erlaubnis, Ihren ChatGPT-Tarif zu nutzen.",
+      "local_consent_required": "Öffnen Sie Nessie auf dem Computer mit diesem Konto und erlauben Sie Hintergrundarbeit. Prüfen Sie dann hier erneut.",
+      "source_unavailable": "Ihr ChatGPT-Computer, Ihr Konto oder Ihre Berechtigungen benötigen Ihre Aufmerksamkeit.",
+      "not_connected": "Für diesen Agenten ist Ihre ChatGPT-Verbindung nicht mehr ausgewählt.",
+      "not_private": "Nur Ihre privaten Automatisierungen können dieses Konto nutzen."
     }
   }
 }

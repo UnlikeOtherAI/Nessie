@@ -60,16 +60,12 @@ try {
   assert.equal(await page.getByRole('button', { name: /already paid/i }).count(), 0)
   assert.deepEqual(await evidence(), { purchases: 1, payments: 1 })
   const numberId = new URL(page.url()).pathname.split('/').at(-1)
-  // One team is assigned automatically; several ask which team will use the number first.
-  const question = page.getByRole('heading', { name: 'Which team will use this number?', exact: true })
-  if (await question.isVisible()) {
-    await page.getByLabel('Assigned team', { exact: true }).selectOption(metadata.teamId)
-    await page.getByRole('button', { name: 'Use this team', exact: true }).click()
-  }
+  // The selected team is assigned automatically, including organisations with several teams.
+  assert.equal(await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).count(), 0)
   assert.equal((await saved).status(), 200)
   await page.getByText('Setting up messaging…', { exact: true }).waitFor({ state: 'detached' })
   await page.reload()
-  assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), metadata.teamId)
+  assert.equal(await page.getByLabel('Assigned team', { exact: true }).count(), 0)
   await page.screenshot({ path: join(artifacts, 'actual-paid-team-assignment.png'), fullPage: true })
   const team = await fetch(origin + '/api/sms/teams/' + metadata.teamId, { headers })
   assert.equal(team.status, 200)

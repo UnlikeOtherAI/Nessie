@@ -19,7 +19,8 @@ export const buildScopesForAgent = (
     kind: 'channel',
     channelId: parseChannelId(channel.id),
   },
-  ...(channel.visibility !== 'public' || runDelegatesToRequestingPerson({
+  ...(channel.visibility !== 'public' || channel.systemChannelType === 'client_channel'
+    || runDelegatesToRequestingPerson({
     agentKind: agent.agentKind,
     dmKey: channel.dmKey,
     organizationId: channel.organizationId,

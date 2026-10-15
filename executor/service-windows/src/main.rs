@@ -27,6 +27,9 @@ mod hyperv;
 use nessie_windows_common::lease;
 mod log;
 use nessie_windows_common::runtime as manifest;
+#[cfg(windows)]
+mod custody;
+mod custody_store;
 mod paths;
 #[cfg(windows)]
 mod pipe;
@@ -35,9 +38,11 @@ mod provenance;
 #[cfg(windows)]
 mod security;
 mod service;
+mod service_chatgpt;
 mod supervisor;
 mod supervisor_commands;
 mod supervisor_pairing;
+mod supervisor_public_json;
 
 const USAGE: &str = "nessie-executor-service runs as the Nessie Executor Windows service. \
                      Its only other modes are --secure-state-root and --join-hyperv-administrators, \
@@ -80,7 +85,11 @@ fn secure_state_root() -> Result<(), String> {
         .and_then(|executable| executable.parent().map(std::path::Path::to_path_buf))
         .ok_or_else(|| "Nessie Executor could not locate its packaged runtime.".to_owned())?;
     let helper = manifest::verify_packaged_runtime(&runtime_root)?.native_helper;
-    for directory in [root.clone(), paths::executors_root(&root), paths::pending_root(&root)] {
+    for directory in [
+        root.clone(),
+        paths::executors_root(&root),
+        paths::pending_root(&root),
+    ] {
         helper::secure_service_directory(&helper, &directory)?;
     }
     Ok(())
@@ -123,11 +132,17 @@ mod tests {
             parse_mode(&["--join-hyperv-administrators".to_owned()]),
             Ok(Mode::JoinHypervAdministrators),
         );
-        assert_eq!(parse_mode(&["--secure-state-root".to_owned()]), Ok(Mode::SecureStateRoot));
+        assert_eq!(
+            parse_mode(&["--secure-state-root".to_owned()]),
+            Ok(Mode::SecureStateRoot)
+        );
         for arguments in [
             vec!["--pair".to_owned()],
             vec!["status".to_owned()],
-            vec!["--join-hyperv-administrators".to_owned(), "extra".to_owned()],
+            vec![
+                "--join-hyperv-administrators".to_owned(),
+                "extra".to_owned(),
+            ],
             vec!["--join-hyperv-administrators=1".to_owned()],
             vec!["--secure-state-root".to_owned(), "extra".to_owned()],
             vec!["--secure-state-root=1".to_owned()],

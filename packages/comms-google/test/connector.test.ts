@@ -301,7 +301,7 @@ test('incremental sync raises GmailHistoryExpiredError on a 404 history', async 
   )
 })
 
-test('discoverResources turns labels into resources, SPAM/TRASH off', async () => {
+test('discoverResources turns labels into resources, Spam/Trash/Sent off by provider identity', async () => {
   const fetchImpl = makeFetch((url) => {
     if (url.endsWith('/labels')) {
       return {
@@ -310,6 +310,7 @@ test('discoverResources turns labels into resources, SPAM/TRASH off', async () =
           labels: [
             { id: 'INBOX', name: 'INBOX', type: 'system' },
             { id: 'SPAM', name: 'Spam', type: 'system' },
+            { id: 'SENT', name: 'Odeslaná pošta', type: 'system' },
             { id: 'Label_1', name: 'Work', type: 'user' },
           ],
         },
@@ -322,6 +323,7 @@ test('discoverResources turns labels into resources, SPAM/TRASH off', async () =
   const byId = new Map(resources.map((r) => [r.externalId, r]))
   assert.equal(byId.get('INBOX')?.syncEnabled, true)
   assert.equal(byId.get('SPAM')?.syncEnabled, false)
+  assert.equal(byId.get('SENT')?.syncEnabled, false)
   assert.equal(byId.get('Label_1')?.resourceType, 'mailbox_label')
   assert.equal(byId.get('Label_1')?.visibility, 'private-mailbox')
 })

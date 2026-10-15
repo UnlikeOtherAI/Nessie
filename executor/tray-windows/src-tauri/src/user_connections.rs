@@ -41,7 +41,7 @@ fn root() -> Result<PathBuf, String> {
         .join(".local/state/nessie-executor"))
 }
 
-fn directory(id: &str) -> Result<PathBuf, String> {
+pub(crate) fn directory(id: &str) -> Result<PathBuf, String> {
     if id.len() != 36 || !id.bytes().all(|byte| byte.is_ascii_hexdigit() || byte == b'-') {
         return Err("Invalid executor identity.".into());
     }

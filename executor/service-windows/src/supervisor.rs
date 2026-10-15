@@ -62,6 +62,8 @@ pub struct Supervisor {
     retry_delay: BTreeMap<String, Duration>,
     pub(crate) root: PathBuf,
     runtime: VerifiedRuntime,
+    #[cfg(test)]
+    direct_runtime_fixture: bool,
 }
 
 /// The argv for one packaged CLI invocation. Split out so what reaches a process
@@ -112,6 +114,8 @@ impl Supervisor {
             retry_delay: BTreeMap::new(),
             root,
             runtime,
+            #[cfg(test)]
+            direct_runtime_fixture: false,
         }
     }
 
@@ -122,8 +126,18 @@ impl Supervisor {
     /// The packaged Node running the packaged bundle. Nothing else is ever
     /// executed, and the two supervisor facts are set on every invocation.
     pub(crate) fn command(&self) -> Command {
-        let mut command = Command::new(&self.runtime.node_executable);
-        command.arg(self.runtime.bundle());
+        #[cfg(test)]
+        if self.direct_runtime_fixture {
+            let mut command = Command::new(&self.runtime.node_executable);
+            command
+                .arg(self.runtime.bundle())
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null());
+            return command;
+        }
+        let mut command = Command::new(&self.runtime.native_helper);
+        command.args(["managed-runtime", "--"]);
         command.env("NESSIE_EXECUTOR_PACKAGED_CLI", "1");
         command.env("NESSIE_EXECUTOR_SUPERVISOR", "service");
         command

@@ -1,28 +1,38 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { assertBundlePath, assertDocumentFilename } from './document-primitives.js'
 import { validatePlatformSkillReferences } from './platform-skill-references.js'
+import { resolvePlatformSkillCategory } from './platform-skill-categories.js'
+import type { CatalogSourceSchema } from '@nessie/schemas'
 
 export type InitialPlatformSkill = {
   slug: string; name: string; description: string; category: string;
   documents: { path: string; body: string }[];
+  origin?: 'nessie' | 'community'; source?: ReturnType<typeof CatalogSourceSchema.parse>;
+  defaultLoadMode?: 'available' | 'always' | null;
+  publish?: false;
 }
 
 /** Explicit API bootstrap. A retained slug, including unpublished bundles, is never changed. */
 export const ensureInitialPlatformSkills = async (
-  prisma: PrismaClient, seeds: readonly InitialPlatformSkill[],
+  prisma: PrismaClient, seeds: readonly InitialPlatformSkill[], options: { actorId?: string } = {},
 ): Promise<void> => {
   for (const seed of seeds) await prisma.$transaction(async (tx) => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext('platform-skill-seed:' || ${seed.slug}))`)
+    if (options.actorId && !(await tx.user.findUnique({ where: { id: options.actorId },
+      select: { superAdmin: true } }))?.superAdmin) {
+      throw new Error('Platform superuser access required')
+    }
     if (await tx.platformSkill.findUnique({ where: { slug: seed.slug }, select: { id: true } })) return
     validatePlatformSkillReferences(seed.documents)
     if (seed.documents.length > 200 || !seed.documents.some((doc) => doc.path === 'SKILL.md' && doc.body.trim())) {
       throw new Error('Initial platform skill requires SKILL.md and at most 200 documents')
     }
+    const category = await resolvePlatformSkillCategory(tx, seed)
     const skill = await tx.platformSkill.create({ data: {
-      slug: seed.slug, name: seed.name, description: seed.description, category: seed.category,
+      slug: seed.slug, name: seed.name, description: seed.description, categoryId: category.id,
+      origin: seed.origin ?? 'nessie', source: seed.source ?? Prisma.DbNull, defaultLoadMode: seed.defaultLoadMode,
     } })
     const folders = new Map<string, string>()
-    const documents: Record<string, { pageId: string; versionId: string }> = Object.create(null)
     for (const document of seed.documents) {
       const path = assertBundlePath(document.path)
       if (!path.endsWith('.md') || document.body.length > 200_000) throw new Error('Invalid initial skill document')
@@ -40,21 +50,16 @@ export const ensureInitialPlatformSkills = async (
         }
         parentPageId = folderId
       }
-      const page = await tx.platformSkillPage.create({ data: {
+      await tx.platformSkillPage.create({ data: {
         skillId: skill.id, title: assertDocumentFilename(segments.at(-1)!), path, parentPageId,
-        kind: 'document', status: 'published', versions: { create: {
-          body: document.body, versionNumber: 1, authorId: 'nessie-platform', authorType: 'service',
+        kind: 'document', status: 'draft', versions: { create: {
+          body: document.body, versionNumber: 1, authorId: options.actorId ?? 'nessie-platform',
+            authorType: options.actorId ? 'user' : 'service',
           changeComment: 'Initial platform guidance',
         } },
       }, include: { versions: true } })
-      const version = page.versions[0]!
-      await tx.platformSkillPage.update({ where: { id: page.id }, data: { publishedVersionId: version.id } })
-      documents[path] = { pageId: page.id, versionId: version.id }
     }
-    const release = await tx.platformSkillRelease.create({ data: {
-      skillId: skill.id, name: seed.name, description: seed.description, category: seed.category, documents,
-    } })
-    await tx.platformSkill.update({ where: { id: skill.id }, data: { publishedReleaseId: release.id } })
-    await tx.platformSkillAudit.create({ data: { skillId: skill.id, actorId: 'nessie-platform', action: 'skill.seeded' } })
+    await tx.platformSkillAudit.create({ data: { skillId: skill.id, actorId: options.actorId ?? 'nessie-platform',
+      action: options.actorId ? 'skill.imported' : 'skill.seeded' } })
   })
 }

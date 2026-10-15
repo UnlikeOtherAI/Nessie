@@ -20,6 +20,13 @@ Primary API references: [Linear filtering](https://linear.app/developers/filteri
 
 ## Setup and board UI contract
 
+Owner discovery also returns `boards: { id, projectId, name }[]` for the configured
+destinations, including the aggregate board's actual project and current custom
+names. Returning setup must restore these values rather than invent names or
+scan unrelated project boards. This metadata stays in the owner-only setup
+response. Discovery rechecks the owner's live authority after provider reads
+and refuses a changed source connection or container before returning it.
+
 The existing source Settings surface is the doorway. Its source record supplies `projectId` (the original source anchor) and `id`; these identify `GET` and `PUT /api/projects/:projectId/sources/:sourceId/linear-boards` even while a person is looking at a routed or aggregate board in another project. Discovery decrypts the saved connection server-side; setup never needs another key. Both methods require the actual connection owner and live selected-team standing. Discovery returns `LinearBoardSetupRecord`: nullable configuration, every discovered provider project with lifecycle/archive flags, and workflow state names/IDs. Offer only `started` and nonarchived projects for new routes; retain existing inactive routes with their current mapping and explanation.
 
 `PutLinearBoardConfigBody` contains `aggregate`, `fallback` and `projectRoutes`, each choosing a Nessie project, nullable existing board ID and board name. Each route adds the provider project ID. `projectIds: null` keeps whole-team import; a nonempty list selects provider projects and each selected project must have a route. States are automatic and are not an editable setup field. A null board ID reuses the retained managed destination or creates a separate board; native defaults remain available. All must remain distinct from every owning board.

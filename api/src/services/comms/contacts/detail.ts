@@ -78,12 +78,13 @@ export const loadContactDetail = async (
     return { status: 'merged', survivorId: survivor.id }
   }
   await evaluateSuggestionsForContact(deps, actor, contact)
-  const [summaries, standings, identities, suggestions, merges] = await Promise.all([
+  const [summaries, standings, identities, suggestions, merges, languagePolicy] = await Promise.all([
     loadContactSummaries(deps, actor, [contact], scope),
     contactStandings(deps.prisma, actor, [contact.id]),
     loadContactIdentities(deps, actor, contact.id),
     loadVisibleSuggestions(deps, actor, { teamIds: [contact.teamId], status: 'open', contactId: contact.id }),
     loadContactMerges(deps, actor, contact.id),
+    deps.prisma.commsContactLanguagePolicy.findUnique({ where: { contactId: contact.id } }),
   ])
   const summary = summaries.get(contact.id)
   if (!summary) return null
@@ -96,6 +97,18 @@ export const loadContactDetail = async (
       identities,
       suggestions: await suggestionViews(deps, actor, scope, suggestions),
       merges,
+      languagePolicy: languagePolicy ? {
+        languages: languagePolicy.languages,
+        preferredLanguage: languagePolicy.preferredLanguage,
+        handling: languagePolicy.handling === 'shared_language_required'
+          ? 'shared_language_required' : 'translation_allowed',
+        revision: languagePolicy.revision,
+      } : {
+        languages: [],
+        preferredLanguage: null,
+        handling: 'translation_allowed',
+        revision: 1,
+      },
     },
   }
 }

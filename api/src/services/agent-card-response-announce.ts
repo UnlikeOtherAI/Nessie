@@ -91,7 +91,7 @@ export const announceAgentCardResponse = async (
       channelId: card.channelId,
       organizationId: card.organizationId,
       systemChannelType: card.channel.systemChannelType,
-      visibility: card.channel.visibility,
+      visibility: card.clientsQuestionCard ? 'private' : card.channel.visibility,
     });
   });
   const publish = (step: string, action: (built: NonNullable<typeof scopes>) => Promise<unknown>) =>
@@ -158,7 +158,7 @@ export const announceAgentCardResponse = async (
           id: card.channelId,
           organizationId: card.organizationId,
           systemChannelType: card.channel.systemChannelType,
-          visibility: card.channel.visibility,
+          visibility: card.clientsQuestionCard ? 'private' : card.channel.visibility,
         },
         message: {
           content: input.content,

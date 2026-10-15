@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { agentInTeamWhere } from '@nessie/db'
+import { agentInTeamWhere, workflowInstallationInTeamWhere } from '@nessie/db'
 import {
   extractTriggerEffectiveUserId,
   extractTriggerLaunchOrigin,
@@ -90,7 +90,8 @@ export const listScheduledTriggers = async (
           },
         },
         personalAssistantTriggersOf(input),
-        { workflowInstallation: { organizationId: input.organizationId } },
+        { workflowInstallation: { organizationId: input.organizationId,
+          ...workflowInstallationInTeamWhere(input.teamId) } },
       ],
       enabled: true,
       status: 'active',

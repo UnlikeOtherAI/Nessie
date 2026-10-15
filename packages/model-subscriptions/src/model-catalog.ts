@@ -13,14 +13,14 @@ const caches = new WeakMap<SubscriptionCoordinatorDeps['prisma'], Map<string, {
 export const resolveSubscriptionModels = async (
   deps: SubscriptionCoordinatorDeps,
   input: { organizationId: string; subscriptionId: string; expectedOwnerUserId: string; 
-    forceRefresh?: boolean; refreshMetadata?: boolean; expectedEpoch?: number },
+    forceRefresh?: boolean; refreshMetadata?: boolean; expectedEpoch?: number; cacheOnly?: boolean },
 ): Promise<SubscriptionModelCatalog> => {
   const subscription = await loadSpendableSubscription(deps, input)
   if (input.expectedEpoch !== undefined && subscription.credentialEpoch !== input.expectedEpoch) {
     throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.EPOCH_CONFLICT, 'This subscription changed during the run.')
   }
   const adapter = requireSubscriptionAdapter(subscription.provider)
-  if (!deps.secretStore) {
+  if (!deps.secretStore && !input.cacheOnly) {
     throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE,
       'Models cannot be checked without the subscription credential store.')
   }
@@ -32,6 +32,10 @@ export const resolveSubscriptionModels = async (
   if (input.forceRefresh || input.refreshMetadata) cache.delete(key)
   let catalog = cache.get(key)
   if (!catalog || catalog.expiresAt <= now) {
+    if (input.cacheOnly) return { models: [], source: 'unavailable', checkedAt: null,
+      error: 'No current model metadata is cached for this linked subscription.' }
+    if (!deps.secretStore) throw new ModelSubscriptionError(SUBSCRIPTION_ERROR_CODES.VAULT_UNAVAILABLE,
+      'Models cannot be checked without the subscription credential store.')
     const credential = await resolveSubscriptionCredential(deps, input)
     const pointer = await deps.prisma.modelSubscriptionCredential.findUnique({
       where: { subscriptionId: subscription.id },

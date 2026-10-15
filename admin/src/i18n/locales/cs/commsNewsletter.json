@@ -1,0 +1,992 @@
+{
+  "actions": {
+    "cancel": "Zrušit",
+    "delete": "Smazat",
+    "duplicate": "Duplikovat",
+    "more": "Další",
+    "preview": "Náhled",
+    "rename": "Přejmenovat",
+    "resend": "Odeslat znovu…",
+    "viewEmail": "Zobrazit e-mail",
+    "retry": "Zkusit znovu"
+  },
+  "status": {
+    "draft": "Koncept",
+    "scheduled": "Naplánováno",
+    "scheduledFor": "Odejde {{when}}",
+    "sending": "Odesílá se",
+    "sent": "Odesláno",
+    "sentOn": "Odesláno {{when}}",
+    "editedOn": "Upraveno {{when}}",
+    "paused": "Pozastaveno",
+    "pausedUntil": "Pozastaveno, pokračuje v {{when}}",
+    "sentSoFar": "Odesláno {{sent}} z {{total}}"
+  },
+  "outcomes": {
+    "opened": "Otevřeno",
+    "unopened": "Neotevřeno",
+    "clicked": "Kliknuto",
+    "bounced": "Nedoručeno",
+    "unsubscribed": "Odhlášeno",
+    "waiting": "Zatím neodesláno",
+    "failed": "Nepodařilo se odeslat"
+  },
+  "reasons": {
+    "notInterested": "Už mě to nezajímá",
+    "tooMany": "Chodí mi příliš mnoho e-mailů",
+    "neverSignedUp": "K odběru jsem se nikdy nepřihlásil(a)",
+    "notRelevant": "Netýká se mě to",
+    "other": "Jiný důvod",
+    "unspecified": "Neuvedeno"
+  },
+  "home": {
+    "title": "Newsletter",
+    "newCampaign": "Nová kampaň",
+    "firstTime": {
+      "title": "Pošlete svůj první newsletter",
+      "body": "Vyberte seznam, napište e-mail a stiskněte Odeslat. Nessie zaznamená, kdo ho otevřel a kdo klikl, a agent na to může navázat."
+    },
+    "search": "Hledat kampaně",
+    "filterLabel": "Zobrazit",
+    "filters": {
+      "all": "Vše",
+      "draft": "Koncepty",
+      "scheduled": "Naplánované",
+      "sent": "Odeslané"
+    },
+    "noMatch": "Žádná kampaň neodpovídá.",
+    "titles": {
+      "performance": "Výkon newsletteru",
+      "settings": "Nastavení newsletteru"
+    },
+    "loading": "Načítání kampaní…",
+    "loadFailed": "Kampaně se nepodařilo načíst."
+  },
+  "table": {
+    "label": "Kampaně",
+    "campaign": "Kampaň",
+    "noSubject": "Zatím bez předmětu",
+    "status": "Stav",
+    "to": "Komu",
+    "noList": "Zatím bez seznamu",
+    "people": "{{count, number}} lidí",
+    "people_one": "{{count, number}} člověk",
+    "people_few": "{{count, number}} lidé",
+    "people_other": "{{count, number}} lidí",
+    "opened": "Otevřeno",
+    "clicked": "Kliknuto",
+    "left": "Odhlášeno",
+    "ratesLine": "Otevřeno {{opened}} · kliknuto {{clicked}}",
+    "actions": "Akce",
+    "actionsFor": "Akce pro {{name}}",
+    "open": "Otevřít {{name}}"
+  },
+  "delete": {
+    "title": "Smazat „{{name}}“?",
+    "body": "Koncept se zahodí. Nic se zatím neodeslalo, takže si toho nikdo nevšimne.",
+    "failed": "Koncept se nepodařilo smazat. Zkuste to znovu."
+  },
+  "new": {
+    "title": "Nová kampaň",
+    "lead": "Jeden e-mail, odeslaný jednou na jeden seznam. Na další obrazovce můžete změnit cokoli.",
+    "name": "Název",
+    "nameHelp": "Jen pro váš tým. Příjemci uvidí předmět, který napíšete v dalším kroku.",
+    "list": "Komu poslat",
+    "listHelp": "Seznamy se vytvářejí v Kontaktech.",
+    "listLater": "Vybrat později",
+    "listOption": "{{name}} ({{count, number}} lidí)",
+    "listOption_one": "{{name}} ({{count, number}} člověk)",
+    "listOption_few": "{{name}} ({{count, number}} lidé)",
+    "listOption_other": "{{name}} ({{count, number}} lidí)",
+    "startFrom": "Začít z",
+    "blank": "Prázdný",
+    "yourTemplates": "Vaše šablony",
+    "create": "Vytvořit kampaň",
+    "pastCampaign": "Minulá kampaň",
+    "pastCampaignPick": "Která kampaň",
+    "failed": "Kampaň se nepodařilo vytvořit. Zkuste to znovu.",
+    "templatesFailed": "Vaše uložené šablony se nepodařilo načíst.",
+    "tabs": {
+      "layouts": "Rozvržení",
+      "designs": "Návrhy",
+      "past": "Minulé kampaně",
+      "savedShort": "Vaše",
+      "pastShort": "Minulé"
+    }
+  },
+  "setup": {
+    "title": "Kontrola před odesláním",
+    "scheduledNotice": "Odejde {{when}} {{count, number}} lidem, kteří byli v seznamu {{list}} v době naplánování. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "scheduledNotice_one": "Odejde {{when}} {{count, number}} člověku, který byl v seznamu {{list}} v době naplánování. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "scheduledNotice_few": "Odejde {{when}} {{count, number}} lidem, kteří byli v seznamu {{list}} v době naplánování. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "scheduledNotice_other": "Odejde {{when}} {{count, number}} lidem, kteří byli v seznamu {{list}} v době naplánování. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "unschedule": "Zrušit naplánování",
+    "isResend": "Opakované odeslání: dostanou ho jen lidé, které původní e-mail minul.",
+    "recipients": "Příjemci",
+    "recipientsHelp": "Který seznam tento e-mail dostane.",
+    "recipientsCount": "Dostane ho {{count, number}} lidí.",
+    "recipientsCount_one": "Dostane ho {{count, number}} člověk.",
+    "recipientsCount_few": "Dostanou ho {{count, number}} lidé.",
+    "recipientsCount_other": "Dostane ho {{count, number}} lidí.",
+    "chooseList": "Vyberte seznam",
+    "sender": "Od",
+    "senderHelp": "Jméno a adresa, které příjemci uvidí, a kam přijdou odpovědi.",
+    "chooseSender": "Vyberte adresu",
+    "subject": "Předmět",
+    "subjectHelp": "To první, co příjemce čte; většina se tady rozhodne, jestli e-mail otevře.",
+    "subjectLine": "Předmět e-mailu",
+    "subjectPlaceholder": "Co je nového tento měsíc",
+    "previewText": "Text náhledu",
+    "previewTextHelp": "Ve většině schránek se zobrazí za předmětem místo prvních slov e-mailu.",
+    "content": "E-mail",
+    "contentEmpty": "Zatím nic nenapsáno.",
+    "writeEmail": "Napsat e-mail",
+    "editEmail": "Upravit e-mail",
+    "followUp": {
+      "title": "Kdo naváže",
+      "help": "Agent, který vidí, kdo e-mail otevřel, klikl nebo se odhlásil, a naváže podle svých pokynů. Každý e-mail, který chce poslat, čeká na vaše schválení.",
+      "fromList": "{{name}}, agent seznamu",
+      "fromDefault": "{{name}}, váš obvyklý agent",
+      "nobody": "Nikdo"
+    },
+    "testSent": "Testovací e-mail odešel na {{email}}. Před odesláním zkontrolujte, jak vypadá.",
+    "ready": "Připraveno k odeslání na seznam {{list}} ({{count, number}} lidí).",
+    "ready_one": "Připraveno k odeslání na seznam {{list}} ({{count, number}} člověk).",
+    "ready_few": "Připraveno k odeslání na seznam {{list}} ({{count, number}} lidé).",
+    "ready_other": "Připraveno k odeslání na seznam {{list}} ({{count, number}} lidí).",
+    "readyScheduled": "Vše je nastaveno.",
+    "notReady": "Ještě chybí: {{steps}}.",
+    "steps": {
+      "recipients": "seznam",
+      "sender": "odesílatel",
+      "subject": "předmět",
+      "content": "e-mail"
+    },
+    "sendTest": "Poslat test do mé schránky",
+    "schedule": "Naplánovat…",
+    "send": "Odeslat…",
+    "contentEdited": "Naposledy upraveno {{when}}",
+    "scheduledNoticeResend": "Odejde {{when}} {{count, number}} lidem, které původní e-mail minul. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "scheduledNoticeResend_one": "Odejde {{when}} {{count, number}} člověku, kterého původní e-mail minul. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "scheduledNoticeResend_few": "Odejde {{when}} {{count, number}} lidem, které původní e-mail minul. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "scheduledNoticeResend_other": "Odejde {{when}} {{count, number}} lidem, které původní e-mail minul. Pokud chcete něco změnit, zrušte naplánování; kampaň se vrátí do konceptu.",
+    "listCount": "V seznamu je {{count, number}} lidí. Kdo e-mail dostane, se určí při odeslání nebo naplánování.",
+    "listCount_one": "V seznamu je {{count, number}} člověk. Kdo e-mail dostane, se určí při odeslání nebo naplánování.",
+    "listCount_few": "V seznamu jsou {{count, number}} lidé. Kdo e-mail dostane, se určí při odeslání nebo naplánování.",
+    "listCount_other": "V seznamu je {{count, number}} lidí. Kdo e-mail dostane, se určí při odeslání nebo naplánování.",
+    "resendTo": {
+      "both": "Lidé, kteří se do seznamu {{list}} přidali od odeslání původního e-mailu, a lidé, kteří ho dostali a neotevřeli.",
+      "newPeople": "Lidé, kteří se do seznamu {{list}} přidali od odeslání původního e-mailu.",
+      "unopened": "Lidé, kteří původní e-mail dostali a neotevřeli."
+    },
+    "senderAddress": "Adresa",
+    "senderName": "Jméno",
+    "noSender": "Zatím není připojená žádná poštovní schránka, takže není z čeho odesílat.",
+    "noSenderLink": "Otevřít Správa › E-mailové adresy",
+    "readyResend": "Připraveno k odeslání lidem, které původní e-mail minul.",
+    "testFailed": "Test se nepodařilo odeslat. Zkuste to znovu.",
+    "unscheduleFailed": "Naplánování se nepodařilo zrušit. Zkuste to znovu.",
+    "loading": "Načítání seznamů, schránek a agentů…",
+    "loadFailed": "Seznamy, schránky a agenty se nepodařilo načíst.",
+    "noPostalAddress": "Do patičky zatím chybí poštovní adresa. E-maily odejdou i bez ní, ale ve většině zemí ji vyžaduje zákon.",
+    "noPostalAddressLink": "Doplnit ji v Nastavení",
+    "stepDone": "Hotovo",
+    "stepNeeded": "Ještě chybí"
+  },
+  "send": {
+    "title": "Odeslat teď?",
+    "body": "„{{subject}}“ odejde {{count, number}} lidem v seznamu {{list}}.",
+    "body_one": "„{{subject}}“ odejde {{count, number}} člověku v seznamu {{list}}.",
+    "body_few": "„{{subject}}“ odejde {{count, number}} lidem v seznamu {{list}}.",
+    "body_other": "„{{subject}}“ odejde {{count, number}} lidem v seznamu {{list}}.",
+    "irreversible": "Odeslaný e-mail nejde vzít zpět.",
+    "confirm": "Odeslat {{count, number}} lidem",
+    "confirm_one": "Odeslat {{count, number}} člověku",
+    "confirm_few": "Odeslat {{count, number}} lidem",
+    "confirm_other": "Odeslat {{count, number}} lidem",
+    "bodyResend": "„{{subject}}“ odejde {{count, number}} lidem, které původní e-mail minul.",
+    "bodyResend_one": "„{{subject}}“ odejde {{count, number}} člověku, kterého původní e-mail minul.",
+    "bodyResend_few": "„{{subject}}“ odejde {{count, number}} lidem, které původní e-mail minul.",
+    "bodyResend_other": "„{{subject}}“ odejde {{count, number}} lidem, které původní e-mail minul.",
+    "failed": "Nepodařilo se odeslat. Zkuste to znovu."
+  },
+  "schedule": {
+    "title": "Naplánovat",
+    "when": "Kdy",
+    "help": "Časy jsou v pásmu {{zone}}.",
+    "past": "Vyberte čas v budoucnosti.",
+    "summary": "Odejde {{when}} {{count, number}} lidem v seznamu {{list}}.",
+    "summary_one": "Odejde {{when}} {{count, number}} člověku v seznamu {{list}}.",
+    "summary_few": "Odejde {{when}} {{count, number}} lidem v seznamu {{list}}.",
+    "summary_other": "Odejde {{when}} {{count, number}} lidem v seznamu {{list}}.",
+    "confirm": "Naplánovat",
+    "usual": "Vaše minulé newslettery odcházely v {{time}}.",
+    "summaryResend": "Odejde {{when}} {{count, number}} lidem, které původní e-mail minul.",
+    "summaryResend_one": "Odejde {{when}} {{count, number}} člověku, kterého původní e-mail minul.",
+    "summaryResend_few": "Odejde {{when}} {{count, number}} lidem, které původní e-mail minul.",
+    "summaryResend_other": "Odejde {{when}} {{count, number}} lidem, které původní e-mail minul.",
+    "fixedNow": "Dostanou ho lidé, kteří jsou v seznamu teď. Kdo se přidá, než e-mail odejde, ho nedostane; pro ně je Odeslat znovu lidem, kteří se přidali později.",
+    "failed": "Nepodařilo se naplánovat. Zkuste to znovu."
+  },
+  "resend": {
+    "title": "Odeslat znovu",
+    "lead": "Stejný e-mail ještě jednou lidem, které minul. Kdo ho otevřel, ho znovu nedostane.",
+    "newPeople": "{{count, number}} lidí, kteří se od odeslání přidali do seznamu {{list}}",
+    "newPeople_one": "{{count, number}} člověk, který se od odeslání přidal do seznamu {{list}}",
+    "newPeople_few": "{{count, number}} lidé, kteří se od odeslání přidali do seznamu {{list}}",
+    "newPeople_other": "{{count, number}} lidí, kteří se od odeslání přidali do seznamu {{list}}",
+    "newPeopleHelp": "Nikdy ho nedostali.",
+    "unopened": "{{count, number}} lidí, kteří ho neotevřeli",
+    "unopened_one": "{{count, number}} člověk, který ho neotevřel",
+    "unopened_few": "{{count, number}} lidé, kteří ho neotevřeli",
+    "unopened_other": "{{count, number}} lidí, kteří ho neotevřeli",
+    "unopenedHelp": "Otevření se ne vždy započítá, takže pár z nich ho možná četlo.",
+    "subject": "Předmět",
+    "subjectHelp": "Napodruhé se často lépe otevírá jiný předmět: „Kdybyste to přehlédli: …“",
+    "confirm": "Odeslat znovu {{count, number}} lidem",
+    "subjectPrefill": "Kdybyste to přehlédli: {{subject}}",
+    "confirm_one": "Odeslat znovu {{count, number}} člověku",
+    "confirm_few": "Odeslat znovu {{count, number}} lidem",
+    "confirm_other": "Odeslat znovu {{count, number}} lidem",
+    "continue": "Pokračovat",
+    "send": "Odeslat znovu",
+    "keepDraft": "Ponechat jako koncept",
+    "keptAsDraft": "Opakované odeslání je uložené jako koncept v Kampaních. Zavřením se nic neodešle.",
+    "failed": "Opakované odeslání se nepodařilo připravit. Zkuste to znovu.",
+    "theList": "kampaně"
+  },
+  "duplicate": {
+    "title": "Duplikovat",
+    "lead": "Stejný e-mail jako nový koncept. Nic se neodešle.",
+    "defaultName": "{{name}} (kopie)",
+    "confirm": "Vytvořit koncept",
+    "failed": "Kopii se nepodařilo vytvořit. Zkuste to znovu."
+  },
+  "rename": {
+    "title": "Přejmenovat kampaň",
+    "confirm": "Přejmenovat",
+    "failed": "Název se nepodařilo změnit. Zkuste to znovu."
+  },
+  "template": {
+    "title": "Uložit jako šablonu",
+    "lead": "E-mail v současné podobě se stane výchozím bodem v Nové kampani pro celý tým.",
+    "name": "Název šablony",
+    "placeholder": "Měsíční novinky",
+    "taken": "Šablonu s názvem „{{name}}“ už máte.",
+    "save": "Uložit šablonu",
+    "deleteNamed": "Smazat šablonu „{{name}}“",
+    "deleteTitle": "Smazat „{{name}}“?",
+    "deleteBody": "Přestane být výchozím bodem v Nové kampani. Kampaně, které z ní už vznikly, si svůj e-mail ponechají.",
+    "deleteFailed": "Šablonu se nepodařilo smazat. Zkuste to znovu.",
+    "saveFailed": "Šablonu se nepodařilo uložit. Zkuste to znovu."
+  },
+  "preview": {
+    "title": "Náhled",
+    "from": "Od",
+    "widthLabel": "Šířka náhledu",
+    "width": {
+      "desktop": "Počítač",
+      "phone": "Telefon"
+    }
+  },
+  "report": {
+    "sentLine": "Odesláno {{when}} {{count, number}} lidem v seznamu {{list}}",
+    "sentLine_one": "Odesláno {{when}} {{count, number}} člověku v seznamu {{list}}",
+    "sentLine_few": "Odesláno {{when}} {{count, number}} lidem v seznamu {{list}}",
+    "sentLine_other": "Odesláno {{when}} {{count, number}} lidem v seznamu {{list}}",
+    "subjectLine": "Předmět: {{subject}}",
+    "isResendOf": "Opakované odeslání kampaně",
+    "tabsLabel": "Části zprávy",
+    "tabs": {
+      "overview": "Přehled",
+      "recipients": "Příjemci"
+    },
+    "typical": "Kolem vašeho průměru ({{average}})",
+    "above": "Nad vaším průměrem ({{average}})",
+    "below": "Pod vaším průměrem ({{average}})",
+    "leftDetail": "Z tohoto seznamu: {{fromList, number}} · Ze všech newsletterů: {{all, number}}",
+    "nobodyLeft": "Nikdo se neodhlásil",
+    "bouncedDetail": "{{rate}} nešlo doručit",
+    "delivered": "Doručeno",
+    "deliveredValue": "{{count, number}} z {{total, number}}",
+    "deliveredValue_one": "{{count, number}} z {{total, number}}",
+    "deliveredValue_few": "{{count, number}} z {{total, number}}",
+    "deliveredValue_other": "{{count, number}} z {{total, number}}",
+    "firstDay": "Prvních 24 hodin",
+    "firstDayHelp": "Kdy lidé e-mail otevírali, počítáno od chvíle odeslání.",
+    "hourTick": "+{{count, number}} h",
+    "hourTick_one": "+{{count, number}} h",
+    "hourTick_few": "+{{count, number}} h",
+    "hourTick_other": "+{{count, number}} h",
+    "hourAfter": "{{count, number}} hodin po odeslání",
+    "hourAfter_one": "{{count, number}} hodinu po odeslání",
+    "hourAfter_few": "{{count, number}} hodiny po odeslání",
+    "hourAfter_other": "{{count, number}} hodin po odeslání",
+    "opens": "Otevření",
+    "clicks": "Kliknutí",
+    "links": "Kliknuté odkazy",
+    "linksHelp": "Co lidé z tohoto e-mailu chtěli.",
+    "link": "Odkaz",
+    "peopleClicked": "Lidé",
+    "totalClicks": "Kliknutí",
+    "reasons": "Proč se lidé odhlásili",
+    "reasonsHelp": "Co vybrali na stránce pro odhlášení. Příliš mnoho e-mailů je důvod posílat méně často.",
+    "followUp": "Navazující agent",
+    "followUpHelp": "Agent vidí, kdo e-mail otevřel, klikl nebo se odhlásil, a naváže podle svých pokynů. Každý e-mail, který chce poslat, čeká na vaše schválení.",
+    "followUpLine": "{{name}} na tuto kampaň navazuje.",
+    "openConversation": "Otevřít rozhovor, kde na kampaň navazuje",
+    "noFollowUp": "Na tuto kampaň nenavazuje žádný agent. Vyberte ho v Nastavení nebo u příští kampaně před odesláním.",
+    "resends": "Znovu odesláno",
+    "resendRow": "{{when}} {{count, number}} lidem",
+    "resendRow_one": "{{when}} {{count, number}} člověku",
+    "resendRow_few": "{{when}} {{count, number}} lidem",
+    "resendRow_other": "{{when}} {{count, number}} lidem",
+    "justSent": "Všechno odešlo. Otevření a kliknutí budou přibývat během dalšího dne.",
+    "opensCount": "{{count, number}} otevření",
+    "opensCount_one": "{{count, number}} otevření",
+    "opensCount_few": "{{count, number}} otevření",
+    "opensCount_other": "{{count, number}} otevření",
+    "clicksCount": "{{count, number}} kliknutí",
+    "clicksCount_one": "{{count, number}} kliknutí",
+    "clicksCount_few": "{{count, number}} kliknutí",
+    "clicksCount_other": "{{count, number}} kliknutí",
+    "sentLineNoList": "Odesláno {{when}} {{count, number}} lidem",
+    "sentLineNoList_one": "Odesláno {{when}} {{count, number}} člověku",
+    "sentLineNoList_few": "Odesláno {{when}} {{count, number}} lidem",
+    "sentLineNoList_other": "Odesláno {{when}} {{count, number}} lidem",
+    "sendingLine": "Od {{when}} se odesílá {{count, number}} lidem v seznamu {{list}}",
+    "sendingLine_one": "Od {{when}} se odesílá {{count, number}} člověku v seznamu {{list}}",
+    "sendingLine_few": "Od {{when}} se odesílá {{count, number}} lidem v seznamu {{list}}",
+    "sendingLine_other": "Od {{when}} se odesílá {{count, number}} lidem v seznamu {{list}}",
+    "sendingLineNoList": "Od {{when}} se odesílá {{count, number}} lidem",
+    "sendingLineNoList_one": "Od {{when}} se odesílá {{count, number}} člověku",
+    "sendingLineNoList_few": "Od {{when}} se odesílá {{count, number}} lidem",
+    "sendingLineNoList_other": "Od {{when}} se odesílá {{count, number}} lidem",
+    "goingOut": "Otevření, kliknutí a zbytek zprávy se tu objeví, až všechno odejde. Stránka se aktualizuje sama.",
+    "paused": {
+      "providerLimit": "Váš poskytovatel pošty požádal o pauzu. Odesílání bude samo pokračovat v {{when}}.",
+      "senderUnavailable": "Schránka, ze které se odesílá, nebyla dostupná. Odesílání to samo zkusí znovu v {{when}}; pokud to bude dál selhávat, zkontrolujte schránku."
+    },
+    "failedSoFar": "{{count, number}} e-mailů se nepodařilo odeslat: poštovní server je nepřijal. Které to byly, uvidíte v Příjemcích.",
+    "failedSoFar_one": "{{count, number}} e-mail se nepodařilo odeslat: poštovní server ho nepřijal. Který to byl, uvidíte v Příjemcích.",
+    "failedSoFar_few": "{{count, number}} e-maily se nepodařilo odeslat: poštovní server je nepřijal. Které to byly, uvidíte v Příjemcích.",
+    "failedSoFar_other": "{{count, number}} e-mailů se nepodařilo odeslat: poštovní server je nepřijal. Které to byly, uvidíte v Příjemcích.",
+    "failed": "Poštovní server nepřijal",
+    "failedValue": "{{count, number}} e-mailů",
+    "failedValue_one": "{{count, number}} e-mail",
+    "failedValue_few": "{{count, number}} e-maily",
+    "failedValue_other": "{{count, number}} e-mailů",
+    "leftOut": "V seznamu, ale vynecháni",
+    "leftOutValue": "{{count, number}} lidí: {{reasons}}",
+    "leftOutValue_one": "{{count, number}} člověk: {{reasons}}",
+    "leftOutValue_few": "{{count, number}} lidé: {{reasons}}",
+    "leftOutValue_other": "{{count, number}} lidí: {{reasons}}",
+    "loading": "Načítání zprávy…",
+    "loadFailed": "Zprávu se nepodařilo načíst.",
+    "resendDraft": "{{name}} (zatím neodesláno)",
+    "notToldYet": "Zatím mu nebylo co hlásit."
+  },
+  "recipients": {
+    "label": "Příjemci",
+    "count": "{{count, number}} lidí",
+    "count_one": "{{count, number}} člověk",
+    "count_few": "{{count, number}} lidé",
+    "count_other": "{{count, number}} lidí",
+    "search": "Hledat příjemce",
+    "filterLabel": "Zobrazit",
+    "filters": {
+      "all": "Všichni",
+      "opened": "Otevřeli",
+      "unopened": "Neotevřeli",
+      "clicked": "Klikli",
+      "unsubscribed": "Odhlásili se",
+      "bounced": "Nedoručeno"
+    },
+    "empty": "Nikdo neodpovídá.",
+    "person": "Osoba",
+    "did": "Co udělali",
+    "opens": "Otevření",
+    "clicks": "Kliknutí",
+    "lastActivity": "Poslední aktivita",
+    "scope": {
+      "list": "Odhlášení z tohoto seznamu",
+      "all": "Odhlášení ze všech newsletterů"
+    },
+    "bounce": {
+      "hard": "Adresa neexistuje",
+      "soft": "Plná schránka nebo nepřítomnost"
+    },
+    "openContact": "Otevřít {{name}}",
+    "showing": "Zobrazeno {{shown, number}} z {{total, number}} — kohokoli najdete vyhledáním",
+    "loading": "Načítání příjemců…",
+    "loadFailed": "Příjemce se nepodařilo načíst.",
+    "more": "Zobrazit další",
+    "loadingMore": "Načítání…",
+    "failures": {
+      "addressInvalid": "Na tuto adresu nejde psát",
+      "connectionLost": "Spojení s poštovním serverem se dvakrát přerušilo",
+      "outcomeUnknown": "Předáno, ale server neodpověděl; znovu se neposílá"
+    }
+  },
+  "performance": {
+    "rangeLabel": "Období",
+    "range": {
+      "3m": "Poslední 3 měsíce",
+      "12m": "Posledních 12 měsíců",
+      "all": "Celou dobu"
+    },
+    "empty": "V tomto období se nic neodeslalo.",
+    "avgOpened": "Průměrně otevřeno",
+    "avgClicked": "Průměrně kliknuto",
+    "sentCount": "za {{count, number}} kampaní",
+    "sentCount_one": "za {{count, number}} kampaň",
+    "sentCount_few": "za {{count, number}} kampaně",
+    "sentCount_other": "za {{count, number}} kampaní",
+    "ofDelivered": "z {{count, number}} doručených e-mailů",
+    "ofDelivered_one": "z {{count, number}} doručeného e-mailu",
+    "ofDelivered_few": "z {{count, number}} doručených e-mailů",
+    "ofDelivered_other": "z {{count, number}} doručených e-mailů",
+    "unsubscribed": "Odhlášeno",
+    "standsOut": "Nejvíc odhlášení: „{{left}}“ ({{count, number}} lidí).",
+    "trend": "V čase",
+    "trendHelp": "Každý bod je jedna kampaň. Klesající čára znamená, že lidi e-maily začínají unavovat.",
+    "opened": "Otevřeno",
+    "clicked": "Kliknuto",
+    "ranked": "Od nejlepší po nejhorší",
+    "rankedHelp": "Seřazeno podle počtu otevření. Předměty nahoře stojí za to napodobit.",
+    "tooltip": "Otevřeno {{opened}} · kliknuto {{clicked}}",
+    "above": "Nad průměrem",
+    "below": "Pod průměrem",
+    "standsOut_one": "Nejvíc odhlášení: „{{left}}“ ({{count, number}} člověk).",
+    "standsOut_few": "Nejvíc odhlášení: „{{left}}“ ({{count, number}} lidé).",
+    "standsOut_other": "Nejvíc odhlášení: „{{left}}“ ({{count, number}} lidí).",
+    "unsubscribedDetail": "{{rate}} doručených e-mailů"
+  },
+  "settings": {
+    "followUp": {
+      "title": "Kdo naváže",
+      "help": "Agent, který u každé kampaně vidí, kdo ji otevřel, klikl nebo se odhlásil, a naváže podle svých pokynů. Každý e-mail, který chce poslat, čeká na vaše schválení. Kampaň si může před odesláním vybrat jiného.",
+      "default": "Pro každý newsletter",
+      "defaultHelp": "Pokud seznam nebo kampaň nevybere jinak.",
+      "nobody": "Nikdo",
+      "sameAsDefault": "Stejný jako u každého newsletteru ({{name}})",
+      "forList": "Agent pro {{name}}"
+    },
+    "pictures": {
+      "title": "Obrázky",
+      "help": "Obrázky v e-mailech pocházejí z jedné složky v Dokumentech, aby je tým zase našel.",
+      "folder": "Složka v Dokumentech",
+      "none": "Zatím není vybraná žádná složka.",
+      "choose": "Vybrat složku",
+      "change": "Změnit",
+      "dialogTitle": "Složka s obrázky",
+      "dialogLead": "Ukládají se sem i obrázky nahrané v editoru e-mailu.",
+      "use": "Použít tuto složku",
+      "needsFolder": "Vyberte složku uvnitř prostoru: obrázky se ukládají do složky."
+    },
+    "sending": {
+      "title": "Odesílání",
+      "help": "Každý e-mail nese odesílatele a v patičce vaši poštovní adresu, jak vyžaduje zákon.",
+      "from": "Adresy pro odesílání",
+      "address": "Poštovní adresa",
+      "addressHelp": "Zobrazí se v patičce každého e-mailu.",
+      "noAddresses": "Zatím není připojená žádná schránka. Připojte ji tady."
+    },
+    "loading": "Načítání nastavení…",
+    "loadFailed": "Nastavení se nepodařilo načíst.",
+    "saved": "Uloženo."
+  },
+  "help": {
+    "what": {
+      "title": "Co to je",
+      "body": "Kampaň je jeden e-mail odeslaný jednou na jeden z vašich seznamů kontaktů. Nessie zaznamená, kdo ho otevřel, kdo klikl na který odkaz a kdo se odhlásil, a uloží to ke každému kontaktu."
+    },
+    "who": {
+      "title": "Kdo o čem rozhoduje",
+      "body": "Kampaň může napsat a odeslat kdokoli z týmu. Seznamy se vytvářejí v Kontaktech. Adresy odesílatelů se nastavují v části Správa › E-mailové adresy."
+    },
+    "agents": {
+      "title": "Co dělají agenti",
+      "body": "Agent, kterého určíte jako navazujícího, vidí každé otevření, kliknutí i odhlášení a jedná podle nich. Agenti také umí kampaně sami napsat, vyplnit a odeslat, a to stejnými kroky, jaké vidíte tady."
+    },
+    "terms": {
+      "title": "Co znamenají pojmy",
+      "campaign": {
+        "term": "Kampaň",
+        "meaning": "jeden e-mail odeslaný jednou na jeden seznam."
+      },
+      "list": {
+        "term": "Seznam",
+        "meaning": "pojmenovaná skupina kontaktů vytvořená v Kontaktech."
+      },
+      "opened": {
+        "term": "Otevřeno",
+        "meaning": "e-mail se aspoň jednou zobrazil. Některé poštovní aplikace to skrývají, takže jde o spodní hranici, ne o přesný počet."
+      },
+      "unopened": {
+        "term": "Neotevřeno",
+        "meaning": "žádné otevření se nezaznamenalo."
+      },
+      "clicked": {
+        "term": "Kliknuto",
+        "meaning": "někdo v e-mailu stiskl odkaz. Kliknutí se počítá i jako otevření."
+      },
+      "bounced": {
+        "term": "Nedoručeno",
+        "meaning": "e-mail nešlo doručit: adresa neexistuje nebo ho schránka odmítla."
+      },
+      "unsubscribedList": {
+        "term": "Odhlášení z tohoto seznamu",
+        "meaning": "člověk opustil jeden seznam a vaše ostatní newslettery dostává dál."
+      },
+      "unsubscribedAll": {
+        "term": "Odhlášení ze všech newsletterů",
+        "meaning": "člověk požádal, aby od vašeho týmu už nedostával vůbec žádné newslettery."
+      },
+      "resend": {
+        "term": "Opakované odeslání",
+        "meaning": "stejný e-mail znovu lidem, kteří se mezitím přidali do seznamu nebo ho neotevřeli."
+      },
+      "followUp": {
+        "term": "Navazující agent",
+        "meaning": "agent, který jedná podle toho, co příjemci udělali."
+      },
+      "template": {
+        "term": "Šablona",
+        "meaning": "uložený e-mail, ze kterého začnete ten příští."
+      },
+      "leftOut": {
+        "term": "Vynecháni",
+        "meaning": "lidé v seznamu, kterým e-mail nepůjde: odhlásili se, jejich pošta se už dřív nedoručila, nemají e-mailovou adresu, CRM vám je nezobrazí, nebo má stejnou adresu někdo jiný v seznamu."
+      },
+      "sending": {
+        "term": "Odesílá se",
+        "meaning": "e-mail právě odchází. Dlouhý seznam chvíli trvá; kampaň ukazuje, jak daleko se dostala."
+      },
+      "paused": {
+        "term": "Pozastaveno",
+        "meaning": "odesílání se zatím zastavilo a samo bude pokračovat: poskytovatel pošty požádal o pauzu, nebo schránka nebyla dostupná."
+      }
+    }
+  },
+  "builder": {
+    "back": "Zpět ke kampani",
+    "done": "Hotovo",
+    "saveTemplate": "Uložit jako šablonu…",
+    "panelLabel": "Bloky a nastavení",
+    "paletteHelp": "Přetáhněte blok do e-mailu, nebo ho stiskněte a přidá se za vybraný blok.",
+    "subjectLine": "Předmět: {{subject}}",
+    "noSubjectYet": "Zatím bez předmětu — nastavte ho na stránce kampaně.",
+    "addBlock": "Přidat blok",
+    "editBlock": "Upravit blok {{block}}",
+    "drag": "Přetažením přesunete",
+    "moveUp": "Posunout nahoru",
+    "moveDown": "Posunout dolů",
+    "duplicateBlock": "Duplikovat blok {{block}}",
+    "removeBlock": "Odebrat blok {{block}}",
+    "emptyCanvas": "Přetáhněte sem blok, nebo ho stiskněte vlevo.",
+    "emptyColumn": "Sem přetáhněte blok",
+    "noPicture": "Zatím bez obrázku",
+    "placeholders": {
+      "heading": "Váš nadpis",
+      "text": "Sem napište text. Buďte struční: newsletter se přečte za minutu.",
+      "button": "Číst dál"
+    },
+    "blocks": {
+      "logo": {
+        "name": "Logo týmu",
+        "help": "Obrázek vašeho týmu. Nic se nenahrává."
+      },
+      "heading": {
+        "name": "Nadpis",
+        "help": "Titulek nebo název oddílu."
+      },
+      "text": {
+        "name": "Text",
+        "help": "Odstavec."
+      },
+      "image": {
+        "name": "Obrázek",
+        "help": "Obrázek ze složky v Dokumentech."
+      },
+      "button": {
+        "name": "Tlačítko",
+        "help": "Odkaz, který je vidět."
+      },
+      "columns": {
+        "name": "Sloupce",
+        "help": "Dva nebo tři bloky vedle sebe, třeba obrázky s jejich textem."
+      },
+      "divider": {
+        "name": "Oddělovač",
+        "help": "Tenká čára mezi oddíly."
+      },
+      "spacer": {
+        "name": "Mezera",
+        "help": "Prázdné místo mezi bloky."
+      },
+      "section": {
+        "name": "Pruh",
+        "help": "Barevný pruh přes celý e-mail, který drží bloky."
+      }
+    },
+    "settings": {
+      "back": "Bloky",
+      "align": "Zarovnání",
+      "aligns": {
+        "left": "Vlevo",
+        "center": "Na střed",
+        "right": "Vpravo"
+      },
+      "size": "Velikost",
+      "sizes": {
+        "sm": "Malá",
+        "md": "Střední",
+        "lg": "Velká"
+      },
+      "logoHelp": "Obrázek vašeho týmu, nastavený v části Správa › Tým. Když ho změníte tam, změní se ve všech e-mailech.",
+      "text": "Text",
+      "level": "Styl",
+      "levels": {
+        "1": "Titulek",
+        "2": "Oddíl",
+        "h1": "Titulek",
+        "h2": "Oddíl"
+      },
+      "choosePicture": "Vybrat obrázek",
+      "changePicture": "Změnit obrázek",
+      "alt": "Popis",
+      "altHelp": "Přečte se nahlas lidem, kteří obrázek nevidí, a zobrazí se, když se obrázek nenačte.",
+      "link": "Odkaz",
+      "linkHelp": "Webová adresa, kterou obrázek po stisknutí otevře. Pokud žádnou nechcete, nechte pole prázdné.",
+      "width": "Šířka",
+      "widths": {
+        "full": "Plná šířka",
+        "half": "Poloviční šířka"
+      },
+      "label": "Text tlačítka",
+      "url": "Odkaz",
+      "urlHelp": "Webová adresa, kterou tlačítko otevře. Kliknutí na něj se započítají do zprávy.",
+      "dividerHelp": "Oddělovač nemá co nastavit.",
+      "height": "Výška",
+      "pictureFolder": "Ze složky Dokumenty › {{path}}",
+      "urlPlaceholder": "https://",
+      "altPlaceholder": "Co je na obrázku",
+      "columnLayout": "Šířky",
+      "columnLayouts": {
+        "equal": "Stejné",
+        "wideLeft": "Širší vlevo",
+        "wideRight": "Širší vpravo",
+        "thirds": "Tři stejné"
+      },
+      "background": "Barva pruhu"
+    },
+    "style": {
+      "title": "Styl e-mailu",
+      "font": "Písmo",
+      "fontCategory": {
+        "sans-serif": "Bezpatkové",
+        "serif": "Patkové",
+        "display": "Ozdobné",
+        "handwriting": "Ručně psané",
+        "monospace": "Neproporcionální"
+      },
+      "fontFallback": "Zobrazí se v Apple Mail a na většině telefonů. Gmail a Outlook místo něj ukážou {{fallback}}.",
+      "textColor": "Text",
+      "accentColor": "Tlačítka a odkazy",
+      "backgroundColor": "Pozadí"
+    },
+    "pictures": {
+      "title": "Vybrat obrázek",
+      "folderLine": "Ze složky Dokumenty › {{path}}. Složku změníte v části Newsletter › Nastavení.",
+      "noFolder": "Zatím není vybraná složka s obrázky. Vyberte ji v části Newsletter › Nastavení.",
+      "count": "{{count, number}} obrázků",
+      "count_one": "{{count, number}} obrázek",
+      "count_few": "{{count, number}} obrázky",
+      "count_other": "{{count, number}} obrázků",
+      "upload": "Nahrát",
+      "empty": "Ve složce zatím nejsou žádné obrázky. Nahrajte nějaký.",
+      "uploading": "Nahrávání…",
+      "uploadFailed": "Obrázek se nepodařilo nahrát. Zkuste to znovu.",
+      "gone": "Tento obrázek už ve složce není."
+    },
+    "footer": {
+      "because": "Tento e-mail dostáváte, protože jste se přihlásili k odběru {{list}} od {{team}}.",
+      "unsubscribe": "Odhlásit se",
+      "stopAll": "Odhlásit veškerou poštu od {{team}}",
+      "genericList": "newsletteru"
+    },
+    "designer": {
+      "name": "Návrhář newsletteru",
+      "title": "e-mail pro „{{name}}“",
+      "description": "Řekněte mi, co změnit, třeba „kratší nadpis“ nebo „použij naši zelenou“, a já to v e-mailu udělám.",
+      "actions": {
+        "blocks": "přidávat, přesouvat a odebírat bloky",
+        "words": "psát nebo přepisovat text",
+        "style": "měnit písma a barvy",
+        "template": "uložit e-mail jako šablonu"
+      },
+      "mockReply": "Ve skutečném editoru bych tu změnu teď provedl, a to stejnými funkcemi, jaké volají vaše tlačítka. Tento náhled jen ukazuje, kde budu.",
+      "placeholder": "Požádejte o změnu: „zkrať nadpis“, „přidej tlačítko do obchodu“…",
+      "ask": "Požádat",
+      "open": "Otevřít návrháře newsletteru",
+      "failed": "Newsletterový designér neodpověděl. Zkuste to znovu.",
+      "budgetExceeded": "Newsletterový designér nemůže odpovědět, protože je vyčerpaný dostupný rozpočet. E-mail můžete dál upravovat sami."
+    },
+    "emptyCanvasNarrow": "Zatím tu nic není. Níže stiskněte Přidat blok.",
+    "undo": "Zpět",
+    "redo": "Znovu",
+    "loading": "Načítání",
+    "conflict": "Někdo jiný tento e-mail změnil, zatímco jste ho tu měli otevřený, takže se vaše poslední změny neuložily.",
+    "reload": "Načíst novější verzi",
+    "saveFailed": "Vaši poslední změnu se nepodařilo uložit.",
+    "retry": "Zkusit znovu",
+    "save": {
+      "saved": "Uloženo",
+      "pending": "Ukládání…",
+      "conflict": "Neuloženo",
+      "failed": "Neuloženo"
+    },
+    "side": {
+      "blocks": "Bloky",
+      "outline": "Osnova"
+    },
+    "categories": {
+      "content": "Psaní",
+      "layout": "Uspořádání"
+    },
+    "actions": {
+      "remove": "Odebrat",
+      "duplicate": "Duplikovat",
+      "selectParent": "Vybrat sloupce"
+    },
+    "outline": {
+      "title": "Osnova",
+      "empty": "V e-mailu zatím nic není.",
+      "block": "Blok",
+      "collapse": "Sbalit",
+      "expand": "Rozbalit",
+      "collapseAll": "Sbalit vše"
+    },
+    "richText": {
+      "bold": "Tučné",
+      "italic": "Kurzíva",
+      "underline": "Podtržení",
+      "strike": "Přeškrtnutí",
+      "quote": "Citace",
+      "bulletList": "Odrážkový seznam",
+      "numberedList": "Číslovaný seznam",
+      "alignLeft": "Zarovnat vlevo",
+      "alignCenter": "Zarovnat na střed",
+      "alignRight": "Zarovnat vpravo",
+      "select": "Vybrat",
+      "link": "Odkaz",
+      "linkPlaceholder": "https://",
+      "linkApply": "Použít",
+      "linkRemove": "Odebrat odkaz",
+      "linkAddress": "Adresa odkazu"
+    },
+    "fonts": {
+      "title": "Vybrat písmo",
+      "lead": "{{count, number}} písem z Google Fonts, nejpoužívanější první.",
+      "choose": "Vybrat písmo",
+      "search": "Hledat písma",
+      "kind": "Druh písma",
+      "all": "Vše",
+      "none": "Žádné písmo neodpovídá „{{query}}“.",
+      "more": "Ještě {{count, number}} dalších. Pište dál a zúžíte výběr.",
+      "more_one": "Ještě {{count, number}} další. Pište dál a zúžíte výběr.",
+      "more_few": "Ještě {{count, number}} další. Pište dál a zúžíte výběr.",
+      "more_other": "Ještě {{count, number}} dalších. Pište dál a zúžíte výběr."
+    },
+    "paletteHelpNarrow": "Stisknutím blok přidáte za ten, který máte vybraný."
+  },
+  "templates": {
+    "names": {
+      "announcement": "Oznámení",
+      "event": "Pozvánka",
+      "productUpdate": "Novinky v produktu",
+      "monthlyDigest": "Měsíční přehled",
+      "plainLetter": "Prostý dopis"
+    },
+    "copy": {
+      "announcement": {
+        "heading": "Něco nového",
+        "body": "Dvěma větami řekněte, co se změnilo a proč na tom čtenáři záleží.",
+        "button": "Podívat se"
+      },
+      "event": {
+        "heading": "Zveme vás",
+        "body": "Co, kde a kdy, v tomto pořadí. Potom proč stojí za to přijít.",
+        "button": "Rezervovat místo",
+        "second": "Sobota 10:00"
+      },
+      "productUpdate": {
+        "heading": "Co je nového tento měsíc",
+        "body": "Začněte tou jednou změnou, o kterou lidé žádali nejvíc.",
+        "button": "Vyzkoušet",
+        "second": "Další novinky"
+      },
+      "monthlyDigest": {
+        "heading": "Tento měsíc",
+        "body": "Tři krátké zprávy jsou lepší než jedna dlouhá. Každá dostane nadpis a jeden řádek.",
+        "button": "Číst dál",
+        "second": "Co chystáme"
+      },
+      "plainLetter": {
+        "heading": "Dobrý den,",
+        "body": "Prostý dopis, vlastními slovy. Žádné obrázky, žádná tlačítka: čte se jako pošta od člověka.",
+        "second": "S pozdravem"
+      }
+    }
+  },
+  "public": {
+    "ask": {
+      "lead": "Odhlašujete adresu {{email}}.",
+      "what": "Co už nechcete dostávat?",
+      "list": "Tento seznam",
+      "listHelp": "Ostatní newslettery od {{team}} vám budou chodit dál.",
+      "all": "Všechny newslettery od {{team}}",
+      "allHelp": "Už od nás nic, z žádného seznamu.",
+      "why": "Pokud chcete, napište nám proč",
+      "confirm": "Odhlásit se",
+      "footnote": "Platí okamžitě."
+    },
+    "done": {
+      "list": "Hotovo. Tento seznam od {{team}} vám už chodit nebude.",
+      "all": "Hotovo. Od {{team}} vám už nepřijdou žádné newslettery.",
+      "mistake": "Rozmysleli jste si to?",
+      "resubscribe": "Znovu se přihlásit"
+    },
+    "already": {
+      "list": "Na adresu {{email}} už tento seznam od {{team}} nechodí.",
+      "all": "Na adresu {{email}} už od {{team}} nechodí žádné newslettery."
+    },
+    "resubscribed": {
+      "lead": "Vítejte zpět. Na adresu {{email}} budou newslettery od {{team}} zase chodit."
+    },
+    "title": "Newsletter",
+    "loading": "Okamžik…",
+    "failed": "Nepovedlo se to. Zkuste to prosím znovu.",
+    "unreachable": "Tuto stránku se nepodařilo načíst. Zkuste to prosím znovu.",
+    "invalid": {
+      "lead": "Tento odkaz není platný.",
+      "help": "Otevřete newsletter, který vám přišel, a použijte odkaz v jeho patičce."
+    }
+  },
+  "campaign": {
+    "notFound": "Tato kampaň už neexistuje.",
+    "loading": "Načítání kampaně…",
+    "loadFailed": "Kampaň se nepodařilo načíst."
+  },
+  "errors": {
+    "notSaved": "Tuto změnu se nepodařilo uložit. Zkuste to znovu.",
+    "NEWSLETTER_AGENT_NOT_ALLOWED": "Tohoto agenta nemůžete pověřit. Vyberte některého ze svých nebo agenta sdíleného s týmem.",
+    "NEWSLETTER_AUDIENCE_NOT_READY": "Seznam se změnil, zatímco jste ho měli otevřený, takže se znovu zjišťuje, kdo e-mail dostane.",
+    "NEWSLETTER_CAMPAIGN_NOT_FOUND": "Tato kampaň už neexistuje.",
+    "NEWSLETTER_CONTENT_CONFLICT": "Někdo jiný e-mail změnil, zatímco jste ho tu měli otevřený.",
+    "NEWSLETTER_LIST_NOT_FOUND": "Seznam už neexistuje.",
+    "NEWSLETTER_NOBODY_TO_SEND_TO": "Není komu to poslat.",
+    "NEWSLETTER_NOT_DRAFT": "Tato kampaň už není koncept, takže ji nejde měnit.",
+    "NEWSLETTER_NOT_READY": "Ještě něco chybí: zkontrolujte seznam, odesílatele, předmět a e-mail.",
+    "NEWSLETTER_NOT_SCHEDULED": "Tato kampaň už není naplánovaná.",
+    "NEWSLETTER_NOT_SENT": "Znovu odeslat jde jen kampaň, která už odešla.",
+    "NEWSLETTER_PICTURES_FOLDER_NOT_FOUND": "Ta složka už v Dokumentech není. Vyberte jinou.",
+    "NEWSLETTER_SCHEDULE_IN_PAST": "Ten čas už minul. Vyberte čas v budoucnosti.",
+    "NEWSLETTER_SENDER_UNAVAILABLE": "Schránku, ze které se odesílá, teď nejde použít. Zkontrolujte ji v části Správa › E-mailové adresy, nebo vyberte jinou adresu.",
+    "NEWSLETTER_TEMPLATE_LIMIT": "Tým už má tolik šablon, kolik může. Nejdřív nějakou smažte v Nové kampani.",
+    "NEWSLETTER_TEMPLATE_NOT_FOUND": "Ta šablona byla smazána. Vyberte, čím začít, jinak.",
+    "NEWSLETTER_TEST_NO_ADDRESS": "Váš účet nemá e-mailovou adresu, takže není kam test poslat.",
+    "NEWSLETTER_UNSUBSCRIBE_LINK_INVALID": "Tento odkaz není platný.",
+    "NEWSLETTER_PICTURE_UNAVAILABLE": "Obrázek v e-mailu už ve složce s obrázky není, takže e-mail nemůže odejít. Otevřete ho v editoru, který ukáže, o který obrázek jde.",
+    "CRM_UNAVAILABLE": "CRM teď nešlo přečíst, takže zatím není jasné, kdo e-mail dostane.",
+    "CRM_UPSTREAM_ERROR": "CRM teď nešlo přečíst, takže zatím není jasné, kdo e-mail dostane.",
+    "CRM_UNAUTHORIZED": "CRM vám nedovolilo přečíst lidi v tomto seznamu. Zkontrolujte svůj přístup k CRM."
+  },
+  "audience": {
+    "starting": "Zjišťuje se, kdo e-mail dostane…",
+    "reading": "Čtení seznamu: {{looked}} z {{total}}",
+    "failed": "Nepodařilo se zjistit, kdo e-mail dostane.",
+    "nobodyLeft": "Tento e-mail nemůže nikdo dostat: všichni, komu by mohl jít, jsou vynecháni.",
+    "nobodyOnList": "Není komu to poslat.",
+    "changed": "Seznam se od prvního načtení změnil, takže se před odesláním načte znovu."
+  },
+  "skipped": {
+    "lead": "{{count, number}} lidí ze seznamu je vynecháno:",
+    "lead_one": "{{count, number}} člověk ze seznamu je vynechán:",
+    "lead_few": "{{count, number}} lidé ze seznamu jsou vynecháni:",
+    "lead_other": "{{count, number}} lidí ze seznamu je vynecháno:",
+    "leadResend": "{{count, number}} z nich je vynecháno:",
+    "leadResend_one": "{{count, number}} z nich je vynechán:",
+    "leadResend_few": "{{count, number}} z nich jsou vynecháni:",
+    "leadResend_other": "{{count, number}} z nich je vynecháno:",
+    "unsubscribed": "{{count, number}} se odhlásilo",
+    "unsubscribed_one": "{{count, number}} se odhlásil",
+    "unsubscribed_few": "{{count, number}} se odhlásili",
+    "unsubscribed_other": "{{count, number}} se odhlásilo",
+    "bounced": "{{count, number}} s adresou, na kterou se dřív nepodařilo doručit",
+    "bounced_one": "{{count, number}} s adresou, na kterou se dřív nepodařilo doručit",
+    "bounced_few": "{{count, number}} s adresou, na kterou se dřív nepodařilo doručit",
+    "bounced_other": "{{count, number}} s adresou, na kterou se dřív nepodařilo doručit",
+    "noEmail": "{{count, number}} bez e-mailové adresy",
+    "noEmail_one": "{{count, number}} bez e-mailové adresy",
+    "noEmail_few": "{{count, number}} bez e-mailové adresy",
+    "noEmail_other": "{{count, number}} bez e-mailové adresy",
+    "unreadable": "{{count, number}} mimo váš přístup v CRM",
+    "unreadable_one": "{{count, number}} mimo váš přístup v CRM",
+    "unreadable_few": "{{count, number}} mimo váš přístup v CRM",
+    "unreadable_other": "{{count, number}} mimo váš přístup v CRM",
+    "duplicate": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
+    "duplicate_one": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
+    "duplicate_few": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu",
+    "duplicate_other": "{{count, number}} se stejnou adresou jako někdo jiný v seznamu"
+  },
+  "record": {
+    "title": "Newslettery",
+    "loadFailed": "Nepodařilo se načíst, co newslettery o tomto člověku vědí.",
+    "skipped": {
+      "list": "Adresa {{email}} byla {{when}} odhlášena ze seznamu {{list}}.",
+      "all": "Adresa {{email}} byla {{when}} odhlášena ze všech newsletterů.",
+      "bounced": "Poštu na adresu {{email}} se {{when}} nepodařilo doručit, takže ji newslettery vynechávají."
+    },
+    "reason": "Uvedený důvod: {{reason}}.",
+    "undo": {
+      "unsubscribed": "Znovu přihlásit",
+      "bounced": "Zkusit tuto adresu znovu"
+    },
+    "confirm": {
+      "unsubscribedTitle": "Znovu přihlásit {{email}}?",
+      "unsubscribedBody": "Sami požádali o ukončení odběru. Udělejte to jen tehdy, když vás požádali, aby jim e-maily zase chodily.",
+      "bouncedTitle": "Znovu posílat na {{email}}?",
+      "bouncedBody": "Newslettery tuto adresu zkusí znovu. Pokud se pošta zase nedoručí, bude znovu vynechána."
+    },
+    "undoFailed": "To se nepodařilo. Zkuste to znovu.",
+    "recent": "Poslední doručené newslettery"
+  },
+  "door": {
+    "sendToList": "Poslat tomuto seznamu newsletter"
+  },
+  "layouts": {
+    "names": {
+      "oneColumn": "1 sloupec",
+      "oneColumnBanded": "1 sloupec, s pruhy",
+      "oneTwo": "1:2 sloupce",
+      "oneTwoBanded": "1:2 sloupce, s pruhy",
+      "oneTwoOne": "1:2:1 sloupce",
+      "oneThree": "1:3 sloupce",
+      "oneThreeBanded": "1:3 sloupce, s pruhy",
+      "oneThreeOne": "1:3:1 sloupce",
+      "sideBySide": "Obrázek vedle textu"
+    },
+    "copy": {
+      "caption": "Řádek nebo dva o tomhle.",
+      "itemHeading": "Menší nadpis"
+    }
+  },
+  "startEmail": {
+    "title": "Čím začít",
+    "lead": "Rozvržení, návrh, vaše šablona nebo minulá kampaň. Všechno pak můžete změnit v editoru.",
+    "open": "Otevřít editor",
+    "failed": "E-mail se nepodařilo založit. Zkuste to znovu."
+  }
+}

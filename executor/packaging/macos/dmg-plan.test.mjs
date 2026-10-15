@@ -46,6 +46,7 @@ import {
 const packaging = dirname(fileURLToPath(import.meta.url))
 const repository = join(packaging, '..', '..', '..')
 const buildScript = await readFile(join(packaging, 'build-dmg.mjs'), 'utf8')
+const macRuntimeProducer = await readFile(join(packaging, 'prepare-runtime.mjs'), 'utf8')
 const signerScript = await readFile(join(packaging, 'sign-app.mjs'), 'utf8')
 const releaseWorkflow = await readFile(
   join(repository, '.github', 'workflows', 'release.yml'),
@@ -370,7 +371,8 @@ test('the image is the app and the drop target, and it is read-only', () => {
 test('the packaged runtime has one producer and one home inside the app', () => {
   // The same relative path the desktop bundle uses.
   assert.equal(EXECUTOR_RUNTIME_DIRECTORY, 'Contents/Resources/executor-runtime')
-  assert.ok(buildScript.includes("import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'"))
+  assert.ok(buildScript.includes("import { prepareMacExecutorRuntime } from './prepare-runtime.mjs'"))
+  assert.ok(macRuntimeProducer.includes("import { prepareExecutorRuntime } from '../../scripts/prepare-runtime.mjs'"))
   // Nothing here re-derives what that producer lays down.
   assert.equal(/esbuild|copyFile\(.*execPath/.test(buildScript), false)
 })

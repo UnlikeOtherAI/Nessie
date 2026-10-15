@@ -1,0 +1,297 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import {
+  emptyNewsletterDocument,
+  type NewsletterCampaign,
+  type NewsletterCampaignCreate,
+  type NewsletterCampaignStart,
+  type NewsletterCampaignSummary,
+  type NewsletterCampaignUpdate,
+  type NewsletterEmailDocument,
+  type NewsletterResend,
+} from '@nessie/schemas'
+
+import { resetNewsletterAudience } from './newsletter-audience.js'
+import {
+  loadNewsletterCampaign,
+  lockNewsletterCampaign,
+  newsletterCampaignContent,
+  newsletterCampaignInclude,
+  newsletterCampaignSummary,
+  newsletterCampaignView,
+  newsletterCampaignWhere,
+  type NewsletterCampaignRow,
+  type NewsletterDb,
+} from './newsletter-campaign-view.js'
+import {
+  NewsletterError,
+  newsletterCampaignNotFound,
+  type NewsletterScope,
+  type NewsletterTeamScope,
+} from './newsletter-errors.js'
+import { prepareNewsletterContent } from './newsletter-sanitize.js'
+import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
+import { findNewsletterSender, requireNewsletterSender } from './newsletter-senders.js'
+
+/**
+ * A team's campaigns (docs/standards/newsletter.md → "Words"). Every member of
+ * the team reads and writes every campaign of it. A draft is edited freely;
+ * once a campaign is scheduled or sent it is the record of what went out, and
+ * only its name and who follows up may still change.
+ */
+
+const stored = (content: NewsletterEmailDocument): Prisma.InputJsonValue => content as unknown as Prisma.InputJsonValue
+
+const notDraft = (): NewsletterError =>
+  new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed this way')
+
+const requireList = async (db: NewsletterDb, scope: NewsletterScope, listId: string): Promise<void> => {
+  const list = await db.commsContactList.findFirst({
+    where: { id: listId, organizationId: scope.organizationId, teamId: scope.teamId },
+    select: { id: true },
+  })
+  if (!list) throw new NewsletterError('NEWSLETTER_LIST_NOT_FOUND', 'Contact list not found')
+}
+
+/** Every campaign of the team, newest first, without its email. */
+export const listNewsletterCampaigns = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+): Promise<NewsletterCampaignSummary[]> => {
+  const where = { organizationId: scope.organizationId, teamId: scope.teamId }
+  const [rows, written] = await Promise.all([
+    db.newsletterCampaign.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      omit: { audienceProgress: true, content: true, sendContext: true },
+      include: newsletterCampaignInclude,
+    }),
+    // Whether an email has any block, asked of the database so the emails stay there.
+    db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+      SELECT id FROM newsletter_campaigns
+       WHERE organization_id = ${scope.organizationId}::uuid
+         AND team_id = ${scope.teamId}::uuid
+         AND jsonb_array_length(content->'content') > 0
+    `),
+  ])
+  const withContent = new Set(written.map((row) => row.id))
+  const now = new Date()
+  return rows.map((row) => newsletterCampaignSummary(row, withContent.has(row.id), now))
+}
+
+export const readNewsletterCampaign = async (
+  db: NewsletterDb,
+  scope: NewsletterTeamScope,
+  id: string,
+): Promise<NewsletterCampaign> => newsletterCampaignView(await loadNewsletterCampaign(db, scope, id))
+
+/** The email a new campaign starts from; a saved design or another campaign's is the team's own. */
+const startingContent = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+  start: NewsletterCampaignStart,
+): Promise<NewsletterEmailDocument> => {
+  if (start.kind === 'blank') return emptyNewsletterDocument()
+  if (start.kind === 'content') return prepareNewsletterContent(start.content)
+  if (start.kind === 'template') {
+    const template = await db.newsletterTemplate.findFirst({
+      where: { id: start.templateId, organizationId: scope.organizationId, teamId: scope.teamId },
+      select: { content: true },
+    })
+    if (!template) throw new NewsletterError('NEWSLETTER_TEMPLATE_NOT_FOUND', 'Template not found')
+    return prepareNewsletterContent(template.content)
+  }
+  return prepareNewsletterContent(newsletterCampaignContent(await loadNewsletterCampaign(db, scope, start.campaignId)))
+}
+
+/**
+ * Who a new campaign is from: whoever the team's last one was from, since a
+ * team mostly sends from one mailbox under one name. The name is the team's;
+ * the mailbox comes along only when the person starting the campaign may send
+ * from it.
+ */
+const lastFrom = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+): Promise<{ fromName?: string; senderConnectionId?: string }> => {
+  const last = await db.newsletterCampaign.findFirst({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, senderConnectionId: { not: null } },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: { fromName: true, senderConnectionId: true },
+  })
+  if (!last?.senderConnectionId) return {}
+  const usable = await findNewsletterSender(db, scope, last.senderConnectionId)
+  return { fromName: last.fromName, ...(usable ? { senderConnectionId: last.senderConnectionId } : {}) }
+}
+
+export const createNewsletterCampaign = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  input: NewsletterCampaignCreate,
+): Promise<NewsletterCampaign> => {
+  if (input.listId) await requireList(prisma, scope, input.listId)
+  const [content, from] = await Promise.all([startingContent(prisma, scope, input.start), lastFrom(prisma, scope)])
+  return newsletterCampaignView(await prisma.newsletterCampaign.create({
+    data: {
+      ...from,
+      content: stored(content),
+      createdByUserId: scope.userId,
+      listId: input.listId,
+      name: input.name,
+      organizationId: scope.organizationId,
+      teamId: scope.teamId,
+    },
+    include: newsletterCampaignInclude,
+  }))
+}
+
+const DRAFT_ONLY = ['fromName', 'listId', 'previewText', 'senderConnectionId', 'subject'] as const
+
+/**
+ * Changes a campaign's own fields. A new list is a new audience, so the one
+ * worked out for the old list is dropped with it.
+ */
+export const updateNewsletterCampaign = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  id: string,
+  patch: NewsletterCampaignUpdate,
+): Promise<NewsletterCampaign> => prisma.$transaction(async (tx) => {
+  const campaign = await lockNewsletterCampaign(tx, scope, id)
+  if (campaign.status !== 'draft' && DRAFT_ONLY.some((field) => patch[field] !== undefined)) throw notDraft()
+  if (patch.agentId && patch.agentId !== campaign.agentId) await chooseNewsletterFollowUpAgent(tx, scope, patch.agentId)
+  if (patch.senderConnectionId && patch.senderConnectionId !== campaign.senderConnectionId) {
+    await requireNewsletterSender(tx, scope, patch.senderConnectionId)
+  }
+  const listChanged = patch.listId !== undefined && patch.listId !== campaign.listId
+  if (listChanged && campaign.resendOfId) {
+    throw new NewsletterError('VALIDATION_ERROR', 'A resend goes to the list of the campaign it re-sends')
+  }
+  if (listChanged && patch.listId) await requireList(tx, scope, patch.listId)
+  if (listChanged) await resetNewsletterAudience(tx, campaign.id)
+  return newsletterCampaignView(await tx.newsletterCampaign.update({
+    where: { id: campaign.id },
+    data: {
+      ...(patch.agentId !== undefined ? { agentId: patch.agentId } : {}),
+      ...(patch.fromName !== undefined ? { fromName: patch.fromName } : {}),
+      ...(patch.listId !== undefined ? { listId: patch.listId } : {}),
+      ...(patch.name !== undefined ? { name: patch.name } : {}),
+      ...(patch.previewText !== undefined ? { previewText: patch.previewText } : {}),
+      ...(patch.senderConnectionId !== undefined ? { senderConnectionId: patch.senderConnectionId } : {}),
+      ...(patch.subject !== undefined ? { subject: patch.subject } : {}),
+    },
+    include: newsletterCampaignInclude,
+  }))
+})
+
+/**
+ * Writes the whole email over the revision the writer last read. The write is
+ * one conditional update, so of two people saving over the same revision one
+ * is told to reload, and a campaign admitted meanwhile keeps the email it was
+ * admitted with.
+ */
+export const writeNewsletterContent = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  id: string,
+  input: { baseRevision: number; content: unknown },
+): Promise<{ contentRevision: number }> => {
+  const content = prepareNewsletterContent(input.content)
+  const written = await prisma.newsletterCampaign.updateMany({
+    where: { ...newsletterCampaignWhere(scope, id), contentRevision: input.baseRevision, status: 'draft' },
+    data: { content: stored(content), contentRevision: { increment: 1 } },
+  })
+  if (written.count === 1) return { contentRevision: input.baseRevision + 1 }
+  const current = await prisma.newsletterCampaign.findFirst({
+    where: newsletterCampaignWhere(scope, id),
+    select: { contentRevision: true, status: true },
+  })
+  if (!current) throw newsletterCampaignNotFound()
+  if (current.status !== 'draft') throw notDraft()
+  throw new NewsletterError('NEWSLETTER_CONTENT_CONFLICT', 'The email changed since it was opened; reload it', {
+    contentRevision: current.contentRevision,
+  })
+}
+
+/** A draft goes for good, with whatever audience was worked out for it. */
+export const deleteNewsletterCampaign = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  id: string,
+): Promise<void> => {
+  const deleted = await prisma.newsletterCampaign.deleteMany({
+    where: { ...newsletterCampaignWhere(scope, id), status: 'draft' },
+  })
+  if (deleted.count === 1) return
+  await loadNewsletterCampaign(prisma, scope, id)
+  throw notDraft()
+}
+
+/** What a copy of a campaign carries over: the email and how it is addressed, never its audience or outcome. */
+const carriedOver = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+  source: NewsletterCampaignRow,
+): Promise<Pick<Prisma.NewsletterCampaignUncheckedCreateInput,
+  'content' | 'fromName' | 'listId' | 'previewText' | 'senderConnectionId'>> => ({
+  content: stored(prepareNewsletterContent(newsletterCampaignContent(source))),
+  fromName: source.fromName,
+  listId: source.listId,
+  previewText: source.previewText,
+  // Kept only while this person may still send through it: a draft never names a mailbox its writer cannot use.
+  senderConnectionId: source.senderConnectionId
+    && await findNewsletterSender(db, scope, source.senderConnectionId) ? source.senderConnectionId : null,
+})
+
+/** A new draft with the same email, subject, sender and list. */
+export const duplicateNewsletterCampaign = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  id: string,
+  name: string,
+): Promise<NewsletterCampaign> => {
+  const source = await loadNewsletterCampaign(prisma, scope, id)
+  return newsletterCampaignView(await prisma.newsletterCampaign.create({
+    data: {
+      ...await carriedOver(prisma, scope, source),
+      createdByUserId: scope.userId,
+      name,
+      organizationId: scope.organizationId,
+      subject: source.subject,
+      teamId: scope.teamId,
+    },
+    include: newsletterCampaignInclude,
+  }))
+}
+
+/**
+ * A new draft naming the sent campaign it re-sends, for the people that one
+ * missed. It is a campaign like any other from here: its audience is worked
+ * out from the choice it carries, and it is sent or scheduled by a person.
+ */
+export const createNewsletterResend = async (
+  prisma: PrismaClient,
+  scope: NewsletterScope,
+  id: string,
+  choice: NewsletterResend,
+): Promise<NewsletterCampaign> => {
+  const source = await loadNewsletterCampaign(prisma, scope, id)
+  if (source.status !== 'sent') {
+    throw new NewsletterError('NEWSLETTER_NOT_SENT', 'Only a campaign that has been sent can be sent again')
+  }
+  // The footer's "this list" and the people who joined since are both the original's list.
+  if (!source.listId) throw new NewsletterError('NEWSLETTER_LIST_NOT_FOUND', 'The list this campaign went to is gone')
+  return newsletterCampaignView(await prisma.newsletterCampaign.create({
+    data: {
+      ...await carriedOver(prisma, scope, source),
+      createdByUserId: scope.userId,
+      name: source.name,
+      organizationId: scope.organizationId,
+      resendNewPeople: choice.newPeople,
+      resendOfId: source.id,
+      resendUnopened: choice.unopened,
+      subject: choice.subject,
+      teamId: scope.teamId,
+    },
+    include: newsletterCampaignInclude,
+  }))
+}

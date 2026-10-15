@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildAccessibleChannelWhere, DEFAULT_CONVERSATION_TITLE } from '@nessie/team-admin'
+import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE } from '@nessie/team-admin'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
@@ -59,23 +59,12 @@ export const listThreadActivity = async (
   meta: { hasMore: boolean; nextCursor: string | null; prevCursor: string | null }
 }> => {
   const limit = Math.min(Math.max(input.limit ?? DEFAULT_LIMIT, 1), MAX_LIMIT)
-  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
-    teamId: input.teamId ?? null,
-    uoaIdentity: input.uoaIdentity,
-  })
-  if (viewer.kind !== 'user') {
-    return {
-      data: { items: [], unreadTotal: 0 },
-      meta: { hasMore: false, nextCursor: null, prevCursor: null },
-    }
-  }
-
   const follows = await prisma.messageThreadFollow.findMany({
     where: {
       userId: input.userId,
       rootMessage: {
         rootMessageId: null,
-        thread: { channel: buildAccessibleChannelWhere(input) },
+        thread: buildAccessibleThreadWhere(input),
       },
     },
     include: {
@@ -104,6 +93,20 @@ export const listThreadActivity = async (
       },
     },
   })
+
+  const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+    requiredScopes: follows.flatMap((follow) => [
+      ...follow.rootMessage.basisScopes, ...follow.rootMessage.replies.flatMap((reply) => reply.basisScopes),
+    ]),
+    teamId: input.teamId ?? null,
+    uoaIdentity: input.uoaIdentity,
+  })
+  if (viewer.kind !== 'user') {
+    return {
+      data: { items: [], unreadTotal: 0 },
+      meta: { hasMore: false, nextCursor: null, prevCursor: null },
+    }
+  }
 
   const isReadable = async (message: ActivityMessage, channelId: string): Promise<boolean> => {
     const access = await evaluateMessageReadAccess(prisma, {

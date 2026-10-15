@@ -6,7 +6,7 @@
  * Two separate problems are solved here:
  *
  *  1. **Script and navigation.** Anything that can execute or exfiltrate is
- *     removed outright: script/style/iframe/object/form and every `on*`
+ *     removed outright: script/iframe/object/form and every `on*`
  *     handler, plus `javascript:`/`data:`/`vbscript:` URLs on the attributes
  *     that survive.
  *  2. **Remote content.** A remote image in an email is a tracking pixel by
@@ -31,23 +31,23 @@
  * DOMPurify.
  */
 import sanitizeHtml from 'sanitize-html'
+import { EMAIL_PRESENTATION_STYLES, sanitizeEmailStylesheet } from './email-presentation.js'
 
 const ALLOWED_TAGS = [
   'a', 'abbr', 'b', 'blockquote', 'br', 'caption', 'code', 'col', 'colgroup',
   'dd', 'div', 'dl', 'dt', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i',
   'img', 'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup',
-  'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul',
+  'table', 'tbody', 'td', 'tfoot', 'th', 'thead', 'tr', 'u', 'ul', 'style',
 ]
 
 /**
  * Elements whose *content* is removed with them, not just their tags.
- * `script`/`style`/`textarea`/`option`/`xmp` are sanitize-html's default
- * non-text set and must stay; the rest extend the same treatment to the
- * metadata and foreign-content elements the old allowlist already gutted.
+ * Scripts, input text and foreign-content elements lose their content.
+ * Embedded CSS is handled separately by the presentation grammar.
  */
 const NON_TEXT_TAGS = [
-  'script', 'style', 'textarea', 'option', 'xmp',
-  'head', 'title', 'noscript', 'template', 'svg', 'math',
+  'script', 'textarea', 'option', 'xmp',
+  'title', 'noscript', 'template', 'svg', 'math',
 ]
 
 /**
@@ -62,7 +62,7 @@ const SAFE_URL = new RegExp(`^(?:${ALLOWED_SCHEMES.join('|')}):`, 'i')
 
 const stripDangerousElements = (html: string): string => {
   let out = html
-  for (const tag of NON_TEXT_TAGS) {
+  for (const tag of [...NON_TEXT_TAGS, 'style', 'head']) {
     out = out.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}\\s*>`, 'gi'), '')
     // An unclosed dangerous element would otherwise survive as a bare tag.
     out = out.replace(new RegExp(`<\\/?${tag}\\b[^>]*>`, 'gi'), '')
@@ -81,9 +81,18 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
   if (!input) return { blockedRemoteContent: false, html: '' }
 
   let blockedRemoteContent = false
+  const stylesheets: string[] = []
 
   const html = sanitizeHtml(input, {
     allowedTags: ALLOWED_TAGS,
+    // Embedded styles are parsed against the same presentation-only grammar.
+    allowVulnerableTags: true,
+    exclusiveFilter: (frame) => {
+      if (frame.tag !== 'style') return false
+      const css = sanitizeEmailStylesheet(frame.text)
+      if (css) stylesheets.push(css)
+      return true
+    },
     nonTextTags: NON_TEXT_TAGS,
     allowedAttributes: {
       a: ['href', 'title', 'rel', 'target'],
@@ -91,8 +100,13 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
       // transform below) survives the attribute filter; a sender-supplied
       // one never reaches the filter because the transform deletes it first.
       img: ['alt', 'title', 'width', 'height', 'src', 'data-blocked-src'],
-      '*': ['dir', 'lang'],
+      table: ['width', 'height', 'cellpadding', 'cellspacing', 'border', 'align', 'bgcolor', 'role'],
+      td: ['colspan', 'rowspan', 'width', 'height', 'align', 'valign', 'bgcolor'],
+      th: ['colspan', 'rowspan', 'scope', 'width', 'height', 'align', 'valign', 'bgcolor'],
+      ol: ['start', 'reversed', 'type'], li: ['value'],
+      '*': ['dir', 'lang', 'style', 'class'],
     },
+    allowedStyles: { '*': EMAIL_PRESENTATION_STYLES },
     allowedSchemes: ALLOWED_SCHEMES,
     allowProtocolRelative: false,
     transformTags: {
@@ -101,6 +115,8 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
         // rel/target are ours to set, never the sender's.
         delete next.rel
         delete next.target
+        // Mail links must retain the reader's visible link styling.
+        delete next.style
         const href = attribs.href?.trim()
         // The scheme allowlist is decided here, not delegated to the generic
         // scheme filter, because that filter waves through schemeless
@@ -136,7 +152,10 @@ export const sanitizeEmailHtml = (input: string | null | undefined): SanitizeRes
     },
   })
 
-  return { blockedRemoteContent, html }
+  // Inert outside EmailHtmlFrame: older readers must never apply sender CSS
+  // to their own application. Only the isolated document activates this type.
+  const styles = stylesheets.length ? `<style type="text/x-nessie-email">${stylesheets.join('\n')}</style>` : ''
+  return { blockedRemoteContent, html: styles + html }
 }
 
 /** Plain-text fallback used for the snippet when a message carries only HTML. */

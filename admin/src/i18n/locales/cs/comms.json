@@ -3,6 +3,9 @@
     "businesses": "Firmy",
     "locations": "Místa",
     "section": "Klienti",
+    "campaigns": "Kampaně",
+    "performance": "Výkon",
+    "newsletter": "Newsletter",
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
     "connectMailbox": "Připojit schránku",
@@ -17,7 +20,8 @@
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
     "crmRecords": "Záznamy",
-    "businessesAll": "Všechny"
+    "businessesAll": "Všechny",
+    "lists": "Seznamy"
   },
   "accounts": {
     "title": "Kanály",
@@ -317,7 +321,24 @@
     "stageCount_other": "{{count}} zákazníků v této fázi",
     "stageCount": "{{count}} zákazníků v této fázi",
     "expand": "Rozbalit {{name}}",
-    "collapse": "Sbalit {{name}}"
+    "collapse": "Sbalit {{name}}",
+    "attentionCount": "Nové konverzace vyžadující pozornost: {{count}}",
+    "reorderMailbox": "Přesunout {{label}}",
+    "reorderInstructions": "Stisknutím mezerníku vyberte schránku, šipkami ji přesuňte a mezerníkem ji umístěte. Klávesou Escape přesun zrušíte.",
+    "reorderPosition": "{{label}}, pozice {{position}} z {{total}}.",
+    "reorderCancelled": "Přesun schránky {{label}} zrušen.",
+    "expandRecords": "Rozbalit záznamy",
+    "collapseRecords": "Sbalit záznamy",
+    "addContacts": "Přidat kontakty",
+    "newList": "Nový seznam",
+    "contactsMenu": "Přidat do Kontaktů",
+    "renameList": "Přejmenovat",
+    "deleteList": "Smazat seznam",
+    "listMenu": "Další možnosti pro {{name}}",
+    "listCount_one": "{{count}} kontakt v tomto seznamu",
+    "listCount_few": "{{count}} kontakty v tomto seznamu",
+    "listCount_other": "{{count}} kontaktů v tomto seznamu",
+    "listCount": "{{count}} kontaktů v tomto seznamu"
   },
   "chips": {
     "label": "Aktivní filtry",
@@ -450,7 +471,11 @@
     "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "counter": "{{used}} / {{max}}",
-    "attachFiles": "Přiložit soubory"
+    "attachFiles": "Přiložit soubory",
+    "sendAsIs": "Odeslat beze změn",
+    "aiEmail": "AI e-mail",
+    "aiEmailPreparing": "Připravuji…",
+    "aiEmailError": "E-mailovou odpověď se nepodařilo připravit. Zkuste to znovu."
   },
   "connect": {
     "title": "Připojit Facebook a Instagram",
@@ -512,7 +537,7 @@
     "modeHelp": {
       "on_request": "Čte a připravuje koncepty, když ho někdo požádá. Cokoli odešle, schvaluje člověk.",
       "draft": "Na každou novou zprávu připraví koncept odpovědi. Každý schvaluje člověk.",
-      "auto": "Na nové zprávy odpovídá sám. Když si neví rady, předá konverzaci člověku."
+      "auto": "Na nové zprávy odpovídá sám."
     },
     "roleFor": "Role pro {{agent}}",
     "unauthorized": "Pozastaveno: osoba, která tuto roli nastavila, už tento kanál nespravuje.",
@@ -529,7 +554,23 @@
     "accessUnavailable": "Na tento kanál nelze přidat agenty.",
     "changeError": "Změnu se nepodařilo uložit. Zkuste to znovu.",
     "openActivity": "Otevřít aktivitu agentů",
-    "anAgent": "Agent"
+    "anAgent": "Agent",
+    "questionChannelFor": "Zeptat se kolegů v · {{agent}}",
+    "questionOff": "Neptat se v projektovém kanálu",
+    "questionHelp": "Kolegové mohou sdílet odpověď pro uvedeného zákazníka. Sdílením povolí agentovi odpovědět s použitím této odpovědi bez dalšího stisknutí Odeslat.",
+    "questionOpen": "Otevřít kanál pro dotazy",
+    "questionUnavailable": "Uložený kanál pro dotazy už není dostupný.",
+    "questionToolDisabled": "Dotazy kolegům jsou pro tohoto agenta vypnuté. Zapněte nástroj pro dotazy v",
+    "questionTools": "Nástrojích agenta",
+    "emailIntro": "Agenti připravují odpovědi pro {{label}}. Navržené e-maily zkontrolujte a odešlete sami.",
+    "emailModes": {
+      "on_request": "Na požádání",
+      "draft": "Koncept"
+    },
+    "emailModeHelp": {
+      "on_request": "Čte a připravuje koncepty na požádání. E-mail zkontrolujte a sami stiskněte Odeslat.",
+      "draft": "Připravuje odpovědi na nové zprávy. Každý e-mail zkontrolujte a sami stiskněte Odeslat."
+    }
   },
   "agentLine": {
     "on": "Automatické odpovědi zapnuté · {{agent}}",
@@ -548,7 +589,18 @@
     "openChannel": "Otevřít kanál",
     "activity": "Aktivita agenta",
     "noResponder": "Na tomto kanálu už neodpovídá žádný agent, takže automatické odpovědi nelze obnovit.",
-    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu."
+    "changed": "Konverzace se změnila. Zkontrolujte poslední zprávu a zkuste to znovu.",
+    "languageRequired": "Tento zákazník vyžaduje operátora, který mluví jedním z jeho jazyků.",
+    "emailOnRequest": "{{agent}} připravuje koncepty na požádání · Odeslat stiskne člověk",
+    "emailOnDraft": "{{agent}} připravuje koncepty · Odeslat stiskne člověk",
+    "emailWorking": "{{agent}} připravuje koncept e-mailu…",
+    "emailAwaitingApproval": "{{agent}} připravil e-mail ke kontrole a odeslání",
+    "emailPausedByPerson": "Příprava konceptů pozastavena",
+    "emailPausedLimit": "Příprava konceptů pozastavena",
+    "emailLimitDetail": "Obnovení připraví nové koncepty. Každý e-mail stále odesílá člověk tlačítkem Odeslat.",
+    "emailPausedAuthority": "Příprava konceptů pozastavena: žádný správce tohoto účtu agenta nepověřil",
+    "emailResume": "Obnovit přípravu konceptů",
+    "emailNoResponder": "Pro tento účet už žádný agent koncepty nepřipravuje, takže přípravu nelze obnovit."
   },
   "attachments": {
     "image": "Fotka",
@@ -591,7 +643,7 @@
       },
       "agents": {
         "title": "Agenti, kteří odpovídají",
-        "body": "Agent si přečte dokumenty a uložené odpovědi vašeho týmu a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám. U každého kanálu rozhodujete vy."
+        "body": "Agenti používají dokumenty a uložené odpovědi vašeho týmu k pomoci na požádání nebo k přípravě odpovědí. E-mail vždy čeká na člověka, který stiskne Odeslat; na jiných kanálech můžete povolit automatické odpovědi."
       },
       "records": {
         "title": "S kým mluvíte",
@@ -613,7 +665,7 @@
       },
       "answer": {
         "title": "Rozhodněte, kdo odpovídá",
-        "body": "Lidé z týmu odpovídají ze Schránky. Může pomoct i agent: přečte si vaše dokumenty a uložené odpovědi a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám.",
+        "body": "Lidé odpovídají z doručené pošty. Agenti mohou připravit e-mailové odpovědi ke kontrole a odeslání člověkem; na jiných kanálech můžete povolit i automatické odpovědi.",
         "open": "Zvolit, kdo odpovídá na {{channel}}",
         "docs": "Napsat, co mají agenti vědět",
         "replies": "Uložené odpovědi",
@@ -711,6 +763,103 @@
     "noCredit": "Tým nemá na tuto zprávu dost předplaceného kreditu. Doplňte kredit a zkuste to znovu.",
     "billingUnavailable": "Předplacené SMS nejsou na tomto serveru Nessie nastavené, nic nebylo odesláno.",
     "unavailable": "Toto číslo teď na tento cíl odesílat nemůže, nic nebylo odesláno.",
-    "failed": "SMS se nepodařilo odeslat. Zkuste to znovu."
+    "failed": "SMS se nepodařilo odeslat. Zkuste to znovu.",
+    "existingSaved": "S tímto zákazníkem už existuje konverzace. Nic se neodeslalo; zpráva je zde uložená.",
+    "openExisting": "Otevřít konverzaci"
+  },
+  "sender": {
+    "conversations": "{{count}} konverzací",
+    "askAgent": "Požádat {{agent}}",
+    "selected": "{{count}} vybraných e-mailů",
+    "all": "Všech {{count}} e-mailů",
+    "clear": "Zrušit výběr",
+    "instructions": "Pokyny pro agenta",
+    "placeholder": "Řekněte agentovi, co má ověřit a jak na tyto e-maily odpovědět…",
+    "prepare": "Připravit odpověď",
+    "noAgent": "Pro přípravu odpovědí přidejte v nastavení e-mailového kanálu odpovídajícího agenta.",
+    "select": "Vybrat e-mail: {{subject}}",
+    "openConversation": "Otevřít konverzaci",
+    "retry": "Zkusit pokyn znovu",
+    "retryHelp": "Než pokyn upravíte, zkuste znovu ověřit jeho přijetí.",
+    "replyTarget": "Odpověď na tento e-mail"
+  },
+  "activityHistory": {
+    "work": "Práce",
+    "started": "Zahájeno",
+    "updated": "Poslední aktualizace {{date}}",
+    "noUpdates": "Agent zatím nepřidal žádnou aktualizaci.",
+    "open": "Otevřít {{title}}"
+  },
+  "newMessage": "Nová zpráva",
+  "newEmail": {
+    "open": "Nový e-mail",
+    "title": "Napsat zákazníkovi e-mail",
+    "from": "Od",
+    "to": "E-mailová adresa",
+    "subject": "Předmět",
+    "message": "Zpráva",
+    "messageHelp": "Odešle se z e-mailového účtu tohoto týmu. Konverzace bude přiřazená vám.",
+    "send": "Odeslat",
+    "cancel": "Zrušit",
+    "unavailable": "Z tohoto účtu nyní nelze odesílat.",
+    "failed": "Doručení se nepodařilo potvrdit. Opakováním zkontrolujete tutéž zprávu.",
+    "changed": "Předchozí odeslání mělo jiné údaje. Před opakováním obnovte původní údaje."
+  },
+  "translation": {
+    "settingsTitle": "Jazyky a překlad",
+    "yourLanguages": "Vaše jazyky",
+    "yourLanguagesDescription": "Nastavte, které jazyky ovládáte a jak se mají zobrazovat zprávy zákazníků. Jednotlivá konverzace může toto nastavení přepsat.",
+    "spokenLanguages": "Jazyky, kterými mluvíte",
+    "readMessagesIn": "Překládat zprávy zákazníků do",
+    "defaultMode": "Výchozí nastavení nových konverzací",
+    "modeOff": "Ponechat původní zprávy",
+    "modeOnRequest": "Překládat na vyžádání",
+    "modeAutomatic": "Překládat automaticky",
+    "saveMySettings": "Uložit moje nastavení",
+    "teamTranslation": "Překlad pomocí AI pro tento tým",
+    "teamTranslationDescription": "Po zapnutí mohou operátoři překládat konverzace přesně zvoleným modelem. Nessie nikdy nepoužije náhradní model.",
+    "enableForTeam": "Zpřístupnit překlad pomocí AI",
+    "model": "Překladový model",
+    "chooseModel": "Vyberte model",
+    "adminOnly": "Dostupnost a model může změnit správce týmu nebo organizace.",
+    "saveTeamSettings": "Uložit nastavení týmu",
+    "loading": "Načítání nastavení překladu…",
+    "loadFailed": "Nastavení překladu se nepodařilo načíst.",
+    "saving": "Ukládání…",
+    "saved": "Uloženo",
+    "saveFailed": "Nastavení jazyků se nepodařilo uložit. Načtěte stránku znovu a opakujte akci.",
+    "noLanguages": "Nejsou vybrané žádné jazyky",
+    "addLanguage": "Přidat jazyk",
+    "removeLanguage": "Odebrat jazyk {{language}}",
+    "clientCommunication": "Jazyky komunikace",
+    "clientLanguagesDescription": "Tato pravidla určují obsluhu v Klientech. Nenahrazují profil zákazníka v CRM.",
+    "clientLanguages": "Jazyky, kterými zákazník mluví",
+    "preferredClientLanguage": "Upřednostňovaný jazyk odpovědí",
+    "noPreference": "Bez preference",
+    "handling": "Směrování konverzací",
+    "translationAllowed": "Obsluha s pomocí překladu",
+    "translationAllowedDescription": "Upřednostní se operátor se společným jazykem. Ostatní oprávnění operátoři mohou zákazníka obsloužit, když je dostupný týmový překlad.",
+    "sharedLanguageRequired": "Společný jazyk je povinný",
+    "sharedLanguageRequiredDescription": "Zákazník bude směrován nebo přiřazen pouze operátorovi, který mluví jedním z těchto jazyků.",
+    "saveClientLanguages": "Uložit jazyky zákazníka",
+    "translateConversation": "Přeložit tuto konverzaci",
+    "showOriginalConversation": "Zobrazit konverzaci v původních jazycích",
+    "changeFailed": "Nastavení překladu konverzace se nepodařilo změnit.",
+    "translateMessage": "Přeložit zprávu",
+    "showOriginal": "Zobrazit originál",
+    "showTranslation": "Zobrazit překlad",
+    "translating": "Překládání…",
+    "translatedFrom": "Přeloženo z jazyka {{language}}",
+    "unknownLanguage": "Neznámý jazyk",
+    "translateFailed": "Zprávu se nepodařilo přeložit. Zkuste to znovu.",
+    "translateReply": "Přeložit odpověď",
+    "reviewReplyTitle": "Zkontrolovat přeloženou odpověď",
+    "reviewReplyDescription": "Nessie přeloží váš text a počká. Před odesláním zákazníkovi můžete překlad upravit.",
+    "translateInto": "Přeložit do",
+    "yourOriginal": "Váš původní text",
+    "translatedReply": "Přeložená odpověď",
+    "sendTranslated": "Odeslat přeloženou odpověď",
+    "sending": "Odesílání…",
+    "cancel": "Zrušit"
   }
 }

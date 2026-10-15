@@ -407,8 +407,8 @@ export default [
     //   - `typeof fetch` type queries (they make the ambient fetch part of a
     //     module's contract and invite the value to leak in through them).
     //   - `import ... from 'node:http' | 'node:https'` — the raw request
-    //     modules; hosting a server never belongs in these trees (api serves
-    //     via Fastify; only test fixtures do).
+    //     modules; production servers require a specific import admission
+    //     (the fixed loopback callback below), never a raw request exemption.
     // Test files are NOT allowlisted individually: they are excluded from the
     // rule entirely (test globs below — mocks and loopback fixtures there talk
     // to themselves, never to a caller-supplied address).
@@ -519,6 +519,19 @@ export default [
           ],
         },
       ],
+    },
+  },
+  {
+    // A fixed IPv4 loopback OAuth callback is an incoming server, never an
+    // outbound HTTP client. Keep the ordinary pinned-egress rules and allow
+    // only the three server API imports this bounded one-shot listener needs.
+    files: ['executor/src/chatgpt-loopback-login.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [
+        { name: 'node:http', allowImportNames: ['createServer', 'IncomingMessage', 'ServerResponse'],
+          message: 'Only the bounded loopback callback server APIs are admitted; use pinned egress for requests.' },
+        { name: 'node:https', message: 'Use the IP-pinned transport for every outbound OAuth request.' },
+      ] }],
     },
   },
   {
@@ -682,7 +695,6 @@ export default [
       'api/src/routes/knowledge-base.ts', // 674
       'api/src/services/execution-environments.ts', // 526
       'cli/src/local.ts', // 770
-      'executor/src/index.ts', // 515
       'executor/src/state-store.ts', // 588
       'packages/schemas/src/executor.ts', // 939
       'packages/schemas/src/realtime-ws.ts', // 648

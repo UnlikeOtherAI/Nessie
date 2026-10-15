@@ -13,6 +13,7 @@ import {
   TriggerResumeError,
 } from '../services/triggers.js'
 import type { RouteDeps } from './types.js'
+import { registerTriggerPersonalAuthorizationRoutes } from './trigger-personal-authorization.js'
 
 /**
  * Changing whether a trigger runs: reauthorize, pause, resume.
@@ -26,6 +27,7 @@ export const registerTriggerLifecycleRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
+  registerTriggerPersonalAuthorizationRoutes(app, deps)
   const {
     prisma,
     requireActorContext,

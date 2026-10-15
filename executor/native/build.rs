@@ -8,6 +8,9 @@
 //! stays exactly as it was.
 
 fn main() {
+    // The publisher pin is compiled into the helper. Changing release team
+    // must rebuild it; a runtime environment variable cannot change trust.
+    println!("cargo:rerun-if-env-changed=NESSIE_DESKTOP_SIGNING_TEAM_ID");
     #[cfg(windows)]
     {
         const ICON: &str = "../packaging/windows/assets/nessie-executor.ico";

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { markGmailMessagesRead } from '../src/gmail/read-state.js'
 import { getGmailMessage, getGmailThread, searchGmailThreads } from '../src/gmail/read.js'
 
 const message = {
@@ -65,4 +66,21 @@ test('agent thread reads return every body beyond former byte and message allowa
   const thread = await getGmailThread(async () => new Response(raw), 'token', message.threadId)
   assert.equal(thread.length, 101)
   assert.equal(thread[100]?.body, body)
+})
+
+test('human open removes UNREAD only from displayed Gmail messages; agent GET stays read-only', async () => {
+  const calls: { url: string; method?: string; body?: string }[] = []
+  const fetch = async (url: string, init?: { method?: string; body?: string }) => {
+    calls.push({ url, ...init })
+    return response(message)
+  }
+  await getGmailMessage(fetch, 'token', message.id)
+  assert.equal(calls.length, 1)
+  assert.notEqual(calls[0]?.method, 'POST')
+  await markGmailMessagesRead(fetch, 'token', [message.id])
+  assert.equal(calls[1]?.method, 'POST')
+  assert.match(calls[1]?.url ?? '', /messages\/batchModify$/u)
+  assert.deepEqual(JSON.parse(calls[1]?.body ?? '{}'), { ids: [message.id], removeLabelIds: ['UNREAD'] })
+  await assert.rejects(markGmailMessagesRead(fetch, 'token', [message.id, message.id]))
+  assert.equal(calls.length, 2)
 })

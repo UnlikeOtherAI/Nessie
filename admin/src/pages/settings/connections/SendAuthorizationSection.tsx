@@ -11,14 +11,15 @@ import {
 import { SendBoundaryEditor } from './SendBoundaryEditor'
 
 /**
- * Standing permission for agents to act on your behalf.
+ * Standing permission for agents to manage your calendar on request.
  *
  * The home for a consent given in two other places — after the Google grant,
  * and on an approval card's "don't ask again" — so it is where a person comes
  * to see what they agreed to and take it back. Showing the expiry matters: a
  * grant with no visible end is one nobody remembers giving.
  *
- * Two positions beyond "ask me every time": send whenever I ask, and decide
+ * Email always needs a human Send; retained grants apply to calendar actions.
+ * Two positions beyond "ask me every time": act whenever I ask, and decide
  * within a boundary I wrote. The boundary is the person's own words, judged per
  * action; this screen is where they edit it after seeing how it went.
  */
@@ -139,7 +140,7 @@ const GrantRow = ({
 
 /**
  * One Google account's standing permissions, on that account's page under
- * "Acting on your behalf". Empty is said, not hidden: a person checking what
+ * "Calendar assistance". Empty is said, not hidden: a person checking what
  * they agreed to learns just as much from "Nothing yet".
  */
 export const SendAuthorizationSection = ({ connectionId }: { connectionId: string }) => {

@@ -7,6 +7,7 @@ export const registerTaskSetWorker = (deps: WorkerCoreSubscriptionDeps): void =>
   deps.subscribe('task_set.execute', async (job, { signal }) => {
     const { taskSetId } = z.object({ taskSetId: z.string().uuid() }).parse(job.payload)
     await executeTaskSet({
+      personalInferenceConfig: deps.config,
       prisma: deps.prisma, fileService: deps.fileService,
       modelClient: deps.modelClient, ledgerIdentity: deps.ledgerIdentity,
       atRestEncryptionKeyRing: deps.encryptionKeyRing, executorCommandEncryptionSecret: deps.encryptionKeyRing,

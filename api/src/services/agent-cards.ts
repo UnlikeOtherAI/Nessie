@@ -1,9 +1,11 @@
+import { clientsQuestionDelivery } from './clients-question-delivery.js'
 import { isPrivateBrowserHome } from '@nessie/browser-cloud'
 import { browserSignInProgress } from './browser-sign-in-progress.js'
 import { type Prisma, type PrismaClient } from '@prisma/client'
 import { applyReplyBookkeeping, canUserReadDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 import {
+  MailComposeCardRecordSchema,
   AgentCardResponseMetadataSchema,
   AgentCardSpecSchema,
   AuthorizedActionContextSchema,
@@ -88,6 +90,8 @@ export const loadReadableCard = async (
       responseMessageId: true,
       browserLogin: true,
       modelReplacement: true,
+      mailCompose: true,
+      clientsQuestionCard: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,
@@ -109,6 +113,7 @@ export const loadReadableCard = async (
     input.userId,
     input.organizationId,
     input.teamId,
+    input.uoaIdentity,
   )
   if (!thread) return null
 
@@ -251,6 +256,10 @@ export const presentAgentCard = async (
     : null
 
   return {
+    ...(card.clientsQuestionCard ? { clientsQuestion: true,
+      clientsQuestionDelivery: await clientsQuestionDelivery(prisma, card.id) } : {}),
+    ...(MailComposeCardRecordSchema.safeParse(card.mailCompose).success
+      ? { mailCompose: MailComposeCardRecordSchema.parse(card.mailCompose) } : {}),
     action,
     actions: spec.actions,
     agentId: card.agent.id,

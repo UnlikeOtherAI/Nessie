@@ -2,8 +2,8 @@
   "sendAuthorization": {
     "saveError": "Impossibile salvare. Riprova.",
     "revoke": "Revoca",
-    "judged": "Segue le tue indicazioni e chiede se ha dubbi",
-    "onRequest": "Invia quando glielo chiedi",
+    "judged": "Decide le azioni del calendario secondo la tua nota e chiede in caso di dubbi",
+    "onRequest": "Gestisce il calendario quando lo chiedi",
     "untilRevoked": "Finché non revochi il permesso",
     "untilDate": "Fino al {{date}}",
     "noDecisions": "Ancora nessuna attività",
@@ -12,9 +12,9 @@
     "edit": "Modifica",
     "save": "Salva",
     "cancel": "Annulla",
-    "description": "Questi agenti possono agire per tuo conto quando glielo chiedi, senza approvare ogni azione. Non possono farlo da un’automazione o da una pianificazione, né su contenuti che non hai visto.",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
     "empty": "Ancora nessuna attività.",
-    "listLabel": "Permessi permanenti di invio",
+    "listLabel": "Permessi per le azioni del calendario",
     "revokeError": "Impossibile revocare il permesso."
   },
   "page": {
@@ -181,23 +181,23 @@
     "untilRevoke": "Fino a quando non lo revochi",
     "until": "Fino al {{date}}",
     "nothingYet": "Niente ancora",
-    "decidesWithin": "Agisce secondo la tua nota e chiede in caso di dubbio",
-    "sendsWhenAsked": "Invia quando glielo chiedi",
-    "acting": "Agire per tuo conto",
-    "description": "Questi agenti possono agire per tuo conto quando glielo chiedi, senza chiederti conferma per ogni azione. Non possono mai agire in base a una pianificazione o automazione, né inviare contenuti che non hai visto.",
-    "rowLabel": "Autorizzazioni permanenti per l’invio",
+    "decidesWithin": "Decide le azioni del calendario secondo la tua nota e chiede in caso di dubbi",
+    "sendsWhenAsked": "Gestisce il calendario quando lo chiedi",
+    "acting": "Assistenza calendario",
+    "description": "Questi permessi valgono per le azioni del calendario su tua richiesta, mai per attività pianificate o automazioni. Questi permessi del calendario non autorizzano l’invio di email.",
+    "rowLabel": "Permessi per le azioni del calendario",
     "revoke": "Revocare",
     "edit": "Modificare",
     "save": "Salva",
     "cancel": "Cancellare",
-    "add": "Consenti a un agente di agire senza chiedere…",
+    "add": "Consenti a un agente di gestire il calendario…",
     "agent": "Agente",
     "chooseAgent": "Scegli un agente…",
-    "allowedWith": "Cosa potrebbe fare con {{account}}",
+    "allowedWith": "Azioni del calendario con {{account}}",
     "judged": "Decidi secondo la nota che scrivo",
     "judgedDescription": "Gestisce ciò che descrivi e ti chiede conferma per il resto.",
     "always": "Agisci quando lo chiedo, senza chiedere conferma",
-    "alwaysDescription": "Nessuna richiesta di approvazione, anche per gli eventi con invitati.",
+    "alwaysDescription": "Nessuna conferma per le azioni del calendario, inclusi eventi con ospiti. Ogni email richiede comunque che tu prema Invia.",
     "scopeNotice": "Questa autorizzazione vale solo quando lo chiedi tu, mai per pianificazioni o automazioni e solo per questo account.",
     "chooseAgentError": "Scegli un agente.",
     "saveError": "Impossibile salvarlo. Per favore riprova.",
@@ -205,14 +205,14 @@
   },
   "boundary": {
     "routine": "Solo attività di routine",
-    "routineText": "Gestisci autonomamente pianificazione, conferme e risposte nelle conversazioni interne. Chiedimi prima di inviare qualcosa a un cliente o a una persona nuova.",
+    "routineText": "Gestisci le modifiche ordinarie del calendario. Chiedimi prima di invitare nuove persone.",
     "exceptCommitments": "Tutto tranne gli impegni",
-    "exceptCommitmentsText": "Invia liberamente, ma chiedimi prima di qualsiasi cosa riguardi denaro, scadenze, promesse o un rifiuto.",
+    "exceptCommitmentsText": "Gestisci il mio calendario, ma chiedimi prima di annullare una riunione o impegnare il mio tempo.",
     "scheduling": "Solo pianificazione",
-    "schedulingText": "Invia autonomamente solo inviti e proposte di orario. Chiedimi prima di qualsiasi altra email.",
+    "schedulingText": "Crea o aggiorna eventi e link alle riunioni quando lo chiedo. Chiedimi prima di invitare ospiti.",
     "ariaLabel": "Cosa può decidere il tuo assistente per te",
-    "placeholder": "Gestisci autonomamente le attività di routine. Chiedimi prima di inviare qualcosa fuori dall’azienda.",
-    "help": "Scrivi la nota come se stessi dando istruzioni a una persona. Puoi usare qualsiasi lingua. Se l’assistente non è sicuro, ti chiederà.",
+    "placeholder": "Gestisci le modifiche ordinarie del calendario. Chiedimi prima di invitare nuove persone.",
+    "help": "Descrivi quali decisioni del calendario può prendere l’assistente. Ogni email richiede comunque che tu prema Invia.",
     "emptyError": "Per decidere al posto tuo, l’assistente ha bisogno di una nota che spieghi cosa autorizzi."
   },
   "projectTools": {
@@ -414,6 +414,10 @@
     "privateAgents": "Altri {{count}} agenti sono privati dei rispettivi proprietari e non sono visibili qui."
   },
   "localInference": {
+    "usingChatgptPlan": "Usa il tuo piano ChatGPT",
+    "manageChatgptUsage": "Gestisci utilizzo",
+    "personalPlanDisclosure": "OpenAI elabora queste richieste con il tuo piano ChatGPT. Nessie non aggiunge costi di inferenza. Solo i tuoi agenti privati possono usarlo.",
+    "personalPlanUnavailable": "Il tuo computer o account ChatGPT non è disponibile. Apri Nessie su quel computer per ricollegare l’account.",
     "policy": {
       "allow": "Consenti Ollama locale",
       "descriptionOrganisation": "Consenti alle persone di questa organizzazione di usare un modello installato sul proprio computer. Questo permette solo la configurazione: Nessie non rileva, esamina né attiva il computer di nessuno.",
@@ -468,8 +472,23 @@
       "disconnectTitle": "Disconnettere i modelli locali?"
     },
     "binding": {
-      "createWithHostedModel": "Crea prima questo agente con un modello ospitato. Poi riapri la sezione Modello per scegliere un modello sul tuo computer.",
       "modelUnavailable": "Questo modello locale non è più disponibile. Aggiorna Account collegati e selezionalo di nuovo."
+    },
+    "chatgpt": {
+      "setup": "Accedi a ChatGPT localmente su un computer collegato supportato, poi sceglilo per i tuoi agenti privati.",
+      "openComputer": "Apri computer",
+      "terminationUncertain": "La richiesta precedente potrebbe essere ancora in corso presso OpenAI. Controllala su questo computer prima di riprendere.",
+      "actionFailed": "Impossibile aggiornare la connessione ChatGPT. Riprova.",
+      "loadFailed": "Impossibile caricare i tuoi computer con ChatGPT.",
+      "loading": "Caricamento dei computer con ChatGPT…",
+      "parallelRequests": "Richieste simultanee",
+      "capacityFailed": "Impossibile aggiornare le richieste simultanee. Riprova.",
+      "resume": "Riprendi ChatGPT",
+      "pause": "Sospendi ChatGPT",
+      "disconnect": "Disconnetti ChatGPT da Nessie",
+      "disconnectBody": "I tuoi agenti privati smetteranno di usare questa connessione. Esci dall’account sul computer per rimuovere il suo accesso locale a ChatGPT.",
+      "disconnectTitle": "Disconnettere ChatGPT da Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {
@@ -478,6 +497,7 @@
     "statusAttention": "Richiede attenzione",
     "statusNotFinished": "Non completato",
     "statusOff": "Disattivato",
+    "sharedMailboxSetup": "Configura l’accesso degli agenti e scegli le azioni per le email in arrivo",
     "noAgentMayUse": "Nessun agente può ancora usarlo",
     "oneAgentMayUse": "1 agente può usarlo",
     "agentsMayUse": "{{count}} agenti possono usarlo",
@@ -646,8 +666,8 @@
     "googleSignInFailed": "Impossibile avviare l’accesso Google. Riprova.",
     "permissions": "Autorizzazioni",
     "googlePermissionsBody": "Ogni account Google mostra le autorizzazioni concesse e quelle bloccate. Puoi richiederne altre una alla volta oppure bloccarle senza chiedere a Google.",
-    "googleActingTitle": "Consenti a un agente di agire senza chiedere",
-    "googleActingBody": "Nelle impostazioni «Agire per tuo conto» di un account Google, puoi consentire a un agente di inviare messaggi senza approvarli uno per uno. Non vale per le attività pianificate o i messaggi non esaminati.",
+    "googleActingTitle": "Assistenza calendario",
+    "googleActingBody": "Consenti le azioni del calendario in Assistenza calendario del tuo account Google. Ogni email richiede comunque che una persona prema Invia.",
     "otherEmail": "Altro provider email",
     "otherEmailDescription": "Per un indirizzo non supportato da Google, collega la password tramite un provider IMAP e SMTP. Nessie individua i server e legge i messaggi in tempo reale senza copiarli.",
     "services": {
@@ -752,13 +772,13 @@
     "subtitle": "Team: {{team}}",
     "add": "Aggiungi indirizzo",
     "back": "Torna agli indirizzi email",
-    "empty": "Ancora nessun indirizzo email. Aggiungi un indirizzo che il tuo team usa già, come support@ o hello@, e scegli gli agenti che ci lavorano.",
+    "empty": "Nessun indirizzo email. Collega una casella nelle impostazioni o aggiungi un indirizzo del tuo team.",
     "adminRequired": "Solo i proprietari e gli amministratori dell’organizzazione possono aggiungere indirizzi email. Chiedi a uno di loro se il tuo team ne ha bisogno.",
     "chooseTeam": "Scegli prima un team: un indirizzo email appartiene al team in cui stai lavorando.",
     "loading": "Caricamento degli indirizzi email…",
     "loadError": "Impossibile caricare gli indirizzi email.",
     "helpTitle": "Come funziona",
-    "help": "Sono indirizzi che il tuo team usa già, come support@ o hello@, aggiunti con la loro password. Ognuno appartiene al team in cui stai lavorando. Gli agenti che autorizzi possono leggerlo e preparare risposte, e ogni email che inviano attende la tua approvazione. Aggiungilo a Clienti per rispondere ai clienti da un’unica casella condivisa.",
+    "help": "I tuoi account email collegati e gli indirizzi condivisi di questo team. La posta personale rimane privata. Gli agenti devono avere già accesso e l’instradamento non modifica i permessi di invio.",
     "wizard": {
       "agentsTitle": "Quali agenti possono usarlo?",
       "agentsLead": "Scegli chi lavora in {{address}}. Ogni email che un agente invia da questo indirizzo attende la tua approvazione.",
@@ -794,5 +814,15 @@
     "saved": "Salvato.",
     "saveError": "Salvataggio non riuscito. Riprova.",
     "everyMinutes": "Controllo ogni {{minutes}} minuti."
+  },
+  "mailAutomation": {
+    "title": "Azioni delle cartelle",
+    "description": "Scegli l’agente che legge le nuove email. Eredita usa il valore predefinito della casella. Le notifiche esistenti e le risposte Clienti mantengono le impostazioni separate.",
+    "default": "Intera casella",
+    "inherit": "Eredita",
+    "none": "Nessuna azione",
+    "permissionHint": "Sono disponibili solo gli agenti con accesso esistente. I permessi di invio e approvazione restano invariati.",
+    "clientsResponder": "Le risposte Clienti sono configurate separatamente per {{name}}. Scegliere un agente per la posta in arrivo gli affida i nuovi messaggi di questa cartella. Nessuna azione mantiene le risposte Clienti configurate.",
+    "manageClients": "Gestisci risposte Clienti"
   }
 }

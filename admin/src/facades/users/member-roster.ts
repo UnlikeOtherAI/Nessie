@@ -60,7 +60,7 @@ export const useMemberRoster = (
   enabled = true,
   teamId?: string,
 ) =>
-  usePagedList<ProviderPerson, ProviderRosterPage>({
+  usePagedList<ProviderPerson, ProviderRosterPage>({ preferenceKey: 'provider-people',
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     params: rosterParams(scope, status, teamId),
@@ -79,7 +79,7 @@ export const useLocalRoster = (
   teamId?: string,
   options: { limit?: number; paramPrefix?: string } = {},
 ) =>
-  usePagedList<LocalPerson, LocalRosterPage>({
+  usePagedList<LocalPerson, LocalRosterPage>({ preferenceKey: 'local-people',
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     ...(options.limit ? { limit: options.limit } : {}),
@@ -95,6 +95,7 @@ type InvitationPermissions = Pick<MemberRosterPermissions, 'addMember'> & {
 
 export const useMemberInvitations = (scope: MemberRosterScope, enabled = true, teamId?: string) =>
   usePagedList<TeamInvitationRecord, PagedRoster<TeamInvitationRecord, InvitationPermissions>>({
+    preferenceKey: 'member-invitations',
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
     items: (response) => response.items,
     params: scope === 'team' && teamId ? { team: teamId } : {},
@@ -106,6 +107,7 @@ export const useMemberInvitations = (scope: MemberRosterScope, enabled = true, t
 
 export const useInvitationTargets = (enabled: boolean) =>
   usePagedList<MemberInvitationTarget, PagedRoster<MemberInvitationTarget, { createInvitation: boolean }>>({
+    preferenceKey: 'invitation-targets',
     enabled,
     items: (response) => response.items,
     // The invite form offers "Select all"; the largest page keeps every

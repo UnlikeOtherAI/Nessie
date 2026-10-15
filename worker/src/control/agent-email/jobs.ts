@@ -1,5 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseSesNotification, type AgentMailConfig, type AgentMailTransport } from '@nessie/agent-mail'
+import { withSweepLock, type SweepLockPool } from '@nessie/db'
+import { sweepSpamRetention } from './spam-retention.js'
+import type { EmailProcessingDeps } from './processing.js'
 import type { FileService, PgRealtimeTransport } from '@nessie/runtime'
 import type {
   AgentEmailInboundJobPayload,
@@ -22,7 +25,8 @@ import { dispatchQueuedEmail } from './outbound.js'
  * an unrecognised SES shape is dropped rather than guessed at.
  */
 
-export type AgentEmailJobDeps = {
+export type AgentEmailJobDeps = EmailProcessingDeps & {
+  pool: SweepLockPool
   prisma: PrismaClient
   realtimeTransport: PgRealtimeTransport
   files: FileService
@@ -63,6 +67,8 @@ export const processAgentEmailRetentionJob = async (
   deps: AgentEmailJobDeps,
   payload: AgentEmailRetentionJobPayload,
 ): Promise<void> => {
+  await withSweepLock(deps.pool, 'agent-email.retention', async () => {
+  await sweepSpamRetention(deps, payload.limit)
   await sweepInboundRetention(
     {
       prisma: deps.prisma,
@@ -74,4 +80,5 @@ export const processAgentEmailRetentionJob = async (
   // Rides the same sweep: a send whose worker died mid-claim would otherwise
   // sit in `sending` forever, telling nobody whether it went out.
   await sweepStuckSends(deps.prisma)
+  })
 }

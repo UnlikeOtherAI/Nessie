@@ -1,6 +1,7 @@
 import { createMetaGraphClient, readMetaAppConfig, type MetaGraphClient } from '@nessie/comms-meta'
 import {
   CLIENTS_AGENT_REPLY_CAPS,
+  EmailAttachmentIdsSchema,
   CLIENTS_REPLY_PURPOSE,
   CommsConversationStateSchema,
 } from '@nessie/schemas'
@@ -11,6 +12,7 @@ import {
   CommsMailboxReplyError,
   CommsMetaReplyError,
   commsAgentRoleAuthorized,
+  hasOpenCommsQuestion,
   commsReplyLimit,
   findAgentChannelRole,
   handOverCommsConversation,
@@ -21,6 +23,7 @@ import {
   smsAgentPrepaidAuthority,
 } from '@nessie/team-admin'
 import { z } from 'zod'
+import { loadRunEmailAttachments } from './email-attachments.js'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -34,7 +37,8 @@ import {
   stampClientsRead,
   type AgentConversation,
 } from './clients-conversations.js'
-import { clientsReplySendKey, decodeClientsReplyToken } from './clients-reply-token.js'
+import { clientsReplySendKey, decodeClientsReplyToken } from '@nessie/team-admin'
+import { clientsEmailReplyAuthorizer } from './clients-email-reply-authorization.js'
 
 /*
  * The four Clients tools (docs/plans/2026-09-28-comms/meta-channel-agents.md
@@ -50,12 +54,15 @@ const ListSchema = z.object({
 }).strict()
 
 const ReadSchema = z.object({
+  messageId: z.string().uuid().optional(),
+  coveredMessageIds: z.array(z.string().uuid()).min(1).max(200).optional(),
   conversationId: z.string().max(100).optional(),
   limit: z.number().int().min(1).max(60).optional(),
 }).strict()
 
 const ReplySchema = z.object({
-  replyToken: z.string().max(1_000),
+  attachmentIds: EmailAttachmentIdsSchema.optional(),
+  replyToken: z.string().max(32_768),
   text: z.string().trim().min(1).max(10_000),
 }).strict()
 
@@ -114,12 +121,16 @@ export const runClientsReadTool = async (
 ): Promise<ClientsToolResult> => {
   const args = ReadSchema.parse(input)
   const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context))
+  const target = await agentConversation(context, channels, args.conversationId ?? runConversationId(context),
+    { messageId: args.messageId })
   // Before a byte of the conversation is read: a throw after this point still
   // leaves the run knowing it consumed the channel's team.
-  stampClientsRead(context, [target.channel])
+  stampClientsRead(context, channels.filter((channel) =>
+    target.conversation.streams.some(({ stream }) => stream.endpointId === channel.endpointId)))
   return {
-    outputPreview: await renderClientsConversation(context, target, { limit: args.limit ?? 30, now: new Date() }),
+    outputPreview: await renderClientsConversation(context, target, { limit: args.limit ?? 30, now: new Date(),
+      ...(args.messageId ? { messageId: args.messageId } : {}),
+      ...(args.coveredMessageIds ? { coveredMessageIds: args.coveredMessageIds } : {}) }),
   }
 }
 
@@ -147,8 +158,8 @@ const tokenStillCurrent = async (
   token: NonNullable<ReturnType<typeof decodeClientsReplyToken>>,
 ): Promise<boolean> => {
   const latest = await context.prisma.commsMessage.findFirst({
-    where: { conversationId: target.conversation.id, kind: 'inbound',
-      ...(target.channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
+    where: { conversationId: target.conversation.id, ...(token.e ? { id: token.m, streamId: token.s } : {}), kind: 'inbound', providerDeletedAt: null,
+      ...(target.channel.provider === 'email' && !token.e ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
     select: { id: true, streamId: true },
   })
@@ -200,7 +211,7 @@ export const runClientsReplyTool = async (
   const token = decodeClientsReplyToken(args.replyToken)
   if (!token) throw new Error(CLIENTS_TOKEN_INVALID)
   const channels = await agentClientChannels(context)
-  const target = await agentConversation(context, channels, token.c)
+  const target = await agentConversation(context, channels, token.c, { streamId: token.s })
   if (!target.conversation.streams.some(({ stream }) => stream.id === token.s)) throw new Error(CLIENTS_NOT_FOUND)
   if (!context.toolCallId) throw new Error(CLIENTS_NOT_SENT)
   const idempotencyKey = clientsReplySendKey(context.run.id, context.toolCallId)
@@ -210,8 +221,17 @@ export const runClientsReplyTool = async (
     where: { clientRequestId: idempotencyKey }, select: { id: true },
   })
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
+  const questionTarget = { conversationId: token.c, agentId: context.agentId, endpointId: target.channel.endpointId }
+  if (!replayed && await hasOpenCommsQuestion(context.prisma, questionTarget)) {
+    throw new Error('Wait for the colleague to explicitly share the answer on the customer question card.')
+  }
+  if (args.attachmentIds?.length && target.channel.provider !== 'email') {
+    throw new Error('File attachments through this tool require an email channel.')
+  }
+  const files = await loadRunEmailAttachments(context, args.attachmentIds)
   try {
     const replyInput = {
+      files,
       organizationId: context.channel.organizationId,
       conversationId: token.c,
       streamId: token.s,
@@ -220,8 +240,12 @@ export const runClientsReplyTool = async (
       expectedRevision: token.r,
       expectedSendFenceRevision: token.f,
       inReplyToMessageId: token.m,
+      ...(token.e ? { coveredMessageIds: token.e } : {}),
+      ...(token.x && token.e ? { replyCoverage: { messageIds: token.e, sources: token.x } } : {}),
       author: { kind: 'agent' as const, agentId: context.agentId },
-      authorize: () => roleStillAuthorized(context, target.channel),
+      authorize: async () => await roleStillAuthorized(context, target.channel)
+        && !await hasOpenCommsQuestion(context.prisma, questionTarget),
+      authorizeDraftSend: clientsEmailReplyAuthorizer(context, input, token),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
         perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,

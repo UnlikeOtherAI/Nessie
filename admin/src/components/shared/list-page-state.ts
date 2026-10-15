@@ -1,7 +1,5 @@
-import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
-
 /**
- * Where a paged list's page number and page size live between visits.
+ * Where a client-paged list's page number lives between visits.
  *
  * A list page's pager is local state, which resets whenever the page unmounts —
  * and it unmounts every time a reader opens a row and comes back, because the
@@ -9,6 +7,7 @@ import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
  * that unmount, so returning from a detail screen lands on the page you left,
  * matching the scroll and selection restoration the rest of the section has.
  * It resets on a full reload, by design.
+ * Display size is independently durable through `usePageSizePreference`.
  *
  * It is deliberately *not* the URL. `?page=3` would make a shared link mean
  * "the third page of whatever that list holds for you", which is a different
@@ -21,7 +20,6 @@ import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
  */
 export type ListPageState = {
   page: number
-  pageSize: number
 }
 
 export type ListPageStore = {
@@ -32,12 +30,12 @@ export type ListPageStore = {
 }
 
 export const createListPageStore = (): ListPageStore => {
-  const initial = (): ListPageState => ({ page: 0, pageSize: DEFAULT_PAGE_LIMIT })
+  const initial = (): ListPageState => ({ page: 0 })
   let saved = initial()
 
   return {
     load: () => ({ ...saved }),
     reset: () => { saved = initial() },
-    save: (state) => { saved = { page: state.page, pageSize: state.pageSize } },
+    save: (state) => { saved = { page: state.page } },
   }
 }

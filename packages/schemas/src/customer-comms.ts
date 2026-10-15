@@ -1,7 +1,12 @@
+import { CrmOptionStyleSchema } from './crm-option-style.js'
 import { z } from 'zod'
 
 import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
+import {
+  CommsContactLanguagePolicySchema,
+  CommsConversationTranslationStateSchema,
+} from './comms-translation.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
 import { CommsDeliveryStateSchema, CommsLatestDeliverySchema } from './customer-comms-receipts.js'
 
@@ -169,7 +174,7 @@ export const CommsLatestMessageSchema = z.object({
 export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
 
 /** A contact's lifecycle stage, as its team's CRM keys and names it. */
-export const CommsLifecycleStageSchema = z.object({
+export const CommsLifecycleStageSchema = CrmOptionStyleSchema.extend({
   key: z.string().min(1),
   label: z.string().min(1),
 }).strict()
@@ -178,6 +183,10 @@ export type CommsLifecycleStage = z.infer<typeof CommsLifecycleStageSchema>
 export const CommsConversationSummarySchema = z.object({
   id: z.string().uuid(),
   topic: z.string(),
+  /** Inbox sender projection; source conversations retain their own identities. */
+  senderIdentityId: z.string().uuid().nullable().optional(),
+  conversationCount: z.number().int().positive().optional(),
+  endpointCount: z.number().int().positive().optional(),
   state: CommsConversationStateSchema,
   endpointId: z.string().uuid(),
   /** The network of the conversation's first stream's account. */
@@ -270,6 +279,13 @@ export const CommsConversationDetailSchema = z.object({
     contact: CommsContactSummarySchema.nullable(),
   }),
   messages: z.array(CommsMessageSchema),
+  translation: CommsConversationTranslationStateSchema.default({
+    mode: 'inherit',
+    targetLanguage: null,
+    active: false,
+    available: false,
+  }),
+  clientLanguagePolicy: CommsContactLanguagePolicySchema.nullable().default(null),
   nextMessagesCursor: z.string().min(1).optional(),
 })
 export type CommsConversationDetail = z.infer<typeof CommsConversationDetailSchema>
@@ -302,6 +318,8 @@ export const CommsConversationListQuerySchema = z.object({
   view: CommsConversationViewSchema.default('all'),
   sort: CommsConversationSortSchema.default('waiting'),
   state: CommsConversationStateFilterSchema.optional(),
+  /** A positive reply filter: false or absent includes replied and unreplied. */
+  onlyUnreplied: z.enum(['true', 'false']).optional(),
   endpointId: z.string().uuid().optional(),
   teamId: z.string().uuid().optional(),
   assignee: z.string().uuid().optional(),
@@ -311,6 +329,7 @@ export const CommsConversationListQuerySchema = z.object({
   /** Only conversations whose contact is in this lifecycle stage of the selected team's CRM. */
   stage: z.string().min(1).max(100).optional(),
   cursor: z.string().min(1).max(500).optional(),
+  groupBy: z.literal('sender').optional(),
 }).strict()
 
 export type CommsConversationListQuery = z.infer<typeof CommsConversationListQuerySchema>
@@ -357,11 +376,11 @@ export const CommsReplyInputSchema = z.object({
   streamId: z.string().uuid(),
   inReplyToMessageId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),
-  body: z.string().trim().max(100_000),
+  body: z.string().max(100_000),
   /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
   attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
 }).strict().refine(
-  (value) => value.body.length > 0 || value.attachmentIds.length > 0,
+  (value) => value.body.trim().length > 0 || value.attachmentIds.length > 0,
   { message: 'A reply needs words or a file', path: ['body'] },
 ).refine(
   (value) => new Set(value.attachmentIds).size === value.attachmentIds.length,

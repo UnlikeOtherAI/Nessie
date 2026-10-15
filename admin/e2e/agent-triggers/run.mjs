@@ -4,10 +4,13 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { emailDestinationMembershipJourneys, emailReceivedJourneys } from './email-received-run.mjs'
+import { emailReplyConsentFlow } from './email-reply-consent-run.mjs'
+import { emailEditDraftJourneys } from './email-edit-draft-run.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
 import { socialCommentForm } from './social-comments-run.mjs'
-import { personalAssistantPanel } from './personal-assistant-run.mjs'
+import { personalAssistantPanel, savedScheduleEdit } from './personal-assistant-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
 import {
   SHOTS,
@@ -134,6 +137,29 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--email-cancel-only')) {
+      await emailEditDraftJourneys(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-membership-only')) {
+      await emailDestinationMembershipJourneys(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-consent-only')) {
+      await emailReplyConsentFlow(browser, { name, options })
+      continue
+    }
+    if (process.argv.includes('--email-only')) {
+      await emailReceivedJourneys(browser, { name, options })
+      await emailReplyConsentFlow(browser, { name, options })
+      await socialCommentForm(browser, { name, options })
+      await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+      continue
+    }
+    if (process.argv.includes('--timing-only')) {
+      await savedScheduleEdit(browser, { name, options })
+      continue
+    }
     if (process.argv.includes('--personal-assistant-only')) {
       await personalAssistantPanel(browser, { name, options, assertTargetLocked })
       continue
@@ -227,6 +253,7 @@ try {
     }
 
     await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+    await savedScheduleEdit(browser, { name, options })
 
     // 2. A ticket trigger: its form, a refusal on the field it names, then the create.
     {
@@ -446,6 +473,8 @@ try {
 
     // 11. The comment agent's form: its channels, the reconnect one needs, its mode, a refusal and the arm posted.
     await socialCommentForm(browser, { name, options })
+    await emailReceivedJourneys(browser, { name, options })
+    await emailReplyConsentFlow(browser, { name, options })
   }
 
   console.log(`Agent triggers proofs passed; screenshots: ${SHOTS}`)

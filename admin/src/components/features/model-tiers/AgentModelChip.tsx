@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { useEffectiveModelTiers } from '../../../facades/inference-models/model-tiers'
 import { CostMeter } from './CostMeter'
 import { findTier, tierName } from './tier-copy'
+import { PersonalPlanUsage } from '../local-inference/PersonalPlanUsage'
+import { useAgentAvailability } from '../../../facades/agents/hooks'
+import { useAgentModelFunding } from '../../../facades/agents/model-funding'
 
 const chipClass = 'rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--thinking)]'
 
@@ -13,17 +16,33 @@ const chipClass = 'rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[var(--thi
  * provider and model as they are. Read for the agent's own team, the one its
  * picker offered it from.
  */
-export const AgentModelChip = ({ agentId, model, provider }: {
+export const AgentModelChip = ({ agentId, model, provider, privateConversation = false, systemManaged = false }: {
   agentId: string
   model: string | null | undefined
   provider: string | null | undefined
+  privateConversation?: boolean
+  systemManaged?: boolean
 }) => {
   const { t } = useTranslation('modelTiers')
+  const privateBuiltin = privateConversation && systemManaged
+  const funding = useAgentModelFunding(agentId, undefined, privateBuiltin)
   const tiers = useEffectiveModelTiers(agentId)
-  const providerModel = [provider, model].filter(Boolean).join(' / ')
+  const availability = useAgentAvailability(agentId, provider === 'executor/chatgpt'
+    || privateConversation && systemManaged)
+  const inference = availability.isError ? undefined : availability.data?.inference
+  if (privateBuiltin && (funding.isPending || funding.isError)) return null
+  const effective = privateBuiltin ? funding.data?.current ?? funding.data?.sharedDefault : { model, provider }
+  const effectiveModel = effective?.model
+  const effectiveProvider = effective?.provider
+  if (effectiveProvider === 'executor/chatgpt') {
+    return <PersonalPlanUsage {...(inference?.executorId ? {
+      computer: { id: inference.executorId, label: inference.computerLabel },
+    } : {})} />
+  }
+  const providerModel = [effectiveProvider, effectiveModel].filter(Boolean).join(' / ')
   if (!providerModel) return null
-  const tier = tiers.data?.enabled && model && provider
-    ? findTier(tiers.data.tiers, { model, provider })
+  const tier = tiers.data?.enabled && effectiveModel && effectiveProvider
+    ? findTier(tiers.data.tiers, { model: effectiveModel, provider: effectiveProvider })
     : null
   if (!tier) return <span className={chipClass}>{providerModel}</span>
   return (

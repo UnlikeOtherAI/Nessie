@@ -198,5 +198,17 @@
   "backToParentPage": "Back to parent page",
   "backToSpace": "Back to space",
   "versionUploadFailed": "The version could not be uploaded. Please try again.",
-  "documentLocation": "Document location"
+  "documentLocation": "Document location",
+  "bodySharing": {
+    "review": "Review published sharing",
+    "title": "Share published body with project",
+    "destination": "Version {{version}} · {{project}}",
+    "consequence": "Share only the published text below with current project readers, including email replies you have authorized. Private drafts and original sources stay restricted. A new published version needs a new review.",
+    "shared": "This published body is shared with the project.",
+    "share": "Share this body with project",
+    "stop": "Stop sharing this body",
+    "loadError": "The published body could not be reviewed.",
+    "failed": "Sharing could not be changed. Review the current version and try again.",
+    "stale": "This review is no longer current. Close it and review the published body again."
+  }
 }

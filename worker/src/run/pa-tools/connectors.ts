@@ -38,8 +38,10 @@ export {
 
 const formatLibraryEntry = (entry: McpLibraryEntry): string =>
   [
-    `- ${entry.label} (${entry.name}) [${entry.source}]`,
+    `- ${entry.label} (${entry.name}) [${entry.source}] catalogEntryId=${entry.catalogEntryId ?? 'custom'}`,
     `  url=${entry.url} transport=${entry.transport} | ${describeAuth(entry.authMethod, entry.authHint)}`,
+    `  Current Nessie approval: ${entry.nessieApproved === true ? 'yes' : 'no'}; `
+      + `made by Nessie: ${entry.madeByNessie === true ? 'yes' : 'no'}`,
     entry.description ? `  ${truncate(entry.description, 160)}` : null,
   ]
     .filter((line): line is string => line !== null)
@@ -168,7 +170,7 @@ export const runConnectorLibrarySearchTool = async (
     ].join('\n'),
   )
 
-  const { entries, registryError } = await searchMcpLibrary(query)
+  const { entries, registryError } = await searchMcpLibrary(context.prisma, ctx.actorContext, query)
   const libraryLines = entries.slice(0, 10).map(formatLibraryEntry)
 
   const sections = [

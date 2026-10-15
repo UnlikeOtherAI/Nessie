@@ -52,6 +52,20 @@ export const loadCommsMessagePage = async (
   })
   const page = rows.slice(0, 200)
   const oldest = page.at(-1)
+  return {
+    messages: await serializeCommsMessageRows(prisma, conversation.organizationId, [...page].reverse()),
+    ...(rows.length > 200 && oldest ? {
+      nextCursor: Buffer.from(JSON.stringify({
+        conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
+      })).toString('base64url'),
+    } : {}),
+  }
+}
+
+/** The shared human Clients message presentation, for ticket and sender feeds. */
+export const serializeCommsMessageRows = async (
+  prisma: PrismaClient, organizationId: string, page: readonly CommsMessageRow[],
+): Promise<CommsMessage[]> => {
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
     select: { id: true, displayName: true },
@@ -61,11 +75,10 @@ export const loadCommsMessagePage = async (
     where: { id: { in: agentIds } },
     select: { id: true, name: true },
   })
-  const attachments = await loadCommsMessageAttachments(prisma, conversation.organizationId, page)
+  const attachments = await loadCommsMessageAttachments(prisma, organizationId, page)
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
-  return {
-    messages: page.reverse().map((message) => ({
+  return page.map((message) => ({
       id: message.id,
       streamId: message.streamId,
       kind: message.kind,
@@ -87,11 +100,5 @@ export const loadCommsMessagePage = async (
       attachments: attachments.get(message.id) ?? [],
       deletedByCustomer: message.providerDeletedAt !== null,
       deliveryErrorCode: message.deliveryErrorCode,
-    })),
-    ...(rows.length > 200 && oldest ? {
-      nextCursor: Buffer.from(JSON.stringify({
-        conversationId, at: oldest.occurredAt.toISOString(), id: oldest.id,
-      })).toString('base64url'),
-    } : {}),
-  }
+    }))
 }

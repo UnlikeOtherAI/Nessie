@@ -112,19 +112,19 @@ export const loadCommsStageNames = async (
   actor: AuthorizedActionContext,
   requestId: string,
   teamIds: string[],
-): Promise<Map<string, Map<string, string>>> => new Map(await Promise.all([...new Set(teamIds)]
+): Promise<Map<string, Map<string, CommsLifecycleStage>>> => new Map(await Promise.all([...new Set(teamIds)]
   .map(async (teamId) => {
     const summary = await lifecycle(actor, requestId, teamId)
     const names = new Map(summary.state === 'ready'
-      ? summary.stages.map((stage) => [stage.key, stage.label] as const) : [])
+      ? summary.stages.map((stage) => [stage.key, { key: stage.key, label: stage.label,
+        ...(stage.icon ? { icon: stage.icon } : {}), ...(stage.color ? { color: stage.color } : {}) }] as const) : [])
     return [teamId, names] as const
   })))
 
 /** A row's stage: its key with the name its team's CRM lists it under, or none. */
 export const commsLifecycleStage = (
-  names: Map<string, string> | undefined,
+  names: Map<string, CommsLifecycleStage> | undefined,
   key: string | null,
 ): CommsLifecycleStage | null => {
-  const label = key ? names?.get(key) : undefined
-  return key && label ? { key, label } : null
+  return key ? names?.get(key) ?? null : null
 }

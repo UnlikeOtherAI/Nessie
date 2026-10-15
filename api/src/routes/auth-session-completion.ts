@@ -3,7 +3,7 @@ import { MeResponseSchema, UserPreferencesSchema } from '@nessie/schemas'
 
 import type { SessionTokenClaims } from '../auth/session.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
-import { clearRefreshCookie, setRefreshCookie } from '../lib/refresh-cookie.js'
+import { clearRefreshCookie, setRefreshCookie, type RefreshCookieSlot } from '../lib/refresh-cookie.js'
 import { buildMeResponse } from '../services/auth.js'
 import { rememberEnteredOrganizationWideTeam } from '../services/auth-session-registry.js'
 import { resolveEnteredOrganizationWideTeam } from '../services/organization-wide-session.js'
@@ -24,6 +24,7 @@ export const completeConsumedAuthSession = async (
   reply: FastifyReply,
   input: {
     consumed: ConsumedSession
+    accountSlot?: RefreshCookieSlot
     /** A team switch through the identity provider leaves an organisation-wide team. */
     forgetOrganizationWideTeam?: boolean
     presentedRawToken: string
@@ -47,7 +48,7 @@ export const completeConsumedAuthSession = async (
     } catch (error) {
       if (!(error instanceof UoaLocalSessionBindingError)) throw error
       await revokeRefreshTokenByRaw(prisma, input.presentedRawToken)
-      clearRefreshCookie(reply, config)
+      clearRefreshCookie(reply, config, input.accountSlot)
       return sendApiError(
         reply,
         401,
@@ -59,7 +60,7 @@ export const completeConsumedAuthSession = async (
 
   const user = await prisma.user.findUnique({ where: { id: consumed.userId } })
   if (!user) {
-    clearRefreshCookie(reply, config)
+    clearRefreshCookie(reply, config, input.accountSlot)
     return sendApiError(reply, 401, 'USER_NOT_FOUND', 'User no longer exists')
   }
   // A session that entered an organisation-wide team lands back in it; a
@@ -116,6 +117,7 @@ export const completeConsumedAuthSession = async (
     consumed.rawToken,
     config,
     remainingTtlSeconds,
+    input.accountSlot,
   )
   const me = MeResponseSchema.parse(
     await buildMeResponse(prisma, user, session.claims, config),
@@ -129,6 +131,7 @@ export const completeConsumedAuthSession = async (
   return createApiResponse({
     token: session.token,
     me,
+    ...(input.accountSlot !== undefined ? { accountSlot: input.accountSlot } : {}),
     ...(consumed.localeWriteFailed ? { localeWriteFailed: true } : {}),
   })
 }

@@ -1,4 +1,4 @@
-import { toChannelSlug } from '@nessie/schemas'
+import { isProjectOwnedChannelRecord, toChannelSlug, type ProjectOwnedChannelRecord } from '@nessie/schemas'
 import type { ChannelRecord } from '../../../../lib/api-client'
 
 export type ChannelMentionTarget = {
@@ -16,7 +16,7 @@ export const getChannelScopeLabel = (channel: ChannelRecord, standaloneLabel = '
 
 export const normalizeChannelLabel = (label: string): string => label.trim().toLowerCase()
 
-const getScopedChannelSlug = (channel: ChannelRecord): string => {
+const getScopedChannelSlug = (channel: ProjectOwnedChannelRecord): string => {
   if (channel.scope === 'standalone') {
     return channel.slug ?? toChannelSlug(channel.label)
   }
@@ -29,7 +29,7 @@ export const buildChannelMentionTargets = (
   channels: ChannelRecord[],
   standaloneLabel = 'Channels',
 ): ChannelMentionTarget[] => {
-  const standardChannels = channels.filter((channel) => channel.type !== 'dm')
+  const standardChannels = channels.filter(isProjectOwnedChannelRecord).filter((channel) => channel.type !== 'dm')
   const labelCounts = standardChannels.reduce<Map<string, number>>((counts, channel) => {
     const key = normalizeChannelLabel(channel.label)
     counts.set(key, (counts.get(key) ?? 0) + 1)

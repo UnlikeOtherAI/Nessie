@@ -34,6 +34,18 @@ automated policies do not expand an agent's local task scope.
 
 ## How tests are invoked
 
+Server-Codex retirement uses `test:server-codex-retirement` through Turbo with
+filters for API, runtime and model-subscriptions. Export a dedicated migrated
+`DATABASE_URL` whose database name includes `chatgpt_retirement`, `TZ=UTC` and
+the hosted test encryption ring. This covers the retired transport/account
+boundary and immutable credential-retirement migration; deployment process and
+compatibility-floor checks run separately through the root script tests.
+Public catalog publication trust, atomic reconciliation and connection admission
+use the `test:owned-catalog` Turbo gate on runtime, mcp-manage, worker and API,
+with a dedicated migrated `DATABASE_URL`. The local headless
+`@nessie/admin test:e2e:owned-catalog` journey verifies the shared Apps cards and
+detail surface; see [public catalog](mcp-public-catalog.md#verification).
+
 Recurring conversation amendments, accurate local-inference expiry, and existing
 project creation grants have a focused gate: export `DATABASE_URL`, `TZ=UTC`
 and the hosted test encryption ring, then run `pnpm exec turbo run
@@ -60,6 +72,13 @@ The translation source check accepts i18next plural base keys when the English
 catalog has both `_one` and `_other` forms. Locale completeness and interpolation
 checks still apply to those forms; a single missing form does not satisfy the key.
 
+The worker `test:tool-authorization` Turbo gate covers the shared authorization
+fixture across main/delegated tools, policy review and executor/MCP dispatch.
+Its Prisma fake models owned invocation epochs, conditional lease/settlement
+writes and transaction rollback; returning a generic row for new SQL is not
+evidence of successful admission. The ordinary worker unit script remains the
+full family regression gate.
+
 ## CI with isolated databases
 
 CI runs the package suites as eight legs of the `test-legs` job, each on its
@@ -74,7 +93,11 @@ once when the scope left it nothing, builds only the closure its own tests
 need, then runs them: the API and worker suites through their own package
 scripts with Node's `--test-shard` inserted after `node --test` (a script of
 any other shape fails the leg rather than running unsplit), everything else
-through Turbo `--only`. The split replaced one runner that held every suite
+through Turbo `--only`. The executor leg runs its packages one at a time
+rather than two: its suites start real coding-session hosts, agents and PTYs
+and wait on them in wall-clock windows, and beside another package's database
+suites on a two-vCPU runner a session host took half a minute just to load.
+The split replaced one runner that held every suite
 and took 25-31 minutes. No build runs while tests import its output. What a
 leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
 
@@ -179,7 +202,7 @@ resources and timed out while unrelated suites were starting.
 
 - `node --test` forks **one child process per test file** (~77 MB each), and Turbo runs up to 10 package tasks at once, so a whole-repo `pnpm test` over 295 test files can hold ~100 concurrent node processes — several GB, enough to push a developer machine into swap. Pure unit suites should therefore set `--experimental-test-isolation=none` (Node 22.8+, so it is safe on CI's Node 22) to run every file in a single process, as `@nessie/admin` does. Only use it where files share no process-level state — suites that touch Postgres or mutate module state need the default `process` isolation; cap those with `--test-concurrency` instead. `@nessie/worker`'s unit suite is the example: its 92 files mutate module state, so `test:unit` runs with `--test-concurrency=4` — unbounded it forks all of them at once (~110 MB of tsx-loaded import graph per child, several GB at peak) and under machine load the OS kills a child, which surfaces as a bare `'test failed'` with no assertion output.
 - A test file reported as failed with only `'test failed'` and no assertion output is node's message for a **child process that exited non-zero or was killed by a signal** — commonly the OS reclaiming memory, not a real test failure. Re-run with `--test-reporter=tap`, which prints that child's `exitCode`/`signal`.
-- **CI's Turbo compile steps run at `TURBO_CONCURRENCY=2`, like the test job.** Every compiler uses the bounded 5 GiB allowance in [build and release](build-and-release.md#lint-gates-and-generation-ordering). Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiler itself has the package-specific 5 GiB heap allowance documented in [build and release](build-and-release.md#lint-gates-and-generation-ordering); keep it on both compilation and typechecking.
+- **CI's Turbo compile steps run at `TURBO_CONCURRENCY=2`, like the test job.** Every compiler uses the bounded 5 GiB allowance in [build and release](build-and-release.md#lint-gates-and-generation-ordering). Every `tsc` that loads the generated Prisma client holds ~2.2 GB at peak, and a change that invalidates most of the Turbo cache (a schema, lockfile or `@nessie/schemas` change) starts a wave of them together. At Turbo's default of 10 that exceeds the runner's memory: the kernel kills one `tsc` (`Killed` in the log), pnpm prints a bare `Command failed.` for the rest, and the step reports only "The operation was canceled" with no TypeScript error. The same limit applies to the Type Check, Build and smoke-suite build steps. The API compiles within that allowance too: its build reads its dependencies' declarations, and its source-based typecheck is the largest compiler in the repository ([build and release](build-and-release.md#lint-gates-and-generation-ordering)).
 
 ## Turbo's cache in CI
 
@@ -251,6 +274,33 @@ Under any of them:
 - **Timestamps are `timestamp(3)` and Postgres *rounds* into them.** Back-to-back inserts tie on `created_at` (5 rapid inserts typically record ~3 distinct values), so a test that asserts an exact arrival order must set the order explicitly rather than race the clock. Rounding also puts a just-inserted `visible_at` up to ~0.5 ms in the *future* versus full-precision `now()`, so a row can be briefly invisible to a `visible_at <= now()` poller — real pollers loop, single-shot tests must seed an explicitly past `visibleAt`.
 
 ## Prisma fakes
+
+A shared scope fragment may move filters behind nested `AND`/`OR` or a nullable
+relation. Scope fakes must evaluate those clauses together rather than ignoring
+an unfamiliar wrapper or comparing only the previous flat field. Match SQL
+NULL behavior: `not: 'client_channel'` alone does not include a NULL system type.
+Keep positive selected-team/private-member cases beside sibling-team, foreign
+organization, private-nonmember and internal Clients directory negatives. The
+focused worker gate is `DATABASE_URL=… pnpm exec turbo run test:channel-scope
+--filter=@nessie/worker --concurrency=1`; it tests the fake and captured actual
+trigger/schedule directory predicates without running the entire worker suite.
+It also reads duplicate General rooms in PostgreSQL with a shared structural
+team but different owning projects, checking exact scoped lookup and binding
+links. Unit fixtures keep a conflicting legacy team project to catch accidental
+reuse of that carrier in labels or schedule targets.
+The same task with `--filter=@nessie/api` covers approvals and ordinary channel
+visibility. Its fixtures encode actual project ownership, legacy anchors,
+project-free Clients teams and membership relations, with an explicit selected
+team on each actor. The API gate also validates the complete canonical binding
+predicate and proves in PostgreSQL that an ordinary room follows its owning
+project, despite a hidden or matching structural team pointer. A project-free
+ordinary room cannot borrow the Clients-only team arm. A pinned Clients proposal
+can remain readable by its own
+approver even though ordinary channel discovery excludes its internal room;
+sibling-team and non-approver reads must remain denied. Fixture factories must
+also preserve supplied private context rather than silently replacing it with
+an empty value, or a disclosure test never exercises the payload it claims.
+
 
 **A cast Prisma fake is unityped, so a query it does not model fails as a runtime `TypeError` — extend the fake in the change that extends the query.** `as unknown as PrismaClient` silences the compiler, so a delegate or a nested relation the fake omits is `undefined` at call time, not a type error. Both shapes have shipped red to `main`: project avatars became a published attachment reference and `prisma.project.count` took five attachment-ACL tests down with `reading 'count'`; and `team.findMany`/`findFirst` returned flat rows while production read `team.project.organization.name` and `…organization.members[0].role`, which login wrapped as a 401 `EXTERNAL_AUTH_FAILED` so the shape mismatch never named itself. The rule follows the disclosure-sink one: the obligation sits on the *query*. Adding a counted reference, a `select`ed relation, or a new delegate means teaching the fake in the same commit — and a fake that honours `select` must honour the `where` beside it, or it widens the result set while it is at it. Prefer asserting the new case too (`api/test/attachment-unlinked-access.test.ts` had no project-avatar case at all).
 
@@ -340,3 +390,30 @@ test:output-capacity --filter=@nessie/worker --concurrency=2`. The synthetic
 wire fixture exercises main and resumed pinned worker calls, signed catalogue
 propagation, root reservations and streamed/nonstreamed DeepSeek transport;
 no production payload or provider request is replayed.
+
+## Mail verification
+
+Use these focused checks when their mail components change, under the verification
+scope and Turbo/database requirements above. Browser journeys run locally and
+headless, never in CI.
+
+Hosted agent-mail Spam, chunked embeddings, Jev admission and seven-day retention follow
+[mail processing](../standards/agent-email-processing.md); run `test:agent-email-processing` through Turbo
+with an exclusive migrated `DATABASE_URL`.
+Attachment sending across Gmail, SMTP/IMAP and hosted agent mail uses `test:email-attachments` through Turbo with `DATABASE_URL` exported; see [attachment sending](../testing/email-attachments.md).
+
+Sender-grouped inbox history, selected-email instructions and reviewed exact replies follow
+[the sender inbox contract](../testing/sender-inbox.md); run the focused
+`test:clients-email` Turbo gate and local headless `test:e2e:comms-senders` journey.
+
+Clients' AI Email draft form and verbatim human reply actions follow [email reply verification](../testing/clients-ai-email.md).
+Clients' first SMS/email messages and sender-scoped compose action follow [first messages](../testing/clients-first-messages.md); run the focused `test:comms-start` Turbo gate with `DATABASE_URL` exported.
+
+Gmail frozen human Send and held-send recovery use `test:gmail-send-authorization`
+through Turbo with an exclusive `DATABASE_URL`; see [Google authorization](../standards/google-workspace.md#held-gmail-sends-and-verification).
+
+Shared email Clients responder intake, SMTP admission and loop protection use
+`test:clients-email` through Turbo with `DATABASE_URL` exported; see
+[connected mailboxes](../standards/connected-mailboxes.md#shared-mailbox-enrollment-in-clients).
+The same gate covers Clients activity-room reach and live team-access revocation;
+its local headless doorway journey is `test:e2e:clients-activity` on `@nessie/admin`.

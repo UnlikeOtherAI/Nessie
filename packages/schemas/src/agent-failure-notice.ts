@@ -2,6 +2,9 @@ import { z } from 'zod'
 
 /** Server-generated copy is a key; clients translate it for the viewer. */
 export const AgentFailureNoticeKeySchema = z.enum([
+  'skill_unavailable',
+  'skill_context_limit',
+  'skill_parent_policy',
   'credentials_missing',
   'credentials_scope',
   'auth_permanent',
@@ -32,6 +35,7 @@ export const AgentFailureNoticeKeySchema = z.enum([
   'root_allowance_exhausted',
   'root_input_allowance',
   'local_inference',
+  'local_source_permission',
   'local_configuration',
   'local_endpoint_unavailable',
   'local_endpoint_protocol',

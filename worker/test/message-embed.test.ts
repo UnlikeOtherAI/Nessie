@@ -39,6 +39,11 @@ const source = (content = CONTENT) => ({
 
 const prismaFor = (message: ReturnType<typeof source> | null, writes: SqlLike[]): PrismaClient => ({
   message: { findFirst: async () => message },
+  $transaction: async (run: (tx: unknown) => Promise<unknown>) => run({
+    message: { findFirst: async () => message },
+    $queryRaw: async (query: SqlLike) => query.sql.includes('UPDATE messages') ? [{ source: 'deployment' }] : [],
+    $executeRaw: async () => 1,
+  }),
   $executeRaw: async (query: SqlLike) => {
     writes.push(query)
     return 1

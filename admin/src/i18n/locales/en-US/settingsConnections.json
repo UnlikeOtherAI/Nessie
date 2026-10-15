@@ -2,8 +2,8 @@
   "sendAuthorization": {
     "saveError": "That did not save. Try again.",
     "revoke": "Revoke",
-    "judged": "Decides within your note, and asks when unsure",
-    "onRequest": "Sends whenever you ask",
+    "judged": "Decides calendar actions within your note, and asks when unsure",
+    "onRequest": "Handles calendar actions whenever you ask",
     "untilRevoked": "Until you revoke it",
     "untilDate": "Until {{date}}",
     "noDecisions": "Nothing yet",
@@ -12,9 +12,9 @@
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",
-    "description": "These agents can act as you when you ask them to, without approving each one. They can never act from an automation or a schedule, and never on something other than what you saw.",
+    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "empty": "Nothing yet.",
-    "listLabel": "Standing send permissions",
+    "listLabel": "Calendar action permissions",
     "revokeError": "Could not revoke it."
   },
   "page": {
@@ -181,23 +181,23 @@
     "untilRevoke": "Until you revoke it",
     "until": "Until {{date}}",
     "nothingYet": "Nothing yet",
-    "decidesWithin": "Decides within your note, and asks when unsure",
-    "sendsWhenAsked": "Sends whenever you ask",
-    "acting": "Acting on your behalf",
-    "description": "These agents can act as you when you ask them to, without approving each one. They can never act from an automation or a schedule, and never on something other than what you saw.",
-    "rowLabel": "Standing send permissions",
+    "decidesWithin": "Decides calendar actions within your note, and asks when unsure",
+    "sendsWhenAsked": "Handles calendar actions whenever you ask",
+    "acting": "Calendar assistance",
+    "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
+    "rowLabel": "Calendar action permissions",
     "revoke": "Revoke",
     "edit": "Edit",
     "save": "Save",
     "cancel": "Cancel",
-    "add": "Let an agent act without asking…",
+    "add": "Let an agent handle calendar actions…",
     "agent": "Agent",
     "chooseAgent": "Choose an agent…",
-    "allowedWith": "What it may do with {{account}}",
+    "allowedWith": "Calendar actions with {{account}}",
     "judged": "Decide within a note I write",
     "judgedDescription": "It handles what you describe and checks with you on anything else.",
     "always": "Act whenever I ask, without confirming",
-    "alwaysDescription": "No approval prompts — including for calendar events with guests.",
+    "alwaysDescription": "No calendar approval prompts, including events with guests. Every email still needs your Send.",
     "scopeNotice": "Either way this only applies when you ask — never to a schedule or an automation — and never to an account other than this one.",
     "chooseAgentError": "Choose an agent.",
     "saveError": "Could not save that. Please try again.",
@@ -205,14 +205,14 @@
   },
   "boundary": {
     "routine": "Routine only",
-    "routineText": "Handle scheduling, confirmations, and replies on internal threads yourself. Ask me before anything going to a customer or anyone new.",
+    "routineText": "Handle routine calendar updates yourself. Ask me before inviting anyone new.",
     "exceptCommitments": "Everything except commitments",
-    "exceptCommitmentsText": "Send freely, but ask me before anything involving money, deadlines, promises, or saying no to someone.",
+    "exceptCommitmentsText": "Manage my calendar, but ask before cancelling a meeting or making a time commitment for me.",
     "scheduling": "Scheduling only",
-    "schedulingText": "Only send meeting invitations and time proposals yourself. Ask me about all other email.",
+    "schedulingText": "Create or update calendar events and meeting links when I ask. Ask me before inviting guests.",
     "ariaLabel": "What you are happy for your assistant to decide",
-    "placeholder": "Handle the routine ones yourself. Ask me before anything going outside the company.",
-    "help": "Write it the way you would brief a person. Any language works. When your assistant is not sure, it asks.",
+    "placeholder": "Handle routine calendar updates. Ask me before inviting anyone new.",
+    "help": "Describe which calendar decisions the assistant may make. Every email still needs your Send.",
     "emptyError": "Deciding for you needs a note saying what you are happy with."
   },
   "projectTools": {
@@ -414,6 +414,10 @@
     "privateAgents": "{{count}} more are private to their owners, so they aren’t listed here."
   },
   "localInference": {
+    "usingChatgptPlan": "Using ChatGPT plan",
+    "manageChatgptUsage": "Manage usage",
+    "personalPlanDisclosure": "OpenAI processes these requests using your ChatGPT plan. Nessie adds no inference fee. Only your private agents can use it.",
+    "personalPlanUnavailable": "Your ChatGPT computer or account is unavailable. Open that computer to reconnect.",
     "policy": {
       "allow": "Allow local Ollama",
       "descriptionOrganisation": "Permit people in this organization to use a model installed on their own computer. This permits setup only; it does not discover, inspect or activate anyone’s computer.",
@@ -468,8 +472,23 @@
       "disconnectTitle": "Disconnect local models?"
     },
     "binding": {
-      "createWithHostedModel": "Create this agent with a hosted model first. Then reopen its Model section to choose a model on your own computer.",
       "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again."
+    },
+    "chatgpt": {
+      "setup": "Sign in to ChatGPT locally on a supported paired computer, then choose it for your private agents.",
+      "openComputer": "Open computer",
+      "terminationUncertain": "The previous request may still be running at OpenAI. Check it on this computer before resuming.",
+      "actionFailed": "Could not update your ChatGPT connection. Try again.",
+      "loadFailed": "Could not load your ChatGPT computers.",
+      "loading": "Loading ChatGPT computers…",
+      "parallelRequests": "Requests at once",
+      "capacityFailed": "Could not update concurrent requests. Try again.",
+      "resume": "Resume ChatGPT",
+      "pause": "Pause ChatGPT",
+      "disconnect": "Disconnect ChatGPT from Nessie",
+      "disconnectBody": "Your private agents will stop using this connection. Sign out on the computer to remove its local ChatGPT sign-in.",
+      "disconnectTitle": "Disconnect ChatGPT from Nessie?",
+      "title": "ChatGPT"
     }
   },
   "accountsPresentation": {
@@ -478,6 +497,7 @@
     "statusAttention": "Needs attention",
     "statusNotFinished": "Not finished",
     "statusOff": "Turned off",
+    "sharedMailboxSetup": "Set up agent access and choose incoming mail actions",
     "noAgentMayUse": "No agent may use this yet",
     "oneAgentMayUse": "1 agent may use this",
     "agentsMayUse": "{{count}} agents may use this",
@@ -646,8 +666,8 @@
     "googleSignInFailed": "Google sign-in could not start. Try again.",
     "permissions": "Permissions",
     "googlePermissionsBody": "Each Google account lists what Google granted and what you blocked. You can request one additional permission at a time, or block one without asking Google.",
-    "googleActingTitle": "Let an agent act without asking",
-    "googleActingBody": "In a Google account’s Acting on your behalf settings, you can let one agent send messages for you without approving each one. This never applies to scheduled work or messages you have not reviewed.",
+    "googleActingTitle": "Calendar assistance",
+    "googleActingBody": "Allow calendar actions from a Google account’s Calendar assistance settings. Every email still requires a person to press Send.",
     "otherEmail": "Other email provider",
     "otherEmailDescription": "For an address Google does not support, connect its password through a provider with IMAP and SMTP. Nessie discovers the mail servers and reads messages live without copying them.",
     "services": {
@@ -752,13 +772,13 @@
     "subtitle": "Team: {{team}}",
     "add": "Add address",
     "back": "Back to Email addresses",
-    "empty": "No email addresses yet. Add one your team already uses, like support@ or hello@, and choose the agents that work in it.",
+    "empty": "No email addresses yet. Connect a mailbox in your settings or add an address your team uses.",
     "adminRequired": "Only organization owners and admins can add email addresses. Ask one of them if your team needs one.",
     "chooseTeam": "Choose a team first: an email address belongs to the team you are working in.",
     "loading": "Loading email addresses…",
     "loadError": "Could not load email addresses.",
     "helpTitle": "How it works",
-    "help": "These are addresses your team already uses, like support@ or hello@, added with their password. Each belongs to the team you are working in. Agents you allow can read it and draft replies, and every email they send waits for your approval. Add it to Clients to answer customers from one shared inbox.",
+    "help": "Your connected mail accounts and this team’s shared addresses. Personal mail remains private. Agents need existing access, and routing never changes permission to send.",
     "wizard": {
       "agentsTitle": "Which agents can use it?",
       "agentsLead": "Choose who works in {{address}}. Every email an agent sends from it waits for your approval.",
@@ -794,5 +814,15 @@
     "saved": "Saved.",
     "saveError": "Could not save. Try again.",
     "everyMinutes": "Check every {{minutes}} minutes."
+  },
+  "mailAutomation": {
+    "title": "Folder actions",
+    "description": "Choose which agent reads new email. Inherit uses the whole-mailbox default. Existing notifications and Clients replies keep their separate settings.",
+    "default": "Whole mailbox",
+    "inherit": "Inherit",
+    "none": "No action",
+    "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged.",
+    "clientsResponder": "Clients replies are separately configured for {{name}}. Selecting an incoming agent sends that folder’s new mail to the agent instead. No action leaves the configured Clients replies in place.",
+    "manageClients": "Manage Clients replies"
   }
 }

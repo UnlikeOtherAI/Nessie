@@ -25,6 +25,7 @@ const AgentCardActionHrefSchema = z
 /**
  * Card-footer actions. A same-app continuation may preserve partial non-secret
  * form values, but only after claiming the card, so stale choices cannot race.
+ * A plain same-app link neither answers nor claims the card.
  */
 export const AgentCardActionSchema = z
   .object({
@@ -42,13 +43,6 @@ export const AgentCardActionSchema = z
         code: z.ZodIssueCode.custom,
         message: 'An action either submits or preserves form values, not both.',
         path: ['collectsValues'],
-      })
-    }
-    if (action.href && !action.submits && !action.collectsValues) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'A card action link must claim the card by submitting or preserving its inputs.',
-        path: ['href'],
       })
     }
     if (action.collectsValues && !action.href) {

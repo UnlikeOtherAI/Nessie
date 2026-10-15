@@ -64,6 +64,7 @@ test('mail presentation refuses a shared mailbox without a live team entitlement
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -78,6 +79,7 @@ test('mail presentation does not let an organization admin bypass live team memb
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -92,25 +94,27 @@ test('mail presentation still requires the per-connection access row', async () 
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
 })
 
-test('mail presentation ambiguity does not disclose inaccessible shared mailboxes', async () => {
-  const visibleOne = { ...sharedConnection, id: 'visible-1', label: 'Support', teamId: 'team-1' }
-  const visibleTwo = { ...sharedConnection, id: 'visible-2', label: 'Sales', teamId: 'team-2' }
+test('mail presentation ambiguity excludes other teams even when the viewer belongs to both', async () => {
+  const visibleOne = { ...sharedConnection, id: 'visible-1', label: 'Support', teamId: IDS.team }
+  const visibleTwo = { ...sharedConnection, id: 'visible-2', label: 'Sales', teamId: IDS.team }
   const hidden = { ...sharedConnection, id: 'secret-finance', label: 'Secret finance', teamId: 'team-3' }
   await assert.rejects(
     resolveConnectedMailPresentationAccess(mailboxPrisma({
       connections: [visibleOne, visibleTwo, hidden],
-      visibleTeamIds: ['team-1', 'team-2'],
+      visibleTeamIds: [IDS.team, 'team-3'],
     }), {
       agentId: IDS.agent,
       effectiveUserId: IDS.user,
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => {
       assert.ok(error instanceof Error)
@@ -119,6 +123,23 @@ test('mail presentation ambiguity does not disclose inaccessible shared mailboxe
       return true
     },
   )
+})
+
+test('a named shared mailbox from another team cannot acquire a compose doorway', async () => {
+  const otherTeam = { ...sharedConnection, teamId: 'another-team' }
+  await assert.rejects(resolveConnectedMailPresentationAccess(mailboxPrisma({ connections: [otherTeam] }), {
+    accountId: IDS.account, agentId: IDS.agent, effectiveUserId: IDS.user, mode: 'compose',
+    organizationId: IDS.organization, source: 'mailbox', teamId: IDS.team,
+  }), error => error instanceof ConnectedMailPresentationError)
+})
+
+test('an entitled private owner mailbox remains reachable under its user scope in the selected team', async () => {
+  const personal = { ...sharedConnection, ownerUserId: IDS.user, teamId: null }
+  const access = await resolveConnectedMailPresentationAccess(mailboxPrisma({
+    connections: [personal] as unknown as typeof sharedConnection[],
+  }), { accountId: IDS.account, agentId: IDS.agent, effectiveUserId: IDS.user, mode: 'compose',
+    organizationId: IDS.organization, source: 'mailbox', teamId: IDS.team })
+  assert.deepEqual(access.basis, { scopeId: IDS.user, scopeType: 'user' })
 })
 
 test('mail presentation refuses a personal mailbox after its owner loses live membership', async () => {
@@ -143,6 +164,7 @@ test('mail presentation refuses a personal mailbox after its owner loses live me
       mode: 'account',
       organizationId: IDS.organization,
       source: 'mailbox',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -164,6 +186,7 @@ test('mail presentation proves that the current user owns the Google connection'
     mode: 'account',
     organizationId: IDS.organization,
     source: 'gmail',
+    teamId: IDS.team,
   })
   assert.deepEqual(access.basis, { scopeId: IDS.user, scopeType: 'user' })
 })
@@ -184,6 +207,7 @@ test('mail presentation binds a Gmail compose doorway to the current owner draft
       mode: 'compose',
       organizationId: IDS.organization,
       source: 'gmail',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -204,6 +228,7 @@ test('a Gmail account or thread doorway requires the Gmail read capability', asy
       mode: 'thread',
       organizationId: IDS.organization,
       source: 'gmail',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )
@@ -227,6 +252,7 @@ test('a Gmail compose doorway requires an enabled Gmail compose capability', asy
       mode: 'compose',
       organizationId: IDS.organization,
       source: 'gmail',
+      teamId: IDS.team,
     }),
     (error: unknown) => error instanceof ConnectedMailPresentationError,
   )

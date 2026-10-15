@@ -26,6 +26,15 @@ const config = (): AgentSnapshotConfig => ({
 const refuses = (value: unknown, why: string): void => {
   assert.equal(AgentSnapshotConfigSchema.safeParse(value).success, false, why)
 }
+test('skill choices travel as names while instance IDs, duplicate choices and new authority are refused', () => {
+  const portable = { mode: 'selected_only', selections: [{ slug: 'unslop', loadMode: 'available' }] }
+  assert.deepEqual(AgentSnapshotConfigSchema.parse({ ...config(), skillPolicy: portable }).skillPolicy, portable)
+  refuses({ ...config(), skillPolicy: { ...portable, selections: [...portable.selections, ...portable.selections] } },
+    'duplicated selection')
+  refuses({ ...config(), skillPolicy: { ...portable, selections: [{ skillId: '6f1c2b8e-0e57-4a4f-9a51-3b8b0f1f2d3c',
+    loadMode: 'always' }] } }, 'instance-local skill pointer')
+  refuses({ ...config(), skillPolicy: { ...portable, grantAllTools: true } }, 'policy cannot grant tools')
+})
 
 test('a config with exactly the plan\'s shape parses unchanged', () => {
   assert.deepEqual(AgentSnapshotConfigSchema.parse(config()), config())
@@ -65,7 +74,8 @@ test('a registry id cannot ride in as a value where a tool or an app is named', 
 })
 
 test('the closed vocabularies stay closed', () => {
-  refuses({ ...config(), effort: 'max' }, 'an unknown effort')
+  assert.equal(AgentSnapshotConfigSchema.parse({ ...config(), effort: 'max' }).effort, 'max')
+  refuses({ ...config(), effort: 'ultra' }, 'an unknown effort')
   refuses({ ...config(), grants: ['root'] }, 'an unknown grant need')
   refuses({ ...config(), model: { ...config().model, tierLevel: 6 } }, 'a level past the ladder')
   refuses({ ...config(), model: { ...config().model, provider: '' } }, 'an empty provider')

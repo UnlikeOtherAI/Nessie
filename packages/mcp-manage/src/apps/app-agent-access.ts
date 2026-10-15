@@ -59,7 +59,7 @@ type AccessAgent = {
   role: string
   agentKind: string
   toolPolicy: unknown
-  bindings: Array<{ channel: { id: string; teamId: string; projectId: string } }>
+  bindings: Array<{ channel: { id: string; teamId: string; projectId: string | null } }>
 }
 
 const jsonRecord = (value: unknown): Record<string, unknown> =>

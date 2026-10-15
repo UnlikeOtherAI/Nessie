@@ -1,10 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
+import { revalidateEmailRunAdmission } from './email-run-admission.js'
 import { revalidateClientsReplyRunAdmission } from './clients-reply-admission.js'
 import { revalidateInternalEventRunAdmission } from './internal-event-run-setup.js'
 import { revalidateScheduledTriggerRunAdmission } from './scheduled-trigger-admission.js'
 import type { RunContext } from './types.js'
+import { revalidateMailArrivalRun } from './mail-arrival-admission.js'
 
 /**
  * Every last-moment admission a queued run passes before its claim: a
@@ -19,7 +21,10 @@ export const revalidateQueuedRunAdmission = async (
   context: RunContext,
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
 ): Promise<'admitted' | 'cancelled'> => {
+  if (await revalidateEmailRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
   if (await revalidateScheduledTriggerRunAdmission(prisma, context) === 'cancelled') return 'cancelled'
   if (await revalidateClientsReplyRunAdmission(prisma, context, payload) === 'cancelled') return 'cancelled'
+  if (await revalidateMailArrivalRun(prisma, { ...context.run,
+    agentId: context.agent.id, organizationId: context.channel.organizationId }) === 'cancelled') return 'cancelled'
   return revalidateInternalEventRunAdmission(prisma, context, payload)
 }

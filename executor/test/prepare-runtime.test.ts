@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -38,6 +39,16 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     const bundledExecutor = await readFile(prepared.executorBundlePath, 'utf8')
     assert.match(bundledExecutor, /nessie-executor/)
     assert.match(bundledExecutor, /deeptest-source/)
+    // One file still: the commands the entry loads on demand, built in and the CLI's, both run from it.
+    const packaged = (args: string[]) => spawnSync(process.execPath, [prepared.executorBundlePath, ...args], {
+      encoding: 'utf8', env: { ...process.env, NESSIE_EXECUTOR_PACKAGED_CLI: '1' }, timeout: 60_000,
+    })
+    const version = packaged(['--version'])
+    assert.equal(version.status, 0, version.stderr)
+    assert.equal(version.stdout, 'nessie-executor development\n')
+    const host = packaged(['coding-session-host'])
+    assert.equal(host.status, 1)
+    assert.match(host.stderr, /Usage: nessie-executor coding-session-host/u)
 
     // The producer and the verifier agree by construction, not by two
     // constants happening to match: ownership is a packaged-install rule, so
@@ -51,7 +62,7 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
 
 /**
  * Both layouts are produced from one host by injecting the platform and a Node
- * path laid out the way that platform lays it out — the test never branches on
+ * path laid out the way that platform lays it out â€” the test never branches on
  * `process.platform`, so the Windows layout is exercised on Linux CI and the
  * POSIX layout on a Windows build machine.
  */
@@ -81,6 +92,7 @@ test('the Windows layout ships nessie-executor-runtime.exe and the licence insta
     const manifest = JSON.parse(await readFile(prepared.manifestPath, 'utf8')) as Record<string, unknown>
     assert.equal(manifest.format, 1)
     assert.equal(manifest.nodeExecutable, 'nessie-executor-runtime.exe')
+    assert.equal(manifest.managedRuntimeGuardVersion, 2)
     assert.equal(manifest.nodeSha256, await digest(prepared.nodePath))
     assert.equal(manifest.nativeHelper, 'nessie-executor-native.exe')
     assert.equal(

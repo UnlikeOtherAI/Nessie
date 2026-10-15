@@ -10,6 +10,7 @@ type AgentAvailabilityProps = {
   compact?: boolean
   localBindingId?: string | null
   provider?: string | null
+  systemManaged?: boolean
 }
 
 /**
@@ -23,10 +24,11 @@ export const AgentAvailability = ({
   compact = false,
   localBindingId,
   provider,
+  systemManaged = false,
 }: AgentAvailabilityProps) => {
   const { t } = useTranslation('agents')
-  const isLocal = provider === 'local/ollama' || Boolean(localBindingId)
-  const availability = useAgentAvailability(agentId, isLocal)
+  const isLocal = provider === 'local/ollama' || provider === 'executor/chatgpt' || Boolean(localBindingId)
+  const availability = useAgentAvailability(agentId, isLocal || systemManaged)
   const [now, setNow] = useState(Date.now)
   const value = availability.data
   const expiresAt = value ? Date.parse(value.validUntil) : NaN
@@ -35,11 +37,12 @@ export const AgentAvailability = ({
     const timer = setTimeout(() => setNow(Date.now()), expiresAt - Date.now())
     return () => clearTimeout(timer)
   }, [expiresAt])
-  if (!isLocal) return null
+  if (!isLocal && !value?.inference) return null
 
   const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
     ? 'unknown' : value?.availability ?? 'unknown'
-  const label = t(`availability.${state}`)
+  const effectiveProvider = value?.inference?.provider ?? provider
+  const label = t(effectiveProvider === 'executor/chatgpt' ? `availability.chatgpt.${state}` : `availability.${state}`)
   const repair = !compact && state !== 'online' && canRepair
 
   return (

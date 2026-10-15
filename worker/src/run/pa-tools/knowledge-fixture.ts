@@ -6,6 +6,7 @@ type PageFixtureOverrides = Partial<{
   id: string
   spaceId: string
   title: string
+  kind: 'document' | 'file' | 'folder' | 'spreadsheet'
   sensitivityTier: 'normal' | 'sensitive' | 'restricted'
   privateToAgentId: string | null
   attachmentId: string | null
@@ -20,7 +21,7 @@ export const buildPageRow = (overrides: PageFixtureOverrides = {}) => ({
   title: overrides.title ?? 'Runbook',
   summary: null,
   metadata: null,
-  kind: 'document',
+  kind: overrides.kind ?? 'document',
   parentPageId: null,
   position: 0,
   status: 'published',
@@ -94,7 +95,8 @@ export const buildSpaceRow = (overrides: SpaceFixtureOverrides = {}) => ({
 
 type FakePrismaOptions = {
   searchRows?: Array<{
-    id: string; pageId: string; content: string; startOffset: number; endOffset: number; updatedAt: Date
+    id: string; pageId: string; versionId: string; content: string;
+    startOffset: number; endOffset: number; updatedAt: Date
   }>
   page?: ReturnType<typeof buildPageRow> | null
   space?: ReturnType<typeof buildSpaceRow> | null
@@ -138,6 +140,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       ),
     },
     project: { findMany: async () => [{ id: 'project-1' }] },
+    disclosureGrant: { findMany: async () => [], findFirst: async () => null },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
     channelMember: { findMany: async () => [] },

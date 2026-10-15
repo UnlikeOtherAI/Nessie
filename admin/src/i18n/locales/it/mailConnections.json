@@ -134,6 +134,7 @@
     }
   },
   "mail": {
+    "resizeList": "Ridimensiona l’elenco delle email",
     "back": "Torna a Caselle di posta",
     "compose": "Scrivi email",
     "draftUnavailable": "Non puoi scrivere email con questo account.",
@@ -151,6 +152,7 @@
     "conversations": "Conversazioni email",
     "selectConversation": "Seleziona un’email da leggere.",
     "loadConversationError": "Impossibile caricare la conversazione.",
+    "markReadError": "Impossibile contrassegnare questa email come letta.",
     "loadingConversation": "Caricamento conversazione…",
     "loadingAccounts": "Caricamento account collegati…",
     "accountsError": "Impossibile caricare gli account collegati.",
@@ -219,6 +221,7 @@
     "you": "te",
     "cc": "cc",
     "reply": "Rispondi",
+    "replyAll": "Rispondi a tutti",
     "restore": "Ripristina",
     "maximize": "Ingrandisci",
     "restoreComposer": "Ripristina il compositore email",

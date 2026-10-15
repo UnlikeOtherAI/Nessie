@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { MailboxEndpoints } from '@nessie/agent-mail'
 
 import {
@@ -59,8 +59,8 @@ export type ReachableMailbox = {
  * from the wrong address is not recoverable.
  */
 export const listReachableMailboxes = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; agentId: string; effectiveUserId: string | null },
+  prisma: PrismaClient | Prisma.TransactionClient,
+  input: { organizationId: string; agentId: string; effectiveUserId: string | null; teamId?: string | null },
 ): Promise<ReachableMailbox[]> => {
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
@@ -94,7 +94,7 @@ export const listReachableMailboxes = async (
       })
       continue
     }
-    if (!connection.teamId) continue
+    if (!connection.teamId || (input.teamId !== undefined && connection.teamId !== input.teamId)) continue
     reachable.push({
       basis: { scopeId: connection.teamId, scopeType: 'team' },
       connection,
@@ -112,12 +112,13 @@ export const listReachableMailboxes = async (
  * refusal names the connections so the model can pass an id and carry on.
  */
 export const resolveMailboxForToolCall = async (
-  prisma: PrismaClient,
+  prisma: PrismaClient | Prisma.TransactionClient,
   input: {
     organizationId: string
     agentId: string
     effectiveUserId: string | null
     connectionId?: string | null
+    teamId?: string | null
   },
 ): Promise<ReachableMailbox> => {
   const reachable = await listReachableMailboxes(prisma, input)

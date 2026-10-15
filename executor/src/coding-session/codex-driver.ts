@@ -51,6 +51,7 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
   let turn: CodexTurn | undefined
   let starting = false
   let closing = false
+  const retired = new Set<AgentProcess>()
   const queue: string[] = []
 
   const startTurn = async (text: string): Promise<void> => {
@@ -77,7 +78,9 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
     })
     if (closing) {
       // The session closed while this turn was starting; its prompt is never delivered.
-      await context.control.killTree(agent.identity)
+      if (agent.confirmHostExecutionStopped) {
+        if (!await agent.confirmHostExecutionStopped()) retired.add(agent)
+      } else await context.control.killTree(agent.identity)
       return
     }
     context.emit({ kind: 'user', text: context.projector.text(text, CODING_EVENT_LIMITS.user) })
@@ -88,7 +91,9 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
     agent.write(text)
     agent.endInput()
     const entry: CodexTurn = { agent, interrupted: false, done: Promise.resolve() }
-    entry.done = agent.exited.then(({ code }) => {
+    entry.done = agent.exited.then(async ({ code }) => {
+      const stopped = await agent.confirmHostExecutionStopped?.()
+      if (stopped === false) retired.add(agent)
       turn = undefined
       const result = current.finish({ code, interrupted: entry.interrupted })
       context.emit({ kind: 'result', ...result })
@@ -96,7 +101,7 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
       context.update({
         status: closing ? 'closed' : entry.interrupted ? 'interrupted' : 'waiting_for_input',
         reason: entry.interrupted ? entry.reason : failure,
-        lastResult: result, agentIdentity: undefined, turnStartedAt: undefined,
+        lastResult: result, ...(stopped !== false ? { agentIdentity: undefined } : {}), turnStartedAt: undefined,
       })
       if (closing || queue.length === 0) return
       const next = queue.splice(0).join('\n\n')
@@ -124,7 +129,8 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
     if (!current) return
     current.interrupted = true
     current.reason = reason
-    await context.control.killTree(current.agent.identity)
+    if (current.agent.confirmHostExecutionStopped) await current.agent.confirmHostExecutionStopped()
+    else await context.control.killTree(current.agent.identity)
     await current.done
   }
 
@@ -143,9 +149,13 @@ export const createCodexDriver = (context: AgentDriverContext): AgentDriver => {
       queue.length = 0
       // The turn's end is what records the close, so it carries the reason.
       await killTurn(reason)
+      for (const agent of retired) {
+        if (await agent.confirmHostExecutionStopped?.()) retired.delete(agent)
+      }
       const leftover = context.state().agentIdentity
       if (leftover) await context.control.killTree(leftover)
-      context.update({ status: 'closed', reason, queued: 0, agentIdentity: undefined, turnStartedAt: undefined })
+      context.update({ status: 'closed', reason, queued: 0,
+        ...(retired.size === 0 ? { agentIdentity: undefined } : {}), turnStartedAt: undefined })
     },
     // Nothing outlives a turn here, so ending the agent is ending its turn; the thread stays resumable.
     endIdle: () => killTurn(),

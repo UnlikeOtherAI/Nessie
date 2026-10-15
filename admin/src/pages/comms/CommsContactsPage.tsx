@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react'
+import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
+import { useCrmRecordSchema } from '../../facades/comms-crm/records'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
-import { CustomerImportDialog } from '../../components/features/comms/import/CustomerImportDialog'
-import { ContactsTable } from '../../components/features/comms/contacts/ContactsTable'
-import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
+import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
+import {
+  AddToListDialog, DeleteListDialog, ListNameDialog,
+} from '../../components/features/comms/contacts/ContactListDialogs'
+import {
+  contactRowRecordId, ContactsTable, type ContactRowAction,
+} from '../../components/features/comms/contacts/ContactsTable'
 import { CustomerRecordsView } from '../../components/features/comms/CustomerRecordsView'
 import { SuggestionsView } from '../../components/features/comms/contacts/SuggestionsView'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
@@ -14,12 +20,16 @@ import { ListToolbar } from '../../components/shared/ListToolbar'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { useContactLists, useRemoveContactListMembers } from '../../facades/comms-contact-lists/hooks'
 import { useContactList } from '../../facades/comms-contacts/hooks'
 import { crmFieldsPath } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
+import { commsContactsPath } from '../../layouts/admin-shell/comms-menu'
+import { useConsumedIntent } from '../../navigation/intent'
+import { useToasts } from '../../providers/ToastProvider'
 
 /** The list's own paging parameters, cleared whenever what it lists changes. */
 const PAGING = ['cursor', 'direction', 'page', 'trail']
@@ -29,12 +39,15 @@ type Criterion = 'team' | 'stage' | 'endpoint'
 /**
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/surfaces.md §2):
  * everyone who has written to a connected channel, one row per person across
- * their channels; live CRM records, optionally in a lifecycle stage; or merge suggestions.
- * Its view, search, filters, sort and page are the URL, written with replace.
+ * their channels; live CRM records, optionally in a lifecycle stage; one of the
+ * team's lists; or merge suggestions. Its view, list, search, filters, sort and
+ * page are the URL, written with replace. Add contacts is its one way to bring
+ * people in, and holds an import across a reload by the id in the address.
  */
 export const CommsContactsPage = () => {
   const { t } = useTranslation('commsCrm')
   const { t: tComms } = useTranslation('comms')
+  const { t: tNewsletter } = useTranslation('commsNewsletter')
   const [params, setParams] = useSearchParams()
   const {
     canAddChannel,
@@ -61,11 +74,25 @@ export const CommsContactsPage = () => {
   // does not count.
   const activeTeamId = me?.context.teamId ?? ''
   const activeTeam = authorities.data?.teams.find((team) => team.id === activeTeamId)
+  const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
+  const lifecycleSchema = useCrmRecordSchema(view === 'all' && activeAuthority
+    ? { kind: 'contacts', provider: activeAuthority.provider, teamId: activeTeamId } : null)
   const hasCrm = recordTeams.some((team) => team.id === activeTeamId)
   const canConfigureActive = activeTeam?.canConfigure ?? false
-  const [creating, setCreating] = useState(false)
-  const [importing, setImporting] = useState(() => Boolean(params.get('importId')))
-  const writeImportId = (id: string | null) =>
+  const { pushToast } = useToasts()
+  const lists = useContactLists()
+  const removeFromList = useRemoveContactListMembers()
+  // An import the address still refers to opens the dialog onto it; so does a link that asks for it.
+  const [adding, setAdding] = useState(() => Boolean(params.get('importId')))
+  // Keyed on the arrival, not its value: each link opens the dialog once, and closing it stays closed.
+  const { serial: addArrival } = useConsumedIntent('add')
+  useEffect(() => {
+    if (addArrival > 0) setAdding(true)
+  }, [addArrival])
+  const [renaming, setRenaming] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [listing, setListing] = useState<{ name: string; recordId: string } | null>(null)
+  const writeImportId = useCallback((id: string | null) =>
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous)
@@ -74,23 +101,35 @@ export const CommsContactsPage = () => {
         return next
       },
       { replace: true },
-    )
+    ), [setParams])
+  const resetImport = useCallback(() => writeImportId(null), [writeImportId])
+  const closeAdding = useCallback(() => setAdding(false), [])
+  const navigate = useNavigate()
+  // A finished import's list: its page replaces whatever was on screen, the import's id with it.
+  const openListPage = (id: string) => {
+    setAdding(false)
+    void navigate(commsContactsPath({ list: id, view: 'all' }))
+  }
 
   // A linked team is trusted until the team list arrives; after that an unknown one reads as every team.
   const named = params.get('team')
   const teamId = named && (teamsLoading || teams.some((team) => team.id === named)) ? named : ''
-  const stage = view === 'all' ? (params.get('stage') ?? '') : ''
-  const endpointId = view === 'all' ? (params.get('endpoint') ?? '') : ''
-  const q = params.get('q') ?? ''
+  // A list is its members and nothing narrower: the server takes no stage, account or search with one.
+  const listId = view === 'all' ? (params.get('list') ?? '') : ''
+  const openList = listId ? lists.data?.find((row) => row.id === listId) ?? null : null
+  const listGone = Boolean(listId) && lists.isSuccess && !openList
+  const stage = view === 'all' && !listId ? (params.get('stage') ?? '') : ''
+  const endpointId = view === 'all' && !listId ? (params.get('endpoint') ?? '') : ''
+  const q = listId ? '' : params.get('q') ?? ''
   const sort = params.get('sort') === 'name' ? 'name' : 'lastSeen'
-  const lifecycle = useCommsOverviewLifecycle(teamId, Boolean(stage))
+  const lifecycle = useCommsOverviewLifecycle(teamId || activeTeamId, view === 'all')
   const stages = lifecycle.data?.state === 'ready' ? lifecycle.data : null
   // A stage belongs to one team's CRM: the named team, else the one the read answered for.
   const stageTeam = teamId || stages?.teamId || ''
   const noAuthority = Boolean(stage) && lifecycle.data?.state === 'not_configured'
   const list = useContactList(
-    { endpointId, q, sort, stage, teamId: stage ? stageTeam : teamId },
-    view === 'all' && !noAuthority && (!stage || Boolean(stageTeam)),
+    { endpointId, listId, q, sort, stage, teamId: listId ? '' : stage ? stageTeam : teamId },
+    view === 'all' && !noAuthority && !listGone && (!stage || Boolean(stageTeam)),
   )
   const [draft, setDraft] = useState(q)
   const [syncedQ, setSyncedQ] = useState(q)
@@ -128,14 +167,6 @@ export const CommsContactsPage = () => {
       label: t('contacts.chips.team', { name: teams.find((team) => team.id === teamId)?.name ?? '' }),
     })
   }
-  if (stage) {
-    chips.push({
-      key: 'stage',
-      label: t('contacts.chips.stage', {
-        name: stages?.stages.find((row) => row.key === stage)?.label ?? stage,
-      }),
-    })
-  }
   if (endpointId) {
     chips.push({
       key: 'endpoint',
@@ -147,8 +178,41 @@ export const CommsContactsPage = () => {
     })
   }
   const filtered = Boolean(q || endpointId || stage)
+  // What a row offers beyond opening it: leaving the list on screen, or joining one.
+  const rowAction: ContactRowAction | undefined = openList ? {
+    applies: (row) => contactRowRecordId(row) !== null,
+    label: t('lists.remove'),
+    onPress: (row, name) => {
+      const recordId = contactRowRecordId(row)
+      if (recordId) removeFromList.mutate({ id: openList.id, recordIds: [recordId] }, {
+        onError: () => pushToast({ body: t('lists.removeFailed', { name }), title: openList.name }),
+      })
+    },
+  } : hasCrm && !listId ? {
+    applies: (row) => contactRowRecordId(row) !== null,
+    label: t('lists.addOne.action'),
+    onPress: (row, name) => {
+      const recordId = contactRowRecordId(row)
+      if (recordId) setListing({ name, recordId })
+    },
+  } : undefined
 
-  const empty = noAuthority ? (
+  const empty = listId ? (
+    listGone ? (
+      <EmptyState action={(
+        <Link className="admin-button admin-button-secondary admin-button-compact" to={commsContactsPath({ view: 'all' })}>
+          {t('lists.openAll')}
+        </Link>
+      )}>{t('lists.gone')}</EmptyState>
+    ) : (
+      // An empty list has one thing to do, and the empty state says it.
+      <EmptyState action={hasCrm && openList ? (
+        <button className="admin-button admin-button-primary admin-button-compact" onClick={() => setAdding(true)} type="button">
+          {t('lists.addTo', { list: openList.name })}
+        </button>
+      ) : undefined}>{t('lists.empty')}</EmptyState>
+    )
+  ) : noAuthority ? (
     <EmptyState
       action={
         canConfigureCrm ? (
@@ -173,8 +237,8 @@ export const CommsContactsPage = () => {
       action={
         hasCrm ? (
           <button className="admin-button admin-button-primary admin-button-compact"
-            onClick={() => setCreating(true)} type="button">
-            {t('create.title')}
+            onClick={() => setAdding(true)} type="button">
+            {t('add.title')}
           </button>
         ) : canAddChannel ? (
           <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/dashboard">
@@ -189,7 +253,10 @@ export const CommsContactsPage = () => {
 
   const toolbar = (
     <>
-      {teams.length > 1 || view !== 'suggestions' ? (
+      {listId ? (
+        // A list is read whole: it has a size, and nothing to narrow it by.
+        list.total ? <ListToolbar count={t('contacts.count', { count: list.total })} /> : null
+      ) : teams.length > 1 || view !== 'suggestions' ? (
         <ListToolbar
           count={
             view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined
@@ -220,6 +287,11 @@ export const CommsContactsPage = () => {
               ))}
             </Select>
           ) : null}
+          {view === 'all' && stages ? <LifecycleStageSelect emptyLabel={t('lifecycle.all')} options={stages.stages.map((row) => ({
+            ...row, value: row.key,
+          }))} onChange={(value) => update({ stage: value || null, team: stages.teamId })}
+            schema={lifecycleSchema.data?.teamId === stages.teamId ? lifecycleSchema.data : undefined}
+            value={stage} variant="filter" /> : null}
           {view === 'all' && !stage ? (
             <Select
               aria-label={t('contacts.sort.label')}
@@ -232,20 +304,14 @@ export const CommsContactsPage = () => {
             </Select>
           ) : null}
           {view !== 'suggestions' && hasCrm ? (
-            <>
-              <button className="admin-button admin-button-secondary admin-button-compact"
-                onClick={() => setImporting(true)} type="button">
-                {t('import.action')}
-              </button>
-              <Link className="admin-button admin-button-secondary admin-button-compact"
-                to={crmFieldsPath('contacts', teamId)}>
-                {t('fields.title')}
-              </Link>
-            </>
+            <Link className="admin-button admin-button-secondary admin-button-compact"
+              to={crmFieldsPath('contacts', teamId)}>
+              {t('fields.title')}
+            </Link>
           ) : null}
         </ListToolbar>
       ) : null}
-      <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
+      {listId ? null : <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />}
     </>
   )
 
@@ -253,39 +319,47 @@ export const CommsContactsPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={
-          view !== 'suggestions' && hasCrm
-            ? [
-                {
-                  id: 'add-client',
-                  label: t('create.title'),
-                  onSelect: () => setCreating(true),
-                  primary: true,
-                  priority: 100,
-                },
-              ]
-            : undefined
+          view === 'suggestions' || listGone ? undefined : [
+            ...(hasCrm ? [{
+              id: 'add-contacts',
+              label: t('add.title'),
+              onSelect: () => setAdding(true),
+              primary: true,
+              priority: 100,
+            }] : []),
+            // The list on screen is renamed and deleted here as well as from its sidebar row,
+            // which a phone does not show beside the list.
+            ...(openList ? [
+              // A list is who a newsletter goes to: the door opens New campaign with this list chosen.
+              {
+                href: `/comms/newsletter?new=1&list=${encodeURIComponent(openList.id)}`, id: 'newsletter-to-list',
+                kind: 'link' as const, label: tNewsletter('door.sendToList'), priority: 60,
+              },
+              { id: 'rename-list', label: t('lists.rename.title'), onSelect: () => setRenaming(true), priority: 20 },
+              { id: 'delete-list', label: t('lists.delete.action'), onSelect: () => setDeleting(true), priority: 10 },
+            ] : []),
+          ]
         }
         title={
           view === 'suggestions'
             ? t('suggestions.title')
             : view === 'records'
               ? t('records.title')
-              : t('contacts.title')
+              : listId ? openList?.name ?? t('lists.title') : t('contacts.title')
         }
       />
-      {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
 
       {view === 'suggestions' ? (
           <SuggestionsView teamId={teamId} toolbar={toolbar} />
         ) : view === 'records' ? (
-          <CustomerRecordsView activeHasCrm={hasCrm} canConfigure={canConfigureActive}
+          <CustomerRecordsView action={rowAction} activeHasCrm={hasCrm} canConfigure={canConfigureActive}
             query={q} teamId={teamId} teams={recordTeams} toolbar={toolbar} />
         ) : (
           <>
           <PageBody className="gap-4">
             {toolbar}
             <div className="grid gap-0">
-            {list.query.isError && !noAuthority ? (
+            {list.query.isError && !noAuthority && !listGone ? (
               <EmptyState
                 action={
                   <button
@@ -301,16 +375,18 @@ export const CommsContactsPage = () => {
               </EmptyState>
             ) : (
               <ContactsTable
+                action={rowAction}
                 empty={empty}
-                loading={!noAuthority && (list.query.isLoading || (Boolean(stage) && lifecycle.isLoading))}
-                rows={noAuthority ? [] : list.items}
+                loading={!noAuthority && !listGone && (list.query.isLoading
+                  || (Boolean(stage) && lifecycle.isLoading) || (Boolean(listId) && lists.isLoading))}
+                rows={noAuthority || listGone ? [] : list.items}
                 teams={teams}
               />
             )}
             </div>
           </PageBody>
           <PageFooter>
-            {!noAuthority && list.items.length > 0 ? (
+            {!noAuthority && !listGone && list.items.length > 0 ? (
               <PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}
@@ -325,14 +401,26 @@ export const CommsContactsPage = () => {
           </PageFooter>
           </>
       )}
-      <CustomerImportDialog
+      <AddContactsDialog
         importId={params.get('importId')}
-        initialTeam={teamId}
+        initialListId={openList?.id}
         onBatchId={writeImportId}
-        onClose={() => setImporting(false)}
-        onReset={() => writeImportId(null)}
-        open={importing}
+        onClose={closeAdding}
+        onOpenList={openListPage}
+        onReset={resetImport}
+        open={adding}
       />
+      {renaming && openList ? (
+        <ListNameDialog list={openList} lists={lists.data ?? []} onClose={() => setRenaming(false)} />
+      ) : null}
+      {deleting && openList ? (
+        <DeleteListDialog list={openList} onClose={() => setDeleting(false)}
+          onDeleted={() => update({ list: null })} />
+      ) : null}
+      {listing ? (
+        <AddToListDialog lists={lists.data ?? []} name={listing.name} onClose={() => setListing(null)}
+          recordId={listing.recordId} />
+      ) : null}
     </div>
   )
 }

@@ -20,6 +20,7 @@ type FakeChunkCandidate = {
   id: string
   createdAt: Date
   pageId: string
+  versionId: string
   content: string
   startOffset: number
   endOffset: number
@@ -31,7 +32,7 @@ const fusedResult = (
   content: string,
   similarity: number,
 ): FusedRetrievalResult<FakeChunkCandidate> => ({
-  candidate: { id, createdAt: now, pageId, content, startOffset: 0, endOffset: content.length },
+  candidate: { id, createdAt: now, pageId, versionId: `${pageId}-version`, content, startOffset: 0, endOffset: content.length },
   lexicalRank: 1,
   outcomeScore: 0,
   recencyScore: 1,
@@ -320,4 +321,16 @@ test('searchNativePagesHybrid short-circuits on blank query without hitting the 
 
   assert.equal(queries.length, 0)
   assert.deepEqual(result, { data: [], meta: { cursor: null, hasMore: false } })
+})
+
+
+test('hybrid passages from different immutable versions of one page never form one hit', () => {
+  const a = fusedResult('old-chunk', pageA, 'private old publication', 0.9)
+  const b = fusedResult('new-chunk', pageA, 'current published decision', 0.8)
+  b.candidate.versionId = 'new-version'
+  const grouped = groupFusedChunksByPage([a, b], 10)
+  assert.equal(grouped.length, 2)
+  assert.deepEqual(grouped.map(row => row.passages.map(passage => passage.content)),
+    [['private old publication'], ['current published decision']])
+  assert.notEqual(grouped[0]?.versionId, grouped[1]?.versionId)
 })

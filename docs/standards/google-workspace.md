@@ -79,13 +79,13 @@ file is the rule**.
   approval requirement itself is declared on the tool definition and enforced at
   the tool chokepoint, because `evaluateToolInvokePolicy` defaults to `allow`
   and a seeded-`PolicyRule` gate is therefore absent in any organisation whose
-  seed never ran. Its only bypass is an exact-key standing grant
-  (`SendAuthorizationGrant`, `(connectionId, agentId)`, the
-  `ScopeDisclosureGrant` shape) that never covers an unattended run or a
-  non-owner — a schedule is not a person asking, and neither is a trigger or a
-  reminder the agent set itself (`check_back_in`, which wakes it as itself;
-  [ticket work](ticket-work.md)) — and
-  `ApprovalRequest.requiredApproverUserId` keeps a send-as-you
+  seed never ran. Gmail always needs an exact human Send decision, including
+  interactive requests and every persisted `SendAuthorizationGrant` mode.
+  Standing grants retain their Calendar behavior and rows; they never waive
+  email review. The handler and final provider boundary re-read the consumed
+  approval, binding its frozen envelope, fingerprint, agent, mailbox owner and
+  direct continuation. An execution flag or actor-supplied proof alone grants
+  nothing. `ApprovalRequest.requiredApproverUserId` keeps a send-as-you
   gate resolvable only by the person it acts as — approval visibility otherwise
   reaches every member who can read a public channel. One shared
   `sendDraftForUser` serves the human button and the agent tool; api services
@@ -110,3 +110,39 @@ file is the rule**.
   fresh listing still fetches the bytes and is matched to the one listed
   attachment of exactly that size; different files of the same size are
   refused rather than guessed between.
+
+### Outbound files
+
+Gmail draft tools and Mail compose accept stored attachment IDs. Draft reads
+capture provider attachment bytes through `drafts.get?format=raw`, which
+works with the existing compose grant (the message attachment endpoint requires
+a read grant). The full and raw captures must have the same provider message ID.
+No mailbox copy is stored; capture stays under the
+10-file / 25 MiB outbound limit. Plain-text drafts containing files can be
+edited and sent. Edits retain existing files and append new distinct files.
+The content fingerprint includes filename, MIME type, byte length and SHA-256,
+so a same-size replacement invalidates approval. Final dispatch rebuilds MIME
+from the captured body and files; it never sends the mutable provider draft ID.
+Rich body alternatives retain their existing refusal.
+
+### Held Gmail sends and verification
+
+Only the direct human Send routes may publish an undo hold. Validation stores
+`GmailDraftAction.heldHumanSendFingerprint` atomically with that hold; the
+worker checks it against the current fingerprint before contacting Gmail and
+still checks live account ownership, credentials, and provider content. Agent
+sends never publish a hold and recheck their consumed exact approval before
+provider dispatch. The migration drains old API/worker replicas because their
+hold writers and sweepers cannot enforce this policy.
+
+Legacy holds lacking that proof return through normal recovery to the same
+unsent draft, with their provider draft and audit history retained, so the
+owner can review and press Send in Mail. This recovery never issues provider
+writes or model calls. `dispatching` and `delivery_unknown` retain their
+existing uncertain-delivery handling and never become retryable sends.
+
+Export an exclusive migrated `DATABASE_URL` and the hosted test encryption ring,
+then run `pnpm exec turbo run test:gmail-send-authorization --filter=@nessie/worker
+--filter=@nessie/team-admin --filter=@nessie/api --concurrency=1`. It covers
+persisted grants, frozen consumed human authority, final-boundary revocation,
+legacy holds, direct human holds, and uncertain-delivery refusal.

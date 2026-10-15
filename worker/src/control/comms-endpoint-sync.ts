@@ -6,6 +6,7 @@ import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import {
   COMMS_ENDPOINT_SWEEP_TOPIC,
   COMMS_ENDPOINT_SYNC_TOPIC,
+  resolveMailAutomationAction,
   type CommsEndpointSweepJobPayload,
   type CommsEndpointSyncJobPayload,
 } from '@nessie/schemas'
@@ -80,11 +81,16 @@ export const syncEnrolledCommsEndpoint = async (
     select: {
       id: true, organizationId: true, monitorUserId: true,
       status: true,
+      teamId: true, mailboxConnection: { select: { mailAutomationSettings: true } },
     },
   })
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
+  // Folder-range jobs are opt-in. Ordinary Inbox intake remains independent
+  // of the selected wake, while a revoked folder choice stops before body reads.
+  if (payload.folder && resolveMailAutomationAction(endpoint.mailboxConnection?.mailAutomationSettings,
+    endpoint.teamId, [payload.folder], { automationExcluded: payload.automationExcluded }) === 'none') return
   let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
@@ -94,6 +100,10 @@ export const syncEnrolledCommsEndpoint = async (
       history: false,
       monitorOnly: true,
       reconcile: payload.reconcile,
+      ...(payload.folder && payload.uidFrom && payload.uidUntil && payload.uidValidity ? {
+        folder: payload.folder, uidRange: { uidFrom: payload.uidFrom, uidUntil: payload.uidUntil,
+          uidValidity: payload.uidValidity }, cursor: payload.cursor, automationExcluded: payload.automationExcluded,
+      } : {}),
     }, {
       onEligibleInbound: async (tx, arrival) => {
         const current = await findChannelResponder(tx, endpoint.id)
@@ -120,7 +130,8 @@ export const syncEnrolledCommsEndpoint = async (
       const cursorDigest = createHash('sha256').update(result.nextCursor).digest('hex')
       await enqueueQueueJob(deps.prisma, {
         topic: COMMS_ENDPOINT_SYNC_TOPIC,
-        payload: { endpointId: endpoint.id },
+        payload: payload.folder
+          ? { ...payload, reconcile: false, cursor: result.nextCursor } : { endpointId: endpoint.id },
         idempotencyKey: `comms-endpoint-sync:${endpoint.id}:continue:${cursorDigest}`,
       })
     }
@@ -130,6 +141,7 @@ export const syncEnrolledCommsEndpoint = async (
     if (error instanceof CommsMailboxSyncInProgressError) throw error
     if (error instanceof CommsMailboxSyncClaimLostError) return
     if (error instanceof ConnectedMailError && error.code === 'NEEDS_REAUTHORIZATION') return
+    if (payload.folder && error instanceof ConnectedMailError && error.code === 'STALE_CURSOR') return
     if (error instanceof Error && error.message === 'COMMS_ENDPOINT_NOT_AVAILABLE') return
     throw error
   }

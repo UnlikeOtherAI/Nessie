@@ -1,6 +1,13 @@
 import { canReadExecutorStatus } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { isSelectedTeam } from '@nessie/db'
+import { resolveLiveEntitlements } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+
+export type DocumentDeliveryIdentity = {
+  organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity
+}
 
 /**
  * The entitlement questions the realtime hub asks again at delivery time.
@@ -17,6 +24,8 @@ import { isAgentVisibleToUser } from '@nessie/team-admin'
  * stream, until they happened to disconnect.
  */
 export type RealtimeDeliveryEntitlements = {
+  /** Document delivery retains its original session proof independently of other lanes. */
+  canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessExecutorEvent?: (input: {
     executorId: string; organizationId: string; teamId?: string; userId: string
   }) => Promise<boolean>
@@ -40,6 +49,8 @@ export type RealtimeDeliveryEntitlements = {
     pageId: string
     organizationId: string
     userId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
   }) => Promise<boolean>
   canAccessOrganizationEvent: (input: {
     organizationId: string
@@ -91,6 +102,11 @@ export const createEntitlementGate = <TKey extends string>(
 export const createRealtimeDeliveryEntitlements = (
   prisma: PrismaClient,
 ): RealtimeDeliveryEntitlements => ({
+  canAccessDocumentOrganization: async (input) => {
+    if (!isSelectedTeam(input.teamId)) return false
+    const live = await resolveLiveEntitlements(prisma, input)
+    return live.kind === 'local' || live.kind === 'uoa' && live.teamIds.includes(input.teamId)
+  },
   canAccessExecutorEvent: (input) => canReadExecutorStatus(prisma, input),
   // A connection does not carry its selected team yet, so an agent's events
   // are judged in that agent's own team (docs/standards/team-model.md).

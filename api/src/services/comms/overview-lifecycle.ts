@@ -8,6 +8,7 @@ import {
 } from '@nessie/schemas'
 
 import { listVisibleCustomerAuthorities } from './customer-authority-access.js'
+import { readProfileMapping } from './crm-records/access.js'
 import { CustomerProviderError } from './customer-provider.js'
 import {
   customerViewer, resolveCustomerProvider, type DeepCrmConnection,
@@ -79,6 +80,14 @@ export const createCommsLifecycleReader = (deps: {
           deepCrm: deps.deepCrm,
         })
         const summary = CommsLifecycleSummarySchema.parse(await provider.lifecycleSummary())
+        const styles = readProfileMapping(authority)?.optionStyles?.filter((item) =>
+          item.objectType === (authority.provider === 'hubspot' ? 'contacts' : authority.objectType)
+          && (item.fieldKey === 'lifecycle_stage' || item.fieldKey === 'lifecyclestage')) ?? []
+        summary.stages = summary.stages.map((stage) => {
+          const style = styles.find((item) => item.optionKey === stage.key)
+          return { ...stage, ...(style?.icon ? { icon: style.icon } : {}),
+            ...(style?.color ? { color: style.color } : {}) }
+        })
         remember(key, summary)
         return summary
       } catch (error) {

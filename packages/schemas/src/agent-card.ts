@@ -1,3 +1,4 @@
+import { createAgentCardPresenterSchema } from './agent-card-presenter.js'
 import { z } from 'zod'
 
 import {
@@ -16,6 +17,10 @@ import { AgentCardServiceSchema } from './agent-card-service.js'
 import { AgentCardSecretDestinationSchema } from './agent-card-secret.js'
 import { AgentCardDiagramSchema } from './agent-card-diagram.js'
 
+export { BROWSER_SIGN_IN_MAX_SITES, BrowserSignInSiteSchema, BrowserSignInDoorwaySchema,
+  BrowserSignInStateSchema, BrowserLoginCardPresenterSchema, BrowserSignInCardRecordSchema,
+  type BrowserSignInSite, type BrowserSignInDoorway, type BrowserSignInState,
+  type BrowserSignInCardRecord, type BrowserLoginCardPresenter } from './agent-card-presenter.js'
 export { AgentCardSecretDestinationSchema, type AgentCardSecretDestination } from './agent-card-secret.js'
 export { AgentCardDiagramSchema, type AgentCardDiagram } from './agent-card-diagram.js'
 export * from './agent-card-choice.js'
@@ -465,101 +470,9 @@ export const AgentCardChatAnswerSchema = z
   .strict()
 export type AgentCardChatAnswer = z.infer<typeof AgentCardChatAnswerSchema>
 
-/**
- * What one viewer may see and do. `action` is the only "is this still
- * actionable?" flag the client trusts: it folds status, expiry, and whether
- * this particular viewer is a respondent into one server decision.
- */
-export const BROWSER_SIGN_IN_MAX_SITES = 6
-
-/** A page the agent left open for the person to sign in on. */
-export const BrowserSignInSiteSchema = z.object({
-  label: z.string().trim().min(1).max(40),
-  /** Host of that page, read from the tab by the worker: "www.amazon.co.uk". */
-  host: z.string().min(1).max(253),
-}).strict()
-export type BrowserSignInSite = z.infer<typeof BrowserSignInSiteSchema>
-
-/**
- * Where "Open computer" leads. `here`: this conversation is the private home
- * of the card's agent and this person, so they drive the agent's own tabs in
- * its Browser tool. `self`: their own browser, in their conversation with
- * themselves, on the session the card names.
- */
-export const BrowserSignInDoorwaySchema = z.enum(['here', 'self'])
-export type BrowserSignInDoorway = z.infer<typeof BrowserSignInDoorwaySchema>
-
-/**
- * `waiting`: nobody has taken the controls on this session since the card.
- * `open`: this person has a live browser on it now. `signed_in`: they took
- * the controls since the card and no browser of theirs is open on it, so Done
- * will be accepted. Computed at read time; never stored.
- */
-export const BrowserSignInStateSchema = z.enum(['waiting', 'open', 'signed_in'])
-export type BrowserSignInState = z.infer<typeof BrowserSignInStateSchema>
-
-export const BrowserLoginCardPresenterSchema = z.object({
-  mode: z.literal('session'),
-  service: z.string().min(1).max(200),
-  /** Which of the person's browsers the sign-in belongs in. */
-  session: z.enum(['personal', 'team']),
-  /** The pages to sign in on. Absent from a server that predates them. */
-  sites: z.array(BrowserSignInSiteSchema).max(BROWSER_SIGN_IN_MAX_SITES).optional(),
-  /** Absent means `self`. */
-  doorway: BrowserSignInDoorwaySchema.optional(),
-  /** The conversation `here` opens; null for `self`. */
-  channelId: z.string().uuid().nullable().optional(),
-  /** Absent means `waiting`. */
-  state: BrowserSignInStateSchema.optional(),
-}).strict()
-
-/**
- * What an agent's sign-in card keeps (`AgentCard.browserLogin`): the saved
- * session the login belongs in, which the person signs in to through their
- * own direct browser. Done resumes the run once their login is there.
- */
-export const BrowserSignInCardRecordSchema = z.object({
-  agentBrowserId: z.string().uuid(),
-  mode: z.literal('session'),
-  service: z.string().min(1).max(200),
-  session: z.enum(['personal', 'team']),
-  /** The agent's own tabs it left open for the person; absent on older cards. */
-  sites: z.array(BrowserSignInSiteSchema).max(BROWSER_SIGN_IN_MAX_SITES).optional(),
-}).strict()
-export type BrowserSignInCardRecord = z.infer<typeof BrowserSignInCardRecordSchema>
-export type BrowserLoginCardPresenter = z.infer<typeof BrowserLoginCardPresenterSchema>
-
-export const AgentCardPresenterSchema = z
-  .object({
-    cardId: z.string().uuid(),
-    messageId: z.string().uuid(),
-    threadId: z.string().uuid(),
-    agentId: z.string().uuid(),
-    agentName: z.string().nullable(),
-    title: z.string(),
-    subtitle: z.string().optional(),
-    /** The agent's own words, rendered above the header in the same bubble. */
-    message: z.string().optional(),
-    service: z
-      .object({
-        key: z.string(),
-        label: z.string(),
-        iconUrl: z.string().nullable(),
-      })
-      .strict()
-      .nullable(),
-    blocks: z.array(PresentedAgentCardBlockSchema),
-    actions: z.array(AgentCardActionSchema),
-    status: AgentCardStatusSchema,
-    expiresAt: z.string().nullable(),
-    action: z.enum(['respond', 'none']),
-    /** Display names of the people the agent asked; empty when anyone may press. */
-    waitingFor: z.array(z.string()),
-    resolution: AgentCardResolutionSchema.nullable(),
-    /** Set when the card was answered in chat; absent or null otherwise. */
-    chatAnswer: AgentCardChatAnswerSchema.nullable().optional(),
-    /** Private login-grant facts, visible only to the card's respondent. */
-    browserLogin: BrowserLoginCardPresenterSchema.nullable(),
-  })
-  .strict()
+/** Viewer schemas are composed after the authored card components are initialized. */
+export const AgentCardPresenterSchema = createAgentCardPresenterSchema({
+  blocks: PresentedAgentCardBlockSchema, status: AgentCardStatusSchema,
+  resolution: AgentCardResolutionSchema, chatAnswer: AgentCardChatAnswerSchema,
+})
 export type AgentCardPresenter = z.infer<typeof AgentCardPresenterSchema>

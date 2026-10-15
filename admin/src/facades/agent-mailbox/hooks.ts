@@ -1,16 +1,14 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { ApiClientError } from '@nessie/client-core'
 import type {
   AgentMailboxRecord,
-  AgentMailboxSendPolicy,
-  ApiResponse,
-  CreateAgentMailboxBody,
   EmailConversationRecord,
   EmailMessageRecord,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { usePagedList } from '../pagination/usePagedList'
 import { agentMailboxKeys } from './keys'
 
 /**
@@ -41,9 +39,6 @@ export const useAgentMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   return useQuery<AgentMailboxRecord | null>({
     enabled: Boolean(agentId),
-    // Arriving with content: switching agents keeps the previous mailbox on
-    // screen instead of flashing an empty section.
-    placeholderData: keepPreviousData,
     queryFn: async () => {
       try {
         return await apiClient.get<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`)
@@ -57,41 +52,29 @@ export const useAgentMailbox = (agentId: string | undefined) => {
   })
 }
 
-export const useMailboxConversations = (
-  agentId: string | undefined,
-  filter: 'all' | 'inbox' | 'sent',
-  cursor?: string,
-) => {
-  const apiClient = useApiClient()
-  // getPage, not get: the cursors and the total live in the envelope's `meta`,
-  // which `get` throws away.
-  return useQuery<ApiResponse<EmailConversationRecord[]>>({
+export const useMailboxConversations = (agentId: string | undefined, filter: 'inbox' | 'sent' | 'spam') =>
+  usePagedList<EmailConversationRecord>({
+    preferenceKey: 'agent-mailbox-conversations',
     enabled: Boolean(agentId),
-    placeholderData: keepPreviousData,
-    queryFn: () => {
-      const params = new URLSearchParams({ filter })
-      if (cursor) params.set('cursor', cursor)
-      return apiClient.getPage<EmailConversationRecord[]>(
-        `/api/agents/${agentId}/mailbox/conversations?${params.toString()}`,
-      )
-    },
-    queryKey: agentMailboxKeys.conversations(agentId, filter, cursor),
+    path: `/api/agents/${agentId}/mailbox/conversations`,
+    params: { filter },
+    queryKey: agentMailboxKeys.conversations(agentId, filter),
+    scope: agentId,
   })
-}
 
 export const useMailboxConversation = (
   agentId: string | undefined,
   conversationId: string | undefined,
+  filter: 'inbox' | 'sent' | 'spam' = 'inbox',
 ) => {
   const apiClient = useApiClient()
   return useQuery<EmailMessageRecord[]>({
     enabled: Boolean(agentId && conversationId),
-    placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get(
-        `/api/agents/${agentId}/mailbox/conversations/${conversationId}/messages`,
+        `/api/agents/${agentId}/mailbox/conversations/${conversationId}/messages?${new URLSearchParams({ filter })}`,
       ),
-    queryKey: agentMailboxKeys.conversation(agentId, conversationId),
+    queryKey: agentMailboxKeys.conversation(agentId, conversationId, filter),
   })
 }
 
@@ -99,7 +82,7 @@ export const useCreateMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: CreateAgentMailboxBody) =>
+    mutationFn: (body: { localPart?: string }) =>
       apiClient.post<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
@@ -111,7 +94,7 @@ export const useUpdateMailbox = (agentId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (body: { sendPolicy?: AgentMailboxSendPolicy; displayName?: string | null }) =>
+    mutationFn: (body: { enabled?: boolean; canSend?: boolean }) =>
       apiClient.patch<AgentMailboxRecord>(`/api/agents/${agentId}/mailbox`, body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
@@ -127,5 +110,45 @@ export const useDeleteMailbox = (agentId: string | undefined) => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: agentMailboxKeys.mailbox(agentId) })
     },
+  })
+}
+
+export type AgentMailboxOptions = {
+  available: boolean; canManage: boolean; proposedAddress: string | null; reason?: string
+}
+
+export const useAgentMailboxOptions = (agentId: string, localPart?: string, enabled = true) => {
+  const apiClient = useApiClient()
+  return useQuery<AgentMailboxOptions>({
+    enabled,
+    queryFn: () => apiClient.get(`/api/agents/${agentId}/mailbox/options${
+      localPart ? `?${new URLSearchParams({ localPart })}` : ''
+    }`),
+    queryKey: agentMailboxKeys.options(agentId, localPart),
+  })
+}
+
+export type MailSearchMatch = {
+  messageId: string; conversationId: string; subject: string; snippet: string; occurredAt: string; score: number
+}
+
+export const useMailboxSearch = (agentId: string | undefined, query: string) => {
+  const apiClient = useApiClient()
+  return useQuery<{ results: MailSearchMatch[] }>({
+    enabled: Boolean(agentId && query.trim()),
+    queryFn: () => apiClient.get(`/api/agents/${agentId}/mailbox/search?${new URLSearchParams({ q: query })}`),
+    queryKey: agentMailboxKeys.search(agentId, query),
+  })
+}
+
+export const useMailboxFolderAction = (agentId: string | undefined) => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ messageId, action }: { messageId: string; action: 'spam' | 'restore' }) =>
+      apiClient.post<{ messageId: string; folder: 'spam' | 'inbox' }>(
+        `/api/agents/${agentId}/mailbox/messages/${messageId}/${action}`, {},
+      ),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: agentMailboxKeys.all }) },
   })
 }

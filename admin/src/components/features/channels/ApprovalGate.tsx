@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useNavigate } from 'react-router-dom'
 import { APPROVAL_ACTIONS, ApprovalGateMetadataSchema } from '@nessie/schemas'
 
 import {
-  useApprovalRequest,
+  useApprovalPresentation,
   useMailSendApprovalDraft,
   useResolveApproval,
   useTicketPublicationDraft,
@@ -18,6 +18,7 @@ import { useToasts } from '../../../providers/ToastProvider'
 import { TabBar } from '../../primitives/TabBar'
 import { Dialog } from '../../shared/Dialog'
 import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
+import { MailApprovalForm } from './MailApprovalForm'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
 import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
@@ -79,15 +80,18 @@ const readString = (
  * provide informed consent for blind copies or the body.
  */
 export const ApprovalGate = ({
-  metadata,
+  metadata, messageContent = null,
 }: {
   metadata: Record<string, unknown> | undefined
+  messageContent?: ReactNode
 }) => {
   const { t } = useTranslation('channels')
+  const { t: comms } = useTranslation('comms')
   const gate = readApprovalGate(metadata)
-  const approval = useApprovalRequest(gate?.approvalId)
+  const { approval, clients } = useApprovalPresentation(gate)
   const active = gate?.status === 'pending' && approval.data?.status === 'pending'
-  const mailSendTool = gate?.toolName === 'mailbox_send' || gate?.toolName === 'gmail_draft_send'
+  const mailSendTool = gate?.toolName === 'email_send' || gate?.toolName === 'mailbox_send'
+    || gate?.toolName === 'gmail_draft_send' || (gate?.toolName === 'clients_reply' && clients.kind === 'email')
     ? gate.toolName : undefined
   const isMailSend = Boolean(mailSendTool)
   const isGmailSend = mailSendTool === 'gmail_draft_send'
@@ -122,7 +126,7 @@ export const ApprovalGate = ({
   const navigate = useNavigate()
   const resolveActor = useActorNames({ people: false })
 
-  if (!gate) return null
+  if (!gate) return messageContent
   // DeepCRM decides who may answer its own requests, and records a note with
   // the decision: its rows, viewer states and buttons are its own card's. The
   // request row's action decides as well as the card's, because a worker of
@@ -131,13 +135,13 @@ export const ApprovalGate = ({
     gate.action === APPROVAL_ACTIONS.deepCrmToolContinue
     || approval.data?.action === APPROVAL_ACTIONS.deepCrmToolContinue
   ) {
-    return (
+    return <>{messageContent}
       <DeepCrmApprovalCard
         approval={approval.data ?? null}
         gateStatus={gate.status}
         isError={approval.isError}
       />
-    )
+    </>
   }
 
   const copy = resolutionKeys[resolution]
@@ -149,7 +153,7 @@ export const ApprovalGate = ({
   const details = isMailSend || isTicketPublication ? null : readString(context, 'inputSummary')
   const boundaryReason = readString(context, 'boundaryReason')
   const reason = approval.data?.reason
-  const canApprove = (!isMailSend || Boolean(mailDraft.data))
+  const canApprove = clients.kind !== 'unknown' && (!isMailSend || Boolean(mailDraft.data))
     && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
       && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
         && readyFiles.ids.includes(file.id))))
@@ -184,7 +188,18 @@ export const ApprovalGate = ({
     )
   }
 
-  return (
+  if (mailSendTool === 'clients_reply' || mailSendTool === 'email_send') {
+    if (!active) return null
+    return <><MailApprovalForm draft={mailDraft.data} loading={mailDraft.isLoading} failed={mailDraft.isError}
+      pending={resolve.isPending} error={resolve.isError ? t('child.approvalGate.resolveError') : null}
+      onSend={() => resolve.mutate({ id: gate.approvalId, resolution: 'approved' })}
+      onCancel={() => resolve.mutate({ id: gate.approvalId, resolution: 'rejected' })} />
+      {clients.conversationPath ? <button className="admin-button admin-button-secondary mt-2" type="button"
+        onClick={() => navigate(clients.conversationPath!)}>{comms('sender.openConversation')}</button> : null}</>
+  }
+
+  return <>
+    {clients.kind === 'unknown' ? null : messageContent}
     <section
       className="mt-2 max-w-2xl rounded-lg border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)] p-3"
       data-testid="approval-gate"
@@ -195,7 +210,8 @@ export const ApprovalGate = ({
         {asker ? <span className="ml-1 normal-case font-normal">· <ActorName actor={asker} /></span> : null}
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
-        {headline ?? reason ?? fallbackHeadline(gate, t)}
+        {clients.kind === 'unknown' ? t('child.approvalGate.approvalUnavailable')
+          : headline ?? reason ?? fallbackHeadline(gate, t)}
       </p>
       {audience ? (
         <p className="mt-1 text-sm font-semibold leading-5 text-[color:var(--tx2)]">
@@ -397,5 +413,5 @@ export const ApprovalGate = ({
         </div>
       </Dialog>
     </section>
-  )
+  </>
 }

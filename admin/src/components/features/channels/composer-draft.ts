@@ -63,14 +63,15 @@ export const composerDraftIsEmpty = (draft: ComposerDraft): boolean =>
 export const storableComposerAttachments = (
   staged: StagedAttachment[],
 ): StagedAttachment[] =>
-  staged.filter((entry) => entry.status === 'done' && Boolean(entry.attachmentId))
+  staged.filter((entry) => entry.status === 'done' && Boolean(entry.attachmentId || entry.emailFileFingerprint))
 
 export const composerAttachmentIdsMatch = (
   left: StagedAttachment[],
   right: StagedAttachment[],
 ): boolean =>
   left.length === right.length
-  && left.every((entry, index) => entry.attachmentId === right[index]?.attachmentId)
+  && left.every((entry, index) => entry.attachmentId === right[index]?.attachmentId
+    && entry.emailFileFingerprint === right[index]?.emailFileFingerprint)
 
 /** HTTP refusals are known not to have accepted a message; transport and
  * server failures retain the attempt key for an idempotent retry. */

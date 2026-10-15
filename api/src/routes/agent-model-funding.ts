@@ -52,7 +52,8 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     if (!body) return reply
     try {
       await assignAgentModelFunding(deps.prisma, { ...body, actor: target.actor,
-        agentId: target.agent.id, config: deps.config.model, subscriptionSecrets: deps.subscriptionSecrets,
+        agentId: target.agent.id, config: deps.config.model, personalInferenceConfig: deps.config,
+        subscriptionSecrets: deps.subscriptionSecrets,
         teamId: target.teamId,
         ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
         requestHeaders: await ledgerAgentModelCatalogRequestHeaders({

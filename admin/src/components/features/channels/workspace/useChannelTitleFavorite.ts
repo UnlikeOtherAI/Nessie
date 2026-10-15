@@ -24,7 +24,7 @@ export const useChannelTitleFavorite = ({
   const { data: favorites = [] } = useFavorites()
   const setFavorite = useSetFavorite()
   const target = useMemo<FavoriteTarget | null>(() => {
-    if (!activeChannel) {
+    if (!activeChannel || activeChannel.scope === 'clients') {
       return null
     }
 

@@ -36,9 +36,12 @@ names go on `systemd-run`'s command line, which copies its own values, so no
 value is readable in its `/proc/<pid>/cmdline`. Its output goes to the
 session's `host.log`, and `NESSIE_CODING_SESSION_UNIT` names the unit.
 `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`, which the MCP SDK strips,
-are derived from `/run/user/<uid>`. `systemd-run` gets two seconds; one that
-timed out may have started the unit anyway, so the unit is asked
-(`systemctl --user is-active`) before a second host is started beside it.
+are derived from `/run/user/<uid>`. `systemd-run` gets two seconds. The
+bridge then asks the unit for its main process (`systemctl --user show
+--property=MainPID`), which is the host, and records it in `spawn.json` so a
+host still loading is waited for rather than joined by a second. A
+`systemd-run` that timed out may have started the unit anyway, so a unit with
+a main process counts as started, and only one without starts a host beside it.
 When `systemd-run` refuses — no manager, an older systemd without
 `StandardOutput=append:` or name-only `--setenv`, a unit of that name still
 loaded or deactivating — the host starts detached instead, says so in

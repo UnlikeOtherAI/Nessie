@@ -143,7 +143,12 @@ this standard, not an exception to it.
   Escape back into the chat. No new grant: an agent that may list tickets may
   show them, and presenting widens nobody's access.
 - **An action may be a same-app doorway.** An action with `href` is an internal
-  router path. It claims the card before navigation, so a draft cannot remain
+  router path. A plain link with `submits: false` and no `collectsValues` navigates
+  without responding, claiming the card, posting an answer or waking its agent.
+  The destination performs its ordinary authorization; API submission of that
+  link is refused before writes. Permission review uses this navigation-only
+  action, leaving the owner's actual Allow decision on the owning page.
+  A submitting or value-preserving doorway claims the card before navigation, so a draft cannot remain
   open for a stale second choice. A normal `submits: true` action validates the
   complete form. An `href` may instead set `collectsValues: true` with
   `submits: false`: it stores the present non-secret values without requiring a
@@ -621,3 +626,24 @@ Cancel and non-submitting actions remain available. Server `CARD_INVALID_VALUES`
 field keys receive the same linked feedback, while the server retains all type,
 choice and authorization validation. Card reads never borrow another card's
 presenter while its own request is loading.
+
+## Direct mail-form audit
+
+Canonical mail compose cards use the direct human Send/Cancel contract in
+[connected mailboxes](connected-mailboxes.md). Send rejects agent actors and
+paired/delegated agent credentials at the service boundary, even when the actor
+claims to be a user, before reserving a card or contacting a provider. `agent_card.dismissed` records a
+successful Cancel claim in the same transaction, without an answer message or
+agent continuation. `agent_card.email_send_requested` records the transaction
+that freezes the exact human submission before provider I/O.
+`agent_card.email_sent` records the successful card settlement transaction;
+Gmail can still be inside its existing undo interval, and its durable provider
+send record owns final delivery. These actions identify the card and, for Send,
+the provider source. Recipients, subject, body, credentials and typed form values
+never enter their audit metadata.
+
+The viewer-specific presenter and browser sign-in contracts live in
+`packages/schemas/src/agent-card-presenter.ts`. The authored card module composes
+them after its block/status/resolution schemas initialize and preserves the
+existing public exports; no runtime import cycle or generic authored-card grant
+is introduced. Server-only mail/question projections remain viewer facts.

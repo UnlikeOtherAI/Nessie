@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
-import { DEFAULT_PAGE_LIMIT, buildPageLabel, resolvePageSize, type CommsContactSuggestion } from '@nessie/schemas'
+import { DEFAULT_PAGE_LIMIT, buildPageLabel, type CommsContactSuggestion } from '@nessie/schemas'
+import { usePageSizePreference } from '../../../../facades/pagination/usePageSizePreference'
+import { validPageSize } from '../../../../facades/pagination/page-size-preference'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -33,7 +35,8 @@ export const SuggestionsView = ({ teamId, toolbar }: { teamId: string; toolbar?:
   const [params, setParams] = useSearchParams()
   const [status, setStatus] = useTabParam('status', STATUSES, 'open', { clears: ['page', 'review'] })
   const page = Math.max(0, Number(params.get('page') ?? '0') || 0)
-  const limit = resolvePageSize(Number(params.get('limit') ?? DEFAULT_PAGE_LIMIT))
+  const [preferredLimit, saveLimit] = usePageSizePreference('merge-suggestions')
+  const limit = validPageSize(params.get('limit')) ?? preferredLimit
   const suggestions = useContactSuggestions({ teamId, status, page, limit })
   const manages = useManagesEndpoint()
   const answer = useAnswerSuggestion()
@@ -104,7 +107,10 @@ export const SuggestionsView = ({ teamId, toolbar }: { teamId: string; toolbar?:
           canPrevious={page > 0}
           label={buildPageLabel({ total: suggestions.data.total }, page * limit, rows.length)}
           onPageChange={(next) => update({ page: next > 0 ? String(next) : null })}
-          onPageSizeChange={(size) => update({ limit: size === DEFAULT_PAGE_LIMIT ? null : String(size), page: null })}
+          onPageSizeChange={(size) => {
+            saveLimit(size)
+            update({ limit: size === DEFAULT_PAGE_LIMIT ? null : String(size), page: null })
+          }}
           page={page}
           pageCount={pageCount}
           pageSize={limit}

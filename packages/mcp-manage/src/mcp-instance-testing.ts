@@ -19,6 +19,7 @@ import {
 } from './mcp-instance-probe.js'
 import type { McpInstanceRow } from './mcp-instances.js'
 import { projectMcpToolDescriptors } from './mcp-tool-registry-projection.js'
+import { invalidateChangedAppCapabilities } from './apps/app-curation-invalidation.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
 import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
 import {
@@ -288,6 +289,9 @@ export const testInstance = async (
         organizationId, instance: live.instance, descriptors: probe.descriptors ?? [],
       })
     }
+    await invalidateChangedAppCapabilities(tx, live.instance.catalogEntryId, {
+      descriptors: probe.descriptors ?? [], resources: null, prompts: null,
+    })
     return result
   })
   if (!probe.ok) {

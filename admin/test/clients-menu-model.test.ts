@@ -6,7 +6,6 @@ import * as React from 'react'
 import i18n from '../src/i18n/i18n.js'
 import { CommsProviderMark } from '../src/components/features/comms/CommsProviderMark'
 import { MailProviderMark } from '../src/components/features/mailbox/MailProviderMark'
-import { lifecycleStageTone } from '../src/components/features/comms/lifecycle-stage'
 import {
   isSidebarBranch,
   type SidebarMenuGroup,
@@ -37,6 +36,9 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
     mailboxes: [{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }],
     onConnectMailbox: () => undefined,
     onCreateContact: () => undefined,
+    onCreateList: () => undefined,
+    onDeleteList: () => undefined,
+    onRenameList: () => undefined,
     pathname: '/comms/inbox',
     search: '?view=mine',
     t: {
@@ -61,8 +63,14 @@ const items = (model: SidebarMenuModel, id: string): SidebarMenuItem[] => {
   return held.items
 }
 const rowsOf = (held: SidebarMenuItem[]): SidebarMenuRow[] =>
-  held.flatMap((item): SidebarMenuRow[] => item.kind === 'row' ? [item]
-    : item.kind === 'fold' && item.children.status === 'ready' ? rowsOf(item.children.items) : [])
+  held.flatMap((item): SidebarMenuRow[] => {
+    if (item.kind === 'row') {
+      const children = item.children
+      return [item, ...(children && !isSidebarBranch(children) && children.status === 'ready'
+        ? rowsOf(children.items) : [])]
+    }
+    return item.kind === 'fold' && item.children.status === 'ready' ? rowsOf(item.children.items) : []
+  })
 const rows = (model: SidebarMenuModel, id: string): SidebarMenuRow[] => rowsOf(items(model, id))
 const named = (held: SidebarMenuRow[], id: string): SidebarMenuRow => {
   const found = held.find((candidate) => candidate.id === id)
@@ -74,48 +82,70 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')
   assert.equal(model.label, 'Clients')
-  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses', 'mailboxes'])
+  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'newsletter', 'contacts', 'businesses', 'mailboxes'])
   assert.deepEqual(rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
     [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }]])
   const destinations = model.groups.flatMap((entry) => rows(model, entry.id)).map((row) => row.to)
   for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
     assert.ok(!destinations.includes(path))
   }
-  for (const id of ['inbox', 'contacts', 'businesses', 'mailboxes']) {
+  for (const id of ['inbox', 'newsletter', 'contacts', 'businesses', 'mailboxes']) {
     assert.ok(group(model, id).header)
     assert.equal(group(model, id).header?.startsCollapsed, undefined)
   }
 })
 
 test('Contacts has a separately actionable plus, including while the section is closed', () => {
-  let presses = 0
+  // The plus offers the two things a person makes here, as a short menu.
+  const pressed: string[] = []
   const model = build({
-    onCreateContact: () => {
-      presses += 1
-    },
+    onCreateContact: () => { pressed.push('contact') },
+    onCreateList: () => { pressed.push('list') },
   })
-  const action = group(model, 'contacts').header?.action
-  assert.ok(action)
-  assert.equal(action.icon, 'plus')
-  assert.equal(action.label, 'Add contact')
-  action.onPress()
-  assert.equal(presses, 1)
+  const header = group(model, 'contacts').header
+  assert.ok(header?.menu)
+  assert.equal(header.action, undefined)
+  assert.equal(header.menu.label, 'Add to Contacts')
+  assert.deepEqual(header.menu.items.map((item) => [item.id, item.label]),
+    [['create-contact', 'Add contacts'], ['create-list', 'New list']])
+  for (const item of header.menu.items) item.onPress()
+  assert.deepEqual(pressed, ['contact', 'list'])
+})
+
+test('the team’s lists stand under Records with their counts, each with its own menu', () => {
+  const model = build({
+    lists: [{ count: 48, id: 'l1', name: 'Spring newsletter' }, { count: 0, id: 'l2', name: 'Trade fair' }],
+    pathname: '/comms/customers', search: '?view=all&list=l1',
+  })
+  const rows = items(model, 'contacts')
+  const heading = rows.findIndex((item) => item.kind === 'heading' && item.label === 'Lists')
+  assert.ok(heading > rows.findIndex((item) => item.id === 'contacts:records'))
+  const first = rows[heading + 1]
+  assert.ok(first && first.kind === 'row')
+  assert.equal(first.label, 'Spring newsletter')
+  assert.equal(first.to, '/comms/customers?view=all&list=l1')
+  assert.equal(first.count?.text, '48')
+  assert.equal(first.selection, 'current')
+  assert.equal(rowsOf(rows).filter((row) => row.selection === 'current').length, 1)
+  assert.deepEqual(first.menu?.items.map((item) => item.label), ['Rename', 'Delete list'])
+  const second = rows[heading + 2]
+  assert.ok(second && second.kind === 'row')
+  assert.equal(second.count, undefined, 'an empty list draws no count')
+  assert.equal(items(build(), 'contacts').some((item) => item.kind === 'heading' && item.label === 'Lists'), false)
 })
 
 test('Inbox holds the three views, teams and accounts', () => {
   const held = items(build(), 'inbox')
   const said = (item: SidebarMenuItem) =>
-    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+    item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said), [
     'All',
     'Mine',
     'Unassigned',
     '— Teams',
-    'Product',
     'Billing',
-    '— Accounts',
-    'Support',
-    'Sales line',
+    'Product',
+    'Accounts',
   ])
   assert.deepEqual(
     rowsOf(held).map((row) => row.to),
@@ -123,10 +153,10 @@ test('Inbox holds the three views, teams and accounts', () => {
       '/comms/inbox?view=all',
       '/comms/inbox?view=mine',
       '/comms/inbox?view=unassigned',
-      '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&team=billing',
-      '/comms/inbox?view=all&endpoint=support',
+      '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&endpoint=sales',
+      '/comms/inbox?view=all&endpoint=support',
     ],
   )
 })
@@ -134,7 +164,7 @@ test('Inbox holds the three views, teams and accounts', () => {
 test('Inbox destinations carry their own marks; each network picture names its provider', () => {
   const held = rows(build(), 'inbox')
   assert.deepEqual(
-    held.slice(0, 6).map((row) => row.leading),
+    held.filter((row) => !row.id.startsWith('account:') || row.id === 'account:support').map((row) => row.leading),
     [
       { icon: 'conversations' },
       { icon: 'person' },
@@ -156,6 +186,22 @@ test('Inbox destinations carry their own marks; each network picture names its p
     assert.equal(mark.props.provider, account.provider)
     assert.equal(mark.props.labelled, true)
   }
+})
+
+test('Newsletter is a section of its own after Inbox: Campaigns, Performance and Settings', () => {
+  const held = rows(build(), 'newsletter')
+  assert.deepEqual(held.map((row) => [row.label, row.to, row.leading]), [
+    ['Campaigns', '/comms/newsletter', { icon: 'newsletter' }],
+    ['Performance', '/comms/newsletter?tab=performance', { icon: 'trendingUp' }],
+    ['Settings', '/comms/newsletter?tab=settings', { icon: 'settings' }],
+  ])
+  assert.ok(held.every((row) => row.count === undefined), 'nothing counts: drafts and scheduled are a strip on the page')
+  const performance = rows(build({ pathname: '/comms/newsletter', search: '?tab=performance' }), 'newsletter')
+  assert.equal(named(performance, 'newsletter:performance').selection, 'current')
+  assert.equal(named(performance, 'newsletter:campaigns').selection, undefined)
+  const builder = rows(build({ pathname: '/comms/newsletter/campaigns/c1/content', search: '' }), 'newsletter')
+  assert.equal(named(builder, 'newsletter:campaigns').selection, 'current', 'a campaign screen keeps Campaigns current')
+  assert.equal(named(rows(build(), 'inbox'), 'view:all').selection, undefined)
 })
 
 test('queues count open conversations only above zero, and only once in All', () => {
@@ -248,22 +294,23 @@ const LIFECYCLE = {
   teamId: 'product',
 }
 
-test('Lifecycle owns its stage rows and defaults open', () => {
+test('Records owns its stage rows directly and defaults collapsed', () => {
   const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle', 'contacts:suggestions'])
-  const fold = held[2]
-  assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
-  assert.equal(fold.startsOpen, true)
-  assert.equal(fold.indentChildren, true)
+  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'contacts:suggestions'])
+  const fold = held[1]
+  assert.ok(fold?.kind === 'row' && fold.children && 'status' in fold.children && fold.children.status === 'ready')
+  assert.ok(fold.expansion?.mode === 'toggle')
+  assert.equal(fold.expansion.startsExpanded, false)
+  assert.equal(fold.expansion.id, 'records')
   const stages = rowsOf(fold.children.items)
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
     ['/comms/customers?view=all&stage=lead&team=product', { label: '7 customers in this stage', text: '7' }],
     ['/comms/customers?view=all&stage=customer&team=product', undefined],
   ])
   for (const [index, stage] of stages.entries()) {
-    assert.ok(React.isValidElement<{ 'data-stage-tone': string }>(stage.leading))
-    assert.equal(stage.leading.props['data-stage-tone'], lifecycleStageTone(LIFECYCLE.stages[index]!.key))
+    assert.ok(React.isValidElement<{ stage: { key: string } }>(stage.leading))
+    assert.equal(stage.leading.props.stage.key, LIFECYCLE.stages[index]!.key)
   }
 })
 
@@ -278,9 +325,9 @@ const INBOX_STAGES = {
 test('the Inbox lists the team’s lifecycle stages as queues under its accounts', () => {
   const held = items(build({ inboxStages: INBOX_STAGES }), 'inbox')
   const said = (item: SidebarMenuItem) =>
-    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+    item.kind === 'heading' ? `— ${item.label}` : (item.kind === 'row' || item.kind === 'fold') && item.label
   assert.deepEqual(held.map(said).slice(6), [
-    '— Accounts', 'Support', 'Sales line', '— Lifecycle', 'Lead', 'Customer', 'New trial',
+    'Accounts', 'Lifecycle',
   ], 'the stage queues close the Inbox section; Mailboxes is a section of its own')
   const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
@@ -289,8 +336,8 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
     ['/comms/inbox?view=all&stage=new_trial', undefined],
   ], 'open conversations in each stage, said only above zero and once the read has landed')
   for (const stage of stages) {
-    assert.ok(React.isValidElement<{ 'data-stage-tone': string }>(stage.leading))
-    assert.equal(stage.leading.props['data-stage-tone'], lifecycleStageTone(stage.id.slice('inbox-stage:'.length)),
+    assert.ok(React.isValidElement<{ stage: { key: string } }>(stage.leading))
+    assert.equal(stage.leading.props.stage.key, stage.id.slice('inbox-stage:'.length),
       'the same tone as the stage’s pill on a row')
   }
   const current = (search: string) => rows(build({ inboxStages: INBOX_STAGES, search }), 'inbox')
@@ -359,4 +406,19 @@ test('Businesses is a section like Contacts: every business, then their location
   }
   assert.deepEqual(at('/comms/businesses'), [['All', '/comms/businesses', 'current'], ['Locations', '/comms/locations', undefined]])
   assert.deepEqual(at('/comms/locations'), [['All', '/comms/businesses', undefined], ['Locations', '/comms/locations', 'current']])
+})
+
+test('Accounts and Inbox Lifecycle use independent small folds and actionable news badges', () => {
+  const held = items(build({ inboxStages: INBOX_STAGES, accountAttention: { support: 3, sales: 0 } }), 'inbox')
+  const folds = held.filter((item) => item.kind === 'fold')
+  assert.deepEqual(folds.map((item) => [item.id, item.label, item.startsOpen, item.indentChildren]), [
+    ['inbox-accounts', 'Accounts', true, true], ['inbox-lifecycle', 'Lifecycle', true, true],
+  ])
+  const accounts = rowsOf(held).filter((row) => row.id.startsWith('account:'))
+  assert.deepEqual(accounts.map((row) => [row.id, row.badge]), [
+    ['account:sales', undefined],
+    ['account:support', { count: 3, label: 'New conversations needing attention: 3' }],
+  ])
+  assert.equal(accounts.find((row) => row.id === 'account:support')?.to, '/comms/inbox?view=all&endpoint=support')
+  assert.ok(!accounts.some((row) => row.count), 'news is independent of the ordinary queue count')
 })

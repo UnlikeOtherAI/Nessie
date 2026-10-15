@@ -15,8 +15,13 @@
 use serde::{Deserialize, Serialize};
 
 /// The workspace operations the local policy may allow, in canonical order.
-pub const WORKSPACE_OPERATION_KEYS: [&str; 5] =
-    ["file.list", "file.read", "file.write", "workspace.review", "sandbox.stop"];
+pub const WORKSPACE_OPERATION_KEYS: [&str; 5] = [
+    "file.list",
+    "file.read",
+    "file.write",
+    "workspace.review",
+    "sandbox.stop",
+];
 
 /// The longest pairing challenge the API mints, matched to the desktop
 /// companion's own bound so neither accepts what the other refuses.
@@ -41,19 +46,48 @@ const LOOPBACK_API_BASE_URLS: [&str; 2] = ["http://127.0.0.1:5454", "http://loca
 /// re-checks these, and nothing downstream may skip them.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
-    Configure { executor_id: String, operation_keys: Vec<String> },
-    ConfigureInput { executor_id: String, configuration_input: serde_json::Value },
-    Describe { executor_id: String },
+    ManagedCustody {
+        operation: nessie_windows_common::custody::Operation,
+    },
+    PersonalAttestation {
+        executor_id: String,
+        operation: crate::service_chatgpt::Operation,
+    },
+    Configure {
+        executor_id: String,
+        operation_keys: Vec<String>,
+    },
+    ConfigureInput {
+        executor_id: String,
+        configuration_input: serde_json::Value,
+    },
+    Describe {
+        executor_id: String,
+    },
     EnrollControlClient,
     Pair(PairCommand),
-    PairingStart { api_base_url: String, workspace_root: String, replace: bool },
-    PairingStatus { executor_id: Option<String> },
-    PairingConfirm { claim_digest: String },
+    PairingStart {
+        api_base_url: String,
+        workspace_root: String,
+        replace: bool,
+    },
+    PairingStatus {
+        executor_id: Option<String>,
+    },
+    PairingConfirm {
+        claim_digest: String,
+    },
     PairingCancel,
-    Remove { executor_id: String },
-    Start { executor_id: String },
+    Remove {
+        executor_id: String,
+    },
+    Start {
+        executor_id: String,
+    },
     Status,
-    Stop { executor_id: String },
+    Stop {
+        executor_id: String,
+    },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -73,11 +107,31 @@ pub struct PairCommand {
 /// both are needed, because the first alone leaves the fields in snake case and
 /// every request would parse as malformed.
 #[derive(Deserialize)]
-#[serde(deny_unknown_fields, rename_all = "camelCase", rename_all_fields = "camelCase", tag = "command")]
+#[serde(
+    deny_unknown_fields,
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "command"
+)]
 enum Request {
-    Configure { executor_id: String, operation_keys: Vec<String> },
-    ConfigureInput { executor_id: String, configuration_input: serde_json::Value },
-    Describe { executor_id: String },
+    ManagedCustody {
+        operation: nessie_windows_common::custody::Operation,
+    },
+    PersonalAttestation {
+        executor_id: String,
+        operation: serde_json::Value,
+    },
+    Configure {
+        executor_id: String,
+        operation_keys: Vec<String>,
+    },
+    ConfigureInput {
+        executor_id: String,
+        configuration_input: serde_json::Value,
+    },
+    Describe {
+        executor_id: String,
+    },
     EnrollControlClient {},
     Pair {
         api_base_url: String,
@@ -85,14 +139,28 @@ enum Request {
         enrollment_id: String,
         workspace_root: String,
     },
-    PairingStart { api_base_url: String, workspace_root: String, replace: bool },
-    PairingStatus { executor_id: Option<String> },
-    PairingConfirm { claim_digest: String },
+    PairingStart {
+        api_base_url: String,
+        workspace_root: String,
+        replace: bool,
+    },
+    PairingStatus {
+        executor_id: Option<String>,
+    },
+    PairingConfirm {
+        claim_digest: String,
+    },
     PairingCancel,
-    Remove { executor_id: String },
-    Start { executor_id: String },
+    Remove {
+        executor_id: String,
+    },
+    Start {
+        executor_id: String,
+    },
     Status,
-    Stop { executor_id: String },
+    Stop {
+        executor_id: String,
+    },
 }
 
 /// One paired executor, as the tray is allowed to see it.
@@ -109,21 +177,46 @@ pub struct ExecutorStatus {
 /// removed connection's sign-off reached Nessie. Paths that belong to the
 /// person reading them travel only inside `describe`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase", rename_all_fields = "camelCase", tag = "status")]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "status"
+)]
 pub enum Response {
-    Error { reason: String },
-    Ok { executors: Vec<ExecutorStatus> },
+    ManagedCustody {
+        custody: serde_json::Value,
+    },
+    PersonalAttestation {
+        authority: serde_json::Value,
+    },
+    Error {
+        reason: String,
+    },
+    Ok {
+        executors: Vec<ExecutorStatus>,
+    },
     #[serde(rename = "pairOk")]
-    PairOk { executor_id: String, fingerprint: String },
+    PairOk {
+        executor_id: String,
+        fingerprint: String,
+    },
     #[serde(rename = "describe")]
-    DescribeOk { description: serde_json::Value },
-    Pairing { pairing: serde_json::Value },
-    Removed { signed_off: bool },
+    DescribeOk {
+        description: serde_json::Value,
+    },
+    Pairing {
+        pairing: serde_json::Value,
+    },
+    Removed {
+        signed_off: bool,
+    },
 }
 
 impl Response {
     pub fn error(reason: impl Into<String>) -> Self {
-        Self::Error { reason: reason.into() }
+        Self::Error {
+            reason: reason.into(),
+        }
     }
 
     /// One line, always terminated: the reader on the other side is line-framed.
@@ -142,7 +235,9 @@ impl Response {
 pub fn valid_identifier(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= MAX_IDENTIFIER_BYTES
-        && value.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
 
 fn identifier(value: String, field: &str) -> Result<String, String> {
@@ -166,9 +261,9 @@ fn approved_api_base_url(value: &str) -> Result<String, String> {
     // Nessie is open source and self-hosted. Anything else must be an HTTPS
     // origin with no credentials, path, query or fragment — the same rule the
     // shared schema enforces so one host cannot be dressed up as another.
-    let parsed = value
-        .parse::<url::Url>()
-        .map_err(|_| "Choose Nessie cloud, DeepTest, an approved local API, or an HTTPS origin.".to_owned())?;
+    let parsed = value.parse::<url::Url>().map_err(|_| {
+        "Choose Nessie cloud, DeepTest, an approved local API, or an HTTPS origin.".to_owned()
+    })?;
     if !parsed.username().is_empty() || parsed.password().is_some() {
         return Err("Enter the server address without a username or password.".to_owned());
     }
@@ -176,7 +271,9 @@ fn approved_api_base_url(value: &str) -> Result<String, String> {
         || parsed.fragment().is_some()
         || !(parsed.path() == "/" || parsed.path().is_empty())
     {
-        return Err("Enter only the server address, without a page path or anything after it.".to_owned());
+        return Err(
+            "Enter only the server address, without a page path or anything after it.".to_owned(),
+        );
     }
     if parsed.scheme() == "https" {
         Ok(parsed.origin().unicode_serialization())
@@ -208,7 +305,9 @@ fn workspace_root(value: String) -> Result<String, String> {
 pub fn workspace_operation_keys(requested: Vec<String>) -> Result<Vec<String>, String> {
     if requested.is_empty()
         || requested.len() > WORKSPACE_OPERATION_KEYS.len()
-        || requested.iter().any(|key| !WORKSPACE_OPERATION_KEYS.contains(&key.as_str()))
+        || requested
+            .iter()
+            .any(|key| !WORKSPACE_OPERATION_KEYS.contains(&key.as_str()))
     {
         return Err("Choose one or more supported workspace operations.".to_owned());
     }
@@ -231,31 +330,60 @@ pub fn parse_request(line: &str) -> Result<Command, String> {
     if line.len() > MAX_REQUEST_BYTES {
         return Err("The control request is malformed.".to_owned());
     }
-    let request: Request = serde_json::from_str(line)
-        .map_err(|_| "The control request is malformed.".to_owned())?;
+    let request: Request =
+        serde_json::from_str(line).map_err(|_| "The control request is malformed.".to_owned())?;
     match request {
-        Request::PairingStart { api_base_url, workspace_root: workspace, replace } => Ok(Command::PairingStart {
-            api_base_url: approved_api_base_url(&api_base_url)?, workspace_root: workspace_root(workspace)?, replace,
+        Request::ManagedCustody { operation } => {
+            nessie_windows_common::custody::validate(&operation)?;
+            Ok(Command::ManagedCustody { operation })
+        }
+        Request::PersonalAttestation {
+            executor_id,
+            operation,
+        } => Ok(Command::PersonalAttestation {
+            executor_id: identifier(executor_id, "executor id")?,
+            operation: crate::service_chatgpt::parse_operation(operation)?,
+        }),
+        Request::PairingStart {
+            api_base_url,
+            workspace_root: workspace,
+            replace,
+        } => Ok(Command::PairingStart {
+            api_base_url: approved_api_base_url(&api_base_url)?,
+            workspace_root: workspace_root(workspace)?,
+            replace,
         }),
         Request::PairingStatus { executor_id } => {
             if let Some(ref id) = executor_id {
-                if !valid_identifier(id) { return Err("The executor id is malformed.".to_owned()); }
+                if !valid_identifier(id) {
+                    return Err("The executor id is malformed.".to_owned());
+                }
             }
             Ok(Command::PairingStatus { executor_id })
-        },
+        }
         Request::PairingCancel => Ok(Command::PairingCancel),
         Request::PairingConfirm { claim_digest } => {
-            if claim_digest.len() != 71 || !claim_digest.starts_with("sha256:")
-                || !claim_digest[7..].bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            if claim_digest.len() != 71
+                || !claim_digest.starts_with("sha256:")
+                || !claim_digest[7..]
+                    .bytes()
+                    .all(|byte| byte.is_ascii_hexdigit())
+            {
                 return Err("Review the organisation and team before confirming.".to_owned());
             }
             Ok(Command::PairingConfirm { claim_digest })
-        },
-        Request::Configure { executor_id, operation_keys } => Ok(Command::Configure {
+        }
+        Request::Configure {
+            executor_id,
+            operation_keys,
+        } => Ok(Command::Configure {
             executor_id: identifier(executor_id, "executor id")?,
             operation_keys: workspace_operation_keys(operation_keys)?,
         }),
-        Request::ConfigureInput { executor_id, configuration_input } => Ok(Command::ConfigureInput {
+        Request::ConfigureInput {
+            executor_id,
+            configuration_input,
+        } => Ok(Command::ConfigureInput {
             executor_id: identifier(executor_id, "executor id")?,
             configuration_input,
         }),
@@ -274,16 +402,16 @@ pub fn parse_request(line: &str) -> Result<Command, String> {
             enrollment_id: identifier(enrollment_id, "enrollment id")?,
             workspace_root: workspace_root(workspace)?,
         })),
-        Request::Remove { executor_id } => {
-            Ok(Command::Remove { executor_id: identifier(executor_id, "executor id")? })
-        }
-        Request::Start { executor_id } => {
-            Ok(Command::Start { executor_id: identifier(executor_id, "executor id")? })
-        }
+        Request::Remove { executor_id } => Ok(Command::Remove {
+            executor_id: identifier(executor_id, "executor id")?,
+        }),
+        Request::Start { executor_id } => Ok(Command::Start {
+            executor_id: identifier(executor_id, "executor id")?,
+        }),
         Request::Status => Ok(Command::Status),
-        Request::Stop { executor_id } => {
-            Ok(Command::Stop { executor_id: identifier(executor_id, "executor id")? })
-        }
+        Request::Stop { executor_id } => Ok(Command::Stop {
+            executor_id: identifier(executor_id, "executor id")?,
+        }),
     }
 }
 

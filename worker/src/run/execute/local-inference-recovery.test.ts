@@ -82,7 +82,8 @@ const fixture = () => {
   }
   const context = {
     agent: { id: randomUUID(), ownerUserId, provider: 'local/ollama', localInferenceBindingId: binding.bindingId },
-    channel: { organizationId }, run: { id: randomUUID() }, consumedSources: createConsumedSourceSink(),
+    channel: { organizationId, owningTeamId: randomUUID() }, run: { id: randomUUID() },
+    consumedSources: createConsumedSourceSink(),
   } as unknown as RunContext
   const providerInput = finalizeProvenancedProviderInput([
     coverProviderInputComponent({ role: 'user', content: 'Process the pinned row' }, 'direct_prompt'),
