@@ -18,7 +18,7 @@ No new audit or rejected UOA execution is part of this stage.
 | --- | --- | --- |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
 | Skills verification PR1347 | Merged7ae3684ae; main CI passed and automatic Deploy38801672432 published all three images and deployed exact7ae to Hetzner at20:32:51Z; fetched main ancestry verified | None; retain initial skipped wakes and accepted evidence without polling or rerunning |
-| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Unit8/8, renderer6/6 and normal typecheck11tasks passed on7fcd. Browser attempts retained two fixture failures: ambiguous legacy image locator, then an omitted existing projects read. Reviewed17276f5d8/tree4c574ab14 corrects only the test expectations and evidence; product source is unchanged | Fresh browser-only allocation, complete1280/390 journey, then all twelve required current-head CI checks and automatic deployment |
+| Admin N-27/N-28/N-32/N-33/N-35/N-36 | Unit8/8, renderer6/6 and normal typecheck11tasks passed on7fcd. Three browser fixture failures are retained: image locator, existing projects read and missing news-session ID. Desktop forms, caller-image/network and raw CSP assertions passed. Reviewedf2177f7c5/treed7b9c4aff restores the typed local fixture session and exact news acknowledgment response; product source is unchanged | Fresh browser-only allocation, complete1280/390 journey including actual announcement playback, then all twelve required current-head CI checks and automatic deployment |
 
 The Admin batch covers stale project visibility, model/unknown remote images,
 rapid board bindings, discarded patch rollback, announcement embed CSP and
