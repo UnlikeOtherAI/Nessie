@@ -155,11 +155,11 @@ identifiers, API values, or user-authored content.
 When conversation translation is active in Clients, every message leads with
 the operator's selected language. An inbound provider message uses its cached
 model translation as the primary body and keeps the customer's exact words
-below it. A reviewed translated reply persists the operator's source body and
-the source and target language tags on the outbound message; the exact body
-sent through email, SMS or a connected social channel remains the message's
-provider body. This retained pair lets the operator's wording remain primary
-after a reload or an idempotent send recovery.
+below it. An automatically translated reply persists the operator's source
+body and the source and target language tags on the outbound message; the
+exact body sent through email, SMS or a connected social channel remains the
+message's provider body. This retained pair lets the operator's wording remain
+primary after a reload or an idempotent send recovery.
 
 The other participant's language appears directly below the primary body in
 smaller text, led by the regional emoji flag derived from that text's language
