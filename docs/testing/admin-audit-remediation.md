@@ -507,3 +507,22 @@ two environment variables and disables caching of the test result. It does not
 append these files to the ordinary full suite or audit gate. This command is
 prepared configuration; execution and the subsequent Admin typecheck await an
 explicit compiler allocation. Its frontend tests do not claim database coverage.
+
+### Combined machine-attribution validation
+
+The allocated Maxis gate froze b64e0a5dce7537a948e8022930b6eb69537c6091,
+tree 49c4b5839b5e18f22b7f240e70b7ff51a7ff7c4c, identical to parent ee5f05d2f
+including the canonical machine readers and shared historical-person projector.
+The dedicated three-file `test:machine-attribution` gate passed 21 tests,
+zero skips: all 10 Turbo tasks succeeded, 7 cached, in 8.045 seconds.
+Subsequent Admin typecheck passed all 11 tasks, 9 cached, in 36.156 seconds;
+client-core and Admin checks actually ran. Both sessions exited zero.
+
+The normal dependency chains remained intact. Commands used the installed
+Turbo CLI through Node, serial concurrency 1, a 5 GiB heap, TZ=UTC and the
+exported frontend dummy DATABASE_URL. No PostgreSQL/live-provider coverage is
+claimed. Source stayed frozen throughout; no ordinary/full/audit unit suite,
+completed headless journey or native build was rerun. After both gates, the
+worktree was clean, scoped owned child count and 5584/5585 listener count were
+zero, and the compiler reservation was explicitly released. This follow-up
+changes evidence only.
