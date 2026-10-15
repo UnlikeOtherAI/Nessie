@@ -79,6 +79,20 @@ export const registerCommsCrmMessageSuggestionRoutes = (app: FastifyInstance, de
     }))
   })
 
+  app.post('/api/comms/conversations/:id/crm-suggestions/retry', async (request, reply) => {
+    const actor = actorFor(request, reply, true)
+    const params = parseInput(ConversationParams, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    const scope = await suggestionConversation(deps.prisma, actor, params.id)
+    if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
+    const reviewStatus = await enqueueConversationSuggestionReviews(deps.prisma, actor, crm,
+      params.id, scope.teamId, true)
+    return createApiResponse(CommsCrmSuggestionListResponseSchema.parse({
+      suggestions: await listConversationSuggestions(deps.prisma, actor, params.id, scope.teamId),
+      reviewStatus,
+    }))
+  })
+
   app.post('/api/comms/crm-suggestions/:id/decision', async (request, reply) => {
     const actor = actorFor(request, reply, true)
     const params = parseInput(SuggestionParams, request.params, reply, 'params')
