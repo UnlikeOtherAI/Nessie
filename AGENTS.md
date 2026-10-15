@@ -141,6 +141,8 @@ Canonical current-self/profile and authenticated avatar reads use the focused
 Historical message authors and committed acknowledgements use `test:message-author-authority`
 through Turbo with an exclusive migrated `DATABASE_URL`; `test:message-author-recovery`
 reruns the PostgreSQL history and handoff fixtures after setup corrections; see [identity boundaries](docs/testing/identity-boundaries.md).
+Agent-card respondent and resolver labels use `test:agent-card-people` through
+Turbo with an exclusive migrated `DATABASE_URL`; see [agent cards](docs/standards/agent-cards.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](docs/testing/tenant-session-handoff.md).
 
