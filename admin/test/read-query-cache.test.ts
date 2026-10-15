@@ -17,6 +17,7 @@ import { userKeys } from '../src/facades/users/keys.js'
 import { organizationKeys } from '../src/facades/organization/keys.js'
 import { teamKeys } from '../src/facades/team/keys.js'
 import { channelKeys } from '../src/facades/channels/keys.js'
+import { boardSourceKeys } from '../src/facades/board-sources/keys.js'
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -34,6 +35,16 @@ const project = {
   name: 'Saved project', avatarEmoji: null, avatarAttachmentId: null,
   memberCount: 1, createdAt: '2026-09-26T00:00:00.000Z',
 }
+const humanTicket = () => ({
+  id: project.id, organizationId: project.id, projectId: project.id, boardId: project.id,
+  iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null, agentId: null,
+  parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
+  dueDate: null, archivedAt: null, title: 'Ask Canonical person about delivery', purpose: null, detail: null,
+  assigneeUserId: project.id, assigneeAgentId: null, assigneeName: 'Canonical person',
+  ownerUserId: project.id, ownerName: 'Canonical owner', createdByUserId: project.id, labels: [],
+  commentCount: 0, attachmentCount: 0, viewerCanEdit: true,
+  createdAt: project.createdAt, updatedAt: project.createdAt, columnId: null, position: null,
+})
 const harness = (storage = createStore(), now = NOW) => {
   const queryClient = client()
   const cache = createReadQueryCache({
@@ -109,14 +120,7 @@ test('product agents and cards keep authored content but discard resolved human 
   assert.equal(agents[0]?.name, 'CTO')
   assert.equal(agents[0]?.ownerUserId, id)
   assert.equal(agents[0]?.owner, undefined)
-  const task = { id, organizationId: id, projectId: id, boardId: id, iterationId: null, storyPoints: null,
-    fieldValues: {}, externalLink: null, agentId: null, parentTaskId: null, type: null, runId: null,
-    status: 'inbox', priority: 'medium', dueDate: null, archivedAt: null,
-    title: 'Ask Canonical person about delivery', purpose: null, detail: null,
-    assigneeUserId: id, assigneeAgentId: null, assigneeName: 'Canonical person',
-    ownerUserId: id, ownerName: 'Canonical owner', createdByUserId: id, labels: [],
-    commentCount: 0, attachmentCount: 0, viewerCanEdit: true, createdAt: timestamp, updatedAt: timestamp,
-    columnId: null, position: null }
+  const task = humanTicket()
   const projectCards = (tasks: unknown[]) => projectCachedRead(taskKeys.forBoard(id, id), { tasks, truncated: false })
   const cards = projectCards([task]) as { tasks: Array<typeof task> }
   assert.equal(cards.tasks[0]?.title, task.title, 'human-authored product text is unchanged')
@@ -126,6 +130,41 @@ test('product agents and cards keep authored content but discard resolved human 
   assert.ok(!JSON.stringify(delegated).includes('"assigneeName":"Canonical person"'))
   const productAgent = projectCards([{ ...task, assigneeUserId: null, assigneeAgentId: id, assigneeName: 'CTO' }])
   assert.ok(JSON.stringify(productAgent).includes('"assigneeName":"CTO"'))
+})
+
+test('ticket metadata is redacted and source-owner reads are excluded from serialization and legacy hydration', () => {
+  const ticket = humanTicket(), source = { id: 'source', connectionOwnerDisplayName: 'Canonical source owner' }
+  const boardKey = taskKeys.forBoard(project.id, project.id)
+  const sources = [projectKeys.sources(project.id), projectKeys.source(project.id, 'source'),
+    boardSourceKeys.connections, taskKeys.presented(project.id)]
+  const { cache, queryClient, storage } = harness()
+  const board = { tasks: [ticket], truncated: false }
+  queryClient.setQueryData(boardKey, board, { updatedAt: NOW })
+  for (const key of sources) queryClient.setQueryData(key, source, { updatedAt: NOW })
+  cache.flush()
+  const saved = JSON.parse(storage.getItem(READ_CACHE_KEY)!)
+  assert.equal(saved.entries.length, 1)
+  assert.equal(saved.entries[0].data.tasks[0].assigneeName, null)
+  assert.equal(saved.entries[0].data.tasks[0].ownerName, null)
+  assert.equal(saved.entries[0].data.tasks[0].title, ticket.title)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical source owner'), false)
+  assert.equal(queryClient.getQueryData(boardKey), board, 'Serialization does not mutate admitted product data')
+  cache.stop(); queryClient.clear()
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: [
+    { key: boardKey, data: board, updatedAt: NOW },
+    ...sources.map((key) => ({ key, data: source, updatedAt: NOW })),
+  ] }))
+  const restored = harness(storage)
+  const admitted = restored.queryClient.getQueryData<{ tasks: Array<typeof ticket> }>(boardKey)!.tasks[0]!
+  assert.equal(admitted.assigneeName, null)
+  assert.equal(admitted.ownerName, null)
+  assert.equal(admitted.assigneeUserId, ticket.assigneeUserId)
+  assert.equal(admitted.ownerUserId, ticket.ownerUserId)
+  assert.equal(admitted.title, ticket.title)
+  assert.equal(admitted.updatedAt, ticket.updatedAt)
+  for (const key of sources) assert.equal(restored.queryClient.getQueryData(key), undefined)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical source owner'), false)
+  restored.cache.stop(); restored.queryClient.clear()
 })
 
 test('a live cache scope change cannot persist the previous entitlement content under the new scope', () => {
@@ -255,12 +294,17 @@ test('enriched DM list/single records never serialize and legacy hydration canno
     { userId: 'peer', displayName: null, avatarAvailable: false }] }
   queryClient.setQueryData(channelKeys.all, [current], { updatedAt: NOW })
   queryClient.setQueryData(channelKeys.detail('dm'), current, { updatedAt: NOW })
+  // TanStack may structurally share the value at insertion, before hydration.
+  const admittedList = queryClient.getQueryData(channelKeys.all)
+  const admittedSingle = queryClient.getQueryData(channelKeys.detail('dm'))
   const restored = createReadQueryCache({
     queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
   })
   restored.activate('account-a')
-  assert.equal(queryClient.getQueryData<typeof current[]>(channelKeys.all)?.[0], current)
-  assert.equal(queryClient.getQueryData(channelKeys.detail('dm')), current)
+  assert.equal(queryClient.getQueryData(channelKeys.all), admittedList)
+  assert.equal(queryClient.getQueryData(channelKeys.detail('dm')), admittedSingle)
+  assert.deepEqual(admittedList, [current])
+  assert.deepEqual(admittedSingle, current)
   assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical DM person'), false)
   assert.equal(current.directMessageParticipants[0]?.userId, 'peer')
   restored.stop(); queryClient.clear()

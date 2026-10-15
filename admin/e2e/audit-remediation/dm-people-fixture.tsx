@@ -32,7 +32,7 @@ export const DmPeople = () => {
   const editor = useRef<MentionInputHandle>(null)
   const presence = { id: BINDING, agentId: AGENT, principalUserId: PEER, isPersonalAssistant: true,
     displayName: nullPresence ? null : 'Žofie – PA', mentionName: nullPresence ? null : 'Žofie – PA' } as PersonalAssistantPresenceParticipant
-  const own = { ...presence, id: SELF, principalUserId: SELF, displayName: null, mentionName: null }
+  const own = { ...presence, id: SELF, principalUserId: me.user.id, displayName: null, mentionName: null }
   const { mentionEntities, renderContent } = useChannelMentions({ agents: [], channels: [], mentionUsers: [],
     personalAssistantPresences: [presence, own] })
   const people = resolvePeopleDirectory(me, stale, channels)
@@ -67,7 +67,7 @@ export const DmPeople = () => {
       <output aria-label="Channel labels">{channels.map((channel) => channel.label).join(' | ')}</output>
       <output aria-label="Last action">{action}</output>
       <section aria-label="Personal Assistant feed">
-        <ChannelMessageFeed readOnly agentById={agentMap} agentMap={agentMap}
+        <ChannelMessageFeed readOnly channelId={null} agentById={agentMap} agentMap={agentMap}
           feedItems={[{ kind: 'message', message }]} editingContent="" editingMessageId={null}
           isPersonalAssistantConversation={false} meAvatar={{}} meDisplayName="Current self" meUserId={SELF}
           optimisticMessages={[]} pendingMessages={[]} personalAssistantPresences={[presence, own]}

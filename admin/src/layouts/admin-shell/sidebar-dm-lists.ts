@@ -113,7 +113,8 @@ export const resolvePeopleDirectory = (
   // The person's own DM projection outranks a group entry retained in the list cache.
   const canonicalChannels = [...channels.filter((channel) => !isUserDmChannel(channel)),
     ...channels.filter(isUserDmChannel)]
-  const canonicalPeople = new Map(canonicalChannels.flatMap((channel) => channel.directMessageParticipants ?? [])
+  const canonicalPeople = new Map<string, NonNullable<ChannelRecord['directMessageParticipants']>[number]>(
+    canonicalChannels.flatMap((channel) => channel.directMessageParticipants ?? [])
     .map((person) => [person.userId, person]))
   const people: SidebarPerson[] = [
     {
@@ -136,7 +137,8 @@ export const resolvePeopleDirectory = (
 
   // An admitted counterpart may no longer be in the broad team directory.
   const known = new Set(people.map((person) => person.id))
-  const counterparts = channels.filter(isUserDmChannel).flatMap((channel) => channel.dmUserId ? [channel.dmUserId] : [])
+  const counterparts: string[] = channels.filter(isUserDmChannel)
+    .flatMap((channel) => channel.dmUserId ? [channel.dmUserId] : [])
   for (const id of [...canonicalPeople.keys(), ...(me.auth?.providerType === 'uoa' ? counterparts : [])]) {
     if (known.has(id)) continue
     known.add(id)

@@ -589,3 +589,87 @@ passed at 1280/390 using the actual PA participant drawer after canonical null,
 with its generic title/name, existing Close action and no stale agent name.
 Those two settled screenshots were inspected alongside the eight source-state
 screenshots. No completed journey was repeated for that drawer-only proof.
+
+### Combined DM/PA validation
+
+The initial exact four-file gate on frozen 692230c1e passed 36 tests and failed
+one new fixture assertion, zero skips (9/10 Turbo tasks, 8 cached, 6.368 seconds).
+TanStack structurally shared the value when it was inserted, before hydration.
+The corrected fixture captures admitted list/single cache values after insertion
+and proves hydration preserves those references plus the complete expected data.
+No product behavior changed for that repair.
+
+On frozen 0f5d9bb5f78d8f550d3dd3fda31588f56e856f94, matching parent 0407b2f81's
+tree 5750ab64845f2879013a6c2818d1e5c3a88d1a01, test:dm-people passed all 37
+tests, zero skips: 10/10 tasks, 9 cached, 3.602 seconds, exit zero. Admin typecheck
+then reported branded map/array inference, an unbranded fixture self ID and an
+optional avatar-name type (10/11 tasks, 9 cached, 36.336 seconds). Reviewed typing
+corrections use explicit string lookup keys, the same canonical self ID bytes and
+the existing pure name helper inside the already-guarded PA branch. The next
+typecheck on da0c48d2a found only the standalone fixture's omitted required
+channelId (10/11 tasks, 10 cached, 33.803 seconds); explicit null preserves the
+previous standalone behavior. Both unsuccessful typecheck sessions exited 2.
+
+Final Admin typecheck on frozen d5a995f2ef36d96513af4494c2c73f803e3e04cd,
+tree 01569a945beaedd4e376899cc3c9f3ef22f1aeb2 identical to parent 5500cc9e2,
+passed all 11 tasks, 10 cached, 35.542 seconds, exit zero; Admin actually ran.
+The passing unit gate and completed UI journeys were not repeated for the
+reviewed typing/fixture corrections. All gates ran on Maxis through normal
+Turbo prerequisites, serial concurrency 1, a 5 GiB heap, TZ=UTC and the exported
+frontend dummy DATABASE_URL. No PostgreSQL/live-UOA coverage is claimed here.
+The source stayed frozen during each runner. After the final runner, the owned
+worktree was clean, child count and 5584/5585 listener count were zero, and the
+compiler reservation was explicitly released. This checkpoint changes evidence
+only; the wider N03 audit remains open.
+
+## Ticket assignee and source-owner presentation
+
+The existing nullable TaskRecord.assigneeName/ownerName and
+BoardSourceRecord.connectionOwnerDisplayName contract needs no new DTO. One
+concrete client fallback was in TaskDialogMeta: its ordinary retained human
+selection used the assignee directory's label, or looked unassigned when that
+person was absent. The dialog now uses its admitted ticket name or the existing
+neutral user label for the unchanged bound human draft selection and matching
+option text. The small canonicalTaskAssigneeLabel presentation rule is shared
+by those two uses. No former person is added to assignable options. Choosing
+another person retains their normal label and assignment action; delegated,
+agent and local no-IdP behavior keep their existing treatment.
+
+The board/list TicketAssigneePill and three source-owner captions already use
+canonical nullable fields with neutral text. Their runtime code is unchanged.
+Ordinary ticket ownerName has no additional UI consumer in this scope. Task
+update/assignment and source mutations ignore full acknowledgement records and
+invalidate their reads; no DM-style upsert correction is needed here.
+
+The cache policy is unchanged. Board-card human assignee/owner names are already
+redacted, while source list/detail, source connections and presented-ticket reads
+are excluded. A new serialization/legacy-hydration regression pins those facts,
+preserving stable IDs, authored title and timestamps, and admitted in-memory
+data. Its ticket fixture is factored for reuse by the existing metadata test.
+Two focused presentation cases cover exact non-English/null names and the
+unchanged local/delegated/agent/changed-draft rules. They await the combined gate.
+The dedicated unit-only test:ticket-people selects exactly
+task-assignee-presentation.test.ts and read-query-cache.test.ts through normal
+Turbo ^build, cache false, DATABASE_URL and TZ forwarding; no compiled check
+has run for this tranche yet.
+
+Maxis headless verification used the actual TaskDialog/AssigneePicker and
+SourcesSettingsSection/SourceMappingPanel plus TicketAssigneePill at 1280/390.
+All 12 focused cases passed in one final run: named, null, retained former and
+local assignees; named/null source owners. It checks canonical resting/option
+labels, no added former option, changed-draft presentation, one assignment POST
+with the same ticket and selected person IDs, nullable comment-audience text,
+source captions, retained assigned state and one Pause POST with the same source
+ID/body. Initial harness corrections waited for the picker options, used the
+existing Save changes label and asserted the existing separate /assign POST.
+No product change was needed for those harness corrections.
+
+Twelve settled source/dialog screenshots were inspected. Four caption-only
+captures at both widths and two phone-only mapping-caption captures completed
+the nested-scroll visual evidence without repeating assignment/source actions;
+all six additional screenshots were inspected. External evidence is under
+admin-audit-20261014/ticket-people. These are controlled API/session/provider
+fixtures, not live UOA, entitlement or server-reader proof. Attachment/comment
+author attribution is outside this slice. Changed-file lint/whitespace passed;
+the browser/Vite children ended and owned ports 5584/5585 had no listeners.
+No DM, machine-access, historical-author, full unit or native journey was rerun.

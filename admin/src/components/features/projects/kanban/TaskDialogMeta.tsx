@@ -28,6 +28,8 @@ import { TaskEpicField } from './TaskEpicField'
 import type { TaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
 import { useBoardTaskTypes } from '../../../../facades/task-types/hooks'
+import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { canonicalTaskAssigneeLabel } from './task-assignee-presentation'
 
 type TaskDialogMetaProps = {
   archived: boolean
@@ -82,6 +84,7 @@ export const TaskDialogMeta = ({
   taskColumnId,
 }: TaskDialogMetaProps) => {
   const { t } = useTranslation('projects')
+  const { me } = useAuthSession()
   const { data: assignees = [] } = useTaskAssignees()
   const { data: agents = [] } = useAgents()
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
@@ -90,6 +93,7 @@ export const TaskDialogMeta = ({
   const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
   const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
     ? { name: task.assigneeName } : null
+  const retainedAssigneeLabel = canonicalTaskAssigneeLabel(task, assignee, me?.auth?.providerType === 'uoa')
   // A type's role decides the tree: an epic is in no epic (H3).
   const { data: boardTypes = [] } = useBoardTaskTypes(fieldsProjectId, hierarchy.boardId)
   const becomesEpic = hierarchy.draftIsEpic && task?.type?.role !== 'epic'
@@ -107,7 +111,10 @@ export const TaskDialogMeta = ({
 
   const assigneeOptions = useMemo<AssigneeOption[]>(
     () => [
-      ...assignees.map((user) => ({ id: user.id, name: user.displayName, kind: 'user' as const })),
+      ...assignees.map((user) => ({ id: user.id,
+        name: retainedAssigneeLabel !== undefined && user.id === assignee?.id
+          ? retainedAssigneeLabel : user.displayName,
+        kind: 'user' as const })),
       ...agents.map((agent) => ({
         agentVisibility: agent.visibility as AgentVisibility,
         id: agent.id,
@@ -115,7 +122,7 @@ export const TaskDialogMeta = ({
         kind: 'agent' as const,
       })),
     ],
-    [assignees, agents],
+    [assignee?.id, assignees, agents, retainedAssigneeLabel],
   )
 
   // A label and a type belong to a board: the ticket's own, or — for a ticket
@@ -201,7 +208,7 @@ export const TaskDialogMeta = ({
             id="task-assignee"
             onChange={(next) => patchDraft({ assignee: next, assigneeTouched: true })}
             options={assigneeOptions}
-            selectedLabel={delegatedOwner ? delegatedTicketName(delegatedOwner) : undefined}
+            selectedLabel={delegatedOwner ? delegatedTicketName(delegatedOwner) : retainedAssigneeLabel}
             value={assignee}
           />
           {delegatedOwner ? <DelegatedTicketIdentity owner={delegatedOwner}>
