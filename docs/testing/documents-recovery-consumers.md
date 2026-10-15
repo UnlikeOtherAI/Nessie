@@ -332,3 +332,39 @@ The complete raw CI log remains under OS-home
 SHA-256 `38CFE732E80C73D93924DD2B252F7237DBCAC97F99F631CB016B515FD318B3EC`.
 The original zero-byte raw.log from the gh output refusal also remains intact.
 Boundary's separate knowledge fixture repairs are outside this consumer patch.
+
+### Verified focused CI repairs
+
+The execution-only allocation merged reviewed parent
+22bb91ad5a54958bf60242f5b7ded807a81afe89 into clean/pushed owned checkpoint
+f938a12e1315f0ca6582307f0846e917365ba1f2. Its tree was exactly the reviewed
+parent tree, 5351cc475f575f774d4467c91e47ce8767ce3d5b; AGENTS/task conflicts
+retained both accepted named gates. Source stayed frozen through both runs.
+
+On Maxis, serial normal Turbo with concurrency one, max 5120 MiB, TZ=UTC and
+an exported frontend dummy DATABASE_URL passed:
+
+- `test:documents-provider-fixture --filter=@nessie/knowledge`: 10/10 existing
+  provider unit cases, zero skips, seven tasks successful, six cached,
+  3.88 seconds, exit zero. This was an authorized execution handoff of the
+  reviewed provider fake correction; its source was not edited here.
+- `test:documents-draft-identity --filter=@nessie/admin`: the one exact named
+  source assertion passed, zero skips, ten tasks successful, nine cached,
+  3.729 seconds, exit zero. No other file cases were selected.
+
+Raw logs under the existing external Documents evidence root have SHA-256:
+
+- `gate-f938a12e1-provider-fixture.log`:
+  `6F961D2BE5CE3F390273062752E3E6BB5969F7FC33CB463529B04E8563F847A0`.
+- `gate-f938a12e1-draft-identity.log`:
+  `875CB27BD7189779F3F5B0E7B2F59668C00BF1522B6BCE9858119B8C6F646B04`.
+
+The scoped/recursive inventory found zero owned runtime children and zero
+5584/5585 listeners. It retained three recent shell/node candidates and their
+wrapper ancestry; targeted follow-up found all four IDs already gone, zero
+survivors and no processes stopped. Both `gate-f938a12e1-release.json` and
+`gate-f938a12e1-candidate-followup.json` remain raw evidence. Unrelated baseline
+tunnels/jobs were preserved. The sole compiler slot was explicitly released
+before this evidence-only edit. No full 2635/38/9/47 suite, browser, typecheck,
+database, migration, tunnel, guest, native or UOA work was repeated. These fake
+and source-reading checks are not a new PostgreSQL or production claim.
