@@ -446,6 +446,9 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/comms/contact-suggestions') {
       return json(route, { rows: [], page: 1, pageCount: 1, total: 0 })
     }
+    if (pathname === '/api/comms/contact-assignments' && method === 'GET') {
+      return json(route, { identities: [] })
+    }
     throw new Error(`Unhandled Comms fixture: ${method} ${pathname}`)
   }
   const setEnrolledHealth = (code) => {
