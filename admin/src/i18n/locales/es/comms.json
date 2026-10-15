@@ -276,6 +276,7 @@
       "confirmation_pending": "Otra persona está confirmando esta incorporación. La tarjeta se actualizará al terminar.",
       "crm_changed": "El CRM de este equipo ha cambiado. Revisa el mensaje antes de crear un registro.",
       "identity_lookup_unavailable": "No se pudo comprobar esta dirección en copia en el CRM. Revisa la asignación del correo o la conexión y vuelve a comprobar el mensaje.",
+      "identity_in_progress": "Esta dirección en copia ya se está añadiendo desde otro mensaje. Vuelve a comprobarla cuando termine.",
       "outcome_unknown": "Es posible que se haya creado. Revisa el CRM antes de intentarlo de nuevo."
     },
     "noAccess": "No puedes cambiar los registros de clientes de esta conversación.",

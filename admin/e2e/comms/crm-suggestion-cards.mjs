@@ -357,6 +357,13 @@ const walk = async (browser, width) => {
     await cc.getByRole('button', { name: 'Recheck message' }).click()
     assert.equal(fixture.writes.at(-1).body.messageId, fixture.base.ids.inbound)
     assert.equal(await cc.getByRole('button', { name: 'Create' }).count(), 0)
+    fixture.suggestions.set(ccId, { ...fixture.suggestions.get(ccId),
+      actionReason: 'identity_in_progress' })
+    await page.reload()
+    await cc.getByText('This CC email is being added from another message.', { exact: false }).waitFor()
+    assert.equal(await cc.getByRole('button', { name: 'Create' }).count(), 0)
+    await cc.getByRole('button', { name: 'Recheck message' }).waitFor()
+    await capture(page, `${width}-cc-identity-in-progress`, ccId)
     assert.deepEqual(errors, [])
     console.log(`PASS CRM suggestion cards ${width}px: message, CC, target picker, confirmation, `
       + 'create, cancel, access refusal, deferred review, unknown outcome')

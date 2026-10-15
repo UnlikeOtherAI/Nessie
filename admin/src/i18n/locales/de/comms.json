@@ -276,6 +276,7 @@
       "confirmation_pending": "Eine andere Person bestätigt diese Ergänzung. Die Karte wird danach aktualisiert.",
       "crm_changed": "Das CRM dieses Teams hat sich geändert. Prüfen Sie die Nachricht vor dem Anlegen erneut.",
       "identity_lookup_unavailable": "Diese CC-Adresse konnte im CRM nicht geprüft werden. Prüfen Sie die E-Mail-Zuordnung oder Verbindung und prüfen Sie die Nachricht erneut.",
+      "identity_in_progress": "Diese CC-Adresse wird bereits aus einer anderen Nachricht hinzugefügt. Prüfen Sie nach Abschluss erneut.",
       "outcome_unknown": "Der Eintrag wurde möglicherweise angelegt. Prüfen Sie das CRM, bevor Sie es erneut versuchen."
     },
     "noAccess": "Sie können die Kundendatensätze für diese Unterhaltung nicht ändern.",
