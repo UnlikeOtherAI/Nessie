@@ -8,7 +8,7 @@ import {
   ensureAuthConfigMatchesMethod,
   getCatalogEntry,
 } from './mcp-catalog.js'
-import { getInstance, resolveMcpUserAccess, type McpUserAccess } from './mcp-instances.js'
+import { canAccessInstanceScope, getInstance, resolveMcpUserAccess, type McpUserAccess } from './mcp-instances.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
@@ -484,17 +484,6 @@ export const canStartOAuthForInstance = async (
   selectedTeamId: string,
   liveRole?: McpUserAccess['role'],
 ): Promise<boolean> => {
-  if (instance.scopeType === 'user') return instance.scopeId === userId
-  if (instance.scopeType === 'organization' || instance.scopeType === 'system') return true
   const access = await resolveMcpUserAccess(prisma, organizationId, userId, selectedTeamId, liveRole)
-  switch (instance.scopeType) {
-    case 'team':
-      return access.teamIds.includes(instance.scopeId)
-    case 'channel':
-      return access.channelIds.includes(instance.scopeId)
-    case 'project':
-      return access.projectIds.includes(instance.scopeId)
-    default:
-      return false
-  }
+  return canAccessInstanceScope(access, userId, instance.scopeType, instance.scopeId)
 }

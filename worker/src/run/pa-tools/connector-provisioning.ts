@@ -1,4 +1,5 @@
 import { CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION } from '@nessie/runtime'
+import { selectedTeamIdOf } from '@nessie/db'
 import {
   canManageInstanceScope,
   canStartOAuthForInstance,
@@ -280,6 +281,8 @@ export const runConnectorAuthorizeTool = async (
     ctx.organizationId,
     ctx.userId,
     instance,
+    selectedTeamIdOf(ctx.actorContext.tenant),
+    ctx.access.role,
   )
   if (!allowed) {
     return {
