@@ -43,6 +43,7 @@ export type IncomingCallAction = { scope: string } & (
   | { type: 'reset' }
   | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
   | { type: 'verify'; callId: string; eventId: string }
+  | { type: 'verify-intent'; callId: string }
   | { type: 'admitted'; call: CallIncomingEvent; expectedRevision: number; expectedEventId: string;
     expectedAttempt: number; now: number }
 )
@@ -51,8 +52,8 @@ export const reduceScopedIncomingCalls = (
 ): ScopedIncomingCalls => {
   if (action.type === 'reset') return initialScopedIncomingCalls(action.scope)
   if (action.scope !== state.scope) return state
-  if (action.type === 'verify') {
-    if (state.events.incomingEventIds.get(action.callId) !== action.eventId) return state
+  if (action.type === 'verify' || action.type === 'verify-intent') {
+    if (action.type === 'verify' && state.events.incomingEventIds.get(action.callId) !== action.eventId) return state
     const admittedCalls = new Map(state.events.admittedCalls)
     admittedCalls.delete(action.callId)
     const verificationAttempts = new Map(state.verificationAttempts)
@@ -66,6 +67,12 @@ export const reduceScopedIncomingCalls = (
   return events === state.events ? state : { ...state, events }
 }
 
-/** An intent read begun before a terminal event cannot recreate its dialog. */
-export const mayPresentCall = (state: ScopedIncomingCalls, scope: string, call: CallIncomingEvent): boolean =>
-  state.scope === scope && !state.events.tombstones.has(call.callId)
+export const isCurrentCallVerification = (
+  state: ScopedIncomingCalls, scope: string, callId: string, expectedAttempt: number,
+): boolean => state.scope === scope && (state.verificationAttempts.get(callId) ?? 0) === expectedAttempt
+
+/** An intent read cannot outlive a terminal event or a newer verification, even for the same SSE ID. */
+export const mayPresentCall = (
+  state: ScopedIncomingCalls, scope: string, call: CallIncomingEvent, expectedAttempt: number,
+): boolean => isCurrentCallVerification(state, scope, call.callId, expectedAttempt)
+  && !state.events.tombstones.has(call.callId)
