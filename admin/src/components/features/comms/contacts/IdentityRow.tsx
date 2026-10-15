@@ -46,11 +46,11 @@ export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
         t('contact.seen', { first: firstSeen, last: formatRelativeTime(identity.lastSeenAt, i18n.language) }),
       ].filter(Boolean).join(' · ')}
       title={identity.senderLabel && identity.senderLabel !== key ? (
-        <>
-          <span className="font-semibold">{identity.senderLabel}</span>
-          <span className="ml-2 text-[color:var(--tx2)]">{key}</span>
-        </>
-      ) : <span className="font-semibold">{key}</span>}
+        <span className="block whitespace-normal">
+          <span className="block font-semibold">{identity.senderLabel}</span>
+          <span className="block break-all text-[color:var(--tx2)]">{key}</span>
+        </span>
+      ) : <span className="block break-all whitespace-normal font-semibold">{key}</span>}
       trailing={(
         <>
           <button className="admin-button admin-button-secondary admin-button-compact"
