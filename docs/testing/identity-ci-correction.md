@@ -63,9 +63,12 @@ and all original scope/refusal/managed protection assertions are preserved.
 
 After source review/integration, a new exact freeze and fresh combined Maxis/
 Fedora capacity, export an exclusive compatible migrated `DATABASE_URL`, UTC,
-the hosted test encryption ring and bounded concurrency/heaps. A reused
-worktree first uses normal `@nessie/api prisma:generate`; this never authorizes
-a database migration or reset. Then run only:
+the hosted test encryption ring and bounded concurrency/heaps. First check the
+generated client's schema fields read-only against the frozen source; run normal
+`@nessie/api prisma:generate` only if that check shows incompatibility. This
+owned tree already generated and verified the unchanged Prisma schema at
+`68394420c3`; matching current fields require no repeated generation. This
+never authorizes a database migration or reset. Then run only:
 
 ```sh
 pnpm exec turbo run test:identity-ci-correction --filter=@nessie/runtime --filter=@nessie/worker --filter=@nessie/api --concurrency=1
