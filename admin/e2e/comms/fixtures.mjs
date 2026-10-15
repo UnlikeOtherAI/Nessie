@@ -476,7 +476,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   /** `null` accepts the next CRM save; `{ status, code, message }` refuses it. */
   const setCrmSaveRefusal = (refusal) => { crmSaveRefusal = refusal }
   return {
-    calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
+    calls, files, ids, messageBody: (id) => messages.find((item) => item.id === id)?.body ?? null,
+    meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
     setEmailAgentManagement: (enabled) => { endpoint.canManageAgents = enabled },
     setConversationAutomation: (automation) => { conversation = { ...conversation, automation } },

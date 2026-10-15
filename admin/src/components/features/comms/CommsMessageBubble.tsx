@@ -12,7 +12,7 @@ import { providerName } from './provider-names'
 import { smsBillingFailure } from './sms-credit-recovery'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { useTranslateMessage } from '../../../facades/comms/translation'
-import { translationSourceLanguageName } from './LanguagePicker'
+import { languageFlagEmoji, translationSourceLanguageName } from './LanguagePicker'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -51,7 +51,7 @@ const MessageBody = ({ body }: { body: string }) => {
 }
 
 /** The other participant's language stays available without taking over the bubble. */
-const AlternateLanguageBody = ({ body, label }: { body: string; label: string }) => {
+const AlternateLanguageBody = ({ body, flag, label }: { body: string; flag: string | null; label: string }) => {
   const { t } = useTranslation('comms')
   const text = useRef<HTMLParagraphElement | null>(null)
   const [expanded, setExpanded] = useState(false)
@@ -69,7 +69,10 @@ const AlternateLanguageBody = ({ body, label }: { body: string; label: string })
   return (
     <div className="comms-bubble-alternate">
       <span className="comms-bubble-alternate-label">{label}</span>
-      <p className="comms-bubble-alternate-body" data-clamped={expanded ? undefined : 'true'} ref={text}>{body}</p>
+      <p className="comms-bubble-alternate-body" data-clamped={expanded ? undefined : 'true'} ref={text}>
+        {flag ? <span aria-hidden="true" className="comms-bubble-language-flag">{flag}</span> : null}
+        {body}
+      </p>
       {overflows || expanded ? (
         <button className="comms-text-button comms-bubble-alternate-toggle"
           onClick={() => setExpanded((value) => !value)} type="button">
@@ -138,6 +141,7 @@ export const CommsMessageBubble = ({
     ? message.body : null
   const alternateLanguage = translatedVisible && currentTranslation
     ? currentTranslation.sourceLanguage : retainedSource?.targetLanguage ?? null
+  const alternateLanguageFlag = alternateLanguage ? languageFlagEmoji(alternateLanguage) : null
   const alternateLabel = alternateLanguage ? t(message.kind === 'outbound'
     ? 'translation.sentToClientIn' : 'translation.customerWroteIn', {
     language: translationSourceLanguageName(
@@ -196,7 +200,7 @@ export const CommsMessageBubble = ({
           <>
             {message.body ? <MessageBody body={displayedBody} /> : null}
             {alternateBody && alternateLabel ? (
-              <AlternateLanguageBody body={alternateBody} label={alternateLabel} />
+              <AlternateLanguageBody body={alternateBody} flag={alternateLanguageFlag} label={alternateLabel} />
             ) : null}
             {translated.isFetching ? (
               <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('translation.translating')}</div>

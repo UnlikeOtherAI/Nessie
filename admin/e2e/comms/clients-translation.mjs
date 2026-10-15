@@ -139,9 +139,13 @@ const createTranslationPage = async (width, height, locale = 'en-GB') => {
   })
   await context.route('**/api/comms/conversations/*/messages/*/translation', (route, request) => {
     const targetLanguage = request.postDataJSON().targetLanguage
+    const messageId = new URL(request.url()).pathname.split('/').at(-2)
+    const isVietnameseMessage = messageId === fixture.ids.inbound
+    const body = isVietnameseMessage ? inboundOperatorTranslation : fixture.messageBody(messageId)
+    if (!body) throw new Error(`Missing translation fixture message ${messageId}`)
     return json(route, translationResult(
-      inboundOperatorTranslation,
-      'vi',
+      body,
+      isVietnameseMessage ? 'vi' : 'en',
       targetLanguage,
     ))
   })
@@ -211,7 +215,10 @@ try {
       await page.getByRole('button', { name: 'Translate this conversation' }).click()
       await page.getByText(inboundOperatorTranslation, { exact: true }).first().waitFor()
       await page.getByText('Customer wrote in Vietnamese', { exact: true }).first().waitFor()
-      await page.getByText(inboundClientMessage, { exact: true }).waitFor()
+      const inboundAlternate = page.locator('.comms-bubble-alternate').filter({ hasText: inboundClientMessage })
+      const inboundAlternateBody = inboundAlternate.locator('.comms-bubble-alternate-body')
+      assert.equal(await inboundAlternateBody.locator('.comms-bubble-language-flag').innerText(), '🇻🇳')
+      assert.equal((await inboundAlternateBody.textContent())?.replace('🇻🇳', '').trim(), inboundClientMessage)
 
       const reply = page.getByRole('textbox', { name: 'Reply' })
       await reply.fill(operatorReply)
@@ -223,14 +230,16 @@ try {
       await translated.fill(clientReply)
       await page.getByRole('button', { name: 'Send translated reply', exact: true }).click()
       await page.getByText(operatorReply, { exact: true }).waitFor()
-      await page.getByText(clientReply, { exact: true }).waitFor()
       const alternate = page.getByText('Sent to customer in Vietnamese', { exact: true }).locator('..')
+      const alternateBody = alternate.locator('.comms-bubble-alternate-body')
+      assert.equal(await alternateBody.locator('.comms-bubble-language-flag').innerText(), '🇻🇳')
+      assert.equal((await alternateBody.textContent())?.replace('🇻🇳', '').trim(), clientReply)
       await alternate.getByRole('button', { name: 'Show more', exact: true }).waitFor()
-      assert.equal(await alternate.locator('.comms-bubble-alternate-body').getAttribute('data-clamped'), 'true')
+      assert.equal(await alternateBody.getAttribute('data-clamped'), 'true')
       await alternate.getByRole('button', { name: 'Show more', exact: true }).click()
-      assert.equal(await alternate.locator('.comms-bubble-alternate-body').getAttribute('data-clamped'), null)
+      assert.equal(await alternateBody.getAttribute('data-clamped'), null)
       await alternate.getByRole('button', { name: 'Show less', exact: true }).click()
-      assert.equal(await alternate.locator('.comms-bubble-alternate-body').getAttribute('data-clamped'), 'true')
+      assert.equal(await alternateBody.getAttribute('data-clamped'), 'true')
       const replyCall = fixture.calls.find((call) => call.method === 'POST'
         && call.pathname.endsWith('/replies'))
       const replyBody = JSON.parse(replyCall.body)
@@ -245,8 +254,12 @@ try {
       await page.getByText('Customer wrote in Vietnamese', { exact: true }).first().waitFor()
       await page.getByText(operatorReply, { exact: true }).waitFor()
       await page.getByText('Sent to customer in Vietnamese', { exact: true }).waitFor()
-      assert.equal(await page.getByText(clientReply, { exact: true })
+      const reloadedAlternate = page.getByText('Sent to customer in Vietnamese', { exact: true }).locator('..')
+      assert.equal(await reloadedAlternate.locator('.comms-bubble-alternate-body')
         .getAttribute('data-clamped'), 'true')
+      assert.equal(await page.locator('.comms-bubble-alternate').filter({ hasText: inboundClientMessage })
+        .locator('.comms-bubble-language-flag').innerText(), '🇻🇳')
+      assert.equal(await reloadedAlternate.locator('.comms-bubble-language-flag').innerText(), '🇻🇳')
       await assertPage(page)
       await page.screenshot({ path: join(shots, `conversation-${width}.png`), fullPage: true })
       process.stdout.write(`PASS conversation round trip ${width}px\n`)
