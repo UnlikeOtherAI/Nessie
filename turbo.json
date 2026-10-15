@@ -8,6 +8,11 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:route-size-boundaries": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
+    },
     "test:identity-ci-correction": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
