@@ -5,6 +5,12 @@ carries no profile of its own, and is merged with another only on structural
 evidence, exact name equality or a model's judgement that a person accepts
 ([design](../plans/2026-09-28-comms/contact-identities/overview.md)).
 
+Assign one observed address or number to a CRM person or business through its
+identity row, the conversation's Customer details, or the CRM record's reverse
+list. This assignment is separate from contact and CRM merges; other identities
+keep their own targets. The pairing process, review and agent admission are in
+[Clients identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
+
 ## The name shortlist distance
 
 `NAME_SHORTLIST_MAX_DISTANCE` in `packages/schemas/src/comms-contacts.ts` is the

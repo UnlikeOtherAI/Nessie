@@ -9,6 +9,10 @@ Discovery failures show the shared retry state in creation and field management.
 Each record has Fields; Contacts has the same doorway, and a linked contact's
 Edit record action opens the shared editor. The contact group remains only a
 set of channel identities and handling history.
+Addresses and numbers are assigned individually to a CRM person or business;
+business-only assignment is supported before a person's name is known. CRM
+Affiliations express employment or other person-business roles, separately
+from channel assignment. See [identity assignment](../plans/2026-10-15-clients-identity-assignment.md).
 The navigation registry composes the Clients route family from
 `admin/src/navigation/clients-surfaces.ts`, including each record's Back target.
 

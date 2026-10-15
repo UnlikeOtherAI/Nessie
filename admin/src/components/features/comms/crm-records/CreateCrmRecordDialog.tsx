@@ -35,6 +35,7 @@ const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =
 export const CreateCrmRecordDialog = ({
   kind,
   onClose,
+  onCreated,
   role,
   scope: explicitScope,
   initialValues,
@@ -42,6 +43,7 @@ export const CreateCrmRecordDialog = ({
 }: {
   kind: CrmRecordKind
   onClose: () => void
+  onCreated?: (id: string, scope: CrmScope) => void
   role?: ClientProfileRole
   scope?: CrmScope
 } & (
@@ -96,6 +98,10 @@ export const CreateCrmRecordDialog = ({
                       draftContext={context?.key}
                       onCancel={onClose}
                       onCreated={(id) => {
+                        if (onCreated) {
+                          onCreated(id, { ...schema, kind })
+                          return
+                        }
                         onClose()
                         void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
                       }}

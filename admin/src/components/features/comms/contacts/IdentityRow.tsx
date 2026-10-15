@@ -16,8 +16,9 @@ import { channelKey } from './contact-presentation'
  * and the one thing a person can do with it — move it to a contact of its
  * own. Identities come from traffic, so there is nothing to add here.
  */
-export const IdentityRow = ({ identity, onMoveOut, only, standing }: {
+export const IdentityRow = ({ identity, onAssign, onMoveOut, only, standing }: {
   identity: CommsContactIdentity
+  onAssign: (identity: CommsContactIdentity) => void
   onMoveOut: (identity: CommsContactIdentity) => void
   /** The contact's only identity cannot leave it. */
   only: boolean
@@ -30,10 +31,15 @@ export const IdentityRow = ({ identity, onMoveOut, only, standing }: {
   const key = channelKey(identity)
   const firstSeen = new Date(identity.firstSeenAt).toLocaleDateString(i18n.language, { dateStyle: 'medium' })
   const reason = standing ?? (only ? t('contact.lastIdentity') : undefined)
+  const assignment = identity.assignment
   return (
     <Row
       leading={<CommsProviderMark provider={identity.provider} size={16} />}
       subtitle={[
+        assignment?.status === 'ready' && assignment.label
+          ? t(assignment.kind === 'business' ? 'assignment.currentBusiness' : 'assignment.currentPerson',
+            { name: assignment.label })
+          : assignment ? t(`assignment.${assignment.status}`) : t('assignment.unassigned'),
         identity.endpoints.length
           ? t('contact.via', { endpoints: identity.endpoints.map((endpoint) => endpoint.label).join(', ') })
           : null,
@@ -47,6 +53,10 @@ export const IdentityRow = ({ identity, onMoveOut, only, standing }: {
       ) : <span className="font-semibold">{key}</span>}
       trailing={(
         <>
+          <button className="admin-button admin-button-secondary admin-button-compact"
+            disabled={Boolean(standing)} onClick={() => onAssign(identity)} title={standing} type="button">
+            {t(assignment ? 'assignment.change' : 'assignment.assign')}
+          </button>
           <button
             aria-expanded={menu.anchor !== null}
             aria-haspopup="menu"
