@@ -4,7 +4,7 @@
 **Owning surfaces:** Project → **Board** (`/projects/:projectId/board?board=`),
 Project → **Settings** (`/projects/:projectId/settings?section=boards|fields|sources`),
 and the per-user **Connections** page for the credentials.
-**Supersedes, in part:** [2026-06-11-project-board-settings.md](../2026-06-11-project-board-settings.md)
+**Supersedes, in part:** [2026-06-11-project-board-settings.md](../../done/2026-06-11-project-board-settings.md)
 (one board per project, `Project.boardStyle`, `Task.columnId`) — its core
 invariant survives unchanged; its storage shape does not.
 

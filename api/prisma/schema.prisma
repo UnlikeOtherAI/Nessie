@@ -1693,7 +1693,7 @@ model Organization {
   // both ends. Null = no palette, and everyone who has not chosen a theme sees
   // Sandstone. Colours only: the schema is `.strict()`, so type, radii and
   // spacing cannot arrive here.
-  // docs/plans/2026-09-05-organisation-custom-theme.md
+  // docs/done/2026-09-05-organisation-custom-theme.md
   theme                                 Json?                                  @map("theme")
   // Narrow, product-specific early-access gate for conversational agent setup.
   // It is organization configuration, not UOA-owned identity or hierarchy.

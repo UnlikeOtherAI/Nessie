@@ -26,7 +26,7 @@
 //                Back over a Classic browser and none beside the tree.
 //
 // It needs the admin server and nothing else: no API, no database. Rules:
-// docs/plans/2026-09-29-navigation-style-preference.md.
+// docs/done/2026-09-29-navigation-style-preference.md.
 
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
