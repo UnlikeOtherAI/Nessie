@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { parseDocument } from 'yaml'
 import { CI_WORKFLOW_NAME, decideDeployGate } from './deploy-gate.mjs'
-import { githubRequest } from './deploy-gate-request.mjs'
+import './deploy-gate-request.test.mjs'
 
 const repository = 'UnlikeOtherAI/Nessie'
 const olderSha = '1'.repeat(40)
@@ -410,81 +410,4 @@ test('a newer verified commit ships over the live one, and a manual dispatch alw
   assert.equal(decide({ eventName: 'workflow_dispatch', liveSha: mainSha, workflowRun: undefined }).sha, mainSha)
   // A live commit outside main's page cannot be ordered, so it does not block.
   assert.equal(decide({ liveSha: foreignSha }).sha, mainSha)
-})
-
-const requestPath = `/repos/${repository}/branches/main`
-const requestFixture = (fetchImpl) => {
-  const pauses = []
-  const signals = []
-  const options = {
-    token: 'synthetic-gate-token', fetchImpl,
-    sleep: async (ms) => { pauses.push(ms) },
-    timeoutSignal: (ms) => {
-      assert.equal(ms, 10_000)
-      const signal = new AbortController().signal
-      signals.push(signal)
-      return signal
-    },
-  }
-  return { options, pauses, signals }
-}
-
-test('metadata timeouts retry with fresh deadlines and return only a real response', async () => {
-  let calls = 0
-  const fixture = requestFixture(async (url, options) => {
-    calls += 1
-    assert.equal(url, `https://api.github.com${requestPath}`)
-    assert.equal(options.headers.Authorization, 'Bearer synthetic-gate-token')
-    if (calls < 3) throw new DOMException('synthetic timeout', 'TimeoutError')
-    return { ok: true, json: async () => ({ commit: { sha: mainSha } }) }
-  })
-  fixture.options.api = 'https://api.github.com'
-  assert.deepEqual(await githubRequest(requestPath, fixture.options), { commit: { sha: mainSha } })
-  assert.deepEqual(fixture.pauses, [250, 500])
-  assert.equal(new Set(fixture.signals).size, 3)
-})
-
-test('exhausted metadata deadlines reject with endpoint and bounded attempt diagnostics', async () => {
-  const fixture = requestFixture(async () => { throw new DOMException('synthetic timeout', 'TimeoutError') })
-  await assert.rejects(githubRequest(requestPath, fixture.options), {
-    message: `GitHub API GET ${requestPath} timed out after 3 attempts (10000 ms each)`,
-  })
-  assert.equal(fixture.signals.length, 3)
-  assert.deepEqual(fixture.pauses, [250, 500])
-})
-
-test('the same deadline recovery covers a timed-out metadata response body', async () => {
-  let calls = 0
-  const fixture = requestFixture(async () => ({
-    ok: true,
-    json: async () => {
-      calls += 1
-      if (calls === 1) throw new DOMException('synthetic body timeout', 'TimeoutError')
-      return { workflow_runs: [] }
-    },
-  }))
-  assert.deepEqual(await githubRequest(requestPath, fixture.options), { workflow_runs: [] })
-  assert.deepEqual(fixture.pauses, [250])
-})
-
-test('HTTP denial, malformed metadata and other transport errors do not retry', async () => {
-  for (const fetchImpl of [
-    async () => ({ ok: false, status: 403 }),
-    async () => ({ ok: false, status: 500 }),
-    async () => ({ ok: true, json: async () => { throw new SyntaxError('synthetic malformed JSON') } }),
-    async () => { throw new TypeError('synthetic transport failure') },
-    async () => { throw new DOMException('synthetic cancellation', 'AbortError') },
-  ]) {
-    const fixture = requestFixture(fetchImpl)
-    await assert.rejects(githubRequest(requestPath, fixture.options))
-    assert.equal(fixture.signals.length, 1)
-    assert.deepEqual(fixture.pauses, [])
-  }
-})
-
-test('missing gate credentials reject before attempting metadata reads', async () => {
-  const fixture = requestFixture(async () => { assert.fail('must not fetch without a token') })
-  await assert.rejects(githubRequest(requestPath, { ...fixture.options, token: '' }), /GITHUB_TOKEN is required/)
-  assert.equal(fixture.signals.length, 0)
-  assert.deepEqual(fixture.pauses, [])
 })
