@@ -39,6 +39,21 @@ export const WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT = 10
 
 export const WORKFLOW_OVERLAP_SKIP_REASON = 'skipped_overlap'
 
+/** Missing historical authority waits for a retry without blocking eligible queued work. */
+export const queuedWorkflowEligibilityWhere = (now = new Date()): Prisma.WorkflowRunWhereInput => ({
+  status: 'pending',
+  startedAt: null,
+  executionAdmittedAt: null,
+  OR: [{ executionRecoveryRetryAt: null }, { executionRecoveryRetryAt: { lte: now } }],
+})
+
+/** Untested work precedes known proof gaps even when their retry is due this tick. */
+export const queuedWorkflowOrderBy: Prisma.WorkflowRunOrderByWithRelationInput[] = [
+  { executionRecoveryRetryAt: { sort: 'asc', nulls: 'first' } },
+  { createdAt: 'asc' },
+  { id: 'asc' },
+]
+
 const OVERLAP_POLICIES: ReadonlySet<string> = new Set(['parallel', 'queue', 'skip'])
 
 export const parseWorkflowConcurrency = (value: unknown): WorkflowConcurrencyConfig => {
@@ -75,10 +90,7 @@ export const isWorkflowConcurrencyConfig = (
 export const workflowCapacityWhere: Prisma.WorkflowRunWhereInput = {
   OR: [
     { status: 'running' },
-    { status: 'pending', OR: [
-      { summary: null },
-      { NOT: { summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` } } },
-    ] },
+    { status: 'pending', executionAdmittedAt: { not: null } },
   ],
 }
 
@@ -158,7 +170,7 @@ export const admitWorkflowRunUnderOverlap = async (
       installationId: input.installationId,
       status: 'pending',
       startedAt: null,
-      summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` },
+      executionAdmittedAt: null,
     },
   })
   return withheld < WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT
@@ -192,34 +204,35 @@ export const releaseNextQueuedWorkflowRun = async (
     return null
   }
 
-  const next = await tx.workflowRun.findFirst({
+  const candidates = await tx.workflowRun.findMany({
     where: {
       installationId,
-      status: 'pending',
-      startedAt: null,
-      summary: { startsWith: `${WORKFLOW_OVERLAP_SKIP_REASON}:` },
+      ...queuedWorkflowEligibilityWhere(),
     },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    orderBy: queuedWorkflowOrderBy,
+    take: WORKFLOW_OVERLAP_QUEUE_DEPTH_LIMIT,
     select: { id: true },
   })
-  if (!next) {
-    return null
+  for (const next of candidates) {
+    let actorContext: AuthorizedActionContext
+    try {
+      actorContext = await loadWorkflowExecutionActorContext(tx, next.id)
+    } catch {
+      // Preserve missing proof and FIFO among eligible work. A retry timestamp
+      // excludes this record next tick, so even a legacy backlog beyond the
+      // current queue ceiling eventually reaches every eligible candidate.
+      await tx.workflowRun.update({ where: { id: next.id }, data: {
+        executionRecoveryRetryAt: new Date(Date.now() + 60_000),
+        errorMessage: 'Queued workflow execution authority is unavailable.',
+      } })
+      console.error('[workflow-overlap] queued starter authority unavailable', next.id)
+      continue
+    }
+    const claimed = await tx.workflowRun.updateMany({
+      where: { id: next.id, status: 'pending', startedAt: null, executionAdmittedAt: null },
+      data: { summary: null, executionAdmittedAt: new Date(), executionRecoveryRetryAt: null, errorMessage: null },
+    })
+    if (claimed.count > 0) return { ...next, actorContext }
   }
-
-  let actorContext: AuthorizedActionContext
-  try {
-    actorContext = await loadWorkflowExecutionActorContext(tx, next.id)
-  } catch {
-    // A legacy queued human run may have no captured authority. Do not lend
-    // the cancelling operator's identity or roll back their cancellation.
-    await tx.workflowRun.update({ where: { id: next.id }, data: { updatedAt: new Date() } })
-    console.error('[workflow-overlap] queued starter authority unavailable', next.id)
-    return null
-  }
-
-  const claimed = await tx.workflowRun.updateMany({
-    where: { id: next.id, status: 'pending', startedAt: null },
-    data: { summary: null },
-  })
-  return claimed.count > 0 ? { ...next, actorContext } : null
+  return null
 }

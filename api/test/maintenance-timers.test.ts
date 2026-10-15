@@ -26,3 +26,22 @@ test('maintenance shutdown waits for the active body and prevents another tick',
   await Promise.resolve()
   assert.equal(calls, 1)
 })
+
+test('an in-flight recovery body cannot stop the independent expiry timer', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  let release!: () => void
+  const recovery = new Promise<void>((resolve) => { release = resolve })
+  let expired = 0
+  const timers = createMaintenanceTimers()
+  timers.every(100, async () => { await recovery })
+  timers.every(100, async () => { expired += 1 })
+  t.mock.timers.tick(100)
+  await new Promise<void>((resolve) => { setImmediate(resolve) })
+  assert.equal(expired, 1)
+  t.mock.timers.tick(100)
+  await new Promise<void>((resolve) => { setImmediate(resolve) })
+  assert.equal(expired, 2)
+  const stop = timers.stop()
+  release()
+  await stop
+})

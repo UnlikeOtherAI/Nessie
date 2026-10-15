@@ -198,6 +198,7 @@ export const retryWorkflowRun = async (
         input: true,
         installationId: true,
         originChannelId: true,
+        graphSnapshot: true,
         originMessageId: true,
         originThreadId: true,
         replyRootMessageId: true,
@@ -281,7 +282,9 @@ export const retryWorkflowRun = async (
         originThreadId: existing.originThreadId,
         originMessageId: existing.originMessageId,
         replyRootMessageId: existing.replyRootMessageId,
-        graphSnapshot: await resolveInstallationPinnedGraph(tx, installation.id),
+        graphSnapshot: input.recovery && existing.graphSnapshot
+          ? existing.graphSnapshot as Prisma.InputJsonValue
+          : await resolveInstallationPinnedGraph(tx, installation.id),
         input: (existing.input ?? {}) as Prisma.InputJsonValue,
         summary: admission.kind === 'withhold'
           ? `${WORKFLOW_OVERLAP_SKIP_REASON}:queued`
@@ -291,6 +294,8 @@ export const retryWorkflowRun = async (
         startedByActorType: existing.startedByActorType,
         startedByActorId: existing.startedByActorId,
         executionActorContext: (recoveredContext ?? executionContext) as Prisma.InputJsonValue,
+        admissionActorContext: actorContext as Prisma.InputJsonValue,
+        executionAdmittedAt: admission.kind === 'admit' ? new Date() : null,
         retriedByActorType: actorContext.actor.actorType,
         retriedByActorId: actorContext.actor.actorId,
         retriedAt: new Date(),

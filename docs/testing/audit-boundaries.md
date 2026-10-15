@@ -7,6 +7,11 @@ implementation does not close a master checkbox before integration and validatio
 
 ## Contracts
 
+- N-02 (document lane): streams retain the original UOA assertion and selected
+  team. Canonical live authority precedes page access under the existing TTL;
+  denial or outage ends the stream so the existing EOF retry and REST catch-up
+  recover a final suppressed event without requiring another notification.
+
 - N-20: request diagnostics redact callback path credentials and OAuth query
   tokens, codes and state. Unknown-route responses use the same URL redactor.
 - N-21/N-22: board provider HEAD/POST callbacks are public to the session hook,
@@ -33,6 +38,9 @@ implementation does not close a master checkbox before integration and validatio
   their expected-version basis after locking, and roll back every version,
   publication pointer and staged-file binding if a later CAS refuses. The
   caller receives stale only after rollback, so staged-file cleanup is safe.
+- N-63: native writers lock source policies before page and attachment rows.
+  Paired writes acquire one globally sorted union of all mapped-page owners,
+  then revalidate ownership after row locking; an ownership change aborts.
 - N-43: the designer's connector metadata uses the same selected-team reach
   as Apps. Own personal, admitted shared and selected-team connectors remain
   discoverable; sibling and unbound MCP rows are excluded, including for admins.
@@ -105,7 +113,7 @@ Export an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the hosted fixture
 encryption ring from the testing standard, then run:
 
 ```text
-pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --filter=@nessie/worker --concurrency=1
+pnpm exec turbo run test:audit-boundaries --filter=@nessie/api --filter=@nessie/admin --filter=@nessie/knowledge --filter=@nessie/worker --filter=@nessie/mcp-manage --concurrency=1
 ```
 
 The suite covers signed webhook formatting/public admission/rate limits,
@@ -161,3 +169,17 @@ the admitted instance scope and selected-team override. Denial or authority
 outage leaves the request intact and discloses no recovery state; the next
 read or maintenance sweep retries. Human card placements and masked repair
 submissions take their role from live API admission before scope derivation.
+
+Recovery claim/grant transactions consume a fresh opaque prepared UOA receipt;
+HTTP admission runs before their locks, while subject/epoch/binding and team
+references are checked again inside them. Probe callers with admitted team
+context use that team’s API-key override consistently with recovery reads.
+Absent team context preserves the prior user/organization/default chain; OAuth
+probes remain confined to their effective user’s own override.
+
+Catalogue and recovery entry points reject the shared no-selected-team sentinel
+before resolving connector reach. A truthy UUID is not proof of a selected team.
+The narrow `test:audit-boundary-recovery` Turbo task covers recovery authority,
+Designer catalogue scope, and spreadsheet sharing with `DATABASE_URL` exported.
+The sharing lane fixture reconnects after denial because the refused transport
+ends; granting access does not revive the old socket.

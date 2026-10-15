@@ -51,6 +51,8 @@ const document = (n, title, parentPageId, body, kind = 'document') => ({
 /** Isolated transport for the real admin entry point, router and shell. */
 export const installTransport = async (context) => {
   const state = { superAdmin: true, role: 'owner', denied: false, empty: false, failNext: null, calls: [],
+    selfDisplayName: 'Fixture', selfProviderType: 'local-bootstrap',
+    staleSelfAvatar: false,
     skills: [skill(1, 'Browser automation', 'Browser'), skill(2, 'Working with Clients', 'Product guidance'),
       ...Array.from({ length: 31 }, (_, i) => skill(i + 10, `Browser guidance ${i + 1}`, 'Browser')),
       ...Array.from({ length: 31 }, (_, i) => skill(i + 300, `Category guide ${i + 1}`, `Guidance ${i + 1}`))],
@@ -106,6 +108,11 @@ export const installTransport = async (context) => {
     }
     if (path.startsWith('/api/platform-skills')) {
       state.calls.push({ path: path + url.search, method, body })
+      if (state.holdPageWrite && /\/pages(?:\/[^/]+)?$/.test(path) && ['POST', 'PATCH'].includes(method)) {
+        state.heldPageWrite = true
+        await new Promise((resolve) => { state.releasePageWrite = resolve })
+        state.heldPageWrite = false
+      }
       if (Number(url.searchParams.get('limit')) > 50) return error(400, 'Page size exceeds management contract')
       if (!state.superAdmin || state.denied) return error(403, 'Platform superuser access required')
       if (method !== 'GET' && state.failNext) {
@@ -245,8 +252,11 @@ export const installTransport = async (context) => {
     let data
     if (['/api/projects', '/api/teams', '/api/channels', '/api/agents', '/api/users', '/api/favorites',
       '/api/presence', '/api/agents/all', '/api/integrations/products', '/api/workflow-runs', '/api/auth/providers',
-      '/api/alerts', '/api/mcp/tools', '/api/alerts/presence'].includes(path)) data = []
+      '/api/alerts', '/api/mcp/tools', '/api/alerts/presence', '/api/statuses'].includes(path)) data = []
     if (path === '/api/agents') data = [state.agent]
+    if (path === '/api/users' && state.staleSelfAvatar) data = [{ id: id(5), displayName: 'Stale mirror',
+      email: 'stale@example.test', avatarUrl: 'https://stale-self-avatar.example/removed.png',
+      avatarAttachmentId: id(999), channelIds: [], roleIds: ['owner'], createdAt: date, updatedAt: date }]
     if (path === `/api/agents/${state.agent.id}/docs`) data = { space: null }
     if (path === '/api/agents/models') data = []
     if (path === '/api/tools') data = []
@@ -260,10 +270,10 @@ export const installTransport = async (context) => {
     if (['/api/announcements/banner', '/api/personal-assistant', '/api/hosts/resolve'].includes(path)) data = null
     if (path.startsWith('/api/users/') && path.endsWith('/avatar')) return route.fulfill({ status: 204 })
     if (path === '/api/auth/me' || path === '/api/auth/me/preferences') data = {
-      auth: { providerId: 'local', providerType: 'local-bootstrap', autoRedirectToSso: false },
+      auth: { providerId: 'local', providerType: state.selfProviderType, autoRedirectToSso: false },
       context: { bootstrapMode: false, organizationId: id(2), teamId: id(3), projectId: null, channelId: null },
       session: { issuedAt: date, sessionId: id(9) },
-      user: { id: id(5), displayName: 'Fixture', email: 'fixture@example.test', roleIds: [state.role],
+      user: { id: id(5), displayName: state.selfDisplayName, email: 'fixture@example.test', roleIds: [state.role],
         superAdmin: state.superAdmin },
     }
     if (path === '/api/organizations/current') data = { id: id(2), name: 'Fixture',

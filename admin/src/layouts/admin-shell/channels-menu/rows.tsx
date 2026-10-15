@@ -152,7 +152,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         <UserAvatar
           avatarAttachmentId={person.avatarAttachmentId ?? undefined}
           avatarUrl={person.avatarUrl ?? undefined}
-          displayName={person.label}
+          displayName={person.displayName === undefined ? person.label : person.displayName}
           presenceRingWidth={input.touch ? 3 : undefined}
           ringColor={input.touch ? 'var(--sb)' : undefined}
           showPresence={input.touch}

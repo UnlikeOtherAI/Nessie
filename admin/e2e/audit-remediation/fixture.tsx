@@ -1,6 +1,6 @@
 import { ApiClientProvider as CoreApiProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AgentCardProse } from '../../src/components/features/channels/AgentCardBlocks'
@@ -20,6 +20,8 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { DocumentWindowPage } from '../../src/pages/DocumentWindowPage'
+import { KnowledgeProvider, useKnowledge } from '../../src/components/features/knowledge/KnowledgeProvider'
+import { KnowledgeEditorPane } from '../../src/components/features/knowledge/KnowledgeEditorPane'
 import { ProjectGeneralSection } from '../../src/pages/project/settings/ProjectGeneralSection'
 import { BoardColumnsEditor } from '../../src/pages/project/settings/BoardColumnsEditor'
 import { ConnectSourceDialog } from '../../src/pages/project/settings/ConnectSourceDialog'
@@ -36,6 +38,7 @@ import { campaigns } from '../newsletter/mock-data'
 import '../../src/styles.css'
 
 const ID = '10000000-0000-4000-8000-000000000001'
+const CREATION_SPACE = '73000000-0000-4000-8000-000000000001'
 const FILE = '/api/attachments/10000000-0000-4000-8000-000000000002'
 const params = new URLSearchParams(location.search)
 const mode = params.get('mode') ?? 'markdown'
@@ -120,6 +123,35 @@ const Drafts = () => {
   </>
 }
 
+const CreationRecovery = () => <KnowledgeProvider spaceId={CREATION_SPACE}><CreationControls /></KnowledgeProvider>
+const CreationControls = () => {
+  const { editor, openCreate, openPageId } = useKnowledge()
+  return <div className="h-full">
+    {editor ? <KnowledgeEditorPane spaceName="Recovery documents" /> : <>
+      <button onClick={() => openCreate(null)}>New recovery document</button>
+      <output aria-label="Saved document">{openPageId ?? ''}</output>
+    </>}
+  </div>
+}
+
+const LateAcknowledgement = () => {
+  const [spaceId, setSpaceId] = useState('late-space-A')
+  const [pending, setPending] = useState(false)
+  const [shown, setShown] = useState(true)
+  const resume = useRef<(() => void) | null>(null)
+  return <>
+    {['late-space-A', 'late-space-B'].map((id) => <button key={id} onClick={() => setSpaceId(id)}>{id}</button>)}
+    <button onClick={() => setShown(true)}>Open editor</button>
+    <button disabled={!pending} onClick={() => { resume.current?.(); resume.current = null }}>Release save</button>
+    {shown ? <div className="h-[70vh]"><PageEditor mode="create" pending={pending}
+      onCancel={() => setShown(false)} onSubmit={async () => {
+        setPending(true)
+        await new Promise<void>((done) => { resume.current = done })
+        setPending(false)
+      }} pages={[]} spaceId={spaceId} spaceName={spaceId} /></div> : null}
+  </>
+}
+
 const Rollback = () => {
   const [values, setValues] = useState({ mail: false, sms: false, calls: false })
   const queue = usePatchQueue<Partial<typeof values>>(
@@ -171,6 +203,8 @@ const Fixture = () => mode === 'project' ? <Project /> : mode === 'board' ? <Boa
   : mode === 'accounts' ? <ProjectToolConnections accounts={[]} loading={false} />
   : mode === 'reconnect' ? <TicketsAccountControls connectionId={ID} onRemoved={() => {}} />
   : mode === 'newsletter' ? <Newsletter /> : mode === 'drafts' ? <Drafts /> : mode === 'rollback' ? <Rollback />
+  : mode === 'late-ack' ? <LateAcknowledgement />
+  : mode === 'creation-recovery' ? <CreationRecovery />
   : mode === 'attachment' ? <Attachment /> : mode === 'announcement' ? <NewsContent /> : mode === 'document' ? <Routes>
     <Route path="/documents/:spaceId/:pageId" element={<DocumentWindowPage />} />
   </Routes> : <Markdown />

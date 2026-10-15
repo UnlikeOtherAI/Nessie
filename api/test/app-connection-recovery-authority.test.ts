@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { prepareUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { getAppConnectionRecoveryState } from '../src/services/app-connection-recovery-state.js'
 
@@ -28,9 +28,9 @@ const fixture = () => {
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: identity.subject, uoaTokenVersion: 4 }) },
     organizationMember: { findUnique: async () => { localReads += 1; throw new Error('No local role authority') } },
-    team: { findMany: async (args: { where: { OR?: unknown[] } }) => {
+    team: { findMany: async (args: { where: { OR?: Array<{ externalTeamId?: { in: string[] } }> } }) => {
       assert.ok(args.where.OR, 'a stale owner claim never selects an administrative scope expansion')
-      return [{ id: teamId }]
+      return args.where.OR.some((clause) => clause.externalTeamId?.in.includes('uoa-team')) ? [{ id: teamId }] : []
     } },
     teamMember: { findMany: async () => [{ teamId }] },
     projectMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
@@ -72,13 +72,30 @@ test('saved recovery actors use fresh authority and the selected-team credential
   assert.equal(f.reads().localReads, 0)
 })
 
+test('a prepared recovery read performs no HTTP under locks and still rejects a changed identity epoch', async () => {
+  const f = fixture()
+  const receipt = await prepareUoaEntitlementRead(f.prisma, {
+    organizationId: f.actor.tenant.organizationId, userId: f.actor.actor.actorId,
+    uoaIdentity: f.actor.actionContext.uoaIdentity,
+  }, deps('allowed'))
+  let networkReads = 0
+  const underLocks: ResolveLiveEntitlementsDeps = { ...deps('allowed'), preparedUoaRead: receipt,
+    fetchImpl: (async () => { networkReads += 1; throw new Error('No remote read under locks') }) as never }
+  assert.equal((await getAppConnectionRecoveryState(f.prisma, f.actor, f.request, underLocks))?.recovered, true)
+  f.prisma.productAccountLink.findUnique = (async () => ({ status: 'linked',
+    uoaSub: 'original-subject', uoaTokenVersion: 5 })) as typeof f.prisma.productAccountLink.findUnique
+  assert.equal(await getAppConnectionRecoveryState(f.prisma, f.actor, f.request, underLocks), null)
+  assert.equal(networkReads, 0)
+})
+
 test('revocation, missing original proof and outage never disclose recovery from a local owner mirror', async () => {
-  for (const mode of ['revoked', 'outage', 'missing-proof'] as const) {
+  for (const mode of ['revoked', 'outage', 'missing-proof', 'missing-team'] as const) {
     const f = fixture()
     if (mode === 'missing-proof') delete f.actor.actionContext.uoaIdentity
+    if (mode === 'missing-team') delete f.actor.tenant.teamId
     const original = { ...f.request }
     const state = await getAppConnectionRecoveryState(f.prisma, f.actor, f.request,
-      deps(mode === 'missing-proof' ? 'allowed' : mode))
+      deps(mode === 'missing-proof' || mode === 'missing-team' ? 'allowed' : mode))
     assert.equal(state, null)
     assert.deepEqual(f.reads(), { instanceReads: 0, localReads: 0 })
     assert.deepEqual(f.request, original, 'denial leaves the recovery request intact')

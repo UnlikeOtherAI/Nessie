@@ -52,11 +52,12 @@ export const runTestAndDescribe = async (
   organizationId: string,
   instanceId: string,
   probeUserId: string,
+  probeTeamId: string,
 ): Promise<string> => {
   try {
     const tested = await testInstance(context.prisma, organizationId, instanceId, {
       secretResolver: context.mcpSecrets?.resolver,
-      probeUserId,
+      probeUserId, probeTeamId,
     })
     const tools = Array.isArray(tested.discoveredTools)
       ? (tested.discoveredTools as Array<{ name?: string }>)

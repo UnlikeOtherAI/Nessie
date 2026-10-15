@@ -425,13 +425,14 @@ export type MovePageInput = {
   organizationId: string
   pageId: string
   parentPageId?: string | null
-  position: number
+  position?: number
   // A move is a page edit too. When supplied from If-Match it prevents a
   // stale tree drag from overwriting a colleague's later change.
   expectedRevision?: number
 }
 
 export type PublishPageInput = {
+  expectedRevision?: number
   /** Publish only this approved draft; a newer version causes a conflict. */
   expectedVersionId?: string
   // The authenticated human that made publication happen. Optional for
