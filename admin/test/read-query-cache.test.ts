@@ -255,12 +255,17 @@ test('enriched DM list/single records never serialize and legacy hydration canno
     { userId: 'peer', displayName: null, avatarAvailable: false }] }
   queryClient.setQueryData(channelKeys.all, [current], { updatedAt: NOW })
   queryClient.setQueryData(channelKeys.detail('dm'), current, { updatedAt: NOW })
+  // TanStack may structurally share the value at insertion, before hydration.
+  const admittedList = queryClient.getQueryData(channelKeys.all)
+  const admittedSingle = queryClient.getQueryData(channelKeys.detail('dm'))
   const restored = createReadQueryCache({
     queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
   })
   restored.activate('account-a')
-  assert.equal(queryClient.getQueryData<typeof current[]>(channelKeys.all)?.[0], current)
-  assert.equal(queryClient.getQueryData(channelKeys.detail('dm')), current)
+  assert.equal(queryClient.getQueryData(channelKeys.all), admittedList)
+  assert.equal(queryClient.getQueryData(channelKeys.detail('dm')), admittedSingle)
+  assert.deepEqual(admittedList, [current])
+  assert.deepEqual(admittedSingle, current)
   assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical DM person'), false)
   assert.equal(current.directMessageParticipants[0]?.userId, 'peer')
   restored.stop(); queryClient.clear()
