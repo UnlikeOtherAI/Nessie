@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { PrismaClient } from '@prisma/client'
 import { ADMIN_URL, API_URL, databaseUrl } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 import { assertFreshServersAvailable, startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 import { seedPublishedReview } from './published-review.mjs'
@@ -19,6 +20,10 @@ let browser
 const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl() } } })
 const fetchPage = (token, pageId) => fetch(`${API_URL}/api/knowledge-base/pages/${pageId}`,
   { headers: { authorization: `Bearer ${token}` } })
+const screenshot = async (page, name) => {
+  if (await page.locator('[data-phone-navigation-viewport]').count()) await waitForStackSettled(page)
+  await page.screenshot({ path: resolve(artifacts, name), fullPage: true, animations: 'disabled' })
+}
 
 // This real local stack deliberately has no optional avatars or external UOA billing credentials.
 // Classify only those exact dependencies; every document response and JavaScript exception stays fatal.
@@ -85,13 +90,13 @@ try {
     await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${f.spaceId}?pageId=${f.pageId}`, { timeout: 120_000 })
     const doorway = page.getByRole('button', { name: 'Review published sharing', exact: true })
     await doorway.waitFor()
-    await page.screenshot({ path: resolve(artifacts, `published-doorway-${width}.png`), fullPage: true })
+    await screenshot(page, `published-doorway-${width}.png`)
     await doorway.click()
     const dialog = page.getByRole('dialog', { name: 'Share published body with project' })
     await dialog.getByTestId('published-body-review').getByText('The launch is 27 November.', { exact: true }).waitFor()
     assert.match(await dialog.innerText(), /Version 4/)
     assert.ok(!(await dialog.innerText()).includes(f.secret))
-    await page.screenshot({ path: resolve(artifacts, `review-v4-${width}.png`), fullPage: true })
+    await screenshot(page, `review-v4-${width}.png`)
     await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
     assert.equal(await prisma.disclosureGrant.count({ where: { knowledgeVersionId: v4.id } }), 0)
     await doorway.click()
@@ -108,7 +113,8 @@ try {
     assert.equal(args.versionId, v4.id)
     assert.deepEqual(Object.keys(args).sort(), ['basisHash', 'contentHash', 'projectId', 'versionId'])
     await dialog.getByRole('status').getByText('This published body is shared with the project.').waitFor()
-    await page.screenshot({ path: resolve(artifacts, `shared-v4-${width}.png`), fullPage: true })
+    await dialog.getByRole('button', { name: 'Stop sharing this body', exact: true }).click({ trial: true })
+    await screenshot(page, `shared-v4-${width}.png`)
     const read = await fetchPage(f.readerToken, f.pageId)
     assert.equal(read.status, 200)
     const projected = (await read.json()).data
@@ -129,7 +135,7 @@ try {
     await reader.locator('.kb-reader').getByText('The launch is 27 November.', { exact: true }).waitFor()
     assert.equal(await reader.getByRole('button', { name: 'Review published sharing', exact: true }).count(), 0)
     assert.ok(!(await reader.content()).includes('PRIVATE_PENDING'))
-    await reader.screenshot({ path: resolve(artifacts, `released-reader-${width}.png`), fullPage: true })
+    await screenshot(reader, `released-reader-${width}.png`)
     await assertReaderBrowser(false)
     await readerContext.close()
     const revokeResponse = page.waitForResponse(response => response.request().method() === 'DELETE'
@@ -150,7 +156,7 @@ try {
     assert.equal((await stale).status(), 409)
     await dialog.getByRole('alert').getByText(
       'This review is no longer current. Close it and review the published body again.', { exact: true }).waitFor()
-    await page.screenshot({ path: resolve(artifacts, `stale-review-${width}.png`), fullPage: true })
+    await screenshot(page, `stale-review-${width}.png`)
     assert.equal(await prisma.disclosureGrant.count({ where: { knowledgeVersionId: changed.latestVersion.id } }), 0)
     await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
     await doorway.click()
