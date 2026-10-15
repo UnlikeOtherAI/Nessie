@@ -28,7 +28,7 @@ import { requestMcpAccess } from './instance-access.js'
 
 /**
  * Instances sub-registrar (plan §6,
- * `docs/plans/2026-05-30-mcp-store-publishing-approval.md`).
+ * `docs/done/2026-05-30-mcp-store-publishing-approval.md`).
  *
  * Owns CRUD + lifecycle (`test`, `refresh`, `healthcheck`) on
  * `McpServerInstance`. Scope rules (shared with the worker's

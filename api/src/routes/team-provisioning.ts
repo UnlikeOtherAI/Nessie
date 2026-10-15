@@ -359,7 +359,7 @@ export const registerTeamProvisioningRoutes = (
    *
    * The palette is the deliberate exception to "the sign-in screen is instance
    * state, not tenant state"
-   * (docs/plans/2026-09-05-organisation-custom-theme.md §4.3). That rule exists
+   * (docs/done/2026-09-05-organisation-custom-theme.md §4.3). That rule exists
    * because before sign-in nobody knows which organisation the visitor belongs
    * to, and an org admin choosing the shared login screen would be choosing it
    * for every other tenant. On a tenant hostname neither is true: the address

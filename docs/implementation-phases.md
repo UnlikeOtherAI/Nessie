@@ -292,8 +292,8 @@ These are Phase 1 code assumptions that **must be fixed** before or during Phase
 
 #### Medium — operational
 
-13. **Channel listing N+1.** `listChannelsForUser` calls `ensureDefaultThread` per channel with find-then-create race. Phase 2 should use `upsert` and batch. **Status: NOT FIXED.**
-14. **Activity queries don't scale.** Snapshot building does per-agent queries; activity loads full history before trimming. Phase 2 should add pagination and indexed queries. **Status: NOT FIXED.**
+13. **Channel listing N+1.** `listChannelsForUser` calls `ensureDefaultThread` per channel with find-then-create race. Phase 2 should use `upsert` and batch. **Status: FIXED (judged 2026-10-15; [known-limitations.md](known-limitations.md) R9 — one `findMany` with the threads include, missing General threads created in one batch).**
+14. **Activity queries don't scale.** Snapshot building does per-agent queries; activity loads full history before trimming. Phase 2 should add pagination and indexed queries. **Status: BOUNDED (judged 2026-10-15; [known-limitations.md](known-limitations.md) R10 — per-item fan-out exists but every input is capped at 10–20 rows; not re-judged deeper).**
 15. **Admin WS client missing ping.** No keepalive ping per spec (30s interval). SSE client missing `Last-Event-ID` reconnect. Phase 2 must fix both to survive Cloud Run connection cycling. **Status: FIXED (re-verified 2026-10-15; [known-limitations.md](known-limitations.md) R8).**
 
 ### Recommended build sequence inside Phase 2

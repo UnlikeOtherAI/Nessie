@@ -17,7 +17,7 @@ import {
  * store isn't empty on a fresh install and the install → invoke path can be
  * exercised end to end.
  *
- * Spec: `docs/plans/2026-05-30-mcp-store-publishing-approval.md`.
+ * Spec: `docs/done/2026-05-30-mcp-store-publishing-approval.md`.
  *
  * Seeded entries are `public` + `published` and ownerless (they belong to the
  * store, not a user). `createdBy` is attributed to the first `owner`-role

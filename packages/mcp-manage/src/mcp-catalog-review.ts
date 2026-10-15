@@ -14,7 +14,7 @@ import { assertCatalogLifecycleIsUserManaged } from './managed-products.js'
 
 /**
  * Public-store review flow for the Apps catalogue.
- * Spec: `docs/plans/2026-05-30-mcp-store-publishing-approval.md`.
+ * Spec: `docs/done/2026-05-30-mcp-store-publishing-approval.md`.
  *
  * A connector reaches the shared store by being submitted for review by its
  * owner (`draft`/`rejected` → `pending_approval`, visibility flips to `public`)
