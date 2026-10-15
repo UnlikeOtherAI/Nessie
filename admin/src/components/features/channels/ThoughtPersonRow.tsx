@@ -15,7 +15,7 @@ type ThoughtPersonRowProps = {
   content: string | null
   /** Not read yet: the frame is dashed, like the bubble's. */
   pending?: boolean
-  /** Under the words: whether the run has read it, and what to do if it never will. */
+  /** Under the words: whether the run has read it yet, or never did. */
   status?: ReactNode
   token: string | null
 }

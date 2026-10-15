@@ -1255,28 +1255,15 @@
     "seesAfterFinish": "Agent {{agent}} to uvidí, až dokončí práci",
     "composer": {
       "afterFinish": "Zpráva pro {{agent}} — uvidí ji, až dokončí práci",
-      "inThread": "Agent {{agent}} odpovídá ve vlákně. Odpovězte tam, chcete-li změnit, na čem pracuje",
-      "openThread": "Odpovědět ve vlákně agenta {{agent}}",
-      "thought": "Pokyn pro {{agent}} — přečte si ho v dalším kroku"
-    },
-    "reply": {
-      "message": "Zpráva pro {{agent}}",
-      "thread": "Odpovědět ve vlákně agenta {{agent}}"
+      "inThread": "Agent {{agent}} odpovídá ve vlákně",
+      "openThread": "Otevřít vlákno",
+      "thought": "Zpráva pro {{agent}}"
     },
     "thought": {
-      "audience": "Tohle si přečte každý, kdo může otevřít myšlenkový postup agenta {{agent}}",
-      "finished": "Agent {{agent}} skončil dřív, než si to přečetl",
       "jump": "Přejít na zprávu",
-      "noFiles": "Do myšlenkového postupu lze psát jen text. Soubory pošlete do chatu.",
-      "notSteerable": "Agent {{agent}} už nepracuje; pošlete to raději do chatu",
-      "paused": "Agent {{agent}} byl pozastaven dřív, než si to přečetl",
-      "sendToChat": "Poslat do chatu",
-      "sendToChatFailed": "Do chatu se to nepodařilo poslat.",
-      "sendingToChat": "Odesílání…",
-      "sentToChat": "Odesláno do chatu",
       "agentAuthor": "Agent",
-      "stopped": "Agent {{agent}} byl zastaven dřív, než si to přečetl",
-      "suspended": "Agent {{agent}} čeká na schválení a tohle si nepřečetl"
+      "note": "Agent {{agent}} si to přečte v dalším kroku · zůstane v jeho myšlenkovém postupu",
+      "notRead": "Agent {{agent}} si to nepřečetl"
     }
   }
 }

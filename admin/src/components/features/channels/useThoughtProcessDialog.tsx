@@ -33,8 +33,8 @@ export const useThoughtProcessDialog = (
   resolveAgentIdentity: (agentId: string) => ResolvedAgentIdentity,
   threadId: string | undefined,
   token: string | null,
-  // The surface decides whether a run takes a thought steer, who else can read
-  // its record, and where a message it read lives.
+  // The surface decides whether a run takes a thought steer and where a
+  // message it read lives.
   steering?: ThoughtDialogSteering,
 ) => {
   const [opened, setOpened] = useState<Opened | null>(null)
@@ -79,7 +79,6 @@ export const useThoughtProcessDialog = (
           // One record per run: another run's log is never shown under this one.
           key={entry.runId}
           onJumpToMessage={steering?.onJumpToMessage}
-          sharedRoom={steering?.sharedRoom}
           streaming={Boolean(live)}
           threadId={posted?.threadId ?? threadId}
           token={token}
