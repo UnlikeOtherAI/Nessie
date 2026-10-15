@@ -304,3 +304,51 @@ compiler/test command lines and observed wrapper ancestry before explicit
 ALL-CHILD slot release; no server was started. No database fixture was created,
 deleted or reset. Broader N03 writers/background consumers, moderation authority
 and stored-copy migration remain open.
+
+## Invitation alert read-projection verification — 2026-10-15
+
+Frozen source `359316f546216363145eb8c7c1ef380c1a90fac4`, tree
+`0836516c27510459d634e93686cb2d6175f7bae4`, exactly matches reviewed parent
+`f817f2ffb`. The allocated serial Maxis Windows run used normal Turbo
+prerequisites, concurrency one, maximum 5 GiB Node heaps, exported
+`DATABASE_URL`, `TZ=UTC` and the hosted CI test encryption ring. The existing
+exclusive 606-migration identity database and SSH port 55456 were retained.
+These fixtures use scoped Prisma fakes and pinned fake HTTP: **no PostgreSQL or
+live UOA validation is claimed**.
+
+| Check | Result | Turbo tasks | Cached | Time |
+| --- | --- | --- | --- | --- |
+| `test:invitation-alert-display --filter=@nessie/api --concurrency=1` | 8/8 tests, zero skips/failures/cancellations | 36/36 | 4 | 4m26.965s |
+| `typecheck --filter=@nessie/api --concurrency=1` | Pass; API compiler executed | 36/36 | 4 | 5m0.908s |
+
+The focused cases verify original-recipient subject/org/team/epoch assertions
+through the pinned request helper, one pending-invite read per page, canonical
+current/null/verified-empty display with stable action/history references,
+missing/partial/malformed/duplicate/foreign-context responses, conflicting
+invite-target provenance, refusal/outage without copied fallback, and genuine
+local/no-invitation paths without HTTP. The registered GET case exercises actual
+alert metadata decoding, scoped list/total, response schema, private/no-store
+success/error headers, refusal/outage/partial failures and recovery. Missing old
+display fields do not erase valid invite/org/team/expiry action references.
+The registered GET fake case took 70.3514 ms; total test runtime was
+3,573.0827 ms. These tests do not prove real database persistence, upstream
+deployment/provisioning or invitation acceptance.
+
+API typecheck covers production `src` only, not static typing of test files.
+No earlier Clients/announcement suite, ordinary broad suite, UI/native suite,
+writer/reconciliation operation or UOA action was repeated. Admin's existing
+shared invitation row/label nullable rendering requires separate verification;
+the writer's copied payload fields and eventual storage retirement remain open.
+
+Durable raw logs under `C:/Users/ondre/.codex/audit-evidence/identity-20261014/`:
+
+- `invitation-display-359316f54.log`, SHA256
+  `BD99E7EE0462C917BF3D5587BB05559E0B9717D99B7514E68A9C457AD0ECD879`.
+- `invitation-display-typecheck-359316f54.log`, SHA256
+  `79CEE8CDAB27122DD37174FB815F209D124F1C0506494E142594A935D4671A05`.
+
+Both sessions exited zero. The inventory was empty for this worktree's owned
+compiler/test command lines and observed wrapper/descendant PIDs before explicit
+ALL-CHILD slot release; no server was started. No database fixture was created,
+deleted or reset. The database/tunnel remain. Broader N03 identity-authority,
+background, moderation-purpose and migration dependencies remain open.
