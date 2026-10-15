@@ -6,6 +6,7 @@ import { FocusModeButton } from './FocusModeButton'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from './PageHeaderActionMenu'
+import { titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { Switch } from '../primitives/Switch'
 import { useShellState } from '../../providers/ShellStateContext'
@@ -55,12 +56,7 @@ export type ResponsivePageHeaderProps = {
   titleAside?: ReactNode
   titleId?: string
   wrapTitle?: boolean
-  titleInput?: {
-    ariaLabel: string
-    onChange: (value: string) => void
-    placeholder: string
-    value: string
-  }
+  titleInput?: PageHeaderTitleInput
   titleTone?: 'page' | 'section'
 }
 
@@ -357,6 +353,7 @@ export const ResponsivePageHeader = ({
                 <input
                   aria-label={titleInput.ariaLabel}
                   className="w-full border-none bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+                  {...titleInputHandlers(titleInput)}
                   onChange={(event) => titleInput.onChange(event.target.value)}
                   placeholder={titleInput.placeholder}
                   value={titleInput.value}
