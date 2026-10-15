@@ -39,7 +39,9 @@ resolution. Customer/provider labels and product-agent presentation retain
 their existing paths. The same renderer serves detail, earlier history and
 sender-feed messages; stable-ID grouping and actions are unchanged. The
 opt-in Admin `test:ui:comms-message-people` render gate is local-only, never CI;
-see [consumer verification](../../testing/admin-audit-remediation.md#clients-human-message-avatar-presentation).
+the focused `test:comms-message-people` gate pins stable-ID grouping and local
+headless `test:e2e:comms-message-people` verifies same-ID named-to-null reads.
+See [consumer verification](../../testing/admin-audit-remediation.md#clients-human-message-avatar-presentation).
 The existing Inbox owner slot classifies a person by `assignedUserId`, before
 agent automation; canonical null uses the localized unknown-user caption and
 neutral shared avatar. The reader header's assignee control uses the same

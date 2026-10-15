@@ -41,6 +41,7 @@ import { DmPeople } from './dm-people-fixture'
 import { SourcePeople } from './source-people-fixture'
 import { CallReaders } from './call-readers-fixture'
 import { CommsAssigneePeople } from './comms-assignee-people-fixture'
+import { CommsMessagePeople } from './comms-message-people-fixture'
 import { campaigns } from '../newsletter/mock-data'
 import '../../src/styles.css'
 
@@ -219,6 +220,7 @@ const Fixture = () => mode === 'project' ? <Project /> : mode === 'board' ? <Boa
   : mode === 'source-people' ? <SourcePeople />
   : mode === 'call-readers' ? <CallReaders />
   : mode === 'comms-assignee-people' ? <CommsAssigneePeople />
+  : mode === 'comms-message-people' ? <CommsMessagePeople />
   : mode === 'attachment' ? <Attachment /> : mode === 'announcement' ? <NewsContent /> : mode === 'document' ? <Routes>
     <Route path="/documents/:spaceId/:pageId" element={<DocumentWindowPage />} />
   </Routes> : <Markdown />

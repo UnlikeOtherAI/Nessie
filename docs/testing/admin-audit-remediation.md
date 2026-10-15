@@ -858,15 +858,27 @@ humans and distinct customer/provider/agent/note rendering. Its exact-one-file
 test:ui:comms-message-people gate is explicitly local-only; the ordinary unit
 runner excludes react-dom/server files, keeping this UI test out of CI.
 
-The bounded browser plan is two widths (1280/390), with the actual timeline
-and the sender feed's shared readOnly group renderer. Start with named human
-messages and a resolved relay image, then refresh admitted detail, earlier
-history and sender data to the same IDs with null labels. Confirm Unknown
-sender text, unchanged bodies/times/message IDs/grouping, no old image and no
-new image request for the null human; keep customer/provider/agent/note facts
-distinct and actions unchanged. Use a unique external run directory, preserve
-any failures and nested browser/server cleanup. This is a plan, not a claim
-of executed browser coverage; the backend cutover and combined source review
-must land before runtime allocation. No test/compiler/server/browser task has
-run for this consumer source checkpoint. The completed call evidence moved
-to linked history with its full original section verified unchanged.
+The authored bounded browser harness runs two widths (1280/390), with actual
+useCommsConversation/useCommsEarlierMessages/useCommsSender hooks. It opens
+Earlier messages through CommsTimeline, then renders the sender response with
+the same readOnly CommsMessageGroup path as CommsSenderReader. This verifies
+the shared renderer, not the sender composer or whole sender page. Named
+human messages first resolve both relay pictures; a coordinated refetch then
+loads the same detail/history/sender IDs with canonical null labels. Checks
+cover Unknown sender text, bodies, message IDs, same-ID grouping across
+history/detail, distinct null-human groups, no old image/new null-avatar
+request and unchanged action counts. Customer/provider/agent/note examples
+stay distinct, and no mutation is issued. Date/body facts share validated
+fixture DTOs across reads; schema validation precedes process startup.
+
+The new exact-one-file test:comms-message-people unit gate adds only the two
+previously missing null grouping cases: same human ID across named/null labels
+joins, while different IDs with both labels null stay separate. Production
+grouping code is unchanged. test:e2e:comms-message-people is explicitly local
+and headless. Every browser run creates a unique external directory and
+retains failures; browser launch/close and server shutdown use nested finally,
+with each context closed independently. Source lint/whitespace checks pass.
+No test/compiler/server/browser task has run for this source checkpoint;
+combined backend/consumer review and explicit allocation precede runtime.
+The completed call evidence moved to linked history with its full original
+section verified unchanged.
