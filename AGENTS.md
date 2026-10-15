@@ -979,6 +979,8 @@ resource blocks follow [personal-assistant tools](docs/standards/personal-assist
 Common Email received setup, live private PA self discovery and explicit bound shared Review/Designer destinations with captured human membership and queued admission use the existing event engine and canonical writers; see [email triggers](docs/standards/email-triggers.md).
 
 
+App-connection continuation fairness uses `test:app-recovery-sweep` through Turbo with an exclusive migrated `DATABASE_URL`; see [recovery sweep verification](docs/testing/app-recovery-sweep.md).
+
 Knowledge publication races, owner-memory sharing proofs and automatic-email
 prompt admission use `test:source-provenance` through Turbo with an exclusive
 migrated `DATABASE_URL`; see [source proofs](docs/standards/source-provenance.md).
