@@ -194,7 +194,11 @@ export const ChannelMessageBody = ({
             || carriesTaskList || specialistTeam || outcomeJobId || voiceCall
             || readMailSurfaceDoorway(message.metadata) ? null : (
             <CollapsibleMessageText folded={folded}>
-              <MessageMarkdown renderInlineText={renderContent}>
+              <MessageMarkdown
+                allowRemoteImages={message.role === 'user' && Boolean(message.userId)
+                  && message.author?.id === message.userId && !message.agentId}
+                renderInlineText={renderContent}
+              >
                 {displayContent}
               </MessageMarkdown>
             </CollapsibleMessageText>
