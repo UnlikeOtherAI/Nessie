@@ -24,6 +24,7 @@ export const CrmReferenceInput = ({
   open,
   onOpen,
   pickerId,
+  toggle = true,
 }: {
   scope: CrmScope
   targets: string[]
@@ -33,6 +34,8 @@ export const CrmReferenceInput = ({
   open: boolean
   onOpen: (id: string | null) => void
   pickerId: string
+  /** False when the host opens the picker itself, so it draws neither the choice nor its own toggle. */
+  toggle?: boolean
 }) => {
   const { t } = useTranslation('commsCrm')
   const catalog = useCrmCatalog(scope)
@@ -53,7 +56,7 @@ export const CrmReferenceInput = ({
   })
   return (
     <div className="grid gap-3">
-      {selected ? (
+      {toggle && selected ? (
         <div className="flex flex-wrap items-center gap-3">
           <Link
             className="text-sm text-[color:var(--lnk)] underline"
@@ -74,14 +77,16 @@ export const CrmReferenceInput = ({
           </button>
         </div>
       ) : null}
-      <button
-        className="admin-button admin-button-secondary justify-self-start"
-        disabled={disabled}
-        onClick={() => onOpen(open ? null : pickerId)}
-        type="button"
-      >
-        {t(open ? 'profiles.closePicker' : 'profiles.chooseRecord')}
-      </button>
+      {toggle ? (
+        <button
+          className="admin-button admin-button-secondary justify-self-start"
+          disabled={disabled}
+          onClick={() => onOpen(open ? null : pickerId)}
+          type="button"
+        >
+          {t(open ? 'profiles.closePicker' : 'profiles.chooseRecord')}
+        </button>
+      ) : null}
       {open ? (
         <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={catalog}>
           {() => (
