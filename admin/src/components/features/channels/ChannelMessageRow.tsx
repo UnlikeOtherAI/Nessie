@@ -16,7 +16,7 @@ import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import { formatClock, getDisplayName } from './channel-feed'
 import { personalAssistantDisplayName } from './personal-assistant-presence'
-import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
+import { messageUserIdentity, type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import { postedRunOf, type PostedRun } from './posted-run'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
 import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
@@ -169,19 +169,11 @@ export const ChannelMessageRow = ({
     ? {
         avatarAttachmentId: personalAssistantPresence.avatarAttachmentId,
         id: personalAssistantPresence.agentId,
-        name: assistantPresenceName ?? personalAssistantPresence.displayName,
+        name: personalAssistantDisplayName(personalAssistantPresence, meUserId, t('child.personalAssistantName')),
         role: 'Personal Assistant',
       }
     : authoringAgent ?? undefined
-  const authorIdentity = message.role === 'user' && message.userId && onSelectUser
-    ? {
-        avatarAttachmentId: message.author?.avatarAttachmentId
-          ?? (message.userId === meUserId ? meAvatar.avatarAttachmentId : undefined),
-        avatarUrl: message.author?.avatarUrl ?? (message.userId === meUserId ? meAvatar.avatarUrl : undefined),
-        displayName,
-        id: message.userId,
-      }
-    : null
+  const authorIdentity = onSelectUser ? messageUserIdentity(message, meUserId, meAvatar, displayName) : null
   const selectAuthor = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
     if (authorIdentity) onSelectUser?.(authorIdentity)
@@ -224,7 +216,7 @@ export const ChannelMessageRow = ({
       <MessageAuthorAvatar
         agent={personalAssistantPresence ? assistantAvatar : messageAgent ?? assistantAvatar}
         agentId={personalAssistantPresence?.agentId ?? message.agentId ?? null}
-        displayName={displayName}
+        displayName={message.role === 'user' && message.author ? message.author.displayName : displayName}
         isAgent={message.role === 'assistant' || Boolean(personalAssistantPresence)}
         onOpen={
           personalAssistantPresence
@@ -236,6 +228,7 @@ export const ChannelMessageRow = ({
                 : undefined
         }
         user={{
+          avatarAvailable: message.author?.avatarAvailable,
           avatarAttachmentId: message.author?.avatarAttachmentId ?? undefined,
           avatarUrl: message.author?.avatarUrl ?? undefined,
           userId: message.author?.id,

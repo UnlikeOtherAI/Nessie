@@ -1,21 +1,24 @@
+import { uoaDirectoryCacheFixture } from './fixtures/uoa-directory-cache.js'
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import Fastify from 'fastify'
 
 import type { PrismaClient, User } from '@prisma/client'
 
 import { MeResponseSchema } from '@nessie/schemas'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
-import { buildMeResponse } from '../src/services/auth.js'
+import { buildMeResponse, loadUoaTeamDirectory } from '../src/services/auth.js'
 import { readCanonicalSelfFixture } from './fixtures/uoa-self-profile.js'
+import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import type { UoaTeamDirectory } from '../src/services/uoa-team-directory.js'
-import {
-  clearUoaTeamDirectoryCache,
-  readUoaTeamDirectory,
-  rememberUoaTeamDirectory,
-} from '../src/services/uoa-directory-cache.js'
-import { clearUoaDirectoryRefreshState } from '../src/services/uoa-directory-refresh.js'
+import { clearUoaTeamDirectoryCache } from '../src/services/uoa-directory-cache.js'
+import { clearUoaDirectoryRefreshState, UoaDirectoryReadError } from '../src/services/uoa-directory-refresh.js'
+
+const { remember: rememberUoaTeamDirectory, read: readUoaTeamDirectory } = uoaDirectoryCacheFixture(
+  () => claims.uoaIdentity!,
+)
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -246,7 +249,21 @@ test('an invitation from another organisation is served, and names it', async ()
   clearUoaTeamDirectoryCache()
 })
 
-test('a cold cache degrades to the local Team → UOA team mapping', async () => {
+test('a canonical directory without an org name cannot select a local mirrored org name', async () => {
+  clearUoaTeamDirectoryCache()
+  rememberUoaTeamDirectory(userId, verifiedDirectory([
+    { organizationId: 'uoa-org-active', teamId: 'uoa-team-active', label: 'Canonical team' },
+  ]))
+  const prisma = makePrisma([{ id: teamId, externalOrgId: 'uoa-org-active', externalTeamId: 'uoa-team-active',
+    name: 'Mirrored team', organizationName: 'Private mirrored organization' }])
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture)
+  assert.equal(me.uoaTeams?.[0]?.avatarTeamId, teamId)
+  assert.equal(me.uoaTeams?.[0]?.orgName, undefined)
+  assert.equal(JSON.stringify(me.uoaTeams).includes('Private mirrored organization'), false)
+  clearUoaTeamDirectoryCache()
+})
+
+test('a cold cache cannot replace UOA hierarchy with populated local mirrors', async () => {
   clearUoaTeamDirectoryCache()
   const prisma = makePrisma([{
     externalOrgId: 'uoa-org-active',
@@ -256,28 +273,59 @@ test('a cold cache degrades to the local Team → UOA team mapping', async () =>
     organizationName: 'Nessie Works',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture)
-
-  // Label comes from the local team name and the avatar from UOA's
-  // deterministic per-team image URL; the org name is simply unknown until the
-  // next rotation refreshes the real directory.
-  assert.deepEqual(me.uoaTeams, [{
-    organizationId: 'uoa-org-active',
-    teamId: 'uoa-team-active',
-    avatarTeamId: teamId,
-    avatarImageUrl:
-      'https://authentication.unlikeotherai.com/teams/uoa-team-active/avatar?size=128',
-    label: 'Engineering',
-    orgName: 'Nessie Works',
-    active: true,
-  }])
-  assert.equal(me.uoaPendingInvites, undefined)
+  await assert.rejects(buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture),
+    (error) => error instanceof UoaDirectoryReadError && error.statusCode === 503)
+  const app = Fastify()
+  registerApiErrorHandler(app)
+  app.get('/api/auth/me', async () =>
+    buildMeResponse(prisma, user, claims, config, noUoaDeps, readCanonicalSelfFixture))
+  try {
+    const response = await app.inject({ url: '/api/auth/me' })
+    assert.equal(response.statusCode, 503)
+    assert.equal(response.json().error.code, 'UOA_DIRECTORY_UNAVAILABLE')
+    assert.equal(response.body.includes('Engineering'), false)
+    assert.equal(response.body.includes('Nessie Works'), false)
+  } finally { await app.close() }
 })
 
-test('a person with no locally materialized team gets no directory', async () => {
+test('a cold replica reads canonical doorways even without locally materialized teams', async () => {
   clearUoaTeamDirectoryCache()
-  const me = await buildMeResponse(makePrisma(), user, claims, config, noUoaDeps, readCanonicalSelfFixture)
-  assert.equal(me.uoaTeams, undefined)
+  clearUoaDirectoryRefreshState()
+  let calls = 0
+  const me = await buildMeResponse(makePrisma(), user, claims, config, {
+    resolveHost: async () => ['93.184.216.34'],
+    fetchImpl: async (url, init) => {
+      calls += 1
+      assert.equal(new URL(url).pathname, '/org/me')
+      const assertion = new Headers(init?.headers as HeadersInit).get('X-UOA-Subject-Assertion')
+      assert.ok(assertion)
+      const signed = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+      assert.equal(signed.sub, claims.uoaIdentity!.subject)
+      assert.equal(signed.active.orgId, claims.uoaIdentity!.organizationId)
+      return new Response(JSON.stringify({ org: { org_id: 'uoa-org-active', team_directory: [{
+        orgId: 'uoa-org-active', teamId: 'uoa-team-active', name: 'Canonical Engineering', orgName: 'Canonical Co',
+      }] } }), { headers: { 'content-type': 'application/json' } })
+    },
+  }, readCanonicalSelfFixture)
+  assert.equal(calls, 1)
+  assert.equal(me.uoaTeams?.[0]?.label, 'Canonical Engineering')
+  assert.equal(me.uoaTeams?.[0]?.orgName, 'Canonical Co')
+  assert.equal(me.uoaTeams?.[0]?.active, true)
+  assert.equal(me.uoaTeams?.[0]?.avatarTeamId, undefined)
+  clearUoaTeamDirectoryCache()
+})
+
+test('missing original proof cannot read a cached directory; local no-IdP behavior is unchanged', async () => {
+  rememberUoaTeamDirectory(userId, verifiedDirectory([
+    { organizationId: 'uoa-org-active', teamId: 'uoa-team-active', label: 'Private directory' },
+  ]))
+  await assert.rejects(loadUoaTeamDirectory(makePrisma(), userId, {
+    providerType: 'uoa', organizationId, identity: undefined,
+  }, noUoaDeps), (error) => error instanceof UoaDirectoryReadError && error.statusCode === 403)
+  assert.deepEqual(await loadUoaTeamDirectory(makePrisma(), userId, {
+    providerType: 'local-bootstrap', organizationId, identity: undefined,
+  }, noUoaDeps), { uoaPendingInvites: undefined, uoaTeams: undefined })
+  clearUoaTeamDirectoryCache()
 })
 
 test('a failed UOA read keeps the last verified directory', () => {

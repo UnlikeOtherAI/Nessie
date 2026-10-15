@@ -14,6 +14,7 @@ import {
   isGroupDm,
   mapChannelRecord,
 } from '@nessie/team-admin'
+import { projectChannelParticipantDisplays } from './channel-participant-display.js'
 
 /**
  * Reading ONE channel, including one the caller is not in.
@@ -187,6 +188,9 @@ export const readChannelForViewer = async (
   viewer: ChannelDirectoryViewer,
   channelId: string,
 ): Promise<ChannelDirectoryEntry | null> => {
+  const present = async (record: Awaited<ReturnType<typeof mapChannelRecord>>) =>
+    (await projectChannelParticipantDisplays(prisma, [record], { organizationId: viewer.organizationId,
+      userId: viewer.userId, uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity }))[0]!
   const channel = await prisma.channel.findUnique({
     where: { id: channelId, AND: [channelInTeamWhere(viewer.teamId)] },
     include: { ...channelTeamInclude, members: rosterInclude },
@@ -204,7 +208,7 @@ export const readChannelForViewer = async (
     // Participation is inherited from Clients, like a dashboard conversation;
     // no local channel membership is created and there is nothing to join.
     return { access: 'full', viewerIsMember: true,
-      channel: { ...record, viewerIsMember: true, viewerCanPost: access.canPost } }
+      channel: await present({ ...record, viewerIsMember: true, viewerCanPost: access.canPost }) }
   }
 
   if (!channel.project) return null
@@ -213,17 +217,17 @@ export const readChannelForViewer = async (
     if (!(await canReadDashboardConversation(prisma, { ...viewer, dashboardId: channel.dashboardId,
       uoaIdentity: viewer.actorContext?.actionContext.uoaIdentity,
     }))) return null
-    return { access: 'full', channel: await mapChannelRecord(prisma, channel, viewer.userId, viewer),
+    return { access: 'full', channel: await present(await mapChannelRecord(prisma, channel, viewer.userId, viewer)),
       viewerIsMember: true }
   }
 
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
   const full = async (): Promise<ChannelDirectoryEntry> => ({
     access: 'full',
-    channel: await mapChannelRecord(prisma, channel, viewer.userId, {
+    channel: await present(await mapChannelRecord(prisma, channel, viewer.userId, {
       isOrganizationAdmin: viewer.isOrganizationAdmin,
       actorContext: viewer.actorContext,
-    }),
+    })),
     viewerIsMember,
   })
 

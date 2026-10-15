@@ -17,6 +17,8 @@ import { userKeys } from '../src/facades/users/keys.js'
 import { organizationKeys } from '../src/facades/organization/keys.js'
 import { teamKeys } from '../src/facades/team/keys.js'
 import { channelKeys } from '../src/facades/channels/keys.js'
+import { boardSourceKeys } from '../src/facades/board-sources/keys.js'
+import { callKeys } from '../src/facades/calls/keys.js'
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -34,6 +36,16 @@ const project = {
   name: 'Saved project', avatarEmoji: null, avatarAttachmentId: null,
   memberCount: 1, createdAt: '2026-09-26T00:00:00.000Z',
 }
+const humanTicket = () => ({
+  id: project.id, organizationId: project.id, projectId: project.id, boardId: project.id,
+  iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null, agentId: null,
+  parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
+  dueDate: null, archivedAt: null, title: 'Ask Canonical person about delivery', purpose: null, detail: null,
+  assigneeUserId: project.id, assigneeAgentId: null, assigneeName: 'Canonical person',
+  ownerUserId: project.id, ownerName: 'Canonical owner', createdByUserId: project.id, labels: [],
+  commentCount: 0, attachmentCount: 0, viewerCanEdit: true,
+  createdAt: project.createdAt, updatedAt: project.createdAt, columnId: null, position: null,
+})
 const harness = (storage = createStore(), now = NOW) => {
   const queryClient = client()
   const cache = createReadQueryCache({
@@ -109,14 +121,7 @@ test('product agents and cards keep authored content but discard resolved human 
   assert.equal(agents[0]?.name, 'CTO')
   assert.equal(agents[0]?.ownerUserId, id)
   assert.equal(agents[0]?.owner, undefined)
-  const task = { id, organizationId: id, projectId: id, boardId: id, iterationId: null, storyPoints: null,
-    fieldValues: {}, externalLink: null, agentId: null, parentTaskId: null, type: null, runId: null,
-    status: 'inbox', priority: 'medium', dueDate: null, archivedAt: null,
-    title: 'Ask Canonical person about delivery', purpose: null, detail: null,
-    assigneeUserId: id, assigneeAgentId: null, assigneeName: 'Canonical person',
-    ownerUserId: id, ownerName: 'Canonical owner', createdByUserId: id, labels: [],
-    commentCount: 0, attachmentCount: 0, viewerCanEdit: true, createdAt: timestamp, updatedAt: timestamp,
-    columnId: null, position: null }
+  const task = humanTicket()
   const projectCards = (tasks: unknown[]) => projectCachedRead(taskKeys.forBoard(id, id), { tasks, truncated: false })
   const cards = projectCards([task]) as { tasks: Array<typeof task> }
   assert.equal(cards.tasks[0]?.title, task.title, 'human-authored product text is unchanged')
@@ -126,6 +131,69 @@ test('product agents and cards keep authored content but discard resolved human 
   assert.ok(!JSON.stringify(delegated).includes('"assigneeName":"Canonical person"'))
   const productAgent = projectCards([{ ...task, assigneeUserId: null, assigneeAgentId: id, assigneeName: 'CTO' }])
   assert.ok(JSON.stringify(productAgent).includes('"assigneeName":"CTO"'))
+})
+
+test('ticket metadata is redacted and source-owner reads are excluded from serialization and legacy hydration', () => {
+  const ticket = humanTicket(), source = { id: 'source', connectionOwnerDisplayName: 'Canonical source owner' }
+  const boardKey = taskKeys.forBoard(project.id, project.id)
+  const sources = [projectKeys.sources(project.id), projectKeys.source(project.id, 'source'),
+    boardSourceKeys.connections, taskKeys.presented(project.id)]
+  const { cache, queryClient, storage } = harness()
+  const board = { tasks: [ticket], truncated: false }
+  queryClient.setQueryData(boardKey, board, { updatedAt: NOW })
+  for (const key of sources) queryClient.setQueryData(key, source, { updatedAt: NOW })
+  cache.flush()
+  const saved = JSON.parse(storage.getItem(READ_CACHE_KEY)!)
+  assert.equal(saved.entries.length, 1)
+  assert.equal(saved.entries[0].data.tasks[0].assigneeName, null)
+  assert.equal(saved.entries[0].data.tasks[0].ownerName, null)
+  assert.equal(saved.entries[0].data.tasks[0].title, ticket.title)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical source owner'), false)
+  assert.equal(queryClient.getQueryData(boardKey), board, 'Serialization does not mutate admitted product data')
+  cache.stop(); queryClient.clear()
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: [
+    { key: boardKey, data: board, updatedAt: NOW },
+    ...sources.map((key) => ({ key, data: source, updatedAt: NOW })),
+  ] }))
+  const restored = harness(storage)
+  const admitted = restored.queryClient.getQueryData<{ tasks: Array<typeof ticket> }>(boardKey)!.tasks[0]!
+  assert.equal(admitted.assigneeName, null)
+  assert.equal(admitted.ownerName, null)
+  assert.equal(admitted.assigneeUserId, ticket.assigneeUserId)
+  assert.equal(admitted.ownerUserId, ticket.ownerUserId)
+  assert.equal(admitted.title, ticket.title)
+  assert.equal(admitted.updatedAt, ticket.updatedAt)
+  for (const key of sources) assert.equal(restored.queryClient.getQueryData(key), undefined)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical source owner'), false)
+  restored.cache.stop(); restored.queryClient.clear()
+})
+
+test('call people remain in memory and legacy call hydration cannot replace an admitted read', () => {
+  const { cache, queryClient, storage } = harness(save())
+  const key = callKeys.forChannel('channel')
+  const call = { id: 'call', channelId: 'channel', channelName: 'Product room',
+    startedById: 'person', startedByDisplayName: 'Canonical caller',
+    invites: [{ userId: 'invitee', displayName: 'Canonical invitee' }],
+    participants: [{ userId: 'participant', displayName: 'Canonical participant' }] }
+  queryClient.setQueryData(key, call, { updatedAt: NOW })
+  cache.flush()
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical caller'), false)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical invitee'), false)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical participant'), false)
+  assert.equal(queryClient.getQueryData(key), call)
+  cache.stop()
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: [
+    { key, data: call, updatedAt: NOW },
+  ] }))
+  const current = { ...call, startedByDisplayName: null, invites: [], participants: [] }
+  const fresh = client()
+  fresh.setQueryData(key, current, { updatedAt: NOW })
+  const restored = createReadQueryCache({ queryClient: fresh, storage: () => storage,
+    project: projectCachedRead, now: () => NOW })
+  restored.activate('account-a')
+  assert.equal(fresh.getQueryData(key), current)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical caller'), false)
+  restored.stop(); fresh.clear(); queryClient.clear()
 })
 
 test('a live cache scope change cannot persist the previous entitlement content under the new scope', () => {
@@ -174,6 +242,101 @@ test('snapshots exclude private content, membership decisions and malformed reco
   assert.equal(JSON.parse(raw).entries.length, 1)
   assert.ok(!raw.includes('Private'))
   queryClient.clear()
+})
+
+test('message feed, single, reply and activity records keep canonical authors only in live memory', () => {
+  const { cache, queryClient, storage } = harness()
+  const message = { id: 'message', userId: 'stable-author', threadId: 'room', role: 'user',
+    content: 'Product history remains intact', createdAt: '2026-10-15T00:00:00Z',
+    author: { id: 'stable-author', displayName: 'Canonical current name', avatarAvailable: true,
+      avatarUrl: 'https://canonical.example/avatar.png', avatarAttachmentId: 'canonical-attachment' } }
+  const pages = { pages: [{ data: [message], meta: { hasMore: false, nextCursor: null } }], pageParams: [undefined] }
+  const entries = [
+    [threadKeys.messages('room'), pages],
+    [threadKeys.message('room', 'message'), { message }],
+    [threadKeys.repliesOf('room', 'root'), pages],
+    [threadKeys.activity(), { pages: [{ items: [{ root: message, latestReply: message,
+      rootMessageId: message.id, threadId: message.threadId, unread: true }] }], pageParams: [undefined] }],
+  ] as const
+  queryClient.setQueryData(projectKeys.all, [project], { updatedAt: NOW })
+  for (const [key, data] of entries) queryClient.setQueryData(key, data, { updatedAt: NOW })
+  cache.flush()
+  const raw = storage.getItem(READ_CACHE_KEY)!
+  assert.equal(JSON.parse(raw).entries.length, 1, 'The existing policy persists no message bodies')
+  for (const forbidden of ['Canonical current name', 'canonical.example', 'canonical-attachment', 'stable-author']) {
+    assert.equal(raw.includes(forbidden), false)
+  }
+  for (const [key, data] of entries) assert.equal(queryClient.getQueryData(key), data,
+    'Serialization must not rewrite or remove product history, content, timestamps or stable IDs in memory')
+  assert.equal(message.author.displayName, 'Canonical current name')
+  cache.stop(); queryClient.clear()
+})
+
+test('unsupported legacy message snapshots cannot replace current product history or restore author profiles', () => {
+  const storage = createStore(), queryClient = client()
+  const key = threadKeys.messages('room')
+  const current = { pages: [{ data: [{ id: 'message', userId: 'stable-author',
+    content: 'Current product history', createdAt: '2026-10-15T00:00:00Z',
+    author: { id: 'stable-author', displayName: null, avatarAvailable: false } }] }], pageParams: [undefined] }
+  const old = { pages: [{ data: [{ ...current.pages[0]!.data[0]!, author: {
+    id: 'stable-author', displayName: 'Old mirrored name', avatarUrl: 'https://mirror.example/photo.png',
+  } }] }], pageParams: [null] }
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: [
+    { key, data: old, updatedAt: NOW }, { key: projectKeys.all, data: [project], updatedAt: NOW },
+  ] }))
+  queryClient.setQueryData(key, current, { updatedAt: NOW })
+  const cache = createReadQueryCache({
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
+  })
+  cache.activate('account-a')
+  assert.equal(queryClient.getQueryData(key), current, 'Current admitted product history is preserved')
+  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project])
+  const raw = storage.getItem(READ_CACHE_KEY)!
+  assert.equal(raw.includes('Old mirrored name'), false)
+  assert.equal(raw.includes('mirror.example'), false)
+  assert.equal(current.pages[0]!.data[0]!.author.id, 'stable-author')
+  assert.equal(current.pages[0]!.data[0]!.author.displayName, null)
+  cache.stop(); queryClient.clear()
+})
+
+test('enriched DM list/single records never serialize and legacy hydration cannot replace admitted people', () => {
+  const storage = save(), queryClient = client()
+  const room = { id: 'dm', label: 'Žofie Černá 🍵', type: 'dm', dmUserId: 'peer',
+    directMessageParticipants: [{ userId: 'peer', displayName: 'Canonical DM person', avatarAvailable: true }],
+    personalAssistantPresences: [{ id: 'binding', agentId: 'agent', principalUserId: 'peer',
+      displayName: 'Canonical PA', mentionName: 'Canonical token' }] }
+  const entries = [[channelKeys.all, [room]], [channelKeys.detail('dm'), room]] as const
+  const cache = createReadQueryCache({
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
+  })
+  cache.activate('account-a')
+  for (const [key, data] of entries) queryClient.setQueryData(key, data, { updatedAt: NOW })
+  cache.flush()
+  const raw = storage.getItem(READ_CACHE_KEY)!
+  for (const forbidden of ['Canonical DM person', 'Canonical PA', 'Canonical token', 'avatarAvailable', 'binding']) {
+    assert.equal(raw.includes(forbidden), false)
+  }
+  cache.stop()
+  storage.setItem(READ_CACHE_KEY, JSON.stringify({ version: 1, scope: 'account-a', entries: entries.map(([key, data]) =>
+    ({ key, data, updatedAt: NOW })) }))
+  const current = { ...room, label: 'Direct Message', directMessageParticipants: [
+    { userId: 'peer', displayName: null, avatarAvailable: false }] }
+  queryClient.setQueryData(channelKeys.all, [current], { updatedAt: NOW })
+  queryClient.setQueryData(channelKeys.detail('dm'), current, { updatedAt: NOW })
+  // TanStack may structurally share the value at insertion, before hydration.
+  const admittedList = queryClient.getQueryData(channelKeys.all)
+  const admittedSingle = queryClient.getQueryData(channelKeys.detail('dm'))
+  const restored = createReadQueryCache({
+    queryClient, storage: () => storage, project: projectCachedRead, now: () => NOW,
+  })
+  restored.activate('account-a')
+  assert.equal(queryClient.getQueryData(channelKeys.all), admittedList)
+  assert.equal(queryClient.getQueryData(channelKeys.detail('dm')), admittedSingle)
+  assert.deepEqual(admittedList, [current])
+  assert.deepEqual(admittedSingle, current)
+  assert.equal(storage.getItem(READ_CACHE_KEY)!.includes('Canonical DM person'), false)
+  assert.equal(current.directMessageParticipants[0]?.userId, 'peer')
+  restored.stop(); queryClient.clear()
 })
 
 test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {

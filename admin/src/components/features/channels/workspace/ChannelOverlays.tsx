@@ -220,7 +220,7 @@ export const ChannelOverlays = ({
           me.user.roleIds.includes('owner') || me.user.roleIds.includes('admin')
         }
         call={callerDialogCall}
-        channelLabel={activeChannel.label}
+        channelLabel={callerDialogCall.channelName}
         onCancel={onFinishCall}
         onClose={onCloseCallerDialog}
         onEnd={onFinishCall}

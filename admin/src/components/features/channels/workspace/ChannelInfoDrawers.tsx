@@ -86,6 +86,7 @@ export const ChannelInfoDrawers = ({
 
       <ChannelUserInfoDrawer
         agents={agents}
+        authorMessages={threadMessages}
         meAvatar={meAvatar}
         meDisplayName={userDisplayLabel(me.user.displayName)}
         meUserId={me.user.id}

@@ -7,6 +7,7 @@ import {
 } from './uoa-directory-cache.js'
 import {
   refreshStaleUoaTeamDirectory,
+  UoaDirectoryReadError,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
 
@@ -42,12 +43,12 @@ export const readActorUoaTeams = async (
       organizationId: input.organizationId,
       userId: input.userId,
     }, deps)
-  } catch {
-    // A refusal to refresh must not become a refusal to answer for somebody
-    // whose cached directory already says they are in this team.
+  } catch (error) {
+    if (error instanceof UoaDirectoryReadError) throw error
+    // A transport outage may retain this exact proof's bounded verified copy.
   }
 
-  const directory = readUoaTeamDirectory(input.userId)
+  const directory = readUoaTeamDirectory(input.userId, Date.now(), input.identity)
   if (!directory) throw new UoaRosterUnavailableError('The current team directory could not be verified.')
   return directory.entries
 }

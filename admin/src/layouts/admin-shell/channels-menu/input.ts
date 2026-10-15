@@ -16,6 +16,8 @@ import type {
 
 /** What the shell knows, as the Channels menu is built from it. */
 export type ChannelsMenuInput = {
+  /** UOA-bound mutation acknowledgements carry no canonical participant projection. */
+  canonicalPeople?: boolean
   projectReadState?: Exclude<SidebarMenuChildren, { status: 'ready' }>
   channelReadState?: Exclude<SidebarMenuChildren, { status: 'ready' }>
   activeDmChannelId?: string

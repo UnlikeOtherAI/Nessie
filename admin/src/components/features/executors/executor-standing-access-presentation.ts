@@ -1,5 +1,6 @@
 import type { ExecutorStandingPolicyRow, ExecutorStandingPolicySuspendedReason } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 
 import type { PillTone } from '../../primitives/Pill'
 
@@ -24,10 +25,10 @@ export const standingAccessStateLine = (row: StateRow, t: TFunction<'executors'>
       const reason = row.suspendedReason
         ? t(SUSPENDED_BECAUSE[row.suspendedReason])
         : t('standing.reason.fallback')
-      return t('standing.state.suspendedLine', { reason, author: row.authorName })
+      return t('standing.state.suspendedLine', { reason, author: userDisplayLabel(row.authorName) })
     }
     case 'preparing':
-      return t('standing.state.preparingLine', { author: row.authorName })
+      return t('standing.state.preparingLine', { author: userDisplayLabel(row.authorName) })
     case 'live':
     case 'ended':
       return null
@@ -54,7 +55,7 @@ export const standingAccessEndCopy = (
   t: TFunction<'executors'>,
 ) => ({
   body: t(row.trigger ? 'standing.end.bodyNamed' : 'standing.end.bodyDeleted', {
-    author: row.authorName,
+    author: userDisplayLabel(row.authorName),
     trigger: row.trigger?.name ?? '',
   }),
   confirmLabel: t('standing.end.confirm'),

@@ -1,5 +1,6 @@
 import type { ThreadMessageRecord, AgentRecord } from '../../../lib/api-client'
 import i18n from '../../../i18n/i18n'
+import { userDisplayLabel } from '../../../lib/user-display-label'
 
 /**
  * The message feed as data: the optimistic rows the composer adds, the
@@ -101,5 +102,5 @@ export const getDisplayName = (
   // Prefer the message's embedded author so every sender shows their own name
   // (not the viewer's). Fall back to the viewer's name for optimistic messages
   // and any legacy row that predates author hydration.
-  return entry.author?.displayName ?? meDisplayName
+  return entry.author ? userDisplayLabel(entry.author.displayName) : meDisplayName
 }

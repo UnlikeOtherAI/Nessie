@@ -1,23 +1,25 @@
 import {
   useCallback,
   useEffect,
-  useReducer,
   useRef,
   useState,
   type PropsWithChildren,
 } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useConsumedIntents } from '../navigation/intent'
-import { parseChannelId, parseUserId, type CallIncomingEvent } from '@nessie/schemas'
+import type { CallIncomingEvent } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { IncomingCallDialog, type IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
 import {
-  initialIncomingCallState,
   liveIncomingCalls,
-  reduceIncomingCallEvent,
-  type IncomingCallState,
 } from '../facades/calls/incoming-call-reducer'
+import {
+  asIncomingCall, incomingCallScope, initialScopedIncomingCalls,
+  isCurrentCallVerification, isLiveInviteFor, mayPresentCall,
+  readIncomingCall, reduceScopedIncomingCalls,
+  type IncomingCallAction,
+} from '../facades/calls/incoming-call-admission'
 import {
   parseIncomingCallEvent,
   resolveRingIntent,
@@ -34,12 +36,11 @@ import type { SseFrame } from '../lib/sse'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 import { useFocusMode } from './FocusModeProvider'
-
-type ReducerAction =
-  | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
-  | { type: 'reset' }
+import { useTeamContentContext } from './useTeamContentContext'
+import { isCurrentTeamContent } from '../lib/team-content-context'
 
 type PresentedCall = {
+  scope: string
   call: CallIncomingEvent
   presentation: Exclude<IncomingCallPresentation, 'ringing'>
 }
@@ -47,35 +48,6 @@ type PresentedCall = {
 type CallAcceptResponse = CallRecord & {
   code?: 'CALL_ALREADY_ACCEPTED'
 }
-
-const initialReducer = (): IncomingCallState => initialIncomingCallState()
-
-const incomingCallReducer = (state: IncomingCallState, action: ReducerAction): IncomingCallState => {
-  if (action.type === 'reset') return initialIncomingCallState()
-  return reduceIncomingCallEvent(state, action.value)
-}
-
-const asIncomingCall = (call: CallRecord): CallIncomingEvent | null => {
-  if (!call.meetingUri || !call.ringExpiresAt) return null
-  return {
-    callId: call.id,
-    caller: {
-      avatarUrl: null,
-      displayName: call.startedByDisplayName,
-      id: parseUserId(call.startedById),
-    },
-    channelId: parseChannelId(call.channelId),
-    channelName: call.channelName,
-    expiresAt: call.ringExpiresAt,
-    meetingUri: call.meetingUri,
-    revision: call.revision,
-  }
-}
-
-const isLiveInviteFor = (call: CallRecord, userId: string, now: number): boolean =>
-  (call.status === 'ringing' || call.status === 'active')
-  && Boolean(call.ringExpiresAt && Date.parse(call.ringExpiresAt) > now)
-  && call.invites.some((invite) => invite.userId === userId && invite.state === 'ringing')
 
 const useRingtone = (enabled: boolean): void => {
   const contextRef = useRef<AudioContext | null>(null)
@@ -138,10 +110,27 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const { me, token } = useAuthSession()
   const { focusModeEnabled } = useFocusMode()
   const location = useLocation()
+  const context = useTeamContentContext()
   const currentUserId = me?.user.id ?? null
-  const [state, dispatch] = useReducer(incomingCallReducer, undefined, initialReducer)
+  const scope = incomingCallScope(context.generation, currentUserId, me?.session?.sessionId)
+  const scopeRef = useRef(scope)
+  scopeRef.current = scope
+  const requiresAdmission = me?.auth?.providerType === 'uoa'
+  const [state, setState] = useState(() => initialScopedIncomingCalls(scope))
+  const stateRef = useRef(state)
+  // Apply the one reducer synchronously so a terminal frame fences a promise
+  // completion even before React paints the queued state.
+  const dispatch = useCallback((action: IncomingCallAction) => {
+    const next = reduceScopedIncomingCalls(stateRef.current, action)
+    stateRef.current = next
+    setState(next)
+  }, [])
+  const scopeIsCurrent = useCallback(() => scopeRef.current === scope
+    && isCurrentTeamContent(context), [context, scope])
   const [now, setNow] = useState(Date.now())
-  const [deepLinkedCall, setDeepLinkedCall] = useState<CallIncomingEvent | null>(null)
+  const [deepLinkedCall, setDeepLinkedCall] = useState<{
+    scope: string; call: CallIncomingEvent; attempt: number
+  } | null>(null)
   const [presentedCall, setPresentedCall] = useState<PresentedCall | null>(null)
   const [dismissedCallIds, setDismissedCallIds] = useState<Set<string>>(() => new Set())
   const [pending, setPending] = useState(false)
@@ -153,49 +142,65 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   }, [])
 
   useEffect(() => {
-    dispatch({ type: 'reset' })
+    dispatch({ type: 'reset', scope })
     setDeepLinkedCall(null)
     setPresentedCall(null)
     setDismissedCallIds(new Set())
     setVerifiedSoundCallId(null)
-  }, [currentUserId])
+    setPending(false)
+  }, [dispatch, scope])
 
-  const verifyLiveRing = useCallback(async (incoming: CallIncomingEvent): Promise<void> => {
+  const verifyLiveRing = useCallback(async (
+    incoming: CallIncomingEvent, eventId: string, expectedAttempt: number,
+  ): Promise<void> => {
     if (!currentUserId) return
-    try {
-      const call = await apiClient.get<CallRecord>(`/api/channels/${incoming.channelId}/call`)
-      if (call && call.id === incoming.callId && isLiveInviteFor(call, currentUserId, Date.now())) {
-        setVerifiedSoundCallId(incoming.callId)
-      }
-    } catch {
-      // A future event or reconnect will repair an unavailable call lookup.
+    const admitted = await readIncomingCall(apiClient, incoming, currentUserId)
+    if (!scopeIsCurrent() || !admitted) return
+    dispatch({ type: 'admitted', scope, call: admitted, expectedRevision: incoming.revision,
+      expectedEventId: eventId, expectedAttempt, now: Date.now() })
+    if (stateRef.current.events.admittedCalls.get(incoming.callId) === admitted) {
+      setVerifiedSoundCallId(incoming.callId)
     }
-  }, [apiClient, currentUserId])
+  }, [apiClient, currentUserId, dispatch, scope, scopeIsCurrent])
 
   const onFrame = useCallback((frame: SseFrame, connection: EventStreamConnection): void => {
-    if (!currentUserId || !frame.id) return
+    if (!currentUserId || !frame.id || !scopeIsCurrent()) return
     const event = parseIncomingCallEvent(frame)
     if (!event) return
     const receivedAt = Date.now()
     dispatch({
       type: 'event',
+      scope,
       value: { currentUserId, event, eventId: frame.id, now: receivedAt },
     })
     if (event.event !== 'call.incoming') return
     const intent = resolveRingIntent({ call: event.data, connection, now: receivedAt })
-    if (intent === 'verify') {
-      void verifyLiveRing(event.data)
+    if (intent === 'verify' || (requiresAdmission && intent === 'ring')) {
+      dispatch({ type: 'verify', scope, callId: event.data.callId, eventId: frame.id })
+      if (requiresAdmission) {
+        setDeepLinkedCall((held) => held?.scope === scope && held.call.callId === event.data.callId ? null : held)
+      }
+      void verifyLiveRing(event.data, frame.id, stateRef.current.verificationAttempts.get(event.data.callId) ?? 0)
     } else if (intent === 'ring') {
       setVerifiedSoundCallId(event.data.callId)
     }
-  }, [currentUserId, verifyLiveRing])
+  }, [currentUserId, dispatch, requiresAdmission, scope, scopeIsCurrent, verifyLiveRing])
 
   useEventStream({ enabled: Boolean(token && currentUserId), onFrame })
 
-  const incomingCalls = liveIncomingCalls(state, now)
+  const incomingCalls = state.scope !== scope ? [] : liveIncomingCalls(state.events, now)
+    .flatMap((call) => {
+      const admitted = requiresAdmission ? state.events.admittedCalls.get(call.callId) : call
+      return admitted && Date.parse(admitted.expiresAt) > now ? [admitted] : []
+    })
   const currentIncomingCall = incomingCalls.find((call) => !dismissedCallIds.has(call.callId)) ?? null
-  const displayedCall = presentedCall?.call ?? deepLinkedCall ?? currentIncomingCall
-  const presentation: IncomingCallPresentation = presentedCall?.presentation ?? 'ringing'
+  const shownPresentation = presentedCall?.scope === scope ? presentedCall : null
+  const shownDeepLink = deepLinkedCall?.scope === scope
+    && (!requiresAdmission || (Date.parse(deepLinkedCall.call.expiresAt) > now
+      && mayPresentCall(state, scope, deepLinkedCall.call, deepLinkedCall.attempt)))
+    ? deepLinkedCall.call : null
+  const displayedCall = shownPresentation?.call ?? shownDeepLink ?? currentIncomingCall
+  const presentation: IncomingCallPresentation = shownPresentation?.presentation ?? 'ringing'
   const quietHours = me?.user.preferences?.pushQuietHours
   const attentionMuted = focusModeEnabled
     || Boolean(quietHours && isWithinCallQuietHours(quietHours, new Date(now)))
@@ -224,12 +229,13 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     }
     setPending(true)
     void apiClient.post<CallAcceptResponse>(`/api/calls/${target.callId}/accept`, {}).then(
-      (result) => setPresentedCall({ call: target, presentation: mapAcceptResponse(result.code) }),
-      (error: unknown) => setPresentedCall({
-        call: target,
+      (result) => { if (scopeIsCurrent()) setPresentedCall({ scope, call: target,
+        presentation: mapAcceptResponse(result.code) }) },
+      (error: unknown) => { if (scopeIsCurrent()) setPresentedCall({
+        scope, call: target,
         presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
-      }),
-    ).finally(() => setPending(false))
+      }) },
+    ).finally(() => { if (scopeIsCurrent()) setPending(false) })
   }
 
   const declineCall = () => {
@@ -237,12 +243,12 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     const target = displayedCall
     setPending(true)
     void apiClient.post<CallRecord>(`/api/calls/${target.callId}/decline`, {}).then(
-      () => closeDialog(),
-      (error: unknown) => setPresentedCall({
-        call: target,
+      () => { if (scopeIsCurrent()) closeDialog() },
+      (error: unknown) => { if (scopeIsCurrent()) setPresentedCall({
+        scope, call: target,
         presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
-      }),
-    ).finally(() => setPending(false))
+      }) },
+    ).finally(() => { if (scopeIsCurrent()) setPending(false) })
   }
 
   const joinExternally = () => {
@@ -264,23 +270,34 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     if (!requestedCallId || !channelId || !currentUserId) return
 
     let cancelled = false
+    if (requiresAdmission) {
+      dispatch({ type: 'verify-intent', scope, callId: requestedCallId })
+      setDeepLinkedCall(null)
+      setPresentedCall(null)
+    }
+    const requestedEventId = stateRef.current.events.incomingEventIds.get(requestedCallId)
+    const expectedAttempt = stateRef.current.verificationAttempts.get(requestedCallId) ?? 0
+    const verificationIsCurrent = () => !requiresAdmission
+      || isCurrentCallVerification(stateRef.current, scope, requestedCallId, expectedAttempt)
     const consumeUrlIntent = async () => {
       const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
-      if (cancelled || !call || call.id !== requestedCallId) return
+      if (cancelled || !scopeIsCurrent() || !call || call.id !== requestedCallId || call.channelId !== channelId) return
       const incoming = asIncomingCall(call)
-      if (!incoming) return
+      if (!incoming || (requiresAdmission && (!mayPresentCall(stateRef.current, scope, incoming, expectedAttempt)
+        || stateRef.current.events.incomingEventIds.get(requestedCallId) !== requestedEventId))) return
       if (acceptCallId) {
         try {
           const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${call.id}/accept`, {})
-          if (!cancelled) setPresentedCall({ call: incoming, presentation: mapAcceptResponse(result.code) })
+          if (!cancelled && scopeIsCurrent() && verificationIsCurrent()) setPresentedCall({ scope, call: incoming,
+            presentation: mapAcceptResponse(result.code) })
         } catch (error) {
-          if (!cancelled) setPresentedCall({
-            call: incoming,
+          if (!cancelled && scopeIsCurrent() && verificationIsCurrent()) setPresentedCall({
+            scope, call: incoming,
             presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
           })
         }
       } else if (isLiveInviteFor(call, currentUserId, Date.now()) && !cancelled) {
-        setDeepLinkedCall(incoming)
+        setDeepLinkedCall({ scope, call: incoming, attempt: expectedAttempt })
       }
     }
     void consumeUrlIntent().catch(() => {
@@ -290,7 +307,8 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       cancelled = true
     }
     // `callIntent.serial` re-runs this for a second link to the same call.
-  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, incomingCallId])
+  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, dispatch, incomingCallId,
+    requiresAdmission, scope, scopeIsCurrent])
 
   return (
     <>

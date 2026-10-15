@@ -12,10 +12,11 @@ export type RevealedChannel = {
   projectId: string
 }
 export type SidebarPerson = {
+  avatarAvailable?: boolean
   dmChannelId?: string
   id: string
   label: string
-  /** Raw canonical self name; a neutral row label must not become avatar initials. */
+  /** Raw canonical name; a neutral row label must not become avatar initials. */
   displayName?: string | null
   avatarUrl?: string | null
   avatarAttachmentId?: string | null

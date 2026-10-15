@@ -6,28 +6,31 @@ identity-authority standard even when described as non-authoritative mirrors.
 Do not add another mirror, operator fallback, synthetic identity or parallel
 local-password account to complete this work.
 
-`packages/team-admin/src/uoa-profile-authority.ts` is an internal, machine-only
+`packages/team-admin/src/uoa-profile-authority.ts` is an internal backend
 typed adapter for the draft self and historical display contracts. It uses the
 original asserted subject/team/epoch and exact original-org scope, validates
 response subjects, and discards unsupported fields. It has no database writes,
-durable cache or local display fallback. It is not yet wired into consumer DTOs
-or public routes: upstream runtime/provisioning acceptance and the full reader,
-writer and data migration remain mandatory before cutover.
+durable cache or local display fallback. Current-self, signed-in account and
+human avatar GET consumers use canonical authority; their 42 focused tests and
+36-task API typecheck passed at source `9dd8a6a84`. Historical/background readers,
+remaining writers, invalidation/provisioning acceptance and the data migration
+remain required before the full retirement can finish.
 
 ## Required upstream contracts
 
 The UOA API audit branch's `Docs/Auth/profile-authority.md`,
 `API/src/routes/root/schema.profile.ts` and `schema.directory.ts` define the
-following source contracts. Their HTTP/PostgreSQL and accessible provisioning
-gates are not yet accepted; source presence alone does not authorize cutover.
+following source contracts. Scoped upstream HTTP/PostgreSQL proof was provided
+for the profile-consumer work; exhaustive writer/invalidation, provisioning and
+combined release acceptance remain open. Source presence alone is insufficient.
 
 `GET/PATCH /profile/me` uses the active domain pairing and exactly one current
 person access token or original-subject assertion. PATCH currently supports
 name and pronouns; email is read-only. Self and exact-org display image URLs
-are authenticated byte endpoints, so existing Nessie avatar BFF routes need
+are authenticated byte endpoints; existing Nessie avatar BFF GET routes use
 the current authorized assertion. A browser image URL cannot carry the
-product secret. Current domain-only `/domain/users/:subject/avatar` relays
-must be adapted as part of the same cutover.
+product secret. Avatar PUT/DELETE still require the exact original-self mutation
+contract from the existing UOA API owner; GET has no domain-only fallback.
 
 Background `GET /directory/v1/organisations/:orgId/subjects/:userId/standing`
 requires a separate purpose-bound directory credential and exact-org
@@ -65,9 +68,9 @@ at exchange and refresh. `uoa-roles.ts` persists org/team roles, and
 
 Organization/team provisioning, rename and refresh paths in the API and
 `packages/team-admin` retain UOA hierarchy labels. The directory memory cache
-is allowed only while bounded and non-authoritative, but its local degraded
-fallback and invitation-alert name/inviter payloads still persist or reuse
-UOA-owned display fields. PA DM creation currently persists a recipient's
+is allowed only while bounded and non-authoritative. The cold local-derived
+directory fallback is removed; invitation-alert name/inviter payloads still
+persist UOA-owned display fields. PA DM creation currently persists a recipient's
 name in the channel label; an API-backed participant display must replace that
 label before the corresponding stored copies are cleared.
 
@@ -131,3 +134,149 @@ The current-self DTO accepts a nullable canonical `displayName`: a UOA profile
 without a name remains null, with neutral presentation at existing consumers.
 An absent canonical name never selects a local mirrored name or an email-derived
 identity. Local no-IdP profiles keep their existing nonempty name.
+
+The current-self/account directory no longer derives a cold response from local
+hierarchy or membership rows. Verified in-memory metadata or a signed live UOA
+read supplies the switcher; definitive refusal invalidates the cache, and an
+unavailable cold read remains retryable. Legacy hierarchy writers and other
+readers still require retirement before the stored copies can be cleared.
+
+The message-author DTO accepts a nullable canonical name and optional
+`avatarAvailable`. A human row retains its stable author ID even when its
+canonical display cannot be resolved; an explicit null must never become the
+viewer's name or a stored roster label. `avatarAvailable: false` suppresses
+stale image sources independently of whether a canonical name is present.
+Absent author metadata remains distinct from an explicitly unresolved human.
+Feed/reply/Threads-inbox historical readers share exact-original-org display
+projection with original viewer proof. Shared message queries no longer join
+User profile fields; committed UOA acknowledgements retain neutral author
+references rather than introducing profile I/O into transaction outcomes.
+Local no-IdP presentation remains local. This source's focused runtime/compiler
+and Admin consumer verification remain required; the contract alone is not proof.
+
+Agent-card waiting respondents, press resolvers and chat-answer labels now
+reuse that original-thread display reader in source. The card query retains
+only the resolver's stable ID; waiting/action eligibility remains based on its
+unchanged respondent IDs. Missing canonical names use the existing neutral card
+states without a mirrored-name or subject fallback. Its focused server gate
+passed 28/28 cases with zero skips on 9c5aacd7a, including a real PostgreSQL
+legacy-row fixture and existing card flows; API typecheck passed 36/36 tasks.
+Scoped rendered-card verification subsequently passed across 14 desktop/phone
+states on both existing message surfaces; see the agent-card section of
+[Admin evidence](../testing/admin-audit-remediation.md). This controlled HTTP
+proof is separate from server authority coverage. Other historical/person readers and all listed
+writer/migration/background-authority dependencies remain open.
+
+Machine-access presentation contracts accept nullable trigger-author names,
+standing-policy author labels and ticket-session policy-author labels. An
+unresolved name does not remove or replace the corresponding stable author ID
+or change policy/action eligibility. The dependent reader cutover and Admin
+neutral states are integrated; their subsequent focused verification is recorded
+below. Background notices remain a separate open dependency.
+
+The dependent machine-attribution source now resolves trigger author/ended-by,
+executor policy list and ticket-session policy-author names through the shared
+`team-admin/historical-people` reader. It preserves stable row/principal IDs,
+original organization provenance and current original viewer proof; policy
+eligibility, owner keys and ticket visibility remain separate product checks.
+The shared message/card wrapper delegates to that same extracted resolver with
+its original thread-provenance check retained. Refusal/outage/target-404 and
+no-IdP behavior are unchanged by the extraction. Listing policy presentation
+lives beside the other team-admin standing-policy views; mutation/lifecycle
+authority stays in executor-manage. The focused combined gate passed 22/22
+cases with zero skips on 6c4660553 (exact tree of reviewed parent 85032ef02),
+including the changed shared message/card fixtures and real PostgreSQL machine
+and historical policy/session checks. API typecheck passed all 36 tasks. The
+separate Admin ledger records controlled HTTP/headless nullable-name states on
+the existing Computers surfaces; these do not replace server authority proof.
+
+The legacy trigger machine-access helper has no confirmed production renderer;
+its server fixture is not UI reachability evidence. Existing Computers policy
+and coding-session surfaces remain the intended consumers. Wider background
+notices, profile/hierarchy writers and migration acceptance remain open.
+
+The next DM/PA contract checkpoint adds transient minimal human participant
+display to the existing channel record and permits nullable PA presence names
+and mention labels. Stable channel, member, binding, agent and principal IDs
+remain the identity; a missing name must not drop a PA participant or select
+a stored DM label, directory name or raw subject. Existing local no-IdP
+presentation stays explicit. The reader and Admin consumer source are integrated;
+their focused server proof and separate Admin verification are recorded below.
+Stored channel-label writers and their later migration remain open;
+this contract does not clear historical rows or grant background authority.
+
+The dependent reader source now shares one admitted list/single-channel
+projection, resolving actual DM members and PA principal references under the
+channel's original organization/current original viewer proof. Canonical-null
+and target-404 people keep stable references; PA presences are not dropped.
+Bound human/group-DM labels are current or neutral; generic mutation ACKs omit
+the participant projection and use neutral labels without external profile I/O.
+Local no-IdP and product-owned agent presentation remain explicit. The focused
+gate passed 27 API and 2 schema cases with zero skips on aac330978, including
+the real PostgreSQL fixture and actual list/group-key regression. API typecheck
+passed 36/36 tasks on 363d99101 after a type-only Set<string> correction.
+Admin consumer/cache-merge/rendered verification remains separately scoped;
+stored-label writers/migration and wider N03 authority dependencies remain open.
+
+The subsequent interactive ticket/source slice is staged at the existing
+nullable `assigneeName`, `ownerName` and `connectionOwnerDisplayName` fields;
+their stable IDs and actions are unchanged. `organizationPersonNames` uses
+the shared historical reader with the current original viewer ID/proof and
+no local-membership/active-roster filter. Admitted API/MCP task presenters
+explicitly opt into ordinary human projection, keeping private-agent concealment;
+the default worker mode stays unchanged. Source list/detail admission and managed
+visibility/count projection precede canonical owner display. Committed API/MCP
+acknowledgements use neutral bound names without external profile I/O and explicit
+local no-IdP display. Existing alert/ticket-work callbacks forward their original
+viewer ID through that same reader; no new authority or background grant is added.
+
+The shared raw `projectTaskInclude` assignee/owner profile joins and
+`board-source-structure` owner profile join remain inventoried violations for
+their remaining worker/raw-mapper consumers. This interactive projection does
+not claim those joins, writers, copies or migration retired. No separate reviewer
+DTO was found in the bounded ticket seams. The combined focused gate passed
+30 API and 3 team-admin cases with zero skips on 2a3295cff, whose Git tree equals
+reviewed parent 8f80070d7; API typecheck passed 36/36 tasks. The same Admin owner
+records the separate picker/null/cache/rendered-flow checks in its evidence
+ledger. Neither that UI proof nor this server pass accepts the remaining raw
+joins, background/writer paths, duplicate stores or migration.
+
+The next calls contract checkpoint makes caller, participant and invitee names
+nullable in the existing API/client-core call DTO. The incoming-event caller
+name type is nullable solely because existing presentation reconstructs that
+event shape from the admitted call DTO. Call/channel/person IDs, revision,
+status, times, room/provider and actions are unchanged. No new avatar field is
+added. The event publisher and persisted realtime/push profile copies remain
+untouched and unaccepted background-writer work. The admitted GET projection and
+dependent Admin source are integrated; their focused server proof and separate
+Admin verification follow below. No new authority or stored identity is added.
+
+The dependent call source separates pure call facts from person presentation.
+API call queries no longer join stored User profiles. The existing admitted GET
+projects all caller/participant/invite references with original channel-org and
+current original viewer proof; null/former/404 people keep stable IDs. Bound
+human/group DM captions are structurally neutral. Authenticated ACKs resolve
+local no-IdP display or neutral bound references only after commit and without
+UOA profile calls; optional display failure preserves the accepted call facts.
+The signed invite-action path, call-start shared producer, realtime publisher,
+push payloads and their stored profile copies are unchanged and remain outside
+this interactive acceptance. The focused gate passed 11 API and 1 schema case
+with zero skips on 269da1aa9, whose Git tree equals reviewed parent d5ea98ea5,
+including real PostgreSQL admitted GET/cancel in UOA and no-IdP modes. API
+typecheck passed 36/36 tasks. Admin incoming attempt/scope/revision/ring/null-state
+and rendered checks remain separately scoped in its evidence ledger. This does
+not retire shared producers, realtime/push copies or background authority.
+
+Cross-org Agent Store moderation attribution is product-approved: authorized
+staff must see publisher and organization names in queue/detail/nested preview.
+The prior product-decision hold is resolved. Read-only UOA contract/source
+inspection found exact-org person/directory display and separate operator Admin
+authority, but no matching product moderation purpose, reviewer entitlement or
+minimal organization display operation in those contracts. The bounded
+[moderation-display proposal](2026-10-15-agent-store-moderation-display-contract.md)
+records the smallest missing contract and dependent Nessie plan. It is explicitly
+unimplemented; no UOA write/validation, Nessie adapter, nullable-schema cutover,
+Admin work, copied-name fallback or storage neutralization is authorized by
+source presence. Review IDs/history/actions and genuine local no-IdP behavior
+remain required; publisher/org mirror reads remain open until real authority
+and the consuming integration are accepted. Blocked UOA execution stays blocked.

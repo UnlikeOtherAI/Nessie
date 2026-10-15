@@ -18,6 +18,7 @@ import { ThreadRecordSchema } from '../contracts/messaging.js'
 import { enqueueRunExecution } from '@nessie/db'
 import { publishMessageNew } from './message-delivery.js'
 import { mapMessageRecord } from './message-read-model.js'
+import { projectCommittedMessageAuthor } from './message-author-display.js'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
 
@@ -193,7 +194,9 @@ export const createPersonalAssistantIntegrationHandoff = async (
 
   return {
     channel,
-    message: committed.messageRecord,
+    message: await projectCommittedMessageAuthor(deps.prisma, committed.messageRecord, {
+      organizationId: actorContext.tenant.organizationId,
+    }),
     thread,
   }
 }

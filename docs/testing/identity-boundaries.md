@@ -95,3 +95,87 @@ session history; an outage is retryable and never substitutes a mirrored name.
 Run `test:uoa-profile-consumers` through Turbo with the exclusive migrated database
 to verify these consumers. Original-self avatar PUT/DELETE cutover remains an
 explicit upstream contract dependency; wider writer/migration retirement is open.
+
+The team directory never reconstructs UOA hierarchy from local organization,
+team or membership mirrors. A cold replica reads `/org/me` under the original
+person's signed assertion, including entitled teams with no local row. Without
+a verified cache or successful read it returns a retryable unavailable result.
+A definitive upstream refusal discards cached hierarchy and requires sign-in;
+an ordinary outage may retain a verified entry only within its bounded lifetime.
+No refusal, outage or cooldown can turn local mirrors into a directory. Local
+no-IdP membership lists remain product-owned and keep their existing behavior.
+Cache entries, cooldowns and in-flight reads are scoped to the stable person and
+original subject/org/team/epoch proof. Compatible cold followers join the pending
+read before the leader's cooldown is tested. Incompatible proofs must perform
+their own admission and cannot consume a sibling cache or clear its refusal.
+Repeated refused reads remain 403 without upstream retry storms until that exact
+proof has a verified login/rotation/read; a renewed proof has independent state.
+Metadata invalidation cannot restore refused authority. All maps are bounded.
+
+Historical author presentation belongs to the existing conversation feed,
+reply detail and Threads inbox; author tiles retain the stable person doorway.
+Their shared projector derives the original organization from the message's
+thread, checks the original viewer subject and reads exact-org U3 historical
+display. Repeated authors are deduplicated with at most four concurrent reads.
+Canonical null, retired/deleted labels and an unknown target never select a
+stored name or portrait. Viewer refusal is 403; UOA dependency failure is retryable
+503, while target-only 404 retains an unresolved stable author reference.
+
+The shared message query and pure wire mapper carry product facts and neutral
+author references, without joining local user profiles. Committed UOA send/edit/
+delete/conversation/handoff acknowledgements keep those neutral references and
+do not perform external profile reads; the ordinary REST read supplies current
+presentation. Local no-IdP reads and acknowledgements retain their local names
+and images. `avatarAvailable: false` forbids stale image fallback independently
+of a nullable name. No canonical author profile is added to durable realtime
+events or product records. Existing message-query persistence exclusions must
+continue to exclude these DTOs. Run `test:message-author-authority` through Turbo
+with an exclusive migrated database and the hosted test encryption ring.
+For fixture-only recovery, `test:message-author-recovery` runs just the two
+PostgreSQL author cases and five handoff atomicity cases through the same Turbo
+dependency chain; it supplements the broader gate rather than replacing it.
+Optional post-commit display unavailability returns the committed product facts
+with a neutral author reference; it cannot turn a saved send/run into an unknown
+outcome. Original-organization mismatch remains forbidden, and read responses
+keep their refusal/unavailability errors. Message edit/delete registration lives
+in the cohesive `thread-message-mutations.ts` module, preserving the existing
+URLs, gates and announcements while keeping source files within the size cap.
+
+The existing channel list and admitted single-channel reader share transient
+DM/PA participant presentation. Actual channel-member references determine human
+DM participants; the channel's original organization and current original viewer
+proof determine UOA display. A null or target-only 404 keeps stable person and
+PA binding/agent/principal IDs. An unknown counterpart never becomes the viewer
+or a stale roster/stored-label fallback. Own-PA presentation remains Personal
+Assistant; its missing owner name cannot become a fabricated mention token.
+Agent portraits and agent names remain product-owned.
+
+Interactive bound DM labels derive from canonical human names and product-owned
+group agents, with generic conversation labels when unresolved. Generic bound
+human/group-DM mutation/tool acknowledgements carry neutral labels and omit
+`directMessageParticipants`; the mapper uses organization-binding metadata and
+does not perform external profile reads. Consumers preserve a fresher canonical
+projection when merging such an acknowledgement. Omission never authorizes a
+bound consumer to revive a roster/email/stored-label copy. Explicit arrays,
+including empty arrays, null names and false image availability are authoritative
+presentation. Local no-IdP labels and names remain local. Stored DM-label writers
+and their eventual migration remain separately open.
+
+Run `test:dm-participant-display` through Turbo on API and schemas with the
+exclusive migrated database, `TZ=UTC` and hosted test encryption ring. The gate
+passed 27 API and 2 schema cases with zero skips on aac330978. It includes canonical/
+nullable/404/refusal/outage/local/group fixtures, real PostgreSQL retained labels
+and history plus neutral generic ACK, existing channel visibility/PA and DM
+flows, recency and the focused shared contracts. The new PostgreSQL fixture
+cleans up only on success, retains stable IDs on failure and always disconnects.
+Admin owns the existing sidebar/header/PA consumers and channel snapshot
+exclusion/old-hydrate regressions; source alone does not establish rendered proof.
+The channel list derives `isGroupDm` from the shared structural key reader, just
+like the single-record mapper. Its focused regression calls the actual list
+producer with a group key, proving canonical/null participant labels and stable
+IDs without supplying a precomputed group flag to the display projector.
+API typecheck subsequently passed 36/36 tasks on 363d99101 after a type-only
+Set<string> correction; the passing runtime cases were not repeated. Exact
+results and the initial compiler failure are retained in
+[the evidence ledger](identity-boundaries-evidence-20261014.md). Admin's
+consumer/cache merge and rendered-flow evidence remains separately scoped.

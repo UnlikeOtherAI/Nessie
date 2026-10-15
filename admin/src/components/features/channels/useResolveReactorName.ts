@@ -36,12 +36,12 @@ export const useResolveReactorName = ({
   const lookupAgentIdentity = useAgentIdentityLookup()
   const { t } = useTranslation('channels')
   return useMemo(() => {
-    const userNames = new Map<string, string>()
+    const userNames = new Map<string, string | null>()
     for (const user of channelUsers ?? []) {
       userNames.set(user.id, user.displayName)
     }
     for (const item of feedItems) {
-      if (item.kind === 'message' && item.message.userId && item.message.author?.displayName) {
+      if (item.kind === 'message' && item.message.userId && item.message.author) {
         userNames.set(item.message.userId, item.message.author.displayName)
       }
     }

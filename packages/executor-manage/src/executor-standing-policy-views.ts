@@ -1,10 +1,4 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import {
-  ExecutorStandingPolicyStatusSchema,
-  ExecutorStandingPolicySuspendedReasonSchema,
-  type ExecutorStandingPolicyRow,
-} from '@nessie/schemas'
-
 import { canManageExecutor, resolveExecutorHumanAccess } from './executor-access.js'
 import { endStandingPolicyInTransaction } from './executor-standing-policy-lifecycle.js'
 
@@ -71,51 +65,3 @@ export const endStandingPolicyByPerson = async (
   })
   return ended ? 'ended' : 'already_ended'
 })
-
-/**
- * Every policy not yet ended whose pool names this machine, for a person who
- * administers it (the caller checks that). The trigger and agent are named as
- * the machine page names its other holders; the author always is.
- */
-export const listExecutorStandingPolicies = async (
-  client: Client,
-  input: { executorId: string; organizationId: string; userId: string },
-): Promise<ExecutorStandingPolicyRow[]> => {
-  const policies = await client.executorStandingPolicy.findMany({
-    where: {
-      executors: { some: { executorId: input.executorId } },
-      organizationId: input.organizationId,
-      status: { not: 'ended' },
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 100,
-    select: {
-      agent: { select: { name: true } },
-      author: { select: { displayName: true } },
-      authorUserId: true,
-      confirmedAt: true,
-      createdAt: true,
-      id: true,
-      status: true,
-      suspendedReason: true,
-      trigger: { select: { id: true, name: true } },
-      _count: { select: { ticketWork: { where: { executorId: input.executorId, status: 'active' } } } },
-    },
-  })
-  return policies.map((policy) => {
-    const suspended = ExecutorStandingPolicySuspendedReasonSchema.safeParse(policy.suspendedReason)
-    return {
-      activeTickets: policy._count.ticketWork,
-      agentName: policy.agent.name || null,
-      authorName: policy.author.displayName,
-      confirmedAt: policy.confirmedAt?.toISOString() ?? null,
-      createdAt: policy.createdAt.toISOString(),
-      id: policy.id,
-      status: ExecutorStandingPolicyStatusSchema.parse(policy.status),
-      suspendedReason: suspended.success ? suspended.data : null,
-      trigger: policy.trigger ? { id: policy.trigger.id, name: policy.trigger.name || 'Untitled trigger' } : null,
-      // Whoever reads this panel administers the machine, so they may end what runs on it.
-      viewerCanEnd: true,
-    }
-  })
-}

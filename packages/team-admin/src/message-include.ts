@@ -12,20 +12,10 @@ import { Prisma } from '@prisma/client'
  * bottom of its messaging stack.
  */
 
-// Hydrate every message with its reactions and the authoring user's identity so
-// the client can render the real sender name + avatar without a second lookup.
-// `select` keeps the user payload to just the avatar-source fields.
+// Hydrate product facts only. Human display is resolved for the current viewer
+// through canonical authority, rather than joining a durable profile mirror.
 export const messageInclude = {
   reactions: true,
-  user: {
-    select: {
-      id: true,
-      email: true,
-      displayName: true,
-      avatarUrl: true,
-      avatarAttachmentId: true,
-    },
-  },
   // Disclosure basis: zero rows means unrestricted, which is the common case.
   // Loaded with the message so the list can withhold content the caller is not
   // entitled to without a second round trip.

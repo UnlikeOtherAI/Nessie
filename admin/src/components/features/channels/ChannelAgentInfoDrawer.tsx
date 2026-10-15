@@ -1,5 +1,6 @@
 import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
   AgentRecord,
@@ -229,10 +230,11 @@ export const ChannelAgentInfoDrawer = ({
   }
 
   if (isPersonalAssistantPresence(agent)) {
+    const name = personalAssistantDisplayName(agent, meUserId, t('child.personalAssistantName'))
     const assistantAvatar = {
       avatarAttachmentId: agent.avatarAttachmentId,
       id: agent.agentId,
-      name: agent.displayName,
+      name,
       role: t('members.personalAssistant'),
     }
     return (
@@ -241,7 +243,7 @@ export const ChannelAgentInfoDrawer = ({
         open
         side="right"
         size="md"
-        title={t('agentInfo.participantTitle', { name: agent.displayName })}
+        title={t('agentInfo.participantTitle', { name })}
       >
         <div
           className={[
@@ -255,7 +257,7 @@ export const ChannelAgentInfoDrawer = ({
               <ChannelAgentGlyph agent={assistantAvatar} size="lg" token={token} />
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
-                  {agent.displayName}
+                  {name}
                 </h2>
                 <div className="text-xs text-[color:var(--tx3)]">{t('members.personalAssistant')}</div>
               </div>
