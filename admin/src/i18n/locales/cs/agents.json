@@ -63,7 +63,7 @@
       "ariaLabel": "Skupiny agentů",
       "built-in": {
         "label": "Vestavění",
-        "description": "Dodává je Nessie. Ve všech týmech jsou stejní a mění se jen při aktualizaci Nessie, takže je tu nikdo neupravuje. Otevřete agenta a zjistěte, co dělá, nebo si s ním promluvte.",
+        "description": "Agenti od Nessie, dostupní v každém týmu.",
         "empty": "V tomto týmu nejsou dostupní žádní vestavění agenti."
       },
       "mine": {

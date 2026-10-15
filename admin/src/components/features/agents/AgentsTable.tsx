@@ -15,23 +15,20 @@ import { agentDisplayName, agentDisplayRole } from './agent-display-name'
 type Props = {
   agents: AgentRecord[]; emptyMessage: string; isLoading: boolean
   onDelete?: (agent: AgentRecord) => void
-  onMessage: (agent: AgentRecord) => void; onOpen: (agentId: string) => void; token: string | null
+  onOpen: (agentId: string) => void; token: string | null
 }
 
-const AgentActions = ({ agent, onDelete, onMessage }: Pick<Props, 'onDelete' | 'onMessage'> & { agent: AgentRecord }) => {
+const AgentActions = ({ agent, onDelete }: Pick<Props, 'onDelete'> & { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const canDelete = useCanDeleteAgent(agent)
-  return <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
-    {!agent.systemManaged || agent.dmAddressable ? <button
-      className="admin-button admin-button-secondary admin-button-compact"
-      onClick={() => onMessage(agent)} type="button">{t('list.message')}</button> : null}
+  return <div className="flex items-center justify-end gap-1">
     {onDelete && canDelete ? <SharedActionButton
       aria-label={t('list.deleteNamed', { name: agentDisplayName(agent, t) })}
-      onClick={() => onDelete(agent)} type="button"><Trash2 aria-hidden="true" /></SharedActionButton> : null}
+      onClick={(event) => { event.stopPropagation(); onDelete(agent) }} type="button"><Trash2 aria-hidden="true" /></SharedActionButton> : null}
   </div>
 }
 
-export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onMessage, onOpen, token }: Props) => {
+export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen, token }: Props) => {
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
   const { me } = useAuthSession()
@@ -59,10 +56,10 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onMessa
     </div> },
     { key: 'owner', header: t('table.ownerColumn'), hideBelow: 'md', render: owner, width: '14rem' },
     { key: 'actions', header: '', render: (agent) => <AgentActions agent={agent}
-      onDelete={onDelete} onMessage={onMessage} />, width: '8rem' },
+      onDelete={onDelete} />, width: '3rem' },
   ]
   return <DataTable columns={columns} empty={emptyMessage} expandable={false} label={t('table.label')}
     layout="fixed" loading={isLoading} rows={agents} rowKey={(agent) => agent.id}
     onRowClick={(agent) => onOpen(agent.id)} rowActionLabel={(agent) => `${commonT('open')} ${agentDisplayName(agent, t)}`}
-    onRowPrewarm={(agent) => prewarm(`/admin/agents/${agent.id}`)} />
+    onRowPrewarm={(agent) => prewarm(`/admin/agents/${agent.id}?tab=settings`)} />
 }

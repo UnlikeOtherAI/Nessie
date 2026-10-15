@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
+import { AgentsList } from '../../src/components/features/agents/AgentsList'
 import { AgentSaveBar } from '../../src/components/features/agents/page/AgentSaveBar'
 import { AgentSettingsTab } from '../../src/components/features/agents/page/AgentSettingsTab'
 import { AgentAboutTab } from '../../src/components/features/agents/page/AgentAboutTab'
@@ -90,6 +91,7 @@ const framed = (body: ReactNode) => (
 
 const entry = (() => {
   switch (scenario) {
+    case 'list': return `/admin/agents?scope=${params.get('scope') ?? 'shared'}`
     case 'settings': return `/admin/agents/${AGENT_ID}?tab=settings`
     case 'installation': return '/admin/advanced/model-levels'
     case 'organisation': return '/admin/models'
@@ -98,6 +100,7 @@ const entry = (() => {
 })()
 
 const router = createMemoryRouter([
+  { element: framed(<div className="h-screen"><AgentsList /></div>), path: '/admin/agents' },
   {
     element: framed(
       <div className="h-screen">
