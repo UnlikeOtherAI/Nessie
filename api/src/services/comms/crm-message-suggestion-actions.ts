@@ -3,7 +3,8 @@ import { ClientProfileMappingSchema, type AuthorizedActionContext,
   type CrmObject } from '@nessie/schemas'
 
 import { CrmRecordError, validateCrmValues } from './crm-records/provider.js'
-import { suggestionAuthorityMatches, type SuggestionCrmService } from './crm-message-suggestions.js'
+import { ccSuggestionEmail, suggestionAuthorityMatches,
+  type SuggestionCrmService } from './crm-message-suggestions.js'
 
 type DecisionResult =
   | { state: 'done'; row: CommsCrmMessageSuggestion }
@@ -19,7 +20,24 @@ const definitiveRefusals = new Set([
   'CRM_ADDRESS_LINK_UNAVAILABLE', 'CRM_CONTACT_POINT_TARGET_REQUIRED',
   'CRM_CONTACT_POINT_NOT_WRITABLE', 'CRM_CONTACT_POINT_OCCUPIED',
   'CRM_CONFIRMATION_INVALID', 'CRM_CONFIRMATION_CHANGED', 'CRM_NOT_CONFIGURED',
+  'CRM_EMAIL_ALREADY_EXISTS', 'CRM_EMAIL_LOOKUP_UNAVAILABLE',
 ])
+
+const assertCcEmailAvailable = async (crm: SuggestionCrmService,
+  actor: AuthorizedActionContext, row: CommsCrmMessageSuggestion,
+  provider: 'deepcrm' | 'hubspot') => {
+  if (row.kind !== 'person' || row.sourceKind !== 'cc' || row.providerRecordId) return
+  const email = ccSuggestionEmail(row)
+  if (!email) throw new CrmRecordError(409, 'CRM_EMAIL_LOOKUP_UNAVAILABLE')
+  let matches: string[]
+  try {
+    matches = await crm.findExactEmail(actor, { provider, teamId: row.teamId,
+      kind: 'contacts' }, email)
+  } catch {
+    throw new CrmRecordError(503, 'CRM_EMAIL_LOOKUP_UNAVAILABLE')
+  }
+  if (matches.length) throw new CrmRecordError(409, 'CRM_EMAIL_ALREADY_EXISTS')
+}
 
 export const restoreDefinitiveRefusal = async (prisma: PrismaClient, id: string,
   error: unknown): Promise<boolean> => {
@@ -133,6 +151,7 @@ export const preflightSuggestionRecord = async (prisma: PrismaClient, crm: Sugge
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
   if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
+  await assertCcEmailAvailable(crm, actor, row, authority.provider)
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   const scope = scopeFor(row, authority.provider, mapping)
   if (row.kind === 'contact_point') {
@@ -197,6 +216,7 @@ export const createSuggestionRecord = async (prisma: PrismaClient, crm: Suggesti
     organizationId: row.organizationId, teamId: row.teamId } } })
   if (!authority) throw new CrmRecordError(409, 'CRM_NOT_CONFIGURED')
   if (!suggestionAuthorityMatches(row, authority)) throw new CrmRecordError(409, 'CRM_AUTHORITY_CHANGED')
+  await assertCcEmailAvailable(crm, actor, row, authority.provider)
   const mapping = ClientProfileMappingSchema.safeParse(authority.profileModel)
   const scope = scopeFor(row, authority.provider, mapping)
   if (row.continuation) throw new CrmRecordError(409, 'CRM_CONFIRMATION_PENDING')

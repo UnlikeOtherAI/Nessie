@@ -13,6 +13,7 @@ import { createCrmRecordService } from './crm-records/service.js'
 import { createCrmRelationService } from './crm-records/relations.js'
 import { createCrmAuthorityAccess } from './crm-records/access.js'
 import { viewerOrigin } from './contacts/suggestions.js'
+import { normaliseCrmEmail } from './contacts/normalise.js'
 
 export type SuggestionCrmService = ReturnType<typeof createCrmRecordService>
 type SuggestionProfile = { relations: ReturnType<typeof createCrmRelationService>;
@@ -79,6 +80,13 @@ export const suggestionActionReason = (row: CommsCrmMessageSuggestion,
   }
   if (row.sourceKind === 'cc' && row.displayName === row.sourceText) return 'needs_name'
   return null
+}
+
+export const ccSuggestionEmail = (row: CommsCrmMessageSuggestion): string | null => {
+  if (row.kind !== 'person' || row.sourceKind !== 'cc') return null
+  const values = row.values && typeof row.values === 'object' && !Array.isArray(row.values)
+    ? row.values as Record<string, unknown> : {}
+  return normaliseCrmEmail(typeof values.email === 'string' ? values.email : row.sourceText)
 }
 
 /** One current CRM card per sender, read as the viewer. No CRM copy is stored. */
@@ -175,7 +183,13 @@ export const enqueueConversationSuggestionReviews = async (
     let card: Awaited<ReturnType<typeof reviewContext>> = {}
     if (authority) {
       try { card = await reviewContext(prisma, actor, crm, message, profile, authority, teamId) }
-      catch { /* An unavailable CRM leaves this proposal in review, not a false "nothing new". */ }
+      catch {
+        await prisma.commsCrmMessageReview.upsert({ where: { messageId: message.id },
+          create: { messageId: message.id, status: 'unavailable',
+            lastError: 'crm_context_unavailable' },
+          update: { status: 'unavailable', lastError: 'crm_context_unavailable' } })
+        continue
+      }
     }
     const idempotencyKey = `comms-crm-suggestion-review:${message.id}:viewer:${origin.userId}:${
       force ? randomUUID() : Math.floor(Date.now() / 3_600_000)}`
@@ -224,9 +238,21 @@ export const listConversationSuggestions = async (
       } catch { /* A transient provider error must not masquerade as an unsupported schema. */ }
     }
   }
-  return Promise.all(rows.map(async (row) => {
-    const reason = row.kind === 'location' && row.businessRecordId && linkedAddressWritable === false
+  const presented = await Promise.all(rows.map(async (row) => {
+    let ccReason: CommsCrmSuggestion['actionReason'] = null
+    if (row.status === 'open' && row.sourceKind === 'cc' && canManage && authority
+      && configuredAuthority && suggestionAuthorityMatches(row, configuredAuthority)) {
+      const email = ccSuggestionEmail(row)
+      try {
+        if (!email) throw new Error('Cc email is missing')
+        const matches = await crm.findExactEmail(actor, { provider: configuredAuthority.provider,
+          teamId, kind: 'contacts' }, email)
+        if (matches.length) return null // The selected CRM already knows this exact email.
+      } catch { ccReason = 'identity_lookup_unavailable' }
+    }
+    const reason = ccReason ?? (row.kind === 'location' && row.businessRecordId && linkedAddressWritable === false
       ? 'unsupported' : suggestionActionReason(row, configuredAuthority, Boolean(authority) && canManage)
+    )
     let targetDisplayName: string | null = null
     if (row.kind === 'contact_point' && row.targetRecordId
       && (row.targetKind === 'person' || row.targetKind === 'business')
@@ -243,8 +269,10 @@ export const listConversationSuggestions = async (
         } catch { /* The provider remains authoritative; never invent a target label. */ }
       }
     }
-    return view(row, canManage && Boolean(authority) && !['needs_target', 'unsupported', 'crm_changed']
+    return view(row, canManage && Boolean(authority) && !['needs_target', 'unsupported',
+      'crm_changed', 'identity_lookup_unavailable']
       .includes(reason ?? ''),
       reason, actor.actor.actorId, canManage, targetDisplayName)
   }))
+  return presented.filter((item): item is CommsCrmSuggestion => item !== null)
 }
