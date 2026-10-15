@@ -12,6 +12,47 @@ no confirmation step for a reversible action, a switch saves when it is
 pressed, a rare action lives in a menu, and words a first-time person would
 use.
 
+## The journeys, and where the cuts land
+
+Every change below was decided from the journey a person is on, not from the
+form in front of them.
+
+1. **Answering a customer.** Inbox → open the conversation (or the sender's
+   grouped emails) → read, translated if needed → claim → write → send →
+   resolve. The cuts: one Send; AI help is one button on email; translation
+   is one switch per conversation that covers reading *and* replying, so the
+   per-reply "Translate reply" button and the "Send as it is" label go, and the
+   translation itself happens as the reply goes out, with no review step; saved
+   replies live in one place; "Internal note" becomes "Note" because the tint
+   and its hint already say who sees it.
+2. **Having an agent write the email.** Three mechanisms reach the same end —
+   the channel agent drafting on its own, asking the agent from the sender
+   view, and the one-shot "AI Email" — and a person should not have to know
+   which they are using. They keep their different jobs but one vocabulary:
+   *Draft* (the composer's ✨ "Draft with AI", the sender view's "Draft
+   replies"), one review form, and one primary button named "Send".
+3. **Keeping the customer record right.** A message mentions a colleague, a
+   number, an address → Nessie proposes it → the person adds it or not. The
+   cut: a proposal is one row with one press, not a form; the proposals never
+   push the conversation off the screen; what cannot be added says why in one
+   sentence; "Always" and the paste-a-record-link recovery go.
+4. **Knowing who this is.** An address or number reaches us → it is linked
+   to a person or business in the CRM → that record is what every surface
+   shows. The cut: "assign" becomes "link"; linking is one press on a search
+   result with no confirmation; unlink is a menu item; nothing explains the
+   mechanism ("only this address or number will change").
+5. **Setting up language handling.** The client's languages and the
+   operator's own are settings a person touches once. The cut: controls save
+   as they change, with no Save buttons and no paragraphs of policy.
+
+A larger cut was considered and not made here: Clients › Contacts ("All")
+and Contacts › Records are two lists of people — Nessie's channel contacts
+and the CRM's person records — and a person cannot tell why. Merging them
+into one People list is a data-model change (a contact may have no record
+and a record no contact) and is proposed as its own piece of work; this plan
+makes the link between the two one press and one word so the split costs as
+little as it can until then.
+
 ## 1. The reply composer
 
 **Before.** On an email conversation the card held: `Reply | Internal note`
@@ -52,11 +93,17 @@ Write a reply…
 - The email-specific second action row and its CSS are removed; the card is
   the same shape on every channel.
 
-**Translate dialog.** Opens already translating into the preselected language
-(the client's preferred language, else their only language); the person lands
-on the translated text, edits it and presses **Send**. The language select
-appears only when the client has more than one language and changing it
-translates again. Title: "Translate reply". The explanatory paragraph is gone.
+**Translation is automatic as a reply goes out.** While a conversation is
+being translated, Send translates what the person wrote into the client's
+language (their stated preference, else their one stated language, else the
+language their latest message was found to be in) and sends it, with no
+review step. The toolbar says so ("Replies are sent in Vietnamese"), reads
+"Translating…" while it works, and the bubble keeps the person's own words
+with "Sent to customer in Vietnamese" and the translated text beneath, which
+is the after-the-fact check. A reply found to be in the client's language
+already is sent as written. A translation that fails is not sent: the
+composer says "Could not translate the reply. It was not sent." and keeps the
+draft. There is no translate dialog.
 
 **Sender view composer** (grouped emails from one sender): wording only.
 Button **Draft replies** instead of "Prepare reply"; placeholder "What should
@@ -322,6 +369,92 @@ the same as above.
   the person's network when Nessie is down. "Can't reach Nessie / Check your
   connection, or try again in a minute."
 
+## 7. Nothing needs a Save button
+
+The owner's rule: everything is saved automatically. The standard now says
+so in full ([design system → "Settings save as they change"](../standards/design-system.md));
+this section lists every persist button a read-only audit of the admin found
+on 2026-10-15 and what each becomes. The mechanism is one hook and one
+status line — `admin/src/hooks/useAutosave.ts` and
+`components/shared/SaveStatus.tsx` — never a second pattern.
+
+**How a control saves.** A switch, select, chip, colour or picker saves on
+change (`save`). A typed field saves when the person leaves it, presses
+Enter in a single-line field, or stops for 800 ms (`saveAfterRest` /
+`flush`), and is flushed when the control leaves the screen. An endpoint
+that takes the whole object is sent the current object, merged one request
+at a time. A revision guard sends the last revision read; a 409 reloads the
+live values and the status line says "Updated by someone else just now". A
+change that makes the object invalid is held with its rule shown inline
+until it holds. A one-field rename is inline, no dialog. Dialogs that only
+edited settings become sections of the page they were opened from, or keep
+their frame with a Close and no Cancel. No Discard, no "Unsaved changes", no
+leave guard.
+
+**What keeps a button** (named for what it does, never "Save"): creating
+(Create, Add, Connect, Publish, Send, Schedule, Create trigger, Create
+task); a secret submitted whole (Change password, Connect HubSpot, the
+browser key, APNs/FCM files, Save secret → "Add secret"); an irreversible or
+consented act (billing region, purchases, ownership transfer, delete,
+archive, "Show to everyone"); editing text others already read (a posted
+message, a comment: Save and Cancel stay); an assistant's proposal (Apply);
+a review the server drives (CRM confirmation, profile setup "Apply reviewed
+additions", app curation "Save and check" → "Check"/"Apply"); the end of a
+gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
+
+### 7a. Settings, Clients and admin surfaces (tranche S1)
+
+| Today | Becomes |
+|---|---|
+| Customer records setup `/comms/crm-settings` "Save" | Provider radio saves on choice; DeepCRM mapping names save on blur; HubSpot token keeps **Connect HubSpot** (secret). The verification refusals show on the status line. |
+| SMS number "Edit number" dialog "Save changes" | Name and description save on blur inside the dialog; Close only. (Owned by the billing-sms implementer.) |
+| Rename list / Rename campaign / Rename computer / Rename conversation dialogs | Inline rename on the name itself (press, type, Enter/blur). Campaign name already has `SavedTextField`. |
+| Mail "Folder actions" and "Mail updates" Saves on an account page | Whole-mailbox agent select and per-folder exceptions save on choice; poll interval saves on blur. (Owned by the email-triggers implementer.) |
+| Browser homepage "Save" / "Clear" | Saves on blur/Enter; the lock already saves on press; Clear becomes an × in the field. |
+| Calendar assistance boundary "Edit → Save/Cancel" | The note saves on blur; the 30-day re-grant happens when the note changes. |
+| Organisation "Save name" | Saves on blur/Enter (relayed to UOA once per commit). |
+| Team "Save" (name + address) | Name on blur/Enter; address on blur with its consequence line shown first and a one-press **Change address** confirm, because the old hostname stops working. |
+| Organisation theme "Save theme" / "Reset to saved" | Colours save on pick (debounced 800 ms while dragging); the live preview is the saved state. Contrast failures hold the write and say why inline. |
+| People "Member details" dialog "Save changes" | Role select saves on choice; team checkboxes save on press. Close only. |
+| Model choices "Save"/"Discard", profiles dialog "Save", installation levels "Save levels" | Levels save on change; "at least one level on" is held inline; numeric fields on blur; profile fields on blur/choice. |
+| Credit budgets "Save budget", storage quotas "Save storage limit" | New budget keeps **Add budget**; editing a budget's mode/limit saves on change; a storage limit saves on blur. |
+| Status detail "Save status" | Label on blur, emoji on pick, clear-after on choice. |
+| Announcements strip "Save strip", article "Save article" | Text and link save on blur; "Show to everyone" stays a switch (consented). Article: title/body save on blur, Published is a switch; create keeps **Create article**. |
+| Platform skills "Save details" (details and categories) | Fields save on blur/choice; the endorsed tick is a switch; create keeps **Write instructions**. |
+| HubSpot sync "Save directions" | Direction choices and field mappings save on change; Preview reads the saved state as before. |
+| App transport "Save method" | The select saves on choice. |
+| Agent Store listing "Save", item text "Save"/"Cancel" | Listing fields save on blur; the item text saves after rest and on blur (it is a draft under review, not published). |
+| Translation settings and client languages | Already converted by the languages implementer. |
+| Dead: `BudgetDialog`, `billing.seats.save`, `sms.saveService/saveAssignment/saveDraft`, `agents.saveChanges`, `channels.settings.save`, `modelTiers.settings.save` | Delete. |
+
+### 7b. Agents, channels, projects, triggers (tranche S2)
+
+| Today | Becomes |
+|---|---|
+| Agent page "Save changes" bar (Instructions, Settings) + "Discard" + leave guard | Name, role, speaking style, effort, context strategy, model save on blur/choice. Instructions and manner autosave after rest; a `AGENTS.md`/`personality.md` version is minted when the person leaves the tab or stops for ten minutes (server collapses saves inside the quiet window). The Design Assistant's edits stay a proposal until **Apply** (unchanged). Name and model rules are held inline. |
+| Ticket dialog "Save changes" | Title on blur/Enter, description after rest/blur, priority/due date/type/epic/labels/assignee/column on change — each its own write, each refusal on its field. Create keeps **Create task**. Close only. |
+| Edit trigger dialog "Save changes"/Cancel | Fields save on change (a schedule re-arms once per committed field, not per keystroke); create keeps **Create trigger**. (Owned by the email-triggers implementer, who also drops the × / Cancel distinction.) |
+| Channel Details General "Save", Responses "Save" | Name on blur (server validation shown on the field), topic/description after rest, visibility on choice with its consequence line first; the decision policy's guidance after rest, confidence on change, reactions on change. |
+| Project General "Save changes" | Name/description on blur, visibility on choice with its consequence line. |
+| Space settings dialog "Save"/Cancel, Folder settings "Save" | Name/description on blur; visibility, restrict and members on change; folder rename inline. |
+| Board watchers "Save watchers"/Cancel | Each pick or removal writes the list. |
+| Specialist relationship dialog "Save" | Purpose after rest; the delegation switch on press; create keeps **Add specialist**. |
+| To-do template editor "Create template" while editing | Fields and steps save on change; create keeps **Create template**. |
+| Checklist "Save title/step/result" | On blur / Enter. |
+| Linear boards "Save Linear boards" | Routes save on change, with the consequence sentence shown above the controls. |
+| Task sets "Save configuration", "Save item" | Fields on blur/choice; mapping text after rest; create keeps **Create**. |
+| Workflow designer "Save" | Autosave is already on; the button remains only to create a new workflow and reads **Create workflow**. |
+| Memory correction "Save draft" | Keeps a button, renamed **Propose correction** (it creates a draft revision). |
+
+### 7c. Documents and dashboards (tranche S3)
+
+| Today | Becomes |
+|---|---|
+| Documents page editor "Save version" (+ local draft) | The body autosaves to the server after rest (the `useDraft` server lane, which exists and is unused); a `KnowledgePageVersion` is minted on Publish, on leaving the editor, or after ten quiet minutes, never per save (server-side quiet-window collapse). "Name this version…" lives in the More menu for a deliberate snapshot with a comment. |
+| Markdown file "Save new version" | Same: autosave the text, version on leave/quiet; keep the `baseVersionId` guard. |
+| Dashboard "Edit layout → Done" | Layout saves at the end of each drag or resize with `If-Match`; a `DashboardVersion` is minted when the person leaves edit mode or after ten quiet minutes. "Done" only leaves edit mode. |
+| Spreadsheet "Save version" | Stays: it names a restore point; cells already persist. |
+
 ## Specs amended by this change
 
 - [Inbox §5 Composer](2026-09-28-comms/inbox.md) — the toolbar, the ✨ menu,
@@ -331,4 +464,4 @@ the same as above.
 - [Contact identities surfaces §3, §5, §7](2026-09-28-comms/contact-identities/surfaces.md)
   — the Languages section and the link dialog.
 - [Clients translation](../standards/clients-translation.md) — save on change,
-  the translate dialog's immediate translation.
+  automatic outbound translation in place of the reviewed dialog.
