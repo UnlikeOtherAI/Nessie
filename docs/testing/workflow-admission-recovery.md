@@ -166,3 +166,118 @@ spoofing, same-version publication, owner deletion during policy wait, receipt
 GET/POST commit/rollback barriers and active maintenance shutdown all passed.
 No UI or native code changed in this tranche; browser/native verification and
 the final integrated PR remain the owning orchestrator's work.
+
+## N-60 and N-62 exact evidence reconciliation
+
+The latest recorded execution of these HTTP cases is `9b2977ae8`, after the
+route responsibility refactor. Descriptions saying their database tests are
+only authored/unrun are superseded by the records below. This reconciliation
+does not claim a new run against the later integrated source.
+
+External logs on Windows Maxis live under
+`C:/Users/ondre/.codex/audit-evidence/workflow-20261014/`:
+
+- Log A: `b7b1b1a9d-gate.log`, checkpoint `b7b1b1a9d`.
+- Log B: `9b2977ae8-route-gate.log`, checkpoint `9b2977ae8`.
+
+Both runs exported the exclusive migrated
+`nessie_audit_workflow_20261014` PostgreSQL database in Fedora's existing
+`liveness-pg` service, `TZ=UTC` and the hosted fixture encryption ring. These
+are real Fastify-inject requests through the routes and native provider using
+Prisma/PostgreSQL. Authentication uses fixture actors; they are not live UOA
+sign-ins or browser/network-transport tests.
+
+### N-60 recorded server scenarios
+
+The source anchors below refer to
+`api/test/knowledge-creation-recovery.test.ts` at recorded checkpoint
+`9b2977ae8`; those test bodies are unchanged between the two recorded executions.
+
+- Line 63, commit outcome: a creation transaction pauses in its version hook;
+  concurrent receipt GET waits on the same scoped lock, then returns the
+  committed page. PASS: Log A line 300; Log B line 219.
+- Line 63, rollback outcome: the paused hook throws; receipt GET waits, then
+  returns `404 KNOWLEDGE_CREATION_NOT_FOUND` after rollback. PASS: A301; B220.
+- Line 90: two concurrent same-key POSTs, including UUID casing variation,
+  return one page and emit one initial version event. Receipt reads preserve
+  original revision/version/hash after a later writer updates the page;
+  changed input returns 409 without another page. PASS: A302; B221.
+- Line 121: failed creation leaves no page or receipt; same-key retry succeeds.
+  Soft deletion, hard deletion and an old retained receipt all refuse replay
+  with 410 and never resurrect a page. PASS: A303; B222.
+- Line 145: selecting another team hides the receipt; moving the existing page
+  to a sibling team's space prevents receipt/page disclosure and conflict
+  details. PASS: A304; B223. This is not an exhaustive independent actor/type/
+  organization/space scope matrix.
+- Line 172: repeated exact-version publication emits once without advancing
+  revision; a later writer makes the original revision and version stale and
+  both are refused. PASS: A305; B224.
+
+The line-90 test models the server replay protocol using repeated requests. Its
+name mentions a lost response/remount, but it does not actually drop a network
+response, remount React or reload a browser. Those client journeys remain the
+separate Admin evidence. It also refuses changed input under the creation key;
+it does not itself exercise the client's subsequent known-page save of newer
+words. The server evidence must not be substituted for those client claims.
+
+Receipt implementation anchors are
+`api/src/services/knowledge-page-creations.ts:16` (scope), line 38 (locked GET)
+and line 65 (same transaction lock before page/receipt creation). The original
+implementation is `dfd0dd8ef`, with GET convergence in `43a23e727`; the recorded
+executions above validate those changes after integration.
+
+### N-62 recorded movement scenarios
+
+- Normal single-request root-to-folder movement with explicit `position: 0`
+  and quoted `If-Match` is asserted at
+  `api/test/knowledge-multi-user-workflow.test.ts:186`. HTTP 200 and persisted
+  parent are checked. PASS: Log B line 226.
+- Real omitted-position root-to-folder movement occurs twice concurrently at
+  `api/test/knowledge-creation-recovery.test.ts:198`. Both return 200, append
+  positions are 41/42 after sibling position 40, and the persisted child count
+  includes both moved pages. PASS: A306; B225. This is not an unrun authored
+  test and must not be reported as such.
+- The same case checks same-parent omitted-position replay leaves revision 1
+  unchanged, and stale revision 0 receives 409 before the no-op can bypass CAS.
+  Existing sibling position remains 40. PASS: A306; B225.
+- An edit-share grantee still cannot perform an owner-only move:
+  `api/test/knowledge-shares.test.ts:279` asserts HTTP 403. Its containing
+  subtree/permission case passed at Log B line 227.
+
+The current source retains optional position at
+`api/src/contracts/knowledge-base.ts:244`, revision forwarding at
+`api/src/routes/knowledge-pages-routes.ts:243`, and the tree lock/CAS/no-op/
+explicit-position-or-append branches in
+`packages/knowledge/src/native-provider.ts:138`. Original source change:
+`dfd0dd8ef`; route extraction preserves the handler in `8e1ab61e1`.
+
+One specifically requested assertion was absent from the recorded runs:
+explicit **same-folder reorder**, rather than an explicit-position move into a
+new parent. A minimum deterministic case is now authored at
+`api/test/knowledge-move-reorder.test.ts:8`. It appends normally, reorders
+inside that folder with an explicit position, then submits a stale move to a
+different folder and checks the selected destination, position, revision,
+version identity and body remain intact. It is **unrun**, not passing evidence.
+No product code, live failed record or original authority proof was changed.
+The setup moved coherently into
+`api/test/support/knowledge-creation-fixture.ts`. It registers teardown before
+database setup, preallocates/reports scoped IDs, retains rows on failure and
+cleans them only after an explicit successful finish. Cleanup is transactional;
+Prisma disconnect and app close always start in `finally`, including partial
+setup failure. Existing assertions remain intact; their lifecycle now marks
+success explicitly instead of deleting failure evidence unconditionally.
+
+The one-case gate for parent allocation is:
+
+```sh
+pnpm exec turbo run test:knowledge-move-reorder --filter=@nessie/api --concurrency=1
+```
+
+Its node command invokes only `knowledge-move-reorder.test.ts` with
+`--test-name-pattern=^explicit.same-folder.reorder`. It retains normal `^build`,
+database/TZ/ring environment and `cache: false`; neither `NODE_OPTIONS` filtering
+nor loose environment mode is needed. Keep the documented heap/concurrency
+bounds. Acceptance requires the new case to actually pass (one case, no database
+skip). The earlier passing 45-case suite is not loaded or repeated.
+Final combined acceptance/CI and any additional browser claim remain outside
+this server evidence update.
