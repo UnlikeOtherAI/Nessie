@@ -44,8 +44,15 @@ fakes, and one real-Postgres registered GET/PUT/DELETE credential regression.
 The latter selects team A while its owner belongs to A and B, checks all seven
 allowed and five sibling principal targets, retained rows, secret-reference
 nondisclosure, exact audit writes and zero vault writes on denied mutations.
-The MCP gate covers selected-team role/reach, credential selection and app
-connection consumers. Fakes are not live UOA or Postgres evidence.
+The MCP gate covers selected-team role/reach, credential selection, app
+connection consumers and active autonomous channel scope. Its bound-caller
+regression refuses to consult a local owner row when current delegated role
+authority is missing. `lead` retains its established admitted admin mapping;
+worker provisioning passes the selected team and normalized live role through
+OAuth admission. A missing role in a bound organisation denies even personal
+and organisation/system scope; an autonomous agent needs an active exact-team
+channel rather than a synthesized human role. Fakes are not live UOA or
+Postgres evidence.
 
 No runtime, compiler, database or browser checks have run on this assembled
 delivery tree. Earlier audit evidence belongs to its original frozen trees
@@ -59,6 +66,17 @@ Source self-review checked that the full principal guard and product predicates
 accompany the Postgres case, all additions preserve stable action/receipt keys,
 the invitation projector has no writes/cache/reconciliation, and no held U3
 directory refresh or unrelated OAuth public-origin refactor was imported.
+The follow-up correction includes the complete scoped `5769e9a0a` guard
+dependencies. The credential roster helper returns only stable `userId`
+references: no unused display-name/role projection or local profile selection.
+Its existing ACTIVE pagination, original signed proof and local membership
+conditions remain unchanged. The no-local-owner and missing-active-channel
+regressions and their app fixture update are included in the focused task.
+Two preserved recovery consumers also pass selected team/current role to OAuth
+admission; masked recovery credential submission supplies complete resolved
+access to the secret writer. The existing API `test:app-recovery` task covers
+these integration seams and must run alongside the focused reader gate after
+allocation. No recovery fixtures or behavior were replaced at this checkpoint.
 Changed code files remain under 500 lines. `git diff --check` is the only
 verification performed at this checkpoint; it is not a behavioral pass.
 

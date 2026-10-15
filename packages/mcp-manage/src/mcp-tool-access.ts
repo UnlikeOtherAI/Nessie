@@ -66,12 +66,12 @@ export const loadMcpRunScopeContext = async (
   const organizationId = actorContext.tenant.organizationId
   if (!base.effectiveUserId) {
     const [channels, projects] = await Promise.all([
-      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId,
+      base.teamId ? prisma.channel.findMany({ where: { id: base.channelId, organizationId, deletedAt: null,
         ...channelInTeamWhere(base.teamId) }, select: { id: true } }) : [],
-      base.teamId && base.projectId ? prisma.project.findMany({ where: { id: base.projectId, organizationId,
+      base.teamId && base.projectId ? prisma.project.findMany({ where: { id: base.projectId, organizationId, deletedAt: null,
         ...projectInTeamWhere(base.teamId) }, select: { id: true } }) : [],
     ])
-    return { ...base, authorizedOrganization: true,
+    return { ...base, authorizedOrganization: channels.length > 0,
       accessibleTeamIds: channels.length > 0 && base.teamId ? [base.teamId] : [],
       accessibleProjectIds: channels.length > 0 ? projects.map(project => project.id) : [],
       accessibleChannelIds: channels.map(channel => channel.id) }

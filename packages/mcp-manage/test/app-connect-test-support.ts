@@ -137,6 +137,7 @@ export const makeAppConnectStub = (options: StubOptions = {}): AppConnectStub =>
     }
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     mcpCatalogEntry: {
       findFirst: async (args: { where?: { name?: unknown } }) =>
         args.where?.name === undefined ? entry : null,

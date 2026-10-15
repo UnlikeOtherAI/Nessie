@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { canStartOAuthForInstance, mcpRoleFromRoles, storeInstanceSecret } from '../src/index.js'
+import { canStartOAuthForInstance, mcpRoleFromRoles, resolveMcpUserAccess, storeInstanceSecret } from '../src/index.js'
 
 test('known-role admission agrees with admin gates regardless of role order and refuses unknown authority', () => {
   assert.equal(mcpRoleFromRoles(['member', 'owner']), 'owner')
   assert.equal(mcpRoleFromRoles(['owner', 'member']), 'owner')
   assert.equal(mcpRoleFromRoles(['member', 'admin']), 'admin')
+  assert.equal(mcpRoleFromRoles(['lead']), 'admin', 'the existing UOA role alias keeps its admitted API standing')
   assert.equal(mcpRoleFromRoles([]), null)
   assert.equal(mcpRoleFromRoles(undefined), null)
   assert.equal(mcpRoleFromRoles(['unrecognized-role']), null)
@@ -26,6 +27,7 @@ test('a sibling-team secret is refused before the vault or credential table is w
 
 test('OAuth reach is checked inside the selected team even for an organisation owner', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
     teamMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
@@ -48,4 +50,15 @@ test('OAuth reach is checked inside the selected team even for an organisation o
   assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
     scopeType: 'user', scopeId: 'person',
   }, 'team-a'), true)
+})
+
+test('a bound delegated caller without a live role never consults a local owner projection', async () => {
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: 'org-uoa' }) },
+    organizationMember: { findUnique: async () => { assert.fail('UOA-owned role must not come from local rows') } },
+  } as unknown as PrismaClient
+  const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a')
+  assert.equal(access.organizationAuthorized, false)
+  assert.equal(access.role, null)
+  assert.deepEqual(access.projectIds, [])
 })

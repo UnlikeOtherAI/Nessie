@@ -7,7 +7,7 @@ import {
   withUoaRosterSubjectAssertion, type UoaRosterDeps,
 } from './uoa-org-roster.js'
 
-export type LiveTeamPerson = { userId: string; displayName: string; role: string }
+export type LiveTeamPerson = { userId: string }
 
 /** Current exact-team recipients, never a durable membership projection. */
 export const listLiveTeamPeople = async (
@@ -27,10 +27,9 @@ export const listLiveTeamPeople = async (
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
       } } },
-      select: { role: true, user: { select: { id: true, displayName: true } } },
+      select: { user: { select: { id: true } } },
     })
-    return members.map((member) => ({ userId: member.user.id,
-      displayName: member.user.displayName, role: member.role }))
+    return members.map((member) => ({ userId: member.user.id }))
   }
   if (!team.organizationWide && !team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI roster binding.')
@@ -56,8 +55,7 @@ export const listLiveTeamPeople = async (
       const ids = new Map(local.map((person) => [person.uoaSub, person.id]))
       return people.flatMap((person) => {
         const userId = ids.get(person.uoaSub)
-        return userId ? [{ userId, displayName: person.displayName ?? person.uoaSub,
-          role: person.teamRole ?? person.orgRole ?? 'member' }] : []
+        return userId ? [{ userId }] : []
       })
     }
     const next = page.meta.nextCursor
