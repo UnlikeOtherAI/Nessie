@@ -19,6 +19,13 @@ export const languageName = (tag: string, locale: string): string => {
   }
 }
 
+/** ICU calls the und language "root"; Clients presents the translated unknown label instead. */
+export const translationSourceLanguageName = (
+  tag: string,
+  locale: string,
+  unknownLanguage: string,
+): string => tag === 'und' ? unknownLanguage : languageName(tag, locale)
+
 export const LanguagePicker = ({ disabled = false, label, onChange, value }: {
   disabled?: boolean
   label: string
