@@ -54,6 +54,7 @@ export const registerWorkerClientsSubscriptions = (
   }
   const jobDeps: CommsMetaJobDeps = {
     prisma,
+    realtimeTransport,
     encryptionKeyRing,
     fileService,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,

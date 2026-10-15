@@ -9,7 +9,7 @@ import {
   type MetaProvider,
   type MetaReceiptEvent,
 } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput, FileService } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, FileService, PgRealtimeTransport } from '@nessie/runtime'
 import type { CommsMetaWebhookJobPayload } from '@nessie/schemas'
 import {
   claimCommsEndpointHealth,
@@ -17,6 +17,7 @@ import {
   importCommsMetaReceipts,
   openCommsMetaPageToken,
   settleCommsCustomerPicture,
+  teamScope,
 } from '@nessie/team-admin'
 
 import { queueClientsReplyRun } from './clients-reply-run.js'
@@ -29,6 +30,7 @@ export type CommsMetaJobDeps = {
   client: MetaGraphClient | null
   /** Stores a customer's profile picture; the one FileService. */
   fileService: Pick<FileService, 'store' | 'delete'>
+  realtimeTransport: Pick<PgRealtimeTransport, 'publishWs'>
 }
 
 const parseBody = (rawBody: string): unknown => {
@@ -72,13 +74,13 @@ export const processCommsMetaWebhookJob = async (
         status: { not: 'disconnected' },
         metaPageConnection: { status: 'active' },
       },
-      select: { id: true, metaPageConnectionId: true },
+      select: { id: true, organizationId: true, teamId: true, metaPageConnectionId: true },
     })
     if (!endpoint?.metaPageConnectionId) continue
     const connectionId = endpoint.metaPageConnectionId
     let pageToken: string | null | undefined
     let refused = false
-    await importCommsMetaEvents(prisma, {
+    const imported = await importCommsMetaEvents(prisma, {
       endpointId: endpoint.id,
       events: group.events,
       mode: 'live',
@@ -114,6 +116,11 @@ export const processCommsMetaWebhookJob = async (
         }
       },
     })
+    if (group.events.length > 0 || imported.stored > 0 || imported.reconciled > 0) {
+      await deps.realtimeTransport.publishWs([teamScope(endpoint.organizationId, endpoint.teamId)], {
+        event: 'comms.contacts.updated', data: {},
+      })
+    }
     if (refused) {
       await claimCommsEndpointHealth(prisma, {
         endpointId: endpoint.id, next: 'provider_needs_reauthorization',

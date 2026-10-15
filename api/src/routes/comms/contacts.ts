@@ -232,9 +232,7 @@ export const registerCommsContactRoutes = (
     if (!actor || !params || !body) return reply
     try {
       const result = await assignContactIdentity(contacts, actor, params.id, params.identityId, body)
-      const changedContact = await prisma.commsContact.findUnique({ where: { id: result.contactId },
-        select: { organizationId: true, teamId: true } })
-      if (changedContact) await helpers.publishChange(changedContact.organizationId, changedContact.teamId)
+      if (actor.tenant.teamId) await helpers.publishChange(actor.tenant.organizationId, actor.tenant.teamId)
       return createApiResponse(CommsContactAssignResultSchema.parse(result))
     } catch (error) {
       if (helpers.sendKnownError(reply, error)) return reply
