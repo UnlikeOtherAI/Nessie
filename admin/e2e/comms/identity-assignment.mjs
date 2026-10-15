@@ -142,7 +142,8 @@ const run = async () => {
     })
     try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
-      await page.getByText('casey@acme.example').first().waitFor()
+      await page.getByRole('listitem').filter({ hasText: 'casey@acme.example' }).first()
+        .getByRole('button', { name: 'Assign', exact: true }).waitFor()
       await page.getByText('Not assigned').first().waitFor()
       await capture(page, '01-contact-unassigned-desktop')
       const emailRow = page.getByRole('listitem').filter({ hasText: 'casey@acme.example' }).first()
