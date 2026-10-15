@@ -94,7 +94,9 @@ export const CommsMessageBubble = ({
       || message.deletedByCustomer || translated.isPending || currentTranslation
       || attemptedAutomatic.current === targetLanguage) return
     attemptedAutomatic.current = targetLanguage
-    translated.mutate(targetLanguage)
+    translated.mutate(targetLanguage, {
+      onError: () => setShowOriginal(true),
+    })
   }, [currentTranslation, message.body, message.deletedByCustomer, message.kind,
     targetLanguage, translated, translation?.active])
   const items: ContextMenuItem[] = []
@@ -121,7 +123,9 @@ export const CommsMessageBubble = ({
         onSelect: () => {
           setManualTranslation(true)
           setShowOriginal(false)
-          translated.mutate(targetLanguage)
+          translated.mutate(targetLanguage, {
+            onError: () => setShowOriginal(true),
+          })
         },
       })
     }
