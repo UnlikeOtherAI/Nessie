@@ -251,13 +251,12 @@ explicit-position-or-append branches in
 `packages/knowledge/src/native-provider.ts:138`. Original source change:
 `dfd0dd8ef`; route extraction preserves the handler in `8e1ab61e1`.
 
-One specifically requested assertion was absent from the recorded runs:
-explicit **same-folder reorder**, rather than an explicit-position move into a
-new parent. A minimum deterministic case is now authored at
+The earlier recorded runs lacked explicit **same-folder reorder**, rather than
+an explicit-position move into a new parent. The dedicated deterministic case is at
 `api/test/knowledge-move-reorder.test.ts:8`. It appends normally, reorders
 inside that folder with an explicit position, then submits a stale move to a
 different folder and checks the selected destination, position, revision,
-version identity and body remain intact. It is **unrun**, not passing evidence.
+version identity and body remain intact. It passed in the focused execution below.
 No product code, live failed record or original authority proof was changed.
 The setup moved coherently into
 `api/test/support/knowledge-creation-fixture.ts`. It registers teardown before
@@ -267,7 +266,7 @@ Prisma disconnect and app close always start in `finally`, including partial
 setup failure. Existing assertions remain intact; their lifecycle now marks
 success explicitly instead of deleting failure evidence unconditionally.
 
-The one-case gate for parent allocation is:
+The one-case gate is:
 
 ```sh
 pnpm exec turbo run test:knowledge-move-reorder --filter=@nessie/api --concurrency=1
@@ -277,7 +276,24 @@ Its node command invokes only `knowledge-move-reorder.test.ts` with
 `--test-name-pattern=^explicit.same-folder.reorder`. It retains normal `^build`,
 database/TZ/ring environment and `cache: false`; neither `NODE_OPTIONS` filtering
 nor loose environment mode is needed. Keep the documented heap/concurrency
-bounds. Acceptance requires the new case to actually pass (one case, no database
-skip). The earlier passing 45-case suite is not loaded or repeated.
-Final combined acceptance/CI and any additional browser claim remain outside
-this server evidence update.
+bounds. The earlier passing 45-case suite is not loaded or repeated.
+
+Recorded focused execution on 2026-10-15:
+
+- Frozen source: `405fc0a33093ff70e07831134ced3aeffe8414a7`, Git tree
+  `4ffd528b1237b8ae313dd6f9b78c14e9770345e1`.
+- Host: local Windows agent session; PostgreSQL on Fedora through an owned SSH
+  tunnel. A read-only preflight confirmed the retained exclusive
+  `nessie_audit_workflow_20261014` database, creation-receipt table and 606 applied
+  migrations. No reset or migration ran.
+- PASS: one actual test, zero failures, skips or cancellations. Test-run duration
+  was 10,371.9592 ms; the case took 6,743.1361 ms. Turbo reported 36 successful
+  tasks, 35 cached prerequisites, 14.226 seconds total, with concurrency one and
+  the 5 GiB heap bound.
+- Raw log, retained outside the worktree:
+  `C:\Users\ondre\.codex\audit-evidence\workflow-20261014\405fc0a33-move-reorder.log`.
+  Verification children exited and the owned tunnel closed after completion.
+
+No older suite, separate API typecheck, browser or native test was run for this
+focused execution. Final combined acceptance/CI and any additional browser claim
+remain outside this server evidence update.
