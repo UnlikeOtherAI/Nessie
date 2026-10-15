@@ -40,7 +40,9 @@ pnpm exec turbo run test:identity-readers-delivery --filter=@nessie/api --filter
 
 The API gate includes eight pinned fake-HTTP invitation cases (including the
 registered GET), three announcement producer/parser cases with scoped Prisma
-fakes, and one real-Postgres registered GET/PUT/DELETE credential regression.
+fakes, one real-Postgres registered GET/PUT/DELETE credential regression, and
+the existing actual PostgreSQL app-connection recovery consumer case plus its
+typed-401 classification test.
 The latter selects team A while its owner belongs to A and B, checks all seven
 allowed and five sibling principal targets, retained rows, secret-reference
 nondisclosure, exact audit writes and zero vault writes on denied mutations.
@@ -74,9 +76,11 @@ conditions remain unchanged. The no-local-owner and missing-active-channel
 regressions and their app fixture update are included in the focused task.
 Two preserved recovery consumers also pass selected team/current role to OAuth
 admission; masked recovery credential submission supplies complete resolved
-access to the secret writer. The existing API `test:app-recovery` task covers
-these integration seams and must run alongside the focused reader gate after
-allocation. No recovery fixtures or behavior were replaced at this checkpoint.
+access to the secret writer. The focused API task includes the existing
+`app-connection-recovery.test.ts` unchanged to exercise presenter/state and
+credential submission together. Typed-401 classification and failed fixture
+retention semantics stay intact. No recovery fixtures or behavior were replaced
+at this checkpoint.
 Changed code files remain under 500 lines. `git diff --check` is the only
 verification performed at this checkpoint; it is not a behavioral pass.
 
