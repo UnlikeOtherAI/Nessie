@@ -42,9 +42,8 @@ export type {
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/api.md §5). Lists,
  * counts and suggestions poll every 15 s while mounted and a contact every
  * 10 s, as the Inbox does; every change refreshes contacts, the CRM reads and
- * the Inbox together, because a merge renames Inbox rows too. Nothing here
- * narrows by the session's team: the server answers the teams the reader may
- * see, and a team is only ever a filter the reader chose.
+ * the Inbox together, because a merge renames Inbox rows too. The selected
+ * team is the server boundary; a filter only narrows within that team.
  */
 
 const LIST_POLL_MS = 15_000

@@ -4,7 +4,7 @@ import type {
   CommsContactAssignment, CommsContactAssignmentKey,
 } from '@nessie/schemas'
 import { ClientProfileMappingSchema } from '@nessie/schemas'
-import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
+import { prepareCommsAgentEndpointAuthority } from '@nessie/team-admin'
 
 import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import { withCustomerAuthorityLock } from '../customer-authority-lock.js'
@@ -19,6 +19,7 @@ import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
 
 type Tx = Prisma.TransactionClient
 export type ContactAssignmentAdmission = { kind: 'agent'; agentId: string; managerUserId: string }
+type AgentStanding = Map<string, (tx: Tx) => Promise<boolean>>
 type RecordTarget = { authority: CommsCrmAuthority; objectId: string; recordId: string;
   kind: CommsContactAssignmentKey['kind']; label: string }
 
@@ -69,9 +70,27 @@ const currentForIdentity = (tx: Tx, identityId: string) =>
     where: { identityId, revokedAt: null }, include: { authority: true },
   })
 
+/** Remote entitlement reads finish before the transaction locks any contact. */
+const prepareAgentStanding = async (deps: ContactServiceDeps, actor: AuthorizedActionContext,
+  admission: ContactAssignmentAdmission | undefined, contactIds: string[]): Promise<AgentStanding | undefined> => {
+  if (!admission) return undefined
+  const identities = await deps.prisma.commsContactIdentity.findMany({
+    where: { contactId: { in: contactIds } },
+    select: { streams: { select: { endpointId: true } } },
+  })
+  const endpointIds = [...new Set(identities.flatMap((identity) => identity.streams.map(
+    (stream) => stream.endpointId)))]
+  return new Map(await Promise.all(endpointIds.map(async (endpointId) => [endpointId,
+    await prepareCommsAgentEndpointAuthority(deps.prisma, {
+      endpointId, organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId, agentId: admission.agentId,
+    }),
+  ] as const)))
+}
+
 /** Recheck grants inside the same serialised mutation as the move. */
 const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, contactIds: string[],
-  admission?: ContactAssignmentAdmission) => {
+  admission?: ContactAssignmentAdmission, agentStanding?: AgentStanding) => {
   const identities = await tx.commsContactIdentity.findMany({
     where: { contactId: { in: contactIds } },
     select: { contactId: true, streams: { select: { endpoint: { select: { id: true, label: true } } } } },
@@ -104,17 +123,9 @@ const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, con
       'Only a manager of the contact’s channels can change this contact.', { endpoints: missing })
   }
   if (admission) {
-    const agent = await tx.agent.findFirst({ where: {
-      id: admission.agentId, organizationId: actor.tenant.organizationId, deletedAt: null,
-    }, select: { id: true } })
-    if (!agent) throw new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
-      'This agent is not available to work on these channels')
     for (const endpointId of allIds) {
-      const role = await findAgentChannelRole(tx, { endpointId, agentId: admission.agentId })
-      if (!role || !await commsAgentRoleAuthorized(tx, {
-        endpointId, grantedByUserId: role.grantorUserId,
-        organizationId: actor.tenant.organizationId,
-      })) {
+      const authorized = agentStanding?.get(endpointId)
+      if (!authorized || !await authorized(tx)) {
         throw new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
           'This agent is not authorized on every affected channel')
       }
@@ -179,10 +190,19 @@ export const assignContactIdentity = async (
   }
   // Refuse an unauthorized write before asking the CRM whether a target
   // exists. The commit transaction below checks the grants again under lock.
-  await deps.prisma.$transaction((tx) => requireContactManager(tx, actor, [source.id], admission))
+  const preflightStanding = await prepareAgentStanding(deps, actor, admission, [source.id])
+  await deps.prisma.$transaction((tx) => requireContactManager(tx, actor, [source.id],
+    admission, preflightStanding))
   const target = input.target ? await visibleTarget(deps, actor, source.teamId, input.target) : null
   const authority = target?.authority ?? await loadVisibleCustomerAuthority(deps.prisma, actor, source.teamId)
   if (!authority) throw new ContactActionError(409, 'CRM_UNAVAILABLE', 'Choose a CRM for this team first')
+  const possibleDestinations = admission && target?.kind === 'person'
+    ? await deps.prisma.commsContactRecordLink.findMany({ where: {
+      authorityId: authority.id, providerRecordId: target.recordId, revokedAt: null,
+      contact: { organizationId: source.organizationId, teamId: source.teamId, mergedIntoId: null },
+    }, select: { contactId: true }, take: 3 }) : []
+  const commitStanding = await prepareAgentStanding(deps, actor, admission,
+    [...new Set([source.id, ...possibleDestinations.map((row) => row.contactId)])])
   return withCustomerAuthorityLock(deps.prisma, source, async (tx) => {
     const committed = await tx.commsContactIdentityAssignment.findUnique({
       where: { requestId: input.requestId }, include: { authority: true },
@@ -224,7 +244,7 @@ export const assignContactIdentity = async (
       throw new ContactActionError(409, 'CONTACT_ASSIGNMENT_CHANGED', 'Assignment changed; reload it')
     }
     if (sameKey(currentKey, input.target)) {
-      await requireContactManager(tx, actor, [live.id], admission)
+      await requireContactManager(tx, actor, [live.id], admission, commitStanding)
       return { contactId: live.id, identityId, revision: live.revision,
         target: target ? { kind: target.kind, provider: authority.provider, recordId: target.recordId,
           objectId: target.objectId, label: target.label, status: 'ready' as const } : null }
@@ -250,7 +270,8 @@ export const assignContactIdentity = async (
         destination = found
       }
     }
-    await requireContactManager(tx, actor, [...new Set([live.id, destination.id])], admission)
+    await requireContactManager(tx, actor, [...new Set([live.id, destination.id])],
+      admission, commitStanding)
     const count = await tx.commsContactIdentity.count({ where: { contactId: live.id } })
     const sourceMatches = target?.kind === 'person'
       && sourceLink?.providerRecordId === target.recordId

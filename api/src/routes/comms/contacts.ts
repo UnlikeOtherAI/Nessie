@@ -50,7 +50,7 @@ import { deepCrmConnectionFor, sendCustomerProviderError } from './customer-read
 
 /**
  * Contacts (docs/plans/2026-09-28-comms/contact-identities/api.md). Reading
- * follows the Clients teams the caller may see, never the session's team;
+ * follows the caller's selected Clients team;
  * every change is a person's, from a permitted browser origin, and needs
  * `manager` on every endpoint the contact was reached through.
  */
