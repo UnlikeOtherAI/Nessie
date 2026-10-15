@@ -255,8 +255,11 @@ Every change must keep documentation and stated goals in sync with the code. Thi
 - When a feature is removed or superseded, delete or move its doc to `docs/done/` — do not leave stale specs describing code that no longer exists.
 - A change that touches the MCP surface, ports, build steps, or workflow must update `AGENTS.md` accordingly.
 - Built-in Clients identity tools search selected-team CRM people, businesses
-  and locations and assign an exact record with stale-change guards; see
-  [contact identities](docs/standards/comms-contacts.md).
+  and locations, assign an exact record with stale-change guards, and create
+  affiliations with an optional editable record name; see [contact identities](docs/standards/comms-contacts.md)
+  and [CRM records](docs/standards/clients-crm-records.md).
+- Live Clients messages propose evidenced CRM details in the conversation; see
+  [message CRM suggestions](docs/standards/clients-crm-message-suggestions.md).
 - If a change has no documentation impact, that is fine — but the decision to skip must be deliberate, not forgotten.
 - **This file carries only what every session needs.** A rule
   that belongs to one subsystem or one activity lives in its own file —

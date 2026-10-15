@@ -1,0 +1,74 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '../../providers/useContentMutation'
+import {
+  CommsCrmSuggestionDecisionResponseSchema,
+  CommsCrmSuggestionListResponseSchema,
+} from '@nessie/schemas'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { customerCommsKeys } from './keys'
+
+export const useCommsCrmSuggestions = (conversationId: string) => {
+  const api = useApiClient()
+  const retry = useCommsCrmSuggestionRetry(conversationId)
+  const query = useQuery({
+    queryKey: customerCommsKeys.crmSuggestions(conversationId),
+    queryFn: async () => CommsCrmSuggestionListResponseSchema.parse(await api.get(
+      `/api/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions`,
+    )),
+    refetchInterval: 10_000,
+  })
+  return { ...query, retry }
+}
+
+export const useCommsCrmSuggestionRetry = (conversationId: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (input?: { messageId: string }) => CommsCrmSuggestionListResponseSchema.parse(await api.post(
+      `/api/comms/conversations/${encodeURIComponent(conversationId)}/crm-suggestions/retry`,
+      input?.messageId ? { messageId: input.messageId } : {},
+    )),
+    onSettled: async () => {
+      await client.invalidateQueries({ queryKey: customerCommsKeys.crmSuggestions(conversationId) })
+    },
+  })
+}
+
+export const useCommsCrmSuggestionDecision = (conversationId: string) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const refresh = async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: customerCommsKeys.crmSuggestions(conversationId) }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.conversation(conversationId) }),
+    ])
+  }
+  return {
+    decide: useMutation({
+      mutationFn: async ({ id, action, name, target }: { id: string;
+        action: 'create' | 'cancel' | 'always'; name?: string;
+        target?: { kind: 'person' | 'business'; provider: 'deepcrm' | 'hubspot';
+          objectId: string; recordId: string } }) =>
+        CommsCrmSuggestionDecisionResponseSchema.parse(await api.post(
+          `/api/comms/crm-suggestions/${encodeURIComponent(id)}/decision`,
+          { action, ...(name === undefined ? {} : { name }), ...(target ? { target } : {}) },
+        )),
+      onSettled: refresh,
+    }),
+    confirm: useMutation({
+      mutationFn: async ({ id, continuation }: { id: string; continuation: string }) =>
+        CommsCrmSuggestionDecisionResponseSchema.parse(await api.post(
+          `/api/comms/crm-suggestions/${encodeURIComponent(id)}/confirm`,
+          { continuation, confirmed: true },
+        )),
+      onSettled: refresh,
+    }),
+    reconcile: useMutation({
+      mutationFn: async ({ id, recordId }: { id: string; recordId: string }) =>
+        CommsCrmSuggestionDecisionResponseSchema.parse(await api.post(
+          `/api/comms/crm-suggestions/${encodeURIComponent(id)}/reconcile`, { recordId },
+        )),
+      onSettled: refresh,
+    }),
+  }
+}

@@ -23,6 +23,16 @@ export const commsCrmKeys = {
     ['comms-crm', 'record', identity, kind, provider, teamId, authorityId, revision, objectId, recordId] as const,
   recordDirectory: (identity: string | undefined, kind: CrmRecordKind) =>
     ['comms-crm', 'directory', identity, kind] as const,
+  assignmentBusinesses: (identity: string | undefined, teamId: string, query: string) =>
+    ['comms-crm', 'directory', identity, 'businesses', 'assignment', teamId, query] as const,
+  assignmentLocations: (identity: string | undefined, teamId: string, objectId: string,
+    query: string) =>
+    ['comms-crm', 'directory', identity, 'objects', 'assignment-location',
+      teamId, objectId, query] as const,
+  personAffiliations: (identity: string | undefined, authorityId: string, authorityVersion: string,
+    schemaVersion: string, objectId: string, personId: string, relationIds: string[]) =>
+    ['comms-crm', 'person-affiliations', identity, authorityId, authorityVersion,
+      schemaVersion, objectId, personId, relationIds] as const,
   catalog: (identity: string, provider?: string, teamId?: string) =>
     ['comms-crm', 'catalog', identity, provider, teamId] as const,
   setup: (identity: string, provider?: string, teamId?: string) =>

@@ -21,7 +21,7 @@ export const useAssignmentBusinesses = (teamId: string, query: string, enabled: 
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useInfiniteQuery<ReturnType<typeof CrmDirectorySchema.parse>>({
-    queryKey: [...commsCrmKeys.recordDirectory(identity, 'businesses'), 'assignment', teamId, query],
+    queryKey: commsCrmKeys.assignmentBusinesses(identity, teamId, query),
     enabled: enabled && Boolean(teamId && query.trim()),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -39,8 +39,7 @@ export const useAssignmentLocations = (teamId: string, objectId: string, query: 
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useInfiniteQuery<ReturnType<typeof CrmDirectorySchema.parse>>({
-    queryKey: [...commsCrmKeys.recordDirectory(identity, 'objects'), 'assignment-location',
-      teamId, objectId, query],
+    queryKey: commsCrmKeys.assignmentLocations(identity, teamId, objectId, query),
     enabled: enabled && Boolean(teamId && objectId && query.trim()),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -57,7 +56,7 @@ export const useRecordAssignments = (key: AssignmentTarget & { teamId: string },
   const api = useApiClient()
   const identity = useCrmIdentity()
   return useQuery({
-    queryKey: [...commsContactKeys.all, 'record-assignments', identity, key],
+    queryKey: commsContactKeys.recordAssignments(identity, key),
     enabled: enabled && Boolean(key.teamId && key.recordId),
     queryFn: async () => {
       const params = new URLSearchParams({

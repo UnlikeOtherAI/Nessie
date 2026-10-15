@@ -4,6 +4,9 @@ A contact groups one person's channel identities inside one Clients team,
 carries no profile of its own, and is merged with another only on structural
 evidence, exact name equality or a model's judgement that a person accepts
 ([design](../plans/2026-09-28-comms/contact-identities/overview.md)).
+The conversation shows a live CRM/contact name when available. A transport
+address is only a fallback; a later provider profile name replaces that
+fallback in the conversation heading without changing the contact's identity.
 
 Assign one observed address or number to a CRM person, business or location through its
 identity row, the conversation's Customer details, or the CRM record's reverse
