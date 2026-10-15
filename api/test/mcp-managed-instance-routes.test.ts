@@ -29,6 +29,11 @@ test('generic lifecycle routes return 409 for managed DeepWater without mutation
     update: 0,
   }
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
+    teamMember: { findMany: async () => [] },
+    projectMember: { findMany: async () => [] },
+    channelMember: { findMany: async () => [] },
     mcpCatalogEntry: {
       findFirst: async () => ({
         integratedProducts: [{ slug: 'deep-water' }],

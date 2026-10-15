@@ -11,7 +11,11 @@ After recipient, organisation and selected-team admission, an invitation page
 projects its labels from one complete `/org/me` read using the original
 recipient's signed subject, original organisation/team and credential epoch.
 It does not switch to the inviting organisation, reconcile rows, write profiles
-or use cached invitation labels. Genuine unbound local mode keeps its local
+or use cached invitation labels. It uses the shared `readUoaOrgMe`: concurrent
+reads of the same original subject/org/team/credential epoch share only the
+request in flight; settlement removes it and a later read asks again. The full
+raw pending-invitation list and existing refusal/outage classification survive
+this coalescing. Genuine unbound local mode keeps its local
 metadata. A bound recipient with missing/replaced proof fails closed (403);
 unavailable, malformed, incomplete, duplicate or conflicting target data fails
 the whole page (503). Both success and failure use `private, no-store`.
