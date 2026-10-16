@@ -22,6 +22,10 @@ timestamp reads every reply at that timestamp. Fixed UUID/timestamp regressions
 compare the actual old card count owner (`loadUnreadReplyCounts`) and retain the
 frozen oracle's old activity disagreement explicitly; the frozen oracle is not
 rewritten to agree with the candidate SQL.
+The frozen full result is evaluated once per unchanged actor/state; pagination
+assertions slice that independently ordered reference and check every cursor and
+all rows. The DM badge cases also cover muted rooms, hidden-only unread history,
+a granted older reply behind hidden newest replies, and grant revocation.
 
 `packages/runtime/test/disclosure-predicate-sql.test.ts` compares the runtime's
 SQL containment compiler with its ordinary predicate against PostgreSQL for
@@ -80,6 +84,8 @@ exact allocated database `nessie_interface_perf_20261016_03`. It records five
 warm-ups and 30 alternating service-read samples at 1/25 inbox rows and 400
 replies per root, plus one structural query/materialization comparison with
 hidden replies and grants. The latter is explicitly not a latency sample.
+Each fixture's dedicated tables are analyzed before warm-ups/counts so the SQL
+plans use its actual scale rather than empty-database statistics.
 
 The dedicated database exists. Migration, focused gates, real measurements and
 desktop/phone screenshots remain pending the shared Maxis execution lane.

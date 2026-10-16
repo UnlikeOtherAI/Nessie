@@ -37,6 +37,10 @@ const prisma = raw.$extends({ query: { $allOperations: async ({ args, query }) =
   return result
 } } }) as unknown as PrismaClient
 const plans = new Map<string, { query: string; params: unknown[] }>()
+const analyzeFixture = () => raw.$executeRawUnsafe(`ANALYZE messages, message_basis_scopes,
+  message_disclosure_sources, disclosure_grants, scope_disclosure_grants, message_thread_follows,
+  message_conversation_read_states, thread_read_states, channels, threads, projects, teams,
+  organization_members, channel_members, team_members`)
 raw.$on('query', (event) => {
   const kind = event.query.includes('WITH readable_messages') ? 'activity-aggregate'
     : event.query.includes('AS participants') ? 'bounded-preview-participants'
@@ -52,6 +56,7 @@ const report = {
     totalMemory: totalmem(), freeMemory: freemem(),
     loadNote: platform() === 'win32' ? 'Windows CPU/process probe must accompany these samples.' : null },
   databaseTransport: database.port === '52294' ? 'Scoped SSH reverse forward to the existing PostgreSQL server' : 'Direct',
+  statistics: 'ANALYZE on dedicated fixture tables after each seed, before warm-ups/counts',
   warmups: 5, samplesPerVariant: samples, results: [] as unknown[],
   restrictedWork: null as unknown,
 }
@@ -59,6 +64,7 @@ try {
   for (const rows of [1, 25]) {
     const fixture = await seedThreadActivityPerformance(prisma, { roots: rows, replies: 400, bodyBytes: 3800, restricted: false })
     try {
+      await analyzeFixture()
       const input = { ...fixture.input, limit: 25 }
       const reads = { exhaustive: () => exhaustiveThreadActivity(prisma, input), candidate: () => listThreadActivity(prisma, input) }
       for (let index = 0; index < 5; index += 1) for (const read of Object.values(reads)) await read()
@@ -91,6 +97,7 @@ try {
   }
   const restricted = await seedThreadActivityPerformance(prisma, { roots: 25, replies: 240 })
   try {
+    await analyzeFixture()
     const input = { ...restricted.input, limit: 25 }
     const runs = []
     let expected: string | undefined
