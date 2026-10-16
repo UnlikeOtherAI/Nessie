@@ -16,7 +16,8 @@ import { NEWSLETTER_SENDER_RECHECK_MS } from './pacing.js'
  * The mailbox a campaign goes out through, looked at afresh by every batch:
  * a mailbox removed, disconnected or moved to another team since the send was
  * admitted stops the campaign without failing anybody it has not reached
- * (docs/standards/newsletter.md → "Sending").
+ * (docs/standards/newsletter.md → "Sending"). A signup form's confirmation
+ * email is sent through its form's mailbox by the same reading.
  */
 
 export type NewsletterSender = { connection: MailboxConnectionRow; endpoints: MailboxEndpoints }
@@ -26,19 +27,19 @@ export const SENDER_NEEDS_A_PERSON: CampaignPause = {
   ms: NEWSLETTER_SENDER_RECHECK_MS, reason: 'senderUnavailable', wait: 'fixed',
 }
 
-/** The team's own active mailbox and its sign-in, or null when the campaign has none it can use. */
+/** The team's own active mailbox and its sign-in, or null when the campaign or form has none it can use. */
 export const resolveNewsletterSender = async (
   prisma: PrismaClient,
-  campaign: { organizationId: string; senderConnectionId: string | null; teamId: string },
+  owner: { organizationId: string; senderConnectionId: string | null; teamId: string },
   encryptionSecret: EncryptionKeyRingInput,
 ): Promise<NewsletterSender | null> => {
-  if (!campaign.senderConnectionId) return null
+  if (!owner.senderConnectionId) return null
   const connection = await prisma.mailboxConnection.findFirst({
     where: {
-      id: campaign.senderConnectionId,
-      organizationId: campaign.organizationId,
+      id: owner.senderConnectionId,
+      organizationId: owner.organizationId,
       status: 'active',
-      teamId: campaign.teamId,
+      teamId: owner.teamId,
     },
   })
   if (!connection) return null

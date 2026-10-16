@@ -1,12 +1,12 @@
 import { Prisma, type CommsContactList as ListRow, type PrismaClient } from '@prisma/client'
 import { COMMS_CONTACT_LIST_LIMITS, type AuthorizedActionContext, type CommsContactList } from '@nessie/schemas'
+import { addContactListMembers } from '@nessie/team-admin'
 
 import { emitAuditEvent } from '../../audit.js'
 import type { CommsConversationScope } from '../conversation-query.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import type { ContactServiceDeps } from '../contacts/deps.js'
 import { ContactActionError } from '../contacts/errors.js'
-import { addContactListMembers } from './members.js'
 
 /**
  * Contact lists (docs/standards/comms-contact-lists.md). A list is its team's:
