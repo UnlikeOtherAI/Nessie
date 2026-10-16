@@ -231,12 +231,16 @@ test('a real failed transition callback cannot revive refused board/card snapsho
     const h = harness()
     const fullKey = taskKeys.forBoard(product.id, product.id)
     const cardsKey = taskKeys.boardCards(product.id, product.id)
+    const otherId = '33333333-3333-4333-8333-333333333333'
+    const otherCard = { ...card, id: otherId, projectId: otherId, title: 'Other project ticket' }
+    const otherKey = taskKeys.boardCards(otherId, otherId)
     let rejectMutation!: (error: Error) => void
     try {
       const envelope = { tasks: [card], truncated: false, epics: [] }
       h.client.setQueryData(fullKey, envelope, { updatedAt: NOW })
       h.client.setQueryData(cardsKey, envelope, { updatedAt: NOW })
       h.client.setQueryData(taskKeys.forProject(product.id), [card], { updatedAt: NOW })
+      h.client.setQueryData(otherKey, { ...envelope, tasks: [otherCard] }, { updatedAt: NOW })
       h.cache.flush()
       assert(h.values.get(READ_CACHE_KEY)?.includes(card.title))
       const mutation = h.client.getMutationCache().build(h.client, {
@@ -258,6 +262,9 @@ test('a real failed transition callback cannot revive refused board/card snapsho
       h.cache.flush()
       assert.equal(h.client.getQueryData(cardsKey), undefined, 'held settlement refresh cannot revive saved cards')
       assert(!h.values.get(READ_CACHE_KEY)?.includes(card.title))
+      assert.deepEqual(h.client.getQueryData(otherKey), { ...envelope, tasks: [otherCard] },
+        'a different project keeps its independent saved cards')
+      assert(h.values.get(READ_CACHE_KEY)?.includes(otherCard.title))
       rejectRead(Object.assign(new Error('Unavailable'), { status: 503 })); await failedRefresh
       h.cache.flush()
       for (const key of [fullKey, cardsKey, taskKeys.forProject(product.id)]) {
