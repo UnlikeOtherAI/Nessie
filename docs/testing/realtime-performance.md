@@ -18,8 +18,9 @@ database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
 the checkout at `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07`.
 Portable execution is reserved on Maxis. A granted direct Minis lane completed
 an offline install, Prisma generation and focused admin builds/tests recorded
-below. No PERF-07 database migration, API server, real browser or timing run has
-started; those remain separately scheduled acceptance work.
+below. Dedicated Maxis dependency/migration setup has receipts below; API/runtime
+suites, owning servers, real browser and accepted timing runs remain scheduled
+acceptance work.
 
 ## Source findings and owners
 
@@ -54,8 +55,45 @@ reachability is an intentional non-equivalent result, not a timing win/loss on
 equal work. Synthetic possible-SSE bytes are explicitly before delivery
 authority and are not actual transferred bytes. Credentials, query parameters
 and database URLs are not persisted. This script has syntax inspection only;
-its execution, real delivery/UOA gate costs and migration lock evidence remain
-open. It does not create an index or change the schema.
+its execution and real delivery/UOA gate costs remain open. It does not create
+an index or change the schema. Migration proof is recorded separately below.
+
+`api/scripts/measure-realtime-migration.ts --evidence <absolute-external-directory>`
+is a separate DB07-only setup proof, run through `pnpm exec tsx` with the same
+private database environment before its first routing migration. It copies the
+immutable history byte-for-byte, omitting only
+`20261016211500_realtime_original_delivery_routing`, and deploys that history
+normally. It seeds 20,000 old-format replay rows and records the relation
+filenode, heap/total bytes and fixture count. A held relation lock then exercises
+the exact validated `SET LOCAL`/`ALTER` body in an evaluator-owned transaction
+that always rolls back, including unexpected success. This probe never executes
+the source `COMMIT` or changes Prisma's ledger. Normal deployment of the untouched
+complete migration supplies the actual commit/checksum proof. Before/after
+receipts distinguish those two operations; setup elapsed time during another
+compiler reservation is descriptive and supplies no accepted latency sample.
+At `8308051689`, Maxis offline installation reused 1,893 packages with zero
+downloads (38.8 seconds). The migration evaluator's two real Prisma deploy
+subprocesses exited zero: copied prior history took 170,648.9 ms, then the untouched
+latest source took 2,566.6 ms. The rollback-only probe refused with `55P03` after
+5,005.7 ms. All three populated-table receipts retained 20,000 rows, filenode
+`14210765`, heap 23,412,736 bytes and total 26,042,368 bytes. These setup elapsed
+times overlap another reserved compiler and are descriptive, not accepted
+performance samples.
+
+The outer PowerShell wrapper returned one: its `Stop` error preference elevated
+Node 24's `DEP0190` warning for `spawnSync(shell: true)`. Preserve that failure
+alongside the complete assertion receipt; it is not a clean overall gate exit.
+The evaluator now invokes the same installed Prisma CLI directly through Node,
+without a shell. Scoped ESLint passes; the full populated proof is not replayed
+against the already-applied migration. A separate successful read-only audit
+against the actual DB07 ledger/catalog verifies the immutable source SHA-256
+`bd949effdb0c4e53ce1d967d49410ac06b3952fe5ac8970bc771bc318bf6d07f`,
+one finished/non-rolled-back routing step, nullable/default-free JSONB, unchanged
+filenode, all 620 migrations finished and zero unfinished receipts. The test's
+own fixture organization was cleaned up. No database reset or manual migration
+receipt edit occurred. Evidence in the external PERF-07 directory is
+`migration-8308051689/migration-proof.json`, `read-only-audit.json` beside it,
+`migration-run-8308051689.log` and `offline-install-8308051689.{json,log}`.
 
 The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
 admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,
