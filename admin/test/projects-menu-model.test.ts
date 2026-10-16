@@ -88,7 +88,7 @@ test('unresolved projects use the shared loading state; only a successful empty 
   assert.equal(empty.items.status, 'ready')
   assert(empty.items.items?.some((item) => item.id === 'empty'))
   const retained = group(build({ projectsState: { status: 'loading', label: 'Loading projects…' } }), 'projects')
-  assert(retained.items.items?.some((item) => item.id === 'project:delivery'))
+  assert(retained.items.items?.some((item) => item.id === 'projects:delivery'))
 })
 
 const itemsOf = (held: SidebarMenuGroup['items'] | SidebarMenuRow['children']): SidebarMenuItem[] => {
