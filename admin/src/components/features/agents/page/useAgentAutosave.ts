@@ -28,8 +28,10 @@ export type AgentFieldPatch = {
   speakingStyle?: string
   systemPrompt?: string
   voiceName?: string
+  /** Seals the instructions version this sitting left open; rides with whatever text is still waiting. */
+  instructionsVersion?: true
 }
-export type AgentField = keyof AgentFieldPatch
+export type AgentField = Exclude<keyof AgentFieldPatch, 'instructionsVersion'>
 
 const MODEL_STATE = [
   'model', 'provider', 'modelSubscriptionId', 'localInferenceHostId', 'localManifestDigest',
@@ -156,6 +158,8 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
   const reload = useRef<{ sentVersion: string | null } | null>(null)
   const held = useRef<AgentFieldPatch>({})
   const failedFields = useRef<readonly AgentField[]>([])
+  // Whether this sitting's instruction saves left a version open on the server.
+  const instructionsOpen = useRef(false)
   const [message, setMessage] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
   const [proposed, setProposed] = useState<readonly AgentField[]>([])
@@ -211,19 +215,24 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
       if (option) await sendFunding(agent, option)
       return
     }
-    if (Object.keys(changes).length === 0) return
+    const seal = patch.instructionsVersion === true && instructionsOpen.current
+    if (Object.keys(changes).length === 0 && !seal) return
     const boundId = option && modelOptionUsesExecutor(option) ? await bindingFor(agent.id, option) : null
     await updateAgent({
       agentId: agent.id,
       ...bodyOf(changes),
       ...(option ? modelSelectionUpdate(option, boundId, binding.current) : {}),
+      ...(seal ? { instructionsVersion: true } : {}),
     })
     stored.current = { ...stored.current, ...changes }
     if (option) binding.current = boundId
+    // An instructions or manner save leaves a version open until the tab is left (agent-documents.md).
+    instructionsOpen.current = !seal && (instructionsOpen.current || 'systemPrompt' in changes || 'speakingStyle' in changes)
   }
 
   const autosave = useAutosave<AgentFieldPatch>(send, (patch, error) => {
-    const fields = Object.keys(patch) as AgentField[]
+    const fields = (Object.keys(patch) as (keyof AgentFieldPatch)[])
+      .filter((field): field is AgentField => field !== 'instructionsVersion')
     failedFields.current = fields
     const drawnBack = fields.filter((field) => !KEPT_ON_REFUSAL.includes(field)).flatMap(storedKeys)
     if (drawnBack.length > 0) dispatch({ fields: pick(stored.current, drawnBack), type: 'restore_fields' })
@@ -311,6 +320,15 @@ export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedM
     commitRole: () => commit({ role: latest.current.state.role }),
     /** Leaving a typed field, or a preset pick: what is waiting goes now. */
     commitText: flush,
+    /** Leaving the Instructions tab: what is waiting goes now and seals the version it was written into. */
+    sealInstructions: () => {
+      if (!enabled || !instructionsOpen.current) {
+        flush()
+        return
+      }
+      flush()
+      save({ instructionsVersion: true })
+    },
     contextStrategy: (contextStrategy: AgentContextStrategy) => {
       unpropose('contextStrategy')
       actions.setContextStrategy(contextStrategy)
