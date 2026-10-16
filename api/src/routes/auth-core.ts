@@ -20,7 +20,6 @@ import { hashPassword } from '../auth/password.js'
 import {
   AuthProviderAuthorizeQuerySchema,
   AuthProviderDescriptorSchema,
-  BootstrapModeResponseSchema,
   BootstrapRequestSchema,
   SsoConfigQuerySchema,
 } from '../contracts/auth.js'
@@ -38,7 +37,6 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
-import { visitorCountry } from '../services/visitor-country.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import {
   buildConfigJwt,
@@ -48,6 +46,7 @@ import {
 } from '../services/uoa-auth.js'
 import { guardAuthRequest, rateLimitFor } from './auth-rate-limit.js'
 import { registerAuthLogoutRoute } from './auth-logout.js'
+import { registerAuthMeRoute } from './auth-me.js'
 import type { IssueRefreshCookie } from './auth-shared.js'
 import type { RouteDeps } from './types.js'
 
@@ -159,30 +158,11 @@ export const registerAuthCoreRoutes = (
     },
   )
 
-  app.get('/api/auth/me', { config: { public: true } }, async (request, reply) => {
-    const token = getAuthorizationToken(request)
-    if (!token) {
-      const state = await resolveBootstrapState()
-      if (state) {
-        return createApiResponse(BootstrapModeResponseSchema.parse({
-          bootstrapMode: true,
-          bootstrapUrl: '/bootstrap',
-        }))
-      }
-      sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
-      return reply
-    }
-    const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
-    // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
-    // afresh on every call and never stored.
-    const detectedCountry = await visitorCountry(request.ip)
-    return createApiResponse(MeResponseSchema.parse({ ...authenticatedState.me, detectedCountry }))
-  })
+  registerAuthMeRoute(app, deps)
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
+    if (!authenticatedState || !authenticatedState.me) return reply
     const body = parseInput(UpdatePreferencesSchema, request.body, reply)
     if (!body) return reply
     const existing = (authenticatedState.me.user.preferences ?? {}) as Record<string, unknown>
@@ -215,7 +195,7 @@ export const registerAuthCoreRoutes = (
 
   app.patch('/api/auth/me/avatar', async (request, reply) => {
     const authenticatedState = await authenticateRequest(request, reply)
-    if (!authenticatedState) return reply
+    if (!authenticatedState || !authenticatedState.me) return reply
     // UnlikeOtherAI owns the profile of everyone who signs in through it, so a
     // UOA session cannot keep a local picture that would override the one UOA
     // holds. Those sessions change it at the source through the relay
@@ -278,7 +258,7 @@ export const registerAuthCoreRoutes = (
     ) {
       return reply
     }
-    // Bootstrap has to be armed at all — an SSO install provisions its owner
+    // Bootstrap has to be armed at all â€” an SSO install provisions its owner
     // through the provider and never mints a token.
     if (!(await resolveBootstrapState())) {
       sendApiError(reply, 409, 'BOOTSTRAP_DISABLED', 'Bootstrap is no longer available')
@@ -400,7 +380,7 @@ export const registerAuthCoreRoutes = (
     // DELETE /api/auth/session is body-less, so no preflight stands between a
     // cross-site page and a forced logout across every device sharing the
     // session. The guard reads this policy; leaving it unset makes the route
-    // refuse EVERY request that carries an Origin at all — fail-closed, but
+    // refuse EVERY request that carries an Origin at all â€” fail-closed, but
     // that is a broken logout, not a safe one.
     originPolicy: {
       allowedOrigins: deps.allowedCorsOrigins,
