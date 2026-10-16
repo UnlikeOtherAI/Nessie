@@ -153,7 +153,7 @@ SSH 35564/50340 retained their creation identities and 55446/55456 listeners.
 The parent received explicit all-child release before this documentation-only
 update on a separate evidence branch. The tested frozen source was `84192ee6b`.
 
-## Corrected source candidate — UNRUN
+## Corrected source candidate — before retry
 
 After release, separate source-only authorization brought the failure evidence
 onto the delivery branch and corrected only the new descriptor test and this
@@ -164,8 +164,57 @@ namespaced-annotation and stale-grant assertions remain intact. All six
 production blobs remain identical to `84192ee6b`; output schema is not normalized.
 
 The original failed test, logs and release evidence remain preserved, including
-the separate `2e79aa431` evidence branch. The corrected candidate's tests,
-typechecks and required worker build remain **UNRUN**. Parent source review and
+the separate `2e79aa431` evidence branch. At this source-only checkpoint, tests,
+typechecks and the required worker build remained **UNRUN**. Parent review and
 a separately frozen revision/fresh-capacity allocation must precede a retry.
 No test, compiler, build, install, generation, database, server, provider or
 browser operation ran during this correction.
+
+## Corrected allocation — focused acceptance passed
+
+The next sole Maxis Windows allocation froze
+`66e4118dd32ff47928c7bc089940d3c36d78dc84`, tree
+`3d5b5bb1ab883321992f62212738a2490a0afc6d`. Tracked source stayed unchanged
+throughout both exact commands above. The existing isolated boundary database
+configuration and matching admin URL were supplied only in process environment
+using the narrowly authorized read-only credential lookup, together with UTC,
+the hosted test encryption ring, serial concurrency and max 5120 MiB heap.
+Existing dependencies/generated client and normal Turbo chains/cache were used.
+
+| Allocated gate | Result | Turbo tasks/cache | Elapsed |
+| --- | --- | --- | --- |
+| Three-package `test:registry-descriptor` | MCP-manage 11, API 11, worker 25 passed; zero failed/skipped/cancelled | 38/38 successful, 32 cached | 1m19.7s |
+| API/worker `typecheck` | Exit 0 | 36/36 successful, four cached | 5m37.44s |
+
+Runner durations were MCP-manage 6,869.3871 ms, API 7,218.2972 ms and worker
+4,063.0038 ms. All 47 controlled tests passed, including the corrected distinct
+absent/null consent matrix, requester-safe card readiness/stale consent,
+protected grant creation/tombstones and worker stale/fresh-dispatch denial.
+
+The required worker build **actually compiled** through the normal API test
+`^build` graph after cache miss `3aaf58f563569f01`; no separate worker build ran.
+MCP-manage built at `7080546ff06f8f98`. Source typechecks actually executed after
+cache misses: MCP-manage `fb2cdd36a3554beb`, worker `a99e7c6bb93bc06a` and API
+`76cbfc7182b5c3b9`. These passes cover the frozen delivery source and selected
+controlled fixtures, not live database integration, UOA/provider calls, browser
+flows, production deployment or the broader canonical branch.
+
+New artifacts preserve the first failure intact in the same external area:
+
+- `gate-66e4118dd-tests.log`: 24,133 bytes; SHA-256
+  `7288b8e1ccd7ec18524c9d4371dbd9b3b012cdf51dd546e97bda8bd3d7bd7f09`.
+- `gate-66e4118dd-typecheck.log`: 16,097 bytes; SHA-256
+  `d400eee0d531549fcbee8a8951a4e017d22f2d61b758b7d5c71d9b678d5a8315`.
+- `gate-66e4118dd-release.json`: 1,297 bytes; SHA-256
+  `a5f7a3d47b0439024215093b65f93c2ac8167ea94aacced8517119b665218c90`.
+
+`gate-66e4118dd-artifacts.manifest.json` lists all nine artifact sizes/hashes,
+including exit results and PID/parent/creation baselines and observations. At
+00:22:23.5285702 UTC on 2026-10-16 all 26 observed identities had exited: zero
+owned roots/wrappers, observed or recursive descendants, new engines or owned
+listeners remained. The 00:22:40.1671786 UTC follow-up was also empty. Original
+SSH 35564/50340 retained their creation identities and 55446/55456 listeners.
+The parent received explicit all-child release before this guide-only edit on
+a separate evidence branch; the delivery branch stays frozen at `66e4118dd`.
+No install, generation, migration, database cleanup, extra suite, browser,
+native or provider work ran during this allocation.
