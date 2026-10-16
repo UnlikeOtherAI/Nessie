@@ -114,7 +114,8 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     if (path === '/api/channels') return json([...channels, ...dmChannels])
     if (path === '/api/agents') return json([agent])
     if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
-    if (path === `/api/agents/${sidebar.agentId}/conversations`) {
+    if (path === `/api/agents/${sidebar.agentId}/conversations`
+      || path === `/api/agents/${sidebar.agentId}/conversation-summaries`) {
       conversationQueries.push(url.search)
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
