@@ -316,9 +316,9 @@ export const ChannelAgentInfoDrawer = ({
                         `Pill` has no size that leaves the font size to the parent —
                         size="sm" would pin it to 10px while the provider/model span
                         beside it stays at 11px. */}
-                    <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
+                    {!agent.systemManaged ? <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
                       {agent.status}
-                    </span>
+                    </span> : null}
                     <AgentModelChip agentId={agent.id} model={agent.model} provider={agent.provider}
                       privateConversation={activeChannel?.type === 'dm' && activeChannel.dmUserId === meUserId
                         && !activeChannel.isGroupDm} systemManaged={agent.systemManaged} />

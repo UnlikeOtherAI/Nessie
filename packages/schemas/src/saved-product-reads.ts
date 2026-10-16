@@ -1,9 +1,10 @@
 import { z } from 'zod'
-import { AgentRecordSchema, ChannelRecordSchema, ProjectDirectoryEntrySchema, ProjectRecordSchema } from './team-records.js'
+import { AgentRecordFieldsSchema } from './agent-record.js'
+import { ChannelRecordSchema, ProjectDirectoryEntrySchema, ProjectRecordSchema } from './team-records.js'
 import { BoardRecordSchema } from './boards.js'
 
 /** Navigation metadata only. Full records, profiles and permissions stay live. */
-export const AgentMenuRecordSchema = AgentRecordSchema.pick({
+export const AgentMenuRecordSchema = AgentRecordFieldsSchema.pick({
   id: true, name: true, role: true, agentKind: true, systemManaged: true, systemSlug: true,
   avatarAttachmentId: true, avatarBackgroundColor: true, channelIds: true,
   provider: true, localInferenceBindingId: true,

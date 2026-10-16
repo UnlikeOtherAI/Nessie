@@ -15,6 +15,14 @@ import {
 import { sendAgentAvatarGenerationError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 
+type PersonalAssistantRouteDeps = Pick<RouteDeps,
+  'getChannelIfMember' | 'loadPersonalAssistantState' | 'prisma' | 'requireActorContext' | 'requireUserActor' | 'ledgerIdentity'
+> & {
+  config: Pick<RouteDeps['config'], 'model'>
+  fileService: Pick<RouteDeps['fileService'], 'delete' | 'store'>
+  sharedModelClient: Pick<NonNullable<RouteDeps['sharedModelClient']>, 'chatResult'> | null
+}
+
 /**
  * The organization-singleton PA has one route home. Keeping its DM bootstrap
  * and shared-channel-presence routes together makes the exception explicit and
@@ -22,7 +30,7 @@ import type { RouteDeps } from './types.js'
  */
 export const registerPersonalAssistantRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: PersonalAssistantRouteDeps,
 ): void => {
   const { getChannelIfMember, loadPersonalAssistantState, prisma, requireActorContext, requireUserActor } = deps
 
@@ -81,7 +89,6 @@ export const registerPersonalAssistantRoutes = (
         parseOutput(PersonalAssistantBootstrapResponseSchema, {
           agent: parseOutput(AgentDirectoryRecordSchema, state.agent),
           channel: state.channel,
-          configSummary: state.configSummary,
           instance: null,
           thread: state.thread,
         }),

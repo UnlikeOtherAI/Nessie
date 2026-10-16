@@ -3,7 +3,7 @@ import { AgentContextStrategySchema } from './agent-context.js'
 
 import { AgentEffortSchema } from './lifecycle.js'
 import { RunCreditLimitSchema } from './jobs.js'
-import { AgentOwnerSchema, AgentVisibilitySchema } from './team-records.js'
+import { AgentOwnerSchema, AgentVisibilitySchema } from './agent-record.js'
 import { VoiceNameSchema } from './voice.js'
 
 /**
@@ -16,9 +16,9 @@ import { VoiceNameSchema } from './voice.js'
  * shape of that half — produced by `readAgentRecordForActor`, consumed by the
  * `agent_read` assistant tool.
  *
- * The admin does not fetch it: the agent detail page renders a global agent
- * through the ordinary Agent Designer form, disabled, seeded from the entitled
- * agent list it already holds.
+ * The admin's exact owning read uses the same configuration-only operational
+ * boundary, with static display identity and participant-readable placement.
+ * Its ordinary Agent Designer form stays disabled for a global agent.
  *
  * Spec: docs/plans/2026-09-02-agent-designer-global-agent.md (D4).
  */

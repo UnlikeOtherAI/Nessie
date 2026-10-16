@@ -3,12 +3,12 @@ import {
   AgentEffortSchema,
   AgentContextStrategySchema,
   AgentIdSchema,
+  AgentDirectoryRecordSchema,
   AgentRecordSchema,
   RunCreditLimitSchema,
   AgentSpeakingStyleSchema,
   AgentVisibilitySchema,
   ChannelIdSchema,
-  PersonalAssistantConfigSummarySchema,
   PersonalAssistantStateResponseSchema,
   ThreadIdSchema,
   VoiceNameSchema,
@@ -167,11 +167,10 @@ export const GlobalAgentHomeResponseSchema = z.object({
 export type GlobalAgentHomeResponse = z.infer<typeof GlobalAgentHomeResponseSchema>
 
 export const PersonalAssistantBootstrapResponseSchema = z.object({
-  agent: AgentRecordSchema,
+  agent: AgentDirectoryRecordSchema,
   channel: ChannelRecordSchema,
   instance: z.null().optional(),
   thread: ThreadRecordSchema,
-  configSummary: PersonalAssistantConfigSummarySchema.optional(),
 })
 export type PersonalAssistantBootstrapResponse = z.infer<
   typeof PersonalAssistantBootstrapResponseSchema

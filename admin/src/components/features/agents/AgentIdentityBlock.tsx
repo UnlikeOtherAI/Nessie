@@ -55,8 +55,8 @@ export const AgentIdentityBlock = ({
   const displayRole = agentDisplayRole(agent, t)
   // A Nessie-managed agent's live status is one of the closed operational
   // reads (`isAgentAccessibleToActor` hard-codes `systemManaged: false`), so
-  // asking for it can only 404. Passing no id leaves the query idle; the dot,
-  // the pill and the last-activity line all come off the record anyway.
+  // asking for it can only 404. Its singleton record carries no operational
+  // state either; configuration identity does not stand in for private activity.
   const { data: status } = useAgentStatus(agent.systemManaged === true ? undefined : agent.id)
   const Heading = headingLevel === 'none' ? null : headingLevel
 
@@ -72,14 +72,15 @@ export const AgentIdentityBlock = ({
               {displayName}
             </Heading>
           ) : null}
-          <AgentStatusDot status={agent.status} />
-          <Pill
-            title={t(`identity.status.${agent.status}`)}
-            tone={agentStatusSentence(agent.status).tone}
-            uppercase={false}
-          >
-            {t(`identity.status.${agent.status}`)}
-          </Pill>
+          {!agent.systemManaged ? (
+            <>
+              <AgentStatusDot status={agent.status} />
+              <Pill title={t(`identity.status.${agent.status}`)}
+                tone={agentStatusSentence(agent.status).tone} uppercase={false}>
+                {t(`identity.status.${agent.status}`)}
+              </Pill>
+            </>
+          ) : null}
           {/* The status read names a current run only while one the viewer
               may read is live — pending, running, or parked on a person's
               approval or answer — and drops it when that run ends, so Stop
@@ -101,11 +102,13 @@ export const AgentIdentityBlock = ({
           />
         </div>
         {children}
-        <div className="mt-0.5 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-          {status?.currentToolName
-            ? t('identity.activeTool', { tool: status.currentToolName })
-            : t('identity.lastActivity', { date: new Date(agent.lastActivityAt).toLocaleString() })}
-        </div>
+        {!agent.systemManaged ? (
+          <div className="mt-0.5 text-xs uppercase tracking-[0.16em] text-[color:var(--tx3)]">
+            {status?.currentToolName
+              ? t('identity.activeTool', { tool: status.currentToolName })
+              : t('identity.lastActivity', { date: new Date(agent.lastActivityAt).toLocaleString() })}
+          </div>
+        ) : null}
       </div>
     </>
   )

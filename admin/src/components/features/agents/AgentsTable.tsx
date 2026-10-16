@@ -44,8 +44,9 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onOpen,
           <AgentVisibilityPill visibility={agent.visibility} />
         </div>
         <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-          {agentDisplayRole(agent, t)}{' · '}
-          <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
+          {agentDisplayRole(agent, t)}
+          {!agent.systemManaged ? <> · <span data-testid="agent-row-state">
+            {t(`identity.status.${agent.status}`)}</span></> : null}
         </div>
         <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
           systemManaged={agent.systemManaged}

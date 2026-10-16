@@ -358,15 +358,13 @@ export const mapAgentDirectoryRecord = (agent: AgentDirectorySource): AgentDirec
 
   const owner = resolveAgentOwner(agent.ownerUserId, agent.ownerMembership)
 
-  return {
+  const identity = {
     id: parseAgentId(agent.id),
     name: agent.name,
     role: agent.role,
-    status: agent.status,
     ownerUserId: agent.ownerUserId ?? null,
     owner,
     agentKind: agent.agentKind,
-    systemManaged: agent.systemManaged,
     systemSlug: agent.systemSlug ?? null,
     // Present only when true, so an ordinary agent's payload is unchanged.
     ...(isDmAddressableAgent(agent) ? { dmAddressable: true } : {}),
@@ -374,16 +372,6 @@ export const mapAgentDirectoryRecord = (agent: AgentDirectorySource): AgentDirec
     ...(agent.homeChannelId ? { homeChannelId: parseChannelId(agent.homeChannelId) } : {}),
     surfacePolicy: agent.surfacePolicy,
     delegationMode: agent.delegationMode,
-    currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
-    currentToolName:
-      isActiveRun && latestToolCall?.endedAt === null
-        ? latestToolCall.toolName
-        : undefined,
-    currentToolStartedAt:
-      isActiveRun && latestToolCall?.endedAt === null
-        ? toTimestamp(latestToolCall.startedAt)
-        : undefined,
-    lastActivityAt: lastActivityAt.toISOString(),
     parentAgentId: agent.parentAgentId
       ? parseAgentId(agent.parentAgentId)
       : undefined,
@@ -397,9 +385,20 @@ export const mapAgentDirectoryRecord = (agent: AgentDirectorySource): AgentDirec
     avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
     avatarBackgroundColor: readAgentAvatarBackgroundColor(agent.avatarBackgroundColor),
     createdAt: agent.createdAt.toISOString(),
-    updatedAt: agent.updatedAt.toISOString(),
     channelIds: agent.bindings.map((binding) =>
       parseChannelId(binding.channelId)),
+  }
+  if (agent.systemManaged) return { ...identity, systemManaged: true }
+  return {
+    ...identity,
+    systemManaged: false,
+    status: agent.status,
+    currentRunId: isActiveRun ? parseRunId(latestRun.id) : undefined,
+    currentToolName: isActiveRun && latestToolCall?.endedAt === null ? latestToolCall.toolName : undefined,
+    currentToolStartedAt: isActiveRun && latestToolCall?.endedAt === null
+      ? toTimestamp(latestToolCall.startedAt) : undefined,
+    lastActivityAt: lastActivityAt.toISOString(),
+    updatedAt: agent.updatedAt.toISOString(),
   }
 }
 

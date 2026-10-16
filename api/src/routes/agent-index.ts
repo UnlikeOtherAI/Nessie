@@ -46,16 +46,14 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexD
     // routes below take `requireOrgAdmin`), which is the pairing Rule zero
     // asks for — a picker must offer what the route accepts.
     const isOrganizationAdmin = isAdminActor(actorContext)
-    // `?scope=all` opts the Agents page into the read-only system tier (the
-    // Personal Assistant and other `systemManaged` agents) so it can group them
-    // under its Personal / Global tabs. Every other caller omits it and gets the
-    // unchanged non-system list.
+    // Accept the old query syntax. Current clients use the compact directory
+    // and bounded listTab; the legacy full-record branch below cannot express
+    // system operational redaction to an already-open strict browser bundle.
     const listQuery = parseInput(PaginationParamsSchema.extend({
       scope: z.enum(['all', 'visible']).optional(),
       listTab: z.enum(['mine', 'shared', 'built-in']).optional(),
     }), request.query, reply)
     if (!listQuery) return reply
-    const includeSystemManaged = listQuery.scope === 'all'
     if (listQuery.listTab) {
       if (!deps.requireUserActor(actorContext, reply)) return reply
       const scope = await agentDirectoryScope(prisma, actorContext, deps.entitlementReadDeps)
@@ -69,7 +67,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexD
       actorContext.tenant.organizationId,
       selectedTeamIdOf(actorContext.tenant),
       isOrganizationAdmin,
-      includeSystemManaged,
+      false,
     )
     return createApiResponse(parseOutput(AgentRecordSchema.array(), agents))
   })
