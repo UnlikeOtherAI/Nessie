@@ -71,6 +71,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/api#test:announcement-audience-materialization": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:uoa-invitation-attention": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL", "TZ"]
