@@ -19,6 +19,10 @@ subjects join only to existing `OrganizationPrincipal` rows; that stable
 product reference does not establish membership. Names, email, avatar and
 roles are ephemeral fields from that same live roster. A missing profile field
 stays null, and a UOA subject without an existing product reference is omitted.
+`listLiveTeamPeopleWithNames` requires the caller's admitted `uoaIdentity` by
+default. A caller may resolve the stored session identity only by explicitly
+setting `allowStoredIdentity: true` for server-owned background work; a bare
+local `userId` never opts a reader into background authorization.
 
 The team directory includes only teams whose organization and team bindings
 form a complete matching pair and whose external team ID appears in the

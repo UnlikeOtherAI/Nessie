@@ -155,15 +155,13 @@ export const createMessageMentionAlerts = async (
           organization: { select: { externalOrgId: true } } },
       }),
     ])
-    if (channel?.organization.externalOrgId && input.durableEventKey
-      && !input.uoaIdentity && !input.actorUserId) {
+    if (channel?.organization.externalOrgId && input.durableEventKey && !input.uoaIdentity) {
       throw new UoaRosterIdentityError('Durable mention resolution has no live UOA principal.')
     }
-    const teamPeople = channel && (input.uoaIdentity || input.actorUserId || !channel.organization.externalOrgId)
+    const teamPeople = channel
       ? await listLiveTeamPeopleWithNames(deps.prisma, {
         organizationId: input.organizationId,
         teamId: channelRoomTeamId(channel),
-        ...(input.actorUserId ? { userId: input.actorUserId } : {}),
         ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
       })
       : []
