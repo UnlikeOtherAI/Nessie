@@ -10,11 +10,17 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('project recency and its strict summary authority keep older-source titles out without body reads', async t => {
   const meter = createDirectoryMeasurement()
   const { prisma } = meter
-  const organization = await prisma.organization.create({ data: { name: `recent-proof-${randomUUID()}` } })
+  const organizationId = randomUUID()
   t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await meter.disconnect()
+    try {
+      await prisma.$transaction(async tx => {
+        await tx.project.updateMany({ where: { organizationId }, data: { teamId: null } })
+        await tx.organization.deleteMany({ where: { id: organizationId } })
+      })
+    } finally { await meter.disconnect() }
   })
+  const organization = await prisma.organization.create({ data: {
+    id: organizationId, name: `recent-proof-${randomUUID()}` } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Recent project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })

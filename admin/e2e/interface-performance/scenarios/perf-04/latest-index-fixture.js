@@ -5,8 +5,10 @@ export const createLatestIndexFixture = (prisma) => {
   const organizationIds = new Set()
   const stamp = new Date('2026-10-16T09:00:00Z')
   const seedOrganization = async (name, count, projectCount) => {
-    const organization = await prisma.organization.create({ data: { name } })
-    organizationIds.add(organization.id)
+    // Retain ownership if the insert commits but its response is lost.
+    const organizationId = randomUUID()
+    organizationIds.add(organizationId)
+    const organization = await prisma.organization.create({ data: { id: organizationId, name } })
     const projects = []
     const spaces = []
     for (let index = 0; index < projectCount; index += 1) {
@@ -66,7 +68,11 @@ export const createLatestIndexFixture = (prisma) => {
     const failures = []
     for (const id of organizationIds) {
       try {
-        await prisma.organization.deleteMany({ where: { id } })
+        await prisma.$transaction(async tx => {
+          // ProjectOwningTeam restricts the project -> team -> project cascade.
+          await tx.project.updateMany({ where: { organizationId: id }, data: { teamId: null } })
+          await tx.organization.deleteMany({ where: { id } })
+        }, { maxWait: 5000, timeout: 120_000 })
         organizationIds.delete(id)
       }
       catch (error) { failures.push(error) }

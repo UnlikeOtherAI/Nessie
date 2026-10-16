@@ -132,7 +132,12 @@ orchestrator's review of the measurements first.
 The driver refuses a pre-existing candidate index, bounds lock/statement waits,
 and owns cleanup before starting each concurrent build so a failed build's
 invalid index is also removed. Fixture cleanup is registered before seeding;
-each owned organisation is attempted even if another deletion fails. Index,
+organisation identifiers are owned before their create writes. Cleanup clears
+only that organisation's project/team links and deletes it in one transaction,
+avoiding the owning-team restriction on the project/team cascade. The recent,
+release and shared-root database fixtures use the same scoped teardown order
+and attempt disconnection even if cleanup fails. Each owned organisation in the
+index fixture is attempted even if another deletion fails. Index,
 fixture and client cleanup run independently. The driver preserves the primary
 operation error, records structured secondary/cleanup failures and remaining
 owned identifiers, and attempts evidence persistence after disconnection. It

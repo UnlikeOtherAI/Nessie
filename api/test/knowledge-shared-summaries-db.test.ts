@@ -11,17 +11,24 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('shared document-root summaries use only root facts and complete body-free history authority', async t => {
   const meter = createDirectoryMeasurement()
   const { prisma } = meter
-  const organization = await prisma.organization.create({ data: { name: `shared-summary-${randomUUID()}` } })
-  const users = await Promise.all(['owner', 'reader'].map(name => prisma.user.create({ data: {
-    email: `${randomUUID()}@example.test`, displayName: name,
+  const organizationId = randomUUID()
+  const fixtureUsers = ['owner', 'reader'].map(displayName => ({ id: randomUUID(), displayName }))
+  t.after(async () => {
+    try {
+      await prisma.$transaction(async tx => {
+        await tx.project.updateMany({ where: { organizationId }, data: { teamId: null } })
+        await tx.organization.deleteMany({ where: { id: organizationId } })
+        await tx.user.deleteMany({ where: { id: { in: fixtureUsers.map(user => user.id) } } })
+      })
+    } finally { await meter.disconnect() }
+  })
+  const organization = await prisma.organization.create({ data: {
+    id: organizationId, name: `shared-summary-${randomUUID()}` } })
+  const users = await Promise.all(fixtureUsers.map(user => prisma.user.create({ data: {
+    ...user, email: `${randomUUID()}@example.test`,
   } })))
   const [owner, reader] = users
   assert.ok(owner && reader)
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: users.map(user => user.id) } } })
-    await meter.disconnect()
-  })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Shared project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Selected team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })

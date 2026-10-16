@@ -10,14 +10,24 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 dbTest('released published captions account for exact body rereads and recheck current grantor authority', async t => {
   const meter = createDirectoryMeasurement()
   const { prisma } = meter
-  const organization = await prisma.organization.create({ data: { name: `release-cost-${randomUUID()}` } })
-  const owner = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Publisher' } })
-  const reader = await prisma.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Reader' } })
+  const organizationId = randomUUID()
+  const ownerId = randomUUID()
+  const readerId = randomUUID()
   t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [owner.id, reader.id] } } })
-    await meter.disconnect()
+    try {
+      await prisma.$transaction(async tx => {
+        await tx.project.updateMany({ where: { organizationId }, data: { teamId: null } })
+        await tx.organization.deleteMany({ where: { id: organizationId } })
+        await tx.user.deleteMany({ where: { id: { in: [ownerId, readerId] } } })
+      })
+    } finally { await meter.disconnect() }
   })
+  const organization = await prisma.organization.create({ data: {
+    id: organizationId, name: `release-cost-${randomUUID()}` } })
+  const owner = await prisma.user.create({ data: { id: ownerId,
+    email: `${randomUUID()}@example.test`, displayName: 'Publisher' } })
+  const reader = await prisma.user.create({ data: { id: readerId,
+    email: `${randomUUID()}@example.test`, displayName: 'Reader' } })
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Release project' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Release team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
