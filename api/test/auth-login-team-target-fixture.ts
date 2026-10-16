@@ -88,6 +88,7 @@ export type UpstreamSpy = {
   localeWrites: string[]
   localeWriteStatus?: number
   orgMeReads?: number
+  directoryReads?: number
 }
 
 // --- UOA upstream environment -------------------------------------------------
@@ -169,6 +170,7 @@ export const stubUoaUpstream = (
         assert.equal(init?.method, 'GET')
       } else {
         // Login's existing directory read uses the freshly exchanged token.
+        spy.directoryReads = (spy.directoryReads ?? 0) + 1
         assert.equal(headers.get('X-UOA-Access-Token'), `Bearer ${token}`)
       }
       const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
