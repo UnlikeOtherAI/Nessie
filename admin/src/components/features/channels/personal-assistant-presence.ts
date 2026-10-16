@@ -1,5 +1,7 @@
 import type { PersonalAssistantPresenceParticipant } from '../../../lib/api-client'
 
+export const EMPTY_PERSONAL_ASSISTANT_PRESENCES: PersonalAssistantPresenceParticipant[] = []
+
 export const personalAssistantPresenceKey = (
   agentId: string,
   principalUserId: string,

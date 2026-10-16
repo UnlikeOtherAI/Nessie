@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
+import { memo, useEffect, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
   type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
@@ -84,7 +84,7 @@ interface ChannelMessageRowProps {
 
 // One feed row owns focus and author identity. Cards, attachments and reply
 // actions are message payload, so they live in ChannelMessageBody.
-export const ChannelMessageRow = ({
+export const ChannelMessageRow = memo(function ChannelMessageRow({
   readOnly = false,
   authorIdentities,
   message, folded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
@@ -97,7 +97,7 @@ export const ChannelMessageRow = ({
   onOpenAttachment, onOpenThoughtProcess, onSelectAgent, onSelectUser, resolveReactorName,
   resolveThreadParticipant, getPresence, activeActionMessageId,
   setActiveActionMessageId,
-}: ChannelMessageRowProps) => {
+}: ChannelMessageRowProps) {
   const { t } = useTranslation('channels')
   const reducedMotion = useReducedMotion()
   const touchActionsOpen = activeActionMessageId === message.id
@@ -301,4 +301,4 @@ export const ChannelMessageRow = ({
       </div>
     </article>
   )
-}
+})

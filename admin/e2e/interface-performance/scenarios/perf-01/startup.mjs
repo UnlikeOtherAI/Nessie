@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { gzipSync } from 'node:zlib'
 import { createReadCacheFixtures } from '../../../read-cache/fixtures.mjs'
 import { channels, installBaselineFixture } from '../perf-00/baseline-fixture.mjs'
+import { adminMode } from '../../../navigation/lib/config.mjs'
 
 export const languages = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
-const signedOutConsoleErrors = ['/api/auth/me', '/api/auth/refresh'].map((url) => ({ url,
+const signedOutConsoleErrors = [...(adminMode() === 'dev' ? ['/api/auth/me'] : []),
+  '/api/auth/me', '/api/auth/refresh'].map((url) => ({ url,
   text: 'Failed to load resource: the server responded with a status of 401 (Unauthorized)' }))
 export const picker = (page) => page.locator('select').filter({ has: page.locator('option[value="en-GB"]') }).first()
 export const go = (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
@@ -24,6 +26,8 @@ export const observeScripts = (page, fixture) => {
 }
 
 export const startupMetrics = async ({ fixture, result }) => {
+  if (fixture.signedOut) assert.deepEqual(result.requestRecords.filter((row) => row.status === 401)
+    .map((row) => row.url), signedOutConsoleErrors.map((row) => row.url), 'Only the deliberately signed-out auth reads fail')
   if (!fixture.scripts) return
   await Promise.all(fixture.scriptReads)
   const requested = new Set(result.requestRecords.filter((row) => row.category === 'script'
@@ -61,7 +65,7 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
       json: { error: { code: 'UNAUTHORIZED', message: 'Synthetic signed-out session' } } })
     return shell.respond(route)
   })
-  return { shell, language }
+  return { shell, language, signedOut: true }
 }
 
 const scenario = (id, description, prepare, run, finalize = startupMetrics, expectedConsoleErrors = []) => ({

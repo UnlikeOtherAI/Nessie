@@ -24,6 +24,7 @@ export const useChannelMessageActions = (threadId?: string) => {
     initial: editingBaseline,
   })
   const editingContent = editDraft.draft
+  const clearEditDraft = editDraft.clear
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [pendingDeleteRequiresConfirmation, setPendingDeleteRequiresConfirmation] = useState(false)
 
@@ -57,12 +58,12 @@ export const useChannelMessageActions = (threadId?: string) => {
       try {
         await updateMessage({ content: next, messageId })
         // Saved: the rewrite is no longer unsent, so its draft goes.
-        editDraft.clear()
+        clearEditDraft()
       } finally {
         setEditingMessageId(null)
       }
     },
-    [editDraft, editingContent, updateMessage],
+    [clearEditDraft, editingContent, updateMessage],
   )
 
   // Asking is all this does now. `window.confirm` blocked here and returned the
