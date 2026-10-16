@@ -183,13 +183,13 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     }
 
     // A UOA team's anchor Project must not become a durable local label
-    // fallback. Rename the team through its UOA-backed team settings instead.
+    // fallback. Rename the team in team settings instead.
     if (body.name !== undefined && project.teams.length > 0 && body.name !== project.name) {
       sendApiError(
         reply,
         409,
         'TEAM_NAME_MANAGED_BY_SSO',
-        'Rename this team through its UOA-backed team settings.',
+        'Rename this team in team settings.',
       )
       return reply
     }
