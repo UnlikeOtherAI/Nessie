@@ -13,7 +13,12 @@ const stalledPostgresHandshake = async () => {
   const address = server.address()
   assert.ok(address && typeof address !== 'string')
   const connectionString = `postgresql://fixture:fixture@127.0.0.1:${address.port}/fixture`
-  const accepted = once(server, 'connection').then(([socket]) => socket as Socket)
+  const accepted = once(server, 'connection').then(([socket]) => {
+    const acceptedSocket = socket as Socket
+    // Drain the startup bytes but never answer them, leaving the handshake pending.
+    acceptedSocket.resume()
+    return acceptedSocket
+  })
   const close = async (socket: Socket) => {
     socket.destroy()
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))
