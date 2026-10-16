@@ -128,6 +128,13 @@ export const createRealtimeHub = async (input: {
         // memoises it for 5 s per connection.
         canAccessKnowledgePage: (page) => canReadSpaceForDocumentLane(input.prisma, page),
       },
+      resolveCallChannelId: async (callId, organizationId) => {
+        const call = await input.prisma.call.findUnique({
+          where: { id: callId },
+          select: { channel: { select: { organizationId: true } }, channelId: true },
+        })
+        return call?.channel.organizationId === organizationId ? call.channelId : null
+      },
     })
     deliverNotification = delivery.deliverNotification
     documentConnections = delivery.documentConnections
@@ -135,6 +142,7 @@ export const createRealtimeHub = async (input: {
     userSseConnections = delivery.userSseConnections
     wsConnections = delivery.wsConnections
     const hydration = createConnectionHydration({
+      canDeliverUserMessage: delivery.canDeliverUserMessage,
       logger: input.logger,
       threadSseConnections,
       transport,

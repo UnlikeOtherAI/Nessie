@@ -213,5 +213,7 @@ export const pollExecutorCommand = async (
   now = new Date(),
 ): Promise<ExecutorCommandEnvelope | null> => {
   const authorization = await prepareExecutorCommandAuthorizationRead(prisma, executorId, now)
-  return prisma.$transaction((tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, authorization, now))
+  return prisma.$transaction((tx) => pollExecutorCommandInTransaction(
+    tx, encryptionSecret, executorId, authorization, now,
+  ))
 }

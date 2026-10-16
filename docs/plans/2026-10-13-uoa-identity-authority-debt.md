@@ -23,9 +23,12 @@ rows without a stable subject, and keeps it populated through the rolling-deploy
 compatibility trigger. Bound tenant and principal subjects are immutable and
 must match; a tenant with local principals cannot be silently bound to UOA.
 UOA sign-in materializes a separate tenant by stable external organization id.
-Converting an existing local tenant requires an explicit future migration with
-verified subject mapping; matching local email addresses is not an identity
-proof.
+An existing local tenant with local organization/team memberships or unmapped
+teams cannot be rebound in place; this cutover supports binding only a tenant
+with no existing teams or membership rows. A populated local-to-UOA conversion
+needs a separate explicit mapping flow and is refused here. Empty tenants may
+bind while preserving independent Nessie project grants. Matching local email
+addresses are not identity proof.
 
 Product-owned foreign keys now target that anchor, preserving owner and actor
 attribution when UOA membership changes. The cutover covers agents, model
@@ -130,3 +133,28 @@ unbound local organization-wide teams.
 The attribution anchor must survive membership removal for product and audit
 records, but its existence never grants access. Genuine Nessie-owned project
 grants remain independent and must be preserved.
+
+The pending contraction migration is `20261016150000_remove_uoa_membership_projections`.
+It removes bound organization/team membership projections and only the
+historically materialized `Team.project_id` anchor-project grants. It retains
+all unbound local memberships and other project grants, even when those
+projects share a bound team. After migrations `20261016100000` through
+`20261016145000` have applied, and before applying it, operators must drain old
+API and worker replicas, then run the read-only, repeatable-read
+[`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql).
+Every reported issue is a stop condition: the migration repeats the checks
+inside its transaction and aborts before deletion if stable principal/profile,
+team binding, or anchor ownership is ambiguous. The preflight reports both
+the rows selected for removal and the local/product memberships that remain.
+No email, display name, role, activation state, project name, or text matching
+is used to classify membership. Database triggers prevent bound membership,
+anchor grants, or copied UOA profile fields from being recreated afterward.
+
+This migration is intentionally not release-ready while any listed API,
+worker, runtime, job, realtime, or display consumer still reads the projections.
+Its database test uses the full current Prisma migration history and populated
+bound/local organizations, teams, anchors, and a same-team product project;
+it proves local and genuine product grants survive while attribution anchors
+survive membership deletion. A valid bound executor case with distinct UOA
+organization/team ids and current live authority remains required before final
+A01 acceptance. No production migration or data cleanup has been run.

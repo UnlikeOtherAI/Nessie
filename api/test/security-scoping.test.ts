@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import type { WsEventMessage } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
 import { channelInTeamWhere, mailboxReadableWhere } from '@nessie/db'
 import { buildAccessibleChannelWhere } from '@nessie/team-admin'
@@ -12,6 +13,9 @@ const otherOrganizationId = '00000000-0000-4000-8000-000000000010'
 const channelId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
 const teamId = '00000000-0000-4000-8000-000000000004'
+const message: WsEventMessage = {
+  data: {}, event: 'agent.updated', ts: new Date(0).toISOString(), type: 'event',
+}
 
 test('channel visibility filter allows public standard rooms and explicit memberships', () => {
   assert.deepEqual(
@@ -123,6 +127,7 @@ test('channel-scoped websocket events require both subscription interest and cha
   assert.equal(
     await shouldDeliverWsNotification({
       connectionScopes,
+      message,
       notificationScopes,
       canAccessChannel: async () => false,
     }),
@@ -132,6 +137,7 @@ test('channel-scoped websocket events require both subscription interest and cha
   assert.equal(
     await shouldDeliverWsNotification({
       connectionScopes,
+      message,
       notificationScopes,
       canAccessChannel: async () => true,
     }),
@@ -148,6 +154,7 @@ test('channel-scoped websocket events do not deliver to unrelated subscriptions'
       notificationScopes: [
         { kind: 'channel', channelId },
       ],
+      message,
       canAccessChannel: async () => true,
     }),
     false,
@@ -162,6 +169,7 @@ test('dashboard websocket events need matching subscription interest and live ac
     await shouldDeliverWsNotification({
       connectionScopes: scopes,
       notificationScopes: scopes,
+      message,
       canAccessChannel: async () => true,
       canAccessDashboard: async () => false,
     }),
@@ -171,6 +179,7 @@ test('dashboard websocket events need matching subscription interest and live ac
     await shouldDeliverWsNotification({
       connectionScopes: scopes,
       notificationScopes: scopes,
+      message,
       canAccessChannel: async () => true,
       canAccessDashboard: async () => true,
     }),
@@ -180,6 +189,7 @@ test('dashboard websocket events need matching subscription interest and live ac
     await shouldDeliverWsNotification({
       connectionScopes: [{ kind: 'organization', organizationId }],
       notificationScopes: scopes,
+      message,
       canAccessChannel: async () => true,
       canAccessDashboard: async () => true,
     }),
@@ -198,6 +208,7 @@ test('multi-channel websocket events require access to every channel scope', asy
         { kind: 'channel', channelId },
         { kind: 'channel', channelId: '00000000-0000-4000-8000-000000000005' },
       ],
+      message,
       canAccessChannel: async (candidateChannelId) => candidateChannelId === channelId,
     }),
     false,
@@ -214,6 +225,7 @@ test('recipient-private events stay within the recipient organization', async ()
     await shouldDeliverWsNotification({
       connectionScopes: [{ kind: 'user', organizationId, userId }],
       notificationScopes,
+      message,
       canAccessChannel: async () => true,
     }),
     true,
@@ -222,6 +234,7 @@ test('recipient-private events stay within the recipient organization', async ()
     await shouldDeliverWsNotification({
       connectionScopes: [{ kind: 'user', organizationId: otherOrganizationId, userId }],
       notificationScopes,
+      message,
       canAccessChannel: async () => true,
     }),
     false,
@@ -233,6 +246,7 @@ test('team-scoped events stop when live team access is revoked', async () => {
   const deliver = (member: boolean) => shouldDeliverWsNotification({
     connectionScopes: [teamScope],
     notificationScopes: [teamScope],
+    message,
     canAccessAgent: async () => true,
     canAccessChannel: async () => true,
     canAccessOrganization: async (candidate) => member && candidate === organizationId,

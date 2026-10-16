@@ -498,7 +498,10 @@ export type RestorePageVersionInput = KnowledgePageVersionDisclosureInput & {
 
 export type KnowledgeProvider = {
   capabilities: KnowledgeProviderCapabilities
-  releasedPublishedPage?: <T extends KnowledgePageRecord>(page: T, viewer: import('@nessie/runtime').DisclosureViewer) => Promise<T | null>
+  releasedPublishedPage?: <T extends KnowledgePageRecord>(
+    page: T,
+    viewer: import('@nessie/runtime').DisclosureViewer,
+  ) => Promise<T | null>
   id: string
   kind: KnowledgeProviderKind
   addFileVersion: (input: AddFileVersionInput) => Promise<AddedFileVersion | null>

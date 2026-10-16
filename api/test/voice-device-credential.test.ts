@@ -82,7 +82,7 @@ dbTest('a native credential retains original UOA provenance and checks live acce
     const revoked = await verifyVoiceDeviceCredential(prisma, token)
     assert.equal(revoked.ok, false)
     if (!revoked.ok) assert.equal(revoked.code, 'VOICE_CREDENTIAL_REVOKED')
-  })
+  }, { bound: true })
 })
 
 dbTest('a minted credential authenticates as its own person, in its own team', async () => {

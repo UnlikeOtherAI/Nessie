@@ -127,7 +127,9 @@ dbTest('a machine that pairs again ends the leases on its previous executor, and
       actorUserId: world.holderId, id: launch.lease.id, organizationId: world.organizationId, threadId: world.threadId,
     }]], 'the holder is told once the new pairing has committed')
     await assert.rejects(
-      world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, binding.id, { authorizationRead: null })),
+      world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+        tx, binding.id, { authorizationRead: null },
+      )),
       (error: unknown) => (error as { code?: string }).code === 'EXECUTOR_BINDING_FENCED',
     )
     // A retry of the same request returns the old receipt and ends nothing more.

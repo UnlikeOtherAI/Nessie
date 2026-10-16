@@ -4,6 +4,10 @@ import { CallLinkError } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 
 export const sendCallLinkError = (reply: FastifyReply, error: CallLinkError): void => {
+  if (error.code === 'AUTHORITY_UNAVAILABLE') {
+    sendApiError(reply, 503, error.code, 'Team access could not be verified. Try again shortly.')
+    return
+  }
   if (error.code === 'TEAM_NOT_FOUND') {
     sendApiError(reply, 404, error.code, 'Team not found')
     return
@@ -12,7 +16,8 @@ export const sendCallLinkError = (reply: FastifyReply, error: CallLinkError): vo
     sendApiError(reply, 502, error.code, 'Google Meet could not create a link')
     return
   }
-  const messages: Record<Exclude<typeof error.code, 'TEAM_NOT_FOUND' | 'MEET_LINK_FAILED'>, string> = {
+  const messages: Record<Exclude<typeof error.code,
+    'TEAM_NOT_FOUND' | 'MEET_LINK_FAILED' | 'AUTHORITY_UNAVAILABLE'>, string> = {
     GOOGLE_ACCOUNT_AMBIGUOUS:
     'You have more than one Google account connected. Open '
     + 'Your settings › Connected accounts and disconnect the one you do not want used, or '

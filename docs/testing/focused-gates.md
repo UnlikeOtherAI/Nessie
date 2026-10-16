@@ -77,6 +77,24 @@ on API with `DATABASE_URL` exported. Agent-todo route ownership and lifecycle
 use `test:todo-lifecycle` through Turbo on API with the same database and test
 encryption ring.
 
+Call records use the shared nullable `@nessie/schemas` contract. API
+`test:call-profile-contract`, `test:call-incoming-delivery` on API, and
+team-admin `test:call-profile-authority` run through Turbo with `DATABASE_URL`
+exported. The API profile gate verifies a bound HTTP read hydrates names from
+the exact live team roster and that the actual `realtime_events` row contains
+only the stable caller reference with null profile fields; it also verifies
+persisted user-scope call and invite-update replay is limited to the selected
+team, current UOA team authority, and the call's actual channel. The incoming
+delivery gate checks selected-team authorization on live fan-out and pending
+events that arrive during backlog hydration, including revocation. The
+team-admin gate covers
+both call-link entitlement modes, channel placement, selected-team call-start
+scope and the profile-free durable event payload. The bound API fixture proves
+both link modes and call start from live UOA authority with no local org/team
+membership projections. The headless `@nessie/admin` `test:e2e:incoming-call`
+flow proves a durable null-profile event is hydrated from the live call read
+before the caller name is shown, with screenshots of both states.
+
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 
 Fenced takeover of abandoned root reservations and checkpoint recovery use
@@ -99,10 +117,14 @@ provider availability and directory ownership flags, use
 `test:team-api-record-contract` on API, admin and schemas through Turbo with
 `DATABASE_URL` exported. Run client-core typecheck through Turbo to verify the
 established `TeamRecord` alias remains inferred from the API response schema.
-Browser identity snapshots, including the cross-scope purge of old profile and
-entitlement copies while preserving product drafts, use `test:identity-consumers`
-on admin through Turbo. Run the headless `test:e2e:read-cache` journey after
-changes to cache activation or reload behavior. Team picker and UOA team-create
+Browser read snapshots persist only for the canonical `local` /
+`local-bootstrap` provider contract. Bound, external, unknown and missing
+provenance use live reads; an authority or selected-team retirement purges all
+scoped v1/v2 snapshots while preserving product drafts. Verify this policy and
+the safe projection with `test:identity-consumers` on admin through Turbo. Run
+the headless `test:e2e:read-cache` journey after changes to cache activation or
+reload behavior; it checks the selected-team scoped storage key and account
+switch purge. Team picker and UOA team-create
 dialog behavior use `test:identity-consumers` and `test:ui:identity-consumers`;
 run the headless tenant/team destination flow when those user journeys change.
 API `/me`, live user directories, refresh-bound roster consumption, and project
@@ -145,9 +167,14 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 UOA identity attribution backfill and the product-FK cutover use
 `NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
 test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
-dedicated scratch database: one isolated schema covers a successful Prisma
-upgrade, an ambiguous-subject preflight refusal, and a deliberately orphaned
-attribution that must roll back the multi-statement FK cutover. It verifies bound profile
+new, dedicated scratch database with no preinstalled extensions; the historical
+replay installs pgvector in the schema being migrated, and the test rejects a
+reused database whose database-wide extension is already installed elsewhere.
+Ordinary API test discovery leaves this gate skipped unless the explicit
+`NESSIE_TEST_EMPTY_DATABASE_URL` is supplied. One isolated schema covers a successful Prisma
+upgrade through the pending membership contraction, an ambiguous-subject
+preflight refusal, and a deliberately orphaned attribution that must roll back
+the multi-statement FK cutover. It verifies bound profile
 erasure from pre-migration NOT NULL columns, unbound local retention, anchor
 stability, tenant/subject immutability, restoration of earlier FKs and product
 rows after a later FK refusal, and that bound UOA labels are cleared while local
@@ -161,6 +188,12 @@ directory returns a null label. The team-admin project-structure database test
 checks directory labels hydrate bound teams and cold misses remain null through
 `DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
 --filter=@nessie/team-admin`.
+
+The read-only operator preview for the pending final contraction is
+`api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and
+the counts of bound rows selected for removal, local memberships to preserve,
+and real project grants to preserve. It does not write, backfill, or delete
+anything; the migration repeats its blocking checks inside its transaction.
 
 Assistant tools that act for a person use current UOA organisation and selected-team authority; `test:identity-ci-correction` through Turbo on worker verifies fresh role, team revocation, outage and genuine local-mode behavior with `DATABASE_URL` exported.
 

@@ -22,7 +22,7 @@ const notification: RealtimeNotificationPayload = { kind: 'ws', message, scopes:
 
 test('contact hints require the selected team and a live entitlement', async () => {
   assert.equal(await shouldDeliverWsNotification({ connectionScopes: [scope],
-    notificationScopes: [scope], canAccessAgent: async () => true,
+    message, notificationScopes: [scope], canAccessAgent: async () => true,
     canAccessChannel: async () => true, canAccessOrganization: async () => true }), false,
   'an org membership fallback must not deliver a team contact hint')
   let allowed = true

@@ -1,4 +1,6 @@
-import { createReadQueryCache, purgeBoundReadCacheKeys, purgeLegacyReadCacheKeys } from '../lib/read-query-cache'
+import {
+  createReadQueryCache, purgeAllReadCacheKeys, purgeLegacyReadCacheKeys, READ_CACHE_KEY,
+} from '../lib/read-query-cache'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { createAdminQueryClient } from './QueryProvider'
 import { projectCachedRead } from './read-cache-policy'
@@ -11,7 +13,10 @@ export const createTeamQueryState = () => {
     queryClient: client,
     project: projectCachedRead,
     purgeLegacy: () => purgeLegacyReadCacheKeys(window.localStorage),
-    purgeBound: () => purgeBoundReadCacheKeys(window.localStorage),
+    purgeAll: (preserveCurrentScope) => purgeAllReadCacheKeys(
+      window.localStorage,
+      preserveCurrentScope ? scopedContentStorageKey(READ_CACHE_KEY, context) ?? undefined : undefined,
+    ),
     storage: () => ({
       getItem: (key) => {
         const scoped = scopedContentStorageKey(key, context)
