@@ -78,6 +78,7 @@ export type FakeUser = {
   id: string
   tokenVersion: number
   displayName?: string
+  uoaSub?: string
 }
 
 export type Spy = { calls: string[] }
@@ -96,11 +97,11 @@ const UOA_CLIENT_SECRET = 'test-uoa-client-secret'
 const CLIENT_HASH = createHash('sha256')
   .update(UOA_DOMAIN + UOA_CLIENT_SECRET)
   .digest('hex')
-const TEST_JWK = (() => {
+const TEST_SIGNING_KEY = (() => {
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const jwk = privateKey.export({ format: 'jwk' }) as { kid?: string }
   jwk.kid = 'test-kid'
-  return JSON.stringify(jwk)
+  return { jwk: JSON.stringify(jwk), pem: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() }
 })()
 
 const SAVED_ENV = [
@@ -123,11 +124,11 @@ beforeEach(() => {
   process.env.UOA_CONFIG_URL = 'https://nessie.example.com/.well-known/uoa-config'
   process.env.UOA_JWKS_URL = 'https://nessie.example.com/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'nessie://auth/callback'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('unused-in-tests').toString('base64')
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(TEST_SIGNING_KEY.pem).toString('base64')
   process.env.UOA_CONFIG_JWT_KID = 'test-kid'
   process.env.UOA_CLIENT_SECRET = UOA_CLIENT_SECRET
   process.env.UOA_BILLING_APP_KEY_NESSIE = `uoa_app_${'n'.repeat(32)}`
-  process.env.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE = TEST_JWK
+  process.env.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE = TEST_SIGNING_KEY.jwk
 })
 
 afterEach(() => {
@@ -156,9 +157,14 @@ export const stubUoaUpstream = (
   spy: UpstreamSpy,
   token: string,
 ): void => {
+  const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
+    active: { orgId: string; teamId: string }
+    sub: string
+  }
+  const { orgId, teamId } = claims.active
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input.toString()
-    if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
+    const url = new URL(typeof input === 'string' ? input : input.toString())
+    if (url.href.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
         access_token: token,
         expires_in: 600,
@@ -167,11 +173,11 @@ export const stubUoaUpstream = (
         token_type: 'Bearer',
       })
     }
-    if (url.startsWith(`${UOA_BASE_URL}/billing/v1/`)) {
+    if (url.href.startsWith(`${UOA_BASE_URL}/billing/v1/`)) {
       spy.billingConfirms += 1
       return new Response(null, { status: spy.billingConfirmStatus ?? 204, headers: { 'cache-control': 'no-store' } })
     }
-    if (url.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
+    if (url.href.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
       if (init?.method === 'PATCH') {
         const body = JSON.parse(String(init.body)) as { settings: { locale: string } }
         spy.localeWrites.push(body.settings.locale)
@@ -179,7 +185,17 @@ export const stubUoaUpstream = (
       }
       return json({ settings: {} })
     }
-    throw new Error(`unexpected fetch: ${url}`)
+    if (url.pathname === '/org/me' && init?.method === 'GET') {
+      return json({ org: { org_id: orgId, org_role: 'owner', teams: [teamId],
+        team_roles: { [teamId]: 'owner' } } })
+    }
+    if (url.pathname === `/org/organisations/${encodeURIComponent(orgId)}`
+      + `/teams/${encodeURIComponent(teamId)}/members` && init?.method === 'GET') {
+      return json({ data: [{ subject: claims.sub, status: 'ACTIVE', orgRole: 'owner',
+        teamRole: 'owner', identity: { displayName: ALICE.displayName, email: ALICE.email } }],
+      meta: { hasMore: false, nextCursor: null } })
+    }
+    throw new Error(`unexpected fetch: ${url.href}`)
   }) as typeof globalThis.fetch
 }
 
@@ -193,6 +209,7 @@ export const ALICE: FakeUser = {
   id: randomUUID(),
   tokenVersion: 1,
   displayName: 'Alice Example',
+  uoaSub: 'uoa-subject-alice',
 }
 
 const { default: Fastify } = await import('fastify')
