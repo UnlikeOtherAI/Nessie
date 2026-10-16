@@ -394,9 +394,10 @@ test('the source callback refuses a forged or stale proof, an unknown person and
     { ...stranger, requestHash: strangerHash })).statusCode, 403, 'nobody here signs in as that subject')
   const malformed = await call(signAsRemember(claims), { binding })
   assert.equal(malformed.statusCode, 400)
-  const malformedBody = malformed.json() as { error: { code: string; details?: unknown } }
-  assert.equal(malformedBody.error.code, 'VALIDATION_ERROR')
-  assert.ok(malformedBody.error.details)
+  assert.deepEqual(malformed.json(), { error: 'invalid_source_request' })
+  const refused = await call(signAsRemember(claims, strangerKey))
+  assert.equal(refused.statusCode, 403)
+  assert.deepEqual(refused.json(), { error: 'source_authority_denied' })
 })
 
 test('learned history passes a bounded limit and cursor to Remember without disclosing totals', async () => {

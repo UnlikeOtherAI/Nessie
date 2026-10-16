@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { ApiErrorSchema } from './api.js'
 import { PaginationParamsSchema } from './api.js'
 
 /**
@@ -214,8 +213,10 @@ export const RememberSourceAuthorizationResponseSchema = z.object({
 }).strict()
 export type RememberSourceAuthorizationResponse = z.infer<typeof RememberSourceAuthorizationResponseSchema>
 
-/** Failure envelope used by the callback; statuses remain part of the HTTP protocol. */
-export const RememberSourceAuthorizationErrorSchema = ApiErrorSchema
+/** Remember's established callback failure body; the status carries the refusal class. */
+export const RememberSourceAuthorizationErrorSchema = z.object({
+  error: z.enum(['invalid_source_request', 'source_authority_denied', 'source_authority_unavailable']),
+}).strict()
 export type RememberSourceAuthorizationError = z.infer<typeof RememberSourceAuthorizationErrorSchema>
 
 export const RememberSourceDecisionSchema = z.object({
