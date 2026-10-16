@@ -265,7 +265,7 @@ export const createNativeKnowledgeProvider = (
   archiveSpace: (organizationId, spaceId) => archiveSpace(prisma, organizationId, spaceId),
   createPage: (input) => createPage(prisma, options, input),
   createPageInTransaction: (tx, input) => createPageInTransaction(tx, options, input),
-  createSpace: (input) => createSpace(prisma, input),
+  createSpace: (input, validateMembers) => createSpace(prisma, input, validateMembers),
   getPage: fetchPage.bind(null, prisma),
   getSpace: (organizationId, spaceId) => getSpace(prisma, organizationId, spaceId),
   listPages: (input) => listPages(prisma, input),
@@ -294,7 +294,8 @@ export const createNativeKnowledgeProvider = (
   searchPages: (input) => searchNativePages(prisma, input),
   searchPagesHybrid: (input) => searchNativePagesHybrid(prisma, input),
   updatePage: (pageId, input) => updatePage(prisma, options, pageId, input),
-  updateSpace: (organizationId, spaceId, input) => updateSpace(prisma, organizationId, spaceId, input),
+  updateSpace: (organizationId, spaceId, input, validateMembers) =>
+    updateSpace(prisma, organizationId, spaceId, input, validateMembers),
 })
 
 export const buildNativeSourceRef = (pageId: string, versionId: string | null): string =>

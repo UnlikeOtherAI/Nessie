@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
-import { extractTriggerLaunchOrigin, isJsonRecord, prepareUoaEntitlementRead, publishMessageEnvelope,
-  resolveLiveEntitlements, type MessageEnvelopePublisher } from '@nessie/runtime'
+import { extractTriggerLaunchOrigin, isJsonRecord, isUoaDeploymentConfigured, prepareUoaEntitlementRead,
+  publishMessageEnvelope, resolveLiveEntitlements, UoaEntitlementAuthorizationError,
+  type MessageEnvelopePublisher, type PreparedUoaEntitlementRead } from '@nessie/runtime'
 import { AppConnectionRequestConsentSnapshotSchema, parseChannelId } from '@nessie/schemas'
 import { STORE_CATALOG_SELECT, type StoreCatalogRow } from './app-presenter.js'
 import { presentAppSummary } from './app-presenter.js'
@@ -10,6 +11,16 @@ import type { CredentialUse } from '../mcp-credential-health.js'
 
 export type RecoveryDestination = {
   agentId: string; threadId: string; userId: string; originRunId: string
+}
+
+/** Deliberate authority denial skips an offer; outage and unknown failures retry upstream. */
+export const prepareRecoveryAuthorityRead = async <T>(prepare: () => Promise<T>): Promise<T | null> => {
+  try {
+    return await prepare()
+  } catch (error) {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') return null
+    throw error
+  }
 }
 
 /** Server-authored private card, serialized with failure recording's credential lock. */
@@ -37,10 +48,16 @@ export const offerAppConnectionRecovery = async (
     })
     if (!organizationBefore) continue
     const bound = Boolean(organizationBefore.externalOrgId)
-    const preparedUoaRead = bound ? await prepareUoaEntitlementRead(prisma, {
-      organizationId: use.organizationId, userId: destination.userId, allowStoredIdentity: true,
-    }).catch(() => null) : null
-    if (bound && !preparedUoaRead) continue
+    if (!bound && isUoaDeploymentConfigured()) throw new UoaEntitlementAuthorizationError('denied')
+    let preparedUoaRead: PreparedUoaEntitlementRead | null = null
+    if (bound) {
+      preparedUoaRead = await prepareRecoveryAuthorityRead(() => prepareUoaEntitlementRead(prisma, {
+          organizationId: use.organizationId, userId: destination.userId, allowStoredIdentity: true,
+        }))
+      // A deliberate denial does not offer a recovery card. A temporary UOA
+      // outage or unexpected failure propagates to the caller's retry boundary.
+      if (!preparedUoaRead) continue
+    }
     const created = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`mcp-recovery:${use.instanceId}:${use.credentialRef}:${destination.userId}:${destination.agentId}:${destination.threadId}`}, 0))`
       const existing = await tx.agentAppConnectionRequest.findFirst({

@@ -85,6 +85,25 @@ test('local role comes from the current unbound organization membership', async 
   assert.equal(reads, 1)
 })
 
+test('a configured UOA deployment cannot fall back to an unbound local organization member', async () => {
+  const prior = process.env['UOA_DOMAIN']
+  process.env['UOA_DOMAIN'] = 'auth.example'
+  let localReads = 0
+  try {
+    const prisma = {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { findUnique: async () => { localReads += 1; return { role: 'owner', deactivatedAt: null } } },
+    } as unknown as PrismaClient
+    const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a')
+    assert.equal(access.organizationAuthorized, false)
+    assert.equal(access.role, null)
+    assert.equal(localReads, 0)
+  } finally {
+    if (prior === undefined) delete process.env['UOA_DOMAIN']
+    else process.env['UOA_DOMAIN'] = prior
+  }
+})
+
 test('local missing or deactivated membership removes every scope despite stale owner standing', async () => {
   for (const membership of [null, { role: 'owner', deactivatedAt: new Date() }]) {
     const prisma = {

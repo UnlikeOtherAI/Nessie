@@ -1,5 +1,5 @@
 import { isAdminActor, type UoaSessionIdentity } from '@nessie/schemas'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { isUoaDeploymentConfigured, resolveLiveEntitlements } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -146,6 +146,7 @@ export const isAdminUser = async (
     return authority.kind === 'uoa'
       && (authority.organizationRole === 'owner' || authority.organizationRole === 'admin')
   }
+  if (isUoaDeploymentConfigured()) return false
   const membership = await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },

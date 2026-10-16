@@ -159,10 +159,11 @@ export type { BacklinkRow, ListBacklinksInput } from './native-links-queries.js'
 export {
   KnowledgeConflictError,
   isKnowledgeConflictError,
+  KnowledgeSpaceMemberAuthorityError,
   KnowledgeAnnotationError,
   isKnowledgeAnnotationError,
 } from './errors.js'
-export type { KnowledgeAnnotationErrorCode } from './errors.js'
+export type { KnowledgeAnnotationErrorCode, KnowledgeSpaceMemberAuthorityErrorCode } from './errors.js'
 export { createAnnotationService, findAnnotationLocation } from './annotations/service.js'
 export type { AnnotationService } from './annotations/service.js'
 export {
@@ -235,6 +236,8 @@ export type {
   KnowledgeProvider,
   KnowledgeProviderCapabilities,
   KnowledgeProviderKind,
+  KnowledgeSpaceMemberValidationInput,
+  KnowledgeSpaceMemberValidator,
   KnowledgeRecentPageRecord,
   KnowledgeScopeInput,
   KnowledgeSearchHit,

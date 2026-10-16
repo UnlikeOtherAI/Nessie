@@ -1,6 +1,6 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
 import type { UoaSessionIdentity } from '@nessie/schemas'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { isUoaDeploymentConfigured, resolveLiveEntitlements } from '@nessie/runtime'
 import { isSelectedTeam, mcpInstanceReachWhere } from '@nessie/db'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
@@ -188,17 +188,18 @@ export const resolveMcpUserAccess = async (
     where: { id: organizationId }, select: { externalOrgId: true },
   })
   const bound = Boolean(organization && organization.externalOrgId !== null)
+  const localModeAllowed = !bound && !isUoaDeploymentConfigured()
   const entitlements = bound && uoaIdentity
     ? await resolveLiveEntitlements(prisma, { organizationId, userId, uoaIdentity })
     : null
   // Local mode owns its current membership; a bound organisation owns no local role mirror.
-  const membership = organization && !bound ? await prisma.organizationMember.findUnique({
+  const membership = organization && localModeAllowed ? await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   }) : null
   const role = bound
     ? entitlements?.kind === 'uoa' ? entitlements.organizationRole : null
-    : membership && !membership.deactivatedAt ? membership.role : null
+    : localModeAllowed && membership && !membership.deactivatedAt ? membership.role : null
   if (!organization || role === null) {
     return { role: null, teamIds: [], projectIds: [], channelIds: [],
       selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
