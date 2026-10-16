@@ -33,6 +33,8 @@ export const CreateCrmRecordDialog = ({
   initialValues,
   initialName,
   context,
+  title,
+  description,
 }: {
   kind: CrmRecordKind
   onClose: () => void
@@ -41,6 +43,9 @@ export const CreateCrmRecordDialog = ({
   scope?: CrmScope
   /** What a person already typed as the new record's name, such as a search. */
   initialName?: string
+  /** The host's own words, where it adds a record for a reason of its own. */
+  title?: string
+  description?: string
 } & (
   | { initialValues?: undefined; context?: never }
   | {
@@ -54,12 +59,13 @@ export const CreateCrmRecordDialog = ({
   const lead = leadKey(kind, role)
   return (
     <Dialog
-      description={context ? t('profiles.forRecord', { name: context.label }) : lead ? t(lead) : undefined}
+      description={description
+        ?? (context ? t('profiles.forRecord', { name: context.label }) : lead ? t(lead) : undefined)}
       dismissDisabled={pending}
       onClose={onClose}
       open
       size="lg"
-      title={t(titleKey(kind, role))}
+      title={title ?? t(titleKey(kind, role))}
     >
       <CreateCrmRecordBody
         context={context}
@@ -74,7 +80,8 @@ export const CreateCrmRecordDialog = ({
             return
           }
           onClose()
-          void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
+          // A new person opens on the one page about them; any other record on its own.
+          void navigate(crmRecordPath({ ...schema, kind: kind === 'contacts' ? 'contacts' : 'objects' }, id))
         }}
         onLeave={onClose}
         onPendingChange={setPending}

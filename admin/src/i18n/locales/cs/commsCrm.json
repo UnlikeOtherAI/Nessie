@@ -95,15 +95,14 @@
     "noCompany": "U záznamu není uvedena společnost",
     "lifecycle": "Fáze životního cyklu",
     "owner": "Odpovědná osoba",
-    "provider": "CRM",
-    "recordOnly": "Jen záznam: s tímto záznamem zatím není propojen žádný kontakt v Klientech."
+    "provider": "CRM"
   },
   "context": {
     "title": "Zákazník",
     "loading": "Načítání zákazníka…",
     "unavailable": "Kontext zákazníka není dostupný.",
     "unknownSender": "Neznámý odesílatel",
-    "open": "Otevřít kontakt",
+    "open": "Otevřít osobu",
     "alsoOn": "Také přes: {{channels}}"
   },
   "contacts": {
@@ -291,19 +290,9 @@
     "moveConfirm": "Přesunout",
     "moveFailed": "Tento e-mail nebo číslo se nepodařilo přesunout.",
     "record": "Záznam v CRM",
-    "link": "Propojit záznam v CRM",
-    "change": "Změnit záznam",
-    "unlink": "Odpojit",
-    "openHubSpot": "Otevřít v HubSpotu",
-    "notLinked": "Nepropojeno se záznamem v CRM",
     "restricted": "Propojený záznam pro vás není dostupný",
     "unavailable": "{{provider}} je teď nedostupný",
     "retry": "Zkusit znovu",
-    "lifecycle": "Fáze životního cyklu",
-    "owner": "Vlastník",
-    "unlinkTitle": "Odpojit tento záznam?",
-    "unlinkBody": "{{name}} v CRM zůstane; tento kontakt na něj přestane odkazovat.",
-    "unlinkFailed": "Tento záznam se nepodařilo odpojit.",
     "mergeInto": "Sloučit do…",
     "sections": {
       "label": "Části kontaktu",
@@ -367,7 +356,6 @@
     "contactTitle": "Vlastní pole kontaktů",
     "add": "Přidat pole",
     "edit": "Upravit",
-    "editRecord": "Upravit záznam",
     "label": "Název",
     "key": "Klíč pole",
     "keyHelp": "Vytvořen z názvu: malá písmena, číslice a podtržítka. Po vytvoření pole se už nemění.",
@@ -538,7 +526,7 @@
     },
     "outcome": "Výsledek",
     "record": "Záznam CRM",
-    "openRecord": "Otevřít záznam",
+    "openRecord": "Otevřít osobu",
     "retryRow": "Znovu odeslat tento řádek",
     "validationRows": "Výsledky ověření řádků",
     "resultsRows": "Výsledky importu řádků",
@@ -1111,5 +1099,20 @@
     "gone": "Tento seznam už neexistuje.",
     "openAll": "Otevřít všechny kontakty",
     "addTo": "Přidat lidi do seznamu {{list}}"
+  },
+  "person": {
+    "notReached": "Zatím bez zpráv",
+    "lastActive": "naposledy aktivní {{time}}",
+    "duplicate": "S touto osobou je propojen i kontakt {{name}}; může jít o tentýž kontakt.",
+    "noIdentities": "S touto osobou zatím nejsou propojeny žádné e-maily ani čísla.",
+    "unlinkedDoorway": "Lidé, kteří ještě nejsou v CRM",
+    "notInCrm": "Zatím není ve vašem CRM.",
+    "linkToPerson": "Propojit s osobou",
+    "createPerson": "Vytvořit osobu",
+    "createTitle": "Vytvořit osobu",
+    "createLead": "E-maily a čísla tohoto kontaktu se propojí s novou osobou.",
+    "linking": "Propojuji e-maily a čísla s osobou {{name}}…",
+    "linkFailed": "{{name}} je teď ve vašem CRM, ale e-maily a čísla tohoto kontaktu se nepropojily. Zkuste to znovu přes Propojit s osobou.",
+    "close": "Zavřít"
   }
 }

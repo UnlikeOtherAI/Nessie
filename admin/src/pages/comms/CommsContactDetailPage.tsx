@@ -5,16 +5,16 @@ import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 
 import { ContactDialogs } from '../../components/features/comms/contacts/ContactDialogs'
 import { ContactNotices } from '../../components/features/comms/contacts/ContactNotices'
-import {
-  ContactConversations,
-  ContactHistory,
-  ContactRecordSection,
-} from '../../components/features/comms/contacts/ContactSections'
+import { ContactConversations, ContactHistory } from '../../components/features/comms/contacts/ContactSections'
 import {
   contactEndpointCount,
+  personPath,
+  sectionSearch,
   standingEndpoint,
   survivorPath,
 } from '../../components/features/comms/contacts/contact-presentation'
+import { CreatePersonDialog } from '../../components/features/comms/contacts/CreatePersonDialog'
+import { NotInCrmNotice } from '../../components/features/comms/contacts/NotInCrmNotice'
 import { IdentityRow } from '../../components/features/comms/contacts/IdentityRow'
 import { REVIEW_CHOOSE } from '../../components/features/comms/contacts/merge-review'
 import { CustomerIdentityTile } from '../../components/features/comms/CustomerIdentityTile'
@@ -39,10 +39,11 @@ import { useTabParam } from '../../navigation/useTabParam'
 const SECTIONS = ['conversations', 'history'] as const
 
 /**
- * One contact (docs/plans/2026-09-28-comms/contact-identities/surfaces.md §3):
- * who they are across channels, what may be wrong about that — the notices —
- * their identities, their CRM record, and their conversations and history.
- * A merged contact's address becomes its survivor's.
+ * One contact not in the CRM yet (docs/plans/2026-10-16-clients-people-list.md
+ * §3): who they are across channels, the way into the CRM, what may be wrong
+ * about them — the notices — their identities, languages, conversations and
+ * history. A merged contact's address becomes its survivor's, and a contact
+ * linked to a person becomes that person's page.
  */
 export const CommsContactDetailPage = () => {
   const { t } = useTranslation('commsCrm')
@@ -50,7 +51,7 @@ export const CommsContactDetailPage = () => {
   const { contactId = '' } = useParams()
   const location = useLocation()
   const redirect = useRedirect()
-  const [, setParams] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const single = useNavigationLayout() === 'single'
   const detail = useContact(contactId)
   const { teams } = useCommsTeams()
@@ -61,11 +62,16 @@ export const CommsContactDetailPage = () => {
   const [failure, setFailure] = useState('')
   const contact = detail.data?.status === 'ready' ? detail.data.contact : null
   const survivorId = detail.data?.status === 'merged' ? detail.data.survivorId : null
+  const person = contact ? personPath(contact) : null
   const mergedFrom = (location.state as { mergedFrom?: string } | null)?.mergedFrom
 
   useEffect(() => {
     if (survivorId) redirect(survivorPath(survivorId, location.search), { state: { mergedFrom: contactId } })
   }, [contactId, location.search, redirect, survivorId])
+  // Linked to a person, the contact is seen on the person's page.
+  useEffect(() => {
+    if (person) redirect(`${person}${sectionSearch(location.search)}`)
+  }, [location.search, person, redirect])
 
   const open = (values: Record<string, string>) => setParams((previous) => {
     const next = new URLSearchParams(previous)
@@ -99,19 +105,21 @@ export const CommsContactDetailPage = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader
-        leading={face}
-        subtitleContent={contact ? (
-          <span className="text-xs text-[color:var(--tx3)]">
-            {[t('contact.reached', { count: channels }), teamName].filter(Boolean).join(' · ')}
-          </span>
-        ) : undefined}
-        title={contact?.label ?? t('contact.title')}
-      />
+      <ScreenHeader leading={face} title={contact?.label ?? t('contact.title')} />
       <PageBody>
         <QueryState errorLabel={t('contact.loadFailed')} loadingLabel={t('contact.loading')} query={detail}>
-          {() => contact ? (
+          {() => contact && !person ? (
             <>
+              <p className="text-sm text-[color:var(--tx2)]">
+                {[t('contact.reached', { count: channels }), teamName].filter(Boolean).join(' · ')}
+              </p>
+              <NotInCrmNotice
+                contact={contact}
+                linkStanding={linkStanding}
+                onCreate={() => open({ create: 'person' })}
+                onLink={() => open({ link: '1' })}
+                onRetry={() => void detail.refetch()}
+              />
               {mergedFrom || failure ? (
                 <div className="grid gap-2">
                   {mergedFrom ? <Notice tone="neutral">{t('contact.mergedFrom')}</Notice> : null}
@@ -149,12 +157,6 @@ export const CommsContactDetailPage = () => {
                   ))}
                 </RowList>
               </Section>
-              {contact.recordLink ? <Section title={t('contact.record')}>
-                <ContactRecordSection
-                  contact={contact}
-                  onRetry={() => void detail.refetch()}
-                />
-              </Section> : null}
               <Section title={commsT('translation.clientCommunication')}>
                 <ContactLanguagePolicySection contact={contact} standing={standing} />
               </Section>
@@ -179,6 +181,17 @@ export const CommsContactDetailPage = () => {
           ) : null}
         </QueryState>
       </PageBody>
+      {contact && params.get('create') === 'person' ? (
+        <CreatePersonDialog
+          contact={contact}
+          onClose={() => setParams((previous) => {
+            const next = new URLSearchParams(previous)
+            next.delete('create')
+            return next
+          }, { replace: true })}
+          onLinked={(path) => redirect(path)}
+        />
+      ) : null}
       <ContactDialogs
         contact={contact}
         onAssigned={(nextId) => {

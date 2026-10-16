@@ -3,9 +3,12 @@ import {
   type CommsContactChannel,
   type CommsContactEvidence,
   type CommsContactEvidenceKind,
+  type CommsContactIdentity,
   type CommsContactProvider,
   type CommsContactSummary,
 } from '@nessie/schemas'
+
+import { crmRecordPath } from '../../../../facades/comms-crm/records'
 
 /**
  * What the contact surfaces derive from the wire, kept pure so a row, the
@@ -92,7 +95,36 @@ export const contactEndpointCount = (channels: CommsContactChannel[]): number =>
  * own address, keeping only the section the reader was on — a dialog opened
  * on the merged contact belonged to it, not to the survivor (merge.md §6).
  */
-export const survivorPath = (survivorId: string, search: string): string => {
+export const survivorPath = (survivorId: string, search: string): string =>
+  `/comms/customers/${encodeURIComponent(survivorId)}${sectionSearch(search)}`
+
+/** Only the section a reader was on survives a redirect; the dialogs belonged to the page they left. */
+export const sectionSearch = (search: string): string => {
   const section = new URLSearchParams(search).get('section')
-  return `/comms/customers/${encodeURIComponent(survivorId)}${section ? `?section=${encodeURIComponent(section)}` : ''}`
+  return section ? `?section=${encodeURIComponent(section)}` : ''
 }
+
+/**
+ * The page about the person a contact is linked to
+ * (docs/plans/2026-10-16-clients-people-list.md §2), or null while the
+ * contact has no person record a reader can open.
+ */
+export const personPath = (contact: Pick<CommsContactSummary, 'recordLink' | 'teamId'>): string | null => {
+  const link = contact.recordLink
+  if (link?.status !== 'ready') return null
+  return crmRecordPath({ kind: 'contacts', provider: link.key.provider, teamId: contact.teamId }, link.key.recordId)
+}
+
+/** Where "the customer" opens: their person page once linked, else the contact's own page. */
+export const contactHomePath = (contact: Pick<CommsContactSummary, 'id' | 'recordLink' | 'teamId'>): string =>
+  personPath(contact) ?? `/comms/customers/${encodeURIComponent(contact.id)}`
+
+/**
+ * How far a person has reached us through the addresses linked to them: the
+ * distinct accounts those addresses wrote through, and when one last did.
+ */
+export const personReach = (identities: Pick<CommsContactIdentity, 'endpoints' | 'lastSeenAt'>[]) => ({
+  channels: new Set(identities.flatMap((identity) => identity.endpoints.map((endpoint) => endpoint.id))).size,
+  lastSeenAt: identities.reduce<string | null>(
+    (latest, identity) => !latest || identity.lastSeenAt > latest ? identity.lastSeenAt : latest, null),
+})

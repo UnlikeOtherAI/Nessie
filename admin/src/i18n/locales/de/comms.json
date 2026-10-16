@@ -267,6 +267,7 @@
     "added": "{{name}} · hinzugefügt",
     "notConfirmed": "{{name}} · Hinzufügen konnte nicht bestätigt werden",
     "openRecords": "Datensätze öffnen",
+    "findPerson": "In Personen suchen",
     "nameLabel": "Name",
     "targetLoading": "Datensätze werden geladen…",
     "targetFailed": "Datensätze konnten nicht geladen werden.",

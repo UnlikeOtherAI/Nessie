@@ -267,6 +267,7 @@
     "added": "{{name}} · ajouté",
     "notConfirmed": "{{name}} · ajout non confirmé",
     "openRecords": "Ouvrir les fiches",
+    "findPerson": "Chercher dans Personnes",
     "nameLabel": "Nom",
     "targetLoading": "Chargement des fiches…",
     "targetFailed": "Impossible de charger les fiches.",
