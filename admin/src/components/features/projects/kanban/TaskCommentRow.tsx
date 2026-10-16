@@ -66,25 +66,19 @@ export const ProviderTile = ({ provider, size = 28 }: { provider: BoardSourcePro
  * A ticket file as the chat renderer's record, so a comment's files reuse the
  * chat's previews and download chips instead of a second renderer.
  */
-export const asAttachmentRecord = (attachment: TaskAttachmentRecord): AttachmentRecord => ({
-  createdAt: attachment.createdAt,
+export const asAttachmentRecord = (
+  attachment: TaskAttachmentRecord,
+): Pick<AttachmentRecord, 'filename' | 'id' | 'mime'> => ({
   filename: attachment.filename,
-  hasThumbnail: attachment.hasThumbnail,
-  height: attachment.height ?? undefined,
   id: attachment.id,
-  kind: attachment.kind,
   mime: attachment.mime,
-  organizationId: '',
-  sizeBytes: attachment.sizeBytes,
-  uploaderId: attachment.uploaderUserId ?? undefined,
-  width: attachment.width ?? undefined,
 })
 
 type TaskCommentRowProps = {
   comment: TaskCommentRecord
   /** The ticket mirrors a source: a comment with no `external` stays in Nessie. */
   mirrored: boolean
-  onOpenAttachment: (attachment: AttachmentRecord) => void
+  onOpenAttachment: (attachment: Pick<AttachmentRecord, 'filename' | 'id' | 'mime'>) => void
   taskId: string
 }
 

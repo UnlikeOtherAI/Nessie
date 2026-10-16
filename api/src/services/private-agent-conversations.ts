@@ -87,7 +87,9 @@ export const resolvePrivateAgentConversation = async (
       ...buildOwnedAgentWhere({
         organizationId: input.organizationId,
         userId: input.userId,
-        uoaMembershipVerified: true,
+        // The live check admits both provider-bound and local installations.
+        // Only the former may skip the deliberately local membership predicate.
+        uoaMembershipVerified: input.uoaIdentity !== undefined,
       }),
       deletedAt: null,
       id: { in: agentIds },

@@ -5,7 +5,9 @@ import { channelDisplayTitle } from '../../../../lib/channel-display-title'
 const conversationText = (key: string, fallback: string): string =>
   i18n.isInitialized ? i18n.t(key, { ns: 'agentConversations' }) : fallback
 
-export const conversationChannelTitle = (channel: AgentConversationChannel): string => channelDisplayTitle(channel, {
+export const conversationChannelTitle = (
+  channel: Pick<AgentConversationChannel, 'defaultTitleKind' | 'label'>,
+): string => channelDisplayTitle(channel, {
   directMessage: i18n.isInitialized ? i18n.t('child.info.directMessage', { ns: 'channels' }) : 'Direct message',
   groupConversation: i18n.isInitialized ? i18n.t('child.info.groupConversation', { ns: 'channels' }) : 'Group conversation',
 })

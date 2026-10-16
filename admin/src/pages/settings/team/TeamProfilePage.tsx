@@ -69,7 +69,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   const teamId = team?.id
   const address = currentAddress(me, teamId)
   useEffect(() => {
-    if (team) setName(team.name)
+    if (team) setName(team.name ?? '')
     setSlug(address?.teamSlug ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [teamId, address?.teamSlug])
@@ -152,7 +152,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') commitName()
                 }}
-                placeholder={t('team.teamName')}
+                  placeholder={team?.name === null ? t('team.teamNameUnavailable') : t('team.teamName')}
                 value={name}
               />
             </FormField>

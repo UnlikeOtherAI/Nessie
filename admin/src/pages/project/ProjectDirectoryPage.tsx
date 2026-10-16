@@ -57,7 +57,7 @@ export const ProjectDirectoryPage = () => {
                   rowKey={(entry) => entry.id}
                   canOpenRow={(entry) => entry.access === 'full'}
                   onRowClick={(entry) => { if (entry.access === 'full') void navigate(`/projects/${entry.id}`) }}
-                  rowActionLabel={(entry) => `${commonT('open')} ${entry.name}`}
+                  rowActionLabel={(entry) => `${commonT('open')} ${entry.name ?? t('projectSettings.projectNameUnavailable')}`}
                 />
               )
           }}
@@ -71,6 +71,7 @@ export const ProjectDirectoryPage = () => {
 const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
   const { t } = useTranslation('projects')
   const { token } = useAuthSession()
+  const name = entry.name ?? t('projectSettings.projectNameUnavailable')
 
   return (
     <div className="grid gap-2">
@@ -78,7 +79,7 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
         <span className="flex items-center gap-1.5">
           {/* Derived from `visibility`, never a `locked` field on the wire. */}
           <ProjectLockMarker visibility={entry.visibility} />
-          <span className="break-words text-sm font-semibold text-[color:var(--tx)]">{entry.name}</span>
+          <span className="break-words text-sm font-semibold text-[color:var(--tx)]">{name}</span>
         </span>
         <span className="text-xs text-[color:var(--tx3)]">
           {entry.access === 'full'
@@ -91,7 +92,7 @@ const ProjectDirectoryRow = ({ entry }: { entry: ProjectDirectoryEntry }) => {
       {entry.description ? (
         <p className="text-sm text-[color:var(--tx2)]">{entry.description}</p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2" aria-label={t('directory.membersOf', { name: entry.name })}>
+      <div className="flex flex-wrap items-center gap-2" aria-label={t('directory.membersOf', { name })}>
         {entry.members.length === 0 ? (
           <span className="text-xs text-[color:var(--tx3)]">{t('directory.noMembers')}</span>
         ) : entry.members.map((member) => (

@@ -26,7 +26,7 @@ type TeamAvatarPanelProps = {
    * The team this panel is showing, when the screen lets a person pick one
    * that is not the one they are in. Omitted means the current team.
    */
-  team?: { id: string; name: string } | undefined
+  team?: { id: string; name: string | null } | undefined
 }
 
 /**
@@ -58,7 +58,7 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
   const active = !team || team.id === me?.context.teamId
   const teamName = active
     ? currentTeam?.label ?? organization?.name ?? t('team.team')
-    : team?.name ?? t('team.team')
+    : team?.name ?? t('team.teamNameUnavailable')
   const canEdit = active && (organization ? ADMIN_ROLES.has(organization.role) : false)
   const busy = uploadAvatar.isPending || removeAvatar.isPending
 

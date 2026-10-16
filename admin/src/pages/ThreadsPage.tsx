@@ -54,7 +54,7 @@ export const ThreadsPage = () => {
                 activity={item}
                 agents={agents}
                 channels={channels}
-                currentUser={me.user}
+                currentUser={{ ...me.user, displayName: me.user.displayName ?? t('agents:ownership.unnamedMember') }}
                 key={item.rootMessageId}
                 token={token}
                 users={users}
