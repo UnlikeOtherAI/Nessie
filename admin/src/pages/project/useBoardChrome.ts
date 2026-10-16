@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { useBoardTasks } from '../../facades/boards/hooks'
-import type { BoardCardDisplayRecord, EpicSummary } from '@nessie/schemas'
+import type { BoardCardDisplayRecord, BoardEpicDisplayRecord } from '@nessie/schemas'
 import { useSavedBoardCards } from '../../facades/boards/card-navigation'
 import { useTaskAssignees, type AssignableUser } from '../../facades/tasks/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -62,7 +62,7 @@ export type BoardChrome = {
   showArchived: boolean
   /** Every ticket on the board, before the assignee and type filters. */
   tasks: BoardCardDisplayRecord[]
-  epics: EpicSummary[]
+  epics: BoardEpicDisplayRecord[]
   isRestored: boolean
   displayLoading: boolean
   displayUnavailable: boolean

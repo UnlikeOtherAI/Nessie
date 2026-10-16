@@ -25,6 +25,12 @@ assignment details, so they show pending or unavailable/Retry until that read
 answers. All/Me/user-reference filters retain their saved cards. No knowledge
 data is added to snapshots.
 
+Epic API display titles can fall back to purpose text, so they are excluded.
+Saved epic headings use only a matching card's actual title; otherwise their
+translated loading text remains until the live read answers. Hierarchy and
+progress still restore. The browser fixture includes a body-derived epic title
+to prove it never reaches disk or a restored heading.
+
 Snapshot v2 purges every previous v1 file on startup, including other teams and
 the original unscoped cache. Its authority scope is a SHA256 digest of live
 binding/entitlement material, never a serialized membership tree. This is a
