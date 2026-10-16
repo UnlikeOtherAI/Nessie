@@ -72,14 +72,10 @@ as844aa5d5d after all twelve required checks passed on exact14602ad78.
 Automatic production promotion is confirmed; retain the accepted local and CI proof.
 Preserve newer main contracts and do not repeat completed comparisons.
 
-The next source-only comparison is existing N-40 voice-device authority. Start
-with its affected tracker entry and recorded identity series through `1dcf18c58`
-(base `b65ad07d9`), then compare `api/src/services/voice/voice-device-credential.ts`
-and only necessary direct Ledger/disclosure dependencies against fetched main
-`844aa5d5d3d868a1ef53a24a12f305ee02d7f8be`. Identify any remaining completed
-delta and precise missing acceptance or upstream prerequisite while preserving
-valid voice pairing. N-40 has not yet been reconciled or allocated; this plan
-authorizes no runtime, new owner, fresh audit or repeated accepted gate.
+N-40's bounded source comparison is complete as recorded below. The existing
+Identity owner acknowledged source-only preparation in its original worktree,
+on a separate branch from exact main844aa5d5. A pushed source/test manifest and
+parent review remain pending; no runtime or migration execution is allocated.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
@@ -88,6 +84,55 @@ authorizes no runtime, new owner, fresh audit or repeated accepted gate.
 | Agent Store moderation display | The product decision is approved; implement and accept the technical purpose, reviewer-entitlement and organisation-policy contract before its consumer. Organisation ownership/operator status is not substitute authority. |
 | Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
 | Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
+
+### Source reconciliation: N-40 voice-device authority
+
+At canonical `3da49f84883a7428ca97cc47429b82eb56136e0d`, parent compared the
+recorded identity series `1dcf18c587034d6b61f70211ef2c174de2c7d6d1` / base
+`b65ad07d9a74ef3954575faa82902cf99fa3f07e` with deployed main
+`844aa5d5d3d868a1ef53a24a12f305ee02d7f8be`. The recorded and current credential
+blob is `cc3e42dae353332d8c3d7986a96e860082a7ae1f`; main is
+`27c4c8fb61df82ccfaa0b34a37ab6d5c32d4edb9`. This is remaining source to deliver.
+
+The bounded production scope has ten paths: the voice credential service and
+enrolment caller; only voice error mapping in the global auth hook; the
+VoiceDeviceCredential schema field and existing immutable
+`20261014123000_voice_credential_subject` migration; selected-team admission;
+API request authorization; team-admin's organization-role reader; runtime's
+authorization-error classifier; and voice-conversation reply propagation.
+Original subject/team/epoch is captured at mint and preserved at rotation.
+Bound credentials without original proof require signed-in WebView reprovisioning;
+mutable account links never supply missing provenance. Valid local pairing remains.
+
+The new helper's current blob `11d9d2fac67170a1df036b1b171eed40db8ea60a`
+differs from the original only by an optional team input type. Include its
+externalTeamIds producer chain. The existing `/org/me` contract supplies the team
+array already consumed by main's live-entitlement reader; no new endpoint was
+identified. This source comparison does not claim live upstream acceptance.
+The migration blob is `e5df2d59ce9e746b190ca3b393a3c429719560a6`; main lacks it.
+Migration compatibility and legacy reprovisioning must be accepted before delivery.
+
+Main voice-session `43c8e8e89e47c8de1fa2847b97de24cb12297f4c` and Ledger client
+`c2b852a51553fdf85c2dfdf32758b5467ba832df` match canonical. Preserve their original
+call identity and signed delegation. Main disclosure readers already accept the
+selected team and original identity; carry the existing reply caller's two lanes.
+Exclude canonical profile/projector replacements, voice-tool idempotency changes,
+the global hook's agent-credential hunk and runtime's unrelated PATCH verb addition.
+
+Missing exact assembled-tree proof includes legacy/malformed provenance, rotation
+and link drift, live role and selected/sibling/absent team checks, local pairing,
+actual voice-hook retryable 503/recovery versus 401, classified 400 errors and both
+reply disclosure lanes. Reuse focused credential/reply/authority tests and normal
+compiler prerequisites; retain historical identity156 evidence without repeating
+that broad gate or claiming it proves this new tree. No live UOA/provider proof.
+
+Existing Identity acknowledged the clean, runtime-free owned worktree
+`.worktrees/sol-audit-fixes-identity-20261014` and separate
+`fix/sol-audit-voice-authority-delivery-20261016` from exact844aa5d5, preserving
+all prior branches. Preparation is source/test/guide/self-review only, with each
+checkpoint committed and pushed. No compiler/test/build/install/generation,
+migration/DB/credential read, provider/UOA, browser/native/server or capacity work
+is allocated. Parent reviews the pushed exact manifest before any later allocation.
 
 ### Source reconciliation: N-42 app recovery and selected-team probes
 
