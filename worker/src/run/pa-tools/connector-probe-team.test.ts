@@ -99,7 +99,8 @@ test('connector_test propagates its admitted channel team rather than a saved sn
 test('connector_test without an admitted team stops before credential or probe reads', async () => {
   const f = fixture(selectedTeamId)
   const unselected = { ...f.context,
-    actorContext: { ...f.context.actorContext, tenant: { organizationId } },
+    actorContext: { ...f.context.actorContext,
+      tenant: { organizationId: f.context.actorContext.tenant.organizationId } },
     channel: { ...f.context.channel, owningTeamId: null },
   }
   await assert.rejects(runConnectorTestTool(unselected, { instanceId }), /no selected team/)
