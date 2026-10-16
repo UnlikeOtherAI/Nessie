@@ -24,7 +24,8 @@ profile copy.
 The changed contracts are caller-facing: APIs must pass the admitted
 `uoaIdentity` to MCP, dashboard, browser-cloud and model-subscription reads;
 workers must pass request identity for user-driven operations and use stored
-identity only for server-owned work. API/admin work owns live profile hydration
+identity only for server-owned work, and readers opt into stored identity with
+`allowStoredIdentity: true`; a local user ID is never that opt-in. API/admin work owns live profile hydration
 for nullable spreadsheet and project labels. Spreadsheet `sheet_versions`
 requires a request-scoped `resolveHumanAuthorNames` capability on
 `SheetToolContext`; API and worker compositions bind it to the current

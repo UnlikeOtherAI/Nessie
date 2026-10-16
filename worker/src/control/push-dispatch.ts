@@ -274,6 +274,7 @@ export const handlePushDispatch = async (
   const roomSubtitle = direct ? channelLabel : `# ${channelLabel}`
   const authorDisplayName = replyMessage.user && audienceTeamId
     ? (await listLiveTeamPeopleWithNames(deps.prisma, {
+      allowStoredIdentity: true,
       organizationId: payload.organizationId,
       teamId: audienceTeamId,
       userId: unmutedRecipientIds[0],

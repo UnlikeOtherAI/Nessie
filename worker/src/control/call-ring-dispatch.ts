@@ -95,6 +95,7 @@ const loadCallPushContext = async (
   ])
   if (!teamEntitlement || !channelMembership || !user) return null
   const [starter] = await listLiveTeamPeopleWithNames(prisma, {
+    allowStoredIdentity: true,
     organizationId: call.channel.organizationId,
     teamId: channelRoomTeamId(call.channel),
     userId: input.userId,

@@ -21,7 +21,7 @@ import type { SpreadsheetSelection } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { postAgentArtifactMessage } from './message-delivery.js'
-import { resolveEffectiveUserId } from './access.js'
+import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import {
   defaultSpreadsheetSpaceId,
   openSpreadsheetPage,
@@ -155,7 +155,9 @@ export const runSheetTool = async (
             return new Map<string, string | null>()
           }
           const teamId = await projectOwningTeamId(context.prisma, opened.page.projectId)
-          if (!teamId) return new Map<string, string | null>()
+          if (!teamId || teamId !== resolveRunTeamId(context)) {
+            return new Map<string, string | null>()
+          }
           const people = await listLiveTeamPeopleWithNames(context.prisma, {
             organizationId,
             teamId,

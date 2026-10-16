@@ -209,7 +209,6 @@ const authorNames = async (
       ? listLiveTeamPeopleWithNames(prisma, {
         organizationId: context.channel.organizationId,
         teamId,
-        userId: readerUserId,
         ...(context.actorContext.actionContext.uoaIdentity
           ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
       })
