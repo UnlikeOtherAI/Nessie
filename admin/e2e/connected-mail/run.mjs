@@ -21,6 +21,7 @@ import { adminUrl, startAdmin, warmAdmin } from './servers.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const reviewOnly = process.argv.includes('--review-only')
+const attachmentsOnly = process.argv.includes('--attachments-only')
 const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots',
   reviewOnly ? 'connected-mail-review' : 'connected-mail')
 const chromiumPath = process.env.CHROMIUM_PATH?.trim() || undefined
@@ -452,6 +453,11 @@ const main = async () => {
   const fixture = createMailFixtures()
   try {
     await warmAdmin(browser, '/mail')
+    if (attachmentsOnly) {
+      await attachmentSending({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
+      console.log(`connected-mail attachments: passed; screenshots in ${screenshots}`)
+      return
+    }
     if (!reviewOnly) {
       await attachmentSending({ adminUrl, assert, browser, createMailFixtures, expectNoErrors, newPage, shot })
       await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
