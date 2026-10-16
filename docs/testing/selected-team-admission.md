@@ -49,3 +49,22 @@ fallback. Local-install entries remain local. Bound-team automatic-membership
 markers, the create toggle and the profile all-org people claim are withheld;
 existing team member-management doorways remain available instead. No strings
 or new UI are introduced.
+
+## Rendered recovery evaluation
+
+Run local headless `pnpm --filter @nessie/admin test:e2e:selected-team-recovery`
+with the worktree's fixed API/admin ports and optional
+`SELECTED_TEAM_RECOVERY_EVIDENCE_DIR`. The runner uses the real product Projects
+directory and AuthSessionProvider; only HTTP is synthetic. It never calls a
+content activation function or manually grants a generation.
+
+Both widths cover valid selected B remaining B, remembered B denied during real
+persisted-pageshow restoration and startup, and resource selected-team refusal.
+Renewal is held before source A proof: old B UI/disk/generation must retire while
+the renewable credential remains. A held old B read cannot revive it. Source A
+503 preserves the simulated rotated HTTP-only credential with no content; a
+later real restoration retries. Definitive source 401 signs out. Only a successful
+A SessionPayload can activate A, whose product reads remain separately held.
+Unknown fixture routes and caught React exceptions fail the evaluation. This
+browser proof does not establish real UOA/cookie rotation behavior; the API unit
+and PostgreSQL gates own that boundary. Execution remains pending until logged.
