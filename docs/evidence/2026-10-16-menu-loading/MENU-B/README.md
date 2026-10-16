@@ -7,9 +7,28 @@ and expose Retry; access refusals remove cached stage choices.
 
 ## Revisions and environment
 
-- Browser journeys and synthetic provider profile:
+- Review correction product revision: `a027297f4`; focused admin verification:
+  `97cb5305c`; final browser fixtures and screenshot source:
+  `2a60ee33a59c12f26d0f2d5ad5e76f24b6d7cb39`. The latter two commits change
+  browser fixtures only. The correction passed 35 focused admin tests with
+  zero skips, admin typecheck, scoped TypeScript/MJS lint and seven-locale
+  translation lint. The baseline API/schema checks below were not repeated
+  because the correction changes no server or schema code.
+- Final loading journeys passed at both widths. Long-list refresh notices stay
+  visible above retained Inbox/Contacts rows and explicitly say refresh failed.
+  Metadata 401/403/404 clears stage choices and gives a refusal without Retry;
+  cold failures keep their distinct loading-error wording. Four new strings
+  have translations in all seven supported locales.
+- Earlier correction attempts failed on invalid Contact fixture fields and
+  generated row-label expectations; those fixture errors were corrected before
+  the final passing loading run. They are not application regression evidence.
+  At worker handoff the prior exec session was unavailable and its processes
+  had exited after loading passed; the incomplete lifecycle run was restarted
+  alone on the same fixed ports.
+
+- Baseline browser journeys and synthetic provider profile:
   `18e272d63d1968fb76ce6346716ccf8aa2b0a4f0`.
-- Focused Turbo tests, typechecks, ESLint and translations:
+- Baseline focused Turbo tests, typechecks, ESLint and translations:
   `dad573105e1b1f2a3418fabe99caf7f04a97d27b`. The later commits only correct
   browser assertions/navigation setup; product code is identical.
 - Host: Windows 11 MINIS, direct local agent session. Maxis had no ready
@@ -48,7 +67,7 @@ Passed at both widths:
 - Inbox rows remain visible during a held refresh and a 503 refresh failure;
   retry recovers. Conversation detail opens with message/assignment context.
 - Previously loaded stage choices remain through both HTTP 503 and HTTP 200
-  `{ state: 'unavailable' }` refreshes, with a Retry action. A metadata 403
+  `{ state: 'unavailable' }` refreshes, with a Retry action. Metadata 401/403/404
   removes stage choices. Cold unavailable state also retries successfully.
 - Contacts retain their rows through a transient refresh failure and recover.
 - No browser page errors or horizontal overflow.
