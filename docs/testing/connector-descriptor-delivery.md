@@ -40,8 +40,9 @@ Fingerprints still use the unchanged canonical fingerprint primitive and only
 the persisted namespaced `mcpToolDescriptorAnnotations`, description, input
 schema, resolved name and output schema. Other registry facts remain outside
 the digest. Existing consent is compatible; changed descriptors still invalidate
-old grants. Null/absent output and malformed historic annotations retain their
-existing canonical treatment. No authorization rule, schema, grant migration,
+old grants. Absent output and explicit null retain distinct legacy digests;
+malformed historic annotations retain their existing canonical treatment.
+No authorization rule, schema, grant migration,
 UOA contract, entitlement or recovery behavior is introduced.
 
 The fingerprint, registry projection and access primitives remain main-identical
@@ -125,7 +126,7 @@ equal the fingerprint of an explicit null output schema. The unchanged legacy
 primitive omits undefined object properties while retaining explicit null, so
 those descriptors have distinct fingerprints. The row adapter still forwards
 the output schema unchanged. The failure was preserved; no production or test
-fix, generation, cache bypass or rerun followed this allocation.
+fix, generation, cache bypass or rerun occurred within this allocation.
 
 API and worker selected tests and the worker build were **not reached**; their
 log sections are absent. The conditional API/worker typecheck never started.
@@ -150,4 +151,21 @@ exited: zero owned roots/wrappers, observed or recursive descendants, new engine
 or owned listeners remained; the transient follow-up was also empty. Original
 SSH 35564/50340 retained their creation identities and 55446/55456 listeners.
 The parent received explicit all-child release before this documentation-only
-update on a separate evidence branch. Frozen delivery source remains `84192ee6b`.
+update on a separate evidence branch. The tested frozen source was `84192ee6b`.
+
+## Corrected source candidate — UNRUN
+
+After release, separate source-only authorization brought the failure evidence
+onto the delivery branch and corrected only the new descriptor test and this
+guide. The malformed-metadata matrix now checks absent output and explicit null
+separately against fixed independent legacy digests. It also explicitly asserts
+that the adapter's two fingerprints differ. Existing configured-name,
+namespaced-annotation and stale-grant assertions remain intact. All six
+production blobs remain identical to `84192ee6b`; output schema is not normalized.
+
+The original failed test, logs and release evidence remain preserved, including
+the separate `2e79aa431` evidence branch. The corrected candidate's tests,
+typechecks and required worker build remain **UNRUN**. Parent source review and
+a separately frozen revision/fresh-capacity allocation must precede a retry.
+No test, compiler, build, install, generation, database, server, provider or
+browser operation ran during this correction.
