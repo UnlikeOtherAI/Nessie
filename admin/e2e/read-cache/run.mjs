@@ -312,6 +312,7 @@ try {
       fixture.release()
       await project(page, 'Project 25').waitFor()
       assert.deepEqual(errors, [])
+      assert.deepEqual(fixture.unexpected, [], 'every synthetic API response needs an explicit contract')
       results.push({ viewport: name,
         scenario: 'exact project paging, Retry, safe cards/detail, account isolation and refusal reload', passed: true })
       console.log(`read-cache: ${name} menu, project directory, safe cards, detail and account isolation passed`)

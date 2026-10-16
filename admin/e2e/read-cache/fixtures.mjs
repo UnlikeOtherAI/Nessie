@@ -64,7 +64,7 @@ const conversations = Array.from({ length: CONVERSATION_COUNT }, (_, index) => (
 }))
 
 /** `navigationStyle`: where the reader wants an agent's conversations, as their account says. */
-export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree' } = {}) => {
+export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree', onUnhandled } = {}) => {
   let navigationStyle = initialStyle
   let release
   let barrier = null
@@ -166,6 +166,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     ])
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+    if (onUnhandled) return onUnhandled(route)
     return json([])
   }
   return {

@@ -15,7 +15,14 @@ const projects = Array.from({ length: 31 }, (_, index) => ({
 
 /** Real components, synthetic HTTP data, with explicit held-response boundaries. */
 export const menuSavedReadFixture = () => {
-  const source = channelMenuFixture()
+  const unexpected = []
+  const source = channelMenuFixture({ onUnhandled: (route) => {
+    const request = route.request()
+    const key = `${request.method()} ${new URL(request.url()).pathname}`
+    unexpected.push(key)
+    console.error('Unexpected saved-read fixture route', key)
+    return route.fulfill({ status: 501, json: { error: { code: 'UNEXPECTED_FIXTURE_ROUTE', message: key } } })
+  } })
   source.release()
   let barrier = null
   let release
@@ -118,7 +125,7 @@ export const menuSavedReadFixture = () => {
     return source.respond(route)
   }
   return {
-    calls, pending, directoryRequests, respond,
+    calls, pending, directoryRequests, respond, unexpected,
     hold: (onlySummaries = false) => {
       summariesOnly = onlySummaries; pending.length = 0; barrier = new Promise((done) => { release = done })
     },
