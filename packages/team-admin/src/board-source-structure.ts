@@ -8,6 +8,8 @@ import {
   type BoardSourceRecord,
   BoardSourceStateMappingsSchema,
   type BoardSourceWriteMode,
+  type TeamMemberRecord,
+  type UoaSessionIdentity,
   parseProjectId,
   parseLinearBoardConfig,
   parseUserId,
@@ -20,12 +22,23 @@ import { parseFieldMappings, parseStateMapping } from './board-source-apply.js'
 import {
   autoMatchIdentitiesByEmail,
   externalTenantKeyFor,
+  type DomainBackendTeamPeopleDeps,
   type IdentityLinkProjection,
   reprojectIdentityLinks,
   tenantSourceProjectIds,
 } from './board-source-identity.js'
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
 import { lockSourceMappings, managedStateMappingChanged } from './board-source-mapping-authority.js'
+import { isUoaDeploymentConfigured } from '@nessie/runtime'
+import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
+import { readAllUoaRosterPages } from './uoa-org-roster-pages.js'
+import { UoaRosterIdentityError } from './uoa-org-roster.js'
+
+type BoardSourceMappingRosterDeps = DomainBackendTeamPeopleDeps & {
+  readOrganization?: (
+    cursor?: string,
+  ) => Promise<{ items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor?: string | null } }>
+}
 
 /**
  * Board sources as the API manages them: attach, describe, map, pause, remove.
@@ -351,6 +364,8 @@ export const putBoardSourceMappings = async (
       agentId?: string | null
     }[]
     actorUserId: string
+    /** The admitted UOA identity for the org-scoped live target check. */
+    uoaIdentity?: UoaSessionIdentity
     /**
      * Who is saving. An identity link is keyed by the provider tenant, not the
      * source, and re-projection reassigns tasks in every source of that tenant
@@ -359,6 +374,7 @@ export const putBoardSourceMappings = async (
      */
     viewer: ProjectViewer
   },
+  rosterDeps: BoardSourceMappingRosterDeps = {},
 ): Promise<BoardSourceRecord | BoardSourceError> => {
   const source = await prisma.boardSource.findFirst({
     where: { id: sourceId, projectId },
@@ -423,7 +439,9 @@ export const putBoardSourceMappings = async (
         return { error: 'IDENTITY_MAPPING_FORBIDDEN' }
       }
     }
-    if (!(await identityTargetsBelongToOrganization(prisma, tenant.organizationId, changed))) {
+    if (!(await identityTargetsBelongToOrganization(
+      prisma, tenant.organizationId, changed, input.uoaIdentity, rosterDeps,
+    ))) {
       return { error: 'IDENTITY_TARGET_INVALID' }
     }
   }
@@ -476,7 +494,7 @@ export const putBoardSourceMappings = async (
   // A mapping a person makes today is about work that already exists: without
   // this, every card already assigned to that provider user would keep showing
   // an unknown name until somebody upstream happened to touch it.
-  await reprojectIdentityLinks(prisma, tenant, changed)
+  await reprojectIdentityLinks(prisma, tenant, changed, rosterDeps)
   return mapBoardSource(updated)
 }
 
@@ -489,18 +507,44 @@ const identityTargetsBelongToOrganization = async (
   prisma: PrismaClient,
   organizationId: string,
   links: readonly IdentityLinkProjection[],
+  uoaIdentity?: UoaSessionIdentity,
+  rosterDeps: BoardSourceMappingRosterDeps = {},
 ): Promise<boolean> => {
   const userIds = [...new Set(links.flatMap((link) => (link.userId ? [link.userId] : [])))]
   const agentIds = [...new Set(links.flatMap((link) => (link.agentId ? [link.agentId] : [])))]
-  const [members, agents] = await Promise.all([
-    userIds.length === 0
-      ? Promise.resolve(0)
-      : prisma.organizationMember.count({
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return false
+  const validUsers = userIds.length === 0 ? [] : organization.externalOrgId
+    ? await (async () => {
+      const readOrganization = rosterDeps.readOrganization ?? (async (cursor?: string) => {
+        const page = await listOrganisationMembers(organization.externalOrgId!, {
+          limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}),
+        }, withUoaOrgRosterSubjectAssertion(organization.externalOrgId!, uoaIdentity, rosterDeps))
+        return { items: page.items, meta: page.meta }
+      })
+      const people = await readAllUoaRosterPages(readOrganization)
+      const activeSubjects = new Set(people.filter(({ status }) => status === 'ACTIVE').map(({ uoaSub }) => uoaSub))
+      if (activeSubjects.size === 0) return []
+      const principals = await prisma.organizationPrincipal.findMany({
+        where: { organizationId, userId: { in: userIds }, uoaSub: { in: [...activeSubjects] } },
+        select: { userId: true },
+      })
+      return [...new Set(principals.map(({ userId }) => userId))]
+    })()
+    : await (async () => {
+      if (isUoaDeploymentConfigured()) {
+        throw new UoaRosterIdentityError('A UOA deployment cannot validate mapping targets from local memberships.')
+      }
+      const localMembers = await prisma.organizationMember.findMany({
         where: { organizationId, userId: { in: userIds }, deactivatedAt: null },
-      }),
-    agentIds.length === 0
-      ? Promise.resolve(0)
-      : prisma.agent.count({ where: { organizationId, id: { in: agentIds } } }),
-  ])
-  return members === userIds.length && agents === agentIds.length
+        select: { userId: true },
+      })
+      return localMembers.map(({ userId }) => userId)
+    })()
+  const agents = agentIds.length === 0 ? 0 : await prisma.agent.count({
+    where: { organizationId, id: { in: agentIds } },
+  })
+  return validUsers.length === userIds.length && agents === agentIds.length
 }

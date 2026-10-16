@@ -75,7 +75,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
   const conversationQueries = []
   const pending = []
   const me = () => ({
-    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+    auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
     session: { issuedAt: timestamp, sessionId: uuid(100) },
     user: {

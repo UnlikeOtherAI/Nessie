@@ -44,6 +44,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     data: { name: `project-${suffix}`, organizationId: organization.id },
   })
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: [adder, other].map((user) => ({ teamId: team.id, userId: user.id })) })
   const board = await prisma.board.create({
     data: {
       organizationId: organization.id,

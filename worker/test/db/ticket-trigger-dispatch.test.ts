@@ -64,6 +64,10 @@ const seed = async (
   // assigned to them, but cannot edit the board.
   await prisma.projectMember.create({ data: { projectId: project.id, userId: editor!.id } })
   const team = await prisma.team.create({ data: { name: `dispatch-${suffix}`, projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({
+    data: [editor!, outsider!].map((user) => ({ teamId: team.id, userId: user.id, role: 'member' })),
+  })
   const board = await prisma.board.create({
     data: { projectId: project.id, organizationId: organization.id, name: 'Engineering', isDefault: true, position: 0 },
   })
@@ -435,11 +439,13 @@ runDatabaseTest('a board editor\'s comment wakes live work; a non-editor\'s is r
   const { calls, seam } = recordingSeam()
   const seen = new Set<string>()
   const task = await newTask(prisma, s)
-  // The outsider reaches the ticket as its assignee, but is no project member.
-  await assignProjectTask(prisma, {
+  // Both people belong to the selected team; only the editor has the product
+  // project grant needed to edit the board.
+  const assignment = await assignProjectTask(prisma, {
     taskId: task.id, organizationId: s.organizationId, assigneeUserId: s.outsiderId,
     actorContext: s.actorContext, origin: SESSION,
   })
+  assert.ok(!('error' in assignment))
   const work = await liveWork(prisma, s, task.id, 'active')
   await drain(prisma, task.id, seam, seen)
 
