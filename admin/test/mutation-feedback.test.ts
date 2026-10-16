@@ -44,8 +44,10 @@ const MUTATE_CALL = /\.mutate(?:Async)?\(/
 // the billing helper, the SMS one (facades/sms/error-message.ts), which
 // renders a refusal's code as a sentence beside the action, or `useAutosave`,
 // whose refusal is the screen's one SaveStatus line ("Couldn't save · Retry").
-const READS_ITS_OWN_ERROR =
-  /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b|\buseAutosave\b/
+const READS_ITS_OWN_ERROR = new RegExp([
+  '\\bonError\\b', '\\bcatch\\b', '\\btoFormErrors\\b', '\\bformErrorMessage\\b',
+  '\\bbillingActionErrorMessage\\b', '\\bsmsErrorMessage\\b', '\\buseAutosave\\b',
+].join('|'))
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/
