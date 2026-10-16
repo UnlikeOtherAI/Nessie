@@ -32,6 +32,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { readGmailUndoWindowMs } from '../config/gmail-undo-window.js'
 import type { RouteDeps } from './types.js'
 
 const AccountParamsSchema = z.object({
@@ -41,8 +42,6 @@ const AccountParamsSchema = z.object({
 
 const DraftParamsSchema = AccountParamsSchema.extend({ draftId: z.string().uuid() }).strict()
 const SendActionParamsSchema = AccountParamsSchema.extend({ actionId: z.string().uuid() }).strict()
-const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
-
 const noStore = (reply: { header: (name: string, value: string) => unknown }): void => {
   reply.header('Cache-Control', 'private, no-store')
 }
@@ -99,6 +98,7 @@ export const requireMailMutationRequest = (
 }
 
 export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const undoWindowMs = readGmailUndoWindowMs()
   const { prisma, requireActorContext, requireUserActor } = deps
   const serviceDeps = {
     encryptionSecret: deps.encryptionKeyRing,
@@ -331,7 +331,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
           connectionId: params.accountId,
           draftActionId: body.draftId,
           expectedFingerprint: body.expectedFingerprint,
-          holdMs: UNDO_WINDOW_MS,
+          holdMs: undoWindowMs,
           organizationId: resolved.mailActor.organizationId,
           teamId: resolved.mailActor.teamId,
           userId: resolved.mailActor.userId,
