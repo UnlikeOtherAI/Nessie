@@ -7,6 +7,7 @@ export const strictClientsFixture = (fixture) => {
   fixture.respond = async (route, request) => {
     try { return await respond(route, request) } catch (error) {
       unknown.push({ method: request.method(), url: request.url(), error: String(error) })
+      console.error('Unknown Clients request', unknown.at(-1))
       return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' })
     }
   }
