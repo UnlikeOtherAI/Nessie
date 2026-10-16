@@ -21,7 +21,32 @@ type ExecutorAccessRow = {
 export const requireHumanActor = (actorContext: AuthorizedActionContext): string | null =>
   actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null
 
-export type ExecutorAuthorizationRead = PreparedUoaEntitlementRead | null
+declare const executorAuthorizationReadBrand: unique symbol
+export type ExecutorAuthorizationRead = { readonly [executorAuthorizationReadBrand]: true } | null
+type ExecutorAuthorizationReadRecord = {
+  allowStoredIdentity: boolean
+  preparedUoaRead: PreparedUoaEntitlementRead
+}
+const executorAuthorizationReads = new WeakMap<object, ExecutorAuthorizationReadRecord>()
+
+const retainExecutorAuthorizationRead = (
+  preparedUoaRead: PreparedUoaEntitlementRead | null,
+  allowStoredIdentity: boolean,
+): ExecutorAuthorizationRead => {
+  if (!preparedUoaRead) return null
+  const receipt = Object.freeze(Object.create(null)) as ExecutorAuthorizationRead
+  if (receipt) executorAuthorizationReads.set(receipt, { allowStoredIdentity, preparedUoaRead })
+  return receipt
+}
+
+const executorAuthorizationReadRecord = (
+  read: ExecutorAuthorizationRead,
+): ExecutorAuthorizationReadRecord | null => {
+  if (!read) return null
+  const record = executorAuthorizationReads.get(read)
+  if (!record) throw new Error('INVALID_EXECUTOR_AUTHORIZATION_READ')
+  return record
+}
 export type ExecutorAuthorizationContext = {
   authorizationRead: ExecutorAuthorizationRead
   uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
@@ -37,10 +62,13 @@ export const prepareExecutorAuthorizationReadForSubject = async (
   prisma: PrismaClient,
   subject: ExecutorAuthorizationSubject,
   allowStoredIdentity = false,
-): Promise<ExecutorAuthorizationRead> => prepareUoaEntitlementRead(prisma, {
-  ...subject,
-  ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
-})
+): Promise<ExecutorAuthorizationRead> => retainExecutorAuthorizationRead(
+  await prepareUoaEntitlementRead(prisma, {
+    ...subject,
+    ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+  }),
+  allowStoredIdentity,
+)
 
 /** Call before a transaction/lock, then pass only this opaque receipt to its authorization checks. */
 export const prepareExecutorAuthorizationRead = async (
@@ -70,15 +98,30 @@ export const resolveExecutorActorEntitlements = async (
   organizationId: input.organizationId,
   uoaIdentity: input.uoaIdentity,
   userId: input.userId,
-}, preparedRead !== undefined ? { preparedUoaRead: preparedRead } : {})
+  ...(executorAuthorizationReadRecord(preparedRead ?? null)?.allowStoredIdentity
+    ? { allowStoredIdentity: true }
+    : {}),
+}, preparedRead !== undefined
+  ? { preparedUoaRead: executorAuthorizationReadRecord(preparedRead)?.preparedUoaRead ?? null }
+  : {})
 
 export const executorHasLiveTeamEntitlement = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   input: { organizationId: string; teamId: string; userId: string;
     uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity'] },
   preparedRead?: ExecutorAuthorizationRead,
-): Promise<boolean> => hasLiveTeamEntitlement(prisma, input,
-  preparedRead !== undefined ? { preparedUoaRead: preparedRead } : {})
+): Promise<boolean> => {
+  const prepared = executorAuthorizationReadRecord(preparedRead ?? null)
+  if (!input.uoaIdentity && !prepared?.allowStoredIdentity) {
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    if (organization?.externalOrgId) return false
+  }
+  return hasLiveTeamEntitlement(prisma, input, preparedRead !== undefined
+    ? { preparedUoaRead: prepared?.preparedUoaRead ?? null }
+    : {})
+}
 
 export const isOrganizationManager = (role: ExecutorHumanAccess['organizationRole']): boolean =>
   isAdminRole(role)
