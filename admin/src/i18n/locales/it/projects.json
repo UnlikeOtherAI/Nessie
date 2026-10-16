@@ -31,8 +31,7 @@
     "photo": "Foto",
     "uploadPhoto": "Carica foto",
     "uploadFailed": "Impossibile caricare la foto del progetto",
-    "saveFailed": "Impossibile aggiornare il progetto",
-    "saveChanges": "Salva modifiche"
+    "saveFailed": "Impossibile aggiornare il progetto"
   },
   "membersDialog": {
     "changeFailed": "Impossibile apportare la modifica.",
@@ -300,7 +299,6 @@
     "unarchive": "Ripristina dall’archivio",
     "restoreStatus": "Ripristina ({{status}})",
     "close": "Chiudi",
-    "saveChanges": "Salva modifiche",
     "createTask": "Crea attività",
     "priority": {
       "label": "Priorità",
@@ -344,7 +342,8 @@
     "typeLeavesEpic": "Lascerà “{{title}}”",
     "typeLeavesEpicAndSprint": "Lascerà “{{title}}” e il suo sprint",
     "typeLeavesSprint": "Lascerà il suo sprint",
-    "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone."
+    "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone.",
+    "titleRequired": "Un ticket ha bisogno di un titolo. Fino ad allora mantiene quello precedente."
   },
   "comments": {
     "connectionOwner": "il proprietario della connessione",
@@ -400,27 +399,24 @@
     "loading": "Caricamento della lista di controllo…",
     "loadError": "Impossibile caricare la lista di controllo.",
     "empty": "Questa attività non ha ancora una lista di controllo.",
-    "saved": "Salvato.",
     "saveError": "Impossibile salvare la lista.",
     "completeStep": "Completa {{title}}",
     "resultFor": "Risultato per {{title}}",
     "resultPlaceholder": "Che cosa hai scoperto?",
-    "saving": "Salvataggio…",
-    "saveResult": "Salva risultato",
     "title": "Titolo della lista",
     "create": "Crea lista",
-    "saveTitle": "Salva titolo",
     "newStep": "Nuovo passaggio",
     "addStep": "Aggiungi passaggio",
     "editStep": "Modifica passaggio",
     "stepTitle": "Titolo del passaggio",
     "instructions": "Istruzioni",
-    "saveStep": "Salva passaggio",
     "moveUp": "Sposta {{title}} su",
     "moveDown": "Sposta {{title}} giù",
     "removeStep": "Rimuovi {{title}}",
     "remove": "Rimuovi",
-    "removeChecklist": "Rimuovi lista vuota"
+    "removeChecklist": "Rimuovi lista vuota",
+    "titleRequired": "Una lista ha bisogno di un titolo. Fino ad allora mantiene quello precedente.",
+    "stepTitleRequired": "Un passaggio ha bisogno di un titolo. Fino ad allora mantiene quello precedente."
   },
   "taskDescription": {
     "title": "Descrizione",
@@ -595,8 +591,6 @@
     "watchersTell": "Avvisa",
     "watchersPlaceholder": "Inserisci un nome",
     "watchersAgentHint": "Gli agenti iniziano il lavoro dal menu della colonna: “Avvia lavoro con un agente…” su una colonna della board.",
-    "watchersSaving": "Salvataggio…",
-    "watchersSave": "Salva osservatori",
     "stage": {
       "todo": "Da fare",
       "in_progress": "In corso",
@@ -680,7 +674,8 @@
       "teamNameManaged": "Il nome del team è gestito dal provider di accesso.",
       "membershipManaged": "L’appartenenza al progetto è gestita dal provider di accesso.",
       "generic": "Impossibile salvare le modifiche al progetto. Riprova."
-    }
+    },
+    "nameRequired": "Un progetto ha bisogno di un nome. Fino ad allora mantiene quello precedente."
   },
   "sourceSettings": {
     "signInError": "Impossibile avviare l’accesso",
@@ -785,10 +780,6 @@
     "general": "Generale",
     "generalHelp": "La destinazione delle attività dell’intero team senza un progetto attivo assegnato. L’importazione dei progetti selezionati esclude le attività fuori dalla selezione.",
     "allHelp": "Mostra le stesse attività in queste bacheche. Ogni persona vede solo le attività a cui può accedere.",
-    "saveHelp": "Il salvataggio applica queste destinazioni alle attività già sincronizzate e termina il lavoro i cui permessi sul progetto cambiano. Le copie storiche vengono conservate.",
-    "save": "Salva le bacheche Linear",
-    "saving": "Salvataggio…",
-    "saved": "Bacheche Linear salvate.",
     "saveError": "Impossibile salvare le bacheche Linear.",
     "invalidMove": "Questa attività non può usare questo stato Linear.",
     "moveHelp": "Si possono scegliere solo gli stati attuali del flusso Linear di questa attività.",
@@ -799,7 +790,12 @@
       "inactive": "Un progetto Linear non è più in corso. Aggiorna l’elenco dei progetti.",
       "publicationPending": "Completa o scarta le pubblicazioni di schermate in attesa prima di cambiare le destinazioni.",
       "permission": "Devi poter gestire ogni progetto di destinazione in questo team."
-    }
+    },
+    "create": "Crea le bacheche Linear",
+    "creating": "Creazione…",
+    "createHelp": "Creando le bacheche inizia l’importazione del lavoro da Linear. Potrai cambiare ogni destinazione in seguito.",
+    "changeHelp": "Ogni modifica si applica subito: le attività già sincronizzate seguono le nuove destinazioni e il lavoro i cui permessi sul progetto cambiano termina. Le copie storiche vengono conservate.",
+    "held": "Non ancora salvato: scegli almeno un progetto Linear, assegna a ogni bacheca un nome e un progetto e usa ogni bacheca una sola volta."
   },
   "fieldSettings": {
     "duplicateOption": "“{{label}}” è già un’opzione di {{name}}.",
@@ -885,12 +881,8 @@
     "loading": "Caricamento…",
     "history": "Cronologia",
     "addWidget": "Aggiungi widget",
-    "saving": "Salvataggio…",
     "done": "Fatto",
     "edit": "Modifica",
-    "conflict": "Qualcun altro ha modificato la disposizione del dashboard durante le tue modifiche. La tua disposizione è stata mantenuta.",
-    "keepMine": "Mantieni la mia",
-    "takeTheirs": "Usa la loro",
     "noWidgets": "Nessun widget per ora",
     "emptyBody": "Chiedi all’assistente di aggiungere un widget o collega una fonte dati.",
     "addWidgetYourself": "Aggiungi un widget manualmente",

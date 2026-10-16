@@ -23,9 +23,10 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/projects/kanban/TaskDialog.tsx',
-    // A new ticket of an epic keeps a draft of its own, never a plain New task's.
-    key: "draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new'))",
-    label: 'the task dialog',
+    // A new ticket of an epic keeps a draft of its own, never a plain New task's;
+    // an open ticket keeps none, because each field saves as it is finished.
+    key: "draftKey('task', pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')",
+    label: 'the new-task dialog',
   },
   {
     file: 'components/features/projects/kanban/TaskCommentComposer.tsx',
@@ -34,8 +35,8 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/agents/designer/useAgentDesigner.ts',
-    key: "draftKey('agent-designer', agentId ?? 'new')",
-    label: 'the agent designer',
+    key: "draftKey('agent-designer', agentId ? null : 'new')",
+    label: 'New agent',
   },
   {
     file: 'components/features/knowledge/PageEditor.tsx',
@@ -49,11 +50,6 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
     // own create draft, so it never inherits the Triggers page's.
     key: "draftKey('trigger', trigger?.id ?? draftId ?? 'new')",
     label: 'the trigger editor',
-  },
-  {
-    file: 'pages/project/ProjectDashboardPage.tsx',
-    key: "draftKey('dashboard-layout', dashboardId)",
-    label: 'dashboard edit mode',
   },
 ]
 
@@ -144,16 +140,21 @@ test('the composers send one idempotency key per unsent draft', () => {
   assert.match(hooks, /clientMessageId\?: string/)
 })
 
-test('the conditional writes send If-Match and offer the choice in place', () => {
+test('the conditional writes send If-Match and never ask in a blocking dialog', () => {
   const dashboards = read('facades/dashboards/hooks.ts')
   assert.match(dashboards, /'if-match': String\(revision\)/)
   const workflows = read('facades/workflows/hooks.ts')
   assert.match(workflows, /'if-match': String\(expectedVersion\)/)
 
-  // Never a blocking dialog: both surfaces render keep-mine / take-theirs.
+  // A dashboard arrangement saves as it is dragged, so a refusal reloads the
+  // live layout and the status line says why; nothing is left to keep.
+  const arrangement = read('components/features/dashboards/useDashboardLayoutAutosave.ts')
+  assert.match(arrangement, /DASHBOARD_REVISION_CONFLICT/)
+  assert.match(arrangement, /invalidateQueries\(\{ queryKey: dashboardKeys\.detail\(dashboardId\) \}\)/)
   const dashboardPage = read('pages/project/ProjectDashboardPage.tsx')
-  assert.match(dashboardPage, /dashboardDetail\.keepMine/)
-  assert.match(dashboardPage, /dashboardDetail\.takeTheirs/)
+  assert.match(dashboardPage, /common\('autosave\.conflict'\)/)
+  assert.doesNotMatch(dashboardPage, /useDraft|keepMine|takeTheirs/)
+  // The workflow designer still renders keep-mine / take-theirs.
   const designerHeader = read('components/features/workflow-designer/WorkflowDesignerHeader.tsx')
   assert.match(designerHeader, /t\('keepMine'\)/)
   assert.match(designerHeader, /t\('takeTheirs'\)/)

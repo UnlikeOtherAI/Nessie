@@ -24,9 +24,12 @@ try {
   const method = page.getByLabel('Connection method')
   assert.equal(await method.inputValue(), 'sse')
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'saved-sse.png') })
+  // Choosing the method saves it: there is no Save.
+  assert.equal(await page.getByRole('button', { name: 'Save method' }).count(), 0)
   await method.selectOption('http')
-  await page.getByRole('button', { name: 'Save method' }).click()
   await page.waitForFunction(() => window.__appTransportFixture.saved() === 'http')
+  await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(evidence, 'saved-http.png') })
   const patch = await page.evaluate(() => window.__appTransportFixture.calls.find((call) => call.path.endsWith('/transport')))
   assert.deepEqual(patch.body, { transport: 'http' })
   await page.reload()

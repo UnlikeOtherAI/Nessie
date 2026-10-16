@@ -19,6 +19,10 @@ export const EMAIL_CHILD = '60000000-0000-4000-8000-000000000085'
 const EMAIL_TRIGGER = '60000000-0000-4000-8000-000000000086'
 const OTHER_READER = '60000000-0000-4000-8000-000000000004'
 let savedWatch: AgentTriggerRecord | undefined
+// The Inbox handover's one write, and the owner's Save approving its watch.
+let handedOver = false
+let savedConsent: { state: 'pending' | 'active' | 'revoked'; expiresAt: string | null } | null = null
+const SAVED_CONSENT = '60000000-0000-4000-8000-000000000089'
 declare global { interface Window { __emailTriggerReadback?: AgentTriggerRecord } }
 let sharedTargets: ChannelRecord[] = []
 const root = { defaultAction: 'none' as const, inboxFolderAction: 'inherit' as const,
@@ -36,6 +40,7 @@ const options = (personal: boolean, conflict: boolean, noAccess: boolean): Email
       : personal ? 'Business · business@example.test' : 'Support · support@example.test',
     personal, readerEligible: !noAccess, automaticReplyEligible: personal, explicitFolderCount: 1,
     ...(!personal && !noAccess ? { clientsEndpointId: EMAIL_ENDPOINT } : {}),
+    ...(conflict ? { currentReader: { agentId: OTHER_READER, name: 'Lena' } } : {}),
     incomingMailActions: conflict ? { ...root, inboxFolderAction: OTHER_READER,
       inboxEffectiveAction: OTHER_READER, inboxReaderHasTrigger: true } : root }],
   correspondents: [{ account: { kind: 'mailbox', id: EMAIL_SENDER }, label: 'Registered colleague · colleague@example.test' }],
@@ -61,11 +66,10 @@ export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: stri
     return { ...selected, accounts: [{ ...selected.accounts[0]!, account: source.account }],
       correspondents: [{ account: source.senderAccount, label: 'Deepwater · hello@deepwater.test' }] }
   }
-  if (savedWatch && url.pathname === `/api/triggers/${savedWatch.id}/email-replies`) {
-    return { canApprove: true, requests: [] }
-  }
+  if (savedWatch && url.pathname === `/api/triggers/${savedWatch.id}/email-replies`) return savedConsentView()
+  if (url.pathname.endsWith('/mail-automation')) return mailAutomation(params)
   if (url.pathname.endsWith('/email-trigger-options')) return options(url.pathname.includes(PA_ID),
-    params.has('inbox-conflict'), params.has('no-access'))
+    params.has('inbox-conflict') && !handedOver, params.has('no-access'))
   if (url.pathname.endsWith('/trigger-sources')) return ['email-sources', 'email-dashboard'].includes(params.get('scenario') ?? '')
     ? [source(agentId), source(agentId, true)] : []
   if (params.get('scenario') === 'email-private-panel' && url.pathname.endsWith('/triggers')) {
@@ -74,15 +78,43 @@ export const emailTriggerGet = (url: URL, params: URLSearchParams, agentId: stri
   return undefined
 }
 
+/** The mailbox's folder choices, as the Inbox line's handover reads and writes them. */
+const mailAutomation = (params: URLSearchParams) => ({ canManage: true, defaultAction: 'none',
+  folderActions: params.has('inbox-conflict') && !handedOver ? { INBOX: OTHER_READER } : {},
+  folders: [{ id: 'INBOX', name: 'Inbox', excluded: false }, { id: 'Junk', name: 'Junk', excluded: true }],
+  agents: [{ id: OTHER_READER, name: 'Lena' }, { id: '60000000-0000-4000-8000-000000000001', name: 'CTO' }] })
+
+const savedConsentView = () => ({ canApprove: true, requests: savedConsent && savedWatch ? [{
+  id: SAVED_CONSENT, triggerId: savedWatch.id, state: savedConsent.state, expiresAt: savedConsent.expiresAt,
+  accountName: 'Business', senderName: 'Registered colleague', projectName: null,
+  scope: { version: 1, agentId: PA_ID, account: { kind: 'mailbox', id: EMAIL_PERSONAL },
+    accountAddress: 'business@example.test', senderAccount: { kind: 'mailbox', id: EMAIL_SENDER },
+    senderAddress: 'colleague@example.test', targetChannelId: PA_DM, targetThreadId: EMAIL_CHILD,
+    instructions: String(savedWatch.config.prompt) } }] : [] })
+
+/** The editor's Save on an automatic watch: the request, then the owner's approval of exactly it. */
+const savedConsentPost = (path: string, body: unknown, posted: Array<{ body: unknown; path: string }>) => {
+  if (!savedWatch || !path.startsWith(`/api/triggers/${savedWatch.id}/email-replies/`)) return undefined
+  posted.push({ path, body })
+  if (path.endsWith('/request')) savedConsent = { state: 'pending', expiresAt: null }
+  if (path.endsWith(`/${SAVED_CONSENT}/approve`)) savedConsent = { state: 'active', expiresAt: '2026-11-13T09:00:00.000Z' }
+  if (path.endsWith(`/${SAVED_CONSENT}/revoke`)) savedConsent = { state: 'revoked', expiresAt: null }
+  return savedConsentView()
+}
+
 export const emailTriggerPost = (path: string, raw: unknown, params: URLSearchParams,
   posted: Array<{ body: unknown; path: string }>): unknown => {
   const consent = emailReplyConsentPost(path, raw as Record<string, unknown>)
   if (consent !== undefined) return consent
+  const saved = savedConsentPost(path, raw, posted)
+  if (saved !== undefined) return saved
   if (!path.endsWith('/email-trigger')) return undefined
   const input = EmailTriggerSetupSchema.parse(raw)
   posted.push({ path, body: input })
   if (params.has('join-required')) throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)
-  if (params.has('inbox-conflict')) throw new ApiClientError('Inbox conflict', 'EMAIL_TRIGGER_INBOX_OVERRIDE', 409)
+  if (params.has('inbox-conflict') && !handedOver) {
+    throw new ApiClientError('Inbox conflict', 'EMAIL_TRIGGER_INBOX_OVERRIDE', 409)
+  }
   const agentId = path.split('/')[3]!
   const clients = agentId !== PA_ID && input.replyBehavior !== 'review'
   const result = EmailTriggerSetupResultSchema.parse(clients
@@ -108,6 +140,11 @@ export const EmailDoorwayFixture = () => {
 }
 
 export const emailTriggerPut = (path: string, body: unknown) => {
+  if (path.endsWith('/mail-automation')) {
+    const routing = body as { defaultAction: string; folderActions: Record<string, string> }
+    handedOver = !Object.hasOwn(routing.folderActions, 'INBOX')
+    return { ...mailAutomation(new URLSearchParams(location.search)), ...routing }
+  }
   if (path !== '/api/triggers/' + EMAIL_TRIGGER || !savedWatch || savedWatch.agentId === PA_ID) return undefined
   if (new URLSearchParams(location.search).has('join-required')) {
     throw new ApiClientError('Join channel', 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED', 409)

@@ -99,8 +99,9 @@ row numbers, record keys and issue codes, never values.
 
 A list is a named group of the team's contacts, seen and changed by everyone
 in the team. **New list** is under the Contacts **+**. A list is a row under
-Contacts and a view of the Contacts page, with **Rename list** and **Delete
-list** in its header and on its menu row. Deleting a list removes nobody from
+Contacts and a view of the Contacts page, renamed by pressing its name in the
+page's title and deleted with **Delete list** in its header or on its menu
+row. Deleting a list removes nobody from
 the contacts. **Add to list** on a contact's row puts an existing record in a
 list; **Remove** on a list's page takes it out.
 

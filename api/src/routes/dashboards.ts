@@ -23,6 +23,7 @@ import {
   listDashboardsForActor,
   loadWidgetProjection,
   resolveDashboardAccess,
+  sealDashboardLayoutVersion,
 } from '@nessie/dashboard'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { readIfMatchRevision, sendMalformedIfMatch } from '../lib/if-match.js'
@@ -126,9 +127,11 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
     if (!params) return reply
     const layout = parseInput(DashboardLayoutSchema, request.body, reply, 'body')
     if (!layout) return reply
-    // The admin's edit mode auto-saves, so it states the revision it edited.
-    // A stale editor is refused rather than silently overwriting a widget an
-    // agent moved a second ago; the client renders the choice in place.
+    // The admin's edit mode auto-saves at the end of each drag or resize, so it
+    // states the revision it edited. A stale editor is refused rather than
+    // silently overwriting a widget an agent moved a second ago; the client
+    // reloads and says so. Its saves collapse into one version per sitting
+    // (`dashboard-layout-versions.ts`).
     const ifMatch = readIfMatchRevision(request)
     if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
 
@@ -141,8 +144,23 @@ export const registerDashboardRoutes = (app: FastifyInstance, deps: DashboardRou
         mutationId: randomUUID(),
         baseRevision,
         operations: [{ type: 'set_layout', layout }],
-      })
+      }, { authorType: 'user', versionIntent: 'autosave' })
       return createApiResponse(result.dashboard)
+    } catch (error) {
+      if (sendDashboardError(reply, error)) return reply
+      throw error
+    }
+  })
+
+  // Leaving edit mode: the arrangement its autosaves wrote becomes a sealed
+  // version, and the next drag starts another.
+  app.post('/api/dashboards/:id/versions', async (request, reply) => {
+    const context = await contextFor(request, reply as never)
+    if (!context) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    try {
+      return createApiResponse(await sealDashboardLayoutVersion(context, params.id))
     } catch (error) {
       if (sendDashboardError(reply, error)) return reply
       throw error

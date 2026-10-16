@@ -8184,40 +8184,6 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
   opacity: 0.5;
 }
 
-/* Two email actions stay below the editor, including on phones and with longer translations. */
-.comms-compose-email .admin-compose-send-slot {
-  position: static;
-  height: auto;
-  min-height: var(--compose-line);
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  border-top: 1px solid var(--border-strong);
-  padding: 6px 12px;
-}
-
-.admin-compose.comms-compose-email .comms-compose-editor {
-  padding-right: 16px;
-}
-
-.comms-compose-email .admin-compose-bar {
-  border-top-width: 0;
-  padding-right: 12px;
-}
-
-.comms-compose-email .comms-compose-ai-email,
-.comms-compose-email .admin-compose-send.comms-compose-send {
-  height: 32px;
-  padding-inline: 10px;
-  font-size: 12px;
-}
-
-@media (any-pointer: coarse) {
-  .comms-compose-email .comms-compose-ai-email,
-  .comms-compose-email .admin-compose-send.comms-compose-send {
-    min-height: 44px;
-  }
-}
-
 /* Touch keeps the taller send target the shared composer gives it. */
 @media (any-pointer: coarse) {
   .admin-compose-send.comms-compose-send {
@@ -8265,6 +8231,19 @@ button.email-attachment-name { min-height: 44px; color: var(--lnk); text-decorat
 
 .comms-reply-option[aria-current='true'] .comms-reply-summary {
   color: var(--on-accent);
+}
+
+/* The picker's last rows, when it was opened from its button: the one way to
+   save what is in the editor as a reply of its own, then the `/` tip, each on
+   its own line so neither is cut short in the narrow popover. */
+.comms-reply-picker-foot {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  border-top: 1px solid var(--sep);
+  padding: 6px 10px;
+  color: var(--tx3);
+  font-size: 12px;
 }
 
 /* The epic a child's card sits in (KanbanCardContent): the epic's mark and its

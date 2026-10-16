@@ -1,6 +1,7 @@
 import { EmailTriggerReplyBehaviorSchema, EmailTriggerSourceSchema, type EmailTriggerAccountRef,
   type EmailTriggerSetupOptions } from '@nessie/schemas'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
+import type { EmailReplyDuration } from '../../../facades/triggers/email-reply-consent'
 
 export type EmailTriggerFormState = {
   account?: EmailTriggerAccountRef
@@ -8,6 +9,8 @@ export type EmailTriggerFormState = {
   legacyAccountId?: string
   senderAccount?: EmailTriggerAccountRef
   replyBehavior: 'review' | 'draft' | 'automatic'
+  /** How long the owner's Save allows automatic replies; Save is that approval. */
+  replyDuration?: EmailReplyDuration
   legacy?: boolean
 }
 export const getDefaultEmailTriggerState = (): EmailTriggerFormState => ({ replyBehavior: 'review' })
@@ -43,5 +46,15 @@ export const emailAccountChoice = (state: EmailTriggerFormState, options?: Email
     && row.account.kind === state.account.kind
     : row.account.id === state.legacyAccountId)
 
+/** The id the account routes take: `mailbox:<id>` or `comms:<id>`. */
+export const emailAccountRouteId = (choice: NonNullable<ReturnType<typeof emailAccountChoice>>): string =>
+  `${choice.account.kind === 'provider' ? 'comms' : 'mailbox'}:${choice.account.id}`
+
 export const emailAccountSettingsUrl = (choice: NonNullable<ReturnType<typeof emailAccountChoice>>): string =>
-  `${choice.personal ? '/settings/accounts' : '/admin/email-addresses'}/${choice.account.kind === 'provider' ? 'comms' : 'mailbox'}:${choice.account.id}`
+  `${choice.personal ? '/settings/accounts' : '/admin/email-addresses'}/${emailAccountRouteId(choice)}`
+
+/** The server writes a registered account's label as `<label> · <address>`, or the bare address. */
+export const emailLabelAddress = (label: string): string => {
+  const separator = label.lastIndexOf(' · ')
+  return separator < 0 ? label : label.slice(separator + 3)
+}

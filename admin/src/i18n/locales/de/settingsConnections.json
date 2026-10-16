@@ -9,9 +9,6 @@
     "noDecisions": "Noch nichts",
     "sentCount": "Gesendet: {{count}}",
     "askedCount": "Rückfragen: {{count}}",
-    "edit": "Bearbeiten",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
     "description": "Diese Berechtigungen gelten für Kalenderaktionen auf deine Bitte, nie für Zeitpläne oder Automatisierungen. Diese Kalenderberechtigungen erlauben keinen E-Mail-Versand.",
     "empty": "Noch nichts.",
     "listLabel": "Berechtigungen für Kalenderaktionen",
@@ -459,11 +456,8 @@
       "actionFailed": "Nessie konnte diese lokale Ollama-Verbindung nicht aktualisieren. Bitte versuchen Sie es erneut.",
       "loadFailed": "Ihre lokalen Ollama-Verbindungen konnten nicht geladen werden.",
       "loading": "Lokale Ollama-Verbindungen werden geladen…",
-      "pairedExecutor": "Gekoppelter Executor",
-      "sharedCapacity": "Gemeinsame Kapazität: {{count}}. Das Pausieren betrifft alle lokalen Modelle, die diese Ressource nutzen.",
-      "parallelRequests": "Gemeinsame parallele Anfragen",
+      "sharedCapacity": "Alle lokalen Modelle auf diesem Computer teilen sich diese Anfragen. Pausieren stoppt alle.",
       "capacityFailed": "Die gemeinsame Kapazität konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
-      "openExecutor": "Executor öffnen",
       "resume": "Lokale Modelle fortsetzen",
       "pause": "Lokale Modelle pausieren",
       "disconnect": "Lokale Modelle trennen",
@@ -476,12 +470,10 @@
     },
     "chatgpt": {
       "setup": "Melden Sie sich lokal auf einem unterstützten verbundenen Computer bei ChatGPT an und wählen Sie es dann für Ihre privaten Agenten.",
-      "openComputer": "Computer öffnen",
       "terminationUncertain": "Die vorherige Anfrage läuft möglicherweise noch bei OpenAI. Prüfen Sie sie auf diesem Computer, bevor Sie fortfahren.",
       "actionFailed": "Ihre ChatGPT-Verbindung konnte nicht geändert werden. Versuchen Sie es erneut.",
       "loadFailed": "Ihre ChatGPT-Computer konnten nicht geladen werden.",
       "loading": "ChatGPT-Computer werden geladen…",
-      "parallelRequests": "Gleichzeitige Anfragen",
       "capacityFailed": "Gleichzeitige Anfragen konnten nicht geändert werden. Versuchen Sie es erneut.",
       "resume": "ChatGPT fortsetzen",
       "pause": "ChatGPT pausieren",
@@ -489,7 +481,10 @@
       "disconnectBody": "Ihre privaten Agenten verwenden diese Verbindung nicht mehr. Melden Sie sich auf dem Computer ab, um die lokale ChatGPT-Anmeldung zu entfernen.",
       "disconnectTitle": "ChatGPT von Nessie trennen?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Computer öffnen",
+    "advanced": "Erweitert",
+    "requestsAtOnce": "Anfragen gleichzeitig"
   },
   "accountsPresentation": {
     "statusConnected": "Verbunden",
@@ -810,19 +805,19 @@
     "description": "Sofortige Aktualisierungen, sofern der Anbieter sie unterstützt, mit regelmäßiger Prüfung auf übersehene E-Mails.",
     "interval": "Prüfintervall (Minuten, optional)",
     "defaultHint": "Leer lassen, um alle 10 Minuten zu prüfen. Wählen Sie 1–1440 Minuten.",
-    "save": "Speichern",
-    "saved": "Gespeichert.",
     "saveError": "Speichern fehlgeschlagen. Erneut versuchen.",
     "everyMinutes": "Prüfung alle {{minutes}} Minuten."
   },
   "mailAutomation": {
     "title": "Ordneraktionen",
-    "description": "Wählen Sie den Agenten, der neue E-Mails liest. Übernehmen verwendet die Vorgabe des gesamten Postfachs. Bestehende Benachrichtigungen und Kundenantworten behalten ihre separaten Einstellungen.",
+    "description": "Wählen Sie, welcher Agent neue E-Mails liest. Junk, Gesendet und Papierkorb werden übersprungen, sofern Sie für einen Ordner nichts anderes festlegen.",
     "default": "Gesamtes Postfach",
-    "inherit": "Übernehmen",
+    "inherit": "Wie das gesamte Postfach",
     "none": "Keine Aktion",
     "permissionHint": "Nur Agenten mit bestehendem Zugriff sind verfügbar. Sende- und Genehmigungsrechte bleiben unverändert.",
     "clientsResponder": "Antworten in Kunden sind separat für {{name}} eingerichtet. Die Auswahl eines Agenten für eingehende E-Mails leitet neue Nachrichten dieses Ordners an diesen Agenten weiter. Keine Aktion lässt die eingerichteten Kundenantworten bestehen.",
-    "manageClients": "Kundenantworten verwalten"
+    "manageClients": "Kundenantworten verwalten",
+    "differentForFolder": "Anders für einen Ordner…",
+    "add": "Hinzufügen"
   }
 }

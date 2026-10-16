@@ -73,34 +73,27 @@
       "auto_top_up_paused": "La recarga automática se ha detenido."
     },
     "fundingRequestSending": "Enviando…",
-    "fundingRequestDelivered": "Se ha avisado al responsable de facturación.",
+    "fundingRequestDelivered": "Se lo hemos dicho al responsable de facturación.",
     "fundingRequestNotDelivered": "No se pudo entregar el aviso. Contacta con el administrador del equipo.",
-    "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo."
+    "fundingRequestFailed": "No se pudo enviar la solicitud. Inténtalo de nuevo.",
+    "about": "unos {{credits}} créditos",
+    "askForCredits": "Pedir créditos"
   },
   "buy": {
     "redirecting": "Redirigiendo…",
     "buyAmount": "Comprar {{amount}}",
     "offers": "Ofertas",
-    "offerTerms": "Precio: {{price}} · recibes {{credits}}",
-    "regionOfferTerms": "{{price}} compra ≈{{credits}} (≈ {{usd}})",
+    "offerTerms": "{{price}} — {{credits}}",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "No hay ofertas disponibles",
-    "unavailable": "No disponible"
+    "unavailable": "No disponible",
+    "rate": "Tipo de cambio de hoy: {{unit}} ≈ {{credits}} créditos"
   },
   "autoTopUp": {
     "title": "Recarga automática",
-    "threshold": "Recargar por debajo de",
-    "notSet": "Sin definir",
-    "monthlyCap": "Límite mensual",
-    "chargedThisMonth": "Cobrado este mes",
-    "capRemaining": "Límite restante",
-    "paymentMethod": "Método de pago",
+    "chargedThisMonth": "Cobrado este mes: {{amount}}",
     "options": "Opciones de recarga automática",
-    "selected": "Seleccionado",
-    "refillPrice": "Precio de la recarga",
-    "refillCredits": "Créditos añadidoscréditos añadidos",
-    "regionThreshold": "{{value}} (≈{{credits}})",
-    "regionCredits": "≈{{credits}}"
+    "option": "Cuando los créditos bajen de {{threshold}}, añadir {{price}} ({{credits}}). Como máximo {{cap}} al mes."
   },
   "cancellation": {
     "close": "Cerrar",
@@ -126,8 +119,7 @@
     "seats": "Puestos",
     "notBilled": "Sin cargo — solo vista previa",
     "close": "Cerrar",
-    "notConnected": "Aún no conectado a la facturación",
-    "save": "Guardar"
+    "notConnected": "Aún no conectado a la facturación"
   },
   "addons": {
     "title": "Suscripciones y complementos",
@@ -198,12 +190,10 @@
     "loadError": "Los límites de almacenamiento no están disponibles. Inténtalo de nuevo.",
     "used": "{{used}} almacenados de {{limit}}",
     "unlimited": "almacenamiento ilimitado",
-    "scopeLabel": "Ámbito de almacenamiento",
-    "selectScope": "Selecciona un ámbito",
     "limitLabel": "Límite en GB (vacío para ilimitado)",
-    "saving": "Guardando…",
-    "save": "Guardar límite de almacenamiento",
-    "saveError": "No se pudo guardar el límite de almacenamiento. Inténtalo de nuevo."
+    "saveError": "No se pudo guardar el límite de almacenamiento. Inténtalo de nuevo.",
+    "limitFor": "Límite en GB para {{scope}}",
+    "limitInvalid": "Escribe un número de GB o déjalo vacío para no limitar."
   },
   "budgets": {
     "heldRunsTitle": "Ejecuciones retenidas",
@@ -225,12 +215,10 @@
     "loading": "Cargando presupuestos de créditos…",
     "loadError": "Los presupuestos de créditos no están disponibles. Inténtalo de nuevo.",
     "empty": "No hay presupuestos de créditos para este equipo.",
-    "edit": "Editar",
     "delete": "Eliminar",
     "deleteTitle": "Eliminar presupuesto de créditos",
     "deleteBody": "Este presupuesto dejará de aplicarse. El trabajo de pago seguirá los demás presupuestos de créditos.",
     "newTitle": "Nuevo presupuesto de créditos",
-    "editTitle": "Editar presupuesto de créditos",
     "scopeLabel": "Ámbito",
     "projectLabel": "Proyecto",
     "selectProject": "Selecciona un proyecto",
@@ -241,11 +229,7 @@
     "warnLabel": "Avisar al %",
     "degradeProvider": "Proveedor alternativo",
     "degradeModel": "Modelo alternativo",
-    "saving": "Guardando…",
-    "save": "Guardar presupuesto",
-    "cancel": "Cancelar",
     "saveError": "No se pudo guardar el presupuesto de créditos. Inténtalo de nuevo.",
-    "saved": "Presupuesto de créditos actualizado.",
     "limit": "{{amount}} créditos",
     "spentHeld": "{{spent}} gastados · {{held}} reservados",
     "remaining": "{{amount}} restantes",
@@ -270,7 +254,10 @@
       "unlimited": "Sin límite en este ámbito"
     },
     "openConversation": "Abrir conversación",
-    "replaceLegacy": "Sustituir por un límite obligatorio"
+    "add": "Añadir presupuesto",
+    "modeFor": "Regla para {{budget}}",
+    "limitFor": "Límite de créditos para {{budget}}",
+    "legacyHint": "Este presupuesto usa una regla antigua. Elige otra para sustituirla."
   },
   "cycles": {
     "view": "Ver ciclos de facturación",
@@ -377,7 +364,6 @@
   "recovery": {
     "creditsExhausted": "No hay créditos suficientes para la siguiente respuesta.",
     "manage": "Gestionar créditos",
-    "viewUsage": "Ver créditos",
     "member": "Un responsable de facturación puede añadir créditos.",
     "unavailable": "No podemos comprobar el acceso a facturación ahora.",
     "retry": "Intentar de nuevo",
@@ -393,22 +379,23 @@
     "title": "Región de facturación",
     "loading": "Cargando la región de facturación…",
     "loadFailed": "No se ha podido cargar la región de facturación.",
-    "explanation": "Elija dónde se factura esta organización. Los precios de números de teléfono y los cargos de SMS van en su moneda.",
+    "explanation": "Los créditos, los números de teléfono y los SMS se cobran en esta moneda.",
     "creationHelp": "Los precios y cargos serán en {{currency}}. No se podrá cambiar más adelante.",
     "names": {
       "UK": "Reino Unido",
       "US": "Estados Unidos",
       "EUROPE": "Europa"
     },
-    "save": "Guardar",
-    "confirmTitle": "Establecer la región de facturación",
-    "confirmBody": "La región de facturación no se podrá cambiar más adelante. Los precios y cargos de esta organización serán en {{currency}}.",
-    "confirm": "Establecer en {{region}}",
-    "cancel": "Cancelar",
-    "fixed": "La región de facturación no se puede cambiar.",
     "managerChooses": "Un propietario o administrador de la organización elige la región de facturación.",
     "unsetTitle": "Elige la región de facturación",
-    "unsetBody": "La organización se ha creado, pero no se ha podido establecer su región de facturación. Elígela a continuación."
+    "unsetBody": "La organización se ha creado, pero no se ha podido establecer su región de facturación. Elígela a continuación.",
+    "permanent": "No se podrá cambiar más adelante.",
+    "billIn": {
+      "UK": "Facturar en libras (GBP)",
+      "US": "Facturar en dólares estadounidenses (USD)",
+      "EUROPE": "Facturar en euros (EUR)"
+    },
+    "billedIn": "Facturado en {{currency}}"
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Elija primero la región de facturación de esta organización.",

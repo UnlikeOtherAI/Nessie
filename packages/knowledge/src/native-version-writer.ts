@@ -16,9 +16,16 @@ import { coreDocumentFilename } from './agent-core-contract.js'
 import { loadAmendmentBase } from './native-amendment-base.js'
 import { getMutablePage } from './page-write-admission.js'
 export { getMutablePage } from './page-write-admission.js'
+import {
+  autosaveChangesContent,
+  isCollapsibleVersion,
+  isOwnOpenVersion,
+  releaseCollapsedVersion,
+  supersededAttachment,
+} from './version-collapse.js'
 import type {
   AddFileVersionInput,
-  KnowledgePageVersionRecord,
+  AddedFileVersion,
   RestorePageVersionInput,
   UpdatePageInput,
 } from './types.js'
@@ -122,7 +129,7 @@ export const restoreVersion = async (
     })
     await indexVersionChunks(tx, options, page, restored)
     await announceVersionCreated(tx, options, page, restored)
-    await tx.knowledgePage.update({ where: { id: input.pageId }, data: { status: 'draft' } })
+    await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null, status: 'draft' } })
     return fetchPage(tx, input.organizationId, input.pageId)
   }))
 
@@ -130,7 +137,7 @@ export const addFileVersion = async (
   prisma: PrismaClient,
   options: NativeKnowledgeProviderOptions,
   input: AddFileVersionInput,
-): Promise<KnowledgePageVersionRecord | null> =>
+): Promise<AddedFileVersion | null> =>
   withVersionNumberRetry(async () => {
     const projection = await markdownProjectionForAttachment(
       prisma,
@@ -176,11 +183,27 @@ export const addFileVersion = async (
       if (input.expectedLatestVersionId && latest?.id !== input.expectedLatestVersionId) {
         throw new KnowledgeConflictError('The file changed after this Markdown editor opened')
       }
+      const intent = input.versionIntent
+      const author = { id: input.authorId, type: input.authorType }
+      const contentHash = projection?.sourceContentHash ?? input.sourceContentHash ?? null
+      // An autosaving editor resends the whole file; the same bytes write no version.
+      if (intent !== undefined && latest && contentHash !== null && latest.sourceContentHash === contentHash
+        && !(intent === 'version' && input.changeComment)) {
+        if (intent === 'version' && page.openVersionId) {
+          await tx.knowledgePage.update({ where: { id: input.pageId }, data: { openVersionId: null } })
+        }
+        return { ...mapVersion(latest)!, releasedAttachmentId: input.attachmentId }
+      }
+      const collapses = intent !== undefined
+        && await isCollapsibleVersion(tx, { author, latest, page })
       await admitVersionAttachmentInTransaction(tx, input.organizationId, input.attachmentId)
+      const versionNumber = collapses && latest
+        ? await releaseCollapsedVersion(tx, latest)
+        : await nextVersionNumber(tx, input.pageId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId: input.pageId,
-          versionNumber: await nextVersionNumber(tx, input.pageId),
+          versionNumber,
           body: projection?.body ?? input.body ?? null,
           attachmentId: input.attachmentId,
           sourceContentHash: projection?.sourceContentHash ?? input.sourceContentHash ?? null,
@@ -196,10 +219,16 @@ export const addFileVersion = async (
         disclosure: mergeVersionDisclosure(latest ?? undefined, input),
         organizationId: input.organizationId, versionId: version.id,
       })
-      await tx.knowledgePage.update({ where: { id: input.pageId }, data: {} })
+      await tx.knowledgePage.update({
+        where: { id: input.pageId },
+        data: { openVersionId: intent === 'autosave' ? version.id : null },
+      })
       await indexVersionChunks(tx, options, page, version, input.inferenceOrigin)
       await announceVersionCreated(tx, options, page, version)
-      return mapVersion(version)
+      const releasedAttachmentId = collapses && latest
+        ? await supersededAttachment(tx, latest.attachmentId)
+        : null
+      return { ...mapVersion(version)!, releasedAttachmentId }
     })
   })
 
@@ -258,14 +287,29 @@ export const updatePage = async (
     const createsVersion = existing.kind !== 'folder' && contentChanged
     const publishOnSave = input.publishOnSave && existing.status === 'published'
       && existing.kind === 'document' && input.authorType === 'user'
+    const intent = input.versionIntent
+    const author = { id: input.authorId, type: input.authorType }
     let written: Parameters<typeof announceVersionCreated>[3] | null = null
-    if (createsVersion) {
-      const previous = await loadAmendmentBase(tx, existing, input)
+    // The person's own open version a `version` save closes without rewriting.
+    let sealed: { id: string } | null = null
+    const previous = createsVersion ? await loadAmendmentBase(tx, existing, input) : null
+    // An autosaving editor sends the whole object, so presence is not change.
+    const differs = intent === undefined
+      || await autosaveChangesContent(tx, { latest: previous, page: existing, update: input })
+    if (createsVersion && !differs && intent === 'version' && isOwnOpenVersion(existing, previous, author)) {
+      sealed = previous
+    }
+    if (createsVersion && differs) {
+      const collapses = intent !== undefined && input.baseVersionId === undefined
+        && await isCollapsibleVersion(tx, { author, latest: previous, page: existing })
       await admitVersionAttachmentInTransaction(tx, input.organizationId, previous?.attachmentId)
+      const versionNumber = collapses && previous
+        ? await releaseCollapsedVersion(tx, previous)
+        : await nextVersionNumber(tx, pageId)
       const version = await tx.knowledgePageVersion.create({
         data: {
           pageId,
-          versionNumber: await nextVersionNumber(tx, pageId),
+          versionNumber,
           body: input.body ?? previous?.body ?? null,
           bodyRef: input.bodyRef ?? previous?.bodyRef ?? null,
           attachmentId: previous?.attachmentId ?? null,
@@ -284,6 +328,20 @@ export const updatePage = async (
       await indexVersionChunks(tx, options, existing, version)
       written = version
     }
+    // An autosave never publishes: the save that seals it does, so readers of
+    // an owner's published document keep the published text while they type.
+    const publishes = Boolean(publishOnSave && intent !== 'autosave' && (written ?? sealed))
+    const settledVersionId = written?.id ?? sealed?.id ?? null
+    const rowFieldsChange = input.metadata !== undefined || input.visibility !== undefined
+      || input.sensitivityTier !== undefined
+    if (intent !== undefined && !differs && !publishes && !rowFieldsChange) {
+      // Nothing the page shows changed, so its revision stays where every
+      // open editor read it; a `version` save only closes the open version.
+      if (intent === 'version' && existing.openVersionId) {
+        await tx.knowledgePage.update({ where: { id: pageId }, data: { openVersionId: null } })
+      }
+      return fetchPage(tx, input.organizationId, pageId)
+    }
     const updated = await tx.knowledgePage.updateMany({
       where: {
         id: pageId,
@@ -296,10 +354,14 @@ export const updatePage = async (
         ...(input.metadata !== undefined ? { metadata: input.metadata as Prisma.InputJsonValue } : {}),
         ...(input.visibility !== undefined ? { visibility: input.visibility } : {}),
         ...(input.sensitivityTier !== undefined ? { sensitivityTier: input.sensitivityTier } : {}),
-        ...(createsVersion ? {
-          status: publishOnSave ? 'published' as const : 'draft' as const,
-          ...(publishOnSave && written ? { publishedVersionId: written.id } : {}),
+        ...(written || publishes ? {
+          // An owner's autosave keeps a published page published; its newer
+          // head waits for the sealing save to publish it.
+          status: publishes || (publishOnSave && intent === 'autosave') ? 'published' as const : 'draft' as const,
+          ...(publishes ? { publishedVersionId: settledVersionId } : {}),
         } : {}),
+        ...(intent === 'autosave' && written ? { openVersionId: written.id } : {}),
+        ...(intent === 'version' || (intent === undefined && written) ? { openVersionId: null } : {}),
         revision: { increment: 1 },
       },
     })
@@ -314,11 +376,11 @@ export const updatePage = async (
     await replaceLabels(tx, { labels: input.labels, organizationId: input.organizationId, pageId })
     // Announced last, so a watcher reads the page's labels as this save leaves them.
     if (written) await announceVersionCreated(tx, options, existing, written)
-    if (written && publishOnSave && options.onPagePublished) {
+    if (publishes && settledVersionId && options.onPagePublished) {
       await options.onPagePublished(tx, {
         actorUserId: input.authorId, organizationId: input.organizationId,
         pageId, projectId: existing.projectId, spaceId: existing.spaceId,
-        versionId: written.id,
+        versionId: settledVersionId,
       })
     }
     return fetchPage(tx, input.organizationId, pageId)

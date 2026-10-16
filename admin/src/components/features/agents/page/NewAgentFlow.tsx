@@ -89,7 +89,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
     || Boolean(form.state.name.trim() || form.state.systemPrompt.trim())
 
   const create = () => {
-    void form.save().then((agent) => {
+    void form.create().then((agent) => {
       if (!agent) return
       // The next New agent starts with no conversation, as it starts with no form.
       assistant.clearConversation()
@@ -102,9 +102,9 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   // button itself, not in a strip that appears and disappears above the form.
   const actions: PageHeaderAction[] = [
     {
-      disabled: form.blocker !== null || form.isSaving,
+      disabled: form.blocker !== null || form.isCreating,
       id: 'create-agent',
-      label: form.isSaving ? t('create.creating') : t('create.createAgent'),
+      label: form.isCreating ? t('create.creating') : t('create.createAgent'),
       onSelect: create,
       primary: true,
       priority: 100,

@@ -31,8 +31,7 @@
     "photo": "Fotografie",
     "uploadPhoto": "Nahrát fotografii",
     "uploadFailed": "Fotografii projektu se nepodařilo nahrát",
-    "saveFailed": "Projekt se nepodařilo aktualizovat",
-    "saveChanges": "Uložit změny"
+    "saveFailed": "Projekt se nepodařilo aktualizovat"
   },
   "membersDialog": {
     "changeFailed": "Změnu se nepodařilo provést.",
@@ -300,7 +299,6 @@
     "unarchive": "Obnovit z archivu",
     "restoreStatus": "Obnovit ({{status}})",
     "close": "Zavřít",
-    "saveChanges": "Uložit změny",
     "createTask": "Vytvořit úkol",
     "priority": {
       "label": "Priorita",
@@ -346,7 +344,8 @@
     "typeLeavesEpic": "Opustí „{{title}}“",
     "typeLeavesEpicAndSprint": "Opustí „{{title}}“ i svůj sprint",
     "typeLeavesSprint": "Opustí svůj sprint",
-    "assigneeNotLinked": "Přiřazení se nepodařilo potvrdit: tento účet není propojený se zdrojem. Zkontrolujte aktuálního řešitele a vyberte propojenou osobu nebo požádejte vlastníka připojení, aby zkontroloval Nastavení → Zdroje → Lidé."
+    "assigneeNotLinked": "Přiřazení se nepodařilo potvrdit: tento účet není propojený se zdrojem. Zkontrolujte aktuálního řešitele a vyberte propojenou osobu nebo požádejte vlastníka připojení, aby zkontroloval Nastavení → Zdroje → Lidé.",
+    "titleRequired": "Úkol potřebuje název. Do té doby si ponechá ten původní."
   },
   "comments": {
     "connectionOwner": "vlastník připojení",
@@ -402,27 +401,24 @@
     "loading": "Načítání kontrolního seznamu…",
     "loadError": "Kontrolní seznam se nepodařilo načíst.",
     "empty": "Tento úkol zatím nemá kontrolní seznam.",
-    "saved": "Uloženo.",
     "saveError": "Seznam se nepodařilo uložit.",
     "completeStep": "Dokončit: {{title}}",
     "resultFor": "Výsledek kroku {{title}}",
     "resultPlaceholder": "Co jste zjistili?",
-    "saving": "Ukládání…",
-    "saveResult": "Uložit výsledek",
     "title": "Název seznamu",
     "create": "Vytvořit seznam",
-    "saveTitle": "Uložit název",
     "newStep": "Nový krok",
     "addStep": "Přidat krok",
     "editStep": "Upravit krok",
     "stepTitle": "Název kroku",
     "instructions": "Pokyny",
-    "saveStep": "Uložit krok",
     "moveUp": "Posunout {{title}} nahoru",
     "moveDown": "Posunout {{title}} dolů",
     "removeStep": "Odstranit {{title}}",
     "remove": "Odstranit",
-    "removeChecklist": "Odstranit prázdný seznam"
+    "removeChecklist": "Odstranit prázdný seznam",
+    "titleRequired": "Seznam potřebuje název. Do té doby si ponechá ten původní.",
+    "stepTitleRequired": "Krok potřebuje název. Do té doby si ponechá ten původní."
   },
   "taskDescription": {
     "title": "Popis",
@@ -597,8 +593,6 @@
     "watchersTell": "Upozornit",
     "watchersPlaceholder": "Zadejte jméno",
     "watchersAgentHint": "Agenti začínají pracovat z nabídky sloupce: „Začít práci s agentem…“ u sloupce tabule.",
-    "watchersSaving": "Ukládání…",
-    "watchersSave": "Uložit sledující",
     "stage": {
       "todo": "K provedení",
       "in_progress": "Probíhá",
@@ -682,7 +676,8 @@
       "teamNameManaged": "Název týmu spravuje váš poskytovatel přihlášení.",
       "membershipManaged": "Členství v projektu spravuje váš poskytovatel přihlášení.",
       "generic": "Změny projektu se nepodařilo uložit. Zkuste to znovu."
-    }
+    },
+    "nameRequired": "Projekt potřebuje název. Do té doby si ponechá ten původní."
   },
   "sourceSettings": {
     "signInError": "Přihlášení se nepodařilo zahájit",
@@ -787,10 +782,6 @@
     "general": "Obecné",
     "generalHelp": "Domov pro úkoly celého týmu bez směrování aktivního projektu. Import vybraných projektů vyloučí úkoly mimo výběr.",
     "allHelp": "Zobrazuje stejné úkoly napříč těmito nástěnkami. Každý vidí pouze úkoly, ke kterým má přístup.",
-    "saveHelp": "Uložení použije tato směrování na existující zrcadlené úkoly a ukončí práci, jejíž oprávnění k projektu se změní. Historické kopie zůstanou zachovány.",
-    "save": "Uložit nástěnky Linear",
-    "saving": "Ukládání…",
-    "saved": "Nástěnky Linear byly uloženy.",
     "saveError": "Nástěnky Linear se nepodařilo uložit.",
     "invalidMove": "Tento úkol nemůže použít tento stav Linearu.",
     "moveHelp": "Lze vybrat pouze aktuální stavy pracovního postupu tohoto úkolu v Linearu.",
@@ -801,7 +792,12 @@
       "inactive": "Projekt Linear už není rozpracovaný. Obnovte seznam projektů.",
       "publicationPending": "Před změnou směrování dokončete nebo zahoďte čekající publikace snímků.",
       "permission": "Potřebujete oprávnění spravovat každý cílový projekt v tomto týmu."
-    }
+    },
+    "create": "Vytvořit nástěnky Linear",
+    "creating": "Vytváření…",
+    "createHelp": "Vytvořením nástěnek začne import práce z Linearu. Každé směrování můžete později změnit.",
+    "changeHelp": "Každá změna platí hned: existující zrcadlené úkoly se přesunou podle nového směrování a práce, jejíž oprávnění k projektu se změní, skončí. Historické kopie zůstanou zachovány.",
+    "held": "Zatím neuloženo: vyberte aspoň jeden projekt Linear, dejte každé nástěnce název a projekt a každou nástěnku použijte jen jednou."
   },
   "fieldSettings": {
     "duplicateOption": "„{{label}}“ už je možností pole {{name}}.",
@@ -887,12 +883,8 @@
     "loading": "Načítání…",
     "history": "Historie",
     "addWidget": "Přidat widget",
-    "saving": "Ukládání…",
     "done": "Hotovo",
     "edit": "Upravit",
-    "conflict": "Někdo během úprav změnil rozvržení dashboardu. Vaše rozvržení je zachováno.",
-    "keepMine": "Ponechat moje",
-    "takeTheirs": "Použít jejich",
     "noWidgets": "Zatím žádné widgety",
     "emptyBody": "Požádejte svého asistenta o přidání widgetu nebo připojte zdroj dat.",
     "addWidgetYourself": "Přidat widget ručně",

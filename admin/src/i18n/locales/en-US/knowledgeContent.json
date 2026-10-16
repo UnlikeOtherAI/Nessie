@@ -81,7 +81,12 @@
   "markdownTooLarge": "This file is too large to edit here. Download it, then upload a new version.",
   "markdownSource": "Markdown source",
   "markdownSaveError": "Markdown could not be saved.",
-  "saveNewVersion": "Save new version",
+  "done": "Done",
+  "nameVersion": "Name this version…",
+  "nameVersionTitle": "Name this version",
+  "nameVersionSubmit": "Name version",
+  "versionCommentHelp": "What this version is, so the list is readable a month from now.",
+  "versionNameExample": "Before the Q4 re-forecast",
   "versions": "Versions",
   "versionCreatedBy": "{{date}} by {{author}}",
   "downloadThisVersion": "Download this version",
@@ -200,15 +205,18 @@
   "versionUploadFailed": "The version could not be uploaded. Please try again.",
   "documentLocation": "Document location",
   "bodySharing": {
-    "review": "Review published sharing",
-    "title": "Share published body with project",
-    "destination": "Version {{version}} · {{project}}",
-    "consequence": "Share only the published text below with current project readers, including email replies you have authorized. Private drafts and original sources stay restricted. A new published version needs a new review.",
-    "shared": "This published body is shared with the project.",
-    "share": "Share this body with project",
-    "stop": "Stop sharing this body",
+    "review": "Let {{project}} read this",
+    "title": "Let everyone in {{project}} read version {{version}}?",
+    "consequence": "They’ll see the text below, and email replies you’ve allowed can quote it. Drafts and the files it came from stay private. You’ll be asked again when you publish a new version.",
+    "shared": "Everyone in {{project}} can read this version.",
+    "share": "Share",
+    "stop": "Stop sharing",
     "loadError": "The published body could not be reviewed.",
     "failed": "Sharing could not be changed. Review the current version and try again.",
-    "stale": "This review is no longer current. Close it and review the published body again."
-  }
+    "stale": "This review is no longer current. Close it and review the published body again.",
+    "reviewUnnamed": "Let the project read this",
+    "titleUnnamed": "Let everyone in the project read this version?"
+  },
+  "spaceNameRequired": "A space needs a name. Until it has one, it keeps the old name.",
+  "folderNameRequired": "A folder needs a name. Until it has one, it keeps the old name."
 }

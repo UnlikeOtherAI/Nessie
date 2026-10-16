@@ -9,16 +9,18 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const ALERT = '85000000-0000-4000-8000-000000000001'
 const TARGET = { inviteId: 'invite-cross-org', organizationId: 'inviting-org', teamId: 'inviting-team' }
-const alert = (missing, read = false) => UserAlertRecordSchema.parse({
+// `unnamedTeam`: the inviting organisation is known but the team has no name.
+const alert = (missing, read = false, unnamedTeam = false) => UserAlertRecordSchema.parse({
   actorAgentId: null, actorDisplayName: null, actorUserId: null, boardSourceId: null,
   callId: null, channelId: null, channelLabel: null, workflowRunId: null,
   createdAt: '2026-10-15T09:00:00Z', id: ALERT, kind: 'team_invitation', knowledgePageId: null,
   messageId: null, projectId: null, rootMessageId: null, taskId: null, threadId: null, triggerId: null,
   readAt: read ? '2026-10-15T09:01:00Z' : null,
-  metadata: { ...TARGET, teamName: missing ? null : 'Výzkum 🍵', orgName: missing ? null : 'Canonical organisation',
-    invitedBy: missing ? null : '李明', expiresAt: '2030-01-01T00:00:00Z' },
+  metadata: { ...TARGET, teamName: missing || unnamedTeam ? null : 'Výzkum 🍵',
+    orgName: missing ? null : 'Canonical organisation',
+    invitedBy: missing || unnamedTeam ? null : '李明', expiresAt: '2030-01-01T00:00:00Z' },
 })
-alert(false); alert(true)
+alert(false); alert(true); alert(false, false, true)
 const evidenceRoot = resolve(homedir(), '.nessie/testing/admin-audit-20261014/invitation-people')
 await mkdir(evidenceRoot, { recursive: true })
 const output = await mkdtemp(resolve(evidenceRoot, 'run-'))
@@ -31,7 +33,8 @@ try {
   const health = await fetch(ADMIN_URL), html = await health.text()
   assert.equal(health.status, 200); assert(html.includes('@vite/client'))
   await writeFile(resolve(output, 'health.json'), JSON.stringify({ status: health.status, viteClient: true }))
-  const cases = [1280, 390].flatMap((width) => ['named', 'null', 'refusal'].map((mode) => ({ width, mode })))
+  const cases = [1280, 390].flatMap((width) => ['named', 'null', 'refusal', 'unnamed-team']
+    .map((mode) => ({ width, mode })))
   for (const { width, mode } of cases) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
       timezoneId: 'UTC', reducedMotion: 'reduce' })
@@ -63,7 +66,7 @@ try {
         if (request.method() === 'GET' && path === '/api/alerts') {
           if (refusal) return route.fulfill({ status: refusal,
             json: { error: { code: 'UNAVAILABLE', message: 'Invitation read unavailable' } } })
-          return route.fulfill({ json: { data: accepted ? [] : [alert(missing, read)] } })
+          return route.fulfill({ json: { data: accepted ? [] : [alert(missing, read, mode === 'unnamed-team')] } })
         }
         if (request.method() === 'GET' && path === '/api/alerts/summary') {
           return route.fulfill({ json: { data: { unreadCount: read || accepted ? 0 : 1,
@@ -98,7 +101,14 @@ try {
       await menu.getByRole('button', { name: 'Accept', exact: true }).waitFor()
       const shot = (suffix) => page.screenshot({ path: resolve(output, `${width}-${mode}-${suffix}.png`),
         fullPage: true, animations: 'disabled' })
-      if (mode !== 'null') {
+      if (mode === 'unnamed-team') {
+        // No team name: the row says it is a team in that organisation, never "Team · Acme".
+        await menu.getByText('You’re invited to a team in Canonical organisation', { exact: true }).waitFor()
+        assert(!(await menu.innerText()).includes('Team ·'))
+        await shot('unnamed-team')
+        missing = true
+        await page.getByRole('button', { name: 'Refresh invitations', exact: true }).evaluate((element) => element.click())
+      } else if (mode !== 'null') {
         await menu.getByText(/李明 invited you to Výzkum 🍵 · Canonical organisation/).waitFor()
         await shot('named')
         if (mode === 'refusal') for (const code of [403, 503]) {

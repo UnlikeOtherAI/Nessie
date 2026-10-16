@@ -17,7 +17,7 @@ import { ApplicationStep } from './ApplicationStep'
 import { NumberPurchase } from './NumberPurchase'
 import { WizardActions, WizardFooter } from './WizardActions'
 
-const steps = ['country', 'business', 'requirements', 'verification', 'review', 'chooseNumber', 'names'] as const
+const steps = ['country', 'business', 'requirements', 'verification', 'review', 'chooseNumber'] as const
 type Step = typeof steps[number]
 /** Where a press has just sent the wizard, before the address and the data have caught up with it. */
 type Pending = { step?: Step; application?: string }
@@ -51,7 +51,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   const application = directory.data?.applications.find((row) => row.id === applicationId && row.country === country)
   const availableSteps = steps.filter((value) => (value !== 'verification'
     || (application && application.verification.state !== 'not-required'))
-    && (!['chooseNumber', 'names'].includes(value) || application?.status === 'approved'))
+    && (value !== 'chooseNumber' || application?.status === 'approved'))
   const [urlStep, selectStep, rawStep] = useTabParam('step', availableSteps, 'country')
   const wanted = pending?.step ?? (steps.find((value) => value === rawStep) ?? 'country')
   // The step asked for needs data still on its way (a new application the directory has not read yet): wait for
@@ -140,10 +140,9 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
             onStep={setStep} onDone={onClose} inWizard
             onBack={step === 'requirements' ? previousBusiness : () => setStep(step === 'verification'
               || application.verification.state === 'not-required' ? 'requirements' : 'verification')} />
-          {application.status === 'approved' && <div hidden={step !== 'chooseNumber' && step !== 'names'}>
+          {application.status === 'approved' && <div hidden={step !== 'chooseNumber'}>
             <NumberPurchase key={application.id} application={application} business={business} onBack={previousBusiness}
-              step={step === 'names' ? 'names' : 'chooseNumber'} onStep={setStep}
-              active={step === 'chooseNumber' || step === 'names'} />
+              active={step === 'chooseNumber'} />
           </div>}
         </>}
       </>}</SmsQuery>}</SmsQuery>

@@ -84,13 +84,18 @@ instructions or the person's request.
 
 Every readable agent has a Skills tab beside Instructions and Access. It uses
 the same published catalogue and reader, while drafts, edit history and review
-details remain superuser-only. All published skills is the initial mode;
-Selected skills only is an explicit allowlist. Each selected skill is Available
-only or Always loaded. The effective Unslop default is visible in both modes
-and can be changed, excluded or restored with Use default. Built-in agents show
-effective choices read-only. Save changes uses optimistic revisions and the
-agent's existing leave guard; live team/read/edit authority is checked again
-inside each mutation transaction.
+details remain superuser-only. Each skill row has one switch, “Fin can use
+this”, and once it is on a second, “Read it at the start of every task”; both
+save when pressed, one optimistic revision at a time through the patch queue.
+All published skills is the initial mode, and any skill in it can be switched
+off (an `excluded` choice); Selected skills only remains an explicit allowlist,
+where a skill is off by not being selected. There is no mode control: the two
+switches map onto the stored policy, and switches that say what a skill
+inherits save no choice at all, so turning the effective Unslop default back on
+restores the default. Defaults are switches already on, marked “Added by
+Nessie”. Built-in agents show effective choices read-only. A refused press
+draws the switches back to the saved policy and says why; live team/read/edit
+authority is checked again inside each mutation transaction.
 
 One policy resolver governs listing, guessed IDs, references, continuation and
 retained receipts. Run admission freezes available IDs, exact releases and the
@@ -140,7 +145,11 @@ provenance with their distribution commit. They never become agent instructions.
 The checked digest binds that retained metadata along with the complete bundle.
 Category aliases preserve old name-based links through renames and moves.
 Retired names remain reserved, so an old link cannot silently select a different category.
-Superusers may approve the current complete draft from its Details dialog.
+Superusers may approve the current complete draft from its Details dialog,
+whose fields save as they change — name and description when left, the
+category when chosen, the approval when its switch is pressed — over the
+revision last read, with Close and no Save; a new skill keeps **Write
+instructions**. Category names save the same way in Manage categories.
 Approval stores the exact content digest privately and is shown only while that
 digest still matches. Changes to instructions, paths or covered metadata remove
 the approval from the new draft; prior published releases retain their own

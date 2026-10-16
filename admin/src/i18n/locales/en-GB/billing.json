@@ -73,34 +73,27 @@
       "auto_top_up_paused": "Automatic top-up has stopped."
     },
     "fundingRequestSending": "Sending…",
-    "fundingRequestDelivered": "Your billing manager has been notified.",
+    "fundingRequestDelivered": "Your billing manager has been told.",
     "fundingRequestNotDelivered": "The notice could not be delivered. Contact your team administrator.",
-    "fundingRequestFailed": "Could not send the request. Try again."
+    "fundingRequestFailed": "Could not send the request. Try again.",
+    "about": "about {{credits}} credits",
+    "askForCredits": "Ask for credits"
   },
   "buy": {
     "redirecting": "Redirecting…",
     "buyAmount": "Buy {{amount}}",
     "offers": "Offers",
-    "offerTerms": "Price: {{price}} · receive {{credits}}",
-    "regionOfferTerms": "{{price}} buys ≈{{credits}} (≈ {{usd}})",
+    "offerTerms": "{{price}} — {{credits}}",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "No available offers",
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "rate": "Today’s rate: {{unit}} ≈ {{credits}} credits"
   },
   "autoTopUp": {
     "title": "Automatic top-up",
-    "threshold": "Top up below",
-    "notSet": "Not set",
-    "monthlyCap": "Monthly cap",
-    "chargedThisMonth": "Charged this month",
-    "capRemaining": "Cap remaining",
-    "paymentMethod": "Payment method",
+    "chargedThisMonth": "Charged this month: {{amount}}",
     "options": "Automatic top-up options",
-    "selected": "Selected",
-    "refillPrice": "Refill price",
-    "refillCredits": "Credits added",
-    "regionThreshold": "{{value}} (≈{{credits}})",
-    "regionCredits": "≈{{credits}}"
+    "option": "When credits fall below {{threshold}}, add {{price}} ({{credits}}). At most {{cap}} a month."
   },
   "cancellation": {
     "close": "Close",
@@ -126,8 +119,7 @@
     "seats": "Seats",
     "notBilled": "Not billed — preview control only",
     "close": "Close",
-    "notConnected": "Not connected to billing yet",
-    "save": "Save"
+    "notConnected": "Not connected to billing yet"
   },
   "addons": {
     "title": "Subscriptions & add-ons",
@@ -198,12 +190,10 @@
     "loadError": "Storage quotas are unavailable. Try again.",
     "used": "{{used}} stored of {{limit}}",
     "unlimited": "unlimited storage",
-    "scopeLabel": "Storage scope",
-    "selectScope": "Select a scope",
     "limitLabel": "Limit in GB (leave blank for unlimited)",
-    "saving": "Saving…",
-    "save": "Save storage limit",
-    "saveError": "The storage limit could not be saved. Try again."
+    "saveError": "The storage limit could not be saved. Try again.",
+    "limitFor": "Limit in GB for {{scope}}",
+    "limitInvalid": "Enter a number of GB, or leave it blank for unlimited."
   },
   "budgets": {
     "heldRunsTitle": "Held runs",
@@ -225,12 +215,10 @@
     "loading": "Loading credit budgets…",
     "loadError": "Credit budgets are unavailable. Try again.",
     "empty": "No credit budgets are configured for this team.",
-    "edit": "Edit",
     "delete": "Delete",
     "deleteTitle": "Delete credit budget",
     "deleteBody": "This credit budget will stop applying. Paid work will follow any remaining credit budgets.",
     "newTitle": "New credit budget",
-    "editTitle": "Edit credit budget",
     "scopeLabel": "Scope",
     "projectLabel": "Project",
     "selectProject": "Select a project",
@@ -241,11 +229,7 @@
     "warnLabel": "Warn at %",
     "degradeProvider": "Fallback provider",
     "degradeModel": "Fallback model",
-    "saving": "Saving…",
-    "save": "Save budget",
-    "cancel": "Cancel",
     "saveError": "The credit budget could not be saved. Try again.",
-    "saved": "Credit budget updated.",
     "limit": "{{amount}} credits",
     "spentHeld": "{{spent}} spent · {{held}} held",
     "remaining": "{{amount}} remaining",
@@ -270,7 +254,10 @@
       "unlimited": "No cap at this scope"
     },
     "openConversation": "Open conversation",
-    "replaceLegacy": "Replace with enforced cap"
+    "add": "Add budget",
+    "modeFor": "Rule for {{budget}}",
+    "limitFor": "Credit limit for {{budget}}",
+    "legacyHint": "This budget uses an older rule. Choose one to replace it."
   },
   "cycles": {
     "view": "View billing cycles",
@@ -377,7 +364,6 @@
   "recovery": {
     "creditsExhausted": "There aren’t enough credits for the next reply.",
     "manage": "Manage credits",
-    "viewUsage": "View credits",
     "member": "A billing manager can add credits.",
     "unavailable": "We can’t check billing access right now.",
     "retry": "Try again",
@@ -393,22 +379,23 @@
     "title": "Billing region",
     "loading": "Loading the billing region…",
     "loadFailed": "The billing region couldn’t be loaded.",
-    "explanation": "Choose where this organisation is billed. Phone number prices and SMS charges are in its currency.",
+    "explanation": "Credits, phone numbers and texts are charged in this currency.",
     "creationHelp": "Prices and charges will be in {{currency}}. This can’t be changed later.",
     "names": {
       "UK": "United Kingdom",
       "US": "United States",
       "EUROPE": "Europe"
     },
-    "save": "Save",
-    "confirmTitle": "Set the billing region",
-    "confirmBody": "Billing region can’t be changed later. Prices and charges for this organisation will be in {{currency}}.",
-    "confirm": "Set to {{region}}",
-    "cancel": "Cancel",
-    "fixed": "The billing region can’t be changed.",
     "managerChooses": "An organisation owner or admin chooses the billing region.",
     "unsetTitle": "Choose the billing region",
-    "unsetBody": "The organisation was created, but its billing region couldn’t be set. Choose it below."
+    "unsetBody": "The organisation was created, but its billing region couldn’t be set. Choose it below.",
+    "permanent": "This can’t be changed later.",
+    "billIn": {
+      "UK": "Bill in pounds (GBP)",
+      "US": "Bill in US dollars (USD)",
+      "EUROPE": "Bill in euros (EUR)"
+    },
+    "billedIn": "Billed in {{currency}}"
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Choose this organisation’s billing region first.",

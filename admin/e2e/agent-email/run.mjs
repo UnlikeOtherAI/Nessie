@@ -124,16 +124,19 @@ const open = async (browser, width, mode = 'new', locale = 'en-GB') => {
     return errorResponse(route)
   })
   const page = await context.newPage()
+  // A fresh dev server transforms the whole admin graph on its first page.
+  page.setDefaultNavigationTimeout(180_000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   active = { context, errors, page, state, unexpected }
   return active
 }
-const toggle = async (page, input, value) => {
-  await input.click()
-  await page.waitForFunction(({ id, checked }) => document.getElementById(id)?.checked === checked,
-    { id: await input.getAttribute('id'), checked: value })
+// A switch saves when it is pressed and says so through its own state.
+const toggle = async (page, control, value) => {
+  await control.click()
+  await control.and(page.locator(`[aria-checked="${value}"]`)).waitFor()
 }
+const emailSwitch = (page, name = 'Email address') => page.getByRole('switch', { name, exact: true })
 const settle = (page) => page.waitForLoadState('networkidle')
 const screenshot = async (page, name) => {
   await page.screenshot({ path: resolve(output, `${name}.png`), fullPage: true })
@@ -151,14 +154,25 @@ try {
     const owner = await open(browser, width)
     const { page, state } = owner
     await page.goto(accessUrl)
-    const hasEmail = page.getByRole('checkbox', { name: 'This agent has an email', exact: true })
-    const canSend = page.getByRole('checkbox', { name: 'Can send emails', exact: true })
+    const hasEmail = emailSwitch(page)
+    const canSend = emailSwitch(page, 'Can write emails for you to send')
     await hasEmail.waitFor()
     assert.equal(await hasEmail.isChecked(), false)
     assert.equal(await canSend.isEnabled(), false)
     assert.equal(await canSend.isChecked(), false)
-    await page.getByText(`Proposed address: ${address}`).waitFor()
+    await page.getByText('You press Send on each one.', { exact: true }).waitFor()
+    // One field: the proposed name, the team's domain, and whether it is free.
+    const name = page.getByRole('textbox', { name: 'Name before the @', exact: true })
+    assert.equal(await name.inputValue(), 'research')
+    await page.getByText('@design.acme.nessie.works', { exact: true }).waitFor()
+    await page.getByRole('status').filter({ hasText: /^Available$/ }).waitFor()
     await screenshot(page, `access-first-${width}`)
+    await name.fill('jane')
+    await page.getByRole('status').filter({ hasText: /^Taken$/ }).waitFor()
+    assert.equal(await hasEmail.isEnabled(), false, 'a taken name cannot be switched on')
+    await screenshot(page, `access-taken-${width}`)
+    await name.fill('research')
+    await page.getByRole('status').filter({ hasText: /^Available$/ }).waitFor()
     await toggle(page, hasEmail, true)
     await page.getByRole('link', { name: 'Open inbox' }).waitFor()
     assert.deepEqual(state.writes, [{ method: 'POST', body: {} }])
@@ -183,19 +197,20 @@ try {
     await screenshot(page, `access-disabled-${width}`)
     await page.getByRole('link', { name: 'Open inbox' }).click()
     await page.getByRole('option', { name: /Workshop dates/ }).waitFor()
+    await page.getByText('Research’s inbox', { exact: true }).first().waitFor()
     await screenshot(page, `inbox-disabled-${width}`)
     await page.getByRole('radio', { name: 'Spam', exact: true }).click()
-    await page.getByRole('button', { name: 'Restore to inbox', exact: true }).waitFor()
-    await page.getByText(/seven days/).waitFor()
+    await page.getByRole('button', { name: 'Restore to Inbox', exact: true }).waitFor()
+    await page.getByText(/Restore to Inbox: future mail from this sender skips Spam/).waitFor()
     await page.getByText('offers@example.org', { exact: true }).waitFor()
     await screenshot(page, `spam-${width}`)
     await page.reload()
     state.rejectAction = true
-    await page.getByRole('button', { name: 'Restore to inbox', exact: true }).click()
+    await page.getByRole('button', { name: 'Restore to Inbox', exact: true }).click()
     await page.getByText('Could not change this message.').waitFor()
     assert.deepEqual(state.trusted, [])
-    await page.getByRole('button', { name: 'Restore to inbox', exact: true }).click()
-    await page.getByRole('status').filter({ hasText: /no reply was sent/ }).waitFor()
+    await page.getByRole('button', { name: 'Restore to Inbox', exact: true }).click()
+    await page.getByRole('status').filter({ hasText: /Future mail from this sender skips Spam/ }).waitFor()
     assert.deepEqual(state.trusted, ['offers@example.org'])
     await page.getByRole('radio', { name: 'Inbox', exact: true }).click()
     await page.getByRole('option', { name: /Unexpected offer/ }).waitFor()
@@ -225,7 +240,7 @@ try {
         await screenshot(run.page, `access-${mode}-${width}`)
         run.state.fail = false
         await run.page.getByRole('button', { name: 'Retry' }).click()
-        await run.page.getByRole('checkbox', { name: 'This agent has an email' }).waitFor()
+        await emailSwitch(run.page).waitFor()
       } else if (mode === 'privacy') {
         await run.page.getByText('Could not load this mailbox.').waitFor()
         assert.equal(await run.page.getByRole('option').count(), 0)
@@ -269,27 +284,29 @@ try {
         assert.equal(await pageSize.inputValue(), '100')
         await screenshot(run.page, `mailbox-size-100-${width}`)
       } else if (mode === 'empty') await run.page.getByText('No conversations yet.').waitFor()
-      else await run.page.getByRole('checkbox', { name: 'This agent has an email' }).waitFor()
+      else await emailSwitch(run.page).waitFor()
       if (mode === 'reader') {
-        assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), false)
+        assert.equal(await emailSwitch(run.page).isEnabled(), false)
         await run.page.getByRole('link', { name: 'Open inbox' }).click()
         await run.page.getByRole('option', { name: /Workshop dates/ }).waitFor()
         assert.equal(await run.page.getByRole('button', { name: 'Mark as Spam' }).count(), 0)
       }
       if (mode === 'pa') {
         await run.page.getByText('jane.smith.2.pa@design.acme.nessie.works', { exact: true }).waitFor()
-        assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), true)
+        assert.equal(await emailSwitch(run.page).isEnabled(), true)
       }
       if (mode === 'unusable') {
-        await run.page.getByLabel('Choose an address label').fill('bad!')
-        await run.page.getByRole('button', { name: 'Preview address' }).click()
-        await run.page.getByText('Could not preview this address. Try another label.').waitFor()
-        assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), false)
-        await run.page.getByLabel('Choose an address label').fill('team-support')
-        assert.equal(await run.page.getByRole('checkbox', { name: 'This agent has an email' }).isEnabled(), false)
-        await run.page.getByRole('button', { name: 'Preview address' }).click()
-        await run.page.getByText('Proposed address: team-support@design.acme.nessie.works').waitFor()
-        await toggle(run.page, run.page.getByRole('checkbox', { name: 'This agent has an email' }), true)
+        // A name with no usable address starts the field empty; the check answers as it is typed.
+        const name = run.page.getByRole('textbox', { name: 'Name before the @', exact: true })
+        assert.equal(await name.inputValue(), '')
+        assert.equal(await emailSwitch(run.page).isEnabled(), false)
+        await name.fill('bad!')
+        await run.page.getByRole('status').filter({ hasText: 'Use letters, numbers, dots or hyphens.' }).waitFor()
+        assert.equal(await emailSwitch(run.page).isEnabled(), false)
+        await name.fill('team-support')
+        await run.page.getByRole('status').filter({ hasText: /^Available$/ }).waitFor()
+        await run.page.getByText('@design.acme.nessie.works', { exact: true }).waitFor()
+        await toggle(run.page, emailSwitch(run.page), true)
         await run.page.getByRole('link', { name: 'Open inbox' }).waitFor()
         assert.deepEqual(run.state.writes[0].body, { localPart: 'team-support' })
       }
@@ -303,8 +320,8 @@ try {
     const translations = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${locale}/agents.json`), 'utf8'))
     const run = await open(browser, 390, 'pa', locale)
     await run.page.goto(accessUrl)
-    await run.page.getByRole('checkbox', { name: translations.email.hasEmail, exact: true }).waitFor()
-    await run.page.getByRole('checkbox', { name: translations.email.canSend, exact: true }).waitFor()
+    await emailSwitch(run.page, translations.email.address).waitFor()
+    await emailSwitch(run.page, translations.email.canSend).waitFor()
     await screenshot(run.page, `access-pa-${locale}-390`)
     await run.page.getByRole('link', { name: translations.email.openMailbox }).click()
     await run.page.getByRole('radio', { name: translations.mailbox.spam, exact: true }).click()

@@ -1,5 +1,9 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import { Trans, useTranslation } from 'react-i18next'
+import { useAutosave } from '../../../hooks/useAutosave'
+import { smsKeys } from '../../../facades/sms/keys'
 import { smsCountryName } from '../../../facades/sms/display'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useSmsAction } from '../../../facades/sms/hooks'
@@ -9,17 +13,47 @@ import { Input, Textarea } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { Dialog } from '../../shared/Dialog'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
+import { SaveStatus } from '../../shared/SaveStatus'
 import { SmsError } from './SmsPage'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 
-/** A number's human details and lifecycle. Provider configuration belongs to automatic setup. */
+type Details = { name?: string; description?: string }
+
+/**
+ * A number's human details and lifecycle. Provider configuration belongs to automatic setup. Its name and
+ * description save as they change (docs/standards/design-system.md → "Settings save as they change"): each is sent
+ * when the person stops typing or leaves the field, over the number as the server last read it, with that read's
+ * revision; another person's newer save is reloaded and said so.
+ */
 export const NumberSettings = ({ number }: { number: SmsNumber }) => {
   const { t, i18n } = useTranslation('sms')
-  const [name, setName] = useState(number.name === number.number ? '' : number.name)
+  const shown = (row: Pick<SmsNumber, 'name' | 'number'>) => row.name === row.number ? '' : row.name
+  const [name, setName] = useState(shown(number))
   const [description, setDescription] = useState(number.description)
   const [editing, setEditing] = useState(false)
   const [release, setRelease] = useState(false)
+  const [conflict, setConflict] = useState(false)
   const action = useSmsAction()
+  const settings = useSmsAction()
+  const cache = useQueryClient()
+  // The number as the server last answered: a save waits for the read its own save prompted, so the next one
+  // carries the revision that save made.
+  const live = () => cache.getQueryData<{ numbers: SmsNumber[] }>(smsKeys.directory())?.numbers
+    .find((row) => row.id === number.id) ?? number
+  const autosave = useAutosave<Details>(async (patch) => {
+    const current = live()
+    await settings.mutateAsync({ path: 'numbers/' + number.id + '/settings', body: {
+      name: (patch.name ?? shown(current)).trim() || current.number,
+      description: patch.description ?? current.description, teamId: current.teamId, revision: current.revision } })
+  }, (_patch, error) => {
+    if (!(error instanceof ApiClientError && error.code === 'REVISION_CHANGED')) return
+    // Somebody else saved first: show what they saved, and say so.
+    void cache.invalidateQueries({ queryKey: smsKeys.directory() }).then(() => {
+      const current = live()
+      setName(shown(current)); setDescription(current.description); setConflict(true)
+    })
+  })
+  const change = (patch: Details) => { setConflict(false); autosave.saveAfterRest(patch) }
   const [releaseKey] = useState(() => crypto.randomUUID())
   const busy = action.isPending || Boolean(number.operation
     && ['pending', 'dispatching', 'uncertain', 'reserved', 'awaiting_payment',
@@ -32,8 +66,7 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
       {number.description && <p>{number.description}</p>}
       <div><button type="button" className="admin-button admin-button-secondary" disabled={!number.canManage || busy}
         onClick={() => {
-          setName(number.name === number.number ? '' : number.name)
-          setDescription(number.description); action.reset(); setEditing(true)
+          setName(shown(number)); setDescription(number.description); setConflict(false); setEditing(true)
         }}>{t('editNumber')}</button></div>
     </Section>
     <Section title={t('internationalSms')}><p><Trans ns="sms" i18nKey="internationalSupport"
@@ -51,20 +84,17 @@ export const NumberSettings = ({ number }: { number: SmsNumber }) => {
       </div>
       {!editing && <SmsError error={smsErrorMessage(action.error)} />}
     </Section>
-    <Dialog open={editing} title={t('editNumber')} onClose={() => setEditing(false)} dismissDisabled={action.isPending}>
-      <form className="grid gap-5" onSubmit={(event) => {
-        event.preventDefault()
-        action.mutate({ path: 'numbers/' + number.id + '/settings', body: {
-          name: name.trim() || number.number, description, teamId: number.teamId, revision: number.revision,
-        } }, { onSuccess: () => setEditing(false) })
-      }}>
-        <FormField label={t('numberName')}><Input value={name} onChange={(event) => setName(event.target.value)} /></FormField>
+    <Dialog open={editing} title={t('editNumber')} onClose={() => { autosave.flush(); setEditing(false) }}>
+      <div className="grid gap-5">
+        <FormField label={t('numberName')}><Input value={name} placeholder={number.number}
+          onChange={(event) => { setName(event.target.value); change({ name: event.target.value }) }}
+          onBlur={autosave.flush} onKeyDown={(event) => { if (event.key === 'Enter') autosave.flush() }} /></FormField>
         <FormField label={t('description')}><Textarea value={description}
-          onChange={(event) => setDescription(event.target.value)} /></FormField>
-        <SmsError error={smsErrorMessage(action.error)} />
-        <div><button className="admin-button admin-button-primary" disabled={action.isPending}
-          type="submit">{t('saveChanges')}</button></div>
-      </form>
+          onChange={(event) => { setDescription(event.target.value); change({ description: event.target.value }) }}
+          onBlur={autosave.flush} /></FormField>
+        <SaveStatus state={conflict ? 'failed' : autosave.state} onRetry={conflict ? undefined : autosave.retry}
+          error={conflict ? t('updatedElsewhere') : smsErrorMessage(autosave.error)?.message} />
+      </div>
     </Dialog>
     <ConfirmDialog open={release} title={t('releaseNumber') + ' · ' + number.number}
       body={t(smsReviewEnabled ? 'releaseConfirm' : 'liveReleaseConfirm')} destructive

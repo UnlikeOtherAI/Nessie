@@ -336,5 +336,12 @@
       "privateMaterial": "Supprimez les informations privées sur des personnes, des clients ou des équipes.",
       "uncertain": "Précisez les instructions ou fournissez les preuves manquantes, puis vérifiez à nouveau."
     }
+  },
+  "autosave": {
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "failed": "Impossible d’enregistrer.",
+    "retry": "Réessayer",
+    "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
   }
 }

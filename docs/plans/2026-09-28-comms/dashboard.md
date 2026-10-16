@@ -555,7 +555,11 @@ explains a mailbox read as yourself and offers Connect a mailbox; Admin ›
 Clients › Channels widens its list column into the explanation and Add
 channel. Customer records (`/comms/crm-settings`) asks one question in plain
 words — Nessie records or HubSpot — and keeps the DeepCRM field names under a
-fold that opens only for a custom mapping or a refused field. The set-up
+fold that opens only for a custom mapping or a refused field. It saves as it
+changes: choosing Nessie records saves at once, a field name when it is left,
+and HubSpot when its token is submitted with **Connect HubSpot**; a refusal is
+said under its field or on the page's one status line, and the choice draws
+back to what the team has. The set-up
 pages under Admin declare `parent: 'origin'`, so Back from one of them
 returns to the screen that opened it, Dashboard or Admin.
 

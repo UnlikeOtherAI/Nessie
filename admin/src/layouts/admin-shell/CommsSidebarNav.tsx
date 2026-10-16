@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
-import { DeleteListDialog, ListNameDialog } from '../../components/features/comms/contacts/ContactListDialogs'
+import { DeleteListDialog, NewListDialog } from '../../components/features/comms/contacts/ContactListDialogs'
 import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
@@ -30,8 +30,8 @@ const noImportToForget = () => undefined
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
-  // Which list dialog is open: a new list, or one of the team's being renamed or deleted.
-  const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' | 'rename' } | null>(null)
+  // Which list dialog is open: a new list, or one of the team's being deleted. A list is renamed on its page.
+  const [listDialog, setListDialog] = useState<{ id?: string; kind: 'delete' | 'new' } | null>(null)
   const [connectingMailbox, setConnectingMailbox] = useState(false)
   const { t: comms } = useTranslation('comms')
   const { t: mail } = useTranslation('mailConnections')
@@ -107,7 +107,7 @@ export const CommsSidebarNav = () => {
           onCreateContact: addContacts,
           onCreateList: () => setListDialog({ kind: 'new' }),
           onDeleteList: (id) => setListDialog({ id, kind: 'delete' }),
-          onRenameList: (id) => setListDialog({ id, kind: 'rename' }),
+
           pathname,
           search,
           t: { comms },
@@ -124,12 +124,10 @@ export const CommsSidebarNav = () => {
         open={adding && !onContacts}
       />
       {listDialog?.kind === 'new' ? (
-        <ListNameDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
+        <NewListDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
           onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'all' }))} />
       ) : null}
-      {listDialog?.kind === 'rename' && dialogList ? (
-        <ListNameDialog list={dialogList} lists={lists.data ?? []} onClose={() => setListDialog(null)} />
-      ) : null}
+
       {listDialog?.kind === 'delete' && dialogList ? (
         <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
           // The list on screen is gone: its page would say so, so go to everyone instead.

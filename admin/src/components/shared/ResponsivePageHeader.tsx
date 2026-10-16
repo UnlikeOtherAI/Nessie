@@ -6,10 +6,12 @@ import { FocusModeButton } from './FocusModeButton'
 import type { CSSProperties, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageHeaderActionMenu } from './PageHeaderActionMenu'
+import { titleInputFrame, titleInputHandlers, type PageHeaderTitleInput } from './page-header-title-input'
 import { SectionLabel } from '../primitives/SectionLabel'
 import { Switch } from '../primitives/Switch'
 import { useShellState } from '../../providers/ShellStateContext'
 import { PhoneBackButton } from '../../navigation/PhoneBackButton'
+import { RenameableTitle, type TitleRename } from './RenameableTitle'
 import {
   MORE_ACTION_ID,
   useResponsivePageHeaderOverflow,
@@ -55,12 +57,9 @@ export type ResponsivePageHeaderProps = {
   titleAside?: ReactNode
   titleId?: string
   wrapTitle?: boolean
-  titleInput?: {
-    ariaLabel: string
-    onChange: (value: string) => void
-    placeholder: string
-    value: string
-  }
+  titleInput?: PageHeaderTitleInput
+  /** The title is the thing's own name and is renamed where it stands. */
+  titleRename?: TitleRename
   titleTone?: 'page' | 'section'
 }
 
@@ -131,6 +130,7 @@ export const ResponsivePageHeader = ({
   titleAside,
   titleId,
   titleInput,
+  titleRename,
   wrapTitle = false,
   titleTone = 'page',
 }: ResponsivePageHeaderProps) => {
@@ -356,10 +356,24 @@ export const ResponsivePageHeader = ({
               {titleInput ? (
                 <input
                   aria-label={titleInput.ariaLabel}
-                  className="w-full border-none bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]"
+                  className={[
+                    'w-full bg-transparent text-[length:var(--page-header-title-font-size)] font-semibold',
+                    'text-[color:var(--tx)] outline-none placeholder:text-[color:var(--tx3)]',
+                    titleInputFrame(titleInput),
+                  ].join(' ')}
+                  {...titleInputHandlers(titleInput)}
                   onChange={(event) => titleInput.onChange(event.target.value)}
                   placeholder={titleInput.placeholder}
                   value={titleInput.value}
+                />
+              ) : titleRename && !teamLeading ? (
+                <RenameableTitle
+                  as={heading}
+                  className="truncate text-[length:var(--page-header-title-font-size)] font-bold text-[color:var(--tx)]"
+                  id={titleId}
+                  inputClassName="text-[length:var(--page-header-title-font-size)] font-bold"
+                  name={title}
+                  rename={titleRename}
                 />
               ) : titleTone === 'section' ? (
                 <SectionLabel as="h2" className="truncate">

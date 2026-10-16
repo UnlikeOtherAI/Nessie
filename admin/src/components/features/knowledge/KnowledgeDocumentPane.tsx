@@ -90,12 +90,11 @@ export const KnowledgeDocumentPane = ({
               onSuccess: (result) => openPagePath([result.page.id]),
             })}
           onOpenHistory={() => openHistory(page.id)}
-          onSaveMarkdown={async (markdown, baseVersionId) => {
-            await fileVersionUpload.mutateAsync({
-              baseVersionId,
-              file: new File([markdown], page.title, { type: 'text/markdown' }),
-            })
-          }}
+          onSaveMarkdown={(markdown, baseVersionId, version) => fileVersionUpload.mutateAsync({
+            baseVersionId,
+            file: new File([markdown], page.title, { type: 'text/markdown' }),
+            version,
+          })}
           onUploadVersion={() => setVersionDialogOpen(true)}
           page={page}
         />

@@ -68,7 +68,9 @@ export const CommsSenderComposer = ({ anchorId, detail, endpointId, draft, agent
         onKeyDown={(event) => {
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void submit() }
         }}
-        placeholder={t('sender.placeholder')} rows={2} value={draft.draft.content} />
+        placeholder={target ? t('sender.placeholder', { agent: target.agent.name }) : t('sender.placeholderNoAgent')}
+        rows={2}
+        value={draft.draft.content} />
       <div className="admin-compose-send-slot" ref={sendSlot}>
         <button className="admin-compose-send comms-compose-send"
           disabled={(!target && !frozen) || !draft.draft.content.trim() || request.isPending}

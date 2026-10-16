@@ -415,6 +415,12 @@ names/source/license and creates drafts. It does not promise publication.
 
 ### Agent Skills
 
+> The tab's controls below — the mode dropdown, per-skill load modes and Save
+> changes — are superseded by [the UI simplification §6b](2026-10-15-clients-ui-simplification.md#6b-agents-skills-and-apps):
+> one switch per skill saved when pressed, a second for loading at the start of
+> every task, and defaults shown as switches already on. The policy contract is
+> unchanged except that all-published mode may exclude any skill.
+
 Every readable agent detail gets a **Skills** tab next to Instructions and
 Access, using `TabBar` and `useTabParam`. The About explanation and Access help
 link to this tab: “Skills guide how this agent works. Access decides which tools

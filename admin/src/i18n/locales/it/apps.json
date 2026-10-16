@@ -1,10 +1,5 @@
 {
   "catalog": {
-    "approved": "Approvato da Nessie",
-    "approvedHelp": "Nessie ha testato la configurazione di connessione mostrata nel periodo di validità della verifica.",
-    "madeByNessie": "Creato da Nessie",
-    "madeByNessieHelp": "L’autore è Nessie. Questo da solo non conferma compatibilità o sicurezza.",
-    "notApproved": "Attualmente non approvata da Nessie.",
     "reviewDates": "Verificata il {{tested}} · approvazione valida fino al {{expires}}",
     "reviewEvidence": "Leggi la verifica",
     "unavailableForNewConnections": "Questa app non è disponibile per nuove connessioni. Puoi continuare a gestire gli account esistenti.",
@@ -263,16 +258,14 @@
     "save": "Salva chiave"
   },
   "trust": {
-    "nessie": "Nessie",
-    "nessieHelp": "Pubblicato da Nessie. L’approvazione di una verifica attuale è mostrata separatamente.",
-    "verified": "Autore confermato",
-    "verifiedHelp": "Confermato dal suo autore. L’approvazione di una verifica attuale di Nessie è mostrata separatamente.",
-    "community": "Community",
-    "communityHelp": "Pubblicato da un membro della community e non verificato da Nessie.",
-    "unknown": "Sconosciuto",
-    "unknownHelp": "Aggiunto tramite indirizzo; l’editore non è noto.",
     "blocked": "Bloccato",
-    "blockedHelp": "Disattivato per questa organizzazione."
+    "blockedHelp": "Disattivato per questa organizzazione.",
+    "reviewed": "Verificata da Nessie",
+    "reviewedHelp": "Nessie ha verificato questa versione dell’app.",
+    "made": "Creata da Nessie",
+    "madeHelp": "Nessie ha creato questa app.",
+    "notReviewed": "Non verificata",
+    "notReviewedHelp": "Nessie non ha verificato questa app. Collegala solo se ti fidi di chi l’ha creata."
   },
   "agentAccess": {
     "assistant": "Assistente",
@@ -350,8 +343,6 @@
     "transportLabel": "Metodo di connessione",
     "transportHttp": "HTTP streaming",
     "transportSse": "SSE precedente",
-    "transportSave": "Salva metodo",
-    "transportSaving": "Salvataggio…",
     "transportLoading": "Caricamento connessione…",
     "transportLoadFailed": "Impossibile caricare questa connessione.",
     "transportSaveFailed": "Impossibile salvare il metodo di connessione.",
@@ -548,12 +539,6 @@
       "tooLarge": "Verifica: Troppo grande per una verifica completa",
       "uncertain": "Verifica: Contenuto non confermato",
       "unavailable": "Verifica: Non disponibile"
-    },
-    "badgeHelp": {
-      "nessie_made": "Nessie ha creato o adattato questo contenuto del catalogo.",
-      "nessie_approved": "Nessie raccomanda questa versione del catalogo.",
-      "checked": "Questa versione del catalogo ha superato un controllo completo dei contenuti contro la prompt injection.",
-      "public_unverified": "Questa versione del catalogo non ha un controllo dei contenuti attuale superato."
     },
     "incompleteHelp": "Questo editor richiede metadati pubblici completi di strumenti e risorse, senza accesso a un account o modelli di prompt irrisolti. Chiedi all’editore un endpoint pubblico supportato nelle impostazioni di trasporto, poi verifica di nuovo. Le modifiche salvate restano disponibili; la classificazione può cambiare se il testo resta invariato.",
     "unavailableHelp": "La verifica non è partita. Ripristina l’endpoint pubblico dei metadati o il servizio di verifica, poi salva e verifica di nuovo. Le modifiche salvate restano disponibili."

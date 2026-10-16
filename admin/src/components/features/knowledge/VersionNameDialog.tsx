@@ -1,29 +1,37 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Dialog } from '../../../shared/Dialog'
-import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
+import { Dialog } from '../../shared/Dialog'
+import { FormField } from '../../shared/FormField'
+import { Input } from '../../shared/FormControls'
 
 /**
- * “Save version”. The comment is the only field, and it is optional in the
- * contract but asked for here, because a version list whose entries all read
- * “compaction” is a list nobody restores from.
+ * A deliberate, named version: a spreadsheet's “Save version” and a
+ * document's “Name this version…”. The comment is the only field, and it is
+ * optional in the contract but asked for here, because a version list whose
+ * entries all read “compaction” is a list nobody restores from.
  *
- * There is no retention policy and no approval gate: a version saved here is
+ * There is no retention policy and no approval gate: a version named here is
  * reachable forever, and that is the whole of this feature's safety story.
  */
-export const SpreadsheetSaveVersionDialog = ({
+export const VersionNameDialog = ({
   onClose,
   onSubmit,
   open,
   pending = false,
+  submitLabel,
+  testId,
+  title,
 }: {
   onClose: () => void
   onSubmit: (changeComment: string) => void
   open: boolean
   pending?: boolean
+  submitLabel: string
+  /** The dialog's and its submit button's test ids, `<testId>` and `<testId>-submit`. */
+  testId: string
+  title: string
 }) => {
-  const { t } = useTranslation('spreadsheet')
+  const { t } = useTranslation('knowledgeContent')
   const [comment, setComment] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -33,11 +41,11 @@ export const SpreadsheetSaveVersionDialog = ({
       initialFocusRef={inputRef}
       onClose={onClose}
       open={open}
-      title={t('saveVersion')}
+      title={title}
     >
       <form
         className="grid gap-4 pt-3"
-        data-testid="spreadsheet-save-version-dialog"
+        data-testid={testId}
         onSubmit={(event) => {
           event.preventDefault()
           onSubmit(comment.trim() || 'named version')
@@ -65,11 +73,11 @@ export const SpreadsheetSaveVersionDialog = ({
           </button>
           <button
             className="admin-button admin-button-primary"
-            data-testid="spreadsheet-save-version-submit"
+            data-testid={`${testId}-submit`}
             disabled={pending}
             type="submit"
           >
-            {t('saveVersion')}
+            {submitLabel}
           </button>
         </div>
       </form>

@@ -88,7 +88,6 @@
     "archive": "Archiver",
     "confirmDelete": "Confirmer la suppression",
     "delete": "Supprimer",
-    "save": "Enregistrer",
     "archiveConfirm": "Voulez-vous vraiment archiver #{{channel}} ? Le canal sera masqué de la liste. Vous pourrez le désarchiver plus tard.",
     "archiveTitle": "Archiver le canal ?"
   },
@@ -405,11 +404,6 @@
   },
   "child": {
     "rename": {
-      "title": "Renommer la conversation",
-      "help": "Toute personne pouvant voir cette conversation verra son nom.",
-      "name": "Nom",
-      "cancel": "Annuler",
-      "save": "Enregistrer",
       "failed": "Impossible de renommer cette conversation.",
       "offline": "Impossible d’envoyer le renommage. Vérifiez votre connexion et réessayez.",
       "headerAction": "Renommer",
@@ -705,10 +699,6 @@
     "saving": "Enregistrement…",
     "saveSecretError": "Impossible d’enregistrer ce secret.",
     "approvalGate": {
-      "approveAction": "Approuver l’action",
-      "rejectAction": "Refuser l’action",
-      "approveTitle": "Approuver cette action ?",
-      "rejectTitle": "Refuser cette action ?",
       "pageWaiting": "Une page attend d’être publiée.",
       "todoWaiting": "Un modèle de tâches attend une approbation.",
       "agentWaiting": "L’agent attend avant de lancer {{tool}}.",
@@ -729,9 +719,7 @@
       "loadingFullEmail": "Chargement de l’e-mail complet…",
       "emailUnavailable": "L’e-mail complet n’est plus accessible. Il ne peut pas être approuvé.",
       "approvalUnavailable": "Les détails d’approbation ne sont plus disponibles.",
-      "decision": "Décision d’approbation",
       "approve": "Approuver",
-      "reject": "Refuser",
       "stopEmailAsking": "Ne plus demander avant d’envoyer un e-mail",
       "durationAria": "Durée sans demande",
       "saveRuleError": "Impossible d’enregistrer la règle",
@@ -739,10 +727,7 @@
       "alwaysApproved": "Approuvé — je ne demanderai plus",
       "alwaysApprove": "Approuver sans redemander",
       "gmailRuleDescription": "Ajoute une règle dans Comptes connectés : cet agent peut envoyer depuis ce compte Gmail sans confirmation. Ne s’applique jamais aux planifications ni aux automatisations.",
-      "approveResume": "L’agent peut reprendre et réessayer exactement l’action proposée.",
-      "rejectEnd": "Cela termine l’exécution en attente ; l’agent ne lancera pas cette action.",
       "cancel": "Annuler",
-      "resolving": "Traitement…",
       "statusPending": "En attente",
       "statusApproved": "Approuvée",
       "statusRejected": "Refusée",
@@ -756,7 +741,8 @@
       "screenshotLoading": "Chargement de la capture d’écran…",
       "screenshotUnavailable": "Capture indisponible. Le commentaire ne peut pas être approuvé.",
       "ticketDraftLoading": "Chargement du commentaire exact…",
-      "ticketDraftUnavailable": "Ce brouillon est indisponible ou l’accès au travail a pris fin. Préparez un nouveau brouillon."
+      "ticketDraftUnavailable": "Ce brouillon est indisponible ou l’accès au travail a pris fin. Préparez un nouveau brouillon.",
+      "send": "Envoyer"
     },
     "documentStream": {
       "errBudget": "Le budget du traitement a été atteint avant l’enregistrement du document.",
@@ -1068,11 +1054,6 @@
     "alreadyInConversation": "Les personnes déjà dans cette conversation ne sont pas affichées.",
     "noPeopleAvailable": "Aucune personne ne peut être ajoutée.",
     "responsesPermission": "Seuls les membres du canal, le propriétaire ou les administrateurs de l’organisation peuvent modifier les réponses des agents.",
-    "decisionsChanged": "Ces décisions ont changé pendant votre modification. Chargez la dernière version avant d’enregistrer.",
-    "loadLatest": "Charger les dernières décisions",
-    "saved": "Enregistré.",
-    "saving": "Enregistrement…",
-    "save": "Enregistrer",
     "name": "Nom",
     "topic": "Sujet",
     "channelAbout": "De quoi parle ce canal ?",
@@ -1151,15 +1132,16 @@
     "visibility": {
       "public": "Public",
       "publicDescription": "Tout le monde dans l’organisation peut trouver le canal et le rejoindre.",
-      "publicConsequence": "Après l’enregistrement, tout le monde dans l’organisation pourra trouver ce canal et le rejoindre.",
+      "publicConsequence": "Choisir Public s’applique aussitôt : tout le monde dans l’organisation pourra trouver ce canal et le rejoindre.",
       "protected": "Protégé",
       "protectedDescription": "Seuls ses membres peuvent le lire. Toute autre personne doit y être ajoutée.",
-      "protectedConsequence": "Après l’enregistrement, les personnes extérieures ne pourront plus trouver ce canal. Les accès informatiques accordés ici par une automatisation de ticket prendront aussi fin."
+      "protectedConsequence": "Choisir Protégé s’applique aussitôt : les personnes extérieures ne pourront plus trouver ce canal, et les accès informatiques accordés ici par une automatisation de ticket prennent fin."
     },
     "peopleCount": "{{count}} personnes",
     "peopleCount_few": "{{count}} personnes",
     "agentCount": "{{count}} agents",
-    "agentCount_few": "{{count}} agents"
+    "agentCount_few": "{{count}} agents",
+    "nameRequired": "Un canal a besoin d’un nom. D’ici là, il garde l’ancien."
   },
   "reminders": {
     "title": "Rappels de suivi",
@@ -1260,28 +1242,15 @@
     "seesAfterFinish": "{{agent}} le verra une fois le travail terminé",
     "composer": {
       "afterFinish": "Écrire à {{agent}} — ce message sera lu une fois le travail terminé",
-      "inThread": "{{agent}} répond dans un fil. Répondez-y pour modifier le travail en cours",
-      "openThread": "Répondre dans le fil de {{agent}}",
-      "thought": "Orienter {{agent}} — ce message sera lu à la prochaine étape"
-    },
-    "reply": {
-      "message": "Écrire à {{agent}}",
-      "thread": "Répondre dans le fil de {{agent}}"
+      "inThread": "{{agent}} répond dans un fil",
+      "openThread": "Ouvrir le fil",
+      "thought": "Écrire à {{agent}}"
     },
     "thought": {
-      "audience": "Toute personne pouvant ouvrir le raisonnement de {{agent}} peut lire ceci",
-      "finished": "{{agent}} a terminé avant de lire ceci",
       "jump": "Aller au message",
-      "noFiles": "Le raisonnement n’accepte que du texte. Envoyez les fichiers dans le chat.",
-      "notSteerable": "Le travail de {{agent}} est terminé ; envoyez plutôt ceci dans le chat",
-      "paused": "Le travail de {{agent}} a été mis en pause avant la lecture de ce message",
-      "sendToChat": "Envoyer dans le chat",
-      "sendToChatFailed": "Impossible de l’envoyer dans le chat.",
-      "sendingToChat": "Envoi…",
-      "sentToChat": "Envoyé dans le chat",
       "agentAuthor": "Agent",
-      "stopped": "Le travail de {{agent}} a été arrêté avant la lecture de ce message",
-      "suspended": "{{agent}} attend une approbation et n’a pas lu ceci"
+      "note": "{{agent}} lira ceci à la prochaine étape · conservé dans son raisonnement",
+      "notRead": "{{agent}} n’a pas lu ceci"
     }
   }
 }

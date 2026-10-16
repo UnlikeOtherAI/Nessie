@@ -18,7 +18,7 @@ export const PersonalChatgptSection = ({ executorId, inDialog = false }: {
       empty={<div className="grid gap-2 text-sm text-[color:var(--tx2)]">
         <p>{t('localInference.chatgpt.setup')}</p>
         {!executorId ? <Link className="w-fit text-[color:var(--lnk)] underline" to={COMPUTERS_PATH}>
-          {t('localInference.chatgpt.openComputer')}</Link> : null}
+          {t('localInference.openComputer')}</Link> : null}
       </div>} />
   </section>
 }

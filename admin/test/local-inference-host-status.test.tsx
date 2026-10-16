@@ -14,6 +14,7 @@ import { LocalInferenceHostStatus } from '../src/components/features/local-infer
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import type { LocalInferenceHost } from '../src/facades/local-inference/hooks.js'
 import { localInferenceKeys } from '../src/facades/local-inference/keys.js'
+import { executorKeys } from '../src/facades/executors/keys.js'
 import { openOverlayIn } from './support/overlay-host.js'
 import { activateTeamContent, readTeamContentContext } from '../src/lib/team-content-context.js'
 
@@ -54,7 +55,8 @@ const render = (executorId?: string): string => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(localInferenceKeys.hostsInContext(readTeamContentContext().generation), {
     hosts: [
-      host({}),
+      host({ resource: { resourceId: 'resource-a', capacity: 4, controlRevision: 1, paused: false,
+        healthReason: null } }),
       host({
         availability: 'offline',
         executorId: 'executor-b',
@@ -64,6 +66,8 @@ const render = (executorId?: string): string => {
     ],
     meta: { total: 2 },
   })
+  // The computers the reader can see, as the Computers list reads them: only their names matter here.
+  queryClient.setQueryData(executorKeys.all, [{ id: 'executor-a', label: 'Studio Mac' }])
 
   return renderToStaticMarkup(
     createElement(
@@ -98,8 +102,19 @@ test('an executor detail gets its own host status and real repairs', () => {
 test('Connections keeps the doorway into the same scoped executor surface', () => {
   const html = render()
 
-  assert.match(html, /Open executor/)
+  assert.match(html, /Open computer/)
+  assert.doesNotMatch(html, /Open executor/)
   assert.match(html, /href="\/admin\/computers\/executor-a"/)
+})
+
+test('a host is named for its computer, and how many requests it takes at once is folded away', () => {
+  const html = render()
+
+  assert.match(html, /Studio Mac · Online/)
+  // A host the reader's computers list does not name keeps the label it was enrolled with.
+  assert.match(html, /Fixture computer · Offline/)
+  assert.doesNotMatch(html, /Paired executor/)
+  assert.match(html, /<details class="settings-disclosure">.*Advanced.*Requests at once.*<\/details>/s)
 })
 
 test('host status and controls follow the selected language', async () => {

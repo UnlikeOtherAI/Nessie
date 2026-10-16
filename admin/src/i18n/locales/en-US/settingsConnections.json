@@ -9,9 +9,6 @@
     "noDecisions": "Nothing yet",
     "sentCount": "Sent: {{count}}",
     "askedCount": "Asked you: {{count}}",
-    "edit": "Edit",
-    "save": "Save",
-    "cancel": "Cancel",
     "description": "These permissions apply to calendar actions when you ask, never to schedules or automations. These calendar permissions do not authorize sending email.",
     "empty": "Nothing yet.",
     "listLabel": "Calendar action permissions",
@@ -459,11 +456,8 @@
       "actionFailed": "Nessie could not update this local Ollama connection. Try again.",
       "loadFailed": "Could not load your local Ollama connections.",
       "loading": "Loading local Ollama connections…",
-      "pairedExecutor": "Paired executor",
-      "sharedCapacity": "Shared capacity: {{count}}. Pause applies to all local models using this resource.",
-      "parallelRequests": "Shared parallel requests",
+      "sharedCapacity": "Every local model on this computer shares these requests. Pause stops them all.",
       "capacityFailed": "Could not update shared capacity. Try again.",
-      "openExecutor": "Open executor",
       "resume": "Resume local models",
       "pause": "Pause local models",
       "disconnect": "Disconnect local models",
@@ -476,12 +470,10 @@
     },
     "chatgpt": {
       "setup": "Sign in to ChatGPT locally on a supported paired computer, then choose it for your private agents.",
-      "openComputer": "Open computer",
       "terminationUncertain": "The previous request may still be running at OpenAI. Check it on this computer before resuming.",
       "actionFailed": "Could not update your ChatGPT connection. Try again.",
       "loadFailed": "Could not load your ChatGPT computers.",
       "loading": "Loading ChatGPT computers…",
-      "parallelRequests": "Requests at once",
       "capacityFailed": "Could not update concurrent requests. Try again.",
       "resume": "Resume ChatGPT",
       "pause": "Pause ChatGPT",
@@ -489,7 +481,10 @@
       "disconnectBody": "Your private agents will stop using this connection. Sign out on the computer to remove its local ChatGPT sign-in.",
       "disconnectTitle": "Disconnect ChatGPT from Nessie?",
       "title": "ChatGPT"
-    }
+    },
+    "openComputer": "Open computer",
+    "advanced": "Advanced",
+    "requestsAtOnce": "Requests at once"
   },
   "accountsPresentation": {
     "statusConnected": "Connected",
@@ -810,19 +805,19 @@
     "description": "Receive instant updates when your provider supports them, with a regular check for missed mail.",
     "interval": "Check interval (minutes, optional)",
     "defaultHint": "Leave blank to check every 10 minutes. Choose 1–1440 minutes.",
-    "save": "Save",
-    "saved": "Saved.",
     "saveError": "Could not save. Try again.",
     "everyMinutes": "Check every {{minutes}} minutes."
   },
   "mailAutomation": {
     "title": "Folder actions",
-    "description": "Choose which agent reads new email. Inherit uses the whole-mailbox default. Existing notifications and Clients replies keep their separate settings.",
+    "description": "Choose which agent reads new email. Junk, Sent and Trash are skipped unless you set a folder differently.",
     "default": "Whole mailbox",
-    "inherit": "Inherit",
+    "inherit": "Same as whole mailbox",
     "none": "No action",
     "permissionHint": "Only agents with existing access are available. Sending and approval permissions stay unchanged.",
     "clientsResponder": "Clients replies are separately configured for {{name}}. Selecting an incoming agent sends that folder’s new mail to the agent instead. No action leaves the configured Clients replies in place.",
-    "manageClients": "Manage Clients replies"
+    "manageClients": "Manage Clients replies",
+    "differentForFolder": "Different for a folder…",
+    "add": "Add"
   }
 }

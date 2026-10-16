@@ -42,7 +42,8 @@ installed Chromium when Playwright's usual browser path is unavailable.
 - **Lists.** The list's page and menu row after an import, Remove on a row,
   Add to list from Records, New list from the menu's **+** with a taken name
   refused, opening onto its empty state, Add contacts choosing that list,
-  rename, delete, and a deleted list's address saying it is gone.
+  rename on the list's title (press, type, Enter), delete, and a deleted
+  list's address saying it is gone.
 - **Pasted text** in several languages sent whole, into an existing list.
 - **Mailchimp.** The sign-in opening the address the server gave, the wait,
   the audience choice, a read asked for until it is done, and Back discarding

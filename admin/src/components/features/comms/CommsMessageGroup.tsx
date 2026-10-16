@@ -54,9 +54,10 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition, readO
         conversationId={conversation.id}
         translation={translation}
       />
-      {!readOnly ? suggestionsByMessage?.get(message.id)?.map((suggestion) => (
-        <CommsCrmSuggestionCard conversationId={conversation.id} key={suggestion.id} suggestion={suggestion} />
-      )) : null}
+      {!readOnly && suggestionsByMessage?.get(message.id)?.length ? (
+        <CommsCrmSuggestionCard contact={conversation.contact} conversationId={conversation.id}
+          suggestions={suggestionsByMessage.get(message.id) ?? []} />
+      ) : null}
     </div>
   ))
   if (first.kind === 'note') {

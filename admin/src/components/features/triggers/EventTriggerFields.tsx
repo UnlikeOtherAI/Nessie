@@ -17,6 +17,8 @@ import type { TriggerFieldErrors } from './trigger-refusals'
 type EventTriggerFieldsProps = {
   /** The agent the trigger wakes, for a catalogue event's own form. */
   agentId: string
+  /** Its name, as the email arm says what it does. */
+  agentName: string
   /**
    * Whether the catalogue is offered: an ordinary agent's trigger. A workflow
    * has no thread of its own to wake in, and the Personal Assistant's triggers
@@ -41,6 +43,7 @@ type EventTriggerFieldsProps = {
  */
 export const EventTriggerFields = ({
   agentId,
+  agentName,
   catalogue,
   emailOffered,
   emailOnly = false,
@@ -85,7 +88,7 @@ export const EventTriggerFields = ({
           <div className="admin-input cursor-default opacity-70">{internalEventLabel(chosen)}</div>
         </div>
       ) : null}
-      {email ? <EmailTriggerFields agentId={agentId} personalAssistant={personalAssistant}
+      {email ? <EmailTriggerFields agentId={agentId} agentName={agentName} personalAssistant={personalAssistant}
         locked={eventLocked} form={form} setForm={setForm} /> : chosen ? (
         <>
           <p className="text-sm text-[color:var(--tx2)]" data-testid="internal-event-description">

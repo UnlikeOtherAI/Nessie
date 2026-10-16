@@ -331,7 +331,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       // Opening the conversation reads it, as the API's read marker does.
       conversation = { ...conversation, unreadCount: 0 }
     }
-    if (pathname === `/api/comms/conversations/${ids.conversation}/crm-suggestions` && method === 'GET') {
+    // Every conversation, email, Meta or SMS, has its CRM review done with nothing found.
+    if (/^\/api\/comms\/conversations\/[^/]+\/crm-suggestions$/.test(pathname) && method === 'GET') {
       return json(route, { suggestions: [], reviewStatus: 'done' })
     }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {

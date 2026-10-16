@@ -41,10 +41,13 @@ const stripComments = (source: string): string =>
 const MUTATE_CALL = /\.mutate(?:Async)?\(/
 // Any of these reads the rejection: an inline `onError`, a `try`/`catch`
 // or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
-// the billing helper, or the SMS one (facades/sms/error-message.ts), which
-// renders a refusal's code as a sentence beside the action.
-const READS_ITS_OWN_ERROR =
-  /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b/
+// the billing helper, the SMS one (facades/sms/error-message.ts), which
+// renders a refusal's code as a sentence beside the action, or `useAutosave`,
+// whose refusal is the screen's one SaveStatus line ("Couldn't save · Retry").
+const READS_ITS_OWN_ERROR = new RegExp([
+  '\\bonError\\b', '\\bcatch\\b', '\\btoFormErrors\\b', '\\bformErrorMessage\\b',
+  '\\bbillingActionErrorMessage\\b', '\\bsmsErrorMessage\\b', '\\buseAutosave\\b',
+].join('|'))
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/
@@ -58,11 +61,10 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
-  'components/features/accounts/MailSyncSettings.tsx':
-    'The polling interval form renders write.isError in an inline FormError beneath Save; '
-    + 'the headless account journey verifies the failed-save message.',
-  'components/features/task-sets/TaskSetItemEditor.tsx':
-    'Both mutations run inside useFormSubmit; its formError and fieldErrors render beside the item fields.',
+  'pages/admin/ModelChoicesPage.tsx':
+    'Hands its write to ModelChoicesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
+  'pages/admin/ModelProfilesPage.tsx':
+    'Hands its write to ModelProfilesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
   'components/features/comms/CommsQueue.tsx':
     'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
@@ -74,6 +76,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
+  'pages/project/ProjectDashboardPage.tsx':
+    'Delete dashboard renders `deletion.isError` as an inline alert in its own confirm dialog, and its retry is '
+    + 'the same confirm; the dashboard designer browser suite presses it after a failed delete.',
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,
   'components/features/knowledge/comments/CommentsSection.tsx': REASON,
   'components/features/knowledge/comments/useAnnotationActions.ts': REASON,

@@ -1,4 +1,4 @@
-import type { LinearBoardSetupRecord, PutLinearBoardConfigBody } from '@nessie/schemas'
+import type { LinearBoardConfig, LinearBoardSetupRecord, PutLinearBoardConfigBody } from '@nessie/schemas'
 
 export type LinearDestinationDraft = PutLinearBoardConfigBody['fallback']
 export type LinearRouteDraft = LinearDestinationDraft & {
@@ -61,4 +61,26 @@ export const linearBoardDraftReady = (draft: LinearBoardDraft): boolean => {
   return (body.projectIds === null || body.projectIds.length > 0)
     && destinations.every(destination => Boolean(destination.projectId && destination.name.trim()))
     && new Set(boards).size === boards.length
+}
+
+/**
+ * The boards a save created, written into the setup as it now stands, so the
+ * next save names them rather than creating them again. Only a destination
+ * that was sent as a new board, and still is one in the same project, takes
+ * the board the server made for it.
+ */
+export const withCreatedBoards = (
+  draft: LinearBoardDraft, sent: PutLinearBoardConfigBody, saved: LinearBoardConfig,
+): LinearBoardDraft => {
+  const adopt = <T extends LinearDestinationDraft>(current: T, asSent: LinearDestinationDraft | undefined,
+    boardId: string | undefined): T => current.boardId || !asSent || asSent.boardId || !boardId
+      || asSent.projectId !== current.projectId ? current : { ...current, boardId }
+  return {
+    ...draft,
+    aggregate: adopt(draft.aggregate, sent.aggregate, saved.aggregateBoardId),
+    fallback: adopt(draft.fallback, sent.fallback, saved.fallback.boardId),
+    routes: draft.routes.map(route => adopt(route,
+      sent.projectRoutes.find(entry => entry.externalProjectId === route.externalProjectId),
+      saved.projectRoutes.find(entry => entry.externalProjectId === route.externalProjectId)?.boardId)),
+  }
 }

@@ -23,14 +23,12 @@
   "loadingWorkflow": "Workflow wird geladen",
   "staleWorkflow": "Jemand anderes hat diesen Workflow gespeichert. Deine Arbeitsfläche bleibt erhalten.",
   "savedWorkflow": "Workflow gespeichert",
-  "autoSave": "Automatisch speichern",
   "testRun": "Testlauf",
   "running": "Läuft…",
   "starting": "Wird gestartet…",
   "takeTheirs": "Deren Version übernehmen",
   "keepMine": "Meine Version behalten",
   "saving": "Wird gespeichert…",
-  "save": "Speichern",
   "workflowDesignerAria": "Workflow-Designer",
   "noFailedRuns": "Keine fehlgeschlagenen Läufe — alles funktioniert.",
   "failedRunsError": "Fehlgeschlagene Läufe konnten nicht geladen werden.",
@@ -335,5 +333,7 @@
     "stopsOn": "Endet bei: {{outcomes}}",
     "bandUpTo": "bis {{value}}",
     "addStepAfterOutcome": "Schritt nach „{{node}}“ hinzufügen: {{outcome}}"
-  }
+  },
+  "createWorkflow": "Workflow erstellen",
+  "creating": "Wird erstellt…"
 }

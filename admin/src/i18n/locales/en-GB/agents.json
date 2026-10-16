@@ -460,7 +460,6 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "creating": "Creating…",
-    "saveChanges": "Save changes",
     "createAgent": "Create agent",
     "editTitle": "Edit Agent",
     "createTitle": "Agent Designer",
@@ -469,11 +468,6 @@
         "nameAndModel": "Add a name and pick a model to create this agent.",
         "name": "Add a name to create this agent.",
         "model": "Pick a model to create this agent."
-      },
-      "save": {
-        "nameAndModel": "Add a name and pick a model to save changes.",
-        "name": "Add a name to save changes.",
-        "model": "Pick a model to save changes."
       }
     },
     "localOllamaPrefix": "To run this agent locally, connect Ollama on your own computer in"
@@ -483,19 +477,21 @@
     "unavailable": "Email is not available here yet.",
     "openMailbox": "Open inbox",
     "sending": "Sending",
-    "hasEmail": "This agent has an email",
-    "canSend": "Can send emails",
-    "proposedAddress": "Proposed address: {{address}}",
-    "canSendHelp": "The agent prepares useful replies under its instructions. You review each email and choose Send or Cancel. This permission never sends mail automatically.",
+    "canSend": "Can write emails for you to send",
+    "canSendHelp": "You press Send on each one.",
     "disabledHelp": "Email is off. New mail and sending are stopped; the address and history are kept.",
     "readOnly": "You can read this inbox. Its manager can change email permissions.",
-    "chooseLabel": "Choose an address label",
-    "chooseLabelHelp": "This name needs an address label. Use letters, numbers, dots or hyphens.",
     "loadFailed": "Could not load email settings.",
     "updateFailed": "Could not update email settings.",
     "suspended": "Email is temporarily suspended. Contact your administrator.",
-    "previewAddress": "Preview address",
-    "previewFailed": "Could not preview this address. Try another label."
+    "address": "Email address",
+    "addressName": "Name before the @",
+    "labelState": {
+      "available": "Available",
+      "taken": "Taken",
+      "invalid": "Use letters, numbers, dots or hyphens.",
+      "failed": "Couldn’t check this address. Try again."
+    }
   },
   "settings": {
     "userAgentsTitle": "Agents"
@@ -587,7 +583,10 @@
       "saveAsTemplate": "Save as template",
       "todoTitle": "To-do title",
       "saveTemplate": "Create template",
-      "createTodo": "Create to-do"
+      "createTodo": "Create to-do",
+      "close": "Close",
+      "held": "Not saved yet: the template needs a name, and every step a title and instructions.",
+      "saveFailed": "The template could not be saved."
     },
     "status": {
       "open": "Open",
@@ -650,7 +649,7 @@
     "createSchedule": "Create schedule"
   },
   "mailbox": {
-    "title": "{{name}} — Mailbox",
+    "title": "{{name}}’s inbox",
     "noAddress": "No address yet",
     "noAddressHelp": "This agent has no email address. Email can be enabled in Access.",
     "filter": "Filter conversations",
@@ -664,11 +663,11 @@
     "conversationFailed": "Could not load this conversation.",
     "loadingMessages": "Loading messages…",
     "spam": "Spam",
-    "spamRetention": "Mail in Spam is permanently deleted seven days after it was moved here. Restoring trusts that sender for this inbox; it does not send a reply.",
+    "spamRetention": "Mail in Spam is permanently deleted seven days after it was moved here. Restore to Inbox: future mail from this sender skips Spam.",
     "spamExpires": "Permanently deleted on {{date}}",
-    "restore": "Restore to inbox",
+    "restore": "Restore to Inbox",
     "markSpam": "Mark as Spam",
-    "restored": "Restored to Inbox. This sender is trusted for this inbox; no reply was sent.",
+    "restored": "Restored to Inbox. Future mail from this sender skips Spam.",
     "markedSpam": "Moved to Spam.",
     "actionFailed": "Could not change this message.",
     "search": "Search mail",
@@ -900,7 +899,6 @@
     "editTitle": "Correct this memory",
     "editGuidance": "Your correction is saved as a draft version. The version in use stays in use.",
     "editLabel": "Memory text",
-    "save": "Save draft",
     "cancel": "Cancel",
     "saved": "Saved as a draft.",
     "forgetTitle": "Forget this memory?",
@@ -955,8 +953,9 @@
     },
     "savedPreferences": "Saved preferences",
     "localAvailable": "Preferences you ask this agent to save remain available when learned memory is off or disconnected.",
-    "savePreference": "Save preference",
     "personalEditGuidance": "Update what the agent should remember for you. The previous version will stop being used.",
-    "corrected": "Your saved preference was updated."
+    "corrected": "Your saved preference was updated.",
+    "proposeCorrection": "Propose correction",
+    "updatePreference": "Update preference"
   }
 }

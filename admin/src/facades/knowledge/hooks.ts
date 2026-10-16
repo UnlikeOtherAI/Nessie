@@ -314,6 +314,37 @@ export const useUpdateKnowledgePage = () => {
   })
 }
 
+/**
+ * One save of an open document as it is typed
+ * (docs/standards/design-system.md → "Settings save as they change"). `version`
+ * false is an autosave the server collapses into the person's open version;
+ * true — Publish, "Name this version…", leaving the editor — seals it.
+ * `revision` is the page revision the editor last read, sent as `If-Match`.
+ */
+export type AutosavePageInput = SavePageInput & { pageId: string; revision?: number; version: boolean }
+
+export const useAutosaveKnowledgePage = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ pageId, revision, ...body }: AutosavePageInput) =>
+      apiClient.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`, body,
+        revision === undefined ? undefined : { 'If-Match': String(revision) }),
+    // The editor's status line says a refusal, so the app-wide toast stays quiet.
+    onError: () => undefined,
+    onSuccess: (page, input) => {
+      const cached = queryClient.getQueryData<KnowledgePageRecord>(knowledgeKeys.page(page.id))
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })
+      void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(page.id) })
+      // The list shows titles and labels; a body keystroke leaves it alone.
+      if (input.version || cached?.title !== page.title || cached?.labels.join() !== page.labels.join()) {
+        void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(page.spaceId) })
+      }
+    },
+  })
+}
+
 export const usePublishKnowledgePage = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()

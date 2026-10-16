@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { claimError } from '../lib/claimed-errors'
+import { usePatchQueue } from './usePatchQueue'
+
+export type AutosaveState = 'idle' | 'saving' | 'saved' | 'failed'
+
+/** How long "Saved" stays on screen before the line goes quiet again. */
+const SAVED_FOR_MS = 2_000
+/** How long a person stops typing before what they typed is saved. */
+export const AUTOSAVE_REST_MS = 800
+
+/**
+ * Saves a setting as it is changed and says how that went
+ * (docs/standards/design-system.md → "Settings save as they change").
+ *
+ * `save` sends at once: a switch, a select, a chip, a colour. `saveAfterRest`
+ * waits for the person to stop typing, merging what they type meanwhile, and
+ * `flush` sends it now — on blur, on Enter, and when the control unmounts, so
+ * a field typed into and walked away from is never lost. One request is in
+ * flight at a time and later changes merge into the next (`usePatchQueue`);
+ * a refusal hands the patch back through `onFailed` so the surface draws its
+ * fields back to what the server holds, and `retry` sends that patch again.
+ * `state` feeds the one `SaveStatus` line a screen shows. The state follows
+ * each write itself — "saving" as it starts, "saved" as it lands — so a write
+ * that resolves inside one render batch still says it was saved.
+ */
+export const useAutosave = <Patch extends object>(
+  send: (patch: Patch) => Promise<unknown>,
+  onFailed?: (patch: Patch, error: unknown) => void,
+) => {
+  const [state, setState] = useState<AutosaveState>('idle')
+  const [error, setError] = useState<unknown>(null)
+  const failed = useRef<Patch | null>(null)
+  const handlers = useRef({ onFailed, send })
+  handlers.current = { onFailed, send }
+  const { save: queue } = usePatchQueue<Patch>(
+    async (patch) => {
+      setState('saving')
+      await handlers.current.send(patch)
+      setState('saved')
+    },
+    (patch, cause) => {
+      // The status line says it; the app-wide toast must not say it again.
+      claimError(cause)
+      failed.current = patch
+      setError(cause)
+      setState('failed')
+      handlers.current.onFailed?.(patch, cause)
+    },
+  )
+
+  useEffect(() => {
+    if (state !== 'saved') return undefined
+    const timer = window.setTimeout(() => setState((current) => (current === 'saved' ? 'idle' : current)), SAVED_FOR_MS)
+    return () => window.clearTimeout(timer)
+  }, [state])
+
+  const save = useCallback((patch: Patch) => {
+    failed.current = null
+    setError(null)
+    queue(patch)
+  }, [queue])
+
+  const rest = useRef<{ patch: Patch | null; timer: number | null }>({ patch: null, timer: null })
+  const flush = useCallback(() => {
+    if (rest.current.timer !== null) {
+      window.clearTimeout(rest.current.timer)
+      rest.current.timer = null
+    }
+    const patch = rest.current.patch
+    rest.current.patch = null
+    if (patch) save(patch)
+  }, [save])
+  const saveAfterRest = useCallback((patch: Patch, restMs = AUTOSAVE_REST_MS) => {
+    rest.current.patch = { ...(rest.current.patch ?? {}), ...patch } as Patch
+    if (rest.current.timer !== null) window.clearTimeout(rest.current.timer)
+    rest.current.timer = window.setTimeout(flush, restMs)
+  }, [flush])
+  // What was typed and not yet sent goes out when the control leaves the screen.
+  useEffect(() => flush, [flush])
+
+  const retry = useCallback(() => {
+    const patch = failed.current
+    if (patch) save(patch)
+  }, [save])
+
+  return { error, flush, retry, save, saveAfterRest, state }
+}

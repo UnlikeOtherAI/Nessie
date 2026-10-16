@@ -88,7 +88,6 @@
     "archive": "Archivovat",
     "confirmDelete": "Potvrdit odstranění",
     "delete": "Odstranit",
-    "save": "Uložit",
     "archiveConfirm": "Opravdu chcete archivovat kanál #{{channel}}? Skryje se ze seznamu kanálů. Později ho můžete obnovit.",
     "archiveTitle": "Archivovat kanál?"
   },
@@ -407,11 +406,6 @@
   },
   "child": {
     "rename": {
-      "title": "Přejmenovat konverzaci",
-      "help": "Název uvidí každý, kdo má ke konverzaci přístup.",
-      "name": "Název",
-      "cancel": "Zrušit",
-      "save": "Uložit",
       "failed": "Konverzaci se nepodařilo přejmenovat.",
       "offline": "Přejmenování se nepodařilo odeslat. Zkontrolujte připojení a zkuste to znovu.",
       "headerAction": "Přejmenovat",
@@ -707,10 +701,6 @@
     "saving": "Ukládání…",
     "saveSecretError": "Tajemství se nepodařilo uložit.",
     "approvalGate": {
-      "approveAction": "Schválit akci",
-      "rejectAction": "Zamítnout akci",
-      "approveTitle": "Schválit tuto akci?",
-      "rejectTitle": "Zamítnout tuto akci?",
       "pageWaiting": "Čeká stránka na zveřejnění.",
       "todoWaiting": "Čeká šablona úkolů na schválení.",
       "agentWaiting": "Agent čeká, než bude moci spustit {{tool}}.",
@@ -731,9 +721,7 @@
       "loadingFullEmail": "Načítání celého e-mailu k odeslání…",
       "emailUnavailable": "Celý e-mail už nelze přečíst. Nelze jej schválit.",
       "approvalUnavailable": "Podrobnosti schválení už nejsou dostupné.",
-      "decision": "Rozhodnutí o schválení",
       "approve": "Schválit",
-      "reject": "Zamítnout",
       "stopEmailAsking": "Před odesláním e-mailu se už neptat",
       "durationAria": "Jak dlouho se neptat",
       "saveRuleError": "Pravidlo se nepodařilo uložit",
@@ -741,10 +729,7 @@
       "alwaysApproved": "Schváleno — už se nebudu ptát",
       "alwaysApprove": "Schválit a už se neptat",
       "gmailRuleDescription": "Přidá pravidlo do Připojených účtů: agent může odesílat z tohoto účtu Gmail bez potvrzení. Neplatí pro plány ani automatizace.",
-      "approveResume": "Agent může pokračovat a zopakovat přesně navrženou akci.",
-      "rejectEnd": "Tím se běh ukončí; agent tuto akci nespustí.",
       "cancel": "Zrušit",
-      "resolving": "Vyřizování…",
       "statusPending": "Čeká na vyřízení",
       "statusApproved": "Schváleno",
       "statusRejected": "Zamítnuto",
@@ -758,7 +743,8 @@
       "screenshotLoading": "Načítání snímku obrazovky…",
       "screenshotUnavailable": "Snímek obrazovky není dostupný. Komentář nelze schválit.",
       "ticketDraftLoading": "Načítání přesného komentáře…",
-      "ticketDraftUnavailable": "Tento návrh není dostupný nebo skončilo oprávnění k práci. Připravte nový návrh."
+      "ticketDraftUnavailable": "Tento návrh není dostupný nebo skončilo oprávnění k práci. Připravte nový návrh.",
+      "send": "Odeslat"
     },
     "documentStream": {
       "errBudget": "Běh dosáhl limitu a dokument se neuložil.",
@@ -1070,11 +1056,6 @@
     "alreadyInConversation": "Lidé, kteří už jsou v této konverzaci, se nezobrazují.",
     "noPeopleAvailable": "Nikdo další není k dispozici pro přidání.",
     "responsesPermission": "Způsob odpovídání agentů mohou měnit pouze členové kanálu nebo vlastník či správce organizace.",
-    "decisionsChanged": "Během úprav se tato rozhodnutí změnila. Před uložením načtěte nejnovější verzi.",
-    "loadLatest": "Načíst nejnovější rozhodnutí",
-    "saved": "Uloženo.",
-    "saving": "Ukládání…",
-    "save": "Uložit",
     "name": "Název",
     "topic": "Téma",
     "channelAbout": "O čem je tento kanál?",
@@ -1155,13 +1136,14 @@
     "visibility": {
       "public": "Veřejný",
       "publicDescription": "Každý v organizaci může kanál najít a připojit se.",
-      "publicConsequence": "Po uložení může kanál najít a připojit se k němu každý v organizaci.",
+      "publicConsequence": "Volba Veřejný platí hned: kanál pak může najít a připojit se k němu každý v organizaci.",
       "protected": "Chráněný",
       "protectedDescription": "Číst ho mohou jen jeho členové. Ostatní je nutné přidat.",
-      "protectedConsequence": "Po uložení lidé mimo tento kanál už kanál nenajdou a skončí zdejší přístup počítačů přes automatizace úkolů."
+      "protectedConsequence": "Volba Chráněný platí hned: lidé mimo tento kanál už kanál nenajdou a skončí zdejší přístup počítačů přes automatizace úkolů."
     },
     "peopleCount": "{{count}} lidí",
-    "agentCount": "{{count}} agentů"
+    "agentCount": "{{count}} agentů",
+    "nameRequired": "Kanál potřebuje název. Do té doby si ponechá ten původní."
   },
   "reminders": {
     "title": "Připomenutí k následné kontrole",
@@ -1263,28 +1245,15 @@
     "seesAfterFinish": "Agent {{agent}} to uvidí, až dokončí práci",
     "composer": {
       "afterFinish": "Zpráva pro {{agent}} — uvidí ji, až dokončí práci",
-      "inThread": "Agent {{agent}} odpovídá ve vlákně. Odpovězte tam, chcete-li změnit, na čem pracuje",
-      "openThread": "Odpovědět ve vlákně agenta {{agent}}",
-      "thought": "Pokyn pro {{agent}} — přečte si ho v dalším kroku"
-    },
-    "reply": {
-      "message": "Zpráva pro {{agent}}",
-      "thread": "Odpovědět ve vlákně agenta {{agent}}"
+      "inThread": "Agent {{agent}} odpovídá ve vlákně",
+      "openThread": "Otevřít vlákno",
+      "thought": "Zpráva pro {{agent}}"
     },
     "thought": {
-      "audience": "Tohle si přečte každý, kdo může otevřít myšlenkový postup agenta {{agent}}",
-      "finished": "Agent {{agent}} skončil dřív, než si to přečetl",
       "jump": "Přejít na zprávu",
-      "noFiles": "Do myšlenkového postupu lze psát jen text. Soubory pošlete do chatu.",
-      "notSteerable": "Agent {{agent}} už nepracuje; pošlete to raději do chatu",
-      "paused": "Agent {{agent}} byl pozastaven dřív, než si to přečetl",
-      "sendToChat": "Poslat do chatu",
-      "sendToChatFailed": "Do chatu se to nepodařilo poslat.",
-      "sendingToChat": "Odesílání…",
-      "sentToChat": "Odesláno do chatu",
       "agentAuthor": "Agent",
-      "stopped": "Agent {{agent}} byl zastaven dřív, než si to přečetl",
-      "suspended": "Agent {{agent}} čeká na schválení a tohle si nepřečetl"
+      "note": "Agent {{agent}} si to přečte v dalším kroku · zůstane v jeho myšlenkovém postupu",
+      "notRead": "Agent {{agent}} si to nepřečetl"
     }
   }
 }

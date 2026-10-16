@@ -284,11 +284,13 @@ try {
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-document-tree.png', fullPage: true })
   await editAction.click()
   const editorActions = page.locator('[data-testid="knowledge-detail-action-bar"]:visible').last()
-  await editorActions.getByRole('button', { name: 'Cancel' }).waitFor()
-  const saveVersion = editorActions.getByRole('button', { name: 'Save version' })
-  await saveVersion.waitFor()
-  assert.equal(await page.locator('header [data-page-header-action="save-page"]:visible').count(), 0,
-    'Save version is in the floating bar, not the top header')
+  // An open document saves as it is typed: Done leaves, and nothing asks to be saved or cancelled.
+  await editorActions.getByRole('button', { name: 'Done' }).waitFor()
+  assert.equal(await editorActions.getByRole('button', { name: 'Save version' }).count(), 0,
+    'the editor has no Save version')
+  assert.equal(await editorActions.getByRole('button', { name: 'Cancel' }).count(), 0, 'nothing to cancel')
+  assert.equal(await page.locator('header [data-page-header-action="page-editor-done"]:visible').count(), 0,
+    'Done is in the floating bar, not the top header')
   await page.getByRole('textbox', { name: 'Labels' }).scrollIntoViewIfNeeded()
   const editorBar = await editorActions.evaluate((element) => ({
     bottom: element.getBoundingClientRect().bottom,
@@ -297,7 +299,7 @@ try {
   assert.ok(editorBar.bottom <= editorBar.viewport && editorBar.bottom > editorBar.viewport - 80,
     `editor actions remain at the pane bottom while scrolling: ${JSON.stringify(editorBar)}`)
   await page.screenshot({ path: '/private/tmp/nessie-knowledge-editor-floating-actions.png', fullPage: true })
-  await editorActions.getByRole('button', { name: 'Cancel' }).click()
+  await editorActions.getByRole('button', { name: 'Done' }).click()
   await documentActions.getByRole('button', { name: 'Edit' }).waitFor()
   const [fileChooser] = await Promise.all([
     page.waitForEvent('filechooser'),

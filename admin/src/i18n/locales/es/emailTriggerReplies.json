@@ -1,10 +1,7 @@
 {
   "title": "Respuestas automáticas",
-  "explanation": "Solo respuestas a este remitente registrado, desde tu cuenta receptora, en el hilo original. Sin copias, copias ocultas, reenvíos ni correos nuevos. Cambiar las instrucciones requiere una nueva revisión.",
   "loading": "Cargando permiso…",
   "failed": "No se pudo comprobar o guardar el permiso. Inténtalo de nuevo.",
-  "from": "De",
-  "onlyReplyTo": "Responder solo a",
   "project": "Información del proyecto",
   "noProject": "Sin información adicional del proyecto",
   "state": "Permiso",
@@ -16,14 +13,16 @@
   "durationforever": "Hasta que lo detenga",
   "allow": "Permitir respuestas automáticas",
   "stop": "Detener respuestas automáticas",
-  "prepare": "Revisar permiso",
   "none": "Las respuestas automáticas están desactivadas.",
-  "pending": "Pendiente de tu revisión",
   "active": "Permitido",
   "expired": "Caducado",
   "revoked": "Detenido",
   "unavailable": "Necesita nueva revisión",
   "conflict": "Detén primero el permiso existente para este remitente.",
   "reviewExisting": "Revisar permiso existente",
-  "expires": "Finaliza"
+  "expires": "Finaliza",
+  "scope": "{{agent}} responderá a {{sender}} desde {{account}}, en el mismo hilo de correo. Nunca pone a nadie en copia ni empieza correos nuevos.",
+  "asked": "{{agent}} pidió responder automáticamente a {{sender}}.",
+  "allowRequest": "Permitir",
+  "decline": "Rechazar"
 }

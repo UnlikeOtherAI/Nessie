@@ -148,7 +148,7 @@ try {
     assert.equal(await page.getByRole('textbox', { name: 'Instructions for the agent' }).inputValue(),
       'Investigate all their emails and prepare an answer.', 'instructions survive reload')
     fixture.loseNextReplyResponse()
-    await page.getByRole('button', { name: 'Prepare reply', exact: true }).click()
+    await page.getByRole('button', { name: 'Draft replies', exact: true }).click()
     await page.getByRole('button', { name: 'Retry instruction', exact: true }).waitFor()
     await page.reload({ waitUntil: 'domcontentloaded' })
     const instructions = page.getByRole('textbox', { name: 'Instructions for the agent' })
@@ -189,7 +189,7 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByTestId('sender-history').waitFor()
     assert.match(await page.locator('.comms-compose-head').textContent(), /2 selected emails/)
-    await page.getByRole('button', { name: 'Prepare reply', exact: true }).click()
+    await page.getByRole('button', { name: 'Draft replies', exact: true }).click()
     await page.waitForFunction(() => document.querySelector('textarea[aria-label="Instructions for the agent"]')?.value === '')
     assert.deepEqual(fixture.requests[3].selection, { kind: 'selected',
       messageIds: [fixture.messages[1].id, fixture.messages[0].id] })

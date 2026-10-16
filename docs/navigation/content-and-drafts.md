@@ -214,10 +214,12 @@ answers. The audit and limits are recorded in
 ## 15. Drafts — **built** (step 12)
 
 Nothing in the admin asks a person "discard changes?" about their own draft. The one
-exception is an agent's form — New agent and an agent's Instructions and
-Settings — where `AgentLeaveGuard` asks (Stay / Discard changes) before a
-person leaves with unsaved changes, by product decision on 2026-10-10; the
-draft is still persisted underneath.
+exception is New agent (and an agent's Skills tab), where `AgentLeaveGuard`
+asks (Stay / Discard changes) before a person leaves with unsaved changes, by
+product decision on 2026-10-10; the draft is still persisted underneath. An
+existing agent's Instructions and Settings save as they change
+(docs/standards/design-system.md → "Settings save as they change") and keep no
+draft.
 Leaving a screen is safe because the draft is already persisted. One
 primitive, `admin/src/navigation/useDraft.ts`, is the only way a surface holds
 unsent state.
@@ -245,9 +247,9 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   | channel and DM composers, both info drawers | `draft:composer:<channelId>` |
   | reply-thread composer (panel + Threads inbox) | `draft:reply:<rootMessageId>` |
   | message inline edit | `draft:message-edit:<messageId>` |
-  | task dialog | `draft:task:<taskId \| new>` |
-  | task checklist result | `draft:task-checklist:<taskId>` |
-  | an agent's page and New agent (one agent form) | `draft:agent-designer:<agentId \| new>` |
+  | new-task dialog (an open ticket saves as it changes) | `draft:task:<new \| new-ticket \| new-in:epicId>` |
+  | a ticket checklist's first title and next step | `draft:task-checklist:<taskId>` |
+  | New agent (an existing agent saves as it changes) | `draft:agent-designer:new` |
   | Agent Designer conversation and unsent prompt | `draft:agent-designer-chat:<agentId \| new>` |
   | knowledge page editor | `draft:kb-page:<pageId \| new>` |
   | trigger editor | `draft:trigger:<triggerId \| new>`, or its doorway's own (`agent:<id>`, `workflow:<id>`, `board:<id>:<column>`, `document:<pageId>`) |
@@ -280,23 +282,27 @@ const { draft, setDraft, flush, clear, restored, revision, saveError, isSaving }
   `detectSecrets` scanner counts as empty and is deleted rather than written —
   the composer already refuses to send a credential, and the disk is the one
   place that refusal must also hold.
-- **Save buttons go where a server flush is possible.** Three surfaces keep
-  their primary action deliberately, each for a stated reason: a **create**
-  form cannot flush before its required fields are valid (the task dialog, a
-  new agent, a new page — leaving keeps the local draft); the **knowledge page
-  editor** and the **dashboard** each append a durable version per save, so a
-  debounced flush would bury the history their version panels exist for. A new
+- **Save buttons go where a server flush is not possible.** A **create** form
+  cannot flush before its required fields are valid (the task dialog, a new
+  agent, a new page — leaving keeps the local draft), and the **trigger
+  editor** decides when automation fires, so re-arming a live schedule on every
+  keystroke is not a save; both buffer locally, so nothing is lost. A new
   knowledge document's primary action publishes the created page in the same
-  submit flow; **Save as draft** is the secondary action. Editing an existing
-  page continues to use **Save version**. The **trigger editor** decides when
-  automation fires, so re-arming a live schedule on every keystroke is not a
-  save. All four still buffer locally, so nothing is lost.
-- **Cancel on a saved trigger edit discards that local edit.** It calls the same
-  draft primitive's `clear()` before closing, so reopening starts from the saved
-  name, instructions, destination and other fields. A later Save cannot carry
-  canceled values. Passive Close, Escape and navigation retain the draft;
-  unfinished creates retain their draft when canceled as before. None of these
-  closing actions updates or re-arms the saved trigger.
+  submit flow; **Save as draft** is the secondary action. An existing
+  **knowledge page**, a **Markdown file** and a **dashboard layout** save to
+  the server as they change instead: the server collapses a sitting's saves
+  into one version and mints it on Publish, "Name this version…", leaving the
+  editor or ten quiet minutes, so history keeps one row per sitting rather
+  than one per save (`packages/knowledge/src/version-collapse.ts`,
+  `packages/dashboard/src/services/dashboard-layout-versions.ts`).
+- **A saved trigger saves as it changes.** Its Edit has no Save or Cancel:
+  `useTriggerEditAutosave` sends the whole trigger through `useAutosave` when a
+  select, switch or choice changes, and when a typed field is left, Enter is
+  pressed or typing pauses, so a live schedule re-arms once per committed field
+  and never per keystroke; only a person's own change saves. The dialog shows
+  one `SaveStatus` line and Close, which sends what was just typed and calls
+  `clear()`, so reopening reads the saved trigger. A create keeps its local
+  draft when closed, as before.
 - **A draft is written from a person's edit, never from a mount effect.** The
   agent form (`useAgentDesigner`, behind an agent's page and New agent) mirrors
   its reducer into the draft and once did so on mount,

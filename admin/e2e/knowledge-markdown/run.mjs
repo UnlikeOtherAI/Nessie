@@ -1,77 +1,40 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright-core'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL as adminUrl, API_URL as apiUrl } from '../navigation/lib/config.mjs'
+import { seedTeam } from '../navigation/lib/seed.mjs'
+import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
+// The shared harness owns this worktree's ports (AGENTS.md → "Ports"), the
+// API's local-mode environment and the first sign-in, so this suite starts the
+// same servers every other browser journey does.
 const root = resolve(import.meta.dirname, '..', '..', '..')
-const apiUrl = 'http://localhost:5454'
-const adminUrl = 'http://localhost:5455'
-const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-markdown', 'canonical-flow.png')
-const databaseUrl = process.env.DATABASE_URL
-if (!databaseUrl) throw new Error('DATABASE_URL is required')
+const screenshots = process.env.KNOWLEDGE_MARKDOWN_SCREENSHOTS ?? resolve(root, 'e2e', 'screenshots', 'knowledge-markdown')
+const screenshot = resolve(screenshots, 'canonical-flow.png')
+if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required')
 
-const waitFor = async (url, ready) => {
-  const deadline = Date.now() + 120_000
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(url)
-      if (await ready(response)) return
-    } catch { /* poll */ }
-    await new Promise((done) => setTimeout(done, 250))
-  }
-  throw new Error(`${url} did not become ready`)
-}
-const start = (filter) => {
-  const windows = process.platform === 'win32'
-  return spawn(
-    windows ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm',
-    windows ? ['/d', '/s', '/c', `pnpm.cmd --filter ${filter} dev`] : ['--filter', filter, 'dev'],
-    {
-      cwd: root,
-      detached: !windows,
-      env: { ...process.env, DATABASE_URL: databaseUrl, NESSIE_DB_URL: databaseUrl },
-      stdio: 'ignore',
-      windowsHide: true,
-    },
-  )
-}
-const stop = async (child) => {
-  if (!child?.pid || child.exitCode !== null) return
-  if (process.platform === 'win32') {
-    await new Promise((done) => spawn('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' }).once('exit', done))
-    return
-  }
-  await new Promise((done) => {
-    const timeout = setTimeout(() => {
-      try { process.kill(-child.pid, 'SIGKILL') } catch { child.kill('SIGKILL') }
-    }, 10_000)
-    child.once('exit', () => { clearTimeout(timeout); done() })
-    try { process.kill(-child.pid, 'SIGTERM') } catch { child.kill('SIGTERM') }
-  })
-}
 const main = async () => {
-  const api = start('@nessie/api'); const admin = start('@nessie/admin')
+  let api
+  let admin
   let browser
   try {
-    await Promise.all([
-      waitFor(`${apiUrl}/api/health`, async (response) => response.status === 200),
-      waitFor(adminUrl, async (response) => response.status === 200 && (await response.text()).includes('@vite/client')),
-    ])
+    api = await startApi({ reuseExisting: false })
+    const seed = await seedTeam(api)
+    admin = await startAdmin({ reuseExisting: false })
     console.log('knowledge-markdown e2e: services ready')
-    const login = await (await fetch(`${apiUrl}/api/auth/dev-login`)).json()
-    const token = login.data.token
+    const { token } = seed
     const call = async (path, init = {}) => {
       const response = await fetch(`${apiUrl}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers } })
       const payload = await response.json()
       if (!response.ok) throw new Error(`${response.status} ${JSON.stringify(payload)}`)
       return payload.data
     }
-    const project = (await call('/api/projects'))[0]
+    const project = seed.project
     const space = await call('/api/knowledge-base/spaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: `Markdown QA ${Date.now()}`, projectId: project.id }) })
-    browser = await chromium.launch({ headless: true })
+    browser = await launchBrowser()
     const openPage = async () => {
       const page = await browser.newPage()
       await page.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)
@@ -98,16 +61,32 @@ const main = async () => {
       await editorPage.getByRole('button', { name: 'Edit' }).click()
       await editorPage.getByRole('textbox', { name: 'Markdown source' }).waitFor()
     }
-    await openMarkdownEditor(page)
-    await page.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nchanged')
-    await page.getByRole('button', { name: 'Save new version' }).click()
-    await page.getByText('changed').waitFor()
-    let saved
-    for (let attempt = 0; attempt < 40; attempt += 1) {
-      saved = await call(`/api/knowledge-base/pages/${node.id}`)
-      if (saved.latestVersion.id !== baseVersion) break
-      await new Promise((done) => setTimeout(done, 250))
+    const latestAfter = async (predicate, label) => {
+      for (let attempt = 0; attempt < 80; attempt += 1) {
+        const current = await call(`/api/knowledge-base/pages/${node.id}`)
+        if (predicate(current)) return current
+        await new Promise((done) => setTimeout(done, 250))
+      }
+      throw new Error(label)
     }
+    const hashOf = (text) => createHash('sha256').update(text).digest('hex')
+    await openMarkdownEditor(page)
+    // The dialog saves as it is typed: no Save new version, no Cancel.
+    assert.equal(await page.getByRole('button', { name: 'Save new version' }).count(), 0)
+    const source = page.getByRole('textbox', { name: 'Markdown source' })
+    await source.fill('# Canonical\n\nchang')
+    await latestAfter((current) => current.latestVersion.sourceContentHash === hashOf('# Canonical\n\nchang'),
+      'a pause in typing autosaves')
+    await source.fill('# Canonical\n\nchanged')
+    await source.blur()
+    let saved = await latestAfter((current) => current.latestVersion.sourceContentHash
+      === hashOf('# Canonical\n\nchanged'), 'leaving the field autosaves')
+    const versions = await call(`/api/knowledge-base/pages/${node.id}/versions`)
+    assert.deepEqual(versions.map((version) => version.versionNumber).sort(), [1, 2],
+      'one sitting\'s autosaves are one version, not one per save')
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByText('changed').waitFor()
+    saved = await call(`/api/knowledge-base/pages/${node.id}`)
     assert.notEqual(saved.latestVersion.id, baseVersion, 'editor save creates a new version')
     const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.equal(bytes, '# Canonical\n\nchanged')
@@ -128,17 +107,21 @@ const main = async () => {
     await page.getByRole('textbox', { name: 'Markdown source' }).waitFor()
     await openMarkdownEditor(staleEditor)
     await page.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nnewer version')
-    await page.getByRole('button', { name: 'Save new version' }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByText('newer version').waitFor()
-    await staleEditor.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nstale draft')
-    await staleEditor.getByRole('button', { name: 'Save new version' }).click()
-    await staleEditor.getByRole('dialog').getByText('The file changed after this Markdown editor opened').waitFor()
+    await latestAfter((current) => current.latestVersion.body === '<h1>Canonical</h1>\n<p>newer version</p>\n',
+      'the first editor\'s save lands')
+    const stale = staleEditor.getByRole('textbox', { name: 'Markdown source' })
+    await stale.fill('# Canonical\n\nstale draft')
+    await stale.blur()
+    await staleEditor.getByRole('dialog').getByText('Updated by someone else just now').waitFor()
     console.log('knowledge-markdown e2e: stale UI save was rejected')
-    assert.equal(
-      await staleEditor.getByRole('textbox', { name: 'Markdown source' }).inputValue(),
-      '# Canonical\n\nstale draft',
-      'a rejected UI save keeps the draft open for resolution',
-    )
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (await stale.inputValue() === '# Canonical\n\nnewer version') break
+      await new Promise((done) => setTimeout(done, 250))
+    }
+    assert.equal(await stale.inputValue(), '# Canonical\n\nnewer version',
+      'a refused save reloads the newest version into the editor')
     const afterConflict = await call(`/api/knowledge-base/pages/${node.id}`)
     assert.equal(afterConflict.latestVersion.body, '<h1>Canonical</h1>\n<p>newer version</p>\n')
     assert.equal(
@@ -146,13 +129,13 @@ const main = async () => {
       createHash('sha256').update('# Canonical\n\nnewer version').digest('hex'),
       'the stale editor does not overwrite the newer version',
     )
-    await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-markdown'), { recursive: true })
+    await mkdir(screenshots, { recursive: true })
     await staleEditor.screenshot({ path: screenshot, fullPage: true })
     console.log('knowledge-markdown e2e: passed')
   } finally {
     await browser?.close()
-    await stop(admin)
-    await stop(api)
+    await stopProcess(admin)
+    await stopProcess(api)
     console.log('knowledge-markdown e2e: owned servers stopped')
   }
 }

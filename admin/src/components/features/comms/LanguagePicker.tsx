@@ -19,6 +19,10 @@ export const languageName = (tag: string, locale: string): string => {
   }
 }
 
+/** Broad language matching keeps `en` and `en-GB` in the same operator lane. */
+export const sharesBaseLanguage = (left: string, right: string): boolean =>
+  left.split('-', 1)[0]?.toLowerCase() === right.split('-', 1)[0]?.toLowerCase()
+
 /** ICU calls the und language "root"; Clients presents the translated unknown label instead. */
 export const translationSourceLanguageName = (
   tag: string,
@@ -40,6 +44,12 @@ export const languageFlagEmoji = (tag: string): string | null => {
   }
 }
 
+/**
+ * The languages someone speaks as chips, each with its remove button, then
+ * one compact "+ Add a language" select (docs/plans/2026-10-15-clients-ui-simplification.md §4).
+ * Every press is a change the caller saves at once; there is no Save. The
+ * caller draws the visible row label; `label` names the group for a reader.
+ */
 export const LanguagePicker = ({ disabled = false, label, onChange, value }: {
   disabled?: boolean
   label: string
@@ -52,31 +62,29 @@ export const LanguagePicker = ({ disabled = false, label, onChange, value }: {
     .map((language) => ({ language, name: languageName(language, i18n.language) }))
     .sort((left, right) => left.name.localeCompare(right.name, i18n.language)), [i18n.language, value])
   return (
-    <div className="grid gap-2">
-      <span className="text-sm font-medium text-[color:var(--tx)]">{label}</span>
-      {value.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
-          {value.map((language) => (
-            <span className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[color:var(--overlay)] px-3 text-sm"
-              key={language}>
-              {languageName(language, i18n.language)}
-              {!disabled ? (
-                <button aria-label={t('translation.removeLanguage', { language: languageName(language, i18n.language) })}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-[color:var(--hover)]"
-                  onClick={() => onChange(value.filter((item) => item !== language))} type="button">
-                  <X aria-hidden="true" className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-            </span>
-          ))}
-        </div>
-      ) : <span className="text-sm text-[color:var(--tx3)]">{t('translation.noLanguages')}</span>}
+    <div aria-label={label} className="flex min-w-0 flex-wrap items-center gap-2" role="group">
+      {value.map((language) => (
+        <span className="inline-flex min-h-8 items-center gap-1 rounded-full bg-[color:var(--overlay)] pl-3 pr-1 text-sm"
+          key={language}>
+          {languageName(language, i18n.language)}
+          {!disabled ? (
+            <button aria-label={t('translation.removeLanguage', { language: languageName(language, i18n.language) })}
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-[color:var(--hover)]"
+              onClick={() => onChange(value.filter((item) => item !== language))} type="button">
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
+            </button>
+          ) : <span aria-hidden="true" className="w-2" />}
+        </span>
+      ))}
+      {disabled && value.length === 0 ? (
+        <span className="text-sm text-[color:var(--tx3)]">{t('translation.noLanguages')}</span>
+      ) : null}
       {!disabled && choices.length > 0 ? (
         <Select aria-label={t('translation.addLanguage')} onChange={(event) => {
           if (event.target.value) onChange([...value, event.target.value])
           event.target.value = ''
-        }} value="">
-          <option value="">{t('translation.addLanguage')}</option>
+        }} size="compact" value="">
+          <option value="">{`+ ${t('translation.addLanguage')}`}</option>
           {choices.map(({ language, name }) => <option key={language} value={language}>{name}</option>)}
         </Select>
       ) : null}
