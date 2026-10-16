@@ -486,9 +486,6 @@ const main = async () => {
           messages: { create: { content: title, role: 'user', userId: fixture.owner.id } },
         },
       })
-      await pipeline.prisma.channel.update({
-        where: { id: fixture.dmRoom.id }, data: { lastMessageAt: new Date() },
-      })
       await exerciseTreeMenuReturn({
         fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
       })
