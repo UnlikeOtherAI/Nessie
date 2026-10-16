@@ -20,7 +20,9 @@ HTTP contracts: ordinary selected-context refusal is 403
 `UOA_SELECTED_TEAM_REQUIRED`, distinct from source identity `UOA_ACCESS_REVOKED`.
 The former joins the existing one-renewal client admission policy. Me uses
 401 `REFRESH_REAUTH_REQUIRED` without a normal Me/bootstrap body. Its precise
-reason survives the shared session reader. The admin withdraws Me and retires
+reason survives the shared session reader. Every unauthenticated snapshot
+withholds unproved content without calling generic expiry a membership
+revocation. The admin withdraws Me and retires
 the old content generation/disk before waiting for renewal; token/cookie remain
 available to the canonical recovery coordinator. Existing captured-context
 checks prevent a B mutation from replaying under recovered A.
@@ -39,3 +41,11 @@ The real-app rendered recovery evaluation must use actual AuthSessionProvider
 and existing pageshow/startup restoration, hold renewal before A admission,
 exercise 503 and late B completion, and never manually activate content or
 invent a generation grant. Verification results remain pending until recorded.
+
+UOA team picker entries come only from the actual UOA directory, including
+flagged teams whose creator/member UOA lists. They keep external target IDs and
+the UOA switching doorway; a missing/empty directory has no local-membership
+fallback. Local-install entries remain local. Bound-team automatic-membership
+markers, the create toggle and the profile all-org people claim are withheld;
+existing team member-management doorways remain available instead. No strings
+or new UI are introduced.

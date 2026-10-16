@@ -57,7 +57,7 @@ the intervening changes added the broader plan only.
 | Channels | 119 recent successful list GETs: median 1,064ms, p95 1,723ms. A previous sample included a 9,676ms request. Profiled paths repeated UOA reads and built unused sidebar fields. | The slow request alone does not identify its cause. |
 | Channels reload | A headless baseline restored six conversation titles while all list responses were held. The branch reports ready while its first read is pending. | The user's particular cache miss is not reproduced yet. |
 | Projects | The real paginated directory key/envelope was rejected by the snapshot projector; the obsolete bare-array key was accepted. Project/board GET medians were approximately 454/514ms. | The sampled timings were not directory timings. |
-| Clients | Inbox list waits for CRM contacts and stage names; names use a reader that also counts stages. Two observed list requests took approximately 1.7–1.9 seconds. | Two requests are not a reliable latency baseline. |
+| Clients | Inbox list waits for CRM contacts and stage names; names use a reader that also counts stages. Two observed list requests took approximately 1.7â€“1.9 seconds. | Two requests are not a reliable latency baseline. |
 | Documents | Root reads check/provision project folders and repair missing agent documents. Tree reads fetch versions before stripping the latest body. | Production latency has not been measured. |
 
 - [x] Trace all four loading paths and distinguish required dependencies.
@@ -117,7 +117,7 @@ coordinate through collaboration messages. Never use source files as mailboxes.
 Reuse existing services only when their revision and scope match the check.
 Keep fixed ports, verify started services, and do not stop another owner's job.
 
-## MENU-A — UOA request proof and Channels
+## MENU-A â€” UOA request proof and Channels
 
 - [x] Establish one fresh UOA entitlement result per admitted read request and reuse
   it only for its exact actor, organisation and selected team.
@@ -139,11 +139,11 @@ Keep fixed ports, verify started services, and do not stop another owner's job.
 - [x] Produce review PR, screenshot manifest and before/after request evidence.
 - [x] Lead independently reviews and integrates the tested SHA.
 
-Expected improvement is removal of repeated 260–400ms UOA round trips in the
+Expected improvement is removal of repeated 260â€“400ms UOA round trips in the
 profiled path plus unused enrichment. This is a hypothesis to measure, not a
 claimed result. Cache restoration and cold-read speed are separate criteria.
 
-## MENU-B — Clients
+## MENU-B â€” Clients
 
 - [ ] Baseline menu, Inbox and Contacts cold/warm reads and CRM call counts.
 - [x] Separate CRM stage definitions from stage counts through the existing
@@ -162,7 +162,7 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 - [x] Update provider/Clients documentation and produce review PR with screenshots.
 - [x] Lead independently reviews and integrates the tested SHA.
 
-## MENU-C — Documents and Project Docs
+## MENU-C â€” Documents and Project Docs
 
 - [ ] Baseline root/tree/Latest reads with existing and missing folders, small
   and large document sets, and multiple page revisions.
@@ -204,7 +204,7 @@ read the exact published body to derive the existing caption, then omit that bod
 from the summary response. Measure and disclose those selective reads separately;
 do not claim universal zero-body database work or invent substitute titles.
 
-## MENU-D — Projects and saved-read safety
+## MENU-D â€” Projects and saved-read safety
 
 - [x] Reproduce the actual paginated Projects directory cache miss in a durable
   regression using the screen's real key factory and response envelope.
@@ -383,7 +383,7 @@ Integrated local follow-up at product inputs `03c580731` passed 250 focused test
 
 The earlier whole-migration/product-choice hold is withdrawn: fresh exact UOA team membership is an existing authority requirement. The broader profile/projection/hierarchy debt remains separately planned. This tranche adds no automatic UOA policy, hierarchy migration, identity copy, compatibility fallback or new UI.
 
-- [ ] Independent review approves the canonical typed admission/recovery contract before source edits.
+- [x] Independent review approves the canonical typed admission/recovery contract before source edits.
 - [ ] Ordinary session routes default to selected-team authority: fresh allowed UOA organisation proof plus exact external org/team binding of the selected non-system team and actual roster inclusion. Local flags, projected roles and missing/malformed/empty rosters grant nothing. Resource/disclosure checks remain independent.
 - [ ] Add a typed route-owned identity/organisation admission purpose to the existing Fastify/auth mechanism, never a URL allowlist. Identity-only actors carry no selected product project/team and receive no reusable resource-read receipt. Explicit account/profile/organisation/recovery routes retain their own domain gates.
 - [ ] Preserve /auth/me safely: a normal Me DTO is produced only for an admitted selected context. A valid identity with a refused selection gets a typed existing reauthentication/recovery failure, never a bootstrap/content-capable B context. No new UI or implicit target fallback.
@@ -393,3 +393,9 @@ The earlier whole-migration/product-choice hold is withdrawn: fresh exact UOA te
 - [ ] Cover missing/cross-org/unbound/system-managed binding, malformed/missing/empty roster, stale local roles/projections, valid creator/member, next-request removal/restoration, no resource/root read before refusal, identity-only receipt isolation, safe /me/profile/org/recovery and remembered-B refresh-loop fencing.
 - [ ] Run only affected focused API/domain checks and scoped types in an agreed bounded lane; use real isolated DATABASE_URL and record zero-skip coverage. Run existing headless recovery flows only where the changed transport/UI contract requires them.
 - [ ] Update affected standards, debt-plan scope, menu ledger and review evidence; commit/push coherent checkpoints and provide exact source/test results for sibling adoption. No PR/main merge/promotion until final verification and review.
+
+Production contract checkpoint bd2e5ae4a passed scoped TypeScript/TSX ESLint;
+focused runtime/types pending. Follow-up preserves real UOA external-ID picker
+entries and withholds unproved content for generic unauthenticated snapshots
+without misclassifying expiry. Source-only review found no further proven
+resource/receipt/rotation defect; final runtime/rendered acceptance remains open.
