@@ -8,11 +8,19 @@ invalidations still reach the tree. Navigation prewarming uses the same read.
 Full page/editor/history and worker listing receipts keep their existing APIs.
 
 The native summary reader fetches no ordinary version bodies. It batch-loads
-every historical version's basis and private-source metadata before admitting
+every historical version carrying basis or private-source metadata before admitting
 unversioned page metadata. When a viewer may read only a published body, the
 exact caption still comes from that published text: those exceptional bodies
 are loaded in a batch, the existing projection removes private draft metadata,
 and all bodies, storage refs and version comments are removed from the response.
+Versions whose basis and private-source relations are both empty do not cross
+the history-proof query boundary: the existing version predicate admits empty
+basis for every non-denied viewer. Current/published metadata still uses its
+existing projections, and every retained authority-carrying revision still runs
+through that same canonical predicate. This is structural row pruning, not a
+second permission rule. The ordinary scale matrix asserts zero returned history
+rows and stable materialized rows/bytes from one to twenty unrestricted revisions;
+database existence checks and required row-fact calculations remain separate work.
 Reviewed project-body releases retain their live grant/source checks. Latest
 uses the same batched authority read without duplicating its row enrichment.
 Neither endpoint adds document bodies or identity data to browser persistence.

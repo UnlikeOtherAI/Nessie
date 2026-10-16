@@ -44,7 +44,11 @@ export const listNativePageSummaries = async (
   })
   if (rows.length === 0) return []
   const history = await prisma.knowledgePageVersion.findMany({
-    where: { pageId: { in: rows.map(page => page.id) }, page: { organizationId: input.organizationId } },
+    where: { pageId: { in: rows.map(page => page.id) }, page: { organizationId: input.organizationId },
+      // Empty source/basis arrays cannot restrict an admitted viewer. Select
+      // every authority-carrying revision, then keep the canonical decision below.
+      OR: [{ basisScopes: { some: {} } }, { disclosureSources: { some: {} } }],
+    },
     select: { pageId: true, basisScopes: listingVersionSelect.basisScopes,
       disclosureSources: listingVersionSelect.disclosureSources },
   })

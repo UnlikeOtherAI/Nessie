@@ -40,7 +40,8 @@ consumed raw sources remain in the additive run sink; a release cannot authorize
 such a separate read.
 
 Finder and Project Docs use the required provider `listPageSummaries` read.
-It batches every version's source/basis facts and uses this same projection
+It batches every authority-carrying version's source/basis facts, omitting only
+versions whose two relation sets are both empty, and uses this same projection
 for a reader restricted to a published body. Only the exact published text
 needed for its caption is hydrated; body, storage reference and version comment
 are removed before the summary response. Full page/history and worker

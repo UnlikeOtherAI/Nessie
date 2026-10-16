@@ -20,6 +20,7 @@ dbTest('ordinary summary scale retains every row without materializing version t
   const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Scale' } })
   const provider = createNativeKnowledgeProvider(prisma)
   const queryCounts: number[] = []
+  const oneRevision = new Map<number, { rows: number; bytes: number }>()
   for (const pageCount of [100, 1000]) for (const revisions of [1, 20]) {
     await t.test(`${pageCount} pages with ${revisions} revisions`, async child => {
       const space = await prisma.knowledgeSpace.create({ data: { organizationId: organization.id,
@@ -46,8 +47,20 @@ dbTest('ordinary summary scale retains every row without materializing version t
       assert.equal(value.length, pageCount)
       assert.deepEqual(new Set(value.map(page => page.id)), new Set(pages.map(page => page.id)))
       assert.deepEqual(measurement.bodyReads, [], 'ordinary ORM results must contain no version text')
-      assert.equal(measurement.operations.filter(op => op.model === 'KnowledgePageVersion'
-        && op.operation === 'findMany').length, 1, 'one complete history-facts batch replaces per-page reads')
+      const historyReads = measurement.operations.filter(op => op.model === 'KnowledgePageVersion'
+        && op.operation === 'findMany')
+      assert.equal(historyReads.length, 1, 'one authority-carrying history batch replaces per-page reads')
+      assert.equal(historyReads[0]?.rows, 0, 'empty authority metadata must not materialize historical revisions')
+      const materialized = { rows: measurement.operations.reduce((sum, op) => sum + op.rows, 0),
+        bytes: measurement.operations.reduce((sum, op) => sum + op.resultBytes, 0) }
+      if (revisions === 1) oneRevision.set(pageCount, materialized)
+      else {
+        const reference = oneRevision.get(pageCount)
+        assert.ok(reference)
+        assert.equal(materialized.rows, reference.rows, 'empty revisions cannot increase application rows')
+        assert.ok(materialized.bytes < reference.bytes * 1.01,
+          'revision-number digits may change; unrestricted history must not materially increase application bytes')
+      }
       const wire = value.map(page => KnowledgePageSummarySchema.parse({ ...page,
         sourceRef: `fixture:${page.id}`, visibilityReason: 'fixture', policyChainTrace: [] }))
       for (const page of wire) for (const version of [page.latestVersion, page.publishedVersion]) {
@@ -60,8 +73,8 @@ dbTest('ordinary summary scale retains every row without materializing version t
       child.diagnostic(JSON.stringify({ proof: 'real-postgres-prisma-result-count', n: 1,
         pages: pageCount, revisionsPerPage: revisions, versionRows: pageCount * revisions,
         queryCount: measurement.queries.length,
-        materializedResultRows: measurement.operations.reduce((sum, op) => sum + op.rows, 0),
-        materializedResultBytes: measurement.operations.reduce((sum, op) => sum + op.resultBytes, 0),
+        historicalAuthorityRows: historyReads[0]?.rows,
+        materializedResultRows: materialized.rows, materializedResultBytes: materialized.bytes,
         responseBytes: Buffer.byteLength(JSON.stringify(wire)), selectedBodyRows: 0, selectedBodyBytes: 0,
         operations: measurement.operations,
         limitations: 'N1 count sample; Prisma result bytes are JSON bytes, not PostgreSQL protocol or scan bytes.' }))
