@@ -17,7 +17,7 @@ import { resolveOrganizationHomeTeamId } from '@nessie/db'
 import { importPortableAgentSkillPolicy, type PortableAgentSkillPolicy } from '@nessie/knowledge'
 
 import { assertGenericAgentToolPolicyInput } from './agent-tool-policy-core.js'
-import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
+import { mapAgentRecord } from './agent-record.js'
 import { ensurePrivateAgentHome } from './private-agent-home.js'
 
 // `Agent.runLimits` write value. `undefined` leaves the stored limits alone
@@ -88,7 +88,6 @@ export const agentRecordInclude = {
   bindings: {
     select: { channelId: true },
   },
-  ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
   messages: {
     orderBy: { createdAt: 'desc' },
     select: { createdAt: true },

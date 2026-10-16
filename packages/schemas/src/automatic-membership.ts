@@ -40,7 +40,7 @@ export const domainVerificationRecordValue = (challenge: string): string =>
 export type AutomaticMembershipRuleRecord = {
   id: string
   teamId: string
-  teamName: string
+  teamName: string | null
   enabled: boolean
   createdScope: 'organization' | 'team'
   health: AutomaticMembershipRuleHealth

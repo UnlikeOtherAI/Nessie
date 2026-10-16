@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, parseAgentId, parseChannelId, parseThreadId,
+  ChannelDefaultTitleKindSchema,
   type AgentCommunicationDetail, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord, originalHumanAuthorId } from '@nessie/runtime'
@@ -107,7 +108,7 @@ export const getAgentCommunication = async (
       channel: {
         id: parseChannelId(origin.channel.id),
         label: origin.channel.label,
-        defaultTitleKind: origin.channel.defaultTitleKind ?? null,
+        defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(origin.channel.defaultTitleKind ?? null),
       },
       messages: [
         { id: `${communicationId}:brief`, agentId: parseAgentId(record.coordinatorAgentId),
@@ -185,7 +186,7 @@ export const getAgentCommunication = async (
     channel: {
       id: parseChannelId(record.thread.channel.id),
       label: record.thread.channel.label,
-      defaultTitleKind: record.thread.channel.defaultTitleKind ?? null,
+      defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(record.thread.channel.defaultTitleKind ?? null),
     },
     messages: [{ id: communicationId, agentId: parseAgentId(record.fromAgentId),
       threadId: parseThreadId(record.thread.id), content: record.body, createdAt: record.createdAt.toISOString() },

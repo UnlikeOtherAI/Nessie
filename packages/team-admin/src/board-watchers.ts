@@ -50,13 +50,13 @@ const toRecord = (row: {
   userId: string | null
   addedByUserId: string
   createdAt: Date
-  user: { displayName: string } | null
+  user: { displayName: string | null } | null
 }): BoardWatcherRecord => ({
   id: row.id,
   boardId: row.boardId,
   kind: 'user',
   recipientId: row.userId as string,
-  displayName: row.user?.displayName ?? 'Unknown',
+  displayName: row.user?.displayName ?? null,
   addedByUserId: row.addedByUserId as BoardWatcherRecord['addedByUserId'],
   createdAt: row.createdAt.toISOString(),
 })

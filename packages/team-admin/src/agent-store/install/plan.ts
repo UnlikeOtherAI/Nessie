@@ -93,7 +93,7 @@ export const buildInstallPlan = async (
     model,
     modelHint: version.config.model,
     name: listing.name,
-    teamName: team?.name ?? '',
+    teamName: team?.name ?? null,
     tools: version.config.tools,
   }
 }

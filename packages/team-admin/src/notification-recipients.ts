@@ -21,11 +21,13 @@ export type NotificationRosterReaders = {
   readTeam?: (team: { externalOrgId: string; externalTeamId: string }, cursor?: string) => Promise<MemberPage>
 }
 
+export type NotificationRecipientDeps = Omit<UoaRosterDeps, 'subjectAssertion'> & NotificationRosterReaders
+
 /** Current stable local recipients from one exact team, for team-owned notices. */
 export const listNotificationTeamPeople = async (
   prisma: NotificationRecipientsPrisma,
   input: { organizationId: string; teamId: string },
-  deps: Omit<UoaRosterDeps, 'subjectAssertion'> & NotificationRosterReaders = {},
+  deps: NotificationRecipientDeps = {},
 ): Promise<string[]> => {
   const [organization, team] = await Promise.all([
     prisma.organization.findUnique({ where: { id: input.organizationId }, select: { externalOrgId: true } }),
@@ -84,7 +86,7 @@ export const listNotificationTeamPeople = async (
 export const listNotificationOrganizationAdmins = async (
   prisma: NotificationRecipientsPrisma,
   input: { organizationId: string; teamId?: string },
-  deps: Omit<UoaRosterDeps, 'subjectAssertion'> & NotificationRosterReaders = {},
+  deps: NotificationRecipientDeps = {},
 ): Promise<string[]> => {
   const organization = await prisma.organization.findUnique({
     where: { id: input.organizationId }, select: { externalOrgId: true },
