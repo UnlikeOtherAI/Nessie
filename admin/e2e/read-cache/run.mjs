@@ -231,6 +231,22 @@ try {
       await page.waitForURL((url) => url.searchParams.get('task') === task.id)
       await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
       await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+      await page.evaluate(() => {
+        window.menuDialogChanges = []
+        const observer = new MutationObserver((records) => {
+          for (const record of records) {
+            if (record.type !== 'childList') continue
+            const buttons = [...record.removedNodes].flatMap((node) => node instanceof Element
+              ? [node, ...node.querySelectorAll('button')] : [])
+              .filter((node) => node.textContent === 'Cancel task')
+            if (buttons.length) window.menuDialogChanges.push({
+              time: performance.now(), url: location.href, parent: record.target.outerHTML?.slice(0, 500),
+              removed: buttons.length, stack: new Error().stack,
+            })
+          }
+        })
+        observer.observe(document.body, { childList: true, subtree: true })
+      })
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
       fixture.holdTransition()
       const transitionPath = `/api/tasks/${task.id}/transition`
@@ -312,6 +328,10 @@ try {
         scenario: 'exact project paging, Retry, safe cards/detail, account isolation and refusal reload', passed: true })
       console.log(`read-cache: ${name} menu, project directory, safe cards, detail and account isolation passed`)
     } catch (error) {
+      console.error('dialog lifecycle', await page.evaluate(() => ({
+        url: location.href, changes: window.menuDialogChanges,
+        dialogs: [...document.querySelectorAll('[role="dialog"]')].map((node) => node.outerHTML.slice(-2500)),
+      })))
       await shot('failure')
       console.error({ errors, pending: fixture.pending, recent: fixture.calls.slice(-20), saved: await saved(page) })
       throw error
