@@ -311,3 +311,121 @@ each accepted merge/promotion, and close a whole finding only against its own
 acceptance evidence. Cleanup remains deferred until final delivery.
 
 Return to the [current delivery queue](2026-10-15-audit-delivery-batches.md#delivery-priority-and-next-stage-plan).
+
+## Fifth batch: route responsibility boundaries
+
+Parent reviewed the existing Workflow owner's22-path checkpoint
+`4671d0d974861d0023cd4cc49ef0f3e4797aef7b`, tree
+`3a492165e2c2a88af7920c91433634b19189f6c6`, from exact fourth7df/tree764.
+Parent independently verified47 complete route registrations/handlers,14 shared
+initializers, import/order/provider/context wiring and every committed source
+manifest entry, then fast-forwarded and pushed the same freeze on
+`fix/sol-audit-route-delivery-20261015`. Workflow retains its original owned tree
+and `fix/sol-audit-route-boundaries-delivery-20261015`; earlier branches remain.
+
+The reviewed base had1043-line agent and729-line dashboard route modules.
+Their responsibilities now have coherent owners, with no new production module
+above358 physical lines. Knowledge-base remains376 lines and byte-identical to
+the accepted Documents source. Only the three named size exemptions were removed;
+the root lint policy follows the same existing500-code-line cap. Other exemptions
+are outside this batch. Current handler text and shared closures are preserved;
+no older canonical handler or held identity contract was copied.
+
+After prior explicit releases and fresh combined capacity at16:55:59Z,
+Workflow received the sole Nessie allocation: root five static regressions,
+the four-file API `test:route-size-boundaries` normal Turbo gate, then normal
+API production-source typecheck if green, concurrency1/max5120MiB. Exact clean
+STARTACK and zero scoped children were confirmed, with55446/55456 retained.
+The generated-client prerequisite then stopped the chain before any gate or
+database connection: local Prisma schema/DMMF did not match the frozen source.
+Zero tests or compiler jobs ran;605 database compatibility remains unverified.
+The owner explicitly released all children without changing source or generating
+anything. Parent independently verified the prerequisite manifest and17:00:30Z
+release, hashes A99464204205B8DE7EA5376747C3DBC6CE96ED1D4FDE861B2BDA345036B116B8
+and A407DB7F760554721365F5DEDFF01B31E13B0589F579FD15B94B51BC7F93AEFD, stored in
+the external workflow-20261014 evidence directory. Fresh17:00:56Z combined capacity
+then preceded a new same-owner allocation for the existing `pnpm prisma:generate`
+once, source/DMMF verification, still-unrun read-only605 checks and the same serial
+focused gates if green. No migration, reset, installation or copied client is
+authorized. New results and final all-child release remain pending.
+That generation subsequently exited0 and produced the previously accepted
+EA793629 schema hash and369 models. Complete receipt15/reverse and DisclosureGrant17
+DMMF checks passed. The raw-byte comparison stopped before database connection
+or gates because Prisma formatting and four declaration reorderings changed the
+schema text. Parent independently compared all589 source/generated blocks with
+quoted literals preserved and found zero semantic differences or extra blocks.
+Both prerequisite stops remain retained; no second generation is authorized.
+Parent verified all five raw artifacts and the17:06:42Z all-child release,
+ownedRemaining[], zero gates/DBconnections and retained tunnels. After fresh
+combined capacity17:15:14Z, the same Workflow owner was allocated only the
+still-unrun read-only605 preflight and serial root/API/type checks above at exact467.
+Read-only605 checks passed with exact checksums, no failed/extra migrations and
+no competing sessions. The root five tests passed; the API gate failed all four
+file loads before case bodies because the built DB index re-exported a helper
+absent from its old emitted module. All35 prerequisite builds reported success,
+none cached; total35/36 tasks,5m32.733s. API typecheck was not started. Parent
+verified the raw results and17:23:09Z all-child release, zero owned descendants,
+with tunnels retained. The failure is not four executed assertion failures.
+The source helper and incremental metadata match, while emitted helper JS/DTS
+remain older; snapshots and artifact manifest02028DE71709594A3024A6665EF07F3BCA5A166B35A28DDB3CC3BC73D9628FEF
+are retained externally. Workflow now has only a narrow source assignment to
+place DB build metadata inside the cached dist/** boundary so it accompanies
+its emitted output. Preserve old metadata/artifacts; no cleanup, forced build,
+manual emitted export or runtime retry before checkpoint review/fresh allocation.
+The passed root5 and Prisma generation must not repeat.
+
+Parent accepted correctionf485ff901950e4fec2ffabcaa6daa057ad6c1bd3/treee209d98c
+after reviewing all four paths and cache-chain evidenceD338ADB62941700500549DCC00A5BDC47FB058590370303C265CAE02798AADBB.
+The parent delivery branch now contains that exact pushed checkpoint; canonical
+reconciliation5216d1272 takes the DB setting and documentation while preserving
+its existing route handlers and scoping delivery evidence explicitly.
+After Boundary's verified17:24:44Z release and fresh17:32:14Z combined capacity,
+Workflow received the sole allocation at exactcleanf485: unchanged read-only
+preflight, failed normal four-file API gate and conditional normal production-source
+API typecheck, concurrency1/max5120. No root5, generation, forced build or manual
+artifact repair repeats. The STARTACK was received. At17:42Z the normal four-file
+gate had passed11 cases with no failures/skips/cancellations,36/36Turbo tasks,
+8cached,2m30.869s. Parent verified the raw log and all nine output/cache snapshot
+hashes: the repaired DB cache now contains matching metadata and emitted exports.
+The serial normal API production-source typecheck then passed36/36 tasks,
+zero cached,5m57.069s. Parent verified its raw hash80D74A25BC740B584AC5B92C848A2BC072DB451CFEA9BD809C189AB6CAEA7E84
+and final17:43:42.9035473Z ALL-CHILD release33E135126C768053DA06D2C526F3F1C664ACB4DC50E30F1DBD286A4E22DC8C5A:
+251 PID/creation records, all owned roots/recursive descendants/harness and concrete
+compiler-engine-wrapper candidates gone, original tunnels/listeners retained.
+Evidence-only b45ddb25f changes the route guide after release; its exact evidence
+diff was accepted into canonical without replacing the earlier canonical route
+contract. Delivery f485 remains stable to avoid restarting CI for documentation.
+PR1345 https://github.com/UnlikeOtherAI/Nessie/pull/1345 is merged and attached at
+f485,24paths, with the accepted root5/API11/typecheck/cache proof and explicit
+HTTP/in-memory coverage limits. The actual submitted .codex-pr-route-body.md is
+retained. Delivery CI38778159864/Desktop38778159948 completed SUCCESS;
+owner duplicate38778025784 was automatically cancelled on its evidence push,
+so its aggregate failure is not a concrete source failure or accepted pass.
+All twelve required current-head checks passed, including delivery aggregate
+Test116585764342. Parent merged the same turn at18:03:56Z as
+8feafbf3fa06eea1d23e81021b9d35b9eb54a261 and verified that exact fetched main.
+MainCI38782516458 completed SUCCESS. Initial automaticDeploy38782516436
+completed overallSUCCESS with actual Publish116586203976 and Hetzner116586204755
+SKIPPED; that run remains historical evidence, not production proof.
+Subsequent automaticDeploy38786855846 completed SUCCESS on exact8fe.
+Actual app116601095567/admin116601095596/web116601095598 publication jobs and
+Publish verified CI image steps succeeded. Hetzner116602549156 completed its
+actual Deploy prebuilt images step at18:42:58Z. Parent fetched and verified the
+deployed8fe as exact origin/main. PR1345 is production-confirmed; all six submitted
+PRs are delivered. No further completed-batch polling or passing-suite repeat.
+No manual workflow action was used; the remaining identity/UOA dependencies below
+and broader canonical combined runtime acceptance remain open.
+All Nessie runtime allocations are released.
+No original45-case/63-case/protocol36/browser/native/provider repeat or
+PostgreSQL mutation coverage is claimed. Canonical combined acceptance remains pending.
+
+Canonical source reconciliation subsequently adopted the delivery private-count
+and clone registrar separation/order and two added regression sources. Static
+TypeScript syntax/AST comparison preserved all56 canonical handler token sequences
+and eight later typed-dashboard/Knowledge files; agent composition matches f485.
+The canonical56-endpoint regression remains complete. Delivery-only47-source
+manifest/checker stay preserved on their delivery branch, not applied to this
+different baseline. No compiler program or runtime gate ran for reconciliation;
+broader canonical combined runtime remains pending. PR1345's f485 head is unchanged.
+
+Return to the [current delivery queue](2026-10-15-audit-delivery-batches.md#delivery-priority-and-next-stage-plan).
