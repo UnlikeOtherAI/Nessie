@@ -28,6 +28,7 @@ import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/com
 import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
 import { tellNewsletterFollowUp } from './control/newsletter/follow-up.js'
 import {
+  registerNewsletterConsentWriteSubscription,
   registerNewsletterSendSubscription,
   registerNewsletterSignupConfirmationSubscription,
 } from './control/newsletter/register.js'
@@ -66,6 +67,10 @@ export const registerWorkerClientsSubscriptions = (
   // and a signup form's confirmation emails through the form's.
   registerNewsletterSendSubscription(deps)
   registerNewsletterSignupConfirmationSubscription(deps)
+  // A person's marketing consent, on their own act. The runtime does not sign
+  // a DeepCRM subject call yet (`createDeepCrmSubjectToolCall`), so a DeepCRM
+  // team's write waits as an unreachable CRM's does; HubSpot is written now.
+  registerNewsletterConsentWriteSubscription({ ...deps, deepCrmSubjectCall: () => null })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {

@@ -93,27 +93,26 @@ export const NEWSLETTER_SWEEP_INTERVAL_MS = 60_000
 /**
  * A signup's confirmation email that could not be handed over — a mail
  * server's "not now", a connection that failed, a mailbox that needs a person
- * — is tried again after a minute, then two, four and so on, never more than
- * six hours apart, for one day. After that the signup waits, still pending,
- * for the person to fill in the form again or the team to send it again
+ * — and a consent write the CRM did not answer are tried again after a minute,
+ * then two, four and so on, never more than six hours apart, for one day
  * (docs/standards/newsletter.md → "Signup forms").
  */
-export const SIGNUP_CONFIRMATION_FIRST_RETRY_MS = 60_000
-export const SIGNUP_CONFIRMATION_MAX_RETRY_MS = 6 * 60 * 60_000
-export const SIGNUP_CONFIRMATION_RETRY_FOR_MS = 24 * 60 * 60_000
+export const SIGNUP_RETRY_FIRST_MS = 60_000
+export const SIGNUP_RETRY_MAX_MS = 6 * 60 * 60_000
+export const SIGNUP_RETRY_FOR_MS = 24 * 60 * 60_000
 
 const signupRetryStepMs = (attempt: number): number =>
-  Math.min(SIGNUP_CONFIRMATION_MAX_RETRY_MS, SIGNUP_CONFIRMATION_FIRST_RETRY_MS * 2 ** Math.max(0, attempt - 1))
+  Math.min(SIGNUP_RETRY_MAX_MS, SIGNUP_RETRY_FIRST_MS * 2 ** Math.max(0, attempt - 1))
 
 /**
  * The wait after the job's `attempt`-th try, or null once a day of waiting is
  * spent. The queue counts the tries (`QueueJob.attempt`), so nothing is
  * stored to do this; the last wait is cut to what is left of the day.
  */
-export const signupConfirmationRetryMs = (attempt: number): number | null => {
+export const newsletterSignupRetryMs = (attempt: number): number | null => {
   let waited = 0
   for (let tried = 1; tried < attempt; tried += 1) waited += signupRetryStepMs(tried)
-  const left = SIGNUP_CONFIRMATION_RETRY_FOR_MS - waited
+  const left = SIGNUP_RETRY_FOR_MS - waited
   return left > 0 ? Math.min(signupRetryStepMs(attempt), left) : null
 }
 
