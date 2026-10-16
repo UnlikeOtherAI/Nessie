@@ -41,7 +41,8 @@ export const registerKnowledgePageReadRoutes = (
         const readable = summaries ? shared.pages : await filterReadablePages(viewer, shared.pages)
         return createApiResponse(
           readable.map((page) => summaries
-            ? KnowledgePageSummarySchema.parse(attachPageEnvelope(page, decision)) : attachPageEnvelope(page, decision)),
+            ? KnowledgePageSummarySchema.parse(attachPageEnvelope(page, decision))
+            : attachPageEnvelope(page, decision)),
           // `PaginationMeta` has no `truncated`, and widening it would change
           // every response in the instance; a subtree cut at its row cap says
           // so with the field that already means "there is more than this".
