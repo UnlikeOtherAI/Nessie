@@ -39,7 +39,7 @@ const teamOptions = (
   unavailableReason?: string,
 ): AdminScopeOption[] =>
   teams.map((team) => ({
-    label: team.name ?? i18n.t('teamNameUnavailable', { ns: 'settings' }),
+    label: team.name ?? i18n.t('team.teamNameUnavailable', { ns: 'settings' }),
     value: teamScopeValue(team.id),
     ...(unavailableReason ? { unavailableReason } : {}),
   }))

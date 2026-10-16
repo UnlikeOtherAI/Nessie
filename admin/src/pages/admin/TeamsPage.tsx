@@ -51,10 +51,10 @@ export const TeamsPage = () => {
             <DataTable columns={[{
               key: 'team', header: settingsT('team.teamName'), render: (team) => (
                 <div className="flex items-center gap-3">
-                  <TeamAvatar label={team.name ?? settingsT('teamNameUnavailable')} size={36} teamId={team.id} token={token} />
+                  <TeamAvatar label={team.name ?? settingsT('team.teamNameUnavailable')} size={36} teamId={team.id} token={token} />
                   <div className="min-w-0">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="break-words font-medium">{team.name ?? settingsT('teamNameUnavailable')}</span>
+                      <span className="break-words font-medium">{team.name ?? settingsT('team.teamNameUnavailable')}</span>
                       {team.organizationWide ? <OrganizationWideMarker /> : null}
                     </span>
                     {team.organizationWide ? <span className="block text-xs text-[color:var(--tx3)]">
@@ -70,7 +70,7 @@ export const TeamsPage = () => {
             }]} expandable={false} label={t('adminPages.teams')} layout="fixed"
               onRowClick={(team) => navigate(`/admin/teams/${encodeURIComponent(team.id)}`
                 + (canManage ? '' : '?tab=phoneNumbers'))}
-              rowActionLabel={(team) => `${t('adminPages.open')}: ${team.name ?? settingsT('teamNameUnavailable')}`}
+              rowActionLabel={(team) => `${t('adminPages.open')}: ${team.name ?? settingsT('team.teamNameUnavailable')}`}
               rowKey={(team) => team.id} rows={pageRows} />
           )}
         </QueryState>
