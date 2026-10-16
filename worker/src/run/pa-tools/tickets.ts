@@ -215,9 +215,6 @@ export const runTicketCreateTool = async (
     projectId: args.projectId,
     taskUserIds: [args.assigneeUserId ?? null],
   })
-  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
-    context.prisma, member.actorContext, args.assigneeUserId ?? null,
-  )
   const created = await createProjectTask(context.prisma, {
     ...args,
     actorContext: member.actorContext,
@@ -227,7 +224,9 @@ export const runTicketCreateTool = async (
     createdByUserId: member.userId,
     parentTaskId: parentTicketId,
     parentReadable: parentReadableFor(context, member),
-    assignmentAttention,
+    prepareAssignmentAttention: (assigneeUserId) => prepareProjectTaskAssignmentAttention(
+      context.prisma, member.actorContext, assigneeUserId,
+    ),
     ...ticketEventAuthorFor(context),
     ...(context.modelClient
       ? {
@@ -389,8 +388,8 @@ export const runTicketAssignTool = async (
       assigneeAgentId: args.assigneeAgentId,
       organizationId: member.organizationId,
       actorContext: member.actorContext,
-      prepareAssignmentAttention: () => prepareProjectTaskAssignmentAttention(
-        context.prisma, member.actorContext, args.assigneeUserId ?? null,
+      prepareAssignmentAttention: (assigneeUserId) => prepareProjectTaskAssignmentAttention(
+        context.prisma, member.actorContext, assigneeUserId,
       ),
       ...ticketEventAuthorFor(context),
     },

@@ -144,7 +144,9 @@ export type CreateProjectTaskInput = {
   assigneeUserId?: string
   assigneeAgentId?: string
   ownerUserId?: string
-  assignmentAttention?: ProjectTaskAssignmentAttention
+  prepareAssignmentAttention?: (
+    assigneeUserId: string | null,
+  ) => Promise<ProjectTaskAssignmentAttention>
   /** The project's labels to put on the new ticket. */
   labelIds?: readonly string[]
   /** A type of the board the ticket lands on; absent is "No type". */
@@ -254,6 +256,7 @@ export const createProjectTask = async (
     : null
   const status: TaskStatus = unassigned && !pickup ? 'inbox' : 'assigned'
   const authorship = taskEventAuthorship({ ...input, userId: input.createdByUserId })
+  const assignmentAttention = await input.prepareAssignmentAttention?.(input.assigneeUserId ?? null)
   const task = await catchTaskHierarchyRefusal(() =>
     catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
     // The project row before the insert, and the epic judged again under it.
@@ -302,7 +305,7 @@ export const createProjectTask = async (
         taskId: created.id, scope: { organizationId: input.organizationId, projectId: input.projectId ?? null }, pickup,
       })
     }
-    await input.assignmentAttention?.(tx, {
+    await assignmentAttention?.(tx, {
       actorUserId: input.createdByUserId, assigneeUserId: input.assigneeUserId ?? null,
       eventKey: `task-assigned:${event.id}`, organizationId: input.organizationId,
       projectId: input.projectId ?? null, taskId: created.id,

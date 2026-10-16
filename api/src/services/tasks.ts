@@ -313,12 +313,10 @@ export const updateTask = (
 
 export const createHumanTask = async (
   prisma: PrismaClient,
-  input: Omit<CreateProjectTaskInput, 'assignmentAttention'>,
+  input: Omit<CreateProjectTaskInput, 'prepareAssignmentAttention'>,
 ): Promise<Awaited<ReturnType<typeof createProjectTask>>> => {
-  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
-    prisma, input.actorContext, input.assigneeUserId,
-  )
-  return createProjectTask(prisma, { ...input, assignmentAttention })
+  return createProjectTask(prisma, { ...input, prepareAssignmentAttention: (assigneeUserId) =>
+    prepareProjectTaskAssignmentAttention(prisma, input.actorContext, assigneeUserId) })
 }
 
 export const assignTask = async (
@@ -328,8 +326,8 @@ export const assignTask = async (
 ): Promise<Awaited<ReturnType<typeof assignProjectTask>>> => {
   return assignProjectTask(
     prisma,
-    { ...input, prepareAssignmentAttention: () => prepareProjectTaskAssignmentAttention(
-      prisma, input.actorContext, input.assigneeUserId,
+    { ...input, prepareAssignmentAttention: (assigneeUserId) => prepareProjectTaskAssignmentAttention(
+      prisma, input.actorContext, assigneeUserId,
     ) },
     createBoardSourceWriteBack({ prisma, encryptionSecret }),
   )

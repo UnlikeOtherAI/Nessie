@@ -13,6 +13,7 @@ import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWri
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 import { listLiveTeamPeople, listLiveTeamPeopleWithNames } from './live-team-people.js'
+import { PreparedLiveTeamPeopleError } from './prepared-live-team-people.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string }
 
@@ -56,8 +57,9 @@ export const assignProjectTask = async (
     assigneeUserId?: string | null
     assigneeAgentId?: string | null
     actorContext: AuthorizedActionContext
-    assignmentAttention?: ProjectTaskAssignmentAttention
-    prepareAssignmentAttention?: () => Promise<ProjectTaskAssignmentAttention>
+    prepareAssignmentAttention?: (
+      assigneeUserId: string | null,
+    ) => Promise<ProjectTaskAssignmentAttention>
     /** Set when an agent assigns; see `TaskActor`. */
     agentId?: string | null
     unattended?: boolean
@@ -144,12 +146,23 @@ export const assignProjectTask = async (
     if (outcome && 'error' in outcome) return outcome
   }
 
+  const restoredIdentity = clearLocalWorker && link?.remoteAssigneeExternalId
+    ? await prisma.boardSourceIdentityLink.findFirst({
+        where: {
+          organizationId: link.source.organizationId, provider: link.source.provider,
+          externalTenantKey: externalTenantKeyFor(link.source), externalUserId: link.remoteAssigneeExternalId,
+        },
+        select: { userId: true, agentId: true },
+      })
+    : null
+  const preparedAssigneeUserId = userId ?? restoredIdentity?.userId ?? null
+
   // Provider writes can take longer than the one-use roster receipt lifetime.
   // Refresh the authority read after external work and immediately before the
   // locked mutation; the callback itself performs no network work in the tx.
   const assignmentAttention = input.prepareAssignmentAttention
-    ? await input.prepareAssignmentAttention()
-    : input.assignmentAttention
+    ? await input.prepareAssignmentAttention(preparedAssigneeUserId)
+    : undefined
 
   let nextStatus: TaskStatus | undefined = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
   const task = await prisma.$transaction(async (tx) => {
@@ -162,6 +175,10 @@ export const assignProjectTask = async (
         },
         select: { userId: true, agentId: true },
       }) : null
+      if (identity?.userId !== restoredIdentity?.userId
+        || identity?.agentId !== restoredIdentity?.agentId) {
+        throw new PreparedLiveTeamPeopleError('binding_changed')
+      }
       userId = identity?.userId ?? null
       if (userId && !currentTeamUserIds.has(userId)) userId = null
       nextAgentId = identity?.agentId ?? null
