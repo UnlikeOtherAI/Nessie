@@ -195,7 +195,7 @@ try {
       assert.equal(await visible(page, profileName).count(), 0)
       assert.equal(await page.getByRole('button', { name: /Reorder Saved delivery ticket/u }).count(), 0)
       assert.equal(await visible(page, 'Untitled task').count(), 0, 'unresolved epic titles are not declared untitled')
-      await page.locator('[data-epic-chip]').getByText('Loading…', { exact: true }).waitFor()
+      await page.locator('[data-kanban-epic]').getByText('Loading…', { exact: true }).waitFor()
       await shot('board-cards-restored-held')
       const detailRequested = page.waitForRequest((request) =>
         new URL(request.url()).pathname === `/api/tasks/${task.id}`)
@@ -262,7 +262,7 @@ try {
       fixture.failTasks()
       fixture.release()
       await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
-      assert.equal(await visible(page, 'No cards for this person').count(), 0)
+      assert.equal(await visible(page, 'No cards for this assignee.').count(), 0)
       await shot('board-unknown-filter-error')
       fixture.recoverTasks()
       await page.getByRole('button', { name: 'Retry', exact: true }).click()
