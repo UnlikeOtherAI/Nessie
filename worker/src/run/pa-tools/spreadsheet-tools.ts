@@ -15,6 +15,7 @@ import {
   type SpreadsheetEditActor,
 } from '@nessie/knowledge'
 import { enqueueQueueJob } from '@nessie/db'
+import { projectOwningTeamId, listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import type { SpreadsheetSelection } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
@@ -147,6 +148,26 @@ export const runSheetTool = async (
         ...ref,
         actor,
         attribution: spreadsheetAttributionFor(context),
+        resolveHumanAuthorNames: async ({
+          organizationId, pageId: requestedPageId, authorUserIds,
+        }) => {
+          if (organizationId !== ref.organizationId || requestedPageId !== opened.page.id) {
+            return new Map<string, string | null>()
+          }
+          const teamId = await projectOwningTeamId(context.prisma, opened.page.projectId)
+          if (!teamId) return new Map<string, string | null>()
+          const people = await listLiveTeamPeopleWithNames(context.prisma, {
+            organizationId,
+            teamId,
+            ...(context.actorContext.actionContext.uoaIdentity
+              ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
+              : {}),
+          })
+          const requested = new Set(authorUserIds)
+          return new Map(people
+            .filter((person) => requested.has(person.userId))
+            .map((person) => [person.userId, person.displayName] as const))
+        },
         // Idempotent on the tool call: a run resumed after a crash replays the
         // call and is answered with the batch that already landed.
         clientOpId: spreadsheetClientOpId(context.toolCallId ?? `${context.run.id}:${toolId}`),

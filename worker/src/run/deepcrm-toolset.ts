@@ -13,6 +13,7 @@ import {
   type DeepCrmGuideText,
   type DeepCrmToolClass,
 } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import {
   callDeepCrmSigned,
@@ -142,14 +143,10 @@ export const prepareDeepCrmRun = async (
   const { actor } = actorContext
   const effectiveUserId = actorContext.actionContext.effectiveUserId ?? null
   const personUserId = actor.actorType === 'user' ? actor.actorId : effectiveUserId
-  const userIds = [...new Set([personUserId, effectiveUserId, actor.actorType === 'user' ? actor.actorId : null]
-    .filter((id): id is string => Boolean(id)))]
-  const users = userIds.length === 0 || (input.rows.length === 0 && !continuation) ? [] : await prisma.user.findMany({
-    where: { id: { in: userIds } }, select: { id: true, displayName: true },
-  })
+  const readerUserId = effectiveUserId ?? (actor.actorType === 'user' ? actor.actorId : null)
+  const names = new Map<string, string | null>()
   const nameOf = (userId: string | null, fallback: string) =>
-    deepCrmPersonLabel(users.find((user) => user.id === userId)?.displayName, fallback)
-  const personName = nameOf(personUserId, 'the person you act for')
+    deepCrmPersonLabel(userId ? names.get(userId) ?? null : null, fallback)
 
   const teams = new Map<string, TeamState>()
   for (const enablement of enablements) {
@@ -157,13 +154,24 @@ export const prepareDeepCrmRun = async (
     if (!instanceId || !enablement.externalOrgId || !enablement.externalTeamId) continue
     const team = { externalOrgId: enablement.externalOrgId, externalTeamId: enablement.externalTeamId }
     teams.set(enablement.teamId, {
-      teamId: enablement.teamId, teamName: enablement.team.name, instanceId, ...team,
+      teamId: enablement.teamId, teamName: enablement.team.name ?? 'Team', instanceId, ...team,
       guides: guidesOf(enablement.metadata),
       resolution: identity ? resolveDeepCrmPerson(actorContext, team) : { refusal: 'unavailable' },
     })
   }
   // One DeepCRM team per run: the person's UOA identity is active in one team.
   const heldTeam = [...teams.values()].find((team) => 'person' in team.resolution) ?? null
+  if (heldTeam && readerUserId) {
+    const people = await listLiveTeamPeopleWithNames(prisma, {
+      organizationId: input.organizationId,
+      teamId: heldTeam.teamId,
+      userId: readerUserId,
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+    })
+    for (const person of people) names.set(person.userId, person.displayName)
+  }
+  const personName = nameOf(personUserId, 'the person you act for')
   let refusal: { refusal: DeepCrmRefusal; team: TeamState } | null = null
   const held = new Map<string, string>()
   const heldGroups = new Set<string>()

@@ -7,6 +7,7 @@ import {
   authorizeCommsMailboxAgent,
   commsReplyWindow,
   listAgentClientChannels,
+  listLiveTeamPeopleWithNames,
   readCommsEmailCoverage,
   type AgentClientChannel,
 } from '@nessie/team-admin'
@@ -171,7 +172,7 @@ const deliveryWords = (row: Row): string =>
 
 const renderMessage = (
   row: Row,
-  context: { provider: AgentClientChannel['provider']; names: Map<string, string>; marker: string },
+  context: { provider: AgentClientChannel['provider']; names: Map<string, string | null>; marker: string },
 ): string => {
   const attachments = AttachmentsSchema.safeParse(row.attachmentSummary ?? [])
   const labels = (attachments.success ? attachments.data : [])
@@ -193,17 +194,31 @@ const renderMessage = (
   return `${heading}\n${[row.body, ...labels].filter((part) => part.length > 0).join('\n')}`
 }
 
-const authorNames = async (prisma: PrismaClient, rows: readonly Row[]): Promise<Map<string, string>> => {
+const authorNames = async (
+  context: BuiltinToolRuntimeContext,
+  rows: readonly Row[],
+): Promise<Map<string, string | null>> => {
   const userIds = [...new Set(rows.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))]
   const agentIds = [...new Set(rows.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
-  const [users, agents] = await Promise.all([
-    userIds.length
-      ? prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, displayName: true } })
+  const { prisma } = context
+  const readerUserId = context.actorContext.actionContext.effectiveUserId
+    ?? (context.actorContext.actor.actorType === 'user' ? context.actorContext.actor.actorId : null)
+  const teamId = context.channel.owningTeamId ?? context.channel.teamId ?? null
+  const [people, agents] = await Promise.all([
+    userIds.length > 0 && readerUserId && teamId
+      ? listLiveTeamPeopleWithNames(prisma, {
+        organizationId: context.channel.organizationId,
+        teamId,
+        userId: readerUserId,
+        ...(context.actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+      })
       : [],
     agentIds.length ? prisma.agent.findMany({ where: { id: { in: agentIds } }, select: { id: true, name: true } }) : [],
   ])
   return new Map([
-    ...users.map((user) => [`user:${user.id}`, user.displayName] as const),
+    ...people.filter((person) => userIds.includes(person.userId))
+      .map((person) => [`user:${person.userId}`, person.displayName] as const),
     ...agents.map((agent) => [`agent:${agent.id}`, agent.name] as const),
   ])
 }
@@ -261,7 +276,7 @@ export const renderClientsConversation = async (
   const ordered = [...rows].sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime() || a.id.localeCompare(b.id))
   const replySource = explicitCoverage?.sources.find((source) => source.c === conversation.id
     && source.s === latestInbound?.streamId)
-  const names = await authorNames(prisma, ordered)
+  const names = await authorNames(context, ordered)
   // A fresh marker per call: customer text cannot close a marker it cannot know.
   const marker = `customer-${randomBytes(4).toString('hex')}`
   const observedIdentityIds = [...new Set(conversation.streams.flatMap(({ stream: item }) =>
