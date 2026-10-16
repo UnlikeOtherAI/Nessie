@@ -6,6 +6,9 @@ Reviewed on 16 October 2026 against source commit
 coordination; it did not change the source reviewed here. Source line references
 in this review and its supporting maps refer to the first commit.
 
+Implementation status: A01–A10 are resolved; the [delivery evidence](#implementation-and-delivery-evidence)
+below records the changed owners, verification and remaining test-fixture limitation.
+
 ## Assessment and scope
 
 Keep the existing architecture. React composition, domain facades, shared
@@ -412,16 +415,20 @@ source paths in those maps are historical evidence, not current import guidance.
 
 Verification runs through the [focused gates](../testing/focused-gates.md#admin-architecture-boundaries):
 
-- **Maxis, Windows:** root lint; full admin unit suite (2,685 passed); 89 focused
-  architecture checks; seven focused UI checks; admin/schema typechecks and
-  schema tests; API build with its dependency closure and six policy contract
+- **Maxis, Windows:** root lint; full admin unit suite (2,688 passed); 89 focused
+  architecture checks; eight focused UI checks; admin/schema typechecks and
+  schema tests; authenticated avatar lifecycle (token rotation, safe MIME,
+  team change, late responses, generated/refused bytes and URL cleanup);
+  API build with its dependency closure and six policy contract
   tests. Frontend-only tasks received an explicit unused database URL; these
   runs do not claim PostgreSQL integration coverage.
 - **Minis, local headless Chromium:** desktop/phone live-entitlement revocation
   and cold reload, team directory/settings and Ops malformed-response/refusal,
   policy refusal/retry/invalidation at three widths, billing cycles/invoices
   at four viewport/palette combinations, routed tool feedback, avatar rendering
-  and shared local-inference/Computer controls. Screenshots are inspected and
+  and shared local-inference/Computer controls. Composer uploads survive reload
+  and safe send retry; Gmail and mailbox attachments cover upload, removal,
+  reload and send at both widths. Screenshots are inspected and
   retained outside the worktree under `~/.nessie/testing/admin-1377/` (the
   live-entitlements journey retains its separate timestamped evidence folder).
 - **Scope limitation:** the unfiltered navigation-forms fixture also exercises
@@ -430,6 +437,12 @@ Verification runs through the [focused gates](../testing/focused-gates.md#admin-
   delivery does not claim the unrelated full forms fixture passed.
 
 The real API navigation journey uses a separately migrated task database in the
-existing local PostgreSQL service; no shared live data is mutated. Its selected
-phone, split-layout, cold-link and Knowledge results are recorded below after
-execution. Native installers are outside this change's verification scope.
+existing local PostgreSQL service; no shared live data is mutated. Ten selected
+cases pass (380 checks): phone push/Back/tab/cold start, tablet and desktop
+split push, phone Knowledge, desktop Knowledge cross-navigation, and iOS/Android
+bridge swipe fixtures in Chromium. The cold-tab fixture now waits for the
+selected section's committed render and measures motion through that paint;
+its focused rerun passes. Knowledge assertions verify document URLs and their
+Back destination. Missing/unreachable database runs independently return
+BLOCKED/2, so neither can masquerade as an executed pass. Native installers
+are outside this change's verification scope.
