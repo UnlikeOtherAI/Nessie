@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLatestAgentConversation } from '../../facades/agents/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
+import { menuReturnState } from '../../navigation/menu-return'
 
 /**
  * Where pressing a channel's sidebar entry lands, on every layout — the
@@ -38,11 +39,11 @@ export const useAgentDmEntry = (input: {
     const startsWithLatest = channels
       .find((channel) => channel.id === channelId)?.startWithLatestConversation === true
     if (!agentId || !startsWithLatest || channelId === currentChannelId) {
-      void navigate(home)
+      void navigate(home, { state: menuReturnState() })
       return
     }
     const land = (to: string) => {
-      if (pressRef.current === press) void navigate(to)
+      if (pressRef.current === press) void navigate(to, { state: menuReturnState() })
     }
     latestConversation({ agentId, channelId }).then(
       (latest) => land(latest ? conversationPath(latest) : home),

@@ -6,6 +6,7 @@ import type { AgentConversationRecord } from '@nessie/schemas'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../../../lib/channel-route'
+import { menuReturnState } from '../../../../navigation/menu-return'
 import type {
   SidebarBranchAdapter,
   SidebarMenuItem,
@@ -83,12 +84,14 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     if (start.isPending) return
     setError(null)
     if (nothingYet) {
-      if (pathname !== home) void navigate(home)
+      if (pathname !== home) void navigate(home, { state: menuReturnState() })
       return
     }
     try {
       const result = await start.mutateAsync({ agentId, channelId })
-      void navigate(conversationPath(result.conversation), { state: focusComposerState() })
+      void navigate(conversationPath(result.conversation), {
+        state: { ...menuReturnState(), ...focusComposerState() },
+      })
     } catch (cause) {
       setError(formErrorMessage(cause, t('sidebar.startFailed')))
     }
@@ -118,7 +121,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       // No run dot: in this menu a green dot is the agent's own "its local
       // model is online", and a conversation must not wear it.
       leading: <span />,
-      onSelect: () => void navigate(to),
+      onSelect: () => void navigate(to, { state: menuReturnState() }),
       prewarm: to,
       selection: conversation.id === activeThreadId ? 'current' : undefined,
       testId: 'agent-session-sidebar-row',

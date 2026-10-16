@@ -116,13 +116,16 @@ export const createPhoneNavigationStack = <Payload>(
   layout: NavigationLayout = 'single',
   seed?: SeedPayload<Payload>,
   origin?: string,
+  returnTo?: string,
 ): PhoneNavigationStack<Payload> => {
   const screen = requireScreen(pathname, layout)
   const landed = toStackEntry(pathname, screen, payload)
   if (!seed) return { currentIndex: 0, entries: [landed] }
-  const seededPaths = origin && isCrossSectionOrigin(pathname, origin)
-    ? [origin]
-    : getPhoneNavigationSeedChain(pathname, layout).reverse()
+  const seededPaths = returnTo
+    ? [returnTo]
+    : origin && isCrossSectionOrigin(pathname, origin)
+      ? [origin]
+      : getPhoneNavigationSeedChain(pathname, layout).reverse()
   const ancestors = seededPaths
     .map((ancestor) => toStackEntry(ancestor, requireScreen(ancestor, layout), seed(ancestor)))
   return { currentIndex: ancestors.length, entries: [...ancestors, landed] }
@@ -183,6 +186,7 @@ export const advancePhoneNavigationStack = <Payload>(
   payload: Payload,
   layout: NavigationLayout = 'single',
   seed?: SeedPayload<Payload>,
+  returnTo?: string,
 ): PhoneNavigationStack<Payload> => {
   const screen = requireScreen(pathname, layout)
   // Routes compare against the route the stack rests on, never against a
@@ -190,6 +194,9 @@ export const advancePhoneNavigationStack = <Payload>(
   // place in the section's route hierarchy.
   const routeIndex = routeIndexOf(stack)
   const current = stack.entries[routeIndex]
+  if (returnTo && stack.entries[routeIndex - 1]?.pathname !== returnTo) {
+    return createPhoneNavigationStack(pathname, payload, layout, seed, undefined, returnTo)
+  }
   if (!current || screen.section !== current.section) {
     return createPhoneNavigationStack(pathname, payload, layout, seed, current?.pathname)
   }

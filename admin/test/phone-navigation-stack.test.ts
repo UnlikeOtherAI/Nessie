@@ -362,6 +362,27 @@ test('a push that crosses sections seeds its origin beneath the route, where Bac
   assert.deepEqual(cold.entries.map((entry) => entry.pathname), ['/channels', '/channels/c1'])
 })
 
+test('a tree-menu conversation keeps the menu as its swipe underlay on every layout', () => {
+  const seed = (pathname: string) => `seed:${pathname}`
+  const conversation = '/channels/c1/threads/t1'
+  for (const layout of ['single', 'split'] as const) {
+    for (const start of ['/admin/agents/a1', '/channels/c1', '/channels/c2/threads/t2']) {
+      const from = createPhoneNavigationStack(start, `payload:${start}`, layout, seed)
+      const opened = advancePhoneNavigationStack(from, conversation, 'payload:thread', layout, seed, '/channels')
+      assert.deepEqual(opened.entries.map((entry) => entry.pathname), ['/channels', conversation])
+      assert.equal(opened.entries[0]?.payload, 'seed:/channels')
+      const returned = advancePhoneNavigationStack(opened, '/channels', 'payload:menu', layout, seed)
+      assert.equal(returned.currentIndex, 0)
+      assert.equal(returned.entries[0]?.payload, 'payload:menu')
+      const reopened = advancePhoneNavigationStack(
+        createPhoneNavigationStack(conversation, 'payload:thread', layout, seed),
+        conversation, 'payload:thread-again', layout, seed, '/channels',
+      )
+      assert.deepEqual(reopened.entries.map((entry) => entry.pathname), ['/channels', conversation])
+    }
+  }
+})
+
 
 test('a reply flow retains the same-depth mail thread and returns to its captured layer', () => {
   const thread = '/mail/gmail/account/threads/thread'
