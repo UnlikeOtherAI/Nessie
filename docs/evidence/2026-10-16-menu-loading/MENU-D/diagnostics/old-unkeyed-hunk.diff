@@ -1,0 +1,16 @@
+diff --git a/admin/src/components/features/projects/kanban/TaskDialog.tsx b/admin/src/components/features/projects/kanban/TaskDialog.tsx
+index 6677fa168..e190e81b2 100644
+--- a/admin/src/components/features/projects/kanban/TaskDialog.tsx
++++ b/admin/src/components/features/projects/kanban/TaskDialog.tsx
+@@ -61,10 +61,7 @@ type TaskDialogProps = {
+   onCreated?: (task: TaskRecord) => void
+ }
+ 
+-export const TaskDialog = (props: TaskDialogProps) =>
+-  <TaskDialogEditor key={props.task?.id ?? 'new'} {...props} />
+-
+-const TaskDialogEditor = ({
++export const TaskDialog = ({
+   open,
+   onClose,
+   task,
