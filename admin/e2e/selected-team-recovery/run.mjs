@@ -10,6 +10,10 @@ import { cookieName, label, recoveryFixture, teamA, tokenA, tokenB } from './fix
 import { ids } from '../read-cache/menu-fixture.mjs'
 
 const output = resolve(process.env.SELECTED_TEAM_RECOVERY_EVIDENCE_DIR ?? 'e2e/screenshots/selected-team-recovery')
+const phase = process.env.SELECTED_TEAM_RECOVERY_PHASE ?? 'all'
+assert(['all', 'doorways'].includes(phase), 'SELECTED_TEAM_RECOVERY_PHASE must be all or doorways')
+const scenarios = phase === 'doorways' ? ['doorways']
+  : ['resume', 'startup', 'unavailable', 'forbidden', 'resource', 'generic401', 'doorways']
 const results = []
 const disk = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
@@ -35,7 +39,7 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
-    for (const scenario of ['resume', 'startup', 'unavailable', 'forbidden', 'resource', 'generic401', 'doorways']) {
+    for (const scenario of scenarios) {
       const fixture = recoveryFixture({ doorways: scenario === 'doorways' })
       const context = await browser.newContext({ viewport })
       await context.addCookies([{ name: cookieName, value: 'source-A-original', url: ADMIN_URL, httpOnly: true, sameSite: 'Lax' }])
@@ -169,7 +173,7 @@ try {
         await shot('failure').catch(() => undefined)
         results.push({ viewport: name, scenario, passed: false, ...authReceipts(fixture), error: String(error),
           refreshCalls: countRefresh(fixture), unexpected: fixture.unexpected, caughtErrors: errors })
-        await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ complete: false, results }, null, 2))
+        await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, complete: false, results }, null, 2))
         console.error(JSON.stringify({ viewport: name, scenario, calls: fixture.calls,
           unknown: fixture.unexpected, errors, url: page.url() }))
         throw error
@@ -179,7 +183,7 @@ try {
       }
     }
   }
-  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ complete: true, results }, null, 2))
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, complete: true, results }, null, 2))
   console.log(`Selected-team recovery: ${results.length} scenarios passed; ${output}`)
 } finally {
   await browser.close()
