@@ -27,6 +27,8 @@ export const agentKeys = {
   // search never is.
   roomConversations: (agentId: string, channelId: string, pageSize: number | null, search = '') =>
     ['agents', agentId, 'conversations', 'room', channelId, pageSize, search] as const,
+  sidebarConversations: (agentId: string, channelId: string, pageSize: number) =>
+    ['agents', agentId, 'conversations', 'sidebar', channelId, pageSize] as const,
   // The newest page of one room's conversations, read for the one that is
   // latest (`useLatestAgentConversation`): a key of its own, so that asking
   // never re-reads every page of a list somebody has scrolled.

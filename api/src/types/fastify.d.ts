@@ -4,6 +4,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 declare module 'fastify' {
   interface FastifyContextConfig {
     public?: boolean
+    /** Finite read only: reuse admission's exact UOA response until onResponse. */
+    reuseUoaRead?: boolean
     /**
      * This route also accepts the voice-scoped device credential.
      *
