@@ -98,7 +98,8 @@ Background, migration rules, and verification:
 
 `20261016150000_remove_uoa_membership_projections` is deploy-incompatible:
 drain both old API and worker replicas before applying it. Once the
-identity-authority reader/writer cutover is complete, run the read-only
+identity-authority reader/writer cutover is complete and migrations
+`20261016100000` through `20261016145000` have applied, run the read-only
 [`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql)
 against the target database and stop if it reports any issue. The migration
 repeats the checks transactionally, removes only bound membership projections

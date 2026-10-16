@@ -21,6 +21,11 @@ const foreignKeyMigrationSql = readFileSync(
   join(prismaDir, 'migrations', '20261016110000_organization_principal_product_foreign_keys', 'migration.sql'), 'utf8')
 const hierarchyMigrationSql = readFileSync(
   join(prismaDir, 'migrations', '20261016120000_remove_uoa_hierarchy_name_copies', 'migration.sql'), 'utf8')
+const projectionPreflightSql = readFileSync(
+  resolve(import.meta.dirname, '../scripts/uoa-membership-projection-preflight.sql'), 'utf8')
+const projectionIssueQuery = projectionPreflightSql.match(
+  /WITH issues AS \([\s\S]*?\nSELECT issue, detail FROM issues ORDER BY issue, detail::text;/)?.[0]
+assert.ok(projectionIssueQuery, 'the read-only operator preflight has an issue-reporting query')
 
 const migrationUrl = (schema: string): string => {
   const url = new URL(DATABASE_URL!)
@@ -31,6 +36,12 @@ const migrationUrl = (schema: string): string => {
 const migrateDeploy = (schemaPath: string, schema: string) => spawnSync(
   process.execPath,
   [prismaCli, 'migrate', 'deploy', '--schema', schemaPath],
+  { env: { ...process.env, DATABASE_URL: migrationUrl(schema) }, encoding: 'utf8' },
+)
+
+const migrateResolveRolledBack = (schemaPath: string, schema: string, migration: string) => spawnSync(
+  process.execPath,
+  [prismaCli, 'migrate', 'resolve', '--rolled-back', migration, '--schema', schemaPath],
   { env: { ...process.env, DATABASE_URL: migrationUrl(schema) }, encoding: 'utf8' },
 )
 
@@ -49,6 +60,13 @@ const createSchema = async (name: string): Promise<pg.Client> => {
   await client.connect()
   await client.query(`CREATE SCHEMA "${name}"`)
   await client.query(`SET search_path TO "${name}"`)
+  return client
+}
+
+const connectSchema = async (schema: string): Promise<pg.Client> => {
+  const client = new pg.Client({ connectionString: DATABASE_URL })
+  await client.connect()
+  await client.query(`SET search_path TO "${schema}"`)
   return client
 }
 
@@ -167,15 +185,17 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
 
   const ambiguous = await insertOrgAndUser(successClient, {
     bound: true,
-    organizationName: null,
+    organizationName: 'Legacy ambiguous organization',
     subject: null,
     suffix: `ambiguous-${suffix}`,
   })
-  await successClient.query(`ALTER TABLE organization_members DISABLE TRIGGER organization_members_create_attribution_anchor`)
+  await successClient.query(`ALTER TABLE organization_members
+    DISABLE TRIGGER organization_members_create_attribution_anchor`)
   await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
     VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), ambiguous.organizationId, ambiguous.userId])
-  await successClient.query(`ALTER TABLE organization_members ENABLE TRIGGER organization_members_create_attribution_anchor`)
+  await successClient.query(`ALTER TABLE organization_members
+    ENABLE TRIGGER organization_members_create_attribution_anchor`)
   await assert.rejects(
     successClient.query(anchorPreflightSql),
     /a UOA-bound member has no stable UOA subject/i,
@@ -284,6 +304,38 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.deepEqual(rejectedUpgradeState.rows[0], { name: 'UOA Team Label', is_nullable: 'NO' },
     'failed preflight rolls back earlier DDL and does not clear hierarchy labels')
   await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, boundTeamId])
+
+  const malformedProjectId = randomUUID()
+  const malformedTeamId = randomUUID()
+  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, NULL, $2, now(), now())`, [malformedProjectId, bound.organizationId])
+  await successClient.query(`INSERT INTO teams
+    (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+    VALUES ($1, NULL, $2, 'wrong-uoa-org', 'unmapped-team', now(), now())`,
+  [malformedTeamId, malformedProjectId])
+  const preflightIssues = await successClient.query(projectionIssueQuery)
+  assert.ok(preflightIssues.rows.some((row) => row.issue === 'bound_team_organization_binding_mismatch'),
+    'the read-only operator preflight identifies a partially bound team')
+  const rejectedProjectionUpgrade = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
+  assert.notEqual(rejectedProjectionUpgrade.status, 0,
+    'the actual migration must stop on a partial team binding')
+  assert.equal((await successClient.query(`SELECT migration_name FROM _prisma_migrations
+    WHERE finished_at IS NULL AND rolled_back_at IS NULL ORDER BY started_at DESC LIMIT 1`)).rows[0].migration_name,
+  '20261016150000_remove_uoa_membership_projections',
+  'the failed Prisma upgrade is parked at the final contraction migration')
+  assert.equal((await successClient.query('SELECT count(*) FROM organization_members WHERE organization_id = $1',
+    [bound.organizationId])).rows[0].count, '2',
+  'failed final preflight leaves bound projection rows intact')
+  assert.equal((await successClient.query(`SELECT count(*) FROM pg_trigger
+    WHERE tgname = 'organization_members_bound_projection_guard'`)).rows[0].count,
+  '0', 'failed final preflight leaves none of the final write guards installed')
+  const rolledBackMigration = migrateResolveRolledBack(join(prismaDir, 'schema.prisma'), successSchema,
+    '20261016150000_remove_uoa_membership_projections')
+  assert.equal(rolledBackMigration.status, 0,
+    ['failed migration recovery did not resolve the rolled-back transaction:',
+      rolledBackMigration.stdout, rolledBackMigration.stderr].join('\n'))
+  await successClient.query('DELETE FROM teams WHERE id = $1', [malformedTeamId])
+  await successClient.query('DELETE FROM projects WHERE id = $1', [malformedProjectId])
 
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
@@ -418,8 +470,124 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     'the actual upgrade prevents bound UOA profiles from being copied back into User',
   )
   await successClient.query(`UPDATE users SET display_name = 'Local profile remains editable' WHERE id = $1`, [local.userId])
-  assert.equal((await successClient.query('SELECT display_name FROM users WHERE id = $1', [local.userId])).rows[0].display_name,
+  const localProfile = await successClient.query('SELECT display_name FROM users WHERE id = $1', [local.userId])
+  assert.equal(localProfile.rows[0].display_name,
     'Local profile remains editable', 'unbound local profiles remain product-owned')
+
+  const raceClient = await connectSchema(successSchema)
+  try {
+    const raceOrganizationId = randomUUID()
+    const raceProjectId = randomUUID()
+    const raceTeamId = randomUUID()
+    const raceUserId = randomUUID()
+    await successClient.query(`INSERT INTO organizations (id, name, updated_at) VALUES ($1, 'Race Org', now())`,
+      [raceOrganizationId])
+    await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+      VALUES ($1, 'Race Project', $2, now(), now())`, [raceProjectId, raceOrganizationId])
+    await successClient.query(`INSERT INTO teams (id, name, project_id, created_at, updated_at)
+      VALUES ($1, 'Race Team', $2, now(), now())`, [raceTeamId, raceProjectId])
+    await successClient.query(`INSERT INTO users (id, updated_at) VALUES ($1, now())`, [raceUserId])
+    await raceClient.query('BEGIN')
+    await raceClient.query(`INSERT INTO team_members (id, team_id, user_id, role, created_at)
+      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), raceTeamId, raceUserId])
+    const bindRace = successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
+      [raceOrganizationId, `uoa-org-race-${suffix}`])
+      .then(() => ({ code: null as string | null }), (error: { code?: string }) => ({ code: error.code ?? null }))
+    const bindWait = await Promise.race([
+      bindRace.then(() => 'settled'),
+      new Promise<'waiting'>((resolveWait) => setTimeout(() => resolveWait('waiting'), 100)),
+    ])
+    assert.equal(bindWait, 'waiting', 'organization binding waits for a local team membership insert')
+    await raceClient.query('COMMIT')
+    assert.deepEqual(await bindRace, { code: '23514' },
+      'organization binding rejects after the in-flight local membership commits')
+    assert.equal((await successClient.query('SELECT external_org_id FROM organizations WHERE id = $1',
+      [raceOrganizationId])).rows[0].external_org_id, null,
+    'concurrent membership and organization binding cannot both commit')
+  } finally {
+    await raceClient.query('ROLLBACK').catch(() => undefined)
+    await raceClient.end()
+  }
+
+  const profileRaceOrganizationId = randomUUID()
+  const profileRaceUserId = randomUUID()
+  await successClient.query(`INSERT INTO organizations (id, name, updated_at)
+    VALUES ($1, 'Profile race org', now())`, [profileRaceOrganizationId])
+  await successClient.query(`INSERT INTO users (id, email, display_name, updated_at)
+    VALUES ($1, 'profile-race@example.test', 'Local profile', now())`, [profileRaceUserId])
+  await successClient.query(`INSERT INTO organization_principals (id, organization_id, user_id, created_at)
+    VALUES ($1, $2, $3, now())`, [randomUUID(), profileRaceOrganizationId, profileRaceUserId])
+  const profileRaceClient = await connectSchema(successSchema)
+  try {
+    await profileRaceClient.query('BEGIN')
+    await profileRaceClient.query(`UPDATE users SET display_name = 'Concurrent local edit' WHERE id = $1`,
+      [profileRaceUserId])
+    const bindRace = successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
+      [profileRaceOrganizationId, `uoa-org-profile-race-${suffix}`])
+      .then(() => ({ code: null as string | null }), (error: { code?: string }) => ({ code: error.code ?? null }))
+    const bindWait = await Promise.race([
+      bindRace.then(() => 'settled'),
+      new Promise<'waiting'>((resolveWait) => setTimeout(() => resolveWait('waiting'), 100)),
+    ])
+    assert.equal(bindWait, 'waiting', 'tenant binding waits for an in-flight local profile write')
+    await profileRaceClient.query('COMMIT')
+    assert.deepEqual(await bindRace, { code: '23514' },
+      'tenant binding rejects the committed local profile and unmapped principal')
+    const raceState = await successClient.query(`SELECT organization.external_org_id, person.display_name
+      FROM organizations AS organization JOIN users AS person ON person.id = $2
+      WHERE organization.id = $1`, [profileRaceOrganizationId, profileRaceUserId])
+    assert.deepEqual(raceState.rows[0], { external_org_id: null, display_name: 'Concurrent local edit' },
+      'a local profile write and UOA tenant binding cannot both commit')
+  } finally {
+    await profileRaceClient.query('ROLLBACK').catch(() => undefined)
+    await profileRaceClient.end()
+  }
+
+  const anchorRaceOrganizationId = randomUUID()
+  const anchorRaceProjectId = randomUUID()
+  const anchorRaceUserId = randomUUID()
+  await successClient.query(`INSERT INTO organizations (id, name, external_org_id, updated_at)
+    VALUES ($1, NULL, $2, now())`, [anchorRaceOrganizationId, `uoa-org-anchor-race-${suffix}`])
+  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, NULL, $2, now(), now())`, [anchorRaceProjectId, anchorRaceOrganizationId])
+  await successClient.query(`INSERT INTO users (id, uoa_sub, updated_at) VALUES ($1, $2, now())`,
+    [anchorRaceUserId, `subject-anchor-race-${suffix}`])
+  const unmappedProjectId = randomUUID()
+  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, 'Product project without a team', $2, now(), now())`,
+  [unmappedProjectId, anchorRaceOrganizationId])
+  await assert.rejects(
+    successClient.query(`INSERT INTO teams (id, name, project_id, created_at, updated_at)
+      VALUES ($1, 'Unmapped local team', $2, now(), now())`, [randomUUID(), unmappedProjectId]),
+    (error: { code?: string }) => error.code === '23514',
+    'a bound organization cannot acquire an unbound local team hierarchy row',
+  )
+  const anchorRaceClient = await connectSchema(successSchema)
+  try {
+    await anchorRaceClient.query('BEGIN')
+    await anchorRaceClient.query(`INSERT INTO project_members (id, project_id, user_id, role, created_at)
+      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), anchorRaceProjectId, anchorRaceUserId])
+    const teamBinding = successClient.query(`INSERT INTO teams
+      (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+      VALUES ($1, NULL, $2, $3, $4, now(), now())`,
+    [randomUUID(), anchorRaceProjectId, `uoa-org-anchor-race-${suffix}`, `uoa-team-anchor-race-${suffix}`])
+      .then(() => ({ code: null as string | null }), (error: { code?: string }) => ({ code: error.code ?? null }))
+    const teamWait = await Promise.race([
+      teamBinding.then(() => 'settled'),
+      new Promise<'waiting'>((resolveWait) => setTimeout(() => resolveWait('waiting'), 100)),
+    ])
+    assert.equal(teamWait, 'waiting', 'binding a UOA team waits for an in-flight project grant')
+    await anchorRaceClient.query('COMMIT')
+    assert.deepEqual(await teamBinding, { code: '23514' },
+      'team binding refuses a project grant committed concurrently')
+    assert.equal((await successClient.query('SELECT count(*) FROM teams WHERE project_id = $1',
+      [anchorRaceProjectId])).rows[0].count, '0', 'the ambiguous team binding is not committed')
+    assert.equal((await successClient.query('SELECT count(*) FROM project_members WHERE project_id = $1',
+      [anchorRaceProjectId])).rows[0].count, '1', 'the genuine project grant remains intact')
+  } finally {
+    await anchorRaceClient.query('ROLLBACK').catch(() => undefined)
+    await anchorRaceClient.end()
+  }
 
   await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
     [bound.organizationId, [bound.userId, settingOwnerId]])
@@ -444,13 +612,27 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   // A local principal can acquire a stable reference only as part of an
   // explicit tenant-binding migration; setting the tenant's IdP in place
   // cannot silently reinterpret its existing local anchor.
-  await successClient.query(`UPDATE users SET uoa_sub = $2 WHERE id = $1`, [local.userId, `new-sub-${suffix}`])
   await assert.rejects(
     successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
       [local.organizationId, `uoa-org-new-${suffix}`]),
     /without local membership projections/i,
     'an existing local org cannot be rebound into a UOA tenant with local membership rows',
   )
+  const conversionOrganizationId = randomUUID()
+  const conversionProjectId = randomUUID()
+  await successClient.query(`INSERT INTO organizations (id, name, updated_at) VALUES ($1, 'Converted Tenant', now())`,
+    [conversionOrganizationId])
+  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, 'Genuine Nessie grant', $2, now(), now())`, [conversionProjectId, conversionOrganizationId])
+  await successClient.query(`INSERT INTO project_members (id, project_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), conversionProjectId, bound.userId])
+  await successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
+    [conversionOrganizationId, `uoa-org-conversion-${suffix}`])
+  assert.equal((await successClient.query('SELECT name FROM projects WHERE id = $1', [conversionProjectId])).rows[0].name,
+    'Genuine Nessie grant', 'binding an empty tenant preserves the product-owned project name')
+  assert.equal((await successClient.query(`SELECT count(*) FROM project_members WHERE project_id = $1`,
+    [conversionProjectId])).rows[0].count, '1',
+  'binding an empty tenant preserves genuine Nessie project grants')
   const emptyOrganizationId = randomUUID()
   await successClient.query(`
     INSERT INTO organizations (id, name, updated_at) VALUES ($1, NULL, now())`, [emptyOrganizationId])
@@ -459,9 +641,15 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   [emptyOrganizationId, `uoa-org-empty-${suffix}`])
   await assert.rejects(
     successClient.query(`INSERT INTO organization_principals (organization_id, user_id, uoa_sub)
-      VALUES ($1, $2, $3)`, [emptyOrganizationId, local.userId, `new-sub-${suffix}`]),
+      VALUES ($1, $2, $3)`, [emptyOrganizationId, local.userId, 'unmapped-local-subject']),
     (error: { code?: string }) => error.code === '23514',
     'a user carrying local profile fields cannot be bound as a UOA principal',
+  )
+  await assert.rejects(
+    successClient.query(`INSERT INTO users (id, email, display_name, uoa_sub, updated_at)
+      VALUES ($1, 'copied@example.test', 'Copied profile', 'new-uoa-subject', now())`, [randomUUID()]),
+    (error: { code?: string }) => error.code === '23514',
+    'a UOA-subject user cannot acquire durable copied profile fields',
   )
   const newBoundUserId = randomUUID()
   await successClient.query(`

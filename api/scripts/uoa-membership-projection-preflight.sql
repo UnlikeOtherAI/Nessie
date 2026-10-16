@@ -1,9 +1,20 @@
 -- Read-only, repeatable preflight for 20261016150000_remove_uoa_membership_projections.
--- Run with psql against the production database after old API and worker
--- replicas are drained; this script never modifies data.
+-- Run with psql after migrations 20261016100000 through 20261016145000 have
+-- applied and before 20261016150000. It depends on organization_principals,
+-- so it is not a pre-expansion baseline check. Drain old API and worker
+-- replicas first; this script never modifies data.
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 
 WITH issues AS (
+  SELECT 'uoa_subject_user_with_copied_profile_or_credential'::text AS issue,
+         jsonb_build_object('userId', person.id) AS detail
+  FROM users AS person
+  WHERE person.uoa_sub IS NOT NULL
+    AND (person.email IS NOT NULL OR person.display_name IS NOT NULL OR person.avatar_url IS NOT NULL
+      OR person.avatar_attachment_id IS NOT NULL OR person.pronouns IS NOT NULL OR person.password_hash IS NOT NULL)
+
+  UNION ALL
+
   SELECT 'bound_principal_with_copied_profile_or_credential'::text AS issue,
          jsonb_build_object('organizationId', principal.organization_id, 'userId', principal.user_id) AS detail
   FROM organization_principals AS principal
@@ -38,6 +49,7 @@ WITH issues AS (
   WHERE (team.external_team_id IS NOT NULL AND
       (organization.external_org_id IS NULL OR team.external_org_id IS DISTINCT FROM organization.external_org_id))
      OR (team.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
+     OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
 
   UNION ALL
 

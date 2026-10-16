@@ -7,6 +7,18 @@ DO $$
 DECLARE
   issue record;
 BEGIN
+  SELECT NULL::uuid AS organization_id, person.id AS user_id INTO issue
+  FROM users AS person
+  WHERE person.uoa_sub IS NOT NULL
+    AND (person.email IS NOT NULL OR person.display_name IS NOT NULL OR person.avatar_url IS NOT NULL
+      OR person.avatar_attachment_id IS NOT NULL OR person.pronouns IS NOT NULL OR person.password_hash IS NOT NULL)
+  LIMIT 1;
+  IF FOUND THEN
+    RAISE EXCEPTION
+      'remove_uoa_membership_projections: UOA-subject user % still has copied profile or credential fields; clear them before retrying',
+      issue.user_id;
+  END IF;
+
   SELECT principal.organization_id, principal.user_id INTO issue
   FROM organization_principals AS principal
   JOIN organizations AS organization ON organization.id = principal.organization_id
@@ -44,9 +56,10 @@ BEGIN
   FROM teams AS team
   JOIN projects AS project ON project.id = team.project_id
   JOIN organizations AS organization ON organization.id = project.organization_id
-  WHERE team.external_team_id IS NOT NULL
-    AND (organization.external_org_id IS NULL
-      OR team.external_org_id IS DISTINCT FROM organization.external_org_id)
+  WHERE (team.external_team_id IS NOT NULL
+      AND (organization.external_org_id IS NULL
+        OR team.external_org_id IS DISTINCT FROM organization.external_org_id))
+    OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
   LIMIT 1;
   IF FOUND THEN
     RAISE EXCEPTION
@@ -136,6 +149,24 @@ CREATE FUNCTION reject_binding_organization_with_local_memberships() RETURNS tri
 LANGUAGE plpgsql AS $$
 BEGIN
   IF OLD.external_org_id IS NULL AND NEW.external_org_id IS NOT NULL THEN
+    PERFORM person.id
+    FROM organization_principals AS principal
+    JOIN users AS person ON person.id = principal.user_id
+    WHERE principal.organization_id = NEW.id
+    ORDER BY person.id
+    FOR UPDATE OF person;
+    IF EXISTS (
+      SELECT 1
+      FROM organization_principals AS principal
+      JOIN users AS person ON person.id = principal.user_id
+      WHERE principal.organization_id = NEW.id
+        AND (principal.uoa_sub IS NULL OR principal.uoa_sub IS DISTINCT FROM person.uoa_sub
+          OR person.email IS NOT NULL OR person.display_name IS NOT NULL OR person.avatar_url IS NOT NULL
+          OR person.avatar_attachment_id IS NOT NULL OR person.pronouns IS NOT NULL OR person.password_hash IS NOT NULL)
+    ) THEN
+      RAISE EXCEPTION 'UOA binding requires mapped principals without copied profile or credential fields'
+        USING ERRCODE = 'check_violation';
+    END IF;
     IF EXISTS (SELECT 1 FROM organization_members WHERE organization_id = NEW.id)
       OR EXISTS (
         SELECT 1
@@ -143,14 +174,18 @@ BEGIN
         JOIN teams AS team ON team.id = member.team_id
         JOIN projects AS project ON project.id = team.project_id
         WHERE project.organization_id = NEW.id
-      )
-      OR EXISTS (
-        SELECT 1
-        FROM project_members AS member
-        JOIN projects AS project ON project.id = member.project_id
-        WHERE project.organization_id = NEW.id
       ) THEN
       RAISE EXCEPTION 'UOA binding requires an organization without local membership projections'
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF EXISTS (
+      SELECT 1
+      FROM teams AS team
+      JOIN projects AS project ON project.id = team.project_id
+      WHERE project.organization_id = NEW.id
+        AND (team.external_team_id IS NULL OR team.external_org_id IS DISTINCT FROM NEW.external_org_id)
+    ) THEN
+      RAISE EXCEPTION 'UOA binding requires stable references for every team in the organization'
         USING ERRCODE = 'check_violation';
     END IF;
   END IF;
@@ -168,7 +203,7 @@ DECLARE
   organization_external_id text;
 BEGIN
   SELECT external_org_id INTO organization_external_id
-  FROM organizations WHERE id = NEW.organization_id FOR KEY SHARE;
+  FROM organizations WHERE id = NEW.organization_id FOR SHARE;
   IF organization_external_id IS NOT NULL THEN
     RAISE EXCEPTION 'bound organization membership is owned by UOA'
       USING ERRCODE = 'check_violation';
@@ -184,9 +219,16 @@ FOR EACH ROW EXECUTE FUNCTION reject_bound_organization_membership_projection();
 
 CREATE FUNCTION reject_bound_team_membership_projection() RETURNS trigger
 LANGUAGE plpgsql AS $$
+DECLARE
+  organization_external_id text;
 BEGIN
-  PERFORM 1 FROM teams WHERE id = NEW.team_id FOR KEY SHARE;
-  IF EXISTS (
+  SELECT organization.external_org_id INTO organization_external_id
+  FROM teams AS team
+  JOIN projects AS project ON project.id = team.project_id
+  JOIN organizations AS organization ON organization.id = project.organization_id
+  WHERE team.id = NEW.team_id
+  FOR SHARE OF team, project, organization;
+  IF organization_external_id IS NOT NULL OR EXISTS (
     SELECT 1
     FROM teams AS team
     JOIN projects AS project ON project.id = team.project_id
@@ -214,8 +256,8 @@ DECLARE
 BEGIN
   -- Serialize project-member writes against a team binding or anchor change,
   -- including a team row that is being inserted concurrently.
-  PERFORM 1 FROM projects WHERE id = NEW.project_id FOR KEY SHARE;
-  PERFORM 1 FROM teams WHERE project_id = NEW.project_id FOR KEY SHARE;
+  PERFORM 1 FROM projects WHERE id = NEW.project_id FOR SHARE;
+  PERFORM 1 FROM teams WHERE project_id = NEW.project_id FOR SHARE;
   SELECT team.id INTO anchor_team_id
   FROM teams AS team
   JOIN projects AS project ON project.id = team.project_id
@@ -241,14 +283,23 @@ FOR EACH ROW EXECUTE FUNCTION reject_bound_team_anchor_project_membership();
 CREATE FUNCTION reject_uoa_profile_copy() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-  IF (NEW.email IS NOT NULL OR NEW.display_name IS NOT NULL OR NEW.avatar_url IS NOT NULL
+  PERFORM organization.id
+  FROM organization_principals AS principal
+  JOIN organizations AS organization ON organization.id = principal.organization_id
+  WHERE principal.user_id = NEW.id
+  ORDER BY organization.id
+  FOR SHARE OF organization;
+  IF (NEW.uoa_sub IS NOT NULL AND
+      (NEW.email IS NOT NULL OR NEW.display_name IS NOT NULL OR NEW.avatar_url IS NOT NULL
+        OR NEW.avatar_attachment_id IS NOT NULL OR NEW.pronouns IS NOT NULL OR NEW.password_hash IS NOT NULL))
+    OR ((NEW.email IS NOT NULL OR NEW.display_name IS NOT NULL OR NEW.avatar_url IS NOT NULL
       OR NEW.avatar_attachment_id IS NOT NULL OR NEW.pronouns IS NOT NULL OR NEW.password_hash IS NOT NULL)
-    AND EXISTS (
+      AND EXISTS (
       SELECT 1
       FROM organization_principals AS principal
       JOIN organizations AS organization ON organization.id = principal.organization_id
       WHERE principal.user_id = NEW.id AND organization.external_org_id IS NOT NULL
-    ) THEN
+    )) THEN
     RAISE EXCEPTION 'UOA identity and profile data cannot be copied into User'
       USING ERRCODE = 'check_violation';
   END IF;
@@ -257,12 +308,13 @@ END;
 $$;
 
 CREATE TRIGGER users_bound_profile_copy_guard
-BEFORE INSERT OR UPDATE OF email, display_name, avatar_url, avatar_attachment_id, pronouns, password_hash
+BEFORE INSERT OR UPDATE OF uoa_sub, email, display_name, avatar_url, avatar_attachment_id, pronouns, password_hash
 ON users FOR EACH ROW EXECUTE FUNCTION reject_uoa_profile_copy();
 
 CREATE FUNCTION reject_uoa_profile_on_principal_binding() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+  PERFORM 1 FROM organizations WHERE id = NEW.organization_id FOR SHARE;
   PERFORM 1 FROM users WHERE id = NEW.user_id FOR UPDATE;
   IF EXISTS (
     SELECT 1
@@ -314,6 +366,15 @@ DECLARE
   organization_external_id text;
 BEGIN
   IF NEW.external_team_id IS NULL THEN
+    SELECT organization.external_org_id INTO organization_external_id
+    FROM projects AS project
+    JOIN organizations AS organization ON organization.id = project.organization_id
+    WHERE project.id = NEW.project_id
+    FOR UPDATE OF project;
+    IF organization_external_id IS NOT NULL OR NEW.external_org_id IS NOT NULL THEN
+      RAISE EXCEPTION 'every team in a UOA-bound organization requires its stable UOA team reference'
+        USING ERRCODE = 'check_violation';
+    END IF;
     RETURN NEW;
   END IF;
   IF TG_OP = 'UPDATE'

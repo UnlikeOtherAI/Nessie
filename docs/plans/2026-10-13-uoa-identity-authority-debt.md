@@ -23,9 +23,10 @@ rows without a stable subject, and keeps it populated through the rolling-deploy
 compatibility trigger. Bound tenant and principal subjects are immutable and
 must match; a tenant with local principals cannot be silently bound to UOA.
 UOA sign-in materializes a separate tenant by stable external organization id.
-Converting an existing local tenant requires an explicit future migration with
-verified subject mapping; matching local email addresses is not an identity
-proof.
+An existing local tenant with local organization/team memberships or unmapped
+teams cannot be rebound in place; a future conversion requires verified
+subject/team mapping. Empty tenants may bind while preserving independent
+Nessie project grants. Matching local email addresses is not identity proof.
 
 Product-owned foreign keys now target that anchor, preserving owner and actor
 attribution when UOA membership changes. The cutover covers agents, model
@@ -135,8 +136,9 @@ The pending contraction migration is `20261016150000_remove_uoa_membership_proje
 It removes bound organization/team membership projections and only the
 historically materialized `Team.project_id` anchor-project grants. It retains
 all unbound local memberships and other project grants, even when those
-projects share a bound team. Before applying it, operators must drain old API
-and worker replicas, then run the read-only, repeatable-read
+projects share a bound team. After migrations `20261016100000` through
+`20261016145000` have applied, and before applying it, operators must drain old
+API and worker replicas, then run the read-only, repeatable-read
 [`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql).
 Every reported issue is a stop condition: the migration repeats the checks
 inside its transaction and aborts before deletion if stable principal/profile,
