@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:pagination-performance": "node --test --test-concurrency=1 --import tsx test/provider-spaces.test.ts test/team-owned-spaces-db.test.ts test/space-pagination-db.test.ts",
     "test:document-directory-performance": "node --test --test-concurrency=1 --import tsx test/page-summaries-db.test.ts test/native-root-db.test.ts test/native-recent-pages.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/native-root-db.test.ts test/page-summaries-db.test.ts",
     "test:documents-provider-fixture": "node --test --test-concurrency=1 --import tsx test/provider.test.ts",
