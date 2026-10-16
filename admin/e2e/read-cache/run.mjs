@@ -24,6 +24,14 @@ const waitSavedDirectory = (page) => page.waitForFunction(() => {
       && entry.key[4] === (search.get('direction') ?? 'forward') && entry.key[5] === 25)
   })
 })
+const waitSavedBoard = (page, title) => page.waitForFunction(({ projectId, boardId, title: expected }) =>
+  Object.keys(localStorage).some((key) => {
+    if (!key.endsWith(':nessie.read-cache.v2')) return false
+    return JSON.parse(localStorage.getItem(key)).entries.some((entry) => entry.key.length === 5
+      && entry.key[0] === 'tasks' && entry.key[1] === projectId && entry.key[2] === 'board'
+      && entry.key[3] === boardId && entry.key[4] === 'cards'
+      && entry.data.tasks.some((card) => card.title === expected))
+  }), { projectId: ids.project, boardId: ids.board, title })
 const visible = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true })
 const current = (page) => page.locator('[data-phone-navigation-layer="current"]')
 const directory = (page) => page.getByRole('table').filter({ visible: true })
@@ -33,7 +41,6 @@ const member = (page) => directory(page).getByText(profileName)
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
   await mkdir(output, { recursive: true })
   for (const name of ['desktop', 'phone']) {
     const fixture = menuSavedReadFixture()
@@ -68,6 +75,8 @@ try {
     try {
       fixture.hold(true)
       await go('/channels')
+      assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
+        'the actual browser document is served by this worktree Vite source server')
       await page.getByRole('status').filter({ hasText: 'Loading' }).first().waitFor()
       assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
       await shot('cold-held')
@@ -165,9 +174,13 @@ try {
         || url.pathname === `/projects/${ids.project}/board`)
       await shot('restored-project-doorway-held')
       fixture.release()
-      await navigate(`/projects/${ids.project}/board`)
+      const boardDoorway = current(page).getByRole('navigation', { name: 'Project sections', exact: true })
+        .locator(`a[href="/projects/${ids.project}/board"]`)
+      await boardDoorway.getByText('Boards', { exact: true }).waitFor()
+      await shot('project-overview-board-doorway')
+      await boardDoorway.click()
       await visible(page, 'Saved delivery ticket').waitFor()
-      await waitSaved(page, 'Saved delivery ticket')
+      await waitSavedBoard(page, 'Saved delivery ticket')
       const cardsSnapshot = await saved(page)
       for (const value of [profileName, privateBody, 'viewerCanEdit', 'fieldValues', 'ownerName', 'assigneeName']) {
         assert(!cardsSnapshot.includes(value), `${value} is absent from the entire snapshot`)
@@ -202,7 +215,7 @@ try {
 
       // Drive the real transition hook through Cancel task. A late mutation
       // failure must not roll its old board/card snapshots back over a refusal.
-      await waitSaved(page, 'Updated delivery ticket')
+      await waitSavedBoard(page, 'Updated delivery ticket')
       await visible(page, 'Updated delivery ticket').click()
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
       fixture.holdTransition()
@@ -225,7 +238,8 @@ try {
       const failed = page.waitForResponse((response) => new URL(response.url()).pathname === transitionPath)
       fixture.failTransition()
       await failed
-      await page.getByRole('dialog').getByRole('alert').filter({ hasText: 'Transition rejected' }).waitFor()
+      await page.getByRole('dialog').getByRole('alert')
+        .filter({ hasText: 'The service is temporarily unavailable. Try again in a moment.' }).waitFor()
       await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
       await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
       assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
@@ -239,6 +253,7 @@ try {
       fixture.recoverTasks()
       fixture.release()
       await visible(page, 'Updated delivery ticket').waitFor()
+      await waitSavedBoard(page, 'Updated delivery ticket')
 
       fixture.hold()
       await go(`/projects/${ids.project}/board?assignee=unassigned`)
