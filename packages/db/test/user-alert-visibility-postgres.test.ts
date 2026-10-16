@@ -75,13 +75,13 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
     await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
     await prisma.$disconnect()
   })
-  const project = await prisma.project.create({ data: { name: `anchor ${suffix}`, organizationId: organization.id } })
+  const project = await prisma.project.create({ data: { name: null, organizationId: organization.id } })
   const team = await prisma.team.create({
     data: { externalOrgId, externalTeamId, name: null, projectId: project.id },
   })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const otherProject = await prisma.project.create({
-    data: { name: `other anchor ${suffix}`, organizationId: organization.id },
+    data: { name: null, organizationId: organization.id },
   })
   const otherTeam = await prisma.team.create({
     data: { externalOrgId, externalTeamId: `uoa-alert-other-team-${suffix}`, name: null,
