@@ -216,11 +216,35 @@ and manual-staleness repair passed the official admin gate at `4b5fb620b5`:
 tasks. The mark-only/sticky presentation extension and its fifteenth owner
 regression still need runtime verification while PERF-09 owns the compiler lane.
 
-Local headless browser work is in progress against the owning channel surface
-at 6064/6065 in dev mode. Failed probes are retained outside the worktree;
-corrected probes wait for actual canonical reads, preserve touch-menu state,
-deliver real routed socket frames and use the existing deletion tombstone.
-Desktop/phone acceptance and parent-driven review remain open. These controlled
-request/CPU probes are separate from real database evidence and make no latency
-claim. Source checks use this worktree's configuration and file scope; Minis
-reads installed lint dependencies without copying or linking them into the tree.
+All six local headless cases passed at `4b5fb620b5` on Maxis, against the owning
+channel surface at fixed 6064/6065 in dev mode: 1/5/20 loaded pages, each at
+desktop 1280 and phone 390. Each case performed four single-message GETs and
+zero history GETs after loading, across edit, reaction, external lifecycle event
+and delete. The four detail responses totalled 2,060 body bytes in every case,
+independent of loaded pages. Each case reported zero page and console errors.
+Desktop and phone originals were inspected: the existing deletion tombstone,
+remaining messages, composer and navigation rendered correctly. All three page
+counts produced identical final pixels within each viewport.
+
+The same single-sample run recorded CPU over the four actions plus its settle
+window. These are raw observations, not comparative performance acceptance:
+
+| Loaded pages | Desktop task / script ms | Phone task / script ms |
+| --- | --- | --- |
+| 1 | 1,540.516 / 1,213.515 | 1,733.300 / 1,366.367 |
+| 5 | 4,856.536 / 4,260.383 | 5,108.556 / 4,606.352 |
+| 20 | 18,117.872 / 16,461.864 | 19,246.311 / 17,632.877 |
+
+The loaded-feed rendering cost still grows; bounded network work does not prove
+bounded CPU work. This was controlled HTTP, dev mode, zero warmups and one
+sample per cell, with a separate compiler allowed on the host. It is separate
+from real PostgreSQL evidence and the paired latency protocol, and supports no
+CPU or elapsed-time improvement claim. Result JSON, six PNGs and the final log
+are retained under `PERF-08/controlled-http-final` and `headless-final.log` in
+the external performance evidence directory on Maxis and Minis.
+
+Failed probes remain retained. Corrected probes await actual canonical reads,
+preserve touch-menu state, deliver real routed socket frames and use the
+existing deletion tombstone. Parent-driven review is still open. Source checks
+use this worktree's configuration and file scope; Minis reads installed lint
+dependencies without copying or linking them into the tree.
