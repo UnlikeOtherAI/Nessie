@@ -19,6 +19,7 @@ try {
     for (const view of ['columns', 'tree', 'list']) {
       console.log(`Project Docs journey: ${view}, ${width}px`)
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
+      assert.equal(await page.evaluate(() => window.__projectDocsFixture.contentAdmitted), true)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
       if (view === 'columns') {
         await page.getByText('Nothing here yet. Use New to add a document.', { exact: true }).waitFor()
@@ -56,6 +57,7 @@ try {
       assert.equal(creates.length, 1)
       assert.equal(creates[0].path, `/api/knowledge-base/spaces/${state.spaceId}/pages`)
       assert.equal(creates[0].body.title, 'Email approval decisions')
+      assert.equal(state.reads.filter(path => path.includes('/page-creations/')).length, 2)
       assert.equal(state.writes.some((write) => write.path === '/api/knowledge-base/spaces'), false)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       await page.screenshot({ path: resolve(output, `saved-${view}-${width}.png`) })

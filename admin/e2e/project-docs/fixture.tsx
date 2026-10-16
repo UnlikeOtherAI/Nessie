@@ -14,6 +14,7 @@ import { whenStackSettled } from '../../src/navigation/transition-state'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../../src/facades/knowledge/hooks'
 import { pageCreationContentHash } from '../../src/facades/knowledge/page-creation-recovery-state'
+import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import '../../src/styles.css'
 
 // Real project Docs provider, Finder, editor and navigation; only API transport
@@ -28,6 +29,7 @@ const space = {
   memberAgentIds: [], memberUserIds: [], ownerAgentId: null, visibility: 'project',
 } as unknown as KnowledgeSpaceRecord
 const pages: KnowledgePageRecord[] = []
+const reads: string[] = []
 const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
   key: string; contentHash: string; parentPageId: string | null
   createdRevision: number; createdVersionId: string | null
@@ -35,6 +37,7 @@ const receipts = new Map<string, { page: KnowledgePageRecord; creation: {
 const writes: { path: string; body: unknown }[] = []
 const unexpected = (path: string): never => { throw new Error(`Unexpected fixture request: ${path}`) }
 const get = async (path: string) => {
+  reads.push(path)
   const route = path.split('?')[0]
   const receiptPrefix = `/api/knowledge-base/spaces/${spaceId}/page-creations/`
   if (route?.startsWith(receiptPrefix)) {
@@ -102,7 +105,11 @@ const client = {
   },
   delete: unexpected, patch: unexpected, put: unexpected,
 } as unknown as ApiClient
-Object.assign(window, { __projectDocsFixture: { writes, pages, spaceId, projectId, settled: whenStackSettled } })
+activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organizationId: projectId, teamId: projectId })
+Object.assign(window, { __projectDocsFixture: {
+  writes, reads, pages, spaceId, projectId, settled: whenStackSettled,
+  contentAdmitted: readTeamContentContext().key !== null,
+} })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue
 const DocsSurface = () => {
