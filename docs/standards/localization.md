@@ -80,8 +80,12 @@ feature, and its source catalog is British English in the `en-GB` directory.
 Every namespace must be registered in `admin/src/i18n/namespaces.ts` and each
 locale's JSON imported and mapped in `admin/src/i18n/locales/<language>/catalog.ts`.
 The small `admin/src/i18n/catalogs.ts` aggregate maps language codes to those
-typed registries through literal dynamic imports, with one chunk per language.
-Startup requests the selected language and British English fallback only.
+typed registries through literal dynamic imports, with one chunk per nondefault
+language. The complete British English fallback stays in the entry graph, so
+an unavailable selected-language chunk leaves usable translated fallback copy
+after the existing stale-build reload recovery. Startup transfers the selected
+language and British English fallback only; keeping the fallback eager changes
+the chunk boundary, not that total byte budget.
 The existing i18next instance loads each complete catalog once; concurrent
 namespace reads share that import, and a failed import can be retried.
 The language picker loads the next catalog before changing the visible

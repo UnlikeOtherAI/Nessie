@@ -4,7 +4,7 @@ import { go, observeScripts } from './startup.mjs'
 
 const imageId = uid(9000)
 const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
-const prepare = async ({ context, page }) => {
+export const prepareTicketFixture = async ({ context, page }) => {
   const fixture = observeScripts(page, await installBaselineFixture(context))
   const at = '2026-10-16T09:00:00.000Z'
   fixture.task = { id: uid(300), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
@@ -65,8 +65,9 @@ const prepare = async ({ context, page }) => {
   })
   return fixture
 }
+const prepare = prepareTicketFixture
 
-const dialog = (page) => page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: 'Title', exact: true }) })
+const dialog = (page) => page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: /^Title/ }) })
 const openDescription = async (page) => {
   await dialog(page).getByTestId('task-description-read').click()
   const editor = dialog(page).getByRole('textbox', { name: 'Description', exact: true })
@@ -87,7 +88,7 @@ export const scenarios = [
       await page.getByText('A ticket from this conversation', { exact: true }).waitFor()
       assert.ok(![...fixture.scripts.keys()].some((path) => /(?:TaskDialog|MarkdownEditor)-/.test(path)))
       await openShellTicket(page)
-      await dialog(page).getByRole('textbox', { name: 'Title', exact: true }).fill('Retained startup ticket draft')
+      await dialog(page).getByRole('textbox', { name: /^Title/ }).fill('Retained startup ticket draft')
       const editor = await openDescription(page)
       await editor.fill('Description retained across dismissal')
       await dialog(page).getByTestId('markdown-editor-image-input').setInputFiles({
@@ -96,7 +97,7 @@ export const scenarios = [
       await page.keyboard.press('Escape')
       await dialog(page).waitFor({ state: 'hidden' })
       await openShellTicket(page)
-      assert.equal(await dialog(page).getByRole('textbox', { name: 'Title', exact: true }).inputValue(),
+      assert.equal(await dialog(page).getByRole('textbox', { name: /^Title/ }).inputValue(),
         'Retained startup ticket draft')
       await openDescription(page)
       await dialog(page).getByRole('textbox', { name: 'Description', exact: true })

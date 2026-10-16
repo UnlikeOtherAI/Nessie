@@ -1,10 +1,13 @@
 import type { Language } from './languages'
+import defaultCatalog from './locales/en-GB/catalog'
+
+export { defaultCatalog }
 export type TranslationCatalog = typeof import('./locales/en-GB/catalog').default
 
-// One boundary per language keeps the feature-owned namespace registries typed
-// without transferring every language before the first screen can render.
+// The complete fallback travels with the entry so a failed selected-language
+// chunk can still render usable copy. Other languages have one boundary each.
 export const catalogLoaders = {
-  'en-GB': () => import('./locales/en-GB/catalog'),
+  'en-GB': () => Promise.resolve({ default: defaultCatalog }),
   'en-US': () => import('./locales/en-US/catalog'),
   'cs': () => import('./locales/cs/catalog'),
   'de': () => import('./locales/de/catalog'),

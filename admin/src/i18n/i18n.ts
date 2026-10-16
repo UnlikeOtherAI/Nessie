@@ -1,6 +1,6 @@
 import i18n, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { loadCatalog, translationNamespaces } from './catalogs'
+import { defaultCatalog, loadCatalog, translationNamespaces } from './catalogs'
 import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageFromCountry, languageFromInterface, type Language } from './languages'
 import { readPendingLanguage } from './locale-cookie'
 
@@ -86,6 +86,8 @@ export const initializeLocalization = async (): Promise<unknown> => {
     readPendingLanguage(), readStoredLanguage(), interfaceLanguages(), lookupCountry,
   )
   await i18n.use(catalogBackend).use(initReactI18next).init({
+    resources: { [DEFAULT_LANGUAGE]: defaultCatalog },
+    partialBundledLanguages: true,
     lng: initial,
     supportedLngs: LANGUAGES.map(({ code }) => code),
     load: 'currentOnly',
