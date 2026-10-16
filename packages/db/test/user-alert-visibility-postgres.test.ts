@@ -134,7 +134,7 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   } })
   const agentSpace = await prisma.knowledgeSpace.create({ data: {
     name: `Agent documents ${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id,
-    ownerAgentId: privateAgent.id, createdBy: user.id, visibility: 'project',
+    ownerAgentId: privateAgent.id, createdBy: user.id, visibility: 'private',
   } })
   const publishedPage = await prisma.knowledgePage.create({ data: {
     title: `Published ${suffix}`, organizationId: organization.id, projectId: project.id, spaceId: agentSpace.id,
