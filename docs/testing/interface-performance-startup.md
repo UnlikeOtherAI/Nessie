@@ -162,7 +162,7 @@ context, then reuses those contexts for five warmups and thirty alternating
 input/scroll cycles. Each cycle performs four real input events and returns
 the draft to empty; thirty measured cycles contain 120 input events per
 context. Preparation physically traverses history and validates every saved
-message ID and exact text without another page read; returned fixture pages
+message ID and exact text in chronological and physical order without another page read; returned fixture pages
 alone never establish client coverage. Reports separate logical coverage from
 the currently mounted window and retain the oldest/latest doorway proof.
 Preparation returns to the latest edge and stable measured placement before
