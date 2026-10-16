@@ -232,3 +232,15 @@ each ordinary operational field. Realtime and local rendered identity cases
 cover reintroduction and invented display state. These new cases are prepared,
 not runtime passes. This correction does not claim an audit of every unrelated
 system-agent endpoint, event publisher or working-state consumer.
+
+The twelve existing cold/idle/News/channel scenarios are supplemented by four
+owning-configuration scenarios (member/admin, built-in/PA), each at desktop and
+phone widths. They drive the actual channel author drawer, its existing page
+doorway, the bounded built-in table, Settings and Instructions, then reload.
+Stored instructions and voice remain present and read-only; global activity
+sections and operational GETs remain absent. A routed status canary exercises
+the directory consumer alongside the render-free realtime regression. The PA
+scenario distinguishes its compact cold shell response from the full owning
+configuration form. Its voice assertion concerns the stored voice selector;
+the PostgreSQL control proves the internal broker input retains instructions,
+style and voice. Neither control claims a live voice-provider call.
