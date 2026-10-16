@@ -132,6 +132,7 @@ try {
           run.errorType = error.name
           await page.screenshot({ path: resolve(evidence, `${scenario.id}-${viewport}-failure.png`) }).catch(() => {})
           console.error(`${scenario.id}/${viewport}/${index}: ${error.name}`)
+          if (scenario.fixtureMode === 'mock-http') console.error(error.message)
           process.exitCode = 1
         } finally {
           report.runs.push(run)
