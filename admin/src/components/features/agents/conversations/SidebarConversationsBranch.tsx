@@ -7,7 +7,6 @@ import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../../../lib/channel-route'
 import { menuReturnState } from '../../../../navigation/menu-return'
-import { usePhoneNavigation } from '../../../../layouts/admin-shell/PhoneNavigationProvider'
 import type {
   SidebarBranchAdapter,
   SidebarMenuItem,
@@ -29,6 +28,7 @@ export type SidebarConversationsParams = {
   channelId: string
   /** The DM is the room on screen, so a conversation in it may be the one open. */
   selected: boolean
+  openFromMenu: (to: string, state: Record<string, unknown>) => void
 }
 
 /**
@@ -52,10 +52,9 @@ export type SidebarConversationsParams = {
  */
 export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversationsParams> = ({
   children,
-  params: { agentId, agentName, channelId, selected },
+  params: { agentId, agentName, channelId, selected, openFromMenu },
 }) => {
   const { t } = useTranslation('agentConversations')
-  const navigation = usePhoneNavigation()
   const { pathname } = useLocation()
   const start = useStartAgentConversation()
   const [error, setError] = useState<string | null>(null)
@@ -85,12 +84,12 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
     if (start.isPending) return
     setError(null)
     if (nothingYet) {
-      if (pathname !== home) navigation?.openFromMenu(home, menuReturnState())
+      if (pathname !== home) openFromMenu(home, menuReturnState())
       return
     }
     try {
       const result = await start.mutateAsync({ agentId, channelId })
-      navigation?.openFromMenu(conversationPath(result.conversation), {
+      openFromMenu(conversationPath(result.conversation), {
         ...menuReturnState(), ...focusComposerState(),
       })
     } catch (cause) {
@@ -122,7 +121,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       // No run dot: in this menu a green dot is the agent's own "its local
       // model is online", and a conversation must not wear it.
       leading: <span />,
-      onSelect: () => navigation?.openFromMenu(to, menuReturnState()),
+      onSelect: () => openFromMenu(to, menuReturnState()),
       prewarm: to,
       selection: conversation.id === activeThreadId ? 'current' : undefined,
       testId: 'agent-session-sidebar-row',

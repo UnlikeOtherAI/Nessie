@@ -53,6 +53,7 @@ const build = (overrides: Partial<ChannelsMenuInput> = {}, calls: Calls = []): S
     attentionCountByProjectId: new Map(),
     collapsedProjectIds: new Set(),
     getPresence: () => null,
+    openFromMenu: record('openFromMenu'),
     onNavigateAgent: record('agent'),
     onNavigateChannel: record('channel'),
     onNavigateDm: record('dm'),
