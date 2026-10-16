@@ -26,7 +26,7 @@ import {
 import {
   NEWSLETTER_MAIL_READ_TIMEOUT_MS,
   SIGNUP_CONFIRMATION_STALE_CLAIM_MS,
-  signupConfirmationRetryMs,
+  newsletterSignupRetryMs,
 } from './pacing.js'
 import { resolveNewsletterSender, type NewsletterSender } from './sender.js'
 
@@ -104,7 +104,7 @@ const readFailure = async (
  * spent the signup is left pending, unclaimed, for a new submit or a resend.
  */
 const tryAgainLater = (signupId: string, run: SignupConfirmationRun, reason: string): void => {
-  const waitMs = signupConfirmationRetryMs(run.attempt)
+  const waitMs = newsletterSignupRetryMs(run.attempt)
   if (waitMs === null) {
     console.warn(`[worker.newsletter] signup ${signupId}: no confirmation email after a day of trying (${reason})`)
     return

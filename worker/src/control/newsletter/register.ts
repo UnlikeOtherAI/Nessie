@@ -1,13 +1,18 @@
 import type { PrismaClient } from '@prisma/client'
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import {
+  NEWSLETTER_CONSENT_WRITE_TOPIC,
   NEWSLETTER_SEND_TOPIC,
   NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
+  NewsletterConsentWriteJobSchema,
   NewsletterSendJobSchema,
   NewsletterSignupConfirmationJobSchema,
 } from '@nessie/schemas'
 import { newsletterOrigins } from '@nessie/team-admin'
 
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
+import type { DeepCrmSubjectCallFor } from './consent-deepcrm.js'
+import { writeNewsletterConsent } from './consent-write.js'
 import { NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
 import { sendNewsletterBatch } from './send-batch.js'
 import { sendNewsletterSignupConfirmation } from './signup-confirmation.js'
@@ -63,6 +68,31 @@ export const registerNewsletterSignupConfirmationSubscription = (
         prisma,
         secret,
       }, NewsletterSignupConfirmationJobSchema.parse(job.payload), { attempt: job.attempt, enqueuedAt: job.enqueuedAt })
+    },
+    { signal: abortSignal },
+  )
+}
+
+/**
+ * Marketing consent written into the team's CRM on the person's own act, one
+ * job per act. DeepCRM is reached with a subject-attested call made for the
+ * team (`deepCrmSubjectCall`); HubSpot with the team's own connection.
+ */
+export const registerNewsletterConsentWriteSubscription = (
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'> & {
+    deepCrmSubjectCall: DeepCrmSubjectCallFor
+  },
+): void => {
+  const { abortSignal, deepCrmSubjectCall, encryptionKeyRing, prisma, subscribe } = deps
+  const secrets = createMcpSecretResolver(prisma, encryptionKeyRing)
+  subscribe(
+    NEWSLETTER_CONSENT_WRITE_TOPIC,
+    async (job) => {
+      await writeNewsletterConsent({
+        deepCrmCall: deepCrmSubjectCall,
+        prisma,
+        resolveSecret: (ref) => secrets.resolve(ref),
+      }, NewsletterConsentWriteJobSchema.parse(job.payload), { attempt: job.attempt })
     },
     { signal: abortSignal },
   )
