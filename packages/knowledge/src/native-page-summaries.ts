@@ -78,7 +78,7 @@ export const listNativePageSummaries = async (
     restricted.has(page.id) && page.kind === 'document' && page.publishedVersion,
   )
   const viewer = input.disclosureViewer
-  const projectIds = viewer && viewer.kind !== 'autonomous' && viewer.kind !== 'denied'
+  const projectIds = viewer && viewer.kind !== 'autonomous'
     ? viewer.scopes.filter(scope => scope.scopeType === 'project').map(scope => scope.scopeId) : []
   const releaseCandidates = captionPages.filter(page => viewer && page.publishedVersion
     && !canReadKnowledgePageVersion(page.publishedVersion, viewer))

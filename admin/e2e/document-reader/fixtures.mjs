@@ -108,6 +108,7 @@ export const installDocumentFixtures = async (context) => {
       return json(listed, { ...meta, total: listed.length })
     }
     if (path === '/api/knowledge-base/my-docs') return json({ spaceId })
+    if (path === `/api/knowledge-base/projects/${projectId}/documents`) return json(space)
     const foundSpace = spaces.find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
     if (foundSpace) return json(foundSpace)
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(pages)
