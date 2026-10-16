@@ -69,6 +69,7 @@ try {
     await page.waitForFunction(() => window.__projectDocsFixture?.writes
       .some(write => write.path.endsWith('/documents')))
     await page.locator('[data-phone-navigation-layer="current"]').waitFor()
+    await page.getByText('Loading documents…', { exact: true }).first().waitFor()
     assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
     if (width === 1280) await footer.getByText('Loading documents…', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-pending-${width}.png`) })
@@ -80,7 +81,7 @@ try {
     await page.getByText('Couldn’t load these documents.', { exact: false }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'New', exact: true }).count(), 0)
     assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
-    if (width === 1280) await footer.getByText('Could not load your documents.', { exact: true }).waitFor()
+    if (width === 1280) await footer.getByText('Couldn’t load your documents.', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `retry-${width}.png`) })
     await page.getByRole('button', { name: 'Retry', exact: true }).click()
     await page.getByRole('button', { name: 'New', exact: true }).last().waitFor()
