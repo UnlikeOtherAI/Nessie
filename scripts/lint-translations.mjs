@@ -139,8 +139,15 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
     if (!LOCALES.includes(locale)) errors.push(`catalogs.ts: unexpected locale loader ${locale}`);
     loaders.set(locale, target);
   }
-  if (/^\s*import\s+(?!type\b).+\sfrom\s*['"]\.\/locales\/[^/]+\/catalog['"]/m.test(source)) {
-    errors.push('catalogs.ts: locale catalogs must load through dynamic imports');
+  const embeddedFallback = /^\s*import\s+defaultCatalog\s+from\s*['"]\.\/locales\/en-GB\/catalog['"]/m.test(source);
+  const fallbackLoader = /^\s*['"]en-GB['"]\s*:\s*\(\s*\)\s*=>\s*Promise\.resolve\(\s*\{\s*default:\s*defaultCatalog\s*\}\s*\),?\s*$/m;
+  if (embeddedFallback && fallbackLoader.test(loaderBlock)) loaders.set('en-GB', 'en-GB');
+  else errors.push('catalogs.ts: missing embedded en-GB fallback loader');
+  const eagerImport = /^\s*import\s+(?!type\b)(.+)\sfrom\s*['"]\.\/locales\/([^/]+)\/catalog['"]/gm;
+  for (const [, binding, locale] of source.matchAll(eagerImport)) {
+    if (locale !== 'en-GB' || binding.trim() !== 'defaultCatalog') {
+      errors.push('catalogs.ts: only the embedded en-GB fallback may use a value import');
+    }
   }
 
   for (const locale of LOCALES) {

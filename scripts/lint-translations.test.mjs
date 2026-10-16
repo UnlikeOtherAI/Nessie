@@ -14,8 +14,10 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(i18n, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
-  const registry = 'export const catalogLoaders = {\n'
-    + LOCALES.map((locale) => `  '${locale}': () => import('./locales/${locale}/catalog'),\n`).join('')
+  const registry = "import defaultCatalog from './locales/en-GB/catalog'\nexport const catalogLoaders = {\n"
+    + "  'en-GB': () => Promise.resolve({ default: defaultCatalog }),\n"
+    + LOCALES.filter((locale) => locale !== 'en-GB')
+      .map((locale) => `  '${locale}': () => import('./locales/${locale}/catalog'),\n`).join('')
     + '}\n';
   await writeFile(join(i18n, 'catalogs.ts'), registry);
   await writeFile(join(sourceRoot, 'page.tsx'), source);
@@ -140,8 +142,19 @@ test('rejects nonliteral loaders and eager value imports while allowing erased t
   await writeFile(path, "import eager from './locales/es/catalog'\n"
     + registry.replace("() => import('./locales/cs/catalog')", "() => import(catalogPath)"));
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('must load through dynamic imports')));
+  assert.ok(errors.some((error) => error.includes('only the embedded en-GB fallback may use a value import')));
   assert.ok(errors.some((error) => error.includes('missing runtime catalog loader for cs')));
+});
+
+test('requires the embedded fallback even when a dynamic en-GB loader exists', async (t) => {
+  const paths = await fixture(t);
+  const path = join(paths.i18n, 'catalogs.ts');
+  const registry = (await readFile(path, 'utf8'))
+    .replace("import defaultCatalog from './locales/en-GB/catalog'\n", '')
+    .replace('() => Promise.resolve({ default: defaultCatalog })', "() => import('./locales/en-GB/catalog')");
+  await writeFile(path, registry);
+  assert.ok((await checkTranslations(paths.i18n, paths.sourceRoot))
+    .some((error) => error.includes('missing embedded en-GB fallback loader')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {
