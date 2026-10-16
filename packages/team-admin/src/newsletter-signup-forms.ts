@@ -19,6 +19,7 @@ import type { NewsletterDb } from './newsletter-campaign-view.js'
 import { newsletterLastFrom, requireNewsletterList } from './newsletter-campaigns.js'
 import { NewsletterError, type NewsletterScope, type NewsletterTeamScope } from './newsletter-errors.js'
 import { requireNewsletterSender } from './newsletter-senders.js'
+import { readNewsletterChallengeSettings } from './newsletter-settings.js'
 import { checkNewsletterSignupFields, newsletterSignupStarterFields } from './newsletter-signup-fields.js'
 
 /**
@@ -71,6 +72,7 @@ export const newsletterSignupFormView = (
   return {
     blocked: newsletterSignupFormBlock(row),
     buttonLabel: row.buttonLabel,
+    challenge: row.challenge,
     counts,
     createdAt: row.createdAt.toISOString(),
     description: row.description,
@@ -212,10 +214,16 @@ export const updateNewsletterSignupForm = async (
       await requireNewsletterSender(tx, scope, patch.senderConnectionId)
     }
     if (patch.listId && patch.listId !== form.listId) await requireNewsletterList(tx, scope, patch.listId)
+    // A form asks for the team's own managed challenge only once the team has given its keys.
+    if (patch.challenge && !(await readNewsletterChallengeSettings(tx, scope))?.secretRef) {
+      throw new NewsletterError('NEWSLETTER_CHALLENGE_NOT_CONFIGURED',
+        'Enter the challenge provider’s keys in the newsletter settings first')
+    }
     return tx.newsletterSignupForm.update({
       where: { id: form.id },
       data: {
         ...(patch.buttonLabel !== undefined ? { buttonLabel: patch.buttonLabel } : {}),
+        ...(patch.challenge !== undefined ? { challenge: patch.challenge } : {}),
         ...(patch.description !== undefined ? { description: patch.description } : {}),
         ...(patch.fields !== undefined ? { fields: json(patch.fields) } : {}),
         ...(patch.language !== undefined ? { language: patch.language } : {}),
