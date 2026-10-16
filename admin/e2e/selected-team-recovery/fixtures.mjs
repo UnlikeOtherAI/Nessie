@@ -2,8 +2,12 @@ import { readFile } from 'node:fs/promises'
 import { menuSavedReadFixture, ids } from '../read-cache/menu-fixture.mjs'
 
 export const teamA = '22222222-2222-4222-8222-222222222222'
-export const tokenB = 'selected-team-renewable-B'
-export const tokenA = 'selected-team-canonical-A'
+// Structural scope hints match real bearer claims; only HTTP/provider success admits content.
+const jwt = (team) => `${Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')}.${
+  Buffer.from(JSON.stringify({ sub: ids.user, org: ids.org, team, exp: Math.floor(Date.now() / 1000) + 3600 }))
+    .toString('base64url')}.synthetic-fixture-signature`
+export const tokenB = jwt(ids.team)
+export const tokenA = jwt(teamA)
 export const cookieName = 'selected-team-fixture-source'
 export const label = (team) => team === teamA ? 'Proved A project' : 'Selected B project'
 const credits = JSON.parse(await readFile(new URL(
