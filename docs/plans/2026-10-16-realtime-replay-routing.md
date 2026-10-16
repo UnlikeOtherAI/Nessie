@@ -2,9 +2,10 @@
 
 This PERF-07 design was admitted for source implementation after review. The
 additive routing column, runtime writer/reader and shared API delivery seam are
-implemented; execution remains pending. It is not a board delta protocol.
+implemented, together with the admitted calls-current-state bootstrap; execution
+remains pending. It is not a board delta protocol.
 
-## Existing behavior and the concrete failure
+## Audited behavior and the concrete failure
 
 `publishWsEvent` persists the original `WsEventMessage` as `payload`, plus the
 first channel and recipient scopes as columns. A large NOTIFY uses `ws-ref`;
@@ -25,11 +26,21 @@ channel and meeting information. Strengthening that inherited live policy is
 separate work; reusing it must not be described as resolving every live
 selected-team boundary.
 
-The shared gap handler invalidates React Query reads. Incoming calls instead
-live in an SSE reducer: the provider verifies a ring it already knows over
-REST, but a generic gap does not discover an unknown active invitation. Dropping
-all historical recipient events cannot be called complete recovery. Cold-zero
-replay and the REST/SSE attach race must retain explicit coverage.
+The proposed uniform fresh selected-team gate ahead of ordinary recipient
+delivery is held for the canonical authority owner's organization-wide-team
+disposition. No fallback or separate authority is added. Current live global
+user hints retain their original route, and `kind: auth` remains independent.
+User-only cross-valid-team publication ambiguity is inherited; current-call
+verification prevents an unentitled call's dialog/body presentation but is not
+a claim that every raw user-scoped SSE payload is already properly team-bound.
+
+At the audited base, the shared gap handler invalidates React Query reads.
+Incoming calls instead live in an SSE reducer: the provider only verifies a
+ring it already knows over REST, so a generic gap does not discover an unknown
+active invitation. The admitted calls bootstrap now reads exact current invites
+after stream attachment and on a gap; source tests cover revisions, concurrent
+snapshots and retirement. Real cold-zero/overflow/expiry and REST/SSE attach-race
+execution remains required before calling recovery complete.
 
 ## Alternatives
 
@@ -89,6 +100,14 @@ edit to the committed one. Migration
 `20261016211500_realtime_original_delivery_routing` uses an explicit transaction
 and a 5-second lock timeout. It has not been executed. Lock cost,
 catalog-only behavior and old/new writer tests require real PostgreSQL proof.
+
+Mixed-version release is an explicit blocker, not an implicit fallback. Old
+servers still replay payloads without the new authorization seam. An old client
+on a new API lacks the current-invites bootstrap, while a new client on an old
+API receives 404 from that read and retires calls. Deploying the endpoint and
+column before their consumers, establishing the client/API capability floor and
+disposing of old readers/clients need root release review. No rolling privacy or
+active-call compatibility claim is made from these source changes.
 
 ## Common delivery seam and verification obligations
 

@@ -1,7 +1,5 @@
 import {
-  useCallback,
   useEffect,
-  useReducer,
   useRef,
   useState,
   type PropsWithChildren,
@@ -12,32 +10,18 @@ import { parseChannelId, parseUserId, type CallIncomingEvent } from '@nessie/sch
 import { ApiClientError } from '@nessie/client-core'
 import { IncomingCallDialog, type IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
-import {
-  initialIncomingCallState,
-  liveIncomingCalls,
-  reduceIncomingCallEvent,
-  type IncomingCallState,
-} from '../facades/calls/incoming-call-reducer'
-import {
-  parseIncomingCallEvent,
-  resolveRingIntent,
-} from '../facades/calls/incoming-call-stream'
-import { useEventStream } from '../facades/realtime/event-stream'
-import type { EventStreamConnection } from '../facades/realtime/event-stream-fanout'
+import { liveIncomingCalls } from '../facades/calls/incoming-call-reducer'
+import { useIncomingCallRecovery } from '../facades/calls/useIncomingCallRecovery'
 import type { CallRecord } from '../lib/api-client'
 import { parseChannelIdFromPath } from '../lib/channel-route'
 import { isDesktopApp } from '../lib/desktop'
 import { haptic, stopHaptic } from '../lib/haptics'
 import { isReactNativeWebView } from '../lib/native-shell'
 import { openExternalUrl } from '../lib/open-external-url'
-import type { SseFrame } from '../lib/sse'
 import { useApiClient } from './ApiClientProvider'
 import { useAuthSession } from './AuthSessionProvider'
 import { useFocusMode } from './FocusModeProvider'
-
-type ReducerAction =
-  | { type: 'event'; value: Parameters<typeof reduceIncomingCallEvent>[1] }
-  | { type: 'reset' }
+import { useTeamContentContext } from './useTeamContentContext'
 
 type PresentedCall = {
   call: CallIncomingEvent
@@ -46,13 +30,6 @@ type PresentedCall = {
 
 type CallAcceptResponse = CallRecord & {
   code?: 'CALL_ALREADY_ACCEPTED'
-}
-
-const initialReducer = (): IncomingCallState => initialIncomingCallState()
-
-const incomingCallReducer = (state: IncomingCallState, action: ReducerAction): IncomingCallState => {
-  if (action.type === 'reset') return initialIncomingCallState()
-  return reduceIncomingCallEvent(state, action.value)
 }
 
 const asIncomingCall = (call: CallRecord): CallIncomingEvent | null => {
@@ -139,13 +116,15 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const { focusModeEnabled } = useFocusMode()
   const location = useLocation()
   const currentUserId = me?.user.id ?? null
-  const [state, dispatch] = useReducer(incomingCallReducer, undefined, initialReducer)
+  const content = useTeamContentContext()
+  const presentationIdentity = `${content.generation}:${currentUserId ?? ''}`
+  const presentationScope = useRef(presentationIdentity)
+  const { state, verifiedCallIds } = useIncomingCallRecovery(currentUserId, Boolean(token))
   const [now, setNow] = useState(Date.now())
   const [deepLinkedCall, setDeepLinkedCall] = useState<CallIncomingEvent | null>(null)
   const [presentedCall, setPresentedCall] = useState<PresentedCall | null>(null)
   const [dismissedCallIds, setDismissedCallIds] = useState<Set<string>>(() => new Set())
   const [pending, setPending] = useState(false)
-  const [verifiedSoundCallId, setVerifiedSoundCallId] = useState<string | null>(null)
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 1_000)
@@ -153,48 +132,16 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   }, [])
 
   useEffect(() => {
-    dispatch({ type: 'reset' })
+    presentationScope.current = presentationIdentity
     setDeepLinkedCall(null)
     setPresentedCall(null)
     setDismissedCallIds(new Set())
-    setVerifiedSoundCallId(null)
-  }, [currentUserId])
+  }, [presentationIdentity])
 
-  const verifyLiveRing = useCallback(async (incoming: CallIncomingEvent): Promise<void> => {
-    if (!currentUserId) return
-    try {
-      const call = await apiClient.get<CallRecord>(`/api/channels/${incoming.channelId}/call`)
-      if (call && call.id === incoming.callId && isLiveInviteFor(call, currentUserId, Date.now())) {
-        setVerifiedSoundCallId(incoming.callId)
-      }
-    } catch {
-      // A future event or reconnect will repair an unavailable call lookup.
-    }
-  }, [apiClient, currentUserId])
-
-  const onFrame = useCallback((frame: SseFrame, connection: EventStreamConnection): void => {
-    if (!currentUserId || !frame.id) return
-    const event = parseIncomingCallEvent(frame)
-    if (!event) return
-    const receivedAt = Date.now()
-    dispatch({
-      type: 'event',
-      value: { currentUserId, event, eventId: frame.id, now: receivedAt },
-    })
-    if (event.event !== 'call.incoming') return
-    const intent = resolveRingIntent({ call: event.data, connection, now: receivedAt })
-    if (intent === 'verify') {
-      void verifyLiveRing(event.data)
-    } else if (intent === 'ring') {
-      setVerifiedSoundCallId(event.data.callId)
-    }
-  }, [currentUserId, verifyLiveRing])
-
-  useEventStream({ enabled: Boolean(token && currentUserId), onFrame })
-
-  const incomingCalls = liveIncomingCalls(state, now)
+  const incomingCalls = liveIncomingCalls(state, now).filter((call) => verifiedCallIds.has(call.callId))
   const currentIncomingCall = incomingCalls.find((call) => !dismissedCallIds.has(call.callId)) ?? null
-  const displayedCall = presentedCall?.call ?? deepLinkedCall ?? currentIncomingCall
+  const displayedCall = currentUserId && content.key !== null && presentationScope.current === presentationIdentity
+    ? presentedCall?.call ?? deepLinkedCall ?? currentIncomingCall : null
   const presentation: IncomingCallPresentation = presentedCall?.presentation ?? 'ringing'
   const quietHours = me?.user.preferences?.pushQuietHours
   const attentionMuted = focusModeEnabled
@@ -202,7 +149,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const ringtoneEnabled = Boolean(
     displayedCall
     && presentation === 'ringing'
-    && verifiedSoundCallId === displayedCall.callId
+    && verifiedCallIds.has(displayedCall.callId)
     && !attentionMuted,
   )
   useRingtone(ringtoneEnabled)

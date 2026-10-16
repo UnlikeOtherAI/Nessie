@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createRealtimeDeliveryRouting, type RealtimeReplayEvent } from '@nessie/runtime'
-import { parseChannelId, parseOrganizationId, parseUserId, type WsScope } from '@nessie/schemas'
+import { parseChannelId, parseOrganizationId, parseRunId, parseUserId, type WsScope } from '@nessie/schemas'
 import { createWsNotificationDelivery, type ThreadSseConnection,
   type UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
@@ -135,7 +135,7 @@ test('executor replay uses the same resource check and bounded gate as live deli
   assert.equal(checks, 1, 'valid executor envelopes must consult the resource authority once in the bounded burst')
 })
 
-test('thread live checks serialize before watermarks and cannot write to a retired connection', async () => {
+test('thread live checks serialize before watermarks', async () => {
   const hold = deferred()
   const frames: string[] = []
   const f = createWsNotificationDelivery({ canAccessChannelEvent: async () => { await hold.promise; return true } })
@@ -144,9 +144,9 @@ test('thread live checks serialize before watermarks and cannot write to a retir
     saturated: false, response: { once: () => undefined, write: (chunk) => { frames.push(chunk); return true } } }
   f.threadSseConnections.add(connection)
   const one = f.deliverNotification({ kind: 'sse', event: 'stream.delta', sequence: 1, threadId: 'thread',
-    data: { runId: '70000000-0000-4000-8000-000000000006', content: 'one' }, ts: new Date().toISOString() })
+    data: { runId: parseRunId('70000000-0000-4000-8000-000000000006'), content: 'one' }, ts: new Date().toISOString() })
   const two = f.deliverNotification({ kind: 'sse', event: 'stream.delta', sequence: 2, threadId: 'thread',
-    data: { runId: '70000000-0000-4000-8000-000000000006', content: 'two' }, ts: new Date().toISOString() })
+    data: { runId: parseRunId('70000000-0000-4000-8000-000000000006'), content: 'two' }, ts: new Date().toISOString() })
   hold.resolve()
   await Promise.all([one, two])
   assert.deepEqual(frames.map((frame) => frame.split('\n')[0]), ['id: 1', 'id: 2'])

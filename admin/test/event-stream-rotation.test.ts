@@ -89,6 +89,32 @@ const recorder = (into: Received) => (frame: SseFrame, connection: EventStreamCo
   into.push({ frame, connection })
 }
 
+test('an attached response starts recovery before draining frames without waiting for its snapshot', async () => {
+  const { opened, restore } = stubStream()
+  const received: Received = []
+  const attachments: EventStreamConnection[] = []
+  let release!: () => void
+  const snapshot = new Promise<void>((resolve) => { release = resolve })
+  let leave = () => undefined
+  let leaveLate = () => undefined
+  try {
+    const token = tokenFor(baseClaims)
+    leave = attachEventStream(token, (frame, connection) => {
+      assert.equal(attachments[0], connection)
+      received.push({ frame, connection })
+    }, async (connection) => { attachments.push(connection); await snapshot })
+    await waitFor(() => received.length === 1)
+    assert.equal(opened.length, 1)
+    assert.equal(attachments.length, 1)
+    const late: EventStreamConnection[] = []
+    leaveLate = attachEventStream(token, () => undefined, (connection) => { late.push(connection) })
+    assert.deepEqual(late, attachments)
+    leaveLate()
+    leave()
+    assert.equal(attachments[0]?.signal?.aborted, true, 'last unsubscribe retires the actual attempt')
+  } finally { leaveLate(); leave(); release(); restore(); forgetEventStreamPosition() }
+})
+
 test('a renewal with the same sub/org/proj/team resumes after the last delivered event', async () => {
   const { opened, restore } = stubStream()
   const received: Received = []

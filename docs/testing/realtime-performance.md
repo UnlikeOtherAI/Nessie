@@ -30,6 +30,29 @@ rows or JSON scope iterations. Capture `EXPLAIN (ANALYZE, BUFFERS)` plus actual
 predicate/DB/UOA counts for 5,000 same-scope and distinct-scope events. No index
 or favorable performance claim is admitted without that measurement.
 
+The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
+admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,
+and client-core `api-client.test.ts` to the proposed focused gates. The current
+read reuses an extracted canonical joined-channel predicate and a fixed relational
+projection; its database test compares actual existing member reads as an
+independent oracle and drains query events before comparing query counts.
+
+The optional shared-stream attach callback carries the real attempt object and
+abort signal, sends no new wire frame, starts lookup without awaiting it, and
+notifies a late subscriber of the attached attempt. Calls subscribe first, then
+read complete current invitations after attach. Revisions, tombstones and a
+request-start touch counter protect in-flight snapshots; explicit gap bursts
+coalesce into a serialized current-state catch-up. The calls facade owns that
+read directly because its state lives in the existing reducer; no second query
+cache or polling policy is introduced. Query-backed gap recovery keeps its
+existing shell owner.
+
+Source tests do not establish the real HTTP handshake/registry ordering, current
+UOA team admission, >5,000-event call position, expiry, or rendered ringing flow.
+Those still require the dedicated real API/DB/browser lane. Cold streams replay
+history too: every ring must pass current selected-team/member/invite verification
+before either dialog/body presentation or sound. No verification pass is claimed.
+
 | Finding | Existing owner | Audit result and verification boundary |
 | --- | --- | --- |
 | F21 covered refresh | `navigation/overlay-layer.tsx`, `PhoneNavigationLayer.tsx`, `NestedStage.tsx` | `useLayerCovered` already detects hidden/inert retained layers. Page observers remain mounted; activity must extend this owner. Implementation waits for accepted MENU-D cache/lifetime source. |

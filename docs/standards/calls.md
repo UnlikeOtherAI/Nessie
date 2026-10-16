@@ -38,3 +38,25 @@ Spec: [docs/plans/2026-08-30-meet-call-links-and-ringing/overview.md](../plans/2
 This is the calling of *people into meetings*; calling the Personal Assistant
 by voice is a different subsystem —
 [docs/standards/voice-calling.md](voice-calling.md).
+
+The shell's one incoming-call reader subscribes to the shared stream before
+reading `GET /api/calls/incoming`. That complete current snapshot is scoped to
+the admitted selected team, a still-ringing invite for the caller, and the
+existing joined-channel predicate. It reads no call history and does not poll.
+An attach or gap starts one coalesced current read; a gap arriving during an
+older read requests a serialized catch-up. Live frames keep draining meanwhile.
+
+Per-call revisions and terminal tombstones protect a snapshot from newer live
+updates; an absent snapshot row only removes a call untouched since the read
+started. Account/team/connection retirement aborts and discards late reads.
+Transient errors retain state, while 401/403/404 retire it. Old-publisher idless
+frames use call revisions without inventing SSE ids. Neither a cold nor a
+resumed notification proves that a call is still ringing: current invitation
+verification precedes the dialog and sound. The existing dialog and channel
+entry points remain the owning surface and doorways.
+
+This read reuses the existing call publisher's profile projection. It creates
+no durable identity/profile copy; the inherited provider-profile mirror remains
+separate authority debt. Central UOA selected-team admission and mixed-version
+replay deployment remain required verification/disposition boundaries; source
+implementation alone is not evidence that those boundaries passed.

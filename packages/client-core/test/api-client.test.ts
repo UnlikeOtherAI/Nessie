@@ -18,6 +18,21 @@ const withMockFetch = async (
   }
 }
 
+test('an owned current read forwards cancellation without changing sibling reads', async () => {
+  const controller = new AbortController()
+  const signals: (AbortSignal | null | undefined)[] = []
+  await withMockFetch(async (_input, init) => {
+    signals.push(init?.signal)
+    return Response.json({ data: [] })
+  }, async () => {
+    const client = createApiClient({ baseUrl: 'https://example.test', token: 'test' })
+    await client.get('/api/calls/incoming', undefined, { signal: controller.signal })
+    await client.get('/api/channels')
+    assert.equal(signals[0], controller.signal)
+    assert.equal(signals[1], undefined)
+  })
+})
+
 test('a billing 401 renews once and retries with the replacement access token', async () => {
   const requests: Array<{ authorization: string | null; url: string }> = []
   let refreshCalls = 0

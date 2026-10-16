@@ -17,21 +17,32 @@ import type { SseFrame } from '../../lib/sse'
 export type EventStreamConnection = {
   openedAt: number
   resumed: boolean
+  /** Actual attempt lifetime; never a synthesized replay position. */
+  signal?: AbortSignal
 }
 
 export type EventStreamListener = (
   frame: SseFrame,
   connection: EventStreamConnection,
 ) => Promise<void> | void
+export type EventStreamConnected = (connection: EventStreamConnection) => Promise<void> | void
 
 export type FrameFanout = {
   deliver: (frame: SseFrame, connection: EventStreamConnection) => Promise<void>
+  connected: (connection: EventStreamConnection) => void
+  disconnected: (connection: EventStreamConnection) => void
   size: () => number
-  subscribe: (listener: EventStreamListener) => () => void
+  subscribe: (listener: EventStreamListener, onConnected?: EventStreamConnected) => () => void
 }
 
 export const createFrameFanout = (): FrameFanout => {
-  const listeners = new Set<EventStreamListener>()
+  const listeners = new Map<EventStreamListener, EventStreamConnected | undefined>()
+  let current: EventStreamConnection | null = null
+  const notifyConnected = (listener: EventStreamConnected | undefined, connection: EventStreamConnection) => {
+    try { void Promise.resolve(listener?.(connection)).catch(() => undefined) } catch {
+      // A recovery lookup must never hold or reject a sibling's stream.
+    }
+  }
 
   return {
     // Started together and awaited as a batch, never one after another. The
@@ -44,7 +55,7 @@ export const createFrameFanout = (): FrameFanout => {
     // with it the other subscriber's events, over something only one cared about.
     deliver: async (frame, connection) => {
       await Promise.all(
-        [...listeners].map(async (listener) => {
+        [...listeners.keys()].map(async (listener) => {
           try {
             await listener(frame, connection)
           } catch {
@@ -53,9 +64,15 @@ export const createFrameFanout = (): FrameFanout => {
         }),
       )
     },
+    connected: (connection) => {
+      current = connection
+      for (const listener of listeners.values()) notifyConnected(listener, connection)
+    },
+    disconnected: (connection) => { if (current === connection) current = null },
     size: () => listeners.size,
-    subscribe: (listener) => {
-      listeners.add(listener)
+    subscribe: (listener, onConnected) => {
+      listeners.set(listener, onConnected)
+      if (current && !current.signal?.aborted) notifyConnected(onConnected, current)
       return () => {
         listeners.delete(listener)
       }
