@@ -59,7 +59,7 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     const url = new URL(request.url())
     const path = url.pathname
     const json = (data, paging) => route.fulfill({ json: { data, ...(paging ? { meta: paging } : {}) } })
-    if (path === '/api/auth/me') {
+    if (path === '/api/auth/me' || path === '/api/auth/me/preferences') {
       return json({ auth: { autoRedirectToSso: false, providerId: uoa ? 'uoa' : 'local', providerType: uoa ? 'uoa' : 'local' },
         context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId },
         session: { issuedAt: at, sessionId: uid(9) },
