@@ -33,8 +33,10 @@ export const createCreationTransport = ({ space, version, now, json, readBody })
         ...page, organizationId: space.organizationId, projectId: space.projectId,
         taskId: null, createdBy: version.authorId, deletedAt: null, childPageIds: [],
         summary: page.summary ?? null, metadata: page.metadata ?? null,
-        latestVersion: page.latestVersion ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
-        publishedVersion: page.publishedVersion ? { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
+        latestVersion: page.latestVersion
+          ? { ...page.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
+        publishedVersion: page.publishedVersion
+          ? { ...page.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
       })))
       return true
     }
