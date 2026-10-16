@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import { groupDmKey, legacySelfDmKey, personDmKey, type UoaSessionIdentity } from '@nessie/schemas'
 import type { ChannelRecord } from '../contracts/team.js'
 import {
@@ -91,6 +92,7 @@ export const findOrCreateDmChannel = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
+        defaultTitleKind: 'direct_message',
         label,
         type: 'dm',
         organizationId: input.organizationId,
@@ -130,6 +132,7 @@ export const createGroupFromDm = async (
   const dmChannel = await prisma.channel.findUniqueOrThrow({
     where: { id: input.dmChannelId },
     include: {
+      project: { select: { teamId: true } },
       agentBindings: {
         select: { agentId: true },
       },
@@ -138,7 +141,7 @@ export const createGroupFromDm = async (
 
   const people = await loadSelectedTeamPeople(prisma, {
     organizationId: dmChannel.organizationId,
-    teamId: dmChannel.teamId,
+    teamId: channelRoomTeamId(dmChannel),
     userId: input.currentUserId,
     uoaIdentity: input.uoaIdentity,
   })
@@ -172,6 +175,7 @@ export const createGroupFromDm = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
+        defaultTitleKind: 'group_conversation',
         label,
         type: 'dm',
         organizationId: dmChannel.organizationId,
@@ -367,6 +371,7 @@ export const findOrCreatePrivateConversationChannel = async (
     const channel = await prisma.channel.upsert({
       where: { dmKey },
       create: {
+        defaultTitleKind: 'group_conversation',
         label,
         type: 'dm',
         organizationId: input.organizationId,

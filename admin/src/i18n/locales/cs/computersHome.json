@@ -53,7 +53,8 @@
     "person": "Sdílí {{name}}",
     "team": "Všichni v týmu {{team}}",
     "project": "Projekt: {{project}}",
-    "privateProject": "soukromý projekt"
+    "privateProject": "soukromý projekt",
+    "projectUnavailable": "název projektu není k dispozici"
   },
   "tabs": {
     "label": "Části stránky Počítače",

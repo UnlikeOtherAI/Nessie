@@ -4,6 +4,7 @@ import { AgentAvailability } from '../agents/AgentAvailability'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { isGlobalAgentChannel } from '../../../facades/personal-assistant/channel-kinds'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
+import { channelDisplayTitle } from '../../../lib/channel-display-title'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
@@ -108,11 +109,17 @@ export const ChannelHeader = ({
 }: ChannelHeaderProps) => {
   const { t } = useTranslation('channels')
   const single = usePhoneLayout()
+  const activeChannelTitle = activeChannel
+    ? channelDisplayTitle(activeChannel, {
+      directMessage: t('child.info.directMessage'),
+      groupConversation: t('child.info.groupConversation'),
+    })
+    : null
   const roomTitle = isPersonalAssistantConversation
     ? t('header.personalAssistant')
     : isExternalAgentConversation
-      ? externalAgentIdentity?.name ?? activeChannel?.label ?? t('header.channels')
-      : activeChannel?.label ?? t('header.channels')
+      ? externalAgentIdentity?.name ?? activeChannelTitle ?? t('header.channels')
+      : activeChannelTitle ?? t('header.channels')
   const title = conversation?.title ?? roomTitle
   const conversationAgent = chatToolAgents.length === 1 ? chatToolAgents[0] : null
   const { canOpenDetails, shouldJoin } = channelRoomControls({

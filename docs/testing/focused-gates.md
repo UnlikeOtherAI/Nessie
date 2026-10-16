@@ -80,9 +80,14 @@ through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
 selected-team DM recipients, and live author hydration for thread reads and
 activity.
-Nullable project labels in computer
-sharing preserve the unavailable state in `test:identity-consumers`; run the existing headless
-executor sharing journey for the edited overview and People tabs.
+Nullable project labels in computer sharing and Knowledge surfaces preserve an explicit unavailable
+state in `test:identity-consumers`; run the existing headless executor sharing journey for the edited
+overview and People tabs. The project label must never fall back to a local anchor or Documents-folder
+name.
+Generated DM title markers localize only newly-created defaults while preserving
+custom and legacy titles; `test:identity-consumers` checks the title projection,
+and `test:identity-readers-delivery` covers exact-team DM admission. Exercise the
+DM sidebar and conversation header at desktop and 390px after API/title changes.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate
@@ -186,6 +191,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
 
 ## Executors
+
+- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 

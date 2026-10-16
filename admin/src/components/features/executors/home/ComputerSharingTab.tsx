@@ -99,7 +99,9 @@ export const ComputerSharingTab = ({ actions, computer, pending, teamName, users
             {sharing.projects.map((entry) => (
               <li className="flex items-center gap-3 py-3" key={entry.id}>
                 <span className="min-w-0 flex-1 text-sm text-[color:var(--tx)]">
-                  {entry.name ?? t('computersHome:access.privateProject')}
+                  {entry.nameRedacted
+                    ? t('computersHome:access.privateProject')
+                    : entry.name ?? t('computersHome:access.projectUnavailable')}
                 </span>
                 <span className="text-xs text-[color:var(--tx3)]">{t('people.canUse')}</span>
                 <button className="admin-button admin-button-secondary" disabled={pending}

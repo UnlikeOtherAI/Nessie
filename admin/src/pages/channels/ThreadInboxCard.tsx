@@ -6,6 +6,7 @@ import type {
   ChannelRecord,
   UserRecord,
 } from '../../lib/api-client'
+import { channelDisplayTitle } from '../../lib/channel-display-title'
 import { Skeleton } from '../../components/primitives/Skeleton'
 import {
   useMarkThreadRead,
@@ -40,8 +41,11 @@ type ThreadInboxCardProps = {
   onOpen: () => void
 }
 
-const channelContextLabel = (channel: ChannelRecord | undefined, fallback: string) =>
-  channel?.type === 'dm' ? channel.label : `#${fallback}`
+const channelContextLabel = (
+  channel: ChannelRecord | undefined,
+  fallback: string,
+  labels: { directMessage: string; groupConversation: string },
+) => channel?.type === 'dm' ? channelDisplayTitle(channel, labels) : `#${fallback}`
 
 // The inbox mirrors Slack's conversation-card shape, but uses the shared
 // message feed and composer. That keeps reply-thread permissions, reactions,
@@ -56,6 +60,10 @@ export const ThreadInboxCard = ({
   onOpen,
 }: ThreadInboxCardProps) => {
   const { t } = useTranslation('channels')
+  const titleLabels = {
+    directMessage: t('child.info.directMessage'),
+    groupConversation: t('child.info.groupConversation'),
+  }
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
@@ -137,7 +145,7 @@ export const ThreadInboxCard = ({
               ? 'mt-0.5 text-xs text-[color:var(--tx2)]'
               : 'font-semibold text-[color:var(--tx)]'}
           >
-            {channelContextLabel(channel ?? undefined, activity.channelLabel)}
+            {channelContextLabel(channel ?? undefined, activity.channelLabel, titleLabels)}
           </div>
           <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
             {t('threadInbox.replyCount', { count: activity.replyCount })}
@@ -267,7 +275,9 @@ export const ThreadInboxCard = ({
               onChange={(event) => setAlsoSendToChannel(event.target.checked)}
               type="checkbox"
             />
-            {t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
+            {t('threadInbox.alsoSendTo', {
+              channel: channelContextLabel(channel ?? undefined, activity.channelLabel, titleLabels),
+            })}
           </label>
           <ChannelComposer
             attachments={composer.attachments}

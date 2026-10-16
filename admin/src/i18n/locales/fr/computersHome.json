@@ -53,7 +53,8 @@
     "person": "Partagé par {{name}}",
     "team": "Tout le monde dans {{team}}",
     "project": "Projet : {{project}}",
-    "privateProject": "un projet privé"
+    "privateProject": "un projet privé",
+    "projectUnavailable": "nom du projet indisponible"
   },
   "tabs": {
     "label": "Sections de la page Ordinateurs",

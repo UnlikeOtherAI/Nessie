@@ -60,6 +60,7 @@ export type ChannelsMenuInput = {
   starredUserIds: Set<string>
   t: {
     agents: TFunction<'agents'>
+    channels: TFunction<'channels'>
     common: TFunction<'common'>
     conversations: TFunction<'agentConversations'>
     shell: TFunction<'shell'>

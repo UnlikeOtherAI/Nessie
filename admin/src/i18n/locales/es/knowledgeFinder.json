@@ -364,5 +364,9 @@
   "transferRefusalSpreadsheetCopy": "Copia las hojas de cálculo de una en una.",
   "transferRefusalWiderAudience": "Este traslado permitiría que más personas vieran el contenido.",
   "transferProgressUnknownReason": " — se ha producido un error",
-  "transferProgress": "{{done}} de {{total}}"
+  "transferProgress": "{{done}} de {{total}}",
+  "projectReadoutHeadlineUnavailable": "Todas las personas de este proyecto pueden verlo; el nombre del proyecto no está disponible.",
+  "projectUnavailable": "Nombre del proyecto no disponible",
+  "visibilityProjectUnavailable": "Todas las personas de este proyecto pueden verlo; el nombre del proyecto no está disponible.",
+  "transferAudienceProjectUnavailable": "Todas las personas de este proyecto verán {{subject}}; el nombre del proyecto no está disponible."
 }

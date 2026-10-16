@@ -304,10 +304,11 @@ export const listChannelsForUser = async (
       })
 
     return {
-    id: parseChannelId(channel.id),
-    label: channel.label,
-    slug: channel.slug,
-    type: channel.type,
+      defaultTitleKind: channel.defaultTitleKind ?? null,
+      id: parseChannelId(channel.id),
+      label: channel.label,
+      slug: channel.slug,
+      type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,
     dmUserId: resolveDmUserId(channel, userId),
     visibility: channel.visibility,

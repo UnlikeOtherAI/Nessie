@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
+import { ChannelRecordSchema } from '../src/contracts/team.js'
 
 import {
+  createGroupFromDm,
   findOrCreateAgentDmChannel,
   findOrCreateDmChannel,
   findOrCreatePrivateConversationChannel,
@@ -18,6 +20,7 @@ const agentId = '00000000-0000-4000-8000-00000000000c'
 const channelId = '00000000-0000-4000-8000-000000000010'
 const threadId = '00000000-0000-4000-8000-000000000011'
 const legacyChannelId = '00000000-0000-4000-8000-000000000012'
+const hiddenHomeTeamId = '00000000-0000-4000-8000-000000000013'
 
 // The channel projection reads these delegates even for DMs, where
 // announcement controls remain unavailable.
@@ -41,6 +44,7 @@ const localTeamBinding = {
 
 type ChannelUpsertArgs = {
   create: {
+    defaultTitleKind: 'direct_message' | 'group_conversation'
     dmKey: string
     label: string
     members: { create: Array<{ userId: string }> }
@@ -89,6 +93,7 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
         return {
           archivedAt: null,
           createdAt: new Date('2026-01-01T00:00:00.000Z'),
+          defaultTitleKind: args.create.defaultTitleKind,
           description: null,
           dmKey: args.create.dmKey,
           id: channelId,
@@ -124,8 +129,12 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
     teamId,
   })
 
-  assert.equal(channel?.id, channelId)
-  assert.equal(channel?.label, 'Direct Message')
+  assert.ok(channel)
+  assert.equal(channel.id, channelId)
+  assert.equal(channel.label, 'Direct Message')
+  assert.equal(channel.defaultTitleKind, 'direct_message')
+  assert.equal(ChannelRecordSchema.parse(channel).defaultTitleKind, 'direct_message')
+  assert.equal(upsertArgs?.create.defaultTitleKind, 'direct_message')
   assert.equal(upsertArgs?.create.dmKey, `${organizationId}:${teamId}:${userId}:${userId}`)
   assert.deepEqual(upsertArgs?.create.members.create, [{ userId }])
   assert.equal(upsertArgs?.create.projectId, projectId)
@@ -156,6 +165,44 @@ test('findOrCreateDmChannel refuses an organization member outside the selected 
   })
 
   assert.equal(channel, null)
+})
+
+test('createGroupFromDm checks recipients in the channel project team, not its hidden home team', async () => {
+  let rosterTeamId: string | null = null
+  const prisma = {
+    channel: {
+      findUniqueOrThrow: async () => ({
+        organizationId,
+        teamId: hiddenHomeTeamId,
+        project: { teamId },
+        agentBindings: [],
+      }),
+    },
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) => {
+        rosterTeamId = where.id
+        return where.id === teamId
+          ? { externalOrgId: null, externalTeamId: null,
+            project: { organization: { externalOrgId: null } } }
+          : null
+      },
+    },
+    teamMember: {
+      findMany: async () => [
+        { role: 'member', user: { id: userId, displayName: 'Owner', email: null, avatarUrl: null,
+          avatarAttachmentId: null, organizationMembers: [{ role: 'member' }] } },
+      ],
+    },
+  } as unknown as PrismaClient
+
+  const result = await createGroupFromDm(prisma, {
+    currentUserId: userId,
+    dmChannelId: channelId,
+    newUserId: otherUserId,
+  })
+
+  assert.equal(result, null)
+  assert.equal(rosterTeamId, teamId)
 })
 
 test('findOrCreateDmChannel migrates a legacy one-member self DM key', async () => {

@@ -110,7 +110,7 @@ const accessFor = (sources: ComputerSources, owner: string): ComputerAccess | nu
   if (sharing.people.some((person) => person.userId === viewerUserId)) return { by: owner, kind: 'person' }
   if (sharing.everyone) return { kind: 'team' }
   const project = sharing.projects[0]
-  return project ? { kind: 'project', name: project.name } : null
+  return project ? { kind: 'project', name: project.name, nameRedacted: project.nameRedacted } : null
 }
 
 type TicketWork = NonNullable<ExecutorCodingSessionListResponse['sessions'][number]['ticketWork']>
@@ -228,7 +228,11 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
       owner,
       people: sharing.people.filter((person) => person.userId !== sharing.ownerUserId)
         .map((person) => ({ id: person.userId, name: person.name, role: person.role })),
-      projects: sharing.projects.map((project) => ({ id: project.projectId, name: project.name })),
+      projects: sharing.projects.map((project) => ({
+        id: project.projectId,
+        name: project.name,
+        nameRedacted: project.nameRedacted,
+      })),
     } : null,
   }
 }

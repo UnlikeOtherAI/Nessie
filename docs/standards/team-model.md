@@ -227,6 +227,13 @@ is never a way out of the selected one: `createProjectForUser` and
 `createChannelForUser` answer any other team as missing, and `?teamId=` on
 `GET /api/channels` only narrows inside the selected team.
 
+DM labels remain product conversation titles, never a profile or membership
+source. New generic DM titles carry `Channel.defaultTitleKind`, which the admin
+localizes. An explicit rename clears the marker. Older labels remain
+unclassified and intact because their provenance cannot distinguish an old
+generated default from a title a person chose; clients must not infer that
+from matching text.
+
 Realtime follows the same line. A channel event is published on
 `[organisation, channel]` and every connection carries the team its session
 selected, so the per-delivery channel check (`getVisibleChannel`) drops another

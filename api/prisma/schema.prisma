@@ -3029,6 +3029,9 @@ model Channel {
   dashboardId                           String?                                @unique @map("dashboard_id") @db.Uuid
   dashboard                             Dashboard?                             @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   label                                 String
+  /// Present only when the product supplied this localized-default candidate;
+  /// null means the label is an existing or user-authored conversation title.
+  defaultTitleKind                      String?                                @map("default_title_kind") @db.VarChar(32)
   slug                                  String?
   type                                  ChannelType                            @default(standard)
   systemChannelType                     ChannelSystemType?                     @map("system_channel_type")

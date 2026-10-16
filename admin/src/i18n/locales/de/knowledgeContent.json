@@ -215,7 +215,8 @@
     "failed": "Die Freigabe konnte nicht geändert werden. Prüfen Sie die aktuelle Version und versuchen Sie es erneut.",
     "stale": "Diese Prüfung ist nicht mehr aktuell. Schließen Sie sie und prüfen Sie den veröffentlichten Text erneut.",
     "reviewUnnamed": "Das Projekt lesen lassen",
-    "titleUnnamed": "Alle im Projekt diese Version lesen lassen?"
+    "titleUnnamed": "Alle im Projekt diese Version lesen lassen?",
+    "projectUnavailable": "Projektname nicht verfügbar"
   },
   "spaceNameRequired": "Ein Bereich braucht einen Namen. Bis dahin behält er den bisherigen.",
   "folderNameRequired": "Ein Ordner braucht einen Namen. Bis dahin behält er den bisherigen."

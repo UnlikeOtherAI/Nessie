@@ -86,8 +86,11 @@ const modelFrom = (tag: Record<string, unknown>, show: Record<string, unknown>):
       .filter((value): value is string => value !== null)
       .slice(0, 16)
     : []
-  const numCtxRaw = modelInfo['general.context_length']
-  const numCtxCap = typeof numCtxRaw === 'number' && Number.isInteger(numCtxRaw) && numCtxRaw > 0
+  const architecture = boundedText(modelInfo['general.architecture'], 64)
+  const architectureContext = architecture && /^[A-Za-z0-9_]+$/u.test(architecture)
+    ? modelInfo[`${architecture}.context_length`] : undefined
+  const numCtxRaw = modelInfo['general.context_length'] ?? architectureContext
+  const numCtxCap = typeof numCtxRaw === 'number' && Number.isSafeInteger(numCtxRaw) && numCtxRaw > 0
     ? numCtxRaw
     : null
   const sizeBytes = typeof tag.size === 'number' && Number.isSafeInteger(tag.size) && tag.size >= 0
