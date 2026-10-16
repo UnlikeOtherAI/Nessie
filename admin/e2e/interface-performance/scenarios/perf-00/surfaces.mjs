@@ -26,18 +26,20 @@ export const scenarios = [
     await go(page, baseURL, `/projects/${ids.project}/board`)
     await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
     await page.waitForFunction(() => Object.keys(localStorage)
-      .filter((key) => key.startsWith('nessie.read-cache.'))
+      .filter((key) => key.split(':').at(-1)?.startsWith('nessie.read-cache.'))
       .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
     return fixture
   } }),
   scenario('warm-navigation', 'Use the Channels link after visiting a board', async ({ page }) => {
+    await page.locator('a[href="/channels"]').filter({ visible: true }).first().click()
     await page.locator(`a[href="/channels/${channels[0].id}"]`).filter({ visible: true }).first().click()
     await channelReady(page)
   }, { prepare: async ({ context, page, baseURL }) => {
     const fixture = await installBaselineFixture(context)
     await go(page, baseURL, `/channels/${channels[0].id}`)
     await channelReady(page)
-    await go(page, baseURL, `/projects/${ids.project}/board`)
+    await page.locator('a[href="/projects"]').filter({ visible: true }).first().click()
+    await page.getByText('Delivery board', { exact: true }).filter({ visible: true }).first().click()
     await page.getByText('Performance ticket 1', { exact: true }).waitFor()
     return fixture
   } }),
