@@ -423,6 +423,18 @@ The failed `current-4c07-messages-1` desktop/phone preparation artifacts and all
 older failures remain untouched. No new browser runs begin while the parent
 uses the retained frontend for independent review.
 
+The parent's subsequent independent Chromium-151 four-cell run overlapped the
+normal shell backend gate in this same Maxis worktree. That gate rewrote
+`packages/schemas/dist` at `2026-10-16T23:04:59.992Z`; Vite logged page reloads
+at 00:05:00 BST (23:05:00 UTC). The parent's five-page desktop external-stage
+traversal missed the middle range between its reaction frame at 23:04:57.507 UTC
+and failure frame at 23:05:10.054 UTC. This capture is contaminated by dependency
+output writes despite unchanged Git product source. Both raw logs and the failed
+browser evidence remain intact. The gate exited at 23:06:24.912 UTC, and no
+further output writer may overlap the retained server's review. An unchanged
+independent rerun after outputs stabilize must resolve that result; it does not
+justify a product or traversal-oracle change.
+
 Traversal work is part of correctness preparation/verification;
 its CPU and elapsed time must not be presented as comparative latency evidence.
 PERF-07 owns its presentation/recovery proof. Document-tree deltas remain held
