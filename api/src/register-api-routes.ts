@@ -79,6 +79,7 @@ import { registerCustomerCommsSenderRoutes } from './routes/customer-comms-sende
 import { registerCustomerCommsConversationRoutes } from './routes/customer-comms-conversations.js'
 import { registerCustomerCommsAutomationRoutes } from './routes/customer-comms-automation.js'
 import { registerCustomerCommsEndpointAgentRoutes } from './routes/customer-comms-endpoint-agents.js'
+import { registerCustomerCommsWebsiteChatRoutes } from './routes/customer-comms-website-chat.js'
 import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replies.js'
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
@@ -266,6 +267,7 @@ export const registerApiRoutes = (
   registerCustomerCommsConversationRoutes(app, deps, commsMeta, { lifecycle: commsLifecycle })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
+  registerCustomerCommsWebsiteChatRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)
   registerCommsMetaConnectRoutes(app, deps, commsMeta)
   registerCustomerCommsDispositionRoutes(app, deps)
