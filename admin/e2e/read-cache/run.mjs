@@ -48,6 +48,9 @@ try {
     const fixture = menuSavedReadFixture()
     const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'menu-saved-read-fixture' })
     const { page, errors } = await context.newPage()
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.error('browser console error', message.text())
+    })
     await page.addInitScript((agentIds) => {
       localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
         JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, true]))))
