@@ -346,6 +346,14 @@ Main-branch delivery remains gated on green integrated CI.
 
 Final integrated evaluation and final main PR: pending.
 
+Staged A/B/C verification at frozen `398f31d19` passed on Maxis: 184 focused
+tests, zero failures/cancellations/skips, 43/43 Turbo tasks. Real isolated
+PostgreSQL coverage ran with all 618 migrations applied. Output-validation
+regression passed. Provisional admission tests are observed behavior, not
+authority-policy acceptance. See `INTEGRATED-STAGED-ABC/README.md` and raw logs;
+the dependency setup failure is retained. This predates D and does not check
+off the final combined-tree gate.
+
 Release prerequisite discovered during final review: a fresh UOA organisation
 proof did not centrally refuse a removed selected-team membership. Provisional
 ordinary-team admission correction `b84129505` and focused policy coverage
