@@ -76,12 +76,14 @@ test('standalone signal ownership does not disconnect the API-owned Prisma clien
     const disconnect = spyOnDisconnect(prisma)
     const sigintCount = process.listenerCount('SIGINT')
     const sigtermCount = process.listenerCount('SIGTERM')
+    let stop: (() => Promise<void>) | undefined
     try {
       await prisma.$queryRaw`SELECT 1`
       const standalone = await worker.startWorker({
         standalone: true,
         localInferenceFrames: { watch: () => () => undefined },
       })
+      stop = standalone.stop
       assert.equal(process.listenerCount('SIGINT'), sigintCount + 1)
       assert.equal(process.listenerCount('SIGTERM'), sigtermCount + 1)
       await standalone.stop()
@@ -94,6 +96,7 @@ test('standalone signal ownership does not disconnect the API-owned Prisma clien
       await context.disconnectPrismaClient()
       assert.equal(disconnect.calls(), 1)
     } finally {
+      if (stop) await stop()
       disconnect.restore()
       await context.disconnectPrismaClient()
       await disconnectPrismaClient()
