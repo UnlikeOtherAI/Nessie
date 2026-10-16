@@ -51,6 +51,14 @@ a storage failure remains incomplete and the next doorway retries it.
 Queries keep the destination's own cache while refreshing. A different space,
 page or history has no previous-target placeholder. Loading, empty and retry
 states remain the shared Finder states.
+Scoped initial reads use the same loading/error component before their space
+resolves, including on phones whose footer is hidden. Their footer follows the
+scoped read, never the disabled organisation root query. Loaded spaces remain
+visible while a background read fetches. A successful empty read still shows
+the normal zero-item count on desktop. The targeted Project Docs regression is
+`PROJECT_DOCS_CASES=status node admin/e2e/project-docs/run.mjs`: it holds the
+initial ensure, releases an empty result, then checks error and retry at both
+widths. Pending/error states must not claim zero items.
 Successful empty trees show the existing empty label in the reading pane.
 Writable empty folders name the actual translated New action.
 
