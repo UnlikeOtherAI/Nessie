@@ -110,9 +110,9 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
       viewerUserId: actor.actor.actorId,
     })
     return createApiResponse(ExecutorStandingPolicyListResponseSchema.parse({
-      policies: policies.map((policy) => ({
+      policies: policies.map(({ authorUserId, ...policy }) => ({
         ...policy,
-        authorName: peopleById.get(policy.authorUserId)?.displayName ?? null,
+        authorName: peopleById.get(authorUserId)?.displayName ?? null,
         holdingTicket: holder && holder.policyId === policy.id ? holder.ticket : null,
       })),
     }))
