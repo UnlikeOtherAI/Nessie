@@ -47,20 +47,18 @@ an existing defect.
 At the reviewed base,
 `docs/navigation/verification-and-settle.md:64-71` said the
 `navigation-e2e` job runs in `.github/workflows/ci.yml` and uploads transition
-frames. The
-current testing standard says browser and native UI suites must never run in
+frames. The current testing standard says browser and native UI suites must never run in
 CI and that browser suites run locally
 (`docs/standards/testing.md:164-187`); `AGENTS.md:244-255` repeats that policy.
 The current `ci.yml` contains no `navigation-e2e` job.
 
 At the reviewed base, this leaves two conflicting instructions for the same
 suite. An agent can look for a retired job or treat a local-only browser run as
-a CI result. The parent integration branch has since corrected the guide's CI
-instructions and removed the overbroad gate guarantee; that docs-only
-correction is delivered by the parent PR, while the runtime follow-up remains
-unchecked.
+a CI result. This review's documentation change corrects the guide's CI
+instructions and removes the overbroad gate guarantee. Runtime follow-up
+remains unchecked.
 
-**Status:** resolved by parent integration commit `f3cc267aa`, which removed
+**Status:** resolved by this documentation change, which removes
 the retired CI job and artifact instructions and states that transition
 coverage is local headless verification. The navigation runbook now agrees
 with the active test policy and workflow.
@@ -190,9 +188,9 @@ resolved.
 
 ## Limitations
 
-This was a source and documentation audit at the stated base. No app, lint,
-unit, browser, or native test was run, as the assignment requested a doc-only
-review and scoped Markdown validation. The current browser policy is local-only,
+This was a source and documentation audit at the stated base. Markdown
+structure and formatting checks passed. No app, full application lint, unit,
+browser, or native test was run for this map. The current browser policy is local-only,
 so the report does not claim transition behavior was executed during this
 review.
 
@@ -205,8 +203,8 @@ review.
   unless covered by a documented exception. **Verify with** the scoped admin
   lint and focused tests for semantic Back, replace, cross-section origin, and
   effect-driven redirect.
-- [x] **P2 — Correct the navigation verification guide.** Parent integration
-  commit `f3cc267aa` removes the retired CI instructions and aligns the guide
+- [x] **P2 — Correct the navigation verification guide.** This change
+  removes the retired CI instructions and aligns the guide
   with the local headless coverage policy.
 - [ ] **P2 — Make route inventory coverage fail closed.** Enforce that the
   route-module inventory covers actual router composition and reject

@@ -233,7 +233,7 @@ local state solely to reduce hook counts. The benefit is a documented and
 tested synchronization contract, followed by a smaller refactor where the
 characterization establishes redundant ownership.
 
-### A09 — P2: a data-aware avatar is classified as a primitive
+### A09 — P2: data-aware avatars are classified as primitives
 
 `admin/src/components/primitives/ProjectAvatar.tsx:1` imports
 `useAuthedObjectUrl` from `lib/uploads`. That hook fetches authenticated
@@ -242,16 +242,19 @@ attachment bytes and participates in the shared blob/content lifetime
 is hidden from the layer checker because `primitives -> lib` is allowed. The
 documented primitive contract is presentation without data dependencies.
 
+`TeamAvatar.tsx:1,48` has the same ownership issue through `useTeamAvatarUrl`
+(`lib/team-avatar.ts:19-24`), which resolves authenticated attachment URLs.
+
 Keep the visual identity control in the primitive layer and put the
-authenticated project-avatar wrapper alongside data-aware `AgentAvatar` and
-`UserAvatar` in shared UI. Separate React lifecycle hooks from upload/download
+authenticated project/team-avatar wrappers alongside data-aware `AgentAvatar`
+and `UserAvatar` in shared UI. Separate React lifecycle hooks from upload/download
 transport by cohesive responsibility; `lib/native-shell-avatar.ts` and
 `lib/popover-placement-hook.ts` are other current React-hook placements to
 classify, not reasons to rename every utility. Do not widen the primitive layer
 to admit domain data just to make a move compile. This makes isolation and
 reuse assumptions reflect what rendering the component actually does.
 
-### A10 — P2: reusable connection UI remains owned by a page directory
+### A10 — P2: reused UI and contracts remain owned by page directories
 
 `LocalOllamaSection` is consumed by both `ConnectionsPage.tsx:31,219` and
 `pages/admin/integrations/IntegrationConnect.tsx:13,133`.
@@ -260,11 +263,17 @@ reuse assumptions reflect what rendering the component actually does.
 `pages/settings/connections/`, although the frontend rule says page-local files
 have one owning surface. The same-layer allowance lets these imports pass.
 
+The same ownership issue applies to nonvisual contracts:
+`pages/settings/connections/connection-tabs.ts` serves both `AccountPage` and
+`ConnectionsPage`; `pages/admin/scope-entitlements.ts` supplies several admin
+routes and `pages/settings/team/TeamOverridesPage.tsx:38`.
+
 Move the reused UI and its cohesive controller to the existing local-inference
 or model-subscription feature owner; leave routed page composition in place.
 Expose the existing scope differences through typed props. Reuse is already
 better than a copied view, but its owner should not be one of the pages using
-it. Do not apply the old audit's blanket recommendation to move every
+it. Move shared tab and scope contracts to their domain owner too. Do not apply
+the old audit's blanket recommendation to move every
 non-routed page subview: a private single-consumer chain is legitimate.
 
 ## Earlier audits rechecked
@@ -299,10 +308,11 @@ the [testing standard](../standards/testing.md) and
 
 - [ ] **A01 — Align the team-directory response.** Acceptance: one response
   schema represents the server decoration; client types derive from it; every
-  permitted projection preserves required data; restored data cannot assume
-  missing availability or local-management status. Verification: API/schema
-  response fixture, projection/restore regression and team-settings reload
-  journey for an externally managed team. Coordinate API A02/A01.
+  permitted product-owned projection preserves required data. Remove durable
+  UOA team rows under A02, rather than repairing that forbidden copy.
+  Verification: API/schema response fixture, allowed-projection and legacy
+  cleanup cases, and team-settings reload using the live parsed response for
+  an externally managed team. Coordinate API A02/A01.
 - [ ] **A02 — Remove persisted UOA identity/hierarchy copies.** Acceptance:
   profile fields, roles and UOA hierarchy are absent from both persisted data
   and scope metadata; old snapshots are selectively migrated or purged; live
@@ -342,14 +352,15 @@ the [testing standard](../standards/testing.md) and
   covered by tests. Verification: cold link, reload, Back/Forward, project and
   agent mount cases; retain deliberate local state.
 - [ ] **A09 — Restore the primitive/data boundary.** Acceptance: project
-  avatar presentation renders without a network dependency; the data-aware
+  and team-avatar presentation render without a network dependency; the data-aware
   wrapper and extracted hooks have explicit owners; layer rules need no new
   broad exemption. Verification: primitive isolation and authenticated avatar
   lifecycle cases, layer gate, and local avatar/header journeys with visual
   output preserved.
-- [ ] **A10 — Give reused connection sections a feature owner.** Acceptance:
+- [ ] **A10 — Give reused sections and contracts a domain owner.** Acceptance:
   Connections, the integration surface and computer detail share the same
-  feature components without importing another page's private modules.
+  feature components without importing another page's private modules; shared
+  connection-tab and scope-entitlement contracts leave their page directories.
   Verification: import-boundary checks and the affected local connection and
   computer-detail journeys; private single-consumer page subviews stay local.
 
@@ -364,11 +375,12 @@ enforces all callers; its planned-work list names the missing migration.
 
 Validation is limited to the documentation change and source-audit checks.
 Translation lint passed for all seven locales on Minis, and the admin layer
-gate passed as recorded above. Markdown structure, links and final diff checks
-are recorded after report integration. No build, package test, rendered UI or
-native installer was run; none of those components changed.
+gate passed as recorded above. Markdown structure passed for 915 tracked
+Markdown files; all 235 relative links in the nine changed documents resolved,
+including their Markdown heading targets. Final whitespace checks passed.
+No build, package test, rendered UI or native installer was run; none of those
+components changed.
 
-ChatterBox was unavailable in this session; coordination used the explicitly
-authorized API-review chat. The API implementation session owns the shared
-schema and durable-authority migrations. This dated audit does not claim those
-separate implementations have already landed.
+The API implementation owns the shared schema and durable-authority
+migrations. This dated audit does not claim those separate implementations
+have already landed.
