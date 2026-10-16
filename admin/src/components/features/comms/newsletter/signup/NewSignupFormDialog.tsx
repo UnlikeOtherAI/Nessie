@@ -2,7 +2,6 @@ import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NEWSLETTER_SIGNUP_LIMITS, type CommsContactList, type UiLanguage } from '@nessie/schemas'
 
-import { useCreateContactList } from '../../../../../facades/comms-contact-lists/hooks'
 import { useCreateSignupForm } from '../../../../../facades/comms-newsletter/signup-hooks'
 import { LANGUAGES } from '../../../../../i18n/languages'
 import { Dialog } from '../../../../shared/Dialog'
@@ -16,8 +15,9 @@ const NEW_LIST = '__new__'
 
 /**
  * New signup form: a name for the team, the list people join, and the
- * language the form speaks. The list may be one the team has or a new one
- * named here, because a form is usually the first thing that fills a list.
+ * language the form speaks. Unless the team picks a list it has, the form
+ * gets a list of its own, named after it, so the form is that list's one
+ * source of contacts.
  * Everything else — the fields, the words, the look — is changed on the
  * form's own page, where it can be seen.
  */
@@ -30,29 +30,21 @@ export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }
   const { t } = useTranslation('commsNewsletter')
   const refusal = useNewsletterRefusal()
   const create = useCreateSignupForm()
-  const createList = useCreateContactList()
   const [name, setName] = useState('')
   const [chosenList, setChosenList] = useState<string | null>(initialListId ?? null)
-  const [newListName, setNewListName] = useState('')
   const [language, setLanguage] = useState<UiLanguage>(useSendLanguage())
   const [error, setError] = useState('')
   const formId = useId()
-  // Nothing chosen yet means the first list, once the lists are in; a team with no list names a new one.
-  const listId = chosenList === null
-    ? lists[0]?.id ?? NEW_LIST
-    : chosenList === NEW_LIST || lists.some((list) => list.id === chosenList) ? chosenList : NEW_LIST
-  const pending = create.isPending || createList.isPending
-  const ready = name.trim() && (listId !== NEW_LIST || newListName.trim())
+  // Nothing chosen means a list of the form's own; a chosen list that is gone falls back to the same.
+  const listId = chosenList !== null && lists.some((list) => list.id === chosenList) ? chosenList : NEW_LIST
+  const pending = create.isPending
+  const ready = Boolean(name.trim())
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!ready) return
     setError('')
-    const list = listId === NEW_LIST
-      ? createList.mutateAsync(newListName.trim()).then((created) => created.id)
-      : Promise.resolve(listId)
-    list
-      .then((id) => create.mutateAsync({ language, listId: id, name: name.trim() }))
+    create.mutateAsync({ language, listId: listId === NEW_LIST ? null : listId, name: name.trim() })
       .then((form) => onCreated(form.id))
       .catch((failure: unknown) => setError(refusal(failure, t('forms.new.failed'))))
   }
@@ -82,17 +74,12 @@ export const NewSignupFormDialog = ({ initialListId, lists, onClose, onCreated }
         </FormField>
         <FormField help={t('forms.new.listHelp')} label={t('forms.new.list')} required>
           <Select onChange={(event) => setChosenList(event.target.value)} value={listId}>
+            <option value={NEW_LIST}>{name.trim() ? t('forms.new.ownList', { name: name.trim() }) : t('forms.new.ownListUnnamed')}</option>
             {lists.map((list) => (
               <option key={list.id} value={list.id}>{t('new.listOption', { count: list.count, name: list.name })}</option>
             ))}
-            <option value={NEW_LIST}>{t('forms.new.newList')}</option>
           </Select>
         </FormField>
-        {listId === NEW_LIST ? (
-          <FormField label={t('forms.new.newListName')} required>
-            <Input maxLength={120} onChange={(event) => setNewListName(event.target.value)} value={newListName} />
-          </FormField>
-        ) : null}
         <FormField help={t('forms.new.languageHelp')} label={t('forms.new.language')}>
           <Select onChange={(event) => setLanguage(event.target.value as UiLanguage)} value={language}>
             {LANGUAGES.map((entry) => <option key={entry.code} value={entry.code}>{entry.nativeName}</option>)}

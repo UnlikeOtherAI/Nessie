@@ -1087,13 +1087,13 @@
       "name": "Name",
       "nameHelp": "For your team only. Visitors see the title, which you write next.",
       "list": "People join",
-      "listHelp": "The contact list a confirmed signup is added to.",
-      "newList": "A new list…",
-      "newListName": "Name of the new list",
+      "listHelp": "A confirmed signup is added to this list. A list of its own keeps the form's contacts together.",
       "language": "Language",
       "languageHelp": "The language of the form's fixed words, its confirmation email and its pages.",
       "create": "Create form",
-      "failed": "The form could not be created. Try again."
+      "failed": "The form could not be created. Try again.",
+      "ownList": "Its own new list: {{name}}",
+      "ownListUnnamed": "Its own new list, named after the form"
     },
     "delete": {
       "title": "Delete {{name}}?",
@@ -1183,6 +1183,10 @@
           "hcaptcha": "Draws hCaptcha above the button, under the site key entered in Settings."
         },
         "noProvider": "No provider is set up. Enter Turnstile or hCaptcha keys under Newsletter settings to offer a managed challenge."
+      },
+      "channel": {
+        "title": "Show under Channels",
+        "help": "Lists the website the form is live on in Clients › Channels. Off by default, because people who sign up have not asked to be contacted."
       }
     },
     "fields": {
@@ -1345,6 +1349,12 @@
           "meaning": "the CRM would not make the contact; the row says why."
         }
       }
+    },
+    "installation": {
+      "live": "Live on {{site}}, seen {{when}}",
+      "liveMore_one": "Live on {{site}} and {{count}} more site, seen {{when}}",
+      "liveMore_other": "Live on {{site}} and {{count}} more sites, seen {{when}}",
+      "none": "Not on a website yet"
     }
   }
 }
