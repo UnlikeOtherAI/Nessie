@@ -76,6 +76,8 @@ its original age; the Projects directory retains rows and offers Retry.
 Task-transition rollback owns only its patched arrays and their exact query/data
 update receipt. A refusal, replacement or newer read prevents an older failed
 mutation from restoring its snapshots; untouched board envelopes are excluded.
+Because a board's 404 can mean lost project access, a canonical board refusal
+retires that project's task reads together and preserves other project prefixes.
 
 The Channels summary preserves names, destinations, grouping, unread counts and
 its first-page continuation, without messages or run state. Expanded agent IDs

@@ -50,6 +50,9 @@ and newer successful reads outrank that receipt, including deeply equal reads
 whose data object React Query structurally shares. Untouched board/card
 envelopes never become rollback snapshots. Ordinary failed transitions still
 roll back their own unchanged optimistic arrays.
+The board endpoint reports a missing board and lost project access as 404.
+A canonical board refusal therefore retires that project's task prefix,
+including its ordinary arrays and saved cards; other project prefixes survive.
 
 ## Verification ledger
 
