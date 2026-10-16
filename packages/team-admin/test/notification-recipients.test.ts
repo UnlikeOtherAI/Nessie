@@ -115,12 +115,12 @@ test('exact-team email projection uses live UOA addresses and stable local princ
   }, { uoaConfigured: true, readTeam: async (team) => {
     assert.deepEqual(team, { externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' })
     return page([
-      { uoaSub: 'active', email: 'live@example.test', status: 'ACTIVE' },
+      { uoaSub: 'active', email: 'live@example.test', orgRole: 'owner', teamRole: 'editor', status: 'ACTIVE' },
       { uoaSub: 'inactive', email: 'inactive@example.test', status: 'DEACTIVATED' },
     ])
   } })
   assert.deepEqual(people, [{
-    userId: 'local-user', email: 'live@example.test', orgRole: null, teamRole: null,
+    userId: 'local-user', email: 'live@example.test', orgRole: 'owner', teamRole: 'editor',
   }])
   assert.equal(db.reads.localTeam, 0)
   assert.equal(db.reads.principals, 1)
