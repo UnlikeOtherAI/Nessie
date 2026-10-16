@@ -676,6 +676,14 @@ at zero is not proof that no event expired. React Query invalidation does not
 discover unknown active calls in the separate incoming-call reducer. Propose
 and admit its smallest canonical current-invite bootstrap before changing that
 capability; do not invent event ids or claim query-only recovery covers it.
+The admitted follow-through is a current-incoming-invites read in the existing
+calls service/routes/facade: one coalesced global attach/recovery read, no
+per-page requests or polling. Enforce current selected-team/invite/channel
+authority; subscribe before reading and preserve newer live revisions and
+terminal tombstones. Fence late results across team/account/connection changes.
+Existing idless call frames use revision ordering and verify before sound.
+Thread-stream gaps must also invoke their existing thinking/document bootstrap
+and scoped message/reply refresh; the user-stream query handler cannot do it.
 
 Preserve board pool/sprint/filter/order semantics, moves and access revocation.
 Use content-free hints and currently entitled reads. On access loss remove data
