@@ -20,7 +20,7 @@
     "cached": 4,
     "exitCode": 0
   },
-  "status": "local checks passed; rendered review reconciliation and CI pending; UOA release blocked",
+  "status": "local checks and rendered review passed; CI pending; UOA release blocked",
   "artifacts": [
     {
       "path": "A/console.log",
@@ -1443,5 +1443,10 @@
       "sourceInputs": "03c580731",
       "status": "passed"
     }
-  ]
+  ],
+  "renderedReview": {
+    "commit": "bafe8e9517bf016911e2495bcba2f17e1d9e217c",
+    "reviewedManifestSha256": "5090e7e4e8967787ec9073e52959418a205755e75f00e41bdb6277da1e0c42d8",
+    "artifactInventoryUnchanged": true
+  }
 }
