@@ -13,9 +13,8 @@ import {
 import { bindVoiceCredentialSeed, withVoiceCredentialSeed } from './support/voice-credential-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const allowed: UoaRequestAuthorization = {
-  status: 'allowed', role: 'member', teamRoles: { 'uoa-team-a': 'member' }, externalTeamIds: ['uoa-team-a'],
-}
+const allowedFor = (teamId: string, role: UoaRequestAuthorization['role'] = 'member'):
+UoaRequestAuthorization => ({ status: 'allowed', role, teamRoles: { [teamId]: 'member' }, externalTeamIds: [teamId] })
 
 dbTest('the signed-in enrolment route persists its original identity with the selected team', async () => {
   await withVoiceCredentialSeed(async (prisma, seeded) => {
@@ -31,7 +30,8 @@ dbTest('the signed-in enrolment route persists its original identity with the se
         payload: { installationId: seeded.installationId } })
       assert.equal(response.statusCode, 201)
       const token = response.json().data.token as string
-      const verified = await verifyVoiceDeviceCredential(prisma, token, async () => allowed)
+      const verified = await verifyVoiceDeviceCredential(prisma, token,
+        async () => allowedFor(identity.teamId))
       assert.ok(verified.ok)
       assert.deepEqual(verified.credential.uoaIdentity, identity)
       assert.equal(verified.credential.teamId, seeded.teamId)
@@ -45,7 +45,7 @@ dbTest('legacy and malformed bound credentials require fresh provisioning withou
   await withVoiceCredentialSeed(async (prisma, seeded) => {
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
     let calls = 0
-    const authorize = async () => { calls += 1; return allowed }
+    const authorize = async () => { calls += 1; return allowedFor(identity.teamId) }
     for (const proof of [Prisma.DbNull, {}, { ...identity, tokenVersion: '4' },
       { ...identity, subject: 'different-person' }, { ...identity, organizationId: 'other-org' }]) {
       const minted = await mintVoiceDeviceCredential(prisma, { ...seeded, tokenVersion: 0 })
@@ -77,7 +77,7 @@ dbTest('rotation retains the original tuple across account-link team and epoch d
       calls += 1
       assert.equal(org, identity.organizationId)
       assert.deepEqual(original, identity)
-      return allowed
+      return allowedFor(identity.teamId)
     }
     const verified = await verifyVoiceDeviceCredential(prisma, rotated.token, authorize)
     assert.ok(verified.ok)
@@ -112,18 +112,19 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
     await assertNoCopiedMembership()
     for (const role of ['admin', 'member']) {
       const verified = await verifyVoiceDeviceCredential(prisma, minted.token,
-        async () => ({ ...allowed, role }))
+        async () => allowedFor(identity.teamId, role))
       assert.ok(verified.ok)
       assert.deepEqual(verified.actorContext.actor.roles, [role])
-      assert.deepEqual(verified.actorContext.actionContext.uoaTeamRoles, { 'uoa-team-a': 'member' })
+      assert.deepEqual(verified.actorContext.actionContext.uoaTeamRoles, { [identity.teamId]: 'member' })
       await assertNoCopiedMembership()
     }
-    for (const externalTeamIds of [['uoa-team-b'], [], undefined]) {
+    for (const externalTeamIds of [[`${identity.teamId}-other`], [], undefined]) {
       const result = await verifyVoiceDeviceCredential(prisma, minted.token,
         async () => ({ status: 'allowed', role: 'owner', externalTeamIds,
-          teamRoles: { 'uoa-team-a': 'owner' } }))
+          teamRoles: { [identity.teamId]: 'owner' } }))
       assert.equal(result.ok === false && result.code, 'VOICE_CREDENTIAL_REVOKED')
     }
+    const allowed = allowedFor(identity.teamId)
     assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId: seeded.organizationId }, allowed), false)
     assert.equal(await admitsUoaSelectedTeam(prisma,
       { organizationId: '00000000-0000-4000-8000-000000000001', teamId: seeded.teamId }, allowed), false)
@@ -136,7 +137,8 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
       { ...allowed, externalTeamIds: [] }), false,
     'an organization-wide bound team still requires live UOA team membership')
     await prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } })
-    const system = await verifyVoiceDeviceCredential(prisma, minted.token, async () => allowed)
+    const system = await verifyVoiceDeviceCredential(prisma, minted.token,
+      async () => allowedFor(identity.teamId))
     assert.equal(system.ok === false && system.code, 'VOICE_CREDENTIAL_REVOKED')
   }, { bound: true })
 })
@@ -183,7 +185,7 @@ dbTest('the real voice auth hook returns retryable 503, recovers, and reserves 4
       assert.equal((await prisma.voiceDeviceCredential.findUniqueOrThrow({
         where: { id: minted.credential.id },
       })).revokedAt, null)
-      standing = allowed
+      standing = allowedFor(identity.teamId)
       assert.equal((await request()).statusCode, 200)
       assert.equal(reached, 1)
       standing = { status: 'forbidden' }

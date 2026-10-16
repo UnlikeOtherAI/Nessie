@@ -24,7 +24,7 @@ export const withVoiceCredentialSeed = async (
     const identity = {
       subject: `voice-subject-${seeded.userId}`,
       organizationId: `uoa-${seeded.organizationId}`,
-      teamId: 'uoa-team-a',
+      teamId: `voice-team-${seeded.teamId}`,
       tokenVersion: 4,
     }
     const bound = options.bound === true
@@ -109,7 +109,7 @@ export const withVoiceCredentialSeed = async (
 
 export const bindVoiceCredentialSeed = async (prisma: PrismaClient, seeded: VoiceCredentialSeed) => {
   const identity = { subject: `voice-subject-${seeded.userId}`, organizationId: `uoa-${seeded.organizationId}`,
-    teamId: 'uoa-team-a', tokenVersion: 4 }
+    teamId: `voice-team-${seeded.teamId}`, tokenVersion: 4 }
   const [organization, principal, team] = await Promise.all([
     prisma.organization.findUnique({ where: { id: seeded.organizationId }, select: { externalOrgId: true } }),
     prisma.organizationPrincipal.findUnique({
