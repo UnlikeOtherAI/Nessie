@@ -43,10 +43,8 @@ export const restoreSessionSnapshot = async ({
   }
   if (!isCurrent()) return
   if (snapshot.kind === 'unauthenticated') {
-    if (snapshot.code === 'REFRESH_REAUTH_REQUIRED') {
-      await withholdSelectedContext(expected.token)
-      if (!isCurrent()) return
-    }
+    await withholdSelectedContext(expected.token)
+    if (!isCurrent()) return
     await refreshAccessToken(expected)
     return
   }

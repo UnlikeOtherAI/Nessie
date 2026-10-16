@@ -7,7 +7,7 @@ import type {
 } from '@nessie/schemas'
 
 /**
- * A team is a team — the environment a user enters. `me.context` carries
+ * A team is a team â€” the environment a user enters. `me.context` carries
  * only the active ids, so the human-readable label has to come from the
  * membership tree. Shared by the sidebar switcher and the team settings.
  */
@@ -23,7 +23,7 @@ export type Team = {
   uoaTeam?: boolean
   /**
    * Everyone in the organisation is in this team. It is always entered
-   * through `switch-context` with local ids — even from a UOA session, whose
+   * through `switch-context` with local ids â€” even from a UOA session, whose
    * credential stays on the person's own team (docs/standards/team-model.md).
    */
   organizationWide?: boolean
@@ -52,59 +52,25 @@ export type TeamDirectorySource = {
   uoaTeams?: UoaTeamDirectoryEntry[]
 }
 
-/**
- * The organisation-wide teams of the session's organisation, as local rows.
- * UOA's directory lists only the teams UOA places the person in, so for a UOA
- * session these are added beside it; another organisation's are reached by
- * first switching into that organisation.
- */
-const organizationWideTeams = (me: TeamDirectorySource): Team[] =>
-  (me.memberships ?? [])
-    .filter((membership) => membership.organizationId === me.context?.organizationId)
-    .flatMap((membership) => membership.projects.flatMap((project) => project.teams
-      .filter((team) => team.organizationWide)
-      .map((team) => ({
-        organizationId: membership.organizationId,
-        projectId: project.projectId,
-        teamId: team.teamId,
-        avatarTeamId: team.teamId,
-        label: team.teamName ?? project.projectName ?? i18n.t('teams.team', { ns: 'shell' }),
-        orgName: membership.organizationName,
-        active: team.teamId === me.context?.teamId,
-        organizationWide: true,
-      }))))
-
-/** Flatten `me.memberships` (org → projects → teams) into the team list. */
+/** Flatten `me.memberships` (org â†’ projects â†’ teams) into the team list. */
 export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
-  if (me?.auth.providerType === 'uoa' && me.uoaTeams?.length) {
+  if (me?.auth.providerType === 'uoa') {
     const localOrganizationNames = new Map<string, string>(
       me.memberships?.flatMap((membership) => membership.organizationName
         ? [[membership.organizationId, membership.organizationName] as const]
         : []) ?? [],
     )
-    const wide = organizationWideTeams(me)
-    const wideIds = new Set(wide.map((team) => team.teamId))
-    // Standing in an organisation-wide team, the credential still names the
-    // person's own team; that row is not the current one.
-    const inOrganizationWideTeam = wide.some((team) => team.active)
-    return [
-      ...me.uoaTeams
-        // The organisation-wide team's creator is also in it upstream; it is
-        // listed once, as the organisation-wide row.
-        .filter((team) => !team.avatarTeamId || !wideIds.has(team.avatarTeamId))
-        .map((team) => ({
-          organizationId: team.organizationId,
-          projectId: '',
-          teamId: team.teamId,
-          ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
-          ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
-          label: team.label,
-          orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
-          active: inOrganizationWideTeam ? false : team.active,
-          uoaTeam: true,
-        })),
-      ...wide,
-    ]
+    return (me.uoaTeams ?? []).map((team) => ({
+      organizationId: team.organizationId,
+      projectId: '',
+      teamId: team.teamId,
+      ...(team.avatarTeamId ? { avatarTeamId: team.avatarTeamId } : {}),
+      ...(team.avatarImageUrl ? { avatarImageUrl: team.avatarImageUrl } : {}),
+      label: team.label,
+      orgName: team.orgName ?? localOrganizationNames.get(team.organizationId),
+      active: team.active,
+      uoaTeam: true,
+    }))
   }
   if (!me?.memberships) {
     return []
@@ -130,7 +96,7 @@ export const teamsFromMe = (me: TeamDirectorySource | null): Team[] => {
 /**
  * The current session's teams, then every other account signed in on this
  * device, one list: someone with a personal and a work account picks a team,
- * not an account. Another account's teams are never "active" here — its own
+ * not an account. Another account's teams are never "active" here â€” its own
  * current team only decides whether a switch to it needs a team switch too.
  * The same person signed in twice contributes nothing twice.
  */
