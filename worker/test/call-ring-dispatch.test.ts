@@ -85,7 +85,11 @@ test('a ring bypasses foreground surface suppression and native payloads never c
     prisma,
     retryDelayMs: () => 0,
     senders: {
-      sendApns: async (_credentials: ApnsCredentials, _target: PushTarget, payload: PushPayload): Promise<PushResult> => {
+      sendApns: async (
+        _credentials: ApnsCredentials,
+        _target: PushTarget,
+        payload: PushPayload,
+      ): Promise<PushResult> => {
         nativePayloads.push(payload)
         return { deadToken: false, ok: true, status: 200 }
       },

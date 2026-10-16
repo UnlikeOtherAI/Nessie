@@ -29,7 +29,7 @@ import { renewDeepWaterIdentity } from './deepwater-delivery.js'
 import { deepWaterTopicPreview, postDeepWaterNotice } from './deepwater-messages.js'
 import { restoreDeepWaterReportPage } from './deepwater-report-import.js'
 import { handleDeepWaterResearchEvent } from './deepwater-research-event.js'
-import { wakeDeepWaterAgent } from './deepwater-wake.js'
+import { prepareDeepWaterWakeAuthorization, wakeDeepWaterAgent } from './deepwater-wake.js'
 import { runDeepWaterWatch, watchDeepWaterRun, type DeepWaterWatchDeps } from './deepwater-watch.js'
 
 /**
@@ -69,6 +69,12 @@ export type DeepWaterWorkerDeps = {
  * Everything commits with the reap.
  */
 const reapOne = async (deps: DeepWaterWatchDeps, target: { organizationId: string; runId: string }): Promise<void> => {
+  const observed = await readDeepWaterBriefRun(deps.prisma, target)
+  if (!observed) return
+  const wakeAuthorization = observed.originKind === 'agent' && observed.originAgentId
+    ? await prepareDeepWaterWakeAuthorization(deps.prisma, observed)
+    : { kind: 'unreachable' as const }
+  if (wakeAuthorization.kind === 'retry') return
   await runDeepWaterTransaction(deps, async (tx, announce) => {
     const run = await reapUnconfirmedDeepWaterBrief(tx, target)
     if (!run) return
@@ -88,7 +94,7 @@ const reapOne = async (deps: DeepWaterWatchDeps, target: { organizationId: strin
         kind: 'start_unconfirmed',
         turnId: null,
         content: startUnconfirmedKickoff(topic),
-      })
+      }, wakeAuthorization)
       if (wake.kind !== 'unreachable') return
       console.warn(`[deep-water] wake unreachable (${wake.reason}) for reaped run ${run.id}`)
     }

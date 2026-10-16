@@ -76,6 +76,7 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
   await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: requester.id, role: 'member' } })
   const project = await prisma.project.create({ data: { name: 'Research', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Research', projectId: project.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: requester.id, role: 'member' } })
   const channel = await prisma.channel.create({
     data: {
       label: 'research',

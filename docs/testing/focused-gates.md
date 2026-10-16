@@ -128,6 +128,12 @@ and `test:identity-readers-delivery` covers exact-team DM admission. Exercise th
 DM sidebar and conversation header at desktop and 390px after API/title changes.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
+Worker UOA background recipient and run-authority checks use
+`test:uoa-live-recipient-delivery` through Turbo. It includes PA approver,
+presence, app-setup and ticket-publication checks, plus workflow-failure
+recipient delivery; run with the isolated migrated `DATABASE_URL` and hosted
+test encryption ring.
+
 Working-run steering records use the focused `test:thought-steering` Turbo gate
 with exported `DATABASE_URL` and the CI test encryption ring; see
 [working-run messages](../standards/working-run-messages.md).

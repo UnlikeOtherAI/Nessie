@@ -59,6 +59,12 @@ const checklistContext = (visibleAgents: Set<string>) => {
           count: async ({ where }: { where: { id: string } }) => Number(visibleAgents.has(where.id)),
         },
         organization: { findUnique: async () => ({ externalOrgId: null }) },
+        team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
+        teamMember: { findMany: async () => [{
+          role: 'member', userId: member.userId,
+          user: { email: 'member@example.test', organizationMembers: [{ role: 'member' }] },
+        }] },
+        organizationPrincipal: { findMany: async () => [] },
         organizationMember: {
           findFirst: async () => ({ id: 'membership-1' }),
           findMany: async () => [{ role: 'member', userId: member.userId }],

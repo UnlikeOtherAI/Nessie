@@ -36,7 +36,7 @@ const prisma = (input: {
     teamMember: { findMany: async () => {
       reads.localTeam += 1
       return (input.localTeamMembers ?? []).map((userId) => ({
-        userId, user: { email: `${userId}@local.test` },
+        role: 'member', userId, user: { email: `${userId}@local.test`, organizationMembers: [{ role: 'member' }] },
       }))
     } },
     organizationPrincipal: { findMany: async () => {
@@ -119,7 +119,9 @@ test('exact-team email projection uses live UOA addresses and stable local princ
       { uoaSub: 'inactive', email: 'inactive@example.test', status: 'DEACTIVATED' },
     ])
   } })
-  assert.deepEqual(people, [{ userId: 'local-user', email: 'live@example.test' }])
+  assert.deepEqual(people, [{
+    userId: 'local-user', email: 'live@example.test', orgRole: null, teamRole: null,
+  }])
   assert.equal(db.reads.localTeam, 0)
   assert.equal(db.reads.principals, 1)
 })
@@ -132,7 +134,7 @@ test('local exact-team email projection requires the local team and active organ
   assert.deepEqual(await listDomainBackendTeamPeople(db, {
     organizationId: 'local-org', teamId: 'local-team',
   }, { uoaConfigured: false }), [
-    { userId: 'local-user', email: 'local-user@local.test' },
+    { userId: 'local-user', email: 'local-user@local.test', orgRole: 'member', teamRole: 'member' },
   ])
   assert.equal(db.reads.localTeam, 1)
 })

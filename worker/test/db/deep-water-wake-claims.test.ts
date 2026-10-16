@@ -6,7 +6,11 @@ import type { DeepWaterBriefRun } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
-import { wakeDeepWaterAgent } from '../../src/control/deepwater-wake.js'
+import {
+  deepWaterWakeKickoffId,
+  prepareDeepWaterWakeAuthorization,
+  wakeDeepWaterAgent,
+} from '../../src/control/deepwater-wake.js'
 import { researchId, seedWatchFixture, type WatchFixture } from './deep-water-watch-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
@@ -51,8 +55,12 @@ withFixture('a wake an idle agent starts at once is its run\'s trigger, so a rep
   const { prisma, ids } = fixture
   const brief = await attachedAgentBrief(fixture)
   const turnId = brief.scopeState?.turn?.id ?? ''
-  const wake = () => prisma.$transaction((tx) =>
-    wakeDeepWaterAgent(tx, brief, { agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.' }))
+  const wake = async () => {
+    const authorization = await prepareDeepWaterWakeAuthorization(prisma, brief)
+    return prisma.$transaction((tx) => wakeDeepWaterAgent(tx, brief, {
+      agentId: ids.agent, kind: 'turn', turnId, content: 'The planner answered.',
+    }, authorization))
+  }
 
   const first = await wake()
   assert.equal(first.kind, 'claimed')
@@ -69,6 +77,24 @@ withFixture('a wake an idle agent starts at once is its run\'s trigger, so a rep
   assert.equal(await prisma.run.count({ where: { agentId: ids.agent, triggerMessageId: kickoffId } }), 1)
   assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: ids.thread } }), 0)
   assert.equal(await prisma.message.count({ where: { id: kickoffId } }), 1)
+})
+
+withFixture('a requester leaving the exact team after preparation cannot wake the agent', async (fixture) => {
+  const { prisma, ids } = fixture
+  const brief = await attachedAgentBrief(fixture)
+  const authorization = await prepareDeepWaterWakeAuthorization(prisma, brief)
+  await prisma.teamMember.deleteMany({ where: { teamId: ids.team, userId: ids.requester } })
+  const wake = await prisma.$transaction((tx) => wakeDeepWaterAgent(tx, brief, {
+    agentId: ids.agent,
+    kind: 'turn',
+    turnId: brief.scopeState?.turn?.id ?? '',
+    content: 'The planner answered.',
+  }, authorization))
+
+  assert.equal(wake.kind, 'unreachable')
+  assert.equal(await prisma.message.count({ where: {
+    id: deepWaterWakeKickoffId(brief.id, 'turn', brief.scopeState?.turn?.id ?? ''),
+  } }), 0)
 })
 
 withFixture('a Personal Assistant\'s wake waits behind its own person\'s run, never another person\'s', async (fixture) => {
@@ -99,8 +125,12 @@ withFixture('a Personal Assistant\'s wake waits behind its own person\'s run, ne
     const brief = await attachedAgentBrief(fixture)
     // The brief the assistant opened for the requester, in their presence here.
     const asAssistant: DeepWaterBriefRun = { ...brief, originAgentId: assistant.id, principalUserId: ids.requester }
-    const wake = (turnId: string) => prisma.$transaction((tx) =>
-      wakeDeepWaterAgent(tx, asAssistant, { agentId: assistant.id, kind: 'turn', turnId, content: 'Answered.' }))
+    const wake = async (turnId: string) => {
+      const authorization = await prepareDeepWaterWakeAuthorization(prisma, asAssistant)
+      return prisma.$transaction((tx) => wakeDeepWaterAgent(tx, asAssistant, {
+        agentId: assistant.id, kind: 'turn', turnId, content: 'Answered.',
+      }, authorization))
+    }
 
     const first = await wake(randomUUID())
     assert.equal(first.kind, 'claimed', 'the colleague\'s run is another person\'s slot')

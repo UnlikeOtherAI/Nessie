@@ -163,6 +163,8 @@ const createTriggerHarness = (
         return organizationMemberActive ? { id: 'organization-member' } : null
       },
     },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    teamMember: { findUnique: async () => teamScopeValid ? { userId: USER_ID } : null },
     team: {
       findFirst: async (args: { where: Record<string, unknown> }) => {
         teamQueries.push(args.where)
@@ -263,8 +265,8 @@ test('schedule_task to PA firing preserves exact launch scope through memory', a
   assert.equal(memoryPayload.origin.projectId, PROJECT_ID)
   assert.equal(memoryPayload.origin.teamId, TEAM_ID)
   assert.equal(memoryPayload.origin.userId, USER_ID)
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
+  assert.deepEqual(harness.teamQueries[0], {
+    id: TEAM_ID, project: { organizationId: ORGANIZATION_ID },
   })
 })
 
@@ -312,8 +314,8 @@ test('revoked team member fails before a scheduled PA run is enqueued', async ()
   const harness = createTriggerHarness(false)
 
   await assert.rejects(fireSchedule(harness, config), /no longer a member/)
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
+  assert.deepEqual(harness.teamQueries[0], {
+    id: TEAM_ID, project: { organizationId: ORGANIZATION_ID },
   })
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
@@ -394,8 +396,8 @@ test('deactivated organization member fails before run enqueue', async () => {
     organizationId: ORGANIZATION_ID,
     userId: USER_ID,
   }])
-  assert.deepEqual(harness.teamQueries[0]?.['members'], {
-    some: { userId: USER_ID },
+  assert.deepEqual(harness.teamQueries[0], {
+    id: TEAM_ID, project: { organizationId: ORGANIZATION_ID },
   })
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no

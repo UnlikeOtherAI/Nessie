@@ -1,6 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
+import {
+  listDomainBackendOrganizationPeopleWithNames,
+  listNotificationTeamPeople,
+  type NotificationRecipientDeps,
+} from '@nessie/team-admin'
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
 import { formatPushCopy } from './push-notification-copy.js'
@@ -16,7 +21,8 @@ import {
  * W23 — a failed workflow run reaches a human. Worker consumer for the
  * `workflow.run.failure-dispatch` topic: resolves the people who can act —
  * the installation's creator and the managers of the installation's channel —
- * by their **current** entitlement rows at delivery time (never a role label
+ * by the current owning-team roster for channel installations, or the current
+ * organization roster for org-scoped installations (never a role label
  * captured at enqueue), filters by push preferences, and delivers through the
  * shared {@link deliverToRecipients} core, deep-linking the run.
  *
@@ -25,7 +31,10 @@ import {
  */
 
 export type WorkflowFailureDispatchPrisma = PushDeliveryPrisma &
-  Pick<PrismaClient, 'channelMember' | 'organizationMember' | 'user' | 'userAlert' | 'workflowInstallation' | 'workflowRun'>
+  Pick<PrismaClient,
+    'channel' | 'channelMember' | 'organization' | 'organizationMember' | 'organizationPrincipal'
+    | 'team' | 'teamMember' | 'user' | 'userAlert' | 'workflowInstallation' | 'workflowRun'
+  >
 
 export type WorkflowFailureDispatchDeps = {
   prisma: WorkflowFailureDispatchPrisma
@@ -34,17 +43,19 @@ export type WorkflowFailureDispatchDeps = {
   senders?: PushSenders
   now?: () => Date
   retryDelayMs?: (completedAttempt: number) => number
+  recipientDeps?: NotificationRecipientDeps
 }
 
 /**
- * Recipients: the installation creator (when still an active org member) plus
- * current managers (channel owners) of the installation's channel. Both sets are resolved from
- * live membership rows, so a demoted manager or deactivated creator stops
- * receiving alerts immediately.
+ * Channel-scoped recipients are the creator and current channel owners
+ * intersected with the installation's exact owning team. Org-scoped installs
+ * use the creator's current organization standing. Provider outages propagate
+ * so the durable job can retry rather than silently succeeding with no people.
  */
 export const resolveWorkflowFailureRecipientIds = async (
   prisma: WorkflowFailureDispatchPrisma,
   payload: WorkflowRunFailureDispatchJobPayload,
+  recipientDeps: NotificationRecipientDeps = {},
 ): Promise<string[]> => {
   const installation = await prisma.workflowInstallation.findFirst({
     where: { id: payload.workflowInstallationId, organizationId: payload.organizationId },
@@ -57,20 +68,16 @@ export const resolveWorkflowFailureRecipientIds = async (
   const candidateIds = new Set<string>()
 
   if (installation.createdByActorType === 'user') {
-    const creatorMembership = await prisma.organizationMember.findFirst({
-      where: {
-        organizationId: payload.organizationId,
-        userId: installation.createdByActorId,
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    })
-    if (creatorMembership) {
-      candidateIds.add(creatorMembership.userId)
-    }
+    candidateIds.add(installation.createdByActorId)
   }
 
   if (installation.channelId) {
+    const channel = await prisma.channel.findFirst({
+      where: { id: installation.channelId, organizationId: payload.organizationId },
+      select: { project: { select: { teamId: true } } },
+    })
+    const teamId = channel?.project?.teamId
+    if (!teamId) return []
     const managers = await prisma.channelMember.findMany({
       where: { channelId: installation.channelId, role: 'owner' },
       select: { userId: true },
@@ -78,9 +85,19 @@ export const resolveWorkflowFailureRecipientIds = async (
     for (const manager of managers) {
       candidateIds.add(manager.userId)
     }
+    const teamPeople = new Set(await listNotificationTeamPeople(prisma, {
+      organizationId: payload.organizationId,
+      teamId,
+    }, recipientDeps))
+    return [...candidateIds].filter((userId) => teamPeople.has(userId))
   }
 
-  return [...candidateIds]
+  if (candidateIds.size === 0) return []
+  const currentOrganizationPeople = await listDomainBackendOrganizationPeopleWithNames(prisma, {
+    organizationId: payload.organizationId,
+    userIds: [...candidateIds],
+  }, recipientDeps)
+  return currentOrganizationPeople.map(({ userId }) => userId)
 }
 
 const buildWorkflowFailurePayload = (
@@ -124,7 +141,9 @@ export const handleWorkflowRunFailureDispatch = async (
     return summary
   }
 
-  const candidateIds = await resolveWorkflowFailureRecipientIds(deps.prisma, payload)
+  const candidateIds = await resolveWorkflowFailureRecipientIds(
+    deps.prisma, payload, deps.recipientDeps,
+  )
   if (candidateIds.length === 0) {
     return summary
   }

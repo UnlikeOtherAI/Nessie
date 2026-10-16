@@ -21,6 +21,7 @@ import {
   resolveRunTeamId,
   requireActingUserId,
   resolveActingMember,
+  resolveLiveActingMember,
 } from './access.js'
 import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
 import { requireConsumedSources, resolveToolPostBasis } from './tool-message-basis.js'
@@ -297,14 +298,17 @@ export const runChannelJoinTool = async (
   context: BuiltinToolRuntimeContext,
   input: { channelId: string },
 ): Promise<ToolExecutionResult> => {
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
+  const member = await resolveLiveActingMember(context)
+  const { userId, organizationId, teamId } = member
   if (!input.channelId) {
     throw new Error('channelId is required.')
   }
 
   const channel = await context.prisma.channel.findUnique({
-    where: { id: input.channelId },
+    where: {
+      id: input.channelId,
+      ...buildVisibleChannelWhere(organizationId, userId, teamId),
+    },
     select: {
       organizationId: true,
       label: true,
@@ -319,13 +323,6 @@ export const runChannelJoinTool = async (
   }
   if (channel.visibility !== 'public' || channel.archivedAt) {
     throw new Error('Only active public channels can be joined.')
-  }
-
-  const isOrgMember = await context.prisma.organizationMember.count({
-    where: { organizationId, userId },
-  })
-  if (!isOrgMember) {
-    throw new Error('You are not a member of this organization.')
   }
 
   await context.prisma.channelMember.upsert({
