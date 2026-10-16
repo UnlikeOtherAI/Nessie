@@ -338,6 +338,11 @@ attempts cleaned their owned fixture, servers and database client. Only the
 assertion and local browser prerequisite changed; product authorization did not.
 Subsequent harness capture improvements scroll the published-caption and Recent
 rows into view before screenshots; they do not change the exercised flow.
+The initial retained report's aggregate request totals include thousands of
+Vite modules fetched across full navigations and reloads. They are source-loop
+reachability context, not an API call budget or production transfer comparison.
+Subsequent harness output separately retains the shared ledger's safe API/stream
+records; credentials, request bodies and response contents are never persisted.
 
 Post-migration verification at `f06a430a81` passed the same uncached 57 tests
 across API/knowledge/worker, plus all 36 normal API/knowledge Turbo lint tasks.

@@ -35,6 +35,7 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
     proof: 'real-api-documents-finder-project-recent', http: [], cells: [], failure: null, cleanupFailures: [],
     limitations: ['Local-install bearer plus live refresh-session admission, not external UOA acceptance.',
       'N1 reachability/response evidence; no production-bundle or quiet-window latency claim.',
+      'Aggregate requests include repeated Vite source graphs across full navigations; not an API request budget.',
       'Worker screenshots and assertions do not replace root personal review.'] }
   let api, admin, browser, fixture, primaryError
   const persist = () => writeFile(resolve(evidence, 'browser.json'), `${JSON.stringify(report, null, 2)}\n`)
@@ -143,7 +144,8 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
         await detach()
         report.cells.push({ role, viewport, errors, screenshots: shots, screenshotsInspected: false,
           profile: constrained ? '4x-CPU-80ms-200kBps-owning-interactions' : 'standard',
-          sourceBoot: 'unthrottled full-page navigation', requests: ledger.summary() })
+          sourceBoot: 'unthrottled full-page navigation', requests: ledger.summary(),
+          apiAndStreamRequests: ledger.records.filter(row => ['api', 'stream', 'websocket'].includes(row.category)) })
         console.log(`PERF04 browser ${role}/${viewport}: Finder, reader, Project Docs reload and Recent doorway passed`)
       } catch (error) {
         await shot('failure').catch(() => {})
