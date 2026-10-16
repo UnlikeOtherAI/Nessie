@@ -137,7 +137,7 @@ test('the owner is named apart from the people it is shared with, and candidates
 
 test('a cleared bound project name remains unavailable through the page model', () => {
   const computer = toComputerDetail(sources({
-    sharing: { ...sharing, projects: [{
+    sharing: { ...sharing, people: sharing.people.filter((person) => person.userId !== reader), projects: [{
       projectId: '00000000-0000-4000-8000-0000000000b1', name: null, nameRedacted: false,
     }] },
   }))
@@ -149,7 +149,7 @@ test('a cleared bound project name remains unavailable through the page model', 
 
 test('private project redaction survives through the page model', () => {
   const computer = toComputerDetail(sources({
-    sharing: { ...sharing, projects: [{
+    sharing: { ...sharing, people: sharing.people.filter((person) => person.userId !== reader), projects: [{
       projectId: '00000000-0000-4000-8000-0000000000b1', name: null, nameRedacted: true,
     }] },
   }))

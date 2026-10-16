@@ -66,6 +66,7 @@ export const createReadQueryCache = ({
   now?: () => number
 }) => {
   let scope: string | null = null
+  let boundSession = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let unsubscribe: (() => void) | undefined
   const remove = () => {
@@ -129,7 +130,7 @@ export const createReadQueryCache = ({
   }
 
   const activate = (nextScope: string) => {
-    if (scope === nextScope && nextScope !== '') return
+    if (scope === nextScope && (nextScope !== '' || boundSession)) return
     cancelSave()
     try { purgeLegacy() } catch { /* Storage is optional. */ }
     // A scope change is an entitlement boundary, not just a new disk label.
@@ -141,10 +142,14 @@ export const createReadQueryCache = ({
     }
     if (!nextScope) {
       scope = null
-      try { purgeAll() } catch { /* Storage is optional. */ }
-      remove()
+      // A bound session has no reusable disk scope. Keep local-install
+      // snapshots aside while it is active; retirement below purges them at
+      // the identity boundary, so signing into UOA does not erase unrelated
+      // local installation snapshots.
+      boundSession = true
       return
     }
+    boundSession = false
     scope = nextScope
     try {
       const raw = storage().getItem(READ_CACHE_KEY)
@@ -167,7 +172,16 @@ export const createReadQueryCache = ({
 
   return {
     activate,
-    clear: () => { scope = null; cancelSave(); remove() },
+    clear: () => {
+      scope = null
+      cancelSave()
+      if (boundSession) {
+        try { purgeAll() } catch { /* Storage is optional. */ }
+      } else {
+        remove()
+      }
+      boundSession = false
+    },
     flush,
     start,
     stop: () => { flush(); cancelSave(); unsubscribe?.(); unsubscribe = undefined },

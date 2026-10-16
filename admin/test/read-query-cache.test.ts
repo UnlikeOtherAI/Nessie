@@ -227,13 +227,13 @@ test('scope follows server, person, tenant and entitlements, but ignores token r
   assert.equal(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
 })
 
-test('bound sessions purge every scoped read snapshot while leaving product state intact', () => {
-  const local = {
+test('bound session retirement purges scoped reads but activation preserves local scopes', () => {
+  const bound = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false, displayName: 'First' },
     context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
     auth: { providerType: 'uoa' }, memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
   } as unknown as MeResponse
-  assert.equal(readCacheScopeForSession('https://server-a', local), '')
+  assert.equal(readCacheScopeForSession('https://server-a', bound), '')
   const values = new Map<string, string>([
     ['nessie.read-cache.v1', 'legacy profile snapshot'],
     ['nessie.content.v1:inactive-a:nessie.read-cache.v1', 'inactive legacy role snapshot'],
@@ -255,11 +255,12 @@ test('bound sessions purge every scoped read snapshot while leaving product stat
   const cache = createReadQueryCache({ queryClient, storage: () => storage,
     project: projectCachedRead, purgeLegacy: () => purgeLegacyReadCacheKeys(storage),
     purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
-  cache.activate(readCacheScopeForSession('https://server-a', local))
+  cache.activate(readCacheScopeForSession('https://server-a', bound))
+  cache.activate(readCacheScopeForSession('https://server-a', bound))
   assert.equal(values.has('nessie.read-cache.v1'), false)
   assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), true,
-    'a local account does not purge other scoped local snapshots')
-  cache.activate('')
+    'activating a bound session does not purge local installation snapshots')
+  cache.clear()
   assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false)
   assert.equal(values.has(`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`), false)
   assert.equal(values.has(READ_CACHE_KEY), false)
