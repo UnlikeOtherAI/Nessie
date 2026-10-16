@@ -155,9 +155,20 @@ decide who answers; responders answer).
 
 ## States drawn by the fixture
 
-`admin/e2e/website-chat/` (`NESSIE_WEBSITE_CHAT_E2E_FIXTURE=1`), query
-switches: `state=first|live|refused|paused|nofolders|removed`,
-`preview=bubble|form|chat`, `help=0|1`, `add=1`, `theme=<id>`,
-`lang=<code>`. `run.mjs` pictures each at 1280 and 390 px and asserts
-that each screen rendered without a page error, that the preview holds
-one mounted widget, and that the snippet on screen contains the key.
+`admin/e2e/website-chat/` drives the real routed admin against the Clients
+fixture with the website chat routes answered from one scenario at a time
+(`fixtures.mjs`: `first`, `live`, `refused`, `paused`, `nofolders`,
+`removed`). `run.mjs` walks, at 1280 and 390 px: the Channels list with the
+web channel, the Add channel card and its form through to the created page,
+the first-time page with a colour change, a restyle, Support added in one
+press and a website added and one refused, the live page with each preview
+state, every fold open and the help rail, the refused origin and its one-press
+remedy, automatic replies paused, no folders, the removed page, and on the
+phone the preview sheet and the help drawer — asserting each screen rendered
+without an error and the bodies the admin patched. Pictures go to
+`e2e/screenshots/website-chat/` as `<viewport>-<screen>-<state>.png`.
+
+The help rail starts closed on this page (a deliberate exception to the
+rail's wide-screen default): the preview is this page's explanation, and at
+1280 px the rail and the preview cannot both have the width. The person's
+choice is remembered per page as everywhere.
