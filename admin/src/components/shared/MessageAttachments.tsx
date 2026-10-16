@@ -61,18 +61,6 @@ const AttachmentPreview = <T extends AttachmentViewRecord,>({
       : null
   const url = useAuthedObjectUrlFromPath(path, token)
   const badge = typeBadge(attachment)
-  const externalUrl = attachment.externalUrl === undefined
-    ? undefined
-    : sanitizeHttpUrl(attachment.externalUrl ?? '')
-
-  if (attachment.externalUrl !== undefined) {
-    return externalUrl ? (
-      <a className="w-fit text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
-        href={externalUrl} rel="noopener noreferrer" target="_blank">
-        {attachment.filename} ↗
-      </a>
-    ) : <span className="text-xs text-[color:var(--tx2)]">{attachment.filename}</span>
-  }
 
   if (!url) {
     return <DownloadChip attachment={attachment} token={token} />
@@ -174,6 +162,16 @@ const DownloadChip = ({
   )
 }
 
+const ExternalAttachmentLink = ({ attachment }: { attachment: AttachmentViewRecord }) => {
+  const href = sanitizeHttpUrl(attachment.externalUrl ?? '')
+  return href ? (
+    <a className="w-fit text-xs text-[color:var(--tx2)] underline hover:text-[color:var(--tx)]"
+      href={href} rel="noopener noreferrer" target="_blank">
+      {attachment.filename} ↗
+    </a>
+  ) : <span className="text-xs text-[color:var(--tx2)]">{attachment.filename}</span>
+}
+
 // Anything with a rendered preview shows it; everything else keeps the chip.
 const hasPreview = (attachment: AttachmentViewRecord): boolean =>
   attachment.hasThumbnail === true || attachment.kind === 'image'
@@ -221,8 +219,9 @@ export const MessageAttachments = <T extends AttachmentViewRecord,>({
 
   return (
     <div className="mt-2 flex flex-col gap-2">
-      {visibleAttachments.map((attachment) =>
-        hasPreview(attachment) ? (
+      {visibleAttachments.map((attachment) => attachment.externalUrl !== undefined ? (
+        <ExternalAttachmentLink attachment={attachment} key={attachment.id} />
+      ) : hasPreview(attachment) ? (
           <AttachmentPreview
             attachment={attachment}
             key={attachment.id}
@@ -231,8 +230,7 @@ export const MessageAttachments = <T extends AttachmentViewRecord,>({
           />
         ) : (
           <DownloadChip attachment={attachment} key={attachment.id} token={token} />
-        ),
-      )}
+        ))}
     </div>
   )
 }
