@@ -308,7 +308,7 @@ export const ThreadReplyPanel = ({
                     {t('thread.deletedRoot')}
                   </div>
                 ) : null}
-                <ChannelMessageFeed
+                <ChannelMessageFeed key={openRootMessageId}
                   channelAdminOnlyPosting={activeChannel.adminOnlyPosting}
                   viewerCanConfigureAnnouncements={activeChannel.viewerCanConfigureAnnouncements}
                   channelId={activeChannel.id}

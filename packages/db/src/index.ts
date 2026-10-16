@@ -74,6 +74,7 @@ export {
 } from './team-scope.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS, visibleUserAlertWhere } from './user-alerts.js'
 export type { UserAlertCurrentAuthority, UserAlertTeamProductScope } from './user-alerts.js'
+export { listUserAlertTeamProductScopes } from './user-alert-product-scopes.js'
 export {
   withSweepLock,
   type SweepLockClient,
