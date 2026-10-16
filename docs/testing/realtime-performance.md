@@ -7,6 +7,18 @@ product doorway is proposed. This document records source checkpoints and
 controlled admin results separately from pending real API/DB/browser evidence.
 No board delta protocol is admitted.
 
+F38's general paged-read cancellation is a separate bounded investigation from
+the essential current-call `get(signal)` lifetime. At the adopted current-main
+source, `getPage` does not expose/forward the optional signal that `get` already
+supports. `admin/test/paged-list-cancellation-ui.test.tsx` prepares four local-only
+rendered evaluations using real authenticated loopback HTTP and held response
+bodies: one same-key observer survives, a covered mounted observer is preserved,
+last-reader unmount, and filter switch. The last two are expected RED against
+unchanged production. The fixture records actual request/finish/abort facts,
+not mocked fetch calls or elapsed-time savings. Syntax inspection passed;
+execution and any small warranted forwarding change remain pending. It leaves
+PERF09's params hash, cursor/trail behavior, labels and layer admission intact.
+
 The [browser evidence recipe](realtime-performance-browser.md) lists the
 controlled 50/500-card event cells and the separate real owning-surface
 acceptance flows. Its commands and unexecuted fixtures are not reported as
