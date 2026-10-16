@@ -199,6 +199,36 @@ test('covered reads retain privacy checks and completion recovers independently 
     await flush()
     assert.equal(client.getQueryData<typeof history>(threadKeys.messages(threadId))?.pages[0]!.data[0]!
       .metadata?.silentWriter, true, 'late cancelled history cannot replace completed recovery')
+
+    targetCurrent = false
+    releaseTarget!(Response.json({ data: { message: current } }))
+    await pendingTarget
+    heldTarget = undefined
+    history = pages(1)
+    history.pages[0]!.data = [message(1)]
+    await act(async () => client.setQueryData(threadKeys.messages(threadId), structuredClone(history)))
+    await flush()
+    assert.ok(scroller.textContent?.includes('Private message 1'))
+    await act(async () => layer.setAttribute('inert', ''))
+    await flush()
+    const beforeGap = count('/messages')
+    await act(async () => stream!.enqueue(new TextEncoder().encode(
+      'event: realtime.gap\ndata: {"reason":"replay_unavailable"}\n\n')))
+    await flush()
+    assert.equal(count('/messages'), beforeGap, 'covered observers do not start avoidable full reads')
+    history.pages[0]!.data[0] = message(1, { restricted: true, content: '' })
+    holdNextHistory = true
+    await act(async () => layer.removeAttribute('inert'))
+    await flush()
+    assert.equal(count('/messages'), beforeGap + 1, 'reveal begins the current authoritative read')
+    assert.equal(scroller.textContent?.includes('Private message 1'), false,
+      'a gap-invalidated readable body must not revive while the reveal response is held')
+    assert.equal(input.value, 'retained draft')
+    assert.equal(scroller.scrollTop, 117)
+    await act(async () => releaseHistory!())
+    await flush()
+    assert.equal(scroller.textContent?.includes('Private message 1'), false)
+    assert.ok(scroller.textContent?.includes('withheld'))
   } finally {
     targetCurrent = false
     finishMutation?.()
