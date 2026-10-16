@@ -36,7 +36,7 @@ export const WebsiteChatLookSection = ({ editor }: { editor: WebsiteChatEditor }
   return (
     <SetupStep number={1} testId="website-chat-look" title={t('look.title')}>
       <Card as="div" className="settings-group-rows" variant="section">
-        <SettingsRow description={t('look.colourHelp')} title={t('look.colour')}>
+        <SettingsRow description={t('look.colourHelp')} layout="stacked" title={t('look.colour')}>
           <ColourField label={t('look.colour')} onChange={(accent) => set({ accent })} value={look.accent} />
         </SettingsRow>
         <SettingsRow layout="stacked" title={t('look.mark')}>
