@@ -15,9 +15,9 @@ import { isUuid } from './task-access.js'
  * reader may read; anything else — an epic of a restricted run, a stale link
  * from before epics, whatever a bug might write — reads as null, and the child
  * sits at the top of that reader's tree. Readability is the caller's rule, a
- * callback: the viewer rule (`canUserReadRunDerivedRecord`) lives in the API,
- * which this package must not import, the precedent `searchProjectTasks`' own
- * `isReadable` set.
+ * callback: the API supplies the runtime's request-owned run reader and the
+ * worker supplies its member gate. This package owns the hierarchy projection,
+ * with the same callback seam as `searchProjectTasks`.
  */
 
 type Db = PrismaClient | Prisma.TransactionClient

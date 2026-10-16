@@ -49,6 +49,14 @@ independent oracle declares expected visible kinds before invoking the reader;
 epic progress counts only those kinds. Unread regression compares every row
 against an exhaustive in-memory cursor oracle, including legacy cursors.
 
+The 2026-10-16 Maxis checkpoint at `b7a162032` used the freshly migrated
+`nessie_interface_perf_20261016_05` database. The focused Turbo gate passed
+20 API, 24 runtime and 25 team-admin cases, with no failures or skips. Its
+first attempt exposed the synthetic board's missing required position; the
+fixture was corrected and both logs retained. The normal prerequisite
+typecheck chain also passed all 36 tasks. These are behavior/type results,
+not latency measurements. Evidence is under `verification-20261016` below.
+
 SQL measurement, conditional task-index investigation, write/locking costs and
 headless rendered-flow evidence remain required before adoption. Store them
 outside worktrees at
@@ -58,9 +66,14 @@ No performance gain or index admission is claimed until those measurements run.
 The local-only evaluators under
 `admin/e2e/interface-performance/scenarios/perf-05/` run with
 `node --import tsx <path> --evidence <absolute directory>`:
-`database.js` compares exact channel SQL and scalar/batched run reads, probes
-pool acquisition with four connections, and temporarily compares three task
-indexes in the dedicated database. `browser.js` starts this worktree's real
+`database.js` executes the frozen `95fa` channel and run metadata algorithms
+from verified Git blobs, keeping canonical authority imports current. Historical
+query-shape evidence, current scalar-versus-batch counts and HTTP timing are
+distinct proofs; this driver makes no historical HTTP timing claim. It probes
+pool acquisition with four connections and temporarily compares three task
+indexes against 500 owning cards and 20,000 independent-team background tasks,
+including storage size, timestamp-update WAL/buffer work and concurrent-write
+availability during an observed index-build lock. `browser.js` starts this worktree's real
 API/admin on 6024/6025, validates health and Vite HMR, then uses admitted local
 sessions to open Channels, a channel, the board List view and an epic's dialog
 at 1280 and 390 px, including one constrained CPU/network case. It rejects an
