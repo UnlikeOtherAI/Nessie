@@ -5,6 +5,176 @@ No release approval is recorded here.
 
 ## D correction source review (2026-10-16)
 
+### Scoped D acceptance
+
+**MENU-D correction is accepted for integration** at evidence head
+`f2a427f044b9d1d455b4325ecb92addf86ffda7c`, product source
+`01c1b6c0f09761dc30c57588576420d645cf0ac8`. No production source changes follow
+that product pin. The earlier pending D regression/visual statements below are
+historical review stages, superseded by this disposition. This does **not**
+accept UOA authority scope, the final combined tree, CI, deployment or the whole
+menu brief.
+
+Independently checked all 217 artifact byte counts and SHA-256 hashes against
+the final committed manifest: zero mismatches. The manifest itself hashes to
+`41548cfdbbd871ad1887f0a35a39253c0ca8c0ebad2f0759be858bfb859d46c7`.
+Exactly 42 PNGs are accepted-current: review 40 at `5300a76e3` and cold 2 at
+`975c5215c`. The 24 fixed-board PNGs at `43ec21bf8` are supporting proof;
+older all/board runs, failed required-label attempts, incomplete frames,
+offscreen cold captures and the isolated old-unkeyed oracle are classified
+separately. Per-artifact source/status prevents their use as current proof.
+
+The reviewed focused log reports 120 unit and 2 local UI passes, zero skips,
+11 successful tasks at `2048fe6aa`. Type/lint/seven-language evidence pins to
+the unchanged production source, and final changed MJS lint pins to `975c5215c`.
+These tests were run by the owner; this independent review read their evidence
+and did not execute jobs. No database coverage is claimed for admin-only tests.
+
+Both final `review` results and both narrow `cold` results pass. The changed
+rendered states were sampled at desktop and phone widths: real cold Loading
+branches, retained-directory error with the actual scroller at Project 25,
+new-task draft reopen, live valid first-layout title and changed canonical
+same-id confirmation while the original local input remains connected. The
+real PATCH receipt and later refusal/failed-transition/reload checks preserve
+the existing mutation and denial contracts. The two new cold frames visibly
+show CTO/colleague Loading and replace the offscreen captures. No dim transition,
+fabricated rows, hidden title warning or unresolved metadata presented as empty
+was found in these reviewed frames. The integrator owns the full image inventory
+and exact combined-tree ALL run; sampling here does not claim those are done.
+
+No unresolved product finding remains in this D correction review. Original
+session-specific reproduction and production latency limits still apply, and
+the UOA scope decision remains a separate blocker. Keep this review worktree and
+branch until the final combined brief/architecture/evidence audit is complete.
+
+### Follow-up regression audit
+
+Reviewed `01c1b6c0f09761dc30c57588576420d645cf0ac8`,
+`2048fe6aae3a57bdb9b4f4256d3c1dc0bf4dd0f0`,
+`c91198eb010b90132dc106bb3fe64fa500cf7893` and
+`3e9480ad255ad215ee7e348377e7fe804c5dc678` without merging D. The ready-state
+input union now accepts a ready descriptor while the model supplies its items;
+the fixture assertion uses the actual `projects:delivery` row id. These do not
+change the shared menu state contract or product behavior beyond the previously
+reviewed correction.
+
+The revised first-focus seam is armed before opening the held saved card. A
+one-shot capturing `focusin` listener records the real Title input's DOM value
+and calls native blur synchronously during the Dialog's layout focus. It does
+not edit the field or disable validation. Create-mode reopen and same-task
+active-edit checks are in the explicit `review` phase; the default `all` phase
+still includes all original menu/directory/board scenarios. Strict unknown-route,
+caught-React-error and refusal/rollback assertions remain.
+
+The original same-id network check returned identical data. After review, the
+fixture now changes `updatedAt` and canonical title. The final harness opens
+the real Cancel confirmation and waits for its canonical `Refreshed server
+title` heading while the original connected input still contains `Same task
+local title`. This is a rendered live-prop consumption oracle, not merely a
+response receipt or two-frame delay. It dismisses the confirmation and restores
+the fixture canonical title before the later refusal journey. Final execution
+of this exact strengthened harness is pending.
+
+The directory test now deliberately scrolls Project 25, checks the enclosing
+`.admin-page-body` has positive `scrollTop`, and verifies both last-row and
+Retry bounding boxes lie in the viewport. This closes the source-level proof
+gap; its final desktop/phone execution is pending.
+
+This reviewer independently inspected D's raw
+`.nessie/menu-d/old-unkeyed-oracle.log` and
+`old-unkeyed-hunk.diff`. The only recorded source delta removes the keyed
+TaskDialog wrapper. The oracle exits 1 at `run.mjs:263` with actual first-focus
+titles `['']`, expected `['Updated delivery ticket']`. The log records
+`errors: []` and contains no unexpected-route/caught-React failure. This is the
+intended lifecycle failure rather than a fixture contract error. The saved
+fixed source has Git blob `6677fa1687cab66855f1ee140d826bbef57cdc23`, exactly
+matching `01c1b6c0f`'s TaskDialog blob; its SHA-256 is
+`7D08547E198C6D46BA9412C25AFFCFB3784B62F820F6AC5EED5BADE4155C34D1`.
+Durable committed oracle evidence and exact final corrected-source results/
+screenshots remain pending. No passing browser result is inferred from this
+expected failure.
+
+The matched restored-source `fixed-board-final.log` advances past that same
+first-layout assertion, then fails at the next `inputValue` call at line 266:
+the new exact accessible name `Title` omits the required-field marker. This is
+not another layout-race failure. This reviewer opened
+`MENU-D/fixed-board-proof/desktop-failure.png`: the actual dialog shows
+`Updated delivery ticket` with no title warning and the label `Title *`.
+`43ec21bf8dd7899ef0ad1fdd1089258fbb7a63d0` changes only both new textbox
+locators to the existing scoped partial Title name, retaining Playwright's
+single-element requirement. The fixed first-layout counterpart is therefore
+established, but the incomplete run does not establish a full board pass.
+
+The earlier create/reopen attempt stopped before its exact Title fill and
+remains a failed harness attempt. No creation defect or remount cause was
+established. After the canonical required-marker selector correction, the
+`5300a76e3` review run reaches the named New task dialog, edits its draft,
+closes/reopens it and restores `Retained new-ticket draft` on desktop. This
+reviewer opened `review-proof/desktop-create-draft-reopened.png` and confirmed
+that value in the actual New task dialog. No product creation patch was needed.
+Phone/final phase completion remains pending; an earlier speculative same-URL
+remount lead is retired and is not an accepted finding.
+
+The restored `43ec21bf8` board phase subsequently completed at both 1280/390
+widths. Independently inspected `fixed-board-final-2.log` (SHA-256
+`E72FC6259D38DFA382D31A117E3BB2F8169084A0701921DF4CDB32C782539951`) and
+`fixed-board-proof/browser-results.json` (SHA-256
+`47AA7EE46DC050BA08AAEF2D3B717DB303229B18ABC7A7F8E2C5A932708891E0`).
+The first-focus/title checks and real held transition/refusal/failed rollback/
+immediate reload, unknown filter and changed-person flows complete. No
+unexpected-route or caught-React failure appears. Expected controlled 403/503
+resource errors and late heartbeat proxy errors after context teardown are
+present; this is not a claim of zero console error text.
+
+Representative final board frames opened independently:
+`desktop-board-cards-restored-held.png` shows the saved product title and
+unresolved epic Loading label; `phone-ticket-detail.png` shows the live valid
+title with no warning; `phone-rollback-failed-no-revival.png` shows Retry without
+refused rows; `desktop-rollback-refusal-immediate-reload.png` shows a held
+skeleton instead of revived cards. These are under `MENU-D/fixed-board-proof`.
+The board results' generic scenario text overstates paging coverage even though
+its phase correctly says `board`; D was asked to correct that evidence wording.
+This pass does not complete the review-only create/reopen, actual scrolled
+directory, changed canonical same-id continuity or final integrated journeys.
+
+Those review-only criteria subsequently completed at
+`5300a76e3f6bb7c4addd54716d30dccc9107e1c1` on both widths. This reviewer read
+`review-proof/browser-results.json` (SHA-256
+`8264CD09205F20136243855E00321ACF117C24E88A5F691F48225FF2BA3C6390`) and
+`browser-review-final-2.log` (SHA-256
+`56F19C63FC45362B3C27D6F37FBD3E0AA4BFF8DFC5156C4B1782F609B6653AE5`),
+then opened desktop/phone actual-scrolled Retry, reopened-create-draft and
+same-task-canonical-refresh frames. They show Project 25 together with Retry,
+the retained creation words, and the refreshed canonical confirmation heading.
+The source's connected input assertion establishes preserved local text;
+blurred background pixels alone do not establish its value.
+
+The final fixture distinguishes task GET, title-only PATCH and transition POST.
+It holds the legitimate blur-triggered title autosave receipt while checking
+the previous canonical heading and connected local input. Dismissing the
+confirmation adds no transition, then releasing the real autosave and a second
+PATCH/GET restores the fixture title. This prevents the previous generic GET
+response from pretending a title write succeeded. No production instrumentation
+or validation bypass is introduced. First-focus and denial/rollback checks also
+remain in the completed review phase.
+
+Cold screenshot framing was separately deficient: the review run's initial
+desktop frame showed the top of a long project tree while the held agent marker
+was offscreen. `975c5215c7214f1f33b19ad6b36037b75ac1e132` adds a narrow cold
+phase, scopes the actual CTO status, scrolls it into view, checks viewport bounds
+and the still-held summary request, with zero fabricated conversation rows.
+This source correction is sound; final cold execution, frame inspection and
+committed manifest reconciliation are pending. It does not invalidate the
+completed review assertions or claim a new production change.
+
+The owner reports 120 focused unit plus 2 UI tests, zero skips across 11 tasks
+at `2048fe6aa`, and typecheck/scoped lint/seven-locale checks at `01c1b6c0f`.
+These are reported results pending final manifest/log reconciliation, not runs
+performed by this reviewer. The subsequent changes inspected here are harness
+only. UOA scope acceptance remains blocked independently.
+
+### Initial correction review
+
 Reviewed exact correction head
 `ae09c717ea017948385063fb8db539f27ca2ae6f`, whose product change is
 `164bb90e4a1518f3168ed338643428f59835728c`, through `git show` without merging D.
