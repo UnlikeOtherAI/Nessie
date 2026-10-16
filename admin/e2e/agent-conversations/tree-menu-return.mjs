@@ -64,14 +64,11 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     && new URL(response.url()).pathname === `/api/channels/${fixture.dmRoom.id}/conversation-start`)
   await latest.click()
   const savedResponse = await saved
-  console.log('LATEST DEBUG saved', savedResponse.status(), await savedResponse.text())
   assert.equal(savedResponse.status(), 200)
+  assert.equal((await savedResponse.json()).data.startWithLatestConversation, true)
   await phone.waitForFunction(() => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true')
   for (const viewport of ['desktop', 'tablet', 'phone']) {
     const page = gallery.pages[viewport]
-    page.on('console', (message) => {
-      if (message.text().startsWith('ENTRY DEBUG')) console.log(viewport, message.text())
-    })
     // On wide layouts Channels restores its active room. Enter from another
     // room: pressing the already-active DM deliberately opens its home so
     // the switch remains reachable even when this preference is on.
@@ -79,22 +76,14 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
       && new URL(response.url()).pathname === '/api/channels', { timeout: 15_000 }).catch(() => null)
     await goto(page, viewport === 'phone' ? '/channels' : `/channels/${fixture.privateRoom.id}`)
     const channelsAnswer = await channelRead
-    console.log('LATEST DEBUG channels', viewport, channelsAnswer?.status(),
-      channelsAnswer ? (await channelsAnswer.json()).data?.find((channel) => channel.id === fixture.dmRoom.id)
-        ?.startWithLatestConversation : null)
+    assert.equal(channelsAnswer?.status(), 200)
+    assert.equal((await channelsAnswer.json()).data.find((channel) => channel.id === fixture.dmRoom.id)
+      ?.startWithLatestConversation, true)
     const agentRow = page.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
       hasText: fixture.agent.name,
     }).first()
-    const latestRead = page.waitForResponse((response) => response.request().method() === 'GET'
-      && new URL(response.url()).pathname === `/api/agents/${fixture.agent.id}/conversations`
-      && new URL(response.url()).searchParams.get('channelId') === fixture.dmRoom.id,
-    { timeout: 15_000 }).catch(() => null)
-    console.log('LATEST DEBUG before', viewport, page.url())
     await agentRow.click()
-    const answer = await latestRead
-    console.log('LATEST DEBUG read', viewport, answer?.status(), answer ? (await answer.text()).slice(0, 700) : null,
-      'after', page.url())
-    await page.waitForURL((url) => url.pathname === thread, { timeout: 10_000 })
+    await page.waitForURL((url) => url.pathname === thread, { timeout: 30_000 })
     if (viewport === 'phone') {
       await page.getByRole('button', { name: 'Back to Channels' }).last().click()
     } else if (viewport === 'desktop') {
