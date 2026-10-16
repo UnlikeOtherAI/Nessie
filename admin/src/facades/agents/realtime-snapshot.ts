@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { WsSnapshot } from '@nessie/schemas'
+import type { AgentStatus, WsSnapshot } from '@nessie/schemas'
 import { WsServerMessageSchema } from '@nessie/schemas'
 import { getBaseUrl, type AgentRecord } from '../../lib/api-client'
 
@@ -10,7 +10,7 @@ export type AgentRealtimeRecord = {
   currentToolName?: string
   currentToolStartedAt?: string
   since?: string
-  status: AgentRecord['status']
+  status: AgentStatus
 }
 
 export type AgentActivityRealtimeState = {
@@ -42,7 +42,7 @@ export const mergeAgentSnapshot = (
 ): AgentRecord[] | undefined =>
   agents?.map((agent) => {
     const next = snapshot.agents.find((candidate) => candidate.agentId === agent.id)
-    if (!next) {
+    if (!next || agent.systemManaged) {
       return agent
     }
 
@@ -77,12 +77,12 @@ export const patchAgentStatusRecord = (
     currentToolName?: string
     currentToolStartedAt?: string
     agentId: string
-    status: AgentRecord['status']
+    status: AgentStatus
     ts?: string
   },
 ): AgentRecord[] | undefined =>
   agents?.map((agent) =>
-    agent.id === event.agentId
+    agent.id === event.agentId && !agent.systemManaged
       ? {
         ...agent,
         currentRunId: event.currentRunId ?? agent.currentRunId,

@@ -49,6 +49,7 @@ test('real signed HTTP admission and compact/detail reads share fresh UOA proof;
   let selectedTeam = 0
   let selectedTeamMember = true
   let selectedTeamBound = true
+  let systemManaged = false
   const transport = { resolveHost: async () => ['93.184.216.34'], fetchImpl: (async (url, init) => {
     upstreamCalls += 1
     assert.equal(new URL(url).pathname, '/org/me')
@@ -72,7 +73,8 @@ test('real signed HTTP admission and compact/detail reads share fresh UOA proof;
   let directoryReads = 0
   let detailReads = 0
   const row = () => ({ id: id(10 + selectedTeam), teamId: teamIds[selectedTeam], name: 'Entitled agent',
-    role: 'Research', status: 'idle', visibility: 'team', agentKind: 'shared', systemManaged: false,
+    role: 'Research', status: 'idle', visibility: 'team', agentKind: 'shared', systemManaged,
+    systemSlug: systemManaged ? 'agent-designer' : null,
     parentAgentId: null, ownerUserId: userId, surfacePolicy: 'shared', delegationMode: 'none',
     provider: null, model: null, modelSubscriptionId: null, avatarAttachmentId: null,
     createdAt: at, updatedAt: at, todosEnabled: false, bindings: [], messages: [], runs: [],
@@ -143,19 +145,26 @@ test('real signed HTTP admission and compact/detail reads share fresh UOA proof;
       uoaIdentity: { ...identity, teamId: externalTeams[selectedTeam]! } }, secret, 60)).token
     return app.inject({ url: path, headers: { authorization: `Bearer ${token}` } })
   }
-  for (selectedTeam = 0; selectedTeam < 2; selectedTeam += 1) {
-    role = selectedTeam === 0 ? 'admin' : 'member'
-    const before = upstreamCalls
-    const directory = await get('/api/agents/directory')
-    assert.equal(directory.statusCode, 200, directory.body)
-    assert.equal(upstreamCalls - before, 1, 'admission and directory share one scoped fresh UOA read')
-    assert.equal(directory.json().data[0].teamId, teamIds[selectedTeam])
-    assert.ok(!directory.body.includes('Actual owning configuration'))
-    assert.ok(!directory.body.includes('Copied local profile'))
-    const detail = await get(`/api/agents/${id(10 + selectedTeam)}`)
-    assert.equal(detail.statusCode, 200, detail.body)
-    assert.equal(upstreamCalls - before, 2, 'a later detail request obtains its own fresh proof')
-    assert.equal(detail.json().data.systemPrompt, 'Actual owning configuration')
+  for (systemManaged of [false, true]) {
+    for (selectedTeam = 0; selectedTeam < 2; selectedTeam += 1) {
+      role = selectedTeam === 0 ? 'admin' : 'member'
+      const before = upstreamCalls
+      const directory = await get('/api/agents/directory')
+      assert.equal(directory.statusCode, 200, directory.body)
+      assert.equal(upstreamCalls - before, 1, 'admission and directory share one scoped fresh UOA read')
+      assert.equal(directory.json().data[0].teamId, teamIds[selectedTeam])
+      assert.ok(!directory.body.includes('Actual owning configuration'))
+      assert.ok(!directory.body.includes('Copied local profile'))
+      const detail = await get(`/api/agents/${id(10 + selectedTeam)}`)
+      assert.equal(detail.statusCode, 200, detail.body)
+      assert.equal(upstreamCalls - before, 2, 'a later detail request obtains its own fresh proof')
+      assert.equal(detail.json().data.systemPrompt, 'Actual owning configuration')
+      for (const record of [directory.json().data[0], detail.json().data]) {
+        for (const field of ['status', 'lastActivityAt', 'updatedAt']) {
+          assert.equal(field in record, !systemManaged, field)
+        }
+      }
+    }
   }
   selectedTeam = 0
   role = 'admin'

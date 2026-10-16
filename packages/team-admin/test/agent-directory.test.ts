@@ -35,6 +35,24 @@ test('full records and the compact directory share exact display, identity and p
   assert.ok(!('toolPolicy' in compact))
 })
 
+test('the singleton mapper never reports another conversation as global operational state', () => {
+  const singleton = { ...row, systemManaged: true, status: 'executing' as const,
+    messages: [{ createdAt: date }], runs: [{ id, status: 'running' as const, createdAt: date,
+      toolCalls: [{ startedAt: date, endedAt: null, toolName: 'PRIVATE_TOOL' }] }] }
+  const compact = mapAgentDirectoryRecord(singleton)
+  const full = mapAgentRecord({ ...singleton, effort: 'medium', systemPrompt: 'Vendor configuration' })
+  for (const record of [compact, full]) {
+    for (const field of ['status', 'lastActivityAt', 'updatedAt', 'currentRunId',
+      'currentToolName', 'currentToolStartedAt']) assert.ok(!(field in record), field)
+    assert.deepEqual(record.channelIds, [id], 'already-entitled placement remains a real fact')
+  }
+  assert.equal(full.systemPrompt, 'Vendor configuration')
+  const select = agentDirectorySelect({ ...scope, includeUnbound: true })
+  assert.deepEqual(select.runs.where.agent, { systemManaged: false })
+  assert.deepEqual(select.messages.where.agent, { systemManaged: false })
+  assert.ok('OR' in select.bindings.where.channel, 'admin placement does not bypass participant reach')
+})
+
 test('a UOA-verified reader uses the same selected-team predicate without retained local membership authority', () => {
   const verified = buildAgentEntitlementWhere({ ...scope, uoaMembershipVerified: true })
   const encoded = JSON.stringify(verified)

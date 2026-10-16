@@ -45,7 +45,6 @@ export const usePersonalAssistantBootstrap = () => {
       queryClient.setQueryData(personalAssistantKeys.all, {
         agent: response.agent,
         channel: response.channel,
-        configSummary: response.configSummary,
         instance: response.instance ?? null,
         thread: response.thread,
       } satisfies PersonalAssistantStateResponse)

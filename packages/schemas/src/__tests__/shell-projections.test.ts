@@ -3,6 +3,7 @@ import test from 'node:test'
 import { AgentDirectoryRecordSchema } from '../agent-directory.js'
 import { NewsAttentionSchema } from '../platform-announcements.js'
 import { ProductSurfaceDirectoryEntrySchema } from '../product-surface-directory.js'
+import { AgentRecordSchema } from '../team-records.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
 const at = '2026-10-16T12:00:00.000Z'
@@ -21,6 +22,26 @@ test('the directory keeps identity and placement while rejecting configuration a
   assert.equal(parsed.browserEnabled, true)
   assert.equal(JSON.stringify(parsed).length,
     JSON.stringify(AgentDirectoryRecordSchema.parse({ ...record, systemPrompt: '' })).length)
+})
+
+test('system records explicitly reject operational metadata while ordinary records still require it', () => {
+  const identity = { id, name: 'Built-in colleague', role: 'Research', visibility: 'team',
+    todosEnabled: false, createdAt: at, channelIds: [id], systemManaged: true }
+  const forbidden = { status: 'executing', lastActivityAt: at, updatedAt: at,
+    currentRunId: id, currentToolName: 'private operation', currentToolStartedAt: at }
+  for (const schema of [AgentRecordSchema, AgentDirectoryRecordSchema]) {
+    assert.ok(schema.safeParse(identity).success)
+    for (const [key, value] of Object.entries(forbidden)) {
+      assert.equal(schema.safeParse({ ...identity, [key]: value }).success, false, key)
+    }
+    const ordinary = { ...identity, systemManaged: false, status: 'idle', lastActivityAt: at, updatedAt: at }
+    assert.ok(schema.safeParse(ordinary).success)
+    for (const key of ['status', 'lastActivityAt', 'updatedAt']) {
+      const incomplete = { ...ordinary }
+      Reflect.deleteProperty(incomplete, key)
+      assert.equal(schema.safeParse(incomplete).success, false, key)
+    }
+  }
 })
 
 test('news attention admits only the newest publication and account attention facts', () => {

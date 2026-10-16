@@ -33,6 +33,5 @@ export const PersonalAssistantStateResponseSchema = z.object({
 })
 
 /** The HTTP shell read carries no agent configuration; the voice broker keeps its internal full read. */
-export const PersonalAssistantShellStateResponseSchema = PersonalAssistantStateResponseSchema.extend({
-  agent: AgentDirectoryRecordSchema.nullable(),
-})
+export const PersonalAssistantShellStateResponseSchema = PersonalAssistantStateResponseSchema
+  .omit({ configSummary: true }).extend({ agent: AgentDirectoryRecordSchema.nullable() })

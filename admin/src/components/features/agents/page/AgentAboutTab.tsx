@@ -166,8 +166,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
   const { t: te } = useTranslation('agents')
   const mailbox = useAgentMailbox(agent.id)
   const viewer = useAgentEditViewer()
-  // A built-in agent's live status read is closed (it 404s); the record alone
-  // says what state it was last in.
+  // A built-in singleton has no globally readable operational projection.
   const { data: status } = useAgentStatus(builtIn ? undefined : agent.id)
   const { data: agents = [] } = useAgents({ scope: 'all' })
   const parent = agent.parentAgentId ? agents.find((candidate) => candidate.id === agent.parentAgentId) : undefined
@@ -178,7 +177,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
     ? personalAssistantTools.options.filter((option) => option.defaultEnabled).length
     : form.toolCatalog.options.filter((option) =>
       isToolEnabled(option, agent.toolPolicy ?? {})).length
-  const state = agentStatusSentence(agent.status)
+  const state = !agent.systemManaged ? agentStatusSentence(agent.status) : null
   const modelName = form.selectedModel?.displayName ?? (agent.model || null)
   const modelLabel = modelName && agent.model && agent.provider ? (
     <ModelTierLabel
@@ -261,9 +260,9 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
 
       {builtIn ? null : <AgentStoreSection agentId={agent.id} />}
 
-      <Section title={t('about.recentActivity')}>
+      {!agent.systemManaged ? <Section title={t('about.recentActivity')}>
         <p className="text-sm text-[color:var(--tx2)]">
-          {status?.currentToolName ? t('about.workingUsing', { tool: status.currentToolName }) : state.sentence}{' '}
+          {status?.currentToolName ? t('about.workingUsing', { tool: status.currentToolName }) : state?.sentence}{' '}
           {t('about.lastActive', { date: new Date(agent.lastActivityAt).toLocaleString() })}
         </p>
         {builtIn ? null : (
@@ -271,7 +270,7 @@ export const AgentAboutTab = ({ agent, builtIn, canEdit, form, onSelectTab }: Ag
             <TabButton onClick={() => onSelectTab('activity')}>{t('about.seeConversations')}</TabButton>
           </p>
         )}
-      </Section>
+      </Section> : null}
     </PageBody>
   )
 }

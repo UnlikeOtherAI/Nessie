@@ -621,6 +621,32 @@ per-turn spending limits and online state. Ordinary computer grants use the
 Allow access card; separate standing ticket policies retain their own
 verification. Signed capability reports activate automatically.
 
+## System agent read projections
+
+The shared agent record and compact directory distinguish ordinary agents from
+system-managed singletons. Ordinary records require real operational facts.
+System records omit `status`, `lastActivityAt`, `updatedAt`, `currentRunId`,
+`currentToolName` and `currentToolStartedAt`; their schemas reject those fields.
+The singleton's update clock can change when someone else's run changes status,
+so it cannot stand in for a public configuration revision. Never invent idle or
+timestamp values to satisfy a display type. Read-only configuration uses the
+same existing agent page, with its operational sections absent.
+
+Directory placement is the caller's selected-team, participant-readable
+bindings through the existing channel predicate, including for administrators.
+It must not expose another person's private home. Directory realtime patches
+cannot reintroduce singleton operational fields; entitled per-conversation
+working/presence projections remain separate and keep their existing authority.
+
+The legacy unpaged full-agent wire cannot represent that truthful absence to an
+already-open strict client. It therefore withholds system rows, preserving real
+ordinary records. Such a client needs a reload for built-in directory/config
+access. Current compact discovery, bounded built-in pages and exact configuration
+reads retain those doorways. PA shell GET/bootstrap also omit the optional full
+configuration summary; the internal voice reader retains actual instructions,
+voice and style. See [shell read verification](../testing/interface-shell-reads.md)
+for provenance, compatibility controls and the scoped acceptance state.
+
 ## Private internal checklists
 
 The shared blueprint is configuration, not a working-state or permission owner.
