@@ -81,6 +81,7 @@ test('exact team roster follows every page and retains the assertion active team
     const cursors: Array<string | null> = []
     const result = await listLiveTeamPeopleWithNames(prisma(['first', 'second']), {
       organizationId: 'local-org', teamId: 'team', userId: 'reader',
+      allowStoredIdentity: true,
     }, deps(async (input) => {
       const cursor = new URL(String(input)).searchParams.get('cursor')
       cursors.push(cursor)
@@ -94,6 +95,44 @@ test('exact team roster follows every page and retains the assertion active team
       { userId: 'user-1', displayName: 'First', email: 'first@example.test', avatarImageUrl: null, orgRole: 'owner', teamRole: 'admin' },
       { userId: 'user-2', displayName: 'Second', email: 'second@example.test', avatarImageUrl: null, orgRole: 'member', teamRole: 'member' },
     ])
+  })
+})
+
+test('a bound roster never treats a bare local user ID as permission to load its stored identity', async () => {
+  await withSettings(async () => {
+    let requests = 0
+    await assert.rejects(listLiveTeamPeopleWithNames(prisma(), {
+      organizationId: 'local-org', teamId: 'team', userId: 'reader',
+    }, deps(async () => {
+      requests += 1
+      return response({ data: [] })
+    })), UoaRosterIdentityError)
+    assert.equal(requests, 0)
+  })
+})
+
+test('explicit stored identity reads a bound roster and fails after revocation', async () => {
+  await withSettings(async () => {
+    let requests = 0
+    const rosterDeps = deps(async () => {
+      requests += 1
+      return response({ data: [{ subject: 'active-subject', status: 'ACTIVE', displayName: 'Current' }] })
+    })
+    const db = prisma(['active-subject'])
+    const allowed = await listLiveTeamPeopleWithNames(db, {
+      allowStoredIdentity: true, organizationId: 'local-org', teamId: 'team', userId: 'reader',
+    }, rosterDeps)
+    assert.equal(allowed[0]?.displayName, 'Current')
+    assert.equal(requests, 1)
+
+    db.productAccountLink.findUnique = async () => ({
+      activeOrgId: 'uoa-org', activeTeamId: 'active-team', status: 'revoked',
+      uoaSub: 'subject', uoaTokenVersion: 3,
+    })
+    await assert.rejects(listLiveTeamPeopleWithNames(db, {
+      allowStoredIdentity: true, organizationId: 'local-org', teamId: 'team', userId: 'reader',
+    }, rosterDeps), UoaRosterIdentityError)
+    assert.equal(requests, 1, 'revoked stored links must not reach the upstream roster')
   })
 })
 
@@ -144,4 +183,23 @@ test('a configured UOA deployment cannot fall back to local team profiles', asyn
     organizationId: 'local-org', teamId: 'team',
   }, { uoaConfigured: true }), UoaRosterIdentityError)
   assert.equal(localReads, 0)
+})
+
+test('an unbound local install keeps its local team roster path without a user identity', async () => {
+  const db = prisma([], {
+    organizationExternalOrgId: null, teamExternalOrgId: null, teamExternalTeamId: null,
+  })
+  db.teamMember.findMany = async () => [{
+    role: 'member',
+    user: {
+      id: 'local-person', displayName: 'Local Person', email: 'local@example.test', avatarUrl: null,
+      avatarAttachmentId: null, organizationMembers: [{ role: 'member' }],
+    },
+  }]
+  const people = await listLiveTeamPeopleWithNames(db, {
+    organizationId: 'local-org', teamId: 'team',
+  }, { uoaConfigured: false })
+  assert.deepEqual(people.map(({ userId, displayName }) => ({ userId, displayName })), [
+    { userId: 'local-person', displayName: 'Local Person' },
+  ])
 })

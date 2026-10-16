@@ -71,6 +71,7 @@ const currentTeamPersonNames = async (
   input: { organizationId: string; teamId: string; readerUserId: string; personUserIds: Array<string | null> },
 ): Promise<Map<string, string | null>> => {
   const people = await listLiveTeamPeopleWithNames(prisma, {
+    allowStoredIdentity: true,
     organizationId: input.organizationId,
     teamId: input.teamId,
     userId: input.readerUserId,
@@ -139,12 +140,12 @@ const resolveAttention = async (
       select: { id: true },
     })
     if (!projectMembership) return null
-    const names = await currentTeamPersonNames(prisma, {
+    const names = teamId ? await currentTeamPersonNames(prisma, {
       organizationId: alert.organizationId,
       teamId,
       readerUserId: alert.userId,
       personUserIds: [alert.actorUser?.id ?? null],
-    })
+    }) : new Map<string, string | null>()
     const assigner = (alert.actorUser?.id ? names.get(alert.actorUser.id) : null) ?? 'Someone'
     const copyValues: Record<string, string | number> = { actor: assigner }
     if (alert.task.title) copyValues.title = alert.task.title

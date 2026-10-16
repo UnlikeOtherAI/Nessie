@@ -240,11 +240,11 @@ export const materializeAnnouncementAlerts = async (
     } } },
   })
   if (deliveries.length === 0) return
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId, userId, uoaIdentity: identity,
-  })
-  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa') return
-  const currentTeamIds = decision.entitlements.teamIds
+  // `teamIds` is the current, verified set of local team bindings. Comparing
+  // UOA's external ids to ChannelRoom's local UUID silently rejected every
+  // valid bound announcement when the identifiers differed.
+  const audience = await currentAnnouncementAudience(prisma, actorContext)
+  const currentTeamIds = audience.teamIds
   const rows = deliveries.filter((delivery) => {
     const channel = delivery.message.thread.channel
     return currentTeamIds.includes(channelRoomTeamId(channel))

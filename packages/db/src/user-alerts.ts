@@ -69,19 +69,21 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
       channel: {
         is: {
           organizationId: input.organizationId,
-          ...(input.teamId
-            ? channelInTeamWhere(input.teamId)
-            : input.currentAuthority
-              ? { OR: visibleTeamIds.map((teamId) => channelInTeamWhere(teamId)) }
-              : {}),
-          OR: [
-            { members: { some: { userId: input.userId } } },
-            {
-              deletedAt: null,
-              systemChannelType: null,
-              type: { not: 'dm' },
-              visibility: 'public',
-            },
+          AND: [
+            ...(input.teamId
+              ? [channelInTeamWhere(input.teamId)]
+              : input.currentAuthority
+                ? [{ OR: visibleTeamIds.map((teamId) => channelInTeamWhere(teamId)) }]
+                : []),
+            { OR: [
+              { members: { some: { userId: input.userId } } },
+              {
+                deletedAt: null,
+                systemChannelType: null,
+                type: { not: 'dm' },
+                visibility: 'public',
+              },
+            ] },
           ],
         },
       },

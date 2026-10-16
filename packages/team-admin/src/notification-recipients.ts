@@ -14,7 +14,7 @@ import { UoaRosterIdentityError, UoaRosterUnavailableError, type UoaRosterDeps,
 type MemberPage = { items: TeamMemberRecord[]; meta: { hasMore: boolean; nextCursor?: string | null } }
 
 export type NotificationRecipientsPrisma = Pick<PrismaClient,
-  'organization' | 'organizationMember' | 'organizationPrincipal' | 'team' | 'teamMember'>
+  'organization' | 'organizationMember' | 'organizationPrincipal' | 'team' | 'teamMember' | 'user'>
 
 export type NotificationRosterReaders = {
   readOrganization?: (externalOrgId: string, cursor?: string) => Promise<MemberPage>
@@ -22,6 +22,66 @@ export type NotificationRosterReaders = {
 }
 
 export type NotificationRecipientDeps = Omit<UoaRosterDeps, 'subjectAssertion'> & NotificationRosterReaders
+
+export type DomainBackendOrganizationPerson = {
+  userId: string
+  displayName: string | null
+  orgRole: string | null
+}
+
+/**
+ * Current organization names for a server-owned cross-organization read.
+ * Bound reads use the configured domain-backend roster, never a borrowed human
+ * assertion or a copied User profile. The local profile branch is available
+ * only in a genuinely unbound, no-UOA install.
+ */
+export const listDomainBackendOrganizationPeopleWithNames = async (
+  prisma: NotificationRecipientsPrisma,
+  input: { organizationId: string; userIds: readonly string[] },
+  deps: NotificationRecipientDeps = {},
+): Promise<DomainBackendOrganizationPerson[]> => {
+  const userIds = [...new Set(input.userIds)]
+  if (userIds.length === 0) return []
+
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization) return []
+
+  if (!organization.externalOrgId) {
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or profile rows.')
+    }
+    const users = await prisma.user.findMany({
+      where: { id: { in: userIds } }, select: { displayName: true, id: true },
+    })
+    return users.map((user) => ({ userId: user.id, displayName: user.displayName, orgRole: null }))
+  }
+
+  const members = await readAllPages(async (cursor) => {
+    const page = await listOrganisationMembers(organization.externalOrgId!, {
+      limit: 100, status: 'ACTIVE', ...(cursor ? { cursor } : {}),
+    }, deps)
+    return { items: page.items, meta: page.meta }
+  })
+  const selected = new Set(userIds)
+  const principals = await prisma.organizationPrincipal.findMany({
+    where: { organizationId: input.organizationId,
+      uoaSub: { in: members.filter((member) => member.status === 'ACTIVE').map(({ uoaSub }) => uoaSub) } },
+    select: { userId: true, uoaSub: true },
+  })
+  const localIds = new Map(principals.flatMap((principal) => principal.uoaSub
+    ? [[principal.uoaSub, principal.userId] as const] : []))
+  return members.flatMap((member) => {
+    if (member.status !== 'ACTIVE') return []
+    const userId = localIds.get(member.uoaSub)
+    return userId && selected.has(userId) ? [{
+      userId,
+      displayName: member.displayName ?? null,
+      orgRole: member.orgRole ?? null,
+    }] : []
+  })
+}
 
 /** Current stable local recipients from one exact team, for team-owned notices. */
 export const listNotificationTeamPeople = async (

@@ -125,7 +125,7 @@ export type SheetToolContext = {
   /** `toolCallId` for a builtin, the caller's `requestId` for MCP. */
   clientOpId: string
   /** Request-scoped current profile read for human version authors. */
-  resolveHumanAuthorNames?: SpreadsheetHumanAuthorNameReader
+  resolveHumanAuthorNames: SpreadsheetHumanAuthorNameReader
 }
 
 const str = (value: unknown): string | undefined =>
@@ -368,7 +368,7 @@ const versionsForTool = async (
   who: SpreadsheetEditActor,
   ref: { organizationId: string; pageId: string },
   args: Record<string, unknown>,
-  readHumanAuthorNames?: SpreadsheetHumanAuthorNameReader,
+  readHumanAuthorNames: SpreadsheetHumanAuthorNameReader,
 ): Promise<Record<string, unknown>> => {
   const action = args.action ?? 'list'
   if (action === 'list') {

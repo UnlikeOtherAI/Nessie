@@ -141,7 +141,8 @@ dbTest('a named version carries the xlsx, the engine bytes and the text projecti
       changeComment: 'named: before the rewrite',
     })
 
-    const history = await listSpreadsheetVersions(service, { organizationId: seed.organizationId, pageId: page.id })
+    const history = await listSpreadsheetVersions(service,
+      { organizationId: seed.organizationId, pageId: page.id }, async () => new Map())
     assert.deepEqual(history.versions[0]?.author, { id: seed.userId, type: 'user', name: null },
       'without a current reader, history does not fall back to a stored profile snapshot')
     const liveHistory = await listSpreadsheetVersions(service,

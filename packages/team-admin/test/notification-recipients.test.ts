@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { TeamMemberRecord } from '@nessie/schemas'
 import { UoaRosterIdentityError, UoaRosterUnavailableError } from '../src/uoa-org-roster.js'
 import {
+  listDomainBackendOrganizationPeopleWithNames,
   listNotificationOrganizationAdmins,
   listNotificationTeamPeople,
   type NotificationRecipientsPrisma,
@@ -129,4 +130,41 @@ test('incomplete backend pagination rejects rather than treating a partial roste
   await assert.rejects(listNotificationOrganizationAdmins(prisma({ externalOrgId: 'uoa-org' }), {
     organizationId: 'local-org',
   }, { readOrganization: async () => page([], true, 'repeat') }), UoaRosterUnavailableError)
+})
+
+test('cross-organization staff profile reads use active UOA names and existing principals', async () => {
+  const db = prisma({ externalOrgId: 'uoa-org', principals: [
+    { userId: 'staff-owner', uoaSub: 'owner-sub' },
+    { userId: 'staff-inactive', uoaSub: 'inactive-sub' },
+    { userId: 'not-requested', uoaSub: 'other-sub' },
+  ] })
+  let localProfileReads = 0
+  db.user.findMany = async () => { localProfileReads += 1; return [{ id: 'staff-owner', displayName: 'Copied name' }] }
+  const people = await listDomainBackendOrganizationPeopleWithNames(db, {
+    organizationId: 'local-org', userIds: ['staff-owner', 'staff-inactive'],
+  }, {
+    readOrganization: async (orgId) => {
+      assert.equal(orgId, 'uoa-org')
+      return page([
+        { uoaSub: 'owner-sub', status: 'ACTIVE', displayName: 'Current owner', orgRole: 'owner' },
+        { uoaSub: 'inactive-sub', status: 'DEACTIVATED', displayName: 'Old name', orgRole: 'member' },
+        { uoaSub: 'other-sub', status: 'ACTIVE', displayName: 'Unrequested', orgRole: 'member' },
+      ])
+    },
+  })
+  assert.deepEqual(people, [{ userId: 'staff-owner', displayName: 'Current owner', orgRole: 'owner' }])
+  assert.equal(localProfileReads, 0)
+})
+
+test('cross-organization staff profile reads keep local profiles only in a no-UOA install', async () => {
+  const db = prisma({ externalOrgId: null })
+  db.user.findMany = async () => [{ id: 'staff-owner', displayName: 'Local owner' }]
+  assert.deepEqual(await listDomainBackendOrganizationPeopleWithNames(db, {
+    organizationId: 'local-org', userIds: ['staff-owner'],
+  }, { uoaConfigured: false }), [
+    { userId: 'staff-owner', displayName: 'Local owner', orgRole: null },
+  ])
+  await assert.rejects(listDomainBackendOrganizationPeopleWithNames(db, {
+    organizationId: 'local-org', userIds: ['staff-owner'],
+  }, { uoaConfigured: true }), UoaRosterIdentityError)
 })

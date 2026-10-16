@@ -116,6 +116,19 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
     label: 'Other Personal Assistant', organizationId: organization.id, projectId: otherProject.id,
     teamId: otherTeam.id, type: 'dm', visibility: 'private',
   } })
+  const otherPublicChannel = await prisma.channel.create({ data: {
+    label: 'Other team public room', organizationId: organization.id, projectId: otherProject.id,
+    teamId: otherTeam.id, type: 'standard', visibility: 'public',
+  } })
+  await prisma.channelMember.create({
+    data: { channelId: currentChannel.id, userId: user.id },
+  })
+  await prisma.userAlert.createMany({ data: [
+    { eventKey: `mention-current:${suffix}`, kind: 'mention', channelId: currentChannel.id,
+      organizationId: organization.id, userId: user.id },
+    { eventKey: `mention-other:${suffix}`, kind: 'mention', channelId: otherPublicChannel.id,
+      organizationId: organization.id, userId: user.id },
+  ] })
   const [currentThread, otherThread] = await Promise.all([
     prisma.thread.create({ data: { channelId: currentChannel.id } }),
     prisma.thread.create({ data: { channelId: otherChannel.id } }),
@@ -177,9 +190,16 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   })
   assert.deepEqual(selectedRows.map(({ kind, budgetAlertId }) => [kind, budgetAlertId]).sort(), [
     ['budget_alert', projectBudget.id],
+    ['mention', null],
     ['task_set_health', null],
     ['team_invitation', null],
   ].sort(), 'selected team sees its own invitation and project budget, but not another team’s')
+  assert.equal(await prisma.userAlert.count({ where: {
+    AND: [visibleUserAlertWhere({ ...input,
+      currentAuthority: { ...input.currentAuthority, selectedTeamId: null, selectedExternalTeamId: null },
+      teamId: undefined,
+    }), { kind: 'mention' }],
+  } }), 1, 'badge includes the current team mention and excludes a revoked other-team public mention')
   assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
     organizationId: organization.id, teamId: team.id, userId: user.id,
   }) }), 0, 'a stale local membership cannot authorize a bound UOA inbox')

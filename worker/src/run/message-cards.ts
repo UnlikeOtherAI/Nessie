@@ -63,7 +63,7 @@ export const loadMessageCardNotes = async (
   ])]
   if (personIds.length > 0 && audience?.teamId && audience.userId) {
     const people = await listLiveTeamPeopleWithNames(prisma, {
-      organizationId, teamId: audience.teamId, userId: audience.userId,
+      organizationId, teamId: audience.teamId,
       ...(audience.uoaIdentity ? { uoaIdentity: audience.uoaIdentity } : {}),
     })
     for (const person of people) {

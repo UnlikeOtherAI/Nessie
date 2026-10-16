@@ -3,7 +3,6 @@ import {
   fingerprintMcpToolDescriptor,
   isCurrentAllowedMcpToolGrant,
   listInstancesVisibleToUser,
-  mcpRoleFromRoles,
   resolveMcpUserAccess,
   mcpToolDescriptorAnnotationsFromMetadata,
   setAgentExplicitToolAccess,
@@ -65,7 +64,7 @@ const visibleMcpInstanceIds = async (
   })) return new Set()
   const [access, projects, channels] = await Promise.all([
     resolveMcpUserAccess(context.prisma, member.organizationId, member.userId,
-      member.teamId, mcpRoleFromRoles([member.role])),
+      member.teamId, member.actorContext.actionContext.uoaIdentity),
     context.prisma.projectMember.findMany({ where: { userId: member.userId,
       project: { organizationId: member.organizationId, ...projectInTeamWhere(member.teamId) } },
     select: { projectId: true } }),

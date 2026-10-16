@@ -220,7 +220,7 @@ export const handleTriggerHealthAlert = async (
   }
 
   const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context,
-    deps.notificationRoster ?? {}, deps.hasTeamEntitlement)
+    deps.notificationRoster ?? {}, deps.hasTeamEntitlement ?? hasLiveTeamEntitlement)
   const recipientIds = [...new Set(recipients.userIds)]
   if (recipientIds.length === 0) {
     return summary
