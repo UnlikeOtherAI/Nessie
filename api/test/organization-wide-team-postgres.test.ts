@@ -341,7 +341,9 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const organization = await prisma.organization.create({
     data: { externalOrgId, name: null },
   })
-  const person = await createUser(prisma, 'bound-person')
+  const subject = `sub-${randomUUID()}`
+  // Bound principals retain only the stable provider subject, not a copied profile.
+  const person = await prisma.user.create({ data: { uoaSub: subject } })
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, role: 'member', userId: person.id },
   })
@@ -371,7 +373,7 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
     externalOrgId,
     identity: {
       organizationId: externalOrgId,
-      subject: `sub-${randomUUID()}`,
+      subject,
       teamId: ownTeam.externalTeamId!,
       tokenVersion: 1,
     },
