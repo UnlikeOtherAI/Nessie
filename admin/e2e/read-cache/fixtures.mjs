@@ -6,7 +6,8 @@ export const board = {
   id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
   style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
   columns: [{
-    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
+    id: uuid(6), boardId: ids.board, name: 'To do', iconEmoji: null, systemNameKey: null,
+    category: 'todo', position: 0, stateBindings: [],
   }],
 }
 export const task = {
