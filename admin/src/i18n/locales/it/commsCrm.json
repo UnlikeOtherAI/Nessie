@@ -107,10 +107,11 @@
     "alsoOn": "Anche su {{channels}}"
   },
   "contacts": {
-    "title": "Contatti",
-    "tableLabel": "Contatti",
-    "search": "Cerca contatti",
+    "title": "Persone",
+    "tableLabel": "Persone",
+    "search": "Cerca persone",
     "searchPlaceholder": "Nomi, indirizzi e numeri",
+    "searchPlaceholderCrm": "Nomi, email e numeri di telefono",
     "team": "Team",
     "allTeams": "Tutti i team",
     "sort": {
@@ -127,17 +128,10 @@
       "lifecycle": "Fase del ciclo di vita",
       "email": "Email",
       "phone": "Telefono",
-      "crm": "CRM",
       "open": "Aperte"
     },
-    "crm": {
-      "linked": "Collegato",
-      "notLinked": "Non collegato",
-      "suggested": "Suggerito",
-      "recordOnly": "Solo scheda"
-    },
     "unavailable": "Non disponibile",
-    "noChannels": "Nessun canale",
+    "noChannels": "Non ancora contattato",
     "openConversations_one": "{{count}} conversazione aperta",
     "openConversations_other": "{{count}} conversazioni aperte",
     "openConversations": "{{count}} conversazioni aperte",
@@ -147,9 +141,11 @@
       "endpoint": "Raggiunto tramite {{name}}",
       "unknownAccount": "un account che non vedi"
     },
-    "empty": "Ancora nessun contatto. Un contatto è chiunque scriva a un canale collegato, o qualcuno che aggiungi.",
+    "empty": "Ancora nessuno. Aggiungi persone a mano o importa un elenco.",
+    "emptyNoCrm": "Ancora nessun contatto. Un contatto è chiunque scriva a un canale collegato. Le schede clienti ne conservano i dati.",
     "connectChannel": "Collega un canale",
     "noMatch": "Nessun contatto corrisponde. La ricerca include i nomi dei canali, gli indirizzi e i numeri.",
+    "noMatchCrm": "Nessuno nel tuo CRM corrisponde. La ricerca include nomi, email e numeri di telefono.",
     "loadFailed": "Impossibile caricare i contatti.",
     "retry": "Riprova"
   },
@@ -339,13 +335,6 @@
       "businesses": "Un’azienda a cui vendi: un potenziale cliente o un cliente. Le sue persone e sedi si collegano a lei.",
       "location": "Un luogo di un’azienda: un negozio, un ufficio, una sede."
     }
-  },
-  "records": {
-    "title": "Schede",
-    "empty": "Ancora nessuna scheda. Aggiungi un contatto o importa un elenco.",
-    "loadFailed": "Non è stato possibile caricare le schede.",
-    "unavailable": "Schede non disponibili per: {{teams}}.",
-    "chooseTeamToContinue": "Scegli un team per vedere altre pagine delle sue schede."
   },
   "businesses": {
     "title": "Aziende",
@@ -966,8 +955,8 @@
       "forbidden": "Solo il proprietario o un amministratore del team può importare da HubSpot.",
       "which": "Quali contatti",
       "all": "Tutti i contatti",
-      "sameCrm": "I tuoi contatti HubSpot sono già in Nessie, in Schede. Non c’è nulla da importare.",
-      "openRecords": "Apri Schede"
+      "sameCrm": "I tuoi contatti HubSpot sono già in Nessie, in Persone. Non c’è nulla da importare.",
+      "openPeople": "Apri Persone"
     },
     "paste": {
       "label": "Testo che contiene persone",
@@ -1095,7 +1084,20 @@
     },
     "empty": "Ancora nessuno in questo elenco.",
     "gone": "Questo elenco non esiste più.",
-    "openAll": "Apri tutti i contatti",
+    "openAll": "Apri Persone",
     "addTo": "Aggiungi persone a {{list}}"
+  },
+  "unlinked": {
+    "title": "Non ancora nel tuo CRM",
+    "description": "Ti hanno scritto, ma non hanno ancora una persona nel tuo CRM. Collega ciascuno alla persona giusta o creane una.",
+    "inCrm": "Nel tuo CRM",
+    "link": "Collega",
+    "create": "Crea persona",
+    "createLead": "Una nuova persona nel tuo CRM per {{name}}. Le sue email e i suoi numeri vengono collegati a lei.",
+    "showAll": "Mostra tutti ({{count}})",
+    "maybe": "Potrebbe essere <strong>{{name}}</strong> in {{provider}}",
+    "search": "Cerca contatti",
+    "empty": "Tutti quelli che ti hanno scritto sono nel tuo CRM.",
+    "linkFailed": "Aggiunta al tuo CRM, ma non è stato possibile collegare {{contact}}. Sceglila qui per finire."
   }
 }

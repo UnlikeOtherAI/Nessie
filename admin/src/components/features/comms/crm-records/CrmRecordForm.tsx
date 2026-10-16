@@ -34,6 +34,7 @@ export const CrmRecordForm = ({
   onSaved,
   onDirty,
   draftContext,
+  submitLabel,
 }: {
   schema: CrmObject
   record?: CrmRecord
@@ -48,6 +49,8 @@ export const CrmRecordForm = ({
   onDirty?: () => void
   onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
+  /** A new record's button, in the words of the host that asked for it. */
+  submitLabel?: string | undefined
 }) => {
   const { t } = useTranslation('commsCrm')
   const identity = useCrmIdentity()
@@ -191,7 +194,7 @@ export const CrmRecordForm = ({
           disabled={frozen || Object.keys(changed).length === 0}
           type="submit"
         >
-          {t(
+          {!action.pending && !record && submitLabel ? submitLabel : t(
             action.pending
               ? 'fields.saving'
               : record

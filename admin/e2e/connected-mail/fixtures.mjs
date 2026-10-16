@@ -251,7 +251,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     // /mail sits in Clients, so its menu reads the open counts, the accounts
     // and the entitled teams beside every mail screen.
     if (pathname === '/api/comms/contact-lists') return json({ lists: [] })
-    if (pathname === '/api/comms/contacts/counts') return json({ all: 0, suggestions: 0 })
+    if (pathname === '/api/comms/contacts/counts') return json({ all: 0, unlinked: 0, suggestions: 0 })
     if (pathname === '/api/comms/overview/lifecycle') return json({ state: 'not_configured' })
     if (pathname === '/api/comms/conversations/counts') return json({ all: 0, mine: 0, assigned: 0, unassigned: 0 })
     if (pathname === '/api/comms/endpoints') return json({ endpoints: clientsApproval ? [{

@@ -54,7 +54,11 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
 export const ACCOUNTS_EXPANSION_ID = 'inbox-accounts'
 export const INBOX_LIFECYCLE_EXPANSION_ID = 'inbox-lifecycle'
-export const RECORDS_EXPANSION_ID = 'records'
+/**
+ * People's lifecycle fold. Its id is the one Records' fold had, so the choice a
+ * reader saved before People replaced All and Records still holds.
+ */
+export const PEOPLE_EXPANSION_ID = 'records'
 
 /** Mailboxes' section id, likewise. */
 export const MAILBOXES_EXPANSION_ID = groupExpansionId('mailboxes')
@@ -92,8 +96,13 @@ export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
   accounts: readonly ClientsMenuAccount[]
   accountAttention?: Readonly<Record<string, number>> | undefined
-  /** Contacts and open merge suggestions the reader may see; absent until the read lands. */
+  /** Contacts, those not in the CRM yet and open merge suggestions; absent until the read lands. */
   contactCounts?: CommsContactCounts | undefined
+  /**
+   * The reader's team keeps its people in a CRM. Without one nobody is "not in
+   * it yet", so the row that counts them is not drawn.
+   */
+  hasCrm?: boolean
   /**
    * The stages of the one team a stage count can be read for, or nothing: a
    * count across two CRMs is not one number (contact-identities/surfaces.md §1).
@@ -137,6 +146,7 @@ export const buildClientsMenuModel = ({
   accountAttention,
   contactCounts,
   counts,
+  hasCrm = false,
   inboxStages,
   lifecycle,
   lists,
@@ -270,9 +280,9 @@ export const buildClientsMenuModel = ({
     }
   })
 
-  // Contacts' own lists: everyone, the CRM's records, one team's lifecycle
-  // stages, and the merge suggestions waiting for an answer
-  // (contact-identities/surfaces.md §1).
+  // Contacts' own lists: the people, one team's lifecycle stages of them, the
+  // contacts still to be put in the CRM, the team's lists, and the merge
+  // suggestions waiting for an answer (docs/plans/2026-10-16-clients-people-list.md §1).
   const contacts = (
     id: string,
     label: string,
@@ -288,27 +298,32 @@ export const buildClientsMenuModel = ({
     selection: isCommsContactsRowActive(target, pathname, search) ? 'current' : undefined,
     to: commsContactsPath(target),
   })
-  const everyone = contactCounts?.all ?? 0
+  const unlinked = hasCrm ? contactCounts?.unlinked ?? 0 : 0
   const suggested = contactCounts?.suggestions ?? 0
   const underContacts: SidebarMenuItem[] = [
-    contacts(
-      'contacts:all',
-      t.comms('navigation.contactsAll'),
-      'users',
-      { view: 'all' },
-      { label: t.comms('menu.contactCount', { count: everyone }), value: everyone },
-    ),
+    // People carries no count: how many there are is not news.
     {
-      ...contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
-      expansion: { id: RECORDS_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
-        labels: { expand: t.comms('menu.expandRecords'), collapse: t.comms('menu.collapseRecords') } },
+      ...contacts('contacts:people', t.comms('navigation.people'), 'users', { view: 'people' }),
+      expansion: { id: PEOPLE_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
+        labels: { expand: t.comms('menu.expandPeople'), collapse: t.comms('menu.collapsePeople') } },
       children: { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
         ...contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
-          { stage: stage.key, team: lifecycle!.teamId, view: 'all' },
+          { stage: stage.key, team: lifecycle!.teamId, view: 'people' },
           { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
         leading: stageMark(stage),
       })) },
     },
+    // Who still needs a decision — link them to a person, or create one —
+    // while there is anyone, and only where there is a CRM to put them in.
+    ...(unlinked > 0
+      ? [contacts(
+          'contacts:unlinked',
+          t.comms('navigation.unlinked'),
+          'link',
+          { view: 'unlinked' },
+          { label: t.comms('menu.unlinkedCount', { count: unlinked }), value: unlinked },
+        )]
+      : []),
     // The team's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.
     ...(lists && lists.length > 0
@@ -319,7 +334,7 @@ export const buildClientsMenuModel = ({
               `list:${list.id}`,
               list.name,
               'list',
-              { list: list.id, view: 'all' },
+              { list: list.id, view: 'people' },
               { label: t.comms('menu.listCount', { count: list.count }), value: list.count },
             ),
             menu: {

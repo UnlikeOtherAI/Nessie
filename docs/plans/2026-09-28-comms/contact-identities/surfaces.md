@@ -10,149 +10,122 @@ or overlay mechanism. The drawing follows the [design system](../../../standards
 
 ## 1. Contacts in the section menu
 
-The Contacts main section from [dashboard](../dashboard.md) §3 gains its
-submenu, drawn by `admin/src/layouts/admin-shell/CommsSidebarNav.tsx` with the
-same `SidebarTree` primitives the Inbox children use (`:36-47`). The label
-stays `navigation.customers` = "Contacts".
+The Contacts main section from [dashboard](../dashboard.md) §3 holds its
+rows in the one sidebar menu's model (`buildClientsMenuModel`,
+`admin/src/layouts/admin-shell/clients-menu/`), drawn by `SidebarMenu`. The
+header stays `navigation.contacts` = "Contacts", with its **+** (Add
+contacts · New list). Since [one People list](../../2026-10-16-clients-people-list.md)
+§1 the rows are:
 
 ```
-👤 Contacts                        /comms/customers
-      All                   1 393  /comms/customers?view=all
-      ▸ Records                    /comms/customers?view=records
-                            (collapsed initially; stage children when `ready`)
-          New trial            12  /comms/customers?stage=<key>&team=<teamId>
-          Onboarding            8  …
-  Businesses                       /comms/businesses
-  Locations                        /comms/locations
-  Merge suggestions             4  /comms/customers?view=suggestions
+CONTACTS                                   +  Add contacts · New list
+  People                        /comms/customers?view=people
+    ▸ Lead · Customer · …   12  /comms/customers?view=people&stage=<key>&team=<teamId>
+  Not in your CRM yet       3   /comms/customers?view=unlinked   (only above 0)
+  LISTS
+    Workshop guests        26   /comms/customers?view=people&list=<id>
+  Merge suggestions         4   /comms/customers?view=suggestions (only above 0)
 ```
 
-- Counts come from `GET /api/comms/contacts/counts` ([api](api.md) §2) for
-  All and Merge suggestions, and from `GET /api/comms/overview/lifecycle`
-  ([dashboard](../dashboard.md) §5) for stages. A count shows only above zero,
-  right-aligned, `tabular-nums`, `--tx3`, as the Inbox children do.
-- The LIFECYCLE group appears when exactly one visible team has an authority
-  or `?team=` names one; with several teams and no selection it is omitted,
-  because a stage count across two CRMs is not one number. The Dashboard's
-  Lifecycle card is where a person picks the team.
-- A row is active when its criteria match the URL (`view`, `stage`, `team`).
-- On a phone the same rows are on the `/comms` root page with every submenu
-  open, per [dashboard](../dashboard.md) §3.
+- **People** is the one general list and carries no count: how many people
+  there are is not news. All and Records are gone.
+- The team's lifecycle stages fold under People exactly as they folded under
+  Records: collapsed by default, the reader's choice kept in a cookie under
+  the fold's old id (`records`, `PEOPLE_EXPANSION_ID`), labelled "Show
+  lifecycle stages" / "Hide lifecycle stages". Stage counts come from
+  `GET /api/comms/overview/lifecycle` ([dashboard](../dashboard.md) §5); the
+  stages appear when exactly one visible team has an authority or `?team=`
+  names one, because a stage count across two CRMs is not one number.
+- **Not in your CRM yet** counts `GET /api/comms/contacts/counts` `unlinked`
+  and stands only above zero and only where the selected team has a CRM —
+  without one nobody is "not in it yet". **Merge suggestions** counts
+  `suggestions` and stands only above zero. A count is right-aligned,
+  `tabular-nums`, `--tx3`, as the Inbox children's are.
+- A row is current when its criteria match the URL (`view`, `stage`, `team`,
+  `list`; `isCommsContactsRowActive`, `layouts/admin-shell/comms-menu.ts`).
+  `view=all` and `view=records` are People's older spellings and read as it
+  (`commsContactsView`), so saved links and Dashboard tiles keep opening it.
+  People and Merge suggestions stay current under the list's own team filter;
+  a stage row also matches its team.
+- The rows draw the registry's `users`, `link`, `list`, `merge` and
+  `lifecycleStage` marks; stages are indented under the fold in their themed
+  CRM colours. Inbox, Contacts and the nested folds independently persist
+  their open/closed state across refreshes and remounts
+  (`useClientsMenuExpansion`, cookie-backed).
+- On a phone the same rows are on the `/comms` root page, per
+  [dashboard](../dashboard.md) §3. Channels, Saved replies and Customer
+  records are configuration destinations under Admin → Clients.
 
-**As built (wave 2):** the lifecycle read is the list's `?team=` when on
-`/comms/customers`, else no team, and the server's own rule (one visible
-authority, or `needs_team`) decides whether a group shows. All and Merge
-suggestions stay current under the list's own team filter, which narrows them
-rather than naming another row; a stage row also matches its team
-(`isCommsContactsRowActive`, `layouts/admin-shell/comms-menu.ts`). The rows
-draw the registry's `users`, `merge` and `lifecycleStage` marks. The rows live
-in the one sidebar menu's model (`buildClientsMenuModel`), and Contacts has
-the chevron Inbox has. Inbox, Contacts and the nested Lifecycle fold default
-open and independently persist both choices across refreshes and remounts
-(`useClientsMenuExpansion`, cookie-backed). Lifecycle stages are indented under
-the fold and their icons use themed colours chosen from CRM stage keys. Stages
-are read while Contacts is open. Contact/suggestion counts remain active while
-the menu is mounted, because Merge suggestions follows Businesses and Locations
-outside Contacts. A confirmed empty open feed mutes its row, preserving the
-clickable doorway to dismissed history. Channels, Saved replies and Customer
-records are configuration destinations under Admin → Clients.
+## 2. People, `/comms/customers`
 
-## 2. The Contacts list, `/comms/customers`
+Page `admin/src/pages/comms/CommsContactsPage.tsx`, titled **People**. It
+lists the CRM's people, each joined to the contact whose active person record
+link names it, read under the viewer in the provider's order and paged by the
+provider's cursor (`GET /api/comms/contacts?view=people`; [plan](../../2026-10-16-clients-people-list.md)
+§1, §5). A linked person is a `contact` row; a person nobody has written as
+yet is a `record` row reading "Not reached yet" in Channels. Search (`?q=`)
+is the CRM's own; `?stage=` (with `?team=`) narrows to a lifecycle stage. A
+team with no CRM authority lists its contacts here instead, and its empty
+state points at choosing one.
 
-The header has **Add client** and **Import** in All and Customer records.
-Import owns one shared dialog for uploaded files or entitled saved spreadsheet
-versions, editable sample mappings, optional all-row validation, authenticated
-execution and paged Results. Its recoverable `?importId=` reference carries no
-spreadsheet data; opening it always rechecks current account/source/destination
-authority. Successful receipts use the existing customer detail, whose live
-property section loads independently of the base record. See
-[the import guide](../../../client-import.md).
+**Not in your CRM yet.** Above the table, a `Section` titled "Not in your
+CRM yet" (`UnlinkedContactsSection`) lists up to five contacts with no person
+record link, newest seen first (`view=unlinked&limit=5`, answering the same
+search and account filter as the table), each with **Link** (the contact's
+page with `?link=1`, whose dialog pins a suggested record) and **Create
+person** (`CreatePersonDialog`: the record form named after the contact, in
+its team's CRM, then each of the contact's unassigned emails and numbers
+assigned to the new person through the identity assignment route, landing on
+the new person's page). An open link suggestion draws "May be **{record}** in
+HubSpot" under the contact's name, read from the newest open suggestions.
+"Show all {n}" opens `?view=unlinked` when there are more. The section is
+absent when nobody is in it, without a CRM, and under a stage; when it
+stands, the table below is headed "In your CRM".
 
-Page `admin/src/pages/comms/CommsContactsPage.tsx` replaces
-`CommsCustomersPage.tsx`; the CRM-record chooser it doubled as moves into the
-link dialog (§5). Header: title **Contacts**; on the right the team select
-(when the viewer sees more than one Clients team, `?team=`) and a search
-field (`?q=`). Active filters render as removable chips above the table, the
-way the Inbox shows its criteria ([dashboard](../dashboard.md) §5): "Team CS",
-"Stage: Onboarding", "Reached through Support WhatsApp".
+**Unlinked view** (`?view=unlinked`, titled "Not in your CRM yet"): the same
+table over only those contacts — offset cursor, local search over channel
+names, addresses and numbers, sort Last seen · Name — with Link and Create
+person on every row and no Lifecycle column, which no row in it could fill.
 
-Search matches local structural strings only: `senderLabel`, `senderKey` and
-`handle`. A CRM name is not stored, so a contact whose only name came from the
-CRM is found through its address or number, or through the CRM's own search
-in the link dialog. The empty result says so: "No contacts match. Search
-matches channel names, addresses and numbers."
+The table is the one `ContactsTable`, a `DataTable` with
+`expandable={false}`, `layout="fixed"` and 25 rows a page:
 
-The table is `DataTable` with `expandable={false}` (an operational screen,
-not an inspection one) and the `label` "Contacts". 25 rows a page,
-`PaginationFooter` with the shared page-size picker and a `total`
-(`packages/schemas/src/api.ts:88-93`). Sort: `lastSeen` descending by default,
-`name` ascending on the local label. Page, sort and filters live in the URL,
-written with `replace`.
-
-| Column | Content | Decision it drives | Below `sm` |
+| Column | Content | Decision it drives | Table under 48rem |
 | --- | --- | --- | --- |
-| Name | 30 px `CustomerIdentityTile` seeded by the contact id, the display name ([identity model](identity-model.md) §3) as a link to the detail; the team name on a second line when more than one team is visible | Which person to open | Primary cell |
-| Channels | One provider mark per distinct provider, newest first, at most four then "+n"; each mark titled with the endpoint labels it was reached through | Where this person reaches us; whether they are on more than one channel | Folded into the primary cell |
-| Lifecycle | The linked record's stage label; "—" unlinked; "Unavailable" when the read failed | Lead or customer | Folded |
-| Email | The linked record's first email, else the email identity's address | Reach them by email | Folded |
-| Phone | The linked record's first phone, else the WhatsApp identity's number | Reach them by phone | Folded |
-| CRM | "Linked" · "Not linked" · "Suggested" (an open `link` suggestion exists); the cell links to the detail with `?link=1` when not linked | Whether the record still needs linking | Folded |
-| Open | Open conversations count, linking to `/comms/inbox?view=all&state=open&contact=<id>`; blank at zero | Whether there is live work | Kept |
+| Name | 30 px `CustomerIdentityTile`, the name as a link — to the person's page whenever there is a person, else to the contact's page; the team name on a second line when more than one team is visible | Which person to open | Primary cell |
+| Channels | One provider mark per distinct provider, newest first, each titled with the accounts it came through; "Not reached yet" for a person nobody has written as | Where this person reaches us | Folded into the primary cell |
+| Lifecycle stage | The person's stage; "—" without one; "Unavailable" when the read failed | Lead or customer | Folded |
+| Email | The person's first email, else the email identity's address | Reach them by email | Folded |
+| Phone | The person's first phone, else the WhatsApp identity's number | Reach them by phone | Folded |
+| Open | Open conversations, linking to `/comms/inbox?view=all&state=open&contact=<id>`; blank at zero | Whether there is live work | Kept |
 
-There is no checkbox column: no bulk action is in scope, and a control with
-no action is the padding Rule zero cuts.
+The **CRM** column ("Linked / Not linked / Suggested / Record only") is gone:
+the grouping says it. Row actions are **Add to list** on People and
+**Remove** on one of the team's lists (`?list=`, unchanged). Columns fold by
+the table's own width (`hideWhenNarrow`), so a tablet beside the sidebar folds
+as a phone does, and the actions take a line of their own under the folded cells.
 
-**Lifecycle view** (`?stage=` with `?team=`): rows are the CRM's records in
-that stage, paged by the provider cursor
-(`CustomerProvider.listByLifecycle`, [api](api.md) §1), each joined to a
-contact through its record link. A record with no contact renders its
-`displayName` with an avatar seeded by its record key, Channels "No channels",
-CRM "Record only", and links to the existing record page
-`/comms/customers/:provider/:teamId/:recordId`. The footer shows a `total`
-when the provider reports one. This is one table with two row sources, not
-two tables: the column set is the same and the row kind decides each cell.
+**Suggestions view** (`?view=suggestions`, Merge suggestions, unchanged): a
+`TabBar` **Open · Dismissed** (`?status=`), then a `RowList` of suggestion
+rows (§4) with the shared `PaginationFooter`. A `link` row's **Link** opens
+its contact's page with `?link=1`. Dismissed rows offer **Reopen**.
 
-**Suggestions view** (`?view=suggestions`): a `TabBar` **Open · Dismissed**
-(`?status=`), then a `RowList` of suggestion rows (§4), 25 a page. Empty:
-"No merge suggestions" (Open) or "Nothing dismissed" (Dismissed).
+**As built:**
 
-Empty states: All with no contacts — "No contacts yet. Contacts appear when
-someone writes to a connected channel." with **Connect a channel** to
-`/comms/accounts` for viewers who may manage one; Lifecycle with no authority
-— the [dashboard](../dashboard.md) §4 `not_configured` copy and doorway.
-
-**As built (wave 2):**
-
-- Search, the team select and the sort sit in the house `ListToolbar` above
-  the table rather than in the header, and the sort is a select — Last seen,
-  Name — because the API sorts by `lastSeen` descending or `name` ascending and
-  a header click has no descending name to offer. A stage view hides search
-  and sort, which the provider's cursor does not take.
-- Paging is the shared `usePagedList` over the list's opaque cursor, so the
-  URL carries `cursor`, `direction`, `page`, `limit` and, for a stage, the
-  cursor `trail`; like every paged list it writes a page change as history.
-  Filters and search replace and return to the first page.
-- The table is `layout="fixed"`: Name and Email share what the fixed columns
-  leave, and long values truncate with their full text as the title.
-- Channels titles come from the summary's `channels` (api.md §1 As built).
-- CRM reads "Suggested" for an unlinked contact with any open suggestion: the
-  summary's `hasOpenSuggestion` does not say which kind.
-- The Suggestions view is titled Merge suggestions, uses the shared
-  `PaginationFooter` (the API accepts the shared page sizes), and a `link`
-  row's **Link** opens its contact's page with `?link=1`, where the dialog
-  pins the suggested record. Dismissed rows offer **Reopen**.
-- The Dashboard's lifecycle tiles open their stage here
-  ([dashboard](../dashboard.md) §4 As built).
-
-The Contacts header also exposes **Add client**, a shared dialog for a name,
-optional supported email. It creates in the session's active UOA team's CRM
-without a second team picker; choosing another team's directory filter does
-not change creation placement. Successful creation opens the live CRM record.
-**CRM records** in the Contacts submenu
-reuses the same table for live records without channel traffic; it includes
-entitled CRM teams even before a channel is connected. Further pages require
-selecting a team, and unavailable scopes are named. This preserves the
-traffic-based meaning of **All** while giving new clients a lasting doorway.
+- Search, the team select, the stage select and (where it applies) the sort
+  sit in the house `ListToolbar` above the table. A stage view hides search
+  and sort, which the provider's cursor does not take; People with a CRM has
+  no sort, because the CRM keeps its own order.
+- Paging is the shared `usePagedList`. People keeps its forward-only cursor
+  walk in the URL (`trail`); the unlinked view and lists page by the server's
+  cursor. Filters and search replace and return to the first page.
+- The header's **Add contacts** (the shared Add contacts dialog: by hand,
+  pasted text, a file, Mailchimp, LinkedIn or HubSpot) writes to the
+  session's active team's CRM and waits until that team has one. Its
+  recoverable `?importId=` carries no spreadsheet data; see
+  [the import guide](../../../client-import.md).
+- The Dashboard's lifecycle tiles and HubSpot's "already in Nessie" import
+  state open People (`view=people`).
 
 ## 3. Contact detail, `/comms/customers/:contactId`
 
