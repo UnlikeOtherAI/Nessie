@@ -450,7 +450,7 @@ gesture (Use photo, Use avatar, Use this folder → the pick itself saves).
 
 | Today | Becomes |
 |---|---|
-| Documents page editor "Save version" (+ local draft) | The body autosaves to the server after rest (the `useDraft` server lane, which exists and is unused); a `KnowledgePageVersion` is minted on Publish, on leaving the editor, or after ten quiet minutes, never per save (server-side quiet-window collapse). "Name this version…" lives in the More menu for a deliberate snapshot with a comment. |
+| Documents page editor "Save version" (+ local draft) | The body autosaves to the server after rest (through `useAutosave`, the standard's one mechanism: it serialises the sealing save behind the last autosave, which the unused `useDraft` server lane could not); a `KnowledgePageVersion` is minted on Publish, on leaving the editor, or after ten quiet minutes, never per save (server-side quiet-window collapse). "Name this version…" lives in the More menu for a deliberate snapshot with a comment. |
 | Markdown file "Save new version" | Same: autosave the text, version on leave/quiet; keep the `baseVersionId` guard. |
 | Dashboard "Edit layout → Done" | Layout saves at the end of each drag or resize with `If-Match`; a `DashboardVersion` is minted when the person leaves edit mode or after ten quiet minutes. "Done" only leaves edit mode. |
 | Spreadsheet "Save version" | Stays: it names a restore point; cells already persist. |
