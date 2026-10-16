@@ -50,7 +50,15 @@ export const stubCrm = (): StubCrm => {
   }
   const visible = () => [...crm.records.values()].filter((row) => !crm.hidden.has(row.key.recordId))
   const provider: CustomerProvider = {
-    list: async () => ({ records: visible(), nextCursor: null }),
+    // A search matches the record's name, as a CRM's own search would find it.
+    list: async (input) => {
+      crm.calls.push({ method: 'list', args: input })
+      const query = input.query?.toLocaleLowerCase()
+      return {
+        records: visible().filter((row) => !query || row.displayName.toLocaleLowerCase().includes(query)),
+        nextCursor: null,
+      }
+    },
     get: async (recordId) => {
       crm.calls.push({ method: 'get', args: recordId })
       return crm.hidden.has(recordId) ? null : crm.records.get(recordId) ?? null

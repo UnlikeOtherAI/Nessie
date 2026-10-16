@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import { useAssignmentBusinesses, useAssignmentLocations, useAssignContactIdentity,
+import { assignmentGuard, useAssignmentBusinesses, useAssignmentLocations, useAssignContactIdentity,
   type AssignmentTarget } from
   '../../../../facades/comms-contacts/assignment'
 import { useContact } from '../../../../facades/comms-contacts/hooks'
@@ -20,12 +20,6 @@ import type { ReviewContact } from './merge-review'
 type Choice = AssignmentTarget & { label: string; detail?: string; badge: string }
 type Snapshot = { revision: number; target: AssignmentTarget | null }
 type Creating = 'contacts' | 'businesses' | 'objects'
-
-const guardTarget = (identity: CommsContactIdentity): AssignmentTarget | null => {
-  if (!identity.assignment) return null
-  const { kind, provider, objectId, recordId } = identity.assignment
-  return { kind, provider, objectId, recordId }
-}
 
 const KIND_OF: Record<Creating, AssignmentTarget['kind']> = {
   contacts: 'person', businesses: 'business', objects: 'location',
@@ -55,7 +49,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
   const [activeId, setActiveId] = useState(identityId ?? (contact.identities.length === 1 ? contact.identities[0]!.id : ''))
   const active = current.identities.find((row) => row.id === activeId)
   const [snapshot, setSnapshot] = useState<Snapshot | null>(() => active ? {
-    revision: contact.revision, target: guardTarget(active),
+    revision: contact.revision, target: assignmentGuard(active),
   } : null)
   const [draft, setDraft] = useState('')
   const [query, setQuery] = useState('')
@@ -104,7 +98,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
 
   const chooseIdentity = (identity: CommsContactIdentity) => {
     setActiveId(identity.id)
-    setSnapshot({ revision: current.revision, target: guardTarget(identity) })
+    setSnapshot({ revision: current.revision, target: assignmentGuard(identity) })
     setError('')
   }
   const link = async (choice: AssignmentTarget) => {
@@ -131,7 +125,7 @@ export const AssignmentDialog = ({ contact, identityId, onAssigned, onClose }: {
         const fresh = await latest.refetch()
         const contactNow = fresh.data?.status === 'ready' ? fresh.data.contact : null
         const identity = contactNow?.identities.find((row) => row.id === activeId)
-        if (contactNow && identity) setSnapshot({ revision: contactNow.revision, target: guardTarget(identity) })
+        if (contactNow && identity) setSnapshot({ revision: contactNow.revision, target: assignmentGuard(identity) })
       }
     }
   }
