@@ -9,6 +9,7 @@ export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   smsAllocations: { where: { endedAt: null }, select: { number: {
     select: { status: true, routingReady: true, registrationReady: true },
   } } },
+  websiteChat: { select: { firstSeenAt: true } },
   grants: { where: { userId: viewerUserId } },
 }) satisfies Prisma.CommsEndpointInclude
 
@@ -18,6 +19,7 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
     mailboxConnection: { select: { status: true } }
     metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
     smsAllocations: { select: { number: { select: { status: true; routingReady: true; registrationReady: true } } } }
+    websiteChat: { select: { firstSeenAt: true } }
     grants: true
   }
 }>
@@ -27,9 +29,12 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
  * built in this one place.
  *
  * An email endpoint's sender is its mailbox connection; a Facebook or
- * Instagram endpoint's is its Page connection. Only a Meta endpoint can be
- * disconnected here; email and Meta channels can be given agents. Email lifecycle belongs to
- * its shared mailbox.
+ * Instagram endpoint's is its Page connection; a website chat has no provider
+ * to call, so it sends while it is active. Only a Meta endpoint can be
+ * disconnected here; email, Meta and website chat channels can be given
+ * agents. Email lifecycle belongs to its shared mailbox, a website chat's to
+ * its own page, and a website chat counts as a Clients channel from the first
+ * time its code loads on an allowed website (`activatedAt`).
  */
 export const commsEndpointRecord = (
   endpoint: CommsEndpointRecordRow,
@@ -37,13 +42,14 @@ export const commsEndpointRecord = (
 ): CommsEndpoint => {
   const role = endpoint.grants[0]?.role ?? null
   const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
+  const web = endpoint.provider === 'web'
   // An SMS endpoint's sender is its current number, ready to send exactly when a conversation's reply is.
   const number = endpoint.smsAllocations[0]?.number
   const senderActive = meta
     ? endpoint.metaPageConnection?.status === 'active'
     : endpoint.provider === 'sms'
       ? number?.status === 'active' && number.routingReady && number.registrationReady
-      : endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active'
+      : web || (endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active')
   const manages = role === 'manager' && viewer.isAdmin
   return {
     id: endpoint.id,
@@ -57,20 +63,22 @@ export const commsEndpointRecord = (
     canReply: endpoint.status === 'active'
       && senderActive
       && (role === 'responder' || role === 'manager'),
-    canSync: senderActive && manages,
+    // A website chat has nothing to fetch: its visitors write to the store.
+    canSync: !web && senderActive && manages,
     canManage: manages,
     historyComplete: endpoint.historyCompleteAt !== null,
     historyTruncated: endpoint.historyTruncated,
-    activatedAt: endpoint.senderActivatedAt?.toISOString() ?? null,
-    health: endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
-      : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
-        : senderActive ? 'healthy' : 'unavailable',
+    activatedAt: (web ? endpoint.websiteChat?.firstSeenAt : endpoint.senderActivatedAt)?.toISOString() ?? null,
+    health: web ? 'healthy'
+      : endpoint.syncHealthCode === 'not_synced' ? 'unavailable'
+        : endpoint.syncHealthCode !== 'healthy' ? 'needs_attention'
+          : senderActive ? 'healthy' : 'unavailable',
     syncHealthCode: endpoint.syncHealthCode,
     lastSyncAttemptAt: endpoint.lastSyncAttemptAt?.toISOString() ?? null,
     lastSyncedAt: endpoint.lastSyncedAt?.toISOString() ?? null,
     repliesEnabled: endpoint.status === 'active',
     canDisconnect: meta && manages,
-    canManageAgents: (meta || endpoint.provider === 'email') && manages && endpoint.status !== 'disconnected',
+    canManageAgents: (meta || web || endpoint.provider === 'email') && manages && endpoint.status !== 'disconnected',
     connection: meta && endpoint.metaPageConnection
       ? {
         status: endpoint.metaPageConnection.status,
