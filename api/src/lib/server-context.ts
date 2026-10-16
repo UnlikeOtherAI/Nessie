@@ -30,6 +30,7 @@ export type { AuthenticatedRequestState } from '../services/request-admission.js
 export { createFastifyTrustProxyConfig } from './rate-limit.js'
 export {
   buildStreamCorsHeaders,
+  createApiCorsOptions,
   createCorsOriginChecker,
   isOriginAllowed,
 } from './server-origin-policy.js'

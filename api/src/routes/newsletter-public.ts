@@ -15,6 +15,7 @@ import {
 import type { FastifyInstance, FastifyReply } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { registerNewsletterSignupPublicRoutes } from './newsletter-signup-public.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -174,4 +175,6 @@ export const registerNewsletterPublicRoutes = (app: FastifyInstance, deps: Route
       },
     )
   })
+
+  registerNewsletterSignupPublicRoutes(app, deps)
 }

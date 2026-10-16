@@ -29,6 +29,13 @@ export const AuditActionSchema = z.enum([
   'comms.newsletter.template_deleted',
   'comms.newsletter.settings_updated',
   'comms.newsletter.suppression_removed',
+  // Signup forms: what the team set up, and each person a member of the team
+  // wrote into the CRM from one. Never what anybody typed.
+  'comms.newsletter.form_created',
+  'comms.newsletter.form_updated',
+  'comms.newsletter.form_deleted',
+  'comms.newsletter.signup_added',
+  'comms.newsletter.signup_deleted',
   'app.connected',
   'app.capabilities_refreshed',
   'app.disconnected',
