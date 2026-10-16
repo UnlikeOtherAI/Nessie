@@ -14,6 +14,7 @@ import type { createThoughtService } from '../services/thoughts.js'
 import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
+import type { sendDraftForUser } from '@nessie/team-admin'
 
 export type RealtimeHub = Awaited<ReturnType<typeof createRealtimeHub>>
 
@@ -28,6 +29,8 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  * inlined in `index.ts`. Behaviour is unchanged.
  */
 export type RouteDeps = ServerContext & {
+  /** Gmail send adapter; the app boundary supplies the provider operation. */
+  sendGmailDraft: typeof sendDraftForUser
   prisma: PrismaClient
   /**
    * This server's own shutdown state, read by the health routes: once a drain
@@ -71,3 +74,15 @@ export type RouteDeps = ServerContext & {
    */
   localInferenceRelay: LocalInferenceRelayHub
 }
+
+export type GmailDraftRouteDeps = Pick<RouteDeps,
+  | 'allowedCorsOrigins'
+  | 'encryptionKeyRing'
+  | 'gmailUndoWindowMs'
+  | 'isJsonContentType'
+  | 'parseHeaderValue'
+  | 'prisma'
+  | 'requireActorContext'
+  | 'requireUserActor'
+  | 'sendGmailDraft'
+> & { config: Pick<RouteDeps['config'], 'mode'> }

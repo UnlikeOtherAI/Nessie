@@ -49,6 +49,7 @@ import { registerInferenceModelCatalogRoutes } from './routes/inference-model-ca
 import { registerMcpRoutes } from './routes/mcp.js'
 import { registerPlatformPushRoutes } from './routes/platform-push.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
+import { sendDraftForUser } from '@nessie/team-admin'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
 
@@ -311,6 +312,7 @@ export const buildApp = async (
 
   const deps: RouteDeps = {
     ...serverContext,
+    sendGmailDraft: sendDraftForUser,
     lifecycle,
     realtimeHub,
     sharedModelClient,

@@ -7,7 +7,7 @@ import {
 import { ImapError, normalizeMessageId, readMailboxMessage } from '@nessie/agent-mail'
 import {
   composeDraftForUser, ConnectedMailError, GmailDraftError, listConnectedMailAccounts,
-  mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail, sendDraftForUser,
+  mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
@@ -24,13 +24,16 @@ export class MailComposeCardSendError extends Error {
   }
 }
 
+export type MailComposeCardSendDeps = Pick<RouteDeps,
+  'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'gmailUndoWindowMs' | 'sendGmailDraft'
+> & { authSecret?: string }
+
 const recipients = (value: unknown): string[] => typeof value === 'string'
   ? value.split(',').map((part) => part.trim()).filter(Boolean) : []
 
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
-  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'gmailUndoWindowMs'>
-    & { authSecret?: string },
+  deps: MailComposeCardSendDeps,
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
   values: Record<string, unknown>,
@@ -110,7 +113,7 @@ export const sendMailComposeCard = async (
         providerThreadId: mail.providerThreadId, message: { ...mail,
           ...(mail.inReplyTo ? { references: [mail.inReplyTo] } : {}) },
       }, serviceDeps)
-      await sendDraftForUser(deps.prisma, { ...actor, connectionId: record.data.accountId,
+      await deps.sendGmailDraft(deps.prisma, { ...actor, connectionId: record.data.accountId,
         draftActionId: draft.id, expectedFingerprint: draft.contentFingerprint,
         ...gmailDraftHoldOptions(undoWindowMs),
       }, serviceDeps)
