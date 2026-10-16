@@ -5,7 +5,7 @@ import type { WsEventMessage } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
-import type { UserSseConnection } from '../src/realtime/notification-fanout.js'
+import type { UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 const ORGANIZATION_ID = '40000000-0000-4000-8000-000000000001'
@@ -128,4 +128,3 @@ test('incoming call live fan-out requires the selected channel and current autho
   assert.ok(teamChecks.some((entry) => entry.startsWith(`${teamB}:`)),
     'Team B reaches the exact selected-team gate and is refused')
 })
-
