@@ -26,6 +26,12 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/api#test:call-profile-contract": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/team-admin#test:call-profile-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/runtime#test:uoa-live-entitlements": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
