@@ -133,7 +133,8 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
     try {
       await prisma.executor.deleteMany({ where: { id: executorId } })
       await prisma.projectMember.deleteMany({ where: { projectId: productProjectId } })
-      await prisma.project.updateMany({ where: { id: { in: [projectAId, projectBId] } }, data: { teamId: null } })
+      await prisma.project.updateMany({ where: { id: { in: [projectAId, projectBId, productProjectId] } },
+        data: { teamId: null } })
       await prisma.team.deleteMany({ where: { id: { in: [teamAId, teamBId] } } })
       await prisma.project.deleteMany({ where: { id: { in: [projectAId, projectBId, productProjectId] } } })
       await prisma.productAccountLink.deleteMany({ where: { organizationId, userId } })
