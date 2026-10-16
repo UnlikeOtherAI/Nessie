@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { agents, channelMenuFixture, conversation } from './fixtures.mjs'
+
+const output = process.env.CHANNEL_MENU_EVIDENCE_DIR
+  ?? resolve(REPO_ROOT, 'e2e/screenshots/channel-menu-loading')
+const results = []
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+try {
+  assert.ok((await fetch(ADMIN_URL).then((res) => res.text())).includes('@vite/client'))
+  await mkdir(output, { recursive: true })
+  for (const name of ['desktop', 'phone']) {
+    const fixture = channelMenuFixture()
+    const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'channel-menu-fixture' })
+    const { page, errors } = await context.newPage()
+    await page.addInitScript((ids) => localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
+      JSON.stringify(Object.fromEntries(ids.map((id) => [id, true])))), agents.map((agent) => agent.id))
+    let activitySocket
+    await page.routeWebSocket('**/api/activity*', (ws) => {
+      activitySocket = ws
+      ws.onMessage((raw) => {
+        const message = JSON.parse(String(raw))
+        if (message.type === 'set_subscriptions') ws.send(JSON.stringify({
+          type: 'subscribed', scopes: message.scopes, snapshot: { agents: [] },
+        }))
+        if (message.type === 'ping') ws.send(JSON.stringify({ type: 'pong', ts: new Date().toISOString() }))
+      })
+    })
+    const screenshot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
+    try {
+      const began = Date.now()
+      await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      await page.getByRole('status').filter({ hasText: 'Loading…' }).first().waitFor()
+      await page.getByRole('button', { name: 'New conversation with CTO', exact: true }).waitFor()
+      assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
+      assert.ok(fixture.requests.length >= 5, 'all five expanded branches have independent lightweight reads')
+      assert.equal(fixture.requests.filter((read) => read.settled).length, 0)
+      await screenshot('cold-loading')
+
+      fixture.fail()
+      fixture.release()
+      await page.getByRole('alert').filter({ hasText: 'Couldn’t load these conversations.' }).first().waitFor()
+      await screenshot('error-retry')
+      fixture.recover()
+      for (const retry of await page.getByRole('button', { name: 'Try again', exact: true }).elementHandles()) {
+        await retry.click()
+      }
+      await page.getByText('CTO conversation 1', { exact: true }).waitFor()
+      await page.getByTestId('agent-conversation-tickets').first().getByRole('button').first().click()
+      await page.getByText('CTO conversation 2', { exact: true }).waitFor()
+      await page.getByTestId('agent-conversation-documents').first().getByRole('button').first().click()
+      await page.getByText('CTO conversation 3', { exact: true }).waitFor()
+      await page.getByText('Colleague 5 conversation 1', { exact: true }).waitFor()
+      await page.getByText('CTO conversation 1', { exact: true }).scrollIntoViewIfNeeded()
+      // The existing fold/scroll transitions take 300ms; compare after they settle.
+      await page.waitForTimeout(500)
+      const settledMs = Date.now() - began
+      await screenshot('settled')
+
+      const first = page.getByTestId('agent-session-sidebar-row').filter({ hasText: 'CTO conversation 1' })
+      const before = await first.boundingBox()
+      fixture.refresh()
+      assert.ok(activitySocket, 'the app connected its existing activity socket')
+      const requestsBeforeRefresh = fixture.requests.length
+      activitySocket.send(JSON.stringify({ type: 'event', event: 'conversation.updated', ts: new Date().toISOString(),
+        data: { agentId: agents[0].id, channelId: agents[0].channelIds[0], threadId: conversation(agents[0], 0).id } }))
+      for (let i = 0; i < 50 && fixture.requests.length === requestsBeforeRefresh; i += 1) await page.waitForTimeout(100)
+      assert.ok(fixture.requests.length > requestsBeforeRefresh, 'real realtime invalidation started a held refresh')
+      assert.ok(await first.isVisible(), 'existing rows stay during background refresh')
+      await screenshot('refresh-held')
+      fixture.release()
+      await page.getByText('CTO updated conversation', { exact: true }).waitFor()
+      await page.waitForTimeout(500)
+      const after = await page.getByTestId('agent-session-sidebar-row')
+        .filter({ hasText: 'CTO updated conversation' }).boundingBox()
+      assert.equal(Math.round(before.y), Math.round(after.y), 'refresh keeps the existing row position')
+
+      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+      await page.getByText('CTO conversation 14', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+      await page.getByText('CTO conversation 20', { exact: true }).waitFor()
+      assert.ok(fixture.requests.some((read) => read.cursor === '15'))
+      await screenshot('more')
+      const menuUrl = page.url()
+      await page.getByText('CTO updated conversation', { exact: true }).click()
+      await page.waitForURL(`**/channels/${agents[0].channelIds[0]}/threads/${conversation(agents[0], 0).id}`)
+      await page.getByRole('heading', { name: 'CTO updated conversation', exact: true }).waitFor()
+      await page.getByText('CTO detail message', { exact: true }).waitFor()
+      await page.keyboard.press('Tab')
+      assert.ok(await page.evaluate(() => !document.activeElement?.closest('[inert], [aria-hidden="true"]')),
+        'keyboard focus is in the active navigation layer')
+      await screenshot('conversation-open')
+      await page.goBack()
+      await page.waitForURL(menuUrl)
+      await page.getByTestId('agent-session-sidebar-row').filter({ hasText: 'CTO updated conversation' }).waitFor()
+      await page.waitForTimeout(500)
+      await screenshot('back-to-menu')
+      assert.deepEqual(errors, [])
+      results.push({ viewport: name, passed: true, settledMsIncludingIntentionalFailure: settledMs,
+        requests: fixture.requests, limits: 'Synthetic HTTP boundary; saved summary restoration is owned by MENU-D.' })
+    } catch (error) {
+      fixture.release()
+      await screenshot('failure').catch(() => {})
+      throw error
+    } finally { await context.close() }
+  }
+  await writeFile(resolve(output, 'results.json'), JSON.stringify(results, null, 2))
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

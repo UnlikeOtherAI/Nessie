@@ -98,6 +98,13 @@ answers. The audit and limits are recorded in
 
 ### Prewarming and placeholder surfaces
 
+The Channels conversation tree has a lightweight summary read, separate from
+the rich DM-home browser. Its shared pending/error states keep New conversation
+available, and successful rows stay visible during refresh. Both readers share
+the same authorisation, ordering, cursor and grouping rules. The finite request
+scope and local headless journey are documented in
+[Channels menu loading](../testing/channel-menu-loading.md).
+
 - **Prewarm on intent** — `admin/src/navigation/prewarm.ts`. `usePrewarm()`
   returns `prewarm(to)`; `prewarmRowHandlers(prewarm, to)` is what a row
   spreads onto its element, firing on `pointerdown`, `touchstart` and `focus`

@@ -19,8 +19,9 @@ import {
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
   authorizeUoaRequest,
-  type UoaRequestAuthorization,
 } from './uoa-request-authorization.js'
+import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from './request-uoa-read.js'
+import type { UoaDirectoryRefreshDeps } from './uoa-directory-refresh.js'
 
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
@@ -34,10 +35,8 @@ type RequestAdmissionDependencies = {
   getAuthorizationToken: (request: FastifyRequest) => string | null
   isSessionRevokedById: (sessionId: string) => Promise<boolean>
   prisma: PrismaClient
-  authorizeUoaRequest?: (
-    organizationId: string,
-    identity: SessionTokenClaims['uoaIdentity'],
-  ) => Promise<UoaRequestAuthorization>
+  authorizeUoaRequest?: typeof authorizeUoaRequest
+  uoaDirectoryRefreshDeps?: UoaDirectoryRefreshDeps
 }
 
 /**
@@ -123,11 +122,22 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     const actorContext = createActorContextFromClaims(verification.claims)
     if (membership) actorContext.actor.roles = [membership.role]
     if (organization?.externalOrgId) {
-      const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
+      const uoaReadScope = request.routeOptions.config.reuseUoaRead === true
+        && !request.headers.upgrade && (request.method === 'GET' || request.method === 'HEAD')
+        ? beginRequestUoaRead(actorContext) : undefined
+      let authorization: Awaited<ReturnType<typeof authorize>>
+      try {
+        authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity, { uoaReadScope })
+      } catch (error) {
+        retireRequestUoaRead(actorContext)
+        throw error
+      }
       if (authorization.status === 'unavailable') {
+        retireRequestUoaRead(actorContext)
         return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
       }
       if (authorization.status === 'forbidden') {
+        retireRequestUoaRead(actorContext)
         return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
       actorContext.actor.roles = [authorization.role]
@@ -138,7 +148,9 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     return {
       actorContext,
       claims: verification.claims,
-      me: await buildMeResponse(deps.prisma, user, verification.claims, deps.config),
+      me: await buildMeResponse(deps.prisma, user, verification.claims, deps.config, {
+        ...deps.uoaDirectoryRefreshDeps, uoaReadScope: requestUoaReadOf(actorContext),
+      }),
     }
   }
 }
