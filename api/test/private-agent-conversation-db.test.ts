@@ -227,37 +227,40 @@ dbTest('the owner addressing their private agent lands in its home DM', async ()
   }
 })
 
-dbTest('a bound private-agent owner resolves the home without copied memberships; current UOA team and owner gates remain', async () => {
-  const context = await seedBound('private-agent-bound-owner')
-  const { agentId, organizationId, ownerUserId, prisma, teamId } = context
-  const deps = boundEntitlementDeps(context)
-  const identity = context.boundUoa!.identities.get(ownerUserId)!
+dbTest(
+  'a bound private-agent owner resolves the home without copied memberships; current UOA gates remain',
+  async () => {
+    const context = await seedBound('private-agent-bound-owner')
+    const { agentId, organizationId, ownerUserId, prisma, teamId } = context
+    const deps = boundEntitlementDeps(context)
+    const identity = context.boundUoa!.identities.get(ownerUserId)!
 
-  try {
-    assert.equal(await prisma.organizationMember.count({ where: { organizationId } }), 0)
-    assert.equal(await prisma.teamMember.count({ where: { teamId } }), 0)
-    const outcome = await resolveHomeAgentConversation(prisma, {
-      agentIds: [agentId], organizationId, teamId, userId: ownerUserId, userIds: [], uoaIdentity: identity,
-    }, deps)
-    assert.equal(outcome.kind, 'channel')
-    if (outcome.kind === 'channel') assert.equal(outcome.channel.id, context.homeChannelId)
+    try {
+      assert.equal(await prisma.organizationMember.count({ where: { organizationId } }), 0)
+      assert.equal(await prisma.teamMember.count({ where: { teamId } }), 0)
+      const outcome = await resolveHomeAgentConversation(prisma, {
+        agentIds: [agentId], organizationId, teamId, userId: ownerUserId, userIds: [], uoaIdentity: identity,
+      }, deps)
+      assert.equal(outcome.kind, 'channel')
+      if (outcome.kind === 'channel') assert.equal(outcome.channel.id, context.homeChannelId)
 
-    const child = await prisma.agent.create({ data: { name: 'Pirate child', organizationId,
-      ownerUserId, parentAgentId: agentId, role: 'subtask', teamId, visibility: 'private' }, select: { id: true } })
-    assert.deepEqual(await resolveHomeAgentConversation(prisma, {
-      agentIds: [child.id], organizationId, teamId, userId: ownerUserId, userIds: [], uoaIdentity: identity,
-    }, deps), { kind: 'none' }, 'a child agent is not an owner-addressable private home')
-
-    for (const userId of [context.otherMemberUserId, context.orgOwnerUserId]) {
+      const child = await prisma.agent.create({ data: { name: 'Pirate child', organizationId,
+        ownerUserId, parentAgentId: agentId, role: 'subtask', teamId, visibility: 'private' }, select: { id: true } })
       assert.deepEqual(await resolveHomeAgentConversation(prisma, {
-        agentIds: [agentId], organizationId, teamId, userId, userIds: [],
-        uoaIdentity: context.boundUoa!.identities.get(userId)!,
-      }, deps), { kind: 'none' }, 'organization standing and another principal do not grant the owner’s home')
+        agentIds: [child.id], organizationId, teamId, userId: ownerUserId, userIds: [], uoaIdentity: identity,
+      }, deps), { kind: 'none' }, 'a child agent is not an owner-addressable private home')
+
+      for (const userId of [context.otherMemberUserId, context.orgOwnerUserId]) {
+        assert.deepEqual(await resolveHomeAgentConversation(prisma, {
+          agentIds: [agentId], organizationId, teamId, userId, userIds: [],
+          uoaIdentity: context.boundUoa!.identities.get(userId)!,
+        }, deps), { kind: 'none' }, 'organization standing and another principal do not grant the owner’s home')
+      }
+    } finally {
+      await teardown(context)
     }
-  } finally {
-    await teardown(context)
-  }
-})
+  },
+)
 
 dbTest('a private agent named with anybody else is refused, in words', async () => {
   const context = await seed('private-agent-address-exclusive')
