@@ -136,7 +136,8 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
     return listSpaces(input)
   }
   const access = createKnowledgeAccess({ prisma, knowledgeProvider: provider, sharedModelClient: null,
-    fileService: createFileService({ prisma, storage: getStorage(config.storage), maxUploadBytes: config.storage.maxUploadBytes }),
+    fileService: createFileService({ prisma, storage: getStorage(config.storage),
+      maxUploadBytes: config.storage.maxUploadBytes }),
     resolveLiveEntitlements: (client, input) => resolveLiveEntitlements(client, input, { ...transport, settings }) })
   registerKnowledgeSpaceRoutes(app, { prisma, requireActorContext: (request, reply) => {
     if (request.actorContext) return request.actorContext
@@ -149,10 +150,12 @@ dbTest('signed spaces HTTP reads share one fresh UOA proof and refuse retired se
   const get = async (params: Record<string, string> = {}, team = teams[selected]!, upstreamReads = 1) => {
     const token = issueSessionToken({ sub: userId, org: organizationId, proj: projects[selected]!, team,
       roles: ['owner'], providerId: 'uoa', providerType: 'uoa', tv: 0,
-      uoaIdentity: { organizationId: externalOrgId, teamId: externalTeams[selected]!, subject, tokenVersion: 7 } }, secret, 60, sid).token
+      uoaIdentity: { organizationId: externalOrgId, teamId: externalTeams[selected]!, subject, tokenVersion: 7 },
+    }, secret, 60, sid).token
     const before = upstreamCalls
     const response = await app.inject({ url: '/api/knowledge-base/spaces?' +
-      new URLSearchParams({ teamOwnedOnly: 'true', limit: '25', ...params }), headers: { authorization: `Bearer ${token}` } })
+      new URLSearchParams({ teamOwnedOnly: 'true', limit: '25', ...params }),
+    headers: { authorization: `Bearer ${token}` } })
     assert.equal(upstreamCalls - before, upstreamReads, 'each admitted finite request shares one fresh /org/me proof')
     return response
   }

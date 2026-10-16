@@ -199,13 +199,27 @@ API/admin ports are 6044/6045, and durable evidence belongs under
 named execution host. Check resource availability before starting servers or
 heavy commands. Never migrate the shared development database.
 
-The source checkpoint has not passed runtime acceptance. The canonical Knowledge
-`teamOwnedOnly` filter is implemented in the query/route/provider owner. Its
-focused gates, signed spaces-route proof on the accepted central admission
-predecessor, rendered desktop/phone journeys, Contacts depth/mutation
-measurements and query-key order experiment remain required before completion.
-Latest-run SQL/entitlement/mutation gates and headless member/admin controls
-are also prepared but have not run at this source checkpoint. The existing
+At `eba2eeed0e` on Maxis, the normal five-owner pagination gate passed 86 tests
+with zero skips: API 33, admin 33, Knowledge 15, schemas 4 and team-admin 1.
+The exact signed spaces route passed on the accepted selected-team admission
+predecessor, including the real registered-session revocation checker and
+drained resource-query receipts. This proves the mocked upstream contract and
+real PostgreSQL route; it does not prove live UOA or rate limiting.
+The SQL projection uses one statement and 25 lateral `LIMIT 1` lookups against
+the existing installation/time index, with deterministic ID ties and no spill.
+The plan's rounded per-loop row average multiplied by 25 is 75, not an exact
+tuple count. This run's explicit former-reader reproduction returned 600 history
+rows and 3,120,742 bytes through 25 HTTP reads and 125 SQL statements; an earlier
+run recorded 126 SQL statements. These are structural observations, not latency
+results. No additional index was needed for the measured projection.
+
+The local mounted suite passed nine cases at `6504ad0a62`, including one real
+HTTP read for reordered filters and no unrelated history/trigger refresh.
+The standalone final hash experiment at that revision recorded former/current/
+control reads of 2/1/1 and retained the existing empty-directory key format.
+Full desktop/phone captures contain 26 controlled cells. Retain failed attempts
+beside the final report, with each report's source revision and host; a green
+mounted or SQL test does not replace those rendered doorways. The existing
 five-minute/no-window-focus query policy is retained; no unobserved background
 completion feed or new poller is introduced.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
@@ -220,7 +234,7 @@ even for a bypass viewer. Ordinary discovery is unchanged when the flag is
 absent or false. Project, personal and internal agent scope filters remain
 intersections; the flag does not become a visibility grant.
 
-The exact route's final signed mocked-UOA proof must use the reviewed central
-selected-team admission predecessor: one fresh `/org/me` read per request,
-member/admin roles, two selected teams, removal/restoration, and no-team
-controls. A provider-only supplied-viewer fixture cannot close those criteria.
+The exact route's signed mocked-UOA proof uses the reviewed central selected-team
+admission predecessor: one fresh `/org/me` read per request, member/admin roles,
+two selected teams, removal/restoration, and no-team controls. A provider-only
+supplied-viewer fixture cannot close those criteria.
