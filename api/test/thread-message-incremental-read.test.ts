@@ -75,6 +75,12 @@ databaseTest('one-message roots use the exact history unread predicate and skip 
   assert.equal(restricted.content, '')
   assert.deepEqual(restricted.reactions, [])
   assert.equal(restricted.metadata, undefined)
+  await drain()
+  sql.length = 0
+  await readThreadMessageForViewer(prisma, { threadId, messageId: rootId, viewer })
+  await drain()
+  assert.equal(sql.filter((query) => query.includes('COUNT(m.id)') && query.includes('root_message_id')).length, 1,
+    'a populated root uses one real unread-reply aggregate, validating the measurement predicate')
   const empty = await prisma.message.create({ data: { threadId, role: 'user', userId: viewer.userId, content: 'No replies' } })
   for (const messageId of [empty.id, randomUUID()]) {
     await drain()
