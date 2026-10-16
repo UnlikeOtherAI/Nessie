@@ -22,6 +22,12 @@ test:e2e:interface-performance` command records request/byte/readiness and CPU
 comparisons with desktop/phone screenshots. Host-sensitive timing and rendered
 flows never run in CI. See [the evaluation protocol](interface-performance.md)
 for frozen revisions, scenario ownership, real DB evidence and durable paths.
+The admin gate includes locale loading, feed derivation, editor entry points,
+native locale publication and thread cache/read invalidation. API/runtime legs
+include bounded inbox reads versus an exhaustive disclosure oracle, real signed
+request admission, body-free summaries and SQL/JavaScript predicate equivalence.
+Run the UI memoization/provider-lifetime files with the existing local `test:ui`
+runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
 
 ## Runs, budgets and recovery
 
