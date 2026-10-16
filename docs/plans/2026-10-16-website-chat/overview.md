@@ -58,11 +58,12 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    enforces at run setup, so there is nothing to score and nothing a
    prompt can talk its way around. The page says it in one sentence and
    lists the folders; an agent with no folders can only hand over.
-3. **The built-in Support agent is a global agent blueprint**
-   (`support`, [support-agent.md](support-agent.md)) — provided by Nessie,
-   one row per organisation, eligible as a channel responder, with
-   instructions that answer from the channel's folders, say plainly when
-   they do not know, and hand the conversation to the team. A team may
+3. **The built-in Support agent is a team agent made from a template**
+   ([support-agent.md](support-agent.md)) — one press on the widget's page
+   makes it in the widget's team, with instructions that answer from the
+   channel's folders, say plainly when they do not know, and hand the
+   conversation to the team. A global agent would need team checks every
+   other channel relies on to be widened; a template needs none. A team may
    add any shared agent instead; the same channel boundaries apply.
 4. **The key is public and the domain list is the lock.** The snippet
    carries `wc_…`; it is not a secret and appears in page source. The API
@@ -84,15 +85,16 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    it, and the standalone `chat.js` a customer's site loads is the same
    code behind a loader. A preview is the live thing, scaled, never a
    picture of one.
-7. **The visitor becomes a CRM person through the facade, with how they
-   arrived recorded, and no DeepCRM change.** On a first message with an
-   email, intake creates or finds the person (`findByIdentity`, then
-   `create`), writes an inbound `message` activity ("Website chat on
-   nessie.works") and, when terms were accepted, a note with the terms
-   URL and time. DeepCRM's `standard_crm` person already has `source`;
-   the facade sets it to `inbound` on creation. A first-class consent
-   object in DeepCRM (purpose, text version, evidence) is the right
-   long-term home for the agreement and is listed under "Not built".
+7. **The visitor becomes a CRM person through the facade, as a named
+   person.** Every DeepCRM call acts for one person and an intake has
+   none, so the widget records its creator as its CRM identity and the
+   page says so. On a first message with an email, a worker job finds or
+   creates the person as that identity (`source: inbound`, which
+   DeepCRM's `standard_crm` person already has), links the contact, logs
+   an inbound `message` activity and, when terms were accepted, a note
+   with the terms URL and time. A first-class consent object in DeepCRM
+   (purpose, text version, evidence) is the right long-term home for the
+   agreement and is listed under "Not built".
 8. **No empty conversations.** The visitor's first message starts the
    conversation; the pre-chat form, when there is one, submits with it.
 

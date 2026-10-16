@@ -122,6 +122,22 @@ export const WEBSITE_CHAT_FIXED_LIMITS = {
   openConversationsPerVisitor: 3,
 } as const
 
+/** The longest reply a person or agent sends to a visitor, in characters. */
+export const WEBSITE_CHAT_REPLY_MAX_CHARS = 4000
+
+/**
+ * The job intake queues, in the transaction that stored a visitor's first
+ * message with an email, to write that visitor to the team's CRM as the
+ * widget's CRM identity (docs/plans/2026-10-16-website-chat/api.md → Intake).
+ */
+export const WEBSITE_CHAT_CRM_CAPTURE_TOPIC = 'comms.website_chat.crm_capture'
+export const WebsiteChatCrmCaptureJobPayloadSchema = z.object({
+  /** `CommsWebsiteChatVisitor.id`. */
+  visitorRowId: z.string().uuid(),
+  conversationId: z.string().uuid(),
+}).strict()
+export type WebsiteChatCrmCaptureJobPayload = z.infer<typeof WebsiteChatCrmCaptureJobPayloadSchema>
+
 /** A document folder (a knowledge space) an agent answers visitors from. */
 export const WebsiteChatAnswerSourceSchema = z.object({
   spaceId: z.string().uuid(),
@@ -145,7 +161,11 @@ export const WebsiteChatWidgetSchema = z.object({
   label: z.string().min(1),
   /** The endpoint's team, for the panel's header in the preview. */
   teamName: z.string(),
-  /** The organisation's built-in Support agent, the one-press responder; null where the blueprint is absent. */
+  /**
+   * The team's Support agent — a team agent made from Nessie's built-in
+   * template — once one exists; null until the first "Let Support answer
+   * automatically" makes it.
+   */
   supportAgent: z.object({ agentId: z.string().uuid(), name: z.string() }).strict().nullable(),
   /**
    * The public key the snippet carries: `wc_` + 24 url-safe characters. Not a
@@ -184,6 +204,14 @@ export const WebsiteChatCreateInputSchema = z.object({
 export type WebsiteChatCreateInput = z.infer<typeof WebsiteChatCreateInputSchema>
 
 export const WebsiteChatCreateResponseSchema = z.object({ endpointId: z.string().uuid() }).strict()
+
+/** `POST /api/comms/website-chat/:endpointId/support`: the team's Support agent, now replying automatically. */
+export const WebsiteChatSupportEnabledSchema = z.object({
+  agentId: z.string().uuid(),
+  name: z.string(),
+  mode: z.literal('auto'),
+}).strict()
+export type WebsiteChatSupportEnabled = z.infer<typeof WebsiteChatSupportEnabledSchema>
 
 export const WebsiteChatKeyRotationSchema = z.object({
   key: z.string().min(1),

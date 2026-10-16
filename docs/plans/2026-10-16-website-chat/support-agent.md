@@ -1,60 +1,63 @@
-# The Support agent — a built-in, shared responder with fixed boundaries
+# The Support agent — a team agent made from a built-in template
 
-Status: specification, 16 October 2026. Not built. A global agent
-blueprint ([global agents](../../standards/global-agents.md)), one
-`systemManaged` row per organisation, keyed `Agent.systemSlug = 'support'`.
+Status: specification, 16 October 2026; built with the server side. A team
+agent named Support, made from a template that ships in code
+(`packages/team-admin/src/website-chat-support-template.ts`) the first time
+a manager presses **Let Support answer automatically** on a website chat.
 
-## Why a blueprint
+## Why a template, not a global agent
 
-A team that connects a website chat should be able to press one button and
-have a safe responder, rather than design an agent, choose tools and write
-boundaries first. The blueprint is where those boundaries live in code,
-updated by redeploy, never editable into something wider by a prompt.
+A global agent ([global agents](../../standards/global-agents.md)) is one
+row per organisation with no team, and a Clients channel takes only its own
+team's shared agents: the agent role writer refuses a `systemManaged` agent
+(`AGENT_NOT_ELIGIBLE`), the candidate list leaves them out, and the agent
+authority recheck requires `agent.teamId === endpoint.teamId`. Making those
+checks admit a team-less agent would widen a boundary every other channel
+relies on. A team agent made from a template passes every existing check
+unchanged, and the boundary that protects a visitor is the channel's, not
+the agent's (below), so it holds whoever edits the agent later.
 
-## What it is
+## What the template makes
 
 | Field | Value |
 | --- | --- |
-| `slug` | `support` |
 | `name` | `Support` |
-| `role` | `customer support on the team's website chat and Clients channels` |
-| `handoffSummary` | `answering customers on the team's website chat and other Clients channels from the folders a channel names, and handing a conversation to a person when unsure` |
-| `toolPolicy` | every builtin `false` except the Clients tools (`clients_list`, `clients_read`, `clients_reply`, `clients_handover`) and the read-only knowledge tools (`kb_search`, `kb_read`, `kb_list`); no explicit grants |
-| `identityToolIds` | `[]` |
-| `home` | `per_user_dm` — so a manager can talk to it from Agents › Built-in and see how it answers, and so `agent_handoff` can reach it |
-| `allowsSelfTriggers` | `false` |
-| `customerFacing` | `true` — **new blueprint flag.** `setCommsEndpointAgentAccess` refuses a `systemManaged` agent unless its blueprint declares this; `listCommsEndpointAgentCandidates` lists it first, under its "Provided by Nessie" note |
-| `effort` | `medium` |
-| `avatarBackgroundColor` | `#0266fa` (the landing page's sea blue) |
+| `role` | `customer support on the team's website chat` |
+| `visibility` / `agentKind` | `team` / `shared`, in the widget's team |
+| owner | the manager who pressed the button |
+| `systemPrompt` | `SUPPORT_PROMPT` below, written through the canonical agent core so `AGENTS.md` holds it |
+| `toolPolicy` | every builtin `false` except the Clients tools and `kb_search`, `kb_page_read`, `kb_list` |
+| avatar | the tile colour `#0266fa`; no generated portrait |
 
-The flag is the only change to the global-agent machinery: the Personal
-Assistant, the Designer and the others stay ineligible exactly as
-[meta-channel-agents.md](../2026-09-28-comms/meta-channel-agents.md) §2
-says, because none of them declares it.
+`POST /api/comms/website-chat/:endpointId/support` (a channel manager): under
+the endpoint lock, reuse the Support agent any widget of the same team
+already names (`CommsWebsiteChatWidget.supportAgentId`, not deleted), else
+make one from the template; set its role on this channel to `auto` through
+the existing `setCommsEndpointAgentAccess`; record it on this widget; answer
+`WebsiteChatSupportEnabledSchema`. A second press is a no-op.
 
 ## The public-run boundary applies to every agent, this one included
 
-On a channel wake from a website visitor, the worker's run setup gives
-the run:
+On a wake from a website visitor, the worker's run setup gives the run:
 
 - the Clients tools of the channel (`clients_read`, `clients_reply`,
   `clients_handover`);
-- knowledge reads restricted to the widget's **answer sources**
-  (`CommsWebsiteChatWidget.answerSources`): `kb_search`, `kb_read` and
-  `kb_list` resolve inside those spaces and refuse anything else, whatever
-  the agent's own access says;
-- nothing else: no mailbox, browser, executor, CRM or conversation tools.
+- `kb_search`, `kb_page_read` and `kb_list` fenced to the widget's answer
+  sources (`CommsWebsiteChatWidget.answerSpaceIds`): each resolves inside
+  those spaces and refuses anything else in words
+  (`FOLDER_NOT_ON_THIS_CHANNEL`), whatever the agent's own access says;
+- nothing else: no mailbox, browser, executor, CRM, memory or conversation
+  tools, whatever the agent's policy grants elsewhere.
 
-The disclosure sink records every folder read as that space's scope, as
-every read does; the reply's destination is the widget conversation, whose
-audience the stamped basis is checked against. A channel with no answer
-sources leaves the agent with `clients_handover` and its own words.
+The fence follows the `RunContext.emailTriggerReply` precedent. Folder reads
+feed the disclosure sink as every read does. A channel with no answer sources
+leaves the agent `clients_handover` and its own words.
 
 ## Instructions (`SUPPORT_PROMPT`)
 
 The stored system prompt, verbatim. The channel's folders are named in the
-run's system facts at wake time (`Answers from: Help centre, Pricing`), so
-the prompt never lists them.
+run's kickoff ("Answers from: Help centre, Pricing"), so the prompt never
+lists them.
 
 ```
 You are Support, the customer support assistant for this team. You answer
@@ -101,28 +104,24 @@ What you never do
 
 ## What a manager sees
 
-- **Agents › Built-in** lists Support with the ordinary agent page
-  (About, Instructions, Access, Settings) under "Provided by Nessie", as
-  every global agent is shown; its instructions are readable, not
-  editable.
 - **A website chat's page › Who answers** offers "Let Support answer
-  automatically" while the channel has no responder: one press adds it in
-  the `auto` role through the existing writer. The same section lets a
-  manager choose any shared agent instead, and the folders it answers from
-  are the channel's, whichever agent it is.
-- **Agent activity** on the channel shows its threads exactly as a Meta
-  channel's do.
+  automatically" while the channel has no agent in Drafts or Replies
+  automatically: one press makes or reuses the team's Support agent and
+  gives it the `auto` role. The same section lets a manager choose any
+  shared agent instead; the folders it answers from are the channel's,
+  whichever agent it is.
+- **Agents › Shared** lists Support like any team agent; its owner may edit
+  its instructions, and the channel's boundary still applies.
+- **Agent activity** on the channel shows its threads as a Meta channel's do.
 
 ## Verification to write with it
 
-- `packages/team-admin/test/support-blueprint.test.ts`: the policy holds
-  only the listed tools; `customerFacing` is true on `support` and false
-  on every other blueprint; the prompt contains the hand-over rule.
-- `worker/test/db/website-chat-wake.test.ts`: a wake from a visitor
-  holds exactly the Clients tools and knowledge reads scoped to the
-  answer sources; a read outside them is refused; an agent with wider
-  access gets no wider run; the daily budget pauses the channel and
-  writes one `clients_attention` alert.
-- `api/test/customer-comms-endpoint-agents.test.ts`: `support` is a
-  candidate and is accepted in `auto`; the Personal Assistant is still
-  refused with `AGENT_NOT_ELIGIBLE`.
+- `packages/team-admin/test/website-chat-support.test.ts` (Postgres): the
+  route's service makes one Support agent per team, reuses it for a second
+  widget, gives it `auto`, and the template's policy holds only the listed
+  tools.
+- `worker/test/db/website-chat-wake.test.ts`: a visitor's wake holds exactly
+  the Clients tools and the fenced knowledge reads; a read outside the
+  answer sources is refused; an agent with wider access gets no wider run;
+  the widget's day budget and pause stop the agent and write one
+  `clients_attention` alert.
