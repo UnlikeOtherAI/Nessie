@@ -1,4 +1,5 @@
-import type { PgRealtimeTransport } from '@nessie/runtime'
+import type { PgRealtimeTransport, RealtimeReplayEvent, WsEventMessage } from '@nessie/runtime'
+import { WsEventSchema } from '@nessie/schemas'
 
 import {
   formatRealtimeGapEvent,
@@ -69,7 +70,27 @@ const finishThreadHydration = (connection: ThreadSseConnection): void => {
   connection.hydrating = false
 }
 
-const finishUserHydration = (connection: UserSseConnection): void => {
+const isCallEvent = (event: string): boolean =>
+  event === 'call.incoming' || event === 'call.invite.updated'
+
+const canDeliverUserReplayEvent = async (
+  connection: UserSseConnection,
+  event: RealtimeReplayEvent,
+  canDeliverUserMessage: (connection: UserSseConnection,
+    message: Pick<WsEventMessage, 'data' | 'event'>) => Promise<boolean>,
+): Promise<boolean> => {
+  if (!isCallEvent(event.eventType)) return true
+  const message = WsEventSchema.safeParse(event.payload)
+  return message.success && message.data.event === event.eventType
+    ? canDeliverUserMessage(connection, message.data)
+    : false
+}
+
+const finishUserHydration = async (
+  connection: UserSseConnection,
+  canDeliverUserMessage: (connection: UserSseConnection,
+    message: Pick<WsEventMessage, 'data' | 'event'>) => Promise<boolean>,
+): Promise<void> => {
   while (connection.pending.length > 0) {
     const batch = connection.pending
     connection.pending = []
@@ -77,6 +98,11 @@ const finishUserHydration = (connection: UserSseConnection): void => {
 
     for (const event of batch) {
       if (event.id <= connection.lastEventId) {
+        continue
+      }
+
+      if (!(await canDeliverUserReplayEvent(connection, event, canDeliverUserMessage))) {
+        connection.lastEventId = event.id
         continue
       }
 
@@ -89,6 +115,8 @@ const finishUserHydration = (connection: UserSseConnection): void => {
 
 export const createConnectionHydration = (input: {
   logger?: RealtimeFanOutLogger
+  canDeliverUserMessage: (connection: UserSseConnection,
+    message: Pick<WsEventMessage, 'data' | 'event'>) => Promise<boolean>
   threadSseConnections: Set<ThreadSseConnection>
   transport: Pick<PgRealtimeTransport, 'listRealtimeEventsAfter' | 'listThreadEvents'>
   userSseConnections: Set<UserSseConnection>
@@ -132,6 +160,11 @@ export const createConnectionHydration = (input: {
         continue
       }
 
+      if (!(await canDeliverUserReplayEvent(connection, event, input.canDeliverUserMessage))) {
+        connection.lastEventId = event.id
+        continue
+      }
+
       connection.response.write(formatUserSseEvent(event))
       connection.lastEventId = event.id
     }
@@ -147,7 +180,7 @@ export const createConnectionHydration = (input: {
       connection.response.write(formatRealtimeGapEvent())
     }
 
-    finishUserHydration(connection)
+    await finishUserHydration(connection, input.canDeliverUserMessage)
   }
 
   /**
@@ -196,7 +229,7 @@ export const createConnectionHydration = (input: {
       try {
         await hydrateUserConnection(connection)
       } catch (error) {
-        finishUserHydration(connection)
+        await finishUserHydration(connection, input.canDeliverUserMessage)
         logger.warn(
           { err: String(error), lane: 'user', userId: connection.userId },
           'realtime backlog re-read after LISTEN recovery failed for a connection',

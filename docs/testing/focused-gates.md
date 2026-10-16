@@ -77,13 +77,16 @@ use `test:todo-lifecycle` through Turbo on API with the same database and test
 encryption ring.
 
 Call records use the shared nullable `@nessie/schemas` contract. API
-API `test:call-profile-contract`, API `test:call-incoming-delivery`, and
+`test:call-profile-contract`, `test:call-incoming-delivery` on API, and
 team-admin `test:call-profile-authority` run through Turbo with `DATABASE_URL`
 exported. The API profile gate verifies a bound HTTP read hydrates names from
 the exact live team roster and that the actual `realtime_events` row contains
-only the stable caller reference with null profile fields. The incoming
-delivery gate checks selected-team authorization on live and replay rings,
-including revocation and an unavailable authority. The team-admin gate covers
+only the stable caller reference with null profile fields; it also verifies
+persisted user-scope call and invite-update replay is limited to the selected
+team, current UOA team authority, and the call's actual channel. The incoming
+delivery gate checks selected-team authorization on live fan-out and pending
+events that arrive during backlog hydration, including revocation. The
+team-admin gate covers
 both call-link entitlement modes, channel placement, selected-team call-start
 scope and the profile-free durable event payload. The bound API fixture proves
 both link modes and call start from live UOA authority with no local org/team

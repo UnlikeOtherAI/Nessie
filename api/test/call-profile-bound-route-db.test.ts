@@ -3,8 +3,15 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { PgRealtimeTransport } from '@nessie/runtime'
-import { CallIncomingEventSchema, parseOrganizationId, parseTeamId, WsEventSchema } from '@nessie/schemas'
+import { PgRealtimeTransport, resolveLiveEntitlements } from '@nessie/runtime'
+import {
+  CallIncomingEventSchema,
+  parseOrganizationId,
+  parseTeamId,
+  parseUserId,
+  WsEventSchema,
+  type WsScope,
+} from '@nessie/schemas'
 import { Pool } from 'pg'
 import Fastify from 'fastify'
 
@@ -13,9 +20,13 @@ import {
   CallStartError,
   createCallLinkForTeamUser,
   publishCallStartedRealtime,
+  publishCallTransitionRealtime,
   startCallForUser,
 } from '@nessie/team-admin'
 import { registerCallRoutes } from '../src/routes/calls.js'
+import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
+import { createWsNotificationDelivery, type UserSseConnection } from '../src/realtime/notification-delivery.js'
+import { createChannelViewerAccess } from '../src/services/channel-viewer-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -40,6 +51,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     teamId: externalTeamId,
     tokenVersion: 3,
   }
+  const inviteeIdentity = { ...callerIdentity, subject: inviteeSub }
   const anchorProjectId = randomUUID()
   const teamId = randomUUID()
   const teamIdB = randomUUID()
@@ -60,6 +72,8 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     UOA_JWKS_URL: process.env.UOA_JWKS_URL,
     UOA_REDIRECT_URL: process.env.UOA_REDIRECT_URL,
   }
+  let uoaAuthorityAvailable = true
+  let inviteeActiveInTeam = true
   process.env['UOA_BASE_URL'] = 'https://uoa.example.test'
   process.env['UOA_CLIENT_SECRET'] = 'call-profile-test-secret'
   process.env['UOA_CONFIG_JWT_KID'] = `call-profile-${suffix}`
@@ -71,6 +85,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
   const uoaRosterDeps = {
     uoaConfigured: true,
     fetchImpl: async (input: RequestInfo | URL): Promise<Response> => {
+      if (!uoaAuthorityAvailable) throw new Error('UOA test authority unavailable')
       const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
       const pathname = url.pathname
       if (pathname === '/org/me') {
@@ -84,8 +99,23 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
       assert.match(pathname, new RegExp(`/teams/(?:${externalTeamId}|${externalTeamIdB})/members$`))
       return Response.json({ data: [
         { subject: callerSub, status: 'ACTIVE', teamRole: 'member', identity: { displayName: 'Live UOA caller' } },
-        { subject: inviteeSub, status: 'ACTIVE', teamRole: 'member', identity: { displayName: 'Live UOA invitee' } },
+        ...(inviteeActiveInTeam ? [{
+          subject: inviteeSub, status: 'ACTIVE', teamRole: 'member', identity: { displayName: 'Live UOA invitee' },
+        }] : []),
       ], meta: { hasMore: false } })
+    },
+    resolveHost: async () => ['8.8.8.8'],
+  }
+  const replayEntitlementDeps = {
+    uoaConfigured: true,
+    fetchImpl: async (): Promise<Response> => {
+      if (!uoaAuthorityAvailable) throw new Error('UOA test authority unavailable')
+      return Response.json({ org: {
+        org_id: externalOrgId,
+        org_role: 'member',
+        teams: inviteeActiveInTeam ? [externalTeamId, externalTeamIdB] : [externalTeamIdB],
+        team_roles: { [externalTeamId]: 'member', [externalTeamIdB]: 'member' },
+      } })
     },
     resolveHost: async () => ['8.8.8.8'],
   }
@@ -112,6 +142,16 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
       activeOrgId: externalOrgId,
       activeTeamId: externalTeamId,
       userId: callerId,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      organizationId,
+      productSlug: 'nessie',
+      status: 'linked',
+      uoaSub: inviteeSub,
+      uoaTokenVersion: 3,
+      activeOrgId: externalOrgId,
+      activeTeamId: externalTeamId,
+      userId: inviteeId,
     } })
     await prisma.project.create({ data: { id: anchorProjectId, organizationId, name: null } })
     await prisma.team.create({ data: {
@@ -242,6 +282,10 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     assert.equal(await prisma.teamMember.count({ where: { teamId: { in: [teamId, teamIdB] } } }), 0)
 
     await publishCallStartedRealtime(prisma, realtime, call.id)
+    await publishCallTransitionRealtime(prisma, realtime, {
+      callId: call.id,
+      inviteeUserIds: [inviteeId],
+    })
     const stored = await prisma.realtimeEvent.findFirstOrThrow({
       where: { recipientUserId: inviteeId, eventType: 'call.incoming' },
       orderBy: { id: 'desc' },
@@ -253,6 +297,92 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     assert.deepEqual(CallIncomingEventSchema.parse(event.data).caller, {
       id: callerId, displayName: null, avatarUrl: null,
     })
+
+    const channelViewer = createChannelViewerAccess(prisma)
+    const delivery = createWsNotificationDelivery({
+      canAccessChannelEvent: channelViewer.canAccessChannelRealtimeEvent,
+      entitlements: {
+        canAccessOrganizationEvent: async () => (await resolveLiveEntitlements(prisma, {
+          organizationId,
+          userId: inviteeId,
+          uoaIdentity: inviteeIdentity,
+        }, replayEntitlementDeps)).kind === 'uoa',
+        canAccessTeamEvent: async (request) => {
+          if (request.teamId !== request.selectedTeamId || !request.uoaIdentity) return false
+          const current = await resolveLiveEntitlements(prisma, {
+            organizationId: request.organizationId,
+            userId: request.userId,
+            uoaIdentity: request.uoaIdentity,
+          }, replayEntitlementDeps)
+          return current.kind === 'uoa' && current.teamIds.includes(request.teamId)
+        },
+      },
+      resolveCallChannelId: async (callId, callOrganizationId) => {
+        const resolved = await prisma.call.findUnique({
+          where: { id: callId },
+          select: { channel: { select: { organizationId: true } }, channelId: true },
+        })
+        return resolved?.channel.organizationId === callOrganizationId ? resolved.channelId : null
+      },
+    })
+    const makeConnection = (
+      selectedTeamId: string,
+      afterEventId: bigint,
+      written: string[],
+    ): UserSseConnection => ({
+      kind: 'user',
+      channelIds: new Set(),
+      hydrating: true,
+      lastEventId: afterEventId,
+      organizationId,
+      pending: [],
+      response: {
+        once: () => undefined,
+        write: (chunk) => { written.push(chunk); return true },
+      },
+      scopes: [{ kind: 'user', organizationId: parseOrganizationId(organizationId),
+        userId: parseUserId(inviteeId) } satisfies WsScope],
+      teamId: selectedTeamId,
+      uoaIdentity: inviteeIdentity,
+      userId: inviteeId,
+    })
+    const replayConnection = async (connection: UserSseConnection): Promise<void> => {
+      const hydration = createConnectionHydration({
+        canDeliverUserMessage: delivery.canDeliverUserMessage,
+        threadSseConnections: new Set(),
+        transport: realtime,
+        userSseConnections: new Set([connection]),
+      })
+      await hydration.hydrateUserConnection(connection)
+    }
+    const teamAWritten: string[] = []
+    const teamAConnection = makeConnection(teamId, 0n, teamAWritten)
+    await replayConnection(teamAConnection)
+    const teamAFrames = teamAWritten.join('')
+    assert.equal(teamAFrames.match(/\nevent: call\.incoming\n/g)?.length ?? 0, 1)
+    assert.equal(teamAFrames.match(/\nevent: call\.invite\.updated\n/g)?.length ?? 0, 1,
+      'replay resolves the invite update channel from its stable call reference')
+
+    const teamBWritten: string[] = []
+    await replayConnection(makeConnection(teamIdB, 0n, teamBWritten))
+    assert.equal(teamBWritten.length, 0,
+      'a selected Team B connection cannot replay Team A user-scoped call events')
+
+    await prisma.call.update({ where: { id: call.id }, data: { revision: { increment: 1 } } })
+    await publishCallStartedRealtime(prisma, realtime, call.id)
+    inviteeActiveInTeam = false
+    const revokedWritten: string[] = []
+    const revokedConnection = makeConnection(teamId, teamAConnection.lastEventId, revokedWritten)
+    await replayConnection(revokedConnection)
+    assert.equal(revokedWritten.length, 0, 'a removed UOA team member receives no later replay ring')
+
+    await prisma.call.update({ where: { id: call.id }, data: { revision: { increment: 1 } } })
+    await publishCallStartedRealtime(prisma, realtime, call.id)
+    uoaAuthorityAvailable = false
+    const unavailableWritten: string[] = []
+    const unavailableConnection = makeConnection(teamId, revokedConnection.lastEventId, unavailableWritten)
+    await replayConnection(unavailableConnection)
+    assert.equal(unavailableWritten.length, 0, 'a UOA outage refuses replay without cached authority')
   } finally {
     try {
       await Promise.allSettled([app.close(), realtime.close(), pool.end()])

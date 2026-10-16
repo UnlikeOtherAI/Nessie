@@ -277,7 +277,7 @@ test('a user stream burst costs one channel query, and still stops on revocation
   assert.equal(channelChecks, 2)
 })
 
-test('incoming calls require the selected channel for live delivery and replay', async () => {
+test('incoming call live fan-out requires the selected channel and current authority', async () => {
   const clock = createClock()
   const teamA = '40000000-0000-4000-8000-000000000007'
   const teamB = '40000000-0000-4000-8000-000000000008'
@@ -342,13 +342,13 @@ test('incoming calls require the selected channel for live delivery and replay',
   clock.advancePastTtl()
   await deliverNotification({ eventId: '1', kind: 'ws', message, scopes })
 
-  assert.equal(liveTeamA.length, 1, 'revocation also blocks replay delivery')
+  assert.equal(liveTeamA.length, 1, 'revocation blocks later live fan-out')
   assert.equal(wsTeamA.length, 1)
   channelAuthorityAvailable = false
   clock.advancePastTtl()
   await deliverNotification({ eventId: '2', kind: 'ws', message, scopes })
 
-  assert.equal(liveTeamA.length, 1, 'an authority outage fails closed during replay')
+  assert.equal(liveTeamA.length, 1, 'an authority outage fails closed for live fan-out')
   assert.equal(wsTeamA.length, 1)
   assert.equal(channelChecks.length, 12, 'each selected-team connection rechecks the call channel')
   assert.ok(channelChecks.some((entry) => entry.startsWith(`${teamB}:`)))
