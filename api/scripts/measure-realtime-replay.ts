@@ -177,7 +177,8 @@ try {
         }
       }
       report.cells.push({ fixture: fixture.dimensions, position,
-        selectedRowsEquivalent: oracle(fixture, 'frozen', input).join(',') === oracle(fixture, 'candidate', input).join(','),
+        selectedRowsEquivalent: oracle(fixture, 'frozen', input).join(',')
+          === oracle(fixture, 'candidate', input).join(','),
         disposition: fixture.dimensions.mode === 'secondary'
           ? 'Candidate restores legitimate secondary original-audience replay; old empty result is not equivalent work.'
           : 'Same selected rows; timing includes mandatory cursor/retention/full-routing validation.',
