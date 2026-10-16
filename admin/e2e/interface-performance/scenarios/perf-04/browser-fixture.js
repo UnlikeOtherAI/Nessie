@@ -70,7 +70,8 @@ export const seedDocumentsBrowser = async prisma => {
     // Ensure the owning dashboard has a useful current row after its negative candidate.
     await prisma.knowledgePage.update({ where: { id: ordinary.id }, data: { updatedAt: new Date() } })
     await prisma.knowledgePage.update({ where: { id: denied.id }, data: { updatedAt: new Date(Date.now() + 1000) } })
-    return { ...s, adminId: admin.id, spaceId, folderId: folder.id, ordinaryId: ordinary.id, sourceEntitledId: sourceEntitled.id,
+    return { ...s, adminId: admin.id, spaceId, folderId: folder.id, ordinaryId: ordinary.id,
+      sourceEntitledId: sourceEntitled.id,
       deniedId: denied.id, releasedId: released.id, sharedId: shared.id, privateSpaceId: privateSpace.id,
       foreignId: foreign.id, foreignProjectId: foreignProject.id, foreignSpaceId: foreignSpace.id,
       cleanup: () => scope.cleanup() }

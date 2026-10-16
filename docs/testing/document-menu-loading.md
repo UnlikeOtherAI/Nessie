@@ -341,8 +341,8 @@ rows into view before screenshots; they do not change the exercised flow.
 
 Post-migration verification at `f06a430a81` passed the same uncached 57 tests
 across API/knowledge/worker, plus all 36 normal API/knowledge Turbo lint tasks.
-Normal owner typechecks passed all 36 tasks at `660a337abe`; later product edits
-were only the additive SQL index and its Prisma comment. Migration lint retained
+Normal owner typechecks passed all 36 tasks at `660a337abe`; later owned server
+product edits were only the additive SQL index and its Prisma comment. Migration lint retained
 618 existing immutable migrations and admitted one new migration without warnings.
 No N1 duration in those logs is a latency acceptance result. If a latency
 comparison is required, reserve a separate quiet host/database window, record
