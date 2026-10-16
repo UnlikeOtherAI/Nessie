@@ -24,7 +24,7 @@ dbTest(
     const org = await prisma.organization.create({
       data: { name: null, externalOrgId },
     })
-    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'CRM' } })
+    const project = await prisma.project.create({ data: { organizationId: org.id, name: null } })
     const team = await prisma.team.create({
       data: { name: null, projectId: project.id, externalOrgId, externalTeamId: `visible-${suffix}` },
     })
