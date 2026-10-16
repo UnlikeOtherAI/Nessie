@@ -51,6 +51,20 @@ scenarios locally, inspect their screenshots and record request/byte/CPU
 measurements separately; browser journeys never enter CI. See
 [incremental message reads](incremental-message-reads.md).
 
+Replay, LISTEN recovery, current call invitations and retained-page read ownership
+use `test:realtime-performance` through Turbo on admin, API, runtime, team-admin
+and client-core. Export an exclusive migrated `DATABASE_URL`, `TZ=UTC` and the
+CI test encryption ring. Runtime retention tests precede the API DB leg on that
+database. The nullable routing migration, mixed-version delivery and replay
+selection costs also need the explicit evaluation in
+[realtime performance](realtime-performance.md); unit assertions do not replace it.
+Run `test:ui:realtime-layer-performance`,
+`test:ui:realtime-sharing-performance` and `test:ui:incoming-call-performance`
+locally on admin. Each command starts its own UI process so DOM/TanStack setup
+cannot leak between files. Preserve the real shared-handler RED before fixing
+duplicate invalidation. These UI gates and the desktop/phone headless journeys
+never run in CI.
+
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact
 agent/product contracts, live signed UOA admission, the News page and attention
