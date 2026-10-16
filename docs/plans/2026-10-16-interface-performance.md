@@ -410,6 +410,10 @@ load article bodies on the existing News surface.
 Use one entitled compact agent directory for shell identity/placement, deriving
 ordinary/all views from structural fields. Keep prompts/policies on owning
 configuration reads. Preserve team and agent visibility. Remove the per-product
+Honor system-agent config-only policy: omit unavailable runtime metadata and
+use real member-readable placement; realtime must not reintroduce it. Preserve
+ordinary records; withhold system rows from the legacy wire that requires unsafe
+fields. Keep current config doorways/voice complete and PA shell config-free.
 manifest waterfall using compact surface declarations in an appropriate existing
 catalogue or one small registry response. Do not create a giant bootstrap API.
 
@@ -433,6 +437,8 @@ Eval:
 - Cold shell: one compact agent-directory request, with zero prompts/tool policy
   fields. Directory payload is independent of prompt length; all prior identity,
   mention and configuration doorways work. Same-key observers remain deduplicated.
+- System singleton privacy: own/public/private/sibling placements, truthful field
+  absence, no realtime reintroduction, ordinary legacy compatibility and PA cold/voice controls pass.
 - Product surface discovery takes at most two requests in total, independent of
   whether there are 1 or 20 products; requirements and enabled-state gates match.
 - Compare cold listed-channel and omitted-integrated-channel links. Retain a
