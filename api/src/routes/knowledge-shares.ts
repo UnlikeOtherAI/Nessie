@@ -16,7 +16,9 @@ import {
 } from '@nessie/knowledge'
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import {
   CreateKnowledgePageShareBodySchema,
   KnowledgePageShareRecordSchema,
@@ -301,12 +303,14 @@ export const registerKnowledgeShareRoutes = (
       return reply
     }
     const { organizationId } = actorContext.tenant
-    const membership = await prisma.organizationMember.findFirst({
-      where: { organizationId, userId: body.granteeUserId, deactivatedAt: null },
-      select: { user: { select: { displayName: true } } },
+    const currentTeamPeople = await listLiveTeamPeopleWithNames(prisma, {
+      organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
-    if (!membership) {
-      sendApiError(reply, 404, 'USER_NOT_FOUND', 'That person is not a member of this organisation')
+    if (!currentTeamPeople.some((person) => person.userId === body.granteeUserId)) {
+      sendApiError(reply, 404, 'USER_NOT_FOUND', 'That person is not a member of this team')
       return reply
     }
     // The grantee must be able to read every retained version's basis, not only
@@ -323,7 +327,7 @@ export const registerKnowledgeShareRoutes = (
         reply,
         403,
         'SHARE_SOURCE_RESTRICTED',
-        `This document contains material ${membership.user.displayName} cannot be shown`,
+        'The recipient cannot read all material in this document',
       )
       return reply
     }

@@ -215,24 +215,17 @@ made it. A context with no team at all (an agent
 credential paired without one) matches no team: `selectedTeamIdOf` fails
 closed. In the worker an agent's team is its run's channel's project's team
 (`resolveRunTeamId`) — a home or direct message is in its team's channel root,
-so a run woken there (a reminder, a schedule, mail, ticket work, delegated
 work in a built-in agent's home) acts in that team, never in the hidden system
-team its `Channel.teamId` names. Every home and direct message key names its
-team (`personalAssistantHomeKey`, `globalAgentHomeKey`, `personDmKey`,
-`groupDmKey`, `sharedAgentDmKey` in `@nessie/schemas` → `system-home-keys.ts`,
-the one place they are spelled), so a person in two teams has a separate
-assistant conversation, global-agent home and DM in each, and switching teams
-back returns to the first team's conversations intact. A team named in a request
+team its `Channel.teamId` names. A person in two teams has separate home and DM
+conversations in each; switching teams back returns to the first team's
+conversations intact. Key ownership and names follow
+[the direct-message title standard](dm-title-provenance.md). A team named in a request
 is never a way out of the selected one: `createProjectForUser` and
 `createChannelForUser` answer any other team as missing, and `?teamId=` on
 `GET /api/channels` only narrows inside the selected team.
 
-DM labels remain product conversation titles, never a profile or membership
-source. New generic DM titles carry `Channel.defaultTitleKind`, which the admin
-localizes. An explicit rename clears the marker. Older labels remain
-unclassified and intact because their provenance cannot distinguish an old
-generated default from a title a person chose; clients must not infer that
-from matching text.
+DM title provenance and localization follow
+[the direct-message title standard](dm-title-provenance.md).
 
 Realtime follows the same line. A channel event is published on
 `[organisation, channel]` and every connection carries the team its session
