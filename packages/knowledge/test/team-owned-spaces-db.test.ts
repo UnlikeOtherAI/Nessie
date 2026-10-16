@@ -43,7 +43,8 @@ dbTest('237 team-owned readable spaces page/count before selection across mixed 
   })) })
   const extras: Prisma.KnowledgeSpaceCreateManyInput[] = [
     { ...common, id: extraIds.project, teamId: null, name: 'Readable project-owned' },
-    { ...common, id: extraIds.agent, teamId: null, ownerAgentId: agentId, name: 'Readable agent-owned' },
+    { ...common, id: extraIds.agent, teamId: null, ownerAgentId: agentId,
+      visibility: 'private', name: 'Readable agent-owned' },
     { ...common, id: extraIds.personal, teamId: null, userId, createdBy: userId,
       visibility: 'private', name: 'Own personal' },
     { ...common, id: extraIds.personalOwned, userId, createdBy: userId,
