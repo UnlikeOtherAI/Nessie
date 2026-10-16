@@ -115,12 +115,14 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     } })
     await prisma.project.create({ data: { id: anchorProjectId, organizationId, name: null } })
     await prisma.team.create({ data: {
-      id: teamId, projectId: anchorProjectId, externalOrgId, externalTeamId, name: null,
+      id: teamId, projectId: anchorProjectId, externalOrgId, externalTeamId,
+      name: null, callProvider: 'jitsi',
     } })
     const anchorProjectIdB = randomUUID()
     await prisma.project.create({ data: { id: anchorProjectIdB, organizationId, name: null } })
     await prisma.team.create({ data: {
-      id: teamIdB, projectId: anchorProjectIdB, externalOrgId, externalTeamId: externalTeamIdB, name: null,
+      id: teamIdB, projectId: anchorProjectIdB, externalOrgId, externalTeamId: externalTeamIdB,
+      name: null, callProvider: 'jitsi',
     } })
     await prisma.project.create({ data: {
       id: productProjectId, organizationId, teamId, name: `Calls ${suffix}`,
