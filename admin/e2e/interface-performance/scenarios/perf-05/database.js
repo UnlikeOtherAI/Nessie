@@ -59,6 +59,13 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   }
   try {
     report.postgres = await prisma.$queryRawUnsafe('SELECT version() AS version, current_database() AS database')
+    // Preserve earlier failed construction as evidence. This inventory is
+    // descriptive, never a global count assertion or a request to purge it.
+    report.preexistingFixtureOrganizations = await prisma.organization.findMany({
+      where: { name: { startsWith: 'disclosure-org-' } },
+      select: { id: true, name: true, _count: { select: { projects: true, members: true, channels: true } } },
+      orderBy: { id: 'asc' },
+    })
     for (const count of [50, 500]) {
       const s = await seedDirectoryBoardPerformance(prisma, count)
       cleanups.push(s.cleanup)
@@ -189,6 +196,7 @@ const investigateIndexes = async (prisma, s, report) => {
   await prisma.task.updateMany({ where: { id: { in: s.rows.slice(0, 25).map((row) => row.id) } },
     data: { iterationId: sprint.id } })
   await prisma.$executeRawUnsafe('ANALYZE tasks')
+  const taskTableRows = Number((await prisma.$queryRawUnsafe('SELECT COUNT(*) AS rows FROM tasks'))[0].rows)
   const pool = (boardId, isDefault) => isDefault
     ? Prisma.sql`(board_id = ${boardId}::uuid OR board_id IS NULL)` : Prisma.sql`board_id = ${boardId}::uuid`
   const queries = [
@@ -222,7 +230,7 @@ const investigateIndexes = async (prisma, s, report) => {
     return result
   }
   report.indexes.push({ candidate: 'existing indexes', plans: await readPlans(), taskRows: 501,
-    independentTeamBackgroundTasks: backgroundTasks,
+    independentTeamBackgroundTasks: backgroundTasks, actualTaskTableRows: taskTableRows,
     timestampUpdate50Rows: await writePlan() })
   const indexes = [
     ['perf05_candidate_project_recency', 'project_id, updated_at DESC, id DESC'],
@@ -237,7 +245,8 @@ const investigateIndexes = async (prisma, s, report) => {
       await prisma.$executeRawUnsafe('ANALYZE tasks')
       const size = await prisma.$queryRawUnsafe('SELECT pg_relation_size($1::regclass) AS bytes', name)
       report.indexes.push({ candidate: name, columns, creation,
-        bytes: Number(size[0].bytes), plans: await readPlans(), timestampUpdate50Rows: await writePlan() })
+        actualTaskTableRows: taskTableRows, bytes: Number(size[0].bytes),
+        plans: await readPlans(), timestampUpdate50Rows: await writePlan() })
     } finally { await prisma.$executeRawUnsafe(`DROP INDEX CONCURRENTLY IF EXISTS ${name}`) }
   }
 }
