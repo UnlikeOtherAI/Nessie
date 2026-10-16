@@ -452,3 +452,61 @@ byte accounting and the bounded dashboard recent-pages metadata migration are
 explicit sibling follow-ups after adoption. PERF-09's teamOwnedOnly selector
 also belongs to that sibling effort. These are not concealed blockers for this
 PR, and this PR does not complete them.
+
+## Combined source and brief audit — 2026-10-16
+
+Reviewed integrated `03c580731c5288139a9912e6b90b38e1f593bfc8`
+plus checklist reconciliation `6029680a5`, through the reviewer's own merge.
+Before this report update, the complete reviewer working tree matched the
+integration ref: no source, test, script, schema or evidence delta. D's final
+`f2a427f04` remains an ancestor. The reconciliation conflict in this review
+branch was resolved to the integrator's exact authoritative plan; no worker
+change was dropped. This is a source audit, not an integrated runtime pass.
+
+The original five-conversation requirement remains represented by the ordinary
+summary endpoint and distinct infinite-query key, ordered menu rows and More
+continuation. The durable read-cache journey asserts all 25 ordered titles
+across five expanded agents before held responses resolve, excludes the sixth
+initial row, and exercises More from 15 to 20. Human DM labels stay live UOA
+navigation rows rather than fabricated five-thread groups. Expansion, eligible
+saved names, cold Loading, successful empty, refusal and retry have distinct
+contracts. The session-specific original cache miss is still not reproduced;
+these regression assertions do not establish its historical cause.
+
+Clients removes counted-stage work from label reads and retains usable rows
+with reachable refresh Retry. Projects fixes the actual paginated key/envelope,
+keeps live-authority-dependent editing/filter facts separate from saved display,
+and closes denial/optimistic-rollback revival. Documents retains shared Finder
+and Project Docs surfaces, canonical spaces and synchronous incomplete repair;
+scoped unresolved/error state no longer selects the disabled org-root query.
+These use existing doorways and add no separate product dashboard or identity
+surface. No new durable UOA profile, membership or hierarchy projection was
+found in the accepted menu changes. The pre-existing B profile read and broader
+identity migration debt remain explicitly unresolved above.
+
+**Release-blocking authority finding remains:**
+`api/src/services/uoa-selected-team-admission.ts:16` accepts the local
+`organizationWide` flag without fresh exact UOA team membership/policy proof.
+`request-admission.ts:133` invokes that helper for fresh allowed org responses.
+Reproduction: preserve fresh org access while the selected flagged team's
+membership disappears from `externalTeamIds`; the flag still admits the request.
+Impact: the staged admission guard does not satisfy the sole-authority team
+boundary for that case. Confidence: high from the exact predicate. Its positive
+policy test proves implemented behavior, not user approval. Ordinary bound-team
+revocation and finite receipt retirement remain useful reviewed corrections.
+The existing debt plan records strict fresh target-roster admission versus a
+native UOA-owned automatic policy, required migration/recovery work and unknown
+legacy inventory. Neither alternative is selected or implemented by this audit.
+
+The authoritative D ledger now reflects scoped accepted source/evidence, while
+unmeasured prewarming and the combined release gates remain open. Root-session
+reproduction and repeatable latency baselines remain incomplete; no production
+speedup or universal zero-body database claim is justified. Exact released
+caption reads and delegated PERF-04/PERF-09 work retain the limits stated above.
+
+**Whole brief is not complete.** Pending: the authority model/scope decision and
+its required implementation/migration/recovery proof; combined focused checks,
+types, translations and desktop/phone journeys against the integrated product;
+final truthful ledger reconciliation; then the authorized single final PR and
+green required CI. No final PR, production promotion or release acceptance is
+inferred from the worker passes or this independent source review.
