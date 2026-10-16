@@ -63,7 +63,9 @@ to preceding work:
 - Queue live events while validating the initial resume. An untrusted header
   must never suppress pending/live delivery. Adopt only a validated position;
   otherwise reset bookkeeping and send the existing id-less gap frame.
-- Clear the current client's resume position on a gap. Existing clients already
+- Clear the current client's resume position only for a typed refused-cursor
+  reason. Truncation/transient failures retain actual delivered progress, with
+  a repeated 5,000-event-cap reconnect regression. Existing clients already
   bootstrap by event name and ignore the reason; preserve that compatibility.
   Never invent a delivered event id to move a client's cursor.
 - Preserve the 5,000-event bound and explicit overflow recovery. Reauthorize

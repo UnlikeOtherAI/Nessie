@@ -44,7 +44,7 @@ const waitFor = async (condition: () => boolean): Promise<void> => {
 
 // Each connection delivers exactly one frame with an increasing id, then
 // holds the stream open until aborted.
-const stubStream = (options: { allowLateFrames?: boolean } = {}): {
+const stubStream = (options: { allowLateFrames?: boolean; initialFrame?: (connection: number) => string | null } = {}): {
   opened: Opened[]; emit: (wire: string, connection?: number) => void; restore: () => void
 } => {
   const opened: Opened[] = []
@@ -63,7 +63,9 @@ const stubStream = (options: { allowLateFrames?: boolean } = {}): {
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         streams.push(controller)
-        controller.enqueue(encoder.encode(`id: ${id}\nevent: message.new\ndata: {}\n\n`))
+        const initial = options.initialFrame ? options.initialFrame(opened.length - 1)
+          : `id: ${id}\nevent: message.new\ndata: {}\n\n`
+        if (initial) controller.enqueue(encoder.encode(initial))
         init?.signal?.addEventListener('abort', () => {
           if (!options.allowLateFrames) controller.error(new DOMException('aborted', 'AbortError'))
         })
@@ -261,5 +263,35 @@ test('a gap from a stopped connection cannot clear its successor generation resu
     leave = attachEventStream(tokenFor({ ...baseClaims, team: 'team-2', iat: 3 }), recorder(received))
     await waitFor(() => received.length === 3)
     assert.equal(opened[2]?.lastEventId, '43')
+  } finally { leave?.(); restore(); forgetEventStreamPosition() }
+})
+
+test('reconnect after a 5000-event cap retains progress across repeated gaps without a new live event', async () => {
+  const capped = Array.from({ length: 5_000 }, (_, index) =>
+    `id: ${index + 1}\nevent: message.new\ndata: {}\n\n`).join('')
+    + 'event: realtime.gap\ndata: {"reason":"replay_truncated"}\n\n'
+  const { opened, emit, restore } = stubStream({ initialFrame: (connection) => connection === 0 ? capped : null })
+  const received: Received = []
+  let leave: (() => void) | undefined
+  try {
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 1 }), recorder(received))
+    await waitFor(() => received.length === 5_001)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 2 }), recorder(received))
+    await waitFor(() => opened.length === 2)
+    assert.equal(opened[1]?.lastEventId, '5000', 'the next replay asks beyond the cap, not for the first page again')
+    emit('event: realtime.gap\ndata: {"reason":"replay_unavailable"}\n\n')
+    await waitFor(() => received.length === 5_002)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 3 }), recorder(received))
+    await waitFor(() => opened.length === 3)
+    assert.equal(opened[2]?.lastEventId, '5000', 'a transient unavailable replay cannot erase delivered progress either')
+    assert.equal(received.filter(({ frame }) => frame.id).length, 5_000)
+    emit('id: 5001\nevent: message.new\ndata: {}\n\n')
+    await waitFor(() => received.length === 5_003)
+    leave()
+    leave = attachEventStream(tokenFor({ ...baseClaims, iat: 4 }), recorder(received))
+    await waitFor(() => opened.length === 4)
+    assert.equal(opened[3]?.lastEventId, '5001')
   } finally { leave?.(); restore(); forgetEventStreamPosition() }
 })

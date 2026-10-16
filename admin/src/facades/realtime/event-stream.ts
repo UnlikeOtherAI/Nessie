@@ -16,7 +16,6 @@ import {
 
 import { useEffect, useRef } from 'react'
 import { decodeJwtPayload } from '@nessie/client-core'
-import { REALTIME_GAP_EVENT } from '@nessie/schemas'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -31,6 +30,7 @@ import {
   type EventStreamConnection,
   type EventStreamListener,
 } from './event-stream-fanout'
+import { isRealtimeCursorReset } from './replay-position'
 
 const baseUrl = getBaseUrl()
 
@@ -125,7 +125,7 @@ const openConnection = (token: string): ActiveConnection => {
           // A stopped connection may still flush a frame its successor has
           // already replayed; it must not move the shared cursor back.
           if (cancelled || !isCurrentTeamContent(context)) return
-          if (frame.event === REALTIME_GAP_EVENT && scope !== null && scope === lastEventScope) {
+          if (isRealtimeCursorReset(frame) && scope !== null && scope === lastEventScope) {
             lastEventId = ''
           }
           await fanout.deliver(frame, connection)

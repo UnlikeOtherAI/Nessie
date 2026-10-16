@@ -297,8 +297,11 @@ resume, rather than installing an untrusted header as its duplicate watermark.
 Only a validated prior position can discard pending duplicates. A refused
 position resets server bookkeeping, signals REST recovery and opens live
 delivery normally; it cannot permanently suppress legitimate lower ids. The
-admin clears the matching current generation's resume position on that gap,
-and records an ordinary frame's id after its subscriber fanout completes.
+admin clears the matching current generation's resume position only when the
+typed reason refuses that cursor. Truncation and transient replay failure retain
+the highest delivered id, so a reconnect can progress beyond the cap instead of
+replaying its first 5,000 events indefinitely. The admin records an ordinary
+frame's id after its subscriber fanout completes.
 Lost LISTEN recovery also signals an unavailable replay instead of silently
 claiming it caught up.
 
