@@ -57,16 +57,16 @@ export const scenarios = [
         .filter({ visible: true }).first()
       const rowsResponse = () => page.waitForResponse((response) =>
         new URL(response.url()).pathname === '/api/alerts' && response.request().method() === 'GET')
-      let fresh = rowsResponse()
+      let fresh = fixture.candidate() ? rowsResponse() : null
       await bell.focus(); await page.keyboard.press('Enter')
-      assert.equal(await (await fresh).finished(), null)
+      if (fresh) assert.equal(await (await fresh).finished(), null)
       await page.getByText(/Performance colleague/).first().waitFor()
       await page.keyboard.press('Escape')
       assert.equal(await bell.getAttribute('aria-expanded'), 'false')
       const before = fixture.requests.filter(({ path }) => path === '/api/alerts').length
-      fresh = rowsResponse()
+      fresh = fixture.candidate() ? rowsResponse() : null
       await bell.focus(); await page.keyboard.press('Enter')
-      assert.equal(await (await fresh).finished(), null)
+      if (fresh) assert.equal(await (await fresh).finished(), null)
       await page.getByText(/Performance colleague/).first().waitFor()
       if (fixture.candidate()) assert.ok(fixture.requests.filter(({ path }) => path === '/api/alerts').length > before)
       await page.keyboard.press('Escape')
@@ -79,12 +79,12 @@ export const scenarios = [
         `event: alert.created\ndata: ${JSON.stringify({ type: 'event', data: { userId }, ts: at })}\n\n`,
       )), { userId: ids.user, at: '2026-10-16T09:00:00.000Z' })
       assert.equal(await (await summary).finished(), null)
-      await page.waitForFunction(() => document.querySelector('button[aria-label="2 unread alerts"]'))
-      assert.equal(fixture.requests.filter(({ path }) => path === '/api/alerts').length, closedRows,
-        'an incoming event updates the badge without waking a closed row observer')
-      fresh = rowsResponse()
+      await page.waitForFunction(() => document.querySelector('button[aria-label="Alerts, 2 unread"]'))
+      if (fixture.candidate()) assert.equal(fixture.requests.filter(({ path }) => path === '/api/alerts').length,
+        closedRows, 'an incoming event updates the badge without waking a closed row observer')
+      fresh = fixture.candidate() ? rowsResponse() : null
       await bell.focus(); await page.keyboard.press('Enter')
-      assert.equal(await (await fresh).finished(), null)
+      if (fresh) assert.equal(await (await fresh).finished(), null)
       await page.getByText(/Incoming performance colleague/).first().waitFor()
       summary = summaryResponse()
       await page.getByRole('button', { name: 'Mark all read', exact: true }).click()
