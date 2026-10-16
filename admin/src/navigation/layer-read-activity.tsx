@@ -50,17 +50,11 @@ export const useLayerRead = (key: QueryKey, enabled = true): boolean => {
   return enabled && !covered && !observedCovered
 }
 
-export const refreshLayerReads = (client: QueryClient, reads?: LayerReads): Promise<unknown> => {
-  const keys = reads?.keys() ?? []
-  if (!keys.length) {
-    // Unadapted pages must still refresh. This compatibility path keeps their
-    // existing active-read behavior until their owning reads are registered.
-    return client.refetchQueries({ type: 'active' }, { cancelRefetch: false })
-  }
-  const hashes = new Set(keys.map(hashKey))
-  return client.refetchQueries({ type: 'active', predicate: (query) => hashes.has(query.queryHash) },
-    { cancelRefetch: false })
-}
+export const refreshLayerReads = (client: QueryClient, _reads?: LayerReads): Promise<unknown> =>
+  // A visible surface can mix registered and unadapted readers. Until caller
+  // adoption is complete, explicit refresh must preserve all its active reads.
+  // Covered registered observers remain disabled; shared/global reads may join.
+  client.refetchQueries({ type: 'active' }, { cancelRefetch: false })
 
 /** Use the actual keyed team client; isolated navigation without data is inert. */
 export const useLayerRefresh = (): (() => Promise<unknown>) => {

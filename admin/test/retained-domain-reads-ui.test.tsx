@@ -154,7 +154,8 @@ test('covered reads retain privacy checks and completion recovers independently 
     const badgeBeforePull = count('/unread/summary')
     await act(async () => { await refresh!() })
     await flush()
-    assert.equal(count('/unread/summary'), badgeBeforePull, 'pull refresh reaches registered page reads, not the shell')
+    assert.equal(count('/unread/summary'), badgeBeforePull + 1,
+      'explicit pull preserves all active reads until mixed facade adoption is complete')
 
     // An earlier lifecycle target is waiting for a mutation. Completion starts
     // required full coverage; resuming that target must not cancel the only

@@ -52,10 +52,12 @@ cancelling shared work; reveal marks their key stale before enabling it.
 | Embedded widget | Dashboard widget | Registered 60-second query |
 
 Registration of a primary list does not prove its whole page is covered. Pull
-refresh currently uses registered exact keys, with the existing all-active
-fallback when a layer has none. Test both empty and partially registered pages:
-a paged list must not silently exclude another visible reader the person expects
-that gesture to refresh. Three synthetic fixture pages cannot settle this.
+refresh preserves all-active reads on the actual keyed team client until
+registration is complete. Narrowing as soon as one reader registered silently
+excluded other visible unadapted readers, so both empty and partially registered
+surfaces retain the existing behavior. Covered adapted observers remain disabled;
+global projections can legitimately refresh. No page-only pull saving or complete
+adoption is claimed. The mixed-reader source regression needs its updated run.
 
 PERF08's imperative `refreshThreadMessage` currently reads a named cached row
 even when its observers are disabled. `getObserversCount()` includes retained

@@ -192,8 +192,12 @@ ticket work, announcement confirmation and embedded widgets. Global
 badges/session/revocation remain enabled outside the layer. The
 [caller inventory](retained-read-inventory.md) distinguishes these adapters from
 remaining operation readers; idle traces and their remaining adoption are open.
-Unregistered pages retain active-read pull refresh; do not claim complete
-page isolation from this compatibility fallback or three fixture pages.
+Explicit pull retains all active reads on the actual team client until
+registration is complete: a partially adopted visible surface must not exclude
+its unregistered details. Covered registered observers stay disabled, while
+global projections can legitimately refresh. No page-only pull saving or
+complete isolation is claimed. The updated mixed-reader layer regression awaits
+rerun; the earlier passed layer result predates this conservative correction.
 
 Covered message lifecycle events retain PERF08's bounded canonical current-record
 read: disclosure/deletion and preview retirement must take effect before reveal.
