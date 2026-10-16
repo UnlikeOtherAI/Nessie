@@ -61,6 +61,9 @@ where it belongs and listed here so nothing hides:
 
 - The centred-panel rendering of a Flow on `split` (§7).
 - Per-layer `useScrollMemory` on `split` and the second-scroller lint (§11).
+- The controller's shared push operation and imperative caller migration needed
+  to enable the route-action restriction (§11); direct React Router changes
+  still reach the framework through its route observer.
 - The remaining `NAVIGATION_KEYFRAME_ALLOWLIST` / `BESPOKE_DIALOG_ALLOWLIST`
   entries in `admin/test/navigation-gates.test.ts`: each is one conversion
   away from deletion, and the gate refuses new entries.
