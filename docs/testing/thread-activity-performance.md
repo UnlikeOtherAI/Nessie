@@ -96,8 +96,8 @@ hidden replies and grants. The latter is explicitly not a latency sample.
 Each fixture's dedicated tables are analyzed before warm-ups/counts so the SQL
 plans use its actual scale rather than empty-database statistics.
 
-On Maxis, the dedicated database has all 618 migrations and Prisma generation
-completed. Runtime's focused gate passed 20 tests, the independent admin gate
+At the earlier `0e30343ca` checkpoint on Maxis, the dedicated database had all
+618 migrations and Prisma generation completed. Runtime's focused gate passed 20 tests, the independent admin gate
 passed seven, and lint/typecheck for API, runtime, schemas, client-core and admin
 passed all 80 Turbo tasks at `0e30343ca` (76 cache hits). These are correctness
 and build checks, not latency measurements.
@@ -115,10 +115,55 @@ state changes and cleanup on its next run. Its fixture, assertions and frozen
 oracle remain unchanged pending that diagnosis. A preceding connection-closure
 failure has no established cause and is retained as failed evidence.
 
-The repaired API gate, real SQL measurements/EXPLAIN, production browser
-comparisons, desktop/phone screenshots and independent manual inspection remain
-pending a coordinated Maxis window. No timing claim is inferred from the
+The repaired API gate's latest execution and remaining SQL diagnosis are recorded
+below. Real SQL measurements/EXPLAIN, production browser comparisons,
+desktop/phone screenshots and independent manual inspection remain pending.
+No timing claim is inferred from the
 controlled HTTP fixtures. Existing mock consumers carry additive summary
 responses; index-consistency rows carry the
 rich root and recent replies. The separately owned read-cache fixture requires
 the same two summary responses in its integration change.
+
+## Current-main execution and timeout diagnosis
+
+The unchanged API/runtime gate ran on Maxis at `d0d213dbd7`, against the allocated
+DB07 (620 migrations), after ordinary frozen dependency setup restored the
+missing private package exports. Runtime passed 21/21. API passed 21/22, with
+zero failures/skips and one cancellation: the original 180-second exhaustive
+case timed out again. It still uses 35 selected roots and 240 replies per root,
+plus two independent-team roots. No oracle, assertion, fixture dimension or
+timeout was weakened. The positive signed-session and controlled UOA HTTP cases,
+rich metadata/root-marker case, body-free badges and system-root control passed.
+
+The phase receipt is descriptive, not a latency comparison. Seed finished at
+3.202 s; member DM/reference work reached 55.957 s; four member candidate page
+requests reached 105.844 s. Admin DM/reference work reached 120.888 s; its four
+candidate page requests reached the 180 s deadline. The subsequent read/mute/
+follow assertions had not completed. Each reference phase is one exhaustive
+request, while each candidate phase contains four requests; those totals alone
+do not establish a per-request regression. The full failure remains in
+`PERF-07/inbox-oracle-maxis-d0d213dbd7-attempt2.{json,log}` outside the checkout.
+
+The final selected-team gate at the same revision passed 67/67 with zero
+failures/cancellations/skips, including main's membership-authentication
+PostgreSQL fixture. Normal API/runtime owner lint/typecheck passed 72/72 Turbo
+tasks (22 cached). These checks preserve normal prerequisites and do not turn
+the cancelled inbox gate green.
+
+`api/scripts/diagnose-thread-activity.ts` is a standalone descriptive evaluator
+for DB07 only. After normal prerequisites, run it with `node --import tsx` and
+an absolute durable `--evidence` directory. It preserves the same 35-by-240
+fixture and frozen reference; each member/admin, limit-1/25 cell runs three
+alternating pairs before and after explicit `ANALYZE`. A separate unrestricted
+two-selected-root/eight-reply, member/limit-25 control measures fixed work.
+Every frozen wire field, including real root/latest bodies and authors, must
+match; new rich metadata has its separate exhaustive JavaScript check outside
+the measured requests. Each result records actual marker-drained query counts,
+query duration, materialized rows/bodies, content/response bytes and semantic
+hashes. SQL is saved without bound values. The slowest statement groups and
+aggregate/grant/preview statements get bound `EXPLAIN (ANALYZE, BUFFERS)` plans,
+including JIT details, through a separate PostgreSQL connection. Synthetic
+UUIDs are redacted from plan text. It changes no JIT, planner, timeout or
+session execution settings. Partial progress survives a failure; fixture cleanup
+remains scoped. Three descriptive pairs with overlapping host activity are not
+the required five-warm-up/30-pair qualified performance evidence.
