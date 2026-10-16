@@ -166,8 +166,8 @@
     "accessHelp": "Quienes responden leen y contestan. Los gestores además cambian quién tiene acceso y cómo está configurado el canal.",
     "choosePerson": "Elige una persona",
     "websites": {
-      "title": "Websites",
-      "seen": "Signup form · seen {{when}}"
+      "title": "Sitios web",
+      "seen": "Formulario de suscripción · visto {{when}}"
     }
   },
   "sync": {
