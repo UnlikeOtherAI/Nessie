@@ -22,11 +22,11 @@ import { parseFieldMappings, parseStateMapping } from './board-source-apply.js'
 import {
   autoMatchIdentitiesByEmail,
   externalTenantKeyFor,
-  type DomainBackendTeamPeopleDeps,
   type IdentityLinkProjection,
   reprojectIdentityLinks,
   tenantSourceProjectIds,
 } from './board-source-identity.js'
+import type { DomainBackendTeamPeopleDeps } from './domain-backend-team-people.js'
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
 import { lockSourceMappings, managedStateMappingChanged } from './board-source-mapping-authority.js'
 import { isUoaDeploymentConfigured } from '@nessie/runtime'
@@ -524,7 +524,7 @@ const identityTargetsBelongToOrganization = async (
         }, withUoaOrgRosterSubjectAssertion(organization.externalOrgId!, uoaIdentity, rosterDeps))
         return { items: page.items, meta: page.meta }
       })
-      const people = await readAllUoaRosterPages(readOrganization)
+      const people = await readAllUoaRosterPages<TeamMemberRecord>(readOrganization)
       const activeSubjects = new Set(people.filter(({ status }) => status === 'ACTIVE').map(({ uoaSub }) => uoaSub))
       if (activeSubjects.size === 0) return []
       const principals = await prisma.organizationPrincipal.findMany({
