@@ -1,7 +1,6 @@
-import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from '@nessie/schemas'
+import { AgentIdSchema, ChannelIdSchema, MessageAuthorSchema, ThreadIdSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { MessageAuthorSchema } from './messaging.js'
 import { TimestampSchema } from './shared.js'
 
 export const ListThreadActivityQuerySchema = z.object({

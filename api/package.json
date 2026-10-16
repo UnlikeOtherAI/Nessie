@@ -45,6 +45,7 @@
     "db:validate": "DATABASE_URL=${DATABASE_URL:-postgresql://${PGUSER:-$USER}@localhost:5432/nessie} prisma validate --schema prisma/schema.prisma",
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
+    "test:message-record-contract": "node --test --import tsx test/message-record-contract.test.ts",
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-memories-routes.test.ts test/agent-memories-team-boundary-db.test.ts test/agent-memories-forget-db.test.ts",
     "test:todo-lifecycle": "node --test --test-concurrency=1 --import tsx test/agent-todo-step-progress.test.ts test/agent-todo-routes-authorization.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-research-*.test.ts\" test/team-boundary-homes-db.test.ts",

@@ -7,7 +7,7 @@ import {
   isResearchRunRefMessage, readSpecialistTeamRef, readTaskListPresentation,
 } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
-import type { AttachmentRecord } from '../../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
 import { SpecialistTeamMessage } from './SpecialistTeamMessage'
 import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'

@@ -16,7 +16,7 @@ import {
   type UploadProgress,
   type UploadStart,
 } from '../../lib/upload-xhr'
-import type { AttachmentRecord } from '../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 
 export type { TaskAttachmentList, TaskAttachmentRecord }
 

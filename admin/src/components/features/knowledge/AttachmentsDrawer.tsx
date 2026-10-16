@@ -10,7 +10,7 @@ import {
   usePageAttachments,
   useUploadPageAttachment,
 } from '../../../facades/knowledge/file-hooks'
-import type { AttachmentRecord } from '../../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 import { Sheet } from '../../overlays/Sheet'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DropZoneOverlay } from '../../shared/DropZoneOverlay'
