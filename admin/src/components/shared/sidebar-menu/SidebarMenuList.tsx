@@ -55,15 +55,21 @@ type ChildrenViewProps = {
  */
 export const SidebarMenuChildrenView = ({ id, level, sectioned, state }: ChildrenViewProps) => {
   if (state.status === 'loading') {
+    const items = state.items ?? []
+    const shape = listShape(items, { level, sectioned })
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
+        {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
         <Note level={level} role="status" tone="quiet">{state.label}</Note>
       </div>
     )
   }
   if (state.status === 'error') {
+    const items = state.items ?? []
+    const shape = listShape(items, { level, sectioned })
     return (
       <div className="sidebar-menu-list" data-level={level} id={id}>
+        {items.map((item) => <Item item={item} key={item.id} shape={shape} />)}
         <Note level={level} role="alert" tone="error">
           <span className="min-w-0 flex-1">{state.message}</span>
           <button className="sidebar-menu-retry" onClick={state.onRetry} type="button">
