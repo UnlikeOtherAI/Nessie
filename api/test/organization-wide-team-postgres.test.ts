@@ -5,11 +5,11 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 
 /**
- * Organisation-wide teams (docs/standards/team-model.md â†’ "The team is the
+ * Organisation-wide teams (docs/standards/team-model.md → "The team is the
  * data boundary"): one organisation with a member-only team and an
  * organisation-wide team, against real rows. Who may make one, who may enter
  * it, that its content stays inside it like any team's, and that leaving the
- * organisation â€” locally or upstream â€” leaves the team.
+ * organisation — locally or upstream — leaves the team.
  */
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip

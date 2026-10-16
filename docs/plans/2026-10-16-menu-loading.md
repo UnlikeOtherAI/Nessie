@@ -57,7 +57,7 @@ the intervening changes added the broader plan only.
 | Channels | 119 recent successful list GETs: median 1,064ms, p95 1,723ms. A previous sample included a 9,676ms request. Profiled paths repeated UOA reads and built unused sidebar fields. | The slow request alone does not identify its cause. |
 | Channels reload | A headless baseline restored six conversation titles while all list responses were held. The branch reports ready while its first read is pending. | The user's particular cache miss is not reproduced yet. |
 | Projects | The real paginated directory key/envelope was rejected by the snapshot projector; the obsolete bare-array key was accepted. Project/board GET medians were approximately 454/514ms. | The sampled timings were not directory timings. |
-| Clients | Inbox list waits for CRM contacts and stage names; names use a reader that also counts stages. Two observed list requests took approximately 1.7â€“1.9 seconds. | Two requests are not a reliable latency baseline. |
+| Clients | Inbox list waits for CRM contacts and stage names; names use a reader that also counts stages. Two observed list requests took approximately 1.7–1.9 seconds. | Two requests are not a reliable latency baseline. |
 | Documents | Root reads check/provision project folders and repair missing agent documents. Tree reads fetch versions before stripping the latest body. | Production latency has not been measured. |
 
 - [x] Trace all four loading paths and distinguish required dependencies.
@@ -117,7 +117,7 @@ coordinate through collaboration messages. Never use source files as mailboxes.
 Reuse existing services only when their revision and scope match the check.
 Keep fixed ports, verify started services, and do not stop another owner's job.
 
-## MENU-A â€” UOA request proof and Channels
+## MENU-A — UOA request proof and Channels
 
 - [x] Establish one fresh UOA entitlement result per admitted read request and reuse
   it only for its exact actor, organisation and selected team.
@@ -139,11 +139,11 @@ Keep fixed ports, verify started services, and do not stop another owner's job.
 - [x] Produce review PR, screenshot manifest and before/after request evidence.
 - [x] Lead independently reviews and integrates the tested SHA.
 
-Expected improvement is removal of repeated 260â€“400ms UOA round trips in the
+Expected improvement is removal of repeated 260–400ms UOA round trips in the
 profiled path plus unused enrichment. This is a hypothesis to measure, not a
 claimed result. Cache restoration and cold-read speed are separate criteria.
 
-## MENU-B â€” Clients
+## MENU-B — Clients
 
 - [ ] Baseline menu, Inbox and Contacts cold/warm reads and CRM call counts.
 - [x] Separate CRM stage definitions from stage counts through the existing
@@ -162,7 +162,7 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 - [x] Update provider/Clients documentation and produce review PR with screenshots.
 - [x] Lead independently reviews and integrates the tested SHA.
 
-## MENU-C â€” Documents and Project Docs
+## MENU-C — Documents and Project Docs
 
 - [ ] Baseline root/tree/Latest reads with existing and missing folders, small
   and large document sets, and multiple page revisions.
@@ -204,7 +204,7 @@ read the exact published body to derive the existing caption, then omit that bod
 from the summary response. Measure and disclose those selective reads separately;
 do not claim universal zero-body database work or invent substitute titles.
 
-## MENU-D â€” Projects and saved-read safety
+## MENU-D — Projects and saved-read safety
 
 - [x] Reproduce the actual paginated Projects directory cache miss in a durable
   regression using the screen's real key factory and response envelope.

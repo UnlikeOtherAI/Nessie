@@ -5,8 +5,8 @@ import type { Spy } from './auth-login-team-target-fixture.js'
 /**
  * In-memory Prisma fake covering exactly the queries the team-switch
  * recovery login route and its services perform. Every operation appends
- * `model.method` to `spy.calls` â€” `user.findUnique` distinguishes `:id` from
- * `:email` â€” so tests can prove the recovery path never looks up, creates, or
+ * `model.method` to `spy.calls` — `user.findUnique` distinguishes `:id` from
+ * `:email` — so tests can prove the recovery path never looks up, creates, or
  * remaps a principal by email.
  */
 
@@ -24,7 +24,7 @@ export type FakeInput = {
   organizationExternalOrgId?: string | null
   productAccountLinkRows?: Row[]
   /**
-   * Race seam: fires once, at the START of the authoritative claim â€” after
+   * Race seam: fires once, at the START of the authoritative claim — after
    * the pre-billing proof (and billing) but before the claim's own read and
    * conditional update. A test mutating the seeded link rows here models an
    * interleaving renewal landing between the pre-billing proof and the
@@ -97,7 +97,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
    * `deriveUoaTeamDirectoryFromTeams` reads
    * `team.project.organization.name`. A project returned flat therefore throws
    * `reading 'organization'` deep inside login, which the route wraps as a 401
-   * `EXTERNAL_AUTH_FAILED` â€” the shape mismatch never names itself. Projecting
+   * `EXTERNAL_AUTH_FAILED` — the shape mismatch never names itself. Projecting
    * what the select asks for keeps the fake honest about what Prisma hands
    * back; a select that does not mention `organization` still gets the flat row
    * it always did.
@@ -138,7 +138,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   // loadSessionUserById/buildSessionForUser hydrate from the same rows.
   // Session/user hydrations read memberships through the user include. Rows
   // seeded explicitly win; absent any, every seeded user is a member of the
-  // fake's single org and every seeded project/team â€” a recovery principal is
+  // fake's single org and every seeded project/team — a recovery principal is
   // provisioned into its target by definition of the shared team.
   const membershipsFor = (rows: Row[], scopeKey: string, user: Row): Row[] => {
     const seeded = rows.filter((m) => m.userId === user.id)
@@ -237,7 +237,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       // The default seeder writes the whole set with
       // `createMany({ skipDuplicates: true })` and then reads the rows back by
       // seed key to attach their bindings. This fake keeps no rows, so the
-      // read-back is empty and no binding is written â€” which is all these
+      // read-back is empty and no binding is written — which is all these
       // suites need: they assert the login path, not the seed's contents.
       createMany: async ({ data }: { data: Row[] }) => {
         record('policyRule.createMany')
@@ -494,7 +494,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     agent: {
       findFirst: async () => (record('agent.findFirst'), null),
       // The PA bootstrap legitimately creates the org's assistant agent on a
-      // successful login â€” it is team plumbing, not an identity write.
+      // successful login — it is team plumbing, not an identity write.
       create: async ({ data, select }: { data: Row; select?: Row }) => (
         record('agent.create'),
         select ? { id: randomUUID() } : { id: randomUUID(), ...data }
@@ -553,8 +553,8 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
           && link.productSlug === key.productSlug) ?? null
         // The claim's own pre-read selects ONLY `metadata`; the pre-billing
         // proof selects status/uoaSub/uoaTokenVersion. The race seam fires at
-        // the START of the claim â€” after the pre-billing proof (and billing)
-        // but before the claim's read + conditional update â€” so a mutation
+        // the START of the claim — after the pre-billing proof (and billing)
+        // but before the claim's read + conditional update — so a mutation
         // lands exactly between preflight and the final claim. It never
         // re-fires during the claim itself.
         if (!claimFired && select?.metadata !== undefined) {
@@ -585,9 +585,9 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       // uoa-recovery-link.ts claimUoaRecoveryAccountLink: the conditional row
       // claim inside the resolver transaction. The fake applies the same
       // WHERE preconditions Prisma would (org + user + slug + linked + same
-      // subject + a NON-NULL epoch within the [gte, lte] bound â€” a null
+      // subject + a NON-NULL epoch within the [gte, lte] bound — a null
       // stored epoch never matches) so a test can advance or null the row
-      // behind the pre-billing check and prove the claim refuses â€” a blind
+      // behind the pre-billing check and prove the claim refuses — a blind
       // `{ count: 1 }` would test nothing.
       updateMany: async ({ where, data }: { where: Row; data: Row }) => {
         record('productAccountLink.updateMany')
@@ -618,7 +618,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     // First-login provisioning reconciles the Personal Assistant's default
     // protected MCP grants (`personal-assistant-default-tool-grants.ts`), which
     // reads both of these. A cast fake is unityped, so omitting them surfaced
-    // as `undefined.findMany` inside login's catch â€” a 401 EXTERNAL_AUTH_FAILED
+    // as `undefined.findMany` inside login's catch — a 401 EXTERNAL_AUTH_FAILED
     // that never named the real shape mismatch.
     toolRegistryEntry: {
       findMany: async ({ where }: { where?: Row } = {}) => {
