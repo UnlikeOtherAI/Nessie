@@ -114,6 +114,16 @@ test('a parent is itself a classified screen, so Back can never land nowhere', (
   }
 })
 
+test('conversation and thread Details bound their inner body and footer on phones', () => {
+  for (const path of ['/channels/room/info', '/channels/room/info/members',
+    '/channels/room/threads/thread/info', '/channels/room/threads/thread/info/members']) {
+    const surface = matchSurface(path)?.surface
+    assert.equal(surface?.fillsViewport, true, path)
+    assert.equal(surface?.splitInline, true, 'desktop Details remains the existing owned sheet')
+    assert.equal(surface?.type, 'nested')
+  }
+})
+
 test('one section owns each row, and a root exists for every section in use', () => {
   const roots = new Map<string, Set<string>>()
   for (const surface of SURFACES.filter((row) => row.type === 'root')) {

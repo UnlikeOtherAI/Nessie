@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createServer } from 'node:http'
 import { JSDOM } from 'jsdom'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -9,6 +10,8 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { PaginationMeta } from '@nessie/schemas'
 import { usePagedList, type PagedList } from '../src/facades/pagination/usePagedList'
 import { PaginationFooter } from '../src/components/shared/PaginationFooter'
+import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail'
+import type { WorkflowInstallationRecord, WorkflowTemplateRecord } from '../src/lib/api-client'
 import { activateTeamContent, readTeamContentContext, retireTeamContent, runInTeamContent } from '../src/lib/team-content-context'
 
 const meta = (nextCursor: string | null, prevCursor: string | null = null): PaginationMeta =>
@@ -16,13 +19,14 @@ const meta = (nextCursor: string | null, prevCursor: string | null = null): Pagi
 const boundary = '2026-10-16T10:00:00.000Z|70000000-0000-4000-8000-000000000010'
 const previousBoundary = '2026-10-16T10:00:00.000Z|70000000-0000-4000-8000-000000000011'
 
-const withView = async (read: ApiClient['getPage'], run: (view: {
-  current: () => PagedList<{ id: string }>
+const withView = async <T extends { id: string } = { id: string }>(read: ApiClient['getPage'], run: (view: {
+  current: () => PagedList<T>
   container: HTMLElement
   router: ReturnType<typeof createMemoryRouter>
   settle: () => Promise<void>
   remount: () => Promise<void>
-}) => Promise<void>) => {
+}) => Promise<void>, options: { entry?: string; limit?: number; params?: Record<string, string | undefined>
+  render?: (list: PagedList<T>) => React.ReactNode } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://fixture.test/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -32,18 +36,19 @@ const withView = async (read: ApiClient['getPage'], run: (view: {
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
   activateTeamContent({ apiOrigin: 'https://fixture.test', userId: 'reader', organizationId: 'org', teamId: 'team' })
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 300_000 } } })
   const container = dom.window.document.getElementById('root')!
   const root = createRoot(container)
-  let current: PagedList<{ id: string }>
+  let current: PagedList<T>
   const Probe = () => {
-    current = usePagedList<{ id: string }>({ path: '/api/task-sets', queryKey: ['pagination-ui'],
-      preferenceKey: 'pagination-ui', labelMode: 'page' })
-    return <><p>{current.label}</p><div>{current.items.map(row => <span key={row.id}>{row.id}</span>)}</div>
+    current = usePagedList<T>({ path: '/api/task-sets', queryKey: ['pagination-ui'], limit: options.limit,
+      preferenceKey: 'pagination-ui', labelMode: 'page', params: options.params })
+    return <>{options.render?.(current) ?? <><p>{current.label}</p>
+      <div>{current.items.map(row => <span key={row.id}>{row.id}</span>)}</div></>}
       <PaginationFooter {...current} /></>
   }
   const makeRouter = (entry: string) => createMemoryRouter([{ path: '/', element: <Probe /> }], { initialEntries: [entry] })
-  let router = makeRouter('/?limit=10')
+  let router = makeRouter(options.entry ?? '/?limit=10')
   const mount = () => root.render(<QueryClientProvider client={client}>
     <ApiClientProvider client={{ getPage: read } as ApiClient}><RouterProvider router={router} /></ApiClientProvider>
   </QueryClientProvider>)
@@ -140,4 +145,90 @@ test('a late page from a retired team cannot become a successful query', async (
     assert.equal(view.current().items.length, 0)
     assert.ok(!view.container.textContent!.includes('Retired team title'))
   })
+})
+
+test('the template owner reaches installation 137, retains total and selection on reload, and labels an absent total honestly', async () => {
+  const at = '2026-10-16T09:00:00.000Z'
+  const template: WorkflowTemplateRecord = { id: '70000000-0000-4000-8000-000000000001',
+    organizationId: '70000000-0000-4000-8000-000000000002', name: 'Shared workflow', version: 1,
+    graph: { steps: [] }, triggers: [], variableSchema: {}, bindingSchema: {}, requiredEnvironmentTemplateIds: [],
+    createdByActorType: 'user', createdByActorId: 'reader', createdAt: at, updatedAt: at }
+  const rows: WorkflowInstallationRecord[] = Array.from({ length: 137 }, (_, index) => ({
+    id: `${String(index + 1).padStart(8, '0')}-0000-4000-8000-000000000001`,
+    organizationId: template.organizationId, workflowTemplateId: template.id, workflowTemplateVersion: 1,
+    status: 'active', active: true, resolvedBindings: {}, config: {}, concurrency: {},
+    createdByActorType: 'user', createdByActorId: 'reader', createdAt: at, updatedAt: at,
+  }))
+  let includeTotal = true
+  const read = (async (path: string) => {
+    const query = new URL(path, 'https://fixture.test').searchParams
+    const boundaryIndex = rows.findIndex(row => row.id === query.get('cursor'))
+    const start = query.get('direction') === 'backward' ? Math.max(0, boundaryIndex - 25) : boundaryIndex + 1
+    const data = rows.slice(start, start + 25)
+    return { data, meta: { ...meta(start + data.length < rows.length ? data.at(-1)!.id : null,
+      start > 0 ? data[0].id : null), ...(includeTotal ? { total: rows.length } : {}) } }
+  }) as ApiClient['getPage']
+  const selected: string[] = []
+  await withView<WorkflowInstallationRecord>(read, async view => {
+    const total = () => view.container.querySelector('[data-testid="workflow-template-installation-total"]')!.textContent
+    assert.equal(total(), '137 total')
+    assert.equal(view.current().items.length, 25)
+    for (let page = 1; page <= 5; page++) {
+      await act(async () => view.current().onPageChange(page))
+      await view.settle()
+    }
+    assert.equal(total(), '137 total')
+    assert.equal(view.current().items.length, 12)
+    assert.equal(view.current().canNext, false)
+    const last = [...view.container.querySelectorAll('ul[aria-label="Installations"] button')].at(-1)!
+    await act(async () => (last as HTMLButtonElement).click())
+    assert.deepEqual(selected, [rows[136].id])
+    await view.remount()
+    assert.equal(view.current().items.at(-1)?.id, rows[136].id)
+    assert.equal(new URLSearchParams(view.router.state.location.search).get('installation'), rows[136].id)
+    includeTotal = false
+    await act(async () => { await view.current().query.refetch() })
+    await view.settle()
+    assert.equal(total(), 'Results on this page: 12')
+    assert.ok(!view.container.textContent!.includes('12 total'))
+    await act(async () => view.current().onPageChange(4))
+    await view.settle()
+    assert.equal(view.current().items[0]?.id, rows[100].id)
+    assert.equal(total(), 'Results on this page: 25')
+  }, { entry: `/?limit=25&installation=${rows[136].id}`, limit: 25,
+    render: list => <WorkflowTemplateDetail canEdit={false} installations={list.items} installationsTotal={list.total}
+      isInstalling={false} onInstall={() => {}} onEdit={() => {}} onSelectInstallation={id => selected.push(id)}
+      selectedInstallationId={rows[136].id} template={template} /> })
+})
+
+test('equivalent filter insertion order shares one mounted paged-list HTTP read', async () => {
+  const reads: string[] = []
+  const server = createServer((request, response) => {
+    reads.push(request.url!)
+    response.setHeader('Content-Type', 'application/json')
+    response.end(JSON.stringify({ data: [], meta: meta(null) }))
+  })
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const read = (async (path: string) => (await fetch(`http://127.0.0.1:${address.port}${path}`)).json()) as ApiClient['getPage']
+  const EquivalentReader = () => {
+    usePagedList({ path: '/api/task-sets', queryKey: ['pagination-ui'], preferenceKey: 'pagination-ui',
+      params: { q: 'fixture', status: 'active', teamId: 'selected-team' } })
+    return null
+  }
+  try {
+    await withView(read, async view => {
+      for (let attempt = 0; attempt < 100 && !view.current().query.isSuccess; attempt++) await view.settle()
+      assert.equal(view.current().query.isSuccess, true)
+      await view.settle()
+      assert.equal(reads.length, 1, 'two mounted hooks for the same filters must deduplicate the HTTP request')
+      const query = new URL(reads[0], 'https://fixture.test').searchParams
+      assert.equal(query.get('teamId'), 'selected-team')
+      assert.equal(query.get('status'), 'active')
+      assert.equal(query.get('q'), 'fixture')
+      await view.remount()
+      assert.equal(reads.length, 1, 'the existing five-minute fresh result is reused')
+    }, { params: { teamId: 'selected-team', status: 'active', q: 'fixture' }, render: () => <EquivalentReader /> })
+  } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())) }
 })

@@ -52,11 +52,39 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: target.workflowTemplateName, exact: true }).first().waitFor()
     await page.getByText('Runs', { exact: true }).first().waitFor()
+    if (role === 'admin' && sharedTemplate) {
+      await page.goto(`${baseURL}/admin/automations?tab=workflows&template=${target.workflowTemplateId}`,
+        { waitUntil: 'domcontentloaded' })
+      const total = page.getByTestId('workflow-template-installation-total')
+      await total.filter({ hasText: '137 total' }).waitFor()
+      const list = page.getByRole('list', { name: 'Installations', exact: true })
+      const pager = page.getByTestId('workflow-template-installation-pagination')
+      await list.getByRole('button', { name: `Installation ${fixture.rows[0].id.slice(0, 8)}`, exact: false }).waitFor()
+      for (let pageNumber = 1; pageNumber <= 5; pageNumber++) {
+        await pager.getByRole('button', { name: 'Next page', exact: true }).click()
+        await list.getByRole('button', { name: `Installation ${fixture.rows[25 * pageNumber].id.slice(0, 8)}`,
+          exact: false }).waitFor()
+      }
+      assert.equal(await total.textContent(), '137 total')
+      assert.equal(await list.getByRole('button').count(), 12)
+      assert.equal(await pager.getByRole('button', { name: 'Next page', exact: true }).isDisabled(), true)
+      const selectedPage = new URL(page.url()).searchParams.get('installations-cursor')
+      await list.getByRole('button', { name: `Installation ${target.id.slice(0, 8)}`, exact: false }).click()
+      assert.equal(new URL(page.url()).searchParams.get('installation'), target.id)
+      await page.getByText('Runs', { exact: true }).first().waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByText('Runs', { exact: true }).first().waitFor()
+      const restored = new URL(page.url()).searchParams
+      assert.equal(restored.get('installation'), target.id)
+      assert.equal(restored.get('installations-page'), '5')
+      assert.equal(restored.get('installations-cursor'), selectedPage)
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false)
   },
   finalize: ({ result, fixture }) => {
     result.assertions = { role, sharedTemplate, projectedLastRun: true, preInteractionRunHistoryReads: 0,
       runNowRefresh: true, pauseControls: role === 'admin', owningHistoryDoorway: true,
+      owningTemplatePager: role === 'admin' && sharedTemplate,
       postInteractionHistoryRequests: fixture.reads.filter(read => read.path.endsWith('/runs')).length }
   },
 })))

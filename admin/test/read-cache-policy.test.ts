@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { hashKey } from '@tanstack/react-query'
 import type { MeResponse } from '@nessie/schemas'
 import { BoardTaskRecordSchema, SavedBoardCardsSchema } from '@nessie/schemas'
 import { agentKeys } from '../src/facades/agents/keys'
@@ -26,7 +27,9 @@ test('the actual paged directory factory and envelope restore the exact cursor, 
   const page = { data: [entry], meta: { hasMore: true, nextCursor: 'next-row', prevCursor: 'previous-row', total: 76 } }
   for (const cursor of [undefined, 'opaque-page-two']) for (const direction of ['forward', 'backward']) {
     for (const size of [10, 25, 50, 100]) {
-      const key = paginationKeys.page(projectKeys.directory, JSON.stringify({}), cursor, direction, size)
+      const paramsKey = hashKey([{}]).slice(1, -1)
+      assert.equal(paramsKey, JSON.stringify({}), 'the mounted pager retains the existing object-JSON segment')
+      const key = paginationKeys.page(projectKeys.directory, paramsKey, cursor, direction, size)
       const projected = projectCachedRead(key, page)
       assert.deepEqual(projected, { data: [{ id: product.id, name: product.name,
         description: product.description, visibility: product.visibility }], meta: page.meta })

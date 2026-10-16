@@ -50,7 +50,7 @@ export const scenarios = [{
     })
     return { shell, lookups, started, get creates() { return creates },
       expectedInstallationId: installations.at(-1).id,
-      evidence: { rowCounts: { matchingInstallations: 137 }, selectedTeamId: ids.team,
+      evidence: { rowCounts: { matchingInstallations: 137 }, selectedTeamId: ids.team, lookupRequests: lookups,
         fixtureMode: 'mock-http', identityPath: 'uoa-shaped' } }
   },
   run: async ({ page, baseURL, fixture, viewport }) => {
@@ -69,12 +69,15 @@ export const scenarios = [{
     ])
     assert.equal(fixture.creates, 0)
     assert.deepEqual(fixture.started, [fixture.expectedInstallationId])
-    assert.equal(fixture.lookups.length, 2)
-    assert.ok(fixture.lookups.every(read => read.template === templateId && read.limit === 100))
+    const testLookups = fixture.lookups.filter(read => read.template === templateId)
+    assert.equal(testLookups.length, 2, JSON.stringify(fixture.lookups))
+    assert.ok(testLookups.every(read => read.limit === 100))
+    assert.ok(fixture.lookups.every(read => read.limit === 100))
   },
   finalize: ({ result, fixture }) => {
     result.assertions = fixture.phoneUnavailable ? { existingPhoneScreenPreserved: true }
       : { reusedInstallationBeyond100: true, installationCreates: fixture.creates,
-          boundedLookups: fixture.lookups.length }
+          boundedTestLookups: fixture.lookups.filter(read => read.template === templateId).length,
+          otherInventoryLookups: fixture.lookups.filter(read => read.template !== templateId).length }
   },
 }]

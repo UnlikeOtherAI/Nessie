@@ -280,3 +280,8 @@ owning-template predicates with `AND` before count and page reads; an authority
 fragment cannot replace an explicit filter or organisation scope. Missing,
 revoked or mismatched selections remain missing. The selected record is never appended
 to the ordinary list page, so its pager and count retain their meaning.
+The template's owning installation column also uses the existing footer to
+reach every sibling installation. Its total comes from the admitted server
+count; when that count is absent, the existing page-local label describes only
+the visible rows. Paging remains URL state and preserves an explicit selected
+installation, including one opened outside the visible page.

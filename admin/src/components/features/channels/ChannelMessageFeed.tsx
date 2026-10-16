@@ -395,6 +395,7 @@ export const ChannelMessageFeed = ({
             }
 
             const anchoredThinking = pendingByRoot.get(item.message.id) ?? []
+            const isEditing = editingMessageId === item.message.id
             const personalAssistantPresence =
               item.message.agentId && item.message.onBehalfOfUserId
                 ? personalAssistantPresenceByIdentity.get(personalAssistantPresenceKey(
@@ -410,11 +411,11 @@ export const ChannelMessageFeed = ({
                   authorIdentities={authorIdentities}
                   channelAdminOnlyPosting={channelAdminOnlyPosting}
                   viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
-                  activeActionMessageId={activeActionMessageId}
+                  activeActionMessageId={activeActionMessageId === item.message.id ? item.message.id : null}
                   agentMap={agentMap}
                   assistantFallbackName={assistantFallbackName}
-                  editingContent={editingContent}
-                  editingMessageId={editingMessageId}
+                  editingContent={isEditing ? editingContent : ''}
+                  editingMessageId={isEditing ? item.message.id : null}
                   getPresence={getPresence}
                   isDedicatedAgentConversation={isDedicatedAgentConversation}
                   isExternalAgentConversation={isExternalAgentConversation}
@@ -431,7 +432,7 @@ export const ChannelMessageFeed = ({
                   resolveReactorName={resolveReactorName}
                   setActiveActionMessageId={setActiveActionMessageId}
                   token={token}
-                  updatePending={updatePending}
+                  updatePending={isEditing && updatePending}
                   onAddReaction={onAddReaction}
                   onCancelEdit={onCancelEdit}
                   onChangeEditingContent={onChangeEditingContent}

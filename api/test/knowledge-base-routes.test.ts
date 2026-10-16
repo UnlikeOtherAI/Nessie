@@ -225,7 +225,7 @@ const makeApp = (
   return { app, auditLogs, calls }
 }
 
-test('only finite Documents root and summary routes opt into admission proof reuse', async t => {
+test('only finite Documents root, spaces and summary reads opt into admission proof reuse', async t => {
   const app = Fastify()
   t.after(() => app.close())
   const opted = new Set<string>()
@@ -238,7 +238,7 @@ test('only finite Documents root and summary routes opt into admission proof reu
   registerKnowledgeFinderRoutes(app, deps)
   await app.ready()
   assert.deepEqual([...opted].sort(), [
-    '/api/knowledge-base/root', '/api/knowledge-base/spaces/:spaceId/page-summaries',
+    '/api/knowledge-base/root', '/api/knowledge-base/spaces', '/api/knowledge-base/spaces/:spaceId/page-summaries',
   ])
 })
 
