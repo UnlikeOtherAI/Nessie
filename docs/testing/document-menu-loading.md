@@ -175,6 +175,15 @@ candidate chooses an own-page publication id before a newest-version id, then
 computes `octet_length` only for that selected row. A missing publication row
 cannot be persisted under the existing foreign key. This is a physical-work
 proposal; no production rewrite is implied until reviewed.
+At `8060ba55c6`, the actual warm scalar-size query returned 1,000 rows with
+56 shared buffer hits at one revision and 533 at twenty. Its sort processed
+1,000 versus 20,000 joined version rows. The proposed scalar subqueries returned
+identical values but used 9,056 and 6,533 hits, so that rewrite was rejected.
+The canonical batch scan remains. This measured residual database work is
+explicitly deferred; application text materialization stays zero. The warm
+plans do not prove zero TOAST/disk work or a latency regression. The existing
+foreign key prevents a persisted missing publication row; NULL and foreign
+pointer fallback cases passed against real PostgreSQL.
 
 The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.js`
 investigation uses the allocated `nessie_interface_perf_20261016_04` database.
@@ -257,6 +266,12 @@ Prisma's schema records it as a SQL-only partial index, not an inaccurate full
 index declaration. The standalone `latest-migration.js` upgrades only the
 allocated database, checks the deployed valid/ready definition, ordered results
 and all three predicate crossings. Execution results remain pending.
+At `8060ba55c6`, dedicated-database `migrate deploy` and this verifier passed:
+the permanent index was valid/ready with the exact definition, fifty ordered ids
+matched before/after, and archive/delete/folder transitions excluded and restored
+the owned row. Fixtures and clients were cleaned. This verifies an upgrade from
+the immediately prior schema; it does not replace CI's supported-window restore
+smoke.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
@@ -292,3 +307,16 @@ from the separate service tests. Capture cold loading, settled Finder, opened
 body, destination loading, Project Docs reload, error and retry at 1280 and
 390 px. The existing document-reader and project-docs journeys cover further
 navigation and creation regressions. Browser tests run locally, never in CI.
+
+The standalone PERF04 `browser.js` instead uses real authenticated API reads and
+an isolated local-install fixture, with no HTTP interception. Export the fixed
+6014/6015 ports and private allocated database URL; run it through `node --import
+tsx` with an absolute durable `--evidence`. It provisions the canonical project
+Documents space and policies, checks ordinary/source-entitled/released captions,
+older-history denial, exact private-document sharing and independent-team
+negative responses, then drives the shared Finder, document reader, Project
+Docs reload and dashboard Recent doorway at desktop/phone widths. Its
+`--manual-review` option retains its exact servers and owned fixture until the
+reviewer's nonsecret `review-complete` marker is written. The manifest contains
+only scope ids and URLs; bearer material stays in memory. Root personal review
+and screenshot inspection remain separate from worker automation.
