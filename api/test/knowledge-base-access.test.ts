@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { teamContentProjectWhere } from '@nessie/db'
+import { isSpaceInViewerTeam } from '@nessie/knowledge'
+import { UoaOrgMeRequestScopeError } from '@nessie/runtime'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { canManageKnowledgeSpaceAccess } from '../src/routes/knowledge-base-access.js'
-import { beginRequestUoaRead, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
+import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 
 const actor = {
   actor: { actorId: 'user-1', actorType: 'user' as const, roles: ['owner'] },
@@ -34,21 +38,28 @@ test('the creator remains able to manage their own space after a role change', (
 
 
 test('the API knowledge adapter carries finite admission scope and reuses live proof for its version viewer', async t => {
+  const organizationId = '00000000-0000-4000-8000-000000000001'
+  const userId = '00000000-0000-4000-8000-000000000002'
+  const teamId = '00000000-0000-4000-8000-000000000003'
+  const otherTeamId = '00000000-0000-4000-8000-000000000004'
+  const projectId = '00000000-0000-4000-8000-000000000005'
   const proof = {
     kind: 'uoa' as const,
-    organizationId: 'org-1',
+    organizationId,
     organizationRole: 'member',
-    teamIds: [],
+    teamIds: [teamId, otherTeamId],
     teamRoles: {},
-    userId: 'user-1',
+    userId,
   }
   let liveReads = 0
   let viewerReads = 0
-  const requestActor = {
-    actionContext: { uoaIdentity: { organizationId: 'uoa-org', subject: 'subject', teamId: 'team', tokenVersion: 1 } },
-    actor: { actorId: 'user-1', actorType: 'user' },
-    tenant: { organizationId: 'org-1' },
-  } as never
+  const requestActor = AuthorizedActionContextSchema.parse({
+    actionContext: { requestId: 'document-read',
+      uoaIdentity: { organizationId: 'uoa-org', subject: 'subject', teamId: 'external-team', tokenVersion: 1 } },
+    actor: { actorId: userId, actorType: 'user', roles: ['member'] },
+    tenant: { organizationId, teamId },
+  })
+  let expectedTeamId: string | null = teamId
   let expectedScope: ReturnType<typeof beginRequestUoaRead> | undefined = beginRequestUoaRead(requestActor)
   t.after(() => retireRequestUoaRead(requestActor))
   const { createKnowledgeAccess } = await import('../src/routes/knowledge-base-access.js')
@@ -58,14 +69,22 @@ test('the API knowledge adapter carries finite admission scope and reuses live p
       agent: { findMany: async () => [] },
       organizationMember: { findFirst: async () => null },
       projectMember: { findMany: async () => [] },
+      project: { findMany: async ({ where }: { where: unknown }) => {
+        assert.deepEqual(where, { organizationId, ...teamContentProjectWhere(teamId) })
+        return [{ id: projectId }]
+      } },
     },
     resolveDisclosureViewer: async (_prisma, _organizationId, _userId, authority) => {
       viewerReads += 1
       assert.equal(authority?.liveEntitlements, proof)
-      return { kind: 'user', scopes: [], userId: 'user-1' }
+      assert.equal(authority?.teamId, expectedTeamId)
+      return { kind: 'user', scopes: [], userId, teamId: expectedTeamId }
     },
     resolveLiveEntitlements: async (_prisma, input) => {
       assert.equal(input.uoaReadScope, expectedScope)
+      assert.equal(input.organizationId, organizationId)
+      assert.equal(input.userId, userId)
+      assert.equal(input.uoaIdentity, requestActor.actionContext.uoaIdentity)
       liveReads += 1
       return proof
     },
@@ -74,8 +93,20 @@ test('the API knowledge adapter carries finite admission scope and reuses live p
   assert.equal(liveReads, 1)
   assert.equal(viewerReads, 1)
   assert.equal(built.baseEntitled, true)
+  assert.equal(built.team?.teamId, teamId)
+  assert.equal(isSpaceInViewerTeam({ ownerAgentId: null, projectId }, built), true)
+  assert.equal(isSpaceInViewerTeam({ ownerAgentId: null, projectId: 'foreign-project' }, built), false,
+    'organization-wide authority never broadens the selected team')
+  assert.equal(requestUoaReadOf(AuthorizedActionContextSchema.parse(requestActor)), undefined)
+  requestActor.tenant.teamId = otherTeamId as typeof requestActor.tenant.teamId
+  await assert.rejects(access.buildViewer(requestActor), UoaOrgMeRequestScopeError)
+  requestActor.tenant.teamId = teamId as typeof requestActor.tenant.teamId
   retireRequestUoaRead(requestActor)
   expectedScope = undefined
   await access.buildViewer(requestActor)
   assert.equal(liveReads, 2, 'an unscoped or later request still performs its live read')
+  expectedTeamId = null
+  const noTeam = await access.buildViewer({ ...requestActor, tenant: { organizationId } })
+  assert.equal(noTeam.team, null)
+  assert.equal(isSpaceInViewerTeam({ ownerAgentId: null, projectId }, noTeam), false)
 })
