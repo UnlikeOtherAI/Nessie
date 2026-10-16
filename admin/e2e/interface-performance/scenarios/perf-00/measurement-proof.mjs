@@ -44,27 +44,26 @@ const requestProof = {
   },
 }
 
-const busy = () => {
-  const end = performance.now() + 80
-  while (performance.now() < end) { /* A deliberately bounded main-thread calibration. */ }
-}
-
 const cpuProof = (navigation) => ({
   id: `perf-00-cpu-proof-${navigation ? 'navigation' : 'warm'}`, ticket: 'PERF-00', fixtureMode: 'mock-http',
   samples: 1, warmups: 0,
   description: '80 ms measured JS excludes an identical 80 ms prepare task',
   prepare: async ({ context, page, baseURL }) => {
     await context.route('**/interface-performance-cpu*', (route) => route.fulfill({
-      contentType: 'text/html', body: '<!doctype html><p>CPU calibration</p>',
+      contentType: 'text/html', body: `<!doctype html><p>CPU calibration</p><button>Run work</button>
+        <script>document.querySelector('button').onclick = () => {
+          const end = performance.now() + 80;
+          while (performance.now() < end) {}
+        }</script>`,
     }))
     await page.goto(`${baseURL}/interface-performance-cpu-prepare`, { waitUntil: 'domcontentloaded' })
-    await page.evaluate(busy)
+    await page.getByRole('button', { name: 'Run work', exact: true }).click()
     await page.waitForTimeout(100)
     return { navigation }
   },
   run: async ({ page, baseURL }) => {
     if (navigation) await page.goto(`${baseURL}/interface-performance-cpu-measured`, { waitUntil: 'domcontentloaded' })
-    await page.evaluate(busy)
+    await page.getByRole('button', { name: 'Run work', exact: true }).click()
     await page.getByText('CPU calibration', { exact: true }).waitFor()
   },
   finalize: ({ result }) => {

@@ -72,6 +72,8 @@ export const measureScenario = async ({ page, context, scenario, fixture, baseUR
   try {
     if (failure) throw Object.assign(failure, { measurement: result })
     await scenario.finalize?.({ page, fixture, result })
+  } catch (error) {
+    throw Object.assign(error, { measurement: result })
   } finally { await cdp.detach() }
   return result
 }
