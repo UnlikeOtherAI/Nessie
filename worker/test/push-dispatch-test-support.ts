@@ -165,7 +165,31 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         }),
       }),
     },
-    teamMember: { findMany: async () => [{ teamId: 'team-1' }], count: async () => 1 },
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) => where.id === 'team-1'
+        ? { id: 'team-1', externalOrgId: null, externalTeamId: null,
+          project: { organization: { externalOrgId: null } } }
+        : null,
+    },
+    teamMember: {
+      findMany: async () => state.members.map((member) => ({
+        teamId: 'team-1', role: 'member', user: {
+          id: member.userId,
+          displayName: member.userId,
+          email: null,
+          avatarUrl: null,
+          avatarAttachmentId: null,
+          organizationMembers: [{ role: 'member' }],
+        },
+      })),
+      findUnique: async ({ where }: { where: { teamId_userId: { teamId: string; userId: string } } }) =>
+        where.teamId_userId.teamId === 'team-1'
+        && (state.activeOrganizationMemberIds === undefined
+          || state.activeOrganizationMemberIds.includes(where.teamId_userId.userId))
+          ? { userId: where.teamId_userId.userId }
+          : null,
+      count: async () => 1,
+    },
     thread: { findMany: async () => [] },
     taskSet: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },

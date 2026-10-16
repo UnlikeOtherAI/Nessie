@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import type { AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
@@ -23,7 +23,8 @@ import {
   type AgentEditActor,
 } from '@nessie/team-admin'
 
-import type { AgentRecord } from '../contracts/agents.js'// Agent creation and the entitlement-scoped agent list are shared with the
+
+// Agent creation and the entitlement-scoped agent list are shared with the
 // worker (the assistant's `agent_create` and `agent_list` tools); the route
 // keeps importing them from here. Edit authority is shared for the same reason:
 // the routes and the Designer's future `agent_update` must not be able to

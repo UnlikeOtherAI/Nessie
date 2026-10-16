@@ -41,6 +41,7 @@ test('a ring bypasses foreground surface suppression and native payloads never c
       }),
     },
     channelMember: { findFirst: async () => ({ id: 'channel-member' }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     deviceToken: {
       deleteMany: async () => ({ count: 0 }),
       findMany: async () => [{ id: 'device', platform: 'ios', token: 'native-token', userId: ids.user }],
@@ -49,6 +50,13 @@ test('a ring bypasses foreground surface suppression and native payloads never c
       findUnique: async () => ({ ref: 'push-secret', ...encrypted }),
     },
     organizationMember: { findFirst: async () => ({ id: 'organization-member' }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+      project: { organization: { externalOrgId: null } } }) },
+    teamMember: {
+      findUnique: async () => ({ userId: ids.user }),
+      findMany: async () => [{ role: 'member', user: { id: ids.user, displayName: 'Caller', email: null,
+        avatarUrl: null, avatarAttachmentId: null, organizationMembers: [{ role: 'member' }] } }],
+    },
     pushCredential: {
       findMany: async () => [{
         apnsEnvironment: 'production',
@@ -112,7 +120,15 @@ test('a queued ring does not reach an invitee who has already responded', async 
       }),
     },
     channelMember: { findFirst: async () => ({ id: 'channel-member' }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'organization-member' }) },
+    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+      project: { organization: { externalOrgId: null } } }) },
+    teamMember: {
+      findUnique: async () => ({ userId: ids.user }),
+      findMany: async () => [{ role: 'member', user: { id: ids.user, displayName: 'Caller', email: null,
+        avatarUrl: null, avatarAttachmentId: null, organizationMembers: [{ role: 'member' }] } }],
+    },
     user: { findUnique: async () => ({ preferences: {} }) },
   } as unknown as CallRingDispatchPrisma
 

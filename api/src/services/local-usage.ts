@@ -72,7 +72,7 @@ const ZERO: Totals = {
   cacheReadTokens: 0, estimatedCost: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, unpricedTokens: 0,
 }
 
-type Named = { name: string } | { privateAgent: true } | null
+type Named = { name: string | null } | { privateAgent: true } | null
 
 /** Names every id the page may show, by the rules of what it names. */
 const resolveNames = async (

@@ -107,7 +107,7 @@ export const AccountOwnerSchema = z.discriminatedUnion('kind', [
     displayName: z.string().nullable(),
     isViewer: z.boolean(),
   }),
-  z.object({ kind: z.literal('team'), teamId: UUID, name: z.string() }),
+  z.object({ kind: z.literal('team'), teamId: UUID, name: z.string().nullable() }),
   z.object({ kind: z.literal('organisation') }),
 ])
 export type AccountOwner = z.infer<typeof AccountOwnerSchema>
@@ -231,7 +231,7 @@ export const AccountUsedInSchema = z.object({
     name: NonEmptyStringSchema,
     reason: AccountDependentAgentReasonSchema,
   })),
-  projects: z.array(z.object({ id: UUID, name: NonEmptyStringSchema })),
+  projects: z.array(z.object({ id: UUID, name: NonEmptyStringSchema.nullable() })),
   automations: z.array(z.object({ id: UUID, name: NonEmptyStringSchema })),
   browsers: z.array(z.object({
     agentId: UUID,

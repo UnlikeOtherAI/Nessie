@@ -120,8 +120,8 @@ const PERSON_SELECT = {
 type PersonRow = {
   avatarAttachmentId: string | null
   avatarUrl: string | null
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
 }
 
