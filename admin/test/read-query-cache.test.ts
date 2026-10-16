@@ -423,7 +423,7 @@ test('fresh local admission retains only its selected-team snapshot, then retire
     storage: () => ({
       getItem: () => values.get(currentKey) ?? null,
       setItem: (_key, value) => { values.set(currentKey, value) },
-      removeItem: () => { values.delete(currentKey) },
+      removeItem: (key) => { if (key === READ_CACHE_KEY) values.delete(currentKey) },
     }),
     project: projectCachedRead,
     purgeAll: (preserveCurrentScope) => purgeAllReadCacheKeys(
