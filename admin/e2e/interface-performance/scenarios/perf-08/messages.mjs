@@ -99,6 +99,7 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     assert.equal((await announced).status(), 200)
     await targetRow(page).getByText('Committed external edit', { exact: true }).waitFor()
     assertCalls(fixture, 3, 'lifecycle event')
+    assert.equal(await page.locator(`[data-message-id="${targetId}"]`).count(), 1)
     await reveal(page)
     await targetRow(page).getByRole('button', { name: 'Delete message', exact: true }).click()
     const confirmation = page.getByRole('dialog')
@@ -106,11 +107,13 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     const removed = canonicalRead(page)
     await confirmation.getByRole('button', { name: 'Delete', exact: true }).click()
     assert.equal((await removed).status(), 200)
-    await targetRow(page).getByText('Message has been deleted', { exact: true }).waitFor()
+    await page.getByText('Message has been deleted', { exact: true }).waitFor()
     assertCalls(fixture, 4, 'delete')
-    assert.equal(await page.locator('[data-message-id]').count(), pages * 50)
-    // Other old rows stay reachable and no duplicate is promoted to the end.
-    assert.equal(await page.locator(`[data-message-id="${targetId}"]`).count(), 1)
+    // The existing feed renders an older deletion as a small tombstone without
+    // an actionable row id/avatar. Other loaded rows retain their positions.
+    assert.equal(await page.locator('[data-message-id]').count(), pages * 50 - 1)
+    assert.equal(await targetRow(page).count(), 0)
+    await page.getByText('Performance history message 2', { exact: true }).waitFor({ state: 'attached' })
     const storage = await page.evaluate(() => ({
       local: Object.values(localStorage), session: Object.values(sessionStorage),
     }))
