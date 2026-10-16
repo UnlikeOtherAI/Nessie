@@ -60,7 +60,9 @@ The independent channel/board tranche uses `test:directory-board-performance`
 through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
 It covers unread/recency query equivalence, run-derived record batches, selected
 team and grant boundaries, board placement and hierarchy reads. It contains no
-browser or React-rendering tests. See [the channel/board evaluation](channel-directory-and-board-performance.md).
+browser or React-rendering tests. Its real-database fixture regression injects
+failures after committed setup writes, verifies scoped recovery and foreign
+fixture survival, and repeats normal cleanup. See [the channel/board evaluation](channel-directory-and-board-performance.md).
 
 ## Runs, budgets and recovery
 
