@@ -46,6 +46,7 @@ export const registerMeetingLinkRoutes = (
           organizationId: actorContext.tenant.organizationId,
           teamId: body.teamId,
           userId: actorContext.actor.actorId,
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
           ...(body.provider ? { provider: body.provider } : {}),
         },
         { encryptionSecret: encryptionKeyRing },

@@ -176,7 +176,7 @@ export type WsEventMap = {
     callId: string
     channelId: ChannelId
     channelName: string
-    caller: { id: UserId; displayName: string; avatarUrl: string | null }
+    caller: { id: UserId; displayName: string | null; avatarUrl: string | null }
     meetingUri: string
     expiresAt: string
     revision: number

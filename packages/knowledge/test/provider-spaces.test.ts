@@ -128,8 +128,10 @@ test('native createSpace rejects unknown/foreign agent ids in memberAgentIds', a
     },
     knowledgeSpace: { create: async () => spaceRow() },
   }
-  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-    as unknown as PrismaClient
+  const prisma = ({
+    ...tx,
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient)
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(
@@ -165,8 +167,10 @@ test('native createSpace writes agent member rows (agentId set, userId null) aft
       },
     },
   }
-  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-    as unknown as PrismaClient
+  const prisma = ({
+    ...tx,
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient)
   const provider = createNativeKnowledgeProvider(prisma)
 
   const created = await provider.createSpace({
@@ -196,8 +200,10 @@ test('native createSpace rejects a project outside the active organization', asy
       },
     },
   }
-  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-    as unknown as PrismaClient
+  const prisma = ({
+    ...tx,
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient)
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(
@@ -225,8 +231,10 @@ test('native createSpace rejects user grants outside the active organization', a
       },
     },
   }
-  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-    as unknown as PrismaClient
+  const prisma = ({
+    ...tx,
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient)
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(
@@ -249,8 +257,10 @@ test('native createSpace requires a prepared exact-team validator for bound huma
     project: { findFirst: async () => ({ id: projectId, teamId }) },
     knowledgeSpace: { create: async () => { created = true; return spaceRow() } },
   }
-  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-    as unknown as PrismaClient
+  const prisma = ({
+    ...tx,
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient)
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(provider.createSpace({
@@ -271,8 +281,10 @@ test('native createSpace consumes the exact-team member validator inside the wri
       return spaceRow([{ userId, agentId: null }])
     } },
   }
-  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-    as unknown as PrismaClient
+  const prisma = ({
+    ...tx,
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient)
   const provider = createNativeKnowledgeProvider(prisma)
   const created = await provider.createSpace({
     name: 'Engineering', organizationId, projectId, createdBy: 'actor-1', memberUserIds: [userId],
@@ -296,8 +308,10 @@ test('native createSpace refuses the local membership path when UOA deployment i
       organizationMember: { findMany: async () => [{ userId: 'person-1' }] },
       knowledgeSpace: { create: async () => { throw new Error('must fail closed before writing') } },
     }
-    const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
-      as unknown as PrismaClient
+    const prisma = ({
+      ...tx,
+      $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+    } as unknown as PrismaClient)
     const provider = createNativeKnowledgeProvider(prisma)
     await assert.rejects(provider.createSpace({
       name: 'Engineering', organizationId, projectId, createdBy: 'actor-1', memberUserIds: ['person-1'],

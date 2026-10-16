@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildSseRefEnvelope, buildWsRefEnvelope } from '@nessie/runtime'
+import { buildSseRefEnvelope, buildWsRefEnvelope, type WsEventMessage } from '@nessie/runtime'
 import { parseChannelId, parseOrganizationId, type WsScope } from '@nessie/schemas'
 
 import { shouldDeliverWsNotification } from '../src/realtime/notification-delivery.js'
@@ -15,6 +15,9 @@ const deliveryScopes: WsScope[] = [
 ]
 
 const allow = async () => true
+const message: WsEventMessage = {
+  data: {}, event: 'agent.updated', ts: new Date(0).toISOString(), type: 'event',
+}
 
 /**
  * A compact ref envelope is published by a replica running *this* build and
@@ -54,6 +57,7 @@ test('a ref envelope delivers to no connection and does not throw', async () => 
         canAccessDashboard: allow,
         canAccessOrganization: allow,
         connectionScopes,
+        message,
         notificationScopes,
       })
       assert.equal(
@@ -81,6 +85,7 @@ test('a notification whose scopes are missing or malformed reaches nobody instea
       canAccessDashboard: allow,
       canAccessOrganization: allow,
       connectionScopes: deliveryScopes,
+      message,
       notificationScopes: notificationScopes as unknown as WsScope[],
     })
     assert.equal(delivered, false, `scopes ${JSON.stringify(notificationScopes)} must reach nobody`)

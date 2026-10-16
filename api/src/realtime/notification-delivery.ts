@@ -4,7 +4,13 @@ import {
   type RealtimeReplayEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import {
+  CallIncomingEventSchema,
+  CallInviteUpdatedEventSchema,
+  ExecutorStatusChangedSchema,
+  type UoaSessionIdentity,
+  type WsScope,
+} from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -237,15 +243,49 @@ export const endSseConnectionForShutdown = (response: SseResponseSink): void => 
 
 const toScopeKey = (scope: WsScope): string => JSON.stringify(scope)
 
+export const canDeliverUserCallMessage = async (
+  message: Pick<WsEventMessage, 'data' | 'event'>,
+  organizationId: string,
+  canAccessChannel: (channelId: string) => Promise<boolean>,
+  resolveCallChannelId?: (callId: string, organizationId: string) => Promise<string | null>,
+): Promise<boolean> => {
+  let channelId: string | null = null
+  if (message.event === 'call.incoming') {
+    const call = CallIncomingEventSchema.safeParse(message.data)
+    if (!call.success) return false
+    channelId = call.data.channelId
+  } else if (message.event === 'call.invite.updated') {
+    const update = CallInviteUpdatedEventSchema.safeParse(message.data)
+    if (!update.success || !resolveCallChannelId) return false
+    try {
+      channelId = await resolveCallChannelId(update.data.callId, organizationId)
+    } catch {
+      return false
+    }
+  } else {
+    return true
+  }
+
+  if (!channelId) return false
+  try {
+    return await canAccessChannel(channelId)
+  } catch {
+    return false
+  }
+}
+
 export const shouldDeliverWsNotification = async (
   input: {
     canAccessAgent: (agentId: string) => Promise<boolean>
+    canAccessCallChannel?: (channelId: string) => Promise<boolean>
     canAccessChannel: (channelId: string) => Promise<boolean>
     canAccessDashboard?: (dashboardId: string) => Promise<boolean>
     canAccessOrganization: (organizationId: string) => Promise<boolean>
     canAccessTeam?: (organizationId: string, teamId: string) => Promise<boolean>
     connectionScopes: WsScope[]
+    message: Pick<WsEventMessage, 'data' | 'event'>
     notificationScopes: WsScope[]
+    resolveCallChannelId?: (callId: string, organizationId: string) => Promise<string | null>
   },
 ): Promise<boolean> => {
   // A notification is whatever a *publisher on another replica* put on the
@@ -268,11 +308,22 @@ export const shouldDeliverWsNotification = async (
     (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',
   )
   if (notificationUserScopes.length > 0) {
-    return input.connectionScopes.some((scope) =>
+    const matchingUserScope = input.connectionScopes.find((scope) =>
       scope.kind === 'user' && notificationUserScopes.some((target) =>
         target.userId === scope.userId && target.organizationId === scope.organizationId,
       ),
     )
+    if (!matchingUserScope || matchingUserScope.kind !== 'user') return false
+
+    // User scopes preserve private delivery and replay priority, but cannot
+    // widen a team-specific call event into every team of that organization.
+    if (!await canDeliverUserCallMessage(
+      input.message,
+      matchingUserScope.organizationId,
+      input.canAccessCallChannel ?? (async () => false),
+      input.resolveCallChannelId,
+    )) return false
+    return true
   }
   const notificationScopeKeys = new Set(notificationScopes.map(toScopeKey))
 
@@ -349,6 +400,7 @@ export const createWsNotificationDelivery = (input: {
     userId: string
   }) => Promise<boolean>
   entitlements?: Partial<RealtimeDeliveryEntitlements>
+  resolveCallChannelId?: (callId: string, organizationId: string) => Promise<string | null>
   logger?: RealtimeFanOutLogger
   /** Clock behind the per-connection entitlement cache's TTL. */
   now?: () => number
@@ -497,6 +549,36 @@ export const createWsNotificationDelivery = (input: {
     connectionGates.set(connection, gates)
     return gates
   }
+
+  const canAccessUserCallChannel = async (
+    connection: UserSseConnection | WsConnection,
+    channelId: string,
+  ): Promise<boolean> => {
+    const gates = gatesFor(
+      connection,
+      { organizationId: connection.organizationId, teamId: connection.teamId,
+        userId: connection.userId, uoaIdentity: connection.uoaIdentity },
+      {
+        channel: (candidate) => connection.scopes.some(
+          (scope) => scope.kind === 'channel' && scope.channelId === candidate,
+        ),
+        dashboard: () => false,
+      },
+    )
+    if (!connection.teamId
+      || !(await gates.team(`${connection.organizationId}:${connection.teamId}`))) return false
+    return gates.channel(channelId)
+  }
+
+  const canDeliverUserMessage = (
+    connection: UserSseConnection,
+    message: Pick<WsEventMessage, 'data' | 'event'>,
+  ): Promise<boolean> => canDeliverUserCallMessage(
+    message,
+    connection.organizationId,
+    (channelId) => canAccessUserCallChannel(connection, channelId),
+    input.resolveCallChannelId,
+  )
 
   /**
    * A thread stream is bound to one channel, and the person's access to that
@@ -665,8 +747,11 @@ export const createWsNotificationDelivery = (input: {
         },
       )
       const shouldDeliver = await shouldDeliverWsNotification({
+        canAccessCallChannel: (channelId) => canAccessUserCallChannel(connection, channelId),
         connectionScopes: connection.scopes,
+        message: notification.message,
         notificationScopes: notification.scopes,
+        resolveCallChannelId: input.resolveCallChannelId,
         canAccessAgent: gates.agent,
         canAccessChannel: gates.channel,
         canAccessDashboard: gates.dashboard,
@@ -719,8 +804,11 @@ export const createWsNotificationDelivery = (input: {
         },
       )
       const shouldDeliver = await shouldDeliverWsNotification({
+        canAccessCallChannel: (channelId) => canAccessUserCallChannel(connection, channelId),
         connectionScopes: connection.scopes,
+        message: notification.message,
         notificationScopes: notification.scopes,
+        resolveCallChannelId: input.resolveCallChannelId,
         canAccessAgent: gates.agent,
         canAccessChannel: gates.channel,
         canAccessDashboard: gates.dashboard,
@@ -740,6 +828,7 @@ export const createWsNotificationDelivery = (input: {
   }
 
   return {
+    canDeliverUserMessage,
     deliverNotification,
     documentConnections: documentLane.documentConnections,
     threadSseConnections,

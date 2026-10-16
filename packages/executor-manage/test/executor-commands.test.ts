@@ -549,7 +549,9 @@ test('only browser.open can consume its own pending browser session', async () =
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   await assert.doesNotReject(
-    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, { allowPendingBrowserOpen: true }),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, {
+      allowPendingBrowserOpen: true,
+    }),
   )
 })
 
@@ -560,6 +562,8 @@ test('only coding.launch can consume its own pending coding session', async () =
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   await assert.doesNotReject(
-    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, { allowPendingCodingLaunch: true }),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, {
+      allowPendingCodingLaunch: true,
+    }),
   )
 })

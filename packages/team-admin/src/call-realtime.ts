@@ -4,18 +4,23 @@ import {
   parseOrganizationId,
   parseUserId,
 } from '@nessie/schemas'
-
 type CallRealtimePrisma = Pick<PrismaClient, 'call'>
 type CallRealtimeTransport = Pick<import('@nessie/runtime').PgRealtimeTransport, 'publishWs'>
 
 const callRealtimeSelect = {
-  channel: { select: { id: true, label: true, organizationId: true } },
+  channel: { select: {
+    id: true,
+    label: true,
+    organizationId: true,
+    teamId: true,
+    project: { select: { teamId: true } },
+  } },
   id: true,
   invites: { select: { state: true, userId: true } },
   meetingUri: true,
   revision: true,
   ringExpiresAt: true,
-  startedBy: { select: { avatarUrl: true, displayName: true, id: true } },
+  startedBy: { select: { id: true } },
   status: true,
 } as const
 
@@ -66,7 +71,6 @@ export const publishCallStartedRealtime = async (
   if (!call) return
   await publishChannelUpdate(transport, call)
   if (!call.meetingUri || !call.ringExpiresAt) return
-
   for (const invite of call.invites) {
     if (invite.state !== 'ringing') continue
     await transport.publishWs(userScope(call, invite.userId), {
@@ -77,8 +81,11 @@ export const publishCallStartedRealtime = async (
         channelName: call.channel.label,
         caller: {
           id: parseUserId(call.startedBy.id),
-          displayName: call.startedBy.displayName,
-          avatarUrl: call.startedBy.avatarUrl ?? null,
+          // publishWs appends this payload to durable realtime_events. Keep
+          // only the stable reference here; clients hydrate current identity
+          // from an admitted call read.
+          displayName: null,
+          avatarUrl: null,
         },
         meetingUri: call.meetingUri,
         expiresAt: call.ringExpiresAt.toISOString(),
