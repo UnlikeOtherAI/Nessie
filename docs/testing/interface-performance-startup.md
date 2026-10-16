@@ -25,6 +25,10 @@ country lookup and existing first-paint semantics; the explicit picker choice
 continues to win after a late response. No new pending shell is justified by
 the current correctness evidence. This is a recorded deferral, not a startup
 latency improvement claim.
+The GeoJS scenarios retain the actual request start/end, abort/failure state
+and language at readiness separately from whole-page readiness. This isolates
+the existing country wait from script/auth work and the late-choice interaction;
+old failed fixture runs remain failures and are not used as accepted timings.
 
 Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
 Dialog/Skeleton while the single shared TaskDialog import resolves. Description

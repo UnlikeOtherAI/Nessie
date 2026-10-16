@@ -142,6 +142,17 @@ export const scenarios = [
         assert.equal(await picker(page).inputValue(), 'fr')
       }
       assert.equal(fixture.countryRequests, 1)
-    }, undefined, [...(mode === 'rejected' ? [{ url: '/v1/ip/country.json',
+      fixture.readyLanguage = await page.locator('html').getAttribute('lang')
+      if (mode === 'rejected') assert.equal(fixture.readyLanguage, 'en-GB')
+    }, async ({ fixture, result }) => {
+      await startupMetrics({ fixture, result })
+      const requests = result.requestRecords.filter(request => request.url === '/v1/ip/country.json')
+      assert.equal(requests.length, 1)
+      result.geojs = { mode, timeoutMs: 1_500, readyLanguage: fixture.readyLanguage,
+        requests: requests.map(request => ({ startedMs: request.startedMs, endedMs: request.endedMs,
+          durationMs: request.endedMs - request.startedMs, state: request.state, status: request.status,
+          failure: request.failure ?? null })),
+        limitation: 'Controlled country request duration; readyMs also includes scripts, auth restoration and the late-choice interaction.' }
+    }, [...(mode === 'rejected' ? [{ url: '/v1/ip/country.json',
       text: 'Failed to load resource: net::ERR_FAILED' }] : []), ...signedOutConsoleErrors])),
 ]
