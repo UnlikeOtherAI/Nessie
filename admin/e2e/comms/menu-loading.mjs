@@ -32,6 +32,7 @@ const longListRoute = (route, pathname, conversationId) => ({ fulfill: (options)
   } else {
     const field = pathname === '/api/comms/contacts' ? 'rows' : 'conversations'
     const original = response.data[field]
+    if (original.length === 0) return route.fulfill(options)
     const source = original.find((row) => row.id === conversationId) ?? original[0]
     response.data[field] = [...original, ...Array.from({ length: 18 }, (_, index) => ({
       ...source, id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
