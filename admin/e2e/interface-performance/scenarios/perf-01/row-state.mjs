@@ -27,7 +27,7 @@ export const scenarios = [{ id: 'perf-01-row-local-edit-state', ticket: 'PERF-01
       await frames(page)
     }
     fixture.editorClockCounts = await counts(page)
-    assert.equal(await editor.inputValue(), 'Root editor draft 20')
+    assert.equal((await editor.innerText()).trimEnd(), 'Root editor draft 20')
     assert.equal(await page.locator('[data-message-id]').count(), 50)
     await row.getByRole('button', { name: 'Cancel', exact: true }).click()
     await row.getByText('Performance history message 1', { exact: true }).waitFor()
