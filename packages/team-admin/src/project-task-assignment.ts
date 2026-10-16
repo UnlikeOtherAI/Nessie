@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import { taskInTeamWhere } from '@nessie/db'
-import { parseUserId, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
+import { parseUserId, type AuthorizedActionContext, type TaskEventOrigin, type UoaSessionIdentity } from '@nessie/schemas'
 
 import { isAgentAccessibleToActor } from './access-checks.js'
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
@@ -12,29 +12,23 @@ import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWriteBackError } from './board-source-writeback.js'
 import { externalTenantKeyFor } from './board-source-identity.js'
 import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
+import { listLiveTeamPeople, listLiveTeamPeopleWithNames } from './live-team-people.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string }
 
-export const isOrganizationMember = async (
+export const isAssignableProjectTaskUser = async (
   prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findUnique({
-  where: { organizationId_userId: { organizationId, userId }, deactivatedAt: null },
-  select: { id: true },
-}))
+  input: { organizationId: string; teamId: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+): Promise<boolean> => (await listLiveTeamPeople(prisma, input))
+  .some((person) => person.userId === input.userId)
 
 export const listAssignableProjectTaskUsers = async (
   prisma: PrismaClient,
-  organizationId: string,
-): Promise<AssignableProjectTaskUser[]> => {
-  const members = await prisma.organizationMember.findMany({
-    where: { organizationId, deactivatedAt: null },
-    select: { user: { select: { id: true, displayName: true } } },
-    orderBy: { user: { displayName: 'asc' } },
-  })
-  return members.map((member) => ({ id: parseUserId(member.user.id), displayName: member.user.displayName }))
-}
+  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
+): Promise<AssignableProjectTaskUser[]> => (await listLiveTeamPeopleWithNames(prisma, input))
+  .flatMap(({ userId, displayName }) => displayName?.trim()
+    ? [{ id: parseUserId(userId), displayName: displayName.trim() }]
+    : [])
 
 export type ProjectTaskAssignmentAttention = (
   tx: Prisma.TransactionClient,
@@ -87,7 +81,12 @@ export const assignProjectTask = async (
   let link = await readLink()
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
-  if (userId && !(await isOrganizationMember(prisma, input.organizationId, userId))) {
+  const currentTeamPeople = userId || clearLocalWorker
+    ? await listLiveTeamPeople(prisma, { organizationId: input.organizationId, teamId,
+      uoaIdentity: input.actorContext.actionContext.uoaIdentity })
+    : []
+  const currentTeamUserIds = new Set(currentTeamPeople.map((person) => person.userId))
+  if (userId && !currentTeamUserIds.has(userId)) {
     if (clearLocalWorker) userId = null
     else return { error: 'ASSIGNEE_NOT_MEMBER' }
   }
@@ -153,10 +152,7 @@ export const assignProjectTask = async (
         select: { userId: true, agentId: true },
       }) : null
       userId = identity?.userId ?? null
-      if (userId && !await tx.organizationMember.findUnique({
-        where: { organizationId_userId: { organizationId: input.organizationId, userId }, deactivatedAt: null },
-        select: { id: true },
-      })) userId = null
+      if (userId && !currentTeamUserIds.has(userId)) userId = null
       nextAgentId = identity?.agentId ?? null
       if (nextAgentId && !await tx.agent.findFirst({
         where: { id: nextAgentId, organizationId: input.organizationId, deletedAt: null },

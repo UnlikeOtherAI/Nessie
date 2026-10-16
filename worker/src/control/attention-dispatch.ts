@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, loadSpaceViewer } from '@nessie/knowledge'
 import { type AttentionDispatchJobPayload } from '@nessie/schemas'
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { hasLiveTeamEntitlement, resolveDisclosureViewer, resolveLiveEntitlementDecision, resolveLiveEntitlements } from '@nessie/runtime'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
@@ -20,7 +20,7 @@ import {
 export type AttentionDispatchPrisma = PushDeliveryPrisma & PushBadgePrisma & Pick<
   PrismaClient,
   | 'agent' | 'knowledgePageVersion' | 'organization' | 'organizationMember'
-  | 'productAccountLink' | 'projectMember' | 'team' | 'userAlert'
+  | 'productAccountLink' | 'projectMember' | 'team' | 'teamMember' | 'userAlert'
 >
 
 export type AttentionDispatchDeps = {
@@ -36,14 +36,27 @@ const TERMINAL_TASK_STATUSES = new Set(['done', 'cancelled'])
 
 type AttentionAlert = NonNullable<Awaited<ReturnType<AttentionDispatchPrisma['userAlert']['findFirst']>>>
 
-const isActiveMember = async (
+const hasCurrentOrganizationEntitlement = async (
   prisma: AttentionDispatchPrisma,
   organizationId: string,
   userId: string,
-): Promise<boolean> => Boolean(await prisma.organizationMember.findFirst({
-  where: { organizationId, userId, deactivatedAt: null },
-  select: { id: true },
-}))
+): Promise<boolean> => {
+  const decision = await resolveLiveEntitlementDecision(prisma as unknown as PrismaClient, {
+    allowStoredIdentity: true, organizationId, userId,
+  })
+  if (decision.status === 'unavailable') throw new Error('UOA unavailable for attention recipient')
+  return decision.status === 'allowed'
+}
+
+const hasCurrentTeamEntitlement = async (
+  prisma: AttentionDispatchPrisma,
+  organizationId: string,
+  teamId: string | null,
+  userId: string,
+): Promise<boolean> => {
+  if (!teamId) return false
+  return hasLiveTeamEntitlement(prisma, { organizationId, teamId, userId })
+}
 
 const resolveAttention = async (
   prisma: AttentionDispatchPrisma,
@@ -70,7 +83,8 @@ const resolveAttention = async (
       actorUser: { select: { displayName: true } },
       call: {
         select: {
-          channel: { select: { id: true, label: true } },
+          channel: { select: { id: true, label: true, teamId: true,
+            project: { select: { teamId: true } } } },
           id: true,
           startedBy: { select: { displayName: true } },
         },
@@ -83,16 +97,19 @@ const resolveAttention = async (
         },
       },
       task: {
-        select: { archivedAt: true, assigneeUserId: true, id: true, projectId: true, status: true, title: true },
+        select: { archivedAt: true, assigneeUserId: true, id: true, projectId: true,
+          project: { select: { teamId: true } }, status: true, title: true },
       },
       user: { select: { preferences: true } },
     },
   })
-  if (!alert || !await isActiveMember(prisma, alert.organizationId, alert.userId)) return null
+  if (!alert || !await hasCurrentOrganizationEntitlement(prisma, alert.organizationId, alert.userId)) return null
 
   if (alert.kind === 'task_assigned') {
     if (!alert.task || !alert.task.projectId || alert.task.assigneeUserId !== alert.userId
       || alert.task.archivedAt || TERMINAL_TASK_STATUSES.has(alert.task.status)) return null
+    if (!await hasCurrentTeamEntitlement(prisma, alert.organizationId,
+      alert.task.project.teamId, alert.userId)) return null
     const projectMembership = await prisma.projectMember.findFirst({
       where: { projectId: alert.task.projectId, userId: alert.userId },
       select: { id: true },
@@ -183,6 +200,8 @@ const resolveAttention = async (
   if (alert.kind === 'call_missed') {
     const call = alert.call
     if (!call || !alert.channelId || !alert.threadId) return null
+    if (!await hasCurrentTeamEntitlement(prisma, alert.organizationId,
+      call.channel.project?.teamId ?? call.channel.teamId, alert.userId)) return null
     return {
       alert,
       body: `${call.startedBy.displayName} called in ${call.channel.label}`,

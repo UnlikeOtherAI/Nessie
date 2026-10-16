@@ -8,6 +8,8 @@ import type {
 } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { UiLanguage } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
+import { hasLiveTeamEntitlement } from '@nessie/runtime'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -25,7 +27,8 @@ const CALL_PUSH_CATEGORY = 'incoming-calls'
 
 export type CallRingDispatchPrisma = PushDeliveryPrisma & Pick<
   PrismaClient,
-  'call' | 'channelMember' | 'organizationMember' | 'user'
+  'call' | 'channelMember' | 'team' | 'teamMember' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'user'
 >
 
 export type CallRingDispatchDeps = {
@@ -62,7 +65,8 @@ const loadCallPushContext = async (
   const call = await prisma.call.findUnique({
     where: { id: input.callId },
     select: {
-      channel: { select: { id: true, label: true, organizationId: true } },
+      channel: { select: { id: true, label: true, organizationId: true, teamId: true,
+        project: { select: { teamId: true } } } },
       id: true,
       invites: { where: { userId: input.userId }, select: { state: true } },
       meetingUri: true,
@@ -75,14 +79,11 @@ const loadCallPushContext = async (
   if (!call) return null
   const [invite] = call.invites
   if (!invite || call.invites.length !== 1) return null
-  const [membership, channelMembership, user] = await Promise.all([
-    prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: call.channel.organizationId,
-        userId: input.userId,
-      },
-      select: { id: true },
+  const [teamEntitlement, channelMembership, user] = await Promise.all([
+    hasLiveTeamEntitlement(prisma, {
+      organizationId: call.channel.organizationId,
+      teamId: channelRoomTeamId(call.channel),
+      userId: input.userId,
     }),
     prisma.channelMember.findFirst({
       where: { channelId: call.channel.id, userId: input.userId },
@@ -90,7 +91,7 @@ const loadCallPushContext = async (
     }),
     prisma.user.findUnique({ where: { id: input.userId }, select: { preferences: true } }),
   ])
-  if (!membership || !channelMembership || !user) return null
+  if (!teamEntitlement || !channelMembership || !user) return null
 
   return {
     callId: call.id,

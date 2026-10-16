@@ -1,14 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   canUserReadDisclosureBasis,
+  hasLiveTeamEntitlement,
   isOpenMentionChannel,
   notificationPreview,
-  resolveLiveEntitlementDecision,
   type BasisScopeRow,
 } from '@nessie/runtime'
 import { readAgentMessageNoticeForMessage, buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { channelRoomTeamId } from '@nessie/db'
+import { resolveLocalUserIdsByUoaSub } from '@nessie/team-admin'
 import {
   shouldShowPushMessagePreview,
   shouldSuppressPushForPreferences,
@@ -59,6 +60,7 @@ export type PushDispatchPrisma = PushDeliveryPrisma &
     | 'disclosureGrant'
     | 'message'
     | 'organizationMember'
+    | 'organizationPrincipal'
     | 'organization'
     | 'productAccountLink'
     | 'projectMember'
@@ -130,11 +132,6 @@ export const handlePushDispatch = async (
       userId: recipientUserIds
         ? { in: recipientUserIds }
         : { not: payload.authorUserId },
-      user: {
-        organizationMembers: {
-          some: { deactivatedAt: null, organizationId: payload.organizationId },
-        },
-      },
     },
     select: { muted: true, userId: true },
   })
@@ -144,6 +141,17 @@ export const handlePushDispatch = async (
       teamId: true, project: { select: { teamId: true } },
     },
   })
+  const audienceTeamId = channel ? channelRoomTeamId(channel) : null
+  const hasCurrentTeamEntitlement = async (userId: string): Promise<boolean> => {
+    if (!audienceTeamId) return false
+    return hasLiveTeamEntitlement(deps.prisma, {
+      organizationId: payload.organizationId, teamId: audienceTeamId, userId,
+    })
+  }
+  const liveMembers = await Promise.all(members.map(async (member) => ({
+    ...member,
+    current: await hasCurrentTeamEntitlement(member.userId),
+  })))
   const announcementMessage = await deps.prisma.message.findUnique({
     where: { id: payload.messageId }, select: { isAnnouncement: true, deletedAt: true },
   })
@@ -159,30 +167,16 @@ export const handlePushDispatch = async (
     const subjects = deliveries.flatMap((delivery) =>
       delivery.recipientUoaSub ? [delivery.recipientUoaSub] : [],
     )
-    const subjectUsers = subjects.length > 0 ? await deps.prisma.user.findMany({
-      where: { uoaSub: { in: subjects } }, select: { id: true, uoaSub: true },
-    }) : []
-    const userBySubject = new Map(subjectUsers.flatMap((user) =>
-      user.uoaSub ? [[user.uoaSub, user.id] as const] : [],
-    ))
+    const userBySubject = await resolveLocalUserIdsByUoaSub(
+      deps.prisma, payload.organizationId, subjects,
+    )
     for (const delivery of deliveries) {
       const userId = delivery.recipientUserId
         ?? (delivery.recipientUoaSub ? userBySubject.get(delivery.recipientUoaSub) : undefined)
       if (!userId) continue
-      const decision = await resolveLiveEntitlementDecision(deps.prisma, {
-        allowStoredIdentity: true, organizationId: payload.organizationId, userId,
-      })
-      if (decision.status === 'unavailable') throw new Error('UOA unavailable for announcement push')
-      if (decision.status !== 'allowed') continue
       // The room's team — its project's; a shared room's `Channel.teamId` is a
       // hidden system team.
-      const audienceTeamId = channelRoomTeamId(channel)
-      const currentMember = decision.entitlements.kind === 'uoa'
-        ? decision.entitlements.teamIds.includes(audienceTeamId)
-        : (await deps.prisma.teamMember.count({
-          where: { teamId: audienceTeamId, userId },
-        })) > 0
-      if (currentMember) announcementRecipientIds.add(userId)
+      if (await hasCurrentTeamEntitlement(userId)) announcementRecipientIds.add(userId)
     }
   }
   // An open channel (public, not a DM, not a system conversation) is readable
@@ -192,7 +186,7 @@ export const handlePushDispatch = async (
   // a non-member in `mentionUserIds` there. An explicitly addressed message (a
   // DeepWater result naming its requester) follows the same rule, and never
   // rings anyone it does not address.
-  const memberIds = new Set(members.map((member) => member.userId))
+  const memberIds = new Set(liveMembers.filter((member) => member.current).map((member) => member.userId))
   const addressed = (userId: string): boolean => !recipientUserIds || recipientUserIds.includes(userId)
   const openChannelMentionCandidates = payload.mentionUserIds.filter(
     (userId) => userId !== payload.authorUserId && !memberIds.has(userId) && addressed(userId),
@@ -201,17 +195,12 @@ export const handlePushDispatch = async (
     ...channel,
     organizationId: payload.organizationId,
   })
-    ? (await deps.prisma.organizationMember.findMany({
-      where: {
-        deactivatedAt: null,
-        organizationId: payload.organizationId,
-        userId: { in: openChannelMentionCandidates },
-      },
-      select: { userId: true },
-    })).map((row) => row.userId)
+    ? (await Promise.all(openChannelMentionCandidates.map(async (userId) =>
+      await hasCurrentTeamEntitlement(userId) ? userId : null,
+    ))).filter((userId): userId is string => userId !== null)
     : []
   const unmutedRecipientIds = [
-    ...members.filter((member) => !member.muted && (
+    ...liveMembers.filter((member) => member.current && !member.muted && (
       !announcementMessage?.isAnnouncement || payload.mentionUserIds.includes(member.userId)
     )).map((member) => member.userId),
     ...openChannelMentionIds,

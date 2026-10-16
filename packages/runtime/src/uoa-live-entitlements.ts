@@ -186,10 +186,7 @@ const localTeamIds = async (
     where: {
       externalOrgId,
       project: { organizationId },
-      OR: [
-        ...(externalTeamIds.length > 0 ? [{ externalTeamId: { in: [...externalTeamIds] } }] : []),
-        { organizationWide: true, systemManaged: false },
-      ],
+      externalTeamId: { in: [...externalTeamIds] },
     },
     select: { id: true },
   })
@@ -310,6 +307,35 @@ export const resolveLiveEntitlementDecision = async (
   if (resolved.kind === 'unavailable') return { status: 'unavailable' }
   if (resolved.kind === 'denied') return { status: 'denied' }
   return { status: 'allowed', entitlements: resolved }
+}
+
+/**
+ * Whether one person can act in one exact Nessie team right now. Organization
+ * membership alone never authorizes a team-scoped recipient or operation.
+ */
+export const hasLiveTeamEntitlement = async (
+  prisma: UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'teamMember'>,
+  input: { organizationId: string; teamId: string; userId: string },
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<boolean> => {
+  const team = await prisma.team.findFirst({
+    where: { id: input.teamId, project: { organizationId: input.organizationId } },
+    select: { id: true },
+  })
+  if (!team) return false
+  const decision = await resolveLiveEntitlementDecision(prisma, {
+    allowStoredIdentity: true,
+    organizationId: input.organizationId,
+    userId: input.userId,
+  }, deps)
+  if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+  if (decision.status !== 'allowed') return false
+  return decision.entitlements.kind === 'uoa'
+    ? decision.entitlements.teamIds.includes(input.teamId)
+    : Boolean(await prisma.teamMember.findUnique({
+      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
+      select: { userId: true },
+    }))
 }
 
 /** Prepare one fresh canonical read for immediate consumption after local locks.

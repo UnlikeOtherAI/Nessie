@@ -1,17 +1,20 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import {
   createMentionUserAlerts,
   followReplyThread,
-  listOpenChannelMentionCandidates,
+  isOpenMentionChannel,
   mergeMentionCandidates,
   resolveMessageMentions,
   type PgRealtimeTransport,
 } from '@nessie/runtime'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import {
   parseAgentId,
   parseChannelId,
   parseThreadId,
   parseUserId,
+  type UoaSessionIdentity,
   type WsScope,
 } from '@nessie/schemas'
 
@@ -40,6 +43,7 @@ type AlertTarget = {
   scopes: WsScope[]
   /** Required replay mode for a durable completion follow-up. */
   durableEventKey?: string
+  uoaIdentity?: UoaSessionIdentity
 }
 
 /**
@@ -137,9 +141,8 @@ export const createMessageMentionAlerts = async (
 
   let mentionedUserIds: string[]
   try {
-    // The same audience a person's send resolves against: members, plus every
-    // active organisation member in an open channel. A non-member of a private
-    // channel is never addressed, so they get no alert and no follow.
+    // Names and membership come from the room's current team roster. Durable
+    // channel membership alone cannot preserve a revoked UOA entitlement.
     const [members, channel] = await Promise.all([
       deps.prisma.channelMember.findMany({
         where: { channelId: input.channelId },
@@ -147,21 +150,27 @@ export const createMessageMentionAlerts = async (
       }),
       deps.prisma.channel.findUnique({
         where: { id: input.channelId },
-        select: { systemChannelType: true, type: true, visibility: true },
+        select: { organizationId: true, teamId: true, systemChannelType: true,
+          type: true, visibility: true, project: { select: { teamId: true } },
+          organization: { select: { externalOrgId: true } } },
       }),
     ])
-    const openCandidates = channel
-      ? await listOpenChannelMentionCandidates(deps.prisma, {
-        ...channel,
+    const teamPeople = channel && (input.uoaIdentity || !channel.organization.externalOrgId)
+      ? await listLiveTeamPeopleWithNames(deps.prisma, {
         organizationId: input.organizationId,
+        teamId: channelRoomTeamId(channel),
+        ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
       })
       : []
+    const currentPeople = new Map(teamPeople.map((person) => [person.userId, person]))
+    const channelCandidates = members.flatMap((member) => {
+      const person = currentPeople.get(member.user.id)
+      return person ? [person] : []
+    })
+    const openCandidates = channel && isOpenMentionChannel(channel) ? teamPeople : []
     mentionedUserIds = resolveMessageMentions(input.content, {
       members: mergeMentionCandidates(
-        members.map((member) => ({
-          userId: member.user.id,
-          displayName: member.user.displayName,
-        })),
+        channelCandidates,
         openCandidates,
       ),
     }).userIds

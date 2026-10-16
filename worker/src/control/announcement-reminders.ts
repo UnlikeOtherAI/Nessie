@@ -4,7 +4,11 @@ import { notificationPreview, publishMessageEnvelope, resolveLiveEntitlementDeci
   type MessageEnvelopePublisher } from '@nessie/runtime'
 import { isAdminRole, parseChannelId, personDmKey,
   type AnnouncementReminderJobPayload } from '@nessie/schemas'
-import { ensureDefaultThread, isAnnouncementAdministrator } from '@nessie/team-admin'
+import {
+  ensureDefaultThread,
+  isAnnouncementAdministrator,
+  resolveLocalUserIdsByUoaSub,
+} from '@nessie/team-admin'
 
 type ReminderDeps = { prisma: PrismaClient; realtimeTransport: MessageEnvelopePublisher | null }
 
@@ -98,12 +102,7 @@ export const handleAnnouncementReminders = async (
   const subjects = receipts.flatMap((receipt) =>
     receipt.recipientUoaSub ? [receipt.recipientUoaSub] : [],
   )
-  const subjectUsers = subjects.length ? await prisma.user.findMany({
-    where: { uoaSub: { in: subjects } }, select: { id: true, uoaSub: true },
-  }) : []
-  const userBySubject = new Map(subjectUsers.flatMap((user) =>
-    user.uoaSub ? [[user.uoaSub, user.id] as const] : [],
-  ))
+  const userBySubject = await resolveLocalUserIdsByUoaSub(prisma, payload.organizationId, subjects)
   for (const receipt of receipts) {
     if (!(await senderCanRemind())) {
       await prisma.announcementDelivery.updateMany({
