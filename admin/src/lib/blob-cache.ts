@@ -52,6 +52,28 @@ export const setBlobCacheRevoke = (next: RevokeFn): RevokeFn => {
 // Insertion order is recency order: a hit deletes and re-sets its key, so the
 // oldest live entry is always the first one the iterator yields.
 const entries = new Map<string, BlobCacheEntry>()
+const pendingReads = new Map<string, {
+  generation: string
+  token: string | null
+  promise: Promise<Blob>
+}>()
+
+/** Share only a currently pending read; failures and bytes are never cached here. */
+export const shareBlobRead = (
+  key: string,
+  generation: string,
+  token: string | null,
+  read: () => Promise<Blob>,
+): Promise<Blob> => {
+  const pending = pendingReads.get(key)
+  if (pending?.generation === generation && pending.token === token) return pending.promise
+  const promise = Promise.resolve().then(read).finally(() => {
+    // A token rotation or clear can replace this request before it settles.
+    if (pendingReads.get(key)?.promise === promise) pendingReads.delete(key)
+  })
+  pendingReads.set(key, { generation, token, promise })
+  return promise
+}
 
 export const blobCacheKey = (path: string, mime?: string): string =>
   JSON.stringify([readTeamContentContext().key, path, mime ?? null])
@@ -121,6 +143,7 @@ export const releaseBlobUrl = (key: string): void => {
  * cached bytes were fetched with that session's token and must not outlive it.
  */
 export const clearBlobCache = (): void => {
+  pendingReads.clear()
   for (const entry of entries.values()) revoke(entry.url)
   entries.clear()
 }

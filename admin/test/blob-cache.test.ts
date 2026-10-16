@@ -10,6 +10,7 @@ import {
   releaseBlobUrl,
   retainBlobUrl,
   setBlobCacheRevoke,
+  shareBlobRead,
   storeBlobUrl,
 } from '../src/lib/blob-cache.js'
 
@@ -110,4 +111,56 @@ test('clearing revokes everything — the bytes belonged to the session that end
     assert.equal(blobCacheSize(), 0)
     assert.equal(peekBlobUrl(blobCacheKey('/api/attachments/a')), null)
   })
+})
+
+test('concurrent same-scope avatar reads make one request, including a missing avatar', async () => {
+  clearBlobCache()
+  let requests = 0
+  let finish!: (blob: Blob) => void
+  const read = () => {
+    requests += 1
+    return new Promise<Blob>((resolve) => { finish = resolve })
+  }
+  const readers = Array.from({ length: 6 }, () => shareBlobRead('avatar', 'generation', 'token', read))
+  await Promise.resolve()
+  assert.equal(requests, 1)
+  const blob = new Blob(['avatar'])
+  finish(blob)
+  assert.ok((await Promise.all(readers)).every((result) => result === blob))
+
+  const missing = () => { requests += 1; return Promise.reject(new Error('404')) }
+  const failures = await Promise.allSettled(Array.from({ length: 6 }, () =>
+    shareBlobRead('missing', 'generation', 'token', missing)))
+  assert.equal(requests, 2)
+  assert.ok(failures.every((result) => result.status === 'rejected'))
+  await assert.rejects(shareBlobRead('missing', 'generation', 'token', missing), /404/)
+  assert.equal(requests, 3, 'an error never suppresses a later fresh read')
+  clearBlobCache()
+})
+
+test('token rotation, generation retirement and cache clear cannot share an old blob read', async () => {
+  clearBlobCache()
+  let finishOld!: (blob: Blob) => void
+  let finishNew!: (blob: Blob) => void
+  const old = shareBlobRead('avatar', 'generation-1', 'old-token', () =>
+    new Promise<Blob>((resolve) => { finishOld = resolve }))
+  const rotated = shareBlobRead('avatar', 'generation-1', 'new-token', () =>
+    new Promise<Blob>((resolve) => { finishNew = resolve }))
+  assert.notEqual(old, rotated)
+  await Promise.resolve()
+  finishOld(new Blob(['old']))
+  await old
+  assert.equal(shareBlobRead('avatar', 'generation-1', 'new-token', () => {
+    throw new Error('old completion deleted the replacement')
+  }), rotated)
+  const retired = shareBlobRead('avatar', 'generation-2', 'new-token', async () => new Blob(['retired']))
+  assert.notEqual(retired, rotated)
+  clearBlobCache()
+  const fresh = shareBlobRead('avatar', 'generation-2', 'new-token', async () => new Blob(['fresh']))
+  assert.notEqual(fresh, retired)
+  finishNew(new Blob(['rotated']))
+  await rotated
+  assert.equal(await (await fresh).text(), 'fresh')
+  await retired
+  clearBlobCache()
 })

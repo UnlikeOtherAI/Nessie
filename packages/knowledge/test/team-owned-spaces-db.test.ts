@@ -56,9 +56,9 @@ dbTest('237 team-owned readable spaces page/count before selection across mixed 
     { ...common, id: extraIds.wrongProject, projectId: foreignProjectId, name: 'Misfiled other project' },
   ]
   await prisma.knowledgeSpace.createMany({ data: extras })
-  await prisma.knowledgeSpaceMember.createMany({ data: [expected[236]!, extraIds.foreign, extraIds.agent].map(spaceId => ({
-    organizationId, spaceId, userId,
-  })) })
+  await prisma.knowledgeSpaceMember.createMany({
+    data: [expected[236]!, extraIds.foreign, extraIds.agent].map(spaceId => ({ organizationId, spaceId, userId })),
+  })
   const provider = createNativeKnowledgeProvider(prisma)
   const loadLocalViewer = () => loadSpaceViewer(prisma, organizationId, { actorType: 'user', actorId: userId }, {
     teamId, liveEntitlements: { kind: 'local', organizationId, userId },
@@ -93,7 +93,8 @@ dbTest('237 team-owned readable spaces page/count before selection across mixed 
   const sibling = await list({ projectId: siblingId, limit: 200 })
   assert.deepEqual(sibling.data.map(row => row.id), expected.filter((_, index) => index % 2 === 1))
   assert.equal(sibling.meta.total, 118)
-  assert.deepEqual((await list({ projectId: foreignProjectId })).data, [], 'explicit scope can only narrow readability')
+  assert.deepEqual((await list({ projectId: foreignProjectId })).data, [],
+    'explicit scope can only narrow readability')
   const ordinary = await list({ teamOwnedOnly: false, includePersonal: true, limit: 200 })
   assert.equal(ordinary.meta.total, 242, 'ordinary readable discovery retains other owning scopes')
   const ordinaryMore = await list({ teamOwnedOnly: false, includePersonal: true, limit: 200,
@@ -103,7 +104,8 @@ dbTest('237 team-owned readable spaces page/count before selection across mixed 
   ]))
   const personalIncluded = await list({ includePersonal: true })
   assert.equal(personalIncluded.meta.total, 238, 'includePersonal still requires explicit team ownership')
-  assert.deepEqual((await list({ teamOwnedOnly: false, agentOwnedOnly: true })).data.map(row => row.id), [extraIds.agent])
+  assert.deepEqual((await list({ teamOwnedOnly: false, agentOwnedOnly: true })).data.map(row => row.id),
+    [extraIds.agent])
   assert.deepEqual((await list({ agentOwnedOnly: true })).data, [], 'agent-owned and team-owned scopes intersect')
   assert.equal((await list({ teamOwnedOnly: false, includePersonal: true, excludeAgentOwned: true })).meta.total, 241)
   for (const role of ['admin', 'owner', 'member']) {
