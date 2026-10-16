@@ -25,9 +25,12 @@ access-check HTTP contracts use `test:api-transport-contracts` on API through
 Turbo with `DATABASE_URL` exported.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,
-Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
-and maintenance shutdown use `test:app-lifecycle` through Turbo on `@nessie/api`
-with `DATABASE_URL` exported. The app-construction cases use an unopened Prisma
+Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour,
+maintenance shutdown and PostgreSQL listener cancellation use `test:app-lifecycle`
+through Turbo on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` with an
+exclusive migrated `DATABASE_URL` exported. The worker cases also cover repeated
+same/mixed shutdown signals and bounded nacks and handler settlement.
+The app-construction cases use an unopened Prisma
 client, real `pg.Pool` objects and a passive realtime transport; worker
 ownership cases start the real worker against the isolated migrated database,
 including standalone signal handling, repeated stop and rollback after later

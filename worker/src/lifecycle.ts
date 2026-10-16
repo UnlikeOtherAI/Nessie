@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
+import { performance } from 'node:perf_hooks'
 import type { QueueSubscription } from '@nessie/runtime'
 
 // Nacking on the deadline is the point: another worker re-claims the job now
@@ -7,11 +8,11 @@ export const WORKER_DRAIN_TIMEOUT_REASON = 'worker_drain_timeout'
 
 export const DEFAULT_WORKER_DRAIN_TIMEOUT_MS = 25_000
 
-// The second, shorter window: how long an ABANDONED handler is given to fall
-// out of its final writes before the caller closes the pool and the Prisma
-// client under it. Nacking released the row already, so this is not about the
-// queue — it is about the writes the handler still has in flight (releasing the
-// run's executor claim, its terminal status), which throw on a closed pool and
+// The second, shorter window is shared by deadline nacks and abandoned
+// handlers' final writes before the caller closes their pool and Prisma client.
+// A completed nack can release the row promptly; an unfinished nack leaves the
+// claim held until its lock expires. A handler's final writes (releasing the
+// run's executor claim, its terminal status) can throw on a closed pool and
 // leave a successor looking at a run "held by a live executor" that no longer
 // exists.
 //
@@ -119,10 +120,11 @@ export const startQueueReconcileSweep = (
   startQueueSweep('queue-reconcile', reconcile, options.intervalMs ?? QUEUE_RECONCILE_INTERVAL_MS)
 
 export type DrainResult = {
-  // True when an abandoned handler was STILL running when the settle window
-  // expired. The caller is about to close the pool underneath it, so whatever
-  // that handler was writing is lost — the one outcome this drain cannot
-  // prevent, and the reason it is reported rather than swallowed.
+  // True when at least one deadline nack did not finish inside the shared
+  // post-drain window. Its job may still be held until the lease expires.
+  abandonTimedOut: boolean
+  // True when an abandoned handler was still running when the shared window
+  // expired. Teardown may close a transport it still needs.
   settleTimedOut: boolean
   // True when the deadline passed with handlers still running, so their jobs
   // were abandoned rather than acked.
@@ -160,31 +162,36 @@ export const drainQueueSubscriptions = async (
   }
 
   if (subscriptions.length === 0) {
-    return { settleTimedOut: false, timedOut: false }
+    return { abandonTimedOut: false, settleTimedOut: false, timedOut: false }
   }
 
   const drained = Promise.allSettled(subscriptions.map((subscription) => subscription.done))
   const timedOut = await raceDeadline(drained, options.timeoutMs ?? resolveDrainTimeoutMs())
 
   if (!timedOut) {
-    return { settleTimedOut: false, timedOut: false }
+    return { abandonTimedOut: false, settleTimedOut: false, timedOut: false }
   }
 
-  await Promise.allSettled(
+  // Nacking is itself a database write and can stall on an unavailable pool or
+  // row lock. It and handler settlement share the same five-second budget;
+  // neither can extend the process's shutdown grace indefinitely.
+  const settleMs = options.settleMs ?? DEFAULT_WORKER_ABANDON_SETTLE_MS
+  const settleDeadline = performance.now() + settleMs
+  const abandoned = Promise.allSettled(
     subscriptions.map((subscription) => subscription.abandon(WORKER_DRAIN_TIMEOUT_REASON)),
   )
+  const abandonTimedOut = await raceDeadline(abandoned, settleMs)
 
-  // The nack has already made the rows re-claimable, so this second wait buys
-  // the queue nothing; it buys the *handlers* the chance to finish the writes
-  // they are in the middle of before their transport disappears. Awaiting the
-  // same `drained` promise is deliberate — a subscription's `done` resolves
-  // only once its handler has settled and the loop has exited.
+  // A completed nack may make a row re-claimable; a stalled one leaves release
+  // unconfirmed. Spend only the remainder of this same window on handlers'
+  // final writes before their transports disappear. `done` resolves only once
+  // each handler has settled and its subscription loop has exited.
   const settleTimedOut = await raceDeadline(
     drained,
-    options.settleMs ?? DEFAULT_WORKER_ABANDON_SETTLE_MS,
+    Math.max(0, settleDeadline - performance.now()),
   )
 
-  return { settleTimedOut, timedOut: true }
+  return { abandonTimedOut, settleTimedOut, timedOut: true }
 }
 
 export type TeardownStep = {
@@ -259,5 +266,39 @@ export const memoiseShutdown = (run: () => Promise<void>): (() => Promise<void>)
   return (): Promise<void> => {
     started ??= run()
     return started
+  }
+}
+
+type WorkerShutdownSignal = 'SIGINT' | 'SIGTERM'
+
+type WorkerShutdownSignalTarget = {
+  on: (signal: WorkerShutdownSignal, listener: () => void) => void
+  off: (signal: WorkerShutdownSignal, listener: () => void) => void
+  exit: () => void
+}
+
+/** Keep both signals handled until the shared shutdown promise settles. */
+export const registerStandaloneShutdownSignals = (
+  stop: () => Promise<void>,
+  target: WorkerShutdownSignalTarget = {
+    on: (signal, listener) => { process.on(signal, listener) },
+    off: (signal, listener) => { process.off(signal, listener) },
+    exit: () => { process.exit(0) },
+  },
+): (() => void) => {
+  const shutdown = (signal: WorkerShutdownSignal): void => {
+    void stop()
+      .catch((error: unknown) => {
+        console.error(`[worker.shutdown] ${signal} shutdown failed`, error)
+      })
+      .finally(target.exit)
+  }
+  const onSigint = (): void => shutdown('SIGINT')
+  const onSigterm = (): void => shutdown('SIGTERM')
+  target.on('SIGINT', onSigint)
+  target.on('SIGTERM', onSigterm)
+  return () => {
+    target.off('SIGINT', onSigint)
+    target.off('SIGTERM', onSigterm)
   }
 }
