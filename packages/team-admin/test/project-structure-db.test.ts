@@ -470,14 +470,26 @@ runDatabaseTest('bound team labels come from the supplied UOA directory and stay
 
   const withDirectory = await listTeamsForOrganization(prisma, {
     externalTeamLabels: new Map([[externalTeamId, 'Live UOA label']]),
+    currentUoaMembership: { userId: 'viewer', externalTeamIds: new Set([externalTeamId]) },
+    viewerUserId: 'viewer',
     organizationId: organization.id,
     selectedTeamId: team.id,
   })
   assert.equal(withDirectory[0]?.name, 'Live UOA label')
+  assert.equal(withDirectory[0]?.memberCount, null)
+  assert.equal(withDirectory[0]?.organizationWide, undefined)
 
   const cold = await listTeamsForOrganization(prisma, {
+    currentUoaMembership: { userId: 'viewer', externalTeamIds: new Set([externalTeamId]) },
+    viewerUserId: 'viewer',
     organizationId: organization.id,
     selectedTeamId: team.id,
   })
   assert.equal(cold[0]?.name, null, 'a missing cached UOA label never revives a database copy')
+  assert.equal(cold[0]?.viewerIsMember, true, 'the verified current UOA membership describes the viewer')
+  const unavailable = await listTeamsForOrganization(prisma, {
+    organizationId: organization.id,
+    selectedTeamId: team.id,
+  })
+  assert.deepEqual(unavailable, [], 'bound teams are omitted when the live UOA directory is unavailable')
 })
