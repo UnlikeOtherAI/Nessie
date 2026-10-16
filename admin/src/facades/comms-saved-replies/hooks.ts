@@ -12,7 +12,7 @@ export const SAVED_REPLY_LABEL = 'comms-saved-reply'
 export const useTeamReplySpaces = (teamId: string, enabled = true) => usePagedList<KnowledgeSpaceRecord>({
   preferenceKey: 'saved-reply-spaces', paramPrefix: 'reply-spaces-', scope: teamId,
   queryKey: savedReplyKeys.spaces(teamId), enabled: enabled && Boolean(teamId),
-  path: '/api/knowledge-base/spaces', params: { owningTeamOnly: 'true' }, schema: KnowledgeSpaceResponseSchema.array(),
+  path: '/api/knowledge-base/spaces', params: { teamOwnedOnly: 'true' }, schema: KnowledgeSpaceResponseSchema.array(),
 })
 
 type SavedReplyHit = { page: KnowledgePageRecord; snippet: string }

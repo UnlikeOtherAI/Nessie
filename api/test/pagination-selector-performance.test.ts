@@ -63,6 +63,13 @@ dbTest('137 channel automations page with canonical names, stable ties and live 
     const selected = queries.filter(row => row.query.includes('workflow_installations') && row.query.includes('LIMIT'))
     assert.equal(selected.length, 1, 'one bounded installation read; names come from its selected relation')
     assert.ok(JSON.parse(selected[0]!.params).includes(26), 'database take is the selected limit plus one')
+    queries.length = 0
+    const filtered = await read({ workflowTemplateId: templates[136]!, limit: '100' })
+    assert.deepEqual(filtered.data.map(row => row.id), [ids[136]], 'saved-template lookup applies before the page')
+    const filteredSelect = queries.filter(row => row.query.includes('workflow_installations') && row.query.includes('LIMIT'))
+    assert.equal(filteredSelect.length, 1)
+    assert.ok(JSON.parse(filteredSelect[0]!.params).includes(101), 'Designer lookup retains the existing 100-row cap')
+    assert.ok(JSON.parse(filteredSelect[0]!.params).includes(templates[136]), 'template predicate reaches SQL')
     const reached = [...first.data.map(row => row.id)]
     let next = first.meta.nextCursor
     while (next) {

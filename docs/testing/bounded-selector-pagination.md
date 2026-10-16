@@ -1,7 +1,7 @@
 # Bounded selector and continuation verification
 
 The owning surfaces are Designer's Test run, a channel's Automations tab and
-Details section, Saved Replies and its composer picker, and Automations' Batch
+Details section, Saved Replies and its composer picker/save-draft dialog, and Automations' Batch
 jobs list. They reuse the existing pagination framework and doorways.
 
 The installation runtime schema lives in `packages/schemas/src/workflow-installation.ts`
@@ -39,6 +39,34 @@ Turbo task with only the affected package filters and the allocated
 `admin/e2e/interface-performance/scenarios/perf-09/`; use the shared harness
 and record the product and evaluator revisions separately.
 
+The `initial-load.mjs` scenarios run unchanged against the frozen baseline and
+candidate to record first-render requests, requested limits, bytes and mounted
+rows/options. They inherit the common 5-warmup/30-sample protocol. The separate
+`selectors.mjs`, `designer.mjs` and `task-sets.mjs` journeys are deterministic
+one-sample acceptance cases, not latency evidence. The save-draft case keeps
+Next reachable through read-only pages and reaches the only writable space at
+237. Existing translated labels and the existing mutation are preserved.
+
+Two explicit standalone drivers are intentionally `.js`, so scenario discovery
+cannot load their Node/backend dependencies. With the allocated database URL
+privately exported, run these from the admin directory after the relevant
+Turbo prerequisites on the scheduled host:
+
+```powershell
+node --import tsx e2e/interface-performance/scenarios/perf-09/contact-depth.js --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/contacts
+node --import tsx e2e/interface-performance/scenarios/perf-09/query-key-order.js --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/query-keys
+```
+
+The Contacts driver seeds 1,000/10,000 unlinked contacts with two identities
+each, tied newest timestamps/names and stable IDs. It alternates shallow/deep
+reads for both existing sorts, records aggregate selector plans with buffers,
+and writes from a second database client between pages to expose duplicate or
+skipped IDs. No human identity/profile is created. The query-key experiment
+uses the actual page-key factory and React Query, recording current serialized
+filter permutations and a sorted control; it does not claim those permutations
+occur at a particular frequency in current screens. Neither driver adopts a
+cursor migration or canonicalization automatically.
+
 For this run the dedicated database is `nessie_interface_perf_20261016_09`,
 API/admin ports are 6044/6045, and durable evidence belongs under
 `C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/` on the
@@ -46,9 +74,15 @@ named execution host. Check resource availability before starting servers or
 heavy commands. Never migrate the shared development database.
 
 The source checkpoint has not passed runtime acceptance. The real Knowledge
-owning-team selector predecessor, independent shared harness integration,
+`teamOwnedOnly` server/provider filter, independent shared harness integration,
 scoped gates, rendered desktop/phone journeys, Contacts depth/mutation
 measurements and query-key order experiment remain required before completion.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
 or SQL work. Record conditional decisions from measurements; do not replace
 other cursor families for uniformity.
+
+The server flag must be derived from the admitted selected team and applied
+before both count and page selection, together with the existing readability
+predicate. It accepts no arbitrary team ID and preserves the provider's
+200-row maximum. Source consumers must not ship against a server that ignores
+the flag. This follow-up is coordinated with the Knowledge owner.
