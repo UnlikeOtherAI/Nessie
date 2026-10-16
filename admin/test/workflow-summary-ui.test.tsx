@@ -3,13 +3,15 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import React, { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { WorkflowRunStatus } from '@nessie/schemas'
 import type { WorkflowInstallationRecord } from '../src/lib/api-client'
 import { useCancelWorkflowRun, useRetryWorkflowRun, useStartWorkflowRun, useUpdateWorkflowInstallation,
-  useWorkflowRun, useWorkflowInstallation } from '../src/facades/workflows/hooks'
+  useWorkflowRun, useWorkflowInstallation, useWorkflowInstallationRuns,
+  useWorkflowInstallationTriggers } from '../src/facades/workflows/hooks'
 import { workflowKeys } from '../src/facades/workflows/keys'
+import { paginationKeys } from '../src/lib/query-keys'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 
 const listKey = workflowKeys.installationsForChannel('channel')
@@ -30,7 +32,7 @@ const withHooks = async (run: (view: {
   setStatus: (status: WorkflowRunStatus) => void
   setSelectionRows: (rows: WorkflowInstallationRecord[]) => void
   settle: () => Promise<void>
-}) => Promise<void>, selection?: { installationId: string; workflowTemplateId: string }) => {
+}) => Promise<void>, selection?: { installationId: string; workflowTemplateId: string }, activeReaders = false) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://fixture.test/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -48,17 +50,32 @@ const withHooks = async (run: (view: {
     input: {}, output: {}, createdAt: '2026-10-16T09:00:00.000Z', updatedAt: '2026-10-16T09:00:00.000Z',
     startedByActorType: 'user', startedByActorId: 'reader' })
   const api = {
-    get: async (path: string) => { calls.push(path); return { run: record(), steps: [] } },
+    get: async (path: string) => {
+      calls.push(path)
+      return path.endsWith('/runs') || path.endsWith('/triggers') ? [] : { run: record(), steps: [] }
+    },
     post: async (path: string) => { calls.push(path); return record() },
     patch: async (path: string) => { calls.push(path); return { id: 'installation' } },
     getPage: async (path: string) => { calls.push(path); return { data: selectionRows } },
   } as ApiClient
+  const ActiveReaders = () => {
+    useQuery({ queryKey: paginationKeys.page(listKey, JSON.stringify({ channelId: 'channel' }),
+      undefined, 'forward', 25), queryFn: async () => { calls.push('channel-list'); return [] } })
+    useQuery({ queryKey: paginationKeys.page(workflowKeys.installationLists, JSON.stringify({ workflowTemplateId: 'template' }),
+      undefined, 'forward', 25), queryFn: async () => { calls.push('template-list'); return [] } })
+    useQuery({ queryKey: workflowKeys.installation('other-installation', 'template'),
+      queryFn: async () => { calls.push('selected-installation'); return null } })
+    useWorkflowInstallationRuns('installation')
+    useWorkflowInstallationRuns('other-installation')
+    useWorkflowInstallationTriggers('other-installation')
+    return null
+  }
   let current: WorkflowHooks
   const Probe = () => {
     current = { detail: useWorkflowRun('run'), start: useStartWorkflowRun(), cancel: useCancelWorkflowRun(),
       retry: useRetryWorkflowRun(), update: useUpdateWorkflowInstallation(),
       selected: useWorkflowInstallation(selection ?? {}, Boolean(selection)) }
-    return null
+    return activeReaders ? <ActiveReaders /> : null
   }
   const root = createRoot(dom.window.document.getElementById('root')!)
   const settle = async () => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)) }) }
@@ -115,6 +132,34 @@ test('an observed run status change refreshes summaries without adding a backgro
     assert.equal(view.calls.filter(path => path.endsWith('/runs')).length, 0)
     assert.equal(view.calls.length, 3, 'only the existing run read and two explicit refetches execute')
   })
+})
+
+test('summary refreshes reach active lists without refetching unrelated histories, triggers or selected reads', async () => {
+  await withHooks(async view => {
+    const count = (path: string) => view.calls.filter(value => value === path).length
+    const paths = ['channel-list', 'template-list', '/api/workflow-installations/installation/runs',
+      '/api/workflow-installations/other-installation/runs', '/api/workflow-installations/other-installation/triggers',
+      'selected-installation']
+    const snapshot = () => paths.map(count)
+    const beforeStatus = snapshot()
+    assert.ok(beforeStatus.every(reads => reads > 0), 'all list and detail readers must be active')
+    view.setStatus('completed')
+    await act(async () => { await view.current().detail.refetch() })
+    await view.settle()
+    assert.deepEqual(snapshot().map((reads, index) => reads - beforeStatus[index]!), [1, 1, 0, 0, 0, 0],
+      'one observed status transition refreshes both lists and no history/detail reader')
+    const beforeStart = snapshot()
+    await act(async () => { await view.current().start.mutateAsync({ installationId: 'installation' }) })
+    await view.settle()
+    assert.deepEqual(snapshot().map((reads, index) => reads - beforeStart[index]!), [1, 1, 1, 0, 0, 0],
+      'start refreshes the two lists and the exact owning history once')
+    const beforeLifecycle = count('selected-installation')
+    await act(async () => {
+      await view.current().update.mutateAsync({ installationId: 'installation', status: 'paused' })
+    })
+    await view.settle()
+    assert.equal(count('selected-installation') - beforeLifecycle, 1, 'existing lifecycle refresh still reaches selected reads')
+  }, undefined, true)
 })
 
 test('an exact selection is bounded and never substitutes a missing or mismatched installation', async () => {

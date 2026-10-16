@@ -7,6 +7,7 @@ import { Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, WorkflowInstallationRecordSchema } from '@nessie/schemas'
 import { canActorReadWorkflowInstallation } from '@nessie/team-admin'
 import { registerWorkflowInstallationRoutes } from '../src/routes/workflows/installations.js'
+import { listWorkflowInstallations } from '../src/services/workflow-templates.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -158,6 +159,17 @@ dbTest('25 displayed installations project bounded newest run summaries with can
   assert.equal((await app.inject({ url: `/api/workflow-installations?installationId=invalid&workflowTemplateId=${templateId}` }))
     .statusCode, 400)
   assert.equal((await app.inject({ url: `/api/workflow-installations?installationId=${installations[25]}` })).statusCode, 400)
+  for (const [scopeOrganizationId, filters] of [
+    [organizationId, { installationId: installations[25]!, workflowTemplateId: templateId,
+      entitlementWhere: { id: installations[0]! } }],
+    [organizationId, { workflowTemplateId: randomUUID(), entitlementWhere: { workflowTemplateId: templateId } }],
+    [organizationId, { channelId: hiddenChannelId, entitlementWhere: { channelId } }],
+    [randomUUID(), { entitlementWhere: { organizationId } }],
+  ] satisfies Array<[string, Parameters<typeof listWorkflowInstallations>[2]]>) {
+    const intersected = await listWorkflowInstallations(prisma, scopeOrganizationId, filters)
+    assert.deepEqual(intersected.data, [], 'an authority fragment cannot replace an explicit selector or organization')
+    assert.equal(intersected.meta.total, 0)
+  }
   for (const role of ['member', 'admin']) {
     actor = AuthorizedActionContextSchema.parse({ ...actor, actor: { ...actor.actor, roles: [role] } })
     assert.equal((await read())[0]?.latestRun?.status, latest.get(installations[0]!)!.status)

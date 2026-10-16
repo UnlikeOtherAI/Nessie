@@ -290,7 +290,7 @@ export const useWorkflowRun = (
   useEffect(() => {
     // The existing owning run read/poll observed a transition. Re-read list
     // summaries through their current entitlement rather than copying a full run.
-    if (runId && status) void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
+    if (runId && status) void queryClient.invalidateQueries({ queryKey: workflowKeys.installationLists })
   }, [queryClient, runId, status])
   return query
 }
@@ -309,7 +309,7 @@ export const useStartWorkflowRun = () => {
         { input: input.input },
       ),
     onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries({ queryKey: workflowKeys.installations })
+      void queryClient.invalidateQueries({ queryKey: workflowKeys.installationLists })
       void queryClient.invalidateQueries({
         queryKey: workflowKeys.installationRuns(variables.installationId),
       })

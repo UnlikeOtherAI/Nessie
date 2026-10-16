@@ -15,7 +15,7 @@ import {
   WorkflowListQuerySchema,
   WorkflowRunRecordSchema,
 } from '../../contracts/workflows.js'
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../../lib/api.js'
 import { createWorkflowTrigger, listWorkflowInstallationTriggers } from '../../services/triggers.js'
 import {
   WORKFLOW_REFERENCE_ERROR_CODES,
@@ -176,7 +176,7 @@ export const registerWorkflowInstallationRoutes = (
         ...(entitlementWhere ? { entitlementWhere } : {}),
       },
     )
-    return createApiResponse(WorkflowInstallationRecordSchema.array().parse(page.data), page.meta)
+    return createApiResponse(parseOutput(WorkflowInstallationRecordSchema.array(), page.data), page.meta)
   })
 
   // W8: pause / resume / disable / re-target. Status was write-once at
