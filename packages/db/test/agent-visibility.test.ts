@@ -89,7 +89,7 @@ test('a fresh UOA owner keeps unbound and directly granted agent reach', () => {
 
 test('a stale local owner row cannot stand in for a fresh UOA proof', () => {
   assert.deepEqual(buildOwnedAgentWhere({ organizationId, userId }), {
-    organization: { is: { organizationMembers: { some: {
+    organization: { is: { members: { some: {
       deactivatedAt: null, organizationId, userId, organization: { externalOrgId: null },
     } } } },
     ownerUserId: userId,
