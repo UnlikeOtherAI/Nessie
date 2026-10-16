@@ -19,6 +19,11 @@ try {
       console.log(`Project Docs journey: ${view}, ${width}px`)
       await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?view=${view}`)
       const create = page.getByRole('button', { name: 'New', exact: true }).last()
+      if (view === 'columns') {
+        await page.getByText('Nothing here yet. Use New to add a document.', { exact: true }).waitFor()
+        assert.equal(await page.getByText(/drop a file/).count(), 0)
+        await page.screenshot({ path: resolve(output, `writable-empty-${width}.png`) })
+      }
       await create.click().catch(async (error) => {
         await page.screenshot({ path: resolve(output, `failed-${view}-${width}.png`) })
         console.error(await page.locator('body').innerText())
