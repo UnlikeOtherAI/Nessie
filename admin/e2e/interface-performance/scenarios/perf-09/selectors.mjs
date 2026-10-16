@@ -14,7 +14,10 @@ export const scenarios = [
     prepare: ({ context }) => installSpaces(context, { composer }),
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, composer ? `/comms/conversations/${fixture.conversationId}` : '/comms/saved-replies')
-      if (composer) await page.getByRole('button', { name: 'Saved replies', exact: true }).click()
+      if (composer) {
+        await page.getByRole('textbox', { name: 'Reply', exact: true }).click()
+        await page.getByRole('button', { name: 'Saved replies', exact: true }).click()
+      }
       const owner = page.getByTestId('saved-reply-spaces')
       await owner.getByRole('combobox', { name: 'Replies space', exact: true }).waitFor()
       assert.equal(fixture.reads.length, 1, 'initial rendering never drains the space inventory')
