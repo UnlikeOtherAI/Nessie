@@ -130,7 +130,8 @@ const resolveAttention = async (
 
   if (alert.kind === 'task_assigned') {
     if (!alert.task || !alert.task.projectId || alert.task.assigneeUserId !== alert.userId
-      || alert.task.archivedAt || TERMINAL_TASK_STATUSES.has(alert.task.status)) return null
+      || !alert.task.project || alert.task.archivedAt
+      || TERMINAL_TASK_STATUSES.has(alert.task.status)) return null
     const teamId = alert.task.project.teamId
     if (!teamId || !await hasCurrentTeamEntitlement(prisma, alert.organizationId, teamId, alert.userId)) return null
     const projectMembership = await prisma.projectMember.findFirst({

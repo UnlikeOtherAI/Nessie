@@ -196,6 +196,7 @@ export const findSteers = async (
   deps: ExecutionDependencies,
   context: RunContext,
   slot: SteeringSlot,
+  profileAudience?: import('./prompt-conversation.js').ConversationAdmission['profileAudience'],
 ): Promise<Steer[]> => {
   const admitted = await admitSteers(deps, context, slot)
   const chat = admitted.flatMap(({ candidate }) =>
@@ -204,6 +205,7 @@ export const findSteers = async (
     files: fileServiceFor(deps.prisma),
     messages: chat,
     organizationId: context.channel.organizationId,
+    profileAudience,
   })
   return admitted.map((steer) => ({
     ...steer,
