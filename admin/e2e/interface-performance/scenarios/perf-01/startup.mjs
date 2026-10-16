@@ -48,8 +48,8 @@ export const startupMetrics = async ({ fixture, result }) => {
 
 export const anonymous = async (context, { language = 'en-GB', interfaceLanguages = [language], native = false } = {}) => {
   const shell = createReadCacheFixtures()
-  const fixture = { shell, language, signedOut: true, authRestoration: null }
-  context.on('response', (response) => { if (signedOutResponse(response)) fixture.authRestoration = response.finished() })
+  const fixture = { shell, language, signedOut: true, authRestorationResponse: null }
+  context.on('response', (response) => { if (signedOutResponse(response)) fixture.authRestorationResponse = response })
   await context.addInitScript(({ language, interfaceLanguages, native }) => {
     if (language) localStorage.setItem('nessie.language', language)
     Object.defineProperty(navigator, 'languages', { configurable: true, value: interfaceLanguages })
@@ -78,8 +78,10 @@ const scenario = (id, description, prepare, run, finalize = startupMetrics, expe
     await run(input)
     // The picker can paint before startup cookie restoration has settled.
     // Count the deliberately signed-out response before accepting that screen.
-    if (input.fixture.signedOut) await (input.fixture.authRestoration
-      ?? (await input.page.waitForResponse(signedOutResponse)).finished())
+    if (input.fixture.signedOut) {
+      const response = input.fixture.authRestorationResponse ?? await input.page.waitForResponse(signedOutResponse)
+      await response.finished()
+    }
   },
 })
 

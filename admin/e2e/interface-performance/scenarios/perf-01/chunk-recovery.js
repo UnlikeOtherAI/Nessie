@@ -1,21 +1,30 @@
 // Production-only checks of the existing global missing-chunk recovery.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { launchBrowser } from '../../../navigation/lib/browser.mjs'
-import { ADMIN_URL } from '../../../navigation/lib/config.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../../../navigation/lib/config.mjs'
 import { anonymous, go, picker } from './startup.mjs'
 import { prepareTicketFixture } from './tickets.mjs'
+import { dashboardRoom, scenarios as dashboardScenarios } from './dashboard-canvas.mjs'
 
-const { values } = parseArgs({ options: { evidence: { type: 'string' }, 'base-url': { type: 'string' } } })
+const { values } = parseArgs({ options: { evidence: { type: 'string' }, 'base-url': { type: 'string' },
+  'product-revision': { type: 'string' } } })
 assert.ok(values.evidence && isAbsolute(values.evidence), 'Use an absolute durable evidence directory')
 assert.ok(!values.evidence.replaceAll('\\', '/').includes('/.worktrees/'), 'Evidence stays outside worktrees')
 const baseURL = values['base-url'] ?? ADMIN_URL
-assert.ok(!(await fetch(baseURL).then((response) => response.text())).includes('@vite/client'), 'Use a production bundle')
+assert.ok(values['product-revision'], 'Name the exact built product revision')
+const html = await fetch(baseURL).then((response) => response.text())
+assert.ok(!html.includes('@vite/client'), 'Use a production bundle')
 await mkdir(values.evidence, { recursive: true })
 const browser = await launchBrowser()
 const results = []
+const report = { productRevision: values['product-revision'], evaluatorRevision: execFileSync('git', ['rev-parse', 'HEAD'],
+  { cwd: REPO_ROOT, encoding: 'utf8', windowsHide: true }).trim(), browser: browser.version(),
+  method: 'Functional missing-chunk recovery on a production preview; no latency claim.',
+  entryScripts: [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]), results }
 const room = '/channels/11111111-1111-4111-8111-000000000008'
 const card = (page) => page.getByRole('button', { name: 'Open Performance ticket 1', exact: true }).first()
 const title = (page) => page.getByRole('textbox', { name: /^Title/ })
@@ -39,15 +48,17 @@ try {
   assert.ok(localePath, 'The selected nondefault language has a production chunk')
   await discovery.close()
 
-  for (const kind of ['locale', 'ticket', 'editor']) for (const persistent of [false, true]) {
+  for (const kind of ['locale', 'ticket', 'editor', 'dashboard']) for (const persistent of [false, true]) {
     const id = `${kind}-${persistent ? 'persistent' : 'recovered'}`
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-GB' })
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     if (kind === 'locale') await anonymous(context, { language: 'cs' })
+    else if (kind === 'dashboard') await dashboardScenarios[0].prepare({ context, page })
     else await prepareTicketFixture({ context, page })
     const pattern = kind === 'locale' ? new RegExp(`${localePath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
-      : kind === 'ticket' ? /\/assets\/TaskDialog-[^/]+\.js$/ : /\/assets\/MarkdownEditor-[^/]+\.js$/
+      : kind === 'ticket' ? /\/assets\/TaskDialog-[^/]+\.js$/
+        : kind === 'dashboard' ? /\/assets\/DashboardCanvas-[^/]+\.js$/ : /\/assets\/MarkdownEditor-[^/]+\.js$/
     let requests = 0
     let documents = 0
     page.on('domcontentloaded', () => { documents += 1 })
@@ -58,8 +69,8 @@ try {
         : route.continue()
     })
     try {
-      await go(page, baseURL, kind === 'locale' ? '/login' : room)
-      if (kind !== 'locale') {
+      await go(page, baseURL, kind === 'locale' ? '/login' : kind === 'dashboard' ? `/channels/${dashboardRoom.id}` : room)
+      if (kind !== 'locale' && kind !== 'dashboard') {
         await card(page).waitFor()
         if (kind === 'editor') await ticketReady(page)
         else await card(page).click()
@@ -74,6 +85,9 @@ try {
         await page.waitForFunction((language) => document.documentElement.lang === language, expected)
         assert.equal(await picker(page).inputValue(), expected)
         assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
+      } else if (kind === 'dashboard') {
+        if (persistent) await page.getByRole('heading', { name: 'Nessie has been updated', exact: true }).waitFor()
+        else await page.getByTestId('dashboard-presentation-preview').getByText('Delivered tickets', { exact: true }).waitFor()
       } else {
         if (kind === 'editor') {
           await ticketReady(page)
@@ -92,9 +106,13 @@ try {
       await page.screenshot({ path: resolve(values.evidence, `${id}.png`) })
       results.push({ id, status: 'passed', requests, documentLoads: documents })
       console.log(`${id}: passed`)
+    } catch (error) {
+      results.push({ id, status: 'failed', requests, documentLoads: documents, errorType: error.name })
+      await page.screenshot({ path: resolve(values.evidence, `${id}-failure.png`) }).catch(() => undefined)
+      throw error
     } finally { await context.close() }
   }
 } finally {
   await browser.close()
-  await writeFile(resolve(values.evidence, 'chunk-recovery.json'), `${JSON.stringify({ results }, null, 2)}\n`)
+  await writeFile(resolve(values.evidence, 'chunk-recovery.json'), `${JSON.stringify(report, null, 2)}\n`)
 }

@@ -57,7 +57,7 @@ try {
         const viewport = VIEWPORTS[values.viewport]
         const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height },
           hasTouch: viewport.hasTouch, deviceScaleFactor: 2, locale: 'en-GB' })
-        const target = { context, label, baseURL: values[`${label}-url`], errors: [] }
+        const target = { context, label, baseURL: values[`${label}-url`], errors: [], events: [] }
         targets.push(target)
         await installLongTaskObserver(context)
         const page = await context.newPage()
@@ -66,9 +66,14 @@ try {
         const errors = target.errors
         page.on('pageerror', (error) => errors.push(error.name))
         page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+        for (const event of ['crash', 'close']) page.on(event, () => target.events.push({ event, at: Date.now() }))
+        page.on('framenavigated', (frame) => {
+          if (frame === page.mainFrame()) target.events.push({ event: 'navigation', at: Date.now(),
+            path: frame.url().startsWith('http') ? new URL(frame.url()).pathname : frame.url() })
+        })
         const baseURL = values[`${label}-url`]
         const started = performance.now()
-        const preparation = { target: label, historyPages, status: 'pending' }
+        const preparation = { target: label, historyPages, status: 'pending', events: target.events }
         report.preparation.push(preparation)
         try {
           const fixture = await prepareTypingFixture({ page, context, baseURL }, historyPages)
@@ -77,6 +82,12 @@ try {
           Object.assign(target, { page, fixture })
         } catch (error) {
           Object.assign(preparation, { status: 'failed', durationMs: performance.now() - started, errorType: error.name })
+          preparation.document = await page.evaluate(() => ({ path: location.pathname,
+            timeOrigin: performance.timeOrigin, navigation: performance.getEntriesByType('navigation')[0]?.type,
+            readyState: document.readyState, rows: document.querySelectorAll('[data-message-id]').length,
+            content: document.body?.innerText.slice(0, 1_000) })).catch(() => null)
+          await page.screenshot({ path: resolve(values.evidence, `${label}-${historyPages}-pages-preparation-failure.png`) })
+            .catch(() => undefined)
           throw error
         }
       }

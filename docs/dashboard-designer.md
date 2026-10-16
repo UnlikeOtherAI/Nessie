@@ -120,6 +120,11 @@ workspace panel (`/channels/:channelId/threads/:threadId/dashboards/:dashboardId
 never a modal. The conversation remains usable beside it. Mounted cards and the
 workspace panel register with one shared dashboard subscription; chat cards load
 bounded compact projections, while the workspace remains full fidelity. The
+scaled preview and workspace share one lazy boundary for the existing canvas;
+plain chat does not load its grid and drag/resize code. The existing skeleton
+and scaled frame reserve loading space, then the frame's ResizeObserver
+measures the resolved canvas. Chunk failures use the global stale-build
+recovery. The
 content-free `dashboard.updated` event invalidates the entitled dashboard state,
 so reconnects, out-of-order events, and revoked access resolve safely.
 A dashboard that is deleted or no longer entitled becomes an unavailable notice,

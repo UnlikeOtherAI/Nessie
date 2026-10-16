@@ -9,7 +9,7 @@ const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url))
 const moduleFile = (path: string) => [path, `${path}.ts`, `${path}.tsx`, resolve(path, 'index.ts'),
   resolve(path, 'index.tsx')].find((candidate) => existsSync(candidate) && /\.tsx?$/.test(candidate))
 
-test('the first screen has no eager path to the ticket dialog or rich editing modules', () => {
+test('the first screen has no eager path to ticket editing or the dashboard canvas', () => {
   const entry = resolve(sourceRoot, 'main.tsx')
   const pending = [entry]
   const parents = new Map<string, string | null>([[entry, null]])
@@ -17,13 +17,14 @@ test('the first screen has no eager path to the ticket dialog or rich editing mo
     'components/features/projects/kanban/TaskDialog.tsx',
     'components/shared/markdown-editor/MarkdownEditor.tsx',
     'components/features/knowledge/RichTextEditor.tsx',
+    'components/features/dashboards/DashboardCanvas.tsx',
   ].map((path) => resolve(sourceRoot, path)))
   while (pending.length) {
     const file = pending.shift()!
     if (editing.has(file)) {
       const chain: string[] = []
       for (let current: string | null = file; current; current = parents.get(current) ?? null) chain.unshift(current)
-      assert.fail(`Editing code is eager: ${chain.join(' -> ')}`)
+      assert.fail(`Deferred content is eager: ${chain.join(' -> ')}`)
     }
     const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
     for (const statement of source.statements) {
