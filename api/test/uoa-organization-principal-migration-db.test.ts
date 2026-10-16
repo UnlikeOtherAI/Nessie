@@ -252,18 +252,30 @@ emptyDbTest('rolls back the product FK migration when attribution is missing', a
     rmSync(before, { recursive: true, force: true })
   }
 
-  const person = await insertOrgAndUser(client, {
+  const owner = await insertOrgAndUser(client, {
     bound: true,
-    subject: `subject-${suffix}`,
-    suffix,
+    subject: `subject-owner-${suffix}`,
+    suffix: `owner-${suffix}`,
+  })
+  const settingOwner = await insertOrgAndUser(client, {
+    bound: true,
+    subject: `subject-setting-${suffix}`,
+    suffix: `setting-${suffix}`,
   })
   await client.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
-    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), person.organizationId, person.userId])
+    VALUES ($1, $2, $3, 'member', now()), ($4, $5, $6, 'member', now())`,
+  [randomUUID(), owner.organizationId, owner.userId, randomUUID(), settingOwner.organizationId, settingOwner.userId])
   const agentId = randomUUID()
   await client.query(`
-    INSERT INTO agents (id, name, organization_id, owner_user_id)
-    VALUES ($1, 'Migration rollback fixture', $2, $3)`, [agentId, person.organizationId, person.userId])
+    INSERT INTO agents (id, name, organization_id, owner_user_id, updated_at)
+    VALUES ($1, 'Migration rollback fixture', $2, $3, now())`, [agentId, owner.organizationId, owner.userId])
+  const settingId = randomUUID()
+  await client.query(`
+    INSERT INTO scoped_settings
+      (id, organization_id, scope, user_id, key, updated_by_user_id, created_at, updated_at)
+    VALUES ($1, $2, 'user', $3, 'migration.rollback', $3, now(), now())`,
+  [settingId, settingOwner.organizationId, settingOwner.userId])
 
   const throughAnchor = prepareMigrations(schema, true)
   try {
@@ -273,7 +285,7 @@ emptyDbTest('rolls back the product FK migration when attribution is missing', a
     rmSync(throughAnchor, { recursive: true, force: true })
   }
   await client.query(`DELETE FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
-    [person.organizationId, person.userId])
+    [settingOwner.organizationId, settingOwner.userId])
 
   const failed = migrateDeploy(join(prismaDir, 'schema.prisma'), schema)
   assert.notEqual(failed.status, 0, 'FK cutover must refuse an orphaned product attribution')
@@ -282,9 +294,15 @@ emptyDbTest('rolls back the product FK migration when attribution is missing', a
     SELECT referenced.relname AS referenced_table
     FROM pg_constraint constraint_row
     JOIN pg_class referenced ON referenced.oid = constraint_row.confrelid
-    WHERE constraint_row.conname = 'agents_organization_id_owner_user_id_fkey'`)
-  assert.equal(original.rows[0]?.referenced_table, 'organization_members',
-    'transaction rollback restores the original constraint after the new FK fails')
+    WHERE constraint_row.conname IN (
+      'agents_organization_id_owner_user_id_fkey', 'scoped_settings_owner_fkey')
+    ORDER BY constraint_row.conname`)
+  assert.deepEqual(original.rows.map((row) => [row.conname, row.referenced_table]), [
+    ['agents_organization_id_owner_user_id_fkey', 'organization_members'],
+    ['scoped_settings_owner_fkey', 'organization_members'],
+  ], 'transaction rollback restores the earlier Agent FK after a later ScopedSetting FK fails')
   const agent = await client.query(`SELECT id FROM agents WHERE id = $1`, [agentId])
-  assert.equal(agent.rows.length, 1, 'the product row survives a refused FK migration')
+  assert.equal(agent.rows.length, 1, 'the Agent row survives a refused FK migration')
+  const setting = await client.query(`SELECT id FROM scoped_settings WHERE id = $1`, [settingId])
+  assert.equal(setting.rows.length, 1, 'the ScopedSetting row survives a refused FK migration')
 })
