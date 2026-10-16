@@ -11,7 +11,7 @@ import type {
 } from '@nessie/schemas'
 import { ClientRecordReferenceSchema, CrmFieldDefinitionSchema, TeamIdSchema, isLifecycleField } from '@nessie/schemas'
 import { z } from 'zod'
-import { MAX_LIFECYCLE_STAGES } from '../customer-provider.js'
+import { MAX_LIFECYCLE_STAGES } from '@nessie/team-admin'
 import { emitAuditEvent } from '../../audit.js'
 import { canConfigureTeamCrm } from '../../deepcrm-readiness.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'

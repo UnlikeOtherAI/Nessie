@@ -1,5 +1,5 @@
 import type { McpToolResult } from '@nessie/mcp-client'
-import { CustomerProviderError } from './customer-provider.js'
+import { CustomerProviderError } from './comms-customer-provider.js'
 
 export type DeepCrmObject = Record<string, unknown>
 export const deepCrmObject = (value: unknown): DeepCrmObject | null =>
@@ -13,7 +13,8 @@ export const deepCrmToolPayload = (result: McpToolResult): DeepCrmObject => {
   if (result.isError) {
     const code = deepCrmString(payload?.code)
     throw new CustomerProviderError(code === 'NOT_FOUND' ? 'UNAUTHORIZED' : 'UPSTREAM_ERROR',
-      code ? `DeepCRM declined the customer operation (${code}).` : 'DeepCRM declined the customer operation.')
+      code ? `DeepCRM declined the customer operation (${code}).` : 'DeepCRM declined the customer operation.',
+      undefined, code)
   }
   if (!payload) throw new CustomerProviderError('INVALID_RESPONSE', 'DeepCRM returned no structured result.')
   return payload

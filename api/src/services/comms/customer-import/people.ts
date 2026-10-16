@@ -5,7 +5,7 @@ import type { CustomerImportDeps } from './deps.js'
 import { CustomerImportError } from './errors.js'
 import type { CustomerImportSourceRow } from './parser.js'
 import { assertImportRead } from './preparation.js'
-import { importNameKeys } from './provider.js'
+import { importNameKeys } from '@nessie/team-admin'
 import { openImportStaging, selectedImportRows } from './staging.js'
 import { loadCustomerImport } from './store.js'
 
