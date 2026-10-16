@@ -175,7 +175,8 @@ Local-only rendered scenarios are discovered by the existing
 `perf-08-message-updates-{1,5,20}-pages`. They load 50 actual rendered messages
 per page through the existing channel/composer, edit the oldest loaded row,
 react, deliver a content-free lifecycle event and delete. Each action must cause
-one row GET and zero history GETs. The scenarios verify unchanged loaded row
+one row GET and zero history GETs. Readiness awaits the canonical GET and the
+closed edit control; live editor text is not proof of a saved row. The scenarios verify unchanged loaded row
 counts, a single older-row placement, remaining reachability and no saved bodies.
 Run headless at desktop 1280 and phone 390. These are request/correctness probes,
 not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
