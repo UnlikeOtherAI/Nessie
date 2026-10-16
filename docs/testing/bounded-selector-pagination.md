@@ -96,7 +96,7 @@ candidate to record first-render requests, requested limits, bytes and mounted
 rows/options. They inherit the common 5-warmup/30-sample protocol. The separate
 `selectors.mjs`, `designer.mjs` and `task-sets.mjs` journeys are deterministic
 one-sample acceptance cases, not latency evidence. The save-draft case keeps
-Next reachable through read-only pages and reaches the only writable space at
+Next reachable through a valid empty continuing page, then read-only pages, and reaches the only writable space at
 237. Existing translated labels and the existing mutation are preserved.
 The save-draft journey uses the existing generated FormField association and
 includes its required marker in the accessible title-field name.

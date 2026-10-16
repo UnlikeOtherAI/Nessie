@@ -53,7 +53,7 @@ export const scenarios = [
   {
     id: 'perf-09-spaces-save-draft', ticket: 'PERF-09', fixtureMode: 'mock-http', samples: 1, warmups: 0,
     description: 'Save as reply reaches a writable space after pages containing only readonly spaces',
-    prepare: ({ context }) => installSpaces(context, { composer: true, writableLast: true }),
+    prepare: ({ context }) => installSpaces(context, { composer: true, writableLast: true, emptyFirst: true }),
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, `/comms/conversations/${fixture.conversationId}`)
       await page.locator('textarea.comms-compose-editor').fill('Fictional reviewed reply for the team.')
@@ -63,12 +63,15 @@ export const scenarios = [
       const owner = dialog.getByTestId('saved-reply-spaces')
       const selected = owner.getByRole('combobox', { name: 'Replies space', exact: true })
       await selected.waitFor()
+      assert.equal(await selected.locator('option').count(), 0, 'a valid empty continuing page retains its selector')
+      assert.equal(await next(owner).isEnabled(), true)
       assert.equal(await selected.locator('option:enabled').count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Save draft', exact: true }).count(), 0)
       for (let pageNumber = 0; pageNumber < 9; pageNumber++) {
         await next(owner).click()
         const target = `Reply space ${String((pageNumber + 1) * 25 + 1).padStart(3, '0')}`
         await selected.locator('option').filter({ hasText: target }).waitFor({ state: 'attached' })
+        if (pageNumber < 8) assert.equal(await selected.locator('option:enabled').count(), 0)
       }
       assert.equal(await selected.locator('option:enabled').count(), 1)
       assert.equal(await selected.inputValue(), fixture.spaces.at(-1).id)
@@ -83,7 +86,7 @@ export const scenarios = [
     finalize: ({ result, fixture }) => {
       assert.ok(fixture.reads.every(read => read.limit === 25 && read.teamOwnedOnly === 'true'))
       result.assertions = { writableSpace237Reachable: true, readonlyOptionsDisabled: true,
-        continuingReadonlyPage: true, boundedSpaceRequests: fixture.reads.length }
+        continuingReadonlyPage: true, emptyContinuingFirstPage: true, boundedSpaceRequests: fixture.reads.length }
     },
   },
   ...[false, true].map(details => ({

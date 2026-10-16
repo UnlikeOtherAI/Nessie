@@ -28,7 +28,7 @@ const space = (index, teamId, organizationId) => ({
   visibilityReason: 'team', policyChainTrace: [], createdAt: at, updatedAt: at,
 })
 
-export const installSpaces = async (context, { composer = false, writableLast = false } = {}) => {
+export const installSpaces = async (context, { composer = false, writableLast = false, emptyFirst = false } = {}) => {
   let shell
   if (composer) {
     shell = createCommsFixtures()
@@ -54,7 +54,9 @@ export const installSpaces = async (context, { composer = false, writableLast = 
       reads.push({ limit: Number(url.searchParams.get('limit')), teamOwnedOnly: url.searchParams.get('teamOwnedOnly') })
       const selected = candidates.filter(row => row.id !== unreadable.id && row.teamId !== foreign.teamId
         && (url.searchParams.get('teamOwnedOnly') !== 'true' || row.teamId === teamId))
-      return route.fulfill({ json: pageRows(selected, url.searchParams) })
+      const result = pageRows(selected, url.searchParams)
+      if (emptyFirst && !url.searchParams.has('cursor')) result.data = []
+      return route.fulfill({ json: result })
     }
     if (url.pathname === '/api/knowledge-base/search') {
       const input = request.postDataJSON()
@@ -69,7 +71,8 @@ export const installSpaces = async (context, { composer = false, writableLast = 
   return { shell, spaces, reads, teamId, forbiddenNames: [extra.name, foreign.name, unreadable.name],
     conversationId: composer ? shell.ids.conversation : undefined,
     evidence: { rowCounts: { authorizedSpaces: 237, otherOwningScope: 1, foreignTeam: 1, unreadable: 1 },
-      selectedTeamId: teamId, fixtureMode: 'mock-http', identityPath: composer ? 'local-shaped' : 'uoa-shaped' } }
+      selectedTeamId: teamId, emptyContinuingFirstPage: emptyFirst,
+      fixtureMode: 'mock-http', identityPath: composer ? 'local-shaped' : 'uoa-shaped' } }
 }
 
 export const installAutomations = async (context, { role = 'admin', sharedTemplate = false } = {}) => {
