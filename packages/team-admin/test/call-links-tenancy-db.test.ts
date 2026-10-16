@@ -25,6 +25,7 @@ const JITSI = { NESSIE_JITSI_DOMAIN: 'jitsi.example.test' }
 type Seed = {
   homeOrganizationId: string
   homeTeamId: string
+  homeChannelId: string
   otherOrganizationId: string
   otherTeamId: string
   outsiderId: string
@@ -50,11 +51,21 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     const team = await prisma.team.create({
       data: { name: label, projectId: project.id, callProvider: 'jitsi' },
     })
-    return { organizationId: organization.id, teamId: team.id }
+    return { organizationId: organization.id, projectId: project.id, teamId: team.id }
   }
 
   const home = await make('home')
   const other = await make('other')
+  const homeChannel = await prisma.channel.create({
+    data: {
+      organizationId: home.organizationId,
+      projectId: home.projectId,
+      teamId: home.teamId,
+      label: 'Call link channel',
+      slug: `call-link-${suffix}`,
+      members: { create: [{ userId: user.id }, { userId: outsider.id }] },
+    },
+  })
 
   // The person is an active member of BOTH organisations and of both teams:
   // every refusal below is therefore about which tenant the caller asserted,
@@ -76,6 +87,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   return {
     homeOrganizationId: home.organizationId,
     homeTeamId: home.teamId,
+    homeChannelId: homeChannel.id,
     otherOrganizationId: other.organizationId,
     otherTeamId: other.teamId,
     outsiderId: outsider.id,
@@ -164,23 +176,30 @@ runDatabaseTest('org membership alone does not mint a link for a team you are no
   })
 })
 
-runDatabaseTest('a channel-derived call still mints for a non-team channel member', async () => {
+runDatabaseTest('a channel-derived call requires exact-team authority and channel placement', async () => {
   await withSeed(async (prisma, sown) => {
-    // `startCallForUser` derives the team from a channel and has already
-    // required membership of that channel. A public channel's members are not
-    // necessarily in its team, so this arm must NOT re-check `TeamMember` —
-    // otherwise calls the call route allows would start failing.
+    // ChannelMember placement is product-owned, but it cannot replace current
+    // entitlement in the selected team.
     const result = await createCallLinkForTeamUser(
       prisma,
       {
         entitlement: 'channel_member',
+        channelId: sown.homeChannelId,
         organizationId: sown.homeOrganizationId,
         teamId: sown.homeTeamId,
-        userId: sown.outsiderId,
+        userId: sown.userId,
       },
       { env: JITSI, randomBytes: () => new Uint8Array(16) },
     )
     assert.equal(result.provider, 'jitsi')
+
+    await rejectsTeamNotFound(createCallLinkForTeamUser(prisma, {
+      entitlement: 'channel_member',
+      channelId: sown.homeChannelId,
+      organizationId: sown.homeOrganizationId,
+      teamId: sown.homeTeamId,
+      userId: sown.outsiderId,
+    }, { env: JITSI, randomBytes: () => new Uint8Array(16) }))
   })
 })
 
@@ -190,6 +209,7 @@ runDatabaseTest('the channel-derived arm is still bounded by the organisation', 
       prisma,
       {
         entitlement: 'channel_member',
+        channelId: sown.homeChannelId,
         organizationId: sown.homeOrganizationId,
         teamId: sown.otherTeamId,
         userId: sown.userId,

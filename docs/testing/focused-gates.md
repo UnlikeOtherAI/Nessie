@@ -81,8 +81,10 @@ Call records use the shared nullable `@nessie/schemas` contract. API
 through Turbo with `DATABASE_URL` exported. The API gate verifies a bound HTTP
 read hydrates names from the exact live team roster and that the actual
 `realtime_events` row contains only the stable caller reference with null
-profile fields. The team-admin gate covers call-start membership and the
-profile-free durable event payload.
+profile fields. The team-admin gate covers both call-link entitlement modes,
+channel placement, selected-team call-start scope and the profile-free durable
+event payload. The bound API fixture proves both link modes and call start from
+live UOA authority with no local org/team membership projections.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 

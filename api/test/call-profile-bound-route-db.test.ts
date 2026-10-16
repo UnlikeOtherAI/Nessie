@@ -8,7 +8,13 @@ import { CallIncomingEventSchema, parseOrganizationId, parseTeamId, WsEventSchem
 import { Pool } from 'pg'
 import Fastify from 'fastify'
 
-import { publishCallStartedRealtime } from '@nessie/team-admin'
+import {
+  CallLinkError,
+  CallStartError,
+  createCallLinkForTeamUser,
+  publishCallStartedRealtime,
+  startCallForUser,
+} from '@nessie/team-admin'
 import { registerCallRoutes } from '../src/routes/calls.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
@@ -25,6 +31,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
   const inviteeId = randomUUID()
   const externalOrgId = `uoa-org-${suffix}`
   const externalTeamId = `uoa-team-${suffix}`
+  const externalTeamIdB = `uoa-team-b-${suffix}`
   const callerSub = `uoa-sub-caller-${suffix}`
   const inviteeSub = `uoa-sub-invitee-${suffix}`
   const callerIdentity = {
@@ -35,8 +42,12 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
   }
   const anchorProjectId = randomUUID()
   const teamId = randomUUID()
+  const teamIdB = randomUUID()
   const productProjectId = randomUUID()
+  const productProjectIdB = randomUUID()
   const channelId = randomUUID()
+  const startChannelId = randomUUID()
+  const crossTeamChannelId = randomUUID()
   const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const environment = {
     UOA_BASE_URL: process.env.UOA_BASE_URL,
@@ -61,7 +72,15 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     fetchImpl: async (input: RequestInfo | URL): Promise<Response> => {
       const url = input instanceof URL ? input : new URL(typeof input === 'string' ? input : input.url)
       const pathname = url.pathname
-      assert.match(pathname, new RegExp(`/teams/${externalTeamId}/members$`))
+      if (pathname === '/org/me') {
+        return Response.json({ org: {
+          org_id: externalOrgId,
+          org_role: 'member',
+          teams: [externalTeamId, externalTeamIdB],
+          team_roles: { [externalTeamId]: 'member', [externalTeamIdB]: 'member' },
+        } })
+      }
+      assert.match(pathname, new RegExp(`/teams/(?:${externalTeamId}|${externalTeamIdB})/members$`))
       return Response.json({ data: [
         { subject: callerSub, status: 'ACTIVE', teamRole: 'member', identity: { displayName: 'Live UOA caller' } },
         { subject: inviteeSub, status: 'ACTIVE', teamRole: 'member', identity: { displayName: 'Live UOA invitee' } },
@@ -97,8 +116,16 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     await prisma.team.create({ data: {
       id: teamId, projectId: anchorProjectId, externalOrgId, externalTeamId, name: null,
     } })
+    const anchorProjectIdB = randomUUID()
+    await prisma.project.create({ data: { id: anchorProjectIdB, organizationId, name: null } })
+    await prisma.team.create({ data: {
+      id: teamIdB, projectId: anchorProjectIdB, externalOrgId, externalTeamId: externalTeamIdB, name: null,
+    } })
     await prisma.project.create({ data: {
       id: productProjectId, organizationId, teamId, name: `Calls ${suffix}`,
+    } })
+    await prisma.project.create({ data: {
+      id: productProjectIdB, organizationId, teamId: teamIdB, name: `Other team calls ${suffix}`,
     } })
     await prisma.channel.create({ data: {
       id: channelId,
@@ -107,6 +134,24 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
       organizationId,
       projectId: productProjectId,
       teamId,
+      members: { create: [{ userId: callerId }, { userId: inviteeId }] },
+    } })
+    await prisma.channel.create({ data: {
+      id: startChannelId,
+      label: 'Start call',
+      slug: `start-call-${suffix}`,
+      organizationId,
+      projectId: productProjectId,
+      teamId,
+      members: { create: [{ userId: callerId }, { userId: inviteeId }] },
+    } })
+    await prisma.channel.create({ data: {
+      id: crossTeamChannelId,
+      label: 'Other team call',
+      slug: `other-team-call-${suffix}`,
+      organizationId,
+      projectId: productProjectIdB,
+      teamId: teamIdB,
       members: { create: [{ userId: callerId }, { userId: inviteeId }] },
     } })
     const call = await prisma.call.create({ data: {
@@ -136,6 +181,64 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     assert.equal(callBody.data.startedByDisplayName, 'Live UOA caller')
     assert.equal(callBody.data.invites[0]?.displayName, 'Live UOA invitee')
 
+    const liveEntitlements = {
+      settings: {
+        authBaseUrl: 'https://uoa.example.test',
+        clientSecret: 'call-profile-test-secret',
+        kid: `call-profile-${suffix}`,
+        privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString(),
+        configUrl: 'https://nessie.example.test/config',
+        sourceDomain: 'nessie.example.test',
+      },
+      uoaConfigured: true,
+      fetchImpl: uoaRosterDeps.fetchImpl,
+      resolveHost: uoaRosterDeps.resolveHost,
+    }
+    const callLinkDeps = {
+      env: { NESSIE_JITSI_DOMAIN: 'meet.example.test' },
+      randomBytes: () => new Uint8Array(16),
+      liveEntitlements,
+    }
+    const namedTeamLink = await createCallLinkForTeamUser(prisma, {
+      entitlement: 'team_member', organizationId, teamId, userId: callerId,
+      uoaIdentity: callerIdentity,
+    }, callLinkDeps)
+    assert.equal(namedTeamLink.provider, 'jitsi')
+    const namedChannelLink = await createCallLinkForTeamUser(prisma, {
+      entitlement: 'channel_member', channelId, organizationId, teamId, userId: callerId,
+      uoaIdentity: callerIdentity,
+    }, callLinkDeps)
+    assert.equal(namedChannelLink.provider, 'jitsi')
+    await assert.rejects(createCallLinkForTeamUser(prisma, {
+      entitlement: 'channel_member', channelId: crossTeamChannelId, organizationId,
+      teamId, userId: callerId, uoaIdentity: callerIdentity,
+    }, callLinkDeps), (error: unknown) => error instanceof CallLinkError && error.code === 'TEAM_NOT_FOUND')
+
+    await assert.rejects(startCallForUser(prisma, {
+      actingUserId: callerId,
+      channelId: crossTeamChannelId,
+      expectedOrganizationId: organizationId,
+      expectedTeamId: teamId,
+      uoaIdentity: callerIdentity,
+    }, { uoaRoster: uoaRosterDeps }),
+    (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
+    'the admitted team remains the boundary even when UOA reports membership in both teams')
+
+    const started = await startCallForUser(prisma, {
+      actingUserId: callerId,
+      channelId: startChannelId,
+      expectedOrganizationId: organizationId,
+      expectedTeamId: teamId,
+      uoaIdentity: callerIdentity,
+    }, {
+      callLink: {
+      callLink: callLinkDeps,
+      uoaRoster: uoaRosterDeps,
+    })
+    assert.equal(started.channelId, startChannelId)
+    assert.equal(await prisma.organizationMember.count({ where: { organizationId } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { teamId: { in: [teamId, teamIdB] } } }), 0)
+
     await publishCallStartedRealtime(prisma, realtime, call.id)
     const stored = await prisma.realtimeEvent.findFirstOrThrow({
       where: { recipientUserId: inviteeId, eventType: 'call.incoming' },
@@ -151,6 +254,8 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
   } finally {
     try {
       await Promise.allSettled([app.close(), realtime.close(), pool.end()])
+      await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'callId' IN
+        (SELECT id::text FROM calls WHERE channel_id = ANY(${[startChannelId, crossTeamChannelId]}::uuid[]))`
       await prisma.$executeRaw`DELETE FROM realtime_events WHERE organization_id = ${organizationId}::uuid`
       await prisma.organization.deleteMany({ where: { id: organizationId } })
       await prisma.user.deleteMany({ where: { id: { in: [callerId, inviteeId] } } })

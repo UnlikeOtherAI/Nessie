@@ -132,6 +132,7 @@ export const registerCallRoutes = (
           channelId,
           actingUserId: actorContext.actor.actorId,
           expectedOrganizationId: actorContext.tenant.organizationId,
+          expectedTeamId: actorContext.tenant.teamId,
           ...(body.provider ? { provider: body.provider } : {}),
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         },

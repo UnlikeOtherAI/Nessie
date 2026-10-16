@@ -83,18 +83,15 @@ export const runMeetingLinkCreateTool = async (
   const member = await resolveActingMember(context)
 
   try {
-    // The run's own tenant — the organisation of the channel this conversation
-    // is happening in, re-read by `resolveActingMember` — mirroring what
-    // `POST /api/meetings/links` passes from the session. A PA cannot carry
-    // home-org authority into another UOA organisation, and the shared seam
-    // refuses a team outside it with the same `Team not found`.
+    if (args.teamId !== member.teamId) throw new CallLinkError('TEAM_NOT_FOUND')
+    // The run's own tenant and selected team, re-read by `resolveActingMember`.
+    // The route applies the same selected-team check to its request body.
     const link = await createCallLinkForTeamUser(context.prisma, {
-      // Mirrors the route exactly: the team is named in the tool argument, so
-      // the person must be in it.
       entitlement: 'team_member',
       organizationId: member.organizationId,
       teamId: args.teamId,
       userId: member.userId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       ...(args.provider ? { provider: args.provider } : {}),
     }, { encryptionSecret: context.executorCommandEncryptionSecret })
     return {
@@ -117,13 +114,12 @@ export const runCallStartTool = async (
   const member = await resolveActingMember(context)
 
   try {
-    // expectedOrganizationId is deliberately unset. The shared route seam
-    // resolves the target channel and re-reads this user's live membership in
-    // that channel's organisation, so a PA cannot carry home-org authority
-    // into another UOA organisation.
+    // The operation is constrained to the actor's admitted selected team;
+    // membership in another team in the same organisation is not enough.
     const call = await startCallForUser(context.prisma, {
       actingUserId: member.userId,
       channelId: args.channelId,
+      expectedTeamId: member.teamId,
       createdViaAgentId: context.agentId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       ...(args.provider ? { provider: args.provider } : {}),

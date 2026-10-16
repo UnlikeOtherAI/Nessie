@@ -36,6 +36,7 @@ export type StartCallForUserInput = {
   channelId: string
   createdViaAgentId?: string
   expectedOrganizationId?: string
+  expectedTeamId?: string
   provider?: CallLinkProvider
   uoaIdentity?: UoaSessionIdentity
 }
@@ -49,8 +50,8 @@ export type StartCallForUserDependencies = {
 
 /**
  * Creates a channel call under the target channel's organisation. A session
- * caller supplies its expected organisation; worker tools deliberately leave
- * it unset because they resolve the target channel's own organisation.
+ * caller supplies its expected organisation and selected team. Worker tools
+ * supply the admitted run team and leave the organisation implicit.
  */
 export const startCallForUser = async (
   prisma: PrismaClient,
@@ -72,6 +73,9 @@ export const startCallForUser = async (
   }
 
   const teamId = channelRoomTeamId(channel)
+  if (input.expectedTeamId && teamId !== input.expectedTeamId) {
+    throw new CallStartError('CHANNEL_NOT_FOUND')
+  }
   const channelMembership = await prisma.channelMember.findFirst({
     where: { channelId: channel.id, userId: input.actingUserId },
     select: { id: true },

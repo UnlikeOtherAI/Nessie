@@ -1,6 +1,7 @@
 import { randomBytes as nodeRandomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import { hasLiveTeamEntitlement, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
@@ -174,41 +175,40 @@ export const createCallLinkForTeamUser = async (
     throw new CallLinkError('TEAM_NOT_FOUND')
   }
 
-  if (input.entitlement === 'channel_member') {
-    let hasCurrentTeamAccess = false
-    try {
-      hasCurrentTeamAccess = await hasLiveTeamEntitlement(prisma, {
-        organizationId: input.organizationId,
-        teamId: input.teamId,
-        userId: input.userId,
-        uoaIdentity: input.uoaIdentity,
-      }, dependencies.liveEntitlements)
-    } catch (error) {
-      if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
-        throw new CallLinkError('AUTHORITY_UNAVAILABLE')
-      }
-      throw error
+  let hasCurrentTeamAccess = false
+  try {
+    hasCurrentTeamAccess = await hasLiveTeamEntitlement(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+      uoaIdentity: input.uoaIdentity,
+    }, dependencies.liveEntitlements)
+  } catch (error) {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
+      throw new CallLinkError('AUTHORITY_UNAVAILABLE')
     }
-    if (!hasCurrentTeamAccess) throw new CallLinkError('TEAM_NOT_FOUND')
+    throw error
+  }
+  if (!hasCurrentTeamAccess) throw new CallLinkError('TEAM_NOT_FOUND')
+
+  if (input.entitlement === 'channel_member') {
+    const channel = await prisma.channel.findFirst({
+      where: { id: input.channelId, organizationId: input.organizationId },
+      select: {
+        organizationId: true,
+        systemChannelType: true,
+        teamId: true,
+        project: { select: { teamId: true } },
+      },
+    })
+    if (!channel || channelRoomTeamId(channel) !== input.teamId
+      || channel.systemChannelType === 'personal_assistant') {
+      throw new CallLinkError('TEAM_NOT_FOUND')
+    }
     const channelMembership = await prisma.channelMember.findFirst({
       where: { channelId: input.channelId, userId: input.userId }, select: { id: true },
     })
     if (!channelMembership) throw new CallLinkError('TEAM_NOT_FOUND')
-  } else {
-    const activeInOrganization = await prisma.organizationMember.findFirst({
-      where: {
-        organizationId: input.organizationId,
-        userId: input.userId,
-        deactivatedAt: null,
-      },
-      select: { id: true },
-    })
-    if (!activeInOrganization) throw new CallLinkError('TEAM_NOT_FOUND')
-    const teamMembership = await prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-      select: { id: true },
-    })
-    if (!teamMembership) throw new CallLinkError('TEAM_NOT_FOUND')
   }
 
   const parsedProvider = CallLinkProviderSchema.safeParse(

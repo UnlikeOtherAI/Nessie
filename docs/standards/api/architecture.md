@@ -220,6 +220,13 @@ product speaker label `You`, not a copied UOA profile value. An absent person
 has no current profile projection, and a roster outage remains an authority
 read failure rather than a reason to fall back to a stored profile.
 
+Call starts and both named-team and channel-derived meeting links require live
+entitlement in the exact selected team. Channel-derived links additionally
+require current product `ChannelMember` placement, and the channel's actual
+owning team and organisation must match the requested scope. A run or route
+cannot carry membership in another team of the same organisation across this
+boundary.
+
 The selected team is the data boundary. Inside it, the established resource
 predicate decides what the caller may see; a session's ambient project does not
 silently filter the result. Preserve the distinction between the selected human

@@ -103,6 +103,15 @@ runDatabaseTest('startCallForUser uses the target channel organisation and the p
     startCallForUser(prisma, { actingUserId: team.userId, channelId: team.otherChannelId }, jitsi),
     (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
   )
+  await assert.rejects(
+    startCallForUser(prisma, {
+      actingUserId: team.userId,
+      channelId: team.channelId,
+      expectedTeamId: randomUUID(),
+    }, jitsi),
+    (error: unknown) => error instanceof CallStartError && error.code === 'CHANNEL_NOT_FOUND',
+    'a channel from another selected team is refused even when it shares the organization',
+  )
 
   const attempts = await Promise.allSettled([
     startCallForUser(prisma, { actingUserId: team.userId, channelId: team.channelId }, jitsi),
