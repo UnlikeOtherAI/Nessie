@@ -53,6 +53,15 @@ Type-only imports do not create runtime cycles, but a service importing a route
 type still reverses ownership. A filename containing `context` does not make
 that dependency acceptable.
 
+`pnpm lint:api-architecture` parses and resolves API TypeScript imports through
+the TypeScript compiler API. It rejects new service imports from route modules
+or the composition roots, including type-only imports, and checks value-import
+cycles separately. The annotated exceptions in
+`scripts/api-architecture-baseline.json` must match the source exactly: new
+edges or cycles fail, and removing a legacy edge or cycle requires removing its
+annotation in the same change. Type-only cycles are allowed unless they cross
+the service ownership boundary.
+
 ## Naming and module shape
 
 Use one domain vocabulary across modules, exported symbols, contracts and tests.
