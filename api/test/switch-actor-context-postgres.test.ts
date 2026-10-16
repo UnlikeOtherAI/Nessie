@@ -81,7 +81,24 @@ const seed = async (
       ? { uoaSub: binding.subject }
       : { email: `switch-${suffix}@test.local`, displayName: 'Switcher' },
   })
-  if (input.orgMember) {
+  if (binding) {
+    await prisma.organizationPrincipal.create({
+      data: { organizationId: organization.id, userId: user.id, uoaSub: binding.subject },
+    })
+    await prisma.productAccountLink.create({
+      data: {
+        activeOrgId: binding.organizationId,
+        activeTeamId: binding.teamId,
+        organizationId: organization.id,
+        productSlug: 'nessie',
+        status: 'linked',
+        uoaSub: binding.subject,
+        uoaTokenVersion: 0,
+        userId: user.id,
+      },
+    })
+  }
+  if (!binding && input.orgMember) {
     await prisma.organizationMember.create({
       data: {
         organizationId: organization.id,
@@ -91,10 +108,10 @@ const seed = async (
       },
     })
   }
-  if (input.projectMember) {
+  if (!binding && input.projectMember) {
     await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id } })
   }
-  if (input.teamMember) {
+  if (!binding && input.teamMember) {
     await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   }
   return {
@@ -281,17 +298,11 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
   await withPrisma(async (prisma) => {
     const binding = createUoaBinding()
     const fixture = await seed(prisma, {
-      orgMember: true, projectMember: true, teamMember: true, uoaBinding: binding,
+      orgMember: false, projectMember: false, teamMember: false, uoaBinding: binding,
     })
-    await prisma.team.update({ where: { id: fixture.teamId }, data: { organizationWide: true } })
-    await prisma.organizationMember.update({
-      where: { organizationId_userId: { organizationId: fixture.organizationId, userId: fixture.userId } },
-      data: { role: 'owner' },
-    })
-    await prisma.teamMember.delete({ where: { teamId_userId: { teamId: fixture.teamId, userId: fixture.userId } } })
-    await prisma.projectMember.delete({ where: { projectId_userId: {
-      projectId: fixture.projectId, userId: fixture.userId,
-    } } })
+    assert.equal(await prisma.organizationMember.count({ where: { userId: fixture.userId } }), 0)
+    assert.equal(await prisma.teamMember.count({ where: { userId: fixture.userId } }), 0)
+    assert.equal(await prisma.projectMember.count({ where: { userId: fixture.userId } }), 0)
 
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.
@@ -305,7 +316,7 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
       },
     })
     assert.equal(session.claims.team, fixture.teamId)
-    assert.deepEqual(session.claims.roles, ['admin'], 'the refreshed request role wins over a stale local role')
+    assert.deepEqual(session.claims.roles, ['admin'], 'the admitted UOA role is carried into the new context')
   })
 })
 
