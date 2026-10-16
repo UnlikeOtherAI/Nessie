@@ -150,3 +150,16 @@ test('the delete route answers a protected default with 409 and its reason', asy
     await app.close()
   }
 })
+
+test('policy directory serializes Prisma import/export actions using the public contract names', async () => {
+  for (const [stored, publicAction] of [['export_action', 'export'], ['import_action', 'import']]) {
+    const prisma = { policyRule: { count: async () => 1, findMany: async () => [{
+      id: ORG, organizationId: ORG, scope: 'organization', scopeId: ORG,
+      resourceType: 'knowledge_page', action: stored, effect: 'allow', priority: 100,
+      conditions: null, createdBy: ORG, createdAt: new Date('2026-10-16T12:00:00Z'),
+      updatedAt: new Date('2026-10-16T12:00:00Z'), seedKey: null, bindings: [],
+    }] } } as unknown as PrismaClient
+    const result = await listPolicyRules(prisma, ORG)
+    assert.equal(result.data[0]?.action, publicAction)
+  }
+})

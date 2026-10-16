@@ -32,7 +32,7 @@ export const useCreatePolicyRule = () => {
         scope: 'organization', scopeId: me.context.organizationId, ...input, priority: 100,
       })
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: policyKeys.all }),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },
   })
 }
 export const useDeletePolicyRule = () => {
@@ -44,6 +44,6 @@ export const useDeletePolicyRule = () => {
       if (!permitted) throw new ApiClientError('Access denied', 'FORBIDDEN', 403)
       return api.delete(`/api/policy/rules/${id}`)
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: policyKeys.all }),
+    onSuccess: () => { void client.invalidateQueries({ queryKey: policyKeys.all }) },
   })
 }

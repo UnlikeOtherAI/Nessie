@@ -99,7 +99,8 @@
     "test:gmail-send-authorization": "node --test --test-concurrency=1 --import tsx test/gmail-send-approval-draft.test.ts test/gmail-draft-status-route.test.ts test/gmail-human-send-route.test.ts",
     "dev:chatgpt-installed-fixture": "node --import tsx test/fixtures/chatgpt-installed-journey.ts",
     "test:chatgpt-auth": "node --test --test-concurrency=1 --import tsx test/chatgpt-installed-contract.test.ts test/executor-personal-principal.test.ts test/executor-personal-disconnect.test.ts test/executor-personal-daemon-auth.test.ts test/executor-personal-receipt-auth.test.ts test/personal-inference-receipt-intake.test.ts test/personal-inference-never-accepted-flow.test.ts test/personal-inference-admission.test.ts test/personal-inference-public-read.test.ts test/personal-inference-agent-create.test.ts test/agent-routing-profile-contract.test.ts test/build-declaration-boundary.test.ts test/personal-message-delivery.test.ts test/personal-automation-authorization.test.ts test/personal-automation-admission.test.ts test/personal-automation-status.test.ts test/personal-knowledge-embedding-source.test.ts test/personal-inference-resource.test.ts test/personal-inference-controlplane.test.ts",
-    "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts"
+    "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts",
+    "test:admin-architecture": "node --test --import tsx test/policy-default-rules.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
