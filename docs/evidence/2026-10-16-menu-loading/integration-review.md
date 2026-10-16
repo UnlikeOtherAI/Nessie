@@ -1,0 +1,68 @@
+# Integration source review
+
+The independent Sol integration worker reviews and verifies from the exclusive
+`menu-integration-sol` worktree. Root coordinates acceptance and final delivery.
+This record distinguishes inspected source from executed runtime proof.
+
+## Accepted Clients correction
+
+MENU-B head `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` was reviewed and merged
+without conflicts as `4787c020ccbb4fdd04f6069227dfd0184b7f7f13`. All source,
+assertion and translation changes were inspected. All 34 final images were
+opened individually and their manifest hashes verified. The exact findings and
+adopted wording/flow decisions are in [the visual review](lead-visual-review.md).
+Root accepted this handoff. Final integrated checks remain pending.
+
+## Request lifetime classification
+
+Reviewed the MENU-A implementation against `main`'s API architecture standard
+at `9f9e25f79`. The operation owner is runtime's `readUoaOrgMe`; HTTP admission
+creates an opaque receipt only for explicitly opted-in finite GET/HEAD reads.
+The API receipt keys an exact actor object, checks actor/effective user/local
+organisation/team/delegated identity, and delegates to runtime's subject,
+external organisation/team, epoch, configuration and transport binding.
+
+These private WeakMaps bookkeep an admitted request's lifetime. They provide no
+id lookup, iteration or cross-request permission authority. Admission failures
+retire immediately; the actor is attached before response assembly so the
+global `onResponse` hook also retires downstream failures. Retained scopes
+refuse later reuse. Writes, upgrades and streams are not opted in. Existing
+in-flight coalescing ends when its request settles. Source/grant checks stay
+independent. Services introduce no route imports or Fastify policy types.
+No generic dependency-injection or authority-store refactor is warranted here.
+Runtime behavior is established by the focused tests, not this source review.
+
+## Pending Documents and Projects handoffs
+
+Read-only review of MENU-C `ff668dc16` found the intended work removal: batch
+existing project spaces, ensure only missing spaces under the existing lock,
+and query incomplete canonical repair markers with the existing entitlement
+predicate. Summary reads retain every historical basis/source proof and the
+existing released-body grant/source recheck. Ordinary version bodies are absent;
+the selective published-caption exception is measured and never serialized.
+The full reader/editor/history boundary remains separate. C's scoped admin
+gates must coexist with D's generic saved-read gates during integration.
+
+Read-only review of MENU-D `48633c521` found explicit full-or-saved display
+types, exact paged directory key/envelope matching, recursive schema picks,
+legacy-file purging, a hashed live scope and unchanged-query write deduplication.
+Refusal removes disk bytes before an unrelated mutation ends, cancels family
+reads without rollback, and clears derived data. A passive-effect identity
+guard prevents an obsolete projection from reviving refused data. Tests cover
+late responses and explicit retry recovery. Saved cards keep navigation by id
+while drag/edit and unknown external-assignment filters await live facts.
+
+One question was sent to D before acceptance: saved epics reuse a summary whose
+`title` producer falls back to `purpose`, documented as an excerpt. The owner
+must classify that field against the saved-body boundary or correct its
+projection. This is pending, as are C/D's final deltas, screenshots and checks.
+
+## Evidence and limits
+
+The prior successful A+B integrated browser output at `def2ae6b0` is preserved
+unchanged in [INTEGRATED-A-INITIAL](INTEGRATED-A-INITIAL/manifest.json). It does
+not replace the final combined-tree run. No production latency gain is claimed.
+The original session-specific cache miss remains unreproduced; actual paged
+Projects restoration and saved-read lifecycle regressions are independently
+testable. PR attachment was attempted for #1372, but the app backend returned
+that its attachment tool was unavailable; root owns the final attachment.
