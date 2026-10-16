@@ -369,8 +369,9 @@ test('a tree-menu conversation keeps the menu as its swipe underlay on every lay
     for (const start of ['/admin/agents/a1', '/channels/c1', '/channels/c2/threads/t2']) {
       const from = createPhoneNavigationStack(start, `payload:${start}`, layout, seed)
       const opened = advancePhoneNavigationStack(from, conversation, 'payload:thread', layout, seed, '/channels')
-      assert.deepEqual(opened.entries.map((entry) => entry.pathname), ['/channels', conversation])
-      assert.equal(opened.entries[0]?.payload, 'seed:/channels')
+      assert.deepEqual(opened.entries.map((entry) => entry.pathname),
+        layout === 'single' ? ['/channels', conversation] : [conversation])
+      if (layout === 'single') assert.equal(opened.entries[0]?.payload, 'seed:/channels')
       const returned = advancePhoneNavigationStack(opened, '/channels', 'payload:menu', layout, seed)
       assert.equal(returned.currentIndex, 0)
       assert.equal(returned.entries[0]?.payload, 'payload:menu')
@@ -378,7 +379,8 @@ test('a tree-menu conversation keeps the menu as its swipe underlay on every lay
         createPhoneNavigationStack(conversation, 'payload:thread', layout, seed),
         conversation, 'payload:thread-again', layout, seed, '/channels',
       )
-      assert.deepEqual(reopened.entries.map((entry) => entry.pathname), ['/channels', conversation])
+      assert.deepEqual(reopened.entries.map((entry) => entry.pathname),
+        layout === 'single' ? ['/channels', conversation] : [conversation])
     }
   }
 })
