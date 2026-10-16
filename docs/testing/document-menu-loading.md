@@ -21,6 +21,24 @@ proof in their viewer assembly. Writes, body/history reads and other unflagged
 routes retain fresh reads. Publisher/source grant authority remains independent;
 the request proof is retired at the response and never enters a DTO or queue.
 
+The request-receipt maps in `services/request-uoa-read.ts` and runtime's
+`uoa-org-me.ts` are private lifetime bookkeeping for an explicitly admitted
+request, not module-owned cross-request authority. Their keys are the exact
+actor object and an opaque scope object; neither supports identity lookup or
+enumeration. The actor binding includes effective user, organisation, selected
+local team and delegated identity, while the runtime binding also checks the
+subject, external organisation/team, credential epoch and transport. Only
+opted-in finite GET/HEAD requests create a scope; upgrades, writes and streams
+do not. Admission failures retire it immediately, and `onResponse` retires
+successes and downstream failures, including directory-response failures.
+Retained scopes refuse reuse after retirement. The existing in-flight read
+coalescer still removes its entry when the live request settles; no TTL or
+durable identity/membership store was added. This classification follows the
+API architecture standard's prohibition on module-scope mutable authority.
+Selected-team filtering remains explicit in the space/disclosure viewers:
+canonical organisation-wide entitlement resolution does not accept a local
+team parameter.
+
 Root reads batch-load existing project Documents spaces with membership facts.
 Only missing folders use the existing advisory-locked ensure, so first-use and
 concurrent reads still produce a reachable folder. My Documents keeps its
