@@ -87,6 +87,34 @@ const refused = (
   result: { field, msg: NEWSLETTER_SIGNUP_WORDS[language].errors[error], result: 'error' },
 })
 
+/**
+ * The website a public request says it came from, as the snippet runs there:
+ * the `Origin`, else the `Referer`'s origin. Nessie's own hosted page and the
+ * admin's preview are not a website the form is on, and in production neither
+ * is a page with no web origin or a developer's localhost.
+ */
+export const newsletterInstallOrigin = (
+  headers: { origin?: string | undefined; referer?: string | undefined },
+  adminOrigin: string,
+  production: boolean,
+): string | null => {
+  for (const said of [headers.origin, headers.referer]) {
+    if (!said) continue
+    let page: URL
+    try {
+      page = new URL(said)
+    } catch {
+      continue
+    }
+    // An origin a URL cannot carry (`null`, as an extension's page has) names no place to show.
+    if (page.origin === 'null' || page.origin === adminOrigin) return null
+    if (production && page.protocol !== 'http:' && page.protocol !== 'https:') return null
+    if (production && /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/.test(page.hostname)) return null
+    return page.origin
+  }
+  return null
+}
+
 /** A provider's token and an ALTCHA payload are a few kilobytes at most. */
 const CHECK_FIELD_CHARACTERS = 8_192
 

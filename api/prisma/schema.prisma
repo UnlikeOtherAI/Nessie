@@ -14308,6 +14308,12 @@ model NewsletterSignupForm {
   redirectUrl        String?  @map("redirect_url")
   /// Whether the team's managed challenge stands before the button.
   challenge          Boolean  @default(false)
+  /// Whether the installed form is listed under Clients › Channels; off by default.
+  channel            Boolean  @default(false)
+  /// Where the snippet has run on a real page: first and last seen, and up to twenty origins newest first.
+  installedFirstSeenAt DateTime? @map("installed_first_seen_at")
+  installedLastSeenAt  DateTime? @map("installed_last_seen_at")
+  installedOrigins     String[]  @default([]) @map("installed_origins")
   createdByUserId    String?  @map("created_by_user_id") @db.Uuid
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")

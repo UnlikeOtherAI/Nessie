@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { COMMS_CONTACT_LIST_LIMITS } from '@nessie/schemas'
 import type {
   AuditAction,
   AuthorizedActionContext,
@@ -25,6 +26,7 @@ import {
 
 import { emitAuditEvent } from '../../audit.js'
 import type { ContactServiceDeps } from '../contacts/deps.js'
+import { ContactActionError } from '../contacts/errors.js'
 import { contactCrmProvider, contactViewer } from '../contacts/record-reader.js'
 import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
 import { CustomerImportError } from '../customer-import/errors.js'
@@ -82,9 +84,21 @@ export const createSignupForm = async (
   input: NewsletterSignupFormCreate,
 ): Promise<NewsletterSignupForm> => {
   const emailPropertyKey = newsletterSignupEmailProperty(await crmProperties(contacts, actor, scope))
+  // A form's own list is a list like any other, and counts against the team's.
+  if (!input.listId && await contacts.prisma.commsContactList.count({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId },
+  }) >= COMMS_CONTACT_LIST_LIMITS.listsPerTeam) {
+    throw new ContactActionError(409, 'CONTACT_LIST_LIMIT', 'This team has as many lists as it can keep')
+  }
   const form = await createNewsletterSignupForm(contacts.prisma, scope, input, emailPropertyKey)
+  if (!input.listId && form.listId) {
+    await emitAuditEvent(contacts.prisma, {
+      action: 'comms.contact_list.created', actorContext: actor, metadata: { formId: form.id, teamId: scope.teamId },
+      outcome: 'success', resourceId: form.listId, resourceType: 'comms_contact_list',
+    })
+  }
   await record(contacts.prisma, actor, scope, 'comms.newsletter.form_created', formOf(form.id), {
-    language: form.language, listId: form.listId,
+    language: form.language, listId: form.listId, ownList: !input.listId,
   })
   return form
 }

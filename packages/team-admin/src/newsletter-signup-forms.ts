@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  COMMS_CONTACT_LIST_LIMITS,
   emptyNewsletterSignupCounts,
   NEWSLETTER_SIGNUP_LIMITS,
   NEWSLETTER_SIGNUP_WORDS,
@@ -12,6 +13,7 @@ import {
   type NewsletterSignupFormBlock,
   type NewsletterSignupFormCreate,
   type NewsletterSignupFormUpdate,
+  type NewsletterSignupInstallation,
   type UiLanguage,
 } from '@nessie/schemas'
 
@@ -38,6 +40,52 @@ export type NewsletterSignupFormRow = Prisma.NewsletterSignupFormGetPayload<{
 
 const json = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue
 
+/** How many places a form remembers it was live on. */
+const INSTALLED_ORIGINS = 20
+/** A busy page is written down once an hour, not once a request. */
+const SEEN_EVERY_MS = 60 * 60_000
+
+/**
+ * The snippet ran on `origin`: the form is live there. Written at most once an
+ * hour for an origin it already knows, keeping twenty origins newest first;
+ * one conditional statement, so two replicas seeing the same page agree.
+ */
+export const recordNewsletterSignupFormSeen = async (
+  db: NewsletterDb,
+  formId: string,
+  origin: string,
+  now: Date = new Date(),
+): Promise<boolean> => {
+  const at = Prisma.sql`(${now.toISOString()}::timestamptz AT TIME ZONE 'UTC')`
+  const since = Prisma.sql`(${new Date(now.getTime() - SEEN_EVERY_MS).toISOString()}::timestamptz AT TIME ZONE 'UTC')`
+  const written = await db.$executeRaw(Prisma.sql`
+    UPDATE newsletter_signup_forms
+       SET installed_first_seen_at = COALESCE(installed_first_seen_at, ${at}),
+           installed_last_seen_at = ${at},
+           installed_origins = (ARRAY[${origin}]::text[] || array_remove(installed_origins, ${origin}))[1:${INSTALLED_ORIGINS}]
+     WHERE id = ${formId}::uuid
+       AND NOT (${origin} = ANY(installed_origins) AND installed_last_seen_at > ${since})
+  `)
+  return written === 1
+}
+
+/**
+ * The name of a form's own new list: the form's, or with " (2)", " (3)"… when
+ * the team has a list of that name already, letter case aside, as list names
+ * are unique.
+ */
+const ownListName = async (db: NewsletterDb, scope: NewsletterTeamScope, name: string): Promise<string> => {
+  const taken = new Set((await db.commsContactList.findMany({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, name: { startsWith: name.slice(0, 40), mode: 'insensitive' } },
+    select: { name: true },
+  })).map((row) => row.name.toLowerCase()))
+  for (let turn = 1; ; turn += 1) {
+    const suffix = turn === 1 ? '' : ` (${turn})`
+    const candidate = `${name.slice(0, COMMS_CONTACT_LIST_LIMITS.nameCharacters - suffix.length)}${suffix}`
+    if (!taken.has(candidate.toLowerCase())) return candidate
+  }
+}
+
 export const newsletterSignupFormNotFound = (): NewsletterError =>
   new NewsletterError('NEWSLETTER_FORM_NOT_FOUND', 'Signup form not found')
 
@@ -59,6 +107,16 @@ export const newsletterSignupFormFields = (row: Pick<NewsletterSignupFormRow, 'f
 const confirmationSender = (row: NewsletterSignupFormRow): NewsletterSignupFormRow['sender'] =>
   row.sender && row.sender.teamId === row.teamId && row.sender.status !== 'disabled' ? row.sender : null
 
+/** Where the snippet has run, or null until a real page has loaded it. */
+const installationOf = (row: NewsletterSignupFormRow): NewsletterSignupInstallation | null =>
+  row.installedFirstSeenAt && row.installedLastSeenAt && row.installedOrigins.length > 0
+    ? {
+      firstSeenAt: row.installedFirstSeenAt.toISOString(),
+      lastSeenAt: row.installedLastSeenAt.toISOString(),
+      origins: row.installedOrigins.slice(0, INSTALLED_ORIGINS),
+    }
+    : null
+
 /** Why the form takes no signups now, or null while it does: the public routes refuse while this is set. */
 export const newsletterSignupFormBlock = (row: NewsletterSignupFormRow): NewsletterSignupFormBlock | null =>
   !row.listId ? 'noList' : !confirmationSender(row) ? 'noSender' : null
@@ -73,11 +131,13 @@ export const newsletterSignupFormView = (
     blocked: newsletterSignupFormBlock(row),
     buttonLabel: row.buttonLabel,
     challenge: row.challenge,
+    channel: row.channel,
     counts,
     createdAt: row.createdAt.toISOString(),
     description: row.description,
     fields: newsletterSignupFormFields(row),
     id: row.id,
+    installation: installationOf(row),
     language: newsletterSignupFormLanguage(row),
     listId: row.listId,
     name: row.name,
@@ -153,6 +213,8 @@ export const readNewsletterSignupForm = async (
  * that language's fixed words until the team writes its own, and its mailbox
  * is whoever the team's last campaign was from, when this person may send
  * from it. `emailPropertyKey` is the CRM's email identity, read as the person.
+ * With no list named, the form gets a list of its own, made in the same
+ * transaction and named after it, so the form is that list's one source.
  */
 export const createNewsletterSignupForm = async (
   prisma: PrismaClient,
@@ -164,13 +226,22 @@ export const createNewsletterSignupForm = async (
   const created = await prisma.$transaction(async (tx) => {
     // One create at a time for a team, so two at the cap cannot both pass the count.
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${`newsletter-signup-forms:${scope.teamId}`}))`)
-    await requireNewsletterList(tx, scope, input.listId)
+    if (input.listId) await requireNewsletterList(tx, scope, input.listId)
     const kept = await tx.newsletterSignupForm.count({
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
     })
     if (kept >= NEWSLETTER_SIGNUP_LIMITS.formsPerTeam) {
       throw new NewsletterError('NEWSLETTER_FORM_LIMIT', 'This team has as many signup forms as it can keep')
     }
+    const listId = input.listId ?? (await tx.commsContactList.create({
+      data: {
+        createdByUserId: scope.userId,
+        name: await ownListName(tx, scope, input.name),
+        organizationId: scope.organizationId,
+        teamId: scope.teamId,
+      },
+      select: { id: true },
+    })).id
     const from = await newsletterLastFrom(tx, scope)
     return tx.newsletterSignupForm.create({
       data: {
@@ -178,7 +249,7 @@ export const createNewsletterSignupForm = async (
         createdByUserId: scope.userId,
         fields: json(newsletterSignupStarterFields(input.language, emailPropertyKey)),
         language: input.language,
-        listId: input.listId,
+        listId,
         name: input.name,
         organizationId: scope.organizationId,
         senderConnectionId: from.senderConnectionId ?? null,
@@ -224,6 +295,7 @@ export const updateNewsletterSignupForm = async (
       data: {
         ...(patch.buttonLabel !== undefined ? { buttonLabel: patch.buttonLabel } : {}),
         ...(patch.challenge !== undefined ? { challenge: patch.challenge } : {}),
+        ...(patch.channel !== undefined ? { channel: patch.channel } : {}),
         ...(patch.description !== undefined ? { description: patch.description } : {}),
         ...(patch.fields !== undefined ? { fields: json(patch.fields) } : {}),
         ...(patch.language !== undefined ? { language: patch.language } : {}),
