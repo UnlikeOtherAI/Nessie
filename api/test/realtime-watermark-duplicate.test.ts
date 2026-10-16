@@ -6,6 +6,10 @@ import { parseOrganizationId, parseUserId, type WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery, type RealtimeFanOutLogger } from '../src/realtime/hub.js'
 
+// Channel/ordering mechanics assume this explicitly admitted local team.
+// Fresh team authority itself is proved by the selected-team delivery gate.
+const fixtureTeamId = '70000000-0000-4000-8000-000000000907'
+
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const threadId = '00000000-0000-4000-8000-000000000002'
 const userId = '00000000-0000-4000-8000-000000000003'
@@ -76,6 +80,7 @@ const idLessWsNotification = (): RealtimeNotificationPayload => ({
 })
 
 const userConnection = (written: string[]) => ({
+    teamId: fixtureTeamId,
   kind: 'user' as const,
   channelIds: new Set<string>(),
   hydrating: false,
@@ -98,7 +103,9 @@ const userConnection = (written: string[]) => ({
  */
 test('a duplicate thread notification at the watermark is skipped and warned about', async () => {
   const { logger, warnings } = recordingLogger()
-  const { deliverNotification, threadSseConnections } = createWsNotificationDelivery({ logger })
+  const { deliverNotification, threadSseConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId }, logger })
   const written: string[] = []
   const connection = {
     kind: 'thread' as const,
@@ -141,7 +148,9 @@ test('a duplicate thread notification at the watermark is skipped and warned abo
  */
 test('a duplicate user notification at the watermark is skipped and warned about', async () => {
   const { logger, warnings } = recordingLogger()
-  const { deliverNotification, userSseConnections } = createWsNotificationDelivery({ logger })
+  const { deliverNotification, userSseConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId }, logger })
   const written: string[] = []
   const connection = userConnection(written)
   userSseConnections.add(connection)
@@ -181,7 +190,9 @@ test('a duplicate user notification at the watermark is skipped and warned about
  */
 test('an id-less user notification is delivered live and never touches the watermark', async () => {
   const { logger, warnings } = recordingLogger()
-  const { deliverNotification, userSseConnections } = createWsNotificationDelivery({ logger })
+  const { deliverNotification, userSseConnections } = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId }, logger })
   const written: string[] = []
   const connection = userConnection(written)
   userSseConnections.add(connection)

@@ -12,6 +12,7 @@ import { createWsNotificationDelivery, type UserSseConnection } from '../src/rea
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 import { createWsDeliveryAuthorization } from '../src/realtime/ws-delivery-authorization.js'
 import { initialIncomingCallState, reduceIncomingCallEvent } from './fixtures/frozen-95fa-incoming-call-reducer.js'
+import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -43,6 +44,7 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'calls' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'selected' } })
   const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'other' } })
+  const entitlements = createRealtimeDeliveryEntitlements(prisma)
   t.after(async () => {
     try {
       await prisma.project.update({ where: { id: project.id }, data: { teamId: null } })
@@ -51,6 +53,13 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
       await prisma.user.deleteMany({ where: { id: { in: [caller.id, reader.id, stranger.id] } } })
     } finally { await pool.end(); await prisma.$disconnect() }
   })
+  await prisma.organizationMember.createMany({ data: [caller, reader, stranger].map(({ id }) => ({
+    organizationId: org.id, userId: id, role: 'member' as const,
+  })) })
+  await prisma.teamMember.createMany({ data: [
+    ...[caller, reader, stranger].map(({ id }) => ({ teamId: team.id, userId: id })),
+    { teamId: otherTeam.id, userId: reader.id },
+  ] })
   const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
     teamId: team.id, label: 'current room', visibility: 'private',
     members: { create: [{ userId: reader.id }, { userId: stranger.id }, { userId: caller.id }] } } })
@@ -78,6 +87,7 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
     userId: parseUserId(reader.id) }]
   const frames: string[] = []
   const delivery = createWsNotificationDelivery({
+    entitlements,
     createCallDelivery: (actor) => createProof(actor),
     canAccessChannelEvent: async ({ channelId }) => Boolean(await getChannelIfMember(prisma,
       reader.id, org.id, channelId, team.id)),
@@ -196,10 +206,12 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   await wrongTeam.beginReplay([known])
   assert.equal(await wrongTeam.authorize(body), false, 'a member of A cannot receive its call while B is selected')
   assert.equal(wrongTeam.finishReplay(), false)
-  const canonical = createWsDeliveryAuthorization({ createCallDelivery: (actor) => createProof(actor),
+  const canonical = createWsDeliveryAuthorization({ entitlements, createCallDelivery: (actor) => createProof(actor),
     canAccessChannelEvent: async ({ userId, organizationId, channelId, teamId }) => Boolean(teamId
       && await getChannelIfMember(prisma, userId, organizationId, channelId, teamId)) })
   const selectedOther = { ...connection, teamId: otherTeam.id }
+  assert.equal(await entitlements.canAccessTeamEvent!({ ...selectedOther, selectedTeamId: otherTeam.id }), true,
+    'selected B is itself currently admitted: the call resource gate must still refuse A')
   assert.equal(await canonical.shouldDeliverEvent(selectedOther, body, userScope), false,
     'ordinary user routing cannot bypass the typed selected-team call gate')
   canonical.disposeConnection(selectedOther)
@@ -277,6 +289,7 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   let hydrationNow = Date.now()
   let hydrationProof!: CurrentCallDelivery
   const expiringDelivery = createWsNotificationDelivery({
+    entitlements,
     createCallDelivery: (actor) => { hydrationProof = createProof(actor, () => hydrationNow); return hydrationProof },
   })
   const expiredFrames: string[] = []
@@ -304,7 +317,7 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   assert.equal(hydrationProof.takeRecoveryRequest(), false)
   expiringDelivery.disposeConnection(expiringConnection)
 
-  const failedDelivery = createWsNotificationDelivery({ createCallDelivery: (actor) => {
+  const failedDelivery = createWsNotificationDelivery({ entitlements, createCallDelivery: (actor) => {
     hydrationProof = createProof(actor); return hydrationProof
   } })
   const failedConnection: UserSseConnection = { ...expiringConnection, pending: [], hydrating: true,
