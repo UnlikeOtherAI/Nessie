@@ -3,7 +3,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 /**
  * The signed names a sent newsletter carries to people with no session: a
  * recipient's token in its open pixel, its counted links and its unsubscribe
- * link, and an asset's token in a picture's address
+ * link, an asset's token in a picture's address, and a signup's token in the
+ * link its confirmation email asks the person to press
  * (docs/standards/newsletter.md → "Public addresses").
  *
  * A token is the row's id and a signature over it, and it does not expire: an
@@ -12,7 +13,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
  * link, leave or rejoin the list — so there is nothing to revoke.
  */
 
-type TokenKind = 'asset' | 'recipient'
+type TokenKind = 'asset' | 'recipient' | 'signup'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
@@ -63,3 +64,10 @@ export const issueNewsletterAssetToken = (assetId: string, secret: string): stri
 
 export const verifyNewsletterAssetToken = (token: string, secret: string): string | null =>
   verify('asset', token, secret)
+
+export const issueNewsletterSignupToken = (signupId: string, secret: string): string =>
+  issue('signup', signupId, secret)
+
+/** The signup the confirmation link names, or null for anything that was not issued here. */
+export const verifyNewsletterSignupToken = (token: string, secret: string): string | null =>
+  verify('signup', token, secret)
