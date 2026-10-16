@@ -53,7 +53,8 @@ export const loginStatusOf = (row: {
 })
 
 type BrowserAccessDatabase = Pick<PrismaClient,
-  'agentBrowser' | 'agentBrowserLogin' | 'organization' | 'productAccountLink' | 'team' | 'teamMember'>
+  'agentBrowser' | 'agentBrowserLogin' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'team' | 'teamMember'>
 
 export const loadAgentBrowserLoginStatus = async (
   prisma: BrowserAccessDatabase,
