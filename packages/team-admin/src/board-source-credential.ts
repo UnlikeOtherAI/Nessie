@@ -4,8 +4,11 @@ import { resolveBoardSourceAdapter } from '@nessie/board-sources'
 import {
   AT_REST_SECRET_PURPOSE,
   openSecret,
+  resolveLiveEntitlementDecision,
   sealSecret,
   toEncryptionKeyRing,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 
 /**
@@ -49,6 +52,7 @@ export const loadBoardSourceConnectionContext = async (
   prisma: PrismaClient,
   connectionId: string,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
+  entitlementDeps: ResolveLiveEntitlementsDeps = {},
 ): Promise<ConnectionContext | BoardSourceCredentialError> => {
   const connection = await prisma.boardSourceConnection.findUnique({
     where: { id: connectionId },
@@ -57,14 +61,19 @@ export const loadBoardSourceConnectionContext = async (
   if (!connection || !connection.credential) return { error: 'CONNECTION_NOT_FOUND' }
   if (connection.status !== 'active') return { error: 'CONNECTION_NEEDS_REAUTHORIZATION' }
 
-  const ownerActive = await prisma.organizationMember.count({
-    where: {
-      organizationId: connection.organizationId,
-      userId: connection.ownerUserId,
-      deactivatedAt: null,
-    },
-  })
-  if (ownerActive === 0) return { error: 'OWNER_INACTIVE' }
+  const owner = await resolveLiveEntitlementDecision(prisma, {
+    allowStoredIdentity: true,
+    organizationId: connection.organizationId,
+    userId: connection.ownerUserId,
+  }, entitlementDeps)
+  if (owner.status === 'unavailable') {
+    throw new UoaEntitlementAuthorizationError('unavailable')
+  }
+  if (owner.status === 'denied') {
+    return { error: 'OWNER_INACTIVE' }
+  }
+  // Both local and bound owners are accepted only after the same current
+  // authority boundary; a stored user id never falls back to an OrganizationMember row.
 
   let bundle: CredentialBundle = {
     accessToken: openSecret(
