@@ -42,7 +42,9 @@ type ToolCallRow = {
 }
 
 /** Child progress retains the same run provenance as a board card. */
-const readableChildren = async <T extends { tasks: Array<{ id: string; purpose: string | null; runId: string | null }> }>(
+const readableChildren = async <T extends {
+  tasks: Array<{ id: string; purpose: string | null; runId: string | null }>
+}>(
   prisma: PrismaClient,
   children: readonly T[],
   visibility: DisclosureAgentVisibilityScope | undefined,
