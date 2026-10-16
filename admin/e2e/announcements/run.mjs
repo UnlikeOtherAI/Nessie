@@ -86,11 +86,11 @@ try {
       await page.screenshot({ path: resolve(shots, 'operator-load-failure.png') })
       throw error
     }
-    // The banner saves as it changes: its words when left, showing it when the switch is pressed.
-    await page.getByLabel('Banner text').fill('Scheduled maintenance')
+    // The strip saves as it changes: its words when left, showing it when the switch is pressed.
+    await page.getByLabel('Strip text').fill('Scheduled maintenance')
     await page.getByLabel('Link (optional)').fill('/projects')
-    await page.getByLabel('Show this banner to everyone').check()
-    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the banner has no Save')
+    await page.getByLabel('Show this strip to everyone').check()
+    assert.equal(await page.getByRole('button', { name: /^Save/ }).count(), 0, 'the strip has no Save')
     await page.getByRole('region', { name: 'Announcement' }).getByRole('link', {
       name: 'Scheduled maintenance',
     }).waitFor()

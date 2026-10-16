@@ -110,7 +110,8 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
     // The team switcher labels rows from the session payload, not from
     // the team list, so re-read it — otherwise the rail keeps the old name
     // until the next login and the rename looks like it only half worked.
-    await reconcileSession()
+    // The rename has landed by now: a re-read that fails is not a refused save.
+    await reconcileSession().catch(() => null)
   }, (_patch, cause) => setError(formErrorMessage(cause, t('team.saveFailed'))))
 
   // The name saves when it is left or on Enter; an emptied field goes back to the name the team has.
