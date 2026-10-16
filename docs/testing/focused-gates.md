@@ -87,6 +87,8 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 
+- Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with `DATABASE_URL` exported; the gate includes the contact suggestion database regression suite.
+
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
 Lifecycle stage dropdowns, the in-context stage editor and collapsed Records

@@ -20,7 +20,6 @@ import { loadContactSummaries } from './read.js'
  */
 
 import { suggestionEvidence } from './suggestion-evidence.js'
-export { suggestionEvidence } from './suggestion-evidence.js'
 
 /**
  * Ranking in every list: rows carrying more than one kind of evidence first,

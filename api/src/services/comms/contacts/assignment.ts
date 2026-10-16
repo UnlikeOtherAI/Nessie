@@ -110,14 +110,14 @@ const requireContactManager = async (tx: Tx, actor: AuthorizedActionContext, con
     .filter(([endpointId]) => !managed.has(endpointId))
     .map(([id, label]) => ({ id, label })))
   if (contactIds.some((id) => (byContact.get(id)?.size ?? 0) === 0) || missing.length) {
-    throw new ContactActionError(403, 'CONTACT_FORBIDDEN',
+    throw new ContactActionError('CONTACT_FORBIDDEN',
       'Only a manager of the contact’s channels can change this contact.', { endpoints: missing })
   }
   if (admission) {
     for (const endpointId of allIds) {
       const authorized = agentStanding?.get(endpointId)
       if (!authorized || !await authorized(tx)) {
-        throw new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
+        throw new ContactActionError('CONTACT_AGENT_FORBIDDEN',
           'This agent is not authorized on every affected channel')
       }
     }
@@ -173,7 +173,7 @@ export const assignContactIdentity = async (
       || replay.actorAgentId !== (admission?.agentId ?? null)
       || replay.sponsorUserId !== (admission?.managerUserId ?? null)
       || !sameKey(assignmentKey(replay), input.target)) {
-      throw new ContactActionError(409, 'CONTACT_REQUEST_REUSED', 'This request ID belongs to another assignment')
+      throw new ContactActionError('CONTACT_REQUEST_REUSED', 'This request ID belongs to another assignment')
     }
     return { contactId: replay.resultContactId, identityId,
       revision: replay.resultRevision,
@@ -186,7 +186,7 @@ export const assignContactIdentity = async (
     admission, preflightStanding))
   const target = input.target ? await visibleTarget(deps, actor, source.teamId, input.target) : null
   const authority = target?.authority ?? await loadVisibleCustomerAuthority(deps.prisma, actor, source.teamId)
-  if (!authority) throw new ContactActionError(409, 'CRM_UNAVAILABLE', 'Choose a CRM for this team first')
+  if (!authority) throw new ContactActionError('CRM_UNAVAILABLE', 'Choose a CRM for this team first')
   const possibleDestinations = admission && target?.kind === 'person'
     ? await deps.prisma.commsContactRecordLink.findMany({ where: {
       authorityId: authority.id, providerRecordId: target.recordId, revokedAt: null,
@@ -204,7 +204,7 @@ export const assignContactIdentity = async (
         || committed.actorAgentId !== (admission?.agentId ?? null)
         || committed.sponsorUserId !== (admission?.managerUserId ?? null)
         || !sameKey(assignmentKey(committed), input.target)) {
-        throw new ContactActionError(409, 'CONTACT_REQUEST_REUSED', 'This request ID belongs to another assignment')
+        throw new ContactActionError('CONTACT_REQUEST_REUSED', 'This request ID belongs to another assignment')
       }
       return { contactId: committed.resultContactId, identityId,
         revision: committed.resultRevision, target: await assignmentView(deps, actor, committed) }
@@ -213,7 +213,7 @@ export const assignContactIdentity = async (
     if (!currentAuthority || currentAuthority.provider !== authority.provider
       || currentAuthority.connectionRef !== authority.connectionRef
       || currentAuthority.updatedAt.getTime() !== authority.updatedAt.getTime()) {
-      throw new ContactActionError(409, 'CRM_AUTHORITY_CHANGED', 'CRM choice changed; search again')
+      throw new ContactActionError('CRM_AUTHORITY_CHANGED', 'CRM choice changed; search again')
     }
     await tx.$queryRaw(Prisma.sql`SELECT id FROM comms_contacts
       WHERE id = ${sourceContactId}::uuid FOR UPDATE`)
@@ -232,7 +232,7 @@ export const assignContactIdentity = async (
       : null
     const currentKey = previous ? assignmentKey(previous) : inherited
     if (!sameKey(currentKey, input.expectedTarget)) {
-      throw new ContactActionError(409, 'CONTACT_ASSIGNMENT_CHANGED', 'Assignment changed; reload it')
+      throw new ContactActionError('CONTACT_ASSIGNMENT_CHANGED', 'Assignment changed; reload it')
     }
     if (sameKey(currentKey, input.target)) {
       await requireContactManager(tx, actor, [live.id], admission, commitStanding)
@@ -241,7 +241,7 @@ export const assignContactIdentity = async (
           objectId: target.objectId, label: target.label, status: 'ready' as const } : null }
     }
     if (previous?.kind && previous.provider !== authority.provider && input.target) {
-      throw new ContactActionError(409, 'CRM_AUTHORITY_CHANGED',
+      throw new ContactActionError('CRM_AUTHORITY_CHANGED',
         'CRM choice changed; clear the old assignment before assigning a new record')
     }
     let destination = live
@@ -253,7 +253,7 @@ export const assignContactIdentity = async (
         select: { contactId: true }, take: 3,
       })
       const ids = [...new Set(candidates.map((row) => row.contactId))]
-      if (ids.length > 1) throw new ContactActionError(409, 'CONTACT_TARGET_AMBIGUOUS',
+      if (ids.length > 1) throw new ContactActionError('CONTACT_TARGET_AMBIGUOUS',
         'Several contacts use this CRM person; resolve the duplicates first')
       if (ids[0] && ids[0] !== live.id) {
         const found = await tx.commsContact.findUnique({ where: { id: ids[0] } })

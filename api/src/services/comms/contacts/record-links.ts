@@ -22,9 +22,8 @@ import { evaluateSuggestionsForRecord } from './suggestions.js'
  * so a CRM switch cannot interleave with it.
  */
 
-const customerNotFound = () => new ContactActionError(404, 'CUSTOMER_NOT_FOUND', 'Customer not found')
-const authorityChanged = () => new ContactActionError(
-  409, 'CRM_AUTHORITY_CHANGED', 'CRM choice changed; search again before linking.')
+const customerNotFound = () => new ContactActionError('CUSTOMER_NOT_FOUND', 'Customer not found')
+const authorityChanged = () => new ContactActionError('CRM_AUTHORITY_CHANGED', 'CRM choice changed; search again before linking.')
 
 /** Revoke a contact's active link in an authority, with its activity row. */
 export const revokeContactLink = async (

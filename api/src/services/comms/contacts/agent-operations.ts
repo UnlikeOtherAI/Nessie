@@ -25,7 +25,7 @@ import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from '../crm-
 import { enqueueConversationSuggestionReviews, listConversationSuggestions,
   suggestionConversation } from '../crm-message-suggestions.js'
 
-const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
+const forbidden = () => new ContactActionError('CONTACT_AGENT_FORBIDDEN',
   'This agent cannot manage that identity in the selected team.')
 const affiliationPurpose = 'comms.crm.agent-affiliation-confirmation'
 const AffiliationConfirmation = z.object({
