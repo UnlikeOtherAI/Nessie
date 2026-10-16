@@ -135,7 +135,7 @@ export type CommsContactSummary = z.infer<typeof CommsContactSummarySchema>
 
 export const CommsContactListRowSchema = z.discriminatedUnion('kind', [
   CommsContactSummarySchema.extend({ kind: z.literal('contact') }).strict(),
-  // Lifecycle and list views only: a CRM record no contact is linked to.
+  // People, lifecycle and list views: a CRM record no contact is linked to.
   z.object({ kind: z.literal('record'), record: CommsCustomerSummarySchema, seed: z.string() }).strict(),
   // A list view only: a member whose record this reader cannot be shown —
   // the CRM hides it from them, or does not answer. The key stays, so the
@@ -167,7 +167,7 @@ export type CommsContactListQuery = z.infer<typeof CommsContactListQuerySchema>
 
 export const CommsContactListResponseSchema = z.object({
   rows: z.array(CommsContactListRowSchema),
-  /** `total` is present except when the provider cannot count a lifecycle stage. */
+  /** `total` is absent from a People page read from the CRM and a stage the provider cannot count. */
   meta: PaginationMetaSchema,
 }).strict()
 export type CommsContactListResponse = z.infer<typeof CommsContactListResponseSchema>
