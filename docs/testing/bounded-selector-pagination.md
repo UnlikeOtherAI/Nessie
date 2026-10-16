@@ -84,6 +84,10 @@ The focused files are:
   record active. A status transition refetches only lists; Run now additionally
   refetches its exact history once; lifecycle invalidation still reaches the
   selected record. These are controlled cache-read counts, not HTTP timings.
+- `admin/test/workflow-column-owner-ui.test.tsx`: a delayed first page resolves
+  installation 137 inside its visible owning layer while the covered parent
+  remains a passive canonical observer. The template's visible owner fetches
+  Next once and updates that same canonical page, without a second parent fetch.
 - `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
   inside the existing family but does not include history, trigger or selected
   record keys. It remains a render-free unit check.
@@ -139,7 +143,9 @@ node --import tsx e2e/interface-performance/scenarios/perf-09/contact-depth.js -
 node --import tsx e2e/interface-performance/scenarios/perf-09/query-key-order.js --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/query-keys
 ```
 
-The Contacts driver seeds 1,000/10,000 unlinked contacts with two identities
+The Contacts driver reads the current `people` view in a team with no CRM
+authority, so it exercises the local contact fallback. It seeds 1,000/10,000
+contacts with two identities
 each, tied newest timestamps/names and stable IDs. It alternates shallow/deep
 reads for both existing sorts, records aggregate selector plans with buffers,
 and writes from a second database client between pages to expose duplicate or
@@ -182,11 +188,23 @@ doorway as well as the pager's position in both the tab and Details homes.
 Details uses its existing surface-registry `fillsViewport` declaration for
 the conversation and thread routes. The shared shell bounds its existing inner
 body/footer; no separate phone navigation or scroll mechanism is introduced.
+Template and installation columns own their dependent reads inside the existing
+NestedStage layer. An explicit installation URL composes its loading stage
+immediately; a slower prerequisite page cannot cover and disable the lookup
+that opens it. Parent observers used to compose deeper columns are explicitly
+disabled for fetching and observe the same canonical query keys. No separate
+cache or activity override is introduced. The controlled same-template journey
+delays its prerequisite page by 150 ms to reproduce this ordering deterministically.
+An existing exact-read error remains closed even if the current page contains
+the row. The existing QueryState Retry performs that canonical exact read and
+recovers when access returns; no timestamp arbitration or second freshness
+policy chooses between the two results. Both a genuinely fresh successful page
+after an older refusal and an older cached page before a newer 403 are covered.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
-its scroll/older-message behavior. CRM lifecycle contacts pass the provider's
-opaque cursor through `listLifecycleContacts` in
+its scroll/older-message behavior. CRM-backed People and lifecycle contacts pass
+the provider's opaque cursor through `listPeople` and `listLifecycleContacts` in
 `api/src/services/comms/contacts/list.ts`; local offsets do not replace it.
 Collection changes/deltas are synchronization checkpoints with their owning
 revision, deletion and reset contracts, rather than user-visible page positions.
@@ -228,6 +246,12 @@ completion feed or new poller is introduced.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
 or SQL work. Record conditional decisions from measurements; do not replace
 other cursor families for uniformity.
+The 26-cell capture at `0bef5974de` passed 23 cells. The failed phone deep
+installation exposed the covered-parent dependency above; the other two
+failures came from counting the existing disabled empty placeholder as a space.
+The corrected oracle checks native disabled options rather than Playwright's
+option `isDisabled()` result. Preserve those attempts alongside final capture,
+root personal review and combined integration verification.
 
 The server flag is derived from the admitted selected team and applied before
 both count and page selection, together with the existing readability

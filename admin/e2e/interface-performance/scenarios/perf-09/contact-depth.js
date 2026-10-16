@@ -40,12 +40,13 @@ const deps = { prisma, records: { read: async () => { throw new Error('Unlinked 
   embeddingModel: null, shouldEvaluate: () => false }
 const encode = offset => Buffer.from(JSON.stringify({ offset })).toString('base64url')
 const read = (sort, offset = 0, cursor = encode(offset)) => listContacts(deps, actor, scope,
-  { sort, view: 'all', limit: 25, cursor, teamId: ids.team })
+  { sort, view: 'people', limit: 25, cursor, teamId: ids.team })
 const report = { schemaVersion: 1, createdAt: new Date().toISOString(), productRevision: values.revision ?? revision,
   evaluatorRevision: revision, host: { hostname: hostname(), loadavg: loadavg(), freeMemoryBytes: freemem() },
   proof: 'real-postgres-contact-service-read-with-explicit-scope', protocol: { samples, warmups, limit: 25,
     alternation: 'shallow/deep order reverses each sample within each scale and sort' }, success: false,
-  fixture: { ids, rows: [], identitiesPerContact: 2, equalSortKeyGroup: 3, timestamp: time.toISOString() },
+  fixture: { ids, view: 'people', crmAuthorities: 0, rows: [], identitiesPerContact: 2,
+    equalSortKeyGroup: 3, timestamp: time.toISOString() },
   samples: [], plans: [], mutations: [], limitations: [
     'Calls the real Contacts service with a supplied local-install actor and explicit scope; no signed HTTP or live UOA proof.',
     'No CRM links, streams, suggestions or provider tokens are seeded; provider pagination is outside this experiment.',
@@ -84,6 +85,8 @@ try {
   await prisma.team.upsert({ where: { id: ids.team }, update: {},
     create: { id: ids.team, projectId: ids.project, name: 'Contact fixture team' } })
   await prisma.project.update({ where: { id: ids.project }, data: { teamId: ids.team } })
+  assert.equal(await prisma.commsCrmAuthority.count({ where: { organizationId: ids.org, teamId: ids.team } }), 0,
+    'The current People service must use its no-CRM local contact fallback')
   // No human account/profile is created: the service accepts this explicit subject/scope.
   for (const count of [1000, 10_000]) {
     await deleteContacts(prisma)

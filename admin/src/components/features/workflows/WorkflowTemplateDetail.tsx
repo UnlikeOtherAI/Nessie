@@ -63,6 +63,7 @@ export const WorkflowTemplateDetail = ({
   template,
 }: WorkflowTemplateDetailProps) => {
   const { t } = useTranslation('workflows')
+  const { t: tCommon } = useTranslation('common')
   const steps = template.graph.steps
 
   return (
@@ -153,7 +154,7 @@ export const WorkflowTemplateDetail = ({
           <SectionLabel>{t('installations')}</SectionLabel>
           <div className="text-xs text-[color:var(--tx3)]" data-testid="workflow-template-installation-total">
             {installationsTotal === undefined
-              ? t('common:pagination.onPage', { count: installations.length })
+              ? tCommon('pagination.onPage', { count: installations.length })
               : t('total', { count: installationsTotal })}
           </div>
         </div>

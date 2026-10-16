@@ -109,10 +109,15 @@ export const scenarios = [
       await picker(page).waitFor()
       await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
         (message) => message.type === 'nessie:locale' && message.language === 'cs'))
-      await picker(page).selectOption('fr')
-      await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
-        (message) => message.type === 'nessie:locale' && message.language === 'fr'))
-      assert.equal(await page.locator('html').getAttribute('lang'), 'fr')
+      for (const language of languages) {
+        const before = await page.evaluate(() => window.__performanceLocaleMessages.length)
+        await picker(page).selectOption(language)
+        await page.waitForFunction(({ language, before }) => window.__performanceLocaleMessages.slice(before).some(
+          (message) => message.type === 'nessie:locale' && message.language === language), { language, before })
+        await page.waitForFunction((language) => document.documentElement.lang === language, language)
+        assert.equal(await picker(page).inputValue(), language)
+        assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)/)
+      }
     }, undefined, signedOutConsoleErrors),
   ...['delayed', 'rejected', 'late-choice'].map((mode) => scenario(`geojs-${mode}`,
     `Unsupported browser locale with GeoJS ${mode}`,

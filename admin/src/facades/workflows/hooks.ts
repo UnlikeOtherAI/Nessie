@@ -15,6 +15,15 @@ import type {
 import { workflowKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { readWorkflowInventory } from './inventory'
+import { usePagedList } from '../pagination/usePagedList'
+
+/** One canonical page, observed by its visible column and passive composition readers. */
+export const useWorkflowTemplateInstallations = (workflowTemplateId?: string, enabled = true) =>
+  usePagedList<WorkflowInstallationRecord>({ preferenceKey: 'workflow-installations',
+    enabled: enabled && Boolean(workflowTemplateId), params: { workflowTemplateId },
+    paramPrefix: 'installations-', scope: workflowTemplateId,
+    path: '/api/workflow-installations', queryKey: workflowKeys.installationLists,
+  })
 
 /**
  * Trigger setup needs a complete catalogue. Preserve metadata while following
