@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { createRunDerivedRecordReader } from '@nessie/runtime'
-import { listBoardTasksForUser, listTasks } from '../src/services/tasks.js'
+import { listBoardTasksForUser, listTasks, searchTasksForUser } from '../src/services/tasks.js'
 import { seedDirectoryBoardPerformance } from './directory-board-performance-fixture.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -26,6 +26,13 @@ for (const count of [50, 500]) databaseTest(`${count} cards/epic children match 
   const foreign = s.rows.filter((row) => row.kind === 8)
   assert.deepEqual(await createRunDerivedRecordReader(prisma, s.viewer())
     .readMany(foreign.map((row) => row.runId)), foreign.map(() => false), 'foreign runs stay hidden on local cards')
+  // A public, basis-free run-derived parent remains reachable from a search
+  // result. The search must carry the actual selected team into its parent read.
+  await prisma.task.update({ where: { id: s.epicId }, data: { runId: s.rows.find((row) => row.kind === 0)!.runId } })
+  const search = await searchTasksForUser(prisma, s.organizationId, { text: 'Performance card', limit: 50 },
+    [s.projectId], 'performance-search-secret', s.outsiderId, undefined, s.teamId)
+  assert.ok(search.data.length > 0)
+  assert.ok(search.data.every((task) => task.parentTaskId === s.epicId))
   await prisma.scopeDisclosureGrant.update({ where: { id: s.grantId }, data: { revokedAt: new Date() } })
   const afterRevoke = await listBoardTasksForUser(prisma, s.board, { limit: 600 }, s.viewer())
   assert.deepEqual(afterRevoke.tasks.filter((task) => task.id !== s.epicId).map((task) => task.id).sort(),

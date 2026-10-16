@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { toVectorLiteral } from '@nessie/retrieval'
 import { buildPrefixTsQuery } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, type PaginationMeta } from '@nessie/schemas'
+import { readTicketPermissions, type TicketReadable } from './task-hierarchy-reads.js'
 
 import {
   mapProjectTask,
@@ -21,7 +22,7 @@ export type HybridProjectTaskSearchInput = {
 }
 
 export type HybridProjectTaskSearchOptions = {
-  isReadable: (task: ProjectTaskRecord) => Promise<boolean>
+  isReadable: TicketReadable<ProjectTaskRecord>
 }
 
 export type HybridProjectTaskSearchPage = {
@@ -146,7 +147,7 @@ export const searchProjectTasksHybrid = async (
     const task = taskById.get(candidate.id)
     return task ? [task] : []
   })
-  const permitted = await Promise.all(ranked.map(options.isReadable))
+  const permitted = await readTicketPermissions(ranked, options.isReadable)
   return {
     data: ranked.filter((_task, index) => permitted[index]).slice(0, limit),
     meta: emptyMeta(),

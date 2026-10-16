@@ -24,14 +24,14 @@ type Db = PrismaClient | Prisma.TransactionClient
 
 /** May the reader open this ticket? Asked of every epic and every ticket counted in one. */
 type TicketReadSubject = { id: string; runId: string | null }
-export type TicketReadable = ((ticket: TicketReadSubject) => Promise<boolean>) & {
-  many?: (tickets: readonly TicketReadSubject[]) => Promise<boolean[]>
+export type TicketReadable<T extends TicketReadSubject = TicketReadSubject> = ((ticket: T) => Promise<boolean>) & {
+  many?: (tickets: readonly T[]) => Promise<boolean[]>
 }
 
 /** A caller with run provenance resolves a whole page before any row is shown. */
-export const readTicketPermissions = (
-  tickets: readonly TicketReadSubject[],
-  isReadable: TicketReadable,
+export const readTicketPermissions = <T extends TicketReadSubject>(
+  tickets: readonly T[],
+  isReadable: TicketReadable<T>,
 ): Promise<boolean[]> => isReadable.many
   ? isReadable.many(tickets) : Promise.all(tickets.map(isReadable))
 

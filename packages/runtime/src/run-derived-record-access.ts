@@ -16,7 +16,18 @@ type RunReader = {
   liveEntitlements?: LiveEntitlements
   uoaIdentity: UoaSessionIdentity | undefined
   userId: string
+  /** Search cannot return a snippet that carries private provenance. */
+  searchSafe?: boolean
 }
+
+export const searchSafeRunWhere = {
+  thread: { channel: { visibility: 'public' } },
+  NOT: [
+    { basisScopes: { some: {} } },
+    { triggerMessage: { basisScopes: { some: {} } } },
+    { triggerMessage: { disclosureSources: { some: {} } } },
+  ],
+} satisfies Prisma.RunWhereInput
 
 const runSelect = {
   agentId: true,
@@ -26,8 +37,7 @@ const runSelect = {
     channelId: true,
     emailConversation: { select: { id: true } },
     channel: { select: {
-      systemChannelType: true, teamId: true, projectId: true,
-      project: { select: { teamId: true, teams: { select: { id: true }, orderBy: { createdAt: 'asc' }, take: 1 } } },
+      systemChannelType: true,
       agentMailbox: { select: { id: true, teamId: true } },
     } },
   } },
@@ -39,12 +49,6 @@ const runSelect = {
 } satisfies Prisma.RunSelect
 
 type RunRow = Prisma.RunGetPayload<{ select: typeof runSelect }>
-
-const owningTeam = (run: RunRow): string | null => {
-  const channel = run.thread.channel
-  return channel.systemChannelType === 'client_channel' && channel.projectId === null
-    ? channel.teamId : channel.project?.teamId ?? channel.project?.teams[0]?.id ?? null
-}
 
 const subjectsOf = (run: RunRow): DisclosureGrantRecord[] => [
   { agentId: run.agentId, basis: run.basisScopes, destinationChannelId: run.thread.channelId,
@@ -61,12 +65,11 @@ const readableInTeam = async (
   prisma: RunDisclosurePrisma,
   input: RunReader,
   runs: readonly RunRow[],
-  teamId: string | null,
   liveEntitlements: LiveEntitlements,
 ): Promise<Set<string>> => {
   const subjects = runs.flatMap(subjectsOf)
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
-    teamId, liveEntitlements, requiredScopes: subjects.flatMap((subject) => subject.basis),
+    teamId: input.teamId, liveEntitlements, requiredScopes: subjects.flatMap((subject) => subject.basis),
     uoaIdentity: input.uoaIdentity,
   })
   if (viewer.kind !== 'user') return new Set()
@@ -101,7 +104,7 @@ export const createRunDerivedRecordReader = (prisma: RunDisclosurePrisma, input:
     for (let offset = 0; offset < runIds.length; offset += 256) {
       const ids = runIds.slice(offset, offset + 256)
       const runs = await prisma.run.findMany({
-        where: { id: { in: [...ids] }, thread: { channel: {
+        where: { id: { in: [...ids] }, ...(input.searchSafe ? { AND: [searchSafeRunWhere] } : {}), thread: { channel: {
           organizationId: input.organizationId,
           ...channelInTeamWhere(input.teamId),
           OR: [
@@ -112,7 +115,7 @@ export const createRunDerivedRecordReader = (prisma: RunDisclosurePrisma, input:
         select: runSelect,
       })
       for (const id of ids) decisions.set(id, false)
-      const byTeam = new Map<string | null, RunRow[]>()
+      const restricted: RunRow[] = []
       for (const run of runs) {
         const mailbox = run.thread.channel.agentMailbox
         if (mailbox && (run.thread.channel.systemChannelType === 'agent_email' || run.thread.emailConversation)) {
@@ -127,13 +130,12 @@ export const createRunDerivedRecordReader = (prisma: RunDisclosurePrisma, input:
           decisions.set(run.id, true)
           continue
         }
-        const teamId = owningTeam(run)
-        byTeam.set(teamId, [...(byTeam.get(teamId) ?? []), run])
+        restricted.push(run)
       }
-      if (byTeam.size > 0) live ??= await resolveLiveEntitlements(prisma, input)
-      for (const [teamId, teamRuns] of byTeam) {
-        const readable = await readableInTeam(prisma, input, teamRuns, teamId, live!)
-        for (const run of teamRuns) decisions.set(run.id, readable.has(run.id))
+      if (restricted.length > 0) {
+        live ??= await resolveLiveEntitlements(prisma, input)
+        const readable = await readableInTeam(prisma, input, restricted, live)
+        for (const run of restricted) decisions.set(run.id, readable.has(run.id))
       }
     }
   }
