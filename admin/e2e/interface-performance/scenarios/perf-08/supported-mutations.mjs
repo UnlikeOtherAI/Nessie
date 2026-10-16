@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import { pathOf, prepareMessageFixture, reveal, targetId, targetRow, threadId } from './message-fixture.mjs'
+import { pathOf, prepareMessageFixture, reveal, targetId, targetRow, threadId,
+  verifyMessageHistory } from './message-fixture.mjs'
 
 const historyPath = `/api/threads/${threadId}/messages`
 const detailPath = `${historyPath}/${targetId}`
 const draft = 'Unsent comparison draft'
-const rowOrder = (page) => page.locator('[data-message-id]').evaluateAll((rows) =>
-  rows.map((row) => row.getAttribute('data-message-id')))
 const readsOf = (calls) => ({
   history: calls.filter((call) => call.method === 'GET' && call.path === historyPath).length,
   detail: calls.filter((call) => call.method === 'GET' && call.path === detailPath).length,
@@ -69,14 +68,15 @@ export const scenarios = [1, 5, 20].map((pages) => ({
   samples: 1, warmups: 0, prepare: (input) => prepare(input, pages),
   run: async ({ page, fixture }) => {
     await fixture.composer.fill(draft)
-    const originalOrder = await rowOrder(page)
+    await verifyMessageHistory(page, fixture, 'before')
+    await assertDraft(fixture)
     await reveal(page)
     await targetRow(page).getByRole('button', { name: 'Edit message', exact: true }).click()
     await targetRow(page).getByRole('textbox', { name: 'Edit message Markdown', exact: true }).fill('Exactly edited old message')
     await commit(page, fixture, 'edit', () => targetRow(page).getByRole('button', { name: 'Save', exact: true }).click())
     await targetRow(page).getByRole('textbox', { name: 'Edit message Markdown', exact: true }).waitFor({ state: 'hidden' })
     await targetRow(page).getByText('Exactly edited old message', { exact: true }).waitFor()
-    assert.deepEqual(await rowOrder(page), originalOrder)
+    await verifyMessageHistory(page, fixture, 'edited')
     await assertDraft(fixture)
 
     await reveal(page)
@@ -84,7 +84,7 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     await page.getByPlaceholder('Search emojis', { exact: true }).fill('thumbs up')
     await commit(page, fixture, 'reaction', () => page.locator('button[data-unified="1f44d"]').click())
     await targetRow(page).getByRole('button', { name: 'Remove 👍 reaction', exact: true }).waitFor()
-    assert.deepEqual(await rowOrder(page), originalOrder)
+    await verifyMessageHistory(page, fixture, 'reaction')
     await assertDraft(fixture)
 
     await reveal(page)
@@ -94,7 +94,7 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     await commit(page, fixture, 'delete', () => confirmation.getByRole('button', { name: 'Delete', exact: true }).click())
     await page.getByText('Message has been deleted', { exact: true }).waitFor()
     assert.equal(await targetRow(page).count(), 0)
-    assert.deepEqual(await rowOrder(page), originalOrder.filter((id) => id !== targetId))
+    await verifyMessageHistory(page, fixture, 'deleted', true)
     await assertDraft(fixture)
     const storage = await page.evaluate(() =>
       JSON.stringify([Object.values(localStorage), Object.values(sessionStorage)]))
@@ -106,7 +106,8 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     result.supportedMessageMutations = { loadedPages: pages, messages: pages * 50,
       readMode: fixture.readMode, productRole: fixture.evidence.messageReadContract.productRole,
       actualReads: readsOf(fixture.calls), actions: fixture.actions,
-      method: 'Three supported UI mutations; completed real browser responses on controlled HTTP. No lifecycle baseline or latency claim.' }
+      historyCoverage: { prepared: fixture.historyCoverage, stages: fixture.historyChecks },
+      method: 'Three supported UI mutations and complete physical history traversal; controlled HTTP. No lifecycle baseline or latency claim.' }
     assert.deepEqual(result.supportedMessageMutations.actualReads, fixture.readMode === 'history'
       ? { history: 3 * pages, detail: 0 } : { history: 0, detail: 3 })
   },

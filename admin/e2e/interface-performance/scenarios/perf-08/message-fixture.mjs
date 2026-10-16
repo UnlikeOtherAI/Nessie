@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { WsEventSchema } from '@nessie/schemas'
 import { channels, ids, installIdleActivitySocket, uid } from '../perf-00/baseline-fixture.mjs'
 import { prepareTypingFixture } from '../perf-01/typing.mjs'
+import { revealHistoryEdge, scrollTranscriptEdge, settleTranscript,
+  verifyHistoryTraversal } from '../perf-01/transcript-probe.js'
 
 export const threadId = channels[0].defaultThreadId
 export const targetId = uid(10_001)
@@ -25,6 +27,10 @@ export const prepareMessageFixture = async (input, pages) => {
     for (const socket of sockets) socket.send(JSON.stringify(WsEventSchema.parse(frame)))
   }
   fixture.historyPages = pages
+  fixture.originalOrder = Object.freeze(Array.from({ length: pages * 50 }, (_, index) => uid(10_001 + index)))
+  assert.deepEqual([...fixture.rows.keys()].sort(), [...fixture.originalOrder].sort())
+  fixture.committedDeletes = new Map()
+  fixture.historyChecks = []
   fixture.calls = []
   input.page.on('request', (request) => {
     if (pathOf(request).startsWith(`/api/threads/${threadId}/messages`)) {
@@ -42,6 +48,7 @@ export const prepareMessageFixture = async (input, pages) => {
     if (request.method() === 'DELETE') {
       const next = { ...previous, content: '', deletedAt: at }
       fixture.rows.set(previous.id, next)
+      fixture.committedDeletes.set(previous.id, previous.content)
       return route.fulfill({ json: { data: next } })
     }
     if (request.method() === 'POST' && parts[6] === 'reactions') {
@@ -57,8 +64,7 @@ export const prepareMessageFixture = async (input, pages) => {
 }
 
 export const reveal = async (page) => {
-  const row = targetRow(page)
-  await row.scrollIntoViewIfNeeded()
+  const row = await revealHistoryEdge(page, targetId, 'start')
   if (page.viewportSize().width < 640) {
     // A reaction can occupy the row's centre. The idle timer can also change
     // open state between a read and a tap: observe after each real gesture
@@ -77,4 +83,49 @@ export const reveal = async (page) => {
     }
     assert.fail('The message action strip did not remain visible after three real touch gestures')
   } else await row.hover()
+}
+
+// The fixture's original chronological IDs are the reference, not the current
+// mounted window. Only this scenario's committed DELETE may remove a body.
+export const verifyMessageHistory = async (page, fixture, stage, deleted = false) => {
+  const removedIds = deleted ? [targetId] : []
+  assert.deepEqual([...fixture.committedDeletes.keys()], removedIds, `${stage}: only the intended DELETE is excluded`)
+  for (const id of fixture.originalOrder) {
+    assert.equal(Boolean(fixture.rows.get(id)?.deletedAt), removedIds.includes(id), `${stage}: deletion reference ${id}`)
+  }
+  const orderedIds = fixture.originalOrder.filter(id => !removedIds.includes(id))
+  const rows = new Map(orderedIds.map(id => [id, fixture.rows.get(id)]))
+  const readsBeforeTraversal = fixture.pageReads.length
+  const coverage = await verifyHistoryTraversal(page, { rows }, orderedIds)
+  const latest = await revealHistoryEdge(page, orderedIds.at(-1), 'end')
+  assert.equal(await latest.getAttribute('data-message-id'), fixture.originalOrder.at(-1), 'The latest loaded row remains last')
+  await revealHistoryEdge(page, orderedIds[0], 'start')
+  let tombstone = null
+  if (deleted) {
+    await scrollTranscriptEdge(page, 'start')
+    await page.getByText('Message has been deleted', { exact: true }).waitFor()
+    assert.equal(await targetRow(page).count(), 0, 'The deleted body has no actionable message row')
+    const deletedBodies = ['Performance history message 1', fixture.committedDeletes.get(targetId),
+      ...fixture.updates.map(update => update.content)]
+    for (const body of deletedBodies) {
+      assert.ok(typeof body === 'string' && body.length > 0)
+      assert.equal(await page.getByText(body, { exact: true }).count(), 0, 'Deleted body versions are absent')
+    }
+    tombstone = await page.getByTestId('channel-content-scroll').evaluate((owner, followingId) => {
+      const deleted = owner.querySelectorAll('.admin-deleted-bubble')
+      const following = owner.querySelector(`[data-message-id="${followingId}"]`)
+      return { count: deleted.length, precedesFollowing: Boolean(deleted.length === 1 && following
+        && (deleted[0].compareDocumentPosition(following) & Node.DOCUMENT_POSITION_FOLLOWING)
+        && deleted[0].getBoundingClientRect().bottom <= following.getBoundingClientRect().top) }
+    }, orderedIds[0])
+    assert.deepEqual(tombstone, { count: 1, precedesFollowing: true }, 'One tombstone keeps the deleted oldest position')
+  }
+  await settleTranscript(page)
+  assert.equal(fixture.pageReads.length, readsBeforeTraversal, `${stage}: traversal/reveal uses only retained client pages`)
+  const returnedPageCursors = [...fixture.loadedPages].sort((left, right) => left - right)
+  assert.deepEqual(returnedPageCursors, Array.from({ length: fixture.historyPages }, (_, index) => index))
+  const check = { stage, ...coverage, oldestId: orderedIds[0], latestId: orderedIds.at(-1),
+    excludedDeletedBodyIds: removedIds, returnedPageCursors, additionalReadsDuringTraversal: 0, tombstone }
+  fixture.historyChecks.push(check)
+  return check
 }

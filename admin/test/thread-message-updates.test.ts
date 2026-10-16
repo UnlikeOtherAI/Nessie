@@ -12,6 +12,8 @@ for (const count of [1, 5, 20]) test(`an older edit with ${count} loaded pages r
   const f = fixture()
   const key = threadKeys.messages(threadId)
   const original = pages(count)
+  const oldest = original.pages.at(-1)!
+  oldest.data[0] = { ...oldest.data[0]!, replyCount: 9, unreadReplyCount: 7 }
   const target = original.pages.at(-1)!.data[0]!
   const updated = { ...target, content: 'An exactly edited old message', editedAt: '2026-10-16T12:00:00.000Z' }
   f.client.setQueryData(key, original)
@@ -31,10 +33,14 @@ for (const count of [1, 5, 20]) test(`an older edit with ${count} loaded pages r
     assert.equal(histories, 0)
     assert.deepEqual(current.pageParams, original.pageParams)
     assert.deepEqual(current.pages.map((page) => page.meta), original.pages.map((page) => page.meta))
+    assert.deepEqual(current.pages.flatMap((page) => page.data.map((row) => row.id)),
+      original.pages.flatMap((page) => page.data.map((row) => row.id)))
     assert.equal(current.pages.at(-1)!.data[0]!.content, updated.content)
+    assert.equal(current.pages.at(-1)!.data[0]!.unreadReplyCount, 7, 'A plain body edit preserves the root read marker')
     if (count > 1) assert.equal(current.pages[0], original.pages[0])
     const detail = f.client.getQueryData<{ message: typeof target }>(threadKeys.message(threadId, target.id))!
     assert.equal(detail.message.content, updated.content)
+    assert.equal(detail.message.unreadReplyCount, 7)
     assert.equal(projectCachedRead(key, current), undefined, 'history bodies remain memory-only')
     assert.equal(projectCachedRead(threadKeys.message(threadId, target.id), { message: updated }), undefined)
   } finally { unsubscribe(); f.close() }

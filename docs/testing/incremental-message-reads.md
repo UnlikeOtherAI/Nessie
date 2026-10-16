@@ -191,14 +191,15 @@ ordinary completion, failure, removal and generation retirement.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance --ticket PERF-08` harness:
-`perf-08-message-updates-{1,5,20}-pages`. They load 50 actual rendered messages
+`perf-08-message-updates-{1,5,20}-pages`. They load 50 records
 per page through the existing channel/composer, edit the oldest loaded row,
 react, deliver a content-free lifecycle event and delete. Each action must cause
 one row GET and zero history GETs. Readiness awaits the canonical GET and the
 closed edit control; live editor text is not proof of a saved row. Lifecycle
 events use actual routed WebSocket frames through the admitted idle-socket
-fixture's optional observer hook. The scenarios verify unchanged loaded row
-counts, a single older-row placement, remaining reachability and no saved bodies.
+fixture's optional observer hook. The scenarios verify every retained message
+through physical scroll traversal, a single older-row placement, the unsent
+draft, remaining reachability and no saved bodies.
 Run headless at desktop 1280 and phone 390. These are request/correctness probes,
 not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
 
@@ -323,8 +324,55 @@ attempts remain in `supported-after-20` and `supported-after-20-phone-repaired`.
 mode, role and browser receipts; `supported-comparison-inputs.json` records the
 server and artifact provenance. The originals and logs remain outside worktrees.
 
-These assertions describe the isolated source above, where all loaded rows were
-mounted. Current main's `VirtualTranscript` needs separate combined-source
-verification with the adapted owning fixture: preserve all logical history and
-oldest-row reachability/order without requiring 1,000 mounted DOM rows. The
-parent owns that final integration and PERF-07's presentation/recovery proof.
+These completed measurements describe the isolated source above, where all
+loaded rows were mounted. They remain immutable evidence for those revisions.
+
+## Combined-source transcript verification
+
+The F27 evaluators now adopt current main's `VirtualTranscript` and the existing
+PERF-01 `transcript-probe.js` scroll owner. They do not equate cached history
+with simultaneously mounted DOM rows. Preparation and every committed action
+traverse the actual scroll element, wait for measured placement to settle and
+require every expected message body to intersect the viewport. Every mounted
+row must also have its exact saved text and a unique expected ID. An optional
+immutable chronological ID reference checks both each mounted window's DOM and
+physical order and the complete sequence first seen during scrolling. The
+shared helper's default still requires all fixture bodies; there is no implicit
+filter for missing, restricted or offscreen records.
+
+The existing F27 fixture supplies the full reference for 1/5/20 pages. Only its
+explicitly committed DELETE may exclude the oldest body's ID; every other body
+must still render with exact text. The initial, edited and final deleted body
+versions must be absent. At the start edge, one deletion tombstone
+must occupy that position before the next visible message. Both history edges
+are physically revealed after each traversal, and traversal/reveal may cause
+zero additional history reads. Returned cursor coverage remains exact. Results
+retain per-stage logical counts, ordered-ID and exact-text hashes, maximum
+mounted count, oldest/latest IDs, explicit deletion exclusions, tombstone
+placement and traversal read counts. A shrinking mounted window cannot satisfy
+the reference by itself.
+
+`messages.mjs` retains all four controls/events and its four-detail/zero-history
+budget, and now checks its unsent draft after every stage. The supported-mutation
+comparison retains explicit `PERF_08_READ_MODE` validation inside preparation,
+all three controls, completed-response byte accounting and the separate frozen
+baseline role. The root-review driver retains its independent actions, strict
+errors/overflow/storage checks and five stage captures in each 5/20-page cell;
+it shares only the physical reveal/coverage owner. No product behavior changes.
+
+The existing 103-test admin gate remains intact. Its 1/5/20-page edit cases now
+also assert exact cached row order and a nonzero root unread marker in history
+and detail. Existing tests retain exact page parameters/meta, omitted optional
+marker preservation, canonical reply/root counter equivalence, replacement and
+retired-generation races. These are cache/API proofs; the browser transport
+does not claim to seed or measure unread reply markers it does not project.
+
+This adaptation is source-reviewed only on the adopted `c4992962a6` base.
+Syntax, scoped lint and diff checks do not establish rendered or current-main
+runtime acceptance. The normal current-main 103-test gate, six four-action
+cells, six supported-mutation candidate cells and four root-review cells remain
+queued for an admitted compiler/browser lane and an explicitly agreed server
+replacement. Traversal work is part of correctness preparation/verification;
+its CPU and elapsed time must not be presented as comparative latency evidence.
+PERF-07 owns its presentation/recovery proof. Document-tree deltas remain held
+until its board pilot is admitted and proven.

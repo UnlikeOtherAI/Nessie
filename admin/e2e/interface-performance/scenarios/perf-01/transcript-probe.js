@@ -42,33 +42,55 @@ export const scrollTranscriptEdge = async (page, edge) => {
 
 // The server returning a page does not prove the client retained its rows.
 // Traverse the real scroll owner and validate every actual mounted message.
-export const verifyHistoryTraversal = async (page, fixture) => {
+export const verifyHistoryTraversal = async (page, fixture, orderedIds) => {
   const started = performance.now()
   const seen = new Set()
   const expected = fixture.rows
+  const order = orderedIds && new Map(orderedIds.map((id, index) => [id, index]))
+  if (order) {
+    assert.equal(order.size, orderedIds.length, 'The reference order has no duplicate IDs')
+    assert.deepEqual([...order.keys()].sort(), [...expected.keys()].sort(), 'The reference names every expected body')
+  }
   let steps = 0
+  let maxMountedMessages = 0
   let state = await scrollTranscriptEdge(page, 'start')
   while (steps <= expected.size) {
-    const mounted = await page.locator(selector).evaluate(owner => [...owner.querySelectorAll('[data-message-id]')]
-      .map(row => ({ id: row.dataset.messageId, paragraphs: [...row.querySelectorAll('p')].map(node => node.textContent) })))
+    const mounted = await page.locator(selector).evaluate(owner => {
+      const viewport = owner.getBoundingClientRect()
+      return [...owner.querySelectorAll('[data-message-id]')].map(row => {
+        const bounds = row.getBoundingClientRect()
+        return { id: row.dataset.messageId, top: bounds.top,
+          visible: bounds.bottom > viewport.top && bounds.top < viewport.bottom,
+          paragraphs: [...row.querySelectorAll('p')].map(node => node.textContent) }
+      })
+    })
+    maxMountedMessages = Math.max(maxMountedMessages, mounted.length)
     assert.equal(new Set(mounted.map(row => row.id)).size, mounted.length, 'Mounted message IDs are unique')
-    for (const row of mounted) {
+    for (const [index, row] of mounted.entries()) {
       assert.ok(expected.has(row.id), `Unexpected mounted message ${row.id}`)
       assert.ok(row.paragraphs.includes(expected.get(row.id).content), `Exact saved text renders for ${row.id}`)
-      seen.add(row.id)
+      if (order && index > 0) {
+        assert.ok(order.get(mounted[index - 1].id) < order.get(row.id), 'Each mounted window keeps reference order')
+        assert.ok(mounted[index - 1].top < row.top, 'Physical message positions keep reference order')
+      }
+      if (row.visible) seen.add(row.id)
     }
-    if (seen.size === expected.size) break
-    assert.ok(state.height - state.top - state.viewportHeight > 2, 'Reached the end before every loaded row rendered')
+    const remaining = state.height - state.top - state.viewportHeight
+    if (remaining <= 2) break
     await page.locator(selector).evaluate(owner => { owner.scrollTop += Math.max(1, owner.clientHeight * 0.75) })
     await settleTranscript(page)
     state = await transcriptSnapshot(page)
     steps += 1
   }
+  assert.ok(state.height - state.top - state.viewportHeight <= 2, 'Traversal reaches the actual history end')
   assert.deepEqual([...seen].sort(), [...expected.keys()].sort(), 'Every logical history message rendered during traversal')
+  if (order) assert.deepEqual([...seen], orderedIds, 'Physical traversal visits bodies in the complete reference order')
   const digest = createHash('sha256').update(JSON.stringify([...seen].sort()
     .map(id => [id, expected.get(id).content]))).digest('hex')
-  return { logicalMessages: seen.size, exactTextSha256: digest, scrollSteps: steps,
-    durationMs: performance.now() - started, method: 'Actual scroll traversal and exact mounted message IDs/text.' }
+  return { logicalMessages: seen.size, exactTextSha256: digest, scrollSteps: steps, maxMountedMessages,
+    orderedIdsSha256: order ? createHash('sha256').update(JSON.stringify([...seen])).digest('hex') : null,
+    durationMs: performance.now() - started,
+    method: 'Actual scroll traversal; every exact saved body intersects the viewport, with all mounted IDs/text checked.' }
 }
 
 export const revealHistoryEdge = async (page, id, edge) => {
