@@ -34,7 +34,7 @@ export const CurrentUserRow = ({
   const { t } = useTranslation('channels')
   const { t: tAgents } = useTranslation('agents')
   const { token } = useAuthSession()
-  const displayName = memberDisplayName(user.displayName, user.email) ?? tAgents('unnamedMember')
+  const displayName = memberDisplayName(user.displayName, user.email) ?? tAgents('ownership.unnamedMember')
   return (
   <div className={rowClass}>
     <AvatarBadges ringColor="var(--panel)" size={32} userId={user.id}>
@@ -89,7 +89,7 @@ export const AvailableUserRow = ({
   const { t } = useTranslation('channels')
   const { t: tAgents } = useTranslation('agents')
   const { token } = useAuthSession()
-  const displayName = memberDisplayName(user.displayName, user.email) ?? tAgents('unnamedMember')
+  const displayName = memberDisplayName(user.displayName, user.email) ?? tAgents('ownership.unnamedMember')
   return (
   <div className={rowClass}>
     <AvatarBadges ringColor="var(--panel)" size={32} userId={user.id}>
