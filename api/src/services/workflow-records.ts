@@ -58,6 +58,7 @@ type WorkflowInstallationRow = {
   teamId: string | null
   updatedAt: Date
   workflowTemplateId: string
+  workflowTemplateName?: string
   workflowTemplateVersion: number
 }
 
@@ -148,6 +149,7 @@ export const mapWorkflowInstallation = (
 ): WorkflowInstallationRecord => ({
   id: installation.id,
   workflowTemplateId: installation.workflowTemplateId,
+  ...(installation.workflowTemplateName === undefined ? {} : { workflowTemplateName: installation.workflowTemplateName }),
   workflowTemplateVersion: installation.workflowTemplateVersion,
   organizationId: parseOrganizationId(installation.organizationId),
   projectId: installation.projectId ?? undefined,

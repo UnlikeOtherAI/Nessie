@@ -233,3 +233,11 @@ diagram over the same renderer. The unit tests are
 `admin/test/workflow-viewport.test.ts` (the viewport's arithmetic) and
 `admin/test/workflow-designer-structure.test.ts` (parsing, layout and the
 chain rule).
+
+Test run looks up installations for the template just saved, using the existing
+server filter and bounded continuation before deciding that an installation
+is missing. A failed or incomplete inventory never creates another copy.
+Channel Automations reads only its current installation page; current template
+names join that entitled read rather than requiring the full authoring catalogue.
+The installation record schema is shared by API and clients in
+`packages/schemas/src/workflow-installation.ts`.

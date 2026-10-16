@@ -109,7 +109,7 @@ const write = (method: string) => async (path: string, body: unknown): Promise<u
 export const client = {
   delete: async () => ({ ok: true }),
   get,
-  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false } }),
+  getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false, nextCursor: null, prevCursor: null } }),
   patch: write('PATCH'),
   post: write('POST'),
   put: write('PUT'),

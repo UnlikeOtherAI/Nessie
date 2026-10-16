@@ -10,6 +10,14 @@ field mappings when typing rests — sending only what differs, and a set or
 item that does not validate is held with its rules on their fields; creating
 a set or adding an item keeps its button.
 
+The Batch jobs list reads bounded candidate pages and rechecks every set's
+current source access. A page may be empty while another page remains; its
+footer reports results on this page rather than a positional range or a total.
+Server Previous, existing timestamp/id cursors, Back and reload retain their
+meaning. No source-permission scan is performed to manufacture a count.
+Item pages keep their sequence cursors. A status-filtered page omits the stored
+whole-set progress total; that value is not a count of matching items.
+
 ## Execution contract
 
 One set processes one item at a time, in its persisted sequence. Dependencies

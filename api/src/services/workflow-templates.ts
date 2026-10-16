@@ -289,7 +289,7 @@ export const listWorkflowInstallations = async (
       ? [{ createdAt: 'asc' }, { id: 'asc' }]
       : [{ createdAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
-    include: { workflowTemplate: { select: { bindingSchema: true } } },
+    include: { workflowTemplate: { select: { bindingSchema: true, name: true } } },
   })
 
   const page = buildPage({ direction: input.direction, hasCursor: Boolean(parsed), limit, rows: installations, total })
@@ -298,6 +298,7 @@ export const listWorkflowInstallations = async (
       mapWorkflowInstallation({
         ...installation,
         bindingSchema: installation.workflowTemplate.bindingSchema,
+        workflowTemplateName: installation.workflowTemplate.name,
       }),
     ),
     meta: page.meta,

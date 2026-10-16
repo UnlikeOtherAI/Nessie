@@ -311,6 +311,11 @@ export const KnowledgeListQuerySchema = z.object({
   projectId: UuidSchema.optional(),
 })
 
+/** A selector can request team ownership without supplying another team's id. */
+export const KnowledgeSpaceListQuerySchema = KnowledgeListQuerySchema.extend({
+  teamOwnedOnly: z.enum(['true', 'false']).optional(),
+})
+
 // Opt-in `search.summary`: bounded, cited answer synthesized from the top
 // hybrid-search chunks. `taskId`, when set, restricts results to chunks
 // whose page is bound to that ticket (mirrors HybridSearchPagesInput.taskId).

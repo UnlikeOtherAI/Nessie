@@ -20,6 +20,7 @@ import { useCreateKnowledgeSpace, usePublishKnowledgePage } from '../../facades/
 import { knowledgeKeys } from '../../facades/knowledge/keys'
 import { useTeams } from '../../facades/projects/hooks'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { SavedReplySpaceSelector } from '../../components/features/comms/SavedReplySpaceSelector'
 
 export const CommsSavedRepliesPage = () => {
   const { me } = useAuthSession()
@@ -37,7 +38,7 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
     ? teams.data.find((team) => team.id === teamId) : undefined
   const spaces = useTeamReplySpaces(selectedTeam?.id ?? '')
   const [spaceId, setSpaceId] = useState('')
-  const teamSpaces = spaces.isSuccess ? spaces.data : []
+  const teamSpaces = spaces.query.isSuccess ? spaces.items : []
   const selectedSpace = teamSpaces.find((space) => space.id === spaceId) ?? teamSpaces[0]
   const [query, setQuery] = useState('')
   const replies = useSavedReplies(selectedSpace?.id ?? '', query)
@@ -114,19 +115,10 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         <QueryState query={teams} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => selectedTeam ? null : <p className="text-sm text-[var(--tx2)]">{t('noTeams')}</p>}
         </QueryState>
-        {selectedTeam ? <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
+        {selectedTeam ? <QueryState query={spaces.query} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => <>
-            {teamSpaces.length ? <>
-              {/* One space is where every reply lives: a select of one chooses nothing. */}
-              {teamSpaces.length > 1 ? (
-                <label className="grid gap-1 text-sm">
-                  <span>{t('space')}</span>
-                  <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
-                    value={selectedSpace?.id ?? ''}>
-                    {teamSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
-                  </select>
-                </label>
-              ) : null}
+            {teamSpaces.length || spaces.canNext || spaces.canPrevious ? <>
+              <SavedReplySpaceSelector spaces={spaces} value={selectedSpace?.id ?? ''} onChange={setSpaceId} />
               <div className="flex flex-wrap items-center gap-2">
                 {selectedSpace?.canWrite ? <button className="admin-button admin-button-primary"
                   onClick={() => { setNotice(''); setDialog('reply') }} type="button">{t('newReplyAction')}</button> : null}
