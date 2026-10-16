@@ -300,9 +300,11 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
                 is: {
                   installation: {
                     is: {
-                      ...(input.teamId ? channelInTeamWhere(input.teamId) : input.currentAuthority
-                        ? { OR: visibleTeamIds.map((teamId) => channelInTeamWhere(teamId)) }
-                        : {}),
+                      ...(input.teamId
+                        ? workflowInstallationInTeamWhere(input.teamId)
+                        : input.currentAuthority
+                          ? { OR: visibleTeamIds.map((teamId) => workflowInstallationInTeamWhere(teamId)) }
+                          : {}),
                       channel: {
                         is: {
                           OR: [
