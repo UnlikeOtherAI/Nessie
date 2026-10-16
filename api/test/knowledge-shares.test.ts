@@ -5,6 +5,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, ensureMyDocsSpace } from '@nessie/knowledge'
+import type { LiveTeamPersonWithName } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
 import { registerKnowledgeShareRoutes } from '../src/routes/knowledge-shares.js'
@@ -66,6 +67,9 @@ const seed = async (): Promise<Seed> => {
   })
   const project = await prisma.project.create({ data: { organizationId, name: 'Shares' } })
   const team = await prisma.team.create({ data: { name: 'Shares', projectId: project.id } })
+  await prisma.teamMember.createMany({
+    data: [ownerId, granteeId].map((userId) => ({ teamId: team.id, userId, role: 'member' as const })),
+  })
   await prisma.projectMember.createMany({
     data: userIds.map((userId) => ({ projectId: project.id, userId, role: 'member' as const })),
   })
@@ -111,9 +115,18 @@ const teardown = async (seeded: Seed): Promise<void> => {
 
 type ActorName = 'owner' | 'grantee' | 'stranger'
 
-const buildApp = (seeded: Seed) => {
+const buildApp = (
+  seeded: Seed,
+  readTeamPeople?: Parameters<typeof registerKnowledgeShareRoutes>[2],
+) => {
   const contextFor = (userId: string, role: 'member' | 'owner'): AuthorizedActionContext => ({
-    actionContext: { requestId: `kb-shares-${userId}` },
+    actionContext: {
+      requestId: `kb-shares-${userId}`,
+      ...(readTeamPeople ? { uoaIdentity: {
+        organizationId: 'uoa-org-shares', subject: `uoa-${userId}`,
+        teamId: 'uoa-team-shares', tokenVersion: 1,
+      } } : {}),
+    },
     actor: { actorId: userId, actorType: 'user', roles: [role] },
     tenant: { organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId },
   }) as AuthorizedActionContext
@@ -135,7 +148,7 @@ const buildApp = (seeded: Seed) => {
     },
   } as unknown as Parameters<typeof registerKnowledgeBaseRoutes>[1]
   registerKnowledgeBaseRoutes(app, deps)
-  registerKnowledgeShareRoutes(app, deps)
+  registerKnowledgeShareRoutes(app, deps, readTeamPeople)
   registerKnowledgeSharedWithMeRoutes(app, deps)
 
   const as = (actor: ActorName, input: Parameters<typeof app.inject>[0]) => app.inject({
@@ -445,6 +458,14 @@ dbTest('the share routes refuse what is not a personal document, not a member, o
     assert.equal(shareWithOutsider.statusCode, 404)
     assert.equal(errorCode(shareWithOutsider), 'USER_NOT_FOUND')
 
+    const shareWithAnotherOrgTeamMember = await as('owner', {
+      method: 'POST',
+      url: `/api/knowledge-base/pages/${personalId}/shares`,
+      payload: { granteeUserId: seeded.strangerId },
+    })
+    assert.equal(shareWithAnotherOrgTeamMember.statusCode, 404)
+    assert.equal(errorCode(shareWithAnotherOrgTeamMember), 'USER_NOT_FOUND')
+
     const patchMissingShare = await as('owner', {
       method: 'PATCH',
       url: `/api/knowledge-base/pages/${personalId}/shares/${seeded.granteeId}`,
@@ -491,6 +512,49 @@ dbTest('the share routes refuse what is not a personal document, not a member, o
       payload: { granteeUserId: seeded.strangerId },
     })
     assert.equal(shareArchived.statusCode, 409)
+  } finally {
+    await app.close()
+    await teardown(seeded)
+  }
+})
+
+dbTest('share admission uses the admitted live roster even when a local projection still exists', async () => {
+  const seeded = await seed()
+  await seeded.prisma.teamMember.create({
+    data: { teamId: seeded.teamId, userId: seeded.strangerId, role: 'member' },
+  })
+  let rosterInput: Parameters<NonNullable<Parameters<typeof registerKnowledgeShareRoutes>[2]>>[1] | undefined
+  const people: LiveTeamPersonWithName[] = [seeded.ownerId, seeded.granteeId].map((userId) => ({
+    userId,
+    displayName: null,
+    email: null,
+    avatarImageUrl: null,
+    orgRole: null,
+    teamRole: null,
+  }))
+  const { app, as } = buildApp(seeded, async (_prisma, input) => {
+    rosterInput = input
+    return people
+  })
+  try {
+    const page = await as('owner', {
+      method: 'POST',
+      url: `/api/knowledge-base/spaces/${seeded.personalSpaceId}/pages`,
+      payload: { title: 'Live membership', body: '<p>Current source</p>' },
+    })
+    assert.equal(page.statusCode, 201, page.body)
+    const pageId = dataOf<{ id: string }>(page).id
+    const refused = await as('owner', {
+      method: 'POST',
+      url: `/api/knowledge-base/pages/${pageId}/shares`,
+      payload: { granteeUserId: seeded.strangerId },
+    })
+    assert.equal(refused.statusCode, 404)
+    assert.equal(errorCode(refused), 'USER_NOT_FOUND')
+    assert.equal(rosterInput?.organizationId, seeded.organizationId)
+    assert.equal(rosterInput?.teamId, seeded.teamId)
+    assert.equal(rosterInput?.userId, seeded.ownerId)
+    assert.equal(rosterInput?.uoaIdentity?.subject, `uoa-${seeded.ownerId}`)
   } finally {
     await app.close()
     await teardown(seeded)

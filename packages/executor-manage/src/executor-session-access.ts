@@ -24,7 +24,7 @@ export const sessionSummary = (session: ExecutorHostSession) => ExecutorCodingSe
 export const sessionAccessWhere = async (
   prisma: Client, actor: AuthorizedActionContext, preparedRead?: ExecutorAuthorizationRead,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
-  if (actor.actor.actorType !== 'user') throw sessionNotFound()
+  if (actor.actor.actorType !== 'user') return { executorId: { in: [] } }
   const userId = actor.actor.actorId
   const teamId = actor.tenant.teamId
   const isTransaction = !('$transaction' in prisma)
@@ -33,7 +33,7 @@ export const sessionAccessWhere = async (
   if (!teamId || !await executorHasLiveTeamEntitlement(prisma, {
     organizationId: actor.tenant.organizationId, teamId, userId,
     uoaIdentity: actor.actionContext.uoaIdentity,
-  }, authorizationRead)) throw sessionNotFound()
+  }, authorizationRead)) return { executorId: { in: [] } }
   return {
     executor: {
       AND: [await executorInSelectedTeamWhere(prisma, actor.tenant)],

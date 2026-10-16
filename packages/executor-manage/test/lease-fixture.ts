@@ -205,6 +205,7 @@ export const seedLeaseWorld = async (
     await prisma.channel.deleteMany({ where: { id: channel.id } })
     await prisma.agent.deleteMany({ where: { id: agentId } })
     await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
+    await prisma.project.updateMany({ where: { id: project.id, teamId: team.id }, data: { teamId: null } })
     await prisma.team.deleteMany({ where: { id: team.id } })
     await prisma.project.deleteMany({ where: { id: project.id } })
     await prisma.organizationMember.deleteMany({ where: { organizationId } })
