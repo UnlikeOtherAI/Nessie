@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import type { ExecutorCodingSessionOwner } from './executor-coding-session-owner.js'
 import { isExecutorLeaseLive } from './executor-conversation-lease.js'
@@ -210,7 +211,9 @@ export const assertExecutorCommandBindingCurrent = async (
       select: {
         agentId: true,
         triggerMessage: { select: { userId: true } },
-        thread: { select: { channel: { select: { organizationId: true, projectId: true, teamId: true } } } },
+        thread: { select: { channel: { select: {
+          organizationId: true, projectId: true, teamId: true, project: { select: { teamId: true } },
+        } } } },
       },
     }),
     resolveExecutorActorEntitlements(tx, {
@@ -278,7 +281,7 @@ export const assertExecutorCommandBindingCurrent = async (
     || run.thread.channel.organizationId !== executor.organizationId
     || !(await executorHasLiveTeamEntitlement(tx, {
       organizationId: executor.organizationId,
-      teamId: run?.thread.channel.teamId ?? '',
+      teamId: run ? channelRoomTeamId(run.thread.channel) : '',
       userId: candidate.actorUserId,
     }, entitlements))
     || !decision.available
