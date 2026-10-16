@@ -86,7 +86,7 @@ export const resolveMessageDisclosureReadModel = async (
   }
   return {
     readable: grantedIds.length > 0
-      ? Prisma.sql`(${direct} OR m.id IN (${Prisma.join(grantedIds.map((id) => Prisma.sql`${id}::uuid`))}))`
+      ? Prisma.sql`(${direct} OR m.id = ANY(${grantedIds}::uuid[]))`
       : direct,
     viewer,
   }

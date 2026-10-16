@@ -29,23 +29,17 @@ type ActivityRow = {
   unread_total: bigint
 }
 
-/** One body-free descriptor per follow; no reply history is loaded here. */
+/** Only entitled root ids before pagination; descriptors and rich rows load after LIMIT. */
 const prepareActivity = async (prisma: PrismaClient, input: ThreadActivityInput) => {
   const follows = await prisma.messageThreadFollow.findMany({
     where: { userId: input.userId, rootMessage: {
       rootMessageId: null, deletedAt: null, role: { not: 'system' }, thread: buildAccessibleThreadWhere(input),
     } },
-    select: { rootMessage: { select: {
-      id: true,
-      thread: { select: { id: true, agentId: true, title: true,
-        channel: { select: { ...soleReaderChannelSelect, label: true } },
-      } },
-    } } },
+    select: { rootMessageId: true },
   })
-  const roots = follows.map((follow) => follow.rootMessage)
+  const roots = follows.map((follow) => follow.rootMessageId)
   if (roots.length === 0) return null
-  const ids = Prisma.join(roots.map((root) => Prisma.sql`${root.id}::uuid`))
-  const scope = Prisma.sql`(m.id IN (${ids}) OR m.root_message_id IN (${ids}))
+  const scope = Prisma.sql`(m.id = ANY(${roots}::uuid[]) OR m.root_message_id = ANY(${roots}::uuid[]))
     AND m.deleted_at IS NULL AND m.role <> 'system'`
   const disclosure = await resolveMessageDisclosureReadModel(prisma, { ...input, scope })
   // Only structural identifiers/timestamps reach the aggregate. Exact unread
@@ -83,7 +77,7 @@ const prepareActivity = async (prisma: PrismaClient, input: ThreadActivityInput)
       LEFT JOIN thread_read_states legacy
         ON legacy.thread_id = latest.thread_id AND legacy.user_id = ${input.userId}::uuid
     )`
-  return { roots, scope, disclosure, cte }
+  return { disclosure, cte }
 }
 
 export const summarizeThreadActivity = async (prisma: PrismaClient, input: ThreadActivityInput) => {
@@ -118,7 +112,8 @@ export const listThreadActivity = async (prisma: PrismaClient, input: ThreadActi
   if (page.length === 0) return { ...empty, data: { items: [], unreadTotal } }
   // The per-root limit is applied after disclosure. Hidden recent replies can
   // never crowd out readable previews, change ordering or erase continuation.
-  const previewRows = await prisma.$queryRaw<Array<{ root_id: string; ids: string[]; participants: string[] }>>(Prisma.sql`
+  type PreviewRow = { root_id: string; ids: string[]; participants: string[] }
+  const previewRows = await prisma.$queryRaw<PreviewRow[]>(Prisma.sql`
     SELECT roots.id AS root_id, ARRAY(
       SELECT m.id FROM messages m WHERE m.root_message_id = roots.id
         AND m.deleted_at IS NULL AND m.role <> 'system' AND ${prepared.disclosure.readable}
@@ -136,20 +131,26 @@ export const listThreadActivity = async (prisma: PrismaClient, input: ThreadActi
   const participants = new Map(previewRows.map((row) => [row.root_id, row.participants]))
   const messageIds = [...new Set(page.flatMap((row) =>
     [row.root_id!, row.latest_id, ...(previewIds.get(row.root_id!) ?? [])]))]
-  const messages = await prisma.message.findMany({ where: { id: { in: messageIds } }, include: messageInclude })
+  const messages = await prisma.message.findMany({ where: { id: { in: messageIds } }, include: {
+    ...messageInclude,
+    thread: { select: { id: true, agentId: true, title: true,
+      channel: { select: { ...soleReaderChannelSelect, label: true } },
+    } },
+  } })
   const counts = await loadAttachmentCounts(prisma, messageIds)
   const projected = new Map<string, Awaited<ReturnType<typeof projectMessageRecords>>[number]>()
-  const channelsByThreadId = new Map(prepared.roots.map((root) => [root.thread.id, root.thread.channel]))
+  const channelsByThreadId = new Map(messages.map((message) => [message.thread.id, message.thread.channel]))
   for (const message of await projectMessageRecords(prisma, messages, {
     ...input, channel: null, channelsByThreadId, viewer: prepared.disclosure.viewer, attachmentCounts: counts,
   })) projected.set(message.id, message)
-  const roots = new Map(prepared.roots.map((root) => [root.id, root]))
+  const roots = new Map(messages.filter((message) => message.rootMessageId === null).map((root) => [root.id, root]))
   const items: ThreadActivityRecord[] = []
   for (const row of page) {
     const descriptor = roots.get(row.root_id!)!
     const root = projected.get(row.root_id!)
     const latestReply = projected.get(row.latest_id)
-    if (!root || root.restricted || root.deletedAt || !latestReply || latestReply.restricted || latestReply.deletedAt) continue
+    if (!root || root.restricted || root.deletedAt
+      || !latestReply || latestReply.restricted || latestReply.deletedAt) continue
     const thread = descriptor.thread
     items.push({
       rootMessageId: root.id, threadId: parseThreadId(thread.id),

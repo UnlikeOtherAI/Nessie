@@ -87,6 +87,11 @@ databaseTest('bounded Threads pages match an independent exhaustive disclosure o
       } while (cursor)
     }
   }
+  const ownLatest = (await listThreadActivity(prisma, fixture.input)).data.items
+    .find((item) => item.rootMessageId === fixture.rootIds[6])!
+  assert.ok(ownLatest.recentReplies.every((reply) => reply.userId === fixture.input.userId))
+  assert.equal(ownLatest.recentReplies.some((reply) => reply.id === ownLatest.latestReply.id), false)
+  assert.ok(ownLatest.latestReply.content.length > 0, 'the separate latest external reply retains its real body')
   const first = await listThreadActivity(prisma, { ...fixture.input, limit: 1 })
   const row = first.data.items[0]!
   await prisma.messageConversationReadState.create({ data: {
