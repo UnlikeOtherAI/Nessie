@@ -258,5 +258,5 @@ were not duplicated here.
   reads; manually checked the cited call sites and cycle edges. This was a
   structural audit only; no server, build, or test suite was needed or run
   because no code changed.
-- `git diff --check` and `node scripts/lint-markdown-structure.mjs` are run
+- `git diff --check` and `node scripts/lint-markdown-structure.mjs` passed
   before commit.
