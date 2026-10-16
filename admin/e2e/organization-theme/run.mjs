@@ -53,7 +53,7 @@ const goto = async (page, path) => {
 }
 
 const setColour = async (page, label, hex) => {
-  const field = page.getByLabel(`${label} hex value`)
+  const field = page.getByLabel(`${label}: hexadecimal colour value`)
   await field.fill(hex)
   await field.blur()
   await page.waitForTimeout(500)

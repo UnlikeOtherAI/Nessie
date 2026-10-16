@@ -108,8 +108,10 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
   const [foldOpen, setFoldOpen] = useState(false)
   const [accessToken, setAccessToken] = useState('')
   const [dedicatedScopeConfirmed, setDedicatedScopeConfirmed] = useState(false)
-  // The refusal the status line says, when it did not land on a field.
+  // The refusal the status line says, when it did not land on a field, and
+  // whether trying the same again could go differently (an unreachable CRM).
   const [refusal, setRefusal] = useState<string | null>(null)
+  const [retryable, setRetryable] = useState(false)
   const data = authorities.data
   const team = data?.teams.find((row) => row.id === teamId)
   const current = data?.authorities.find((row) => row.teamId === teamId)
@@ -159,6 +161,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
     setFieldMessageKey(failure.messageKey)
     // A refusal that landed on its fields is said there, and the names stay to be corrected.
     setRefusal(failure.fields.length ? null : t(`settings.${failure.messageKey}`))
+    setRetryable(failure.messageKey === 'saveFailed' || failure.messageKey.endsWith('Unreachable'))
     if (!failure.fields.length && choice.provider === 'deepcrm') setRequestedProvider(null)
   })
 
@@ -306,8 +309,8 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                   </div>
                 ) : null}
                 {canConfigure ? (
-                  <SaveStatus error={refusal}
-                    onRetry={invalidFields.length ? undefined : autosave.retry} state={autosave.state} />
+                  <SaveStatus error={refusal} onRetry={retryable ? autosave.retry : undefined}
+                    state={autosave.state} />
                 ) : null}
               </section>
             </div>

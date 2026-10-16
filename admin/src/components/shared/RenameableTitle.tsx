@@ -45,7 +45,7 @@ export const RenameableTitle = ({ as: Heading = 'h1', className, id, inputClassN
         aria-label={rename.label}
         autoFocus
         className={[
-          'w-full min-w-0 rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5',
+          'w-full min-w-0 max-w-xl rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5',
           'text-[color:var(--tx)] outline-none focus:border-[color:var(--accent)]',
           inputClassName ?? '',
         ].join(' ')}
