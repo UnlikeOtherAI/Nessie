@@ -173,6 +173,13 @@ records or local membership fallbacks; stop and plan the API-backed migration
 when encountering such a duplicate. The API review owns the existing durable
 identity migration; the UI consumes the corrected contract.
 
+Persistent browser read snapshots require the live `/me` response to name the
+canonical `providerId: "local"` and `providerType: "local-bootstrap"` pair,
+which the API advertises only in local mode. Every other or incomplete
+provenance uses live reads without a disk scope. Retiring an authority or
+selected-team scope clears all legacy and current read snapshots across saved
+scopes; feature-owned drafts remain separately scoped.
+
 Realtime events update or invalidate the same facade keys used by reads and
 mutations. Keep event-to-domain policy with its domain owner and transport
 subscription lifetime with its provider/bridge. Do not invent a second store

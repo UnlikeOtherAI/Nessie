@@ -34,30 +34,6 @@ export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory): void 
   purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])
 }
 
-/** Remove snapshots without explicit local-install provenance when a bound identity is active. */
-export const purgeBoundReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
-  try {
-    for (let index = storage.length - 1; index >= 0; index -= 1) {
-      const key = storage.key(index)
-      if (!key || !isReadCacheKey(key, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])) continue
-      if (key.endsWith(`:${LEGACY_READ_CACHE_KEY}`) || key === LEGACY_READ_CACHE_KEY) {
-        storage.removeItem(key)
-        continue
-      }
-      let trustedLocal = false
-      try {
-        const raw = storage.getItem(key)
-        const parsed = raw ? SnapshotSchema.safeParse(JSON.parse(raw)) : null
-        if (parsed?.success) {
-          const scope: unknown = JSON.parse(parsed.data.scope)
-          trustedLocal = Array.isArray(scope) && scope[0] === 'local-install'
-        }
-      } catch { /* Malformed entries are removed below. */ }
-      if (!trustedLocal) storage.removeItem(key)
-    }
-  } catch { /* Browser storage is optional; live reads remain authoritative. */ }
-}
-
 const purgeReadCacheKeys = (storage: ReadCacheStorageInventory, versions: readonly string[]): void => {
   try {
     for (let index = storage.length - 1; index >= 0; index -= 1) {
@@ -73,7 +49,7 @@ export const createReadQueryCache = ({
   storage,
   project,
   purgeLegacy = () => storage().removeItem(LEGACY_READ_CACHE_KEY),
-  purgeBound,
+  purgeAll,
   now = Date.now,
 }: {
   queryClient: QueryClient
@@ -82,8 +58,8 @@ export const createReadQueryCache = ({
   project: (key: QueryKey, data: unknown) => unknown | undefined
   // Legacy storage is global to this browser and may contain inactive account snapshots.
   purgeLegacy?: () => void
-  // Bound sessions preserve only snapshots whose scope explicitly names local provenance.
-  purgeBound?: () => void
+  // Any authority or selected-team retirement erases sensitive snapshots in all old scopes.
+  purgeAll?: () => void
   now?: () => number
 }) => {
   let scope: string | null = null
@@ -155,19 +131,19 @@ export const createReadQueryCache = ({
     cancelSave()
     try { purgeLegacy() } catch { /* Storage is optional. */ }
     if (!nextScope) {
-      try { purgeBound?.() } catch { /* Storage is optional. */ }
+      try { purgeAll?.() } catch { /* Storage is optional. */ }
     }
     // A scope change is an entitlement boundary, not just a new disk label.
     // Pending reads must not refill this client with the old scope's content.
     if (scope !== null) {
       scope = null
+      try { purgeAll?.() } catch { /* Storage is optional. */ }
       void queryClient.cancelQueries()
       queryClient.clear()
     }
     if (!nextScope) {
       scope = null
-      // A bound session has no reusable disk scope. Only snapshots whose scope
-      // explicitly records local-install provenance can remain on disk.
+      // A session without positive local-install provenance has no reusable disk scope.
       boundSession = true
       return
     }
@@ -197,11 +173,8 @@ export const createReadQueryCache = ({
     clear: () => {
       scope = null
       cancelSave()
-      if (boundSession) {
-        try { purgeBound?.() } catch { /* Storage is optional. */ }
-      } else {
-        remove()
-      }
+      try { purgeAll?.() } catch { /* Storage is optional. */ }
+      remove()
       boundSession = false
     },
     flush,
