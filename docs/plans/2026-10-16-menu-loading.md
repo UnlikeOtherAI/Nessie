@@ -350,9 +350,12 @@ Release prerequisite discovered during final review: a fresh UOA organisation
 proof did not centrally refuse a removed selected-team membership. Provisional
 ordinary-team admission correction `b84129505` and focused policy coverage
 `effa140ec` are pushed but not accepted or executed yet. The reused helper's
-existing organisation-wide local content-team exception conflicts with the
-required 1:1 UOA team authority. Identity implementation and final delivery are
-stopped pending a reviewed API-backed migration plan and agreed scope; no
+existing organisation-wide exception trusts a local flag without fresh UOA
+membership-policy confirmation. Current provisioning creates a real UOA team
+and stores its external binding; the older "nothing written to UOA" standard
+is stale, and legacy unbound inventory is unknown. Identity implementation and
+final delivery are stopped pending the authority trace and reviewed prerequisite
+plan with agreed scope; no
 compatibility fallback or recovery bypass is approved. Performance integration
 and verification preparation can continue. See `integration-review.md` for the
 exact boundary and recovery-path findings.
