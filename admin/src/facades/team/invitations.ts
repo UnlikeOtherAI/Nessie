@@ -34,7 +34,7 @@ export const useAcceptTeamInvitation = () => {
         teamId: accepted.teamId,
       })
       // Not a bare `/channels`: on a tenant host that would leave the accepted
-      // team under the previous team's URL (facades/team/navigation.ts).
+      // team under the previous team's URL (providers/useTeamSwitchNavigation.ts).
       await landInTeam(accepted.teamId)
       return accepted
     },

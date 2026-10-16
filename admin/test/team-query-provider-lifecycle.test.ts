@@ -21,7 +21,7 @@ test('StrictMode keeps stable favorite references; real retirement clears them a
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
-  const favorite = { targetId: project.id, targetType: 'project', createdAt: project.createdAt }
+  const favorite = { targetId: project.id, targetType: 'agent', createdAt: project.createdAt }
   const me = makeMe('member')
   let client: QueryClient | undefined
   const Capture = () => { client = useQueryClient(); return null }
