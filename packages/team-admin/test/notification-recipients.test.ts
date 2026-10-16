@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { TeamMemberRecord } from '@nessie/schemas'
 import { UoaRosterIdentityError, UoaRosterUnavailableError } from '../src/uoa-org-roster.js'
+import { listDomainBackendTeamPeople } from '../src/domain-backend-team-people.js'
 import {
   listDomainBackendOrganizationPeopleWithNames,
   listNotificationOrganizationAdmins,
@@ -34,7 +35,9 @@ const prisma = (input: {
     } },
     teamMember: { findMany: async () => {
       reads.localTeam += 1
-      return (input.localTeamMembers ?? []).map((userId) => ({ userId }))
+      return (input.localTeamMembers ?? []).map((userId) => ({
+        userId, user: { email: `${userId}@local.test` },
+      }))
     } },
     organizationPrincipal: { findMany: async () => {
       reads.principals += 1
@@ -96,6 +99,58 @@ test('team-owned notifications use only active upstream subjects with existing l
     { uoaSub: 'inactive', status: 'DEACTIVATED' },
     { uoaSub: 'unknown', status: undefined },
   ]) }), ['local-user'])
+  assert.equal(db.reads.localTeam, 0)
+})
+
+test('exact-team email projection uses live UOA addresses and stable local principals', async () => {
+  const db = prisma({ externalOrgId: 'uoa-org',
+    team: { externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' },
+    principals: [
+      { userId: 'local-user', uoaSub: 'active' },
+      { userId: 'other-team-user', uoaSub: 'other-team' },
+    ],
+  })
+  const people = await listDomainBackendTeamPeople(db, {
+    organizationId: 'local-org', teamId: 'local-team',
+  }, { uoaConfigured: true, readTeam: async (team) => {
+    assert.deepEqual(team, { externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' })
+    return page([
+      { uoaSub: 'active', email: 'live@example.test', status: 'ACTIVE' },
+      { uoaSub: 'inactive', email: 'inactive@example.test', status: 'DEACTIVATED' },
+    ])
+  } })
+  assert.deepEqual(people, [{ userId: 'local-user', email: 'live@example.test' }])
+  assert.equal(db.reads.localTeam, 0)
+  assert.equal(db.reads.principals, 1)
+})
+
+test('local exact-team email projection requires the local team and active organization link', async () => {
+  const db = prisma({ externalOrgId: null,
+    team: { externalOrgId: null, externalTeamId: null },
+    localTeamMembers: ['local-user'],
+  })
+  assert.deepEqual(await listDomainBackendTeamPeople(db, {
+    organizationId: 'local-org', teamId: 'local-team',
+  }, { uoaConfigured: false }), [
+    { userId: 'local-user', email: 'local-user@local.test' },
+  ])
+  assert.equal(db.reads.localTeam, 1)
+})
+
+test('exact-team backend profile reads propagate outages and reject incomplete rosters', async () => {
+  const db = prisma({ externalOrgId: 'uoa-org',
+    team: { externalOrgId: 'uoa-org', externalTeamId: 'uoa-team' },
+  })
+  await assert.rejects(listDomainBackendTeamPeople(db, {
+    organizationId: 'local-org', teamId: 'local-team',
+  }, { readTeam: async () => { throw new UoaRosterUnavailableError('offline') } }),
+  UoaRosterUnavailableError)
+
+  await assert.rejects(listDomainBackendTeamPeople(db, {
+    organizationId: 'local-org', teamId: 'local-team',
+  }, { readTeam: async (_team, cursor) => cursor
+    ? page([], true, 'repeated')
+    : page([], true, 'repeated') }), UoaRosterUnavailableError)
   assert.equal(db.reads.localTeam, 0)
 })
 

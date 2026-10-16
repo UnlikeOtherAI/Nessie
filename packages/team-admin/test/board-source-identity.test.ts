@@ -81,6 +81,10 @@ const seed = async (
   // The team the project is in: every read below is asked inside it.
   const team = await prisma.team.create({ data: { name: `team-${suffix}`, projectId: project.id } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: owner.id },
+    { teamId: team.id, userId: colleague.id },
+  ] })
   await prisma.projectMember.create({
     data: { projectId: project.id, role: 'owner', userId: owner.id },
   })
@@ -139,6 +143,11 @@ const tenantOf = (seeded: Seed) =>
     externalTenantKey: seeded.tenantKey,
   })
 
+const matchScopeOf = (seeded: Seed) => ({
+  teamId: seeded.teamId,
+  rosterDeps: { uoaConfigured: false },
+})
+
 const context = (
   seeded: Seed,
   identity: BoardSourceApplyContext['identityByExternalUserId'],
@@ -170,7 +179,8 @@ runDatabaseTest('an upstream assignee is matched to a colleague by email', async
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
-    const known = await loadIdentityLinks(prisma, tenantOf(seeded))
+    const known = await loadIdentityLinks(prisma, tenantOf(seeded), seeded.teamId,
+      { uoaConfigured: false })
     const assigned = item({
       assignee: {
         externalUserId: 'linear-user-1',
@@ -178,7 +188,8 @@ runDatabaseTest('an upstream assignee is matched to a colleague by email', async
         email: seeded.colleagueEmail,
       },
     })
-    await autoMatchItemAssignees(prisma, tenantOf(seeded), [assigned], known)
+    await autoMatchItemAssignees(prisma, tenantOf(seeded), seeded.teamId, [assigned], known,
+      { uoaConfigured: false })
     await applyInboundItem(prisma, context(seeded, known), assigned)
 
     const link = await prisma.boardSourceIdentityLink.findFirstOrThrow({
@@ -208,7 +219,7 @@ runDatabaseTest('a deactivated member is not somebody upstream work resolves to'
   try {
     const matched = await autoMatchIdentitiesByEmail(prisma, tenantOf(seeded), [
       { externalUserId: 'linear-user-1', displayName: 'Pavel Fuchs', email: seeded.colleagueEmail },
-    ])
+    ], matchScopeOf(seeded))
     assert.deepEqual(matched, [])
     assert.equal(
       await prisma.boardSourceIdentityLink.count({
@@ -226,7 +237,8 @@ runDatabaseTest('an unknown upstream person keeps their provider name on the car
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
-    const known = await loadIdentityLinks(prisma, tenantOf(seeded))
+    const known = await loadIdentityLinks(prisma, tenantOf(seeded), seeded.teamId,
+      { uoaConfigured: false })
     const assigned = item({
       assignee: {
         externalUserId: 'linear-user-2',
@@ -234,7 +246,8 @@ runDatabaseTest('an unknown upstream person keeps their provider name on the car
         email: `stranger-${randomUUID()}@example.test`,
       },
     })
-    await autoMatchItemAssignees(prisma, tenantOf(seeded), [assigned], known)
+    await autoMatchItemAssignees(prisma, tenantOf(seeded), seeded.teamId, [assigned], known,
+      { uoaConfigured: false })
     await applyInboundItem(prisma, context(seeded, known), assigned)
 
     const task = await prisma.task.findFirstOrThrow({
@@ -270,7 +283,7 @@ runDatabaseTest('a link a person chose is never re-decided by an email match', a
 
     const matched = await autoMatchIdentitiesByEmail(prisma, tenantOf(seeded), [
       { externalUserId: 'linear-user-1', displayName: 'Pavel Fuchs', email: seeded.colleagueEmail },
-    ])
+    ], matchScopeOf(seeded))
     assert.deepEqual(matched, [])
     const link = await prisma.boardSourceIdentityLink.findFirstOrThrow({
       where: { organizationId: seeded.organizationId, externalUserId: 'linear-user-1' },
@@ -320,7 +333,7 @@ runDatabaseTest('a manual choice that wins an email-match race remains the mappi
         displayName: 'Pavel Fuchs',
         email: seeded.colleagueEmail,
       },
-    ])
+    ], matchScopeOf(seeded))
     assert.deepEqual(matched, [
       {
         externalUserId: 'linear-user-race',
@@ -391,7 +404,7 @@ runDatabaseTest('saving the People table leaves an email match as an email match
   try {
     await autoMatchIdentitiesByEmail(prisma, tenantOf(seeded), [
       { externalUserId: 'linear-user-1', displayName: 'Pavel Fuchs', email: seeded.colleagueEmail },
-    ])
+    ], matchScopeOf(seeded))
 
     // What the panel sends on any save: every member, including the matched one
     // and the strangers it has no answer for.
@@ -517,6 +530,66 @@ const seedSecondProjectOnSameTenant = async (prisma: PrismaClient, seeded: Seed)
   })
   return { projectId: project.id, sourceId: source.id }
 }
+
+const seedOtherTeamProjectOnSameTenant = async (prisma: PrismaClient, seeded: Seed) => {
+  const project = await prisma.project.create({
+    data: { name: `project-other-team-${randomUUID()}`, organizationId: seeded.organizationId },
+  })
+  const team = await prisma.team.create({ data: { name: 'other-team', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.create({ data: { teamId: team.id, userId: seeded.ownerUserId } })
+  const connection = await prisma.boardSourceConnection.findFirstOrThrow({
+    where: { organizationId: seeded.organizationId },
+  })
+  const source = await prisma.boardSource.create({
+    data: {
+      projectId: project.id,
+      organizationId: seeded.organizationId,
+      connectionId: connection.id,
+      provider: 'linear',
+      name: 'Other team',
+      container: { teamId: 'team-other' },
+      containerKey: 'team-other',
+      createdByUserId: seeded.ownerUserId,
+      stateMapping: [{ externalStateId: 'state-todo', externalStateName: 'Todo',
+        category: 'todo', isDefaultForCategory: true }],
+    },
+  })
+  return { projectId: project.id, sourceId: source.id, teamId: team.id }
+}
+
+runDatabaseTest('a provider tenant mapping only projects into teams with current local membership', async () => {
+  const prisma = new PrismaClient()
+  const seeded = await seed(prisma)
+  try {
+    const other = await seedOtherTeamProjectOnSameTenant(prisma, seeded)
+    await applyInboundItem(prisma,
+      { ...context(seeded, new Map()), id: other.sourceId, projectId: other.projectId },
+      item({ externalId: 'linear-issue-other-team', assignee: {
+        externalUserId: 'linear-user-shared-tenant', displayName: 'Pavel Fuchs',
+      } }))
+
+    await autoMatchIdentitiesByEmail(prisma, tenantOf(seeded), [{
+      externalUserId: 'linear-user-shared-tenant',
+      displayName: 'Pavel Fuchs',
+      email: seeded.colleagueEmail,
+    }], matchScopeOf(seeded))
+
+    const durable = await prisma.boardSourceIdentityLink.findFirstOrThrow({
+      where: { organizationId: seeded.organizationId, externalUserId: 'linear-user-shared-tenant' },
+    })
+    assert.equal(durable.userId, seeded.colleagueUserId)
+    const ticket = await prisma.task.findFirstOrThrow({ where: { projectId: other.projectId } })
+    assert.equal(ticket.assigneeUserId, null)
+    assert.equal((await loadIdentityLinks(prisma, tenantOf(seeded), other.teamId,
+      { uoaConfigured: false })).has('linear-user-shared-tenant'), false)
+    assert.equal((await loadIdentityLinks(prisma, tenantOf(seeded), seeded.teamId,
+      { uoaConfigured: false })).get('linear-user-shared-tenant')?.userId, seeded.colleagueUserId)
+  } finally {
+    await cleanup(prisma, seeded)
+    await prisma.$disconnect()
+  }
+})
 
 runDatabaseTest('a member of one project cannot remap people for another project on the same tenant', async () => {
   const prisma = new PrismaClient()

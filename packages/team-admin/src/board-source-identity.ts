@@ -3,6 +3,10 @@ import type { NormalisedComment, NormalisedItem } from '@nessie/board-sources'
 import type { BoardSourceProvider } from '@nessie/schemas'
 
 import { lockTicketForWork } from './ticket-work-lock.js'
+import {
+  listDomainBackendTeamPeople,
+  type DomainBackendTeamPeopleDeps,
+} from './domain-backend-team-people.js'
 
 /**
  * Who a provider's user is here.
@@ -11,10 +15,10 @@ import { lockTicketForWork } from './ticket-work-lock.js'
  * Nessie one, and this module is the only place that writes one without a
  * person choosing it. Two rules shape everything below:
  *
- * - **Nothing here creates a person.** A match is a *lookup* of an active
- *   organisation member by the address UOA already mirrors onto `User.email`;
- *   an upstream user with no Nessie account stays a provider fact, named on
- *   the card as somebody we do not know.
+ * - **Nothing here creates a person.** A match is a lookup inside the source
+ *   project's exact team. Bound installs use live UOA email and stable local
+ *   principal references; only a genuine local install reads local email.
+ *   An upstream user with no stable local principal stays a provider fact.
  * - **A person's decision outranks a match.** An external user that already has
  *   a link — including one deliberately left unlinked — is never re-matched, so
  *   an override survives every sync.
@@ -57,13 +61,15 @@ export const externalTenantKeyFor = (source: {
 }
 
 /**
- * Every identity link for one provider tenant, as the apply context wants it.
- * Scoped to the tenant rather than the source, so one mapping serves every
- * project that reads the same Linear organisation or Jira site.
+ * Provider-tenant mappings are durable associations, not team permissions.
+ * Apply context keeps a human mapping only when the source's current team roster
+ * still contains that local principal; product agents retain their own mapping.
  */
 export const loadIdentityLinks = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
+  teamId: string | null,
+  rosterDeps?: DomainBackendTeamPeopleDeps,
 ): Promise<Map<string, ResolvedIdentity>> => {
   const links = await prisma.boardSourceIdentityLink.findMany({
     where: {
@@ -73,15 +79,21 @@ export const loadIdentityLinks = async (
     },
     select: { externalUserId: true, userId: true, agentId: true },
   })
-  return new Map(
-    links.map((link) => [link.externalUserId, { userId: link.userId, agentId: link.agentId }]),
-  )
+  const currentTeamUsers = teamId
+    ? new Set((await listDomainBackendTeamPeople(prisma, {
+      organizationId: tenant.organizationId, teamId,
+    }, rosterDeps)).map(({ userId }) => userId))
+    : new Set<string>()
+  return new Map(links.flatMap((link) => {
+    if (link.userId && !currentTeamUsers.has(link.userId)) return []
+    return [[link.externalUserId, { userId: link.userId, agentId: link.agentId }] as const]
+  }))
 }
 
 /**
- * Link the provider users we can recognise, by exact, case-folded email against
- * an **active** member of the organisation. Never fuzzy, never a display-name
- * comparison: a wrong match assigns somebody else's work to a real person.
+ * Link provider users by exact, case-folded email against the **current roster
+ * of the source's owning team**. Never fuzzy, never a display-name comparison:
+ * a wrong match assigns somebody else's work to a real person.
  *
  * Returns the durable links that resolved the candidates, already re-projected
  * onto tasks mirrored before the match existed. If the insert finds an existing
@@ -91,6 +103,7 @@ export const autoMatchIdentitiesByEmail = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
   candidates: readonly ExternalIdentityCandidate[],
+  scope: { teamId: string | null; rosterDeps?: DomainBackendTeamPeopleDeps },
 ): Promise<IdentityLinkProjection[]> => {
   // One address naming two provider users is not a match anybody can trust, so
   // it matches neither rather than picking the one that happened to sort first.
@@ -117,21 +130,16 @@ export const autoMatchIdentitiesByEmail = async (
   const alreadyDecided = new Set(decided.map((link) => link.externalUserId))
   const open = undecided.filter((candidate) => !alreadyDecided.has(candidate.externalUserId))
   if (open.length === 0) return []
+  // A provider mapping is tenant-scoped, but a new automatic link is only
+  // justified by membership in the exact local team that owns this source.
+  if (!scope.teamId) return []
 
-  // A deactivated membership is not somebody work may be assigned to, so it is
-  // not somebody an upstream assignee may resolve to either.
-  const members = await prisma.organizationMember.findMany({
-    where: {
-      organizationId: tenant.organizationId,
-      deactivatedAt: null,
-      user: {
-        email: { in: open.map((candidate) => candidate.email?.trim().toLowerCase() ?? '') },
-      },
-    },
-    select: { userId: true, user: { select: { email: true } } },
-  })
-  const userByEmail = new Map(members.flatMap((member) => member.user.email
-    ? [[member.user.email.toLowerCase(), member.userId] as const] : []))
+  const people = await listDomainBackendTeamPeople(prisma, {
+    organizationId: tenant.organizationId,
+    teamId: scope.teamId,
+  }, scope.rosterDeps)
+  const userByEmail = new Map(people.flatMap((person) => person.email
+    ? [[person.email.trim().toLowerCase(), person.userId] as const] : []))
 
   const matched: IdentityLinkProjection[] = []
   for (const candidate of open) {
@@ -197,6 +205,7 @@ export const autoMatchIdentitiesByEmail = async (
     prisma,
     tenant,
     resolved.filter((link) => emailMatchedExternalUserIds.has(link.externalUserId)),
+    scope.rosterDeps,
   )
   return resolved
 }
@@ -214,12 +223,15 @@ export const autoMatchIdentitiesByEmail = async (
 export const autoMatchItemAssignees = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
+  teamId: string | null,
   items: readonly NormalisedItem[],
   known: Map<string, ResolvedIdentity>,
+  rosterDeps?: DomainBackendTeamPeopleDeps,
 ): Promise<void> =>
   autoMatchPeople(
     prisma,
     tenant,
+    { teamId, rosterDeps },
     items.flatMap((item) => (item.assignee ? [item.assignee] : [])),
     known,
   )
@@ -233,12 +245,15 @@ export const autoMatchItemAssignees = async (
 export const autoMatchCommentAuthors = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
+  teamId: string | null,
   comments: readonly NormalisedComment[],
   known: Map<string, ResolvedIdentity>,
+  rosterDeps?: DomainBackendTeamPeopleDeps,
 ): Promise<void> =>
   autoMatchPeople(
     prisma,
     tenant,
+    { teamId, rosterDeps },
     comments.flatMap((comment) => (comment.author ? [comment.author] : [])),
     known,
   )
@@ -246,6 +261,7 @@ export const autoMatchCommentAuthors = async (
 const autoMatchPeople = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
+  scope: { teamId: string | null; rosterDeps?: DomainBackendTeamPeopleDeps },
   people: readonly { externalUserId: string; displayName: string; email?: string }[],
   known: Map<string, ResolvedIdentity>,
 ): Promise<void> => {
@@ -260,7 +276,7 @@ const autoMatchPeople = async (
   }
   if (candidates.size === 0) return
 
-  const matched = await autoMatchIdentitiesByEmail(prisma, tenant, [...candidates.values()])
+  const matched = await autoMatchIdentitiesByEmail(prisma, tenant, [...candidates.values()], scope)
   for (const externalUserId of candidates.keys()) {
     known.set(externalUserId, { userId: null, agentId: null })
   }
@@ -281,13 +297,34 @@ export const reprojectIdentityLinks = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
   links: readonly IdentityLinkProjection[],
+  rosterDeps?: DomainBackendTeamPeopleDeps,
 ): Promise<number> => {
   if (links.length === 0) return 0
-  const sourceIds = await tenantSourceIds(prisma, tenant)
-  if (sourceIds.length === 0) return 0
+  const sources = await tenantSources(prisma, tenant)
+  if (sources.length === 0) return 0
+
+  const sourcesByTeam = new Map<string, string[]>()
+  for (const source of sources) {
+    if (!source.teamId) continue
+    const sourceIds = sourcesByTeam.get(source.teamId) ?? []
+    sourceIds.push(source.id)
+    sourcesByTeam.set(source.teamId, sourceIds)
+  }
+  const currentUsersByTeam = new Map(await Promise.all([...sourcesByTeam.keys()].map(async (teamId) => {
+    const people = await listDomainBackendTeamPeople(prisma, {
+      organizationId: tenant.organizationId, teamId,
+    }, rosterDeps)
+    return [teamId, new Set(people.map(({ userId }) => userId))] as const
+  })))
 
   let touched = 0
   for (const link of links) {
+    const linkedUserId = link.userId
+    const sourceIds = linkedUserId
+      ? sources.filter((source) => source.teamId
+        && currentUsersByTeam.get(source.teamId)?.has(linkedUserId)).map(({ id }) => id)
+      : sources.map(({ id }) => id)
+    if (sourceIds.length === 0) continue
     await reattributeComments(prisma, sourceIds, link)
     const rows = await prisma.taskExternalLink.findMany({
       where: { sourceId: { in: sourceIds }, remoteAssigneeExternalId: link.externalUserId },
@@ -375,12 +412,13 @@ const reattributeComments = async (
 const tenantSources = async (
   prisma: PrismaClient,
   tenant: IdentityTenant,
-): Promise<{ id: string; projectId: string }[]> => {
+): Promise<{ id: string; projectId: string; teamId: string | null }[]> => {
   const sources = await prisma.boardSource.findMany({
     where: { organizationId: tenant.organizationId, provider: tenant.provider },
     select: {
       id: true,
       projectId: true,
+      project: { select: { teamId: true } },
       provider: true,
       container: true,
       connection: { select: { externalTenantId: true } },
@@ -388,18 +426,13 @@ const tenantSources = async (
   })
   return sources
     .filter((source) => externalTenantKeyFor(source) === tenant.externalTenantKey)
-    .map((source) => ({ id: source.id, projectId: source.projectId }))
+    .map((source) => ({ id: source.id, projectId: source.projectId, teamId: source.project.teamId }))
 }
 
-const tenantSourceIds = async (
-  prisma: PrismaClient,
-  tenant: IdentityTenant,
-): Promise<string[]> => (await tenantSources(prisma, tenant)).map((source) => source.id)
-
 /**
- * Every project an identity mapping for this tenant reaches — the projects
- * whose tasks `reprojectIdentityLinks` rewrites, so the set a change to one is
- * authorized against.
+ * Every project that reads this provider tenant. Used by the mapping editor to
+ * authorize its durable tenant-wide provider association; downstream human
+ * projection still requires current membership in each source's exact team.
  */
 export const tenantSourceProjectIds = async (
   prisma: PrismaClient,
