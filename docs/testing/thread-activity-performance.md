@@ -57,6 +57,18 @@ latency. Set `PERF03_ASSERT_BOUNDED=1` for the candidate to enforce at most thre
 activity/summary GET attempts and zero per-card root/history GETs before
 interaction. Leave it unset when capturing the frozen baseline's known budget.
 
+The opt-in `perf-03-real-interactions` scenario has no HTTP interception. With
+the same-revision real API and admin running at the assigned ports, export the
+dedicated `DATABASE_URL`, the API's task-only `NESSIE_AUTH_SECRET` and
+`PERF03_REAL_API=1`, then invoke the runner using `node --import tsx` and select
+that scenario. It creates isolated product fixtures, issues an ordinary signed
+local session with real registry/refresh rows, posts through the card composer,
+marks read, opens the earlier history, observes explicit API follow changes in
+the inbox, and reloads with another selected-team session. Run one sample with
+zero warm-ups on desktop and phone; interaction duration is not latency evidence.
+The fixture cleans up its own organization after each viewport. Positive UOA
+authority is separately exercised in the real database route regression above.
+
 Real database timing/work/plan evidence and browser screenshots are stored
 outside worktrees under the integration run's durable `PERF-03` directory.
 The real database runner is `api/scripts/measure-thread-activity.ts`, invoked
