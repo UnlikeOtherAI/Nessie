@@ -28,6 +28,7 @@ import {
   closeTransportsWithDeadline,
   drainQueueSubscriptions,
   memoiseShutdown,
+  registerStandaloneShutdownSignals,
   resolveRunConcurrency,
   startQueueReconcileSweep,
   type TeardownStep,
@@ -415,17 +416,23 @@ const startWorkerRuntime = async (
     clientsSweeps.stop()
     deepCrmToolsSweep.stop()
     deepWater.stop()
-    const { settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
-    if (timedOut) {
+    const { abandonTimedOut, settleTimedOut, timedOut } = await drainQueueSubscriptions(subscriptions)
+    if (timedOut && !abandonTimedOut) {
       console.warn(
         '[worker.drain] deadline reached with handlers still in flight; their jobs were '
-        + 'released so another worker can claim them now.',
+        + 'abandoned and release was attempted before closing the pool.',
+      )
+    }
+    if (abandonTimedOut) {
+      console.warn(
+        '[worker.drain] deadline nacks did not finish within the settle window; '
+        + 'job release is unconfirmed and remaining claims may wait for their lock to expire.',
       )
     }
     if (settleTimedOut) {
       console.warn(
-        '[worker.drain] an abandoned handler was still writing when its settle window '
-        + 'expired; the pool closes under it and its last writes are lost.',
+        '[worker.drain] an abandoned handler did not finish before the settle window '
+        + 'expired; teardown may close a transport it still needs.',
       )
     }
     // Only once the drain is over — including the settle window above. Nothing
@@ -450,25 +457,7 @@ const startWorkerRuntime = async (
   }
 
   if (standalone) {
-    // `.catch` before `.finally`, not a bare floating promise: a shutdown that
-    // throws must be logged and still exit, never surface as an unhandled
-    // rejection that kills the process ahead of its own teardown.
-    const shutdown = (signal: string): void => {
-      void stop()
-        .catch((error: unknown) => {
-          console.error(`[worker.shutdown] ${signal} shutdown failed`, error)
-        })
-        .finally(() => process.exit(0))
-    }
-
-    const onSigint = (): void => shutdown('SIGINT')
-    const onSigterm = (): void => shutdown('SIGTERM')
-    process.on('SIGINT', onSigint)
-    process.on('SIGTERM', onSigterm)
-    removeStandaloneSignalHandlers = () => {
-      process.off('SIGINT', onSigint)
-      process.off('SIGTERM', onSigterm)
-    }
+    removeStandaloneSignalHandlers = registerStandaloneShutdownSignals(stop)
   }
 
   return { stop }
