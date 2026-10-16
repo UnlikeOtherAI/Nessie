@@ -33,17 +33,25 @@ const makeTransaction = (
   rows: AlertRow[],
   options: {
     agentAudience?: unknown
+    agentBindings?: { channel: { id: string; visibility: string } }[]
+    channelMemberUserIds?: string[]
     memberUserIds?: string[]
     ownerAgentId?: string | null
   } = {},
 ) => {
   const agentVisibilityQueries: unknown[] = []
   return {
+    agentBinding: {
+      findMany: async () => options.agentBindings ?? [],
+    },
     agent: {
       findFirst: async (args: unknown) => {
         agentVisibilityQueries.push(args)
         return options.agentAudience ?? null
       },
+    },
+    channelMember: {
+      findMany: async () => (options.channelMemberUserIds ?? []).map((userId) => ({ userId })),
     },
     $executeRaw: async () => 1,
     knowledgeSpace: {
@@ -66,13 +74,9 @@ const makeTransaction = (
     },
     // The space's project's team.
     project: { findUnique: async () => ({ teamId: TEAM_ID, teams: [] }) },
-    organizationMember: {
-      findFirst: async () => ({ id: 'org-member' }),
-      findMany: async () => (options.memberUserIds ?? [RECIPIENT_ID]).map((userId) => ({ userId })),
-    },
     projectMember: {
       findFirst: async () => ({ id: 'project-member' }),
-      findMany: async () => [{ userId: RECIPIENT_ID }],
+      findMany: async () => (options.memberUserIds ?? [RECIPIENT_ID]).map((userId) => ({ userId })),
     },
     userAlert: {
       updateMany: async ({ where }: { where: {
@@ -112,6 +116,13 @@ const makeTransaction = (
     agentVisibilityQueries,
   }
 }
+
+const preparedAudience = (userIds: string[], uoaMembershipVerified = false) => ({
+  organizationId: ORG_ID,
+  teamId: TEAM_ID,
+  uoaMembershipVerified,
+  consume: async () => new Set(userIds),
+})
 
 test('a newer task assignment retires an older unread generation without retiring its retry', async () => {
   const rows: AlertRow[] = []
@@ -172,11 +183,11 @@ test('ordinary publications make no agent visibility query', async () => {
   await createKnowledgePublicationAttention(tx as never, {
     ...input,
     versionId: '00000000-0000-4000-8000-000000000008',
-  })
+  }, preparedAudience([RECIPIENT_ID]))
   await createKnowledgePublicationAttention(tx as never, {
     ...input,
     versionId: '00000000-0000-4000-8000-000000000009',
-  })
+  }, preparedAudience([RECIPIENT_ID]))
 
   assert.equal(rows.length, 2)
   assert.notEqual(rows[0]?.readAt, null)
@@ -188,8 +199,7 @@ test('an agent-owned publication resolves its audience once for every active rec
   const rows: AlertRow[] = []
   const tx = makeTransaction(rows, {
     agentAudience: {
-      bindings: [],
-      ownerMembership: { deactivatedAt: null },
+      id: AGENT_ID,
       ownerUserId: RECIPIENT_ID,
       parentAgentId: null,
     },
@@ -204,8 +214,30 @@ test('an agent-owned publication resolves its audience once for every active rec
     projectId: PROJECT_ID,
     spaceId: SPACE_ID,
     versionId: '00000000-0000-4000-8000-000000000008',
-  })
+  }, preparedAudience([RECIPIENT_ID, OTHER_RECIPIENT_ID], true))
 
   assert.equal(tx.agentVisibilityQueries.length, 1)
   assert.deepEqual(rows.map((row) => row.userId), [RECIPIENT_ID])
+})
+
+test('private agent-channel publication recipients intersect the prepared team roster', async () => {
+  const rows: AlertRow[] = []
+  const tx = makeTransaction(rows, {
+    agentAudience: { id: AGENT_ID, ownerUserId: null, parentAgentId: null },
+    agentBindings: [{ channel: { id: 'private-channel', visibility: 'private' } }],
+    channelMemberUserIds: [OTHER_RECIPIENT_ID, '00000000-0000-4000-8000-000000000099'],
+    memberUserIds: [RECIPIENT_ID, OTHER_RECIPIENT_ID],
+    ownerAgentId: AGENT_ID,
+  })
+
+  await createKnowledgePublicationAttention(tx as never, {
+    actorUserId: ACTOR_ID,
+    organizationId: ORG_ID,
+    pageId: PAGE_ID,
+    projectId: PROJECT_ID,
+    spaceId: SPACE_ID,
+    versionId: '00000000-0000-4000-8000-000000000010',
+  }, preparedAudience([RECIPIENT_ID, OTHER_RECIPIENT_ID], true))
+
+  assert.deepEqual(rows.map((row) => row.userId), [OTHER_RECIPIENT_ID])
 })

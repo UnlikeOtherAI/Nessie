@@ -33,6 +33,7 @@ import type {
   PolicyResourceType,
 } from '@nessie/schemas'
 import { sendApiError } from '../lib/api.js'
+import { prepareKnowledgePublicationAudience } from '../services/push-attention.js'
 import { enterKnowledgeInferenceActorContext } from '../services/knowledge-inference-origin.js'
 import { checkPolicy } from '../services/policy.js'
 import { apiKnowledgeProviderOptions } from './knowledge-provider-options.js'
@@ -188,6 +189,12 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
   const resolveLive = deps.resolveLiveEntitlements ?? resolveLiveEntitlements
   const resolveViewer = deps.resolveDisclosureViewer ?? resolveDisclosureViewer
   const provider = deps.knowledgeProvider ?? createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps))
+  const createPublicationProvider = async (actorContext: AuthorizedActionContext): Promise<KnowledgeProvider> => {
+    if (deps.knowledgeProvider) return deps.knowledgeProvider
+    const audience = await prepareKnowledgePublicationAudience(prisma, actorContext)
+    if (!audience) throw new Error('Knowledge publication requires a human team audience')
+    return createNativeKnowledgeProvider(prisma, apiKnowledgeProviderOptions(deps, audience))
+  }
 
   // Build the live organization proof once, then reuse it for the document
   // basis and ordinary space entitlement. UOA remains the authority for both.
@@ -414,6 +421,7 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
 
   return {
     provider,
+    createPublicationProvider,
     buildViewer,
     denyAccess,
     accessSpace,

@@ -129,12 +129,6 @@ const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolea
     findUnique: async () => ({ localMcp: [], localMcpObservedAt: null }),
     updateMany: async () => ({ count: 0 }),
   },
-  organization: {
-    // This fixture exercises the real local-install authorization path: the
-    // executor is visible because the actor is an active local owner, not
-    // because the fake skips organization-mode resolution.
-    findUnique: async () => ({ externalOrgId: null }),
-  },
   executorAgentOperationGrant: { findMany: async () => [] },
   executorCapabilityRevision: { findMany: async () => [] },
   executorTeamAccess: { findUnique: async () => null },

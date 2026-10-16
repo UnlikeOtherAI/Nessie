@@ -4,7 +4,10 @@ import { KNOWLEDGE_EMBED_TOPIC } from '@nessie/schemas'
 import { documentTriggerOnPagePublished, documentTriggerOnVersionCreated } from '@nessie/team-admin'
 
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
-import { createKnowledgePublicationAttention } from '../services/push-attention.js'
+import {
+  createKnowledgePublicationAttention,
+  type PreparedKnowledgePublicationAudience,
+} from '../services/push-attention.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -23,6 +26,7 @@ import type { RouteDeps } from './types.js'
  */
 export const apiKnowledgeProviderOptions = (
   deps: Pick<RouteDeps, 'fileService' | 'sharedModelClient'>,
+  publicationAudience?: PreparedKnowledgePublicationAudience,
 ): NativeKnowledgeProviderOptions => ({
   readMarkdownAttachment: async (attachmentId, organizationId) => {
     const opened = await deps.fileService.openStream(attachmentId, organizationId)
@@ -44,7 +48,8 @@ export const apiKnowledgeProviderOptions = (
     })
   },
   onPagePublished: async (tx, event) => {
-    await createKnowledgePublicationAttention(tx, event)
+    if (!publicationAudience) throw new Error('Knowledge publication audience was not prepared')
+    await createKnowledgePublicationAttention(tx, event, publicationAudience)
     await documentTriggerOnPagePublished(tx, event)
   },
   onVersionCreated: documentTriggerOnVersionCreated,

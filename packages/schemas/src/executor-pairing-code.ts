@@ -59,8 +59,8 @@ export const ExecutorPairingClaimResponseSchema = z.object({
   executorId: z.string().uuid(), pairingId: z.string().uuid(), status: z.literal('confirmed'),
 }).strict()
 export const ExecutorPairingOptionsSchema = z.object({
-  organization: z.object({ id: z.string().min(1), name: z.string().nullable() }).strict(),
-  teams: z.array(z.object({ id: z.string().min(1), name: z.string().nullable(),
+  organization: z.object({ id: z.string().min(1), name: z.string().min(1).nullable() }).strict(),
+  teams: z.array(z.object({ id: z.string().min(1), name: z.string().min(1).nullable(),
     projectIds: z.array(z.string().uuid()) }).strict()),
   scopes: z.array(ExecutorScopeKindSchema),
 }).strict()

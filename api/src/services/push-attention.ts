@@ -1,23 +1,48 @@
-import type { Prisma } from '@prisma/client'
-import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { resolveKnowledgeSpaceTeamId, selectedTeamIdOf } from '@nessie/db'
 import { canReadSpace } from '@nessie/knowledge'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import {
+  consumePreparedLiveTeamPeople,
+  prepareLiveTeamPeopleWithNames,
+} from '@nessie/team-admin'
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
 
-type AttentionTransaction = Pick<
-  Prisma.TransactionClient,
-  | 'agent'
-  | 'agentBinding'
-  | 'channelMember'
-  | 'organization'
-  | 'organizationMember'
-  | 'project'
-  | 'projectMember'
-  | 'knowledgeSpace'
-  | 'agent'
-  | 'userAlert'
-  | '$executeRaw'
->
+type AttentionTransaction = Prisma.TransactionClient
+
+/** A one-use roster capability prepared before publication takes its write lock. */
+export type PreparedKnowledgePublicationAudience = Readonly<{
+  organizationId: string
+  teamId: string
+  uoaMembershipVerified: boolean
+  consume: (tx: Prisma.TransactionClient) => Promise<ReadonlySet<string>>
+}>
+
+export const prepareKnowledgePublicationAudience = async (
+  prisma: PrismaClient,
+  actor: AuthorizedActionContext,
+): Promise<PreparedKnowledgePublicationAudience | null> => {
+  if (actor.actor.actorType !== 'user') return null
+  const teamId = selectedTeamIdOf(actor.tenant)
+  if (!teamId) return null
+  const organizationId = actor.tenant.organizationId
+  const userId = actor.actor.actorId
+  const uoaIdentity = actor.actionContext.uoaIdentity
+  const receipt = await prepareLiveTeamPeopleWithNames(prisma, {
+    organizationId, teamId, userId, uoaIdentity,
+  })
+  return Object.freeze({
+    organizationId,
+    teamId,
+    uoaMembershipVerified: Boolean(uoaIdentity),
+    consume: async (tx: Prisma.TransactionClient) => new Set(
+      (await consumePreparedLiveTeamPeople(tx, receipt, {
+        organizationId, teamId, userId, uoaIdentity,
+      })).map((person) => person.userId),
+    ),
+  })
+}
 
 // Resolves the one owning agent's complete human audience in one set-based
 // read. Publication only needs this for an agent-owned space: ordinary spaces
@@ -25,7 +50,7 @@ type AttentionTransaction = Pick<
 // interactive transaction would turn one publish into an N+1 query pattern.
 const loadAgentAudience = async (
   tx: AttentionTransaction,
-  input: { organizationId: string; ownerAgentId: string },
+  input: { organizationId: string; ownerAgentId: string; liveTeamUserIds: ReadonlySet<string> },
 ): Promise<Set<string>> => {
   const agent = await tx.agent.findFirst({
     where: {
@@ -34,27 +59,21 @@ const loadAgentAudience = async (
       systemManaged: false,
     },
     select: {
+      id: true,
       ownerUserId: true,
       parentAgentId: true,
     },
   })
   if (!agent) return new Set()
 
-  const organization = await tx.organization.findUnique({
-    where: { id: input.organizationId },
-    select: { externalOrgId: true },
-  })
   const bindings = await tx.agentBinding.findMany({
     where: { agentId: agent.id, channel: { organizationId: input.organizationId } },
     select: { channel: { select: { id: true, visibility: true } } },
   })
   const visibleUserIds = new Set<string>()
-  if (!organization?.externalOrgId && agent.parentAgentId === null && agent.ownerUserId) {
-    const ownerMembership = await tx.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId: input.organizationId, userId: agent.ownerUserId } },
-      select: { deactivatedAt: true },
-    })
-    if (ownerMembership && !ownerMembership.deactivatedAt) visibleUserIds.add(agent.ownerUserId)
+  if (agent.parentAgentId === null && agent.ownerUserId
+    && input.liveTeamUserIds.has(agent.ownerUserId)) {
+    visibleUserIds.add(agent.ownerUserId)
   }
   for (const binding of bindings) {
     if (binding.channel.visibility === 'public') {
@@ -62,12 +81,12 @@ const loadAgentAudience = async (
     }
     // A private channel's copied member list cannot establish a bound UOA
     // audience. Its exact live roster must be prepared before this transaction.
-    if (!organization?.externalOrgId) {
-      const members = await tx.channelMember.findMany({
-        where: { channelId: binding.channel.id },
-        select: { userId: true },
-      })
-      for (const member of members) visibleUserIds.add(member.userId)
+    const members = await tx.channelMember.findMany({
+      where: { channelId: binding.channel.id },
+      select: { userId: true },
+    })
+    for (const member of members) {
+      if (input.liveTeamUserIds.has(member.userId)) visibleUserIds.add(member.userId)
     }
   }
   return visibleUserIds
@@ -186,6 +205,7 @@ export const createKnowledgePublicationAttention = async (
     spaceId: string
     versionId: string
   },
+  audience: PreparedKnowledgePublicationAudience,
 ): Promise<void> => {
   const eventKey = `knowledge-published:${input.pageId}:${input.versionId}`
   const space = await tx.knowledgeSpace.findFirst({
@@ -211,6 +231,10 @@ export const createKnowledgePublicationAttention = async (
     organizationId: input.organizationId,
     spaceId: input.spaceId,
   })
+  if (!teamId || audience.organizationId !== input.organizationId || audience.teamId !== teamId) return
+  // Consume the opaque live roster only after the publication transaction has
+  // rechecked the exact team binding and actor identity.
+  const liveTeamUserIds = await audience.consume(tx)
 
   await retireSupersededAttention(tx, {
     eventKey,
@@ -219,22 +243,10 @@ export const createKnowledgePublicationAttention = async (
     organizationId: input.organizationId,
   })
 
-  const [members, projectMembers] = await Promise.all([
-    teamId
-      ? tx.organizationMember.findMany({
-        where: {
-          organizationId: input.organizationId,
-          deactivatedAt: null,
-          user: { teamMembers: { some: { teamId } } },
-        },
-        select: { userId: true },
-      })
-      : Promise.resolve([]),
-    tx.projectMember.findMany({
-      where: { projectId: input.projectId },
-      select: { userId: true },
-    }),
-  ])
+  const projectMembers = await tx.projectMember.findMany({
+    where: { projectId: input.projectId },
+    select: { userId: true },
+  })
 
   const projectUserIds = new Set(projectMembers.map((member) => member.userId))
   const memberUserIds = space.members.flatMap((member) => member.userId ? [member.userId] : [])
@@ -242,17 +254,17 @@ export const createKnowledgePublicationAttention = async (
     ? await loadAgentAudience(tx, {
       organizationId: input.organizationId,
       ownerAgentId: space.ownerAgentId,
+      liveTeamUserIds,
     })
     : null
-  for (const member of members) {
-    if (member.userId === input.actorUserId) continue
+  for (const userId of liveTeamUserIds) {
+    if (userId === input.actorUserId) continue
     const readable = canReadSpace({
       ...space,
       memberAgentIds: [],
       memberUserIds,
     }, {
-      // Recipients are active local organisation members, the same authority
-      // `loadUserViewer` accepts as the unbound-tenant base entitlement. The
+      // Recipients are current members of the exact selected UOA team. The
       // alert carries no page content; delivery re-reads the page through the
       // version disclosure predicate before anything is shown.
       team: teamId ? {
@@ -263,18 +275,18 @@ export const createKnowledgePublicationAttention = async (
       baseEntitled: true,
       bypass: false,
       organizationRole: null,
-      uoaMembershipVerified: false,
-      projectIds: projectUserIds.has(member.userId) ? new Set([input.projectId]) : new Set(),
-      userId: member.userId,
+      uoaMembershipVerified: audience.uoaMembershipVerified,
+      projectIds: projectUserIds.has(userId) ? new Set([input.projectId]) : new Set(),
+      userId,
       visibleAgentIds: space.ownerAgentId && (
-        agentAudience?.has('*') || agentAudience?.has(member.userId)
+        agentAudience?.has('*') || agentAudience?.has(userId)
       )
         ? new Set([space.ownerAgentId])
         : new Set(),
     })
     if (!readable) continue
     const alert = await tx.userAlert.upsert({
-      where: { userId_eventKey: { eventKey, userId: member.userId } },
+      where: { userId_eventKey: { eventKey, userId } },
       create: {
         actorUserId: input.actorUserId,
         eventKey,
@@ -282,7 +294,7 @@ export const createKnowledgePublicationAttention = async (
         knowledgePageId: input.pageId,
         organizationId: input.organizationId,
         projectId: input.projectId,
-        userId: member.userId,
+        userId,
       },
       update: {},
       select: { id: true },
