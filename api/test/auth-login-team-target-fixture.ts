@@ -422,10 +422,12 @@ export const assertUntouched = (
   assert.equal(spy.cookieIssued, false)
   assert.equal(upstream.billingConfirms, 0)
   // The only permitted database traffic is proving the bearer user and exact
-  // session are both still live.
+  // session are both still live. The membership shape is projected by that
+  // user lookup, and bound fixtures must prove the projection stays empty.
   assert.deepEqual(
     spy.calls.filter((call) =>
-      call !== 'user.findUnique:id' && call !== 'refreshToken.findFirst'),
+      call !== 'user.findUnique:id' && call !== 'refreshToken.findFirst'
+      && call !== 'user.include.memberships:0:0:0'),
     [],
   )
 }

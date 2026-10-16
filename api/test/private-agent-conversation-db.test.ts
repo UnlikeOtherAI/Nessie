@@ -4,7 +4,6 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey } from '@nessie/schemas'
-import { ensurePrivateAgentHome } from '@nessie/team-admin'
 import {
   createAgentRecord,
   listAgentsForUser,
