@@ -13,7 +13,7 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
   const roots = Array.from({ length: threadRows }, (_, index) => ({
     id: uid(100 + index), threadId: channels[0].defaultThreadId,
     role: 'user', userId: ids.user, content: `Performance question ${index + 1}`,
-    createdAt: at, reactions: [], agentId: null, rootMessageId: null,
+    createdAt: at, reactions: [], agentId: null, rootMessageId: null, attachmentCount: 0,
   }))
   const replies = roots.map((root, index) => ({ ...root, id: uid(200 + index),
     rootMessageId: root.id, content: `Performance answer ${index + 1}` }))
@@ -58,7 +58,9 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     if (path === '/api/threads/activity') return json({ hasMore: false, unreadTotal: roots.length,
       items: roots.map((root, index) => ({ rootMessageId: root.id, threadId: root.threadId,
         threadTitle: null, threadAgentId: null, channelId: channels[0].id, channelLabel: 'General',
-        root, latestReply: replies[index], replyCount: 1, unread: true })) })
+        root, latestReply: replies[index], recentReplies: [replies[index]], replyCount: 1, unread: true })) })
+    if (path === '/api/threads/activity/summary') return json({ unreadTotal: roots.length })
+    if (path === '/api/direct-messages/unread/summary') return json({ unreadTotal: 0 })
     const root = roots.find((item) => path === `/api/threads/${item.threadId}/messages/${item.id}`)
     if (root) return json({ message: root })
     if (path === `/api/threads/${channels[0].defaultThreadId}/messages` && url.searchParams.has('rootMessageId')) {

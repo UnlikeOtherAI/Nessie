@@ -30,17 +30,17 @@ export const scenarios = [
       .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
     return fixture
   } }),
-  scenario('warm-navigation', 'Use the Channels link after visiting a board', async ({ page }) => {
-    await page.locator('a[href="/channels"]').filter({ visible: true }).first().click()
+  scenario('warm-navigation', 'Return to General through its link after visiting Planning', async ({ page, viewport }) => {
+    if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
     await page.locator(`a[href="/channels/${channels[0].id}"]`).filter({ visible: true }).first().click()
     await channelReady(page)
-  }, { prepare: async ({ context, page, baseURL }) => {
+  }, { prepare: async ({ context, page, baseURL, viewport }) => {
     const fixture = await installBaselineFixture(context)
     await go(page, baseURL, `/channels/${channels[0].id}`)
     await channelReady(page)
-    await page.locator('a[href="/projects"]').filter({ visible: true }).first().click()
-    await page.getByText('Delivery board', { exact: true }).filter({ visible: true }).first().click()
-    await page.getByText('Performance ticket 1', { exact: true }).waitFor()
+    if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
+    await page.locator(`a[href="/channels/${channels[1].id}"]`).filter({ visible: true }).first().click()
+    await page.getByText('Planning saved message', { exact: true }).waitFor()
     return fixture
   } }),
   scenario('idle-shell', 'Closed bell traffic after channel readiness, 60 seconds', async ({ page, baseURL }) => {
