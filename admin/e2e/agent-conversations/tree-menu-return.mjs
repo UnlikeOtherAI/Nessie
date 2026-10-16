@@ -44,4 +44,20 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
   await phone.waitForURL((url) => url.pathname === '/channels')
   await shot(phone, screenshots, 'tree-menu-return', 'phone-from-drawer-back')
+
+  const home = `/channels/${fixture.dmRoom.id}`
+  await goto(phone, home)
+  const latest = phone.getByRole('switch', { name: 'Start with the latest conversation' }).last()
+  await latest.waitFor({ timeout: 30_000 })
+  await latest.click()
+  assert.equal(await latest.getAttribute('aria-checked'), 'true')
+  await goto(phone, '/channels')
+  const agentRow = phone.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
+    hasText: fixture.agent.name,
+  }).first()
+  await agentRow.click()
+  await phone.waitForURL((url) => url.pathname === thread)
+  await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
+  await phone.waitForURL((url) => url.pathname === '/channels')
+  await shot(phone, screenshots, 'tree-menu-return', 'phone-latest-back')
 }
