@@ -156,24 +156,25 @@ than generating a new central DTO barrel.
 ### A03 Transport concerns leak into services
 
 The convention says routes adapt HTTP and services own domain operations.
-Current examples include `services/comms/contacts/errors.ts:1,35`
+Current contact examples include `services/comms/contacts/errors.ts:1,35`
 (`FastifyReply` and `sendContactActionError`) and
-`services/comms/contacts/access.ts:3,90` (`sendContactForbidden`). Streaming
-helpers such as `services/chat-tool-loop.ts:71,83,132` also consume replies.
-A local-password use case has the same coupling:
-`services/local-password-login.ts:27-35` receives Fastify request/reply, all
-`RouteDeps` and the route-owned cookie callback; `routes/auth-login.ts:484`
-hands HTTP handling into that service.
-A transport helper is legitimate; putting it in the service layer makes the
-boundary and reuse contract misleading. The expanded
+`services/comms/contacts/access.ts:3,90` (`sendContactForbidden`); those remain
+assigned to A06. The chat and newsletter loops no longer consume Fastify replies:
+they use a transport-neutral event writer while the route-owned SSE adapter
+retains headers, framing and close behavior. Local-password admission likewise
+returns a domain success/refusal result and the auth route writes its existing
+envelope and refresh cookie. Request admission now separates the typed token and
+authority decision from the Fastify adapter, and socket protocol adapters live
+under the named realtime owner. The expanded
 [domain review](2026-10-16-api-architecture-domains.md) distinguishes adapters
 to move from domain decisions to retain.
 
-- [ ] Move HTTP error mapping, request/reply handling and stream framing to the
-  owning route family or a specifically named transport module.
-- [ ] Keep access decisions, mutation rules and tool-loop decisions callable
-  through transport-free typed inputs/results.
-- [ ] Keep local-password credential admission independent of HTTP and put
+- [x] Move request/reply handling and stream framing for local-password login,
+  Designer/newsletter and request admission to the owning route or named
+  transport module. Contact error mapping remains assigned to A06.
+- [x] Keep request admission and Designer/newsletter tool-loop decisions
+  callable through transport-free typed inputs/results.
+- [x] Keep local-password credential admission independent of HTTP and put
   cookie/response delivery in its route, retaining bound-UOA refusal rules.
 - [ ] Preserve exact status, envelope, stream framing and close behaviour in
   Fastify/protocol tests, alongside focused domain decision tests.
@@ -231,13 +232,15 @@ not automatically errors, and selected global Prisma mappings remain a backstop.
 
 ### A05 Dependencies are broader than the operation and fixtures can hide that
 
-`api/src/routes/types.ts:29-87` intersects all `ServerContext` capabilities with
-app resources into `RouteDeps`. Even health routes consume the whole type
-(`routes/health.ts:9-18`), and domain code imports it upwards from `routes/`.
-In `api/test/access-check-authorization.test.ts:17-20`, two functions are cast
-through `unknown` to that whole type. `accounts-harness.ts:266` does the same
-for a larger fixture. The source survey finds 90 literal occurrences of
-`as unknown as RouteDeps`; this is a lexical indicator, not 90 proven defects.
+`api/src/routes/types.ts:29-87` still intersects `ServerContext` capabilities
+with app resources into `RouteDeps`, which many route families use. The converted
+service domains no longer import it: the 15 recorded service-to-route edges are
+removed and the architecture baseline is empty. `health.ts` and
+`access-check.ts` now declare focused route contracts, and the access-check test
+uses `satisfies` instead of casting its partial fake through `unknown`.
+`accounts-harness.ts:266` and the wider set of literal
+`as unknown as RouteDeps` occurrences remain unchanged; the count is lexical,
+not 90 proven defects.
 
 Narrow dependencies by domain and actual capabilities, retaining the assembled
 object at the composition root. Then test fixture completeness is checked when
@@ -246,9 +249,10 @@ all-capabilities container or a generic test fake that silently supplies methods
 
 - [ ] Each converted route family declares a focused `Pick` or domain-owned
   dependency contract; the composition root can still pass its assembled object.
-- [ ] Domain services own their dependency types and import no route types.
-- [ ] Converted fixtures use `satisfies` or typed builders rather than casting
-  missing required collaborators through `unknown`.
+- [x] Domain services in the converted families own their dependency types and
+  import no route types.
+- [x] The converted access-check fixture uses `satisfies`; broader route fixtures
+  remain for their separate contracts.
 - [ ] Typecheck converted callers and exercise success/refusal paths, with
   database-backed coverage wherever transaction semantics matter.
 

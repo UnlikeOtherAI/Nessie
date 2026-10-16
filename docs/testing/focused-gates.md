@@ -19,6 +19,10 @@ API service ownership boundaries and value-import cycles use the root
 legacy-edge baseline is exact and must shrink as refactors remove dependencies.
 The gate's parser and baseline regressions run with
 `node --test scripts/lint-api-architecture.test.mjs`.
+The transport-neutral Agent Designer and newsletter event loops are covered by
+`test:context-integration` on API; the Fastify adapter contract is exercised by
+the same suite's route tests. Local password refusal envelopes and UOA-bound
+password admission stay covered by `test:context-integration` through Turbo.
 
 ## Runs, budgets and recovery
 

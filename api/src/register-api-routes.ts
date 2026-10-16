@@ -5,7 +5,7 @@ import { registerPlatformSkillImportRoutes } from './routes/platform-skill-impor
 import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
-import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
+import { registerKelpieHousekeeping } from './lib/kelpie-housekeeping.js'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import { kelpieToolPolicyAllows, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'

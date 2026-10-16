@@ -6,7 +6,7 @@ import type {
   ReadinessResponse,
   WorkerHealthStatus,
 } from '../contracts/ops-budget.js'
-import { RATE_LIMIT_BUCKETS, rateLimitForRules } from '../routes/auth-rate-limit.js'
+import { RATE_LIMIT_BUCKETS, rateLimitForRules } from './rate-limit-policy.js'
 import type { RateLimiter } from './rate-limit.js'
 
 // The worker refreshes heartbeatAt on its runner rows every 30s (worker/src/index.ts

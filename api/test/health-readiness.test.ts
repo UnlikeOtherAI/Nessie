@@ -18,7 +18,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import { beginDraining, createLifecycleState, isDraining } from '../src/lifecycle.js'
 import { registerHealthRoutes } from '../src/routes/health.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import type { HealthRouteDeps } from '../src/routes/health.js'
 
 type PrismaStub = {
   databaseUp: boolean
@@ -42,7 +42,14 @@ const buildHealthApp = (stub: PrismaStub) => {
   // The drain flag the routes read is per built server, so each test gets its
   // own and nothing leaks from the draining case into the others.
   const lifecycle = createLifecycleState()
-  registerHealthRoutes(app, { lifecycle, prisma } as unknown as RouteDeps)
+  registerHealthRoutes(app, {
+    config: { api: { rateLimit: {} as HealthRouteDeps['config']['api']['rateLimit'] } },
+    lifecycle,
+    prisma,
+    rateLimiter: { windowSummary: async () => [], snapshot: () => ({}) },
+    requireActorContext: () => null,
+    requireSuperAdmin: async () => false,
+  } satisfies HealthRouteDeps)
   return { app, lifecycle }
 }
 

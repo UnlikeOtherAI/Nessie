@@ -15,11 +15,12 @@ import {
   type NewsletterEmailDocument,
 } from '@nessie/schemas'
 import { ProviderHttpError, type ModelClient } from '@nessie/runtime'
-import Fastify, { type FastifyReply } from 'fastify'
+import Fastify from 'fastify'
 
 import { registerCommsNewsletterDesignerRoutes } from '../src/routes/comms/newsletter-designer.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { buildNewsletterDesignerPrompt, streamNewsletterDesignerChat } from '../src/services/newsletter-designer.js'
+import type { ChatEventStream } from '../src/services/chat-tool-loop.js'
 
 // The newsletter designer's chat (docs/standards/newsletter.md → "Agents"),
 // with a scripted model in place of a real one: what the model is shown, what
@@ -72,15 +73,14 @@ const calls = (...toolCalls: Array<[name: string, args: unknown]>): Response =>
 
 const says = (content: string): Response => sse([{ choices: [{ delta: { content } }] }])
 
-const fakeReply = (): { chunks: string[]; reply: FastifyReply } => {
+const fakeReply = (): { chunks: string[]; reply: ChatEventStream } => {
   const chunks: string[] = []
-  const raw = {
-    writeHead: () => raw,
-    write: (chunk: string) => { chunks.push(chunk); return true },
-    end: () => {},
-    socket: { setNoDelay: () => {} },
+  const reply: ChatEventStream = {
+    open: () => {},
+    write: (event, data) => { chunks.push(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`) },
+    close: () => {},
   }
-  return { chunks, reply: { raw } as unknown as FastifyReply }
+  return { chunks, reply }
 }
 
 type Sent = {
@@ -130,7 +130,7 @@ const chat = async (
     modelProvider: 'openai',
     prisma: {} as PrismaClient,
     systemComponent: 'newsletter-designer',
-  }, {})
+  })
   const streamed = events(chunks)
   const operations = streamed.filter((frame) => frame.event === 'tool_call.done')
     .map((frame) => NewsletterDesignerOperationSchema.parse(frame.data['args']))
@@ -242,7 +242,7 @@ test('later calls build on earlier ones: the server keeps the email as the turn 
   }), modelClient, {
     actorContext: actor(randomUUID(), randomUUID()), ledgerIdentity: null, model: 'test-chat-model', modelProvider: 'openai',
     prisma: {} as PrismaClient, systemComponent: 'newsletter-designer',
-  }, {})
+  })
   const operations = events(chunks).filter((frame) => frame.event === 'tool_call.done')
     .map((frame) => NewsletterDesignerOperationSchema.parse(frame.data['args']))
   assert.deepEqual(operations.map((operation) => operation.op), ['insert', 'insert', 'insert', 'meta', 'style'])

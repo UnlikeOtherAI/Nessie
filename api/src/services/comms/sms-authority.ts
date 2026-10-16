@@ -1,13 +1,13 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
 import type { SmsActor } from '@nessie/team-admin'
 import { readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion } from '@nessie/team-admin'
 import { resolveOrganizationAdministrationAccess } from '../uoa-organization-administration.js'
-import type { RouteDeps } from '../../routes/types.js'
 import { createUoaBillingClient } from '../uoa-billing-client.js'
 import { createUoaSmsBilling } from '../uoa-sms-billing.js'
 
 /** Org admission has exactly the existing UOA authority and unbound-install fallback. */
-export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionContext,
+export const createSmsActor = async (deps: { prisma: PrismaClient }, actor: AuthorizedActionContext,
   targetHierarchy?: (organizationId: string, teamId: string) => Promise<boolean>): Promise<SmsActor> => {
   const organization = await deps.prisma.organization.findUniqueOrThrow({ where: { id: actor.tenant.organizationId },
     select: { externalOrgId: true } })

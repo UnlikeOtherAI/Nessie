@@ -1,8 +1,9 @@
 import { AgentModelReplacementSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { ModelSubscriptionError } from '@nessie/model-subscriptions'
 import { AgentEditAuthorityError, AgentModelSelectionError, prepareAgentModelReplacement } from '@nessie/team-admin'
-import type { Prisma } from '@prisma/client'
-import type { RouteDeps } from '../routes/types.js'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import type { LoadedAgentCard } from './agent-cards.js'
 
 export class ModelReplacementAnswerError extends Error {
@@ -10,7 +11,7 @@ export class ModelReplacementAnswerError extends Error {
 }
 
 export const prepareModelReplacementAnswer = async (
-  deps: Pick<RouteDeps, 'prisma' | 'subscriptionSecrets'> & { config?: RouteDeps['config'] },
+  deps: { prisma: PrismaClient; subscriptionSecrets?: SubscriptionSecretStore | null; config?: NessieConfig },
   input: { card: LoadedAgentCard; actionKey: string; values: Record<string, unknown>;
     actorContext: AuthorizedActionContext },
 ): Promise<((tx: Prisma.TransactionClient) => Promise<void>) | null> => {

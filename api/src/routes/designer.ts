@@ -6,6 +6,7 @@ import { DesignerChatBodySchema, DesignerContinueBodySchema } from '../contracts
 import { parseInput, sendApiError } from '../lib/api.js'
 import { buildStreamCorsHeaders } from '../lib/server-context.js'
 import { resolveDesignerModel, streamDesignerChat } from '../services/designer.js'
+import { createSseEventStream } from './sse-stream.js'
 import {
   continueDesignInChat,
   GlobalAgentChatError,
@@ -57,7 +58,12 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
     // nothing more economical to fall back to. Only a hard block stops this.
 
     await streamDesignerChat(
-      reply,
+      createSseEventStream(reply, buildStreamCorsHeaders({
+        origin: request.headers.origin,
+        allowedOrigins: allowedCorsOrigins,
+        mode: config.mode,
+        teamHostBaseDomain,
+      })),
       body,
       sharedModelClient,
       {
@@ -69,12 +75,6 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
         modelProvider: config.model.provider,
         prisma,
       },
-      buildStreamCorsHeaders({
-        origin: request.headers.origin,
-        allowedOrigins: allowedCorsOrigins,
-        mode: config.mode,
-        teamHostBaseDomain,
-      }),
     )
     return reply
   })

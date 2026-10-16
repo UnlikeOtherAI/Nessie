@@ -11,10 +11,10 @@ import {
   type LocalInferenceSignedEnvelope,
 } from '@nessie/schemas'
 
-import type { LocalInferenceDaemonAuthorization } from './local-inference-daemon-auth.js'
-import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from './local-inference-daemon-messages.js'
-import { answerLocalInferenceDaemonRequest } from './local-inference-daemon-requests.js'
-import type { LocalInferenceRelayHub } from './local-inference-wake.js'
+import type { LocalInferenceDaemonAuthorization } from '../services/local-inference-daemon-auth.js'
+import { localInferenceEnvelopeIsFresh, openLocalInferenceDaemonSocket } from '../services/local-inference-daemon-messages.js'
+import { answerLocalInferenceDaemonRequest } from '../services/local-inference-daemon-requests.js'
+import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
 
 const PING_INTERVAL_MS = 20_000
 const LEASE_RENEWAL_MS = 60_000

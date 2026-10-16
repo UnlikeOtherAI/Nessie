@@ -1,117 +1,86 @@
-import type { FastifyReply, FastifyRequest } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
-import { MeResponseSchema } from '@nessie/schemas'
-
+import type { PrismaClient } from '@prisma/client'
+import type { NessieConfig } from '@nessie/config'
+import type { FileService, LedgerIdentityService, ModelClient } from '@nessie/runtime'
+import type { SessionTokenClaims } from '../auth/session.js'
 import { verifyPassword } from '../auth/password.js'
-import { createApiResponse, sendApiError } from '../lib/api.js'
-import type { IssueRefreshCookie } from '../routes/auth-shared.js'
-import type { RouteDeps } from '../routes/types.js'
-import {
-  buildMeResponse,
-  createActorContextFromClaims,
-} from './auth.js'
+import { selectedTeamIdOf } from '@nessie/db'
+import { createActorContextFromClaims } from './auth.js'
 import { attemptPersonalAssistantAvatar } from './personal-assistant-avatar.js'
-import { RefreshTokenIssuanceError } from './refresh-token.js'
 import { ensureSystemAgentsForMember } from './system-agents-bootstrap.js'
 import { loadSessionUserByEmail } from './users.js'
+import { createSessionIssuers } from './session-issuers.js'
 
-type LocalPasswordCredentials = {
-  email?: string
-  password?: string
+export type LocalPasswordLoginFailure = {
+  kind: 'refused'
+  status: 400 | 401 | 403
+  code: 'PASSWORD_AUTH_DISABLED' | 'PASSWORD_REQUIRED' | 'INVALID_CREDENTIALS'
+  message: string
+  path?: 'password'
 }
 
-/**
- * The local-install password admission lane. UOA-bound people and
- * organisations are refused here so a password can never become a parallel
- * identity path beside UnlikeOtherAI.
- */
+export type LocalPasswordLoginSuccess = {
+  kind: 'authenticated'
+  user: Awaited<ReturnType<typeof loadSessionUserByEmail>> & {}
+  session: Awaited<ReturnType<ReturnType<typeof createSessionIssuers>['buildLocalSession']>>
+  claims: SessionTokenClaims
+}
+
+export type LocalPasswordLoginResult = LocalPasswordLoginFailure | LocalPasswordLoginSuccess
+
+type LocalPasswordLoginDeps = {
+  buildLocalSession: ReturnType<typeof createSessionIssuers>['buildLocalSession']
+  config: NessieConfig
+  fileService: FileService
+  ledgerIdentity: LedgerIdentityService | null
+  modelClient: ModelClient | null
+  prisma: PrismaClient
+  onBootstrapError: (error: unknown) => void
+  userAgent: string | null
+}
+
+/** Credential admission for an unbound local install; it owns no HTTP or cookie behavior. */
 export const authenticateLocalPassword = async (
-  credentials: LocalPasswordCredentials,
-  request: FastifyRequest,
-  reply: FastifyReply,
-  deps: RouteDeps,
-  issueRefreshCookie: IssueRefreshCookie,
-) => {
-  if (deps.config.mode !== 'local') {
-    sendApiError(
-      reply,
-      403,
-      'PASSWORD_AUTH_DISABLED',
-      'Password sign-in is disabled on this deployment. Sign in with your identity provider.',
-    )
-    return reply
+  credentials: { email?: string; password?: string },
+  deps: LocalPasswordLoginDeps,
+): Promise<LocalPasswordLoginResult> => {
+  if (deps.config.mode !== 'local') return {
+    kind: 'refused', status: 403, code: 'PASSWORD_AUTH_DISABLED',
+    message: 'Password sign-in is disabled on this deployment. Sign in with your identity provider.',
   }
-  if (!credentials.email || !credentials.password) {
-    sendApiError(reply, 400, 'PASSWORD_REQUIRED', 'Password is required', 'password')
-    return reply
+  if (!credentials.email || !credentials.password) return {
+    kind: 'refused', status: 400, code: 'PASSWORD_REQUIRED', message: 'Password is required', path: 'password',
   }
   const user = await loadSessionUserByEmail(deps.prisma, credentials.email)
-  if (user?.uoaSub) {
-    sendApiError(reply, 403, 'PASSWORD_AUTH_DISABLED', 'Sign in with UnlikeOtherAI to access this account.')
-    return reply
+  if (user?.uoaSub) return {
+    kind: 'refused', status: 403, code: 'PASSWORD_AUTH_DISABLED',
+    message: 'Sign in with UnlikeOtherAI to access this account.',
   }
-  if (!user?.passwordHash || !(await verifyPassword(credentials.password, user.passwordHash))) {
-    sendApiError(reply, 401, 'INVALID_CREDENTIALS', 'Invalid email or password')
-    return reply
+  if (!user?.passwordHash || !(await verifyPassword(credentials.password, user.passwordHash))) return {
+    kind: 'refused', status: 401, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password',
   }
   const primaryOrganizationMember = user.organizationMembers[0]
-  if (!primaryOrganizationMember) {
-    sendApiError(reply, 401, 'INVALID_CREDENTIALS', 'Invalid email or password')
-    return reply
+  if (!primaryOrganizationMember) return {
+    kind: 'refused', status: 401, code: 'INVALID_CREDENTIALS', message: 'Invalid email or password',
   }
-  const localOrganization = await deps.prisma.organization.findUnique({
-    where: { id: primaryOrganizationMember.organizationId },
-    select: { externalOrgId: true },
+  const organization = await deps.prisma.organization.findUnique({
+    where: { id: primaryOrganizationMember.organizationId }, select: { externalOrgId: true },
   })
-  if (localOrganization?.externalOrgId) {
-    sendApiError(reply, 403, 'PASSWORD_AUTH_DISABLED', 'Sign in with UnlikeOtherAI to access this organisation.')
-    return reply
+  if (organization?.externalOrgId) return {
+    kind: 'refused', status: 403, code: 'PASSWORD_AUTH_DISABLED',
+    message: 'Sign in with UnlikeOtherAI to access this organisation.',
   }
-  const session = await deps.buildLocalSession(
-    user.id,
-    [primaryOrganizationMember.role],
-    undefined,
-    { userAgent: request.headers['user-agent'] ?? null },
-  )
+  const session = await deps.buildLocalSession(user.id, [primaryOrganizationMember.role], undefined,
+    { userAgent: deps.userAgent })
   const actorContext = createActorContextFromClaims(session.claims)
-  await ensureSystemAgentsForMember(
-    deps.prisma,
-    {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: user.id,
-    },
-    (error) => request.log.error({ err: error }, 'global_agent_bootstrap_failed'),
-  )
-  await attemptPersonalAssistantAvatar({
-    actorContext,
-    config: deps.config.model,
-    fileService: deps.fileService,
-    ledgerIdentity: deps.ledgerIdentity,
-    modelClient: deps.sharedModelClient,
+  await ensureSystemAgentsForMember(deps.prisma, {
     organizationId: actorContext.tenant.organizationId,
-    prisma: deps.prisma,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: user.id,
+  }, deps.onBootstrapError)
+  await attemptPersonalAssistantAvatar({
+    actorContext, config: deps.config.model, fileService: deps.fileService,
+    ledgerIdentity: deps.ledgerIdentity, modelClient: deps.modelClient,
+    organizationId: actorContext.tenant.organizationId, prisma: deps.prisma,
   })
-  try {
-    await issueRefreshCookie(request, reply, {
-      userId: user.id,
-      organizationId: session.claims.org,
-      sessionId: session.sessionId,
-      providerId: session.claims.providerId,
-      providerType: session.claims.providerType,
-      expectedPasswordHash: user.passwordHash,
-    })
-  } catch (error) {
-    if (error instanceof RefreshTokenIssuanceError) {
-      sendApiError(reply, 401, 'INVALID_CREDENTIALS', 'Invalid email or password')
-      return reply
-    }
-    throw error
-  }
-  return createApiResponse({
-    token: session.token,
-    me: MeResponseSchema.parse(
-      await buildMeResponse(deps.prisma, user, session.claims, deps.config),
-    ),
-  })
+  return { kind: 'authenticated', user, session, claims: session.claims }
 }

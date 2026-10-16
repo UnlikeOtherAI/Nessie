@@ -4,7 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { clearRateLimitWindows } from '@nessie/db'
 
-import { RATE_LIMIT_BUCKETS } from '../src/routes/auth-rate-limit.js'
+import { RATE_LIMIT_BUCKETS } from '../src/services/rate-limit-policy.js'
 import { getOpsHealth } from '../src/services/ops-health.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 

@@ -11,10 +11,13 @@ import {
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
+import type { PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { WsScope } from '@nessie/schemas'
+import type { sendDraftForUser } from '@nessie/team-admin'
 import { toInputJson } from '../db/prisma-json.js'
 import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import { emitAuditEvent } from './audit.js'
-import type { RouteDeps } from '../routes/types.js'
 
 export class MailComposeCardSendError extends Error {
   constructor(readonly code: 'CARD_NOT_OPEN' | 'CARD_INVALID_VALUES' | 'MAIL_SEND_PENDING' | 'MAIL_SEND_UNAVAILABLE') {
@@ -24,9 +27,15 @@ export class MailComposeCardSendError extends Error {
   }
 }
 
-export type MailComposeCardSendDeps = Pick<RouteDeps,
-  'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes' | 'gmailUndoWindowMs' | 'sendGmailDraft'
-> & { authSecret?: string }
+export type MailComposeCardSendDeps = {
+  prisma: PrismaClient
+  encryptionKeyRing: EncryptionKeyRingInput
+  realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> }
+  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[]
+  gmailUndoWindowMs: number
+  sendGmailDraft: typeof sendDraftForUser
+  authSecret?: string
+}
 
 const recipients = (value: unknown): string[] => typeof value === 'string'
   ? value.split(',').map((part) => part.trim()).filter(Boolean) : []
