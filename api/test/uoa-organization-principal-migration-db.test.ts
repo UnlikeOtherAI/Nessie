@@ -181,10 +181,9 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     'agent_browsers_principal_fkey',
     'agent_browser_logins_organization_id_user_id_fkey',
     'mailbox_connections_organization_id_owner_user_id_fkey',
-    'browser_personal_access_grants_member_fkey',
     'local_inference_hosts_custodian_fkey',
   ]])
-  assert.equal(foreignKeys.rows.length, 10)
+  assert.equal(foreignKeys.rows.length, 9)
   assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
 
   await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = $2`,
@@ -264,4 +263,57 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   const rejected = migrateDeploy(join(prismaDir, 'schema.prisma'), badSchema)
   assert.notEqual(rejected.status, 0, 'migration must refuse a bound human without a stable subject')
   assert.match(`${rejected.stdout}\n${rejected.stderr}`, /a UOA-bound member has no stable UOA subject/i)
+})
+
+emptyDbTest('rolls back the product FK migration when attribution is missing', async (t) => {
+  const suffix = randomUUID().replaceAll('-', '')
+  const schema = `uoa_fk_rollback_${suffix}`
+  const client = await createSchema(schema)
+  t.after(async () => {
+    await client.query(`DROP SCHEMA "${schema}" CASCADE`)
+    await client.end()
+  })
+  const before = prepareMigrations(schema, false)
+  try {
+    const baseline = migrateDeploy(join(before, 'schema.prisma'), schema)
+    assert.equal(baseline.status, 0, `baseline migration failed:\n${baseline.stdout}\n${baseline.stderr}`)
+  } finally {
+    rmSync(before, { recursive: true, force: true })
+  }
+
+  const person = await insertOrgAndUser(client, {
+    bound: true,
+    subject: `subject-${suffix}`,
+    suffix,
+  })
+  await client.query(`
+    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), person.organizationId, person.userId])
+  const agentId = randomUUID()
+  await client.query(`
+    INSERT INTO agents (id, name, organization_id, owner_user_id)
+    VALUES ($1, 'Migration rollback fixture', $2, $3)`, [agentId, person.organizationId, person.userId])
+
+  const throughAnchor = prepareMigrations(schema, true)
+  try {
+    const deployed = migrateDeploy(join(throughAnchor, 'schema.prisma'), schema)
+    assert.equal(deployed.status, 0, `attribution migration failed:\n${deployed.stdout}\n${deployed.stderr}`)
+  } finally {
+    rmSync(throughAnchor, { recursive: true, force: true })
+  }
+  await client.query(`DELETE FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
+    [person.organizationId, person.userId])
+
+  const failed = migrateDeploy(join(prismaDir, 'schema.prisma'), schema)
+  assert.notEqual(failed.status, 0, 'FK cutover must refuse an orphaned product attribution')
+  assert.match(`${failed.stdout}\n${failed.stderr}`, /foreign key constraint/i)
+  const original = await client.query(`
+    SELECT referenced.relname AS referenced_table
+    FROM pg_constraint constraint_row
+    JOIN pg_class referenced ON referenced.oid = constraint_row.confrelid
+    WHERE constraint_row.conname = 'agents_organization_id_owner_user_id_fkey'`)
+  assert.equal(original.rows[0]?.referenced_table, 'organization_members',
+    'transaction rollback restores the original constraint after the new FK fails')
+  const agent = await client.query(`SELECT id FROM agents WHERE id = $1`, [agentId])
+  assert.equal(agent.rows.length, 1, 'the product row survives a refused FK migration')
 })
