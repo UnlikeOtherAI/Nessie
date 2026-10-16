@@ -357,6 +357,14 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
               ? (spec as Row).not === null ? value != null : true
               : spec === undefined || spec === value
           const memberOf = (where?.members as Row | undefined)?.some as Row | undefined
+          const memberUser = typeof memberOf?.userId === 'string'
+            ? users.find((user) => user.id === memberOf.userId)
+            : undefined
+          const localSeedMembership = Boolean(memberOf)
+            && typeof memberUser?.uoaSub !== 'string'
+            && team.externalOrgId == null
+            && team.externalTeamId == null
+            && teamMembers.length === 0
           // Organisation-wide teams are asked for by flag; none is seeded
           // unless a row carries it.
           return (where?.organizationWide === undefined
@@ -366,9 +374,9 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
             && (memberOf?.userId === undefined
               || teamMembers.some((member) =>
                 member.teamId === team.id && member.userId === memberOf.userId)
-              // Absent explicit team memberships the fake treats every seeded
-              // user as a member, matching `membershipsFor` above.
-              || teamMembers.length === 0)
+              // Only a genuinely local fixture may use its implicit legacy
+              // membership setup; bound UOA fixtures stay empty without rows.
+              || localSeedMembership)
         })
         if (!select?.project) return matches
         return matches.map((team) => ({
