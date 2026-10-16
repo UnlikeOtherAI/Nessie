@@ -92,6 +92,10 @@ export const issueRefreshToken = async (
         SELECT pal."id"
         FROM "product_account_links" pal
         JOIN "organizations" org ON org."id" = pal."organization_id"
+        JOIN "teams" team ON team."external_team_id" = ${identity.teamId}
+          AND team."external_org_id" = ${identity.organizationId}
+        JOIN "projects" project ON project."id" = team."project_id"
+          AND project."organization_id" = pal."organization_id"
         JOIN "organization_principals" principal
           ON principal."organization_id" = pal."organization_id"
           AND principal."user_id" = pal."user_id"
@@ -101,11 +105,9 @@ export const issueRefreshToken = async (
           AND pal."status" = 'linked'::"ProductAccountLinkStatus"
           AND pal."uoa_sub" = ${identity.subject}
           AND pal."uoa_token_version" = ${identity.tokenVersion}
-          AND pal."active_org_id" = ${identity.organizationId}
-          AND pal."active_team_id" = ${identity.teamId}
           AND org."external_org_id" = ${identity.organizationId}
           AND principal."uoa_sub" = ${identity.subject}
-        FOR SHARE OF pal
+        FOR SHARE OF pal, team
       `)
       activeUser = links.length === 1
         ? await tx.user.findFirst({

@@ -50,6 +50,17 @@ const createBoundPrincipal = async (prisma: PrismaClient) => {
   const organization = await prisma.organization.create({
     data: { externalOrgId, name: null },
   })
+  const anchor = await prisma.project.create({
+    data: { name: null, organizationId: organization.id },
+  })
+  await prisma.team.create({
+    data: {
+      externalOrgId,
+      externalTeamId,
+      name: null,
+      projectId: anchor.id,
+    },
+  })
   const user = await prisma.user.create({ data: { uoaSub: subject } })
   await prisma.organizationPrincipal.create({
     data: { organizationId: organization.id, userId: user.id, uoaSub: subject },
@@ -141,6 +152,15 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     assert.equal(await prisma.organizationMember.count({
       where: { organizationId: uoaPrincipal.organizationId, userId: uoaPrincipal.userId },
     }), 0)
+    const linkKey = { organizationId_userId_productSlug: {
+      organizationId: uoaPrincipal.organizationId, userId: uoaPrincipal.userId, productSlug: 'nessie',
+    } }
+    // Active team columns are last-seen metadata; the session uses its verified
+    // external tuple plus the stable local team binding instead.
+    await prisma.productAccountLink.update({
+      where: linkKey,
+      data: { activeOrgId: null, activeTeamId: null },
+    })
     const issued = await issueUoaFamily(prisma, uoaPrincipal)
     const stored = await prisma.refreshToken.findUniqueOrThrow({
       where: { tokenHash: hashRefreshToken(issued.rawToken) },
@@ -148,9 +168,6 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     assert.equal(stored.providerType, 'uoa')
     assert.equal(await prisma.uoaSessionCredential.count({ where: { familyId: stored.familyId } }), 1)
 
-    const linkKey = { organizationId_userId_productSlug: {
-      organizationId: uoaPrincipal.organizationId, userId: uoaPrincipal.userId, productSlug: 'nessie',
-    } }
     await prisma.productAccountLink.update({ where: linkKey, data: { status: 'revoked' } })
     await assert.rejects(issueUoaFamily(prisma, uoaPrincipal), /authenticated user state changed/)
     await prisma.productAccountLink.update({
