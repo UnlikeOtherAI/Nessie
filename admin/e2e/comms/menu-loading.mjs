@@ -69,7 +69,22 @@ try {
   }
   console.log('People and empty secondary-list fixture schema preflight passed')
   await warmAdmin(browser, '/comms')
-  for (const width of [1280, 390]) {
+  if (process.env.CLIENTS_PEOPLE_PREFLIGHT === '1') for (const width of [1280, 390]) {
+    const proof = strictClientsFixture(createCommsFixtures())
+    const { context, page } = await createCommsPage(browser, proof.fixture, width, 844)
+    const errors = observeClientsPage(page)
+    await context.route('**/api/comms/contacts?*', (route, request) => proof.fixture.respond(
+      longListRoute(route, '/api/comms/contacts', proof.fixture.ids.conversation), request))
+    try {
+      await page.goto(`${adminUrl}/comms/customers?view=people`, { waitUntil: 'domcontentloaded' })
+      await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
+      await page.getByRole('link', { name: 'Fixture person 18', exact: true }).waitFor()
+      assertClientsProof(proof, errors)
+      await page.screenshot({ path: join(shots, `people-doorway-${width}.png`), fullPage: true })
+      console.log(`${width}px: People long-list doorway preflight passed; unknown=0; browser/React=0`)
+    } finally { await context.close() }
+  }
+  for (const width of process.env.CLIENTS_PEOPLE_PREFLIGHT === '1' ? [] : [1280, 390]) {
     const menuRoute = width === 1280 ? '/comms/inbox?view=all' : '/comms'
     const proof = strictClientsFixture(createCommsFixtures())
     const { fixture } = proof
