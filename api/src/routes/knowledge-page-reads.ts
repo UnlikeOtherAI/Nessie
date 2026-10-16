@@ -3,7 +3,7 @@ import { KnowledgePageSummarySchema } from '@nessie/schemas';
 import { buildNativeSourceRef, htmlToPlainText } from '@nessie/knowledge';
 import { attributionFromActorContext } from '@nessie/runtime';
 import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js';
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
 import { getQueryEmbedding } from '../services/search-query-embedding.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
@@ -41,7 +41,7 @@ export const registerKnowledgePageReadRoutes = (
         const readable = summaries ? shared.pages : await filterReadablePages(viewer, shared.pages)
         return createApiResponse(
           readable.map((page) => summaries
-            ? KnowledgePageSummarySchema.parse(attachPageEnvelope(page, decision))
+            ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
             : attachPageEnvelope(page, decision)),
           // `PaginationMeta` has no `truncated`, and widening it would change
           // every response in the instance; a subtree cut at its row cap says
@@ -60,7 +60,8 @@ export const registerKnowledgePageReadRoutes = (
     const pages = summaries ? await provider.listPageSummaries(input) : await provider.listPages(input)
     const readablePages = summaries ? pages : await filterReadablePages(viewer, pages, true)
     return createApiResponse(readablePages.map((page) => summaries
-      ? KnowledgePageSummarySchema.parse(attachPageEnvelope(page, decision)) : attachPageEnvelope(page, decision)))
+      ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
+      : attachPageEnvelope(page, decision)))
   }
   app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
   app.get('/api/knowledge-base/spaces/:spaceId/page-summaries',
