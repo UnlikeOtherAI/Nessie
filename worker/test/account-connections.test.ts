@@ -50,6 +50,8 @@ dbTest('saved team Browserbase and Kimi are discoverable with tenant, member, pr
     await prisma.user.createMany({ data: users.map((id) => ({
       id, email: `${id}@example.test`, displayName: 'Connection test',
     })) })
+    await prisma.organizationPrincipal.createMany({ data: organizations.flatMap((organizationId) =>
+      users.map((userId) => ({ organizationId, userId }))) })
     await prisma.organizationMember.createMany({ data: organizations.flatMap((organizationId) =>
       users.map((userId) => ({ organizationId, userId, role: 'member' as const }))) })
     for (const [index, id] of teams.entries()) {
