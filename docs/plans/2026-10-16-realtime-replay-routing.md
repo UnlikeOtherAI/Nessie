@@ -35,13 +35,21 @@ replay and the REST/SSE attach race must retain explicit coverage.
 
 | Alternative | Cost | Coverage and limit |
 | --- | --- | --- |
-| Recheck channel-only legacy rows; uncertain recipient rows request one gap | No schema/storage change; reuse existing gates | Closes the demonstrated private-channel leak for provable routing. It does not restore complete original multi-scope authority, nor recover reducer-owned active calls merely by invalidating queries. Any typed recipient exception needs source-backed ownership and the applicable live checks. |
+| Recheck only producer-proven singleton-channel legacy rows; uncertain rows request one gap | No schema/storage change; reuse existing gates | A generic first-channel reconstruction is unsafe: the live predicate requires every original channel scope, while the row retains only the first. Each exception requires an actual historical producer contract. This still cannot recover reducer-owned active calls merely by invalidating queries. |
 | Nullable original-routing column on the existing event row | One additive JSONB column, one internal versioned descriptor, no new index/table/revision store | New rows preserve the exact descriptor needed to reuse the complete existing live decision. Legacy/old-writer rows remain uncertain; their recovery and essential event compatibility still require explicit treatment. |
 
 Routing metadata inside the existing payload JSON is **rejected**. An older
 server selects that payload verbatim and serializes it onto SSE. An older
 client stripping unknown fields does not prevent the server from transmitting
 internal recipient, channel or team ids. No such payload change is implemented.
+
+The independent source review also found an unsafe blanket cursor reset in
+`13875b391`: truncation could replay the same first 5,000 events indefinitely.
+`0a60448d6` retains progress for cap/transient gaps and adds a multi-reconnect
+regression. `3671ce249` marks in-flight hydration dirty across LISTEN recovery,
+serializes at most one catch-up read, and reconciles existing zero-position
+connections. These source repairs are unexecuted; they do not close the routing
+or reducer-owned active-call recovery questions.
 
 ## Minimal column option, if admitted
 
