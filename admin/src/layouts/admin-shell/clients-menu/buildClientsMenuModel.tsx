@@ -31,7 +31,7 @@ import {
 } from '../comms-menu'
 
 const NEWSLETTER_ICONS: Record<CommsNewsletterRow, IconName> = {
-  campaigns: 'newsletter', performance: 'trendingUp', settings: 'settings',
+  campaigns: 'newsletter', forms: 'checklist', performance: 'trendingUp', settings: 'settings',
 }
 
 const VIEWS = ['all', 'mine', 'unassigned'] as const
@@ -379,7 +379,7 @@ export const buildClientsMenuModel = ({
       id: 'newsletter',
       items: {
         items: COMMS_NEWSLETTER_ROWS.map((row) =>
-          page(`newsletter:${row}`, t.comms(`navigation.${row === 'settings' ? 'settings' : row}`), NEWSLETTER_ICONS[row],
+          page(`newsletter:${row}`, t.comms(`navigation.${row === 'forms' ? 'signupForms' : row}`), NEWSLETTER_ICONS[row],
             commsNewsletterPath(row), isCommsNewsletterRowActive(row, pathname, search))),
         status: 'ready',
       },
