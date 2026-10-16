@@ -13,6 +13,7 @@ export const installShellFixture = async (context, { products = 1, news = 1,
   let lastSeen = 0
   let muted = false
   let alertRead = false
+  let incomingAlert = false
   const agent = { id: sidebar.agentId, name: 'CTO', role: 'Chief technology officer',
     status: 'idle', visibility: 'team', agentKind: 'shared', systemManaged: false,
     channelIds: [sidebar.dmId], createdAt: at, updatedAt: at, lastActivityAt: at,
@@ -32,6 +33,8 @@ export const installShellFixture = async (context, { products = 1, news = 1,
     taskId: null, knowledgePageId: null, triggerId: null, boardSourceId: null, workflowRunId: null,
     callId: null, metadata: null, actorUserId: ids.user, actorAgentId: null,
     actorDisplayName: 'Performance colleague', readAt: alertRead ? at : null, createdAt: at }]
+    .flatMap((row) => incomingAlert ? [row, { ...row, id: uid(50_002), actorUserId: uid(50_003),
+      actorDisplayName: 'Incoming performance colleague' }] : [row])
   await context.addInitScript(() => {
     const original = window.fetch.bind(window)
     window.fetch = (input, init) => {
@@ -91,13 +94,14 @@ export const installShellFixture = async (context, { products = 1, news = 1,
     }
     if (path === '/api/news/read') { lastSeen = Math.max(lastSeen, request.postDataJSON().throughVersion); return json({}) }
     if (path === '/api/news/preferences') { muted = request.postDataJSON().notificationsMuted; return json({ notificationsMuted: muted }) }
-    if (path === '/api/alerts/summary') return json({ unreadCount: alertRead ? 0 : 1,
+    if (path === '/api/alerts/summary') return json({ unreadCount: alertRead ? 0 : incomingAlert ? 2 : 1,
       assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 } })
     if (path === '/api/alerts') return json(alerts(), { hasMore: false, nextCursor: null, prevCursor: null })
     if (path === '/api/alerts/read') { alertRead = true; return json({ read: 1, unreadCount: 0 }) }
     return route.fallback()
   })
   return { ...base, requests, omitted,
+    addIncomingAlert: () => { incomingAlert = true; alertRead = false },
     readVersion: () => lastSeen,
     newsMuted: () => muted,
     candidate: () => requests.some(({ path }) => path === '/api/agents/directory'),

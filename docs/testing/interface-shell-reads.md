@@ -233,6 +233,14 @@ cover reintroduction and invented display state. These new cases are prepared,
 not runtime passes. This correction does not claim an audit of every unrelated
 system-agent endpoint, event publisher or working-state consumer.
 
+The bell action control changes the recipient fixture before routing its real
+SSE frame. While closed, the badge must reach two unread alerts through an
+actual summary response with no row GET. Keyboard reopening waits for a fresh
+row response and the new colleague's alert, then Mark all read waits for the
+summary acknowledgement and zero badge. This supplements the sixty-second
+foreground no-row-read observation; emitting an unchanged fixture alone is not
+an incoming-alert proof.
+
 The twelve existing cold/idle/News/channel scenarios are supplemented by four
 owning-configuration scenarios (member/admin, built-in/PA), each at desktop and
 phone widths. They drive the actual channel author drawer, its existing page

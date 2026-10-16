@@ -55,18 +55,40 @@ export const scenarios = [
       await go(page, baseURL, `/channels/${channels[0].id}`); await ready(page)
       const bell = page.locator('button[aria-haspopup="menu"]').filter({ has: page.locator('svg path[d^="M18 8"]') })
         .filter({ visible: true }).first()
+      const rowsResponse = () => page.waitForResponse((response) =>
+        new URL(response.url()).pathname === '/api/alerts' && response.request().method() === 'GET')
+      let fresh = rowsResponse()
       await bell.focus(); await page.keyboard.press('Enter')
+      assert.equal(await (await fresh).finished(), null)
       await page.getByText(/Performance colleague/).first().waitFor()
       await page.keyboard.press('Escape')
       assert.equal(await bell.getAttribute('aria-expanded'), 'false')
       const before = fixture.requests.filter(({ path }) => path === '/api/alerts').length
+      fresh = rowsResponse()
       await bell.focus(); await page.keyboard.press('Enter')
+      assert.equal(await (await fresh).finished(), null)
       await page.getByText(/Performance colleague/).first().waitFor()
       if (fixture.candidate()) assert.ok(fixture.requests.filter(({ path }) => path === '/api/alerts').length > before)
+      await page.keyboard.press('Escape')
+      const closedRows = fixture.requests.filter(({ path }) => path === '/api/alerts').length
+      const summaryResponse = () => page.waitForResponse((response) =>
+        new URL(response.url()).pathname === '/api/alerts/summary')
+      let summary = summaryResponse()
+      fixture.addIncomingAlert()
       await page.evaluate(({ userId, at }) => window.__perfShellEvents.enqueue(new TextEncoder().encode(
         `event: alert.created\ndata: ${JSON.stringify({ type: 'event', data: { userId }, ts: at })}\n\n`,
       )), { userId: ids.user, at: '2026-10-16T09:00:00.000Z' })
+      assert.equal(await (await summary).finished(), null)
+      await page.waitForFunction(() => document.querySelector('button[aria-label="2 unread alerts"]'))
+      assert.equal(fixture.requests.filter(({ path }) => path === '/api/alerts').length, closedRows,
+        'an incoming event updates the badge without waking a closed row observer')
+      fresh = rowsResponse()
+      await bell.focus(); await page.keyboard.press('Enter')
+      assert.equal(await (await fresh).finished(), null)
+      await page.getByText(/Incoming performance colleague/).first().waitFor()
+      summary = summaryResponse()
       await page.getByRole('button', { name: 'Mark all read', exact: true }).click()
+      assert.equal(await (await summary).finished(), null)
       await page.waitForFunction(() => document.querySelector('button[aria-label="Alerts"]'))
     }),
   ...[[1, 1], [20, 100]].map(([products, news]) => scenario(`shell-${products}-${news}`,
