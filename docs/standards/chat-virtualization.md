@@ -2,8 +2,9 @@
 
 Every growing admin conversation renders through
 `components/primitives/VirtualTranscript.tsx`, using the explicitly declared
-`@tanstack/react-virtual` dependency. TanStack measures each mounted row and owns
-keyed prepend anchoring and streaming growth. The existing history hooks still
+`@tanstack/react-virtual` dependency. When windowed, TanStack measures mounted
+rows and owns keyed prepend anchoring and streaming growth. The same controller
+owns plain-flow anchors, asynchronous growth and follow for short histories. The existing history hooks still
 own cursor loading, failures, retry and the short-page continuation rule; they
 yield size compensation to the virtual transcript. A viewport resize retains the
 prior bottom pin, including soft-keyboard changes that leave scrollTop unchanged.
@@ -17,7 +18,7 @@ nothing is persisted. Requested or active media playback retains the actual
 media element until pause, end, failure or removal. Removed controls and media
 release their retention tokens. Tab follows logical message order across an unmounted boundary.
 `useMessageJump` asks the owning transcript to mount a loaded target before
-applying the existing highlight and navigation behavior. Multiple bounded
+applying the existing highlight and navigation behavior. Multiple growing
 transcripts may share a page scroll owner; key lookup visits them in document
 order. No history payload, authorization or selected-team boundary changes.
 

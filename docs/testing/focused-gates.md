@@ -170,5 +170,8 @@ Callback URL redaction, public signed intake, bounded ZIP previews and Ledger ac
 `@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
 scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
 headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
-reset, long histories and first-message mail arrival; see
+reset, long histories and first-message mail arrival. For a scoped mail/date
+follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
+`--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
+scope reset. See
 [chat virtualization](../standards/chat-virtualization.md).
