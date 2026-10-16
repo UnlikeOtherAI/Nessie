@@ -59,6 +59,7 @@ export const CreateCrmRecordBody = ({
   onLeave,
   onPendingChange,
   scope: explicitScope,
+  submitLabel,
 }: {
   /** What the host asks between the record's fields and the buttons. */
   beforeActions?: ReactNode
@@ -76,6 +77,8 @@ export const CreateCrmRecordBody = ({
   onLeave: () => void
   onPendingChange: (pending: boolean) => void
   scope?: CrmScope | undefined
+  /** The new record's button, where the host names what it makes. */
+  submitLabel?: string | undefined
 }) => {
   const { t } = useTranslation('commsCrm')
   const { me } = useAuthSession()
@@ -109,6 +112,7 @@ export const CreateCrmRecordBody = ({
                   onCreated={(id, name) => onCreated(id, schema, name)}
                   onPendingChange={onPendingChange}
                   schema={schema}
+                  submitLabel={submitLabel}
                 />
                 </div>
               ) : null

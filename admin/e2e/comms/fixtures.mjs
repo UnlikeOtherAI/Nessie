@@ -435,11 +435,17 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       nextCursor: null,
     })
     if (pathname.startsWith('/api/comms/customers/hubspot/')) return json(route, customer)
-    // Contacts: the list, its counts, the contact and its (empty) suggestions.
-    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 1, suggestions: 0 })
+    // Contacts: People, its counts, the contact and its (empty) suggestions.
+    // People is the CRM's people: HubSpot's Casey Morgan, whom no contact is
+    // linked to yet. Nobody is waiting in Not in your CRM yet unless a walk
+    // asks for it (people-list.mjs does), so every other screen's menu is the
+    // menu it was.
+    if (pathname === '/api/comms/contacts/counts') return json(route, { all: 1, unlinked: 0, suggestions: 0 })
     if (pathname === '/api/comms/contacts' && method === 'GET') {
-      return json(route, { rows: [{ ...contact, kind: 'contact' }],
-        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 1 } })
+      const rows = url.searchParams.get('view') === 'unlinked' ? []
+        : [{ kind: 'record', record: { ...customer, emails: ['casey@acme.example'], phones: [] },
+          seed: 'hubspot:portal-123:contact-12' }]
+      return json(route, { rows, meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length } })
     }
     if (pathname === `/api/comms/contacts/${ids.contact}` && method === 'GET') {
       return json(route, { status: 'ready', contact: {

@@ -1,0 +1,68 @@
+{
+  "limits": "Conservative module paths, not symbol-level tree shaking or measured network requests.",
+  "blockedEntries": [
+    "admin/src/components/features/projects/kanban/CreateTicketDialog.tsx",
+    "admin/src/components/features/dashboards/DashboardWorkspacePanel.tsx"
+  ],
+  "targets": [
+    {
+      "target": "admin/src/components/shared/markdown-editor/MarkdownEditor.tsx",
+      "baselinePath": [
+        "admin/src/main.tsx",
+        "admin/src/providers/AppProvider.tsx",
+        "admin/src/router.tsx",
+        "admin/src/layouts/AdminShellLayout.tsx",
+        "admin/src/layouts/admin-shell/SidebarDialogs.tsx",
+        "admin/src/components/features/projects/kanban/CreateTicketDialog.tsx",
+        "admin/src/components/features/projects/kanban/TaskDialog.tsx",
+        "admin/src/components/features/projects/kanban/TaskDescriptionField.tsx",
+        "admin/src/components/shared/markdown-editor/MarkdownEditor.tsx"
+      ],
+      "remainingPathWithoutBothEntries": [
+        "admin/src/main.tsx",
+        "admin/src/providers/AppProvider.tsx",
+        "admin/src/router.tsx",
+        "admin/src/pages/ChannelsPage.tsx",
+        "admin/src/components/features/channels/workspace/ChannelWorkspace.tsx",
+        "admin/src/components/features/channels/workspace/ChannelConversationSurface.tsx",
+        "admin/src/components/features/channels/ChannelMessageFeed.tsx",
+        "admin/src/components/features/channels/ChannelMessageRow.tsx",
+        "admin/src/components/features/channels/ChannelMessageBody.tsx",
+        "admin/src/components/features/channels/TaskPresentation.tsx",
+        "admin/src/components/features/channels/TicketDialogOverChat.tsx",
+        "admin/src/components/features/projects/kanban/TaskDialog.tsx",
+        "admin/src/components/features/projects/kanban/TaskDescriptionField.tsx",
+        "admin/src/components/shared/markdown-editor/MarkdownEditor.tsx"
+      ]
+    },
+    {
+      "target": "admin/src/components/features/dashboards/DashboardGrid.tsx",
+      "baselinePath": [
+        "admin/src/main.tsx",
+        "admin/src/providers/AppProvider.tsx",
+        "admin/src/router.tsx",
+        "admin/src/pages/ChannelsPage.tsx",
+        "admin/src/components/features/channels/workspace/ChannelWorkspace.tsx",
+        "admin/src/components/features/channels/workspace/ChannelOverlays.tsx",
+        "admin/src/components/features/dashboards/DashboardWorkspacePanel.tsx",
+        "admin/src/components/features/dashboards/DashboardCanvas.tsx",
+        "admin/src/components/features/dashboards/DashboardGrid.tsx"
+      ],
+      "remainingPathWithoutBothEntries": [
+        "admin/src/main.tsx",
+        "admin/src/providers/AppProvider.tsx",
+        "admin/src/router.tsx",
+        "admin/src/pages/ChannelsPage.tsx",
+        "admin/src/components/features/channels/workspace/ChannelWorkspace.tsx",
+        "admin/src/components/features/channels/workspace/ChannelConversationSurface.tsx",
+        "admin/src/components/features/channels/ChannelMessageFeed.tsx",
+        "admin/src/components/features/channels/ChannelMessageRow.tsx",
+        "admin/src/components/features/channels/ChannelMessageBody.tsx",
+        "admin/src/components/features/dashboards/DashboardPresentation.tsx",
+        "admin/src/components/features/dashboards/ScaledDashboard.tsx",
+        "admin/src/components/features/dashboards/DashboardCanvas.tsx",
+        "admin/src/components/features/dashboards/DashboardGrid.tsx"
+      ]
+    }
+  ]
+}

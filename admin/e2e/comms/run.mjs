@@ -13,6 +13,7 @@ import { walkMailboxSettingsDoorway } from './mailbox-settings-doorway.mjs'
 import { walkPresence } from './presence.mjs'
 import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
+import { walkPeopleList } from './people-list.mjs'
 import { createCommsPage as createPage } from './page.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -117,10 +118,14 @@ const run = async () => {
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
     await assertCustomerPictures(page, fixture, shot)
-    await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=all"]').click()
-    await page.waitForURL('**/comms/customers?view=all')
-    await page.getByRole('heading', { name: 'Contacts' }).waitFor()
-    await page.getByRole('link', { name: 'Casey Morgan' }).waitFor()
+    await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=people"]').click()
+    await page.waitForURL('**/comms/customers?view=people')
+    await page.getByRole('heading', { name: 'People' }).waitFor()
+    // People is the CRM's people: HubSpot's Casey, whom nobody has written as yet.
+    const people = page.getByRole('main').getByRole('table', { name: 'People', exact: true })
+    await people.getByRole('link', { name: 'Casey Morgan' }).waitFor()
+    assert(await people.getByRole('columnheader', { name: 'CRM', exact: true }).count() === 0,
+      'People still has a CRM column')
     await shot(page, 'customers-desktop')
     const desktopMenu = page.getByRole('navigation', { name: 'Clients' })
     await desktopMenu.locator('a[href="/comms/inbox?view=all"]').click()
@@ -312,17 +317,16 @@ const run = async () => {
     // The Clients tab's page is its menu, as Channels' and Projects' are.
     await phone.page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
     const clientsMenu = phone.page.getByRole('navigation', { name: 'Clients' })
-    await clientsMenu.locator('a[href="/comms/customers?view=all"]').waitFor()
+    await clientsMenu.locator('a[href="/comms/customers?view=people"]').waitFor()
     await clientsMenu.getByRole('link', { name: 'Dashboard' }).waitFor()
     assert(await phone.page.getByRole('button', { name: 'Open navigation' }).count() === 0,
       'The Clients root still hides its menu behind a drawer')
     await shot(phone.page, 'clients-menu-phone-320')
-    await clientsMenu.locator('a[href="/comms/customers?view=all"]').click()
-    await phone.page.waitForURL('**/comms/customers?view=all')
-    await phone.page.getByRole('heading', { name: 'Contacts' }).waitFor()
+    await clientsMenu.locator('a[href="/comms/customers?view=people"]').click()
+    await phone.page.waitForURL('**/comms/customers?view=people')
+    await phone.page.getByRole('heading', { name: 'People' }).waitFor()
     await phone.page.getByRole('button', { name: 'Back to Clients' }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms')
-    // Inbox and Contacts each have an All row; this is the Inbox's.
     await clientsMenu.locator('a[href="/comms/inbox?view=all"]', { hasText: /^All/ }).click()
     await phone.page.waitForURL((url) => url.pathname === '/comms/inbox')
     await phone.page.getByText('Casey Morgan').first().waitFor()
@@ -504,6 +508,7 @@ const run = async () => {
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkPresence({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkPeopleList({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })
     process.stdout.write(`Clients browser workflow passed. Screenshots: ${shots}\n`)
