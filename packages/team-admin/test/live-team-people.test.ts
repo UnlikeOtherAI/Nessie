@@ -65,11 +65,12 @@ test('exact team roster excludes returned inactive or status-less people and map
       organizationId: 'local-org', teamId: 'team', uoaIdentity: identity,
     }, deps(async () => response({ data: [
       { subject: 'active-subject', status: 'ACTIVE', role: 'admin', orgRole: 'owner', email: 'current@example.test',
-        identity: { displayName: 'Current Name' } },
+        identity: { displayName: 'Current Name', avatarImageUrl: 'https://uoa.example.test/avatar.png' } },
       { subject: 'inactive-subject', status: 'DEACTIVATED', identity: { displayName: 'Old Name' } },
       { subject: 'unknown-status', identity: { displayName: 'Unknown' } },
     ] })))
     assert.deepEqual(result, [{ userId: 'user-1', displayName: 'Current Name', email: 'current@example.test',
+      avatarImageUrl: 'https://uoa.example.test/avatar.png',
       orgRole: 'owner', teamRole: 'admin' }])
   })
 })
@@ -89,8 +90,8 @@ test('exact team roster follows every page and retains the assertion active team
     }))
     assert.deepEqual(cursors, [null, 'next'])
     assert.deepEqual(result, [
-      { userId: 'user-1', displayName: 'First', email: 'first@example.test', orgRole: 'owner', teamRole: 'admin' },
-      { userId: 'user-2', displayName: 'Second', email: 'second@example.test', orgRole: 'member', teamRole: 'member' },
+      { userId: 'user-1', displayName: 'First', email: 'first@example.test', avatarImageUrl: null, orgRole: 'owner', teamRole: 'admin' },
+      { userId: 'user-2', displayName: 'Second', email: 'second@example.test', avatarImageUrl: null, orgRole: 'member', teamRole: 'member' },
     ])
   })
 })

@@ -255,21 +255,38 @@ export const listTeamsForOrganization = async (
   prisma: PrismaClient,
   input: {
     externalTeamLabels?: ReadonlyMap<string, string>
+    currentUoaMembership?: { userId: string; externalOrgId: string; externalTeamIds: ReadonlySet<string> }
     organizationId: string
     projectIds?: string[]
     selectedTeamId: string
     viewerUserId?: string
   },
-): Promise<(TeamDirectoryRecord & { memberCount: number })[]> => {
+): Promise<(Omit<TeamDirectoryRecord, 'memberCount' | 'viewerIsMember'> & {
+  memberCount: number | null
+  viewerIsMember?: boolean | null
+})[]> => {
   const teams = await prisma.team.findMany({
     where: organizationTeamsWhere(input.organizationId),
     include: {
       members: { select: { userId: true } },
+      project: { select: { organization: { select: { externalOrgId: true } } } },
       projects: { where: { deletedAt: null }, select: { id: true } },
     },
     orderBy: { createdAt: 'asc' },
   })
   return teams.flatMap((team) => {
+    const organizationExternalOrgId = team.project.organization.externalOrgId
+    const genuinelyLocal = organizationExternalOrgId === null
+      && team.externalOrgId === null && team.externalTeamId === null
+    const externallyBound = organizationExternalOrgId !== null
+      || team.externalOrgId !== null || team.externalTeamId !== null
+    const validBound = Boolean(organizationExternalOrgId && team.externalOrgId === organizationExternalOrgId
+      && team.externalTeamId)
+    const currentTeamMembership = validBound
+      && input.currentUoaMembership?.userId === input.viewerUserId
+      && input.currentUoaMembership.externalOrgId === organizationExternalOrgId
+      && Boolean(team.externalTeamId && input.currentUoaMembership.externalTeamIds.has(team.externalTeamId))
+    if (!genuinelyLocal && (!validBound || !currentTeamMembership)) return []
     const projectIds = team.id === input.selectedTeamId
       ? [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]
       : []
@@ -280,14 +297,14 @@ export const listTeamsForOrganization = async (
     // Bound names are hydrated from the live UOA directory and may be null
     // while that authority is unavailable. The external id itself is never
     // exposed — a surface needs the fact, not the identifier.
-    externallyManaged: team.externalTeamId !== null,
+    externallyManaged: externallyBound,
     id: parseTeamId(team.id),
-    memberCount: team.members.length,
+    memberCount: externallyBound ? null : team.members.length,
     // Everyone in the organisation is in it; a surface says so instead of
     // listing them.
-    organizationWide: team.organizationWide,
+    ...(!externallyBound ? { organizationWide: team.organizationWide } : {}),
     ...(input.viewerUserId
-      ? { viewerIsMember: team.members.some((member) => member.userId === input.viewerUserId) }
+      ? { viewerIsMember: externallyBound ? true : team.members.some((member) => member.userId === input.viewerUserId) }
       : {}),
     name: team.externalTeamId
       ? input.externalTeamLabels?.get(team.externalTeamId) ?? null

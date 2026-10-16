@@ -1,5 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import type { BoardSourceHealth } from '@nessie/schemas'
+import {
+  listNotificationOrganizationAdmins,
+  listNotificationTeamPeople,
+  type NotificationRosterReaders,
+  type UoaRosterDeps,
+} from '@nessie/team-admin'
 
 /**
  * A board source that stops working owns the way a person finds out.
@@ -75,38 +81,38 @@ export const clearHealth = async (
 export const healthAlertRecipients = async (
   prisma: PrismaClient,
   sourceId: string,
+  rosterDeps: Omit<UoaRosterDeps, 'subjectAssertion'> & NotificationRosterReaders = {},
 ): Promise<{ organizationId: string; projectId: string; userIds: string[] }| null> => {
   const source = await prisma.boardSource.findUnique({
     where: { id: sourceId },
     select: {
       organizationId: true,
       projectId: true,
+      project: { select: { teamId: true } },
       connection: { select: { ownerUserId: true } },
     },
   })
   if (!source) return null
 
-  const [projectAdmins, orgOwners] = await Promise.all([
+  const teamId = source.project.teamId
+  if (!teamId) return null
+
+  const [projectAdmins, orgOwners, teamPeople] = await Promise.all([
     prisma.projectMember.findMany({
       where: { projectId: source.projectId, role: { in: ['owner', 'admin'] } },
       select: { userId: true },
     }),
-    prisma.organizationMember.findMany({
-      where: {
-        organizationId: source.organizationId,
-        role: { in: ['owner', 'admin'] },
-        deactivatedAt: null,
-      },
-      select: { userId: true },
-    }),
+    listNotificationOrganizationAdmins(prisma, { organizationId: source.organizationId }, rosterDeps),
+    listNotificationTeamPeople(prisma, { organizationId: source.organizationId, teamId }, rosterDeps),
   ])
+  const eligible = new Set(teamPeople)
 
   const userIds = [
     ...new Set([
       source.connection.ownerUserId,
       ...projectAdmins.map((member) => member.userId),
-      ...orgOwners.map((member) => member.userId),
-    ]),
+      ...orgOwners,
+    ].filter((userId): userId is string => Boolean(userId) && eligible.has(userId))),
   ]
   return { organizationId: source.organizationId, projectId: source.projectId, userIds }
 }
