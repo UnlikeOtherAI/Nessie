@@ -57,6 +57,10 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
     if (path === '/api/announcements/banner') return json(null)
+    if (team === 'independent' && ['/api/channels', '/api/projects', '/api/favorites', '/api/users',
+      '/api/agents', '/api/agents/all'].includes(path)) return json([])
+    if (team === 'independent' && path === '/api/teams') return json([{ id: teamId,
+      name: 'Independent team', projectIds: [], memberCount: 1, createdAt: at }])
     if (path === '/api/threads/activity') return json({ hasMore: false, unreadTotal: roots.length,
       items: roots.map((root, index) => ({ rootMessageId: root.id, threadId: root.threadId,
         threadTitle: null, threadAgentId: null, channelId: channels[0].id, channelLabel: 'General',

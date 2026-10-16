@@ -68,7 +68,7 @@ export const scenarios = [
     }, { prepare: ({ context }) => installBaselineFixture(context, { cards }) })),
   ...[100, 1000].map((pages) => scenario(`documents-${pages}`, `${pages}-record Documents tree`,
     async ({ page, baseURL }) => {
-      await go(page, baseURL, `/knowledge-base?spaceId=${spaceId}`)
+      await go(page, baseURL, `/knowledge-base/spaces/${spaceId}?view=tree`)
       await page.getByText('Performance document 1', { exact: true }).filter({ visible: true }).first().waitFor()
     }, { prepare: ({ context }) => installBaselineFixture(context, { pages }) })),
   scenario('agents', 'Agents directory with one long-prompt fixture', async ({ page, baseURL }) => {
