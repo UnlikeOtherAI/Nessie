@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAgentModelFunding } from '../../../../facades/agents/model-funding'
 import { useAgentDocuments } from '../../../../facades/agents/hooks'
@@ -53,6 +53,10 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const [tab, selectTab] = useTabParam('tab', tabs, 'about')
   const modelOnly = builtIn || !canEdit
   const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding })
+  // Leaving the Instructions tab, or the page, seals the version this sitting wrote into.
+  const sealInstructions = useRef(form.edit.sealInstructions)
+  sealInstructions.current = form.edit.sealInstructions
+  useEffect(() => () => sealInstructions.current(), [tab])
   const assistant = useAgentDesignAssistant({
     agentId: agent.id,
     form,
