@@ -141,12 +141,17 @@ history/detail queries, and event/mutation v2 while the reply's root read is
 held. They require a fresh targeted follow-up and preserve all loaded cursors.
 Continuous competing reads assert bounded work and scoped recovery; a deferred
 retry cannot invalidate a replacement query merely because its key is the same.
-The preview regressions hold initial and nonmatching-page refetches for both
-current page envelopes and legacy infinite data across restricted success,
+The 26 preview regressions hold initial and nonmatching-page refetches for both
+current page envelopes and legacy infinite data across restricted/deleted 200,
 403 and 404. They release the earlier readable response after retirement and
 require zero body revival with one owning recovery. Replacement-query cases
-require a fresh target receipt before cancellation, then bounded recovery;
-the separate summary remains in flight throughout.
+require a fresh target receipt before cancellation, then bounded recovery.
+Paused reads must cancel their earlier promise and resume only the replacement;
+retired-generation successes/refusals must leave a new generation's pending
+preview untouched. Three conflicting target receipts must use scoped recovery
+without leaving an unknown pending preview alive. A nonempty unrelated card
+must remain readable throughout nonmatching-page recovery, and the compact
+summary remains independent.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance -- --ticket PERF-08` harness:
