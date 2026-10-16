@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { buildAgentEnvironment, runCommand } from './coding-session/agent-env.js'
+import { buildAgentEnvironment, runCommand, type CommandRunner } from './coding-session/agent-env.js'
 import { createHostProcessControl } from './coding-session/agent-guard.js'
 import { createCodexTurnState } from './coding-session/codex-adapter.js'
 import { createClaudeStreamState } from './coding-session/claude-adapter.js'
@@ -10,6 +10,7 @@ import { loadCodingSessionsConfig } from './coding-session/config.js'
 import { resolveProgramPath } from './coding-session/program-path.js'
 import { resolveExecutorEntry } from './coding-session/host-spawn.js'
 import type { Projector } from './coding-session/projection.js'
+import type { CodingProcessControl } from './coding-session/process-control.js'
 import { runsUnderWindowsService } from './coding-session/self-check.js'
 import { codingSessionsConfigPath } from './coding-sessions-policy.js'
 import { inferenceConfigDigest, type DeepTestInferenceGrant } from './deeptest-inference-grant.js'
@@ -67,7 +68,10 @@ export const codingInferenceArguments = (engine: 'codex' | 'claude', folder: str
       ...['shell_tool', 'apps', 'plugins', 'remote_plugin', 'hooks', 'multi_agent', 'browser_use', 'computer_use',
         'skill_search', 'memories', 'sleep_tool', 'tool_suggest', 'goals'].flatMap((flag) => ['-c', `features.${flag}=false`]),
       '-c', 'features.skip_host_skill_discovery=true', '-c', 'analytics.enabled=false',
-      '-c', 'history.persistence="none"', ...(model ? ['-m', model] : []), '-']
+      '-c', 'history.persistence="none"', '-c', `log_dir=${JSON.stringify(join(folder, 'logs'))}`,
+      '-c', `sqlite_home=${JSON.stringify(join(folder, 'state'))}`,
+      '-c', 'otel.log_user_prompt=false', '-c', 'otel.exporter="none"', '-c', 'otel.trace_exporter="none"',
+      '-c', 'otel.metrics_exporter="none"', ...(model ? ['-m', model] : []), '-']
 
 const requiredFlags = (engine: 'codex' | 'claude') => engine === 'codex'
   ? ['--ephemeral', '--ignore-user-config', '--ignore-rules', '--sandbox', '--json']
@@ -75,6 +79,7 @@ const requiredFlags = (engine: 'codex' | 'claude') => engine === 'codex'
 
 export const createDeepTestCodingBackends = async (
   stateDir: string, grant: DeepTestInferenceGrant,
+  dependencies: { run?: CommandRunner; control?: CodingProcessControl } = {},
 ): Promise<Partial<Record<'codex' | 'claude', DeepTestInferenceBackend>>> => {
   const backends: Partial<Record<'codex' | 'claude', DeepTestInferenceBackend>> = {}
   if (!grant.engines.some((engine) => engine === 'codex' || engine === 'claude')) return backends
@@ -94,9 +99,10 @@ export const createDeepTestCodingBackends = async (
       if (await runsUnderWindowsService({ received: env })) throw new Error('UNSUPPORTED_CAPABILITY')
       const program = await resolveProgramPath(agent.command[0]!, env)
       if (!program) throw new Error('INFERENCE_UNAVAILABLE')
-      const help = await runCommand(program, engine === 'codex' ? ['exec', '--help'] : ['--help'], { env })
-      const version = await runCommand(program, ['--version'], { env, maxBytes: 4096 })
-      const auth = await runCommand(program, engine === 'codex' ? ['login', 'status'] : ['auth', 'status', '--json'], { env })
+      const run = dependencies.run ?? runCommand
+      const help = await run(program, engine === 'codex' ? ['exec', '--help'] : ['--help'], { env })
+      const version = await run(program, ['--version'], { env, maxBytes: 4096 })
+      const auth = await run(program, engine === 'codex' ? ['login', 'status'] : ['auth', 'status', '--json'], { env })
       if (help.code !== 0 || version.code !== 0 || auth.code !== 0
         || !requiredFlags(engine).every((flag) => help.stdout.includes(flag))) throw new Error('UNSUPPORTED_CAPABILITY')
       if (engine === 'claude') {
@@ -122,7 +128,7 @@ export const createDeepTestCodingBackends = async (
         // Neither CLI exposes a reliable per-call output cap; never silently drop an explicit request.
         if (request.max_output_tokens !== undefined || request.thinking) throw new Error('UNSUPPORTED_CAPABILITY')
         const folder = await mkdtemp(join(tmpdir(), 'nessie-deeptest-inference-'))
-        const control = createHostProcessControl(resolveExecutorEntry(), { environment: process.env })
+        const control = dependencies.control ?? createHostProcessControl(resolveExecutorEntry(), { environment: process.env })
         if (control.refusal || signal.aborted) { await rm(folder, { recursive: true, force: true }); throw new Error('CANCELLED') }
         let child: ReturnType<typeof control.spawnAgent> | undefined
         let stopped = false
@@ -132,7 +138,10 @@ export const createDeepTestCodingBackends = async (
           stopWork = (async () => { if (!await control.killChildTree(child!)) child!.kill('SIGKILL') })()
         }
         try {
-          child = control.spawnAgent(selected.program, codingInferenceArguments(engine, folder, selected.agent.model), { cwd: folder, env: selected.env })
+          child = control.spawnAgent(selected.program, codingInferenceArguments(engine, folder, selected.agent.model), {
+            cwd: folder, env: { ...selected.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
+              DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1' },
+          })
           signal.addEventListener('abort', stop, { once: true })
           if (signal.aborted) stop()
           const codex = createCodexTurnState(projector)

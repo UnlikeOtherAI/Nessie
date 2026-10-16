@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict'
-import { chmod, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { chmod, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
 import { createDeepTestInferenceAdapter } from '../src/deeptest-inference-adapter.js'
 import { createDeepTestLocalBackend } from '../src/deeptest-inference-backend.js'
-import { codingInferenceArguments, codingInferencePrompt, codingInferenceResult } from '../src/deeptest-inference-coding.js'
+import { codingInferenceArguments, codingInferencePrompt, codingInferenceResult, createDeepTestCodingBackends } from '../src/deeptest-inference-coding.js'
+import { createCodingProcessControl } from '../src/coding-session/process-control.js'
 import { DEEPTEST_INFERENCE_GRANT_FILE, currentInferenceConfig, loadDeepTestInferenceGrant,
-  parseDeepTestInferenceGrant, publishDeepTestInferenceGrant, revokeDeepTestInferenceGrant,
+  parseDeepTestInferenceGrant, publishDeepTestInferenceGrant, revokeDeepTestInferenceGrant, inferenceConfigDigest,
   type DeepTestInferenceGrant } from '../src/deeptest-inference-grant.js'
 import { inferenceModelId, parseDeepTestInferenceRequest, type DeepTestInferenceChat } from '../src/deeptest-inference-protocol.js'
 import { parseCommand } from '../src/cli-arguments.js'
 import { saveLocalOpenAiConfig } from '../src/openai-local-config.js'
 import { clearExecutorState, saveExecutorState } from '../src/state-store.js'
+import { normalizeCodingSessionsConfig } from '../src/coding-session/config.js'
+import { ensureOwnerOnlyStateDirectory } from '../src/state-security.js'
 import { WINDOWS_STATE_HELPER_SKIP } from './windows-prerequisites.js'
 
 const grant: DeepTestInferenceGrant = { executorId: '00000000-0000-4000-8000-000000000005', engines: ['ollama'] }
@@ -167,4 +171,48 @@ test('coding engines expose only typed application proposals and fixed ephemeral
   assert.throws(() => parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama']))
   assert.equal(parseCommand(['publish-deeptest-inference-grant', '--state-dir', '/state', '--engines', 'ollama', '--confirm-inference']).kind,
     'publish-deeptest-inference-grant')
+})
+
+test('both coding engines use a disposable empty cwd and preserve structured tools through a hermetic native child', { skip: WINDOWS_STATE_HELPER_SKIP }, async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'nessie-inference-cli-'))
+  try {
+    await ensureOwnerOnlyStateDirectory(directory)
+    const target = join(directory, 'target.ts')
+    await writeFile(target, 'assessed source stays unchanged')
+    const configInput = { codingSessions: { roots: [{ name: 'target', path: directory }],
+      agents: { codex: { command: [process.execPath], model: 'fixture' }, claude: { command: [process.execPath], model: 'fixture' } },
+      agentEnv: { inheritUserSession: false } } }
+    await writeFile(join(directory, 'coding-sessions.json'), JSON.stringify(configInput), { mode: 0o600 })
+    const configuredGrant: DeepTestInferenceGrant = { ...grant, engines: ['codex', 'claude'],
+      codingConfigDigest: inferenceConfigDigest(normalizeCodingSessionsConfig(configInput)) }
+    for (const engine of ['codex', 'claude'] as const) {
+      let invoked: { folder: string; args: string[] } | undefined
+      const output = JSON.stringify({ content: null, tool_calls: [{ toolName: 'read', arguments: { path: 'app.ts' } }] })
+      const events = engine === 'codex'
+        ? [{ type: 'item.completed', item: { type: 'agent_message', text: output } },
+          { type: 'turn.completed', usage: { input_tokens: 7, output_tokens: 3 } }]
+        : [{ type: 'result', subtype: 'success', result: output, is_error: false, usage: { input_tokens: 7, output_tokens: 3 } }]
+      const fixture = `let input=''; process.stdin.on('data', c => input+=c); process.stdin.on('end', () => { for (const event of ${JSON.stringify(events)}) process.stdout.write(JSON.stringify(event)+'\\n') })`
+      const control = createCodingProcessControl(process.platform, { packaged: false })
+      const backends = await createDeepTestCodingBackends(directory, configuredGrant, {
+        run: async (_file, args) => ({ code: 0, missing: false, stdout: args.includes('--help')
+          ? '--ephemeral --ignore-user-config --ignore-rules --sandbox --json --tools --strict-mcp-config --safe-mode --restricted --no-session-persistence --permission-prompts'
+          : args.includes('--version') ? 'fixture 1' : '{"loggedIn":true}' }),
+        control: { ...control, spawnAgent: (_program, args, options) => {
+          invoked = { folder: options.cwd, args }
+          assert.notEqual(options.cwd, directory)
+          assert.equal(args.some((argument) => argument.includes(directory)), false)
+          return spawn(process.execPath, ['-e', fixture], { ...options, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+        } },
+      })
+      const model = (await backends[engine]!.models())[0]!
+      const answer = await backends[engine]!.chat(chat({ model_id: model.id, model_digest: model.model_digest,
+        tools: [{ toolName: 'read', description: 'Read approved source', inputSchema: {} }] }), new AbortController().signal)
+      assert.equal(answer.tool_calls[0]?.toolName, 'read')
+      assert.deepEqual(answer.usage, { input_tokens: 7, output_tokens: 3 })
+      assert.equal(await readFile(target, 'utf8'), 'assessed source stays unchanged')
+      assert.ok(invoked)
+      await assert.rejects(stat(invoked.folder), /ENOENT/u)
+    }
+  } finally { await rm(directory, { recursive: true, force: true }) }
 })
