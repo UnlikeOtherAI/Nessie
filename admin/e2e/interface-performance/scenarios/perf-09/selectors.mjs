@@ -63,7 +63,9 @@ export const scenarios = [
       const owner = dialog.getByTestId('saved-reply-spaces')
       const selected = owner.getByRole('combobox', { name: 'Replies space', exact: true })
       await selected.waitFor()
-      assert.equal(await selected.locator('option').count(), 0, 'a valid empty continuing page retains its selector')
+      assert.equal(await selected.locator('option:not([value=""])').count(), 0,
+        'a valid empty continuing page has no actual space options')
+      assert.equal(await selected.locator('option[value=""]').isDisabled(), true)
       assert.equal(await next(owner).isEnabled(), true)
       assert.equal(await selected.locator('option:enabled').count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Save draft', exact: true }).count(), 0)
