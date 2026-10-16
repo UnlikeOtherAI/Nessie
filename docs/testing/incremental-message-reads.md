@@ -190,7 +190,7 @@ already-stale disabled reads, manual updates, sticky gap withholding versus
 ordinary completion, failure, removal and generation retirement.
 
 Local-only rendered scenarios are discovered by the existing
-`test:e2e:interface-performance -- --ticket PERF-08` harness:
+`test:e2e:interface-performance --ticket PERF-08` harness:
 `perf-08-message-updates-{1,5,20}-pages`. They load 50 actual rendered messages
 per page through the existing channel/composer, edit the oldest loaded row,
 react, deliver a content-free lifecycle event and delete. Each action must cause
@@ -201,6 +201,33 @@ fixture's optional observer hook. The scenarios verify unchanged loaded row
 counts, a single older-row placement, remaining reachability and no saved bodies.
 Run headless at desktop 1280 and phone 390. These are request/correctness probes,
 not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
+
+The separate `perf-08-supported-mutations-{1,5,20}-pages` scenarios compare the
+same edit, reaction and delete controls on the frozen and incremental products.
+They reuse one controlled message fixture and row doorway with the four-action
+probe. Set evaluator-only `PERF_08_READ_MODE=history` for the frozen baseline or
+`PERF_08_READ_MODE=detail` for the incremental candidate; missing/unknown values
+fail before preparation. This setting chooses the expected read contract only,
+never product behavior. The explicit contract and role are recorded in the
+fixture and result. A single capture still has the common runner's `candidate`
+label even when the product is the baseline; the explicit role and supplied
+`--product-revision` identify that capture without inferring from its URL.
+
+Before each mutation, response listeners are armed for every loaded history
+cursor on the baseline or the canonical one-message GET on the candidate. The
+next action waits until those real responses have finished, then verifies the
+saved row, reaction or tombstone. Results retain observed per-action history
+and detail counts, decoded bytes and available browser response-body byte sizes.
+The unsent composer draft, complete loaded row order, deletion placement,
+body-free saved storage and viewport width are checked on both products. No
+external lifecycle event is invented for the frozen product.
+
+Run these as two independent captures with the same browser and fixtures.
+The frozen baseline is preview mode and the retained candidate is dev mode;
+these captures support API request/response-byte comparison only. Qualifying
+paired latency work must use the same production build mode separately. The
+new three-action comparison is prepared but has not yet run; its results must
+not be inferred from source or combined with the six four-action results below.
 
 ## Evidence status
 
