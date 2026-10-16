@@ -130,21 +130,23 @@ async function checkCatalogRegistration(i18nRoot, namespaces) {
     throw error;
   }
 
-  const imports = new Map();
-  const importPattern = /import\s+(\w+)\s+from\s+['"]\.\/locales\/([^/]+)\/catalog['"]/g;
-  for (const match of source.matchAll(importPattern)) {
-    const [, identifier, locale] = match;
-    if (imports.has(locale)) errors.push(`catalogs.ts: duplicate import for ${locale}`);
-    imports.set(locale, identifier);
+  const loaderBlock = source.match(/export const catalogLoaders\s*=\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
+  const loaders = new Map();
+  const loaderPattern = /^\s*(['"])([^'"]+)\1\s*:\s*\(\s*\)\s*=>\s*import\(\s*(['"])\.\/locales\/([^/]+)\/catalog\3\s*\),?\s*$/gm;
+  for (const match of loaderBlock.matchAll(loaderPattern)) {
+    const [, , locale, , target] = match;
+    if (loaders.has(locale)) errors.push(`catalogs.ts: duplicate loader for ${locale}`);
+    if (!LOCALES.includes(locale)) errors.push(`catalogs.ts: unexpected locale loader ${locale}`);
+    loaders.set(locale, target);
+  }
+  if (/^\s*import\s+(?!type\b).+\sfrom\s*['"]\.\/locales\/[^/]+\/catalog['"]/m.test(source)) {
+    errors.push('catalogs.ts: locale catalogs must load through dynamic imports');
   }
 
   for (const locale of LOCALES) {
-    const escapedLocale = locale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const mapping = source.match(new RegExp(`['"]${escapedLocale}['"]\\s*:\\s*(\\w+)`))?.[1];
-    if (!mapping || !imports.has(locale) || mapping !== imports.get(locale)) {
-      errors.push(`catalogs.ts: missing runtime catalog map for ${locale}`);
-      continue;
-    }
+    const target = loaders.get(locale);
+    if (!target) errors.push(`catalogs.ts: missing runtime catalog loader for ${locale}`);
+    else if (target !== locale) errors.push(`catalogs.ts: ${locale} loader maps ${target} instead of ${locale}`);
     const label = `locales/${locale}/catalog.ts`;
     let localSource;
     try { localSource = await readFile(join(i18nRoot, label), 'utf8'); }

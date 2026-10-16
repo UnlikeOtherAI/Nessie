@@ -1,7 +1,16 @@
 # Interface loading performance implementation plan
 
-Status: planned. This document authorizes no worker dispatch by itself. It is
-the implementation brief and prompt pack for the next performance run.
+Status: implementation started on 16 October 2026 with the user's authorization.
+The frozen product baseline is `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
+Harness-only evaluator commits are recorded separately from the product tree.
+
+An active `Nessie menu` run owns Channels sidebar summaries/UOA request proof,
+Clients menu loading, Documents metadata/disclosure batching (MENU-C), and the
+UOA-safe saved-read lifecycle (MENU-D). Adopt and independently evaluate those
+integrated changes before assigning PERF-04/06 follow-ups. PERF-06 was held
+before any edits. Remaining criteria stay open until measured; another run's
+ownership does not count as completion. The user authorized direct coordination
+of ownership and shared Maxis build/test slots.
 
 Improve cold loading, warm navigation and background efficiency without
 changing product capabilities, weakening authorization or introducing a second
@@ -68,6 +77,12 @@ implementation run, not separate implementation PRs. The orchestrator reviews
 and integrates every completed branch before dispatching its dependants from
 the updated integration SHA. Reuse PERF-00 only after checking its worktree is
 clean and advancing it to that integrated base. Never reset an active worker.
+
+Independent product work may start from the frozen baseline while PERF-00
+captures it in a separate worktree. This overlaps implementation with baseline
+measurement without changing the measured product. Before a worker's final
+evaluation, integrate the published harness contract and any real product
+predecessors. Record its actual base and evaluator revisions in the handoff.
 
 Before each dispatch, resolve and include the exact base SHA, execution host,
 absolute worktree path, branch, assigned fixed port pair and evidence location.
@@ -884,6 +899,20 @@ Before the single final implementation PR:
    hosts actually tested, conditional deferrals and remaining limits. Open it
    only after the brief/evals pass, then follow required CI checks and merge
    when green under the repository workflow. Never push directly to main.
+
+Each tranche receives an explicit architecture review before integration and
+the final PR repeats that review over the combined diff: existing owners and
+patterns reused; new contracts or abstractions justified; imports follow the
+frontend layers; selected-team, disclosure and UOA authority preserved; no
+parallel cache, provider, navigation or pagination framework introduced. A new
+concept requires a concrete current need and the smallest owning boundary.
+
+The orchestrator personally loads affected rendered flows, interacts with their
+controls and inspects desktop/phone screenshots. Automated assertions and a
+worker's report support this review; they do not replace it. Record the inspected
+screenshots, steps, revisions and any repaired visual defects beside each
+ticket's before/after measurements. No ticket is visually verified until that
+inspection has happened.
 
 After merge, update the clean main checkout by fast-forward, remove completed
 worktrees and safely delete their local/remote branches. Preserve and report
