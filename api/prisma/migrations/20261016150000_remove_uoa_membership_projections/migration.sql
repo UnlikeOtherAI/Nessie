@@ -3,6 +3,8 @@ BEGIN;
 -- This contract is applied only after every API, worker and job reader/writer
 -- has moved to live UOA authority. Keep local, unbound memberships and real
 -- Nessie project grants. Stable OrganizationPrincipal attribution remains.
+-- Populated local tenants cannot be rebound in place: create the UOA-bound
+-- tenant first and migrate only after a separate explicit identity mapping.
 DO $$
 DECLARE
   issue record;
@@ -60,10 +62,11 @@ BEGIN
       AND (organization.external_org_id IS NULL
         OR team.external_org_id IS DISTINCT FROM organization.external_org_id))
     OR (organization.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
+    OR (team.external_org_id IS NOT NULL AND team.external_team_id IS NULL)
   LIMIT 1;
   IF FOUND THEN
     RAISE EXCEPTION
-      'remove_uoa_membership_projections: bound team % has mismatched organization binding (team %, organization %); resolve it before retrying',
+      'remove_uoa_membership_projections: team % has incomplete or mismatched organization binding (team %, organization %); resolve it before retrying',
       issue.team_id, issue.team_external_id, issue.organization_external_id;
   END IF;
 
@@ -183,9 +186,8 @@ BEGIN
       FROM teams AS team
       JOIN projects AS project ON project.id = team.project_id
       WHERE project.organization_id = NEW.id
-        AND (team.external_team_id IS NULL OR team.external_org_id IS DISTINCT FROM NEW.external_org_id)
     ) THEN
-      RAISE EXCEPTION 'UOA binding requires stable references for every team in the organization'
+      RAISE EXCEPTION 'UOA binding requires an empty organization with no existing teams; create the bound tenant first'
         USING ERRCODE = 'check_violation';
     END IF;
   END IF;

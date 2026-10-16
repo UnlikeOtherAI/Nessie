@@ -24,9 +24,11 @@ compatibility trigger. Bound tenant and principal subjects are immutable and
 must match; a tenant with local principals cannot be silently bound to UOA.
 UOA sign-in materializes a separate tenant by stable external organization id.
 An existing local tenant with local organization/team memberships or unmapped
-teams cannot be rebound in place; a future conversion requires verified
-subject/team mapping. Empty tenants may bind while preserving independent
-Nessie project grants. Matching local email addresses is not identity proof.
+teams cannot be rebound in place; this cutover supports binding only a tenant
+with no existing teams or membership rows. A populated local-to-UOA conversion
+needs a separate explicit mapping flow and is refused here. Empty tenants may
+bind while preserving independent Nessie project grants. Matching local email
+addresses are not identity proof.
 
 Product-owned foreign keys now target that anchor, preserving owner and actor
 attribution when UOA membership changes. The cutover covers agents, model

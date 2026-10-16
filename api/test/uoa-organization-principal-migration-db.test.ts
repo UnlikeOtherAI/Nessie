@@ -308,13 +308,15 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   const malformedProjectId = randomUUID()
   const malformedTeamId = randomUUID()
   await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, NULL, $2, now(), now())`, [malformedProjectId, bound.organizationId])
+    VALUES ($1, 'Legacy partial-binding fixture', $2, now(), now())`, [malformedProjectId, local.organizationId])
+  // Represent a legacy/corrupt partial binding and prove the final migration
+  // independently refuses the exact state also reported by operator preflight.
   await successClient.query(`INSERT INTO teams
     (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, NULL, $2, 'wrong-uoa-org', 'unmapped-team', now(), now())`,
+    VALUES ($1, NULL, $2, 'orphan-uoa-org', NULL, now(), now())`,
   [malformedTeamId, malformedProjectId])
   const preflightIssues = await successClient.query(projectionIssueQuery)
-  assert.ok(preflightIssues.rows.some((row) => row.issue === 'bound_team_organization_binding_mismatch'),
+  assert.ok(preflightIssues.rows.some((row) => row.issue === 'team_organization_binding_mismatch'),
     'the read-only operator preflight identifies a partially bound team')
   const rejectedProjectionUpgrade = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.notEqual(rejectedProjectionUpgrade.status, 0,
@@ -618,6 +620,25 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     /without local membership projections/i,
     'an existing local org cannot be rebound into a UOA tenant with local membership rows',
   )
+  const populatedConversionOrganizationId = randomUUID()
+  const populatedConversionProjectId = randomUUID()
+  const populatedConversionTeamId = randomUUID()
+  await successClient.query(`INSERT INTO organizations (id, name, updated_at)
+    VALUES ($1, 'Populated local tenant', now())`, [populatedConversionOrganizationId])
+  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, 'Local team project', $2, now(), now())`,
+  [populatedConversionProjectId, populatedConversionOrganizationId])
+  await successClient.query(`INSERT INTO teams (id, name, project_id, created_at, updated_at)
+    VALUES ($1, 'Local team', $2, now(), now())`, [populatedConversionTeamId, populatedConversionProjectId])
+  await assert.rejects(
+    successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
+      [populatedConversionOrganizationId, `uoa-org-populated-${suffix}`]),
+    /empty organization with no existing teams/i,
+    'a local tenant with teams cannot be rebound in place; create the bound tenant first',
+  )
+  assert.equal((await successClient.query('SELECT external_org_id FROM organizations WHERE id = $1',
+    [populatedConversionOrganizationId])).rows[0].external_org_id, null,
+  'a refused populated-tenant conversion leaves its binding unchanged')
   const conversionOrganizationId = randomUUID()
   const conversionProjectId = randomUUID()
   await successClient.query(`INSERT INTO organizations (id, name, updated_at) VALUES ($1, 'Converted Tenant', now())`,

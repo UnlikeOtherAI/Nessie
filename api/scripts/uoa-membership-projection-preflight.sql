@@ -40,7 +40,7 @@ WITH issues AS (
 
   UNION ALL
 
-  SELECT 'bound_team_organization_binding_mismatch',
+  SELECT 'team_organization_binding_mismatch',
          jsonb_build_object('teamId', team.id, 'teamOrgId', team.external_org_id,
            'organizationId', organization.id, 'organizationExternalId', organization.external_org_id)
   FROM teams AS team
