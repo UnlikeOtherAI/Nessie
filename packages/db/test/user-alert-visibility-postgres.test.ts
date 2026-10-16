@@ -67,11 +67,12 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   const organization = await prisma.organization.create({
     data: { externalOrgId, name: null },
   })
+  const subject = `bound-subject-${suffix}`
   const user = await prisma.user.create({
-    data: { displayName: 'Bound invitee', email: `bound-alert-${suffix}@example.test` },
+    data: { uoaSub: subject, displayName: null, email: null },
   })
   await prisma.organizationPrincipal.create({ data: {
-    organizationId: organization.id, userId: user.id, uoaSub: `bound-subject-${suffix}`,
+    organizationId: organization.id, userId: user.id, uoaSub: subject,
   } })
   t.after(async () => {
     await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
