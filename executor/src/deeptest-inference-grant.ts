@@ -57,6 +57,9 @@ export const loadDeepTestInferenceGrant = async (path: string): Promise<DeepTest
 }
 
 export const currentInferenceConfig = async (stateDir: string, grant: DeepTestInferenceGrant): Promise<void> => {
+  // Native Desktop can forget a pairing independently of the Node grant publisher.
+  // Inspect only the authority file's existence/privacy, never its credential-bearing contents.
+  await assertOwnerOnlyStatePath(join(stateDir, 'executor-state.json'), 'file')
   if (grant.engines.includes('openai')) {
     const config = await readLocalOpenAiConfig(stateDir)
     if (!config || inferenceConfigDigest(config) !== grant.openaiConfigDigest) return invalid()

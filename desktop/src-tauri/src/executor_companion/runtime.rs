@@ -28,7 +28,7 @@ use availability::{classify_availability, virtualization_available};
 use integrity::{verified_runtime_directory, VerifiedRuntime};
 use local_pairing::EXECUTOR_STATE_FILE;
 pub(super) use local_pairing::{
-    forget_local_pairing, has_deeptest_source_grant, local_policy_summary,
+    forget_local_pairing, has_deeptest_native_grant, local_policy_summary,
 };
 
 pub use availability::{CompanionAvailability, ExecutorCompanionAvailability, MenuBarCompanion};
