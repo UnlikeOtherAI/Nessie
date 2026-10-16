@@ -189,6 +189,24 @@ export default [
     },
   },
   {
+    // The signup forms' embed script is plain browser JavaScript served as
+    // written (api/src/routes/newsletter-embed.ts), so the TypeScript block
+    // does not reach it; it is held to the same length and dead-code rules,
+    // may name no global but the page's own, and is ES5, so a browser too old
+    // for `fetch` still runs its checks before its own plain post.
+    files: ['api/src/newsletter-embed/*.js'],
+    languageOptions: {
+      ecmaVersion: 5,
+      globals: { document: 'readonly', window: 'readonly' },
+      sourceType: 'script',
+    },
+    rules: {
+      'max-len': ['error', { code: 120, ignoreStrings: true, ignoreTemplateLiterals: true }],
+      'no-undef': 'error',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
+  },
+  {
     // Public-origin admission rule (docs/plans/2026-08-13-security-boundary-hardening.md,
     // Workstream 5 / Phase 0 item 5): every server-minted absolute URL (OAuth
     // callback, dynamic client registration redirect) must derive its origin
