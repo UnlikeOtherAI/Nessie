@@ -74,6 +74,7 @@ export const scenarios = [{
   },
   finalize: ({ result, fixture }) => {
     result.assertions = fixture.phoneUnavailable ? { existingPhoneScreenPreserved: true }
-      : { reusedInstallationBeyond100: true, installationCreates: fixture.creates, boundedLookups: fixture.lookups.length }
+      : { reusedInstallationBeyond100: true, installationCreates: fixture.creates,
+          boundedLookups: fixture.lookups.length }
   },
 }]

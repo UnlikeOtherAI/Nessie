@@ -114,10 +114,11 @@ The Documents tranche's admin prewarm and displayed-space/deep-link regressions
 use `test:documents-menu-loading` and local-only
 `test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
 The document-directory performance follow-up uses
-`test:document-directory-performance`, filtered to `@nessie/api` and
-`@nessie/knowledge` with `DATABASE_URL` exported. It covers batched history
+`test:document-directory-performance`, filtered to `@nessie/api`,
+`@nessie/knowledge` and `@nessie/worker` with `DATABASE_URL` exported. It covers batched history
 authority, published-only captions, body-free project recency and existing
-root/recent ordering. No rendering tests run in this gate.
+root/recent ordering. The worker leg retains the published-body release wrapper,
+email/SMTP dispatch and current source/epoch/lock fences. No rendering tests run in this gate.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

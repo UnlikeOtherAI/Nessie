@@ -7,7 +7,9 @@ import { readSkillCategories } from '../src/facades/platform-skills/category-rea
 import { readWorkflowInventory } from '../src/facades/workflows/inventory'
 import { findWorkflowTestInstallation } from '../src/facades/workflows/test-installation'
 
-const meta = (nextCursor: string | null): PaginationMeta => ({ hasMore: nextCursor !== null, nextCursor, prevCursor: null })
+const meta = (nextCursor: string | null): PaginationMeta => ({
+  hasMore: nextCursor !== null, nextCursor, prevCursor: null,
+})
 
 test('whole-inventory continuations require metadata and reject missing, empty and cyclic tokens', () => {
   for (const invalid of [undefined, { ...meta(null), hasMore: true }, meta(''), meta('  '),
