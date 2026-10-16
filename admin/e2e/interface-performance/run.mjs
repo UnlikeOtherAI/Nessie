@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -14,6 +15,7 @@ const { values } = parseArgs({ options: {
   ticket: { type: 'string', default: 'PERF-00' }, mode: { type: 'string', default: 'capture' },
   evidence: { type: 'string' }, baseline: { type: 'string' }, candidate: { type: 'string' },
   samples: { type: 'string', default: '30' }, warmups: { type: 'string', default: '5' },
+  timeout: { type: 'string', default: '60000' },
   profile: { type: 'string', default: 'standard' }, viewport: { type: 'string', default: 'all' },
   scenario: { type: 'string' }, 'base-url': { type: 'string' },
   'baseline-url': { type: 'string' }, 'baseline-revision': { type: 'string' },
@@ -28,7 +30,12 @@ const numeric = (key, minimum) => {
 }
 const samples = numeric('samples', 1)
 const warmups = numeric('warmups', 0)
+const timeout = numeric('timeout', 1)
 assert.ok(['capture', 'compare'].includes(values.mode), 'mode must be capture or compare')
+if (values.mode === 'compare') {
+  assert.ok(values.baseline || values['baseline-url'], 'Compare needs --baseline or --baseline-url')
+}
+if (values['baseline-url']) assert.ok(values['baseline-revision'], 'Alternating runs need --baseline-revision')
 assert.ok(values.evidence && isAbsolute(values.evidence), '--evidence must be an absolute durable directory')
 const evidence = resolve(values.evidence)
 assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'Evidence must live outside this worktree')
@@ -84,6 +91,10 @@ try {
   const baseURL = values['base-url'] ?? ADMIN_URL
   const html = await fetch(baseURL).then((response) => response.text())
   assert.equal(html.includes('@vite/client'), adminMode() === 'dev', 'Server build mode must match requested mode')
+  if (values['baseline-url']) {
+    const baselineHtml = await fetch(values['baseline-url']).then((response) => response.text())
+    assert.equal(baselineHtml.includes('@vite/client'), adminMode() === 'dev', 'Baseline build mode must match')
+  }
   browser = await launchBrowser()
   report.browser = browser.version()
   const viewports = values.viewport === 'all' ? ['desktop', 'phone'] : [values.viewport]
@@ -102,11 +113,19 @@ try {
         await installLongTaskObserver(context)
         const page = await context.newPage()
         const pageErrors = []
+        const consoleErrors = []
         page.on('pageerror', (error) => pageErrors.push(error.name))
-        page.setDefaultTimeout(60_000)
+        page.on('console', (message) => {
+          if (message.type() !== 'error') return
+          consoleErrors.push({ type: message.type(),
+            fingerprint: createHash('sha256').update(message.text()).digest('hex'),
+            ...(scenario.fixtureMode === 'mock-http' ? { text: message.text() } : {}) })
+        })
+        page.setDefaultTimeout(timeout)
         page.setDefaultNavigationTimeout(120_000)
         const run = { scenario: scenario.id, ticket: scenario.ticket, fixtureMode: scenario.fixtureMode,
           description: scenario.description, viewport, profile: values.profile, target: target.label,
+          viewportSettings: { ...VIEWPORTS[viewport], deviceScaleFactor: 2, locale: 'en-GB' },
           productRevision: target.label === 'baseline' ? values['baseline-revision'] : revision,
           sample: index, warmup: index < 0, status: 'running', host: hostSnapshot() }
         try {
@@ -116,6 +135,9 @@ try {
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
           assert.deepEqual(pageErrors, [], 'Scenario must have no browser page errors')
+          assert.deepEqual(consoleErrors, [], 'Scenario must have no browser console errors')
+          assert.equal(await page.getByRole('heading', { name: /^(Something went wrong|Nessie has been updated)$/ })
+            .count(), 0, 'Scenario must not finish on the router error boundary')
           if (index === 0) await page.screenshot({ path: resolve(evidence,
             `${scenario.id}-${viewport}-${target.label}.png`), animations: 'disabled', fullPage: true })
         } catch (error) {
@@ -124,10 +146,12 @@ try {
           run.errorType = error.name
           await page.screenshot({ path: resolve(evidence, `${scenario.id}-${viewport}-failure.png`) }).catch(() => {})
           console.error(`${scenario.id}/${viewport}/${index}: ${error.name}`)
+          if (scenario.fixtureMode === 'mock-http') console.error(error.message)
           process.exitCode = 1
         } finally {
           report.runs.push(run)
           run.pageErrorTypes = pageErrors
+          run.consoleErrors = consoleErrors
           await context.close()
           await save()
         }
@@ -138,7 +162,12 @@ try {
   if (values.baseline) {
     const baseline = JSON.parse(await readFile(values.baseline, 'utf8'))
     report.comparison = compareResults(baseline, report)
-    if (values.mode === 'compare') assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
+    if (values.mode === 'compare') {
+      assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
+      assert.equal(baseline.host.hostname, report.host.hostname, 'Compare the same host')
+      assert.equal(baseline.browser, report.browser, 'Compare the same browser version')
+      assert.equal(baseline.protocol.profile, report.protocol.profile, 'Compare the same throttle profile')
+    }
   }
 } finally {
   await save()
