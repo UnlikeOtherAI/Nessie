@@ -175,3 +175,12 @@ and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
 with selected phone, split, cold-link, retained-layer and Knowledge cases;
 blocked exit 2 is never a pass. The state contract is
 [Knowledge selection](../standards/admin/knowledge-selection.md).
+
+`test:e2e:admin-architecture` runs the actual team settings and Ops routes with
+controlled HTTP at desktop/phone widths: parsed externally managed teams,
+reload, v1 cleanup, malformed responses, telemetry refresh and manager refusal.
+Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
+`node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
+form journey to the moved policy operations; the unfiltered fixture also tests
+unrelated news, security and backlog flows. Billing-cycle/invoice and routed
+tool-feedback journeys cover the other moved facades.

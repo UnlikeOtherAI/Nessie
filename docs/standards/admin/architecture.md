@@ -254,7 +254,8 @@ retirement comparison independently of disk partition identity.
 `PhoneNavigationContext` owns the consumer contract; shell composition owns the
 provider and native bridge. `useOpenRoute` dispatches person actions through
 the controller (or the unauthenticated router adapter), preserves caller state
-and replacement/relative semantics, and waits through an active transition.
+and replacement semantics, retains the caller's route-relative router binding,
+and waits through an active transition.
 Queued actions cannot outlive their location/team, and the latest choice wins.
 Automatic redirects retain `useRedirect` and its existing contract. The only
 raw-router owners are navigation modules and the named shell controller adapter;

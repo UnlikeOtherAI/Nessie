@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The navigation transition suite (docs/navigation/overview.md â†’ "Verification";
-// Â§4.19 of docs/done/2026-09-01-navigation-motion-system.md).
+// The navigation transition suite (docs/navigation/overview.md → "Verification";
+// §4.19 of docs/done/2026-09-01-navigation-motion-system.md).
 //
 //   pnpm --filter @nessie/admin test:e2e:navigation
 //
@@ -32,18 +32,18 @@ const parseArgs = (argv) => {
 }
 
 const blocked = (reason) => {
-  console.log(`navigation e2e: SKIPPED â€” ${reason}`)
+  console.log(`navigation e2e: BLOCKED — ${reason}`)
   process.exit(2)
 }
 
 const printCase = (name, result) => {
   const passed = result.checks?.filter((check) => check.passed).length ?? 0
   const total = result.checks?.length ?? 0
-  console.log(`  âœ“ ${name} â€” ${passed}/${total} checks, ${result.frames.length} frame(s)`)
+  console.log(`  ✓ ${name} — ${passed}/${total} checks, ${result.frames.length} frame(s)`)
 }
 
 const printFailure = (name, error) => {
-  console.log(`  âœ— ${name} â€” ${error.message}`)
+  console.log(`  ✗ ${name} — ${error.message}`)
   for (const failure of error.failures ?? []) {
     console.log(`      ${failure.label}: ${failure.detail}`)
   }
@@ -118,7 +118,7 @@ const main = async () => {
 
   console.log(`navigation e2e: frames in ${SCREENSHOT_ROOT}`)
   if (failures.length > 0) {
-    console.error(`navigation e2e: FAILED â€” ${failures.join(', ')}`)
+    console.error(`navigation e2e: FAILED — ${failures.join(', ')}`)
     process.exit(1)
   }
   console.log(`navigation e2e: ${selected.length} case(s) passed`)
