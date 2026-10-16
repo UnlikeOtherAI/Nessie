@@ -135,17 +135,23 @@ export const useContactCounts = (teamId = '', enabled = true) => {
   })
 }
 
+/**
+ * The one read of a contact, shared by its own page and by the person page
+ * that shows every contact linked to one CRM record (`useRecordPerson`).
+ */
+export const contactDetailQuery = (api: ReturnType<typeof useApiClient>, contactId: string | null) => ({
+  enabled: Boolean(contactId),
+  queryKey: commsContactKeys.detail(contactId ?? ''),
+  refetchInterval: DETAIL_POLL_MS,
+  queryFn: async (): Promise<CommsContactDetail> => CommsContactDetailSchema.parse(await api.get(
+    `/api/comms/contacts/${path(contactId ?? '')}`,
+  )),
+})
+
 /** One contact; a merged one answers with its survivor. */
 export const useContact = (contactId: string | null) => {
   const api = useApiClient()
-  return useQuery<CommsContactDetail>({
-    enabled: Boolean(contactId),
-    queryKey: commsContactKeys.detail(contactId ?? ''),
-    refetchInterval: DETAIL_POLL_MS,
-    queryFn: async () => CommsContactDetailSchema.parse(await api.get(
-      `/api/comms/contacts/${path(contactId ?? '')}`,
-    )),
-  })
+  return useQuery<CommsContactDetail>(contactDetailQuery(api, contactId))
 }
 
 /** Up to ten contacts of one team, for the Merge into… picker. */

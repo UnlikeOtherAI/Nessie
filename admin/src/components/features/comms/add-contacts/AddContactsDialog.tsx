@@ -160,7 +160,7 @@ const AddContactsFlow = ({
     // The contact exists either way; a list that did not take them is said, not swallowed.
     if (!listed) pushToast({ body: t('add.hand.notListedBody'), title: t('add.hand.notListedTitle') })
     onClose()
-    void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
+    void navigate(crmRecordPath({ ...schema, kind: 'contacts' }, id))
   }
   const back = () => {
     setLocalError(null)

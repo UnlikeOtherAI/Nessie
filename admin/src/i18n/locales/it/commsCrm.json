@@ -95,15 +95,14 @@
     "noCompany": "Nessuna azienda nel record",
     "lifecycle": "Fase del ciclo di vita",
     "owner": "Responsabile",
-    "provider": "CRM",
-    "recordOnly": "Solo scheda: nessun contatto di Clienti è ancora collegato a questa scheda."
+    "provider": "CRM"
   },
   "context": {
     "title": "Cliente",
     "loading": "Caricamento del cliente…",
     "unavailable": "Il contesto del cliente non è disponibile.",
     "unknownSender": "Mittente sconosciuto",
-    "open": "Apri contatto",
+    "open": "Apri persona",
     "alsoOn": "Anche su {{channels}}"
   },
   "contacts": {
@@ -283,19 +282,9 @@
     "moveConfirm": "Sposta",
     "moveFailed": "Impossibile spostare questa email o questo numero.",
     "record": "Scheda CRM",
-    "link": "Collega scheda CRM",
-    "change": "Cambia scheda",
-    "unlink": "Scollega",
-    "openHubSpot": "Apri in HubSpot",
-    "notLinked": "Non collegato a una scheda CRM",
     "restricted": "Una scheda collegata non è disponibile per te",
     "unavailable": "{{provider}} non è disponibile al momento",
     "retry": "Riprova",
-    "lifecycle": "Fase del ciclo di vita",
-    "owner": "Responsabile",
-    "unlinkTitle": "Scollegare questa scheda?",
-    "unlinkBody": "{{name}} resta nel CRM; questo contatto smette di rimandarvi.",
-    "unlinkFailed": "Impossibile scollegare questa scheda.",
     "mergeInto": "Unisci a…",
     "sections": {
       "label": "Sezioni del contatto",
@@ -352,7 +341,6 @@
     "contactTitle": "Campi personalizzati dei contatti",
     "add": "Aggiungi campo",
     "edit": "Modifica",
-    "editRecord": "Modifica record",
     "label": "Nome",
     "key": "Chiave del campo",
     "keyHelp": "Ricavata dal nome: minuscole, cifre e trattini bassi. Non cambia più una volta creato il campo.",
@@ -523,7 +511,7 @@
     },
     "outcome": "Esito",
     "record": "Record CRM",
-    "openRecord": "Apri record",
+    "openRecord": "Apri persona",
     "retryRow": "Invia di nuovo questa riga",
     "validationRows": "Risultati della validazione delle righe",
     "resultsRows": "Esiti delle righe importate",
@@ -1099,5 +1087,15 @@
     "search": "Cerca contatti",
     "empty": "Tutti quelli che ti hanno scritto sono nel tuo CRM.",
     "linkFailed": "Aggiunta al tuo CRM, ma non è stato possibile collegare {{contact}}. Sceglila qui per finire."
+  },
+  "person": {
+    "notReached": "Non ha ancora scritto",
+    "lastActive": "ultima attività {{time}}",
+    "duplicate": "Anche {{name}} è collegato a questa persona e potrebbe essere lo stesso contatto.",
+    "noIdentities": "Nessuna email o numero è ancora collegato a questa persona.",
+    "unlinkedDoorway": "Persone non ancora nel tuo CRM",
+    "notInCrm": "Non ancora nel tuo CRM.",
+    "linkToPerson": "Collega a una persona",
+    "createPerson": "Crea una persona"
   }
 }

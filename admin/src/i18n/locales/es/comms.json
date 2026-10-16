@@ -267,6 +267,7 @@
     "added": "{{name}} · añadido",
     "notConfirmed": "{{name}} · no se pudo confirmar que se añadiera",
     "openRecords": "Abrir registros",
+    "findPerson": "Buscar en Personas",
     "nameLabel": "Nombre",
     "targetLoading": "Cargando registros…",
     "targetFailed": "No se pudieron cargar los registros.",

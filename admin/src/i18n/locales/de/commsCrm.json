@@ -95,15 +95,14 @@
     "noCompany": "Kein Unternehmen im Datensatz",
     "lifecycle": "Lebenszyklusphase",
     "owner": "Zuständig",
-    "provider": "CRM",
-    "recordOnly": "Nur Datensatz: Mit diesem Datensatz ist in Klienten noch kein Kontakt verknüpft."
+    "provider": "CRM"
   },
   "context": {
     "title": "Kunde",
     "loading": "Kunde wird geladen…",
     "unavailable": "Kundenkontext ist nicht verfügbar.",
     "unknownSender": "Unbekannter Absender",
-    "open": "Kontakt öffnen",
+    "open": "Person öffnen",
     "alsoOn": "Auch über {{channels}}"
   },
   "contacts": {
@@ -283,19 +282,9 @@
     "moveConfirm": "Verschieben",
     "moveFailed": "Diese E-Mail oder Nummer konnte nicht verschoben werden.",
     "record": "CRM-Datensatz",
-    "link": "CRM-Datensatz verknüpfen",
-    "change": "Datensatz ändern",
-    "unlink": "Verknüpfung lösen",
-    "openHubSpot": "In HubSpot öffnen",
-    "notLinked": "Mit keinem CRM-Datensatz verknüpft",
     "restricted": "Ein verknüpfter Datensatz ist für Sie nicht verfügbar",
     "unavailable": "{{provider}} ist gerade nicht verfügbar",
     "retry": "Erneut versuchen",
-    "lifecycle": "Lebenszyklusphase",
-    "owner": "Verantwortlich",
-    "unlinkTitle": "Verknüpfung mit diesem Datensatz lösen?",
-    "unlinkBody": "{{name}} bleibt im CRM; dieser Kontakt verweist nicht mehr darauf.",
-    "unlinkFailed": "Die Verknüpfung konnte nicht gelöst werden.",
     "mergeInto": "Zusammenführen mit…",
     "sections": {
       "label": "Bereiche des Kontakts",
@@ -352,7 +341,6 @@
     "contactTitle": "Benutzerdefinierte Kontaktfelder",
     "add": "Feld hinzufügen",
     "edit": "Bearbeiten",
-    "editRecord": "Datensatz bearbeiten",
     "label": "Name",
     "key": "Feldschlüssel",
     "keyHelp": "Aus dem Namen gebildet: Kleinbuchstaben, Ziffern und Unterstriche. Er ändert sich nicht mehr, sobald das Feld existiert.",
@@ -523,7 +511,7 @@
     },
     "outcome": "Ergebnis",
     "record": "CRM-Datensatz",
-    "openRecord": "Datensatz öffnen",
+    "openRecord": "Person öffnen",
     "retryRow": "Diese Zeile erneut senden",
     "validationRows": "Zeilenprüfungsergebnisse",
     "resultsRows": "Ergebnisse der importierten Zeilen",
@@ -1099,5 +1087,15 @@
     "search": "Kontakte durchsuchen",
     "empty": "Alle, die Ihnen geschrieben haben, sind in Ihrem CRM.",
     "linkFailed": "Zum CRM hinzugefügt, aber {{contact}} konnte nicht damit verknüpft werden. Wählen Sie die Person hier aus, um es abzuschließen."
+  },
+  "person": {
+    "notReached": "Hat sich noch nicht gemeldet",
+    "lastActive": "zuletzt aktiv {{time}}",
+    "duplicate": "{{name}} ist ebenfalls mit dieser Person verknüpft und könnte derselbe Kontakt sein.",
+    "noIdentities": "Mit dieser Person sind noch keine E-Mails oder Nummern verknüpft.",
+    "unlinkedDoorway": "Personen, die noch nicht im CRM sind",
+    "notInCrm": "Noch nicht in Ihrem CRM.",
+    "linkToPerson": "Mit einer Person verknüpfen",
+    "createPerson": "Person anlegen"
   }
 }

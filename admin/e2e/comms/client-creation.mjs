@@ -57,6 +57,8 @@ const creationFixture = (createCommsFixtures, {
             values: { firstname: record.displayName, email: record.emails[0] }, redactedKeys: [] } })
       }
       if (url.pathname.endsWith('/created-17')) return json(route, created[0])
+      // The person page asks what newsletters know about the new person: nothing yet.
+      if (url.pathname.startsWith('/api/comms/newsletter/records/')) return json(route, { recent: [], skipped: [] })
       return base.respond(route, request)
     },
   }
@@ -92,8 +94,11 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     await dialog.getByRole('button', { name: 'Add contact', exact: true }).click()
     await dialog.getByRole('button', { name: 'Adding…', exact: true }).waitFor()
     assert(await dialog.getByRole('button', { name: 'Adding…', exact: true }).isDisabled(), 'Pending create stayed clickable')
-    await page.waitForURL('**/comms/records/hubspot/*/0-1/created-17')
+    // A new person opens on the one page about them.
+    await page.waitForURL('**/comms/customers/hubspot/*/created-17')
     await page.getByRole('heading', { name: 'Robin Smith', exact: true }).waitFor()
+    await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await page.screenshot({ path: join(shots, 'client-created-person.png'), fullPage: true })
     assert(fixture.creates.length === 2, 'One retry caused extra CRM creates')
     assert(fixture.creates[1].teamId === fixture.ids.team, 'The create used the directory filter instead of the active team')
     await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'Records', exact: true }).click()
@@ -122,8 +127,10 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     assert(bounds.x >= 0 && bounds.x + bounds.width <= 390, 'The phone create dialog overflows')
     await phone.page.screenshot({ path: join(shots, 'client-create-phone.png'), fullPage: true })
     await dialog.getByRole('button', { name: 'Add contact', exact: true }).click()
-    await phone.page.waitForURL('**/created-17')
+    await phone.page.waitForURL('**/comms/customers/hubspot/*/created-17')
     await phone.page.getByRole('heading', { name: 'Phone client', exact: true }).waitFor()
+    await phone.page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await phone.page.screenshot({ path: join(shots, 'client-created-person-phone.png'), fullPage: true })
     assert(phoneFixture.creates[0].teamId === phoneFixture.ids.team, 'Phone creation lost the active team')
   } finally { await phone.context.close() }
 
