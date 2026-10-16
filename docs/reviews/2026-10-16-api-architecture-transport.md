@@ -240,3 +240,159 @@ It did not inspect every handler, query every consumer of every contract, run
 code-generation or package tests, or audit service authorization/business
 logic beyond what was necessary to understand transport boundaries. No servers,
 builds or package tests were run because this task is prose-only.
+
+## Route validation and domain-error follow-up
+
+I scanned all 340 TypeScript route files for request casts, direct Zod parsing,
+error-message comparisons, and route/service error types, then traced the
+examples below through the service and global handler. Counts are discovery
+leads only; the findings are based on traced behavior. A direct `safeParse` is
+not automatically a defect: for example, the board-source provider route maps
+an unknown provider to its deliberate 404 instead of the generic validation
+400, and its OAuth callback has provider-specific HTML behavior.
+
+### P1 — Response-contract failures are converted into client validation errors
+
+`registerApiErrorHandler` maps every escaping `ZodError` to HTTP 400 and
+`VALIDATION_ERROR` (`api/src/lib/error-handler.ts:42-50`). That includes
+response serialization: `GET /api/agents` parses service-produced records with
+`AgentRecordSchema.array().parse(...)` (`api/src/routes/agent-index.ts:39,49`),
+and `GET /api/alerts` similarly parses the projected server read model
+(`api/src/routes/alerts.ts:72`). If one of those server values violates its
+response schema, the caller did not send the invalid value; the client instead
+receives a 400 and the server contract defect is not logged by the generic
+500 path.
+
+**Canonical pattern:** parse request data through `parseInput`, which returns a
+400 at the call site. Treat response-schema failures as server contract
+failures: log them with route context and return the safe generic 500 envelope.
+Do not classify errors only by `instanceof ZodError`, because the same schema
+library validates both directions.
+
+**Benefit:** a malformed client request still gets a useful 400, while a
+producer/schema regression becomes visible as a server fault and cannot be
+misattributed to the caller.
+
+**Priority:** high; this crosses the global HTTP error boundary.
+
+**Acceptance checklist (unchecked):**
+
+- [ ] Separate request-validation failures from response-contract failures in
+  the shared route/error path.
+- [ ] Add focused handler checks showing invalid request input is 400 and an
+  invalid server response is logged and returned as safe 500.
+- [ ] Exercise representative DTO response parsing in API route tests without
+  changing the public error envelope.
+
+### P2 — Two membership-write routes use unchecked body casts and repeat their own validation
+
+`POST /api/projects/:projectId/members` and
+`POST /api/teams/:teamId/members` cast `request.body` to
+`{ userId?: string; role?: string }` and then check only that `userId` is
+truthy before resolving `role` (`api/src/routes/projects.ts:307-326`,
+`api/src/routes/teams.ts:284-306`). Both paths proceed to a Prisma membership
+lookup/write. A JSON value such as `{ "userId": 123, "role": "member" }`
+passes the truthiness check despite the cast; Prisma's runtime input validation
+can then escape as an unclassified error and reach the global 500 branch. The
+current route code also duplicates the role and required-user checks, so a
+future request-field change can make the adjacent team and project doors answer
+differently.
+
+This is separate from the documented exception for a cast of one UUID-shaped
+path id. The project and team route body casts are never within that exception;
+`docs/architecture.md:53-57` says raw body casts are not acceptable. Query casts
+such as `teams.ts:199` and `agent-mailbox.ts:133` are also not covered by the
+single-path-id exception, though their local defaults may be deliberate.
+
+**Canonical pattern:** define a strict shared `AddMemberBodySchema` for the
+common `userId` and role fields, parse it with `parseInput`, and keep
+project/team-specific membership and SSO rules in their respective services.
+Use explicit query schemas where query type or default semantics affect the
+operation. Keep a raw params cast only for the allowed one-ID UUID case.
+
+**Benefit:** malformed JSON is rejected with a predictable 400 before a DB
+call, and equivalent member-add doors share field-level validation without
+sharing authorization or membership policy.
+
+**Priority:** medium. The current role checks work for normal string inputs;
+the defect is the unchecked structural boundary and duplicated validation.
+
+**Acceptance checklist (unchecked):**
+
+- [ ] Add the shared member-add body schema and use it in project and team
+  membership routes.
+- [ ] Add focused route checks for missing, non-string and malformed `userId`,
+  invalid `role`, and valid add behavior on both surfaces.
+- [ ] Inventory remaining raw body/query casts in changed families; preserve
+  only the documented single-UUID path cast exception.
+
+### P2 — UOA authorization failures cross package boundaries as message strings
+
+`resolveLiveEntitlementDecision` in `packages/runtime/src/uoa-live-entitlements.ts`
+throws bare `Error` objects whose messages are `UOA_AUTHORIZATION_UNAVAILABLE`
+or `UOA_AUTHORIZATION_DENIED` (`:315-316`). API handlers then recover the
+meaning by comparing `error.message`: this appears in disclosure, trigger-read,
+customer-comms endpoint-agent and board-source route mappers, and in
+`services/agent-card-response.ts` (`knowledge-body-disclosure.ts:28-32`,
+`trigger-reads.ts:18-19`, `customer-comms-endpoint-agents.ts:34-38`,
+`board-sources/sources.ts:356-357`, `agent-card-response.ts:323-327`). The
+branches intentionally choose endpoint-specific status and public wording,
+including concealed 404/409 outcomes for denied access; that mapping should
+remain local to each surface.
+
+The inconsistent part is the shared failure crossing layers as ordinary
+prose. A message edit or a wrapper that changes the error text stops matching;
+the result then falls through as an unknown error, commonly a 500 instead of
+the intended unavailable/refused response. The same raw string is already
+compared in multiple modules, while `PreparedUoaReadExpired`, adjacent in the
+disclosure and comms handlers, is represented by a typed class.
+
+**Canonical pattern:** expose a typed UOA entitlement failure from the shared
+runtime boundary, with a stable discriminator for `unavailable` and `denied`.
+Let each REST surface keep its own status, concealment and localized message
+mapping. This does not require choosing exceptions over result unions for
+unrelated domain operations.
+
+**Benefit:** refactoring message text cannot silently change authorization
+control flow; each API surface still owns the correct public refusal behavior.
+
+**Priority:** medium because an authority outage can currently take a generic
+unknown-error path if the sentinel text drifts.
+
+**Acceptance checklist (unchecked):**
+
+- [ ] Replace shared UOA authorization sentinel strings with a typed failure
+  contract at the runtime boundary.
+- [ ] Update each consumer mapper to branch on the typed discriminator while
+  preserving its existing status and concealment choice.
+- [ ] Add focused coverage that denied and unavailable decisions retain their
+  intended response from each changed route family.
+
+### Domain-error conventions and global exceptions: deliberate differences, not one rule to erase
+
+The traced code uses several sensible domain patterns. Runs return a
+discriminated result union (`services/runs.ts:159-169,249-257`) and
+`routes/runs.ts` exhaustively maps each result to HTTP status. Temporary
+capabilities throw `CapabilityError` with a stable code, and the route maps
+scope errors to 400 and hidden/missing resources to 404
+(`services/capabilities.ts:24-30`; `routes/capabilities.ts:47-61`). Other
+service families use typed error classes with `status`/`code`, and some
+single-route operations have a status-bearing class such as
+`InvitationAlertDisplayError`. These forms express different transaction and
+workflow needs; a migration should preserve those domain choices and improve
+only a family where the boundary is unclear or duplicated.
+
+`InvitationAlertDisplayError` is deliberately recognized in the global
+handler (`lib/error-handler.ts:37-40`) because the alert read calls its service
+without a route-local catch (`routes/alerts.ts:66`). It is a valid narrow
+exception, as are the handler's global unknown-error, Fastify client-error and
+selected Prisma normalization branches (`error-handler.ts:74-98`). Keep the
+global handler for transport-wide normalization or an explicitly owned
+single-surface exception; do not move arbitrary business mapping into it.
+
+The broad variation in result unions, error classes and status/code objects
+was already recorded as an open design question in the 2026-09-05 review
+(finding 4.10). This pass does not recommend standardizing all of them. The
+UOA message-string failure above and the Zod request/response conflation are
+actionable because their current boundary behavior is demonstrably fragile or
+misclassified.
