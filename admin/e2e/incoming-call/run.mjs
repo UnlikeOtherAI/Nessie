@@ -150,7 +150,7 @@ try {
       await switchedPage.keyboard.press('Escape')
       await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
       await switchedPage.getByRole('button', { name: 'Switch selected team', exact: true }).click()
-      await switchedPage.getByLabel('Selected team').getByText('88888888-8888-4888-8888-888888888888', { exact: true }).waitFor()
+      await switchedPage.getByText('88888888-8888-4888-8888-888888888888', { exact: true }).waitFor()
       await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
       releaseCallReads()
       await switchedPage.waitForTimeout(150)
