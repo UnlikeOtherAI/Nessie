@@ -10,7 +10,13 @@ type StatusTransport = Pick<PgRealtimeTransport, 'publishWs'>
 /** Same live entitlement as the inventory, including private assignments. */
 export const canReadExecutorStatus = async (
   prisma: PrismaClient,
-  input: { executorId: string; organizationId: string; teamId?: string; userId: string; uoaIdentity?: UoaSessionIdentity },
+  input: {
+    executorId: string
+    organizationId: string
+    teamId?: string
+    userId: string
+    uoaIdentity?: UoaSessionIdentity
+  },
 ): Promise<boolean> => {
   // A final removal notice may reach people who could see the retained row.
   const executor = await prisma.executor.findFirst({

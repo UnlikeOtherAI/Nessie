@@ -122,8 +122,9 @@ UOA identity attribution backfill and the product-FK cutover use
 `NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
 test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
 dedicated scratch database: one isolated schema covers a successful Prisma
-upgrade, an ambiguous-subject preflight refusal, and a deliberately orphaned
-attribution that must roll back the multi-statement FK cutover. It verifies bound profile
+upgrade through the pending membership contraction, an ambiguous-subject
+preflight refusal, and a deliberately orphaned attribution that must roll back
+the multi-statement FK cutover. It verifies bound profile
 erasure from pre-migration NOT NULL columns, unbound local retention, anchor
 stability, tenant/subject immutability, restoration of earlier FKs and product
 rows after a later FK refusal, and that bound UOA labels are cleared while local
@@ -137,6 +138,12 @@ directory returns a null label. The team-admin project-structure database test
 checks directory labels hydrate bound teams and cold misses remain null through
 `DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
 --filter=@nessie/team-admin`.
+
+The read-only operator preview for the pending final contraction is
+`api/scripts/uoa-membership-projection-preflight.sql`. It reports blockers and
+the counts of bound rows selected for removal, local memberships to preserve,
+and real project grants to preserve. It does not write, backfill, or delete
+anything; the migration repeats its blocking checks inside its transaction.
 
 Assistant tools that act for a person use current UOA organisation and selected-team authority; `test:identity-ci-correction` through Turbo on worker verifies fresh role, team revocation, outage and genuine local-mode behavior with `DATABASE_URL` exported.
 

@@ -150,5 +150,9 @@
   {
     "migration": "20261016130000_uoa_invitation_attention_references",
     "reason": "The previous API writer persists UOA team, organization and inviter labels in invitation alerts. Drain it before the new CHECK constraint rejects those copied fields."
+  },
+  {
+    "migration": "20261016150000_remove_uoa_membership_projections",
+    "reason": "Removes bound OrganizationMember, TeamMember and UOA anchor ProjectMember projections and blocks their recreation; old API and worker replicas still read or write these rows, so drain both before migration."
   }
 ]

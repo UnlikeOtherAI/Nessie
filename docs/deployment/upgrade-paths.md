@@ -93,3 +93,17 @@ organisation.
 
 Background, migration rules, and verification:
 [plans/2026-08-15-uoa-org-tenancy.md](../plans/2026-08-15-uoa-org-tenancy.md).
+
+### Pending UOA membership projection contraction
+
+`20261016150000_remove_uoa_membership_projections` is deploy-incompatible:
+drain both old API and worker replicas before applying it. Once the
+identity-authority reader/writer cutover is complete, run the read-only
+[`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql)
+against the target database and stop if it reports any issue. The migration
+repeats the checks transactionally, removes only bound membership projections
+and canonical UOA team-anchor grants, and preserves unbound local memberships,
+stable attribution anchors, and genuine Nessie project grants. It has not been
+applied to production; do not run it while any API or worker still depends on
+those rows. See the [identity-authority migration plan](../plans/2026-10-13-uoa-identity-authority-debt.md)
+for the remaining acceptance gates.

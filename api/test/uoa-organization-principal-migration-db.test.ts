@@ -165,6 +165,37 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.deepEqual([localAnchor?.organization_id, localAnchor?.uoa_sub], [local.organizationId, null])
   const anchorIds = new Map(anchors.rows.map((row) => [row.user_id, row.id]))
 
+  const ambiguous = await insertOrgAndUser(successClient, {
+    bound: true,
+    organizationName: null,
+    subject: null,
+    suffix: `ambiguous-${suffix}`,
+  })
+  await successClient.query(`ALTER TABLE organization_members DISABLE TRIGGER organization_members_create_attribution_anchor`)
+  await successClient.query(`
+    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), ambiguous.organizationId, ambiguous.userId])
+  await successClient.query(`ALTER TABLE organization_members ENABLE TRIGGER organization_members_create_attribution_anchor`)
+  await assert.rejects(
+    successClient.query(anchorPreflightSql),
+    /a UOA-bound member has no stable UOA subject/i,
+    'the attribution migration preflight rejects a bound human without a stable subject',
+  )
+  const ambiguousState = await successClient.query(`
+    SELECT person.email, person.display_name, principal.id AS principal_id
+    FROM users person
+    LEFT JOIN organization_principals principal
+      ON principal.organization_id = $1 AND principal.user_id = person.id
+    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
+  assert.deepEqual(ambiguousState.rows[0], {
+    email: ambiguous.email,
+    display_name: 'Copied profile',
+    principal_id: null,
+  }, 'failed preflight preserves copied data and creates no partial attribution anchor')
+  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1`, [ambiguous.organizationId])
+  await successClient.query(`DELETE FROM organizations WHERE id = $1`, [ambiguous.organizationId])
+  await successClient.query(`DELETE FROM users WHERE id = $1`, [ambiguous.userId])
+
   const preservedMembership = await successClient.query(`
     SELECT role, deactivated_at FROM organization_members WHERE organization_id = $1`, [bound.organizationId])
   assert.ok(preservedMembership.rows.some((row) => row.role === 'owner' && row.deactivated_at),
@@ -225,6 +256,16 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundProjectId, boundTeamId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [productProjectId, boundTeamId])
   await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [localProjectId, localTeamId])
+  await successClient.query(`
+    INSERT INTO team_members (id, team_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'owner', now()), ($4, $5, $6, 'admin', now())`,
+  [randomUUID(), boundTeamId, bound.userId, randomUUID(), localTeamId, local.userId])
+  await successClient.query(`
+    INSERT INTO project_members (id, project_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'owner', now()), ($4, $5, $3, 'member', now()),
+           ($6, $7, $8, 'admin', now())`,
+  [randomUUID(), boundProjectId, bound.userId, randomUUID(), productProjectId,
+    randomUUID(), localProjectId, local.userId])
   await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, localTeamId])
   await assert.rejects(
     successClient.query(hierarchyMigrationSql),
@@ -299,6 +340,70 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   'the actual upgrade clears the materialized UOA anchor but preserves a separate same-team product project')
   assert.equal(projectNameById.get(localProjectId), 'Local Project Name',
     'the actual upgrade preserves unbound local project names')
+  const retainedLocalMemberships = await successClient.query(`
+    SELECT (SELECT count(*) FROM organization_members WHERE organization_id = $1) AS organization_members,
+           (SELECT count(*) FROM team_members WHERE team_id = $2) AS team_members,
+           (SELECT count(*) FROM project_members WHERE project_id = $3) AS project_members`,
+  [local.organizationId, localTeamId, localProjectId])
+  assert.deepEqual(retainedLocalMemberships.rows[0], {
+    organization_members: '1', team_members: '1', project_members: '1',
+  }, 'the actual migration preserves all unbound local membership rows')
+  const boundProjectionCounts = await successClient.query(`
+    SELECT (SELECT count(*) FROM organization_members WHERE organization_id = $1) AS organization_members,
+           (SELECT count(*) FROM team_members WHERE team_id = $2) AS team_members,
+           (SELECT count(*) FROM project_members WHERE project_id = $3) AS anchor_project_members,
+           (SELECT count(*) FROM project_members WHERE project_id = $4) AS product_project_members`,
+  [bound.organizationId, boundTeamId, boundProjectId, productProjectId])
+  assert.deepEqual(boundProjectionCounts.rows[0], {
+    organization_members: '0', team_members: '0', anchor_project_members: '0', product_project_members: '1',
+  }, 'the final cut removes bound membership projections but preserves genuine same-team project grants')
+  await assert.rejects(
+    successClient.query(`INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), bound.organizationId, bound.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'bound OrganizationMember projection inserts are blocked after cutover',
+  )
+  await assert.rejects(
+    successClient.query(`UPDATE organization_members SET organization_id = $1
+      WHERE organization_id = $2 AND user_id = $3`, [bound.organizationId, local.organizationId, local.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'moving a local membership into a bound tenant is blocked',
+  )
+  await assert.rejects(
+    successClient.query(`INSERT INTO team_members (id, team_id, user_id, role, created_at)
+      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), boundTeamId, bound.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'bound TeamMember projection inserts are blocked after cutover',
+  )
+  await assert.rejects(
+    successClient.query(`UPDATE team_members SET team_id = $1 WHERE team_id = $2 AND user_id = $3`,
+      [boundTeamId, localTeamId, local.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'moving a local team membership into a bound team is blocked',
+  )
+  await assert.rejects(
+    successClient.query(`INSERT INTO project_members (id, project_id, user_id, role, created_at)
+      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), boundProjectId, bound.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'UOA anchor project membership projection inserts are blocked after cutover',
+  )
+  await assert.rejects(
+    successClient.query(`UPDATE project_members SET project_id = $1
+      WHERE project_id = $2 AND user_id = $3`, [boundProjectId, productProjectId, bound.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'moving a real project grant to the UOA anchor is blocked',
+  )
+  await assert.rejects(
+    successClient.query(`UPDATE projects SET team_id = $1 WHERE id = $2`, [localTeamId, boundProjectId]),
+    (error: { code?: string }) => error.code === '23514',
+    'a bound team anchor cannot be reassigned to a different team after cutover',
+  )
+  await successClient.query(`UPDATE organization_members SET role = 'member'
+    WHERE organization_id = $1 AND user_id = $2`, [local.organizationId, local.userId])
+  await successClient.query(`UPDATE team_members SET role = 'member'
+    WHERE team_id = $1 AND user_id = $2`, [localTeamId, local.userId])
+  await successClient.query(`UPDATE project_members SET role = 'member'
+    WHERE project_id = $1 AND user_id = $2`, [productProjectId, bound.userId])
   await assert.rejects(
     successClient.query(`UPDATE projects SET name = 'copied again' WHERE id = $1`, [boundProjectId]),
     (error: { code?: string }) => error.code === '23514',
@@ -307,6 +412,14 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   await successClient.query(`UPDATE projects SET name = 'Product rename' WHERE id = $1`, [productProjectId])
   assert.equal((await successClient.query(`SELECT name FROM projects WHERE id = $1`, [productProjectId])).rows[0].name,
     'Product rename', 'the actual upgrade keeps names writable on genuine same-team projects')
+  await assert.rejects(
+    successClient.query(`UPDATE users SET display_name = 'copied again' WHERE id = $1`, [bound.userId]),
+    (error: { code?: string }) => error.code === '23514',
+    'the actual upgrade prevents bound UOA profiles from being copied back into User',
+  )
+  await successClient.query(`UPDATE users SET display_name = 'Local profile remains editable' WHERE id = $1`, [local.userId])
+  assert.equal((await successClient.query('SELECT display_name FROM users WHERE id = $1', [local.userId])).rows[0].display_name,
+    'Local profile remains editable', 'unbound local profiles remain product-owned')
 
   await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
     [bound.organizationId, [bound.userId, settingOwnerId]])
@@ -335,7 +448,8 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   await assert.rejects(
     successClient.query(`UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
       [local.organizationId, `uoa-org-new-${suffix}`]),
-    /lacks a matching stable UOA subject/i,
+    /without local membership projections/i,
+    'an existing local org cannot be rebound into a UOA tenant with local membership rows',
   )
   const emptyOrganizationId = randomUUID()
   await successClient.query(`
@@ -343,6 +457,12 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   await successClient.query(`
     UPDATE organizations SET external_org_id = $2 WHERE id = $1`,
   [emptyOrganizationId, `uoa-org-empty-${suffix}`])
+  await assert.rejects(
+    successClient.query(`INSERT INTO organization_principals (organization_id, user_id, uoa_sub)
+      VALUES ($1, $2, $3)`, [emptyOrganizationId, local.userId, `new-sub-${suffix}`]),
+    (error: { code?: string }) => error.code === '23514',
+    'a user carrying local profile fields cannot be bound as a UOA principal',
+  )
   const newBoundUserId = randomUUID()
   await successClient.query(`
     INSERT INTO users (id, uoa_sub, updated_at) VALUES ($1, $2, now())`,
@@ -357,31 +477,4 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.equal(newBoundAnchor.rows[0].uoa_sub, `subject-empty-${suffix}`,
     'a fresh empty tenant can bind and admit a subject-backed principal')
 
-  const ambiguous = await insertOrgAndUser(successClient, {
-    bound: true,
-    organizationName: null,
-    subject: null,
-    suffix: `ambiguous-${suffix}`,
-  })
-  await successClient.query(`ALTER TABLE organization_members DISABLE TRIGGER organization_members_create_attribution_anchor`)
-  await successClient.query(`
-    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
-    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), ambiguous.organizationId, ambiguous.userId])
-  await successClient.query(`ALTER TABLE organization_members ENABLE TRIGGER organization_members_create_attribution_anchor`)
-  await assert.rejects(
-    successClient.query(anchorPreflightSql),
-    /a UOA-bound member has no stable UOA subject/i,
-    'preflight must refuse a bound human without a stable subject',
-  )
-  const ambiguousState = await successClient.query(`
-    SELECT person.email, person.display_name, principal.id AS principal_id
-    FROM users person
-    LEFT JOIN organization_principals principal
-      ON principal.organization_id = $1 AND principal.user_id = person.id
-    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
-  assert.deepEqual(ambiguousState.rows[0], {
-    email: ambiguous.email,
-    display_name: 'Copied profile',
-    principal_id: null,
-  }, 'failed preflight preserves profile data and creates no partial anchor')
 })
