@@ -71,6 +71,6 @@ an outsider receives 403/404 without the private brief.
 For the Tree navigation return journey, set `NESSIE_TREE_RETURN_ONLY=1` on the
 same command. It seeds one spoken conversation, opens its menu row at desktop,
 tablet and phone widths, returns to the Channels menu using both app and
-browser Back, then checks the phone drawer and **Start with the latest
-conversation** route. It saves screenshots
+browser Back, then checks entry from another room and **Start with the latest
+conversation** at the same three widths. It saves screenshots
 under `e2e/screenshots/agent-conversations/tree-menu-return/`.
