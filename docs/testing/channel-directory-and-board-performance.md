@@ -150,7 +150,11 @@ including storage size, timestamp-update WAL/buffer work and concurrent-write
 availability during an observed index-build lock. `browser.js` starts this worktree's real
 API/admin on 6024/6025, validates health and Vite HMR, then uses admitted local
 sessions to open Channels, a channel, the board List view and an epic's dialog
-at 1280 and 390 px, including one constrained CPU/network case. It rejects an
+at 1280 and 390 px, including one constrained CPU/network interaction case.
+That case boots the Vite source graph before applying 4x CPU, 80 ms latency
+and 200 kB/s download constraints; it is not cold-start evidence. The earlier
+cold Vite attempt timed out before its doorway and remains preserved.
+It rejects an
 existing server. Both executables assert the allocated database name before
 writing a fixture; neither is invoked by CI.
 

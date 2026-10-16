@@ -83,18 +83,22 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
           const ledger = new RequestLedger()
           const detach = ledger.attach(page)
           const constrained = count === 50 && role === 'member' && viewport === 'phone'
-          if (constrained) {
-            const cdp = await page.context().newCDPSession(page)
-            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-            await cdp.send('Network.enable')
-            await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80,
-              downloadThroughput: 200_000, uploadThroughput: 93_750 })
-          }
+          report.activeCell = { cards: count, role, viewport, stage: 'source-boot' }
           try {
             await page.goto(`${ADMIN_URL}/channels`, { waitUntil: 'domcontentloaded' })
             const channelDoor = page.getByRole('link', { name: detail.label, exact: true })
               .or(page.getByRole('button', { name: detail.label, exact: true })).filter({ visible: true }).first()
             await channelDoor.waitFor()
+            // Vite's source dependency graph is not a production cold bundle.
+            // Constrain the owning interactions after that graph has booted.
+            if (constrained) {
+              const cdp = await page.context().newCDPSession(page)
+              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+              await cdp.send('Network.enable')
+              await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 80,
+                downloadThroughput: 200_000, uploadThroughput: 93_750 })
+            }
+            report.activeCell.stage = 'channel-board-epic-interactions'
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-channels.png`) })
             await channelDoor.click()
             await page.getByText('Performance channel question', { exact: true }).waitFor()
@@ -116,9 +120,11 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
             await detach()
             report.cells.push({ cards: count, role, viewport, authorizedCards: read.tasks.length,
               cacheCondition: 'fresh-browser-context', truncated: read.truncated,
-              profile: constrained ? 'constrained-4x-80ms-200kBps' : 'standard',
+              profile: constrained ? 'constrained-4x-80ms-200kBps-after-unthrottled-source-boot' : 'standard',
               requests: ledger.summary(), screenshotsInspected: false })
+            delete report.activeCell
           } catch (error) {
+            report.failure = { message: error.message, cell: report.activeCell }
             await page.screenshot({ path: resolve(evidence, `${count}-${role}-${viewport}-failure.png`) }).catch(() => {})
             throw error
           } finally { await context.close() }
