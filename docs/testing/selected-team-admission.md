@@ -1,0 +1,41 @@
+# Selected-team admission and recovery
+
+Ordinary session requests default to selected-team admission. A fresh UOA
+organisation verdict must include the exact selected team's external ID, and
+that non-system local team must bind the same external organisation inside the
+selected local organisation. Local flags/projections and stale roles grant
+nothing. Resource and source-disclosure checks remain independent.
+
+The existing Fastify route config `sessionAuthority: organization` is explicit
+at identity/org-owned routes: Me, auth sessions/password/source team recovery,
+UOA profile avatar, organisation descriptor/membership/ownership management,
+and organisation/team provisioning. Those actors have no selected product
+project/team, no eagerly built Me and no reusable finite resource-read receipt.
+Product mail/accounts and every ordinary resource route retain selected-team
+admission. Preferences/local-avatar responses still require an admitted Me
+before mutation. An organisation-purpose route retains its own subject/admin
+and target-specific domain gate.
+
+HTTP contracts: ordinary selected-context refusal is 403
+`UOA_SELECTED_TEAM_REQUIRED`, distinct from source identity `UOA_ACCESS_REVOKED`.
+The former joins the existing one-renewal client admission policy. Me uses
+401 `REFRESH_REAUTH_REQUIRED` without a normal Me/bootstrap body. Its precise
+reason survives the shared session reader. The admin withdraws Me and retires
+the old content generation/disk before waiting for renewal; token/cookie remain
+available to the canonical recovery coordinator. Existing captured-context
+checks prevent a B mutation from replaying under recovered A.
+
+Session issuance freshly proves UOA selected context before publishing a token
+or Me. Refresh forgets refused remembered B, validates the canonical UOA-issued
+source A and uses the existing A completion branch. A real upstream rotation's
+new cookie is published before later proof: 503
+`UOA_AUTHORIZATION_UNAVAILABLE` preserves it, while definitive source refusal
+uses 401 `REFRESH_REAUTH_REQUIRED` and existing family retirement. Valid A is
+never revoked merely because B was unauthorized. No local or arbitrary target
+fallback, automatic membership policy, hierarchy migration or new UI is added.
+
+Run the focused gate from the catalog, then API/admin/client-core scoped types.
+The real-app rendered recovery evaluation must use actual AuthSessionProvider
+and existing pageshow/startup restoration, hold renewal before A admission,
+exercise 503 and late B completion, and never manually activate content or
+invent a generation grant. Verification results remain pending until recorded.

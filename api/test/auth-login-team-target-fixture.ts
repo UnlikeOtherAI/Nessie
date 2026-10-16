@@ -158,6 +158,12 @@ export const stubUoaUpstream = (
 ): void => {
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
+    if (url.includes('/org/me')) {
+      const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
+        org: { org_id: string; teams: string[] }
+      }
+      return json({ org: { ...claims.org, org_role: 'owner' } })
+    }
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
         access_token: token,
@@ -221,7 +227,7 @@ export const aliceBearer = (overrides?: {
     ...(overrides?.uoaIdentity === false
       ? {}
       : {
-          // A provided identity REPLACES the default wholesale — a partial
+          // A provided identity REPLACES the default wholesale â€” a partial
           // override like { tokenVersion: null } must mint a genuinely
           // malformed bearer, not silently keep the default epoch.
           uoaIdentity: (overrides?.uoaIdentity ?? {

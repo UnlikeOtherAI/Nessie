@@ -14,6 +14,7 @@ import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.j
 import { beginRequestUoaRead, requestUoaReadOf, retireRequestUoaRead } from '../src/services/request-uoa-read.js'
 import { clearUoaTeamDirectoryCache, readUoaTeamDirectory } from '../src/services/uoa-directory-cache.js'
 import { clearUoaDirectoryRefreshState } from '../src/services/uoa-directory-refresh.js'
+import { registerAuthMeRoute } from '../src/routes/auth-me.js'
 import { admitsUoaSelectedTeam } from '../src/services/uoa-selected-team-admission.js'
 
 const id = '11111111-1111-4111-8111-111111111111'
@@ -47,14 +48,15 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
     }), { status: revoked ? 403 : 200 })
   }) as PinnedFetch }
   const prisma = {
-    user: { findUnique: async () => ({ id, tokenVersion: 0, email: 'reader@example.test', displayName: 'Reader' }) },
+    user: { findUnique: async () => ({ id, tokenVersion: 0, email: 'reader@example.test', displayName: 'Reader', superAdmin: false }) },
     organization: { findUnique: async () => ({ externalOrgId: identity.organizationId }) },
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }), findMany: async () => [] },
     projectMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },
     refreshToken: { findFirst: async () => ({ id: 'active-session' }) },
     productAccountLink: { findUnique: async () => ({ status: 'linked', uoaSub: identity.subject, uoaTokenVersion: 1 }) },
     team: { findFirst: async ({ where }: { where: unknown }) => {
-      assert.deepEqual(where, { id, project: { organizationId: id }, systemManaged: false })
+      assert.deepEqual(where, { id, externalOrgId: identity.organizationId,
+        project: { organizationId: id }, systemManaged: false })
       return { externalTeamId: identity.teamId, organizationWide }
     },
       findMany: async () => [{ id, externalOrgId: identity.organizationId, externalTeamId: identity.teamId,
@@ -73,8 +75,20 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
   t.after(() => app.close())
   registerGlobalAuthHook(app, { config, prisma, authenticateRequest: admit,
     rateLimiter: { guard: async () => ({ allowed: true }) } as never })
+  registerAuthMeRoute(app, { authenticateRequest: admit, getAuthorizationToken,
+    resolveBootstrapState: async () => null, prisma, config })
+  app.get('/api/organization/current', { config: { sessionAuthority: 'organization', reuseUoaRead: true } },
+    async (request) => {
+      assert.ok(request.actorContext)
+      assert.deepEqual(request.actorContext.tenant, { organizationId: id })
+      assert.equal(requestUoaReadOf(request.actorContext), undefined)
+      assert.throws(() => beginRequestUoaRead(request.actorContext!), UoaOrgMeRequestScopeError)
+      return { organization: true }
+    })
+  let resourceReads = 0
   let escaped: UoaOrgMeRequestScope | undefined
   const handle = async (request: Parameters<typeof admit>[0]) => {
+    resourceReads += 1
     assert.ok(request.actorContext)
     escaped = requestUoaReadOf(request.actorContext)
     const result = await resolveLiveEntitlements(prisma, {
@@ -102,14 +116,17 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
   const unscoped = await app.inject({ url: '/api/unscoped', headers })
   assert.deepEqual(unscoped.json(), { kind: 'uoa', scoped: false })
   assert.equal(calls, 7, 'unreviewed streaming/other GETs never receive reusable authority')
+  const beforeRemoval = resourceReads
   teamMember = false
   const removed = await app.inject({ url: '/api/proof', headers })
   assert.equal(removed.statusCode, 403, removed.body)
   assert.equal(calls, 8, 'an org proof and stale team role never replace live selected-team membership')
   organizationWide = true
   const orgWide = await app.inject({ url: '/api/proof', headers })
-  assert.equal(orgWide.statusCode, 200, orgWide.body)
-  assert.equal(calls, 9, 'documented organisation-wide teams use the fresh organisation proof')
+  assert.equal(orgWide.statusCode, 403, orgWide.body)
+  assert.equal(orgWide.json().error.code, 'UOA_SELECTED_TEAM_REQUIRED')
+  assert.equal(resourceReads, beforeRemoval, 'neither local flag nor stale roles reach resource reads')
+  assert.equal(calls, 9, 'a local organisation-wide flag never replaces actual UOA team membership')
   organizationWide = false
   teamMember = true
   const restored = await app.inject({ url: '/api/proof', headers })
@@ -119,6 +136,15 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
   const next = await app.inject({ url: '/api/proof', headers })
   assert.equal(next.statusCode, 403)
   assert.equal(calls, 11)
+  revoked = false
+  teamMember = false
+  const organizationRead = await app.inject({ url: '/api/organization/current', headers })
+  assert.equal(organizationRead.statusCode, 200, organizationRead.body)
+  const me = await app.inject({ url: '/api/auth/me', headers })
+  assert.equal(me.statusCode, 401, me.body)
+  assert.equal(me.json().error.code, 'REFRESH_REAUTH_REQUIRED')
+  assert.equal(me.json().data, undefined, 'a refused selected context cannot activate saved content through Me')
+  assert.equal(resourceReads, beforeRemoval + 1, 'recovery reads do not execute resource handlers')
 })
 
 test('selected-team admission requires an admitted exact binding, not local roles', async () => {
@@ -130,19 +156,24 @@ test('selected-team admission requires an admitted exact binding, not local role
   } } } as unknown as PrismaClient
   const allowed = { status: 'allowed' as const, role: 'owner', externalTeamIds: [identity.teamId],
     teamRoles: { [identity.teamId]: 'owner' } }
-  assert.equal(await admitsUoaSelectedTeam(prisma, { organizationId: id }, allowed), false)
+  assert.equal(await admitsUoaSelectedTeam(prisma,
+    { organizationId: id, externalOrganizationId: identity.organizationId }, allowed), false)
   assert.equal(queries.length, 0)
-  const input = { organizationId: id, teamId: id }
+  const input = { organizationId: id, teamId: id, externalOrganizationId: identity.organizationId }
   assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), false)
-  assert.deepEqual(queries[0], { where: { id, project: { organizationId: id }, systemManaged: false },
-    select: { externalTeamId: true, organizationWide: true } })
+  assert.deepEqual(queries[0], { where: { id, externalOrgId: identity.organizationId,
+    project: { organizationId: id }, systemManaged: false },
+    select: { externalTeamId: true } })
   team = { externalTeamId: null, organizationWide: false }
   assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), false)
   team = { externalTeamId: 'another-team', organizationWide: false }
   assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), false)
   team = { externalTeamId: identity.teamId, organizationWide: false }
   assert.equal(await admitsUoaSelectedTeam(prisma, input, allowed), true)
+  team.organizationWide = true
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: [] }), false)
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: undefined }), false)
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: [null] } as never), false)
 })
 
 test('request proof binds the original actor, organisation, selected team and identity', () => {

@@ -295,11 +295,20 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
 
   // A bearer the API's request admission refuses: one renewal for
   // UnlikeOtherAI's live check, otherwise the session ends with its reason.
+  const withholdSelectedContext = useCallback(async (expectedToken: string | null): Promise<void> => {
+    if (tokenRef.current !== expectedToken) return
+    meRef.current = null
+    setMe(null)
+    setSessionState('loading')
+    await sessionQueryBoundary.clear()
+  }, [sessionQueryBoundary])
+
   const admission = useAdmissionRecovery({
     clearSessionIfCurrent: clearImportedSession,
     readSessionCredential,
     refreshAccessToken,
     setSignedOutReason,
+    withholdSelectedContext,
   })
 
   const refreshSessionFor = useCallback(async (
@@ -307,8 +316,8 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   ): Promise<void> => {
     await restoreSessionSnapshot({ admission, ambientRefreshGate, authApi, expected,
       importedSessionTokenRef, meRef, refreshAccessToken, sessionQueryBoundary,
-      setBootstrapState, setMe, setSessionState, tokenRef })
-  }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
+      setBootstrapState, setMe, setSessionState, tokenRef, withholdSelectedContext })
+  }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary, withholdSelectedContext])
 
   const refreshSession = useCallback(
     (): Promise<void> => refreshSessionFor(readSessionCredential()),
