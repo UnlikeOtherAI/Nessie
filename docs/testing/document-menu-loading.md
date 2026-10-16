@@ -178,6 +178,11 @@ only the reported remaining evaluation index. This exercises the actual driver
 and PostgreSQL failure paths, not a copied cleanup algorithm. Record the primary
 SQL error code, cleanup outcomes and absence of the owned fixture rows; it is
 failure-recovery evidence, not a latency sample.
+The standalone `latest-index-failure.js` drives this exact blocked-build/drop
+case against the real investigator. It checks the primary PostgreSQL error,
+the independent failed index drop, completed fixture/disconnect outcomes, no
+remaining driver connections and absence of the exact owned organisations.
+It then releases its own snapshot and removes only the reported owned index.
 The standalone `latest-fixture-faults.js` driver also interrupts the actual seed
 after a committed organisation insert and after its twenty project/team links.
 It uses Prisma's extension to reject the response after the real write, then

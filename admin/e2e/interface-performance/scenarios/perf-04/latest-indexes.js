@@ -42,7 +42,8 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
     host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot,
       encoding: 'utf8', windowsHide: true }).trim(), recordedAt: new Date().toISOString(),
     samplesPerPlan: 1, warmupsPerPlan: 1, fixture: null, variants: [], writeCosts: [], failure: null,
-    operationErrors: [], cleanup: [], remainingOwnedIndexes: [], remainingOwnedOrganizations: [], limitations: [
+    operationErrors: [], cleanup: [], ownedOrganizationIds: [],
+    remainingOwnedIndexes: [], remainingOwnedOrganizations: [], limitations: [
       'N1 EXPLAIN/query-work evidence only; elapsed time is not a latency acceptance result.',
       'Prepared local SpaceViewer; no signed HTTP or live UOA admission claim.',
       'Selected-body materialization is covered by separate Prisma-result fixtures.',
@@ -255,6 +256,7 @@ export const evaluateLatestIndexes = async ({ evidence }) => {
     recordOperationFailure(phase, error)
   } finally {
     capture = null
+    report.ownedOrganizationIds = fixtureOwner.remainingOrganizationIds
     for (const name of ownedIndexes) await attemptCleanup(`index.${name}`, async () => {
       await sql.query(`DROP INDEX CONCURRENTLY IF EXISTS ${name}`)
       ownedIndexes.delete(name)
