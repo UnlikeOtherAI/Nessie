@@ -203,6 +203,8 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   assert.equal(await canonical.shouldDeliverEvent(selectedOther, body, userScope), false,
     'ordinary user routing cannot bypass the typed selected-team call gate')
   canonical.disposeConnection(selectedOther)
+  assert.equal(await canonical.shouldDeliverEvent(selectedOther, body, userScope), false,
+    'a retired connection cannot create another resource lifetime')
   let liveTime = Date.now()
   const liveProof = createProof(identity, () => liveTime)
   await drain()
@@ -262,7 +264,12 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   await drain()
   assert.equal(callReads - expiredBefore, 1, 'expired prepared replay does not degrade into thousands of lookups')
   expiring.dispose()
+  await drain()
+  const retiredBefore = callReads
+  await expiring.beginReplay([newer])
   assert.equal(await expiring.authorize(newer.payload), false, 'retired sockets cannot use late resource results')
+  await drain()
+  assert.equal(callReads - retiredBefore, 0, 'a retired replay session cannot start another resource read')
 
   // Actual hydration consumes one expiry receipt, never 4,999 per-row reads or
   // fabricated delivered ids. This is a controlled backlog fixture over the

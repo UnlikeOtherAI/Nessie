@@ -196,6 +196,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     const receipt = receipts.capture(target.callId)
     pendingReceipt.current = receipt
     const isCurrent = () => receipt.isCurrent() && isCurrentTeamContent(content)
+      && pendingReceipt.current === receipt
       && presentationScope.current === presentationIdentity
       && (!displayedRef.current || displayedRef.current.callId === target.callId)
     const present = (presentation: IncomingCallPresentation) => {
@@ -227,6 +228,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     const receipt = receipts.capture(target.callId)
     pendingReceipt.current = receipt
     const isCurrent = () => receipt.isCurrent() && isCurrentTeamContent(content)
+      && pendingReceipt.current === receipt
       && presentationScope.current === presentationIdentity
       && (!displayedRef.current || displayedRef.current.callId === target.callId)
     setPendingCallId(target.callId)

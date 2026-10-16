@@ -53,6 +53,7 @@ export const createCurrentCallDelivery = (prisma: Pick<PrismaClient, 'call'>, ac
     liveTimer.unref()
   }
   const beginReplay = async (events: RealtimeReplayEvent[]) => {
+    if (disposed) return
     if (replayTimer) clearTimeout(replayTimer)
     if (replay) clearReplay(replay)
     const current: Replay = { records: new Map(), messages: new Set(), legacy: new Map(),

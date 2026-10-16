@@ -103,7 +103,9 @@ export const shouldDeliverWsNotification = async (
 
 export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOptions) => {
   const calls = new WeakMap<object, CurrentCallDelivery>()
+  const retired = new WeakSet<object>()
   const callDeliveryFor = (connection: UserSseConnection | WsConnection) => {
+    if (retired.has(connection)) return undefined
     let delivery = calls.get(connection)
     if (!delivery && input.createCallDelivery) {
       delivery = input.createCallDelivery(connection)
@@ -112,6 +114,7 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
     return delivery
   }
   const disposeConnection = (connection: object) => {
+    retired.add(connection)
     calls.get(connection)?.dispose()
     calls.delete(connection)
     connectionGates.delete(connection)
@@ -260,6 +263,7 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
     message: WsEventMessage,
     scopes: WsScope[],
   ): Promise<boolean> => {
+    if (retired.has(connection)) return false
     const presence = message.event === 'executor.status.changed'
       ? ExecutorStatusChangedSchema.safeParse(message.data) : null
     if (presence && !presence.success) return false
@@ -277,7 +281,7 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       canAccessOrganization: gates.organization,
       canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
     })
-    if (!allowed) return false
+    if (!allowed || retired.has(connection)) return false
     if (presence?.success && !await gates.executor(presence.data.executorId)) return false
     return !isCallDeliveryEvent(message.event) || await callDeliveryFor(connection)?.authorize(message) === true
   }

@@ -253,6 +253,11 @@ success/error. It removes A with a real typed frame while its POST is held,
 checks that B survives, settles A and exercises B's now-actionable control.
 The controlled frontend HTTP fixture is not server authority proof. This
 regression has not executed and must stay outside the CI unit command.
+Presentation updates additionally require the operation still to own the pending
+receipt, so a superseded action cannot replace a newer action's result. Server
+connection retirement refuses later gate creation and replay preparation; the
+database regression asserts that a retired session starts zero further calls
+reads. These lifecycle guards remain source-only until the held focused gate.
 
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent
