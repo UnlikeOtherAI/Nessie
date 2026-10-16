@@ -39,3 +39,22 @@ calls in both revisions, then measures sequential and concurrency-16 latency,
 throughput and CPU. Its database and UOA collaborators resolve asynchronously
 with fixed data. It excludes HTTP, PostgreSQL and upstream network latency;
 its results do not establish end-to-end request latency.
+
+On 2026-10-16, Windows Maxis with Node 24.19.0 compared this implementation
+against `9f9e25f79` in three alternating rounds of 5,000 sequential and 10,000
+concurrent admissions. Imported HMAC keys were cached in the candidate.
+
+| Measurement | Previous HMAC implementation | jose implementation |
+| --- | --- | --- |
+| Sequential mean | 8.60–11.43 µs | 37.97–42.46 µs |
+| Sequential p95 | 9.5–15.1 µs | 72–83 µs |
+| Sequential CPU per admission | 6.2–9.4 µs | 34.2–46.8 µs |
+| Throughput at concurrency 16 | 113,406–127,109 admissions/s | 52,059–55,563 admissions/s |
+| p95 at concurrency 16 | 132–169 µs | 307–341 µs |
+
+The change adds about 0.03 ms to mean sequential admission and 0.06–0.07 ms
+to its p95 in this fixture. Sequential CPU work increases roughly four to
+eight times; saturated concurrency-16 throughput drops about half. These
+are measurable costs, even though the absolute sequential increase is below
+0.1 ms. Production request latency and network-bound capacity remain
+unmeasured; these results do not claim that the migration preserves them.
