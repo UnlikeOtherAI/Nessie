@@ -143,27 +143,6 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     organizationId: bound.organizationId,
     suffix,
   })
-  const systemOwnerProjectId = randomUUID()
-  const systemOwnerTeamId = randomUUID()
-  const systemHomeProjectId = randomUUID()
-  const systemHomeTeamId = randomUUID()
-  await successClient.query(`INSERT INTO projects
-    (id, name, organization_id, created_at, updated_at)
-    VALUES ($1, 'Legacy UOA team anchor', $2, now(), now()),
-           ($3, 'Standalone channels', $2, now(), now())`,
-  [systemOwnerProjectId, bound.organizationId, systemHomeProjectId])
-  await successClient.query(`INSERT INTO teams
-    (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
-    VALUES ($1, 'Legacy UOA team label', $2, $3, $4, now(), now())`,
-  [systemOwnerTeamId, systemOwnerProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`])
-  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1',
-    [systemOwnerProjectId, systemOwnerTeamId])
-  await successClient.query(`UPDATE projects SET channel_root = TRUE, team_id = $2 WHERE id = $1`,
-    [systemHomeProjectId, systemOwnerTeamId])
-  await successClient.query(`INSERT INTO teams
-    (id, name, project_id, system_managed, created_at, updated_at)
-    VALUES ($1, 'Standalone channels', $2, TRUE, now(), now())`,
-  [systemHomeTeamId, systemHomeProjectId])
   await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,

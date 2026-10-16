@@ -358,12 +358,36 @@ FOR EACH ROW EXECUTE FUNCTION reject_uoa_profile_on_principal_binding();
 CREATE FUNCTION reject_bound_team_anchor_reassignment() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.team_id IS DISTINCT FROM NEW.team_id
+    AND EXISTS (
+      SELECT 1
+      FROM teams AS system_team
+      JOIN projects AS old_root ON old_root.id = system_team.project_id
+      JOIN organizations AS old_organization ON old_organization.id = old_root.organization_id
+      WHERE system_team.project_id = NEW.id
+        AND system_team.system_managed IS TRUE
+        AND old_organization.external_org_id IS NOT NULL
+    ) THEN
+    RAISE EXCEPTION 'a bound channel root cannot change its owning team'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.organization_id IS DISTINCT FROM OLD.organization_id
+    AND EXISTS (
+      SELECT 1
+      FROM teams AS system_team
+      JOIN projects AS old_root ON old_root.id = system_team.project_id
+      JOIN organizations AS old_organization ON old_organization.id = old_root.organization_id
+      WHERE system_team.project_id = NEW.id
+        AND system_team.system_managed IS TRUE
+        AND old_organization.external_org_id IS NOT NULL
+    ) THEN
+    RAISE EXCEPTION 'a bound system team cannot be moved to another organization'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF EXISTS (
     SELECT 1
     FROM teams AS system_team
-    JOIN organizations AS organization ON organization.id = (
-      SELECT root.organization_id FROM projects AS root WHERE root.id = NEW.id
-    )
+    JOIN organizations AS organization ON organization.id = NEW.organization_id
     WHERE system_team.project_id = NEW.id
       AND system_team.system_managed IS TRUE
       AND system_team.external_team_id IS NULL
@@ -395,12 +419,25 @@ BEGIN
     RAISE EXCEPTION 'a UOA team anchor project cannot be assigned to another team'
       USING ERRCODE = 'check_violation';
   END IF;
+  IF EXISTS (
+    SELECT 1
+    FROM teams AS team
+    JOIN organizations AS organization ON organization.id = NEW.organization_id
+    WHERE team.project_id = NEW.id
+      AND team.external_team_id IS NOT NULL
+      AND (team.system_managed IS TRUE
+        OR organization.external_org_id IS NULL
+        OR team.external_org_id IS DISTINCT FROM organization.external_org_id)
+  ) THEN
+    RAISE EXCEPTION 'a bound team anchor cannot be moved or detached from its organization'
+      USING ERRCODE = 'check_violation';
+  END IF;
   RETURN NEW;
 END;
 $$;
 
 CREATE TRIGGER projects_bound_team_anchor_owner_guard
-BEFORE INSERT OR UPDATE OF team_id, channel_root ON projects
+BEFORE INSERT OR UPDATE OF team_id, channel_root, organization_id ON projects
 FOR EACH ROW EXECUTE FUNCTION reject_bound_team_anchor_reassignment();
 
 CREATE FUNCTION reject_binding_team_with_project_memberships() RETURNS trigger
@@ -409,6 +446,28 @@ DECLARE
   organization_external_id text;
   organization_id uuid;
 BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.external_team_id IS NOT NULL AND (
+    OLD.external_team_id IS DISTINCT FROM NEW.external_team_id
+    OR OLD.external_org_id IS DISTINCT FROM NEW.external_org_id
+    OR OLD.project_id IS DISTINCT FROM NEW.project_id
+    OR OLD.system_managed IS DISTINCT FROM NEW.system_managed
+  ) THEN
+    RAISE EXCEPTION 'UOA team identity and anchor are immutable'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.system_managed IS TRUE
+    AND OLD.external_team_id IS NULL
+    AND OLD.project_id IS DISTINCT FROM NEW.project_id
+    AND EXISTS (
+      SELECT 1
+      FROM projects AS old_project
+      JOIN organizations AS old_organization ON old_organization.id = old_project.organization_id
+      WHERE old_project.id = OLD.project_id
+        AND old_organization.external_org_id IS NOT NULL
+    ) THEN
+    RAISE EXCEPTION 'a bound system team cannot leave its channel root'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF NEW.external_team_id IS NULL THEN
     SELECT organization.external_org_id, organization.id
       INTO organization_external_id, organization_id
