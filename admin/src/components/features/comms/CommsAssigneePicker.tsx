@@ -6,6 +6,7 @@ import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { UserAvatar } from '../../shared/UserAvatar'
 import { sortByPresence } from '../../../lib/presence-order'
+import i18n from '../../../i18n/i18n'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { usePresenceLookup } from '../../../providers/PresenceProvider'
 import { useCommsAssignees, useCommsMutation, type CommsDetail } from '../../../facades/comms/hooks'
@@ -65,7 +66,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
     for (const person of people) {
       if (person.id === myId && canTakeIt) continue
       const state = presenceOf(person.id)?.state ?? 'offline'
-      const name = person.displayName ?? t('common:unknownUser')
+      const name = person.displayName ?? i18n.t('unknownUser', { ns: 'common' })
       items.push({
         kind: 'radio', id: person.id, label: name, checked: person.id === holder,
         leading: (
@@ -82,7 +83,7 @@ export const CommsAssigneePicker = ({ conversation, onError }: {
       onSelect: () => { if (holder !== null) assign(null) },
     })
   }
-  const holderName = conversation.assignedUserLabel ?? t('common:unknownUser')
+  const holderName = conversation.assignedUserLabel ?? i18n.t('unknownUser', { ns: 'common' })
   const face = holder
     ? avatar(holder, holderName, 20, 'var(--main)')
     : <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
