@@ -70,7 +70,8 @@ export const createDashboardMembership = (
         team: { project: { organizationId } } } })
       const currentOrganization = await prisma.organization.findUnique({ where: { id: organizationId },
         select: { externalOrgId: true } })
-      return memberCount > 0 && !currentOrganization?.externalOrgId && !isUoaDeploymentConfigured()
+      return memberCount > 0 && Boolean(currentOrganization) && !currentOrganization.externalOrgId
+        && !isUoaDeploymentConfigured()
     },
 
     isChannelMember: async (userId, channelId) => {
@@ -126,11 +127,11 @@ export const createDashboardMembership = (
       // and direct messages) carries its team like any project.
       if (await projectOwningTeamId(prisma, channel.projectId) !== options.authority.teamId) return false
       const memberCount = await prisma.channelMember.count({ where: { userId, channelId } })
-      if (channel.organization.externalOrgId || isUoaDeploymentConfigured()) return false
       const currentOrganization = await prisma.organization.findUnique({ where: { id: channel.organizationId },
         select: { externalOrgId: true } })
-      return memberCount > 0 && Boolean(currentOrganization) && !currentOrganization.externalOrgId
-        && !isUoaDeploymentConfigured()
+      if (!currentOrganization || currentOrganization.externalOrgId !== channel.organization.externalOrgId) return false
+      if (channel.organization.externalOrgId) return memberCount > 0
+      return memberCount > 0 && !isUoaDeploymentConfigured()
     },
 
     /**

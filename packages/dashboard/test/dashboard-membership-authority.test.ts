@@ -73,6 +73,33 @@ test('dashboard project grants still require current selected-team membership', 
   assert.equal(projectGrantReads, 0)
 })
 
+test('bound channel membership keeps healthy exact-team access and refuses a different project team', async () => {
+  let channelGrantReads = 0
+  const prisma = {
+    channel: { findFirst: async () => ({ dashboardId: null, organizationId, projectId: 'project-id',
+      organization: { externalOrgId: 'uoa-org-1' } }) },
+    team: { count: async () => 1 },
+    project: { findUnique: async () => ({ teamId, teams: [] }) },
+    channelMember: { count: async () => { channelGrantReads += 1; return 1 } },
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+  } as unknown as PrismaClient
+  const membership = createDashboardMembership(prisma, {
+    authority: { teamId, liveEntitlements: { kind: 'uoa', organizationId, userId,
+      organizationRole: 'member', teamRoles: {}, teamIds: [teamId] } },
+  })
+  assert.equal(await membership.isChannelMember(userId, 'channel-id'), true)
+  assert.equal(channelGrantReads, 1)
+
+  const mismatched = {
+    ...prisma,
+    project: { findUnique: async () => ({ teamId: 'other-team', teams: [] }) },
+    channelMember: { count: async () => { channelGrantReads += 1; return 1 } },
+  } as unknown as PrismaClient
+  assert.equal(await createDashboardMembership(mismatched, { authority: { teamId } })
+    .isChannelMember(userId, 'channel-id'), false)
+  assert.equal(channelGrantReads, 1)
+})
+
 test('local dashboard-channel checks do not dereference absent UOA entitlements', async () => {
   const prior = process.env['UOA_DOMAIN']
   delete process.env['UOA_DOMAIN']
@@ -105,6 +132,26 @@ test('a tenant bound while resolving a local dashboard actor does not keep local
 
     assert.equal(await resolveDashboardActor(prisma, { organizationId, userId }), null)
     assert.equal(organizationReads, 2)
+  } finally {
+    if (prior === undefined) delete process.env['UOA_DOMAIN']
+    else process.env['UOA_DOMAIN'] = prior
+  }
+})
+
+test('a deleted tenant cannot leave local team membership authoritative', async () => {
+  const prior = process.env['UOA_DOMAIN']
+  delete process.env['UOA_DOMAIN']
+  try {
+    const prisma = {
+      team: { findFirst: async () => ({ project: {
+        organizationId, organization: { externalOrgId: null },
+      } }) },
+      teamMember: { count: async () => 1 },
+      organization: { findUnique: async () => null },
+    } as unknown as PrismaClient
+    const membership = createDashboardMembership(prisma, { authority: { teamId } })
+
+    assert.equal(await membership.isTeamMember(userId, teamId), false)
   } finally {
     if (prior === undefined) delete process.env['UOA_DOMAIN']
     else process.env['UOA_DOMAIN'] = prior
