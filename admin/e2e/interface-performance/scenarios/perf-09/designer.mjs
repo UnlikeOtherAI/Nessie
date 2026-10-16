@@ -19,7 +19,7 @@ export const scenarios = [{
       createdAt: at, updatedAt: at, resolvedBindings: {}, config: {}, concurrency: {},
       createdByActorType: 'user', createdByActorId: ids.user }))
     const lookups = [], started = []
-    let creates = 0
+    let creates = 0, malformedField = null
     const run = { id: runId, installationId: installations.at(-1).id, organizationId: ids.org, status: 'running',
       input: {}, output: {}, summary: null, errorMessage: null, createdAt: at, updatedAt: at,
       startedByActorType: 'user', startedByActorId: ids.user }
@@ -35,6 +35,12 @@ export const scenarios = [{
       } } })
       if (url.pathname === '/api/workflow-installations') {
         lookups.push({ template: url.searchParams.get('workflowTemplateId'), limit: Number(url.searchParams.get('limit')) })
+        if (malformedField && url.searchParams.get('workflowTemplateId') === templateId) {
+          const malformed = { ...installations.at(-1) }
+          delete malformed[malformedField]
+          return route.fulfill({ json: { data: [malformed],
+            meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+        }
         return route.fulfill({ json: pageRows(installations, url.searchParams) })
       }
       if (url.pathname.endsWith('/install')) {
@@ -49,6 +55,7 @@ export const scenarios = [{
       return route.fallback()
     })
     return { shell, lookups, started, get creates() { return creates },
+      set malformedField(value) { malformedField = value },
       expectedInstallationId: installations.at(-1).id,
       evidence: { rowCounts: { matchingInstallations: 137 }, selectedTeamId: ids.team, lookupRequests: lookups,
         fixtureMode: 'mock-http', identityPath: 'uoa-shaped' } }
@@ -73,10 +80,21 @@ export const scenarios = [{
     assert.equal(testLookups.length, 2, JSON.stringify(fixture.lookups))
     assert.ok(testLookups.every(read => read.limit === 100))
     assert.ok(fixture.lookups.every(read => read.limit === 100))
+    for (const missing of ['active', 'workflowTemplateId']) {
+      fixture.malformedField = missing
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByTestId('workflow-canvas').waitFor()
+      await page.getByRole('button', { name: 'Test run', exact: true }).click()
+      await page.getByText('Failed to start test run.', { exact: true }).waitFor()
+      assert.equal(fixture.creates, 0, `missing ${missing} must not become evidence of absence`)
+      assert.deepEqual(fixture.started, [fixture.expectedInstallationId], 'malformed inventory starts no new run')
+    }
+    fixture.malformedControls = 2
   },
   finalize: ({ result, fixture }) => {
     result.assertions = fixture.phoneUnavailable ? { existingPhoneScreenPreserved: true }
       : { reusedInstallationBeyond100: true, installationCreates: fixture.creates,
+          rejectedMalformedItemsBeforeWrites: fixture.malformedControls,
           boundedTestLookups: fixture.lookups.filter(read => read.template === templateId).length,
           otherInventoryLookups: fixture.lookups.filter(read => read.template !== templateId).length }
   },
