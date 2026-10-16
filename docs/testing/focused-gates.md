@@ -39,7 +39,10 @@ The source-only `test:app-lifecycle-unit` task on `@nessie/worker` covers drain
 deadlines, teardown attempts and signal joining independently of API builds.
 It imports only Node values and the worker lifecycle module; its runtime type
 import is erased, so this task consumes no sibling `dist` and needs no
-prerequisite builds. The database-backed lifecycle task above retains `^build`.
+prerequisite builds. The worker database-backed gate explicitly builds runtime
+and its dependencies, which supply its queue provider; it consumes no other
+worker dependency. The API lifecycle gate retains `^build`, including the real
+worker build for its ownership tests.
 
 ## Runs, budgets and recovery
 
