@@ -136,6 +136,8 @@ export { resumeAgentBrowser, type ResumeAgentBrowserInput } from './resume.js'
 
 export {
   isPrivateBrowserHome,
+  hasBrowserCloudTeamAuthority,
+  type BrowserTeamAuthorityInput,
   type PrivateBrowserHome,
   type PrivateBrowserHomeDatabase,
 } from './private-browser-home.js'
