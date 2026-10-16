@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import type { AgentModelOption } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   listUserSubscriptions,
   readSubscriptionModels,
@@ -41,12 +42,14 @@ export type AgentModelOptionsResult = {
 export const listSubscriptionModelOptions = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string | null | undefined;
-    subscriptionSecrets?: SubscriptionSecretStore | null; cachedOnly?: boolean },
+    subscriptionSecrets?: SubscriptionSecretStore | null; cachedOnly?: boolean; uoaIdentity?: UoaSessionIdentity;
+    allowStoredIdentity?: boolean },
 ): Promise<AgentModelOption[]> => {
   if (!input.userId) return []
   const subscriptions = await listUserSubscriptions(
     { prisma, secretStore: null },
-    { organizationId: input.organizationId, userId: input.userId },
+    { organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+      allowStoredIdentity: input.allowStoredIdentity },
   )
   const perProviderCount = new Map<string, number>()
   for (const row of subscriptions) {
@@ -60,7 +63,7 @@ export const listSubscriptionModelOptions = async (
     const showAccount = (perProviderCount.get(subscription.provider) ?? 0) > 1
     const catalog = await readSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
       organizationId: input.organizationId, subscriptionId: subscription.id, expectedOwnerUserId: input.userId,
-      cacheOnly: input.cachedOnly,
+      cacheOnly: input.cachedOnly, uoaIdentity: input.uoaIdentity, allowStoredIdentity: input.allowStoredIdentity,
     })
     for (const model of catalog.models.filter((row) => row.availability !== 'unavailable')) {
       options.push({
@@ -92,6 +95,8 @@ export const listAgentModelOptionsForUser = async (
     teamId?: string | null
     userId: string | null | undefined
     subscriptionSecrets?: SubscriptionSecretStore | null
+    uoaIdentity?: UoaSessionIdentity
+    allowStoredIdentity?: boolean
   },
 ): Promise<AgentModelOptionsResult> => {
   // The availability set is awaited alongside the two catalogues but is NOT
@@ -108,6 +113,8 @@ export const listAgentModelOptionsForUser = async (
         organizationId: input.organizationId,
         userId: input.userId,
         subscriptionSecrets: input.subscriptionSecrets,
+        uoaIdentity: input.uoaIdentity,
+        allowStoredIdentity: input.allowStoredIdentity,
       }),
     ]),
     loadScopeDisabledModelPairs(prisma, input.organizationId, input.teamId),

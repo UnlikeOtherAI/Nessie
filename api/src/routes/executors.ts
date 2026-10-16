@@ -114,7 +114,9 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
       })
       : []
     const peopleById = new Map(people.map((person) => [person.userId, person]))
-    const withCurrentOwnerName = <T extends { viewerAccess?: { kind: string; owner?: { userId: string; name: string | null } } }>(
+    const withCurrentOwnerName = <T extends {
+      viewerAccess?: { kind: string; owner?: { userId: string; name: string | null } }
+    }>(
       record: T,
     ): T => {
       const owner = record.viewerAccess?.kind === 'person' ? record.viewerAccess.owner : undefined

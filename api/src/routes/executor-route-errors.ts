@@ -1,36 +1,15 @@
 import { EXECUTOR_ATTACHMENT_RATE_WINDOW_MS, ExecutorError } from '@nessie/executor-manage'
-import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
-import { PreparedLiveTeamPeopleError, UoaRosterIdentityError, UoaRosterRejectedError, UoaRosterUnavailableError } from '@nessie/team-admin'
 import type { FastifyReply } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
+import { sendPreparedLiveTeamPeopleError, sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
 
 export const sendExecutorError = (reply: FastifyReply, error: unknown): boolean => {
-  if (error instanceof UoaEntitlementAuthorizationError) {
-    if (error.kind === 'unavailable') {
-      reply.header('retry-after', '5')
-      sendApiError(reply, 503, 'UOA_ENTITLEMENTS_UNAVAILABLE', 'Team access could not be checked. Try again shortly.')
-    } else {
-      sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'This team access is unavailable.')
-    }
-    return true
-  }
-  if (error instanceof UoaRosterUnavailableError) {
-    reply.header('retry-after', '5')
-    sendApiError(reply, 503, 'UOA_DIRECTORY_UNAVAILABLE', 'Team members could not be checked. Try again shortly.')
-    return true
-  }
-  if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) {
-    sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'This team access is unavailable.')
-    return true
-  }
-  if (error instanceof PreparedLiveTeamPeopleError) {
-    const missing = error.code === 'target_missing'
-    sendApiError(reply, missing ? 404 : 409,
-      missing ? 'EXECUTOR_NOT_FOUND' : 'EXECUTOR_ACCESS_CHANGE_STALE',
-      missing ? 'Executor not found.' : 'Team access changed. Try again.')
-    return true
-  }
+  if (sendUoaAuthorityError(reply, error)) return true
+  if (sendPreparedLiveTeamPeopleError(reply, error, {
+    missingCode: 'EXECUTOR_NOT_FOUND', missingMessage: 'Executor not found.',
+    staleCode: 'EXECUTOR_ACCESS_CHANGE_STALE', staleMessage: 'Team access changed. Try again.',
+  })) return true
   if (!(error instanceof ExecutorError)) return false
   // A daemon retries a 429 on its next poll and gives an image up on any other
   // 4xx (docs/executor-protocol/command-attachments.md), so the rate is the

@@ -159,7 +159,7 @@ const structuralIntentsOf = (
 
 export const toAppliedBatch = (
   row: SpreadsheetBatchRow,
-  options: { displayName?: string; includeDiffs?: boolean } = {},
+  options: { displayName?: string | null; includeDiffs?: boolean } = {},
 ): SpreadsheetAppliedBatch => ({
   ...structuralIntentsOf(row),
   batchId: row.id,
@@ -170,7 +170,8 @@ export const toAppliedBatch = (
   actor: toSpreadsheetActor({
     type: row.actorType,
     id: row.actorId,
-    displayName: options.displayName ?? (row.actorType === 'agent' ? 'Agent' : 'Someone'),
+    displayName: options.displayName !== undefined
+      ? options.displayName : row.actorType === 'agent' ? 'Agent' : null,
     agentId: row.agentId,
     runId: row.runId,
   }),

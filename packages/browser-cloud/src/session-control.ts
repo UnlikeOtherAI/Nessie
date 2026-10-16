@@ -1,4 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { hasBrowserCloudTeamAuthority } from './private-browser-home.js'
+import { prepareUoaEntitlementRead, type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { recordAgentBrowserLogin } from './agent-browser-access.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
@@ -35,6 +38,9 @@ export const userMayClaimCloudBrowserSessionControl = async (
   input: {
     sessionId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
+    preparedUoaRead?: PreparedUoaEntitlementRead | null
+    entitlementDeps?: ResolveLiveEntitlementsDeps
     /** The request's selected team; a direct session of another team is nobody's to drive. */
     teamId?: string | null
   },
@@ -62,12 +68,21 @@ export const userMayClaimCloudBrowserSessionControl = async (
     return team !== null
       && (input.teamId == null || input.teamId === team)
       && (store === null || store.teamId === team)
+      && await hasBrowserCloudTeamAuthority(prisma, {
+        organizationId: session.organizationId, teamId: team, userId: input.userId,
+        ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+        ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),
+        ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
+      })
   }
   return isPrivateBrowserHome(prisma, {
     agentId: session.agentId,
     organizationId: session.organizationId,
     threadId: session.threadId,
     userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),
+    ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
   })
 }
 
@@ -103,6 +118,8 @@ export const claimSessionControl = async (
   input: {
     sessionId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
     /** The request's selected team (`userMayClaimCloudBrowserSessionControl`). */
     teamId?: string | null
     /** The person confirmed a sign-in here is shared with the whole team. */
@@ -112,8 +129,17 @@ export const claimSessionControl = async (
 ): Promise<boolean> => {
   const now = input.now ?? new Date()
   const staleBefore = new Date(now.getTime() - CONTROL_CLAIM_TTL_MS)
+  const currentSession = await prisma.cloudBrowserSession.findUnique({
+    where: { id: input.sessionId }, select: { organizationId: true },
+  })
+  if (!currentSession) return false
+  const preparedUoaRead = input.uoaIdentity
+    ? await prepareUoaEntitlementRead(prisma, {
+      organizationId: currentSession.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+    }, input.entitlementDeps)
+    : null
   return withCloudBrowserSessionControlLock(prisma, { sessionId: input.sessionId }, async (tx) => {
-    if (!(await userMayClaimCloudBrowserSessionControl(tx, input))) return false
+    if (!(await userMayClaimCloudBrowserSessionControl(tx, { ...input, preparedUoaRead }))) return false
     const claimed = await tx.cloudBrowserSession.updateMany({
       where: {
         id: input.sessionId,
@@ -150,6 +176,9 @@ export const claimSessionControl = async (
           serviceHint: 'May contain sign-ins entered while at the controls',
           sharedWithTeamConfirmed: input.sharedWithTeamConfirmed,
           userId: input.userId,
+          ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+          preparedUoaRead,
+          ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
         })
       } else {
         // Taking the controls again is another chance to sign in: what a

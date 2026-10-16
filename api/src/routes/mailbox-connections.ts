@@ -15,7 +15,6 @@ import {
   MailboxDiscoveryAddressError,
 } from '@nessie/agent-mail'
 import {
-  MailboxConnectionError,
   createMailboxConnection,
   deleteMailboxConnection,
   listMailboxConnectionsForUser,

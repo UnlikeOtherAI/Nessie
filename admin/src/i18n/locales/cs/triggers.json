@@ -884,7 +884,8 @@
   },
   "filters": {
     "agentHidden": "Agent, kterého nemůžete zobrazit",
-    "projectHidden": "Projekt, který nemůžete zobrazit"
+    "projectHidden": "Projekt, který nemůžete zobrazit",
+    "projectNameUnavailable": "Název projektu není dostupný"
   },
   "schedule": {
     "custom": "Podle opakovaného plánu",

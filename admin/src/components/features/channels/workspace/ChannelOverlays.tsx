@@ -140,7 +140,7 @@ export const ChannelOverlays = ({
   onOpenAgentActivity,
   onSendAsFile,
 }: ChannelOverlaysProps) => {
-  const { t } = useTranslation(['channels', 'common'])
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
   const closeDashboard = () => {
     if (activeChannel) {
@@ -171,7 +171,7 @@ export const ChannelOverlays = ({
           avatarUrl: me.user.avatarUrl,
           avatarAttachmentId: me.user.avatarAttachmentId,
         }}
-        meDisplayName={me.user.displayName ?? t('common:unknownUser')}
+        meDisplayName={me.user.displayName ?? t('unknownUser')}
         meUserId={me.user.id}
         mentionEntities={mentionEntities}
         conversationPendingMessages={pendingMessages}
