@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, verify } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import { loadConfig } from '@nessie/config'
 import { applyReplyBookkeeping, type PinnedFetch } from '@nessie/runtime'
 import { ThreadMessageRecordSchema } from '@nessie/schemas'
@@ -23,7 +23,20 @@ databaseTest('one-message roots use the exact history unread predicate and skip 
   const f = await seedThreadActivityPerformance(prisma, { roots: 8, replies: 24 })
   t.after(async () => { await f.cleanup(); await prisma.$disconnect() })
   const sql: string[] = []
-  prisma.$on('query', (event) => sql.push(event.query))
+  let finishMarker: (() => void) | undefined
+  prisma.$on('query', (event) => {
+    if (event.query.includes('AS incremental_message_log_marker')) finishMarker?.()
+    else sql.push(event.query)
+  })
+  const drain = async () => {
+    let timer: NodeJS.Timeout | undefined
+    const logged = new Promise<void>((resolve, reject) => {
+      finishMarker = resolve
+      timer = setTimeout(() => reject(new Error('Incremental message query log did not drain')), 10_000)
+    })
+    try { await prisma.$queryRaw(Prisma.sql`SELECT 1 AS incremental_message_log_marker`); await logged }
+    finally { clearTimeout(timer); finishMarker = undefined }
+  }
   const threadId = f.threads[0]!.id
   const viewer = { ...f.input, channelId: f.channels[0]!.id }
   // The inbox scale fixture deliberately computes its own rich aggregates.
@@ -64,8 +77,10 @@ databaseTest('one-message roots use the exact history unread predicate and skip 
   assert.equal(restricted.metadata, undefined)
   const empty = await prisma.message.create({ data: { threadId, role: 'user', userId: viewer.userId, content: 'No replies' } })
   for (const messageId of [empty.id, randomUUID()]) {
+    await drain()
     sql.length = 0
     const one = await readThreadMessageForViewer(prisma, { threadId, messageId, viewer })
+    await drain()
     assert.equal(one?.message.unreadReplyCount ?? null, messageId === empty.id ? 0 : null)
     assert.equal(sql.filter((query) => query.includes('COUNT(m.id)') && query.includes('root_message_id')).length, 0,
       'an empty or missing root needs no unread-reply aggregate')

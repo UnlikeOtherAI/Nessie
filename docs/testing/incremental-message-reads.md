@@ -126,7 +126,8 @@ Typecheck/lint/build scope is admin, API and worker plus their changed dependenc
 The PostgreSQL test compares the one-message root projection against the real
 history owner before/after read markers and soft deletion, including a denied
 root and missing/foreign ids. It checks empty/missing roots avoid the unread
-aggregate. Signed HTTP uses the real JWT verifier, admission/global hooks,
+aggregate, draining real Prisma query events with a marker before each counter
+reset and assertion. Signed HTTP uses the real JWT verifier, admission/global hooks,
 request receipt and canonical UOA reader with only the upstream transport
 controlled. It checks positive/restricted reads, two independent teams, retired
 team membership, upstream denial/unavailability and missing/deleted root ids.
