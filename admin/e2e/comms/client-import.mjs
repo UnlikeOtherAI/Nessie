@@ -21,7 +21,7 @@ const walkFile = async ({ adminUrl, browser, createCommsFixtures, createPage, sh
   page.on('pageerror', (error) => errors.push(String(error)))
   try {
     const dialog = await openAdd(page, adminUrl)
-    const bounds = await page.getByRole('main').getByRole('button', { name: add.title, exact: true }).boundingBox()
+    const bounds = await page.getByRole('main').getByRole('button', { name: add.title, exact: true }).first().boundingBox()
     assert(bounds.x > 1000 && bounds.y < 140, 'Add contacts is not in the top-right header')
     await shot(page, shots, 'by-hand')
     await dialog.getByRole('tab', { name: add.ways.import, exact: true }).click()
