@@ -230,15 +230,15 @@ const investigateIndexes = async (prisma, s, report) => {
     ['perf05_candidate_board_iteration_recency', 'board_id, iteration_id, updated_at DESC, id DESC'],
   ]
   for (const [name, columns] of indexes) {
-    const started = performance.now()
-    const creation = await createIndexWithWriteProbe(prisma, { name, columns, taskId: s.rows[0].id })
-    creation.totalElapsedIncludingSnapshotBarrierMs = performance.now() - started
     try {
+      const started = performance.now()
+      const creation = await createIndexWithWriteProbe(prisma, { name, columns, taskId: s.rows[0].id })
+      creation.totalElapsedIncludingSnapshotBarrierMs = performance.now() - started
       await prisma.$executeRawUnsafe('ANALYZE tasks')
       const size = await prisma.$queryRawUnsafe('SELECT pg_relation_size($1::regclass) AS bytes', name)
       report.indexes.push({ candidate: name, columns, creation,
         bytes: Number(size[0].bytes), plans: await readPlans(), timestampUpdate50Rows: await writePlan() })
-    } finally { await prisma.$executeRawUnsafe(`DROP INDEX CONCURRENTLY ${name}`) }
+    } finally { await prisma.$executeRawUnsafe(`DROP INDEX CONCURRENTLY IF EXISTS ${name}`) }
   }
 }
 
