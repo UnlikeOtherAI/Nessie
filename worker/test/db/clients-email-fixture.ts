@@ -10,6 +10,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { hashJsonValue, truncateToolResult } from '../../src/run/tool-util.js'
 import { redactToolOriginalOutput } from '../../src/run/tool-original-output.js'
 import { withClients, type ClientsFixture } from './clients-fixture.js'
+import type { WorkerMetaFixtureOptions } from './comms-meta-fixture.js'
 import { META_WORKER_ENCRYPTION } from './comms-meta-fixture.js'
 
 export type MailFixture = ClientsFixture & {
@@ -20,11 +21,13 @@ export type MailFixture = ClientsFixture & {
     => ReturnType<typeof syncCommsMailboxEndpoint>
   activate: () => Promise<void>
 }
-export const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(async (base) => {
+export const withEmail = (
+  run: (fixture: MailFixture) => Promise<void>, options: WorkerMetaFixtureOptions = {},
+) => withClients(async (base) => {
   const { prisma, organizationId, memberId, agentId } = base
   const { teamId } = await prisma.commsEndpoint.findUniqueOrThrow({ where: { id: base.facebookEndpointId } })
   await prisma.agent.update({ where: { id: agentId }, data: { teamId } })
-  await prisma.teamMember.create({ data: { teamId, userId: memberId } })
+  if (!base.boundUoa) await prisma.teamMember.create({ data: { teamId, userId: memberId } })
   const mailbox = await prisma.mailboxConnection.create({ data: {
     organizationId, teamId, label: 'Support', address: `support-${randomUUID()}@example.test`,
     username: 'support@example.test', imapHost: 'mail.example.test', imapPort: 993,
@@ -79,7 +82,7 @@ export const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withC
     },
   }
   await run(fixture)
-})
+}, options)
 
 export const message = (input: Partial<ConnectedMailMessage> = {}): ConnectedMailMessage => ({
   id: randomUUID(), threadId: 'mail-thread', from: 'customer@example.test', to: ['support@example.test'], cc: [],

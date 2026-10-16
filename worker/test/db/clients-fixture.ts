@@ -15,6 +15,7 @@ import {
   META_WORKER_ENCRYPTION,
   NO_PICTURE_FILES,
   withWorkerMetaChannel,
+  type WorkerMetaFixtureOptions,
   type WorkerMetaFixture,
 } from './comms-meta-fixture.js'
 
@@ -82,7 +83,9 @@ const cleanUp = async (fixture: WorkerMetaFixture, agentId: string) => {
   await prisma.agent.delete({ where: { id: agentId } })
 }
 
-export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Promise<void> =>
+export const withClients = (
+  run: (fixture: ClientsFixture) => Promise<void>, options: WorkerMetaFixtureOptions = {},
+): Promise<void> =>
   withWorkerMetaChannel(async (base) => {
     const { prisma } = base
     const agent = await prisma.agent.create({
@@ -149,4 +152,4 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
     } finally {
       await cleanUp(base, agent.id)
     }
-  })
+  }, options)

@@ -338,6 +338,17 @@ test('a proven local install restores its selected-team safe read snapshot after
   second.clear()
 })
 
+test('retiring a query state before any authority was admitted keeps saved local reads available', () => {
+  const storage = save()
+  const queryClient = client()
+  const cache = createReadQueryCache({ queryClient, storage: () => storage,
+    project: projectCachedRead, purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
+  cache.clear()
+  assert.ok(storage.getItem(READ_CACHE_KEY), 'an initial empty-context cleanup is not an authority switch')
+  cache.stop()
+  queryClient.clear()
+})
+
 test('only the canonical local-bootstrap provider grants disk persistence', () => {
   const base = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false },
@@ -379,6 +390,52 @@ test('authority changes immediately purge every prior scoped v1/v2 read snapshot
   cache.activate('prior-local-scope')
   cache.activate('')
   assert.deepEqual([...values.keys()], ['nessie.content.v1:old-team:nessie.draft.v1'])
+  cache.stop()
+  queryClient.clear()
+})
+
+test('fresh local admission retains only its selected-team snapshot, then retires it on a scope switch', () => {
+  const me = {
+    user: { id: 'local-person', roleIds: ['member'], superAdmin: false },
+    context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'local-org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  const scope = readCacheScopeForSession('https://server-a', me)
+  const currentKey = 'nessie.content.v1:local-team:nessie.read-cache.v2'
+  const values = new Map<string, string>([
+    ['nessie.content.v1:old-team:nessie.read-cache.v1', 'legacy'],
+    ['nessie.content.v1:old-team:nessie.read-cache.v2', 'prior account'],
+    [currentKey, JSON.stringify({ version: 2, scope, entries: [
+      { key: projectKeys.all, data: [project], updatedAt: NOW },
+    ] })],
+  ])
+  const inventory = {
+    get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) },
+  }
+  const queryClient = client()
+  const cache = createReadQueryCache({
+    queryClient,
+    storage: () => ({
+      getItem: () => values.get(currentKey) ?? null,
+      setItem: (_key, value) => { values.set(currentKey, value) },
+      removeItem: (key) => { if (key === READ_CACHE_KEY) values.delete(currentKey) },
+    }),
+    project: projectCachedRead,
+    purgeAll: (preserveCurrentScope) => purgeAllReadCacheKeys(
+      inventory, preserveCurrentScope ? currentKey : undefined,
+    ),
+    now: () => NOW,
+  })
+  cache.activate(scope)
+  assert.deepEqual([...values.keys()], [currentKey], 'fresh admission removes every other sensitive snapshot')
+  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project], 'current selected-team snapshot remains usable')
+  cache.activate('another-authority-scope')
+  assert.equal(values.size, 0, 'a later authority switch removes the previously retained local snapshot')
   cache.stop()
   queryClient.clear()
 })

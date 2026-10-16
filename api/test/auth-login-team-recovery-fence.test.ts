@@ -258,6 +258,7 @@ test('a race after the final claim is impossible while the row lock is held', as
 
   assert.equal(claimStarted, true)
   assert.equal(response.statusCode, 401)
+  assert.equal(upstream.billingConfirms, 1)
   assertNoLocalWrites(spy)
 })
 
@@ -328,6 +329,8 @@ test('a NEWER returned epoch succeeds and the claim adopts it without an email r
 
   assert.equal(response.statusCode, 200)
   assert.equal(response.json().data.me.user.id, ALICE.id)
+  assert.equal(upstream.billingConfirms, 1)
+  assert.ok(upstream.rosterReads > 0)
   assert.equal(linkRow.uoaTokenVersion, 7)
   assertNoEmailIdentityTraffic(spy)
 })
