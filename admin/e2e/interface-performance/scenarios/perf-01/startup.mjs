@@ -4,15 +4,19 @@ import { createReadCacheFixtures } from '../../../read-cache/fixtures.mjs'
 import { channels, installBaselineFixture } from '../perf-00/baseline-fixture.mjs'
 
 export const languages = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+const signedOutConsoleErrors = ['/api/auth/me', '/api/auth/refresh'].map((url) => ({ url,
+  text: 'Failed to load resource: the server responded with a status of 401 (Unauthorized)' }))
 export const picker = (page) => page.locator('select').filter({ has: page.locator('option[value="en-GB"]') }).first()
 export const go = (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
 
 export const observeScripts = (page, fixture) => {
   fixture.scripts = new Map()
+  fixture.scriptHeaders = new Map()
   fixture.scriptReads = []
   page.on('response', (response) => {
     const request = response.request()
     if (request.resourceType() !== 'script') return
+    fixture.scriptHeaders.set(new URL(response.url()).pathname, response.headers()['content-encoding'] ?? 'identity')
     fixture.scriptReads.push(response.body().then((body) => fixture.scripts.set(new URL(response.url()).pathname, body))
       .catch(() => undefined))
   })
@@ -29,6 +33,10 @@ export const startupMetrics = async ({ fixture, result }) => {
     decodedBytes: scripts.reduce((sum, [, body]) => sum + body.length, 0),
     gzip9Bytes: scripts.reduce((sum, [, body]) => sum + gzipSync(body, { level: 9 }).length, 0),
     paths: scripts.map(([path]) => path),
+    responses: result.requestRecords.filter((row) => requested.has(row.url)).map((row) => ({
+      path: row.url, decodedBytes: row.decodedBytes, responseBodyBytes: row.responseBodyBytes,
+      contentEncoding: fixture.scriptHeaders.get(row.url),
+    })),
     method: 'All script requests begun before exact content readiness; response bodies gzip level9 after measurement.' }
 }
 
@@ -48,6 +56,7 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
   await context.route('**/api/**', (route) => {
     const path = new URL(route.request().url()).pathname
     if (path === '/api/auth/providers') return route.fulfill({ json: { data: [] } })
+    if (path === '/api/auth/accounts') return route.fulfill({ json: { data: { accounts: [] } } })
     if (path.startsWith('/api/auth/')) return route.fulfill({ status: 401,
       json: { error: { code: 'UNAUTHORIZED', message: 'Synthetic signed-out session' } } })
     return shell.respond(route)
@@ -55,8 +64,8 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
   return { shell, language }
 }
 
-const scenario = (id, description, prepare, run, finalize = startupMetrics) => ({
-  id: `perf-01-${id}`, ticket: 'PERF-01', fixtureMode: 'mock-http', description, prepare, run, finalize,
+const scenario = (id, description, prepare, run, finalize = startupMetrics, expectedConsoleErrors = []) => ({
+  id: `perf-01-${id}`, ticket: 'PERF-01', fixtureMode: 'mock-http', description, prepare, run, finalize, expectedConsoleErrors,
 })
 
 export const scenarios = [
@@ -75,7 +84,7 @@ export const scenarios = [
       await page.waitForFunction((language) => document.documentElement.lang === language, language)
       assert.equal(await picker(page).inputValue(), language)
       assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)|messageFeed\.today/)
-    })),
+    }, startupMetrics, signedOutConsoleErrors)),
   scenario('native-language', 'The existing native bridge receives the selected sign-in language',
     ({ context }) => anonymous(context, { language: 'cs', native: true }),
     async ({ page, baseURL }) => {
@@ -87,7 +96,7 @@ export const scenarios = [
       await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
         (message) => message.type === 'nessie:locale' && message.language === 'fr'))
       assert.equal(await page.locator('html').getAttribute('lang'), 'fr')
-    }, undefined),
+    }, undefined, signedOutConsoleErrors),
   ...['delayed', 'rejected', 'late-choice'].map((mode) => scenario(`geojs-${mode}`,
     `Unsupported browser locale with GeoJS ${mode}`,
     async ({ context }) => {
@@ -111,5 +120,6 @@ export const scenarios = [
         assert.equal(await picker(page).inputValue(), 'fr')
       }
       assert.equal(fixture.countryRequests, 1)
-    }, undefined)),
+    }, undefined, [...(mode === 'rejected' ? [{ url: '/v1/ip/country.json',
+      text: 'Failed to load resource: net::ERR_FAILED' }] : []), ...signedOutConsoleErrors])),
 ]

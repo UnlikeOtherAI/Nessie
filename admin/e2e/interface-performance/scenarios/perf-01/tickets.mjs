@@ -163,6 +163,13 @@ export const scenarios = [
       await dialog(page).getByRole('button', { name: 'Close', exact: true }).last().click()
       await dialog(page).waitFor({ state: 'hidden' })
       assert.ok(fixture.updates.some((update) => update.detail === replacement))
+      if (doorway === 'board') {
+        await page.locator('[data-kanban-card]').filter({ hasText: 'Performance ticket 1' }).first().click()
+      } else {
+        await page.getByRole('button', { name: 'Open Performance ticket 1', exact: true }).first().click()
+      }
+      await dialog(page).waitFor()
+      assert.equal(await dialog(page).getByTestId('task-description-read').textContent(), replacement)
     },
     finalize: assertNoRenderFailures,
   })),
