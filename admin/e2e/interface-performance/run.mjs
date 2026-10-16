@@ -14,6 +14,7 @@ const { values } = parseArgs({ options: {
   ticket: { type: 'string', default: 'PERF-00' }, mode: { type: 'string', default: 'capture' },
   evidence: { type: 'string' }, baseline: { type: 'string' }, candidate: { type: 'string' },
   samples: { type: 'string', default: '30' }, warmups: { type: 'string', default: '5' },
+  timeout: { type: 'string', default: '60000' },
   profile: { type: 'string', default: 'standard' }, viewport: { type: 'string', default: 'all' },
   scenario: { type: 'string' }, 'base-url': { type: 'string' },
   'baseline-url': { type: 'string' }, 'baseline-revision': { type: 'string' },
@@ -28,6 +29,7 @@ const numeric = (key, minimum) => {
 }
 const samples = numeric('samples', 1)
 const warmups = numeric('warmups', 0)
+const timeout = numeric('timeout', 1)
 assert.ok(['capture', 'compare'].includes(values.mode), 'mode must be capture or compare')
 if (values.mode === 'compare') {
   assert.ok(values.baseline || values['baseline-url'], 'Compare needs --baseline or --baseline-url')
@@ -111,7 +113,7 @@ try {
         const page = await context.newPage()
         const pageErrors = []
         page.on('pageerror', (error) => pageErrors.push(error.name))
-        page.setDefaultTimeout(60_000)
+        page.setDefaultTimeout(timeout)
         page.setDefaultNavigationTimeout(120_000)
         const run = { scenario: scenario.id, ticket: scenario.ticket, fixtureMode: scenario.fixtureMode,
           description: scenario.description, viewport, profile: values.profile, target: target.label,
