@@ -15,6 +15,7 @@ import { formatDay } from './newsletter-format'
 import { useNewsletterRefusal } from './newsletter-errors'
 import { newsletterCampaignPath } from './newsletter-model'
 import { OUTCOME_TONE } from './RecipientsTable'
+import { ConsentBlock } from './signup/ConsentBlock'
 
 type Skip = NewsletterRecordStanding['skipped'][number]
 
@@ -28,7 +29,8 @@ const skipKind = (skip: Skip): 'all' | 'bounced' | 'list' =>
  * from every newsletter, or their mail bounced — each with the one action
  * that undoes it, and what they did with the last campaigns they got. It is
  * drawn only when there is something to say; a person no newsletter ever
- * reached has no section at all.
+ * reached, whose consent the CRM cannot state, has no section at all. Whether
+ * they may be sent marketing at all comes first (`ConsentBlock`).
  */
 export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
   const { i18n, t } = useTranslation('commsNewsletter')
@@ -52,11 +54,12 @@ export const NewsletterRecordBlock = ({ recordId }: { recordId: string }) => {
     )
   }
   const data = standing.data
-  if (!data || (data.skipped.length === 0 && data.recent.length === 0)) return null
+  if (!data || (data.consent === null && data.skipped.length === 0 && data.recent.length === 0)) return null
 
   const reasonOf = (skip: Skip) => (skip.reason ? ` ${t('record.reason', { reason: t(`reasons.${skip.reason}`) })}` : '')
   return (
     <Section title={t('record.title')}>
+      <ConsentBlock consent={data.consent} recordId={recordId} />
       {data.skipped.length > 0 ? (
         <ul className="grid gap-2">
           {data.skipped.map((skip) => (

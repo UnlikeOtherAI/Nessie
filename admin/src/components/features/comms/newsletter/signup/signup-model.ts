@@ -1,5 +1,6 @@
 import {
   NEWSLETTER_SIGNUP_WORDS,
+  type NewsletterChallengeSettings,
   type NewsletterSignup,
   type NewsletterSignupCounts,
   type NewsletterSignupFilter,
@@ -40,10 +41,15 @@ export const signupOrigins = (): NewsletterSignupOrigins => {
   return { admin, api }
 }
 
-/** The form as the world sees it, drawn from the team's own view of it. */
-export const publicFormView = (form: NewsletterSignupForm, teamName: string): NewsletterSignupFormPublic => ({
+/** The form as the world sees it, drawn from the team's own view of it and the team's challenge provider, if any. */
+export const publicFormView = (
+  form: NewsletterSignupForm,
+  teamName: string,
+  provider: NewsletterChallengeSettings | null = null,
+): NewsletterSignupFormPublic => ({
   accepting: form.blocked === null,
   buttonLabel: form.buttonLabel,
+  challenge: form.challenge && provider ? { provider: provider.provider, siteKey: provider.siteKey } : null,
   description: form.description,
   fields: form.fields.map(({ propertyKey: _propertyKey, ...field }) => field),
   id: form.id,

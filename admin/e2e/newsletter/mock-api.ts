@@ -1,6 +1,7 @@
 import {
   CommsContactListDeleteInputSchema,
   NEWSLETTER_LIMITS,
+  NewsletterConsentUpdateSchema,
   NewsletterListAgentUpdateSchema,
   NewsletterPublicUnsubscribeRequestSchema,
   NewsletterSettingsUpdateSchema,
@@ -45,11 +46,17 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
   route('GET', new RegExp(`^${ROOT}/settings$`), () => state.settings),
   route('PUT', new RegExp(`^${ROOT}/settings$`), ({ body }) => {
     const patch = parse(NewsletterSettingsUpdateSchema, body, 'Settings update')
-    const { picturesFolder, postalAddress, defaultAgentId } = patch
+    const { challenge, picturesFolder, postalAddress, defaultAgentId } = patch
     const folder = picturesFolder
       ? FOLDERS.find((row) => row.pageId === picturesFolder.pageId && row.spaceId === picturesFolder.spaceId) : null
     if (picturesFolder && !folder) throw new Refusal(404, 'NEWSLETTER_PICTURES_FOLDER_NOT_FOUND')
     state.settings = {
+      challenge: challenge === undefined ? state.settings.challenge : challenge === null ? null : {
+        provider: challenge.provider,
+        secretSet: Boolean(challenge.secret)
+          || (state.settings.challenge?.provider === challenge.provider && state.settings.challenge.secretSet),
+        siteKey: challenge.siteKey,
+      },
       followUp: defaultAgentId === undefined ? state.settings.followUp : { ...state.settings.followUp, defaultAgentId },
       picturesFolder: picturesFolder === undefined ? state.settings.picturesFolder : folder ?? null,
       postalAddress: postalAddress ?? state.settings.postalAddress,
@@ -84,6 +91,12 @@ const settingsRoutes = (state: MockState): MockRoute[] => [
   }),
   route('GET', new RegExp(`^${ROOT}/records/([^/]+)$`), ({ params }) =>
     (decodeURIComponent(params[0] ?? '') === RECORD_ID ? state.standing : { recent: [], skipped: [] })),
+  route('PUT', new RegExp(`^${ROOT}/records/([^/]+)/consent$`), ({ body, params }) => {
+    const input = parse(NewsletterConsentUpdateSchema, body, 'Consent update')
+    if (decodeURIComponent(params[0] ?? '') !== RECORD_ID) throw new Refusal(404, 'NOT_FOUND')
+    state.standing = { ...state.standing, consent: { at: NOW_ISO, source: 'manual', state: input.state } }
+    return state.standing
+  }),
   route('DELETE', new RegExp(`^${ROOT}/suppressions/([^/]+)$`), ({ body, params }) => {
     parse(CommsContactListDeleteInputSchema, body, 'Suppression delete')
     if (!state.standing.skipped.some((row) => row.id === params[0])) throw new Refusal(404, 'NOT_FOUND')

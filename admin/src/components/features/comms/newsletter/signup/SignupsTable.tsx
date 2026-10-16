@@ -82,6 +82,7 @@ export const SignupsTable = ({ loading = false, onOpenRecord, onRemove, onResend
   const state = (row: NewsletterSignup) => (
     <Pill height="control" radius="chip" tone={SIGNUP_STATE_TONE[row.state]}>{t(`forms.signups.states.${row.state}`)}</Pill>
   )
+  const flags = (row: NewsletterSignup): string => row.flags.map((flag) => t(`forms.signups.flags.${flag}`)).join(' · ')
   const source = (row: NewsletterSignup): string =>
     (row.source === 'hosted' ? t('forms.signups.source.hosted')
       : row.pageOrigin ? t('forms.signups.source.embedAt', { origin: row.pageOrigin }) : t('forms.signups.source.embed'))
@@ -99,6 +100,7 @@ export const SignupsTable = ({ loading = false, onOpenRecord, onRemove, onResend
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
                 {state(row)}
                 <span>{detail(row)}</span>
+                {row.flags.length > 0 ? <span className="text-[color:var(--warning-text)]">{flags(row)}</span> : null}
               </div>
             </div>
           ),
@@ -111,6 +113,7 @@ export const SignupsTable = ({ loading = false, onOpenRecord, onRemove, onResend
             <div className="grid gap-1">
               <div>{state(row)}</div>
               <div className="text-xs text-[color:var(--tx3)]">{detail(row)}</div>
+              {row.flags.length > 0 ? <div className="text-xs text-[color:var(--warning-text)]">{flags(row)}</div> : null}
             </div>
           ),
         },
