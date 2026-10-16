@@ -17,7 +17,7 @@ const position = (page, key) => page.locator('[data-virtual-transcript]').evalua
 const checkAnchor = async (page, before) => {
   const after = await position(page, before.key)
   assert.ok(after.offset !== null && Math.abs(after.offset - before.offset) < 4,
-    `mail keeps its keyed reading anchor: ${JSON.stringify({ before, after })}`)
+    `transcript keeps its keyed reading anchor: ${JSON.stringify({ before, after })}`)
 }
 const open = async (browser, width, path) => {
   const page = await browser.newPage({ viewport: { width, height: 844 } })
@@ -41,7 +41,10 @@ export const runTopPrepend = async (browser, width, earlier = false, collapsed =
   const before = await position(page, key)
   const date = await page.evaluate(() => window.__adapterFixture.leadingDate())
   const dateControl = page.locator(`[data-feed-date-key="date:${date}"]`)
-  if (collapsed) { await dateControl.click(); await frames(page) }
+  if (collapsed) {
+    await dateControl.focus()
+    await dateControl.locator('svg').click(); await frames(page)
+  }
   if (earlier) await dateControl.focus()
   await page.evaluate((oldDay) => oldDay ? window.__adapterFixture.prependEarlier()
     : window.__adapterFixture.prepend(5), earlier); await frames(page)
@@ -59,6 +62,19 @@ export const runTopPrepend = async (browser, width, earlier = false, collapsed =
   assert.deepEqual(errors, [])
   await page.close()
   console.log(`channel top prepend PASS ${width}px ${earlier ? 'earlier' : 'same'} date${collapsed ? ' initially collapsed' : ''}: anchor, focus/collapse`)
+}
+export const runDateScope = async (browser, width) => {
+  const { page, errors } = await open(browser, width, 'adapters.html?mode=channel&count=5')
+  const dateControl = page.locator('[data-feed-date-key]').first()
+  await dateControl.focus()
+  await page.evaluate(() => window.__adapterFixture.scope('second')); await frames(page)
+  await dateControl.evaluate((node) => node.blur())
+  await page.evaluate(() => window.__adapterFixture.scope('first')); await frames(page)
+  assert.equal(await page.evaluate(() => document.activeElement === document.body), true,
+    'returning to a previous conversation cannot revive a stale date focus key')
+  assert.deepEqual(errors, [])
+  await page.close()
+  console.log(`date scope PASS ${width}px A to B to A does not restore stale focus`)
 }
 export const runMailScopes = async (browser, directory) => {
   for (const width of [1280, 390]) {
@@ -113,6 +129,7 @@ export const runMailScopes = async (browser, directory) => {
     await runTopPrepend(browser, width)
     await runTopPrepend(browser, width, true)
     await runTopPrepend(browser, width, true, true)
+    await runDateScope(browser, width)
     const channel = await open(browser, width, 'adapters.html?mode=channel')
     const leadingDate = await channel.page.evaluate(() => window.__adapterFixture.leadingDate())
     await channel.page.evaluate(() => window.__adapterFixture.jump('10000000-0000-4000-8000-000000000150'))

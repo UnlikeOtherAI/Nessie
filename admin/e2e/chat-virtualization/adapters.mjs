@@ -87,6 +87,7 @@ const App = () => {
       : ''}`, bodyFormat: 'html', attachments: [],
   }))
   window.__adapterFixture = {
+    scope: setScope,
     prependEarlier: () => setMessages((rows) => [...Array.from({ length: 5 }, (_, index) =>
       ({ id: uuid(index + 1), content: text(index), createdAt: '2026-09-30T12:00:00Z' })), ...rows]),
     leadingDate: () => buildFeedItems(channelMessages)[0].key,
