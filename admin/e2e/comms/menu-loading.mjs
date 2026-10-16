@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { CommsContactListResponseSchema } from '@nessie/schemas'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from './browser-context.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
@@ -35,12 +36,13 @@ const longListRoute = (route, pathname, conversationId) => ({ fulfill: (options)
     if (original.length === 0) return route.fulfill(options)
     const source = original.find((row) => row.id === conversationId) ?? original[0]
     response.data[field] = [...original, ...Array.from({ length: 18 }, (_, index) => ({
-      ...source, id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
+      ...source,
       ...(field === 'rows' ? { seed: `fixture-person-${index + 1}`, record: {
         ...source.record, displayName: `Fixture person ${index + 1}`,
         key: { ...source.record.key, recordId: `fixture-person-${index + 1}` },
       } }
-        : { customerLabel: `Fixture sender ${index + 1}`, assignedUserId: null, assignedUserLabel: null }),
+        : { id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
+          customerLabel: `Fixture sender ${index + 1}`, assignedUserId: null, assignedUserLabel: null }),
     }))]
     if (response.data.meta) response.data.meta.total = response.data[field].length
   }
@@ -57,6 +59,15 @@ const noticeAboveScrolledList = async (page, scroller, notice) => {
     'refresh notice was not visible after scrolling the long list')
 }
 try {
+  const preflight = createCommsFixtures()
+  for (const view of ['people', 'unlinked']) {
+    await preflight.respond(longListRoute({ fulfill: (response) => {
+      CommsContactListResponseSchema.parse(JSON.parse(response.body).data)
+    } }, '/api/comms/contacts', preflight.ids.conversation), {
+      method: () => 'GET', url: () => `${adminUrl}/api/comms/contacts?view=${view}`, postData: () => null,
+    })
+  }
+  console.log('People and empty secondary-list fixture schema preflight passed')
   await warmAdmin(browser, '/comms')
   for (const width of [1280, 390]) {
     const menuRoute = width === 1280 ? '/comms/inbox?view=all' : '/comms'
