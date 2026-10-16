@@ -181,9 +181,12 @@ const writeSharedAlert = async (
   }
 }
 
+type ShareTeamPeopleReader = typeof listLiveTeamPeopleWithNames
+
 export const registerKnowledgeShareRoutes = (
   app: FastifyInstance,
   deps: KnowledgeRouteDeps,
+  readTeamPeople: ShareTeamPeopleReader = listLiveTeamPeopleWithNames,
 ): void => {
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, canReadPageVersionsWithViewer } = createKnowledgeAccess(deps)
@@ -303,7 +306,7 @@ export const registerKnowledgeShareRoutes = (
       return reply
     }
     const { organizationId } = actorContext.tenant
-    const currentTeamPeople = await listLiveTeamPeopleWithNames(prisma, {
+    const currentTeamPeople = await readTeamPeople(prisma, {
       organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
