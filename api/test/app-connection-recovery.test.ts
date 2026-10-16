@@ -26,11 +26,37 @@ test('only typed HTTP 401 proves credential rejection', () => {
 
 databaseTest('ordinary-agent recovery is private, exact-credential scoped and resumes once with catch-up', async (t) => {
   const prisma = new PrismaClient()
+  let completed = false
+  const fixtureScope: Record<string, string> = {}
+  t.after(async () => {
+    try {
+      if (!completed) {
+        t.diagnostic(JSON.stringify({ retainedRecoveryFixture: fixtureScope }))
+        return
+      }
+      const ids = [watched.id, paused.id, colleague.id]
+      await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'threadId' = ${thread.id} OR payload->>'triggerId' IN (${watched.id}, ${paused.id}, ${colleague.id})`
+      await prisma.agentAppConnectionRequest.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
+      await prisma.agentTriggerDelivery.deleteMany({ where: { triggerId: { in: ids } } })
+      await prisma.run.deleteMany({ where: { threadId: thread.id } })
+      await prisma.task.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.agentTrigger.deleteMany({ where: { id: { in: ids } } })
+      await prisma.message.deleteMany({ where: { threadId: thread.id } })
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } })
+    } finally {
+      await prisma.$disconnect()
+    }
+  })
   const organization = await prisma.organization.create({ data: { name: `recovery-${randomUUID()}` } })
+  fixtureScope.organizationId = organization.id
   const project = await prisma.project.create({ data: { name: 'Recovery project', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Recovery team', projectId: project.id } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Requester' } })
+  fixtureScope.userId = user.id
   const other = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Colleague' } })
+  fixtureScope.otherUserId = other.id
   const channel = await prisma.channel.create({ data: { label: 'Shared work', slug: randomUUID(),
     organizationId: organization.id, projectId: project.id, teamId: team.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
@@ -73,20 +99,6 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   const paused = await makeTrigger(user.id, false)
   const colleague = await makeTrigger(other.id)
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, triggerId: watched.id, status: 'completed' } })
-  t.after(async () => {
-    const ids = [watched.id, paused.id, colleague.id]
-    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'threadId' = ${thread.id} OR payload->>'triggerId' IN (${watched.id}, ${paused.id}, ${colleague.id})`
-    await prisma.agentAppConnectionRequest.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
-    await prisma.agentTriggerDelivery.deleteMany({ where: { triggerId: { in: ids } } })
-    await prisma.run.deleteMany({ where: { threadId: thread.id } })
-    await prisma.task.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.agentTrigger.deleteMany({ where: { id: { in: ids } } })
-    await prisma.message.deleteMany({ where: { threadId: thread.id } })
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } })
-    await prisma.$disconnect()
-  })
   for (const routine of [watched, paused]) await recordTriggerMcpDependency(prisma, {
     instanceId: instance.id, credentialRef: failedRef, triggerId: routine.id,
   })
@@ -204,4 +216,5 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: watched.id } })
   assert.equal((delivery.payload as { recovery: { catchUp: boolean } }).recovery.catchUp, true)
   assert.equal((await getAppConnectionRequestPresenter(prisma, actor(user.id), request.id))?.action, 'none')
+  completed = true
 })

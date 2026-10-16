@@ -64,10 +64,10 @@ findings,2 closed and103 open.
 
 N-42's source reconciliation below found its original fairness loop and tests
 already on main, with a remaining saved-actor and selected-team recovery group.
-Next prepare that bounded group from the recorded checkpoints on the main base,
-including all direct callers and focused acceptance sources, for parent review.
-Preserve newer main contracts and keep the existing Boundary owner; no runtime
-allocation, fresh audit or repeat of a completed comparison is authorized here.
+The bounded source/test checkpoint is now reviewed and frozen as recorded below.
+The existing Boundary owner has the sole Nessie runtime allocation for its
+focused checks after fresh combined capacity; its start acknowledgment is received.
+Preserve newer main contracts and do not repeat completed comparisons.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
@@ -143,6 +143,42 @@ Designer/spreadsheet suite or already-passing fairness repeat is requested.
 All future runtime requires a reviewed clean pushed freeze, explicit prior
 release and fresh combined capacity. No runtime, source extraction or new PR
 ran during this comparison; N-42 and broader canonical acceptance stay open.
+
+### N-42 reviewed delivery freeze and focused allocation
+
+Parent reviewed owner commit `c94c041064cf934d851526094f1b6f9e0d32a227`,
+tree `8699cdfb888ecfe60e57feed42fd1f637adec51b`, directly based on
+`38f67cb479a709b99fd1b35eb62aa9159382b82a`: 23 paths, 549 additions and
+51 deletions, comprising the twelve production paths above and eleven support
+paths. Parent pushed the identical revision on
+`fix/sol-audit-app-recovery-integration-20261016`; no PR is open yet.
+
+Independent parent checks confirm that only receipt preparation/propagation
+changes the continuation, six direct dependency/fairness blobs still match main,
+and the authority/probe test sources match their recorded canonical versions.
+The PG fixture adds the sibling-team assertion, registers teardown before setup,
+retains failed rows with fixture IDs, and always disconnects. The worker test
+exercises the actual connector-test caller through credential resolution and
+stops at a controlled secret boundary. Provisioning has source review and
+planned compiler coverage only; no provisioning runtime claim is made.
+
+The reviewed PG fixture, worker test, focused task registrations and guides are
+integrated here without replacing later canonical production contracts. The
+main-only focused-gates index stays on the delivery branch. All new-tree runtime
+acceptance remains pending; historical passes are not substituted.
+
+Fresh capacity at 01:37:17-19 UTC: MAXIS 26.28 GiB free, CPU 2%; Fedora
+9,504 MiB available, 5,787 MiB free swap, zero CPU/memory/IO pressure and 100%
+sampled idle. Prior all-child releases are accepted. The same Boundary owner
+received one allocation for normal `test:app-recovery-delivery` on API/MCP/worker,
+then normal API/worker typechecks only after passing tests, concurrency one and
+5 GiB heaps. Verify the actual worker build through API's usual prerequisites.
+Start acknowledgment confirms the exact clean pushed freeze, old owned roots
+and wrappers absent, prior observed identities gone and original SSH/listeners
+preserved. Results remain pending.
+Stop on first failure, preserve artifacts/failed rows, then prove all-child
+release. No fairness repeat, live UOA/provider work, new database or migration.
+The blocked UOA reservation remains unchanged and N-42 remains open.
 
 ### Source reconciliation: N-41 shutdown barrier
 

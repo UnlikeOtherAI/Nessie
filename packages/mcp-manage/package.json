@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:app-recovery-delivery": "node --test --test-concurrency=1 --import tsx test/probe-selected-team.test.ts test/mcp-instances.test.ts",
     "test:registry-descriptor": "node --test --test-concurrency=1 --import tsx test/mcp-registry-descriptor.test.ts test/app-agent-access-explicit-grant.test.ts",
     "test:identity-boundaries": "node --test --test-concurrency=1 --import tsx test/auth-apply.test.ts test/instance-secret.test.ts test/instance-selected-team.test.ts test/app-connect.test.ts test/mcp-credential-boundary.test.ts",
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog.test.ts test/owned-catalog-postgres.test.ts test/library.test.ts test/app-card-state.test.ts test/app-connect.test.ts",
