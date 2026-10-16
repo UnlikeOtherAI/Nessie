@@ -34,7 +34,7 @@ export const listAssignableProjectTaskUsers = async (
 export type ProjectTaskAssignmentAttention = (
   tx: Pick<Prisma.TransactionClient,
     '$executeRaw' | 'organization' | 'organizationMember' | 'organizationPrincipal'
-    | 'productAccountLink' | 'projectMember' | 'team' | 'teamMember' | 'userAlert'
+    | 'productAccountLink' | 'project' | 'projectMember' | 'team' | 'teamMember' | 'userAlert'
   >,
   input: {
     actorUserId: string

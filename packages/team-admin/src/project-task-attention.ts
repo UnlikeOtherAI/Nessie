@@ -78,12 +78,25 @@ export const createProjectTaskAssignmentAttention = (
   const liveTeamUserIds = await audience.consume(tx)
   if (!liveTeamUserIds.has(input.assigneeUserId)) return
 
-  // Task assignment does not grant access to a private product project.
-  const projectMember = await tx.projectMember.findFirst({
-    where: { projectId: input.projectId, userId: input.assigneeUserId },
-    select: { id: true },
+  // A live team member may receive attention for a public project in that
+  // same team. Protected projects still require a product-owned grant.
+  const project = await tx.project.findFirst({
+    where: {
+      id: input.projectId,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      deletedAt: null,
+    },
+    select: { visibility: true },
   })
-  if (!projectMember) return
+  if (!project) return
+  if (project.visibility !== 'public') {
+    const projectMember = await tx.projectMember.findFirst({
+      where: { projectId: input.projectId, userId: input.assigneeUserId },
+      select: { id: true },
+    })
+    if (!projectMember) return
+  }
   const alert = await tx.userAlert.upsert({
     where: { userId_eventKey: { eventKey: input.eventKey, userId: input.assigneeUserId } },
     create: {

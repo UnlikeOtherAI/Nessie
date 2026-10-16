@@ -38,7 +38,7 @@ const makeTransaction = (rows: AlertRow[]) => {
         for (const row of rows) {
           const shouldRetire = where.OR.some((condition) => condition.eventKey === null
             ? row.eventKey === null
-            : row.eventKey.not !== row.eventKey)
+            : condition.eventKey.not !== row.eventKey)
           if (row.readAt !== null || !shouldRetire) continue
           row.readAt = new Date()
           count += 1
@@ -107,7 +107,6 @@ runDatabaseTest('a newer assignment retires the prior alert while an idempotent 
   assigneeUserId = assignee.id
   await prisma.organizationMember.create({ data: { organizationId: s.organizationId, userId: assignee.id } })
   await prisma.teamMember.create({ data: { teamId: s.teamId, userId: assignee.id } })
-  await prisma.projectMember.create({ data: { projectId: s.projectId, userId: assignee.id } })
   taskId = (await mirror(prisma, s)).taskId
   const alertInput = (eventKey: string) => input(eventKey, {
     actorUserId: s.userId, assigneeUserId: assignee.id, organizationId: s.organizationId,
@@ -141,9 +140,17 @@ runDatabaseTest('a newer assignment retires the prior alert while an idempotent 
     idempotencyKey: { in: rows.map(({ id }) => `attention:${id}`) }, topic: 'attention.dispatch',
   } }), 2)
 
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
+  await writeAttention('task-event-protected')
+  assert.equal(await prisma.userAlert.count({ where: {
+    taskId, userId: assignee.id, kind: 'task_assigned', eventKey: 'task-event-protected',
+  } }), 0)
+  assert.notEqual((await prisma.userAlert.findUniqueOrThrow({ where: { id: current!.id } })).readAt, null)
+
+  await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'public' } })
   const rollbackAttention = await prepareProjectTaskAssignmentAttention(prisma, actor(s), assignee.id)
   await assert.rejects(prisma.$transaction(async (tx) => {
-    await rollbackAttention(tx, alertInput('task-event-3'))
+    await rollbackAttention(tx, alertInput('task-event-rollback'))
     throw new Error('force task transaction rollback')
   }), /force task transaction rollback/)
   assert.equal(await prisma.userAlert.count({ where: { taskId, userId: assignee.id, kind: 'task_assigned' } }), 2)
