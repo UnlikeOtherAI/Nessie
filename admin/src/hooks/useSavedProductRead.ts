@@ -3,7 +3,7 @@ import { skipToken, useQuery, useQueryClient, type QueryKey } from '@tanstack/re
 import type { z } from 'zod'
 
 /** A display projection of one canonical read in the same QueryClient. No fetcher. */
-export const useSavedProductRead = <T>(key: QueryKey, schema: z.ZodType<T>, source: {
+export const useSavedProductRead = <T>(key: QueryKey, schema: z.ZodType<T, z.ZodTypeDef, unknown>, source: {
   data: unknown
   error: unknown
 }, sourceKey: QueryKey): T | undefined => {
