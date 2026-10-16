@@ -1,194 +1,444 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { channels, createReadCacheFixtures, ids, RECENT_CONVERSATIONS, sidebar } from './fixtures.mjs'
+import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } from './menu-fixture.mjs'
 
-const output = resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
-const savedKeys = (page) => page.evaluate(() => {
-  try { return JSON.parse(localStorage.getItem('nessie.read-cache.v1') ?? '{}').entries?.map((entry) => entry.key) } catch { return 'unreadable' }
-}).catch(() => 'page closed')
-const sidebarText = (page) => page.locator('.admin-sidebar-nav .admin-sidebar-scroll').innerText()
+const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
+const phase = process.env.MENU_SAVED_READ_PHASE ?? 'all'
+assert(['all', 'board', 'review', 'cold'].includes(phase), 'MENU_SAVED_READ_PHASE must be all, board, review or cold')
+const results = []
+const saved = (page) => page.evaluate(() => Object.keys(localStorage)
+  .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
+const waitSaved = (page, text) => page.waitForFunction((value) => Object.keys(localStorage)
+  .some((key) => key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key)?.includes(value)), text)
+const waitNoSaved = (page, text) => page.waitForFunction((value) => Object.keys(localStorage)
+  .every((key) => !key.endsWith(':nessie.read-cache.v2') || !localStorage.getItem(key)?.includes(value)), text)
+const waitSavedDirectory = (page) => page.waitForFunction(() => {
+  const search = new URLSearchParams(location.search)
+  return Object.keys(localStorage).some((key) => {
+    if (!key.endsWith(':nessie.read-cache.v2')) return false
+    const snapshot = JSON.parse(localStorage.getItem(key))
+    return snapshot.entries.some((entry) => entry.key[0] === 'projects' && entry.key[1] === 'directory'
+      && entry.key[2] === '{}' && entry.key[3] === search.get('cursor')
+      && entry.key[4] === (search.get('direction') ?? 'forward') && entry.key[5] === 25)
+  })
+})
+const waitSavedBoard = (page, title) => page.waitForFunction(({ projectId, boardId, title: expected }) =>
+  Object.keys(localStorage).some((key) => {
+    if (!key.endsWith(':nessie.read-cache.v2')) return false
+    return JSON.parse(localStorage.getItem(key)).entries.some((entry) => entry.key.length === 5
+      && entry.key[0] === 'tasks' && entry.key[1] === projectId && entry.key[2] === 'board'
+      && entry.key[3] === boardId && entry.key[4] === 'cards'
+      && entry.data.tasks.some((card) => card.title === expected))
+  }), { projectId: ids.project, boardId: ids.board, title })
+const visible = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true })
+const current = (page) => page.locator('[data-phone-navigation-layer="current"]')
+const directory = (page) => page.getByRole('table').filter({ visible: true })
+const project = (page, text) => directory(page).getByText(text, { exact: true })
+const member = (page) => directory(page).getByText(profileName)
 
-/**
- * A reload paints the Channels sidebar the reader left — starred colleague,
- * agent DM, and that DM's expanded conversations — before any read answers,
- * and the answers change nothing on screen. Also pins the tree's contents for a
- * reader who prefers Tree: the DM's own conversations from the last two days
- * (four here), then Load more, which shows ten more in place and, when those
- * reach past the first page of fifteen, asks for the next.
- */
-const sidebarReload = async (browser) => {
-  const fixture = createReadCacheFixtures()
-  const context = await openViewportContext(browser, { name: 'desktop', route: fixture.respond, token: 'read-cache-fixture' })
-  const { page, errors } = await context.newPage()
-  await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
-  try {
-    await page.goto(`${ADMIN_URL}/channels/${channels[0].id}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
-    await page.getByRole('button', { name: 'Expand conversations with CTO' }).click()
-    await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS}`, { exact: true }).waitFor()
-    assert.equal(await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS + 1}`, { exact: true }).count(), 0,
-      'the tree opens with what was said in the last two days, and no more')
-    await page.getByTestId('agent-conversation-load-more').waitFor()
-    assert.ok(fixture.conversationQueries.some((query) =>
-      query.includes(`channelId=${sidebar.dmId}`) && query.includes('limit=15')), 'the tree asks for the DM\'s own first fifteen')
-    await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
-    await page.waitForFunction((last) => [`Saved conversation ${last}`, 'Jakub Rafaj', 'Chief technology officer']
-      .every((text) => localStorage.getItem('nessie.read-cache.v1')?.includes(text)), RECENT_CONVERSATIONS)
-    const settled = await sidebarText(page)
-    assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v1') ?? '')).includes('Preview 1'),
-      'a conversation preview never reaches the disk')
-
-    fixture.holdAll()
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS}`, { exact: true }).waitFor()
-    const painted = await sidebarText(page)
-    for (const held of ['/api/agents', '/api/favorites', '/api/users', `/api/agents/${sidebar.agentId}/conversations`]) {
-      assert.ok(fixture.pending.includes(held), `${held} is still held on the network`)
-    }
-    await page.screenshot({ path: resolve(output, 'desktop-cached-sidebar.png') })
-    assert.equal(painted, settled, 'the reload paints the whole sidebar before any read answers')
-    fixture.release()
-    await page.waitForTimeout(2_000)
-    assert.equal(await sidebarText(page), settled, 'the live answers change nothing on screen')
-
-    // Load more shows ten more than are shown, in place, and stays on the page.
-    const before = page.url()
-    await page.getByTestId('agent-conversation-load-more').click()
-    await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS + 10}`, { exact: true }).waitFor()
-    assert.equal(await page.getByText(`Saved conversation ${RECENT_CONVERSATIONS + 11}`, { exact: true }).count(), 0,
-      'Load more shows ten more, not everything')
-    assert.equal(page.url(), before, 'Load more does not leave the page')
-    // Ten more still fit the fifteen loaded, so no page was asked for yet; the
-    // next ten reach past them, and the second page arrives with the cursor.
-    assert.ok(!fixture.conversationQueries.some((query) => query.includes('cursor=')), 'the first ten more cost no request')
-    await page.getByTestId('agent-conversation-load-more').click()
-    await page.getByText('Saved conversation 20', { exact: true }).waitFor()
-    await page.getByTestId('agent-conversation-load-more').waitFor({ state: 'detached' })
-    assert.ok(fixture.conversationQueries.some((query) => query.includes('cursor=15')), 'the second page was asked for')
-    await page.screenshot({ path: resolve(output, 'desktop-tree-loaded.png') })
-
-    // In Tree the DM's page has no conversations column: the menu lists them.
-    await page.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]', { hasText: 'CTO' }).first().click()
-    await page.waitForURL(`**/channels/${sidebar.dmId}`)
-    await page.getByTestId('agent-session-home').waitFor()
-    assert.equal(await page.getByTestId('agent-conversations-column').count(), 0, 'Tree draws no conversations column')
-    assert.ok(/in the menu/.test(await page.getByTestId('agent-session-home').innerText()), 'the home points at the menu')
-    await page.screenshot({ path: resolve(output, 'desktop-dm-home-tree.png') })
-    assert.deepEqual(errors, [])
-    console.log('read-cache: desktop sidebar painted from disk, unchanged by live reads; Load more reveals ten at a time')
-  } catch (error) {
-    // The screen as it failed, before any held read is let through.
-    await page.screenshot({ path: resolve(output, 'desktop-sidebar-failure.png') })
-    console.error({
-      errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
-    })
-    fixture.release()
-    throw error
-  } finally { await context.close() }
-}
-
-/**
- * For a reader who prefers Classic, the default, the same DM keeps its
- * conversations in its own page — the column, at this width — and its row in
- * the Channels menu is a plain row with nothing under it.
- */
-const classicDm = async (browser) => {
-  const fixture = createReadCacheFixtures({ navigationStyle: 'classic' })
-  const context = await openViewportContext(browser, { name: 'desktop', route: fixture.respond, token: 'read-cache-fixture' })
-  const { page, errors } = await context.newPage()
-  await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
-  try {
-    await page.goto(`${ADMIN_URL}/channels/${sidebar.dmId}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
-    await page.getByTestId('agent-conversations-column').getByText('Saved conversation 20', { exact: true })
-      .waitFor({ timeout: 60_000 })
-    assert.equal(await page.getByRole('button', { name: 'Expand conversations with CTO' }).count(), 0,
-      'the DM\'s row in the menu has nothing under it')
-    assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0, 'and the menu lists no conversation')
-    assert.ok(fixture.conversationQueries.some((query) => query.includes('limit=30')),
-      'the column asks for its own page of thirty')
-    assert.ok(!fixture.conversationQueries.some((query) => query.includes('limit=15')), 'and the menu asks for none')
-    assert.ok(/on the left/.test(await page.getByTestId('agent-session-home').innerText()), 'the home points at the column')
-    await page.screenshot({ path: resolve(output, 'desktop-dm-classic.png') })
-    assert.deepEqual(errors, [])
-    console.log('read-cache: Classic keeps the DM\'s conversations in its own column and its menu row plain')
-  } finally { await context.close() }
-}
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
-  assert.ok((await fetch(ADMIN_URL).then((response) => response.text())).includes('@vite/client'))
   await mkdir(output, { recursive: true })
-  await sidebarReload(browser)
-  await classicDm(browser)
   for (const name of ['desktop', 'phone']) {
-    const fixture = createReadCacheFixtures()
-    const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'read-cache-fixture' })
+    const fixture = menuSavedReadFixture()
+    const context = await openViewportContext(browser, { name, route: fixture.respond, token: 'menu-saved-read-fixture' })
     const { page, errors } = await context.newPage()
-    await page.routeWebSocket('**/api/activity*', (ws) => ws.onMessage(() => {}))
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.error('browser console error', message.text())
+      if (message.type() === 'error' && message.text().includes('React Router caught')) errors.push(message.text())
+    })
+    await page.addInitScript((agentIds) => {
+      localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
+        JSON.stringify(Object.fromEntries(agentIds.map((id) => [id, true]))))
+      // Only plant legacy files once: migration is tested across real reloads.
+      if (!localStorage.getItem('menu-migration-seeded')) {
+        localStorage.setItem('nessie.read-cache.v1', 'FORBIDDEN_LEGACY_PROFILE')
+        localStorage.setItem('nessie.content.v1:another-team:nessie.read-cache.v1', 'FORBIDDEN_LEGACY_PROFILE')
+        localStorage.setItem('menu-migration-seeded', '1')
+      }
+    }, agents.map((agent) => agent.id))
+    await page.addInitScript(() => {
+      window.menuOpeningTitles = []
+      document.addEventListener('focusin', (event) => {
+        const field = event.target
+        if (!window.menuBlurOpeningTitle || !(field instanceof HTMLInputElement)
+          || !field.closest('[role=\"dialog\"]')
+          || ![...field.labels ?? []].some((label) => label.textContent.startsWith('Title'))) return
+        window.menuBlurOpeningTitle = false
+        window.menuOpeningTitles.push(field.value)
+        field.blur()
+      }, true)
+    })
+    let activitySocket
+    await page.routeWebSocket('**/api/activity*', (ws) => {
+      activitySocket = ws
+      ws.onMessage((raw) => {
+        const message = JSON.parse(String(raw))
+        if (message.type === 'set_subscriptions') ws.send(JSON.stringify({
+          type: 'subscribed', scopes: message.scopes, snapshot: { agents: [] },
+        }))
+      })
+    })
+    const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
     const go = (path) => page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
+    const navigate = (path) => page.evaluate(async (destination) => {
+      const { router } = await import('/src/router.tsx')
+      await router.navigate(destination)
+    }, path)
     try {
-      await go(`/projects/${ids.project}/board`)
-      await page.getByText('Saved delivery ticket', { exact: true }).waitFor({ timeout: 120_000 })
-      console.log(`read-cache: ${name} initial board rendered`)
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Saved delivery ticket'))
+      if (phase !== 'board') {
+        fixture.hold(true)
+        await go('/channels')
+        assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
+          'the actual browser document is served by this worktree Vite source server')
+        const coldLoading = page.locator(`#sidebar-agent-sessions-${agents[0].id}`).getByRole('status')
+        await coldLoading.waitFor()
+        await coldLoading.scrollIntoViewIfNeeded()
+        assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
+        await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+        const coldBounds = await coldLoading.boundingBox()
+        assert(coldBounds && coldBounds.y >= 0 && coldBounds.y + coldBounds.height <= page.viewportSize().height)
+        assert(fixture.pending.includes(`/api/agents/${agents[0].id}/conversation-summaries`))
+        await shot('cold-held')
+        if (phase === 'cold') {
+          assert.deepEqual(errors, [])
+          assert.deepEqual(fixture.unexpected, [])
+          results.push({ viewport: name, scenario: 'held agent loading marker visible after settled navigation', passed: true })
+          continue
+        }
+        fixture.release()
+        await visible(page, 'Colleague 5 conversation 1').waitFor()
+        await visible(page, 'Jakub Rafaj').waitFor()
+        if (phase === 'all') {
+          await waitSaved(page, 'Colleague 5 conversation 1')
+          assert.equal(await page.evaluate(() => Object.values(localStorage)
+            .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
+          const before = await saved(page)
+          assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
+          fixture.hold()
+          await page.reload({ waitUntil: 'domcontentloaded' })
+          const restoredBranches = []
+          for (const agent of agents) {
+            for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
+            const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
+            const positions = Array.from({ length: 5 }, (_, index) =>
+              titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
+            assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
+              `${agent.name}'s five most recent ordinary titles retain order`)
+            assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
+            restoredBranches.push({ agentId: agent.id,
+              titles: positions.map((position) => titles[position]), positions })
+            await visible(page, `${agent.name} conversation 5`)
+              .scrollIntoViewIfNeeded()
+            await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
+          }
+          for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
+            `/api/agents/${agent.id}/conversation-summaries`)]) {
+            assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
+          }
+          assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
+          await shot('five-restored-held')
+          await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
+          await shot('five-restored-last-held')
+          fixture.release()
+          await visible(page, 'Colleague 5 conversation 1').waitFor()
+          await visible(page, 'Jakub Rafaj').waitFor()
+          await shot('five-settled')
+          await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+          await visible(page, 'CTO conversation 15').waitFor()
+          await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+          await visible(page, 'CTO conversation 20').waitFor()
+          await shot('more')
+          results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
+            heldRequests: [...fixture.pending], restoredBranches, passed: true })
+        }
+
+        await navigate('/projects/directory')
+        await project(page, 'Project 25').waitFor()
+        await member(page).first().waitFor()
+        await waitSavedDirectory(page)
+        const directorySnapshot = await saved(page)
+        assert(!directorySnapshot.includes(profileName), 'directory members remain live')
+        assert(directorySnapshot.includes('"directory","{}",null,"forward",25'))
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await project(page, 'Project 25').waitFor()
+        assert(fixture.pending.includes('/api/projects/directory'))
+        assert.equal(await visible(page, profileName).count(), 0, 'no saved member labels or false empty-member claim')
+        await current(page).getByRole('button', { name: 'Next page', exact: true }).waitFor()
+        await shot('directory-restored-held')
+        fixture.release()
+        await member(page).first().waitFor()
+        await current(page).getByRole('button', { name: 'Next page', exact: true }).click()
+        await project(page, 'Project 31').waitFor()
+        assert(fixture.directoryRequests.some((request) => request.cursor === '25'
+          && request.direction === 'forward' && request.limit === '25'))
+        await waitSavedDirectory(page)
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await project(page, 'Project 31').waitFor()
+        assert.equal(await project(page, 'Project 25').count(), 0, 'page one cannot masquerade as page two')
+        await shot('directory-page-two-held')
+        fixture.release()
+        await member(page).first().waitFor()
+        await current(page).getByRole('button', { name: 'Previous page', exact: true }).click()
+        await project(page, 'Project 25').waitFor()
+        assert(fixture.directoryRequests.some((request) => request.cursor === '25' && request.direction === 'backward'))
+
+        fixture.fail()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+        await project(page, 'Project 25').waitFor()
+        await project(page, 'Project 25').scrollIntoViewIfNeeded()
+        assert(await directory(page).evaluate((node) => node.closest('.admin-page-body').scrollTop > 0))
+        const rowBounds = await project(page, 'Project 25').boundingBox()
+        assert(rowBounds && rowBounds.y >= 0
+          && rowBounds.y + rowBounds.height <= page.viewportSize().height)
+        const retryBounds = await page.getByRole('button', { name: 'Retry', exact: true }).boundingBox()
+        assert(retryBounds && retryBounds.y >= 0 && retryBounds.y + retryBounds.height <= page.viewportSize().height,
+          'Retry stays visible even while the saved directory is scrolled to its final row')
+        await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+        await shot('directory-error-retry')
+        fixture.recover()
+        await page.getByRole('button', { name: 'Retry', exact: true }).click()
+        await member(page).first().waitFor()
+        await shot('directory-settled')
+
+        // A restored project row remains a normal destination doorway while the
+        // server, rather than persisted access flags, owns the detail decision.
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await current(page).getByRole('button', { name: 'Open Delivery', exact: true }).click()
+        await page.waitForURL((url) => url.pathname === `/projects/${ids.project}`
+          || url.pathname === `/projects/${ids.project}/board`)
+        await shot('restored-project-doorway-held')
+        fixture.release()
+        const boardDoorway = current(page).getByRole('navigation', { name: 'Project sections', exact: true })
+          .locator(`a[href="/projects/${ids.project}/board"]`)
+        await boardDoorway.getByText('Boards', { exact: true }).waitFor()
+        await shot('project-overview-board-doorway')
+        await boardDoorway.click()
+        await visible(page, 'Saved delivery ticket').waitFor()
+        await waitSavedBoard(page, 'Saved delivery ticket')
+      } else {
+        await go(`/projects/${ids.project}/board`)
+        assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1)
+        await visible(page, 'Saved delivery ticket').waitFor()
+        await waitSavedBoard(page, 'Saved delivery ticket')
+      }
+      if (phase === 'review') {
+        await page.evaluate(async () => {
+          window.menuCreateEvents = []
+          const { router } = await import('/src/router.tsx')
+          router.subscribe(({ location }) => window.menuCreateEvents.push({ kind: 'navigation',
+            pathname: location.pathname, search: location.search, key: location.key }))
+          let previousCount = 0
+          new MutationObserver(() => {
+            const count = document.querySelectorAll('[role="dialog"]').length
+            if (count !== previousCount) window.menuCreateEvents.push({ kind: 'dialogs', count })
+            previousCount = count
+          }).observe(document.body, { childList: true, subtree: true })
+        })
+        await page.getByRole('button', { name: 'New task', exact: true }).click()
+        await page.getByRole('dialog', { name: 'New task', exact: true }).waitFor()
+        const createTitle = page.getByRole('dialog').getByRole('textbox', { name: 'Title' })
+        await createTitle.fill('Retained new-ticket draft')
+        await page.getByRole('dialog').locator('button[aria-label="Close"]').click()
+        await page.getByRole('dialog').waitFor({ state: 'detached' })
+        await page.getByRole('button', { name: 'New task', exact: true }).click()
+        await page.getByRole('dialog', { name: 'New task', exact: true }).waitFor()
+        assert.equal(await createTitle.inputValue(), 'Retained new-ticket draft')
+        await shot('create-draft-reopened')
+        await createTitle.fill('')
+        await page.getByRole('dialog').locator('button[aria-label="Close"]').click()
+        await page.getByRole('dialog').waitFor({ state: 'detached' })
+      }
+      const cardsSnapshot = await saved(page)
+      for (const value of [profileName, privateBody, 'viewerCanEdit', 'fieldValues', 'ownerName', 'assigneeName']) {
+        assert(!cardsSnapshot.includes(value), `${value} is absent from the entire snapshot`)
+      }
       fixture.hold()
       fixture.update()
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
-      assert.ok(fixture.pending.some((path) => path.endsWith('/tasks')), 'board refresh is blocked on the network')
+      await visible(page, 'Saved delivery ticket').waitFor()
+      assert(fixture.pending.some((path) => path.endsWith('/tasks')))
       assert.equal(await page.locator('[data-skeleton="board"]').count(), 0)
-      await page.screenshot({ path: resolve(output, `${name}-cached-board.png`) })
+      assert.equal(await visible(page, privateBody).count(), 0)
+      assert.equal(await visible(page, profileName).count(), 0)
+      assert.equal(await page.getByRole('button', { name: /Reorder Saved delivery ticket/u }).count(), 0)
+      assert.equal(await visible(page, 'Untitled task').count(), 0, 'unresolved epic titles are not declared untitled')
+      await page.locator('[data-kanban-epic]').getByText('Loading…', { exact: true }).waitFor()
+      await shot('board-cards-restored-held')
+      const detailRequested = page.waitForRequest((request) =>
+        new URL(request.url()).pathname === `/api/tasks/${task.id}`)
+      await page.evaluate(() => { window.menuBlurOpeningTitle = true })
+      await visible(page, 'Saved delivery ticket').click()
+      await page.waitForURL((url) => url.searchParams.get('task') === task.id)
+      await detailRequested
+      assert.equal(await page.getByRole('dialog').count(), 0, 'the full dialog waits for its live record')
+      await shot('restored-card-detail-held')
       fixture.release()
-      await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
-      await page.screenshot({ path: resolve(output, `${name}-updated-board.png`) })
-      console.log(`read-cache: ${name} saved board and background replacement verified`)
+      await page.getByRole('dialog').waitFor()
+      await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
+      assert.deepEqual(await page.evaluate(() => window.menuOpeningTitles), ['Updated delivery ticket'],
+        'the first layout focus/blur already sees the live task title')
+      const titleInput = page.getByRole('dialog').getByRole('textbox', { name: 'Title' })
+      assert.equal(await titleInput.inputValue(), 'Updated delivery ticket')
+      assert.equal(await page.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).count(), 0)
+      await titleInput.focus()
+      await titleInput.press('Tab')
+      assert.equal(await titleInput.inputValue(), 'Updated delivery ticket')
+      assert.equal(await page.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).count(), 0)
+      if (phase === 'review') {
+        await titleInput.fill('Same task local title')
+        const updatedAt = fixture.refreshDetail('Refreshed server title')
+        const refreshed = page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/tasks/${task.id}`)
+        activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
+          data: { taskId: task.id, status: 'inbox' } }))
+        assert.equal((await (await refreshed).json()).data.updatedAt, updatedAt)
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+        assert.equal(await titleInput.inputValue(), 'Same task local title', 'same-id refresh keeps the active edit')
+        const localField = await titleInput.elementHandle()
+        const transitionsBefore = fixture.calls.filter((path) => path.endsWith('/transition')).length
+        fixture.holdPatch()
+        const patchStarted = page.waitForRequest((request) => request.method() === 'PATCH'
+          && new URL(request.url()).pathname === `/api/tasks/${task.id}`)
+        await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
+        const freshConfirmation = page.getByRole('dialog', { name: 'Cancel “Refreshed server title”?', exact: true })
+        await freshConfirmation.waitFor()
+        await patchStarted
+        assert.deepEqual(await localField.evaluate((node) => ({ connected: node.isConnected, value: node.value })),
+          { connected: true, value: 'Same task local title' })
+        await shot('same-task-canonical-refresh')
+        await freshConfirmation.getByTestId('confirm-dialog-cancel').click()
+        await freshConfirmation.waitFor({ state: 'detached' })
+        assert.equal(await titleInput.inputValue(), 'Same task local title')
+        assert.equal(fixture.calls.filter((path) => path.endsWith('/transition')).length, transitionsBefore)
+        const savedLocalTitle = page.waitForResponse(async (response) => response.request().method() === 'GET'
+          && new URL(response.url()).pathname === `/api/tasks/${task.id}`
+          && (await response.json()).data?.title === 'Same task local title')
+        fixture.releasePatch()
+        await savedLocalTitle
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+        const restoredTitle = page.waitForResponse((response) => response.request().method() === 'GET'
+          && new URL(response.url()).pathname === `/api/tasks/${task.id}`)
+        await titleInput.fill('Updated delivery ticket')
+        await titleInput.press('Tab')
+        assert.equal((await (await restoredTitle).json()).data.title, 'Updated delivery ticket')
+      }
+      await shot('ticket-detail')
+      await page.goBack()
+      await page.waitForURL((url) => !url.searchParams.has('task'))
+      await page.getByRole('dialog').waitFor({ state: 'detached' })
+      await visible(page, 'Updated delivery ticket').waitFor()
+      await shot('board-cards-settled')
+      await shot('board-back')
 
-      await go(`/channels/${channels[0].id}`)
-      await page.getByText('General saved message', { exact: true }).waitFor()
-      // Use the app's actual router for warm back/forward navigation.
-      await page.evaluate(async (id) => {
-        const { router } = await import('/src/router.tsx')
-        await router.navigate(`/channels/${id}`)
-      }, channels[1].id)
-      await page.getByText('Planning saved message', { exact: true }).waitFor()
+      // Drive the real transition hook through Cancel task. A late mutation
+      // failure must not roll its old board/card snapshots back over a refusal.
+      await waitSavedBoard(page, 'Updated delivery ticket')
+      await visible(page, 'Updated delivery ticket').click()
+      await page.waitForURL((url) => url.searchParams.get('task') === task.id)
+      await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
+      await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
+      fixture.holdTransition()
+      const transitionPath = `/api/tasks/${task.id}/transition`
+      const started = page.waitForRequest((request) => new URL(request.url()).pathname === transitionPath)
+      await page.getByRole('dialog', { name: 'Cancel “Updated delivery ticket”?', exact: true })
+        .getByRole('button', { name: 'Cancel task', exact: true }).click()
+      await started
+      fixture.failTasks(403)
+      const refused = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/tasks')
+        && response.status() === 403)
+      assert(activitySocket)
+      activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
+        data: { taskId: task.id, status: 'inbox' } }))
+      await refused
+      await waitNoSaved(page, 'Updated delivery ticket')
+      assert(!(await saved(page)).includes('Updated delivery ticket'))
+      await shot('rollback-refusal-mutation-held')
+      fixture.failTasks(503)
+      const failed = page.waitForResponse((response) => new URL(response.url()).pathname === transitionPath)
+      fixture.failTransition()
+      await failed
+      await page.getByRole('dialog').getByRole('alert')
+        .filter({ hasText: 'The service is temporarily unavailable. Try again in a moment.' }).waitFor()
+      await page.getByRole('dialog').locator('form').getByRole('button', { name: 'Close', exact: true }).click()
+      await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
+      assert(!(await saved(page)).includes('Updated delivery ticket'))
+      await shot('rollback-failed-no-revival')
       fixture.hold()
-      const before = fixture.calls.filter((path) => path.endsWith('/messages')).length
-      await page.evaluate(async (id) => {
-        const { router } = await import('/src/router.tsx')
-        await router.navigate(`/channels/${id}`)
-      }, channels[0].id)
-      await page.getByText('General saved message', { exact: true }).waitFor()
-      assert.equal(fixture.calls.filter((path) => path.endsWith('/messages')).length, before,
-        'revisiting a fresh conversation requires no duplicate history request')
-      await page.screenshot({ path: resolve(output, `${name}-warm-channel.png`) })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.locator('[data-skeleton="board"]').waitFor()
+      assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
+      await shot('rollback-refusal-immediate-reload')
+      fixture.recoverTasks()
       fixture.release()
+      await visible(page, 'Updated delivery ticket').waitFor()
+      await waitSavedBoard(page, 'Updated delivery ticket')
 
-      await go(`/projects/${ids.project}/board`)
-      await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
-      await page.waitForFunction(() => localStorage.getItem('nessie.read-cache.v1')?.includes('Updated delivery ticket'))
+      fixture.hold()
+      await go(`/projects/${ids.project}/board?assignee=unassigned`)
+      await page.locator('[data-skeleton="board"]').waitFor()
+      await shot('board-unknown-filter-held')
+      fixture.failTasks()
+      fixture.release()
+      await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      assert.equal(await visible(page, 'No cards for this assignee.').count(), 0)
+      await shot('board-unknown-filter-error')
+      fixture.recoverTasks()
+      await page.getByRole('button', { name: 'Retry', exact: true }).click()
+      await navigate(`/projects/${ids.project}/board`)
+      await visible(page, 'Updated delivery ticket').waitFor()
+
+      await navigate('/projects/directory')
+      await project(page, 'Project 25').waitFor()
+      await waitSavedDirectory(page)
       fixture.switchUser()
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByText('Loading boards…', { exact: true }).waitFor()
-      assert.equal(await page.getByText('Updated delivery ticket', { exact: true }).count(), 0,
-        'a different authenticated person cannot see the prior snapshot')
+      await visible(page, 'Loading projects…').waitFor()
+      assert.equal(await project(page, 'Project 25').count(), 0)
+      await shot('other-person-held')
       fixture.release()
-      await page.getByText('Updated delivery ticket', { exact: true }).waitFor()
+      await project(page, 'Project 25').waitFor()
+      await waitSavedDirectory(page)
+      fixture.fail(403)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      assert.equal(await project(page, 'Project 25').count(), 0, 'refusal removes the formerly saved directory')
+      fixture.hold()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await visible(page, 'Loading projects…').waitFor()
+      assert.equal(await project(page, 'Project 25').count(), 0, 'immediate reload cannot revive refused rows')
+      await shot('directory-refusal-immediate-reload')
+      fixture.recover()
+      fixture.release()
+      await project(page, 'Project 25').waitFor()
       assert.deepEqual(errors, [])
-      console.log(`read-cache: ${name} reload, background refresh, warm channel and account isolation passed`)
+      assert.deepEqual(fixture.unexpected, [], 'every synthetic API response needs an explicit contract')
+      results.push({ viewport: name,
+        scenario: phase === 'board'
+          ? 'safe cards/detail, transition refusal rollback, filters, account and directory-refusal reload'
+          : 'project paging/Retry, safe cards/detail, account isolation and refusal reload', passed: true })
+      console.log(`read-cache: ${name} menu, project directory, safe cards, detail and account isolation passed`)
     } catch (error) {
-      await page.screenshot({ path: resolve(output, `${name}-failure.png`) })
-      console.error({
-        errors, pending: fixture.pending, recentCalls: fixture.calls.slice(-25), saved: await savedKeys(page),
-      })
-      fixture.release()
+      console.error('dialog lifecycle', JSON.stringify(await page.evaluate(() => ({
+        url: location.href, createEvents: window.menuCreateEvents,
+        dialogs: [...document.querySelectorAll('[role="dialog"]')].map((node) => node.outerHTML.slice(-2500)),
+      })), null, 2))
+      await shot('failure')
+      console.error({ errors, pending: fixture.pending, recent: fixture.calls.slice(-20), saved: await saved(page) })
       throw error
-    } finally { await context.close() }
+    } finally { fixture.release(); fixture.releasePatch(); fixture.failTransition(); await context.close() }
   }
-} finally {
-  await browser.close()
-  await stopProcess(admin)
-}
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, results }, null, 2))
+} finally { await browser.close(); await stopProcess(admin) }

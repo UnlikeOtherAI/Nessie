@@ -8,7 +8,7 @@ import { makeMe, project } from '../e2e/live-entitlements/data'
 import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { TeamQueryProvider } from '../src/providers/TeamQueryProvider'
 import { readCacheScope } from '../src/providers/read-cache-policy'
-import { READ_CACHE_KEY } from '../src/lib/read-query-cache'
+import { READ_CACHE_KEY, READ_CACHE_VERSION } from '../src/lib/read-query-cache'
 import { activateTeamContent, retireTeamContent, scopedContentStorageKey } from '../src/lib/team-content-context'
 import { projectKeys } from '../src/facades/projects/keys'
 
@@ -31,7 +31,7 @@ test('StrictMode keeps admitted hydrated products; real retirement clears them a
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     const key = scopedContentStorageKey(READ_CACHE_KEY)!
-    dom.window.localStorage.setItem(key, JSON.stringify({ version: 1,
+    dom.window.localStorage.setItem(key, JSON.stringify({ version: READ_CACHE_VERSION,
       scope: readCacheScope(dom.window.location.origin, me),
       entries: [{ key: projectKeys.all, data: [project], updatedAt: Date.now() }],
     }))
