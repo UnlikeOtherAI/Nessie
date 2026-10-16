@@ -307,6 +307,7 @@ when one changes, the same turn updates it, not this section.
   reusable concepts are re-implemented in `packages/`.
 - Follow the architecture guardrails and anti-pattern list in `docs/architecture.md` before creating files, reorganizing code, or reusing logic.
 - For API work, follow [API architecture](docs/standards/api/architecture.md); the [architecture review](docs/reviews/2026-10-16-api-architecture-review.md) tracks deviations and refactoring acceptance criteria.
+- For admin UI work, follow [admin architecture](docs/standards/admin/architecture.md); the [admin review](docs/reviews/2026-10-16-admin-architecture-review.md) tracks verified gaps and refactoring acceptance criteria.
 - Follow the provider system and frontend architecture in `docs/provider-system-and-frontend-architecture.md`.
 - Follow the implementation phases in `docs/implementation-phases.md`.
 - **Agent voice, reactions and the working marker.** Agents answer at
