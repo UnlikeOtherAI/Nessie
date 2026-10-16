@@ -13,6 +13,14 @@ import { projectKeys } from '../facades/projects/keys'
 import { paginationKeys } from '../lib/query-keys'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
+
+/** A canonical refusal must retire derived records before React effects run. */
+export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
+  if (key[0] === agentKeys.all[0]) return [agentKeys.all]
+  if (key[0] === channelKeys.all[0]) return [channelKeys.all, agentKeys.all]
+  if (key[0] === projectKeys.all[0]) return [projectKeys.all]
+  return [key]
+}
 const ConversationPagesSchema = z.object({
   pages: z.array(z.object({
     data: AgentConversationSummarySchema.array(),
