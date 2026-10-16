@@ -231,7 +231,6 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
       expectedTeamId: teamId,
       uoaIdentity: callerIdentity,
     }, {
-      callLink: {
       callLink: callLinkDeps,
       uoaRoster: uoaRosterDeps,
     })
