@@ -23,6 +23,9 @@
     "test:ui:realtime-layer-performance": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
     },
+    "test:ui:retained-domain-performance": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "test:ui:realtime-sharing-performance": {
       "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
     },

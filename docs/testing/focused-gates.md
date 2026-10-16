@@ -70,6 +70,11 @@ locally on admin. Each command starts its own UI process so DOM/TanStack setup
 cannot leak between files. Preserve the real shared-handler RED before fixing
 duplicate invalidation. These UI gates and the desktop/phone headless journeys
 never run in CI.
+The unit leg also checks the fixed task/board hint window across separate socket
+tasks. Run `test:ui:retained-domain-performance` in its own local UI process for
+real facade coverage, completion/target-read races, mixed pull refresh and a
+covered-history gap revealed while the authoritative response is held. Retain
+its failing pre-repair body-visibility oracle; source presence is not a pass.
 
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact
