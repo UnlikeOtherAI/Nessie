@@ -102,7 +102,7 @@ try {
         await current.locator('[data-finder-status-bar]').getByText('0 items', { exact: true }).waitFor()
         await current.getByText('Nothing here yet.', { exact: true }).waitFor()
         assert.equal(await current.getByText('Select a document from the tree to read it here.').count(), 0)
-      } else await current.getByText('Nothing here yet — use New, or drop a file to upload.', { exact: true }).waitFor()
+      } else await current.getByText('Nothing here yet. Use New to add a document.', { exact: true }).waitFor()
       await capture('successful-empty')
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [])
