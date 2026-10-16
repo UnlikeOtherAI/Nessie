@@ -14,7 +14,9 @@ import { WebsiteChatLookSection } from '../../components/features/comms/website-
 import {
   WebsiteChatPreview, type WebsiteChatPreviewState,
 } from '../../components/features/comms/website-chat/WebsiteChatPreview'
-import { websiteChatPreviewConfig } from '../../components/features/comms/website-chat/website-chat-snippet'
+import {
+  hostnameOfOrigin, websiteChatPreviewConfig,
+} from '../../components/features/comms/website-chat/website-chat-snippet'
 import { Sheet } from '../../components/overlays/Sheet'
 import { Icon } from '../../components/primitives/icons'
 import { Pill } from '../../components/primitives/Pill'
@@ -52,6 +54,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
   widget: WebsiteChatWidget
 }) => {
   const { t } = useTranslation('websiteChat')
+  const { t: tc } = useTranslation('common')
   const editor = useWebsiteChatEditor(endpoint.id, widget)
   const help = useHelpRail('website-chat', fixture?.initialHelpOpen ?? false)
   const agents = useCommsEndpointAgents(endpoint.id, endpoint.canManageAgents)
@@ -79,6 +82,15 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
   )
   const domain = draft.limits.allowedDomains[0] ?? null
   const live = draft.seen.lastSeenAt !== null
+  const refusedHost = draft.seen.refused ? hostnameOfOrigin(draft.seen.refused.origin) : null
+  const refused = refusedHost !== null && !draft.limits.allowedDomains.includes(refusedHost)
+  const noFolders = responder !== null && draft.answerSources.length === 0
+  // What needs a person's attention wins over "all is well", and names the step that fixes it.
+  const status = draft.limits.autoRepliesPaused ? { text: t('page.status.paused'), tone: 'warning' as const }
+    : refused && domain ? { text: t('page.status.refused', { domain }), tone: 'warning' as const }
+    : noFolders && live && domain ? { text: t('page.status.noFolders', { domain }), tone: 'warning' as const }
+    : live && domain ? { text: t('page.status.live', { domain }), tone: 'success' as const }
+    : { text: t('page.status.notLive'), tone: 'muted' as const }
   const actions: PageHeaderAction[] = twoColumns ? [] : [{
     icon: 'eye',
     id: 'preview',
@@ -102,14 +114,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
         below={(
           <div className="flex flex-wrap items-center justify-between gap-2 px-[var(--page-gutter)] py-2">
             <div className="flex flex-wrap items-center gap-3">
-              <Pill
-                data-testid="website-chat-status"
-                tone={draft.limits.autoRepliesPaused ? 'warning' : live ? 'success' : 'muted'}
-                uppercase={false}
-              >
-                {draft.limits.autoRepliesPaused ? t('page.status.paused')
-                  : live && domain ? t('page.status.live', { domain }) : t('page.status.notLive')}
-              </Pill>
+              <Pill data-testid="website-chat-status" tone={status.tone} uppercase={false}>{status.text}</Pill>
               <SaveStatus
                 error={editor.conflict ? t('page.conflict') : undefined}
                 onRetry={editor.retry}
@@ -143,8 +148,22 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
       </PageBody>
       {twoColumns ? null : (
         <Sheet onClose={() => setSheetOpen(false)} open={sheetOpen} side="bottom" title={t('preview.title')}>
-          {/* The phone's tab bar floats over the sheet's end, so the caption keeps clear of it. */}
-          <div className="p-4 pb-24">{sheetOpen ? previewPanel : null}</div>
+          {/* The sheet paints its own surface; the phone's tab bar floats over its end, so the caption
+              keeps clear of it. */}
+          <div className="rounded-t-2xl bg-[color:var(--panel)] p-4 pb-24">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="text-sm font-semibold text-[color:var(--tx)]">{t('preview.title')}</span>
+              <button
+                aria-label={tc('close')}
+                className="admin-button admin-button-secondary !px-2 !py-1"
+                onClick={() => setSheetOpen(false)}
+                type="button"
+              >
+                <Icon name="x" size="sm" />
+              </button>
+            </div>
+            {sheetOpen ? previewPanel : null}
+          </div>
         </Sheet>
       )}
     </HelpRailLayout>

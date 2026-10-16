@@ -6,8 +6,10 @@
     "status": {
       "notLive": "Sur aucun site pour l’instant",
       "live": "En ligne sur {{domain}}",
-      "paused": "Réponses automatiques en pause",
-      "removed": "Retiré"
+      "paused": "Réponses automatiques en pause · réactivez-les à l'étape 4",
+      "removed": "Retiré",
+      "refused": "En ligne sur {{domain}} · un site a été refusé (étape 4)",
+      "noFolders": "En ligne sur {{domain}} · aucun dossier pour répondre (étape 3)"
     },
     "removedBody": "Ce chat de site a été retiré. Ses conversations restent dans la boîte de réception.",
     "openInbox": "Ouvrir la boîte de réception",
@@ -15,14 +17,16 @@
     "conflict": "Modifié par quelqu’un d’autre à l’instant"
   },
   "add": {
-    "nameLabel": "Comment appeler le canal ?",
+    "nameLabel": "Nom",
     "namePlaceholder": "Site web",
     "domainLabel": "Pour quel site web ?",
     "domainPlaceholder": "votreentreprise.fr",
     "domainHelp": "Facultatif. Vous pourrez ajouter d’autres sites plus tard.",
     "domainInvalid": "Saisissez un nom d’hôte comme votreentreprise.fr.",
     "create": "Créer",
-    "createError": "Impossible de créer le chat du site. Réessayez."
+    "createError": "Impossible de créer le chat du site. Réessayez.",
+    "nameHelp": "Seule votre équipe le voit.",
+    "back": "Choisir un autre canal"
   },
   "preview": {
     "title": "Aperçu",
@@ -32,7 +36,7 @@
       "chat": "Conversation"
     },
     "address": "votre-site.fr",
-    "caption": "Voici ce que voit un visiteur."
+    "caption": "Voici ce que voit un visiteur. Les changements arrivent sur votre site au prochain chargement d'une page."
   },
   "look": {
     "title": "À votre image",
@@ -58,17 +62,17 @@
     "shapes": {
       "circle": "Cercle",
       "rounded": "Arrondie",
-      "pill": "Avec libellé"
+      "pill": "Avec texte"
     },
-    "label": "Libellé",
+    "label": "Texte du bouton",
     "size": "Taille",
     "sizes": {
       "small": "Petite",
       "medium": "Moyenne",
       "large": "Grande"
     },
-    "panelTitle": "Titre",
-    "panelTitleHelp": "L’en-tête du panneau de chat.",
+    "panelTitle": "Titre du panneau",
+    "panelTitleHelp": "Le titre en haut du panneau de chat.",
     "welcome": "Message de bienvenue",
     "welcomeHelp": "La première chose que lit un visiteur.",
     "more": "Plus d’options",
@@ -94,7 +98,8 @@
       "fr": "Français",
       "it": "Italien",
       "es": "Espagnol"
-    }
+    },
+    "emojiHint": "ou un emoji"
   },
   "intake": {
     "title": "Avant qu’ils n’écrivent",
@@ -126,19 +131,18 @@
       "error": "Impossible d’ajouter Assistance. Réessayez."
     },
     "folders": "Répond à partir de ces dossiers",
-    "foldersHelp": "Sur ce canal, l’agent ne lit que ces dossiers et ne peut que répondre ou passer la main. Rien de ce qu’il sait faire ailleurs n’atteint un visiteur.",
-    "foldersEmpty": "Aucun dossier pour l’instant. L’agent ne peut que passer les conversations à votre équipe.",
+    "foldersHelp": "L'agent répond uniquement à partir de ces dossiers et passe la main à votre équipe quand la réponse ne s'y trouve pas. Rien de ce qu'il peut faire ailleurs n'atteint un visiteur.",
+    "foldersEmpty": "Pas encore de dossier : l'agent passe donc chaque conversation à votre équipe.",
     "addFolder": "Ajouter un dossier",
     "chooseFolder": "Choisir un dossier",
     "removeFolder": "Retirer {{name}}",
     "foldersError": "Impossible de charger les dossiers.",
-    "noFolderCandidates": "Votre équipe n’a pas encore de dossiers de documents.",
-    "handover": "Quand l’agent n’est pas sûr, il le dit et passe la conversation à votre équipe."
+    "noFolderCandidates": "Votre équipe n’a pas encore de dossiers de documents."
   },
   "limits": {
     "title": "En toute sécurité",
     "domains": "Sites autorisés",
-    "domainsHelp": "La bulle ne se charge que sur ces sites. Utilisez *.example.com pour tous les sous-domaines.",
+    "domainsHelp": "La bulle ne se charge que sur ces sites. Saisissez *.votreentreprise.fr pour inclure shop.votreentreprise.fr, blog.votreentreprise.fr, etc.",
     "domainsEmpty": "Aucun site pour l’instant, la bulle ne se charge donc nulle part.",
     "domainPlaceholder": "example.com",
     "addDomain": "Ajouter",
@@ -156,7 +160,7 @@
     "fixedList": {
       "messages": "{{count}} messages par minute et par conversation",
       "length": "{{count}} caractères par message",
-      "conversations": "{{count}} nouvelles conversations par heure depuis une même adresse",
+      "conversations": "{{count}} nouvelles conversations par heure depuis une même connexion internet",
       "open": "{{count}} conversations ouvertes par visiteur",
       "perConversation": "{{hour}} réponses automatiques par heure et {{day}} par jour et par conversation"
     },
@@ -164,8 +168,8 @@
   },
   "install": {
     "title": "Installez-le sur votre site",
-    "snippetLabel": "Le code",
-    "snippetHelp": "Collez-le avant </body> sur chaque page qui doit afficher la bulle.",
+    "snippetLabel": "Votre code",
+    "snippetHelp": "Copiez ce code et envoyez-le à la personne qui gère votre site. Il se place avant </body> sur chaque page qui doit afficher la bulle.",
     "copyCode": "Copier le code",
     "ai": "Vous modifiez votre site avec un assistant IA ?",
     "copyPrompt": "Copier les instructions pour un assistant IA",
@@ -176,8 +180,8 @@
       "never": "Sur aucun site pour l’instant. Dès qu’une page le charge, le site s’affiche ici.",
       "live": "En ligne sur {{domain}} · vu pour la dernière fois {{when}}"
     },
-    "csp": "Si votre site a une Content-Security-Policy",
-    "cspHelp": "Autorisez {{origin}} dans script-src et connect-src.",
+    "csp": "La bulle n'apparaît pas ? Une note pour votre développeur web",
+    "cspHelp": "Autorisez {{origin}} dans script-src et connect-src de la Content-Security-Policy du site.",
     "advanced": "Avancé",
     "key": "Clé",
     "keyHelp": "L’extrait la contient. Ce n’est pas un secret : tout le monde peut la voir dans votre page.",

@@ -98,7 +98,7 @@ const openPage = async (h, scenario) => {
 const walkChannels = async (h) => {
   const { page } = h
   await h.goto('/comms/accounts')
-  await page.getByRole('main').getByText('Website', { exact: true }).first().waitFor()
+  await page.getByRole('main').getByText('No website yet', { exact: true }).first().waitFor()
   assert(await page.locator('aside [data-provider="web"], aside svg').count() > 0, 'the list draws the web mark')
   await h.shot('channels', 'list')
   await headerAction(page, 'Add channel')
@@ -127,7 +127,7 @@ const walkFirstTime = async (h) => {
   await page.getByRole('status').filter({ hasText: /Saved|Saving/ }).first().waitFor()
   const patched = fixture.posted('PATCH', webIds.endpoint)
   assert(patched.some((body) => body.appearance?.accent === '#ff2e8b'), `colour patch: ${JSON.stringify(patched)}`)
-  await page.getByRole('radio', { name: 'With label' }).click()
+  await page.getByRole('radio', { name: 'With text' }).click()
   await page.getByRole('radio', { name: 'Sparkle' }).click()
   await h.shot('page', 'first-restyled')
   // One press lets Nessie's Support agent answer.

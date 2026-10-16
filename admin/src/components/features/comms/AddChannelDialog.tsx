@@ -49,7 +49,8 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
  * starts Add email address, whose last step adds it here; SMS goes to the
  * organisation's phone numbers, for the people who can open them on a server
  * that has its SMS provider; Website chat, first because it needs no other
- * account, creates its channel in place; WhatsApp says it is not here yet.
+ * account, swaps the catalogue for its one-step form; WhatsApp says it is
+ * not here yet.
  */
 export const AddChannelDialog = ({
   availableMailboxes,
@@ -92,6 +93,16 @@ export const AddChannelDialog = ({
 
   return (
     <Dialog description={t('accounts.add.lead')} onClose={onClose} open={open} size="lg" title={t('accounts.add.title')}>
+      {webOpen ? (
+        <WebsiteChatCreateForm
+          onBack={() => setWebOpen(false)}
+          onCreated={(endpointId) => {
+            setWebOpen(false)
+            onClose()
+            void navigate(`/comms/accounts/${encodeURIComponent(endpointId)}`)
+          }}
+        />
+      ) : (
       <div className="grid gap-3 py-1 sm:grid-cols-2">
         <ChannelCard
           action={canManageNumbers ? (
@@ -175,16 +186,8 @@ export const AddChannelDialog = ({
           title={t('accounts.add.sms')}
         />
       </div>
-      {webOpen ? (
-        <WebsiteChatCreateForm
-          onCreated={(endpointId) => {
-            setWebOpen(false)
-            onClose()
-            void navigate(`/comms/accounts/${encodeURIComponent(endpointId)}`)
-          }}
-        />
-      ) : null}
-      {mailboxOpen && hasMailboxes ? (
+      )}
+      {mailboxOpen && hasMailboxes && !webOpen ? (
         <form className="mt-3 space-y-2 rounded-lg border border-[color:var(--sep)] p-3" onSubmit={(event) => void enrollMailbox(event)}>
           <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-add-mailbox">
             {t('accounts.add.mailboxLabel')}

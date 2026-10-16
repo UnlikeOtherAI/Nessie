@@ -167,7 +167,8 @@
     "handoverReferenceHelp": "Una nota per il registro: chi ha concordato il passaggio, o un numero di ticket. Almeno 8 caratteri.",
     "monitorHelp": "Nessie legge la casella condivisa con l’accesso di questa persona. Scegli qualcuno che resta nel team.",
     "accessHelp": "Chi risponde legge e risponde. I manager cambiano anche chi ha accesso e come è configurato il canale.",
-    "choosePerson": "Scegli una persona"
+    "choosePerson": "Scegli una persona",
+    "webNoSite": "Nessun sito ancora"
   },
   "sync": {
     "action": "Sincronizza",

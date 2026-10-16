@@ -6,8 +6,10 @@
     "status": {
       "notLive": "Noch auf keiner Website",
       "live": "Live auf {{domain}}",
-      "paused": "Automatische Antworten pausiert",
-      "removed": "Entfernt"
+      "paused": "Automatische Antworten pausiert · in Schritt 4 wieder einschalten",
+      "removed": "Entfernt",
+      "refused": "Live auf {{domain}} · eine Website wurde abgewiesen (Schritt 4)",
+      "noFolders": "Live auf {{domain}} · keine Ordner zum Antworten (Schritt 3)"
     },
     "removedBody": "Dieser Website-Chat wurde entfernt. Seine Unterhaltungen bleiben im Posteingang.",
     "openInbox": "Posteingang öffnen",
@@ -15,14 +17,16 @@
     "conflict": "Gerade von jemand anderem geändert"
   },
   "add": {
-    "nameLabel": "Wie soll der Kanal heißen?",
+    "nameLabel": "Name",
     "namePlaceholder": "Website",
     "domainLabel": "Für welche Website ist er?",
     "domainPlaceholder": "ihrefirma.de",
     "domainHelp": "Optional. Weitere Websites können Sie später hinzufügen.",
     "domainInvalid": "Geben Sie einen Hostnamen wie ihrefirma.de ein.",
     "create": "Erstellen",
-    "createError": "Der Website-Chat konnte nicht erstellt werden. Versuchen Sie es erneut."
+    "createError": "Der Website-Chat konnte nicht erstellt werden. Versuchen Sie es erneut.",
+    "nameHelp": "Nur Ihr Team sieht ihn.",
+    "back": "Anderen Kanal wählen"
   },
   "preview": {
     "title": "Vorschau",
@@ -32,7 +36,7 @@
       "chat": "Unterhaltung"
     },
     "address": "ihre-website.de",
-    "caption": "So sieht es ein Besucher."
+    "caption": "So sieht es ein Besucher. Änderungen erreichen Ihre Website beim nächsten Laden einer Seite."
   },
   "look": {
     "title": "Nach Ihrem Geschmack",
@@ -58,17 +62,17 @@
     "shapes": {
       "circle": "Kreis",
       "rounded": "Abgerundet",
-      "pill": "Mit Beschriftung"
+      "pill": "Mit Text"
     },
-    "label": "Beschriftung",
+    "label": "Button-Text",
     "size": "Größe",
     "sizes": {
       "small": "Klein",
       "medium": "Mittel",
       "large": "Groß"
     },
-    "panelTitle": "Titel",
-    "panelTitleHelp": "Die Überschrift des Chat-Panels.",
+    "panelTitle": "Überschrift des Fensters",
+    "panelTitleHelp": "Die Überschrift oben im Chat-Fenster.",
     "welcome": "Begrüßungsnachricht",
     "welcomeHelp": "Das Erste, was ein Besucher liest.",
     "more": "Weitere Optionen",
@@ -94,7 +98,8 @@
       "fr": "Französisch",
       "it": "Italienisch",
       "es": "Spanisch"
-    }
+    },
+    "emojiHint": "oder ein Emoji"
   },
   "intake": {
     "title": "Bevor sie schreiben",
@@ -126,19 +131,18 @@
       "error": "Support konnte nicht hinzugefügt werden. Versuchen Sie es erneut."
     },
     "folders": "Antwortet aus diesen Ordnern",
-    "foldersHelp": "Auf diesem Kanal liest der Agent nur diese Ordner und kann nur antworten oder übergeben. Nichts anderes, was er anderswo kann, erreicht einen Besucher.",
-    "foldersEmpty": "Noch keine Ordner. Der Agent kann Unterhaltungen nur an Ihr Team übergeben.",
+    "foldersHelp": "Der Agent antwortet nur aus diesen Ordnern und übergibt den Chat an Ihr Team, wenn die Antwort dort nicht steht. Nichts, was er anderswo kann, erreicht einen Besucher.",
+    "foldersEmpty": "Noch keine Ordner, daher übergibt der Agent jeden Chat an Ihr Team.",
     "addFolder": "Ordner hinzufügen",
     "chooseFolder": "Ordner auswählen",
     "removeFolder": "{{name}} entfernen",
     "foldersError": "Ordner konnten nicht geladen werden.",
-    "noFolderCandidates": "Ihr Team hat noch keine Dokumentordner.",
-    "handover": "Wenn der Agent sich nicht sicher ist, sagt er das und übergibt die Unterhaltung an Ihr Team."
+    "noFolderCandidates": "Ihr Team hat noch keine Dokumentordner."
   },
   "limits": {
     "title": "Auf der sicheren Seite",
     "domains": "Erlaubte Websites",
-    "domainsHelp": "Die Chat-Blase lädt nur auf diesen Websites. Verwenden Sie *.example.com für alle Subdomains.",
+    "domainsHelp": "Die Chat-Blase lädt nur auf diesen Websites. Geben Sie *.ihrefirma.de ein, um auch shop.ihrefirma.de, blog.ihrefirma.de und so weiter einzuschließen.",
     "domainsEmpty": "Noch keine Websites, die Chat-Blase lädt also nirgends.",
     "domainPlaceholder": "example.com",
     "addDomain": "Hinzufügen",
@@ -156,7 +160,7 @@
     "fixedList": {
       "messages": "{{count}} Nachrichten pro Minute und Unterhaltung",
       "length": "{{count}} Zeichen pro Nachricht",
-      "conversations": "{{count}} neue Unterhaltungen pro Stunde von einer Adresse",
+      "conversations": "{{count}} neue Unterhaltungen pro Stunde von einem Internetanschluss",
       "open": "{{count}} offene Unterhaltungen pro Besucher",
       "perConversation": "{{hour}} automatische Antworten pro Stunde und {{day}} pro Tag und Unterhaltung"
     },
@@ -164,8 +168,8 @@
   },
   "install": {
     "title": "Auf Ihre Website bringen",
-    "snippetLabel": "Der Code",
-    "snippetHelp": "Fügen Sie ihn vor </body> auf jeder Seite ein, die die Chat-Blase zeigen soll.",
+    "snippetLabel": "Ihr Code",
+    "snippetHelp": "Kopieren Sie diesen Code und schicken Sie ihn der Person, die Ihre Website betreut. Er gehört vor </body> auf jede Seite, die die Chat-Blase zeigen soll.",
     "copyCode": "Code kopieren",
     "ai": "Bearbeiten Sie Ihre Website mit einem KI-Assistenten?",
     "copyPrompt": "Anleitung für einen KI-Assistenten kopieren",
@@ -176,8 +180,8 @@
       "never": "Noch auf keiner Website. Sobald eine Seite ihn lädt, steht hier wo.",
       "live": "Live auf {{domain}} · zuletzt gesehen {{when}}"
     },
-    "csp": "Wenn Ihre Website eine Content-Security-Policy hat",
-    "cspHelp": "Erlauben Sie {{origin}} in script-src und connect-src.",
+    "csp": "Chat-Blase erscheint nicht? Ein Hinweis für Ihre Webentwicklung",
+    "cspHelp": "Erlauben Sie {{origin}} in script-src und connect-src der Content-Security-Policy der Website.",
     "advanced": "Erweitert",
     "key": "Schlüssel",
     "keyHelp": "Der Code enthält ihn. Er ist kein Geheimnis, jeder kann ihn auf Ihrer Seite sehen.",

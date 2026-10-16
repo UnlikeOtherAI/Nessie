@@ -34,7 +34,7 @@ const AnswerFolders = ({ editor, endpoint }: { editor: WebsiteChatEditor; endpoi
         <ul className="flex flex-wrap gap-2">
           {chosen.map((source) => (
             <li key={source.spaceId}>
-              <Pill radius="chip" size="md" tone="outline">
+              <Pill radius="chip" size="md" tone="outline" uppercase={false}>
                 <Icon name="folder" size="sm" />
                 <span className="ml-1">{source.name}</span>
                 {endpoint.canManageAgents ? (
@@ -77,7 +77,6 @@ const AnswerFolders = ({ editor, endpoint }: { editor: WebsiteChatEditor; endpoi
         ) : null
       ) : null}
       <p className="text-sm text-[color:var(--tx3)]">{t('answers.foldersHelp')}</p>
-      <p className="text-sm text-[color:var(--tx3)]">{t('answers.handover')}</p>
     </section>
   )
 }

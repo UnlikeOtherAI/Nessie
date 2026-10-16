@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { channelState } from '../../components/features/comms/channel-state'
-import { isMetaProvider } from '../../components/features/comms/provider-names'
+import { isMetaProvider, isWebsiteChatProvider } from '../../components/features/comms/provider-names'
 import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
@@ -67,7 +67,9 @@ export const ChannelList = ({ onAdd, selectedId, wide = false }: {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{endpoint.label}</div>
-                <div className="truncate text-xs text-[color:var(--tx3)]">{endpoint.address}</div>
+                <div className="truncate text-xs text-[color:var(--tx3)]">
+                  {endpoint.address || (isWebsiteChatProvider(endpoint.provider) ? t('accounts.webNoSite') : '')}
+                </div>
                 <ChannelStateLine endpoint={endpoint} />
                 <EndpointHealthLabel endpoint={endpoint} />
               </div>

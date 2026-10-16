@@ -167,7 +167,8 @@
     "handoverReferenceHelp": "Eine Notiz fürs Protokoll: wer den Wechsel vereinbart hat, oder eine Ticketnummer. Mindestens 8 Zeichen.",
     "monitorHelp": "Nessie liest das geteilte Postfach mit dem Zugang dieser Person. Wählen Sie jemanden, der im Team bleibt.",
     "accessHelp": "Antwortende lesen und antworten. Manager ändern außerdem, wer Zugang hat und wie der Kanal eingerichtet ist.",
-    "choosePerson": "Person wählen"
+    "choosePerson": "Person wählen",
+    "webNoSite": "Noch keine Website"
   },
   "sync": {
     "action": "Synchronisieren",

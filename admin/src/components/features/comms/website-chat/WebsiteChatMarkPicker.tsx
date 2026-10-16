@@ -56,6 +56,7 @@ export const WebsiteChatMarkPicker = ({ accent, onChange, value }: {
           )
         })}
       </div>
+      <span className="text-sm text-[color:var(--tx3)]">{t('look.emojiHint')}</span>
       <EmojiField
         fallback={<Icon name="smile" size="md" />}
         label={t('look.emoji')}

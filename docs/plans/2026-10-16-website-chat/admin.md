@@ -21,19 +21,23 @@ Status: built here, 16 October 2026, against
 
 The card reads: **Website chat** — "A chat bubble on your own website.
 Visitors write to you here; you answer from the Inbox or let an agent." Its
-action, **Add website chat**, opens the one-step form under the cards: "What
-should the channel be called?" (`Website`) and "Which website is it for?"
-(`yourcompany.com`, optional, "You can add more later"). **Create** makes it
-and opens its page. Only an organisation owner or admin sees the action; a
+action, **Add website chat**, swaps the catalogue for the one-step form:
+**Name** (`Website`, "Only your team sees this.") and "Which website is it
+for?" (`yourcompany.com`, optional, "You can add more websites later"), with
+"Choose another channel" leading back. **Create** makes it and opens its
+page. Only an organisation owner or admin sees the action; a
 member sees the card with "An administrator adds channels."
 
 ## The page
 
 Title: the channel's name, renamed where it stands (press, type, Enter).
 Icon: the speech-bubble mark. Header action on narrow layouts only:
-**Preview**, which opens the preview in a sheet. The status pill under the
-rule says **Not on any site yet**, **Live on nessie.works**, or
-**Automatic replies paused**.
+**Preview**, which opens the preview in a sheet with its own heading and
+close control. The status pill under the rule says what needs a person
+first, naming the step that fixes it: **Automatic replies paused · turn them
+back on in step 4**, **Live on nessie.works · a website was refused (step
+4)**, **Live on nessie.works · no folders to answer from (step 3)**; else
+**Live on nessie.works**, or **Not on any site yet**.
 
 On a wide layout the body is two columns: the steps (max 640 px) and the
 preview, sticky, in the remaining width. The help rail stands to the
@@ -62,13 +66,14 @@ Rows in one `SettingsGroup`:
 
 - **Colour** — `ColourField`. "Used for the bubble, the send button and
   the visitor's messages."
-- **Mark** — six mark buttons in a `radiogroup` (each drawn as the widget
-  draws it) and an emoji button (`EmojiField`); the chosen one is ringed.
+- **Icon** — six marks in a `radiogroup` (each drawn as the widget draws
+  it) and, after "or an emoji", an emoji button (`EmojiField`); the chosen
+  one is ringed.
 - **Corner** — `TabBar` Bottom right · Bottom left.
-- **Shape** — `TabBar` Circle · Rounded · With label. Choosing With label
-  shows **Label** (`Chat with us`) under it.
+- **Shape** — `TabBar` Circle · Rounded · With text. Choosing With text
+  shows **Button text** (`Chat with us`) under it.
 - **Size** — `TabBar` Small · Medium · Large.
-- **Title** — the panel's heading.
+- **Panel heading** — the heading at the top of the chat panel.
 - **Welcome message** — a textarea, "The first thing a visitor reads."
 - **More options** (`Disclosure`): **Appearance** Auto · Light · Dark;
   **Language** Follow the visitor's browser · seven languages ("The
@@ -100,10 +105,10 @@ Rows in one `SettingsGroup`:
   through the existing writer.
 - **Answers from these folders** — the chosen folders as chips with a ×
   each, and **Add folder**, a select of the team's folders the manager
-  can read. Under it, always: "On this channel the agent reads only
-  these folders and can only reply or hand over. Nothing else it can do
-  elsewhere reaches a visitor." With no folders: "No folders yet. The
-  agent can only hand conversations to your team."
+  can read. Under it, always: "The agent answers only from these folders
+  and hands the chat to your team when the answer isn't there. Nothing
+  else it can do elsewhere reaches a visitor." With no folders: "No
+  folders yet, so the agent hands every chat to your team."
 
 ### Step 4 — Keep it safe
 
