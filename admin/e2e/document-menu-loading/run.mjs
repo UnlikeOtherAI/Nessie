@@ -46,7 +46,7 @@ try {
       animations: 'disabled' })
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
-      await current.getByText('Loading…', { exact: true }).first().waitFor()
+      await current.getByText(/Loading(?: documents)?…/).first().waitFor()
       assert.equal(await row(folderId).count(), 0, 'cold tree has no fabricated rows')
       await capture('cold-loading')
       release()
@@ -58,11 +58,12 @@ try {
       await current.getByTestId('research-report-reader').getByRole('heading', { name: 'Key takeaways' }).waitFor()
       await capture('document-open')
 
-      // A same-session destination switch must not render prior-space rows.
+      // A cold destination must not render another space's retained rows.
+      // The provider UI regression separately drives an in-place space switch.
       holdSpace = otherSpaceId
       held = new Promise(resolve => { release = resolve })
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${otherSpaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
-      await current.getByText('Loading…', { exact: true }).first().waitFor()
+      await current.getByText(/Loading(?: documents)?…/).first().waitFor()
       assert.equal(await row(folderId).count(), 0, 'destination has no previous-space rows')
       await capture('destination-loading')
       release()
