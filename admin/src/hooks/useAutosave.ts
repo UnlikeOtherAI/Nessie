@@ -28,22 +28,22 @@ export const useAutosave = <Patch extends object>(
   const [state, setState] = useState<AutosaveState>('idle')
   const [error, setError] = useState<unknown>(null)
   const failed = useRef<Patch | null>(null)
-  const handlers = useRef({ onFailed })
-  handlers.current = { onFailed }
-  const { save: queue, saving } = usePatchQueue<Patch>(send, (patch, cause) => {
+  const handlers = useRef({ onFailed, send })
+  handlers.current = { onFailed, send }
+  // The line follows each write itself rather than the queue's `saving` flag:
+  // a write answered within the same task (a cached or in-page reply) would
+  // otherwise flip that flag on and off inside one render and never say "Saved".
+  const tracked = useCallback(async (patch: Patch) => {
+    setState('saving')
+    await handlers.current.send(patch)
+    setState('saved')
+  }, [])
+  const { save: queue } = usePatchQueue<Patch>(tracked, (patch, cause) => {
     failed.current = patch
     setError(cause)
     setState('failed')
     handlers.current.onFailed?.(patch, cause)
   })
-
-  useEffect(() => {
-    if (saving) {
-      setState('saving')
-      return
-    }
-    setState((current) => (current === 'saving' ? 'saved' : current))
-  }, [saving])
   useEffect(() => {
     if (state !== 'saved') return undefined
     const timer = window.setTimeout(() => setState((current) => (current === 'saved' ? 'idle' : current)), SAVED_FOR_MS)
