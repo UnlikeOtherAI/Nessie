@@ -306,7 +306,7 @@ const AddContactsFlow = ({
         <>
           {failure}
           <ColumnsBody batch={batch} flow={flow} onDiscard={back} onPreviewed={() => setUnticked(new Set())}
-            onSaved={() => setColumns(null)} onStep={setColumns}
+            onReview={() => setColumns(null)} onStep={setColumns}
             step={columns ?? (batch.selection ? 'mapping' : 'sheet')} />
         </>
       )
@@ -356,7 +356,7 @@ const AddContactsFlow = ({
       initialFocusRef={bodyRef}
       onClose={close}
       open
-      size={view === 'columns' || seeing ? 'xl' : 'lg'}
+      size={seeing ? 'xl' : 'lg'}
       title={t('add.title')}
     >
       {/* Focus lands on the body, not the close cross, so the first thing a

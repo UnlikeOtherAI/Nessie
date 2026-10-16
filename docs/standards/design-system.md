@@ -225,6 +225,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   that are part of Projects, Knowledge, or Channels use `true`, so the shared
   viewport keeps its horizontal-scroll behaviour without leaking an expand
   control into operational screens.
+- **A table of decisions stacks on a phone; a table to scan scrolls.**
+  `DataTable stackBelowSm` turns each row into a block of its cells below
+  `sm`, every cell under its column's heading and the first cell naming the
+  row, parted by the table's own rule rather than framed again. It is for a
+  table whose rows are each one thing to read and decide with a control in a
+  cell — Add contacts' *what each column holds* — where a sideways scroll
+  would hide the control. The rules live in `styles.css` beside the viewport's
+  own, because those are unlayered.
 - **A page-header action is styled by the role it declares.** The header is
   where a screen says what a person can do here, so its controls carry a box:
   `ResponsivePageHeader` puts `.admin-page-action` plus one role class on every

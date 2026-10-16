@@ -106,6 +106,14 @@ type DataTableProps<T> = {
   rows: T[]
   skeletonRows?: number
   sort?: SortState
+  /**
+   * Below `sm`, each row becomes a block of its cells, one under another,
+   * each under its column's heading, so a phone never scrolls sideways. The
+   * first column names the row and carries no heading of its own there. For
+   * a table whose rows are each one thing to read and decide, with a control
+   * in a cell; a table to scan across keeps its columns and scrolls.
+   */
+  stackBelowSm?: boolean
 }
 
 const headCellClass = 'px-4 py-2 text-left'
@@ -158,12 +166,14 @@ export const DataTable = <T,>({
   rows,
   skeletonRows = 5,
   sort,
+  stackBelowSm = false,
 }: DataTableProps<T>) => {
   const { t } = useTranslation('common')
   const body = (
     <table
       className="admin-table w-full border-collapse"
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
+      data-stack={stackBelowSm ? 'sm' : undefined}
       style={
         layout === 'fixed'
           ? {
@@ -269,7 +279,7 @@ export const DataTable = <T,>({
                   : undefined}
                 tabIndex={canOpen ? 0 : undefined}
               >
-                {columns.map((column) => (
+                {columns.map((column, index) => (
                   <td
                     className={[
                       column.compact ? compactCellClass : cellClass,
@@ -280,6 +290,9 @@ export const DataTable = <T,>({
                       .join(' ')}
                     key={column.key}
                   >
+                    {stackBelowSm && index > 0 && !column.headerSrOnly ? (
+                      <span className="mb-1 block text-xs font-medium text-[color:var(--tx3)] sm:hidden">{column.header}</span>
+                    ) : null}
                     {column.render(row)}
                   </td>
                 ))}

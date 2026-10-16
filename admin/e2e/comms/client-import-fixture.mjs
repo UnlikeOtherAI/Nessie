@@ -296,7 +296,7 @@ export const clientImportFixture = (createCommsFixtures, {
         batch.state = batch.counts.pending > 0 ? 'importing' : batch.counts.uncertain ? 'blocked' : 'completed'
         if (batch.state === 'blocked') batch.notice = { code: 'UNCERTAIN_WRITES', message: 'Unknown record write' }
         if (stopAfterPage && batch.counts.pending > 0) {
-          batch.state = 'blocked'; batch.notice = { code: 'IMPORT_AUTHORITY_CHANGED', message: 'Authority changed' }
+          batch.state = 'blocked'; batch.notice = { code: 'CRM_UNAVAILABLE', message: 'CRM unavailable' }
         }
       } else if (pathname.endsWith('/retry-row')) {
         if (replayWait) await replayWait
