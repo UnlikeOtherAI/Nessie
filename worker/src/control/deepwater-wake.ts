@@ -160,8 +160,8 @@ export const wakeDeepWaterAgent = async (
   if (!thread) return unreachable('origin thread gone')
   if (!agent) return unreachable('agent gone')
   // The same two gates a trigger fire applies (`trigger-run.ts`): a shared
-  // agent answers only where it is still bound â€” the Personal Assistant is its
-  // owner's delegate, placed by presence, which the run itself re-checks â€” and
+  // agent answers only where it is still bound — the Personal Assistant is its
+  // owner's delegate, placed by presence, which the run itself re-checks — and
   // a wake acts as the requester, so it reaches a private room only while they
   // still belong to it.
   if (agent.agentKind !== 'personal_assistant' && !binding) return unreachable('agent unbound')

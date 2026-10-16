@@ -67,16 +67,59 @@ export type WatchFixture = {
 
 export const researchId = (): string => `rs_${randomUUID().replaceAll('-', '')}`
 
-export const seedWatchFixture = async (): Promise<WatchFixture> => {
+export const seedWatchFixture = async (options: { bound?: boolean } = {}): Promise<WatchFixture> => {
   process.env.LEDGER_PROXY_TOKEN = 'lk_watch_test'
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const requester = await prisma.user.create({ data: { displayName: 'Requester', email: `dw-${suffix}@example.test` } })
-  const organization = await prisma.organization.create({ data: { name: `dw-watch-${suffix}` } })
-  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: requester.id, role: 'member' } })
-  const project = await prisma.project.create({ data: { name: 'Research', organizationId: organization.id } })
-  const team = await prisma.team.create({ data: { name: 'Research', projectId: project.id } })
-  await prisma.teamMember.create({ data: { teamId: team.id, userId: requester.id, role: 'member' } })
+  const bound = options.bound ?? false
+  const identity = {
+    subject: `uoa|${suffix}`,
+    organizationId: `uoa-org-${suffix}`,
+    teamId: `uoa-team-${suffix}`,
+    tokenVersion: 2,
+  }
+  const requester = await prisma.user.create({
+    data: bound
+      ? { uoaSub: identity.subject }
+      : { displayName: 'Requester', email: `dw-${suffix}@example.test` },
+  })
+  const organization = await prisma.organization.create({
+    data: bound
+      ? { name: null, externalOrgId: identity.organizationId }
+      : { name: `dw-watch-${suffix}` },
+  })
+  if (!bound) {
+    await prisma.organizationMember.create({
+      data: { organizationId: organization.id, userId: requester.id, role: 'member' },
+    })
+  }
+  const project = await prisma.project.create({
+    data: { name: bound ? null : 'Research', organizationId: organization.id },
+  })
+  const team = await prisma.team.create({
+    data: bound
+      ? { name: null, projectId: project.id, externalOrgId: identity.organizationId, externalTeamId: identity.teamId }
+      : { name: 'Research', projectId: project.id },
+  })
+  if (bound) {
+    await prisma.organizationPrincipal.create({
+      data: { organizationId: organization.id, userId: requester.id, uoaSub: identity.subject },
+    })
+    await prisma.productAccountLink.create({
+      data: {
+        organizationId: organization.id,
+        userId: requester.id,
+        productSlug: 'nessie',
+        status: 'linked',
+        uoaSub: identity.subject,
+        uoaTokenVersion: identity.tokenVersion,
+        activeOrgId: 'other-last-seen-org',
+        activeTeamId: 'other-last-seen-team',
+      },
+    })
+  } else {
+    await prisma.teamMember.create({ data: { teamId: team.id, userId: requester.id, role: 'member' } })
+  }
   const channel = await prisma.channel.create({
     data: {
       label: 'research',
@@ -208,12 +251,6 @@ export const seedWatchFixture = async (): Promise<WatchFixture> => {
     },
   }
 
-  const identity = {
-    subject: `uoa|${requester.id}`,
-    organizationId: `uoa-org-${organization.id}`,
-    teamId: `uoa-team-${team.id}`,
-    tokenVersion: 2,
-  }
   const ids = {
     organization: organization.id,
     project: project.id,

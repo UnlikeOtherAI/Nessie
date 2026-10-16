@@ -29,7 +29,7 @@ const withFixture = (name: string, body: (fixture: WatchFixture, t: TestContext)
     const probe = new PrismaClient()
     await assertGlobalQueuesQuiet(probe)
     await probe.$disconnect()
-    const fixture = await seedWatchFixture()
+    const fixture = await seedWatchFixture({ bound: name.startsWith('bound ') })
     t.after(() => fixture.cleanup())
     await body(fixture, t)
   })
@@ -64,38 +64,6 @@ withFixture('bound DeepWater wakes use exact live UOA teams and retry without wr
     privateKeyPem: Buffer.isBuffer(exported) ? exported.toString('utf8') : exported,
     sourceDomain: 'nessie-test.example.test',
   }
-  await prisma.$transaction(async (tx) => {
-    await tx.organization.update({
-      where: { id: ids.organization },
-      data: { name: null, externalOrgId: identity.organizationId },
-    })
-    await tx.project.update({ where: { id: ids.project }, data: { name: null } })
-    await tx.team.update({
-      where: { id: ids.team },
-      data: { name: null, externalOrgId: identity.organizationId, externalTeamId: identity.teamId },
-    })
-    await tx.user.update({
-      where: { id: ids.requester },
-      data: { displayName: null, email: null, uoaSub: identity.subject },
-    })
-    await tx.teamMember.deleteMany({ where: { teamId: ids.team, userId: ids.requester } })
-    await tx.organizationMember.deleteMany({ where: { organizationId: ids.organization, userId: ids.requester } })
-    await tx.organizationPrincipal.create({
-      data: { organizationId: ids.organization, userId: ids.requester, uoaSub: identity.subject },
-    })
-    await tx.productAccountLink.create({
-      data: {
-        organizationId: ids.organization,
-        userId: ids.requester,
-        productSlug: 'nessie',
-        status: 'linked',
-        uoaSub: identity.subject,
-        uoaTokenVersion: identity.tokenVersion,
-        activeOrgId: 'other-last-seen-org',
-        activeTeamId: 'other-last-seen-team',
-      },
-    })
-  })
   const teamBProject = await prisma.project.create({ data: { name: null, organizationId: ids.organization } })
   const teamB = await prisma.team.create({
     data: {
@@ -196,7 +164,7 @@ withFixture('a wake an idle agent starts at once is its run\'s trigger, so a rep
   assert.equal(started.length, 1, 'the direct path records the kickoff as the run\'s trigger')
   assert.equal(started[0]?.principalUserId, null)
 
-  // The same wake again â€” a replayed job, or the watch and a retry racing â€”
+  // The same wake again — a replayed job, or the watch and a retry racing —
   // finds the run it started, even after that run finished.
   assert.equal((await wake()).kind, 'duplicate')
   await prisma.run.update({ where: { id: started[0]?.id ?? '' }, data: { status: 'completed' } })
