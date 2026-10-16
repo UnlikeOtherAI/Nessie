@@ -4,7 +4,7 @@ Last reconciled: 2026-10-16. Scope: every distinct issue, concern and coding-pra
 
 ## Current progress
 
-- N-40 verification exception authorized by Ondrej on2026-10-16 after the precise isolated-database proposal was explained. Existing Identity owns the sole Nessie runtime allocation at frozenf768/tree6bdf; normal migration, preserved-client regeneration, serial focused tests and API typecheck are in progress. Protected605/606/611 and failed evidence remain intact. The five-minute automation is PAUSED at the human request; immediate delivery continues.
+- N-40 isolated verification accepted on frozenf768/tree6bdf:617 matching migrations/nullableJSONB field, verified old18-file client backup and normal regeneration,39/39 focused tests and36/36 API typecheck tasks passed on MAXIS. Parent matched all32 runtime artifact lengths/SHA and18 backup files; releases07:07:40/07:08:05 confirm zero owned children and preserved tunnels. [PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) merged07:11:54Z as1895d0e30341c221ce241ab35c53cff8e8b192e0 after all12 checks; actual parentCI38841873721/Test116791158239/all8legs andDesktop38841873768 passed. Production pending after initial skippedDeploy38865688038. Protected605/606/611 and failures remain intact; automation stays PAUSED.
 
 - Earlier N-40 preparation and read-only evidence are preserved intact in [delivery history](2026-10-15-audit-delivery-history.md#tracker-history-n-40-preflight-and-pending-exception). The reviewed production source and both delivery heads remain unchanged; all105issue rows and114checkboxes retain their exact status.
 

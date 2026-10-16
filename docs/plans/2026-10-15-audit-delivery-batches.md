@@ -16,6 +16,7 @@ No new audit or rejected UOA execution is part of this stage.
 
 | Completed-work delivery | Current state | Remaining delivery gate |
 | --- | --- | --- |
+| N-40 voice authority, [PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) | Merged07:11:54Z as1895d0e30341c221ce241ab35c53cff8e8b192e0 after39/39 local tests, normal API typecheck and all12 current-head checks on f7683117b | Automatic merged-revision CI and actual image publication/Hetzner rollout confirmation |
 | N-42 app recovery and selected-team probes, [PR1357](https://github.com/UnlikeOtherAI/Nessie/pull/1357) | Merged02:10:34Z as844aa5d5d3d868a1ef53a24a12f305ee02d7f8be after all12 required checks on exact14602ad78/tree280d4c963 and accepted scoped local proof. Actual parent Test116774535579 succeeded in CI38836820217. AutomaticDeploy38839069555 published all3 images; actual Hetzner116775597647 Deploy prebuilt images step succeeded02:18:05Z/job02:18:08Z on exact844aa5d5. Parent fetched exact main and verified deployed ancestry | None; retain evidence without polling or rerunning |
 | N-37 connector descriptors, [PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) | Merged00:53:22Z as38f67cb479a709b99fd1b35eb62aa9159382b82a after all12 checks on exact66e4118/tree3d5 and accepted47/47/compiler/worker-build proof. AutomaticDeploy38832052742 published all3 images and its actual Hetzner116753884343 Deploy prebuilt images step succeeded01:00:56Z; fetched exact main ancestry verified | None; retain evidence without polling or rerunning |
 | Six earlier PRs 1335/1337/1341/1343/1344/1345 | Merged and production-confirmed | None; retain evidence without polling or rerunning |
@@ -51,7 +52,7 @@ groups with their complete producer/consumer dependencies; record precise
 holds for anything that cannot be extracted coherently. A partial checkpoint
 or old passing tree is not evidence that the complete canonical branch can ship.
 
-All twelve submitted batches are merged and production-confirmed.
+The first twelve submitted batches are merged and production-confirmed.
 N-29 is the first additional delivery from the next-stage reconciliation;
 overall remediation remains open. The next-stage output is
 a scoped delivery list for remaining completed canonical changes, with each
@@ -72,20 +73,27 @@ as844aa5d5d after all twelve required checks passed on exact14602ad78.
 Automatic production promotion is confirmed; retain the accepted local and CI proof.
 Preserve newer main contracts and do not repeat completed comparisons.
 
-N-40's reviewed source/test freeze is f7683117b9 on both delivery branches.
-On 2026-10-16 Ondrej authorized the prepared isolated verification exception
-after the database/client prerequisite was explained. The existing Identity
-owner now has the sole Nessie runtime allocation for that exact scope. Protected
-databases605/606/611 remain preserved. The five-minute automation is paused at
-Ondrej's request; immediate delivery proceeds without restarting it.
+N-40 passed its approved isolated verification on exact f7683117b9: 617 matching
+migrations, preserved/regenerated client, 39/39 tests and 36/36 normal API
+typecheck tasks. Parent verified all 32 evidence artifacts and 18 backed-up
+client files. [PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) merged
+07:11:54Z as 1895d0e30341c221ce241ab35c53cff8e8b192e0 after all 12 required
+checks passed. All runtime is released; automatic production confirmation
+remains pending. Protected605/606/611 remain preserved. The automation stays paused.
 
-| Next-stage work | Prerequisite and expected result |
+| Next-stage order | Existing ownership and required outcome |
 | --- | --- |
-| Remaining canonical acceptance | Identify the actual remaining source delta after delivery, retain later contracts, and run the missing changed-component checks; include a normal worker build when worker inputs change. Broader combined runtime remains unrun. |
-| Identity/profile and membership retirement | Accepted matching upstream endpoints and migration/writer/invalidation contracts must precede dependent consumer cutover. Preserve stable product references and genuine local installations. |
-| Agent Store moderation display | The product decision is approved; implement and accept the technical purpose, reviewer-entitlement and organisation-policy contract before its consumer. Organisation ownership/operator status is not substitute authority. |
-| Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
-| Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
+| 1. Remaining canonical acceptance | Parent and existing Nessie owners reconcile the remaining recorded source delta after the delivered batches, preserving completed comparisons and later main contracts. Each coherent batch needs its changed-component proof; a normal worker build is required only when worker inputs change. Broad combined canonical runtime remains unrun. |
+| 2. Upstream identity prerequisites | The existing UOA source and failed evidence stay preserved under the automatic-review execution hold. No restart, indirect retry or new owner is authorized. Accepted matching endpoints and migration/writer/invalidation contracts are prerequisites for dependent product delivery. |
+| 3. Identity/profile and membership retirement | Existing Identity and Admin owners can assemble consumers only after those upstream contracts are accepted. Verify actual nullable consumers, selected-team authority and revocation without durable profile mirrors, while preserving stable product references and genuine local installations. |
+| 4. Agent Store moderation display | The product decision is already approved. The technical purpose, reviewer-entitlement and organisation-policy contract still needs implementation and acceptance before the consumer ships. Organisation ownership or operator status is not moderation authority. |
+| 5. Historical N-14/N-16 recovery | Existing Workflow ownership needs trustworthy original-actor evidence or an explicitly authorized recovery flow. Fix recovery through product behavior; retain stuck records and never manufacture an actor. |
+| 6. Deferred finding dispositions | N-56/U-36 counterevidence review and U-05 attempt-counter reconciliation remain deferred. Preserve the mismatched historical note and open findings; these are not part of the current delivery gate. |
+
+This is the next-stage plan, not a fresh audit or an allocation. The current stage
+finishes the reviewed N-40 batch and its production evidence. New stage work
+must respect the existing upstream holds and owner boundaries. The five-minute
+automation remains paused; this document does not reactivate it.
 
 ### Source reconciliation: N-40 voice-device authority
 
@@ -178,6 +186,34 @@ is one new empty isolated verification DB, preserving605/606/611 and failed rows
 The explicit no-new-DB/migrations restriction requires a human exception before
 creation/migration. Full scope is in [the reviewable proposal](../testing/voice-authority.md#proposed-isolated-verification-awaiting-the-requested-exception).
 No approval, generation, migration, gate or PR is inferred from this record.
+
+### N-40 accepted local proof and PR1359
+
+Ondrej authorized the prepared exception on 2026-10-16 after the exact blocker
+and isolated-database proposal were explained. Existing Identity stayed on the
+reviewed f7683117b/tree6bdf freeze for the full allocation. The absent named
+voice-authority database was created on the existing capped service; normal
+Prisma deployment produced 617 matching migration identities/checksums and the
+nullable JSONB field. The old 18-file generated client was backed up and verified;
+normal generation ran once. Protected605/606/611 and failed rows were preserved.
+
+Native MAXIS ran 39/39 focused tests (runtime1/team-admin6/API32), zero failures,
+skips, cancellations or todo; all three test tasks executed. Turbo38/38 included
+normal prerequisites. Normal API typecheck36/36 followed serially; both gates
+used nine normal prerequisite cache hits, UTC and 5120 MiB heaps. Parent matched
+all 32 artifact lengths/SHA and 18 backed-up files; raw totals and all-child
+releases07:07:40.8238532Z/07:08:05.7185648Z agree. Original tunnels remain intact.
+See [accepted voice evidence](../testing/voice-authority.md#allocated-acceptance--2026-10-16).
+
+Evidence-only owner62d636387 was reviewed and integrated into the canonical guide.
+The parent delivery head stayed f768. PR1359 was attached and merged07:11:54Z as
+1895d0e30341c221ce241ab35c53cff8e8b192e0 after all 12 current-head checks passed.
+Actual parent CI38841873721/Test116791158239 and all eight legs succeeded;
+DesktopCI38841873768 passed both checks. Initial automatic Deploy38865688038
+skipped publication/deploy while merged-revision CI38865688005 is running;
+that skipped wake is retained and is not production confirmation.
+No live UOA/provider/native/browser or whole-canonical acceptance is claimed.
+All105 issue rows and114 checkboxes remain unchanged; no whole issue is closed.
 
 ### Source reconciliation: N-42 app recovery and selected-team probes
 

@@ -56,15 +56,65 @@ behaviour. Do not modify an existing migration, patch a database row or invent
 proof to bypass an incompatibility. Report a duplicate column/checksum/history
 conflict as a prerequisite for the parent to resolve.
 
-## Source review and current limits
+## Allocated acceptance — 2026-10-16
 
 Prepared from exact main `844aa5d5d3d868a1ef53a24a12f305ee02d7f8be` on
-`fix/sol-audit-voice-authority-delivery-20261016`. Only source preparation and
-static Git/file review are authorized at this checkpoint. Tests, compiler,
-lint, builds, package installation, Prisma generation, migrations, database
-operations, servers, browsers, native apps and live providers have not run.
-Migration compatibility and runtime acceptance remain unverified. No previous
-broad identity run substitutes for this focused gate.
+`fix/sol-audit-voice-authority-delivery-20261016`. Runtime verification held
+source `f7683117b9b513d2107c47b3a6e2d70a79314244` and tree
+`6bdf18b0a84fec2bd8bcff4b143450c641057389` unchanged throughout.
+
+After explicit approval for one isolated database, the allocated run on MAXIS
+created the previously absent `nessie_voice_authority_delivery_20261016` in
+the existing capped Fedora `liveness-pg` container through the existing 55456
+tunnel. Only the exact name check and creation used the minimum maintenance
+connection. All migrations, verification and tests targeted the new database;
+`DATABASE_ADMIN_URL` matched its isolated `DATABASE_URL`. The protected
+605/606/611 databases and their retained failed rows were untouched.
+
+Normal `pnpm --filter @nessie/api exec prisma migrate deploy --schema
+prisma/schema.prisma` succeeded there. A read-only metadata transaction then
+verified 617 source/ledger entries, matching checksums, zero missing/extra/
+unfinished/duplicate entries, no foreign sessions, and nullable JSONB
+`voice_device_credentials.uoa_identity`.
+
+Before generation, all 18 owned generated-client files were copied outside
+the worktree with a full path/length/SHA256 manifest and verified backup
+hashes. `pnpm prisma:generate` ran once successfully. Both generated schema and
+TypeScript payload expose the voice identity field. The new schema SHA256 is
+`0a21e62d27e1b35377fc0416193532127e55e5410a99d2d2abf090d20fd75f3d`.
+
+The focused command above passed, using serial JS files, `TZ=UTC`, the CI
+deterministic hosted encryption ring, `TURBO_CONCURRENCY=1` and the 5120 MiB
+heap cap. All three test tasks forced execution with no result cache:
+
+| Package | Tests passed | Failed | Skipped/cancelled/todo |
+| --- | ---: | ---: | ---: |
+| runtime | 1 | 0 | 0 |
+| team-admin | 6 | 0 | 0 |
+| API | 32 | 0 | 0 |
+| Total | 39 | 0 | 0 |
+
+Turbo completed 38/38 focused-gate tasks; nine cache hits were normal build
+prerequisites. The subsequent normal `pnpm exec turbo run typecheck
+--filter=@nessie/api --concurrency=1` passed 36/36 tasks, with nine normal cache
+hits. No prerequisite or cache rule was bypassed. No failure/retry/manual
+fixture cleanup occurred. This focused run does not reuse the old broad
+identity suite as acceptance evidence.
+
+External evidence remains under
+`C:\Users\ondre\.codex\audit-evidence\identity-readers-delivery-20261015`.
+The `voice-runtime-f7683117b-*` summary, redacted stage logs, migration metadata,
+client manifests, focused counts and artifact manifest record exact commands,
+lengths and SHA256 values. The new database, both client versions, prior
+read-only preflights and all earlier failure evidence are retained.
+All-child release was recorded at `2026-10-16T07:07:40.8238532Z`; follow-up at
+`2026-10-16T07:08:05.7185648Z` confirmed no owned processes remain and original
+SSH 35564/50340 creation identities/listeners 55446/55456 are intact.
+
+No package install, lint, browser/native/server execution or live
+UOA/Gemini/Ledger provider operation ran. These tests use synthetic authority
+responses and do not establish native runtime or production deployment
+acceptance. The previously blocked UOA operation remains untouched.
 
 The main message read-model/projectors, voice tools, voice-session and Ledger
 client remain unchanged. The agent-credential hook remains unchanged. Runtime
@@ -162,6 +212,9 @@ by the wrapper's finally block; no credentials were printed or persisted.
 
 ## Proposed isolated verification, awaiting the requested exception
 
+This historical proposal was subsequently approved and completed in the
+allocated acceptance above. The original pending scope is retained below.
+
 The heartbeat explicitly says no new base database or migrations. To complete
 N-40's database acceptance while preserving605/606/611 and every failed row,
 the proposed exception is one new empty database,
@@ -181,3 +234,20 @@ Required CI Upgrade Path remains the separate baseline-upgrade proof.
 
 This is a concrete proposal, not allocation or approval. The Identity owner is
 idle/released, the frozen delivery head is unchanged, and no new PR exists.
+
+## Parent acceptance and delivery
+
+Parent independently verified all 32 runtime artifacts by length/SHA256 and all
+18 old-client backup files, and matched raw test counts and both release records.
+The artifact manifest is 10125 bytes, SHA256
+59D4BB7E149E7EE5AC2EBBA81B78327DB0B7F671303765C4DC837907EB8DA224.
+The earlier isolated-verification proposal above is now approved and completed;
+its original pending wording remains a record of the earlier checkpoint.
+
+[PR1359](https://github.com/UnlikeOtherAI/Nessie/pull/1359) merged at 07:11:54Z
+as 1895d0e30341c221ce241ab35c53cff8e8b192e0 from exact tested f7683117b.
+All 12 required checks were green. Actual parent CI38841873721 and aggregate
+Test116791158239 passed all eight legs; Desktop CI38841873768 passed both checks.
+The evidence-only owner guide update62d636387 is integrated here; the delivery
+head retained its accepted source and checks. Automatic production confirmation
+remains pending. The five-minute automation remains paused.
