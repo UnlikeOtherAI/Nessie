@@ -49,8 +49,13 @@ const setup = async (mail: MailFixture) => {
   const project = await prisma.project.create({ data: { organizationId, teamId, name: 'Book catalogue' } })
   const channel = await prisma.channel.create({ data: { organizationId, teamId, projectId: project.id,
     label: 'Book questions', slug: 'book-questions', visibility: 'public', agentBindings: { create: { agentId } } } })
+  const readerAuthority: Parameters<typeof setCommsEndpointAgentAccess>[1]['readerAuthority'] =
+    mail.boundUoa ? async (_client, input) => ({ status: 'allowed', entitlements: {
+      kind: 'uoa', organizationId: input.organizationId, userId: input.userId,
+      organizationRole: 'owner', teamIds: [teamId], teamRoles: {},
+    } }) : undefined
   await setCommsEndpointAgentAccess(prisma, { organizationId, endpointId, agentId, actorUserId: memberId,
-    mode: 'draft', questionChannelId: channel.id })
+    mode: 'draft', questionChannelId: channel.id, ...(readerAuthority ? { readerAuthority } : {}) })
   await mail.activate()
   await prisma.mailboxConnection.update({ where: { id: mail.mailboxId }, data: { mailAutomationSettings: {} } })
   const incoming = message({ body: 'Máte podepsanou Babičku? pls check ty', from: 'book-customer@example.test' })

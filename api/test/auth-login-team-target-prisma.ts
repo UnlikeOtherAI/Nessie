@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { Spy } from './auth-login-team-target-fixture.js'
 import { makeLoginLookupHelpers } from './auth-login-team-target-prisma-lookups.js'
 import { makeFakeProductAccountLink } from './auth-login-team-target-prisma-link.js'
+import { makeTeamModel } from './auth-login-team-target-prisma-team.js'
 
 /**
  * In-memory Prisma fake covering exactly the queries the team-switch
@@ -303,88 +304,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     taskType: {
       createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
     },
-    team: {
-      create: async ({ data }: { data: Row }) => {
-        record('team.create')
-        const row = { id: randomUUID(), name: 'Team', ...data }
-        teams.push(row)
-        return row
-      },
-      findFirst: async ({ where, select }: { where?: Row; select?: Row }) => {
-        record('team.findFirst')
-        const projectRow = (team: Row) =>
-          projects.find((p) => p.id === team.projectId)
-            ?? (where?.project?.organizationId !== undefined
-              ? { id: team.projectId ?? randomUUID(), organizationId: where.project.organizationId }
-              : null)
-        const found = teams.find((team) =>
-          (where?.externalTeamId === undefined
-            || team.externalTeamId === where.externalTeamId)
-          && (where?.name === undefined || team.name === where.name)
-          && (where?.id === undefined || team.id === where.id)
-          && (where?.projectId === undefined || team.projectId === where.projectId)
-          && (where?.project?.organizationId === undefined
-            || projectRow(team)?.organizationId === where.project.organizationId)
-          && (where?.systemManaged === undefined || (team.systemManaged ?? false) === where.systemManaged))
-        if (!found) return null
-        if (select?.project) {
-          return { ...found, project: selectedProject(projectRow(found), select.project) }
-        }
-        return found
-      },
-      findUnique: async ({ where, select }: { where: Row; select?: Row }) => {
-        record('team.findUnique')
-        const found = teams.find((team) =>
-          (where.id !== undefined && team.id === where.id)
-          || (where.externalTeamId !== undefined
-            && team.externalTeamId === where.externalTeamId))
-        if (!found) return null
-        if (select?.project) {
-          const project = projects.find((p) => p.id === found.projectId) ?? null
-          return { ...found, project: selectedProject(project, select.project) }
-        }
-        return found
-      },
-      // `deriveUoaTeamDirectoryFromTeams` narrows to the teams this user
-      // belongs to that carry both external ids, and reads
-      // `project.organization.name` off each. Returning every seeded team flat
-      // both widened the directory and threw on the first mapped row.
-      findMany: async ({ where, select }: { where?: Row; select?: Row } = {}) => {
-        record('team.findMany')
-        const matches = teams.filter((team) => {
-          const notNull = (spec: unknown, value: unknown): boolean =>
-            typeof spec === 'object' && spec !== null && 'not' in (spec as Row)
-              ? (spec as Row).not === null ? value != null : true
-              : spec === undefined || spec === value
-          const memberOf = (where?.members as Row | undefined)?.some as Row | undefined
-          const memberUser = typeof memberOf?.userId === 'string'
-            ? users.find((user) => user.id === memberOf.userId)
-            : undefined
-          const localSeedMembership = Boolean(memberOf)
-            && typeof memberUser?.uoaSub !== 'string'
-            && team.externalOrgId == null
-            && team.externalTeamId == null
-            && teamMembers.length === 0
-          // Organisation-wide teams are asked for by flag; none is seeded
-          // unless a row carries it.
-          return (where?.organizationWide === undefined
-              || (team.organizationWide ?? false) === where.organizationWide)
-            && notNull(where?.externalOrgId, team.externalOrgId)
-            && notNull(where?.externalTeamId, team.externalTeamId)
-            && (memberOf?.userId === undefined
-              || teamMembers.some((member) =>
-                member.teamId === team.id && member.userId === memberOf.userId)
-              // Only a genuinely local fixture may use its implicit legacy
-              // membership setup; bound UOA fixtures stay empty without rows.
-              || localSeedMembership)
-        })
-        if (!select?.project) return matches
-        return matches.map((team) => ({
-          ...team,
-          project: selectedProject(projects.find((p) => p.id === team.projectId), select.project),
-        }))
-      },
-    },
+    team: makeTeamModel({ teams, projects, users, teamMembers, record, selectedProject }),
     channel: {
       create: async ({ data }: { data: Row }) => {
         record('channel.create')
