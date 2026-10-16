@@ -173,7 +173,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
     } as unknown as RouteDeps, uoaRosterDeps)
 
     const response = await app.inject({ method: 'GET', url: `/api/channels/${channelId}/call` })
-    assert.equal(response.statusCode, 200)
+    assert.equal(response.statusCode, 200, response.body)
     const callBody = response.json() as { data: {
       startedByDisplayName: string | null
       invites: Array<{ displayName: string | null }>
