@@ -16,6 +16,16 @@ their owners. Async application and preference completion use the existing
 team-content generation and mounted lifetime; retired identities cannot commit
 a held language load.
 
+Unsupported browser languages still use the existing country suggestion with
+an exact 1,500 ms abort timeout before the first React render. Delayed,
+rejected and late-choice browser cases exercise this exceptional path. Moving
+that decision after mounting would either paint an incorrect initial language
+and replace it or add a bootstrap screen. This ticket keeps the bounded
+country lookup and existing first-paint semantics; the explicit picker choice
+continues to win after a late response. No new pending shell is justified by
+the current correctness evidence. This is a recorded deferral, not a startup
+latency improvement claim.
+
 Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
 Dialog/Skeleton while the single shared TaskDialog import resolves. Description
 editing loads the existing MarkdownEditor on intent. Drafts, uploads, URL tabs,
@@ -62,6 +72,8 @@ read text and persistence after Close/reopen. Caught React errors and unexpected
 console errors fail acceptance. Signed-out 401s and intentionally rejected
 GeoJS requests are declared by exact route and Chromium message, not a broad
 console filter. The public empty-account response follows the actual API.
+Signed-out readiness includes the actual startup cookie-restoration response;
+the visible language picker alone can precede that request's completion.
 
 The production-only missing-chunk check covers language, ticket and editor
 imports with a first missing asset and a persistently missing asset:
@@ -77,6 +89,12 @@ the draft to empty; thirty measured cycles contain 120 input events per
 context. CDP boundaries exclude history preparation. This is a warm interaction
 profile and must not be reported as cold latency:
 
+The frame observer attaches after preparation, so traffic totals do not include
+frames on sockets that were already open. They cannot prove zero realtime
+frames. Each foreground change retains normal focus reconciliation; any work
+that crosses the capture boundary is counted. Failed preparation and measured
+cycles remain in the report.
+
 ```powershell
 node admin/e2e/interface-performance/scenarios/perf-01/warm-typing.js --baseline-url http://127.0.0.1:5965 --candidate-url http://127.0.0.1:5975 --candidate-revision BUILT_SHA --viewport desktop --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/warm-typing
 ```
@@ -84,6 +102,17 @@ node admin/e2e/interface-performance/scenarios/perf-01/warm-typing.js --baseline
 Run the row/feed/lifetime component regressions locally through `test:ui`;
 they must remain outside CI. The root focused unit gate owns source import
 boundaries, catalog loading, locale/native semantics and date derivation.
+`presence-lookup-stability.test.tsx` renders the actual PresenceProvider: its
+lookup stays stable through 100 unrelated renders, then changes and exposes
+the new live presence/status map. `row-updates.mjs` tests actual message rows
+through the real browser surface rather than replacing their child graph.
+
+To audit remaining startup support modules, run `bundle-analysis.js --evidence
+ABSOLUTE_DIRECTORY` with the ordinary 5 GiB build heap after the normal lint,
+typecheck and dependency gates. It invokes Vite's normal production API with a
+read-only `generateBundle` observer. `startup-modules.json` ranks tree-shaken,
+pre-minification module lengths and records static/dynamic chunk edges. Those
+module lengths are a cost ranking, not independently attributable gzip bytes.
 
 ## Recorded evidence and limits
 

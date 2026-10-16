@@ -8,6 +8,8 @@ export const languages = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
 const signedOutConsoleErrors = [...(adminMode() === 'dev' ? ['/api/auth/me'] : []),
   '/api/auth/me', '/api/auth/refresh'].map((url) => ({ url,
   text: 'Failed to load resource: the server responded with a status of 401 (Unauthorized)' }))
+const signedOutResponse = (response) => new URL(response.url()).pathname === '/api/auth/refresh'
+  && response.status() === 401
 export const picker = (page) => page.locator('select').filter({ has: page.locator('option[value="en-GB"]') }).first()
 export const go = (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
 
@@ -46,6 +48,8 @@ export const startupMetrics = async ({ fixture, result }) => {
 
 export const anonymous = async (context, { language = 'en-GB', interfaceLanguages = [language], native = false } = {}) => {
   const shell = createReadCacheFixtures()
+  const fixture = { shell, language, signedOut: true, authRestoration: null }
+  context.on('response', (response) => { if (signedOutResponse(response)) fixture.authRestoration = response.finished() })
   await context.addInitScript(({ language, interfaceLanguages, native }) => {
     if (language) localStorage.setItem('nessie.language', language)
     Object.defineProperty(navigator, 'languages', { configurable: true, value: interfaceLanguages })
@@ -65,11 +69,18 @@ export const anonymous = async (context, { language = 'en-GB', interfaceLanguage
       json: { error: { code: 'UNAUTHORIZED', message: 'Synthetic signed-out session' } } })
     return shell.respond(route)
   })
-  return { shell, language, signedOut: true }
+  return fixture
 }
 
 const scenario = (id, description, prepare, run, finalize = startupMetrics, expectedConsoleErrors = []) => ({
-  id: `perf-01-${id}`, ticket: 'PERF-01', fixtureMode: 'mock-http', description, prepare, run, finalize, expectedConsoleErrors,
+  id: `perf-01-${id}`, ticket: 'PERF-01', fixtureMode: 'mock-http', description, prepare, finalize, expectedConsoleErrors,
+  run: async (input) => {
+    await run(input)
+    // The picker can paint before startup cookie restoration has settled.
+    // Count the deliberately signed-out response before accepting that screen.
+    if (input.fixture.signedOut) await (input.fixture.authRestoration
+      ?? (await input.page.waitForResponse(signedOutResponse)).finished())
+  },
 })
 
 export const scenarios = [
