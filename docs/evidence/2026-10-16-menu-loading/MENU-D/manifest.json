@@ -1,0 +1,706 @@
+{
+  "productionSource": "694df35e882bcabc786b2d62074bcb44c5d3d23e",
+  "allProofSource": "cc71d6c111c8efd4ab62ab0547cedb2bd2d51b08",
+  "boardProofSource": "3fcb2b779ba6805fdf0a1a6d3e546a91fc2b9c3f",
+  "host": "Minis, Windows, local headless Chromium",
+  "cssViewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "routes": [
+    "/channels",
+    "/projects/directory",
+    "/projects/:id",
+    "/projects/:id/board",
+    "/projects/:id/board?task=:taskId",
+    "/projects/:id/board?assignee=unassigned"
+  ],
+  "checks": [
+    {
+      "name": "focused Turbo",
+      "exitCode": 0,
+      "unit": 100,
+      "ui": 2,
+      "skipped": 0,
+      "tasks": 11
+    },
+    {
+      "name": "admin typecheck",
+      "exitCode": 0,
+      "heapMiB": 5120
+    },
+    {
+      "name": "scoped ESLint and 7 translations",
+      "exitCode": 0
+    },
+    {
+      "name": "strict board",
+      "exitCode": 0,
+      "resultRecords": 2,
+      "unknownRoutes": 0,
+      "caughtReactErrors": 0
+    },
+    {
+      "name": "strict all",
+      "exitCode": 0,
+      "resultRecords": 4,
+      "unknownRoutes": 0,
+      "caughtReactErrors": 0
+    }
+  ],
+  "limits": [
+    "Synthetic HTTP; no production latency or server entitlement claim",
+    "Admin tests have no database cases",
+    "Final combined tree remains integrator responsibility"
+  ],
+  "artifacts": [
+    {
+      "path": "all-proof/browser-results.json",
+      "bytes": 10699,
+      "sha256": "4c735fcfe75496464970796edb8ed78d7597656498e61eebca0c4bd8445299d3"
+    },
+    {
+      "path": "all-proof/console.log",
+      "bytes": 11356,
+      "sha256": "3b96052fe825c06e1ed12330a15bcbd1502a9b4af14eb5915b882742e8b5c049"
+    },
+    {
+      "path": "all-proof/desktop-board-back.png",
+      "bytes": 155105,
+      "sha256": "1371822f861d95eaf43a86cc4dba336fc432a171a526dfa1ed3cf55b22ffa43d"
+    },
+    {
+      "path": "all-proof/desktop-board-cards-restored-held.png",
+      "bytes": 147839,
+      "sha256": "da5bf3fc30d6c192b2db37ee187f1fb1bcd39b8605357729ab77a5bf9ac49961"
+    },
+    {
+      "path": "all-proof/desktop-board-cards-settled.png",
+      "bytes": 155105,
+      "sha256": "1371822f861d95eaf43a86cc4dba336fc432a171a526dfa1ed3cf55b22ffa43d"
+    },
+    {
+      "path": "all-proof/desktop-board-unknown-filter-error.png",
+      "bytes": 135527,
+      "sha256": "524a59c074bb3bb73bd9b7f32d758e3aed426162dac79df7274bf13029819f15"
+    },
+    {
+      "path": "all-proof/desktop-board-unknown-filter-held.png",
+      "bytes": 127603,
+      "sha256": "dcc9d08634bed617891772902ad97fc29fff0b14ce3c180e8791d9c45b67a618"
+    },
+    {
+      "path": "all-proof/desktop-cold-held.png",
+      "bytes": 178052,
+      "sha256": "94db02decee17b528634704593a721eb18e8bb2529ed9fb30f797e4c5d06f2a8"
+    },
+    {
+      "path": "all-proof/desktop-directory-error-retry.png",
+      "bytes": 188395,
+      "sha256": "e7f6f1dd8fe51d76ca7edcbe217858ba9318f42313086d104420271f868eff81"
+    },
+    {
+      "path": "all-proof/desktop-directory-page-two-held.png",
+      "bytes": 178386,
+      "sha256": "1815da7b60d5d24fe94d56dd42cfc85d79093a1d03844081d8c09f891dfb17f6"
+    },
+    {
+      "path": "all-proof/desktop-directory-refusal-immediate-reload.png",
+      "bytes": 75363,
+      "sha256": "85bc4acdac1bb2a5c1f09d63780fe56bb67403df9a3002351e9c5a5704e107f4"
+    },
+    {
+      "path": "all-proof/desktop-directory-restored-held.png",
+      "bytes": 188395,
+      "sha256": "e7f6f1dd8fe51d76ca7edcbe217858ba9318f42313086d104420271f868eff81"
+    },
+    {
+      "path": "all-proof/desktop-directory-settled.png",
+      "bytes": 225955,
+      "sha256": "ebdfb17d29d34764f2f16cccd252f4a33212552f2737fbe2f28d47ae8ed0843e"
+    },
+    {
+      "path": "all-proof/desktop-five-restored-held.png",
+      "bytes": 198082,
+      "sha256": "9026c7151251f7190bf48227d6535dbd542c7b59f1d28e6752b2cf8f098e325a"
+    },
+    {
+      "path": "all-proof/desktop-five-restored-last-held.png",
+      "bytes": 198082,
+      "sha256": "9026c7151251f7190bf48227d6535dbd542c7b59f1d28e6752b2cf8f098e325a"
+    },
+    {
+      "path": "all-proof/desktop-five-settled.png",
+      "bytes": 217184,
+      "sha256": "a9749054e9f820cfb30a683a0ed6077edaa4c1962549fa54e8c6dcfea811534a"
+    },
+    {
+      "path": "all-proof/desktop-more.png",
+      "bytes": 205848,
+      "sha256": "f14ec904c28f002cc8ef115559b0b94073dc826752e41908953195a50ff5b119"
+    },
+    {
+      "path": "all-proof/desktop-other-person-held.png",
+      "bytes": 75363,
+      "sha256": "85bc4acdac1bb2a5c1f09d63780fe56bb67403df9a3002351e9c5a5704e107f4"
+    },
+    {
+      "path": "all-proof/desktop-project-overview-board-doorway.png",
+      "bytes": 826672,
+      "sha256": "a35ab4e6b44977aa5c92d6619f614830282e55ab2bc73673b228a46f7e9677a0"
+    },
+    {
+      "path": "all-proof/desktop-restored-agent-1-held.png",
+      "bytes": 185560,
+      "sha256": "448049ea10369029740a6b207c9c259e9e3d55d277c289c08b26b1d2dc434e1f"
+    },
+    {
+      "path": "all-proof/desktop-restored-agent-2-held.png",
+      "bytes": 185560,
+      "sha256": "448049ea10369029740a6b207c9c259e9e3d55d277c289c08b26b1d2dc434e1f"
+    },
+    {
+      "path": "all-proof/desktop-restored-agent-3-held.png",
+      "bytes": 197352,
+      "sha256": "6ba69a61c3b9987a2772b5a62cc86f1e7e455fc31b2362d522e86112a8141606"
+    },
+    {
+      "path": "all-proof/desktop-restored-agent-4-held.png",
+      "bytes": 197352,
+      "sha256": "6ba69a61c3b9987a2772b5a62cc86f1e7e455fc31b2362d522e86112a8141606"
+    },
+    {
+      "path": "all-proof/desktop-restored-agent-5-held.png",
+      "bytes": 198082,
+      "sha256": "9026c7151251f7190bf48227d6535dbd542c7b59f1d28e6752b2cf8f098e325a"
+    },
+    {
+      "path": "all-proof/desktop-restored-card-detail-held.png",
+      "bytes": 147928,
+      "sha256": "87e51ab27a380267ceddcadade9ff259bc01011edec1a2aaa24abaf647df6b85"
+    },
+    {
+      "path": "all-proof/desktop-restored-project-doorway-held.png",
+      "bytes": 188726,
+      "sha256": "f535d41e13e622fa153a0d446ea02a06c09e41b41ad9dc62887158ce4da4fa2d"
+    },
+    {
+      "path": "all-proof/desktop-rollback-failed-no-revival.png",
+      "bytes": 136650,
+      "sha256": "b807fa97b714200e6b2360a55b8ebebb322c911c65513b741e383e964854da0e"
+    },
+    {
+      "path": "all-proof/desktop-rollback-refusal-immediate-reload.png",
+      "bytes": 128058,
+      "sha256": "21ef51a07085ef7dc4ffc484de957788ec2b5622b94fd485d6d2fc7c950e1439"
+    },
+    {
+      "path": "all-proof/desktop-rollback-refusal-mutation-held.png",
+      "bytes": 295815,
+      "sha256": "b0c231d9ff92afdfc1629c087c8158a678b5e1d21e70d447db064d977fc64c28"
+    },
+    {
+      "path": "all-proof/desktop-ticket-detail.png",
+      "bytes": 305468,
+      "sha256": "84de6dc316fe888d164cded4e3c52604d3bf8cd2ddd1ccc7ca2020356c1dd92e"
+    },
+    {
+      "path": "all-proof/phone-board-back.png",
+      "bytes": 50151,
+      "sha256": "4627006b9b2cfca4e77a21a494adc84aee61bce95ce48ae4212e8193037a4119"
+    },
+    {
+      "path": "all-proof/phone-board-cards-restored-held.png",
+      "bytes": 45877,
+      "sha256": "ef31791f68718433f50a10bb8d61b5b042e7ca9f2bae7a168e6f111f5afc8964"
+    },
+    {
+      "path": "all-proof/phone-board-cards-settled.png",
+      "bytes": 50151,
+      "sha256": "4627006b9b2cfca4e77a21a494adc84aee61bce95ce48ae4212e8193037a4119"
+    },
+    {
+      "path": "all-proof/phone-board-unknown-filter-error.png",
+      "bytes": 33817,
+      "sha256": "d32998cf78167e6f5aacbfc5b5b95056d40946b67c49d6a3c4be66578e5dd892"
+    },
+    {
+      "path": "all-proof/phone-board-unknown-filter-held.png",
+      "bytes": 32841,
+      "sha256": "1fedccd227a8f9f944253281fea08716a5f7bcd11912bc85c2739fed18ee36f1"
+    },
+    {
+      "path": "all-proof/phone-cold-held.png",
+      "bytes": 84656,
+      "sha256": "9c1d25301950b95b9c4049190f67ef2e75f321813b0a3fa498bb3917a036f5f7"
+    },
+    {
+      "path": "all-proof/phone-directory-error-retry.png",
+      "bytes": 93990,
+      "sha256": "1a8d65274dade552aaef4ff6706692d83f43a112cade32b86640220e88afa7ee"
+    },
+    {
+      "path": "all-proof/phone-directory-page-two-held.png",
+      "bytes": 85876,
+      "sha256": "cf2051f47383e3a42b1ae19ee4096aab9821e04d1efe89f5c875ae0d6929bc23"
+    },
+    {
+      "path": "all-proof/phone-directory-refusal-immediate-reload.png",
+      "bytes": 40232,
+      "sha256": "61d87df1ab24dd30762d99718c21b804accdfc51e9ad6f52b67d6882846f13c7"
+    },
+    {
+      "path": "all-proof/phone-directory-restored-held.png",
+      "bytes": 93990,
+      "sha256": "1a8d65274dade552aaef4ff6706692d83f43a112cade32b86640220e88afa7ee"
+    },
+    {
+      "path": "all-proof/phone-directory-settled.png",
+      "bytes": 123726,
+      "sha256": "8a3a81a53f0796bcd8d5080b86929bfc3c0c31eefbf7fd1e4ea8511b07b5a357"
+    },
+    {
+      "path": "all-proof/phone-five-restored-held.png",
+      "bytes": 134647,
+      "sha256": "52dd8543cb377b496fb568f352e6ba72b7b40b5e4a426c775301eb3f9b3ed4e6"
+    },
+    {
+      "path": "all-proof/phone-five-restored-last-held.png",
+      "bytes": 134647,
+      "sha256": "52dd8543cb377b496fb568f352e6ba72b7b40b5e4a426c775301eb3f9b3ed4e6"
+    },
+    {
+      "path": "all-proof/phone-five-settled.png",
+      "bytes": 135080,
+      "sha256": "010c3504738b83947568f49a723e10824c89bffafaab71340b20287eba457a2f"
+    },
+    {
+      "path": "all-proof/phone-more.png",
+      "bytes": 122216,
+      "sha256": "1168f0a892ac211eda98ff305c84275068770e7c495fb3b5ae1f43d879ba78bb"
+    },
+    {
+      "path": "all-proof/phone-other-person-held.png",
+      "bytes": 40232,
+      "sha256": "61d87df1ab24dd30762d99718c21b804accdfc51e9ad6f52b67d6882846f13c7"
+    },
+    {
+      "path": "all-proof/phone-project-overview-board-doorway.png",
+      "bytes": 505738,
+      "sha256": "744440ea381e061d60a40db4967ccae1b2c127af3210018004c82f7431d294d6"
+    },
+    {
+      "path": "all-proof/phone-restored-agent-1-held.png",
+      "bytes": 123455,
+      "sha256": "88460ccdcb4e493e88407279ce4ee9a6f1375aed1a81f2e3e9261b27923aec88"
+    },
+    {
+      "path": "all-proof/phone-restored-agent-2-held.png",
+      "bytes": 123455,
+      "sha256": "88460ccdcb4e493e88407279ce4ee9a6f1375aed1a81f2e3e9261b27923aec88"
+    },
+    {
+      "path": "all-proof/phone-restored-agent-3-held.png",
+      "bytes": 137016,
+      "sha256": "7bf8ae92608e52d71babbdd7f72d3f1454387e22ac1189d257c0e1fce8b972e2"
+    },
+    {
+      "path": "all-proof/phone-restored-agent-4-held.png",
+      "bytes": 137016,
+      "sha256": "7bf8ae92608e52d71babbdd7f72d3f1454387e22ac1189d257c0e1fce8b972e2"
+    },
+    {
+      "path": "all-proof/phone-restored-agent-5-held.png",
+      "bytes": 134647,
+      "sha256": "52dd8543cb377b496fb568f352e6ba72b7b40b5e4a426c775301eb3f9b3ed4e6"
+    },
+    {
+      "path": "all-proof/phone-restored-card-detail-held.png",
+      "bytes": 45877,
+      "sha256": "ef31791f68718433f50a10bb8d61b5b042e7ca9f2bae7a168e6f111f5afc8964"
+    },
+    {
+      "path": "all-proof/phone-restored-project-doorway-held.png",
+      "bytes": 94063,
+      "sha256": "8bef627116fb27ed215da39b3c1ac4fab30af8336f4e81fbcf6d6d91294ec6ed"
+    },
+    {
+      "path": "all-proof/phone-rollback-failed-no-revival.png",
+      "bytes": 34164,
+      "sha256": "bdfc35fd00366e3ec04b9d1741426218031198d6a6d024701b7890eaa8277770"
+    },
+    {
+      "path": "all-proof/phone-rollback-refusal-immediate-reload.png",
+      "bytes": 32801,
+      "sha256": "781b2408a5b9b6d6e4c31a0f007e2eec41ee357e5664873be095bd1a03ac67f6"
+    },
+    {
+      "path": "all-proof/phone-rollback-refusal-mutation-held.png",
+      "bytes": 106890,
+      "sha256": "562511e22b371e854efca69df8ab8019898ea217b5d2c6d1738a72229e0db8ed"
+    },
+    {
+      "path": "all-proof/phone-ticket-detail.png",
+      "bytes": 90659,
+      "sha256": "ef74eeb53af9d48ab2a574c7681e36eff306dcdea8ceb0e351cf4f15ad1ca498"
+    },
+    {
+      "path": "attempt-1-desktop-failure.png",
+      "bytes": 214229,
+      "sha256": "5a6f26984f7eab42b03d1a8cbcaae89f39507138f2f9f6a503277a95aa9a599a"
+    },
+    {
+      "path": "attempt-1.log",
+      "bytes": 14493,
+      "sha256": "6e3cb060cbc64d27271947bdcdb5f96ec6beb9e363ecf8e4e34c1e26900e00c0"
+    },
+    {
+      "path": "attempt-10-board-owners.log",
+      "bytes": 33158,
+      "sha256": "4d9ea7499cb5906e87a92399f3910d326dc271717deba868dbd775d775fb83f6"
+    },
+    {
+      "path": "attempt-11-board-owner-details.log",
+      "bytes": 15372,
+      "sha256": "8b3d86aea88687482a20635cea555dbdb02dab76689a93410655cdcf662c3b2c"
+    },
+    {
+      "path": "attempt-12-board-console.log",
+      "bytes": 20144,
+      "sha256": "3beecfae321d831710d61c3aec2245dc252701a085d3882aa207488bf161788f"
+    },
+    {
+      "path": "attempt-13-comments-contract.log",
+      "bytes": 19609,
+      "sha256": "d3a7b18c018f77c85a2fb4f2a9153d689b6c3607743f7acd8eed8c91f73039f4"
+    },
+    {
+      "path": "attempt-14-desktop-inventory-failure.png",
+      "bytes": 225093,
+      "sha256": "6a908616b9db066676dce169ecb409092528469480d23f25c6c3705864a9ae87"
+    },
+    {
+      "path": "attempt-14-strict-inventory.log",
+      "bytes": 54914,
+      "sha256": "1d47ba1e136f67d8b022c0db8a952c3d0c84061a85dc3099b9f747f700cad108"
+    },
+    {
+      "path": "attempt-16-all-channel-inventory.log",
+      "bytes": 31165,
+      "sha256": "9e376f62accb8d76e10e928cb94c4d21959942db7b74233f82b6b9a677e5d7fd"
+    },
+    {
+      "path": "attempt-16-desktop-inventory-failure.png",
+      "bytes": 223593,
+      "sha256": "7b6a614392a2d4724f0384d738868534eaaeabf9eaebcc946d089a3be9728b7c"
+    },
+    {
+      "path": "attempt-17-all-overview-inventory.log",
+      "bytes": 20131,
+      "sha256": "00ef112f147e5a1a21134a66ac36bd25da595d7124860da167afc65ba31d9db3"
+    },
+    {
+      "path": "attempt-17-desktop-inventory-failure.png",
+      "bytes": 223593,
+      "sha256": "7b6a614392a2d4724f0384d738868534eaaeabf9eaebcc946d089a3be9728b7c"
+    },
+    {
+      "path": "attempt-2-desktop-failure.png",
+      "bytes": 214229,
+      "sha256": "5a6f26984f7eab42b03d1a8cbcaae89f39507138f2f9f6a503277a95aa9a599a"
+    },
+    {
+      "path": "attempt-2.log",
+      "bytes": 14779,
+      "sha256": "b3520f5a24b9a509dff2409eb2892b15ded77502f9b9fdf5bc82ca26a3e75da4"
+    },
+    {
+      "path": "attempt-3.log",
+      "bytes": 640,
+      "sha256": "e74c34773460705356b7ccc980f4c15adf55d43104c964b1d7707944e7e9fffa"
+    },
+    {
+      "path": "attempt-4-desktop-failure.png",
+      "bytes": 128634,
+      "sha256": "641d291349787936cbccf07cbcbcd9e93c356c34fa40204f666460c13762a36f"
+    },
+    {
+      "path": "attempt-4.log",
+      "bytes": 17492,
+      "sha256": "52f043d6d58808bfaf4cbda6d6d66a9ce1227aa1f0dd26e48a6ed2ca01165750"
+    },
+    {
+      "path": "attempt-5.log",
+      "bytes": 861,
+      "sha256": "2690c7c25adc52673349d0bddb31a6ffd93047a2f78a7d7dd4852db137cf7a46"
+    },
+    {
+      "path": "attempt-6-desktop-failure.png",
+      "bytes": 149011,
+      "sha256": "f2d5765092afa0417f64008c321671dddd9268a41212cbcb4b3bd3bb574648cb"
+    },
+    {
+      "path": "attempt-6.log",
+      "bytes": 16636,
+      "sha256": "291d55b22d886bf635f88e3e24011b6f5c04c2e9fb24d96cbe41830ad702a0a1"
+    },
+    {
+      "path": "attempt-7-board.log",
+      "bytes": 15069,
+      "sha256": "93f220b56364f4f6d3683da4d9ee593411d4eaae28e2d15a82110a4ff82e6579"
+    },
+    {
+      "path": "attempt-7-desktop-failure.png",
+      "bytes": 41297,
+      "sha256": "90828eb558a2de37dbc4fa3affce21e525df7d83b62f62bd53106d889841be95"
+    },
+    {
+      "path": "attempt-8-board.log",
+      "bytes": 15060,
+      "sha256": "d8626af8ade53b8eac45a7ada16b785085dc0f246bc8a0b13c2ce5e644364b5a"
+    },
+    {
+      "path": "attempt-9-board-diagnostic.log",
+      "bytes": 32811,
+      "sha256": "0a1c086fb14e871b34c66cf1e18303a87650ecc7f36ec22a91fb1e7cb0fa9107"
+    },
+    {
+      "path": "board-proof/browser-results.json",
+      "bytes": 377,
+      "sha256": "47aa7ee46dc050ba08aaef2d3b717db303229b18abc7a7f8e2c5a932708891e0"
+    },
+    {
+      "path": "board-proof/console.log",
+      "bytes": 7168,
+      "sha256": "cc06c3570b12c0a4b26be7e9b5edcf71cc42109e0992fbc9c796fc9b58c9bfb5"
+    },
+    {
+      "path": "board-proof/desktop-board-back.png",
+      "bytes": 155105,
+      "sha256": "1371822f861d95eaf43a86cc4dba336fc432a171a526dfa1ed3cf55b22ffa43d"
+    },
+    {
+      "path": "board-proof/desktop-board-cards-restored-held.png",
+      "bytes": 147839,
+      "sha256": "da5bf3fc30d6c192b2db37ee187f1fb1bcd39b8605357729ab77a5bf9ac49961"
+    },
+    {
+      "path": "board-proof/desktop-board-cards-settled.png",
+      "bytes": 155105,
+      "sha256": "1371822f861d95eaf43a86cc4dba336fc432a171a526dfa1ed3cf55b22ffa43d"
+    },
+    {
+      "path": "board-proof/desktop-board-unknown-filter-error.png",
+      "bytes": 135527,
+      "sha256": "524a59c074bb3bb73bd9b7f32d758e3aed426162dac79df7274bf13029819f15"
+    },
+    {
+      "path": "board-proof/desktop-board-unknown-filter-held.png",
+      "bytes": 127633,
+      "sha256": "da57b6c32ecd3d6760ee9e36e886c7b7213fa6653de03b4a7637bf3bcdab889f"
+    },
+    {
+      "path": "board-proof/desktop-directory-refusal-immediate-reload.png",
+      "bytes": 75363,
+      "sha256": "85bc4acdac1bb2a5c1f09d63780fe56bb67403df9a3002351e9c5a5704e107f4"
+    },
+    {
+      "path": "board-proof/desktop-other-person-held.png",
+      "bytes": 75363,
+      "sha256": "85bc4acdac1bb2a5c1f09d63780fe56bb67403df9a3002351e9c5a5704e107f4"
+    },
+    {
+      "path": "board-proof/desktop-restored-card-detail-held.png",
+      "bytes": 147928,
+      "sha256": "87e51ab27a380267ceddcadade9ff259bc01011edec1a2aaa24abaf647df6b85"
+    },
+    {
+      "path": "board-proof/desktop-rollback-failed-no-revival.png",
+      "bytes": 136650,
+      "sha256": "b807fa97b714200e6b2360a55b8ebebb322c911c65513b741e383e964854da0e"
+    },
+    {
+      "path": "board-proof/desktop-rollback-refusal-immediate-reload.png",
+      "bytes": 127731,
+      "sha256": "259e9f478e3add0aac3e0b8ac95d9256b2a348367101bfa3633cd9cb2c2417cb"
+    },
+    {
+      "path": "board-proof/desktop-rollback-refusal-mutation-held.png",
+      "bytes": 295815,
+      "sha256": "b0c231d9ff92afdfc1629c087c8158a678b5e1d21e70d447db064d977fc64c28"
+    },
+    {
+      "path": "board-proof/desktop-ticket-detail.png",
+      "bytes": 305484,
+      "sha256": "9754020ac860c5a15571e118e382fd64f058fbf25c12a2a95f46379d629240a9"
+    },
+    {
+      "path": "board-proof/phone-board-back.png",
+      "bytes": 50151,
+      "sha256": "4627006b9b2cfca4e77a21a494adc84aee61bce95ce48ae4212e8193037a4119"
+    },
+    {
+      "path": "board-proof/phone-board-cards-restored-held.png",
+      "bytes": 45877,
+      "sha256": "ef31791f68718433f50a10bb8d61b5b042e7ca9f2bae7a168e6f111f5afc8964"
+    },
+    {
+      "path": "board-proof/phone-board-cards-settled.png",
+      "bytes": 50151,
+      "sha256": "4627006b9b2cfca4e77a21a494adc84aee61bce95ce48ae4212e8193037a4119"
+    },
+    {
+      "path": "board-proof/phone-board-unknown-filter-error.png",
+      "bytes": 33817,
+      "sha256": "d32998cf78167e6f5aacbfc5b5b95056d40946b67c49d6a3c4be66578e5dd892"
+    },
+    {
+      "path": "board-proof/phone-board-unknown-filter-held.png",
+      "bytes": 32749,
+      "sha256": "53c72264fc4331f479d61fd07cf2d6fca504d290a445d4160ed6d0b085d5cac4"
+    },
+    {
+      "path": "board-proof/phone-directory-refusal-immediate-reload.png",
+      "bytes": 40232,
+      "sha256": "61d87df1ab24dd30762d99718c21b804accdfc51e9ad6f52b67d6882846f13c7"
+    },
+    {
+      "path": "board-proof/phone-other-person-held.png",
+      "bytes": 40232,
+      "sha256": "61d87df1ab24dd30762d99718c21b804accdfc51e9ad6f52b67d6882846f13c7"
+    },
+    {
+      "path": "board-proof/phone-restored-card-detail-held.png",
+      "bytes": 45877,
+      "sha256": "ef31791f68718433f50a10bb8d61b5b042e7ca9f2bae7a168e6f111f5afc8964"
+    },
+    {
+      "path": "board-proof/phone-rollback-failed-no-revival.png",
+      "bytes": 34164,
+      "sha256": "bdfc35fd00366e3ec04b9d1741426218031198d6a6d024701b7890eaa8277770"
+    },
+    {
+      "path": "board-proof/phone-rollback-refusal-immediate-reload.png",
+      "bytes": 32801,
+      "sha256": "781b2408a5b9b6d6e4c31a0f007e2eec41ee357e5664873be095bd1a03ac67f6"
+    },
+    {
+      "path": "board-proof/phone-rollback-refusal-mutation-held.png",
+      "bytes": 106890,
+      "sha256": "562511e22b371e854efca69df8ab8019898ea217b5d2c6d1738a72229e0db8ed"
+    },
+    {
+      "path": "board-proof/phone-ticket-detail.png",
+      "bytes": 91664,
+      "sha256": "81a30068b732e3331367361e19b5aa688a3710fca8c0f0e2e00dfe7eea1039d7"
+    },
+    {
+      "path": "desktop-cold-held.png",
+      "bytes": 175464,
+      "sha256": "4dd16a7ccad67fba889aa214402f966907a7f85786ac77f48e74be6b32fd464c"
+    },
+    {
+      "path": "desktop-directory-error-retry.png",
+      "bytes": 185513,
+      "sha256": "ecff346bc8d3baad96ae37a64a1b41669dae1b39363d1db4f965f6872630b931"
+    },
+    {
+      "path": "desktop-directory-page-two-held.png",
+      "bytes": 179394,
+      "sha256": "d7cf490dcb63837a4309c54d54e49bc0ae6f09a7e4b07a227ef473384f49a7ef"
+    },
+    {
+      "path": "desktop-directory-restored-held.png",
+      "bytes": 191355,
+      "sha256": "a98c49a2ae1a7de1397eefbb60176af7dd727cf1400b433b9df274e619743a37"
+    },
+    {
+      "path": "desktop-directory-settled.png",
+      "bytes": 219761,
+      "sha256": "02def3311bdc1dc17f220d9139569a191ca733f6139397b28bd2302487ff6294"
+    },
+    {
+      "path": "desktop-five-restored-held.png",
+      "bytes": 201047,
+      "sha256": "208f83d80a5df29d4c6be8f1a4f17278009e840f299ad4226596f21f8927ba27"
+    },
+    {
+      "path": "desktop-five-restored-last-held.png",
+      "bytes": 201047,
+      "sha256": "208f83d80a5df29d4c6be8f1a4f17278009e840f299ad4226596f21f8927ba27"
+    },
+    {
+      "path": "desktop-five-settled.png",
+      "bytes": 217333,
+      "sha256": "52a0b4f98eb82aaf283e8052e7b4e5ba3b1a36ff0438658e74af3ce7dea61d5d"
+    },
+    {
+      "path": "desktop-more.png",
+      "bytes": 203746,
+      "sha256": "852607b635a4c1de972770a460ec6ad1f74cf3edc4267f4e7e493acc9309b5bb"
+    },
+    {
+      "path": "desktop-project-overview-board-doorway.png",
+      "bytes": 822246,
+      "sha256": "8d3f2131976e168b80013eac28b7596b4542903ca4c6969bc2634bb5d81546a5"
+    },
+    {
+      "path": "desktop-restored-agent-1-held.png",
+      "bytes": 187690,
+      "sha256": "db7474df389b68131eb51cf30f2a20310faea1b3c2b88c4ec2922b63f29a446a"
+    },
+    {
+      "path": "desktop-restored-agent-2-held.png",
+      "bytes": 187690,
+      "sha256": "db7474df389b68131eb51cf30f2a20310faea1b3c2b88c4ec2922b63f29a446a"
+    },
+    {
+      "path": "desktop-restored-agent-3-held.png",
+      "bytes": 200037,
+      "sha256": "64d28ebb7ba07833a21bb52871db7c243a303a27eb6d69ab3cba8eb9fc956bf1"
+    },
+    {
+      "path": "desktop-restored-agent-4-held.png",
+      "bytes": 200037,
+      "sha256": "64d28ebb7ba07833a21bb52871db7c243a303a27eb6d69ab3cba8eb9fc956bf1"
+    },
+    {
+      "path": "desktop-restored-agent-5-held.png",
+      "bytes": 201047,
+      "sha256": "208f83d80a5df29d4c6be8f1a4f17278009e840f299ad4226596f21f8927ba27"
+    },
+    {
+      "path": "desktop-restored-project-doorway-held.png",
+      "bytes": 191558,
+      "sha256": "83d204c4da348dc881aa079b49c5294ec0976962999cf2d10f658e6c5adea903"
+    },
+    {
+      "path": "focused-final.log",
+      "bytes": 19640,
+      "sha256": "93b8cbde2856fdcc6fa45cdffea21a9d1bc5a994eac04f82a52cb82339f0a69b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6236,
+      "sha256": "b1dc79ce0a33b2e0f3764a58de054842fc41a119fb19ac7fbb8bda9692e894fd"
+    },
+    {
+      "path": "startup-node-diagnostic.log",
+      "bytes": 986,
+      "sha256": "2093b80f5561d652ba5d3cf41425d333628d4df415ab3c4a7e4131330e016325"
+    },
+    {
+      "path": "typecheck-final.log",
+      "bytes": 196,
+      "sha256": "bbe5678eef9a287278f458a0d3e87b6450043a0bc6d85931fec33bf2cea0c8d6"
+    }
+  ],
+  "acceptedDirectory": "all-proof",
+  "historicalEvidence": [
+    "board-proof: prior isolated-phase pass",
+    "root-level PNGs and attempt logs: earlier diagnostics"
+  ],
+  "gateInputsSource": "e2e026ddd8f0ff6490bc77205dff4f08a39bddad",
+  "typecheckProductionSource": "694df35e882bcabc786b2d62074bcb44c5d3d23e",
+  "finalIntegratedCIChecks": "pending"
+}

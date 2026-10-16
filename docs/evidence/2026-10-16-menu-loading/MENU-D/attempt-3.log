@@ -1,0 +1,21 @@
+
+> @nessie/admin@0.0.0 test:e2e:read-cache C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+> node e2e/read-cache/run.mjs
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+[TypeError: fetch failed] {
+  [cause]: Error: read ECONNRESET
+      at TCP.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -4077,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v24.17.0
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 test:e2e:read-cache: `node e2e/read-cache/run.mjs`
+Exit status 1
