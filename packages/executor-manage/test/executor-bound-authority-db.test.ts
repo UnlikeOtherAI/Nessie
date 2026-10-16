@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   UoaEntitlementAuthorizationError,
@@ -10,7 +9,7 @@ import {
 } from '@nessie/runtime'
 
 import { canViewExecutor, executorHasLiveTeamEntitlement, resolveExecutorHumanAccess,
-  prepareExecutorAuthorizationReadForSubject } from '../src/executor-access.js'
+  prepareExecutorAuthorizationReadForSubject, resolveExecutorActorEntitlements } from '../src/executor-access.js'
 import { leaseTestPrisma } from './lease-fixture.js'
 
 const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -69,7 +68,9 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
 
     // A product-owned project grant survives in a bound tenant, but cannot add
     // a UOA team membership or organization role.
-    await prisma.project.create({ data: { id: productProjectId, organizationId, name: 'Product project' } })
+    await prisma.project.create({ data: {
+      id: productProjectId, organizationId, teamId: teamAId, name: 'Product project',
+    } })
     await prisma.projectMember.create({ data: { projectId: productProjectId, userId, role: 'owner' } })
     await prisma.executor.create({ data: {
       id: executorId, organizationId, pairingOwnerUserId: userId, pairingTeamId: externalTeamA,
@@ -84,6 +85,12 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
       organizationId, userId, uoaIdentity: identity,
     }, false, current)
     assert.ok(currentRead)
+    assert.deepEqual(await resolveExecutorActorEntitlements(prisma, {
+      organizationId, userId, uoaIdentity: identity,
+    }, currentRead), {
+      kind: 'uoa', organizationId, organizationRole: 'member', teamIds: [teamAId],
+      teamRoles: { [externalTeamA]: 'member' }, userId,
+    })
     assert.equal(await executorHasLiveTeamEntitlement(prisma, {
       organizationId, teamId: teamAId, userId, uoaIdentity: identity,
     }, currentRead), true)
@@ -104,8 +111,10 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
     // project grant is retained.
     await assert.rejects(prisma.organizationMember.create({ data: {
       organizationId, userId, role: 'owner',
-    } }))
-    await assert.rejects(prisma.teamMember.create({ data: { teamId: teamAId, userId, role: 'admin' } }))
+    } }), (error: unknown) => error instanceof Error
+      && error.message.includes('bound organization membership is owned by UOA'))
+    await assert.rejects(prisma.teamMember.create({ data: { teamId: teamAId, userId, role: 'admin' } }),
+      (error: unknown) => error instanceof Error && error.message.includes('bound team membership is owned by UOA'))
     assert.equal(await prisma.projectMember.count({ where: { projectId: productProjectId, userId } }), 1)
 
     const revoked = await prepareExecutorAuthorizationReadForSubject(prisma, {
@@ -121,15 +130,18 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
     }, false, { ...responseDeps({}), fetchImpl: async () => new Response('unavailable', { status: 503 }) }),
     (error: unknown) => error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
   } finally {
-    await prisma.executor.deleteMany({ where: { id: executorId } })
-    await prisma.projectMember.deleteMany({ where: { projectId: productProjectId } })
-    await prisma.project.updateMany({ where: { id: { in: [projectAId, projectBId] } }, data: { teamId: null } })
-    await prisma.team.deleteMany({ where: { id: { in: [teamAId, teamBId] } } })
-    await prisma.project.deleteMany({ where: { id: { in: [projectAId, projectBId, productProjectId] } } })
-    await prisma.productAccountLink.deleteMany({ where: { organizationId, userId } })
-    await prisma.organizationPrincipal.deleteMany({ where: { organizationId, userId } })
-    await prisma.organization.deleteMany({ where: { id: organizationId } })
-    await prisma.user.deleteMany({ where: { id: userId } })
-    await prisma.$disconnect()
+    try {
+      await prisma.executor.deleteMany({ where: { id: executorId } })
+      await prisma.projectMember.deleteMany({ where: { projectId: productProjectId } })
+      await prisma.project.updateMany({ where: { id: { in: [projectAId, projectBId] } }, data: { teamId: null } })
+      await prisma.team.deleteMany({ where: { id: { in: [teamAId, teamBId] } } })
+      await prisma.project.deleteMany({ where: { id: { in: [projectAId, projectBId, productProjectId] } } })
+      await prisma.productAccountLink.deleteMany({ where: { organizationId, userId } })
+      await prisma.organizationPrincipal.deleteMany({ where: { organizationId, userId } })
+      await prisma.organization.deleteMany({ where: { id: organizationId } })
+      await prisma.user.deleteMany({ where: { id: userId } })
+    } finally {
+      await prisma.$disconnect()
+    }
   }
 })
