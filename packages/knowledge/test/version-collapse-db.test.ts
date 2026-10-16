@@ -4,6 +4,9 @@ import { Readable } from 'node:stream'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
+
+import { writeCanonicalAgentCore } from '../src/agent-core-write.js'
 
 import { KnowledgeConflictError } from '../src/errors.js'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
@@ -269,4 +272,65 @@ dbTest('agent instruction autosaves collapse into the published version unless a
   const afterRun = await s.versions(identityPage)
   assert.equal(afterRun[1]!.id, collapsed[1]!.id, 'the version an admitted run pinned is never replaced')
   assert.equal(afterRun.length, 3)
+})
+
+dbTest('the agent page’s instruction saves collapse per sitting, skip unchanged fields and seal on leaving', async (t) => {
+  const s = await seed(t)
+  await s.prisma.organizationMember.create({ data: { organizationId: s.organization.id, role: 'owner', userId: s.alice.id } })
+  const agent = await s.prisma.agent.create({ data: {
+    name: `Instructions ${randomUUID()}`, organizationId: s.organization.id, ownerUserId: s.alice.id,
+    projectId: s.project.id, speakingStyle: 'Warm.', systemPrompt: 'Help.', visibility: 'private',
+  } })
+  // FileService is the byte authority; this stand-in keeps the bytes in memory and records deletions.
+  const deleted: string[] = []
+  const files = {
+    store: async (input: { body: Readable; filename: string; mime: string; organizationId: string }) => {
+      const chunks: Buffer[] = []
+      for await (const chunk of input.body) chunks.push(Buffer.from(chunk))
+      const text = Buffer.concat(chunks).toString('utf8')
+      const attachment = await s.prisma.attachment.create({ data: {
+        filename: input.filename, kind: 'file', mime: input.mime, organizationId: input.organizationId,
+        sizeBytes: BigInt(text.length), storageKey: `version-collapse/${randomUUID()}`,
+      } })
+      s.markdown.set(attachment.id, text)
+      return { attachment, bytesWritten: text.length }
+    },
+    openStream: async (attachmentId: string) => {
+      const text = s.markdown.get(attachmentId)
+      const attachment = await s.prisma.attachment.findUnique({ where: { id: attachmentId } })
+      return text === undefined || !attachment ? null : { attachment, stream: Readable.from([Buffer.from(text)]) }
+    },
+    delete: async (attachmentId: string) => { deleted.push(attachmentId); return true },
+  } as unknown as FileService
+  const write = (input: { systemPrompt?: string; versionIntent?: 'autosave' | 'version' }) => writeCanonicalAgentCore(
+    s.prisma, s.provider, files, {
+      actor: { organizationId: s.organization.id, userId: s.alice.id }, agentId: agent.id,
+      attribution: {} as never, organizationId: s.organization.id, userId: s.alice.id, ...input,
+    },
+  )
+  const identity = async () => {
+    const mapping = await s.prisma.agentCoreDocument.findFirstOrThrow({ where: { agentId: agent.id, role: 'identity' } })
+    return { page: await s.pageRow(mapping.pageId), versions: await s.versions(mapping.pageId) }
+  }
+
+  await write({ systemPrompt: 'Be brief.', versionIntent: 'autosave' })
+  const first = await identity()
+  assert.deepEqual(first.versions.map((version) => version.versionNumber), [1, 2])
+  assert.equal(first.page.openVersionId, first.versions[1]!.id)
+  assert.equal(first.page.publishedVersionId, first.versions[1]!.id, 'the edit is live for the next run')
+
+  await write({ systemPrompt: 'Be brief.', versionIntent: 'autosave' })
+  const ids = (versions: { id: string }[]) => versions.map((version) => version.id)
+  assert.deepEqual(ids((await identity()).versions), ids(first.versions), 'a field resent unchanged writes nothing')
+
+  const core = await write({ systemPrompt: 'Be brief and kind.', versionIntent: 'autosave' })
+  assert.equal(core.systemPrompt, 'Be brief and kind.')
+  const collapsed = await identity()
+  assert.deepEqual(collapsed.versions.map((version) => version.versionNumber), [1, 2], 'a second blur is the same version')
+  assert.deepEqual(deleted, [first.versions[1]!.attachmentId], 'the replaced bytes leave through FileService')
+
+  await write({ versionIntent: 'version' })
+  assert.equal((await identity()).page.openVersionId, null, 'leaving the Instructions tab seals the sitting')
+  await write({ systemPrompt: 'Be brief, kind and exact.', versionIntent: 'autosave' })
+  assert.deepEqual((await identity()).versions.map((version) => version.versionNumber), [1, 2, 3])
 })
