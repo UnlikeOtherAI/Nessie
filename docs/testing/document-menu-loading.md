@@ -20,6 +20,9 @@ Shared-subtree summaries load only the root's id, space, project and lifecycle
 facts before checking its existing share. A shared document root must not cause
 a full-page body read merely to authorize the subtree. The legacy full-page
 endpoint retains its existing provider read.
+The shared-subtree read belongs to `services/knowledge-shared-subtree.ts`;
+the share routes keep HTTP parsing and mutation orchestration. The page-read
+route calls that same operation for legacy bodies and summaries.
 The finite root and summary GETs reuse admission's request-bound canonical UOA
 proof in their viewer assembly. Writes, body/history reads and other unflagged
 routes retain fresh reads. Publisher/source grant authority remains independent;
@@ -108,6 +111,21 @@ without invoking the candidate projection to decide those expectations. The
 older diagnostic compares algorithms under the current authority functions;
 it is not an execution of the entire historical product or an authenticated HTTP
 baseline. N1 count diagnostics make no latency improvement claim.
+
+The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.mjs`
+investigation uses the allocated `nessie_interface_perf_20261016_04` database.
+Run it with `node --import tsx` and an absolute `--evidence` directory after the
+Maxis build/database slot is granted. It seeds 10,000 target-organisation pages
+across twenty projects and 40,000 pages in four independent organisations. It
+captures the canonical global, project and sparse-access SQL and its bound
+`EXPLAIN (ANALYZE, BUFFERS)` plans under the existing indexes and temporary full
+and partial organisation/recency indexes. It verifies identical ordered ids and
+records required body-size query plans, index storage, observed concurrent-build
+locks and rolled-back update WAL/buffer work. Temporary indexes and fixture rows
+are scoped to this evaluation and cleaned by their owner. N1 physical-work
+evidence cannot establish a latency gain; any timing acceptance needs the common
+separate quiet sampling window. A production index or migration requires the
+orchestrator's review of the measurements first.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
