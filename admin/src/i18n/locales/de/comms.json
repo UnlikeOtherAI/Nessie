@@ -167,7 +167,7 @@
     "choosePerson": "Person wählen",
     "websites": {
       "title": "Websites",
-      "seen": "Signup form · seen {{when}}"
+      "seen": "Anmeldeformular · zuletzt gesehen {{when}}"
     }
   },
   "sync": {
