@@ -154,6 +154,13 @@ migration debt, not authority. Their broader removal remains in the
 [identity authority debt plan](../plans/2026-10-13-uoa-identity-authority-debt.md).
 A strict selected-team security check does not wait for that full migration.
 
+The shared live-entitlement resolver applies the same exact non-system binding
+when translating a UOA roster for realtime and disclosure readers. Hidden home
+teams are never added to a human's selectable memberships; their channels remain
+inside the admitted real team through `Project.teamId`. Explicit background
+stored-link rechecks and autonomous-agent product authority keep their existing
+entry points, and neither grants a human a team absent from the fresh roster.
+
 Ordinary human resource routes require a fresh exact UOA roster verdict for
 the selected non-system team, bound to the selected local and external
 organisation. Missing, malformed or empty roster data fails closed. Independent

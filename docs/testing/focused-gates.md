@@ -60,6 +60,10 @@ CI test encryption ring. Runtime retention tests precede the API DB leg on that
 database. The nullable routing migration, mixed-version delivery and replay
 selection costs also need the explicit evaluation in
 [realtime performance](realtime-performance.md); unit assertions do not replace it.
+The runtime leg includes exact live UOA-to-local team mapping on PostgreSQL;
+`test:live-team-mapping` isolates that unit/DB contract with normal prerequisites.
+It checks both organisation bindings, current roster removal, organisation-wide
+flags, hidden home ownership and the explicit stored-link background path.
 Run `test:ui:realtime-layer-performance`,
 `test:ui:realtime-sharing-performance` and `test:ui:incoming-call-performance`
 locally on admin. Each command starts its own UI process so DOM/TanStack setup
