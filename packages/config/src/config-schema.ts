@@ -287,6 +287,10 @@ export const NessieConfigSchema = z.object({
       newsletterSubscribeForm: RateLimitRuleSchema.default({ max: 600, windowMs: 60 * 60_000 }),
       newsletterSignupAddress: RateLimitRuleSchema.default({ max: 1, windowMs: 5 * 60_000 }),
       newsletterSignupAddressDay: RateLimitRuleSchema.default({ max: 5, windowMs: 24 * 60 * 60_000 }),
+      // Every page with a form asks for one challenge as it loads, and the
+      // answer notes where the form is live, so a place gets a page view a
+      // second: generous for people, a ceiling for a script.
+      newsletterChallengeIp: RateLimitRuleSchema.default({ max: 60, windowMs: 60_000 }),
       // SSO authorize-URL minting used to borrow `mcpOauthIp`'s thresholds
       // because it had no rule of its own; it is a different surface and now
       // carries one (2026-09-05 review, FO3-7). Same starting numbers.

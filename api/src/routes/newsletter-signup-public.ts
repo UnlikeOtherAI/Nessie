@@ -13,6 +13,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
 import { issuePublicFormChallenge } from '../services/comms/newsletter/form-challenge.js'
 import type { ManagedChallengeFetch } from '../services/comms/newsletter/managed-challenge.js'
 import {
@@ -130,6 +131,9 @@ export const registerNewsletterSignupPublicRoutes = (
       '/api/newsletter/forms/:id/challenge',
       { config: { cors: ANY_SITE, public: true } },
       async (request, reply) => {
+        // It writes where the form is live, so a place asks for only so many.
+        if (!await guardAuthRequest(deps.rateLimiter,
+          rateLimitForRules(deps.config.api.rateLimit, 'newsletterChallengeIp'), request, reply)) return reply
         const params = FormParams.safeParse(request.params)
         const form = params.success
           ? await prisma.newsletterSignupForm.findUnique({ where: { id: params.data.id }, select: { id: true } })

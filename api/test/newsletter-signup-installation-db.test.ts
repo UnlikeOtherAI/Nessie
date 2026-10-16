@@ -16,8 +16,8 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 const read = async (f: SignupWorld, formId: string) =>
   NewsletterSignupFormSchema.parse((await f.get(`${ROOT}/forms/${formId}`)).json().data)
-const load = (f: SignupWorld, formId: string, headers: Record<string, string>) =>
-  f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.challenge(formId), headers)
+const load = (f: SignupWorld, formId: string, headers: Record<string, string>, ip = f.place()) =>
+  f.app.inject({ method: 'GET', url: NEWSLETTER_SIGNUP_PUBLIC_PATHS.challenge(formId), headers, remoteAddress: ip })
 
 dbTest('a page that loads the snippet, or posts to it, says where the form is live', async (t) => {
   const f = await signupWorld(t)
@@ -39,13 +39,14 @@ dbTest('a page that loads the snippet, or posts to it, says where the form is li
     headers: { referer: 'https://blog.acme-coffee.test/2026/10/beans?utm=x' }, payload: { EMAIL: address() },
   })
   const second = (await read(f, form.id)).installation
-  assert.deepEqual(second?.origins, ['https://blog.acme-coffee.test', SITE])
+  // In the order first seen: the first is the site the channel is named after.
+  assert.deepEqual(second?.origins, [SITE, 'https://blog.acme-coffee.test'])
   assert.equal(second?.firstSeenAt, first?.firstSeenAt)
   const listed = NewsletterSignupFormsResponseSchema.parse((await f.get(`${ROOT}/forms`)).json().data)
   assert.deepEqual(listed.forms.find((row) => row.id === form.id)?.installation?.origins, second?.origins)
 })
 
-dbTest('a busy page is written down once an hour; twenty sites are kept, newest first', async (t) => {
+dbTest('a busy page is written down once an hour; twenty sites are kept, in the order first seen', async (t) => {
   const f = await signupWorld(t)
   const form = await f.openForm()
   await load(f, form.id, { origin: SITE })
@@ -61,12 +62,27 @@ dbTest('a busy page is written down once an hour; twenty sites are kept, newest 
 
   for (let site = 0; site < 22; site += 1) await load(f, form.id, { origin: `https://site-${site}.test` })
   const { installation } = await read(f, form.id)
+  // Whoever forges an Origin later adds nothing once twenty are held, and never renames the first.
   assert.equal(installation?.origins.length, 20)
-  assert.equal(installation?.origins[0], 'https://site-21.test')
-  assert.equal(installation?.origins.includes(SITE), false)
-  // A known site seen again within the hour moves nothing; it is already counted.
-  await load(f, form.id, { origin: 'https://site-5.test' })
-  assert.equal((await read(f, form.id)).installation?.origins[0], 'https://site-21.test')
+  assert.equal(installation?.origins[0], SITE)
+  assert.equal(installation?.origins.at(-1), 'https://site-18.test')
+  assert.equal(installation?.origins.includes('https://site-19.test'), false)
+  const before = (await f.prisma.newsletterSignupForm.findUniqueOrThrow({ where: { id: form.id } })).installedLastSeenAt
+  await load(f, form.id, { origin: 'https://site-21.test' })
+  assert.deepEqual((await f.prisma.newsletterSignupForm.findUniqueOrThrow({ where: { id: form.id } }))
+    .installedLastSeenAt, before)
+})
+
+dbTest('the challenge route answers a place only so often', async (t) => {
+  const f = await signupWorld(t, { rules: { newsletterChallengeIp: { max: 2, windowMs: 60_000 } } })
+  const form = await f.openForm()
+  const ip = f.place()
+  assert.equal((await load(f, form.id, { origin: SITE }, ip)).statusCode, 200)
+  assert.equal((await load(f, form.id, { origin: SITE }, ip)).statusCode, 200)
+  const limited = await load(f, form.id, { origin: SITE }, ip)
+  assert.equal(limited.statusCode, 429)
+  assert.equal(limited.headers['access-control-allow-origin'], '*')
+  assert.equal((await load(f, form.id, { origin: SITE })).statusCode, 200)
 })
 
 dbTest('a channel is the team’s choice, and installation is recorded either way', async (t) => {
