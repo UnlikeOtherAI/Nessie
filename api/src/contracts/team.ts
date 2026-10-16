@@ -1,13 +1,12 @@
 import {
   AgentIdSchema,
   ChannelDecisionPolicySchema,
-  ChannelIdSchema,
   TeamIdSchema,
   UserIdSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
+import { NonEmptyStringSchema } from './shared.js'
 
 // The channel, project and team records are produced by
 // `@nessie/team-admin`, which the worker also uses, so their schemas live
