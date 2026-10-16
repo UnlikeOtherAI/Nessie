@@ -101,6 +101,7 @@ const crm = async (browser, width) => {
     await h.page.waitForFunction(() => document.querySelector('input[type="password"]')?.value === '')
     assert.equal(await h.page.getByRole('checkbox').isChecked(), false,
       'Another account inherited the CRM credential confirmation')
+    await h.page.getByRole('radio', { name: 'HubSpot' }).check()
     await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
     await connect.click()

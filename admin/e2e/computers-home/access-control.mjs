@@ -104,7 +104,15 @@ try {
     // The column's control, in whichever responsive copy is on screen.
     const control = (name) => page.getByRole('button', { name: new RegExp(`^Who can use ${name}: `) })
       .filter({ visible: true })
-    const summary = async (name) => (await control(name).getAttribute('aria-label')).split(': ')[1]
+    const summary = async (name) => {
+      const target = control(name)
+      if (await target.count() === 0) {
+        const seen = await page.locator('[data-testid="computer-access-button"]').evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute('aria-label')))
+        throw new Error(`No visible access control for ${name}; rendered controls: ${JSON.stringify(seen)}`)
+      }
+      return (await target.getAttribute('aria-label')).split(': ')[1]
+    }
     const allSay = (name, words) => page.waitForFunction(({ label, expected }) => {
       const controls = [...document.querySelectorAll('[data-testid="computer-access-button"]')]
         .filter((node) => node.getAttribute('aria-label')?.startsWith(`Who can use ${label}: `))
