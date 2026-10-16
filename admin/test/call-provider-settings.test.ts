@@ -20,6 +20,7 @@ const team: TeamRecord = {
     microsoft_teams: false,
   },
   createdAt: '2026-08-31T12:00:00.000Z',
+  externallyManaged: false,
   id: '11111111-1111-1111-1111-111111111111',
   memberCount: 2,
   name: 'Product',

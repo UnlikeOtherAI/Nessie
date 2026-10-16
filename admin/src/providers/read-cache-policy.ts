@@ -11,7 +11,7 @@ import {
   PersonalAssistantStateResponseSchema,
   ProjectDirectoryEntrySchema,
   ProjectRecordSchema,
-  TeamRecordSchema,
+  TeamApiRecordSchema,
   UserRecordSchema,
   type AgentConversationRecord,
   type MeResponse,
@@ -85,7 +85,7 @@ const directoryReadSchema = (key: QueryKey): z.ZodTypeAny | undefined => {
   if (same(key, channelKeys.all)) return ChannelRecordSchema.array()
   if (same(key, projectKeys.all)) return ProjectRecordSchema.array()
   if (same(key, projectKeys.directory)) return ProjectDirectoryEntrySchema.array()
-  if (same(key, teamKeys.all)) return TeamRecordSchema.array()
+  if (same(key, teamKeys.all)) return TeamApiRecordSchema.array()
   if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) {
     return BoardRecordSchema.array()
   }

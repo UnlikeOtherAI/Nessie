@@ -20,6 +20,7 @@ export type {
   MessageReactionRecord,
   PersonalAssistantPresenceParticipant,
   ProjectRecord,
+  TeamApiRecord as TeamRecord,
   UnreadDirectMessagePreview,
   UnreadDirectMessageRecord,
   UnreadDirectMessagesResponse,
@@ -49,26 +50,6 @@ export type ProjectMemberRecord = {
   email: string
   role: string
   userId: string
-}
-
-export type TeamRecord = {
-  callProvider: 'google_meet' | 'jitsi' | 'microsoft_teams'
-  callProviderAvailability: Record<'google_meet' | 'jitsi' | 'microsoft_teams', boolean>
-  createdAt: string
-  /** UOA holds this team's name, so it cannot be renamed in Nessie. */
-  externallyManaged?: boolean
-  id: string
-  memberCount: number
-  name: string
-  /** Everyone in the organisation is in this team; its owners and admins are the organisation's. */
-  organizationWide?: boolean
-  projectId: string
-  projectIds?: string[]
-  /**
-   * Whether the signed-in person is a member of this team — the placement
-   * `POST /api/projects` requires of anybody but an organisation owner or admin.
-   */
-  viewerIsMember?: boolean
 }
 
 export type CallParticipantRecord = {
