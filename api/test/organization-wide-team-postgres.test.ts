@@ -24,7 +24,6 @@ const { resolveEnteredOrganizationWideTeam } = await import('../src/services/org
 const { setOrganizationMemberDeactivated } = await import('../src/services/local-organization-membership.js')
 const { createUserForOrganization } = await import('../src/services/users.js')
 const { reconcileUoaAuthority, buildUoaAssertedTeams } = await import('../src/services/uoa-roles.js')
-const { materializeOrganizationWideTeam } = await import('../src/services/team-target.js')
 const {
   createProjectForUser,
   createTeamEnvironmentInTransaction,
@@ -363,12 +362,17 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   await prisma.projectMember.create({ data: { projectId: own.projectId, role: 'member', userId: person.id } })
   const ownTeam = await prisma.team.findUniqueOrThrow({ where: { id: own.teamId } })
   const wideExternalTeamId = `uoa-team-${randomUUID()}`
-  const wide = await materializeOrganizationWideTeam(prisma, {
+  const wide = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: wideExternalTeamId,
+    name: null,
     organizationId: organization.id,
-  })
+    organizationWide: true,
+  }))
   const wideTeam = await prisma.team.findUniqueOrThrow({ where: { id: wide.teamId } })
+  assert.equal(wideTeam.externalOrgId, externalOrgId)
+  assert.equal(wideTeam.externalTeamId, wideExternalTeamId)
+  assert.equal(wideTeam.organizationWide, true)
   return {
     externalOrgId,
     identity: {
@@ -388,7 +392,7 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
 dbTest('organization-wide metadata does not replace UOA membership in the exact team', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seedBoundOrganization(prisma)
-    // Made with the organisation projected into it.
+    // The local flag carries metadata, but bound team admission still needs UOA.
     assert.equal(await prisma.teamMember.count({
       where: { teamId: fixture.wide.teamId, userId: fixture.person.id },
     }), 0, 'bound team materialization creates no local membership projection')

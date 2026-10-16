@@ -49,6 +49,7 @@ const seed = async (
     projectMember: boolean
     teamMember: boolean
     deactivated?: boolean
+    orgRole?: 'admin' | 'member'
     uoaBinding?: { organizationId: string; subject: string; teamId: string }
   },
 ): Promise<Fixture> => {
@@ -84,7 +85,7 @@ const seed = async (
     await prisma.organizationMember.create({
       data: {
         organizationId: organization.id,
-        role: 'admin',
+        role: input.orgRole ?? 'admin',
         userId: user.id,
         ...(input.deactivated ? { deactivatedAt: new Date() } : {}),
       },
@@ -110,6 +111,7 @@ const claimsFor = async (
   fixture: Fixture,
   providerType: 'local-bootstrap' | 'uoa',
   uoaIdentity?: { organizationId: string; subject: string; teamId: string; tokenVersion: number },
+  roles: Array<'admin' | 'member'> = ['admin'],
 ) =>
   (await issueSessionToken(
     {
@@ -117,7 +119,7 @@ const claimsFor = async (
       proj: fixture.projectId,
       providerId: providerType,
       providerType,
-      roles: ['admin'],
+      roles,
       sub: fixture.userId,
       team: fixture.teamId,
       tv: 0,
@@ -143,6 +145,7 @@ const switchTo = async (
     organizationId: string
     projectId: string
     providerType: 'local-bootstrap' | 'uoa'
+    currentRoles: Array<'admin' | 'member'>
     uoaIdentity: { organizationId: string; subject: string; teamId: string; tokenVersion: number }
   }> = {},
 ) => switchActorContext(prisma, {
@@ -156,8 +159,9 @@ const switchTo = async (
     fixture,
     overrides.providerType ?? 'local-bootstrap',
     overrides.uoaIdentity,
+    overrides.currentRoles,
   )),
-  currentRoles: ['admin'],
+  currentRoles: overrides.currentRoles ?? ['admin'],
   organizationId: overrides.organizationId ?? fixture.organizationId,
   projectId: overrides.projectId ?? fixture.projectId,
   teamId: fixture.teamId,
@@ -309,7 +313,7 @@ dbTest('a UOA team grant does not open another private project in that team', as
   await withPrisma(async (prisma) => {
     const binding = createUoaBinding()
     const fixture = await seed(prisma, {
-      orgMember: true, projectMember: false, teamMember: false, uoaBinding: binding,
+      orgMember: true, orgRole: 'member', projectMember: false, teamMember: false, uoaBinding: binding,
     })
     const privateProject = await prisma.project.create({
       data: { name: `private-${randomUUID()}`, organizationId: fixture.organizationId, teamId: fixture.teamId },
@@ -318,8 +322,9 @@ dbTest('a UOA team grant does not open another private project in that team', as
       ...binding,
       tokenVersion: 0,
     }
+    // A current member needs an explicit grant for a private non-anchor project.
     const anchorSession = await switchTo(prisma, fixture, {
-      providerType: 'uoa', uoaIdentity: identity,
+      currentRoles: ['member'], providerType: 'uoa', uoaIdentity: identity,
     })
     assert.equal(anchorSession.session.claims.proj, fixture.projectId,
       'the UOA team anchor does not require its retired ProjectMember projection')
@@ -332,17 +337,19 @@ dbTest('a UOA team grant does not open another private project in that team', as
       },
     })
     const publicSession = await switchTo(prisma, fixture, {
-      providerType: 'uoa', uoaIdentity: identity, projectId: publicProject.id,
+      currentRoles: ['member'], providerType: 'uoa', uoaIdentity: identity, projectId: publicProject.id,
     })
     assert.equal(publicSession.session.claims.proj, publicProject.id,
       'public projects use the canonical project-access decision inside the selected team')
     await assert.rejects(
-      switchTo(prisma, fixture, { providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id }),
+      switchTo(prisma, fixture, {
+        currentRoles: ['member'], providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id,
+      }),
       (error: unknown) => error instanceof ActorContextSwitchError && error.code === 'NOT_A_MEMBER',
     )
     await prisma.projectMember.create({ data: { projectId: privateProject.id, userId: fixture.userId } })
     const { session } = await switchTo(prisma, fixture, {
-      providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id,
+      currentRoles: ['member'], providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id,
     })
     assert.equal(session.claims.proj, privateProject.id,
       'the explicit Nessie project grant remains usable within the admitted UOA team')
