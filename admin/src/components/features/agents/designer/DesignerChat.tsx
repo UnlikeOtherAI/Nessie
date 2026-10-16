@@ -99,7 +99,9 @@ export const DesignerChat = ({
   const designer = identity ? identity.agent : agentDesigner
   const designerName = identity ? identity.name : agentDesigner ? agentDisplayName(agentDesigner, t) : t('designer.chat.name')
   const transcript = useAppendOnlyTranscriptKeys(messages)
-  const visibleMessages = useMemo(() => messages.map((message, index) => ({ message, index, key: transcript.keys[index]! }))
+  const visibleMessages = useMemo(() => messages.map((message, index) => ({
+    message, index, key: transcript.keys[index]!,
+  }))
     .filter(({ message }) => message.content.trim() !== ''), [messages, transcript.keys])
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)

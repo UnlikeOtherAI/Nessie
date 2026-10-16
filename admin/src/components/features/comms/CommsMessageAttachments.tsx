@@ -1,3 +1,4 @@
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
 import { useState } from 'react'
 import { Download, File, FileArchive, FileAudio, FileImage, FileText, FileVideo, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -77,6 +78,7 @@ const Video = ({ file }: { file: StoredFile }) => {
   const [playing, setPlaying] = useState(false)
   const poster = useAuthedObjectUrlFromPath(file.thumbnailUrl, token)
   const source = useAuthedObjectUrlFromPath(playing ? file.downloadUrl : null, token)
+  useTranscriptRowRetention(playing && !source)
   if (playing && source) {
     return (
       <video

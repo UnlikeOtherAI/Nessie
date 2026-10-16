@@ -27,8 +27,9 @@ export const MailConversation = ({ messages, thread, messageActions, token = nul
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}
       <VirtualTranscript list items={messages} scopeKey={messages[0]?.id ?? 'mail'} follow={false} gap={16}
-        itemKey={(message) => message.id} renderItem={(message) => (
-        <MailMessage actions={messageActions?.(message)} key={message.id} message={message}
+        itemKey={(message) => message.id} renderItem={(message, index) => (
+        <MailMessage last={index === messages.length - 1} actions={messageActions?.(message)}
+          key={message.id} message={message}
           onOpenAttachment={openAttachment} token={token} />
       )} />
     {attachmentViewer}
@@ -36,8 +37,9 @@ export const MailConversation = ({ messages, thread, messageActions, token = nul
   )
 }
 
-export const MailMessage = ({ message, actions, onOpenAttachment = () => {}, token = null }: {
+export const MailMessage = ({ message, last = true, actions, onOpenAttachment = () => {}, token = null }: {
   message: EmailMessageRecord
+  last?: boolean
   actions?: ReactNode
   onOpenAttachment?: (attachment: ViewableAttachment) => void
   token?: string | null
@@ -45,7 +47,7 @@ export const MailMessage = ({ message, actions, onOpenAttachment = () => {}, tok
   const { t, i18n } = useTranslation('mailConnections')
   const locale = i18n.resolvedLanguage ?? i18n.language
   return (
-  <article className="border-b border-[var(--sep)] pb-4 last:border-b-0" id={`mail-message-${message.id}`}>
+  <article className={`border-[var(--sep)] pb-4 ${last ? '' : 'border-b'}`} id={`mail-message-${message.id}`}>
     <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
       <span className="max-w-full break-words font-medium text-[color:var(--tx)]">
         {message.direction === 'inbound'

@@ -92,7 +92,6 @@ const VoiceCallDialog = ({
 
         <div
           aria-label={t('child.voice.transcript')}
-          aria-live="polite"
           className="grid gap-3 overflow-y-auto"
           style={{ maxHeight: '18rem', minHeight: '6rem' }}
         >
@@ -144,6 +143,9 @@ const VoiceCallDialog = ({
           </>} />
         </div>
 
+        <div aria-live="polite" className="sr-only">
+          {state.liveAssistantText || state.liveUserText || state.transcript.at(-1)?.text || ''}
+        </div>
         <div className="flex items-center justify-end gap-2">
           {state.phase === 'failed' ? (
             <button className="admin-button" onClick={onRetry} type="button">

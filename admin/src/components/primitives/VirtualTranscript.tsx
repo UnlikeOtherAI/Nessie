@@ -43,10 +43,10 @@ export const VirtualTranscript = <T,>({
     else next.delete(key)
     return next
   }), [])
-  const playingMedia = useRef(new WeakSet<HTMLMediaElement>())
+  const playingMedia = useRef(new Map<HTMLMediaElement, string>())
   const playback = (element: HTMLMediaElement, key: string, playing: boolean) => {
     if (playingMedia.current.has(element) === playing) return
-    if (playing) playingMedia.current.add(element)
+    if (playing) playingMedia.current.set(element, key)
     else playingMedia.current.delete(element)
     retainRow(key, playing)
   }
@@ -79,6 +79,21 @@ export const VirtualTranscript = <T,>({
       ...retained,
     ])].sort((left, right) => left - right),
   })
+
+  useEffect(() => {
+    if (!root) return
+    const releaseRemoved = (all = false) => {
+      for (const [element, key] of playingMedia.current) {
+        if (all || !root.contains(element)) {
+          playingMedia.current.delete(element)
+          retainRow(key, false)
+        }
+      }
+    }
+    const observer = new MutationObserver(() => releaseRemoved())
+    observer.observe(root, { childList: true, subtree: true })
+    return () => { observer.disconnect(); releaseRemoved(true) }
+  }, [retainRow, root, scopeKey])
 
   useEffect(() => {
     if (!root) return

@@ -1,5 +1,4 @@
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
