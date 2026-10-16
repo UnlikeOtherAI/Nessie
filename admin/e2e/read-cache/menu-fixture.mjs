@@ -1,5 +1,7 @@
 import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, sidebar, task } from './fixtures.mjs'
+import { TaskAttachmentListSchema, TaskCommentListSchema, TaskTicketWorkRecordSchema, ThemeSettingsSchema,
+  UoaBillingCapabilitySchema } from '@nessie/schemas'
 
 export { agents, board, channels, ids, task }
 export const profileName = 'Avery Morgan'
@@ -59,6 +61,22 @@ export const menuSavedReadFixture = () => {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/auth/accounts') return json({ accounts: [] })
+    if (path === '/api/announcements/banner') return json(null)
+    if (path === '/api/presence') return json({ users: [] })
+    if (path === '/api/themes') return json(ThemeSettingsSchema.parse({
+      themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'system',
+      canManageOrganization: false, canManageTeam: false,
+    }))
+    if (path === '/api/billing/capability') return json(UoaBillingCapabilitySchema.parse({
+      canManageBilling: false, canReadStatement: false,
+      scope: { organisationId: ids.org, teamId: ids.team, userId: user ?? ids.user, tokenVersion: 0 },
+    }))
+    if (['/api/alerts', '/api/integrations/products', `/api/projects/${ids.project}/sources`,
+      `/api/projects/${ids.project}/fields`, `/api/knowledge-base/tasks/${task.id}/pages`,
+      `/api/projects/${ids.project}/boards/${board.id}/labels`].includes(path)) return json([])
+    if (path === `/api/projects/${ids.project}/boards/${board.id}/types`) return json({ types: [] })
+    if (path === `/api/tasks/${task.id}/attachments`) return json(TaskAttachmentListSchema.parse({ attachments: [] }))
     const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
     if (summary) {
       const agent = agents.find((row) => row.id === summary[1])
@@ -113,10 +131,12 @@ export const menuSavedReadFixture = () => {
     }
     if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
-    if (path === `/api/tasks/${task.id}/work`) return json({
+    if (path === `/api/tasks/${task.id}/work`) return json(TaskTicketWorkRecordSchema.parse({
       records: [], lastSkip: null, history: [], viewerCanEditBoard: true,
-    })
-    if (path === `/api/tasks/${task.id}/comments`) return json({ comments: [], nextCursor: null, total: 0 })
+    }))
+    if (path === `/api/tasks/${task.id}/comments`) return json(TaskCommentListSchema.parse({
+      comments: [], nextCursor: null, total: 0,
+    }))
     if (path === `/api/tasks/${epic.id}`) return json({ ...currentTask(), ...epic,
       parentTaskId: null, parent: null,
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 } })
