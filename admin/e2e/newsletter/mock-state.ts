@@ -73,6 +73,7 @@ export const createState = (scenario: ReadonlySet<Scenario>): MockState => {
     serial: 0,
     settings: { ...structuredClone(SETTINGS), ...(scenario.has('no-address') ? { postalAddress: '' } : {}) },
     standing: {
+      consent: { at: '2026-10-01T07:30:00.000Z', source: 'signup_form', state: 'confirmed' },
       recent: [
         { campaignId: CAMPAIGN.october, name: 'October hours', outcome: 'clicked', sentAt: '2026-10-01T07:30:00.000Z' },
         { campaignId: CAMPAIGN.september, name: 'September news', outcome: 'opened', sentAt: '2026-09-14T07:30:00.000Z' },

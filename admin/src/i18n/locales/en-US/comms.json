@@ -21,7 +21,8 @@
     "lifecycle": "Lifecycle",
     "crmRecords": "Records",
     "businessesAll": "All",
-    "lists": "Lists"
+    "lists": "Lists",
+    "signupForms": "Signup forms"
   },
   "accounts": {
     "title": "Channels",

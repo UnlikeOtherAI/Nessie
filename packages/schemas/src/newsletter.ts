@@ -60,6 +60,8 @@ export const NEWSLETTER_LIMITS = {
 export const NewsletterSkippedSchema = z.object({
   /** Their mail bounced for good before. */
   bounced: z.number().int().nonnegative(),
+  /** The CRM says they declined marketing (`NewsletterConsentSchema`); absent in progress stored before the field. */
+  declined: z.number().int().nonnegative().default(0),
   /** A second record with an address already on this send. */
   duplicate: z.number().int().nonnegative(),
   noEmail: z.number().int().nonnegative(),
@@ -70,7 +72,41 @@ export const NewsletterSkippedSchema = z.object({
 export type NewsletterSkipped = z.infer<typeof NewsletterSkippedSchema>
 
 export const emptyNewsletterSkipped = (): NewsletterSkipped =>
-  ({ bounced: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 })
+  ({ bounced: 0, declined: 0, duplicate: 0, noEmail: 0, unreadable: 0, unsubscribed: 0 })
+
+/**
+ * Whether a person may be sent marketing, as the CRM holds it
+ * (docs/plans/2026-10-16-newsletter-signup-forms.md → "Revision 2").
+ * `not_confirmed`: never confirmed — the default for imported people and for a
+ * signup whose link is not pressed yet. `confirmed`: they pressed the link in
+ * the confirmation email, or a colleague recorded consent they hold, with a
+ * reason. `declined`: they unsubscribed from every newsletter or asked not to
+ * be written to; the CRM's do-not-contact authority holds it too.
+ */
+export const NEWSLETTER_CONSENT_STATES = ['not_confirmed', 'confirmed', 'declined'] as const
+export const NewsletterConsentStateSchema = z.enum(NEWSLETTER_CONSENT_STATES)
+export type NewsletterConsentState = z.infer<typeof NewsletterConsentStateSchema>
+
+/** What moved the consent last: the person's own act on a form or a page, an import, or a colleague. */
+export const NEWSLETTER_CONSENT_SOURCES = ['signup_form', 'unsubscribe', 'resubscribe', 'import', 'manual'] as const
+export const NewsletterConsentSourceSchema = z.enum(NEWSLETTER_CONSENT_SOURCES)
+export type NewsletterConsentSource = z.infer<typeof NewsletterConsentSourceSchema>
+
+export const NewsletterConsentSchema = z.object({
+  /** When it was last set; null when the CRM holds the default and nobody ever set it. */
+  at: z.string().datetime().nullable(),
+  source: NewsletterConsentSourceSchema.nullable(),
+  state: NewsletterConsentStateSchema,
+}).strict()
+export type NewsletterConsent = z.infer<typeof NewsletterConsentSchema>
+
+/** A colleague setting consent as themselves; `confirmed` needs where the consent came from. */
+export const NewsletterConsentUpdateSchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+  state: NewsletterConsentStateSchema,
+}).strict().refine((update) => update.state !== 'confirmed' || Boolean(update.reason?.trim()),
+  'Say where the consent came from.')
+export type NewsletterConsentUpdate = z.infer<typeof NewsletterConsentUpdateSchema>
 
 /** The unique outcomes of a send; rates are of `delivered`. */
 export const NewsletterCampaignCountsSchema = z.object({
@@ -386,6 +422,8 @@ export const NewsletterListAgentUpdateSchema = z.object({ agentId: z.string().uu
 
 /** What the newsletters know about one CRM record: where it stands, and what it last did. */
 export const NewsletterRecordStandingSchema = z.object({
+  /** Whether they may be sent marketing, as the CRM holds it; null when the CRM could not say. */
+  consent: NewsletterConsentSchema.nullable(),
   recent: z.array(z.object({
     campaignId: z.string().uuid(),
     name: z.string(),

@@ -268,7 +268,7 @@ export const readNewsletterRecordStanding = async (
     where: { organizationId: scope.organizationId, teamId: scope.teamId },
     select: { id: true },
   })
-  if (!authority) return { recent: [], skipped: [] }
+  if (!authority) return { consent: null, recent: [], skipped: [] }
   const mine = { authorityId: authority.id, providerRecordId: recordId, teamId: scope.teamId }
   const sent = await db.newsletterRecipient.findMany({
     where: { ...mine, campaign: { status: { in: ['sending', 'sent'] } } },
@@ -285,6 +285,7 @@ export const readNewsletterRecordStanding = async (
     include: { list: { select: { id: true, name: true } } },
   })
   return {
+    consent: null,
     recent: sent.map((row) => ({
       campaignId: row.campaign.id,
       name: row.campaign.name,

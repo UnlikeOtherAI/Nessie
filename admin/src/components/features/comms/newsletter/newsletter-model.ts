@@ -107,7 +107,7 @@ export const compareToAverage = (value: number, average: number): 'above' | 'bel
 }
 
 /** Why list members are left out, in the order a person meets the reasons: their own choice first. */
-export const SKIP_REASONS = ['unsubscribed', 'bounced', 'noEmail', 'unreadable', 'duplicate'] as const
+export const SKIP_REASONS = ['unsubscribed', 'declined', 'bounced', 'noEmail', 'unreadable', 'duplicate'] as const
 export type SkipReason = (typeof SKIP_REASONS)[number]
 
 export const skippedTotal = (skipped: NewsletterSkipped): number =>
