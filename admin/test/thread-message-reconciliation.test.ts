@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryObserver } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
-import { cancelThreadReads, isThreadReadReconciliationPending } from '../src/facades/threads/message-read-reconciliation'
+import {
+  cancelThreadReads, isThreadReadPresentationWithheld, isThreadReadReconciliationPending, requireThreadReads,
+} from '../src/facades/threads/message-read-reconciliation'
 import { reconcileThreadMessages, refreshThreadMessage, runThreadMessageMutation } from '../src/facades/threads/message-updates'
 import { threadKeys } from '../src/facades/threads/keys'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
@@ -31,6 +33,7 @@ for (const empty of [false, true]) {
       [earlier.promise, fresh.promise, subsequent.promise][reads++]! })
     const unsubscribe = observer.subscribe(() => {})
     try {
+      requireThreadReads(f.client, [observer.getCurrentQuery()], 'withhold')
       reconcileThreadMessages(f.client, threadId)
       await tick()
       assert.equal(reads, 1, 'an initial read remains available rather than leaving the feed empty')
@@ -39,10 +42,12 @@ for (const empty of [false, true]) {
       assertCanonical(f.client.getQueryData(key), original)
       assert.equal(reads, 2, 'the pre-completion result requires one genuinely fresh request')
       assert.equal(isThreadReadReconciliationPending(f.client, key), true)
+      assert.equal(isThreadReadPresentationWithheld(f.client, key), true)
       fresh.resolve(canonical)
       await settled()
       assertCanonical(observer.getCurrentResult().data, canonical)
       assert.equal(isThreadReadReconciliationPending(f.client, key), false)
+      assert.equal(isThreadReadPresentationWithheld(f.client, key), false)
       assert.equal(reads, 2)
       const pending = observer.refetch()
       await cancelThreadReads([f.client.getQueryCache().find({ queryKey: key, exact: true })!])
@@ -163,6 +168,7 @@ for (const pending of [false, true]) {
     const unsubscribe = observer.subscribe(() => {})
     let unsubscribeReplacement = () => {}
     try {
+      requireThreadReads(f.client, [observer.getCurrentQuery()], 'withhold')
       reconcileThreadMessages(f.client, threadId)
       if (pending) await tick()
       const removed = f.client.getQueryCache().find({ queryKey: key, exact: true })!
@@ -179,6 +185,7 @@ for (const pending of [false, true]) {
       assert.equal(reads, pending ? 1 : 0)
       assert.equal(replacementReads, 0)
       assert.equal(isThreadReadReconciliationPending(f.client, key), false)
+      assert.equal(isThreadReadPresentationWithheld(f.client, key), false)
       assertCanonical(replacement.getCurrentResult().data, canonical)
       assert.equal(f.client.getQueryState(key)!.isInvalidated, false)
     } finally { unsubscribe(); unsubscribeReplacement(); f.close() }
@@ -199,11 +206,13 @@ test('retiring a generation removes its obligation before a new generation start
     snapshots.push(isThreadReadReconciliationPending(f.client, key))
   })
   try {
+    requireThreadReads(f.client, [observer.getCurrentQuery()], 'withhold')
     reconcileThreadMessages(f.client, threadId)
     await tick()
     assert.equal(snapshots.at(-1), true)
     retireTeamContent()
     assert.equal(snapshots.at(-1), false, 'abort publishes release before the next generation can reuse this Query')
+    assert.equal(isThreadReadPresentationWithheld(f.client, key), false)
     activateTeamContent({ ...identity, teamId: uid(600) })
     await f.client.cancelQueries({}, { revert: false })
     f.client.setQueryData(key, canonical)
@@ -298,6 +307,7 @@ test('existing QueryCache subscribers observe pending and fresh-clear even when 
   try {
     reconcileThreadMessages(f.client, threadId)
     assert.equal(snapshots.at(-1), true, 'start is observable even when invalidation was already set')
+    assert.equal(isThreadReadPresentationWithheld(f.client, key), false, 'ordinary completion retains valid visible data')
     await settled()
     assert.equal(reads, 0, 'covered readers stay disabled; the obligation does not invent a fetch')
     f.client.setQueryData(key, original)
@@ -311,4 +321,40 @@ test('existing QueryCache subscribers observe pending and fresh-clear even when 
     assertCanonical(observer.getCurrentResult().data, canonical)
     assert.equal(reads, 1)
   } finally { unsubscribeCache(); unsubscribe(); f.close() }
+})
+
+test('mark-only gap withholding is sticky across retain/manual/error until a fresh full success', async () => {
+  const f = fixture()
+  const { original, canonical } = history()
+  f.client.setQueryData(key, original)
+  const failure = held(), fresh = held()
+  let reads = 0
+  const observer = new QueryObserver(f.client, { queryKey: key, enabled: false,
+    queryFn: () => ++reads === 1 ? failure.promise : fresh.promise })
+  const unsubscribe = observer.subscribe(() => {})
+  try {
+    const query = observer.getCurrentQuery()
+    requireThreadReads(f.client, [query])
+    assert.equal(isThreadReadReconciliationPending(f.client, key), true)
+    assert.equal(isThreadReadPresentationWithheld(f.client, key), false)
+    requireThreadReads(f.client, [query], 'withhold')
+    requireThreadReads(f.client, [query])
+    reconcileThreadMessages(f.client, threadId)
+    await settled()
+    assert.equal(reads, 0, 'marking uses the existing owner; it adds no request while covered')
+    f.client.setQueryData(key, original)
+    assert.equal(isThreadReadPresentationWithheld(f.client, key), true, 'neither retain nor manual success downgrades a gap')
+    observer.setOptions({ queryKey: key, queryFn: () => ++reads === 1 ? failure.promise : fresh.promise })
+    failure.reject(new ApiClientError('Transient canonical failure', 'READ_FAILED', 503))
+    await settled()
+    assert.equal(isThreadReadPresentationWithheld(f.client, key), true)
+    assert.equal(reads, 1, 'a failure retains the gap without a timer loop')
+    const retry = observer.refetch()
+    fresh.resolve(canonical)
+    await retry
+    assert.equal(isThreadReadReconciliationPending(f.client, key), false)
+    assert.equal(isThreadReadPresentationWithheld(f.client, key), false)
+    assertCanonical(observer.getCurrentResult().data, canonical)
+    assert.equal(reads, 2)
+  } finally { unsubscribe(); f.close() }
 })
