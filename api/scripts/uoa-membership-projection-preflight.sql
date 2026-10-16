@@ -128,6 +128,5 @@ FROM project_members AS member
 JOIN projects AS project ON project.id = member.project_id
 JOIN organizations AS organization ON organization.id = project.organization_id
 WHERE organization.external_org_id IS NULL;
-
 COMMIT;
 

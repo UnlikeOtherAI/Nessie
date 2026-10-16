@@ -284,7 +284,17 @@ test('incoming call live fan-out requires the selected channel and current autho
   let teamAAccess = true
   let channelAuthorityAvailable = true
   const channelChecks: string[] = []
+  const teamChecks: string[] = []
   const { deliverNotification, userSseConnections, wsConnections } = createWsNotificationDelivery({
+    entitlements: {
+      canAccessAgentEvent: async () => false,
+      canAccessOrganizationEvent: async () => true,
+      canAccessTeamEvent: async (request) => {
+        teamChecks.push(`${request.teamId}:${request.selectedTeamId}`)
+        return request.teamId === teamA && request.selectedTeamId === teamA && teamAAccess
+      },
+      resolveThreadChannelId: async () => null,
+    },
     canAccessChannelEvent: async (request) => {
       channelChecks.push(`${request.teamId}:${request.channelId}`)
       if (!channelAuthorityAvailable) throw new Error('UOA unavailable')
@@ -350,8 +360,9 @@ test('incoming call live fan-out requires the selected channel and current autho
 
   assert.equal(liveTeamA.length, 1, 'an authority outage fails closed for live fan-out')
   assert.equal(wsTeamA.length, 1)
-  assert.equal(channelChecks.length, 12, 'each selected-team connection rechecks the call channel')
-  assert.ok(channelChecks.some((entry) => entry.startsWith(`${teamB}:`)))
+  assert.equal(channelChecks.length, 4, 'only selected Team A reaches its channel check')
+  assert.ok(teamChecks.some((entry) => entry.startsWith(`${teamB}:`)),
+    'Team B reaches the exact selected-team gate and is refused')
 })
 
 test('a ws burst costs one channel query, and still stops on revocation', async () => {

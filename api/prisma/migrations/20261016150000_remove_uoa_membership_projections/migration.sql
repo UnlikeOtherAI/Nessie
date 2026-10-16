@@ -418,4 +418,3 @@ BEFORE INSERT OR UPDATE OF external_team_id, external_org_id, project_id ON team
 FOR EACH ROW EXECUTE FUNCTION reject_binding_team_with_project_memberships();
 
 COMMIT;
-
