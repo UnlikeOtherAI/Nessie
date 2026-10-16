@@ -101,6 +101,12 @@
       "cache": false,
       "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/worker#test:app-lifecycle-unit": {
+      "dependsOn": [],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:app-recovery-sweep": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:source-provenance": {
       "dependsOn": ["^build"], "cache": false,
