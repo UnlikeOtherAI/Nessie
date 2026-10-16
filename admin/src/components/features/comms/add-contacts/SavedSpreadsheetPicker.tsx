@@ -37,9 +37,7 @@ export const SavedSpreadsheetPicker = ({ disabled = false, onChange, scope, valu
         />
       </FormField>
       <FormField
-        help={chosen ? t(chosen.native ? 'import.nativeSaved' : 'import.saved', {
-          filename: chosen.filename, time: when(chosen.savedAt),
-        }) : t('import.savedHint')}
+        help={chosen ? t('import.saved', { time: when(chosen.savedAt) }) : undefined}
         label={t('import.document')}
         required
       >

@@ -83,12 +83,12 @@ const seed = async (
   }
 }
 
-const claimsFor = (
+const claimsFor = async (
   fixture: Fixture,
   providerType: 'local-bootstrap' | 'uoa',
   uoaIdentity?: { organizationId: string; subject: string; teamId: string; tokenVersion: number },
 ) =>
-  issueSessionToken(
+  (await issueSessionToken(
     {
       org: fixture.organizationId,
       proj: fixture.projectId,
@@ -102,7 +102,7 @@ const claimsFor = (
     },
     AUTH_SECRET,
     3600,
-  ).claims
+  )).claims
 
 const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   const prisma = new PrismaClient()
@@ -113,7 +113,7 @@ const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   }
 }
 
-const switchTo = (
+const switchTo = async (
   prisma: PrismaClient,
   fixture: Fixture,
   overrides: Partial<{
@@ -129,11 +129,11 @@ const switchTo = (
     prisma,
     tokenTtlSeconds: 3600,
   }).buildSessionForUser,
-  currentClaims: claimsFor(
+  currentClaims: (await claimsFor(
     fixture,
     overrides.providerType ?? 'local-bootstrap',
     overrides.uoaIdentity,
-  ),
+  )),
   organizationId: overrides.organizationId ?? fixture.organizationId,
   projectId: overrides.projectId ?? fixture.projectId,
   teamId: fixture.teamId,

@@ -6127,6 +6127,48 @@ select.admin-input.admin-input-compact {
   min-width: 0;
 }
 
+/* `DataTable stackBelowSm`: below `sm` a row is a block of its cells, one
+   under another, each with its column's heading (drawn by the component), and
+   rows are parted by the table's own rule rather than framed again — no box
+   in a box. The headings row stays for assistive technology only. Written
+   here because the row and cell rules above are unlayered and would outrank
+   any utility at the call site. */
+@media (max-width: 639px) {
+  .admin-expandable-table__viewport > table[data-stack='sm'],
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--sep);
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-expandable-table__viewport > table[data-stack='sm'] > tbody > tr > td {
+    display: block;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border-bottom: 0;
+  }
+}
+
 .admin-table-expand-button {
   position: absolute;
   z-index: 1;

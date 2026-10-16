@@ -33,6 +33,8 @@ const repositoryDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)
 // the version stamped into every file.
 const EXECUTOR_INPUTS = [
   '.github/workflows/desktop-windows.yml',
+  'scripts/prepare-windows-signing.ps1',
+  'scripts/sign-windows-artifact.ps1',
   'executor/',
   'packages/db/',
   'packages/local-inference-host/',

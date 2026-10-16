@@ -85,28 +85,38 @@ export const ReviewPeopleStep = ({
         text={t(listChosen ? 'add.review.textList' : 'add.review.text')}
         title={t('add.review.title', { count: found.total, shown: number(found.total), source: sourceLabel })}
       />
-      {found.blank > 0 ? (
-        <p className={quiet}>{t('add.review.blank', { count: found.blank, shown: number(found.blank) })}</p>
-      ) : null}
-      {problems > 0 ? (
-        <p className="text-sm text-[color:var(--tx2)]">
-          {t('add.review.problems', { count: problems, shown: number(problems) })}{' '}
-          <button className={link} onClick={() => { setOnlyProblems(!onlyProblems); setDrawn(REVIEW_PAGE) }} type="button">
-            {t(onlyProblems ? 'add.review.showEveryone' : 'add.review.showOnlyThem')}
-          </button>
-        </p>
-      ) : null}
-      {columns.used.length > 0 ? (
-        <p className={quiet}>
-          {t('add.review.columns')}{' '}
-          {columns.used.map((entry) => t('add.review.columnFrom', {
-            field: entry.field, header: entry.columns.map(heading).join(' + '),
-          })).join(', ')}.
-          {columns.unused.length > 0
-            ? ` ${t('add.review.columnsUnused', { headers: columns.unused.map(heading).join(', ') })}` : ''}
-          {' '}
-          <button className={link} onClick={onChangeColumns} type="button">{t('add.review.columnsChange')}</button>
-        </p>
+      {found.blank > 0 || problems > 0 || columns.used.length > 0 ? (
+        <div className="grid gap-1">
+          {found.blank > 0 || problems > 0 ? (
+            <p className={quiet}>
+              {found.blank > 0 ? t('add.review.blank', { count: found.blank, shown: number(found.blank) }) : null}
+              {found.blank > 0 && problems > 0 ? ' · ' : null}
+              {problems > 0 ? (
+                <>
+                  {t('add.review.problems', { count: problems, shown: number(problems) })}{' — '}
+                  <button className={link} onClick={() => { setOnlyProblems(!onlyProblems); setDrawn(REVIEW_PAGE) }}
+                    type="button">
+                    {t(onlyProblems ? 'add.review.showEveryone' : 'add.review.showThem')}
+                  </button>
+                </>
+              ) : null}
+            </p>
+          ) : null}
+          {columns.used.length > 0 ? (
+            <p className={quiet}>
+              {/* The headings nothing is taken from are there for whoever looks for them, not in the line. */}
+              <span title={columns.unused.length > 0
+                ? t('add.review.columnsUnused', { headers: columns.unused.map(heading).join(', ') }) : undefined}>
+                {t('add.review.columns', { fields: columns.used.map((entry) => entry.field).join(', ') })}
+              </span>
+              {' · '}
+              <button aria-label={t('add.review.columnsChangeLabel')} className={link} onClick={onChangeColumns}
+                type="button">
+                {t('add.review.columnsChange')}
+              </button>
+            </p>
+          ) : null}
+        </div>
       ) : null}
       {people.length >= SEARCH_FROM ? (
         <Input

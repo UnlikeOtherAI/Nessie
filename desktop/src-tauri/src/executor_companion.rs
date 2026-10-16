@@ -8,7 +8,7 @@ pub mod code_pairing;
 
 use runtime::{
     companion_availability, companion_root, daemon_status, executor_state_dir, forget_local_pairing,
-    has_deeptest_source_grant, has_executor_state, local_policy_summary,
+    has_deeptest_native_grant, has_executor_state, local_policy_summary,
     menu_bar_supervises_this_mac, run_pair, start_daemon,
     stop_daemon,
 };
@@ -268,7 +268,7 @@ fn paired_executors(
 }
 
 fn has_local_pairing_material(state_dir: &std::path::Path) -> bool {
-    has_executor_state(state_dir) || has_deeptest_source_grant(state_dir)
+    has_executor_state(state_dir) || has_deeptest_native_grant(state_dir)
 }
 
 #[tauri::command]
@@ -418,15 +418,21 @@ mod tests {
     }
 
     #[test]
-    fn orphaned_source_grant_keeps_forget_available() {
+    fn orphaned_native_grants_keep_forget_available() {
         let directory = std::env::temp_dir().join(format!(
             "nessie-forget-eligibility-{}",
             std::process::id()
         ));
         fs::create_dir_all(&directory).expect("directory");
-        fs::write(directory.join("deeptest-source-grant.json"), "grant").expect("grant");
-
-        assert!(has_local_pairing_material(&directory));
+        for name in [
+            "deeptest-source-grant.json",
+            "deeptest-execution-grant.json",
+            "deeptest-inference-grant.json",
+        ] {
+            fs::write(directory.join(name), "grant").expect("grant");
+            assert!(has_local_pairing_material(&directory));
+            fs::remove_file(directory.join(name)).expect("remove grant");
+        }
         fs::remove_dir_all(directory).ok();
     }
 

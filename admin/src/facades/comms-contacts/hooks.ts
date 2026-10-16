@@ -21,7 +21,9 @@ import {
   type CommsContactMergeInput,
   type CommsContactMergeResult,
   type CommsContactSuggestionListResponse,
+  type CommsContactSummary,
   type CommsCustomerKey,
+  type CommsCustomerSummary,
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -61,14 +63,21 @@ export type ContactListFilters = {
   sort: 'lastSeen' | 'name'
   stage: string
   teamId: string
+  /**
+   * `people`: the CRM's people, each joined to the contact linked to it, read
+   * in the CRM's order by its cursor and searched by the CRM; `unlinked`: the
+   * contacts with no person record yet, searched and sorted here
+   * (docs/plans/2026-10-16-clients-people-list.md §1, §5).
+   */
+  view: 'people' | 'unlinked'
 }
 
-/** The Contacts list, or a lifecycle stage's records when `stage` names one. */
+/** People, a lifecycle stage of them, one of the team's lists, or the contacts not in the CRM yet. */
 export const useContactList = (filters: ContactListFilters, enabled = true) => usePagedList<
   CommsContactListRow, CommsContactListResponse
->({ preferenceKey: `contacts:${filters.listId ? 'list' : filters.stage || 'all'}`,
-  // A provider cursor pages forwards only, so a stage keeps its walk in the URL.
-  backward: filters.stage ? 'trail' : 'server',
+>({ preferenceKey: `contacts:${filters.listId ? 'list' : filters.view === 'unlinked' ? 'unlinked' : filters.stage || 'all'}`,
+  // A CRM's cursor pages forwards only, so People keeps its walk in the URL.
+  backward: !filters.listId && filters.view === 'people' ? 'trail' : 'server',
   enabled,
   items: listRows,
   meta: listMeta,
@@ -79,14 +88,40 @@ export const useContactList = (filters: ContactListFilters, enabled = true) => u
     sort: filters.sort === 'lastSeen' ? undefined : filters.sort,
     stage: filters.stage || undefined,
     teamId: filters.teamId || undefined,
+    view: filters.listId ? undefined : filters.view,
   },
   path: '/api/comms/contacts',
-  queryKey: commsContactKeys.list(filters.listId ? 'list' : filters.stage ? 'stage' : 'all'),
+  queryKey: commsContactKeys.list(filters.listId ? 'list' : filters.view),
   refetchInterval: LIST_POLL_MS,
   schema: CommsContactListResponseSchema,
 })
 
-/** How many contacts and open merge suggestions the Contacts submenu counts. */
+/** How many People's "Not in your CRM yet" shows before it offers the whole list. */
+export const UNLINKED_PREVIEW_LIMIT = 5
+
+export type UnlinkedPreviewFilters = { endpointId: string; q: string; teamId: string }
+
+/**
+ * The newest contacts with no person record yet, for the top of People,
+ * narrowed by the same search and account as the people below them.
+ */
+export const useUnlinkedContactsPreview = ({ endpointId, q, teamId }: UnlinkedPreviewFilters, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery<CommsContactListResponse>({
+    enabled,
+    queryKey: commsContactKeys.unlinkedPreview(teamId, q, endpointId),
+    placeholderData: keepPreviousData,
+    refetchInterval: LIST_POLL_MS,
+    queryFn: async () => CommsContactListResponseSchema.parse(await api.get(
+      `/api/comms/contacts?${new URLSearchParams({
+        view: 'unlinked', limit: String(UNLINKED_PREVIEW_LIMIT), ...(teamId ? { teamId } : {}),
+        ...(q ? { q } : {}), ...(endpointId ? { endpointId } : {}),
+      }).toString()}`,
+    )),
+  })
+}
+
+/** How many contacts, contacts not in the CRM yet and open merge suggestions the Contacts submenu counts. */
 export const useContactCounts = (teamId = '', enabled = true) => {
   const api = useApiClient()
   return useQuery<CommsContactCounts>({
@@ -100,17 +135,23 @@ export const useContactCounts = (teamId = '', enabled = true) => {
   })
 }
 
+/**
+ * The one read of a contact, shared by its own page and by the person page
+ * that shows every contact linked to one CRM record (`useRecordPerson`).
+ */
+export const contactDetailQuery = (api: ReturnType<typeof useApiClient>, contactId: string | null) => ({
+  enabled: Boolean(contactId),
+  queryKey: commsContactKeys.detail(contactId ?? ''),
+  refetchInterval: DETAIL_POLL_MS,
+  queryFn: async (): Promise<CommsContactDetail> => CommsContactDetailSchema.parse(await api.get(
+    `/api/comms/contacts/${path(contactId ?? '')}`,
+  )),
+})
+
 /** One contact; a merged one answers with its survivor. */
 export const useContact = (contactId: string | null) => {
   const api = useApiClient()
-  return useQuery<CommsContactDetail>({
-    enabled: Boolean(contactId),
-    queryKey: commsContactKeys.detail(contactId ?? ''),
-    refetchInterval: DETAIL_POLL_MS,
-    queryFn: async () => CommsContactDetailSchema.parse(await api.get(
-      `/api/comms/contacts/${path(contactId ?? '')}`,
-    )),
-  })
+  return useQuery<CommsContactDetail>(contactDetailQuery(api, contactId))
 }
 
 /** Up to ten contacts of one team, for the Merge into… picker. */
@@ -135,9 +176,10 @@ export type SuggestionPage = {
   teamId: string
 }
 
-export const useContactSuggestions = ({ limit, page, status, teamId }: SuggestionPage) => {
+export const useContactSuggestions = ({ limit, page, status, teamId }: SuggestionPage, enabled = true) => {
   const api = useApiClient()
   return useQuery<CommsContactSuggestionListResponse>({
+    enabled,
     queryKey: commsContactKeys.suggestions(teamId, status, page, limit),
     placeholderData: keepPreviousData,
     refetchInterval: LIST_POLL_MS,
@@ -147,6 +189,35 @@ export const useContactSuggestions = ({ limit, page, status, teamId }: Suggestio
       }).toString()}`,
     )),
   })
+}
+
+/** As many open suggestions as one read returns: the shared page-size ceiling. */
+const LINK_SUGGESTION_READ = 100
+
+/**
+ * The CRM person each of these contacts may be, from its open link
+ * suggestion — what People draws under a contact not in the CRM yet
+ * (docs/plans/2026-10-16-clients-people-list.md §1). Read only when one of
+ * them says it has an open suggestion, from the newest open suggestions in
+ * one bounded page; a contact whose suggestion is older is drawn without it.
+ */
+export const useOpenLinkSuggestions = (
+  contacts: ReadonlyArray<Pick<CommsContactSummary, 'hasOpenSuggestion' | 'id'>>,
+  teamId: string,
+): ReadonlyMap<string, CommsCustomerSummary> => {
+  const wanted = contacts.some((contact) => contact.hasOpenSuggestion)
+  const suggestions = useContactSuggestions(
+    { limit: LINK_SUGGESTION_READ, page: 0, status: 'open', teamId }, wanted,
+  )
+  return useMemo(() => {
+    const records = new Map<string, CommsCustomerSummary>()
+    for (const suggestion of suggestions.data?.rows ?? []) {
+      if (suggestion.kind === 'link' && suggestion.record && !records.has(suggestion.contact.id)) {
+        records.set(suggestion.contact.id, suggestion.record)
+      }
+    }
+    return records
+  }, [suggestions.data])
 }
 
 /** Every contact change invalidates the three families it can move. */

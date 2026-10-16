@@ -27,6 +27,14 @@ test('Windows-native scope leaves unrelated product code to its own checks', () 
   }
 });
 
+test('Windows signing recipes trigger Windows verification without unrelated native or image builds', () => {
+  for (const file of ['scripts/prepare-windows-signing.ps1', 'scripts/sign-windows-artifact.ps1']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.windows_native, true);
+    for (const key of ['desktop', 'image_app', 'image_admin', 'image_web']) assert.equal(scope[key], false, key);
+  }
+});
+
 test('admin source runs its own tests and image without server suites', () => {
   const scope = scopesForFiles(['admin/src/pages/Home.tsx']);
   assert.equal(scope.test_other, true);
