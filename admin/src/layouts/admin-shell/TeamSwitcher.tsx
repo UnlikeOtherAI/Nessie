@@ -78,8 +78,10 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
   const active = ownTeams.find(
     (team) => team.active || team.teamId === activeTeamId,
   )
-  const nativeAvatarUrl = useTeamAvatarUrl({ enabled: variant === 'native-bridge', token,
-    imageUrl: active?.avatarImageUrl, directoryImageFirst: true, revision: avatarRevision,
+  // Native chrome draws the public URL itself; this resolves only whether the
+  // theme's logo replaces it, so there is nothing to read without one.
+  const nativeAvatarUrl = useTeamAvatarUrl({ enabled: variant === 'native-bridge' && Boolean(brand?.logos?.team),
+    token, imageUrl: active?.avatarImageUrl, directoryImageFirst: true, revision: avatarRevision,
     themeLogo: brand?.logos?.team })
   const anchorRef = variant === 'native-bridge' ? nativeAnchorRef : buttonRef
   const ssoProviderId =
@@ -219,10 +221,10 @@ export const TeamSwitcher = ({ variant = 'rail' }: TeamSwitcherProps) => {
         >
           <span className="relative">
             {/*
-              Keep the directory image that the menu row and native chrome
-              draw. After an upload, avatarRevision temporarily selects the
-              current-team relay so the new bytes do not wait on UOA's public
-              cache.
+              An uploaded picture comes through the current-team relay, so
+              it never waits on UOA's public cache; a generated one keeps the
+              directory image the menu row and native chrome draw. After an
+              upload, avatarRevision makes the relay fetch the new bytes.
             */}
             <TeamAvatar
               themeLogo={brand?.logos?.team}
