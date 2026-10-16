@@ -409,13 +409,13 @@ load article bodies on the existing News surface.
 
 Use one entitled compact agent directory for shell identity/placement, deriving
 ordinary/all views from structural fields. Keep prompts/policies on owning
-configuration reads. Preserve team and agent visibility. Remove the per-product
+configuration reads. Preserve team and agent visibility.
 Honor system-agent config-only policy: omit unavailable runtime metadata and
 use real member-readable placement; realtime must not reintroduce it. Preserve
 ordinary records; withhold system rows from the legacy wire that requires unsafe
 fields. Keep current config doorways/voice complete and PA shell config-free.
-manifest waterfall using compact surface declarations in an appropriate existing
-catalogue or one small registry response. Do not create a giant bootstrap API.
+Remove the per-product manifest waterfall using compact surface declarations in
+an appropriate existing catalogue or one small registry response. Do not create a giant bootstrap API.
 
 Measure the cold channel directory/detail race. Coordinate cache reuse if it
 reduces work without delaying useful conversation content. Preserve direct links
