@@ -52,7 +52,7 @@ implied. Proposed minimal gates:
    echoes, overlapping updates and organizationWide scope changes.
 2. Local-only `pnpm exec turbo run test:ui:live-entitlements --filter=@nessie/admin --concurrency=1`
    runs the existing StrictMode hydration/real retirement/writer-teardown case,
-   using the shared controlled typed local MeResponse. UI rendering remains
+   using stable favorite references and the shared controlled typed local MeResponse. UI rendering remains
    outside CI and the ordinary unit-only test command.
 3. Normal `pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1`
    verifies the async signature propagation and branded fixture DTOs.
@@ -61,7 +61,11 @@ implied. Proposed minimal gates:
    AuthSessionProvider, useSessionMe, ApiClientProvider and TeamQueryProvider
    under StrictMode against controlled local HTTP, without held people imports.
 
-The browser seeds a valid product snapshot only after the actual auth provider
+The browser seeds a stale entity snapshot to prove it cannot restore before a live read. It then verifies live revocation.
+
+Historical delivery evidence below predates this cold-read change.
+
+The earlier browser seeded a valid product snapshot only after the actual auth provider
 admits the local fixture session, using the real scoped storage key and scope
 functions. Its first project response is held, so the initial visible project
 must come from StrictMode-preserved restoration. The fixture observes two

@@ -71,9 +71,8 @@ Where it runs:
   `CHROMIUM_PATH` to name a browser binary, `NAV_E2E_ADMIN_MODE=preview` to
   serve `admin/dist` instead of the dev server, `NAV_E2E_SERVER_LOGS=1` to see
   the servers' output, `NAV_E2E_KEEP_SERVERS=1` to leave them up.
-  With no reachable database the suite prints why and exits 0 — everything it
-  asserts needs a running product, and a red run that only means "no Postgres
-  here" teaches people to ignore it.
+  Missing/unreachable PostgreSQL or an empty case selection prints BLOCKED and
+  exits 2. Exit 0 requires selected cases to execute successfully.
 - **On device** — iPhone and iPad checks stay manual; the plan lists them per
   step.
 
@@ -89,9 +88,8 @@ the browser suite is what sees it.
 
 ### Gates — **built** (step 15)
 
-The gates below enforce specific parts of the framework. They do not yet
-enforce imperative route-action ownership: the `navigate()` restriction stays
-off until the controller's push operation and caller migration are complete.
+The gates below enforce specific parts of the framework, including the
+imperative route-action import boundary.
 Where a gate has an allowlist, it names existing exceptions and shrinks as
 those callers are migrated; it must not grow to admit a new parallel mechanism.
 
@@ -100,7 +98,7 @@ those callers are migrated; it must not grow to admit a new parallel mechanism.
 | literal z-index (`z-[n]`, `z-N`, `zIndex:`, `z-index:`) outside `var(--layer-*)` / `OVERLAY_LAYER` | `scripts/lint-layers.mjs` (`pnpm lint:layers`, wired into root `pnpm lint`) | a `Set` of file paths at the top of the script |
 | `scrollIntoView(` inside a `useLayoutEffect` callback | ESLint `no-restricted-syntax`, `eslint.config.js` | none needed — zero uses today |
 | `autoFocus` / `.focus()` without `preventScroll` on a screen root (`admin/src/pages/**`, `admin/src/layouts/**`) | ESLint `no-restricted-syntax`, `eslint.config.js` | the block's own `ignores:` list |
-| `navigate(` / `useNavigate` outside `admin/src/navigation/**` | ESLint `no-restricted-syntax`, `eslint.config.js` — declared **off** until controller.push exists (step 13) | n/a while off |
+| raw `useNavigate` imports outside the action owner | ESLint `no-restricted-imports`, `eslint.config.js` | navigation modules and the named `PhoneNavigationProvider` router adapter |
 | `overflow: hidden` / `overflow-hidden` on a stack container | source-regex test, `admin/test/navigation-gates.test.ts` | none needed — the four containers are pinned clean |
 | a new `phone-navigation-*`/`kb-view-*` `@keyframes`, or a `transition:` inside a `.phone-navigation-*` rule | source-regex test, `admin/test/navigation-gates.test.ts` | an array in the test file |
 | every `router.tsx` path present in the surface registry | `scripts/lint-navigation-surfaces.mjs` (`pnpm lint:navigation-surfaces`), also `admin/test/navigation-surfaces-total.test.ts` | n/a — the registry is total by construction (§4.1) |

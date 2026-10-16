@@ -241,12 +241,15 @@ upload and JSON reads use the shared `AttachmentRecordSchema`; multipart
 transport keeps its specialized progress/abort lifecycle.
 
 Read snapshots use version 2 and stable account/organisation/team references
-only. User, organisation, team, channel and identity-bearing agent/project
-directory reads stay in memory. Board snapshots remove resolved human names;
-product-owned project/board facts, conversation titles, favorites, drafts and
-preferences retain their existing owners. On authenticated cache creation,
-all version-1 snapshot keys across account/team slots are deleted. Live `/me`
-admission still owns entitlement retirement.
+only. Only favorite references are projected to disk. Entity, directory, board
+and conversation reads stay in the bounded in-memory QueryClient and require
+fresh API admission on cold reload. Without a server-owned opaque permission
+revision, restoring those reads would require persisting UOA entitlement data
+or could resurrect content after a revocation. Product-owned project grants,
+drafts and preferences retain their existing owners. On authenticated cache
+creation, all version-1 snapshot keys across account/team slots are deleted.
+`sessionEntitlementKey` remains in memory and preserves the live `/me`
+retirement comparison independently of disk partition identity.
 
 `PhoneNavigationContext` owns the consumer contract; shell composition owns the
 provider and native bridge. `useOpenRoute` dispatches person actions through

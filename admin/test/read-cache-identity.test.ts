@@ -12,7 +12,7 @@ import { projectKeys } from '../src/facades/projects/keys'
 test('identity directories and embedded profile projections are never written to disk', () => {
   const profile = { email: 'person@example.test', displayName: 'Person', role: 'owner' }
   for (const key of [userKeys.all, teamKeys.all, organizationKeys.current, agentKeys.all,
-    agentKeys.allScopes, projectKeys.directory]) {
+    agentKeys.allScopes, projectKeys.directory, projectKeys.all]) {
     assert.equal(projectCachedRead(key, [profile]), undefined, JSON.stringify(key))
   }
   const scope = JSON.parse(readCacheScope('https://api.example', makeMe()))

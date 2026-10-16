@@ -1,3 +1,4 @@
+import { AttachmentRecordSchema } from '@nessie/schemas'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { attachmentPath, attachmentThumbnailPath, downloadAuthedPath, type AttachmentRecord } from '../../lib/uploads'
@@ -160,7 +161,7 @@ export const useMessageAttachments = (messageId: string | null): AttachmentRecor
       return
     }
     apiClient
-      .get<AttachmentRecord[]>(`/api/messages/${messageId}/attachments`)
+      .get(`/api/messages/${messageId}/attachments`, AttachmentRecordSchema.array())
       .then((records) => {
         if (!cancelled) setAttachments(records)
       })

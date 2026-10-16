@@ -16,7 +16,7 @@ export type PolicyRule = z.infer<typeof PolicyDirectoryRuleSchema>
 type CreateRuleInput = { resourceType: string; action: string; effect: string;
   bindings: Array<{ actorType: string; actorId: string }> }
 
-export const usePolicyRules = () => usePagedList({
+export const usePolicyRules = () => usePagedList<PolicyRule>({
   preferenceKey: 'policy-rules', enabled: useIsOrganizationAdmin(),
   path: '/api/policy/rules', queryKey: policyKeys.page, schema: PolicyDirectoryRuleSchema.array(),
 })

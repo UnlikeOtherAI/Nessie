@@ -166,7 +166,7 @@ Callback URL redaction, public signed intake, bounded ZIP previews and Ledger ac
 
 Run `test:admin-architecture` through Turbo for `@nessie/admin`, with
 `DATABASE_URL` exported and concurrency 1. It covers wire response rejection,
-identity-snapshot migration, route dispatch, key families and registry totality.
+identity-snapshot migration, in-memory entitlement retirement, route dispatch, key families and registry totality.
 Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
 policy command refusal/invalidation, cache retirement and avatar presentation.
 The unit-only ordinary admin test command remains unchanged.
