@@ -10,10 +10,11 @@ import type { FastifyInstance } from 'fastify'
  * and cached; an hour lets a change reach every site within the hour. A
  * `<script src>` is not a CORS request, so it carries no CORS headers.
  *
- * The file is plain JavaScript served as written, and the API's build copies
- * it beside the compiled routes (`scripts/copy-static.mjs`). It is read once,
- * when the route is registered: a build that left it behind fails the API's
- * start instead of serving an empty script to every site.
+ * The source is plain ES5; the API's build writes it minified beside the
+ * compiled routes (`scripts/copy-static.mjs`), and the dev server, running the
+ * sources, serves it as written. It is read once, when the route is
+ * registered: a build that left it behind fails the API's start instead of
+ * serving an empty script to every site.
  */
 export const NEWSLETTER_EMBED_SCRIPT_FILE = new URL('../newsletter-embed/embed.js', import.meta.url)
 
