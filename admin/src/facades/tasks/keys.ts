@@ -39,6 +39,8 @@ export const taskKeys = {
   // with one invalidate, rather than needing the board ids to hand.
   forBoard: (projectId?: string, boardId?: string) =>
     ['tasks', projectId ?? 'all', 'board', boardId ?? 'none'] as const,
+  boardCards: (projectId?: string, boardId?: string) =>
+    ['tasks', projectId ?? 'all', 'board', boardId ?? 'none', 'cards'] as const,
   // What the project sees of agents' ticket work (docs/standards/ticket-work.md
   // → "What the project sees"). Under the root, so every task mutation and
   // `task.updated` nudge refreshes them too; both are objects, never arrays, so

@@ -51,10 +51,10 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
   }
   const cancelSave = () => { clearTimeout(timer); timer = undefined }
   const fresh = (at: number) => at <= now() && now() - at < READ_CACHE_MAX_AGE
-  const projectQuery = (key: QueryKey, data: unknown, updatedAt: number): Projection | undefined => {
+  const projectQuery = (key: QueryKey, data: unknown, updatedAt: number): (Projection & { data: unknown }) | undefined => {
     if (data === undefined || !fresh(updatedAt)) return undefined
     const projected = project(key, data)
-    return projected === undefined ? undefined : { json: JSON.stringify(projected), updatedAt }
+    return projected === undefined ? undefined : { json: JSON.stringify(projected), data: projected, updatedAt }
   }
 
   const flush = () => {
@@ -77,7 +77,7 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
         // realtime notifications must not rewrite an otherwise identical file.
         const updatedAt = previous?.json === value.json && fresh(previous.updatedAt)
           && value.updatedAt - previous.updatedAt < RENEW_AFTER ? previous.updatedAt : value.updatedAt
-        const entry = { key: [...query.queryKey], data: JSON.parse(value.json) as unknown, updatedAt }
+        const entry = { key: [...query.queryKey], data: value.data, updatedAt }
         const length = JSON.stringify(entry).length + 1
         if (size + length > READ_CACHE_MAX_CHARS) continue
         entries.push(entry)
@@ -114,7 +114,9 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
           // Discard it synchronously; only the replacement write is deferred.
           remove()
           for (const query of queries) {
-            if (query.state.data !== undefined) query.setState({ data: undefined, dataUpdatedAt: 0 })
+            if (query.state.data !== undefined) query.setState({
+              data: undefined, dataUpdatedAt: 0, status: 'error', error: event.query.state.error,
+            })
           }
           flush()
           return
@@ -158,7 +160,7 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
         observed.set(hash, projected)
         const existing = queryClient.getQueryState(entry.key)
         if (existing && existing.dataUpdatedAt >= entry.updatedAt) continue
-        queryClient.setQueryData(entry.key, JSON.parse(projected.json), { updatedAt: entry.updatedAt })
+        queryClient.setQueryData(entry.key, projected.data, { updatedAt: entry.updatedAt })
         queryClient.getQueryCache().get(hash)?.invalidate()
       }
       // Sanitize even a current-version file immediately, before children mount.

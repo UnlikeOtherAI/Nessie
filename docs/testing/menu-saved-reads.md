@@ -14,10 +14,15 @@ people directory, current organisation, teams and Personal Assistant state stay
 live. Project directory rows retain their names and normal destination links;
 their people and membership labels wait for the live response.
 
-Board definitions and current prewarming remain eligible. Board task records
-are excluded because arbitrary field values, text, nested assignee names and
-permissions cannot safely be projected into the full board DTO. The board
-keeps its existing skeleton until its own live task read answers. No knowledge
+Board definitions and current prewarming remain eligible. Full board task DTOs
+stay live. A dedicated saved-card query retains typed product titles,
+placement, labels, priorities and stable assignment references. The board and
+card pipeline accepts an explicit full-or-summary display type; it never casts
+a summary into a full task. Excerpts, arbitrary field chips and assignee names
+wait for the live response. Cards still open their ordinary detail by ID;
+drag/edit waits for live facts. Remote/unassigned filters need unsaved external
+assignment details, so they show pending or unavailable/Retry until that read
+answers. All/Me/user-reference filters retain their saved cards. No knowledge
 data is added to snapshots.
 
 Snapshot v2 purges every previous v1 file on startup, including other teams and

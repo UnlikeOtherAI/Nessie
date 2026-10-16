@@ -77,9 +77,13 @@ its original age; the Projects directory retains rows and offers Retry.
 The Channels summary preserves names, destinations, grouping, unread counts and
 its first-page continuation, without messages or run state. Expanded agent IDs
 remain a per-device display preference. The rich DM browser is not saved.
-Board definitions still restore and prewarm; board task rows require the live
-network until a separately reviewed product-card contract can exclude arbitrary
-field values, bodies, people and permissions without weakening full DTOs.
+Board definitions still restore and prewarm. Dedicated saved board-card metadata
+restores titles, placement, labels and stable product-assignment references.
+The existing board/cards accept a full-or-summary display type; full task DTOs
+stay strict. Excerpts, arbitrary fields, profiles and permissions wait for the
+live read. Cards open normal detail by ID; drag/edit waits for live facts.
+Unknown remote/unassigned filters show loading or unavailable/Retry until the
+live read answers, rather than claiming there are no matching cards.
 Knowledge bodies, linked accounts, mail, credentials and authority are never
 saved. No document metadata family is added by this change.
 

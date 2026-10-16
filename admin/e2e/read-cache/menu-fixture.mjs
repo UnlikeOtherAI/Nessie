@@ -1,0 +1,80 @@
+import { agents, channelMenuFixture } from '../channel-menu-loading/fixtures.mjs'
+import { board, channels, ids, task } from './fixtures.mjs'
+
+export { agents, board, channels, ids }
+export const profileName = 'Avery Morgan'
+export const privateBody = 'Private ticket description that must not be saved'
+const uuid = (n) => `88888888-8888-4888-8888-${String(n).padStart(12, '0')}`
+const at = '2026-10-16T12:00:00.000Z'
+const projects = Array.from({ length: 31 }, (_, index) => ({
+  id: index === 0 ? ids.project : uuid(index), organizationId: ids.org,
+  name: index === 0 ? 'Delivery' : `Project ${String(index + 1).padStart(2, '0')}`,
+  description: 'Product work', visibility: 'public', avatarEmoji: null, avatarAttachmentId: null,
+  memberCount: 1, createdAt: at,
+}))
+
+/** Real components, synthetic HTTP data, with explicit held-response boundaries. */
+export const menuSavedReadFixture = () => {
+  const source = channelMenuFixture()
+  source.release()
+  let barrier = null
+  let release
+  let status = 200
+  let revision = 0
+  let user = null
+  const pending = []
+  const calls = []
+  const directoryRequests = []
+  const currentTask = () => ({ ...task, title: revision ? 'Updated delivery ticket' : task.title,
+    assigneeUserId: ids.user, assigneeName: profileName, ownerName: profileName,
+    purpose: privateBody, detail: privateBody, fieldValues: { [uuid(400)]: { displayName: profileName } } })
+  const respond = async (route) => {
+    const url = new URL(route.request().url())
+    const path = url.pathname
+    calls.push(path)
+    if (user && path === '/api/auth/me') return route.fulfill({ json: { data: {
+      auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local' },
+      context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId: ids.team },
+      session: { issuedAt: at, sessionId: uuid(990) },
+      user: { id: user, displayName: 'Another reader', email: 'another@example.test',
+        roleIds: ['owner'], superAdmin: false, preferences: { navigationStyle: 'tree' } },
+    } } })
+    const auth = path.startsWith('/api/auth/') || path.endsWith('/stream')
+    if (barrier && !auth) { pending.push(path); await barrier }
+    const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/projects') return json(projects)
+    if (path === '/api/projects/directory') {
+      directoryRequests.push(Object.fromEntries(url.searchParams))
+      if (status !== 200) return route.fulfill({ status, json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const cursor = Number(url.searchParams.get('cursor') ?? 0)
+      const offset = url.searchParams.get('direction') === 'backward' ? Math.max(0, cursor - limit) : cursor
+      const rows = projects.slice(offset, offset + limit).map((project) => ({
+        access: 'full', id: project.id, name: project.name, description: project.description,
+        visibility: project.visibility, project, viewerIsMember: true,
+        members: [{ userId: ids.user, displayName: profileName,
+          avatarUrl: null, avatarAttachmentId: null }],
+      }))
+      return route.fulfill({ json: { data: rows, meta: {
+        hasMore: offset + limit < projects.length,
+        nextCursor: offset + limit < projects.length ? String(offset + limit) : null,
+        prevCursor: offset ? String(offset) : null, total: projects.length,
+      } } })
+    }
+    if (path.includes('/boards/') && path.endsWith('/tasks')) {
+      return json({ tasks: [currentTask()], truncated: false, epics: [] })
+    }
+    if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
+      boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
+    if (path === `/api/projects/${ids.project}/members`) return json([])
+    if (path === '/api/tasks/assignees') return json([])
+    return source.respond(route)
+  }
+  return {
+    calls, pending, directoryRequests, respond,
+    hold: () => { pending.length = 0; barrier = new Promise((done) => { release = done }) },
+    release: () => { barrier = null; release?.() },
+    fail: (code = 503) => { status = code }, recover: () => { status = 200 },
+    update: () => { revision++ }, switchUser: () => { user = uuid(999) },
+  }
+}
