@@ -5,7 +5,7 @@ import React, { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import type { WorkflowInstallationRecord, WorkflowTemplateRecord } from '../src/lib/api-client'
 import { useWorkflowInstallation, useWorkflowTemplateInstallations } from '../src/facades/workflows/hooks'
 import { LayerReadActivityProvider } from '../src/navigation/layer-read-activity'
@@ -13,6 +13,7 @@ import { WorkflowInstallationColumn } from '../src/components/features/workflows
 import { WorkflowTemplateColumn } from '../src/components/features/workflows/WorkflowTemplateColumn'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
 import { workflowKeys } from '../src/facades/workflows/keys'
+import { paginationKeys } from '../src/lib/query-keys'
 
 const at = '2026-10-16T09:00:00.000Z'
 const template: WorkflowTemplateRecord = { id: '70000000-0000-4000-8000-000000000001',
@@ -28,7 +29,7 @@ const rows: WorkflowInstallationRecord[] = Array.from({ length: 137 }, (_, index
 
 const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (view: {
   container: HTMLElement; settle: () => Promise<void>
-}) => Promise<void>, cachedExactError = false) => {
+}) => Promise<void>, options: { cachedExactError?: boolean; cachedPage?: boolean } = {}) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://fixture.test/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -42,9 +43,14 @@ const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (v
   } })
   const container = dom.window.document.getElementById('root')!
   const root = createRoot(container)
-  if (cachedExactError) await client.fetchQuery({
+  if (options.cachedPage) client.setQueryData(
+    paginationKeys.page(workflowKeys.installationLists, JSON.stringify({ workflowTemplateId: template.id }),
+      undefined, 'forward', 25),
+    { data: [rows[136]], meta: { total: 1, hasMore: false } },
+  )
+  if (options.cachedExactError) await client.fetchQuery({
     queryKey: workflowKeys.installation(rows[136].id, template.id),
-    queryFn: async () => { throw new Error('Earlier exact lookup was refused') },
+    queryFn: async () => { throw new ApiClientError('Access refused', 'POLICY_DENIED', 403) },
   }).catch(() => {})
   const Parent = () => {
     const page = useWorkflowTemplateInstallations(template.id, false)
@@ -131,18 +137,55 @@ test('the visible template owns Next while its passive parent observes the same 
   })
 })
 
-test('a current entitled page row supersedes an older cached exact-lookup error', async () => {
+test('a fresh successful page after a cached exact refusal stays closed until canonical Retry', async () => {
   const reads: string[] = []
+  let release: () => void = () => {}
+  const freshPage = new Promise<void>(resolve => { release = resolve })
   const read = (async (path: string) => {
     reads.push(path)
+    if (!path.includes('installationId=') && !path.includes('/runs?')) await freshPage
     return { data: path.includes('/runs?') ? [] : [rows[136]], meta: { total: 1, hasMore: false } }
   }) as ApiClient['getPage']
   await withColumn(read, <WorkflowInstallationColumn installationId={rows[136].id} workflowTemplateId={template.id}
     onBack={() => {}} onSelectRun={() => {}} templates={[template]} template={template} />, async view => {
+    await act(async () => release())
+    await view.settle()
+    assert.match(view.container.textContent!, /Workflows could not be loaded/)
+    assert.ok(!view.container.textContent!.includes('Runs'))
+    assert.equal(reads.some(path => path.includes('installationId=')), false)
+    assert.equal(reads.some(path => path.includes('/runs?')), false)
+    const retry = Array.from(view.container.querySelectorAll('button')).find(button => button.textContent === 'Retry')!
+    await act(async () => retry.click())
     for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) await view.settle()
     assert.match(view.container.textContent!, /Runs/)
-    assert.ok(!view.container.textContent!.includes('Workflows could not be loaded'))
-    assert.equal(reads.some(path => path.includes('installationId=')), false,
-      'a row in the current page needs no fallback exact lookup')
-  }, true)
+    assert.equal(reads.filter(path => path.includes('installationId=')).length, 1)
+  }, { cachedExactError: true })
+})
+
+test('an older cached page never bypasses a newer exact 403 and Retry can recover after access returns', async () => {
+  const reads: string[] = []
+  let restored = false
+  const read = (async (path: string) => {
+    reads.push(path)
+    if (path.includes('installationId=') && !restored) {
+      throw new ApiClientError('Access refused', 'POLICY_DENIED', 403)
+    }
+    return { data: path.includes('/runs?') ? [] : [rows[136]], meta: { total: 1, hasMore: false } }
+  }) as ApiClient['getPage']
+  await withColumn(read, <WorkflowInstallationColumn installationId={rows[136].id} workflowTemplateId={template.id}
+    onBack={() => {}} onSelectRun={() => {}} templates={[template]} template={template} />, async view => {
+    assert.match(view.container.textContent!, /Workflows could not be loaded/)
+    assert.ok(!view.container.textContent!.includes('Runs'))
+    assert.equal(reads.length, 0, 'a cached page does not trigger history while the exact refusal stands')
+    const retry = () => Array.from(view.container.querySelectorAll('button')).find(button => button.textContent === 'Retry')!
+    await act(async () => retry().click())
+    await view.settle()
+    assert.ok(!view.container.textContent!.includes('Runs'))
+    restored = true
+    await act(async () => retry().click())
+    for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) await view.settle()
+    assert.match(view.container.textContent!, /Runs/)
+    assert.equal(reads.filter(path => path.includes('installationId=')).length, 2)
+    assert.equal(reads.filter(path => path.includes('/runs?')).length, 1)
+  }, { cachedExactError: true, cachedPage: true })
 })

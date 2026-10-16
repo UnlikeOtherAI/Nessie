@@ -193,6 +193,11 @@ that opens it. Parent observers used to compose deeper columns are explicitly
 disabled for fetching and observe the same canonical query keys. No separate
 cache or activity override is introduced. The controlled same-template journey
 delays its prerequisite page by 150 ms to reproduce this ordering deterministically.
+An existing exact-read error remains closed even if the current page contains
+the row. The existing QueryState Retry performs that canonical exact read and
+recovers when access returns; no timestamp arbitration or second freshness
+policy chooses between the two results. Both a genuinely fresh successful page
+after an older refusal and an older cached page before a newer 403 are covered.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving

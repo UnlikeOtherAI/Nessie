@@ -24,12 +24,13 @@ export const WorkflowInstallationColumn = ({ installationId, workflowTemplateId,
     && row.workflowTemplateId === workflowTemplateId)
   const exact = useWorkflowInstallation({ installationId, workflowTemplateId },
     inventory.query.isSuccess && !visible)
-  const installation = visible ?? exact.data
+  // A refused exact read remains closed until its canonical Retry succeeds.
+  const installation = exact.isError ? undefined : visible ?? exact.data
   const runs = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
     enabled: Boolean(installation), path: `/api/workflow-installations/${installationId}/runs`,
     paramPrefix: 'runs-', queryKey: workflowKeys.installationRuns(installationId),
   })
-  const source = visible || !inventory.query.isSuccess ? inventory.query : exact
+  const source = inventory.query.isSuccess ? exact : inventory.query
   return <ColumnBrowserColumn showBack onBack={onBack}
     title={t('installationTitle', { id: installationId.slice(0, 8) })}
     footer={installation ? <PaginationFooter {...runs} /> : undefined}>

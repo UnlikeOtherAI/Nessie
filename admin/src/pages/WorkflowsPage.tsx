@@ -145,11 +145,11 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
 
   const selectedInstallation = useMemo(
     () =>
-      selectedInstallationId
+      selectedInstallationId && !requestedInstallation.isError
         ? installations.find((entry) => entry.id === selectedInstallationId)
           ?? (requestedInstallation.data?.id === selectedInstallationId ? requestedInstallation.data : undefined)
         : undefined,
-    [installations, requestedInstallation.data, selectedInstallationId],
+    [installations, requestedInstallation.data, requestedInstallation.isError, selectedInstallationId],
   )
 
   const selectTemplate = (template: WorkflowTemplateRecord) => {
