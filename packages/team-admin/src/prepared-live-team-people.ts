@@ -40,8 +40,6 @@ export class PreparedLiveTeamPeopleError extends Error {
 type PreparedPeoplePrisma = LiveTeamPeoplePrisma & Pick<PrismaClient, 'organizationMember'>
 type ProductLinkSnapshot = {
   status: string
-  activeOrgId: string | null
-  activeTeamId: string | null
   uoaSub: string | null
   uoaTokenVersion: number | null
 }
@@ -235,15 +233,14 @@ const readProductLink = async (
   where: { organizationId_userId_productSlug: {
     organizationId, userId, productSlug: 'nessie',
   } },
-  select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true },
+  select: { status: true, uoaSub: true, uoaTokenVersion: true },
 })
 
 function assertLinkMatches(
   link: ProductLinkSnapshot | null,
   identity: UoaSessionIdentity,
 ): asserts link is ProductLinkSnapshot {
-  if (!link || link.status !== 'linked' || link.activeOrgId !== identity.organizationId
-    || link.activeTeamId !== identity.teamId || link.uoaSub !== identity.subject
+  if (!link || link.status !== 'linked' || link.uoaSub !== identity.subject
     || link.uoaTokenVersion !== identity.tokenVersion) {
     throw new PreparedLiveTeamPeopleError('identity_changed')
   }
@@ -253,12 +250,11 @@ const sameProductLink = (
   left: ProductLinkSnapshot | null,
   right: ProductLinkSnapshot | null,
 ): boolean => Boolean(left && right && left.status === right.status
-  && left.activeOrgId === right.activeOrgId && left.activeTeamId === right.activeTeamId
   && left.uoaSub === right.uoaSub && left.uoaTokenVersion === right.uoaTokenVersion)
 
 const sameLinkIdentity = (link: ProductLinkSnapshot | null, identity: UoaSessionIdentity): boolean => Boolean(link
-  && link.status === 'linked' && link.activeOrgId === identity.organizationId && link.activeTeamId === identity.teamId
-  && link.uoaSub === identity.subject && link.uoaTokenVersion === identity.tokenVersion)
+  && link.status === 'linked' && link.uoaSub === identity.subject
+  && link.uoaTokenVersion === identity.tokenVersion)
 
 const sameIdentity = (
   left: UoaSessionIdentity | undefined,
