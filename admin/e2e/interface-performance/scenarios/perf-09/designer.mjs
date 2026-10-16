@@ -85,7 +85,7 @@ export const scenarios = [{
       await page.reload({ waitUntil: 'domcontentloaded' })
       await page.getByTestId('workflow-canvas').waitFor()
       await page.getByRole('button', { name: 'Test run', exact: true }).click()
-      await page.getByText('Failed to start test run.', { exact: true }).waitFor()
+      await page.locator('.notification-toast').getByText('Failed to start test run.', { exact: true }).waitFor()
       assert.equal(fixture.creates, 0, `missing ${missing} must not become evidence of absence`)
       assert.deepEqual(fixture.started, [fixture.expectedInstallationId], 'malformed inventory starts no new run')
     }

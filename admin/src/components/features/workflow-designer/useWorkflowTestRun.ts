@@ -8,6 +8,7 @@ import {
   useWorkflowRun,
 } from '../../../facades/workflows/hooks'
 import { useApiClient } from '../../../providers/ApiClientProvider'
+import { useToasts } from '../../../providers/ToastProvider'
 import { findWorkflowTestInstallation } from '../../../facades/workflows/test-installation'
 import type {
   WorkflowStepRunRecord,
@@ -39,7 +40,9 @@ export const useWorkflowTestRun = ({
   workflowTemplateId,
 }: UseWorkflowTestRunInput) => {
   const { t } = useTranslation('workflows')
+  const { t: tCommon } = useTranslation('common')
   const api = useApiClient()
+  const { pushToast } = useToasts()
   const installTemplate = useInstallWorkflowTemplate()
   const startRun = useStartWorkflowRun()
 
@@ -104,7 +107,11 @@ export const useWorkflowTestRun = ({
         return
       }
 
-      const existing = await findWorkflowTestInstallation(api, templateId)
+      const existing = await findWorkflowTestInstallation(api, templateId).catch(caught => {
+        // This action's GET is outside MutationCache's existing error toasts.
+        pushToast({ body: formErrorMessage(caught, t('testRunError')), title: tCommon('toast.errorTitle') })
+        throw caught
+      })
 
       const installation =
         existing ?? (await installTemplate.mutateAsync({ workflowTemplateId: templateId }))
@@ -123,8 +130,10 @@ export const useWorkflowTestRun = ({
     api,
     installTemplate,
     persistWorkflow,
+    pushToast,
     startRun,
     t,
+    tCommon,
     workflowTemplateId,
   ])
 

@@ -19,6 +19,9 @@ The focused files are:
   and cyclic tokens, and empty continuing pages. The real client also rejects
   malformed installation items with the canonical shared array schema before
   the caller can infer that an installation is missing.
+  Lookup failures use the existing translated action-error toast because the
+  shared screen header intentionally hides its eyebrow status. Mutation errors
+  continue through their existing MutationCache toast owner.
 - `admin/test/comms-saved-replies-import.test.ts`: import reconciliation and
   zero writes after incomplete existing-inventory reads.
 - `packages/schemas/src/__tests__/workflow-installation.test.ts`: old response
