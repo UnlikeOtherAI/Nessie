@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 import { extractTriggerLaunchOrigin, isJsonRecord, isUoaDeploymentConfigured, prepareUoaEntitlementRead,
   publishMessageEnvelope, resolveLiveEntitlements, UoaEntitlementAuthorizationError,
@@ -47,7 +48,8 @@ export const offerAppConnectionRecovery = async (
       where: { id: use.organizationId }, select: { externalOrgId: true },
     })
     if (!organizationBefore) continue
-    const bound = Boolean(organizationBefore.externalOrgId)
+    const externalOrgIdBefore = organizationBefore.externalOrgId
+    const bound = Boolean(externalOrgIdBefore)
     if (!bound && isUoaDeploymentConfigured()) throw new UoaEntitlementAuthorizationError('denied')
     let preparedUoaRead: PreparedUoaEntitlementRead | null = null
     if (bound) {
@@ -72,7 +74,7 @@ export const offerAppConnectionRecovery = async (
       const thread = await tx.thread.findFirst({ where: { id: destination.threadId,
         channel: { organizationId: use.organizationId, members: { some: { userId: destination.userId } },
           agentBindings: { some: { agentId: destination.agentId } } } },
-        include: { channel: { select: { project: { select: { teamId: true } } } } } })
+        select: { channelId: true } })
       const entitlements = preparedUoaRead
         ? await resolveLiveEntitlements(tx, { organizationId: use.organizationId,
           userId: destination.userId, allowStoredIdentity: true }, { preparedUoaRead })
@@ -80,7 +82,13 @@ export const offerAppConnectionRecovery = async (
       const organization = await tx.organization.findUnique({ where: { id: use.organizationId },
         select: { externalOrgId: true } })
       const agent = await tx.agent.findFirst({ where: { id: destination.agentId, organizationId: use.organizationId } })
-      const threadTeamId = thread?.channel.project?.teamId
+      // A binding change during preparation invalidates this offer. Never
+      // treat a now-unbound tenant as local after preparing a bound read (or
+      // use a local read after the tenant became UOA-bound).
+      if (!organization || organization.externalOrgId !== externalOrgIdBefore) return null
+      const threadTeamId = thread ? await resolveChannelOwningTeamId(tx, {
+        channelId: thread.channelId, organizationId: use.organizationId,
+      }) : null
       const entitled = entitlements.kind === 'local'
         ? !organization?.externalOrgId && !bound
         : entitlements.kind === 'uoa' && Boolean(threadTeamId && entitlements.teamIds.includes(threadTeamId))

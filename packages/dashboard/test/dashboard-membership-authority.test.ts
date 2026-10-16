@@ -54,3 +54,59 @@ test('dashboard local team rows cannot authorize when UOA is configured without 
     else process.env['UOA_DOMAIN'] = prior
   }
 })
+
+test('dashboard project grants still require current selected-team membership', async () => {
+  let projectGrantReads = 0
+  const prisma = {
+    project: { findUnique: async () => ({ teamId, teams: [] }) },
+    team: { findFirst: async () => ({ project: {
+      organizationId, organization: { externalOrgId: 'uoa-org-1' },
+    } }) },
+    projectMember: { count: async () => { projectGrantReads += 1; return 1 } },
+  } as unknown as PrismaClient
+  const membership = createDashboardMembership(prisma, {
+    authority: { teamId, liveEntitlements: { kind: 'uoa', organizationId, userId,
+      organizationRole: 'member', teamRoles: {}, teamIds: [] } },
+  })
+
+  assert.equal(await membership.isProjectMember(userId, 'project-id'), false)
+  assert.equal(projectGrantReads, 0)
+})
+
+test('local dashboard-channel checks do not dereference absent UOA entitlements', async () => {
+  const prior = process.env['UOA_DOMAIN']
+  delete process.env['UOA_DOMAIN']
+  const prisma = {
+    channel: { findFirst: async () => ({ dashboardId: 'dashboard-id', organizationId, projectId: 'project-id',
+      organization: { externalOrgId: null } }) },
+    team: { count: async () => 1 },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findFirst: async () => ({ role: 'member' }) },
+    dashboard: { findFirst: async () => null },
+  } as unknown as PrismaClient
+  try {
+    const membership = createDashboardMembership(prisma, { authority: { teamId } })
+    assert.equal(await membership.isChannelMember(userId, 'channel-id'), false)
+  } finally {
+    if (prior === undefined) delete process.env['UOA_DOMAIN']
+    else process.env['UOA_DOMAIN'] = prior
+  }
+})
+
+test('a tenant bound while resolving a local dashboard actor does not keep local authority', async () => {
+  const prior = process.env['UOA_DOMAIN']
+  delete process.env['UOA_DOMAIN']
+  let organizationReads = 0
+  try {
+    const prisma = {
+      organization: { findUnique: async () => ({ externalOrgId: organizationReads++ === 0 ? null : 'uoa-org-1' }) },
+      organizationMember: { findFirst: async () => ({ role: 'owner' }) },
+    } as unknown as PrismaClient
+
+    assert.equal(await resolveDashboardActor(prisma, { organizationId, userId }), null)
+    assert.equal(organizationReads, 2)
+  } finally {
+    if (prior === undefined) delete process.env['UOA_DOMAIN']
+    else process.env['UOA_DOMAIN'] = prior
+  }
+})
