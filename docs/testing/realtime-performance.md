@@ -57,6 +57,21 @@ and database URLs are not persisted. This script has syntax inspection only;
 its execution, real delivery/UOA gate costs and migration lock evidence remain
 open. It does not create an index or change the schema.
 
+`api/scripts/measure-realtime-migration.ts --evidence <absolute-external-directory>`
+is a separate DB07-only setup proof, run through `pnpm exec tsx` with the same
+private database environment before its first routing migration. It copies the
+immutable history byte-for-byte, omitting only
+`20261016211500_realtime_original_delivery_routing`, and deploys that history
+normally. It seeds 20,000 old-format replay rows and records the relation
+filenode, heap/total bytes and fixture count. A held relation lock then exercises
+the exact validated `SET LOCAL`/`ALTER` body in an evaluator-owned transaction
+that always rolls back, including unexpected success. This probe never executes
+the source `COMMIT` or changes Prisma's ledger. Normal deployment of the untouched
+complete migration supplies the actual commit/checksum proof. Before/after
+receipts distinguish those two operations; setup elapsed time during another
+compiler reservation is descriptive and supplies no accepted latency sample.
+Source parsing and scoped ESLint passed; execution remains pending.
+
 The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
 admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,
 and client-core `api-client.test.ts` to the proposed focused gates. The current
