@@ -1,4 +1,4 @@
-import { agents, channelMenuFixture } from '../channel-menu-loading/fixtures.mjs'
+import { agents, channelMenuFixture, conversation } from '../channel-menu-loading/fixtures.mjs'
 import { board, channels, ids, task } from './fixtures.mjs'
 
 export { agents, board, channels, ids }
@@ -50,6 +50,19 @@ export const menuSavedReadFixture = () => {
       pending.push(path); await barrier
     }
     const json = (data) => route.fulfill({ json: { data } })
+    const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
+    if (summary) {
+      const agent = agents.find((row) => row.id === summary[1])
+      const offset = Number(url.searchParams.get('cursor') ?? 0)
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const data = !agent ? [] : Array.from({ length: 20 }, (_, index) => ({
+        ...conversation(agent, index), ticket: null, document: null,
+        lastActivityAt: new Date(Date.now() - (index < 5 ? index * 60_000 : (index + 3) * 86_400_000)).toISOString(),
+      })).slice(offset, offset + limit)
+      return route.fulfill({ json: { data, meta: {
+        hasMore: offset + limit < 20, nextCursor: offset + limit < 20 ? String(offset + limit) : null, prevCursor: null,
+      } } })
+    }
     if (path === '/api/projects') return json(projects)
     if (path === '/api/projects/directory') {
       directoryRequests.push(Object.fromEntries(url.searchParams))

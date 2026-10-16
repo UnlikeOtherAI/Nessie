@@ -63,7 +63,15 @@ try {
       assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
-      for (const agent of agents) await visible(page, `${agent.name} conversation 1`).waitFor()
+      for (const agent of agents) {
+        for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
+        const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
+        const positions = Array.from({ length: 5 }, (_, index) =>
+          titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
+        assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
+          `${agent.name}'s five most recent ordinary titles retain order`)
+        assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
+      }
       for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
         `/api/agents/${agent.id}/conversation-summaries`)]) {
         assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
@@ -74,7 +82,12 @@ try {
       fixture.release()
       await visible(page, 'Colleague 5 conversation 1').waitFor()
       await shot('five-settled')
-      results.push({ viewport: name, scenario: 'five expanded agents restore before canonical/summary reads',
+      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+      await visible(page, 'CTO conversation 15').waitFor()
+      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+      await visible(page, 'CTO conversation 20').waitFor()
+      await shot('more')
+      results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
         pending: [...fixture.pending], passed: true })
 
       await navigate('/projects/directory')
@@ -142,6 +155,7 @@ try {
       assert.equal(await visible(page, profileName).count(), 0)
       assert.equal(await page.getByRole('button', { name: /Reorder Saved delivery ticket/u }).count(), 0)
       assert.equal(await visible(page, 'Untitled task').count(), 0, 'unresolved epic titles are not declared untitled')
+      await page.locator('[data-epic-chip]').getByText('Loading…', { exact: true }).waitFor()
       await shot('board-cards-restored-held')
       await visible(page, 'Saved delivery ticket').click()
       await page.getByRole('dialog').waitFor()
