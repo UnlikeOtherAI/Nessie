@@ -1,5 +1,4 @@
-import { useState, type ReactNode } from 'react'
-import { Notice } from '../../../primitives/Notice'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ClientRelationRole, CrmRecordKind } from '@nessie/schemas'
@@ -30,7 +29,6 @@ export const CrmRecordDetail = ({ below, kind }: {
   below?: (recordId: string) => ReactNode
   kind: CrmRecordKind
 }) => {
-  const [saved, setSaved] = useState('')
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const identity = useCrmIdentity()
@@ -95,7 +93,6 @@ export const CrmRecordDetail = ({ below, kind }: {
   if (role === 'person') panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
   panels.push({ value: 'relationships' })
   const section = panels.find((panel) => panel.value === params.get('section')) ?? panels[0]!
-  const saveIdentity = `${identity}:${detail?.schema.authorityId}:${detail?.schema.objectId}:${detail?.record.id}`
   const actions = scope
     ? [
         {
@@ -181,15 +178,8 @@ export const CrmRecordDetail = ({ below, kind }: {
                               {role === 'affiliation' ? (
                                 <CrmAffiliationEnd schema={detail.schema} record={detail.record} />
                               ) : null}
-                              {saved === saveIdentity ? (
-                                <Notice tone="success" role="status">
-                                  {t('fields.saved')}
-                                </Notice>
-                              ) : null}
                               <CrmRecordForm
-                                key={`${identity}:${detail.schema.authorityId}:${detail.schema.authorityVersion}:${detail.schema.objectId}:${detail.record.id}:${detail.record.version}`}
-                                onSaved={() => setSaved(saveIdentity)}
-                                onDirty={() => setSaved('')}
+                                key={`${identity}:${detail.schema.authorityId}:${detail.schema.objectId}:${detail.record.id}`}
                                 record={detail.record}
                                 schema={detail.schema}
                               />
