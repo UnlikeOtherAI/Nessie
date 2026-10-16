@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { menuSavedReadFixture, ids } from '../read-cache/menu-fixture.mjs'
 
 export const teamA = '22222222-2222-4222-8222-222222222222'
@@ -5,6 +6,8 @@ export const tokenB = 'selected-team-renewable-B'
 export const tokenA = 'selected-team-canonical-A'
 export const cookieName = 'selected-team-fixture-source'
 export const label = (team) => team === teamA ? 'Proved A project' : 'Selected B project'
+const credits = JSON.parse(await readFile(new URL(
+  '../../../packages/billing-statement-protocol/fixtures/billing-credits-v1.example.json', import.meta.url)))
 const at = '2026-10-16T12:00:00.000Z'
 export const externalOrg = 'uoa-fixture-org'
 export const externalA = 'uoa-source-A'
@@ -37,6 +40,7 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
   const calls = []
   let denied = false
   let generic401 = false
+  let preferences = { navigationStyle: 'tree' }
   let outcome = 200
   let renewal = null
   let late = null
@@ -54,8 +58,16 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     const json = (data) => { call.settled = true; return route.fulfill({ json: { data } }) }
     if (path === '/api/auth/me' && request.method() === 'GET') {
       if (denied && team !== teamA) return error(route, 401, generic401 ? undefined : 'REFRESH_REAUTH_REQUIRED')
-      return json(me(team, doorways))
+      return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
     }
+    if (path === '/api/auth/me/preferences' && request.method() === 'PATCH') {
+      preferences = { ...preferences, ...request.postDataJSON() }
+      return json({ ...me(team, doorways), user: { ...me(team, doorways).user, preferences } })
+    }
+    if (path === '/api/billing/credits' && request.method() === 'GET') return json({ ...credits,
+      storefront: { ...credits.storefront, identifier: 'nessie' },
+      subject: { ...credits.subject, user_id: ids.user, organisation_id: ids.org, team_id: team },
+    })
     if (doorways && path === '/api/auth/uoa/team' && request.method() === 'POST') {
       call.body = request.postDataJSON()
       return json({ token: tokenA, me: me(teamA, true) })
