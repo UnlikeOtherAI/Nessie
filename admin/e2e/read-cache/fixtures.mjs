@@ -126,6 +126,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
         meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
       } })
     }
+    if (path === `/api/agents/${sidebar.agentId}/communications`) return json({ items: [] })
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
     if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
     if (path === `/api/projects/${ids.project}/boards`) return json([board])
