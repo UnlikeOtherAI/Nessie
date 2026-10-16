@@ -1,7 +1,15 @@
 import type { CustomerImportProvider } from './customer-import/provider.js'
 import type {
-  CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleSummary,
+  CommsCustomerProviderPage, CommsCustomerSummary, CommsLifecycleSummary, NewsletterConsent, NewsletterConsentState,
 } from '@nessie/schemas'
+
+/**
+ * One record as the CRM answers it to this person: what the screens show and,
+ * where the CRM holds it, the person's marketing consent
+ * (docs/standards/newsletter.md → "Consent"). Absent consent is the CRM's
+ * default, `not_confirmed`.
+ */
+export type CustomerRecord = CommsCustomerSummary & { marketingConsent?: NewsletterConsent }
 
 /**
  * The outcome of asking the CRM to merge two records
@@ -23,7 +31,7 @@ export type CustomerProvider = {
   /** Live typed import operations; optional for read-only test/custom adapters. */
   import?: CustomerImportProvider
   list(input: { query?: string; cursor?: string; limit: number }): Promise<CommsCustomerProviderPage>
-  get(recordId: string): Promise<CommsCustomerSummary | null>
+  get(recordId: string): Promise<CustomerRecord | null>
   create(input: { displayName: string; email?: string }): Promise<CommsCustomerSummary>
   /**
    * Customers per lifecycle stage, in the CRM's own stage order and including
@@ -51,6 +59,14 @@ export type CustomerProvider = {
    * with nothing to prepare leaves it out.
    */
   prepare?(): Promise<void>
+  /**
+   * Sets a person's marketing consent as the colleague asking (`manual`),
+   * keyed by the address the CRM holds it under. Absent where the CRM cannot
+   * hold consent.
+   */
+  setConsent?(input: {
+    at: string; email: string; reason: string | null; recordId: string; state: NewsletterConsentState
+  }): Promise<void>
 }
 
 /** Lifecycle stages are counted one request each; a CRM with more is refused. */

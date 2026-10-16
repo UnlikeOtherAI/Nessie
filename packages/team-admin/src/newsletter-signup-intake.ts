@@ -16,6 +16,7 @@ import {
   newsletterSignupFormLanguage,
   type NewsletterSignupFormRow,
 } from './newsletter-signup-forms.js'
+import { enqueueNewsletterConsentWrite } from './newsletter-consent.js'
 import { NEWSLETTER_ALL_LISTS } from './newsletter-suppression.js'
 
 /**
@@ -84,16 +85,29 @@ export type NewsletterSignupRecorded = 'already' | 'bounced' | 'sent' | 'tooMany
 
 const DONE = new Set(['added', 'blocked', 'confirmed'])
 
+/** A signup's own act: they gave the address, and have not pressed the link yet. */
+const notConfirmed = (form: Pick<NewsletterSignupFormRow, 'id' | 'teamId'>, signupId: string, email: string) => ({
+  at: new Date().toISOString(),
+  email,
+  formId: form.id,
+  signupId,
+  source: 'signup_form' as const,
+  state: 'not_confirmed' as const,
+  teamId: form.teamId,
+})
+
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
 
 /**
  * Keeps a submit as the form's one row for the address. A new address is a
- * `pending` row and a confirmation email; a `pending` or `expired` one takes
- * the new values and another email; anybody past that is told they are
- * already in, and nothing changes. `allowEmail` is asked only when an email
- * would go, and a "no" changes nothing. An address the team's mail bounced
- * from for good is refused: the email could not reach it.
+ * `pending` row, a confirmation email and a consent write saying they have
+ * not confirmed yet; a `pending` one takes the new values and another email;
+ * an `expired` one was forgotten and starts again as a new signup; anybody
+ * past that is told they are already in, and nothing changes. `allowEmail` is
+ * asked only when an email would go, and a "no" changes nothing. An address
+ * the team's mail bounced from for good is refused: the email could not reach
+ * it.
  */
 export const recordNewsletterSignup = async (
   prisma: PrismaClient,
@@ -129,6 +143,7 @@ export const recordNewsletterSignup = async (
           select: { id: true },
         })
         await enqueueNewsletterSignupConfirmation(tx, { count: 1, signupId: row.id })
+        await enqueueNewsletterConsentWrite(tx, notConfirmed(form, row.id, intake.email))
         return 'sent'
       })
     } catch (error) {
@@ -157,6 +172,7 @@ export const recordNewsletterSignup = async (
       },
     })
     await enqueueNewsletterSignupConfirmation(tx, { count, signupId: row.id })
+    if (row.state === 'expired') await enqueueNewsletterConsentWrite(tx, notConfirmed(form, row.id, intake.email))
     return 'sent'
   })
 }
@@ -210,11 +226,11 @@ export const peekNewsletterSignupConfirmation = async (
 }
 
 /**
- * The person pressed the link: a `pending` signup is `confirmed`, waiting for
- * a person of the team to write the record. Confirming is their own
- * *Subscribe again*: it lifts the stops they asked for on the form's list and
- * on every newsletter of the team, as the unsubscribe page's undo does; a
- * bounce stays.
+ * The person pressed the link: a `pending` signup is `confirmed`, and the
+ * worker writes their consent, their record and their place on the list.
+ * Confirming is also their own *Subscribe again*: it lifts the stops they
+ * asked for on the form's list and on every newsletter of the team, as the
+ * unsubscribe page's undo does; a bounce stays.
  */
 export const confirmNewsletterSignup = (
   prisma: PrismaClient,
@@ -233,6 +249,15 @@ export const confirmNewsletterSignup = (
       scopeKey: { in: [NEWSLETTER_ALL_LISTS, ...(row.listId ? [row.listId] : [])] },
       teamId: row.teamId,
     },
+  })
+  await enqueueNewsletterConsentWrite(tx, {
+    at: now.toISOString(),
+    email: row.email,
+    formId: row.formId,
+    signupId: row.id,
+    source: 'signup_form',
+    state: 'confirmed',
+    teamId: row.teamId,
   })
   return confirmation(row, 'confirmed')
 })

@@ -7,8 +7,6 @@ import {
   NewsletterSignupPropertiesResponseSchema,
   NewsletterSignupQuerySchema,
   NewsletterSignupSchema,
-  NewsletterSignupSettleRequestSchema,
-  NewsletterSignupSettleResultSchema,
 } from '@nessie/schemas'
 import { listNewsletterSignupForms, readNewsletterSignupForm } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -24,7 +22,6 @@ import {
   resendSignup,
   updateSignupForm,
 } from '../../services/comms/newsletter/signup-service.js'
-import { settleNewsletterSignups } from '../../services/comms/newsletter/signup-settle.js'
 import type { RouteDeps } from '../types.js'
 import {
   NEWSLETTER_ROOT,
@@ -36,9 +33,9 @@ import {
 /**
  * Clients › Newsletter › Signup forms, signed in (docs/standards/newsletter.md
  * → "Signup forms"): the team's forms, the CRM properties a field may ask for,
- * the people a form staged, and the settle that writes the confirmed ones into
- * the CRM as the person looking. The scope, the change gate and the refusals
- * are every newsletter route's.
+ * and the people a form staged. The scope, the change gate and the refusals
+ * are every newsletter route's. Nothing here writes a person into the CRM:
+ * the worker does, on the person's own confirmation.
  */
 
 const SignupParams = z.object({ id: z.string().uuid(), signupId: z.string().uuid() }).strict()
@@ -85,25 +82,15 @@ export const registerCommsNewsletterSignupRoutes = (
     } catch (error) { return context.fail(reply, error) }
   })
 
-  app.post(`${forms}/settle`, async (request, reply) => {
-    const actor = context.mutatorFor(request, reply, { emptyBody: true })
-    const body = actor && parseInput(NewsletterSignupSettleRequestSchema, request.body ?? {}, reply)
-    const scope = actor && body && await context.scopeFor(actor, reply)
-    if (!actor || !body || !scope) return reply
-    try {
-      return createApiResponse(NewsletterSignupSettleResultSchema.parse(
-        await settleNewsletterSignups(context.contacts, actor, scope, body.formId ?? null),
-      ))
-    } catch (error) { return context.fail(reply, error) }
-  })
-
   app.get(form, async (request, reply) => {
     const actor = context.actorFor(request, reply)
     const params = actor && parseInput(NewsletterIdParams, request.params, reply, 'params')
     const scope = actor && params && await context.scopeFor(actor, reply)
     if (!actor || !params || !scope) return reply
     try {
-      return createApiResponse(NewsletterSignupFormSchema.parse(await readNewsletterSignupForm(prisma, scope, params.id)))
+      return createApiResponse(NewsletterSignupFormSchema.parse(
+        await readNewsletterSignupForm(prisma, scope, params.id),
+      ))
     } catch (error) { return context.fail(reply, error) }
   })
 
@@ -139,7 +126,9 @@ export const registerCommsNewsletterSignupRoutes = (
     const scope = actor && query && await context.scopeFor(actor, reply)
     if (!actor || !params || !query || !scope) return reply
     try {
-      return createApiResponse(NewsletterSignupPageSchema.parse(await listSignups(prisma, actor, scope, params.id, query)))
+      return createApiResponse(NewsletterSignupPageSchema.parse(
+        await listSignups(prisma, actor, scope, params.id, query),
+      ))
     } catch (error) { return context.fail(reply, error) }
   })
 

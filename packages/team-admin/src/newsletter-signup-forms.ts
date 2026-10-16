@@ -116,7 +116,9 @@ export const loadNewsletterSignupForm = async (
   scope: NewsletterTeamScope,
   id: string,
 ): Promise<NewsletterSignupFormRow> => {
-  const row = await db.newsletterSignupForm.findFirst({ where: formWhere(scope, id), include: newsletterSignupFormInclude })
+  const row = await db.newsletterSignupForm.findFirst({
+    where: formWhere(scope, id), include: newsletterSignupFormInclude,
+  })
   if (!row) throw newsletterSignupFormNotFound()
   return row
 }

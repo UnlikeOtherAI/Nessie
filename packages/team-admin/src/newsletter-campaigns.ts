@@ -45,7 +45,11 @@ const notDraft = (): NewsletterError =>
   new NewsletterError('NEWSLETTER_NOT_DRAFT', 'Only a draft can be changed this way')
 
 /** The list, when it is one of this team's: another team's answers exactly as a missing one. */
-export const requireNewsletterList = async (db: NewsletterDb, scope: NewsletterScope, listId: string): Promise<void> => {
+export const requireNewsletterList = async (
+  db: NewsletterDb,
+  scope: NewsletterScope,
+  listId: string,
+): Promise<void> => {
   const list = await db.commsContactList.findFirst({
     where: { id: listId, organizationId: scope.organizationId, teamId: scope.teamId },
     select: { id: true },
@@ -130,7 +134,9 @@ export const createNewsletterCampaign = async (
   input: NewsletterCampaignCreate,
 ): Promise<NewsletterCampaign> => {
   if (input.listId) await requireNewsletterList(prisma, scope, input.listId)
-  const [content, from] = await Promise.all([startingContent(prisma, scope, input.start), newsletterLastFrom(prisma, scope)])
+  const [content, from] = await Promise.all([
+    startingContent(prisma, scope, input.start), newsletterLastFrom(prisma, scope),
+  ])
   return newsletterCampaignView(await prisma.newsletterCampaign.create({
     data: {
       ...from,

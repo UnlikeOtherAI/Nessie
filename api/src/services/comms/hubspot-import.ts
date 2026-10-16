@@ -102,12 +102,9 @@ export const createHubSpotImportProvider = (input: {
     } catch (error) {
       if (error instanceof CustomerImportWriteError) throw error
       const status = object(error)?.upstreamStatus
-      const definite = typeof status === 'number' && status >= 400 && status < 500
-      // A 429 is HubSpot's "not now": definite, but nothing about the person.
-      const refusal = !definite ? null : status === 401 || status === 403 ? 'denied'
-        : status === 400 || status === 422 ? 'invalid' : null
-      throw new CustomerImportWriteError(definite,
-        definite ? status === 409 ? 'CRM_DUPLICATE' : 'CRM_CREATE_REFUSED' : 'WRITE_UNCERTAIN', refusal)
+      throw new CustomerImportWriteError(typeof status === 'number' && status >= 400 && status < 500,
+        typeof status === 'number' && status >= 400 && status < 500
+          ? status === 409 ? 'CRM_DUPLICATE' : 'CRM_CREATE_REFUSED' : 'WRITE_UNCERTAIN')
     }
   },
 })
