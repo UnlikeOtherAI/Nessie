@@ -23,6 +23,7 @@ const stagesPath = '/api/comms/overview/stages'
 // Enough real list rows to prove a refresh notice is outside the scrolling list.
 const longListRoute = (route, pathname, conversationId) => ({ fulfill: (options) => {
   const response = JSON.parse(options.body)
+  if (!response.data) return route.fulfill(options)
   if (pathname === '/api/comms/conversations/stage-counts') {
     response.data.stages.find((stage) => stage.key === 'customer').count += 18
   } else if (pathname.endsWith('/counts')) {
