@@ -181,7 +181,10 @@ The real browser row regression passes in desktop and phone dev layouts:
 100 composer inputs cause zero row clock/date formats; exact message editing
 and a reaction refresh still reach the shared rows. It retains all formats
 caused by message-list and author-name-basis changes rather than pretending
-every server update changes only one row. Production verification is pending.
+every server update changes only one row. At `d9bf4fc3d`, Maxis passed the next
+normal production build/module audit (30.91 seconds), lint/typecheck, and 36
+focused units with no skips. Production browser verification of those later
+changes remains pending.
 Final acceptance remains open for the corrected
 negative console scenarios, missing-chunk checks, 1/5/20-page warm comparisons,
 and five-warmup/thirty-sample alternating cold latency on an idle host. The
@@ -204,4 +207,36 @@ resolved all six widgets, measured a 1,596 px unscaled canvas into the existing
 drag with `If-Match: 1` before Done sealed revision 2. The desktop keyboard
 resize and both overflow/error checks passed. Those captures load the new
 source modules, not the older preserved production output. A fresh clean
-revision capture and normal production byte comparison follow the experiment.
+revision capture in `dev-dashboard-canvas-303-clean` records
+`303beefe1e5d075e35688485e976eaf128ce44cd`, a clean evaluator, both actual canvas
+module requests, and screenshot hashes in `screens-manifest.json`. Root's
+independent preview/workspace/retry/resize/save check also passed both sizes;
+its personally viewed screenshots and interactions are in
+`parent-canvas-review/r2`. The production byte comparison remains queued.
+
+## Architecture review
+
+- **Owners:** i18next, LocalizationProvider, team-content admission, the shared
+  TaskDialog/MarkdownEditor, DashboardCanvas and existing query/message owners
+  retain their responsibilities. Every doorway renders the existing surface.
+- **New boundaries:** locale loaders join only concurrent imports and retain
+  complete catalog types; React.lazy wrappers defer existing components with
+  their existing props and skeletons. `useFeedItems` owns only derived feed/day
+  values. No new query, provider, navigation or durable cache contract exists.
+- **Import direction:** feature wrappers import their existing feature surface;
+  lower layers do not import the new wrappers. The runtime entry cannot reach
+  ticket editing or DashboardCanvas through a static source import. Type-only
+  imports retain their erased role.
+- **Authority and lifetime:** the selected-team subtree still retires on scope
+  change. Delayed locale application uses its existing generation and mounted
+  lifetime, including pre-login selection. UOA remains the preference/identity
+  authority; no profile or membership data is persisted here.
+- **Duplication removed:** repeated message-array flattening, per-message date
+  headings/formatter construction and unstable row props no longer repeat for
+  unchanged composer input. React's full shallow comparison preserves changed
+  callbacks, identities, presence, locale, reactions, edits and disclosure.
+- **Reviewed deviations:** en-GB is deliberately embedded for reliable fallback;
+  the existing 1,500 ms country suggestion remains; deeper namespace/schema
+  splitting is deferred with the module costs above. Virtualization remains
+  conditional until the final paired row-memo profile. No timing or final
+  production acceptance is inferred from dev captures or one-sample profiles.
