@@ -26,17 +26,27 @@ export const scenarios = [
     // Reuse the existing cache fixture so its exact saved-read contract stays owned there.
     const { createReadCacheFixtures } = await import('../../../read-cache/fixtures.mjs')
     const fixture = createReadCacheFixtures()
+    let held = false
+    let release
+    const pending = []
+    const barrier = new Promise((resolve) => { release = resolve })
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
     await installIdleActivitySocket(context)
     await context.route('**/api/**', fixture.respond)
     await context.route('**/api/announcements/banner', (route) => route.fulfill({ json: { data: null } }))
+    await context.route('**/api/projects/*/boards/*/tasks*', async (route) => {
+      if (held) { pending.push(new URL(route.request().url()).pathname); await barrier }
+      return fixture.respond(route)
+    })
     await go(page, baseURL, `/projects/${ids.project}/board`)
     await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
     await page.waitForFunction(() => Object.keys(localStorage)
       .filter((key) => key.split(':').at(-1)?.startsWith('nessie.read-cache.'))
       .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
-    fixture.hold()
-    return fixture
+    // Admission reads remain live. Requiring a saved identity/team hierarchy
+    // before content can paint would invalidate the UOA snapshot migration.
+    held = true
+    return { ...fixture, pending, release }
   } }),
   scenario('warm-navigation', 'Return to General through its link after visiting Planning', async ({ page, viewport }) => {
     if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
@@ -60,10 +70,14 @@ export const scenarios = [
       await go(page, baseURL, `/channels/${channels[0].id}`)
       await channelReady(page)
     }, { prepare: ({ context }) => installBaselineFixture(context, { products, news }) })),
-  scenario('bell-open', 'Open the recent Alerts list after the Channels root is usable', async ({ page, baseURL }) => {
+  scenario('bell-open', 'Open Alerts through the viewport owning doorway after Channels is usable',
+    async ({ page, baseURL, viewport }) => {
     await go(page, baseURL, '/channels')
     await channelDoorway(page, 'General').waitFor()
-    await page.getByRole('button', { name: 'Alerts', exact: true }).filter({ visible: true }).first().click()
+    if (viewport === 'phone') {
+      await page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first().click()
+      await page.getByRole('link', { name: 'Alerts', exact: true }).click()
+    } else await page.getByRole('button', { name: 'Alerts', exact: true }).filter({ visible: true }).first().click()
     await page.getByText('No alerts yet', { exact: true }).waitFor()
   }),
   ...[1, 100].map((news) => scenario(`news-${news}`, `${news} large news articles on the owning surface`,
@@ -116,5 +130,7 @@ export const scenarios = [
       const status = await page.evaluate(async (id) => (await fetch(`/api/knowledge-base/pages/${id}`)).status,
         fixture.restrictedId)
       assert.equal(status, 403)
-    }, { prepare: ({ context }) => installBaselineFixture(context, { role: 'member', team: 'independent', uoa: true }) }),
+    }, { prepare: ({ context }) => installBaselineFixture(context, { role: 'member', team: 'independent', uoa: true }),
+      expectedConsoleErrors: [{ url: `/api/knowledge-base/pages/${uid(9999)}`,
+        text: 'Failed to load resource: the server responded with a status of 403 (Forbidden)' }] }),
 ]

@@ -10,6 +10,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { hostSnapshot, installLongTaskObserver, measureScenario, profiles } from './harness/browser-measurement.mjs'
 import { validateScenario, fixtureContract } from './harness/fixture-contract.mjs'
 import { compareResults, summarizeRuns } from './harness/statistics.mjs'
+import { safeRequestUrl } from './harness/request-ledger.mjs'
 
 const { values } = parseArgs({ options: {
   ticket: { type: 'string', default: 'PERF-00' }, mode: { type: 'string', default: 'capture' },
@@ -119,6 +120,7 @@ try {
           if (message.type() !== 'error') return
           consoleErrors.push({ type: message.type(),
             fingerprint: createHash('sha256').update(message.text()).digest('hex'),
+            url: message.location().url ? safeRequestUrl(message.location().url) : null,
             ...(scenario.fixtureMode === 'mock-http' ? { text: message.text() } : {}) })
         })
         page.setDefaultTimeout(timeout)
@@ -135,7 +137,10 @@ try {
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
           assert.deepEqual(pageErrors, [], 'Scenario must have no browser page errors')
-          assert.deepEqual(consoleErrors, [], 'Scenario must have no browser console errors')
+          assert.deepEqual(consoleErrors.map(({ fingerprint, url }) => ({ fingerprint, url })),
+            (scenario.expectedConsoleErrors ?? []).map(({ text, url }) => ({ url,
+              fingerprint: createHash('sha256').update(text).digest('hex') })),
+            'Scenario must have no unexpected browser console errors')
           assert.equal(await page.getByRole('heading', { name: /^(Something went wrong|Nessie has been updated)$/ })
             .count(), 0, 'Scenario must not finish on the router error boundary')
           if (index === 0) await page.screenshot({ path: resolve(evidence,
