@@ -189,6 +189,17 @@ journey remain required. The change follows the existing navigation→React Quer
 and facade→navigation directions, adds no native bar contract or shell binary
 input, and leaves Back/DOM lifetime with the existing navigation owners.
 
+`agent-realtime-sharing-ui.test.tsx` prepares the F22 reproduction using the real
+shell `useAgentRealtime` plus `DashboardRealtimeProvider`, the existing shared
+activity transport, and an actual QueryClient/observer. A controlled socket
+broadcast records cache invalidation actions, query attempts and aborted attempts
+separately, while both legitimate subscribers must remain connected. Its target
+assertion is one refresh; the audited source has two handlers. This test has not
+run, so neither a red reproduction nor a fixed result is claimed. Capture its
+initial red result before changing shared cache ownership. It is a local rendered
+gate, never a CI unit. PERF08's accepted realtime adapter must be integrated
+before modifying that shared owner.
+
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent
 teams, restricted cards and a controlled UOA path. Record calls to invalidation,
