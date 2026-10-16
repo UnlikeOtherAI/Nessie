@@ -7,7 +7,7 @@ export type UserAlertCurrentAuthority = Readonly<{
   userId: string
   selectedTeamId: string | null
   selectedExternalTeamId: string | null
-  teamIds: readonly string[]
+  externalTeamIds: readonly string[]
   localTeamIds: readonly string[]
   teamProductScopes?: readonly UserAlertTeamProductScope[]
   organizationRole: string
@@ -38,8 +38,27 @@ export const authorityMatchesAlertReader = (input: UserAlertVisibilityInput): bo
     && (input.teamId === undefined
       ? authority.selectedTeamId === null
       : authority.selectedTeamId === input.teamId
+        && authority.localTeamIds.includes(input.teamId)
         && authority.selectedExternalTeamId !== null
-        && authority.teamIds.includes(authority.selectedExternalTeamId))
+        && authority.externalTeamIds.includes(authority.selectedExternalTeamId))
+}
+
+/** True only when the supplied live authority covers this exact local team. */
+export const alertAuthorityIncludesTeam = (
+  input: UserAlertVisibilityInput,
+  teamId: string,
+): boolean => {
+  const authority = input.currentAuthority
+  return Boolean(authority
+    && authority.kind === 'uoa'
+    && authority.organizationId === input.organizationId
+    && authority.userId === input.userId
+    && authority.localTeamIds.includes(teamId)
+    && (input.teamId === undefined
+      ? authority.selectedTeamId === null
+      : authority.selectedTeamId === teamId
+        && authority.selectedExternalTeamId !== null
+        && authority.externalTeamIds.includes(authority.selectedExternalTeamId)))
 }
 
 export const organizationAdminRecipientWhere = (

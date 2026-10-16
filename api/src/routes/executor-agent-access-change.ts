@@ -7,6 +7,8 @@ import { notifyExecutorLeaseChanges } from './executor-leases.js'
 import { notifyExecutorStatus } from './executor-status-events.js'
 import type { RouteDeps } from './types.js'
 
+export type ExecutorAgentAccessChangeDeps = Pick<RouteDeps, 'prisma' | 'realtimeHub'>
+
 /**
  * Assign an agent to a computer, or take it away, and tell every open screen.
  *
@@ -19,7 +21,7 @@ import type { RouteDeps } from './types.js'
  * agent assignment takes no approval, password or emailed code.
  */
 export const applyExecutorAgentAccessChange = async (
-  deps: RouteDeps,
+  deps: ExecutorAgentAccessChangeDeps,
   log: FastifyBaseLogger,
   actor: AuthorizedActionContext,
   input: { agentId: string; executorId: string; state: 'allowed' | 'denied' },

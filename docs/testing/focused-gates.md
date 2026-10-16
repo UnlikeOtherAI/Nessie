@@ -14,6 +14,12 @@ browser suites these entries name are catalogued in
 
 ## API architecture
 
+Accounts, mailbox automation, executor grant routes and operational health use
+`test:dependency-contracts` on `@nessie/api` through Turbo with an exclusive
+migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported.
+The health regression supplies only the limiter's two read methods and rate
+configuration; provider credential access remains explicit on account routes.
+
 API service ownership boundaries and value-import cycles use the root
 `pnpm lint:api-architecture` gate (including in `pnpm lint`); its annotated
 legacy-edge baseline is exact and must shrink as refactors remove dependencies.
@@ -43,6 +49,10 @@ prerequisite builds. The worker database-backed gate explicitly builds runtime
 and its dependencies, which supply its queue provider; it consumes no other
 worker dependency. The API lifecycle gate retains `^build`, including the real
 worker build for its ownership tests.
+Worker notification team admission and browser private-write preflight use
+`test:authority-callers` on `@nessie/worker` through Turbo with `DATABASE_URL`
+exported. It covers missing-team refusal before viewer reads, admitted UOA
+identity propagation and the private-browser write gate.
 
 ## Runs, budgets and recovery
 
@@ -167,6 +177,9 @@ User-alert list, summary, read, and badge predicates use the current actor and
 selected-team audience, including project budget and task-set scopes. Verify
 the database predicate with
 `DATABASE_URL=… pnpm exec turbo run test:user-alert-visibility --filter=@nessie/db`.
+This gate includes current UOA authority for bound billing attention and
+agent-owned published-space alerts, plus local-mode and revoked/cross-team
+visibility cases.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

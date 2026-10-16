@@ -120,6 +120,22 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
     label: 'Other team public room', organizationId: organization.id, projectId: otherProject.id,
     teamId: otherTeam.id, type: 'standard', visibility: 'public',
   } })
+  const privateAgent = await prisma.agent.create({ data: {
+    name: `Owned agent ${suffix}`, organizationId: organization.id, teamId: team.id,
+    ownerUserId: user.id, visibility: 'private',
+  } })
+  const agentSpace = await prisma.knowledgeSpace.create({ data: {
+    name: `Agent documents ${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id,
+    ownerAgentId: privateAgent.id, createdBy: user.id, visibility: 'project',
+  } })
+  const publishedPage = await prisma.knowledgePage.create({ data: {
+    title: `Published ${suffix}`, organizationId: organization.id, projectId: project.id, spaceId: agentSpace.id,
+    teamId: team.id, createdBy: user.id, status: 'published',
+  } })
+  await prisma.userAlert.create({ data: {
+    eventKey: `knowledge-published:${suffix}`, kind: 'knowledge_published', knowledgePageId: publishedPage.id,
+    organizationId: organization.id, userId: user.id,
+  } })
   await prisma.channelMember.create({
     data: { channelId: currentChannel.id, userId: user.id },
   })
@@ -172,28 +188,31 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
       userId: user.id,
       selectedTeamId: team.id,
       selectedExternalTeamId: externalTeamId,
-      teamIds: [externalTeamId],
+      externalTeamIds: [externalTeamId],
       localTeamIds: [team.id],
       organizationRole: 'owner',
       teamProductScopes: [{ teamId: team.id, projectIds: [project.id], taskSetIds: [currentTaskSet.id] }],
     },
   }
-  // A historical local projection cannot grant a bound UOA identity access.
-  await prisma.organizationMember.create({
-    data: { organizationId: organization.id, userId: user.id },
-  })
+  // Live authority alone reaches the owner's private agent space; no member
+  // projection is present to satisfy the nested agent-visibility predicate.
   assert.equal(await prisma.organizationMember.count({
     where: { organizationId: organization.id, userId: user.id },
-  }), 1)
+  }), 0)
   const selectedRows = await prisma.userAlert.findMany({
     where: visibleUserAlertWhere(input), select: { budgetAlertId: true, kind: true },
   })
   assert.deepEqual(selectedRows.map(({ kind, budgetAlertId }) => [kind, budgetAlertId]).sort(), [
     ['budget_alert', projectBudget.id],
+    ['knowledge_published', null],
     ['mention', null],
     ['task_set_health', null],
     ['team_invitation', null],
   ].sort(), 'selected team sees its own invitation and project budget, but not another team’s')
+  assert.equal(selectedRows.some(({ kind }) => kind === 'knowledge_published'), true,
+    'a verified UOA owner can still see their own agent-owned published space without a mirrored OrganizationMember')
+  // A historical local projection cannot grant a bound UOA identity.
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
   assert.equal(await prisma.userAlert.count({ where: {
     AND: [visibleUserAlertWhere({ ...input,
       currentAuthority: { ...input.currentAuthority, selectedTeamId: null, selectedExternalTeamId: null },

@@ -114,6 +114,12 @@ object, not the default interface for every new route or service. Reuse a
 domain context when the same domain deliberately shares it; do not create a
 second generic service locator. A test should be able to satisfy the declared
 dependency type without casting an unrelated partial object to `RouteDeps`.
+Include capabilities forwarded to a downstream operation as well as direct
+reads. Keep provider credential material explicit when that operation needs it;
+the accounts route, for example, supplies the encryption ring used to discover
+mail folders. Read-only health reporting takes limiter read methods and the
+rate-limit configuration, rather than the limiter's mutation lifecycle or the
+whole server configuration.
 
 Use interface/type extension to refine a contract, not to inherit runtime
 behaviour. Classes are appropriate for an object with a real resource lifecycle
