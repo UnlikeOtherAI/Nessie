@@ -69,7 +69,9 @@ try {
       const requestsBeforeRefresh = fixture.requests.length
       activitySocket.send(JSON.stringify({ type: 'event', event: 'conversation.updated', ts: new Date().toISOString(),
         data: { agentId: agents[0].id, channelId: agents[0].channelIds[0], threadId: conversation(agents[0], 0).id } }))
-      for (let i = 0; i < 50 && fixture.requests.length === requestsBeforeRefresh; i += 1) await page.waitForTimeout(100)
+      for (let i = 0; i < 50 && fixture.requests.length === requestsBeforeRefresh; i += 1) {
+        await page.waitForTimeout(100)
+      }
       assert.ok(fixture.requests.length > requestsBeforeRefresh, 'real realtime invalidation started a held refresh')
       assert.ok(await first.isVisible(), 'existing rows stay during background refresh')
       await screenshot('refresh-held')
