@@ -330,9 +330,11 @@ The actual production channel/team predicates then gate original user-plus-B
 channel/team scopes on WS, live SSE, stored-routing replay and both durable and
 idless pending drains. A user-plus-A channel/team control and existing user-only/
 organization-plus-user hints must succeed; another recipient must not. Mixed
-A/B channel scopes cannot skip B's check. This is a source-prepared local
-authority proof, not executed SQL/UOA/session evidence. Original agent/org
-routing semantics remain unchanged. Calls and DeepWater already publish
+A/B channel scopes cannot skip B's check. A channel-A plus explicit team-B audience without a recipient
+also must fail, while ordinary channel-A publication remains deliverable. This
+uses the same selected-team predicate before either resource/recipient success,
+without changing original agent/org routing semantics. These are source-prepared
+local authority controls, not executed SQL/UOA/session evidence. Calls and DeepWater already publish
 separate user/channel audiences rather than relying on recipient bypass.
 The thread registration now also retains that original admitted UOA identity
 through the route/input/hub/viewer boundary, as the existing WS and user lanes

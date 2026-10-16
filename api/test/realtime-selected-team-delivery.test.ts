@@ -175,6 +175,8 @@ databaseTest('original recipient plus resource scopes preserve selected-team aut
     { scopes: [audience, teamScope(b.team.id)], message: hint },
     { scopes: [audience, channelA, channelB], message: preview(b.channel.id, 'forbidden sibling preview') },
     { scopes: [{ ...audience, userId: parseUserId(randomUUID()) }, channelA], message: preview(a.channel.id, 'wrong reader') },
+    { scopes: [channelA, teamScope(b.team.id)], message: preview(a.channel.id, 'forbidden contradictory team preview') },
+    { scopes: [channelA], message: preview(a.channel.id, 'ordinary A preview') },
     { scopes: [audience, teamScope(a.team.id), channelA], message: preview(a.channel.id, 'entitled A preview') },
     { scopes: [audience], message: hint },
     { scopes: [{ kind: 'organization', organizationId: parseOrganizationId(org.id) }, audience], message: hint },
@@ -194,7 +196,8 @@ databaseTest('original recipient plus resource scopes preserve selected-team aut
     else delivery.userSseConnections.add(connection)
     for (const [index, item] of cases.entries()) {
       if (lane === 'replay') await delivery.deliverUserReplayEvent(connection, {
-        id: BigInt(index + 1), channelId: null, recipientUserId: reader.id, eventType: item.message.event,
+        id: BigInt(index + 1), channelId: item.scopes.find((scope) => scope.kind === 'channel')?.channelId ?? null,
+        recipientUserId: item.scopes.find((scope) => scope.kind === 'user')?.userId ?? null, eventType: item.message.event,
         payload: item.message, createdAt: new Date(0), deliveryRouting: createRealtimeDeliveryRouting(item.scopes),
       })
       else await delivery.deliverNotification({ kind: 'ws', ...item,
@@ -202,16 +205,17 @@ databaseTest('original recipient plus resource scopes preserve selected-team aut
     }
     if (lane.startsWith('pending')) {
       assert.equal(frames.length, 0)
-      assert.equal(lane === 'pending' ? connection.pending.length : connection.pendingLive?.length, 6,
+      assert.equal(lane === 'pending' ? connection.pending.length : connection.pendingLive?.length, 8,
         'only the addressed original audiences enter the pending drain')
       if (lane === 'pending') assert.deepEqual(connection.pending[0]?.deliveryRouting,
         createRealtimeDeliveryRouting(cases[0]!.scopes))
       await delivery.finishUserHydration(connection)
     }
-    assert.equal(frames.length, 3, `${lane}: only A and the two existing recipient hints are delivered`)
+    assert.equal(frames.length, 4, `${lane}: only the two A previews and two existing recipient hints are delivered`)
     assert.equal(frames.some((frame) => frame.includes('forbidden') || frame.includes('wrong reader')), false, lane)
     assert.equal(frames.filter((frame) => frame.includes('entitled A preview')).length, 1, lane)
-    if (lane !== 'ws') assert.equal(connection.lastEventId, lane === 'pending-idless' ? 0n : 7n)
+    assert.equal(frames.filter((frame) => frame.includes('ordinary A preview')).length, 1, lane)
+    if (lane !== 'ws') assert.equal(connection.lastEventId, lane === 'pending-idless' ? 0n : 9n)
   }
 })
 

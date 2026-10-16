@@ -79,13 +79,11 @@ export const shouldDeliverWsNotification = async (
   // A recipient narrows addressing, not the resource's selected-team boundary.
   // Preserve user-only/org+user hints, but never let an explicit recipient skip
   // its original channel, dashboard or team authority.
-  if (notificationUserScopes.length > 0) {
-    for (const scope of notificationScopes) {
-      if (scope.kind === 'team' && (!input.canAccessTeam
-        || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
-    }
-    return true
+  for (const scope of notificationScopes) {
+    if (scope.kind === 'team' && (!input.canAccessTeam
+      || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
   }
+  if (notificationUserScopes.length > 0) return true
   if (notificationChannelScopes.length > 0 || notificationDashboardScopes.length > 0) return true
 
   // Organization and agent scopes were authorized at subscribe time and never
@@ -99,8 +97,6 @@ export const shouldDeliverWsNotification = async (
       && !(await input.canAccessOrganization(scope.organizationId))) {
       return false
     }
-    if (scope.kind === 'team' && (!input.canAccessTeam
-      || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
     if (scope.kind === 'agent' && !(await input.canAccessAgent(scope.agentId))) {
       return false
     }
