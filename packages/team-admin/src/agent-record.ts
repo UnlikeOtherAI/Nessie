@@ -11,6 +11,7 @@ import type {
   AgentOwner,
   AgentOwnerState,
   AgentRecord,
+  AgentDirectoryRecord,
   AgentRunLimits,
   VoiceName,
 } from '@nessie/schemas'
@@ -278,7 +279,7 @@ export const readAgentRunLimits = (value: unknown): AgentRunLimits | null => {
   return parsed.data
 }
 
-export const mapAgentRecord = (agent: {
+type AgentRecordSource = {
   teamId?: string | null
   bindings: Array<{ channelId: string }>
   createdAt: Date
@@ -333,7 +334,14 @@ export const mapAgentRecord = (agent: {
   speakingStyle?: string | null
   toolPolicy?: unknown
   updatedAt: Date
-}): AgentRecord => {
+}
+
+type AgentDirectorySource = Omit<AgentRecordSource,
+  'systemPrompt' | 'speakingStyle' | 'voiceName' | 'runLimits'
+  | 'defaultRunCreditCap' | 'effort' | 'contextStrategy'>
+
+/** The same display/placement facts on full records and the shell directory. */
+export const mapAgentDirectoryRecord = (agent: AgentDirectorySource): AgentDirectoryRecord => {
   const latestRun = agent.runs?.[0]
   const latestToolCall = latestRun?.toolCalls[0]
   const latestMessage = agent.messages?.[0]
@@ -376,7 +384,6 @@ export const mapAgentRecord = (agent: {
         ? toTimestamp(latestToolCall.startedAt)
         : undefined,
     lastActivityAt: lastActivityAt.toISOString(),
-    systemPrompt: agent.systemPrompt ?? undefined,
     parentAgentId: agent.parentAgentId
       ? parseAgentId(agent.parentAgentId)
       : undefined,
@@ -385,18 +392,8 @@ export const mapAgentRecord = (agent: {
     teamId: agent.teamId ? parseTeamId(agent.teamId) : undefined,
     modelSubscriptionId: agent.modelSubscriptionId ?? undefined,
     localInferenceBindingId: agent.localInferenceBindingId ?? undefined,
-    effort: agent.effort,
-    contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
-    defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,
     todosEnabled: agent.todosEnabled,
-    // Read back through the curated list: a row written before a voice was
-    // retired (or hand-edited) reads as "no choice" and falls back to the
-    // deployment default, rather than sending Gemini a name it will reject at
-    // setup and failing the call.
-    voiceName: readAgentVoiceName(agent.voiceName),
-    speakingStyle: agent.speakingStyle?.trim() ? agent.speakingStyle : null,
     browserEnabled: agentHoldsExplicitBuiltin(agent, BROWSER_OPEN_TOOL_ID),
-    toolPolicy: toToolPolicyRecord(agent.toolPolicy),
     avatarAttachmentId: agent.avatarAttachmentId ?? undefined,
     avatarBackgroundColor: readAgentAvatarBackgroundColor(agent.avatarBackgroundColor),
     createdAt: agent.createdAt.toISOString(),
@@ -405,3 +402,15 @@ export const mapAgentRecord = (agent: {
       parseChannelId(binding.channelId)),
   }
 }
+
+/** Owning configuration reads extend the compact facts with actual stored configuration. */
+export const mapAgentRecord = (agent: AgentRecordSource): AgentRecord => ({
+  ...mapAgentDirectoryRecord(agent),
+  systemPrompt: agent.systemPrompt ?? undefined,
+  effort: agent.effort,
+  contextStrategy: agent.systemManaged || agent.contextStrategy !== 'agent_managed' ? 'standard' : 'agent_managed',
+  defaultRunCreditCap: agent.defaultRunCreditCap?.toString() ?? null,
+  voiceName: readAgentVoiceName(agent.voiceName),
+  speakingStyle: agent.speakingStyle?.trim() ? agent.speakingStyle : null,
+  toolPolicy: toToolPolicyRecord(agent.toolPolicy),
+})

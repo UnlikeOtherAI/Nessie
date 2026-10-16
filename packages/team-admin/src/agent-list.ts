@@ -6,6 +6,7 @@ import {
   AGENT_OWNER_MEMBERSHIP_SELECT,
   buildAccessibleChannelWhere,
   mapAgentRecord,
+  mapAgentDirectoryRecord,
 } from './agent-record.js'
 
 /**
@@ -41,6 +42,7 @@ export type AgentEntitlementScope = {
    */
   teamId: string
   userId: string
+  uoaMembershipVerified?: boolean
 }
 
 /**
@@ -55,7 +57,7 @@ export const buildAgentEntitlementWhere = (
 ): Prisma.AgentWhereInput => {
   const { includeSystemManaged = false, includeUnbound, organizationId, teamId, userId } = scope
   const visibilityFilters: Prisma.AgentWhereInput[] = [
-    buildVisibleAgentWhere({ organizationId, teamId, userId }),
+    buildVisibleAgentWhere({ organizationId, teamId, userId, uoaMembershipVerified: scope.uoaMembershipVerified }),
   ]
 
   if (includeUnbound) {
@@ -84,7 +86,7 @@ export const buildAgentEntitlementWhere = (
   // deleted agents back. A spawned helper stays reachable here on purpose — its
   // page is opened from its parent's — and the Agents list leaves it out itself.
   return {
-    AND: [buildAgentVisibilityWhere({ organizationId, userId })],
+    AND: [buildAgentVisibilityWhere({ organizationId, userId, uoaMembershipVerified: scope.uoaMembershipVerified })],
     deletedAt: null,
     organizationId,
     OR: visibilityFilters,
@@ -98,9 +100,10 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
     organizationId: scope.organizationId,
     teamId: scope.teamId,
     userId: scope.userId,
+    uoaMembershipVerified: scope.uoaMembershipVerified,
   })
   return {
-    ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT,
+    ...(scope.uoaMembershipVerified ? {} : { ownerMembership: AGENT_OWNER_MEMBERSHIP_SELECT }),
     bindings: {
       where: { channel: visibleChannelWhere },
       orderBy: { createdAt: 'asc' },
@@ -129,6 +132,29 @@ export const agentEntitlementInclude = (scope: AgentEntitlementScope) => {
       take: 1,
     },
   } satisfies Prisma.AgentInclude
+}
+
+/** No prompt, run payload or message content. Policy only derives the bounded browser capability. */
+export const agentDirectorySelect = (scope: AgentEntitlementScope) => {
+  const entitled = agentEntitlementInclude(scope)
+  return {
+    id: true, teamId: true, name: true, role: true, status: true,
+    ownerUserId: true,
+    // On UOA installs, labels belong to the live people directory. Never read
+    // copied profiles or treat a retained local membership as current authority.
+    ...(scope.uoaMembershipVerified ? {} : { ownerMembership: entitled.ownerMembership }),
+    agentKind: true, systemManaged: true, systemSlug: true, visibility: true,
+    surfacePolicy: true, delegationMode: true, parentAgentId: true,
+    provider: true, model: true, modelSubscriptionId: true, localInferenceBindingId: true,
+    todosEnabled: true, toolPolicy: true, avatarAttachmentId: true, avatarBackgroundColor: true,
+    createdAt: true, updatedAt: true,
+    bindings: entitled.bindings,
+    messages: entitled.messages,
+    runs: {
+      where: entitled.runs.where, orderBy: entitled.runs.orderBy, take: 1,
+      select: { id: true, status: true, createdAt: true, toolCalls: entitled.runs.include.toolCalls },
+    },
+  } satisfies Prisma.AgentSelect
 }
 
 export const listAgentsForUser = async (
@@ -194,9 +220,9 @@ export const listAgentsPage = async (
   const limit = resolvePageLimit(query.limit)
   const [total, rows] = await prisma.$transaction([
     prisma.agent.count({ where }),
-    prisma.agent.findMany({ where: { AND: [where, boundary] }, include: agentEntitlementInclude(scope),
+    prisma.agent.findMany({ where: { AND: [where, boundary] }, select: agentDirectorySelect(scope),
       take: limit + 1, orderBy: [{ createdAt: backward ? 'asc' : 'desc' }, { id: backward ? 'asc' : 'desc' }] }),
   ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
   const page = buildPage({ rows, total, limit, direction: query.direction, hasCursor: Boolean(cursor) })
-  return { meta: page.meta, data: page.data.map(mapAgentRecord) }
+  return { meta: page.meta, data: page.data.map(mapAgentDirectoryRecord) }
 }

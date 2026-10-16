@@ -69,6 +69,19 @@ team and live membership, so billing notices never follow a person into a
 different team. Their bell copy contains no amount, card detail, or UOA reason
 text; the shared Usage and billing screen owns the remedy.
 
+## Bell reads and recovery
+
+The closed bell observes the existing attention summary and recipient event
+stream, with zero alert-row requests. Opening enables its eight-row query with
+zero stale time, so every fresh open revalidates. Rows refresh every 15 seconds
+while open and on the existing recipient `alert.created`/`alert.read` events.
+Closing disables their observer; summary polling and event invalidation remain
+active. The owning Alerts list retains its separate shared pagination.
+
+The 15-second attention and 30-second News recovery windows are retained until
+measurements establish that a cadence change preserves their freshness and
+reconnect guarantees. Auth polling is outside this change.
+
 ## Who a mention can address
 
 **Anyone active in the organisation can be @mentioned; only somebody who can

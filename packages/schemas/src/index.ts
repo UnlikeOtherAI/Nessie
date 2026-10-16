@@ -287,3 +287,6 @@ export * from './crm-option-style.js'
 
 export * from './knowledge-body-disclosure.js'
 export * from './autosave-versions.js'
+export * from './platform-announcements.js'
+export * from './product-surface-directory.js'
+export * from './agent-directory.js'

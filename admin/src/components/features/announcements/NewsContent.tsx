@@ -2,15 +2,21 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useMarkNewsRead,
-  useNews,
+  useNewsAttention,
+  useNewsArchive,
+  useNewsArticle,
   useSetNewsMuted,
-  type NewsArticle,
+  type NewsArticleSummary,
 } from '../../../facades/announcements/hooks'
 import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { PageFooter } from '../../shared/PageBody'
+import { QueryState } from '../../shared/QueryState'
 import { Switch } from '../../primitives/Switch'
 
-const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
+const NewsArticleItem = ({ article }: { article: NewsArticleSummary }) => {
+  const detail = useNewsArticle(article.id, article.updatedAt)
   const { t, i18n } = useTranslation('announcements')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
@@ -52,11 +58,13 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
           <img alt={t('imageAlt', { title: article.title })} className="mt-4 aspect-video w-full rounded-lg object-cover"
             loading="lazy" src={poster} />
         ) : null}
-        {article.body && (
+        <QueryState errorLabel={t('newsLoadFailed')} loadingLabel={t('newsLoading')} query={detail}>
+          {() => detail.data?.body ? (
           <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
-            {article.body}
+            {detail.data.body}
           </p>
-        )}
+          ) : null}
+        </QueryState>
       </article>
     </li>
   )
@@ -64,26 +72,27 @@ const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
 
 export const NewsContent = () => {
   const { t } = useTranslation('announcements')
-  const news = useNews()
+  const news = useNewsAttention()
+  const archive = useNewsArchive()
   const { mutate: markRead } = useMarkNewsRead()
   const mute = useSetNewsMuted()
   const [pendingMute, setPendingMute] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const latestVersion = news.data?.articles[0]?.publicationVersion ?? 0
+  const latestVersion = archive.page === 0 ? archive.items[0]?.publicationVersion ?? 0 : 0
 
   // Opening this surface is the acknowledgement for the account, across every
   // device and organisation. Publications arriving while it stays open are
   // read as they appear here, without re-acknowledging every poll result.
   useEffect(() => {
-    if (news.isSuccess) {
+    if (archive.query.isSuccess && latestVersion > 0) {
       markRead(latestVersion, {
         onError: () => setError(t('markReadFailed')),
       })
     }
-  }, [latestVersion, markRead, news.isSuccess, t])
+  }, [archive.query.isSuccess, latestVersion, markRead, t])
 
-  if (news.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoading')}</p>
-  if (news.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoadFailed')}</p>
+  if (news.isPending || archive.query.isPending) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoading')}</p>
+  if (news.isError || archive.query.isError) return <p className="py-8 text-center text-[color:var(--tx3)]">{t('newsLoadFailed')}</p>
 
   return (
     <div className="mx-auto w-full max-w-2xl px-[var(--page-gutter)] py-5">
@@ -107,13 +116,14 @@ export const NewsContent = () => {
         </label>
       </div>
       {error && <p className="mb-4 text-sm text-[color:var(--danger)]" role="alert">{error}</p>}
-      {news.data.articles.length === 0 ? (
+      {archive.items.length === 0 ? (
         <p className="py-12 text-center text-[color:var(--tx3)]">{t('noNews')}</p>
       ) : (
         <ol className="divide-y divide-[color:var(--sep)]">
-          {news.data.articles.map((article) => <NewsArticleItem article={article} key={article.id} />)}
+          {archive.items.map((article) => <NewsArticleItem article={article} key={article.id} />)}
         </ol>
       )}
+      <PageFooter><PaginationFooter {...archive} /></PageFooter>
     </div>
   )
 }

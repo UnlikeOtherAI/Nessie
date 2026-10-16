@@ -1,3 +1,4 @@
+import { useUsers } from '../../../facades/users/hooks'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Sheet } from '../../overlays/Sheet'
@@ -25,6 +26,8 @@ export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) =>
   const { t } = useTranslation('agents')
   const canEdit = useCanEditAgent(agent)
   const viewer = useAgentEditViewer()
+  const people = useUsers()
+  const ownerName = people.data?.find((person) => person.id === agent?.ownerUserId)?.displayName
 
   if (!agent) {
     return null
@@ -60,7 +63,7 @@ export const AgentDetailDrawer = ({ agent, onClose }: AgentDetailDrawerProps) =>
         </header>
         <div className="grid gap-4 px-6 py-5">
           <p className="text-sm text-[color:var(--tx2)]">
-            {agent.systemManaged ? t('ownership.providedByNessie') : agentOwnershipLabel(agent, viewer)}
+            {agent.systemManaged ? t('ownership.providedByNessie') : agentOwnershipLabel(agent, viewer, ownerName)}
           </p>
           <div>
             <button className="admin-button admin-button-primary" onClick={openPage} type="button">

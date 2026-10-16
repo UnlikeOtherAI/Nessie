@@ -169,3 +169,30 @@ file is the rule**.
 read access to the Documents home, within the selected team. Visibility alone
 is not authority to publish. Installing creates a new agent owned by the
 installer; ownership and authority of the source never travel.
+
+
+## Compact shell directory and owning configuration
+
+`GET /api/agents/directory` is one entitled superset for identity, placement,
+mentions and shell status. Ordinary and all-system views derive from structural
+`systemManaged`/`agentKind`/`surfacePolicy` fields under one React Query key.
+It carries no prompt, speaking style, voice configuration or raw tool policy.
+`browserEnabled` remains the existing server-derived capability: its grant is
+read through `agentHoldsExplicitBuiltin`, while policy material stays off the
+wire. Messages select timestamps only and runs select bounded status/tool facts.
+
+The directory and `GET /api/agents/{id}` owning read resolve canonical live
+entitlements and the selected team before the shared agent predicate. UOA
+verification replaces retained local-membership authority in that predicate;
+its owner labels come from the existing people directory. Genuine local mode
+keeps local owner display. Full configuration is fetched on the Agents detail
+page, the conversation Agent tab, the selected participant's instructions, and
+avatar-generation intent. Missing compact fields never initialize editing
+controls. Directory/detail keys remain children of the existing agents family,
+so existing writes and realtime changes refresh the correct read.
+
+The Agents owning list also returns compact rows. The older complete-list API
+contract remains for existing consumers. The legacy full-list mapper's local
+owner-profile source remains separate authority debt; the new directory does
+not introduce another copy. No new persistent-read allowlist is added here;
+UOA-safe snapshot admission belongs to the saved-read migration.

@@ -1,0 +1,130 @@
+import { Prisma } from '@prisma/client'
+
+export type ProductReadScope = { organizationId: string; teamId?: string; userId: string }
+
+const fullInstallationColumns = Prisma.sql`
+        msi.id,
+        msi.catalog_entry_id,
+        msi.scope_type,
+        msi.scope_id,
+        msi.lifecycle_state,
+        msi.health_last_checked_at,
+        msi.health_failure_count,
+        msi.last_error,
+        CASE
+          WHEN jsonb_typeof(msi.discovered_tools) = 'array'
+            THEN jsonb_array_length(msi.discovered_tools)
+          ELSE 0
+        END AS tool_count,
+        msi.created_at,
+        msi.updated_at
+`
+
+const fullCatalogueColumns = Prisma.sql`
+      p.id::text AS id,
+      p.slug,
+      p.name,
+      p.summary,
+      p.category::text AS category,
+      p.launch_url,
+      p.api_base_url,
+      p.auth_mode::text AS auth_mode,
+      p.default_install_state::text AS default_install_state,
+      p.mcp_catalog_entry_id::text AS mcp_catalog_entry_id,
+      p.plugin_manifest_ref,
+      p.health_status::text AS health_status,
+      p.health_detail,
+      p.capabilities,
+      p.setup_hint,
+      p.sort_order,
+      p.created_at,
+      p.updated_at,
+      pal.id::text AS account_link_id,
+      pal.organization_id::text AS account_organization_id,
+      pal.user_id::text AS account_user_id,
+      pal.uoa_sub AS account_uoa_sub,
+      pal.external_account_id AS account_external_account_id,
+      pal.active_org_id AS account_active_org_id,
+      pal.active_team_id AS account_active_team_id,
+      pal.status::text AS account_status,
+      pal.last_verified_at AS account_last_verified_at,
+      pal.metadata_json AS account_metadata_json,
+      pte.id::text AS team_enablement_id,
+      pte.organization_id::text AS team_enablement_organization_id,
+      pte.team_id::text AS team_enablement_team_id,
+      pte.product_slug AS team_enablement_product_slug,
+      pte.enabled AS team_enablement_enabled,
+      pte.external_org_id AS team_enablement_external_org_id,
+      pte.external_team_id AS team_enablement_external_team_id,
+      pte.configured_by_user_id::text AS team_enablement_configured_by_user_id,
+      pte.metadata_json AS team_enablement_metadata_json,
+      pte.created_at AS team_enablement_created_at,
+      pte.updated_at AS team_enablement_updated_at,
+      mcp_instance.id::text AS mcp_instance_id,
+      mcp_instance.catalog_entry_id::text AS mcp_instance_catalog_entry_id,
+      mcp_instance.scope_type::text AS mcp_instance_scope_type,
+      mcp_instance.scope_id::text AS mcp_instance_scope_id,
+      mcp_instance.lifecycle_state::text AS mcp_instance_lifecycle_state,
+      mcp_instance.health_last_checked_at AS mcp_instance_health_last_checked_at,
+      mcp_instance.health_failure_count AS mcp_instance_health_failure_count,
+      mcp_instance.last_error AS mcp_instance_last_error,
+      mcp_instance.tool_count AS mcp_instance_tool_count,
+      mcp_instance.created_at AS mcp_instance_created_at,
+      mcp_instance.updated_at AS mcp_instance_updated_at
+`
+const surfaceCatalogueColumns = Prisma.sql`
+  p.slug, p.name, p.capabilities,
+  pal.status::text AS account_status,
+  pte.enabled AS team_enablement_enabled,
+  mcp_instance.lifecycle_state::text AS mcp_instance_lifecycle_state
+`
+
+/** Full Apps reads and compact shell discovery share exact scope and installation preference. */
+export const integratedProductReadQuery = (owner: ProductReadScope, surfaceOnly = false) => Prisma.sql`
+  SELECT ${surfaceOnly ? surfaceCatalogueColumns : fullCatalogueColumns}
+    FROM integrated_products p
+    LEFT JOIN product_account_links pal
+      ON pal.product_slug = p.slug
+      AND pal.organization_id = CAST(${owner.organizationId} AS uuid)
+      AND pal.user_id = CAST(${owner.userId} AS uuid)
+    LEFT JOIN product_team_enablements pte
+      ON pte.product_slug = p.slug
+      AND pte.organization_id = CAST(${owner.organizationId} AS uuid)
+      AND pte.team_id = CAST(${owner.teamId ?? null} AS uuid)
+    LEFT JOIN LATERAL (
+      SELECT ${surfaceOnly ? Prisma.sql`msi.lifecycle_state` : fullInstallationColumns}
+      FROM mcp_server_instances msi
+      WHERE p.mcp_catalog_entry_id IS NOT NULL
+        AND msi.catalog_entry_id = p.mcp_catalog_entry_id
+        AND msi.organization_id = CAST(${owner.organizationId} AS uuid)
+        AND (
+          (
+            CAST(${owner.teamId ?? null} AS uuid) IS NOT NULL
+            AND msi.scope_type = 'team'::"McpServerScopeType"
+            AND msi.scope_id = CAST(${owner.teamId ?? null} AS uuid)
+          )
+          OR (
+            msi.scope_type = 'organization'::"McpServerScopeType"
+            AND msi.scope_id = CAST(${owner.organizationId} AS uuid)
+          )
+          OR msi.scope_type = 'system'::"McpServerScopeType"
+        )
+      ORDER BY
+        CASE
+          WHEN msi.scope_type = 'team'::"McpServerScopeType" THEN 1
+          WHEN msi.scope_type = 'organization'::"McpServerScopeType" THEN 2
+          WHEN msi.scope_type = 'system'::"McpServerScopeType" THEN 3
+          ELSE 4
+        END,
+        CASE
+          WHEN msi.lifecycle_state = 'active'::"McpServerLifecycleState" THEN 1
+          WHEN msi.lifecycle_state = 'pending_setup'::"McpServerLifecycleState" THEN 2
+          WHEN msi.lifecycle_state = 'error'::"McpServerLifecycleState" THEN 3
+          ELSE 4
+        END,
+        msi.updated_at DESC
+      LIMIT 1
+    ) mcp_instance ON TRUE
+    WHERE p.slug <> 'nessie'
+    ORDER BY p.sort_order ASC, p.name ASC
+`

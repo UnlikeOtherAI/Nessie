@@ -31,6 +31,7 @@ import {
 import { withDeepCrmReadiness } from '../../services/deepcrm-readiness.js'
 import type { DeepCrmProbeFn } from '../../services/deepcrm-sync.js'
 import { resolveDeepWaterResearchReadiness } from '../../services/deepwater-research-readiness.js'
+import { listProductSurfaceDirectory } from '../../services/integration-product-surfaces.js'
 import { getIntegrationPluginManifest } from '../../services/integration-plugin-manifests.js'
 import { listIntegratedProducts, setProductTeamEnablement } from '../../services/integrations.js'
 import { ensurePersonalAssistantBootstrap } from '../../services/personal-assistant.js'
@@ -100,6 +101,16 @@ export const registerIntegrationProductRoutes = (
     return createApiResponse(IntegratedProductResponseSchema.array().parse(
       await withTeamReadiness(products, actorContext, actorContext.tenant.teamId),
     ))
+  })
+
+  app.get('/api/integrations/product-surfaces', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext || !requireUserActor(actorContext, reply)) return reply
+    return createApiResponse(await listProductSurfaceDirectory(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorContext.actor.actorId,
+    }))
   })
 
   app.get('/api/integrations/products/:productSlug/manifest', async (request, reply) => {

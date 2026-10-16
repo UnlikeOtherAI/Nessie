@@ -1,3 +1,4 @@
+import { useAgentRecord } from '../../../facades/agents/hooks'
 import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -175,6 +176,7 @@ export const ChannelAgentInfoDrawer = ({
     [agents],
   )
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const detail = useAgentRecord(selectedAgentRecord?.id)
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord
@@ -329,9 +331,9 @@ export const ChannelAgentInfoDrawer = ({
                 {t('agentInfo.close')}
               </button>
             </div>
-            {agent.systemPrompt ? (
+            {detail.data?.systemPrompt ? (
               <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
-                {agent.systemPrompt}
+                {detail.data.systemPrompt}
               </p>
             ) : null}
             <button

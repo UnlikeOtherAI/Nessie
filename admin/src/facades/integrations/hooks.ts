@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { ChatAssistantSurface } from '@nessie/schemas'
+import { ProductSurfaceDirectoryEntrySchema, type ChatAssistantSurface } from '@nessie/schemas'
 import type {
   ChannelRecord,
   DeepWaterAgentAccessResponse,
@@ -18,6 +18,7 @@ import {
   integratedProductsKey,
   integratedProductsKeyPrefix,
   integrationManifestKey,
+  productSurfaceDirectoryKey,
   type IntegrationQueryScope,
 } from './keys'
 import { isExternalAgentChannel } from '../personal-assistant/hooks'
@@ -44,6 +45,16 @@ export const useIntegratedProducts = () => {
       ? integratedProductsKey(scope)
       : [...integratedProductsKeyPrefix, 'signed-out'],
     queryFn: () => apiClient.get('/api/integrations/products'),
+    enabled: scope !== null,
+  })
+}
+
+export const useProductSurfaceDirectory = () => {
+  const apiClient = useApiClient()
+  const scope = useIntegrationQueryScope()
+  return useQuery({
+    queryKey: productSurfaceDirectoryKey(scope),
+    queryFn: () => apiClient.get('/api/integrations/product-surfaces', ProductSurfaceDirectoryEntrySchema.array()),
     enabled: scope !== null,
   })
 }

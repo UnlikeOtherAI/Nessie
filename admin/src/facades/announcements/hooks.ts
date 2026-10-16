@@ -1,4 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { NewsArticleSchema, NewsArticleSummarySchema, NewsAttentionSchema, type NewsAttention } from '@nessie/schemas'
+import { usePagedList } from '../pagination/usePagedList'
+export type { NewsArticle, NewsArticleSummary } from '@nessie/schemas'
+import type { NewsArticle, NewsArticleSummary } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -11,25 +15,6 @@ export type Banner = {
   active: boolean
   revision: string
   updatedAt: string
-}
-
-export type NewsArticle = {
-  id: string
-  title: string
-  body: string
-  imageUrl: string | null
-  youtubeUrl: string | null
-  youtubeId: string | null
-  publishedAt: string | null
-  publicationVersion: number | null
-  createdAt: string
-  updatedAt: string
-}
-
-export type NewsFeed = {
-  articles: NewsArticle[]
-  unreadCount: number
-  notificationsMuted: boolean
 }
 
 export type ArticleInput = {
@@ -45,7 +30,9 @@ type OperatorAnnouncements = { banner: Banner | null; articles: NewsArticle[] }
 const keys = {
   banner: ['platform-announcements', 'banner'] as const,
   news: ['platform-announcements', 'news'] as const,
-  newsForUser: (userId: string | undefined) => ['platform-announcements', 'news', userId] as const,
+  newsForUser: (userId: string | undefined) => ['platform-announcements', 'news', 'attention', userId] as const,
+  archive: ['platform-announcements', 'news', 'archive'] as const,
+  article: (id: string, revision: string) => ['platform-announcements', 'news', 'article', id, revision] as const,
   operator: ['platform-announcements', 'operator'] as const,
 }
 
@@ -58,14 +45,28 @@ export const useBanner = () => {
   })
 }
 
-export const useNews = () => {
+/** The shell observes publication metadata only; archive bodies belong to News. */
+export const useNewsAttention = () => {
   const apiClient = useApiClient()
   const { me } = useAuthSession()
-  return useQuery<NewsFeed>({
+  return useQuery<NewsAttention>({
     queryKey: keys.newsForUser(me?.user.id),
-    queryFn: () => apiClient.get('/api/news'),
+    queryFn: () => apiClient.get('/api/news/attention', NewsAttentionSchema),
     enabled: Boolean(me?.user.id),
     refetchInterval: 30_000,
+  })
+}
+
+export const useNewsArchive = () => usePagedList<NewsArticleSummary>({
+  preferenceKey: 'news', paramPrefix: 'news', path: '/api/news/archive',
+  queryKey: keys.archive, schema: NewsArticleSummarySchema.array(), refetchInterval: 30_000,
+})
+
+export const useNewsArticle = (id: string, revision: string) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    queryKey: keys.article(id, revision),
+    queryFn: () => apiClient.get(`/api/news/${id}`, NewsArticleSchema),
   })
 }
 
@@ -78,8 +79,8 @@ export const useMarkNewsRead = () => {
     mutationFn: (throughVersion: number) => apiClient.post('/api/news/read', { throughVersion }),
     onMutate: async () => {
       await cache.cancelQueries({ queryKey })
-      const previous = cache.getQueryData<NewsFeed>(queryKey)
-      cache.setQueryData<NewsFeed>(queryKey, (current) => current
+      const previous = cache.getQueryData<NewsAttention>(queryKey)
+      cache.setQueryData<NewsAttention>(queryKey, (current) => current
         ? { ...current, unreadCount: 0 } : current)
       return { previous }
     },
@@ -100,8 +101,8 @@ export const useSetNewsMuted = () => {
       apiClient.patch('/api/news/preferences', { notificationsMuted }),
     onMutate: async (notificationsMuted) => {
       await cache.cancelQueries({ queryKey })
-      const previous = cache.getQueryData<NewsFeed>(queryKey)
-      cache.setQueryData<NewsFeed>(queryKey, (current) => current
+      const previous = cache.getQueryData<NewsAttention>(queryKey)
+      cache.setQueryData<NewsAttention>(queryKey, (current) => current
         ? { ...current, notificationsMuted } : current)
       return { previous }
     },

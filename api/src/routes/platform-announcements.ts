@@ -1,9 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
+import { NewsArticleSchema, NewsArticleSummarySchema, PaginationParamsSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import type { RouteDeps } from './types.js'
+import { readNewsAttention, readNewsPage } from '../services/platform-news.js'
 
 const IMAGE_LIMIT_BYTES = 5 * 1024 * 1024
 
@@ -92,10 +94,15 @@ const articleForWire = (article: {
   publicationVersion: number | null
   createdAt: Date
   updatedAt: Date
-}) => ({ ...article, youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null })
+}) => NewsArticleSchema.parse({ ...article,
+  publishedAt: article.publishedAt?.toISOString() ?? null,
+  createdAt: article.createdAt.toISOString(), updatedAt: article.updatedAt.toISOString(),
+  youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null })
 
 /** Instance-wide publications; UOA identity and org membership remain outside this store. */
-export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+type PlatformAnnouncementDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireSuperAdmin' | 'requireUserActor'>
+
+export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: PlatformAnnouncementDeps): void => {
   const { prisma, requireActorContext, requireSuperAdmin, requireUserActor } = deps
 
   const reader = (request: FastifyRequest, reply: FastifyReply): string | null => {
@@ -124,6 +131,28 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
     return createApiResponse(banner?.active ? banner : null)
   })
 
+  app.get('/api/news/attention', async (request, reply) => {
+    const userId = reader(request, reply)
+    if (!userId) return reply
+    return createApiResponse(await readNewsAttention(prisma, userId))
+  })
+
+  app.get('/api/news/archive', async (request, reply) => {
+    if (!reader(request, reply)) return reply
+    const query = parseInput(PaginationParamsSchema.extend({
+      cursor: z.string().regex(/^[1-9]\d*$/).refine((value) => Number.isSafeInteger(Number(value))).optional(),
+    }), request.query, reply, 'query')
+    if (!query) return reply
+    const page = await readNewsPage(prisma, query)
+    return createApiResponse(page.data.map((article) => NewsArticleSummarySchema.parse({ ...article,
+      publishedAt: article.publishedAt?.toISOString() ?? null,
+      createdAt: article.createdAt.toISOString(), updatedAt: article.updatedAt.toISOString(),
+      youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null,
+    })), page.meta)
+  })
+
+  // Older open browser bundles expect the complete, unpaged feed envelope.
+  // Preserve that contract while current shells use the body-free attention read.
   app.get('/api/news', async (request, reply) => {
     const userId = reader(request, reply)
     if (!userId) return reply
@@ -134,13 +163,21 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: R
       }),
       prisma.platformNewsReadState.findUnique({ where: { userId } }),
     ])
-    const unreadCount = articles.filter((article) =>
-      (article.publicationVersion ?? 0) > (state?.lastSeenPublicationVersion ?? 0)).length
-    return createApiResponse({
-      articles: articles.map(articleForWire),
-      unreadCount,
-      notificationsMuted: state?.notificationsMuted ?? false,
+    return createApiResponse({ articles: articles.map(articleForWire),
+      unreadCount: articles.filter((article) =>
+        (article.publicationVersion ?? 0) > (state?.lastSeenPublicationVersion ?? 0)).length,
+      notificationsMuted: state?.notificationsMuted ?? false })
+  })
+
+  app.get('/api/news/:id', async (request, reply) => {
+    if (!reader(request, reply)) return reply
+    const params = parseInput(ArticleParams, request.params, reply, 'params')
+    if (!params) return reply
+    const article = await prisma.platformNewsArticle.findFirst({
+      where: { id: params.id, publicationVersion: { not: null } },
     })
+    if (!article) return sendApiError(reply, 404, 'NOT_FOUND', 'Article not found')
+    return createApiResponse(articleForWire(article))
   })
 
   app.get('/api/news/:id/image', async (request, reply) => {

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import { isAdminActor } from '@nessie/schemas'
+import { AgentDirectoryRecordSchema, PersonalAssistantShellStateResponseSchema, isAdminActor } from '@nessie/schemas'
 
 import { DeletePersonalAssistantPresenceBodySchema } from '../contracts/team.js'
 import { PersonalAssistantBootstrapResponseSchema } from '../contracts/agents.js'
@@ -29,7 +29,9 @@ export const registerPersonalAssistantRoutes = (
   app.get('/api/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    return createApiResponse(await loadPersonalAssistantState(actorContext))
+    return createApiResponse(PersonalAssistantShellStateResponseSchema.nullable().parse(
+      await loadPersonalAssistantState(actorContext),
+    ))
   })
 
   app.post('/api/personal-assistant/bootstrap', async (request, reply) => {
@@ -78,7 +80,7 @@ export const registerPersonalAssistantRoutes = (
     return reply.code(200).send(
       createApiResponse(
         PersonalAssistantBootstrapResponseSchema.parse({
-          agent: state.agent,
+          agent: AgentDirectoryRecordSchema.parse(state.agent),
           channel: state.channel,
           configSummary: state.configSummary,
           instance: null,

@@ -5,6 +5,8 @@
 
 export const agentKeys = {
   all: ['agents'] as const,
+  directory: ['agents', 'directory'] as const,
+  record: (agentId?: string) => ['agents', agentId, 'record'] as const,
   pausedPrivateCount: ['agents', 'paused-private-count'] as const,
   // The org-wide list is a different corpus from the caller's own agents, and
   // both live under the family root so one invalidation covers them.
