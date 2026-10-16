@@ -60,14 +60,14 @@ export const formatTrendDay = (date: string, locale: string): string =>
     .format(new Date(`${date}T00:00:00Z`))
 
 /** Online first, then away, then offline; busier people first; then by name. */
-export const sortTeamMembers = <T extends { label: string; openAssigned: number }>(
+export const sortTeamMembers = <T extends { label: string | null; openAssigned: number }>(
   members: readonly T[],
   presenceOf: (member: T) => PresenceState,
   locale: string,
 ): T[] => [...members].sort((a, b) =>
   comparePresence(presenceOf(a), presenceOf(b))
   || b.openAssigned - a.openAssigned
-  || a.label.localeCompare(b.label, locale))
+  || (a.label ?? '').localeCompare(b.label ?? '', locale))
 
 export const pageOf = <T>(items: readonly T[], page: number): { rows: T[]; page: number; pageCount: number } => {
   const pageCount = Math.max(1, Math.ceil(items.length / DASHBOARD_PAGE_SIZE))

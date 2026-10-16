@@ -196,6 +196,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     channels.reduce((total, channel) => total + (channel.unreadCount ?? 0), 0)
 
   const projectRow = (project: SidebarProject): SidebarMenuRow => {
+    const projectName = project.name ?? t.projects('projectNameUnavailable')
     const collapsed = input.collapsedProjectIds.has(project.id)
     const waiting = unreadIn(project.channels) + (input.attentionCountByProjectId.get(project.id) ?? 0)
     return {
@@ -211,15 +212,15 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       expansion: {
         id: projectExpansionId(project.id),
         labels: {
-          collapse: t.shell('projects.collapseChannels', { name: project.name }),
-          expand: t.shell('projects.expandChannels', { name: project.name }),
+          collapse: t.shell('projects.collapseChannels', { name: projectName }),
+          expand: t.shell('projects.expandChannels', { name: projectName }),
         },
         mode: 'toggle',
         startsExpanded: true,
       },
       id: `project:${project.id}`,
       kind: 'row',
-      label: project.name,
+      label: projectName,
       leading: projectPicture(project),
       menu: {
         items: [
@@ -229,7 +230,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
             label: t.shell('projects.addChannel'),
             onPress: () => input.onOpenCreateChannel({
               projectId: project.id,
-              projectName: project.name,
+              projectName,
               teamId: input.teamIdByProjectId.get(project.id),
             }),
           },
@@ -240,12 +241,12 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
             onPress: () => input.onOpenProjectSettings(project.id),
           },
         ],
-        label: t.shell('projects.actionsFor', { name: project.name }),
+        label: t.shell('projects.actionsFor', { name: projectName }),
       },
       onSelect: () => input.onNavigateProject(project.id),
       prewarm: `/projects/${project.id}`,
       selection: projectSelection(project.id),
-      star: star('project', project.id, project.name, input.starredProjectIds.has(project.id)),
+      star: star('project', project.id, projectName, input.starredProjectIds.has(project.id)),
       // What is waiting inside a closed project is said on the project; an
       // open one says it on the channels themselves.
       unread: collapsed ? waiting : undefined,
@@ -412,6 +413,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     }
     if (entry.type === 'project') {
       const { channels, project } = entry
+      const projectName = project.name ?? t.projects('projectNameUnavailable')
       return {
         children: {
           items: channels.map((channel) => channelRow(channel, true, `starred:${project.id}:`)),
@@ -421,13 +423,13 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         expansion: { mode: 'open' },
         id: `starred:project:${project.id}`,
         kind: 'row',
-        label: project.name,
+        label: projectName,
         leading: projectPicture(project),
         onSelect: () => input.onNavigateProject(project.id),
         prewarm: `/projects/${project.id}`,
         selection: projectSelection(project.id),
         // A project listed for a starred channel inside it is not itself starred.
-        star: entry.starred ? star('project', project.id, project.name, true) : undefined,
+        star: entry.starred ? star('project', project.id, projectName, true) : undefined,
         unread: unreadIn(channels),
       }
     }

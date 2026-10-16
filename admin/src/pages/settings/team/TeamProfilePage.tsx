@@ -86,7 +86,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
   // The name the route last stored: every write carries a name, and an address change carries this one.
   const storedName = useRef(team?.name ?? '')
   useEffect(() => {
-    if (team) storedName.current = team.name
+    if (team) storedName.current = team.name ?? ''
   }, [team])
   const autosave = useAutosave<{ name?: string; slug?: string }>(async (patch) => {
     if (!team) return

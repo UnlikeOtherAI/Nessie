@@ -18,7 +18,7 @@ export type Team = {
   avatarTeamId?: string
   avatarImageUrl?: string
   label: string
-  orgName?: string
+  orgName?: string | null
   active?: boolean
   uoaTeam?: boolean
   /**

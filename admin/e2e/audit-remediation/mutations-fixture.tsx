@@ -1,5 +1,5 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { parseOrganizationId, parseProjectId, parseTeamId, parseUserId, type MeResponse } from '@nessie/schemas'
+import { parseAgentId, parseOrganizationId, parseProjectId, parseTeamId, parseThreadId, parseUserId, type MeResponse } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -86,7 +86,7 @@ const Newsletter = () => {
 }
 
 const channelMessage: ThreadMessageRecord = {
-  id: '10000000-0000-4000-8000-000000000010', threadId: ID, role: 'user', userId: ID,
+  id: '10000000-0000-4000-8000-000000000010', threadId: parseThreadId(ID), role: 'user', userId: ID,
   author: { id: ID, displayName: 'Fixture human' }, agentId: null, metadata: {}, attachmentCount: 0,
   content: '', createdAt: '2026-10-15T12:00:00.000Z', reactions: [],
 }
@@ -97,7 +97,7 @@ const channelCases: Array<{ label: string; image: string; patch: Partial<ThreadM
     patch: { author: { id: '10000000-0000-4000-8000-000000000003', displayName: 'Other fixture human' } } },
   // A conflicting human author projection must not override the assistant role.
   { label: 'assistant', image: 'https://beacon.example/channel-assistant', patch: { role: 'assistant' } },
-  { label: 'agent', image: 'https://beacon.example/channel-agent', patch: { agentId: ID } },
+  { label: 'agent', image: 'https://beacon.example/channel-agent', patch: { agentId: parseAgentId(ID) } },
 ]
 const ignoreAction = () => {}
 const ChannelImages = () => <>{channelCases.map(({ label, image, patch }, index) => (

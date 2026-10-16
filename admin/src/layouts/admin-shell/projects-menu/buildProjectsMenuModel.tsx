@@ -41,6 +41,7 @@ export type ProjectsMenuInput = {
   showBoardSelection: boolean
   starredProjectIds: ReadonlySet<string>
   t: TFunction<'shell'>
+  projectNameUnavailable: string
   token: string | null
 }
 
@@ -57,6 +58,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
   const { currentProjectId, currentSectionId, pathname, picture, projects, starredProjectIds, t, token } = input
 
   const projectRow = (project: ProjectRecord, listId: ProjectListId): SidebarMenuRow => {
+    const projectName = project.name ?? input.projectNameUnavailable
     const active = currentProjectId === project.id
     const expanded = input.expandedProjectIds.has(project.id)
     const starred = starredProjectIds.has(project.id)
@@ -80,15 +82,15 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       expansion: {
         id: projectExpansionId(project.id),
         labels: {
-          collapse: t('projects.collapseSections', { name: project.name }),
-          expand: t('projects.expandSections', { name: project.name }),
+          collapse: t('projects.collapseSections', { name: projectName }),
+          expand: t('projects.expandSections', { name: projectName }),
         },
         mode: 'toggle',
         startsExpanded: false,
       },
       id: `${listId}:${project.id}`,
       kind: 'row',
-      label: project.name,
+      label: projectName,
       leading: (
         <ProjectAvatar
           avatarAttachmentId={project.avatarAttachmentId}
@@ -107,7 +109,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
           label: t('overhaul.projectSettings'),
           onPress: () => input.onOpenProjectSettings(project.id, active),
         }],
-        label: t('projects.actionsFor', { name: project.name }),
+        label: t('projects.actionsFor', { name: projectName }),
       },
       prewarm: to,
       // While one of its sections is on screen under it, the project is the
@@ -116,7 +118,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
         ? (expanded && currentSectionId !== 'overview' ? 'ancestor' : 'current')
         : undefined,
       star: {
-        label: t(starred ? 'sidebar.unstar' : 'sidebar.star', { name: project.name }),
+        label: t(starred ? 'sidebar.unstar' : 'sidebar.star', { name: projectName }),
         onToggle: () => input.onToggleStar('project', project.id),
         starred,
       },

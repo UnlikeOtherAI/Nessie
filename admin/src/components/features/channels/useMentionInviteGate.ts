@@ -63,6 +63,7 @@ export const useMentionInviteGate = (input: {
 }) => {
   const { activeChannel, currentUserId, deliver, restoreDraft } = input
   const { t, i18n } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
   const { data: users = [] } = useUsers()
   const checkAudience = useChannelMentionAudienceCheck()
   const addMember = useAddChannelMember()
@@ -125,7 +126,7 @@ export const useMentionInviteGate = (input: {
         try {
           await addMember.mutateAsync({ channelId: activeChannel.id, userId: person.id })
         } catch {
-          failed.push(person.displayName)
+          failed.push(person.displayName ?? common('unknownUser'))
         }
       }
       setPending(false)
@@ -137,7 +138,7 @@ export const useMentionInviteGate = (input: {
       }
       await send(held)
     })()
-  }, [activeChannel, addMember, i18n.resolvedLanguage, pending, prompt, send, t])
+  }, [activeChannel, addMember, common, i18n.resolvedLanguage, pending, prompt, send, t])
 
   const onSendWithoutInviting = useCallback(() => {
     if (prompt && !pending) void send(prompt)

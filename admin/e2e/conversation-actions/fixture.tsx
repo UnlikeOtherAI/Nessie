@@ -5,7 +5,7 @@ import mixedCases from './mixed-cases.json'
 import { buildFeedMessageRefs } from '../../src/components/features/channels/feed-message-refs'
 import { conversationBodyLine } from '../../src/components/features/agents/conversations/conversation-status'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
-import { AgentFailureNoticeKeySchema } from '@nessie/schemas'
+import { AgentFailureNoticeKeySchema, parseThreadId } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
@@ -19,6 +19,7 @@ import '../../src/styles.css'
 const codes = [...AgentFailureNoticeKeySchema.options, 'invalid_key', 'authored', 'provider_details',
   'historical', 'human_notice', 'delegated_notice', ...Object.keys(mixedCases)]
 const original = 'Original model output. Česká část.'
+const fixtureThreadId = parseThreadId('00000000-0000-4000-8000-000000000001')
 const fixtureMessage = (code: string) => {
   if (code === 'historical') return { content: 'The original English stop suffix.', metadata: { runStop: { stopReason: 'paused' } } }
   const mixed = mixedCases[code as keyof typeof mixedCases]
@@ -52,7 +53,7 @@ const FixtureContent = () => {
     <p data-preview>{conversationBodyLine({ activeRun: null, lastMessagePreview: '',
       lastMessageNotice: { key: 'local_receipt_missing' } })}</p>
     <p data-reference>{buildFeedMessageRefs([{ id: 'reference', role: 'assistant', content: 'local_receipt_missing',
-      createdAt: '2026-10-12T00:52:00Z', threadId: 'fixture',
+      createdAt: '2026-10-12T00:52:00Z', threadId: fixtureThreadId,
       metadata: { agentFailureNotice: { key: 'local_receipt_missing' } } }],
     { agentName: () => 'Maxis', meUserId: 'viewer' }).find('reference')?.excerpt}</p>
     {codes.map((code) => <ChannelMessageRow
@@ -69,7 +70,7 @@ const FixtureContent = () => {
       meAvatar={{}}
       meDisplayName="Viewer"
       meUserId="viewer"
-      message={{ id: code, threadId: 'expiry-fixture',
+      message={{ id: code, threadId: fixtureThreadId,
         role: code === 'human_notice' || code === 'delegated_notice' ? 'user' : 'assistant', attachmentCount: 0,
         ...fixtureMessage(code), createdAt: '2026-10-12T00:52:00Z' }}
       onAddReaction={() => undefined}

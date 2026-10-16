@@ -58,7 +58,7 @@ export const LocalAddToTeamDialog = ({
     setError(null)
     try {
       await addMember.mutateAsync({ userId: chosen.userId })
-      pushToast(memberAddedToast(chosen.displayName, team.name, t))
+      pushToast(memberAddedToast(chosen.displayName ?? t('people.unnamed'), team.name, t))
       onClose()
     } catch (caught) {
       // Somebody already in the team is the server's own sentence (a 409 that
@@ -89,7 +89,7 @@ export const LocalAddToTeamDialog = ({
                 <option value="">{t('people.chooseSomebody')}</option>
                 {candidates.map((person) => (
                   <option key={person.userId} value={person.userId}>
-                    {`${person.displayName} · ${person.email}`}
+                    {[person.displayName ?? t('people.unnamed'), person.email].filter(Boolean).join(' · ')}
                   </option>
                 ))}
               </Select>

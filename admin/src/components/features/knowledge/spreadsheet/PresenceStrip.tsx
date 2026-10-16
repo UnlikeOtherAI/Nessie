@@ -39,6 +39,7 @@ const whereLabel = (peer: SpreadsheetPeer, t: (key: string, options?: Record<str
 
 export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
   const { t } = useTranslation('spreadsheet')
+  const { t: common } = useTranslation('common')
   if (peers.length === 0) return null
   const shown = peers.slice(0, MAX_TILES)
   const overflow = peers.length - shown.length
@@ -49,17 +50,19 @@ export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
       className="flex items-center gap-1 px-3 py-1"
       data-testid="spreadsheet-presence-strip"
     >
-      {shown.map((peer) => (
+      {shown.map((peer) => {
+        const name = peer.actor.displayName ?? common('unknownUser')
+        return (
         <span
           className="inline-flex"
           key={`${peer.actor.type}:${peer.actor.id}`}
-          title={t('peerLocation', { name: peer.actor.displayName, location: whereLabel(peer, t) })}
+          title={t('peerLocation', { name, location: whereLabel(peer, t) })}
         >
           <IdentityTile
             className="ring-2"
-            fallback={{ kind: 'initials', text: initials(peer.actor.displayName) }}
+            fallback={{ kind: 'initials', text: initials(name) }}
             imageUrl={peer.avatarUrl ?? null}
-            label={peer.actor.displayName}
+            label={name}
             size={22}
             // The ring is the presence colour, which `presenceColorFor` derives
             // from the actor id so a person keeps it across sessions and
@@ -67,7 +70,8 @@ export const PresenceStrip = ({ peers }: { peers: SpreadsheetPeer[] }) => {
             style={{ boxShadow: `0 0 0 2px ${peer.actor.color}` }}
           />
         </span>
-      ))}
+        )
+      })}
       {overflow > 0 ? (
         <span className="ml-1 text-xs text-[color:var(--tx3)]">+{overflow}</span>
       ) : null}
