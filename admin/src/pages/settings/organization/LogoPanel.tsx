@@ -74,9 +74,12 @@ export const LogoPanel = () => {
     )
   }
 
+  const organizationLabel = organization.name ?? t('settingsGate.scopeUnavailable')
+  const initials = organization.name ? getInitials(organization.name) : '?'
+
   return (
     <SettingsGroup
-      description={t('organization.logoDescription', { organization: organization.name })}
+      description={t('organization.logoDescription', { organization: organizationLabel })}
       title={t('organization.logo')}
     >
       <SettingsMediaRow
@@ -115,7 +118,7 @@ export const LogoPanel = () => {
             background="var(--accent-soft)"
             border
             color="var(--accent)"
-            fallback={{ kind: 'initials', text: getInitials(organization.name) }}
+            fallback={{ kind: 'initials', text: initials }}
             imageUrl={logoUrl ?? null}
             label={t('organization.companyLogo')}
             size={56}

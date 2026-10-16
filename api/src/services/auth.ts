@@ -13,7 +13,6 @@ import {
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
-  deriveUoaTeamDirectoryFromTeams,
   readUoaTeamDirectory,
 } from './uoa-directory-cache.js'
 import {
@@ -112,7 +111,7 @@ export const loadUserMemberships = async (
   const [orgMembers, projectMembers, teamMembers] = await Promise.all([
     prisma.organizationMember.findMany({
       where: { userId },
-      include: { organization: { select: { id: true, name: true } } },
+      include: { organization: { select: { externalOrgId: true, id: true, name: true } } },
     }),
     prisma.projectMember.findMany({
       where: { userId, project: { deletedAt: null } },
@@ -125,6 +124,7 @@ export const loadUserMemberships = async (
           select: {
             id: true,
             name: true,
+            externalTeamId: true,
             organizationWide: true,
             project: { select: { id: true, teamId: true } },
             projects: { select: { id: true } },
@@ -147,7 +147,9 @@ export const loadUserMemberships = async (
       const list = teamsByProject.get(projectId) ?? []
       list.push({
         teamId: parseTeamId(tm.team.id),
-        teamName: tm.team.name,
+        // A bound team name is UOA-owned. The durable row is not a fallback
+        // directory when the verified cache is cold or unavailable.
+        teamName: tm.team.externalTeamId ? null : tm.team.name,
         ...(tm.team.organizationWide ? { organizationWide: true } : {}),
       })
       teamsByProject.set(projectId, list)
@@ -167,7 +169,9 @@ export const loadUserMemberships = async (
 
   return orgMembers.map((om) => ({
     organizationId: parseOrganizationId(om.organization.id),
-    organizationName: om.organization.name,
+    // Bound organization names are resolved by the live directory. This
+    // memberships projection may describe local installations only.
+    organizationName: om.organization.externalOrgId ? null : om.organization.name,
     role: om.role,
     projects: projectsByOrganization.get(om.organizationId) ?? [],
   }))
@@ -230,32 +234,27 @@ const uoaTeamDirectoryFromEntries = (
 }
 
 // UOA's directory identifies teams with the external team id used for
-// login. The avatar relay intentionally accepts only a local Team id and checks
-// a live TeamMember row, so add that id only for teams this person can
-// already reach in Nessie. This keeps every picker image entitlement-scoped.
+// login. The verified UOA directory is the entitlement source; map its stable
+// team references to local IDs only where Nessie has materialized a team.
 const addLocalTeamAvatarIds = async (
   prisma: PrismaClient,
-  userId: string,
   teams: NonNullable<MeResponse['uoaTeams']>,
 ): Promise<MeResponse['uoaTeams']> => {
   const externalTeamIds = [...new Set(teams.map((team) => team.teamId))]
   const reachableTeams = await prisma.team.findMany({
     where: {
       externalTeamId: { in: externalTeamIds },
-      members: { some: { userId } },
     },
     select: {
       externalOrgId: true,
       externalTeamId: true,
       id: true,
-      project: { select: { organization: { select: { name: true } } } },
     },
   })
   const localTeams = new Map(
     reachableTeams.flatMap((team) => team.externalOrgId && team.externalTeamId
       ? [[`${team.externalOrgId}:${team.externalTeamId}`, {
           avatarTeamId: parseTeamId(team.id),
-          orgName: team.project.organization.name,
         }] as const]
       : []),
   )
@@ -266,16 +265,13 @@ const addLocalTeamAvatarIds = async (
     return {
       ...team,
       avatarTeamId: localTeam.avatarTeamId,
-      ...(team.orgName ? {} : { orgName: localTeam.orgName }),
     }
   })
 }
 
 // UOA owns the directory, so Nessie holds it only in the bounded in-memory
-// cache written at login and at every UOA token rotation. A cold cache (fresh
-// process, or another replica that has not rotated this session yet) degrades
-// to the local Team → UOA team mapping rather than to nothing, so the
-// switcher keeps working until the next rotation restores the real thing.
+// cache. A cold cache must be refilled through UOA; local membership/name
+// projections cannot stand in for the provider's current hierarchy.
 //
 // Logins and rotations are not the only moments the directory changes, though,
 // and they can be half an hour apart: an invitation created for someone already
@@ -320,7 +316,7 @@ export const loadUoaTeamDirectory = async (
     console.warn('[uoa] directory freshness refresh failed', error)
   }
   const directory = readUoaTeamDirectory(userId)
-    ?? await deriveUoaTeamDirectoryFromTeams(prisma, userId)
+    ?? { entries: [], pendingInvites: undefined }
   const teams = uoaTeamDirectoryFromEntries(
     directory.entries,
     session.identity?.teamId,
@@ -328,7 +324,7 @@ export const loadUoaTeamDirectory = async (
   return {
     uoaPendingInvites: directory.pendingInvites,
     uoaTeams: teams
-      ? await addLocalTeamAvatarIds(prisma, userId, teams)
+      ? await addLocalTeamAvatarIds(prisma, teams)
       : undefined,
   }
 }

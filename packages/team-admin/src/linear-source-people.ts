@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import { resolveUoaRosterTeam, withUoaRosterSubjectAssertion } from './uoa-org-roster.js'
 import { resolveLocalUserIdsByUoaSub } from './roster-local-identity.js'
@@ -44,8 +45,8 @@ export const readLinearSourceTeamUsers = async (
       return new Set(references.values())
     }
     const next = rows.meta.nextCursor
-    if (!next || cursors.has(next)) throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+    if (!next || cursors.has(next)) throw new UoaEntitlementAuthorizationError('unavailable')
     cursors.add(next); cursor = next
   }
-  throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+  throw new UoaEntitlementAuthorizationError('unavailable')
 }

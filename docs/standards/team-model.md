@@ -343,11 +343,10 @@ and two of them have their own causes:
   cannot commit without a Project to hang from. The phantom project is forced,
   not chosen. (`Channel.projectId` is non-nullable too, so a channel compels one
   independently.)
-- **Half caused by the FK.** That fabricated project *exists* because of the FK,
-  but it *shares the team's name* because `createTeamEnvironment`
-  computes one `name` and hands it to both rows. The duplicate that
-  `syncExternalTeamNames` then has to heal twice is that convention, not
-  the FK.
+- **Half caused by the FK.** That fabricated project exists because of the FK
+  and used to share UOA's label because materialization created the project/team
+  pair together. The migration preflights that pairing before clearing the
+  anchor label; separate named projects in the same team remain product-owned.
 
 Two more defects are commonly filed with these and do **not** follow from the
 direction, though inverting it happens to resolve both:
@@ -693,20 +692,15 @@ does: see [docs/standards/calls.md](calls.md).
 ## Changing what UOA owns, from inside Nessie
 
 "UOA is the authority" is a rule about **where the value is stored**, not about
-where a person is allowed to stand when they change it. Refusing the edit was
-never the invariant; writing a second copy was. So a team's name and its
-company picture are both changed from the team's page (`/admin/teams/:teamId`) → General, and both
-writes are relayed to UOA and then mirrored from the record UOA echoes back —
-never written locally and hoped for. Two consequences, both load-bearing:
-
-- **The mirror is written from UOA's response, not from the request.** UOA
-  normalizes what it accepted, so mirroring the echoed value is what makes the
-  two agree by construction. A refusal or an outage upstream must change
-  nothing locally, or the next `syncExternalTeamNames` silently reverts it
-  and the rename looks like it worked for one page load.
-- **Both rows carry the label.** `createTeamEnvironment` names the Team and
-  the Project it fabricates identically, so a rename heals both through
-  `mirrorExternalTeamName` — the same function the directory sync uses.
+where a person is allowed to stand when they change it. A team's name and
+organisation name are relayed from their in-context admin pages to UOA. The
+accepted response updates only the bounded in-memory directory cache. Bound
+`Organization.name`, `Team.name`, and the team-anchor `Project.name` remain
+null; genuine Nessie project names and local-install hierarchy names remain
+durable. The directory cache expires, is refreshed from UOA, and is never
+reconstructed from local rows. When no verified cached label exists, the API
+returns null and the surface must show its explicit unavailable state rather
+than a fabricated or stale database label.
 
 ### Creation, renames, and the unbound install
 
@@ -721,7 +715,7 @@ entered — the Personal Assistant and every global agent, one row per
 organisation and a home DM each — so a team or organisation somebody just
 created is never without them until their next login
 ([global agents](global-agents.md) → the bootstrap paragraph).
-The org name is UOA's mirror, so a **rename is a relayed
+The org name is UOA-owned, so a **rename is a relayed
 `PUT /org/organisations/:orgId` write**. An install with no IdP keeps one
 unbound organisation (`externalOrgId` null). Budgets, policies, audit, the
 member directory, and org settings all scope per UOA organisation
@@ -870,12 +864,18 @@ flag and projects the organisation, and the creator's switch joins that row.
 UOA owns identity and the organisation/team hierarchy, so Nessie keeps no second
 copy of it: no local authority over an organisation's or team's name and
 no second authority over who is in which team. That is the target, not a
-description of today — `OrganizationMember`, `TeamMember` and `ProjectMember`
-all still exist and are re-projected from UOA's claims rather than derived live,
-and profile and team names are still mirrored locally. The binding keys (`Organization.externalOrgId`,
-`Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what
-makes asking UOA possible. That rule, and the outstanding gaps against it, are
-in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md) uses live exact-team proof.
+description of today — `OrganizationMember`, `TeamMember` and UOA-derived
+`ProjectMember` rows still exist and their consumers have not all moved to live
+authority. Bound profile fields and copied organisation/team/anchor-project
+names are now cleared; those name columns are nullable, and their local values
+must not become a fallback for UOA-owned labels. The bounded directory cache
+may supply a recently verified label; a cold or unavailable directory must be
+surfaced as unavailable. Database guards prevent bound organization, team, and
+team-anchor labels returning while preserving product project names. The binding keys (`Organization.externalOrgId`,
+`Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what makes
+asking UOA possible. The remaining consumer cutover and membership cleanup are
+in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md)
+uses live exact-team proof.
 
 The first identity-read migration slice is deliberately narrower than that
 target. In a UOA-bound organisation, legacy `GET /api/users` now reads the live

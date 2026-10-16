@@ -11,7 +11,7 @@ const UUID = '0b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d'
 test('team API contract retains directory ownership and deployment provider state', () => {
   const record: TeamApiRecord = TeamApiRecordSchema.parse({
     id: UUID,
-    name: 'Operations',
+    name: null,
     projectId: UUID,
     callProvider: 'jitsi',
     createdAt: '2026-10-16T12:00:00.000Z',
@@ -23,6 +23,7 @@ test('team API contract retains directory ownership and deployment provider stat
     },
   })
 
+  assert.equal(record.name, null, 'a missing live UOA label remains honestly unavailable')
   assert.equal(record.externallyManaged, true)
   assert.deepEqual(record.callProviderAvailability, {
     google_meet: false,

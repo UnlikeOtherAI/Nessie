@@ -30,7 +30,8 @@ export type PeopleQuery = z.infer<typeof PeopleQuerySchema>
 export type PersonTeam = {
   /** The local team id — what `/admin/teams/:teamId` and `?scope=team:<id>` name. */
   id: string
-  name: string
+  /** Absent from durable storage for UOA-bound teams; the live directory owns the label. */
+  name: string | null
   /** Their role in that team. */
   role?: string
 }
@@ -66,7 +67,7 @@ export type LocalRosterPermissions = {
 }
 
 /** The team a team-scoped roster is, named so the screen never guesses. */
-export type PeopleRosterTeam = { id: string; name: string }
+export type PeopleRosterTeam = { id: string; name: string | null }
 
 export type PeopleRosterPage =
   | {

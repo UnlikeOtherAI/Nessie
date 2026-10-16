@@ -22,6 +22,15 @@ The gate's parser and baseline regressions run with
 
 ## Runs, budgets and recovery
 
+Request validation, safe server response-schema failures, project/team member
+bodies, Remember's signed callback wire errors and typed authority refusals use
+`test:request-failure-contracts` through Turbo on API with an exclusive migrated
+`DATABASE_URL`; it intentionally avoids the broad worker test prerequisite.
+The worker's mail authority typed-failure adapter is covered by
+`test:agent-email-authority` through Turbo on worker with `DATABASE_URL` exported.
+The runtime's typed UOA denial/outage contract is covered by
+`test:linear-managed` through Turbo on runtime with `DATABASE_URL` exported.
+
 Native voice provisioning proof, live UOA selected-team admission, retryable
 voice-hook outages and both assistant-reply disclosure lanes use
 `test:voice-authority` through Turbo on API, runtime and team-admin with an
@@ -53,7 +62,6 @@ provider availability and directory ownership flags, use
 `test:team-api-record-contract` on API, admin and schemas through Turbo with
 `DATABASE_URL` exported. Run client-core typecheck through Turbo to verify the
 established `TeamRecord` alias remains inferred from the API response schema.
-
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate
@@ -72,11 +80,22 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 UOA identity attribution backfill and the product-FK cutover use
 `NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
 test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
-dedicated scratch database: the test creates two isolated schemas, migrates one
-successfully and one through the expected ambiguous-subject refusal, then drops
-both schemas. It verifies bound profile erasure from pre-migration NOT NULL
-columns, unbound local retention, anchor stability across the FK migration,
-and tenant/subject immutability.
+dedicated scratch database: one isolated schema covers a successful Prisma
+upgrade, an ambiguous-subject preflight refusal, and a deliberately orphaned
+attribution that must roll back the multi-statement FK cutover. It verifies bound profile
+erasure from pre-migration NOT NULL columns, unbound local retention, anchor
+stability, tenant/subject immutability, restoration of earlier FKs and product
+rows after a later FK refusal, and that bound UOA labels are cleared while local
+team names and Nessie-owned project names are preserved. The hierarchy-name
+case starts from pre-cutover NOT NULL name columns, verifies they accept NULL,
+rejects bound label rewrites and binding a named project as a team anchor, and
+preserves genuine names even when legacy `Team.project_id` references them.
+`organization-rename-uoa.test.ts` checks that accepted
+organization renames update only the bounded UOA directory and that a cold
+directory returns a null label. The team-admin project-structure database test
+checks directory labels hydrate bound teams and cold misses remain null through
+`DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
+--filter=@nessie/team-admin`.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through

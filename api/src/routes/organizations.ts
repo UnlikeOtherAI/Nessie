@@ -24,6 +24,9 @@ import {
   resolveOrganizationAdministrationAccess,
   type OrganizationAdministrationAccess,
 } from '../services/uoa-organization-administration.js'
+import { renameCachedUoaOrganization } from '../services/uoa-directory-cache.js'
+import { loadUoaTeamDirectory } from '../services/auth.js'
+import type { UoaDirectoryRefreshDeps } from '../services/uoa-directory-refresh.js'
 import type { RouteDeps } from './types.js'
 
 // Logos are served from a public, unauthenticated endpoint and rendered on the
@@ -41,6 +44,7 @@ export const registerOrganizationRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   rosterDeps: UoaRosterDeps = {},
+  directoryDeps: UoaDirectoryRefreshDeps = {},
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
 
@@ -151,6 +155,24 @@ export const registerOrganizationRoutes = (
     return false
   }
 
+  const organizationNameForResponse = async (
+    organization: { externalOrgId: string | null; name: string | null },
+    userId: string,
+    organizationId: string,
+    identity: AuthorizedActionContext['actionContext']['uoaIdentity'],
+  ): Promise<string | null> => {
+    if (!organization.externalOrgId) return organization.name
+    if (!identity) return null
+    const directory = await loadUoaTeamDirectory(prisma, userId, {
+      providerType: 'uoa',
+      organizationId,
+      identity,
+    }, directoryDeps)
+    return directory.uoaTeams?.find(
+      (team) => team.organizationId === organization.externalOrgId,
+    )?.orgName ?? null
+  }
+
   app.get('/api/organizations/current', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -176,7 +198,12 @@ export const registerOrganizationRoutes = (
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
+        name: await organizationNameForResponse(
+          organization,
+          userId,
+          organizationId,
+          actorContext.actionContext.uoaIdentity,
+        ),
         role: membership?.role ?? 'member',
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,
@@ -259,13 +286,9 @@ export const registerOrganizationRoutes = (
       }
     }
 
-    // A rename of a UOA-bound organisation is UOA's write, not ours. It is
-    // relayed BEFORE the local row is touched: `Organization.name` is a mirror
-    // of UOA's `orgName`, and a local-only write both left every other product
-    // (UOA's own team chooser included) on the old name and was reverted
-    // by the next login's directory sync. A refusal or outage upstream
-    // therefore changes nothing locally.
-    let mirroredName = body.name
+    // UOA-bound organization names are relayed, then returned from the accepted
+    // response or bounded live directory. They are never written to this row.
+    let acceptedName: string | undefined
     if (body.name !== undefined) {
       const relayed = await renameOnUnlikeOtherAI(request, reply, {
         actorContext,
@@ -273,29 +296,43 @@ export const registerOrganizationRoutes = (
         organizationId,
       })
       if (relayed === null) return reply
-      mirroredName = relayed
+      acceptedName = relayed
+      if (organizationBinding.externalOrgId) {
+        renameCachedUoaOrganization(userId, organizationBinding.externalOrgId, relayed)
+      }
     }
 
     // Each field is optional; only apply what was sent so a name-only PATCH
     // leaves the logo and metadata-stripping flag intact and vice versa.
-    const organization = await prisma.organization.update({
-      where: { id: organizationId },
-      data: {
-        ...(mirroredName !== undefined ? { name: mirroredName } : {}),
-        ...(body.logoAttachmentId !== undefined ? { logoAttachmentId: body.logoAttachmentId } : {}),
-        ...(body.stripImageMetadata !== undefined
-          ? { stripImageMetadata: body.stripImageMetadata }
-          : {}),
-        // `Prisma.DbNull` writes a SQL NULL — `null` on a Json column would
-        // store the JSON literal `null`, which reads back as a palette.
-        ...(body.theme !== undefined ? { theme: body.theme ?? Prisma.DbNull } : {}),
-      },
-    })
+    const changes = {
+      ...(!organizationBinding.externalOrgId && body.name !== undefined
+        ? { name: body.name }
+        : {}),
+      ...(body.logoAttachmentId !== undefined ? { logoAttachmentId: body.logoAttachmentId } : {}),
+      ...(body.stripImageMetadata !== undefined
+        ? { stripImageMetadata: body.stripImageMetadata }
+        : {}),
+      // `Prisma.DbNull` writes a SQL NULL — `null` on a Json column would
+      // store the JSON literal `null`, which reads back as a palette.
+      ...(body.theme !== undefined ? { theme: body.theme ?? Prisma.DbNull } : {}),
+    }
+    const organization = Object.keys(changes).length > 0
+      ? await prisma.organization.update({ where: { id: organizationId }, data: changes })
+      : await prisma.organization.findUnique({ where: { id: organizationId } })
+    if (!organization) {
+      sendApiError(reply, 404, 'ORGANIZATION_NOT_FOUND', 'Organization not found')
+      return reply
+    }
 
     return createApiResponse(
       OrganizationSummarySchema.parse({
         id: organization.id,
-        name: organization.name,
+        name: acceptedName ?? await organizationNameForResponse(
+          organization,
+          userId,
+          organizationId,
+          actorContext.actionContext.uoaIdentity,
+        ),
         role: membership?.role ?? 'member',
         logoAttachmentId: organization.logoAttachmentId ?? null,
         stripImageMetadata: organization.stripImageMetadata,

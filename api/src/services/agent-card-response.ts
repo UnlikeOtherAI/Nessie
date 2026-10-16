@@ -3,7 +3,7 @@ import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-
 import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
-import { PreparedUoaReadExpired } from '@nessie/runtime'
+import { PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
 import type { CredentialStore } from "@nessie/dashboard";
@@ -322,9 +322,10 @@ export const respondToAgentCard = async (
       ? await prepareCommsQuestionAnswer(deps.prisma, { cardId: prepared.card.id,
         channelId: prepared.card.channelId, actor: input.actorContext }) : null;
   } catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE')
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
       throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Team access is temporarily unavailable. Try again.');
-    if (error instanceof CommsQuestionError || error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED')
+    if (error instanceof CommsQuestionError
+      || error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
       throw new AgentCardResponseError(409, 'CLIENTS_QUESTION_UNAVAILABLE', 'Your current team access could not be confirmed.');
     throw error;
   }

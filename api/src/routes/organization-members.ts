@@ -175,6 +175,7 @@ export const registerOrganizationMembersRoutes = (
       orgId: string,
       actorContext: AuthorizedActionContext,
       subjectDeps: UoaRosterDeps,
+      query: z.infer<typeof RosterQuerySchema>,
     ) => Promise<UoaRosterPage<TItem, TPermissions>>,
   ): Promise<FastifyReply | { data: { items: TItem[]; permissions: TPermissions } }> => {
     const actorContext = requireActorContext(request, reply)
@@ -189,6 +190,7 @@ export const registerOrganizationMembersRoutes = (
         orgId,
         actorContext,
         withUoaOrgRosterSubjectAssertion(orgId, actorContext.actionContext.uoaIdentity, rosterDeps),
+        query,
       )
       return createApiResponse({ items: result.items, permissions: result.permissions }, result.meta)
     } catch (error) {
@@ -204,10 +206,10 @@ export const registerOrganizationMembersRoutes = (
    * steward without Nessie storing a second copy of UOA's roster.
    */
   app.get('/api/organization/members', async (request, reply) =>
-    relayPage(request, reply, async (orgId, actorContext, subjectDeps) => {
+    relayPage(request, reply, async (orgId, actorContext, subjectDeps, query) => {
       const page = await listOrganisationMembers(
         orgId,
-        RosterQuerySchema.parse(request.query),
+        query,
         subjectDeps,
       )
       const localIdBySub = await resolveLocalUserIdsByUoaSub(
@@ -225,12 +227,12 @@ export const registerOrganizationMembersRoutes = (
     }))
 
   app.get('/api/organization/member-invitation-targets', async (request, reply) =>
-    relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
-      listMemberInvitationTargets(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
+    relayPage(request, reply, async (orgId, _actorContext, subjectDeps, query) =>
+      listMemberInvitationTargets(orgId, query, subjectDeps)))
 
   app.get('/api/organization/member-invitations', async (request, reply) =>
-    relayPage(request, reply, async (orgId, _actorContext, subjectDeps) =>
-      listOrganisationMemberInvitations(orgId, RosterQuerySchema.parse(request.query), subjectDeps)))
+    relayPage(request, reply, async (orgId, _actorContext, subjectDeps, query) =>
+      listOrganisationMemberInvitations(orgId, query, subjectDeps)))
 
   for (const action of ['resend', 'revoke'] as const) {
     app.post<{ Params: { inviteId: string } }>(

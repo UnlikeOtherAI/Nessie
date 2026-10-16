@@ -256,9 +256,8 @@ export const fetchUoaTeamDirectory = async (
     // No `org` block means UOA could not resolve an organisation context for
     // this token on this domain. Returning `undefined` rather than an empty
     // directory matters: `rememberUoaTeamDirectory` ignores `undefined` and
-    // keeps the last verified copy, and the caller falls back to the local
-    // team-derived list. Caching an empty one instead would pin "you have no
-    // teams" for the whole TTL and suppress that fallback.
+    // keeps the last verified in-memory copy. Local membership rows cannot
+    // stand in for an incomplete UOA answer.
     const directory = parseUoaTeamDirectoryPayload(payload, settings.baseUrl)
     if (!directory) {
       console.warn('[uoa] team directory read returned no organisation context')
@@ -267,9 +266,7 @@ export const fetchUoaTeamDirectory = async (
 
     return directory
   } catch (error) {
-    // Never silent. A directory read that fails leaves the product showing a
-    // locally derived team list, which can disagree with UnlikeOtherAI — the
-    // one thing nobody should have to discover from a screenshot.
+    // Never silent. A failed read must not display local hierarchy projections.
     console.warn(
       `[uoa] team directory read threw: ${error instanceof Error ? error.message : 'unknown'}`,
     )

@@ -7,10 +7,11 @@ import {
   AgentMemoryListQuerySchema,
   AgentMemorySettingsBodySchema,
   RememberSourceAuthorizationRequestSchema,
+  RememberSourceAuthorizationResponseSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   AgentMemoryError,
   checkMemoryConnection,
@@ -187,21 +188,31 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
     async (request, reply) => {
       const connection = memories.connection
       if (!connection) return reply.code(503).send({ error: 'source_authority_unavailable' })
+      // Remember consumes this separate callback protocol. Its established
+      // status and { error: code } body must survive the REST cleanup.
       const parsed = RememberSourceAuthorizationRequestSchema.safeParse(request.body)
       if (!parsed.success) return reply.code(400).send({ error: 'invalid_source_request' })
+      let decision: Awaited<ReturnType<typeof decideMemorySources>>
       try {
         keys ??= createRememberKeyResolver(connection.origin)
         await verifyRememberSourceRequest(request.headers['x-remember-source-request'], parsed.data, {
           connection, now: memories.now, resolveKey: keys,
         })
-        const decision = await decideMemorySources({
+        decision = await decideMemorySources({
           connection, now: memories.now, pool: memories.pool, prisma: memories.prisma, ...deps.sourceAuthority,
         }, parsed.data)
-        return reply.send({ decisionToken: signMemorySourceDecision(connection, decision, memories.now) })
       } catch (failure) {
         const status = failure instanceof MemorySourceAuthorityError ? failure.status : 503
-        if (!(failure instanceof MemorySourceAuthorityError)) request.log.error({ err: failure }, 'memory source check failed')
-        return reply.code(status).send({ error: status === 403 ? 'source_authority_denied' : 'source_authority_unavailable' })
+        if (!(failure instanceof MemorySourceAuthorityError)) {
+          request.log.error({ errorName: failure instanceof Error ? failure.name : 'unknown' },
+            'memory source check failed')
+        }
+        return reply.code(status).send({ error: status === 403
+          ? 'source_authority_denied'
+          : 'source_authority_unavailable' })
       }
+      return reply.send(parseApiResponse(RememberSourceAuthorizationResponseSchema, {
+        decisionToken: signMemorySourceDecision(connection, decision, memories.now),
+      }))
     })
 }

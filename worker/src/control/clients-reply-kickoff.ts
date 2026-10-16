@@ -1,4 +1,4 @@
-import { PreparedUoaReadExpired, QueueRetryAfterError } from '@nessie/runtime'
+import { PreparedUoaReadExpired, QueueRetryAfterError, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { CommsAgentMode } from '@nessie/schemas'
 import { findAgentChannelRole, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
@@ -99,8 +99,9 @@ export const loadClientsKickoffFacts = async (
         })
         questionAnswerAuthorized = authority !== null && await authority(client as PrismaClient)
       } catch (error) {
-        if (error instanceof PreparedUoaReadExpired || (error instanceof Error
-          && (error.message === 'UOA_AUTHORIZATION_UNAVAILABLE' || ('httpStatus' in error && error.httpStatus === 503)))) {
+        if (error instanceof PreparedUoaReadExpired || error instanceof UoaEntitlementAuthorizationError
+          && error.kind === 'unavailable' || error instanceof Error && 'httpStatus' in error
+          && error.httpStatus === 503) {
           throw new QueueRetryAfterError('Customer answer authority is temporarily unavailable', 60_000)
         }
         throw error

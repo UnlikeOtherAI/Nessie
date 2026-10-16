@@ -12,6 +12,10 @@
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "@nessie/team-admin#test:uoa-team-directory": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:app-recovery-delivery": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -149,6 +153,9 @@
       "cache": false,
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**", "$TURBO_ROOT$/api/src/services/agent-mail-folders.ts"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "@nessie/worker#test:agent-email-authority": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
     "test:channel-scope": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:clients-ownership": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -331,7 +338,7 @@
     "@nessie/api#test:uoa-organization-principal-migration": {
       "cache": false,
       "outputs": [],
-      "env": ["NESSIE_TEST_EMPTY_DATABASE_URL"]
+      "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]
     },
     "test:billing-statement": {
       "dependsOn": ["^build"],
@@ -454,6 +461,12 @@
     },
     "@nessie/api#test:remember-protocol": {
       "dependsOn": ["^build", "@nessie/worker#test:remember-protocol"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false,
+      "outputs": []
+    },
+    "@nessie/api#test:request-failure-contracts": {
+      "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false,
       "outputs": []

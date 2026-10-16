@@ -12,8 +12,9 @@ import { createUoaTeamMembershipDirectory } from '../src/services/uoa-team-membe
  */
 
 const identity = { organizationId: 'org_acme', subject: 'usr_ada', teamId: 'team_design', tokenVersion: 7 }
-const DESIGN = { externalTeamId: 'team_design', id: '00000000-0000-4000-8000-0000000000d1', name: 'Design' }
-const SALES = { externalTeamId: 'team_sales', id: '00000000-0000-4000-8000-0000000000d2', name: 'Sales' }
+const DESIGN = { externalTeamId: 'team_design', id: '00000000-0000-4000-8000-0000000000d1' }
+const SALES = { externalTeamId: 'team_sales', id: '00000000-0000-4000-8000-0000000000d2' }
+const labels = new Map([['team_design', 'Design'], ['team_sales', 'Sales']])
 
 type Row = { status?: string; teamRole?: string; uoaSub: string }
 
@@ -44,6 +45,7 @@ test('each person carries every team they are in, with their role there', async 
   const memberships = await directory.membershipsBySubject({
     externalOrgId: 'org_acme',
     identity,
+    labels,
     teams: [SALES, DESIGN],
   })
   assert.deepEqual(memberships.get('usr_ada'), [{ id: DESIGN.id, name: 'Design', role: 'admin' }])
@@ -64,7 +66,8 @@ test('a team the asker may not read adds nothing and fails nothing', async () =>
     },
   })
 
-  const memberships = await directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, teams: [DESIGN, SALES] })
+  const memberships = await directory.membershipsBySubject({ externalOrgId: 'org_acme', identity, labels,
+    teams: [DESIGN, SALES] })
   assert.deepEqual(memberships.get('usr_grace'), [{ id: DESIGN.id, name: 'Design', role: 'member' }])
 })
 
@@ -101,6 +104,16 @@ test('every page of a team is read, and an incomplete cursor fails', async () =>
   )
 })
 
+test('a cold label directory never falls back to the local team row', async () => {
+  const directory = createUoaTeamMembershipDirectory({
+    loadPage: async (input) => page(rosters[input.externalTeamId] ?? []),
+  })
+  const memberships = await directory.membershipsBySubject({
+    externalOrgId: 'org_acme', identity, teams: [DESIGN],
+  })
+  assert.deepEqual(memberships.get('usr_ada'), [{ id: DESIGN.id, name: null, role: 'admin' }])
+})
+
 test('the answer is held for the asker, and a roster write or a new epoch reads again', async () => {
   let clock = 1_000
   let calls = 0
@@ -112,7 +125,7 @@ test('the answer is held for the asker, and a roster write or a new epoch reads 
     now: () => clock,
     ttlMs: 50,
   })
-  const input = { externalOrgId: 'org_acme', identity, teams: [DESIGN] }
+  const input = { externalOrgId: 'org_acme', identity, labels, teams: [DESIGN] }
 
   await directory.membershipsBySubject(input)
   await directory.membershipsBySubject(input)
@@ -137,7 +150,7 @@ test('a caller cannot change what the next caller is served', async () => {
   const directory = createUoaTeamMembershipDirectory({
     loadPage: async (input) => page(rosters[input.externalTeamId] ?? []),
   })
-  const input = { externalOrgId: 'org_acme', identity, teams: [DESIGN] }
+  const input = { externalOrgId: 'org_acme', identity, labels, teams: [DESIGN] }
   const first = await directory.membershipsBySubject(input)
   first.get('usr_ada')?.push({ id: 'forged', name: 'Forged' })
   first.delete('usr_grace')

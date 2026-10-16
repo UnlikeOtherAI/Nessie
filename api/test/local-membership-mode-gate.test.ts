@@ -169,7 +169,7 @@ type Call = {
 }
 
 // With the gate open each call lands on the handler's own next step: an unknown
-// role (INVALID_ROLE), a missing userId (USER_ID_REQUIRED), or a lookup that
+// role (INVALID_ROLE), malformed request fields (VALIDATION_ERROR), or a lookup that
 // finds nothing in the spy (MEMBER_NOT_FOUND / NOT_FOUND). Reaching any of
 // those proves the gate is open and that the handler really is behind it.
 const CALLS: Call[] = [
@@ -197,32 +197,96 @@ const CALLS: Call[] = [
   },
   {
     body: {},
-    localCode: 'USER_ID_REQUIRED',
+    localCode: 'VALIDATION_ERROR',
     localStatus: 400,
     method: 'POST',
     name: 'POST /api/teams/:teamId/members',
-    url: '/api/teams/team-1/members',
+    url: '/api/teams/00000000-0000-4000-8000-000000000001/members',
+  },
+  {
+    body: { userId: 123 },
+    localCode: 'VALIDATION_ERROR',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/teams/:teamId/members rejects non-string userId',
+    url: '/api/teams/00000000-0000-4000-8000-000000000001/members',
+  },
+  {
+    body: { role: 123, userId: '00000000-0000-4000-8000-000000000001' },
+    localCode: 'VALIDATION_ERROR',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/teams/:teamId/members rejects non-string role',
+    url: '/api/teams/00000000-0000-4000-8000-000000000001/members',
+  },
+  {
+    body: { userId: 'not-a-uuid' },
+    localCode: 'VALIDATION_ERROR',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/teams/:teamId/members rejects malformed userId',
+    url: '/api/teams/00000000-0000-4000-8000-000000000001/members',
+  },
+  {
+    body: { role: 'not-a-role', userId: '00000000-0000-4000-8000-000000000001' },
+    localCode: 'INVALID_ROLE',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/teams/:teamId/members rejects unknown role',
+    url: '/api/teams/00000000-0000-4000-8000-000000000001/members',
   },
 ]
 
 // Project membership is Nessie-owned, so these reach their handler whatever the
-// tenant's binding: a missing userId (USER_ID_REQUIRED) or a project the spy
+// tenant's binding: malformed member-add input (VALIDATION_ERROR) or a project the spy
 // does not hold (NOT_FOUND).
 const PROJECT_CALLS: Call[] = [
   {
     body: {},
-    localCode: 'USER_ID_REQUIRED',
+    localCode: 'VALIDATION_ERROR',
     localStatus: 400,
     method: 'POST',
     name: 'POST /api/projects/:projectId/members',
-    url: '/api/projects/project-1/members',
+    url: '/api/projects/00000000-0000-4000-8000-000000000002/members',
+  },
+  {
+    body: { role: 'not-a-role', userId: '00000000-0000-4000-8000-000000000001' },
+    localCode: 'INVALID_ROLE',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/projects/:projectId/members rejects unknown role',
+    url: '/api/projects/00000000-0000-4000-8000-000000000002/members',
+  },
+  {
+    body: { userId: 123 },
+    localCode: 'VALIDATION_ERROR',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/projects/:projectId/members rejects non-string userId',
+    url: '/api/projects/00000000-0000-4000-8000-000000000002/members',
+  },
+  {
+    body: { userId: 'not-a-uuid' },
+    localCode: 'VALIDATION_ERROR',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/projects/:projectId/members rejects malformed userId',
+    url: '/api/projects/00000000-0000-4000-8000-000000000002/members',
+  },
+  {
+    body: { role: 123, userId: '00000000-0000-4000-8000-000000000001' },
+    localCode: 'VALIDATION_ERROR',
+    localStatus: 400,
+    method: 'POST',
+    name: 'POST /api/projects/:projectId/members rejects non-string role',
+    url: '/api/projects/00000000-0000-4000-8000-000000000002/members',
   },
   {
     localCode: 'NOT_FOUND',
     localStatus: 404,
     method: 'DELETE',
     name: 'DELETE /api/projects/:projectId/members/:userId',
-    url: '/api/projects/project-1/members/user-2',
+    url: '/api/projects/00000000-0000-4000-8000-000000000002/members/00000000-0000-4000-8000-000000000003',
   },
 ]
 
@@ -280,6 +344,18 @@ for (const call of CALLS) {
     }
   })
 }
+
+test('GET /api/teams validates projectId query before reading team records', async () => {
+  for (const binding of [BOUND, UNBOUND]) {
+    const prismaSpy = new PrismaSpy(binding)
+    const app = await buildApp('hosted', prismaSpy)
+    const response = await app.inject({ method: 'GET', url: '/api/teams?projectId=not-a-uuid' })
+    assert.equal(response.statusCode, 400)
+    assert.equal(response.json().error.code, 'VALIDATION_ERROR')
+    assert.equal(prismaSpy.handlerReads, 0)
+    await app.close()
+  }
+})
 
 for (const call of PROJECT_CALLS) {
   test(`${call.name} is not refused by the membership gate, bound or not`, async () => {

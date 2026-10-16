@@ -1,7 +1,8 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_PURPOSE, withActionContext } from '@nessie/schemas'
 import { CommsQuestionError, lockCommsConversation, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
-import { PreparedUoaReadExpired, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { PreparedUoaReadExpired, UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isThreadRunSlotBusy } from '../run/thread-serialization.js'
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
@@ -95,8 +96,7 @@ export const recoverClientsQuestionAnswers = async (prisma: PrismaClient, afterI
     } catch (error) {
       // Retain the exact failed item when fresh authority is denied/unavailable; do not invent authority.
       if (!(error instanceof PreparedUoaReadExpired) && !(error instanceof CommsQuestionError)
-        && !(error instanceof Error
-        && ['UOA_AUTHORIZATION_DENIED', 'UOA_AUTHORIZATION_UNAVAILABLE'].includes(error.message))) throw error
+        && !(error instanceof UoaEntitlementAuthorizationError)) throw error
     }
   }
   return candidates.at(-1)?.id ?? null

@@ -39,6 +39,16 @@ export type LiveEntitlementDecision =
   | { status: 'denied' }
   | { status: 'unavailable' }
 
+export type UoaEntitlementAuthorizationFailureKind = 'denied' | 'unavailable'
+
+/** Typed refusal from the live UOA boundary; consumers own their status and concealment mapping. */
+export class UoaEntitlementAuthorizationError extends Error {
+  constructor(readonly kind: UoaEntitlementAuthorizationFailureKind) {
+    super(kind === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'UOA_AUTHORIZATION_DENIED')
+    this.name = 'UoaEntitlementAuthorizationError'
+  }
+}
+
 /**
  * Request identity is required at an interactive boundary. The stored-link arm
  * is deliberately opt-in for delivery/grant rechecks that have no request
@@ -312,8 +322,8 @@ export const prepareUoaEntitlementRead = async (
   if ('preparedUoaRead' in deps) throw new Error('PREPARED_UOA_READ_CANNOT_BE_RENEWED')
   let captured: PreparedRecord | undefined
   const result = await resolveLiveEntitlementsInternal(prisma, input, deps, read => { captured = read })
-  if (result.kind === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
-  if (result.kind === 'denied') throw new Error('UOA_AUTHORIZATION_DENIED')
+  if (result.kind === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+  if (result.kind === 'denied') throw new UoaEntitlementAuthorizationError('denied')
   if (!captured) return null // Native installs still re-read their own current local membership.
   const receipt = Object.freeze(Object.create(null)) as PreparedUoaEntitlementRead
   preparedReads.set(receipt, captured)

@@ -140,6 +140,18 @@ New path and query inputs get schemas as well as bodies. The shared guardrail's
 tolerance for an existing single UUID params cast is not a template for new
 unvalidated endpoints.
 
+Parse caller input with `parseInput`, which consumes validation failures at the
+request boundary and returns the standard 400 response. Parse server-produced
+DTOs with `parseApiResponse`; it marks a schema violation as a logged 500
+contract fault instead of reporting the caller's request as invalid. Do not
+pass a response-schema `ZodError` through the request-validation mapping.
+The global handler treats an unclassified bare `ZodError` as a logged, safe
+500 too. Only `parseInput` or Fastify's request validator establishes that an
+error came from caller input. Keep explicit protocol-local validation mappings
+for provider callbacks and other signed or non-JSON transports. Server logs
+record only Zod issue counts and paths, never raw error objects or rejected
+values.
+
 A public runtime schema has one owner. Put a shared wire/domain shape in the
 existing domain package or domain file in `@nessie/schemas`; put an API-only
 shape in `api/src/contracts/<domain>.ts`. Infer types from schemas. Keep a

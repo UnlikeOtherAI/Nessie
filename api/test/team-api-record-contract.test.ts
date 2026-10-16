@@ -1,57 +1,69 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import Fastify from 'fastify'
-import { TeamApiRecordSchema } from '@nessie/schemas'
-import { registerTeamRoutes } from '../src/routes/teams.js'
+import {
+  TeamDirectoryRecordSchema,
+  TeamRecordSchema,
+} from '@nessie/schemas'
+import {
+  mapCreatedTeamApiRecord,
+  mapTeamDirectoryApiRecords,
+} from '../src/routes/team-record-mapper.js'
 
 const TEAM_ID = '0b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d'
-const PROJECT_ID = '1b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d'
+const MISSING_LABEL_TEAM_ID = '1b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d'
+const PROJECT_ID = '2b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d'
+const CALL_PROVIDER_AVAILABILITY = {
+  google_meet: false,
+  jitsi: true,
+  microsoft_teams: false,
+}
 
-test('GET teams response preserves directory ownership and provider availability', async () => {
-  const app = Fastify({ logger: false })
-  registerTeamRoutes(app, {
-    prisma: {
-      team: {
-        findMany: async () => [{
-          id: TEAM_ID,
-          name: 'Operations',
-          projectId: PROJECT_ID,
-          externalTeamId: 'uoa-team-private-id',
-          callProvider: 'jitsi',
-          createdAt: new Date('2026-10-16T12:00:00.000Z'),
-          members: [{ userId: '2b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d' }],
-          projects: [],
-          organizationWide: false,
-        }],
-      },
-    },
-    requireActorContext: () => ({
-      actor: {
-        actorId: '2b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d',
-        actorType: 'user',
-        roles: ['owner'],
-      },
-      tenant: {
-        organizationId: '3b6f1c2a-3d4e-4f50-8a61-72839a4b5c6d',
+test('team GET mapping decorates live UOA labels, preserves null, and adds deployment state', () => {
+  const records = [
+    {
+      ...TeamDirectoryRecordSchema.parse({
+        id: TEAM_ID,
+        name: 'Verified live UOA name',
         projectId: PROJECT_ID,
-        teamId: TEAM_ID,
-      },
-      actionContext: { requestId: 'team-api-contract' },
-    }),
-    requireOrgAdmin: () => true,
-    resolveMembershipRole: () => null,
-    MEMBERSHIP_ROLES: ['owner', 'admin', 'member', 'viewer'],
-  } as never)
+        callProvider: 'jitsi',
+        createdAt: '2026-10-16T12:00:00.000Z',
+        externallyManaged: true,
+      }),
+      memberCount: 3,
+    },
+    {
+      ...TeamDirectoryRecordSchema.parse({
+        id: MISSING_LABEL_TEAM_ID,
+        name: null,
+        projectId: PROJECT_ID,
+        callProvider: 'google_meet',
+        createdAt: '2026-10-16T12:00:00.000Z',
+        externallyManaged: true,
+      }),
+      memberCount: 0,
+    },
+  ]
 
-  try {
-    const response = await app.inject({ method: 'GET', url: '/api/teams' })
-    assert.equal(response.statusCode, 200)
-    const payload = response.json() as { data: unknown[] }
-    const [team] = TeamApiRecordSchema.array().parse(payload.data)
-    assert.equal(team?.externallyManaged, true)
-    assert.equal(typeof team?.callProviderAvailability.google_meet, 'boolean')
-    assert.equal('externalTeamId' in (team ?? {}), false)
-  } finally {
-    await app.close()
-  }
+  const [live, missing] = mapTeamDirectoryApiRecords(records, CALL_PROVIDER_AVAILABILITY)
+  assert.equal(live?.name, 'Verified live UOA name')
+  assert.equal(missing?.name, null)
+  assert.equal(live?.externallyManaged, true)
+  assert.equal(missing?.externallyManaged, true)
+  assert.deepEqual(live?.callProviderAvailability, CALL_PROVIDER_AVAILABILITY)
+  assert.equal('externalTeamId' in (live ?? {}), false)
+})
+
+test('local team creation maps to the same API record without UOA ownership', () => {
+  const record = TeamRecordSchema.parse({
+    id: TEAM_ID,
+    name: 'Locally created team',
+    projectId: PROJECT_ID,
+    callProvider: 'jitsi',
+    createdAt: '2026-10-16T12:00:00.000Z',
+  })
+  const response = mapCreatedTeamApiRecord(record, CALL_PROVIDER_AVAILABILITY)
+
+  assert.equal(response.name, 'Locally created team')
+  assert.equal(response.externallyManaged, false)
+  assert.deepEqual(response.callProviderAvailability, CALL_PROVIDER_AVAILABILITY)
 })

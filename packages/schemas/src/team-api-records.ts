@@ -15,6 +15,7 @@ export const TeamCallProviderAvailabilitySchema = z.object({
   jitsi: z.boolean(),
   microsoft_teams: z.boolean(),
 })
+export type TeamCallProviderAvailability = z.infer<typeof TeamCallProviderAvailabilitySchema>
 
 /** `GET /api/teams` and team creation add deployment-specific provider state. */
 export const TeamApiRecordSchema = TeamDirectoryRecordSchema.extend({

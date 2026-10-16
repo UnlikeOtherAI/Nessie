@@ -8,7 +8,6 @@ import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
 } from './identity-display.js'
-import type { UoaTeamDirectoryEntry } from './uoa-team-directory.js'
 import {
   NO_UOA_ROLE_CLAIMS,
   resolveUoaRoleClaims,
@@ -23,60 +22,6 @@ export class TeamExternalBindingConflictError extends Error {
     super('The selected external organization and team conflict with an existing team binding.')
     this.name = 'TeamExternalBindingConflictError'
   }
-}
-
-// A birth-time placeholder name: the UOA access token carries team ids
-// only, so it is healed from UOA's verified team directory by
-// `syncExternalTeamNames` (at login and token refresh), mirroring
-// org-name healing. `Team.name`/`Project.name` for a UOA-bound team are
-// non-authoritative mirrors of UOA's label.
-const teamDisplayName = (externalTeamId: string): string =>
-  `Team ${externalTeamId.slice(0, 8)}`
-
-/**
- * Mirror UOA's team labels onto the local Team rows and their owning
- * Projects. `Team.name`/`Project.name` for a UOA-bound team are
- * non-authoritative display data (the same doctrine as `Organization.name`),
- * so this runs best-effort beside `syncExternalOrganizationNames` wherever
- * the verified team directory arrives, and only rewrites rows whose
- * stored name differs. An entry with a blank label never blanks a real name.
- */
-export const syncExternalTeamNames = async (
-  prisma: Pick<PrismaClient, 'team' | 'project'>,
-  directory: UoaTeamDirectoryEntry[] | undefined,
-): Promise<void> => {
-  if (!directory) return
-  const labelByExternalTeamId = new Map<string, string>()
-  for (const entry of directory) {
-    const label = entry.label?.trim()
-    if (label) labelByExternalTeamId.set(entry.teamId, label)
-  }
-  for (const [externalTeamId, label] of labelByExternalTeamId) {
-    await mirrorExternalTeamName(prisma, externalTeamId, label)
-  }
-}
-
-/**
- * Write one UOA team label onto the local rows that mirror it: the Team
- * and the Project fabricated to hold it, which `createTeamEnvironment`
- * names identically (`docs/standards/team-model.md`). Shared with the
- * rename relay so a rename lands on exactly the rows the next directory sync
- * would heal — a rename that touched only the Team would be half-reverted the
- * moment either row was read for a label.
- */
-export const mirrorExternalTeamName = async (
-  prisma: Pick<PrismaClient, 'team' | 'project'>,
-  externalTeamId: string,
-  label: string,
-): Promise<void> => {
-  await prisma.team.updateMany({
-    where: { externalTeamId, name: { not: label } },
-    data: { name: label },
-  })
-  await prisma.project.updateMany({
-    where: { teams: { some: { externalTeamId } }, name: { not: label } },
-    data: { name: label },
-  })
 }
 
 // The environment a login resolves to: the project/team plus its #general
@@ -130,7 +75,7 @@ const createTeamEnvironment = async (
 ): Promise<{ projectId: string; teamId: string; channelId: string }> =>
   createTeamEnvironmentInTransaction(transaction, {
     ...input,
-    name: teamDisplayName(input.externalTeamId),
+    name: null,
   })
 
 /**
@@ -145,7 +90,7 @@ const createTeamEnvironment = async (
  */
 export const materializeOrganizationWideTeam = async (
   prisma: PrismaClient,
-  input: { externalOrgId: string; externalTeamId: string; name: string; organizationId: string },
+  input: { externalOrgId: string; externalTeamId: string; organizationId: string },
 ): Promise<{ teamId: string }> => prisma.$transaction(async (tx) => {
   await lockExternalTeam(tx, input.externalOrgId, input.externalTeamId)
   const existing = await tx.team.findUnique({
@@ -168,7 +113,7 @@ export const materializeOrganizationWideTeam = async (
     : (await createTeamEnvironmentInTransaction(tx, {
         externalOrgId: input.externalOrgId,
         externalTeamId: input.externalTeamId,
-        name: input.name,
+        name: null,
         organizationId: input.organizationId,
         organizationWide: true,
       })).teamId

@@ -3,6 +3,7 @@ import { AgentTriggerActivityRecordSchema, AgentTriggerRecordSchema, PaginationP
   type AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 import { EmailTriggerSetupError, listAgentTriggers, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listAgentTriggerActivity } from '../services/triggers.js'
 import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
@@ -15,7 +16,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
   const readableTrigger = async (actor: AuthorizedActionContext, id: string, reply: FastifyReply) => {
     try { return await reader(actor, id) }
     catch (error) {
-      if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+      if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
         sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Your team access could not be confirmed. Try again.')
         return null
       }

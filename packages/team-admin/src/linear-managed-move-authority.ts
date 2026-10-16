@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
-import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority,
+  UoaEntitlementAuthorizationError, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 import { findAccessibleTask, type AgentTaskActor } from './task-access.js'
 import type { ProjectViewer } from './project-structure.js'
@@ -28,7 +29,7 @@ export const authorizeManagedTaskMove = async (
     if (actor.actor.actorType !== 'user' || actor.actor.actorId !== input.actorId) return null
     const decision = await resolveLiveEntitlementDecision(tx, { organizationId: input.organizationId,
       userId: input.actorId, uoaIdentity: actor.actionContext.uoaIdentity }, deps)
-    if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+    if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
     if (decision.status !== 'allowed') return null
     const live = decision.entitlements
     const member = live.kind === 'local' ? await tx.organizationMember.findUnique({ where: {
