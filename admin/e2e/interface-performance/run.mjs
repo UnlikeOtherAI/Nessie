@@ -133,7 +133,7 @@ try {
           sample: index, warmup: index < 0, status: 'running', host: hostSnapshot() }
         try {
           const fixture = await scenario.prepare({ page, context, baseURL: target.url,
-            profile: values.profile, viewport })
+            profile: values.profile, viewport, productRevision: run.productRevision })
           if (fixture?.evidence) run.fixture = fixture.evidence
           Object.assign(run, await measureScenario({ page, context, scenario, fixture,
             baseURL: target.url, profile: values.profile, viewport }), { status: 'passed' })
