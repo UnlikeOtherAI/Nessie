@@ -783,12 +783,12 @@
           "meaning": "konverzace, které si ještě nikdo nevzal."
         },
         "contact": {
-          "term": "Kontakt",
-          "meaning": "člověk, který napsal na kanál, nebo někdo, koho jste přidali."
+          "term": "Lidé",
+          "meaning": "všichni ve vašem CRM, s e-maily a čísly, ze kterých píšou."
         },
         "records": {
-          "term": "Záznamy",
-          "meaning": "kontakty vedené ve vašem CRM, ať už napsali, nebo ne."
+          "term": "Zatím nejsou v CRM",
+          "meaning": "někdo, kdo napsal na kanál, ale ve vašem CRM zatím nemá osobu."
         },
         "business": {
           "term": "Firma",
@@ -800,7 +800,7 @@
         },
         "lifecycle": {
           "term": "Obchodní cyklus",
-          "meaning": "fáze, ve které kontakt je, od zájemce po klienta, tak jak ji pojmenovává vaše CRM."
+          "meaning": "fáze, ve které člověk je, od zájemce po klienta, tak jak ji pojmenovává vaše CRM."
         },
         "mergeSuggestions": {
           "term": "Návrhy sloučení",

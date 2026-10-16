@@ -770,12 +770,12 @@
           "meaning": "Unterhaltungen, die noch niemand übernommen hat."
         },
         "contact": {
-          "term": "Kontakt",
-          "meaning": "eine Person, die an einen Kanal geschrieben hat, oder jemand, den Sie hinzugefügt haben."
+          "term": "Personen",
+          "meaning": "alle in Ihrem CRM, mit den E-Mail-Adressen und Nummern, von denen sie schreiben."
         },
         "records": {
-          "term": "Daten",
-          "meaning": "Kontakte in Ihrem CRM, ob sie geschrieben haben oder nicht."
+          "term": "Noch nicht im CRM",
+          "meaning": "jemand, der an einen Kanal geschrieben hat, aber noch keine Person in Ihrem CRM hat."
         },
         "business": {
           "term": "Unternehmen",
@@ -787,7 +787,7 @@
         },
         "lifecycle": {
           "term": "Lebenszyklus",
-          "meaning": "die Phase, in der ein Kontakt steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie nennt."
+          "meaning": "die Phase, in der eine Person steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie nennt."
         },
         "mergeSuggestions": {
           "term": "Zusammenführungsvorschläge",
