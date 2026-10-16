@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { AgentConversationRecord } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { threadKeys } from './keys'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 // Kept apart from `hooks.ts`, which owns the SSE stream and reads
 // `import.meta.env` at module scope: a conversation list asks for the record
@@ -34,11 +35,13 @@ export const useConversation = (
 ) => {
   const apiClient = useApiClient()
   const { refetchInterval } = options
+  const key = threadKeys.conversation(threadId)
+  const enabled = useLayerRead(key, Boolean(threadId) && (options.enabled ?? true))
 
   return useQuery<AgentConversationRecord>({
-    enabled: Boolean(threadId) && (options.enabled ?? true),
+    enabled,
     placeholderData: keepPreviousData,
-    queryKey: threadKeys.conversation(threadId),
+    queryKey: key,
     queryFn: () =>
       apiClient.get(`/api/threads/${encodeURIComponent(threadId ?? '')}/conversation`),
     ...(refetchInterval === undefined

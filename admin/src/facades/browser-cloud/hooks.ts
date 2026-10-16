@@ -16,10 +16,13 @@ import type {
 import { browserCloudKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 export const useCloudBrowserConnections = () => {
   const apiClient = useApiClient()
+  const enabled = useLayerRead(browserCloudKeys.connections)
   return useQuery<{ connections: CloudBrowserConnectionRecord[] }>({
+    enabled,
     queryKey: browserCloudKeys.connections,
     queryFn: () => apiClient.get('/api/browser-cloud/connections'),
   })
@@ -75,11 +78,13 @@ export const useThreadBrowserSessions = (
   options: { enabled?: boolean; refetchInterval?: number } = {},
 ) => {
   const apiClient = useApiClient()
+  const key = browserCloudKeys.threadSessions(threadId ?? undefined)
+  const enabled = useLayerRead(key, threadId !== null && (options.enabled ?? true))
   return useQuery<{ sessions: CloudBrowserSessionSummary[] }>({
-    queryKey: browserCloudKeys.threadSessions(threadId ?? undefined),
+    queryKey: key,
     queryFn: () =>
       apiClient.get(`/api/threads/${threadId}/browser-sessions?active=1`),
-    enabled: threadId !== null && (options.enabled ?? true),
+    enabled,
     refetchInterval: options.refetchInterval ?? WATCHING_POLL_MS,
     placeholderData: keepPreviousData,
   })
@@ -91,10 +96,12 @@ export const useThreadBrowserSessions = (
  */
 export const useCloudBrowserSession = (sessionId: string | null) => {
   const apiClient = useApiClient()
+  const key = browserCloudKeys.session(sessionId ?? undefined)
+  const enabled = useLayerRead(key, sessionId !== null)
   return useQuery<CloudBrowserSessionDetail>({
-    queryKey: browserCloudKeys.session(sessionId ?? undefined),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/browser-sessions/${sessionId}`),
-    enabled: sessionId !== null,
+    enabled,
     refetchInterval: 15_000,
     staleTime: 0,
     placeholderData: keepPreviousData,
@@ -104,10 +111,12 @@ export const useCloudBrowserSession = (sessionId: string | null) => {
 /** A no-store screenshot, fetched through the authenticated Nessie API. */
 export const useCloudBrowserScreenshot = (sessionId: string | null, enabled: boolean) => {
   const apiClient = useApiClient()
+  const key = browserCloudKeys.screenshot(sessionId ?? undefined)
+  const active = useLayerRead(key, sessionId !== null && enabled)
   return useQuery<{ imageDataUrl: string | null }>({
-    queryKey: browserCloudKeys.screenshot(sessionId ?? undefined),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/browser-sessions/${sessionId}/screenshot`),
-    enabled: sessionId !== null && enabled,
+    enabled: active,
     refetchInterval: 2_000,
     staleTime: 0,
     placeholderData: keepPreviousData,
@@ -131,10 +140,12 @@ export type HumanBrowserInput =
 
 export const useAgentBrowser = (agentId: string | null) => {
   const apiClient = useApiClient()
+  const key = browserCloudKeys.agentBrowser(agentId ?? undefined)
+  const enabled = useLayerRead(key, agentId !== null)
   return useQuery<{ browser: AgentBrowserRecord | null }>({
-    queryKey: browserCloudKeys.agentBrowser(agentId ?? undefined),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/agents/${agentId}/browser`),
-    enabled: agentId !== null,
+    enabled,
     // Switching agents keeps the previous browser record painted rather than
     // blanking the panel between answers.
     placeholderData: keepPreviousData,
@@ -150,10 +161,12 @@ export const useAgentBrowser = (agentId: string | null) => {
  */
 export const useAgentBrowserTabs = (threadId: string | null, agentId: string | null) => {
   const apiClient = useApiClient()
+  const key = browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId ?? undefined)
+  const enabled = useLayerRead(key, threadId !== null && agentId !== null)
   return useQuery<AgentBrowserTabsResponse>({
-    queryKey: browserCloudKeys.agentBrowserTabs(threadId ?? undefined, agentId ?? undefined),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/threads/${threadId}/agents/${agentId}/browser/tabs`),
-    enabled: threadId !== null && agentId !== null,
+    enabled,
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   })
@@ -190,10 +203,12 @@ export const useResumeAgentBrowser = (threadId: string | null, agentId: string |
  */
 export const useDirectBrowser = (threadId: string | null, session: DirectBrowserSession | null) => {
   const apiClient = useApiClient()
+  const key = browserCloudKeys.directBrowser(threadId ?? undefined, session ?? undefined)
+  const enabled = useLayerRead(key, threadId !== null && session !== null)
   return useQuery<DirectBrowserResponse>({
-    queryKey: browserCloudKeys.directBrowser(threadId ?? undefined, session ?? undefined),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/threads/${threadId}/browser/direct?session=${session}`),
-    enabled: threadId !== null && session !== null,
+    enabled,
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   })
@@ -351,7 +366,9 @@ export const useResetAgentBrowser = (agentId: string | null) => {
 /** Every sign-in this person performed, so revoking never means hunting. */
 export const useMyBrowserLogins = () => {
   const apiClient = useApiClient()
+  const enabled = useLayerRead(browserCloudKeys.myLogins)
   return useQuery<{ logins: MyBrowserLoginRecord[] }>({
+    enabled,
     queryKey: browserCloudKeys.myLogins,
     queryFn: () => apiClient.get('/api/browser-cloud/my-logins'),
   })

@@ -46,7 +46,9 @@ the CI test encryption ring. The API leg follows the worker DB leg on that
 database. It covers current-viewer exact message reads, unread reply counts,
 worker notifications for the actual target, history/reaction/send preservation,
 and held races involving restricted previews, replacement queries and retired
-contexts. These are render-free tests. Run the PERF-08 1/5/20-page headless
+contexts. The required-full-read regression holds a targeted read indefinitely
+while completion recovery still finishes, and rejects old/manual successes as
+proof of a new full read. These are render-free tests. Run the PERF-08 1/5/20-page headless
 scenarios locally, inspect their screenshots and record request/byte/CPU
 measurements separately; browser journeys never enter CI. See
 [incremental message reads](incremental-message-reads.md).
@@ -58,12 +60,21 @@ CI test encryption ring. Runtime retention tests precede the API DB leg on that
 database. The nullable routing migration, mixed-version delivery and replay
 selection costs also need the explicit evaluation in
 [realtime performance](realtime-performance.md); unit assertions do not replace it.
+The runtime leg includes exact live UOA-to-local team mapping on PostgreSQL;
+`test:live-team-mapping` isolates that unit/DB contract with normal prerequisites.
+It checks both organisation bindings, current roster removal, organisation-wide
+flags, hidden home ownership and the explicit stored-link background path.
 Run `test:ui:realtime-layer-performance`,
 `test:ui:realtime-sharing-performance` and `test:ui:incoming-call-performance`
 locally on admin. Each command starts its own UI process so DOM/TanStack setup
 cannot leak between files. Preserve the real shared-handler RED before fixing
 duplicate invalidation. These UI gates and the desktop/phone headless journeys
 never run in CI.
+The unit leg also checks the fixed task/board hint window across separate socket
+tasks. Run `test:ui:retained-domain-performance` in its own local UI process for
+real facade coverage, completion/target-read races, mixed pull refresh and a
+covered-history gap revealed while the authoritative response is held. Retain
+its failing pre-repair body-visibility oracle; source presence is not a pass.
 
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact

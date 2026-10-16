@@ -20,6 +20,7 @@ import { dashboardKeys } from '../../../facades/dashboards/keys'
 import { SkeletonBlock } from '../../primitives/Skeleton'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { DashboardWidgetCard, type WidgetSurface } from './DashboardWidgetCard'
+import { useLayerRead } from '../../../navigation/layer-read-activity'
 
 type EmbedResponse =
   | { visible: false }
@@ -47,8 +48,11 @@ export const EmbeddedWidget = ({
 }) => {
   const { t } = useTranslation('dashboards')
   const client = useApiClient()
+  const key = dashboardKeys.embed(embedId)
+  const enabled = useLayerRead(key)
   const { data, isLoading } = useQuery({
-    queryKey: dashboardKeys.embed(embedId),
+    queryKey: key,
+    enabled,
     queryFn: () => client.get<EmbedResponse>(`/api/dashboard-embeds/${embedId}`),
     // A live embed follows its source's cache; a static one never changes, but
     // one poll interval for both keeps this component free of mode branching.

@@ -7,6 +7,7 @@ import type {
 } from '../../lib/api-client'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 export const useUnreadDirectMessageSummary = () => {
   const apiClient = useApiClient()
@@ -19,8 +20,9 @@ export const useUnreadDirectMessageSummary = () => {
 
 export const useUnreadDirectMessages = () => {
   const apiClient = useApiClient()
-
+  const enabled = useLayerRead(threadKeys.unreadDirectMessages)
   return useQuery<UnreadDirectMessageRecord[]>({
+    enabled,
     queryKey: threadKeys.unreadDirectMessages,
     queryFn: async () => {
       const response = await apiClient.get<UnreadDirectMessagesResponse>(

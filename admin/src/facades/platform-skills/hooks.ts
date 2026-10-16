@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { useEffect } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
@@ -41,14 +42,16 @@ export const usePlatformSkills = (enabled: boolean, category?: string, query?: s
 
 export const usePlatformSkillCategories = (enabled: boolean) => {
   const api = useApiClient()
-  const query = useQuery({ queryKey: platformSkillKeys.categories, enabled, gcTime: 0,
+  const layerEnabled = useLayerRead(platformSkillKeys.categories, enabled)
+  const query = useQuery({ queryKey: platformSkillKeys.categories, enabled: layerEnabled, gcTime: 0,
     queryFn: () => readSkillCategories(api, '/api/platform-skills/categories') })
   return { items: query.data ?? [], query }
 }
 
 export const usePlatformSkill = (id: string | undefined, enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ enabled: enabled && Boolean(id), gcTime: 0, staleTime: 0,
+  const layerEnabled = useLayerRead(platformSkillKeys.skill(id), enabled && Boolean(id))
+  return useQuery({ enabled: layerEnabled, gcTime: 0, staleTime: 0,
     queryKey: platformSkillKeys.skill(id),
     queryFn: () => api.get<PlatformSkill>(skillPath(id!), PlatformSkillSchema),
   })
@@ -56,7 +59,8 @@ export const usePlatformSkill = (id: string | undefined, enabled: boolean) => {
 
 export const usePlatformSkillReview = (id: string | undefined, enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ queryKey: platformSkillKeys.review(id), enabled: enabled && Boolean(id), gcTime: 0,
+  const layerEnabled = useLayerRead(platformSkillKeys.review(id), enabled && Boolean(id))
+  return useQuery({ queryKey: platformSkillKeys.review(id), enabled: layerEnabled, gcTime: 0,
     refetchInterval: query => ['pending', 'checking'].includes(query.state.data?.review?.state ?? '') ? 2000 : false,
     queryFn: () => api.get(`${skillPath(id!)}/check`, z.object({ digest: z.string(),
       review: CatalogContentReviewSchema.nullable() })) })
@@ -65,7 +69,8 @@ export const usePlatformSkillReview = (id: string | undefined, enabled: boolean)
 /** The server bounds each bundle at 200 nodes; fetch its metadata tree in four bounded pages. */
 export const usePlatformSkillPages = (id: string | undefined, enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ enabled: enabled && Boolean(id), gcTime: 0, staleTime: 0,
+  const layerEnabled = useLayerRead(platformSkillKeys.pages(id), enabled && Boolean(id))
+  return useQuery({ enabled: layerEnabled, gcTime: 0, staleTime: 0,
     queryKey: platformSkillKeys.pages(id), queryFn: async () => {
       const result: PlatformSkillPage[] = []
       const continuation = createPageContinuation()
@@ -86,7 +91,8 @@ export const usePlatformSkillPages = (id: string | undefined, enabled: boolean) 
 
 export const usePlatformSkillPage = (id: string | undefined, pageId: string | undefined, enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ enabled: enabled && Boolean(id && pageId), gcTime: 0, staleTime: 0,
+  const layerEnabled = useLayerRead(platformSkillKeys.page(id, pageId), enabled && Boolean(id && pageId))
+  return useQuery({ enabled: layerEnabled, gcTime: 0, staleTime: 0,
     queryKey: platformSkillKeys.page(id, pageId),
     queryFn: () => api.get<PlatformSkillPage>(`${skillPath(id!)}/pages/${pageId}`, PlatformSkillPageSchema),
   })

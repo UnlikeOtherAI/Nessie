@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 /** Actual shell/dashboard hook composition; the transport and query client are real owners. */
-test('one broadcast causes one shared cache refresh while both legitimate subscribers stay connected', async () => {
+test('one broadcast causes one shared cache refresh while both legitimate subscribers stay connected', async (t) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://app.example' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   type Listener = (event: unknown) => void
@@ -32,12 +32,14 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const React = await import('react')
   const { act, createElement: h } = React
   const oldReact = Object.getOwnPropertyDescriptor(globalThis, 'React')
   Object.defineProperty(globalThis, 'React', { configurable: true, writable: true, value: React })
   const { createRoot } = await import('react-dom/client')
   const { QueryClient, QueryClientProvider, QueryObserver } = await import('@tanstack/react-query')
+  const { ApiClientProvider, createApiClient } = await import('@nessie/client-core')
   const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
   const { useAgentRealtime } = await import('../src/facades/agents/realtime.js')
   const { DashboardRealtimeProvider, useDashboardRealtime } =
@@ -60,6 +62,7 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
   const dashboardId = '70000000-0000-4000-8000-000000000082'
   const key = projectKeys.boards(projectId)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+  const api = createApiClient({ baseUrl: dom.window.location.origin, token: session.token })
   const attempts: { aborted: boolean; finish: () => void }[] = []
   client.setQueryData(key, [])
   const observer = new QueryObserver(client, { queryKey: key, queryFn: ({ signal }) => new Promise<never[]>((resolve) => {
@@ -84,7 +87,8 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
     await act(async () => root.render(h(AuthSessionContext.Provider, { value: session },
-      h(QueryClientProvider, { client }, h(Shell), h(DashboardRealtimeProvider, null, h(Dashboard))))))
+      h(ApiClientProvider, { client: api },
+        h(QueryClientProvider, { client }, h(Shell), h(DashboardRealtimeProvider, null, h(Dashboard)))))))
     assert.equal(sockets.length, 1, 'transport sharing must retain both subscriber scopes on one socket')
     await act(async () => {
       sockets[0]!.accept()
@@ -94,18 +98,19 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     assert.equal(dom.window.document.querySelector('[data-dashboard]')?.textContent, 'connected')
     await act(async () => sockets[0]!.deliver({ type: 'event', event: 'board.updated',
       ts: new Date().toISOString(), data: { projectId } }))
+    await act(async () => t.mock.timers.tick(16))
     const observed = { invalidations, attempted: attempts.length,
       aborted: attempts.filter((attempt) => attempt.aborted).length }
     for (const attempt of attempts) attempt.finish()
     await act(async () => { await Promise.resolve() })
-    // This regression is prepared before consolidation. At the audited source
-    // both hook instances handle the same message; actual red execution is still
-    // required before claiming the duplicate cost has been reproduced or fixed.
+    // Frozen pre-fix execution at 5329d3b74a observed 2 invalidations,
+    // 2 query-function attempts and 1 abort for these same two subscribers.
     assert.deepEqual(observed, { invalidations: 1, attempted: 1, aborted: 0 })
   } finally {
     for (const attempt of attempts) attempt.finish()
     await act(async () => root.unmount())
     stop(); client.clear(); retireTeamContent(); dom.window.close()
+    t.mock.timers.reset()
     if (oldReact) Object.defineProperty(globalThis, 'React', oldReact)
     else Reflect.deleteProperty(globalThis, 'React')
     for (const [name, descriptor] of previous) {

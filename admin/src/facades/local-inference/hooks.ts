@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -32,8 +33,9 @@ type HostList = { hosts: LocalInferenceHost[]; meta: { total: number } }
 export const useLocalInferenceHosts = () => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
+  const layerEnabled = useLayerRead(localInferenceKeys.hostsInContext(content.generation), content.key !== null)
   const query = useQuery<HostList>({
-    enabled: content.key !== null,
+    enabled: layerEnabled,
     queryKey: localInferenceKeys.hostsInContext(content.generation),
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get<HostList>('/api/local-inference/hosts')),
     refetchInterval: 30_000,

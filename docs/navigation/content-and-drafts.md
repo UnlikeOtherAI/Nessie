@@ -30,10 +30,11 @@ exact query stale before enabling the visible observer; React Query coalesces
 shared work. The context records query keys only, never another data cache or an
 authority decision. Nested stages keep their existing layer ownership.
 
-Pull-to-refresh uses the layer's registered keys on the actual keyed team query
-client. A page without registrations retains active-read refresh, so partial
-adoption cannot silently turn its gesture into a no-op. That compatibility path
-is broader and is not evidence of complete visible-page refresh scope. Current
+Pull-to-refresh uses the actual keyed team query client and preserves all active
+reads while observer registration is incomplete. This includes a visible surface
+mixing registered and unadapted facades. Covered registered observers stay
+disabled; active global projections can refresh with the manual gesture. There
+is no page-only pull saving claim or completeness flag. Current
 adoption and unexecuted verification are recorded in
 [realtime performance](../testing/realtime-performance.md).
 

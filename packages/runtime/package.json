@@ -30,7 +30,8 @@
     }
   },
   "scripts": {
-    "test:realtime-performance": "node --test --test-concurrency=1 --import tsx test/realtime-delivery-routing.test.ts test/realtime-replay-cursor.test.ts test/realtime-replay-truncation.test.ts test/realtime-publish-order.test.ts test/realtime-prune-postgres.test.ts test/realtime-thread-event-retention.test.ts test/realtime-notify-wire-inert.test.ts test/realtime-durable-publish-client-error.test.ts",
+    "test:live-team-mapping": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts test/uoa-live-team-mapping-db.test.ts",
+    "test:realtime-performance": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts test/uoa-live-team-mapping-db.test.ts test/realtime-delivery-routing.test.ts test/realtime-replay-cursor.test.ts test/realtime-replay-truncation.test.ts test/realtime-publish-order.test.ts test/realtime-prune-postgres.test.ts test/realtime-thread-event-retention.test.ts test/realtime-notify-wire-inert.test.ts test/realtime-durable-publish-client-error.test.ts",
     "test:directory-board-performance": "node --test --test-concurrency=1 --import tsx test/run-derived-record-access.test.ts test/disclosure-access.test.ts",
     "test:interface-performance": "node --test --test-concurrency=1 --import tsx test/disclosure-predicate-sql.test.ts test/disclosure-room-sharing-batch.test.ts test/disclosure-access.test.ts",
     "test:menu-loading": "node --test --test-concurrency=1 --import tsx test/uoa-org-me.test.ts test/uoa-live-entitlements.test.ts",

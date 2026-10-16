@@ -29,6 +29,22 @@ reconciliation; continuous churn cannot create an unbounded read loop. Deferred
 reconciliation retains exact Query objects, so a removed query's timer cannot
 invalidate a replacement with the same key. Reply events/mutations received
 while a root refresh is pending are rechecked afterward and read again.
+Required full reconciliation also retains an exact Query/current-generation
+receipt naming the promise that preceded it. Targeted cancellation immediately
+queues that full read again, independently of the targeted GET. A pre-completion
+initial response may fill the feed but must be followed by a fresh full read;
+manual cache writes cannot satisfy that obligation. Only an actual successful
+new full-query promise discharges it, including an authoritative empty result.
+Fresh failures retain stale coverage without starting a timer retry loop.
+Removal, generation retirement and fresh success release the receipt/listener;
+no message body is copied into coordination state.
+`isThreadReadReconciliationPending(client, queryKey)` exposes that exact
+current-query/current-generation receipt to the existing retained-surface owner.
+QueryCache carries start/clear notifications, including already-stale disabled
+queries and listeners registered before the receipt. Starting the obligation
+marks the existing query stale; clearing republishes its current freshness
+without changing data. The selector never creates a query or authorizes a read.
+PERF-07 owns the hook presentation and covered-gap/reveal verification.
 The first history read is allowed to finish; cancelling a later history refresh
 preserves accepted optimistic sends rather than reverting its cache snapshot.
 Unknown rows, changed structural placement, repeatedly conflicting cache writes,
@@ -108,7 +124,8 @@ The `test:incremental-message-reads` Turbo gate includes:
 
 - Admin unit: `test/thread-message-updates.test.ts`,
   `test/thread-message-update-races.test.ts`,
-  `test/thread-message-update-previews.test.ts`, existing
+  `test/thread-message-update-previews.test.ts`,
+  `test/thread-message-reconciliation.test.ts`, existing
   `test/thread-reaction-updates.test.ts`, `test/thread-message-history.test.ts`,
   `test/sent-message-cache.test.ts` and query-key invariants.
 - API PostgreSQL/HTTP: `test/thread-message-incremental-read.test.ts`, existing
@@ -153,28 +170,44 @@ preview untouched. Three conflicting target receipts must use scoped recovery
 without leaving an unknown pending preview alive. A nonempty unrelated card
 must remain readable throughout nonmatching-page recovery, and the compact
 summary remains independent.
+The 14 required-read regressions hold real Query promises across initial and
+cached refetches, a mutation-waiting targeted GET, replacement/retired queries,
+duplicate completions, manual/targeted cache writes and fresh 403/404/503 errors.
+The full two-page canonical result must settle while the target GET is still
+held, preserving unrelated unpublished-writer changes and page boundaries.
+Both nonempty and authoritative empty fresh results must stop further recovery.
+The pure pending selector also checks existing QueryCache notification ordering,
+already-stale disabled reads, manual updates, removal and generation retirement.
 
 Local-only rendered scenarios are discovered by the existing
 `test:e2e:interface-performance -- --ticket PERF-08` harness:
 `perf-08-message-updates-{1,5,20}-pages`. They load 50 actual rendered messages
 per page through the existing channel/composer, edit the oldest loaded row,
 react, deliver a content-free lifecycle event and delete. Each action must cause
-one row GET and zero history GETs. The scenarios verify unchanged loaded row
+one row GET and zero history GETs. Readiness awaits the canonical GET and the
+closed edit control; live editor text is not proof of a saved row. Lifecycle
+events use actual routed WebSocket frames through the admitted idle-socket
+fixture's optional observer hook. The scenarios verify unchanged loaded row
 counts, a single older-row placement, remaining reachability and no saved bodies.
 Run headless at desktop 1280 and phone 390. These are request/correctness probes,
 not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
 
 ## Evidence status
 
-Source implementation and regression/evaluation modules are prepared. The shared
-gate is registered by the integration owner after adopting `ebc0e14075`. The
-heavy lane has not yet been granted: no install, compiler, package test,
-PostgreSQL migration/evaluation, dev server or browser was run for this tranche.
-Minis source checks passed: ESLint on all 20 changed/new TypeScript files
-(zero errors/warnings), Node syntax checks on those files and the local rendered
-scenario, layer/admin-layer checks, test discovery, Markdown structure,
-seven-locale translation lint and `git diff --check`. ESLint used the primary
-checkout's installed lint runtime read-only with this worktree's file scope and
-configuration; no dependency link or installed artifact was copied into this tree.
-Runtime, real database counts, rendered desktop/phone behavior and parent-driven
-acceptance remain open. No performance improvement is claimed from source alone.
+Maxis verification at `13e6fe61bb` passed the normal three-owner focused gate,
+lint and typecheck chain (120/120 tasks): admin 88, worker 14 and API 13 tests,
+all with zero failures, cancellations or skips. A separate normal admin Turbo
+invocation included the newly added required-read file and passed 101/101 tests.
+PostgreSQL used the exclusive `nessie_interface_perf_20261016_08` database,
+created empty and migrated through all 619 migrations. The strengthened query-log
+marker and populated-root positive control passed. The pure pending-selector
+extension and its fourteenth owner regression still need runtime verification.
+
+Local headless browser work is in progress against the owning channel surface
+at 6064/6065 in dev mode. Failed probes are retained outside the worktree;
+corrected probes wait for actual canonical reads, preserve touch-menu state,
+deliver real routed socket frames and use the existing deletion tombstone.
+Desktop/phone acceptance and parent-driven review remain open. These controlled
+request/CPU probes are separate from real database evidence and make no latency
+claim. Source checks use this worktree's configuration and file scope; Minis
+reads installed lint dependencies without copying or linking them into the tree.

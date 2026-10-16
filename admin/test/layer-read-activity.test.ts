@@ -32,14 +32,15 @@ test('layer read registration retains one key until its last observer leaves', (
   assert.deepEqual(reads.keys(), [])
 })
 
-test('registered pull refresh uses only the visible layer on the actual supplied team client', async () => {
+test('partial registration preserves visible unadapted and global reads on the actual team client', async () => {
   const current = await fixture()
   const retired = await fixture()
   try {
     const reads = createLayerReads()
     reads.register(['layer-read', 'visible'])
     await refreshLayerReads(current.client, reads)
-    assert.deepEqual([...current.counts], [['visible', 1]])
+    assert.deepEqual([...current.counts.keys()].sort(), ['global', 'sibling', 'visible'])
+    assert.equal(current.counts.has('inactive'), false)
     assert.deepEqual([...retired.counts], [], 'a static app client cannot stand in for the keyed team client')
   } finally { current.cleanup(); retired.cleanup() }
 })

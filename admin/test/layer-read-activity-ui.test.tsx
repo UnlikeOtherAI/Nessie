@@ -45,12 +45,19 @@ test('three retained layers pause polls, reveal once and preserve DOM while glob
     if (id === 'page-0') refresh = pull
     return h('div', null, h('input', { defaultValue: 'draft' }), h('div', { 'data-scroll': id }, id))
   }
+  const UnadaptedRead = () => {
+    useQuery({ queryKey: ['activity', 'unadapted-visible'], queryFn: async () => {
+      counts.set('unadapted-visible', (counts.get('unadapted-visible') ?? 0) + 1)
+      return 'visible detail'
+    } })
+    return null
+  }
   const root = createRoot(dom.window.document.getElementById('root')!)
   const flush = async () => act(async () => { await Promise.resolve(); t.mock.timers.tick(0) })
   try {
     await act(async () => root.render(h(QueryClientProvider, { client },
       ...layers.map((layer, index) => createPortal(h(OverlayLayerProvider, { element: () => layer },
-        h(Read, { id: `page-${index}` })), layer)),
+        h(Read, { id: `page-${index}` }), index === 0 ? h(UnadaptedRead) : null), layer)),
       h(Read, { id: 'global', global: true }))))
     await flush()
     const input = layers[0]!.querySelector('input')!
@@ -79,7 +86,8 @@ test('three retained layers pause polls, reveal once and preserve DOM while glob
     await act(async () => { await refresh!() })
     await flush()
     assert.equal(counts.get('page-0'), (beforePull.get('page-0') ?? 0) + 1)
-    for (const id of ['page-1', 'page-2', 'global']) assert.equal(counts.get(id), beforePull.get(id))
+    for (const id of ['page-1', 'page-2']) assert.equal(counts.get(id), beforePull.get(id))
+    for (const id of ['global', 'unadapted-visible']) assert.equal(counts.get(id), (beforePull.get(id) ?? 0) + 1)
   } finally {
     await act(async () => root.unmount())
     client.clear()

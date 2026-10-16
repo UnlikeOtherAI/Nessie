@@ -7,17 +7,19 @@ import { agentKeys } from '../agents/keys'
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
 
 export const useThreadMessages = (threadId?: string, options?: { refetchInterval?: number }) => {
   const apiClient = useApiClient()
-
+  const read = threadMessagesInfiniteQueryOptions(apiClient, threadId ?? '')
+  const enabled = useLayerRead(read.queryKey, Boolean(threadId))
   const query = useInfiniteQuery({
-    ...threadMessagesInfiniteQueryOptions(apiClient, threadId ?? ''),
+    ...read,
     // Reuse this thread's cache; never paint another conversation's messages.
     placeholderData: undefined,
-    enabled: Boolean(threadId),
+    enabled,
     refetchInterval: options?.refetchInterval,
     refetchIntervalInBackground: false,
   })
@@ -32,16 +34,13 @@ export const useThreadMessages = (threadId?: string, options?: { refetchInterval
 // Replies of one root message within a thread (#233 reply threads).
 export const useThreadReplies = (threadId?: string, rootMessageId?: string) => {
   const apiClient = useApiClient()
-
+  const read = threadMessagesInfiniteQueryOptions(apiClient, threadId ?? '', rootMessageId)
+  const enabled = useLayerRead(read.queryKey, Boolean(threadId && rootMessageId))
   const query = useInfiniteQuery({
-    ...threadMessagesInfiniteQueryOptions(
-      apiClient,
-      threadId ?? '',
-      rootMessageId,
-    ),
+    ...read,
     // A reply panel must belong to its own root while the network catches up.
     placeholderData: undefined,
-    enabled: Boolean(threadId) && Boolean(rootMessageId),
+    enabled,
   })
   const messages = useMemo(() => flattenThreadMessagePages(query.data), [query.data])
   return {
@@ -59,13 +58,14 @@ export type ThreadMessageDetail = {
 // deep-links.
 export const useThreadMessage = (threadId?: string, messageId?: string) => {
   const apiClient = useApiClient()
-
+  const key = threadKeys.message(threadId, messageId)
+  const enabled = useLayerRead(key, Boolean(threadId && messageId))
   return useQuery<ThreadMessageDetail>({
     // Root identity changes must never borrow another reply thread's message.
     placeholderData: undefined,
-    queryKey: threadKeys.message(threadId, messageId),
+    queryKey: key,
     queryFn: () => fetchThreadMessage(apiClient, threadId ?? '', messageId ?? ''),
-    enabled: Boolean(threadId) && Boolean(messageId),
+    enabled,
   })
 }
 

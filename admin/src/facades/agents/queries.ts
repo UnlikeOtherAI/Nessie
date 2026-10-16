@@ -28,6 +28,7 @@ import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { runInAdmittedTeamContent } from '../../lib/team-content-context'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 export type AgentListScope = 'all' | 'visible'
 
@@ -40,10 +41,11 @@ export const isVisibleAgent = (agent: Pick<AgentDirectoryRecord, 'systemManaged'
 export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope }) => {
   const apiClient = useApiClient()
   const scope = options?.scope ?? 'visible'
+  const enabled = useLayerRead(agentKeys.directory, options?.enabled ?? true)
   const query = useQuery<AgentDirectoryRecord[]>({
     queryKey: agentKeys.directory,
     queryFn: () => apiClient.get('/api/agents/directory', AgentDirectoryRecordSchema.array()),
-    enabled: options?.enabled ?? true,
+    enabled,
   })
   const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter(isVisibleAgent), [query.data, scope])
   return { ...query, data }
@@ -52,10 +54,12 @@ export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope 
 /** Configuration is read only when its existing owning surface is opened. */
 export const useAgentRecord = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
+  const key = agentKeys.record(agentId)
+  const active = useLayerRead(key, Boolean(agentId) && enabled)
   return useQuery({
-    queryKey: agentKeys.record(agentId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/agents/${agentId}`, AgentRecordSchema),
-    enabled: Boolean(agentId) && enabled,
+    enabled: active,
     retry: false,
   })
 }
@@ -72,9 +76,9 @@ export const useChannelPlaceableAgents = () => {
 /** Owner-only aggregate for the Members tree; it never fetches private rows. */
 export const usePausedPrivateAgentCount = (enabled: boolean) => {
   const apiClient = useApiClient()
-
+  const active = useLayerRead(agentKeys.pausedPrivateCount, enabled)
   return useQuery<PausedPrivateAgentCount>({
-    enabled,
+    enabled: active,
     queryKey: agentKeys.pausedPrivateCount,
     queryFn: () => apiClient.get('/api/agents/paused-private-count'),
   })
@@ -86,9 +90,11 @@ export const useAgentModelOptions = (agentId?: string, options?: { privateCreate
   const scope = content.generation
   const privateCreate = !agentId && options?.privateCreate === true
   const catalogue = agentId ?? (privateCreate ? 'private-create' : 'create')
+  const key = agentKeys.modelOptions(agentId, scope, privateCreate)
+  const enabled = useLayerRead(key, content.key !== null && (options?.enabled ?? true))
 
   const query = useQuery<AgentModelOption[]>({
-    queryKey: agentKeys.modelOptions(agentId, scope, privateCreate),
+    queryKey: key,
     placeholderData: (previousData, previousQuery) => previousQuery !== undefined
       && previousQuery.queryKey.at(-1) === scope
       && previousQuery.queryKey[2] === catalogue ? previousData : undefined,
@@ -97,7 +103,7 @@ export const useAgentModelOptions = (agentId?: string, options?: { privateCreate
         ? `/api/agents/models?agentId=${encodeURIComponent(agentId)}`
         : privateCreate ? '/api/agents/models?scope=private_create' : '/api/agents/models',
     )),
-    enabled: content.key !== null && (options?.enabled ?? true),
+    enabled,
     staleTime: 60_000,
   })
   return { ...query, data: content.key === null ? undefined : query.data }
@@ -111,12 +117,13 @@ export const fetchAgentStatus = (
 
 export const useAgentStatus = (agentId?: string) => {
   const apiClient = useApiClient()
-
+  const key = agentKeys.status(agentId)
+  const enabled = useLayerRead(key, Boolean(agentId))
   return useQuery<AgentStatusResponse>({
     placeholderData: keepPreviousData,
-    queryKey: agentKeys.status(agentId),
+    queryKey: key,
     queryFn: () => fetchAgentStatus(apiClient, agentId ?? ''),
-    enabled: Boolean(agentId),
+    enabled,
   })
 }
 
@@ -125,16 +132,17 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
   const apiClient = useApiClient()
   const content = useTeamContentContext()
   const scope = content.generation
-
+  const key = agentKeys.availability(agentId, scope)
+  const active = useLayerRead(key, content.key !== null && Boolean(agentId) && enabled)
   const query = useQuery<AgentAvailabilityProjection>({
-    enabled: content.key !== null && Boolean(agentId) && enabled,
+    enabled: active,
     // Availability may stay visible through a refetch for this same agent, but
     // must never flash one agent's host readiness on another agent's identity.
     placeholderData: (previousData, previousQuery) => (
       previousQuery !== undefined && previousQuery.queryKey[1] === agentId
         && previousQuery.queryKey.at(-1) === scope ? previousData : undefined
     ),
-    queryKey: agentKeys.availability(agentId, scope),
+    queryKey: key,
     queryFn: () => runInAdmittedTeamContent(content, () => apiClient.get(
       `/api/agents/${agentId ?? ''}/availability`,
       AgentAvailabilityProjectionSchema,
@@ -146,34 +154,37 @@ export const useAgentAvailability = (agentId?: string, enabled = true) => {
 
 export const useAgentActivity = (agentId?: string) => {
   const apiClient = useApiClient()
-
+  const key = agentKeys.activity(agentId)
+  const enabled = useLayerRead(key, Boolean(agentId))
   return useQuery<AgentActivityResponse>({
     placeholderData: keepPreviousData,
-    queryKey: agentKeys.activity(agentId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/agents/${agentId}/activity`),
-    enabled: Boolean(agentId),
+    enabled,
   })
 }
 
 export const useAgentRunFailures = (agentId?: string) => {
   const apiClient = useApiClient()
-
+  const key = agentKeys.runFailures(agentId)
+  const enabled = useLayerRead(key, Boolean(agentId))
   return useQuery<AgentRunFailuresResponse>({
     placeholderData: keepPreviousData,
-    queryKey: agentKeys.runFailures(agentId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/agents/${agentId}/run-failures`),
-    enabled: Boolean(agentId),
+    enabled,
   })
 }
 
 export const useAgentChildren = (agentId?: string) => {
   const apiClient = useApiClient()
-
+  const key = agentKeys.children(agentId)
+  const enabled = useLayerRead(key, Boolean(agentId))
   return useQuery<AgentChild[]>({
     placeholderData: keepPreviousData,
-    queryKey: agentKeys.children(agentId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/agents/${agentId}/children`),
-    enabled: Boolean(agentId),
+    enabled,
   })
 }
 
@@ -184,12 +195,13 @@ export const fetchAgentDocuments = (
 
 export const useAgentDocuments = (agentId?: string) => {
   const apiClient = useApiClient()
-
+  const key = agentKeys.documents(agentId)
+  const enabled = useLayerRead(key, Boolean(agentId))
   return useQuery<AgentDocumentsResponse>({
     placeholderData: keepPreviousData,
-    queryKey: agentKeys.documents(agentId),
+    queryKey: key,
     queryFn: () => fetchAgentDocuments(apiClient, agentId as string),
-    enabled: Boolean(agentId),
+    enabled,
   })
 }
 
@@ -289,10 +301,11 @@ export const useAgentConversations = (
   const apiClient = useApiClient()
   const { refetchInterval } = options
   const room = options.room ?? null
-
+  const read = agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room)
+  const enabled = useLayerRead(read.queryKey, Boolean(agentId) && (options.enabled ?? true))
   const query = useInfiniteQuery({
-    ...agentConversationsInfiniteQueryOptions(apiClient, agentId ?? '', room),
-    enabled: Boolean(agentId) && (options.enabled ?? true),
+    ...read,
+    enabled,
     placeholderData: room
       ? (previousData, previousQuery) => (
           previousQuery?.queryKey[1] === agentId && previousQuery?.queryKey[4] === room.channelId
@@ -355,20 +368,24 @@ export const useLatestAgentConversation = () => {
 
 export const useRunToolCalls = (agentId?: string, runId?: string) => {
   const apiClient = useApiClient()
-
+  const key = agentKeys.runTools(agentId, runId)
+  const enabled = useLayerRead(key, Boolean(agentId && runId))
   return useQuery<ToolCallEntry[]>({
     placeholderData: keepPreviousData,
-    queryKey: agentKeys.runTools(agentId, runId),
+    queryKey: key,
     queryFn: () => apiClient.get(`/api/agents/${agentId}/runs/${runId}/tools`),
-    enabled: Boolean(agentId && runId),
+    enabled,
   })
 }
 
 /** Opening the home rechecks source access; inference cadence belongs to the server. */
 export const useAgentConversationSuggestions = (agentId: string, channelId: string) => {
   const apiClient = useApiClient()
+  const key = agentKeys.suggestions(agentId, channelId)
+  const enabled = useLayerRead(key)
   return useQuery({
-    queryKey: agentKeys.suggestions(agentId, channelId),
+    queryKey: key,
+    enabled,
     // Private questions from the previous DM must never paint under another agent.
     placeholderData: undefined,
     queryFn: () => apiClient.get(

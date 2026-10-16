@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PersonalAutomationAuthorizationStatusSchema } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
@@ -6,7 +7,8 @@ import { triggerKeys } from './keys'
 
 export const usePersonalAutomationAuthorization = (triggerId: string, enabled: boolean) => {
   const api = useApiClient()
-  return useQuery({ queryKey: triggerKeys.personalAuthorization(triggerId), enabled,
+  const layerEnabled = useLayerRead(triggerKeys.personalAuthorization(triggerId), enabled)
+  return useQuery({ queryKey: triggerKeys.personalAuthorization(triggerId), enabled: layerEnabled,
     queryFn: async () => PersonalAutomationAuthorizationStatusSchema.parse(
       await api.get(`/api/triggers/${triggerId}/personal-inference-authorization`)),
     // While the computer has still to agree, the answer changes there, not
