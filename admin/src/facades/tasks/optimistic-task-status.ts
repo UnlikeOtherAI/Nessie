@@ -16,8 +16,8 @@ export const patchOptimisticTaskStatus = (
   const receipts: TaskStatusReceipt[] = []
   for (const query of client.getQueryCache().findAll({ queryKey: taskKeys.all })) {
     const data = query.state.data
-    const matches = (task: unknown): task is { id: unknown } =>
-      task !== null && typeof task === 'object' && 'id' in task && task.id === id
+    const matches = (task: unknown): task is { id: unknown; status: unknown } =>
+      task !== null && typeof task === 'object' && 'id' in task && 'status' in task && task.id === id
     if (!Array.isArray(data) || !data.some(matches)) continue
     const patched = data.map((task: unknown) => matches(task) ? { ...task, status } : task)
     client.setQueryData(query.queryKey, patched)
