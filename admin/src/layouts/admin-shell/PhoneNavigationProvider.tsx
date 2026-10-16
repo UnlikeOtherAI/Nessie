@@ -11,6 +11,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   createPhoneHistoryLedger,
+  previousPhoneHistoryPathname,
   recordPhoneHistory,
   resolvePhoneTabPress,
   resolvePhoneTabSelect,
@@ -23,7 +24,7 @@ import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
-import { readMenuReturnTo } from '../../navigation/menu-return'
+import { menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
@@ -73,6 +74,8 @@ export type PhoneNavigationApi = {
   // A navigation the person did not ask for: replaces, forwards state, waits
   // for the stack to settle, and is dropped if the location moved on.
   redirect: (to: RedirectTarget, options?: RedirectOptions) => void
+  // Select a row in a contextual menu, keeping that menu one browser Back away.
+  openFromMenu: (to: string, state: Record<string, unknown>) => void
   history: NavigationHistory
   // Where a section's rail tab goes: the last place visited there this
   // session, else the section root.
@@ -232,6 +235,19 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
         }
       },
       redirect,
+      openFromMenu: (to, state) => {
+        const { location: current, navigate: nav } = stateRef.current
+        const root = getPhoneTabRootPath(to)
+        const plan = menuSelectionHistory(
+          current.pathname,
+          previousPhoneHistoryPathname(currentLedger()),
+          root,
+        )
+        if (plan === 'replace-root-then-push') {
+          void nav(root, { replace: true, flushSync: true })
+        }
+        void nav(to, { replace: plan === 'replace', state, flushSync: true })
+      },
       history: {
         canBack: canGoBack(ledger) || readMenuReturnTo(location.pathname, location.state) !== null,
         canForward: canGoForward(ledger),
