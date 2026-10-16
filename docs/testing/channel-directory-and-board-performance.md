@@ -61,6 +61,13 @@ of preexisting fixture organizations and the actual task-table row count.
 The base disclosure seed keeps its existing two-argument call boundary and
 returned IDs for disclosure, history, unread and run-derived test callers.
 Its new optional scope lets the larger board fixture own all users together.
+The performance fixture also calls the ordinary canonical organization-policy
+bootstrap. It is created after API startup, so relying on startup reconciliation
+left its organization without any policies. The retained browser fixture then
+correctly refused task Documents with `NO_MATCHING_ALLOW` (403) for both roles.
+This is corrected in fixture construction, without changing product policy or
+hand-editing the failed organization. The browser now requires a real 200 from
+the epic's Documents GET before accepting a role's journey.
 
 The 2026-10-16 Maxis checkpoint at `b7a162032` used the freshly migrated
 `nessie_interface_perf_20261016_05` database. The focused Turbo gate passed
@@ -70,11 +77,72 @@ fixture was corrected and both logs retained. The normal prerequisite
 typecheck chain also passed all 36 tasks. These are behavior/type results,
 not latency measurements. Evidence is under `verification-20261016` below.
 
-SQL measurement, conditional task-index investigation, write/locking costs and
-headless rendered-flow evidence remain required before adoption. Store them
-outside worktrees at
+The recovery checkpoint at `8c7d722fa` passed 24 API, 24 runtime and 25
+team-admin cases on Maxis, with zero failures/skips, plus all 36 normal
+prerequisite typecheck tasks. Test tasks executed against the dedicated database;
+four unchanged prerequisite tasks were replayed. Full owner ESLint passed after
+the final inherited whitespace fixes at `3b369608d`. Both the original lint
+failure and successful repeat remain in `recovery-20261016`.
+
+Store durable evidence outside worktrees at
 `C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-05/`.
-No performance gain or index admission is claimed until those measurements run.
+
+The structural SQL evaluation passed on clean Maxis source `3b369608d`, tree
+`15364baab70b63e33e8d736a8545d6c9884fda3c`, against PostgreSQL 16.15 on
+Minis. `sql-20261016-01/database.json` has SHA-256
+`95ee8b79c27ee768f9d75a3e8af076d9930c8c585b03921c0c2e21d4a97caac5`.
+Frozen `95fa` source blobs and their hashes are recorded inside that result.
+The historical metadata/basis algorithm keeps current canonical authority
+imports; it establishes query-shape work, not historical product HTTP latency.
+
+| Fixture cards | Compared own cards | Distinct runs | Frozen metadata SQL | Current scalar SQL | Batch SQL |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 45 | 40 | 890 | 890 | 30 |
+| 500 | 450 | 400 | 8,900 | 8,904 | 58 |
+
+Native cards are included in the own-card comparison. The remaining five/fifty
+foreign-team references are a separately declared correctness correction:
+the frozen reader admitted all of them; the candidate admitted none. Own-card
+booleans matched the independent fixture oracle, with identical 251/2,501-byte
+decision arrays. Those arrays are not HTTP response sizes. Five alternating
+four-connection pool probes per path include transaction BEGIN transport and
+remain descriptive, not accepted pool-wait or API-latency estimates.
+
+Unread/recency equality passed at 1,000, 10,000 and 100,000 generated replies,
+100 roots and ten explicit root watermarks, including an override older than
+the container watermark. The fixture also contains ten trigger messages.
+Last-plan shared block hits for unread were 28 to 91, 201 to 98 and 1,931 to
+240; recency was 24 to 4, 197 to 4 and 1,927 to 5. The smallest unread fixture
+pays the fixed split/cursor lookup cost; larger histories avoid full scans.
+Recency uses the existing thread/time/id keyset index. Five warmups and thirty
+alternating server EXPLAIN samples per pair were retained, but elapsed results
+are unreviewed because physical Minis/PG and Maxis load was not continuously
+qualified. Stalled telemetry probes are preserved without assigning a cause.
+
+All three proposed task indexes are explicitly deferred (F20). At 20,552
+actual task-table rows, existing indexes bounded default/explicit/sprint/no-sprint
+reads to 38/7/4/6 shared blocks. Project recency used 23/8/6/7 blocks and
+1,236,992 bytes; board recency used 39/8/6/7 and 1,040,384 bytes; board plus
+iteration recency used 39/8/13/7 and 1,040,384 bytes. Most reads kept their
+existing board/iteration index, and project recency still sorted. No consistent
+read-work improvement justifies the additional index and write maintenance.
+
+The rolled-back fifty-row timestamp update produced 75,024 WAL bytes and
+1,780 block hits with existing indexes, versus 90,836/2,612, 107,578/2,290 and
+93,668/2,241 for the three candidates. These are single sequential probes with
+different page/buffer states, not isolated causal ratios. Every concurrent
+build held an observed granted `ShareUpdateExclusiveLock`; an exact fixture
+update completed while an old snapshot was held. Build elapsed includes that
+artificial barrier and is not a production migration estimate. Every candidate
+was dropped in `finally`; no production index or migration was added, so no
+new migration upgrade test applies. The 20,552 rows include the retained
+51-task first fixture, the 501-task owning board and 20,000 independent-team
+background tasks. Two earlier failed fixture organizations were inventoried
+and preserved; no global purge or live-content mutation was performed.
+
+Rendered owning-flow and lead interaction acceptance remain separate from the
+SQL/count evidence. Failed browser attempts are retained alongside successful
+repeats, with their exact source revisions.
 
 The local-only evaluators under
 `admin/e2e/interface-performance/scenarios/perf-05/` run with
@@ -89,6 +157,25 @@ including storage size, timestamp-update WAL/buffer work and concurrent-write
 availability during an observed index-build lock. `browser.js` starts this worktree's real
 API/admin on 6024/6025, validates health and Vite HMR, then uses admitted local
 sessions to open Channels, a channel, the board List view and an epic's dialog
-at 1280 and 390 px, including one constrained CPU/network case. It rejects an
+at 1280 and 390 px, including one constrained CPU/network interaction case.
+That case boots the Vite source graph unthrottled before each full-page
+navigation, then applies 4x CPU, 80 ms latency and 200 kB/s download constraints
+to the channel and board/epic interactions. It is not cold-start evidence.
+The earlier cold Vite attempts timed out at channel boot and board boot and
+remain preserved, including the completed channel interaction in the latter.
+Members must reach the composer; an admin managing a room without joining must
+read its messages with no composer. The evaluator checks both dispositions.
+Epic capture waits for loaded child rows, checks their IDs against the independent
+visible-kind oracle and scrolls them into view on phone. A section shell or
+loading placeholder alone is insufficient rendered evidence.
+It rejects an
 existing server. Both executables assert the allocated database name before
 writing a fixture; neither is invoked by CI.
+
+Pass `--manual-review` to the browser evaluator to retain its final 500-card
+fixture and healthy servers after the automated journeys. It prints only
+resource/user IDs and the release-marker path, never a bearer token. A reviewer
+can issue an in-memory synthetic session using the same local session helper,
+drive the owning routes, then create the named `review-complete` marker. The
+evaluator cleans its exact fixture and stops both servers only after that
+explicit release. The marker records release, not visual acceptance.
