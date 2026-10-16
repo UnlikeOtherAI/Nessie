@@ -168,7 +168,9 @@
     "monitorHelp": "Nessie lit la boîte partagée avec l’accès de cette personne. Choisissez quelqu’un qui reste dans l’équipe.",
     "accessHelp": "Les répondants lisent et répondent. Les responsables changent en plus qui a accès et comment le canal est configuré.",
     "choosePerson": "Choisir une personne",
-    "webNoSite": "Pas encore de site"
+    "webNoSite": "Pas encore de site",
+    "webWaiting": "En attente du code sur votre site",
+    "webLive": "En ligne"
   },
   "sync": {
     "action": "Synchroniser",
@@ -723,7 +725,9 @@
         "add": "Ajouter un canal",
         "askAdmin": "Les canaux sont ajoutés par un administrateur. Demandez au vôtre d’en connecter un.",
         "mailboxFirst": "Pour l’e-mail, connectez d’abord une boîte partagée dans",
-        "companyConnections": "Connexions de l’entreprise"
+        "companyConnections": "Connexions de l’entreprise",
+        "webWaiting": "{{label}} attend son code sur votre site.",
+        "webFinish": "Terminer la configuration"
       },
       "answer": {
         "title": "Décider qui répond",

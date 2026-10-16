@@ -62,7 +62,7 @@ CORS for these routes is decided here, not by the admin-origin policy.
 
 | Route | Body | Answer |
 | --- | --- | --- |
-| `GET /config` | — | `WebsiteChatPublicConfigSchema`; stamps `lastSeenAt/Origin` at most once a minute; `availability` is `leave_message` when the channel has no responder agent in `auto` and no person with a responder grant has been online in the last 10 minutes |
+| `GET /config` | — | `WebsiteChatPublicConfigSchema`; stamps `lastSeenAt/Origin` at most once a minute, and on the first allowed load sets the endpoint's `activatedAt` (the moment the website chat becomes a Clients channel: the Inbox menu and the setup guide read it); `availability` is `leave_message` when the channel has no responder agent in `auto` and no person with a responder grant has been online in the last 10 minutes |
 | `POST /conversations` | `WebsiteChatStartInputSchema` | `WebsiteChatConversationSchema` with a fresh `visitorToken` (random 32 bytes, stored hashed, bound to `visitorId` and the conversation) and `cursor`, the events position after the messages it carries; the first message is stored and intake runs |
 | `GET /conversations/:id` | bearer token | the conversation (last 200 messages) and its `cursor`, or `404` when the token does not match; `403 ORIGIN_NOT_ALLOWED` keeps the browser's memory of the conversation |
 | `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` | `WebsiteChatMessageSchema`; `clientId` is unique per conversation and a repeat answers the stored message |
