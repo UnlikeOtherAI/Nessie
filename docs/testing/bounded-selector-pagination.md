@@ -39,7 +39,8 @@ The focused files are:
   Deliberately conflicting service authority fragments must also intersect,
   rather than overwrite, organisation, primary-key, template and channel filters.
   A foreign installing team with a visible selected-team channel must be absent
-  from both the list/summary and the canonical history route, for member/admin.
+  from the list/summary, canonical history route and global run feed, for
+  member/admin. The feed must still include an admitted matching run and count.
   Actor admission is supplied here, not signed or live UOA.
 - `packages/team-admin/test/task-set-pagination.test.ts`: real PostgreSQL,
   live local membership/source disclosure, empty candidate continuation and
@@ -47,6 +48,21 @@ The focused files are:
 - `api/test/knowledge-space-list-query.test.ts`: the spaces-specific query
   schema, explicit true/false flag, unchanged cursor/direction/personal/project
   inputs and the existing 200-row limit; query IDs grant no authority.
+- `api/test/knowledge-spaces-uoa-admission-db.test.ts`: the actual spaces HTTP
+  route, session verifier, signed mocked UOA transport, canonical admission and
+  native PostgreSQL provider. Member/admin, two teams, 237 owned spaces, tied
+  boundaries, both directions, caps, removal/restoration and an unbound selected
+  team are covered. Local/token owner roles cannot replace the fresh UOA role.
+  Retirement must refuse before provider/resource SQL, and every request must
+  share one fresh `/org/me` response. A marker receipt drains Prisma query
+  events around the refusal. The real registered-session revocation checker is
+  used, including its explicit local invalidation; the rate limiter is stubbed.
+  The initial actual-route regression observed three upstream reads for one
+  admitted request. The finite spaces GET opts into the existing request-local
+  admission receipt so that admission and its viewer share one proof; the next
+  request still obtains a fresh proof. No route-wide or lifetime cache is added.
+  This is a mock upstream and route injection, not live UOA or a transport/rate
+  limiting evaluation of the full deployed application.
 - `packages/knowledge/test/provider-spaces.test.ts`: the same ownership
   intersection in both SQL inputs, existing internal scope composition and a
   no-team refusal predicate, including system/bypass viewers.
@@ -58,7 +74,10 @@ The focused files are:
   admission is supplied; this does not prove signed HTTP or live UOA admission.
 - `admin/test/pagination-list-ui.test.tsx`: local-only mounted hook/footer
   behavior, page-local labels, server Previous, Back, remount, page-size reset,
-  deleted boundaries and a retired team's late response.
+  deleted boundaries and a retired team's late response. The owning template
+  reaches installation 137, retains its admitted count/selection on reload and
+  falls back to a page-local label when the server omits the total. Two mounted
+  hooks with reordered equivalent filters use one real loopback HTTP request.
 - `admin/test/workflow-summary-ui.test.tsx`: local-only mounted mutation and
   observed run-status invalidation. Real QueryClient observers keep two list
   queries, owning/unrelated histories, an unrelated trigger read and selected
@@ -81,8 +100,10 @@ candidate to record first-render requests, requested limits, bytes and mounted
 rows/options. They inherit the common 5-warmup/30-sample protocol. The separate
 `selectors.mjs`, `designer.mjs` and `task-sets.mjs` journeys are deterministic
 one-sample acceptance cases, not latency evidence. The save-draft case keeps
-Next reachable through read-only pages and reaches the only writable space at
+Next reachable through a valid empty continuing page, then read-only pages, and reaches the only writable space at
 237. Existing translated labels and the existing mutation are preserved.
+The save-draft journey uses the existing generated FormField association and
+includes its required marker in the accessible title-field name.
 
 `automation-controls.mjs` adds member/admin Run now, pause/resume and Open
 journeys on desktop and phone through the shared harness. Initial render and
@@ -94,6 +115,11 @@ use the installation's canonical display name. A second fixture gives one
 template 137 installations and opens installation 137 with one exact, template-
 bound `limit=1` read rather than a drain. Both selections survive a reload,
 and neither changes the displayed list page or its count.
+The template's owning installation footer must also reach all 137 siblings,
+show the admitted total rather than the first-page size, preserve an explicit
+installation selection, and keep the last page on reload.
+The existing list `scope` binds that cursor to its selected template; switching
+templates cannot carry the previous template's boundary into the next list.
 
 The API summary test records route/service counts, payload bytes and a real SQL
 plan; its explicit former-reader loop is not a browser latency comparison.
@@ -122,6 +148,50 @@ uses the actual page-key factory and React Query, recording current serialized
 filter permutations and a sorted control; it does not claim those permutations
 occur at a particular frequency in current screens. Neither driver adopts a
 cursor migration or canonicalization automatically.
+
+At `2cf50c0e7` on Maxis, the Contacts driver completed 30 samples per
+scale/sort/depth after five warmups. Both depths aggregate all 1,000/10,000
+contacts and 2,000/20,000 identities. The deep final sort emits 1,000/10,000
+rows rather than 25; at 10,000 its quicksort uses 1,088 KiB rather than the
+shallow top-N sort's 26/27 KiB, without temporary spill. The underlying
+10,000-row plans have the same 625/671 shared-buffer hits for last-seen/name
+respectively. Stable ID ties pass. Inserting before the boundary duplicates
+one row, and deleting before it skips one row, for each sort. These concurrent
+mutation limits are retained and recorded in `contacts/contact-depth.json`.
+No latency is accepted during the overlapping PERF08 job. The measured
+disposition is to retain Contacts' existing offset cursor: changing it alone
+does not remove the full aggregate/count work, while nullable aggregate sorts,
+old cursor compatibility and Previous would require a larger redesign.
+
+The original query-key experiment at that same revision records two reads and
+two cache entries for a constructed filter permutation, against one sorted
+control read (`query-keys/query-key-order.json`, n=1). This is not a claim about
+the frequency of such permutations in product screens. The admitted small fix
+uses existing TanStack `hashKey([params]).slice(1, -1)` within `usePagedList`; the
+outer array wrapper is removed to preserve the existing object-JSON key segment
+and accepted persisted directory key. The existing read-cache policy is unchanged. It changes
+neither the request URL nor the key factory or cursor protocols. Array order,
+undefined/absent properties and JSON Date semantics retain the existing hash
+behavior. The mounted HTTP regression records the actual hook's two-to-one
+request reduction. The standalone driver retains the former serialization as
+an explicit control and records the candidate separately.
+
+On a phone the existing automation row puts its actions beneath the name and
+status, keeping Open within the viewport. The browser journey checks that
+doorway as well as the pager's position in both the tab and Details homes.
+Details uses its existing surface-registry `fillsViewport` declaration for
+the conversation and thread routes. The shared shell bounds its existing inner
+body/footer; no separate phone navigation or scroll mechanism is introduced.
+
+F36 retains the intentional protocols. Conversation history continues through
+the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
+its scroll/older-message behavior. CRM lifecycle contacts pass the provider's
+opaque cursor through `listLifecycleContacts` in
+`api/src/services/comms/contacts/list.ts`; local offsets do not replace it.
+Collection changes/deltas are synchronization checkpoints with their owning
+revision, deletion and reset contracts, rather than user-visible page positions.
+The strict continuation validator is limited to the explicitly named whole-set
+inventory readers above. It is not applied to history or delta protocols.
 
 For this run the dedicated database is `nessie_interface_perf_20261016_09`,
 API/admin ports are 6044/6045, and durable evidence belongs under

@@ -146,6 +146,7 @@ export const SURFACES: Surface[] = [
   },
   {
     depth: 3,
+    fillsViewport: true,
     identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
     intent: { state: ['section', 'tab'] },
     keyScope: () => 'channel',
@@ -179,6 +180,7 @@ export const SURFACES: Surface[] = [
     // and Back from either leaves Details for the conversation. On `split`
     // the conversation's page draws Details itself, as a sheet over it.
     depth: 2,
+    fillsViewport: true,
     identityOf: (match) => `channel:${match[1]}`,
     intent: { state: ['section', 'tab'] },
     keyScope: () => 'channel',

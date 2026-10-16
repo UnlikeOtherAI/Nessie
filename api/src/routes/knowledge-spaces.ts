@@ -9,13 +9,13 @@ import { attachSpaceEnvelope, canViewerReachProject, canManageKnowledgeSpaceAcce
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
 
 export const registerKnowledgeSpaceRoutes = (
-  app: FastifyInstance, deps: KnowledgeRouteDeps,
+  app: FastifyInstance, deps: Pick<KnowledgeRouteDeps, 'prisma' | 'requireActorContext'>,
   access: ReturnType<typeof createKnowledgeAccess>,
 ): void => {
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessSpace } = access
 
-  app.get('/api/knowledge-base/spaces', async (request, reply) => {
+  app.get('/api/knowledge-base/spaces', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeSpaceListQuerySchema, request.query, reply, 'query')

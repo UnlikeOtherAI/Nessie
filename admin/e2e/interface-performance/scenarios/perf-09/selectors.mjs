@@ -14,7 +14,10 @@ export const scenarios = [
     prepare: ({ context }) => installSpaces(context, { composer }),
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, composer ? `/comms/conversations/${fixture.conversationId}` : '/comms/saved-replies')
-      if (composer) await page.getByRole('button', { name: 'Saved replies', exact: true }).click()
+      if (composer) {
+        await page.getByRole('textbox', { name: 'Reply', exact: true }).click()
+        await page.getByRole('button', { name: 'Saved replies', exact: true }).click()
+      }
       const owner = page.getByTestId('saved-reply-spaces')
       await owner.getByRole('combobox', { name: 'Replies space', exact: true }).waitFor()
       assert.equal(fixture.reads.length, 1, 'initial rendering never drains the space inventory')
@@ -50,7 +53,7 @@ export const scenarios = [
   {
     id: 'perf-09-spaces-save-draft', ticket: 'PERF-09', fixtureMode: 'mock-http', samples: 1, warmups: 0,
     description: 'Save as reply reaches a writable space after pages containing only readonly spaces',
-    prepare: ({ context }) => installSpaces(context, { composer: true, writableLast: true }),
+    prepare: ({ context }) => installSpaces(context, { composer: true, writableLast: true, emptyFirst: true }),
     run: async ({ page, baseURL, fixture }) => {
       await go(page, baseURL, `/comms/conversations/${fixture.conversationId}`)
       await page.locator('textarea.comms-compose-editor').fill('Fictional reviewed reply for the team.')
@@ -60,16 +63,19 @@ export const scenarios = [
       const owner = dialog.getByTestId('saved-reply-spaces')
       const selected = owner.getByRole('combobox', { name: 'Replies space', exact: true })
       await selected.waitFor()
+      assert.equal(await selected.locator('option').count(), 0, 'a valid empty continuing page retains its selector')
+      assert.equal(await next(owner).isEnabled(), true)
       assert.equal(await selected.locator('option:enabled').count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Save draft', exact: true }).count(), 0)
       for (let pageNumber = 0; pageNumber < 9; pageNumber++) {
         await next(owner).click()
         const target = `Reply space ${String((pageNumber + 1) * 25 + 1).padStart(3, '0')}`
         await selected.locator('option').filter({ hasText: target }).waitFor({ state: 'attached' })
+        if (pageNumber < 8) assert.equal(await selected.locator('option:enabled').count(), 0)
       }
       assert.equal(await selected.locator('option:enabled').count(), 1)
       assert.equal(await selected.inputValue(), fixture.spaces.at(-1).id)
-      await dialog.getByRole('textbox', { name: 'Reply title', exact: true }).fill('Reviewed team guidance')
+      await dialog.getByRole('textbox', { name: 'Reply title*', exact: true }).fill('Reviewed team guidance')
       assert.equal(await dialog.getByRole('button', { name: 'Save draft', exact: true }).isEnabled(), true)
       for (const name of fixture.forbiddenNames) assert.equal(await dialog.getByText(name, { exact: true }).count(), 0)
       await previous(owner).click()
@@ -80,7 +86,7 @@ export const scenarios = [
     finalize: ({ result, fixture }) => {
       assert.ok(fixture.reads.every(read => read.limit === 25 && read.teamOwnedOnly === 'true'))
       result.assertions = { writableSpace237Reachable: true, readonlyOptionsDisabled: true,
-        continuingReadonlyPage: true, boundedSpaceRequests: fixture.reads.length }
+        continuingReadonlyPage: true, emptyContinuingFirstPage: true, boundedSpaceRequests: fixture.reads.length }
     },
   },
   ...[false, true].map(details => ({
@@ -109,6 +115,11 @@ export const scenarios = [
       const bounds = await next(owner).boundingBox()
       const height = viewport === 'phone' ? 844 : 800
       assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height, 'footer remains visible')
+      const firstRow = owner.getByTestId('channel-automation-row').first()
+      await firstRow.scrollIntoViewIfNeeded()
+      const open = await firstRow.getByRole('button', { name: 'Open', exact: true }).boundingBox()
+      const width = viewport === 'phone' ? 390 : 1280
+      assert.ok(open && open.x >= 0 && open.x + open.width <= width, 'the row history doorway fits the viewport')
       await screenshotOverflow(page)
     },
     finalize: ({ result, fixture }) => {

@@ -248,6 +248,11 @@ mirror routes. Pull-to-refresh checks the inner scroll owners between the
 touch target and route shell, so pulling inside a scrolled list cannot refresh
 the page.
 
+  Conversation Details, including the thread and People variants, declares the
+  same flag. Its sections own their `PageBody` scrollers; Automations keeps its
+  existing `PageFooter` outside that scroller so a long installation page cannot
+  push the pager below the phone viewport. Split layouts retain the same sheet.
+
 A contextual tab root is another page with an inner scroll owner: its sidebar
 list. `phoneTabRootHasContextualList` gives its page
 `.phone-navigation-page--contextual`, which clips the outer page so an edge
