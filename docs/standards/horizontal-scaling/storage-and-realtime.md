@@ -270,8 +270,14 @@ its own watermark.** Re-listening restores future notifications only (2.2) while
 keepalives hide the drop from that replica's clients, whose own next reconnect
 was the only rescue. The hub answers the transport's post-reconnect hook through
 the one hydration path a fresh connection takes
-(`api/src/realtime/connection-hydration.ts`); one still hydrating is skipped, a
-WebSocket has no watermark, a failure is logged not rethrown.
+(`api/src/realtime/connection-hydration.ts`). One still hydrating is marked
+dirty: its SQL snapshot can predate recovery, so its owner serializes at most
+one catch-up read before draining queued live events. Another recovery during
+that read produces a gap rather than an unbounded read loop. An existing user
+connection at zero also requests reconciliation after LISTEN recovery: unlike
+an initial cold start, it cannot prove an empty log means nothing was missed.
+A WebSocket has no watermark; a failed re-read signals recovery and is logged
+without costing other connections their attempt.
 
 **A silent replay cap is a gap the client cannot detect** (2.9): `Last-Event-ID`
 moves on, later live events carry it past what was withheld, and replay is `id >

@@ -69,6 +69,7 @@ const createRecorder = (): Recorder => {
 type Harness = {
   emit: (notification: RealtimeNotificationPayload) => Promise<void>
   holdUserReplay: () => () => void
+  userReplayCount: () => number
   listenOptions: () => RealtimeListenOptions | undefined
   pushThreadEvent: (event: ThreadStreamEvent) => void
   pushUserEvent: (event: RealtimeReplayEvent) => void
@@ -92,6 +93,7 @@ const installTransportStubs = (): Harness => {
   let truncated = false
   let cursorReset: RealtimeReplayPage['cursorReset']
   let userRead: Promise<void> | undefined
+  let userReads = 0
 
   prototype.listen = async function stubListen(
     handler,
@@ -111,9 +113,13 @@ const installTransportStubs = (): Harness => {
   prototype.listRealtimeEventsAfter = async function stubListRealtimeEventsAfter(input: {
     afterEventId: bigint
   }): Promise<RealtimeReplayPage> {
+    userReads += 1
+    // Capture what the SQL snapshot saw before the promise is held: events
+    // committed while LISTEN is down cannot appear magically in this result.
+    const events = cursorReset ? [] : userEvents.filter((event) => event.id > input.afterEventId)
     await userRead
     return {
-      events: cursorReset ? [] : userEvents.filter((event) => event.id > input.afterEventId),
+      events,
       truncated,
       ...(cursorReset ? { cursorReset } : {}),
     }
@@ -121,6 +127,7 @@ const installTransportStubs = (): Harness => {
 
   return {
     emit: async (notification) => { await onNotification?.(notification) },
+    userReplayCount: () => userReads,
     holdUserReplay: () => {
       let release!: () => void
       userRead = new Promise<void>((resolve) => { release = resolve })
@@ -266,11 +273,9 @@ test('a LISTEN reconnect re-reads the user backlog from that connection watermar
   }
 })
 
-test('the re-read is skipped for a connection that is still hydrating', async () => {
-  // Not an omission: the recovery hook runs after the LISTEN has been
-  // re-issued, so a connection whose own backlog read has not finished yet is
-  // guaranteed to read the log at or after the moment live delivery resumed.
-  // Hydrating it a second time in parallel would write the same rows twice.
+test('recovery never starts a parallel read against a still-hydrating connection', async () => {
+  // The actual read owner must serialize its catch-up. This case only pins
+  // the no-parallel-read half; the held SQL snapshot case below pins catch-up.
   const harness = installTransportStubs()
   try {
     const threadId = randomUUID()
@@ -380,6 +385,88 @@ test('a malformed resume signals a gap without a database bigint conversion', as
         organizationId: randomUUID(), scopes: [], userId: randomUUID() }, recorder.sink, '9'.repeat(100_000))
       assert.equal(recorder.frames().length, 1)
       assert.ok(recorder.frames()[0]!.includes('replay_cursor_invalid'))
+      assert.equal(recorder.frames()[0]!.includes('id:'), false)
+      assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 0n)
+    } finally { await hub.close() }
+  } finally { harness.restore() }
+})
+
+const waitForReads = async (harness: Harness, count: number) => {
+  for (let attempt = 0; attempt < 100 && harness.userReplayCount() < count; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 1))
+  }
+  assert.equal(harness.userReplayCount(), count)
+}
+
+test('LISTEN recovery during an old SQL snapshot serializes catch-up before pending live drain', async () => {
+  const harness = installTransportStubs()
+  harness.pushUserEvent(userEvent(10n))
+  const release = harness.holdUserReplay()
+  try {
+    const hub = await buildHub()
+    try {
+      const recorder = createRecorder()
+      const organizationId = parseOrganizationId(randomUUID())
+      const userId = parseUserId(randomUUID())
+      const scopes = [{ kind: 'user' as const, organizationId, userId }]
+      const opening = hub.addSseConnection({ kind: 'user', channelIds: [],
+        organizationId, userId, scopes }, recorder.sink)
+      await waitForReads(harness, 1)
+      harness.pushUserEvent(userEvent(11n)) // Committed while LISTEN was unavailable.
+      await harness.listenOptions()?.onListenRecovered?.()
+      assert.equal(harness.userReplayCount(), 1, 'the recovery hook cannot race a second hydration')
+      harness.pushUserEvent(userEvent(12n))
+      await harness.emit({ kind: 'ws', eventId: '12', scopes, message: {
+        type: 'event', event: 'alert.created', data: {}, ts: new Date().toISOString(),
+      } })
+      release()
+      const connection = await opening
+      assert.equal(harness.userReplayCount(), 2, 'the old snapshot must be followed by one current read')
+      assert.deepEqual(recorder.frames().map((frame) => frame.split('\n')[0]), ['id: 10', 'id: 11', 'id: 12'])
+      assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 12n)
+      assert.equal(connection.hydrating, false)
+    } finally { await hub.close() }
+  } finally { release(); harness.restore() }
+})
+
+test('another LISTEN recovery during catch-up is bounded to two reads and one reconciliation gap', async () => {
+  const harness = installTransportStubs()
+  const releaseFirst = harness.holdUserReplay()
+  let releaseSecond: () => void = () => undefined
+  try {
+    const hub = await buildHub()
+    try {
+      const recorder = createRecorder()
+      const opening = hub.addSseConnection({ kind: 'user', channelIds: [],
+        organizationId: randomUUID(), userId: randomUUID(), scopes: [] }, recorder.sink)
+      await waitForReads(harness, 1)
+      await harness.listenOptions()?.onListenRecovered?.()
+      releaseSecond = harness.holdUserReplay()
+      releaseFirst()
+      await waitForReads(harness, 2)
+      await harness.listenOptions()?.onListenRecovered?.()
+      releaseSecond()
+      const connection = await opening
+      assert.equal(harness.userReplayCount(), 2, 'recovery cannot create an unbounded read loop')
+      assert.equal(recorder.frames().filter((frame) => frame.includes('event: realtime.gap')).length, 1)
+      assert.ok(recorder.frames()[0]!.includes('replay_unavailable'))
+      assert.equal(connection.hydrating, false)
+    } finally { await hub.close() }
+  } finally { releaseFirst(); releaseSecond(); harness.restore() }
+})
+
+test('an existing zero-position connection reconciles after LISTEN recovery even when history is empty', async () => {
+  const harness = installTransportStubs()
+  try {
+    const hub = await buildHub()
+    try {
+      const recorder = createRecorder()
+      const connection = await hub.addSseConnection({ kind: 'user', channelIds: [],
+        organizationId: randomUUID(), userId: randomUUID(), scopes: [] }, recorder.sink)
+      assert.deepEqual(recorder.frames(), [], 'initial cold zero still has no invented gap or event id')
+      await harness.listenOptions()?.onListenRecovered?.()
+      assert.equal(recorder.frames().length, 1)
+      assert.ok(recorder.frames()[0]!.includes('replay_unavailable'))
       assert.equal(recorder.frames()[0]!.includes('id:'), false)
       assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 0n)
     } finally { await hub.close() }

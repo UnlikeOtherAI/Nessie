@@ -1,10 +1,12 @@
 import type { PgRealtimeTransport, RealtimeReplayPage } from '@nessie/runtime'
+import type { RealtimeGapData } from '@nessie/schemas'
 
 import {
   formatRealtimeGapEvent,
   formatSseEvent,
   formatUserSseEvent,
   type ThreadSseConnection,
+  type SseConnection,
   type UserSseConnection,
 } from './notification-delivery.js'
 import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
@@ -94,62 +96,77 @@ export const createConnectionHydration = (input: {
   userSseConnections: Set<UserSseConnection>
 }) => {
   const logger = input.logger ?? defaultFanOutLogger
+  const recoveryRequested = new WeakSet<SseConnection>()
+
+  // A LISTEN recovery can land after the SQL snapshot but before its promise
+  // resolves. Serialize one catch-up, rather than assume that old read saw the
+  // recovered log or run a second hydration against its mutable watermark.
+  const replayWithRecovery = async (connection: SseConnection, read: () => Promise<void>) => {
+    await read()
+    const recovered = recoveryRequested.delete(connection)
+    if (recovered) await read()
+    return recovered
+  }
 
   /** Caller sets `hydrating` before calling and owns the error. */
-  const hydrateThreadConnection = async (connection: ThreadSseConnection): Promise<void> => {
-    const backlog = await input.transport.listThreadEvents(
-      connection.threadId,
-      connection.lastSequence,
-    )
-    for (const event of backlog) {
-      if (event.sequence <= connection.lastSequence) {
-        continue
-      }
+  const hydrateThreadConnection = async (connection: ThreadSseConnection, afterRecovery = false): Promise<void> => {
+    let catchUp = afterRecovery
+    await replayWithRecovery(connection, async () => {
+      const backlog = await input.transport.listThreadEvents(connection.threadId, connection.lastSequence,
+        { activeRunsOnly: !catchUp && connection.lastSequence === 0 })
+      catchUp = true
+      for (const event of backlog) {
+        if (event.sequence <= connection.lastSequence) continue
 
-      if (LIVE_ONLY_THREAD_EVENTS.has(event.event)) {
-        // The watermark still advances across them, so the stream carries on
-        // from the real head of the log.
+        if (!LIVE_ONLY_THREAD_EVENTS.has(event.event)) {
+          connection.response.write(formatSseEvent({ kind: 'sse', ...event }))
+        }
+        // Live-only previews have their existing named REST bootstrap owner.
         connection.lastSequence = event.sequence
-        continue
       }
-
-      connection.response.write(formatSseEvent({ kind: 'sse', ...event }))
-      connection.lastSequence = event.sequence
-    }
+    })
+    if (recoveryRequested.delete(connection)) connection.response.write(formatRealtimeGapEvent('replay_unavailable'))
 
     finishThreadHydration(connection)
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
-    const resume = connection.resumeCursor
-    const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n : connection.lastEventId
-    const backlog: RealtimeReplayPage = resume?.kind === 'invalid'
-      ? { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
-      : await input.transport.listRealtimeEventsAfter({
-        afterEventId,
-        channelIds: [...connection.channelIds],
-        organizationId: connection.organizationId,
-        userId: connection.userId,
-      })
-    // Live events were queued from zero, not judged against an untrusted
-    // header. Only a validated prior position may now discard duplicates.
-    connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
-    delete connection.resumeCursor
-    for (const event of backlog.events) {
-      if (event.id <= connection.lastEventId) {
-        continue
+    const recoveringWithoutPosition = connection.resumeCursor === undefined && connection.lastEventId === 0n
+    let gapReason: RealtimeGapData['reason'] | undefined
+    let gapSent = false
+    const recovered = await replayWithRecovery(connection, async () => {
+      const resume = connection.resumeCursor
+      const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n : connection.lastEventId
+      const backlog: RealtimeReplayPage = resume?.kind === 'invalid'
+        ? { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
+        : await input.transport.listRealtimeEventsAfter({
+          afterEventId,
+          channelIds: [...connection.channelIds],
+          organizationId: connection.organizationId,
+          userId: connection.userId,
+        })
+      // Live events were queued from zero, not judged against an untrusted
+      // header. Only a validated prior position may now discard duplicates.
+      connection.lastEventId = backlog.cursorReset ? 0n : afterEventId
+      delete connection.resumeCursor
+      if (backlog.cursorReset && !gapSent) {
+        // Refuse the old cursor before any new replay progress or pending frame.
+        connection.response.write(formatRealtimeGapEvent(backlog.cursorReset))
+        gapSent = true
       }
+      for (const event of backlog.events) {
+        if (event.id <= connection.lastEventId) continue
 
-      connection.response.write(formatUserSseEvent(event))
-      connection.lastEventId = event.id
+        connection.response.write(formatUserSseEvent(event))
+        connection.lastEventId = event.id
+      }
+      if (backlog.truncated) gapReason ??= 'replay_truncated'
+    })
+    const stillUncertain = recoveryRequested.delete(connection)
+    if (recoveringWithoutPosition || stillUncertain || recovered && connection.lastEventId === 0n) {
+      gapReason ??= 'replay_unavailable'
     }
-
-    if (backlog.cursorReset || backlog.truncated) {
-      // An unavailable resume point and a capped replay are distinct reasons
-      // for the same entitled REST recovery. This control frame carries no
-      // event id and cannot invent a delivered position or collection proof.
-      connection.response.write(formatRealtimeGapEvent(backlog.cursorReset ?? 'replay_truncated'))
-    }
+    if (gapReason && !gapSent) connection.response.write(formatRealtimeGapEvent(gapReason))
 
     finishUserHydration(connection)
   }
@@ -162,11 +179,9 @@ export const createConnectionHydration = (input: {
    * to know and no reason to reconnect; the watermark each connection carries is
    * what makes the gap recoverable from this side.
    *
-   * A connection that is *still* hydrating is skipped rather than hydrated
-   * twice, and that is not a hole: this runs after the `LISTEN` has been
-   * re-issued, so such a connection's own in-flight read is guaranteed to
-   * observe the log at or after the moment live delivery resumed, and anything
-   * published from that moment on is already queued in its `pending`.
+   * An in-flight hydration is marked dirty, never run twice in parallel. Its
+   * SQL snapshot can predate LISTEN recovery. Its owner serializes one more
+   * read and signals a gap if another recovery races that bounded catch-up.
    *
    * WebSocket connections carry no watermark — they are live-only by
    * construction, with no replay and no `Last-Event-ID` — so there is nothing to
@@ -175,11 +190,12 @@ export const createConnectionHydration = (input: {
   const resyncRegisteredConnections = async (): Promise<void> => {
     for (const connection of [...input.threadSseConnections]) {
       if (connection.hydrating) {
+        recoveryRequested.add(connection)
         continue
       }
       connection.hydrating = true
       try {
-        await hydrateThreadConnection(connection)
+        await hydrateThreadConnection(connection, true)
       } catch (error) {
         // Never rethrow: one unreadable connection must not cost the rest of
         // the replica its recovery. Live delivery is restored for this one
@@ -194,6 +210,7 @@ export const createConnectionHydration = (input: {
 
     for (const connection of [...input.userSseConnections]) {
       if (connection.hydrating) {
+        recoveryRequested.add(connection)
         continue
       }
       connection.hydrating = true

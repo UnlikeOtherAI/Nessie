@@ -92,7 +92,7 @@ Proposed focused additions, registered by the root in the existing Turbo gate:
 | Package | Regression files and cases |
 | --- | --- |
 | runtime | Added `realtime-replay-cursor.test.ts`: PostgreSQL valid/empty/pruned/expired/foreign/future cursors, current channel/recipient origins, large bigint precision, cold/invalid parsing and a retained-snapshot/prune commit race. Retain `realtime-replay-truncation`, publish-order, prune-cadence and rolling notification compatibility tests. |
-| API | Extended `realtime-listen-recovery.test.ts`: actual hub queue/live delivery after a forged future cursor, ordered pending drain, duplicate suppression and id-less invalid-cursor recovery. `user-event-stream.test.ts` retains a truthful query fake. Canonical replay entitlement/privacy tests remain open. |
+| API | Extended `realtime-listen-recovery.test.ts`: actual hub queue/live delivery after a forged future cursor, an old held SQL snapshot across LISTEN recovery, at most one serialized catch-up, ordered/deduplicated pending drain, and existing-zero reconciliation. `user-event-stream.test.ts` retains a truthful query fake. Canonical replay entitlement/privacy tests remain open. |
 | admin | Extended event-stream rotation/gap tests: clearing invalid resume on recovery, unchanged old-client name-only bootstrap, and a late retired-generation frame cannot clear its successor's cursor. No browser tests enter CI. |
 
 ## Board admission and rendered evaluations
