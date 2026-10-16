@@ -78,7 +78,9 @@ export const resolveNewsletterAudience = async (
     // Somebody else started it over as themselves; this request's reading is no longer wanted.
     if (!progress || progress.byUserId !== scope.userId) break
     const step = await nextNewsletterAudienceStep(prisma, campaign, progress, limits)
-    const outcome: NewsletterAudienceOutcome = { candidates: [], looked: 0, next: null, noEmail: 0, unreadable: 0 }
+    const outcome: NewsletterAudienceOutcome = {
+      candidates: [], declined: 0, looked: 0, next: null, noEmail: 0, unreadable: 0,
+    }
     if (step.kind === 'copy') {
       Object.assign(outcome, { candidates: step.candidates, looked: step.candidates.length, next: step.next })
     } else if (step.kind === 'read') {
@@ -94,6 +96,8 @@ export const resolveNewsletterAudience = async (
         }
         const email = read.status === 'ready' ? newsletterRecordAddress(read.record.emails) : null
         if (read.status !== 'ready') outcome.unreadable += 1
+        // Somebody who declined marketing is not written to, whatever list they are on.
+        else if (read.record.marketingConsent?.state === 'declined') outcome.declined += 1
         else if (!email) outcome.noEmail += 1
         else {
           outcome.candidates.push({

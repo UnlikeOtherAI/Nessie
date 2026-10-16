@@ -302,6 +302,8 @@ export const nextNewsletterAudienceStep = async (
 
 export type NewsletterAudienceOutcome = {
   candidates: NewsletterAudienceCandidate[]
+  /** Read, and their record says they declined marketing: never a recipient. */
+  declined: number
   /** List members or copied recipients looked at in this step. */
   looked: number
   /** Where the next step starts; null when there is nothing left to look at. */
@@ -374,8 +376,7 @@ export const commitNewsletterAudienceStep = async (
     looked,
     skipped: add(progress.skipped, {
       bounced: kinds.filter((kind) => kind === 'bounced').length,
-      // Counted once the audience reads consent from the record (plan → "Revision 2").
-      declined: 0,
+      declined: outcome.declined,
       duplicate: repeated + admitted.length - inserted,
       noEmail: outcome.noEmail + unaddressed,
       unreadable: outcome.unreadable,

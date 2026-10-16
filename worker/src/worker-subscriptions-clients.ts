@@ -1,4 +1,5 @@
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
+import { createDeepCrmSubjectToolCall } from '@nessie/mcp-manage'
 import {
   COMMS_AGENT_WAKE_TOPIC,
   COMMS_ATTACHMENT_SYNC_TOPIC,
@@ -32,6 +33,7 @@ import {
   registerNewsletterSendSubscription,
   registerNewsletterSignupConfirmationSubscription,
 } from './control/newsletter/register.js'
+import type { DeepCrmConnection } from './run/deepcrm-transport.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 /** The verify sweep's payload: the 15-minute bucket its interval tick belongs to. */
@@ -47,7 +49,7 @@ export const registerWorkerClientsSubscriptions = (
   deps: Pick<
     WorkerIntegrationSubscriptionDeps,
     'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe' | 'realtimeTransport'
-  >,
+  > & { deepCrm: DeepCrmConnection },
 ): { metaConfigured: boolean } => {
   const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe, realtimeTransport } = deps
   const state = readMetaAppConfig(process.env)
@@ -67,10 +69,14 @@ export const registerWorkerClientsSubscriptions = (
   // and a signup form's confirmation emails through the form's.
   registerNewsletterSendSubscription(deps)
   registerNewsletterSignupConfirmationSubscription(deps)
-  // A person's marketing consent, on their own act. The runtime does not sign
-  // a DeepCRM subject call yet (`createDeepCrmSubjectToolCall`), so a DeepCRM
-  // team's write waits as an unreachable CRM's does; HubSpot is written now.
-  registerNewsletterConsentWriteSubscription({ ...deps, deepCrmSubjectCall: () => null })
+  // A person's marketing consent, on their own act: DeepCRM through a subject-attested
+  // call for the team, which a deployment without DeepCRM's app key cannot sign.
+  registerNewsletterConsentWriteSubscription({
+    ...deps,
+    deepCrmSubjectCall: (team) => deps.deepCrm.identity
+      ? createDeepCrmSubjectToolCall({ connection: deps.deepCrm, team })
+      : null,
+  })
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
     const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {

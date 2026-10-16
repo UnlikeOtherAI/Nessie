@@ -1,6 +1,7 @@
 import { canReadSpace } from '@nessie/knowledge'
 import {
   NewsletterAgentsResponseSchema,
+  NewsletterConsentUpdateSchema,
   NewsletterListAgentUpdateSchema,
   NewsletterRecordStandingSchema,
   NewsletterSendersResponseSchema,
@@ -16,13 +17,13 @@ import {
   listNewsletterSenders,
   listNewsletterTemplates,
   NewsletterError,
-  readNewsletterRecordStanding,
   readNewsletterSettings,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput } from '../../lib/api.js'
+import { readRecordStanding, setRecordConsent } from '../../services/comms/newsletter/consent.js'
 import {
   deleteTemplate,
   removeSuppression,
@@ -43,7 +44,8 @@ import {
  * What a team's newsletters share and what its pickers offer
  * (docs/standards/newsletter.md): saved designs, the settings, the mailboxes
  * the caller may send through, the agents that may follow up, a CRM record's
- * standing, and the one row of the skip list a person may lift.
+ * standing and marketing consent, and the one row of the skip list a person
+ * may lift.
  */
 
 const ListParams = z.object({ listId: z.string().uuid() }).strict()
@@ -116,7 +118,9 @@ export const registerCommsNewsletterSettingsRoutes = (
     if (!actor || !body || !scope) return reply
     try {
       if (body.picturesFolder) await requireReadableFolder(actor, body.picturesFolder.spaceId)
-      return createApiResponse(NewsletterSettingsSchema.parse(await updateSettings(prisma, actor, scope, body)))
+      return createApiResponse(NewsletterSettingsSchema.parse(
+        await updateSettings(prisma, actor, scope, body, deps.mcpSecretStore),
+      ))
     } catch (error) { return context.fail(reply, error) }
   })
 
@@ -157,8 +161,22 @@ export const registerCommsNewsletterSettingsRoutes = (
     const scope = actor && params && await context.scopeFor(actor, reply)
     if (!actor || !params || !scope) return reply
     return createApiResponse(NewsletterRecordStandingSchema.parse(
-      await readNewsletterRecordStanding(prisma, scope, params.recordId),
+      await readRecordStanding(context.contacts, actor, scope, params.recordId),
     ))
+  })
+
+  // A colleague recording the person's marketing consent, as themselves, in the CRM.
+  app.put(`${NEWSLETTER_ROOT}/records/:recordId/consent`, async (request, reply) => {
+    const actor = context.mutatorFor(request, reply)
+    const params = actor && parseInput(RecordParams, request.params, reply, 'params')
+    const body = params && parseInput(NewsletterConsentUpdateSchema, request.body, reply)
+    const scope = actor && body && await context.scopeFor(actor, reply)
+    if (!actor || !params || !body || !scope) return reply
+    try {
+      return createApiResponse(NewsletterRecordStandingSchema.parse(
+        await setRecordConsent(context.contacts, actor, scope, params.recordId, body),
+      ))
+    } catch (error) { return context.fail(reply, error) }
   })
 
   app.delete(`${NEWSLETTER_ROOT}/suppressions/:id`, async (request, reply) => {

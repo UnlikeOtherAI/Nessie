@@ -140,11 +140,13 @@
     "ajv-formats": "^3.0.1",
     "altcha-lib": "^2.6.0",
     "cron-parser": "^5.5.0",
+    "disposable-email-domains-js": "^1.26.0",
     "fastify": "^5.8.4",
     "geoip-country": "5.0.202609300220",
     "pg": "^8.16.3",
     "pngjs": "7.0.0",
     "saxes": "6.0.0",
+    "tldts": "^7.4.11",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.25.76"
   },

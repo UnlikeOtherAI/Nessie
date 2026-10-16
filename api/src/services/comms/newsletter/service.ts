@@ -1,3 +1,4 @@
+import type { SecretStore } from '@nessie/mcp-manage'
 import type { PrismaClient } from '@prisma/client'
 import type {
   AuditAction,
@@ -184,10 +185,26 @@ export const deleteTemplate = async (
 
 const settingsOf = (scope: NewsletterScope) => ({ id: scope.teamId, type: 'newsletter_settings' as const })
 
+/**
+ * The team's settings as a person changes them. A managed challenge's secret
+ * is sealed in the secret store first, and only its reference reaches the
+ * settings row; nothing answers it back.
+ */
 export const updateSettings = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, scope: NewsletterScope, patch: NewsletterSettingsUpdate,
+  secretStore: SecretStore,
 ): Promise<NewsletterSettings> => {
-  const settings = await updateNewsletterSettings(prisma, scope, patch)
+  const { challenge, ...rest } = patch
+  const settings = await updateNewsletterSettings(prisma, scope, {
+    ...rest,
+    ...(challenge === undefined ? {} : {
+      challenge: challenge && {
+        provider: challenge.provider,
+        secretRef: challenge.secret ? await secretStore.put({ accessToken: challenge.secret }) : null,
+        siteKey: challenge.siteKey,
+      },
+    }),
+  })
   await record(prisma, actor, scope, 'comms.newsletter.settings_updated', settingsOf(scope), {
     fields: Object.keys(patch).sort(),
   })

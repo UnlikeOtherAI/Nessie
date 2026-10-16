@@ -9,6 +9,7 @@ import Fastify from 'fastify'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import { collectStream, createFileService, type Storage } from '@nessie/runtime'
 import {
+  NEWSLETTER_CONSENT_WRITE_TOPIC,
   NEWSLETTER_DEFAULT_STYLE,
   NewsletterAudienceSchema,
   NewsletterCampaignSchema,
@@ -136,6 +137,11 @@ export const newsletterWorld = async (t: test.TestContext) => {
         DELETE FROM queue_jobs WHERE payload->>'campaignId' IN (${Prisma.join(ids)})
       `)
     }
+    // An unsubscribe from everything and a resubscribe each queue the person's consent for the team.
+    await prisma.$executeRaw(Prisma.sql`
+      DELETE FROM queue_jobs WHERE topic = ${NEWSLETTER_CONSENT_WRITE_TOPIC}
+         AND payload->>'teamId' IN (${seed.teamA}, ${seed.teamB})
+    `)
     await prisma.agent.deleteMany({ where: { organizationId: seed.organizationId } })
     await seed.cleanup()
     await prisma.$disconnect()

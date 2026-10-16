@@ -305,7 +305,8 @@ notification that follows, below.
 ## Public addresses
 
 A sent email names four kinds of address that work without a session
-(`NEWSLETTER_PUBLIC_PATHS`). Each carries a token that is the row's id and an
+(`NEWSLETTER_PUBLIC_PATHS`), and a signup form five more
+(`NEWSLETTER_SIGNUP_PUBLIC_PATHS`, [below](#signup-forms)). Each carries a token that is the row's id and an
 HMAC over it (`newsletter-tokens.ts`, keyed by the auth secret); tokens do not
 expire, because an unsubscribe link that stops working makes people press
 "spam".
@@ -316,6 +317,12 @@ expire, because an unsubscribe link that stops working makes people press
 | `GET /api/newsletter/c/:token/:index` | Counts a click, redirects to that place in the campaign's link table and nowhere else |
 | `GET` / `POST /api/newsletter/unsubscribe/:token` | What the page shows; unsubscribes (JSON `{ scope, reason }`, or a mail app's one-click form); `…/resubscribe` undoes it |
 | `GET /api/newsletter/assets/:token` | A picture's bytes, with an image type pinned |
+| `GET /api/newsletter/forms/:id/public` | A signup form as the world sees it: no CRM, `cache-control: no-store`, any site |
+| `GET /api/newsletter/forms/:id/challenge` | The proof-of-work challenge the script solves before it posts; any site, `no-store` |
+| `POST /api/newsletter/subscribe/post-json?f=` | A script's submit, JSON or form body; any site, with its preflight |
+| `GET /api/newsletter/subscribe/post-json?f=&c=` | The same submit as JSONP |
+| `POST /api/newsletter/subscribe/post?f=` | A plain form's submit, answered `303` to the hosted pages |
+| `GET /api/newsletter/subscribe/confirm/:token` | Confirms a signup, redirects to the team's page or the hosted one; `HEAD` confirms nothing |
 
 A token that does not verify is `404`, never a hint. The public page
 (`/newsletter/unsubscribe/:token`, outside the signed-in shell) is told only
@@ -354,7 +361,8 @@ for somebody on the team.
 
 Asking twice changes nothing but a reason given late, and widening from the
 list to everything moves the person from one of the campaign's counts to the
-other. A campaign whose list has since been deleted has no "this list" left,
+other. Leaving everything declines marketing in the CRM, and *Subscribe again*
+confirms it ([consent](#consent)); leaving one list changes neither. A campaign whose list has since been deleted has no "this list" left,
 so leaving it stops every newsletter. *Subscribe again* is the person's own
 undo: it lifts their stops for that list and for everything, and the
 campaign no longer counts them as lost; a stop they asked for on another
@@ -555,6 +563,246 @@ beside it (`BuilderLayout.tsx`).
   this route run on, and `admin/src/facades/designer/chat-stream.ts` the
   transport both hooks share (`useDesignerChat`,
   `useNewsletterDesignerChat`). Neither has a copy of its own.
+
+## Signup forms
+
+Clients › Newsletter › Signup forms lets people put themselves on one of the
+team's contact lists: a snippet the team pastes into its own site, a hosted
+page it links to from anywhere, or a form a coding assistant wires by hand
+from the brief. Whoever fills one in gets one confirmation email and joins the
+list only after pressing the link in it — double opt-in, always, because the
+confirmation is what makes an address the person's own. The contract is
+`packages/schemas/src/newsletter-signup.ts`; the tables are
+`NewsletterSignupForm` and `NewsletterSignup`; the functions are
+`packages/team-admin/src/newsletter-signup-*.ts`.
+
+- **Form**: the team's, for one list, sent from one team mailbox, in one
+  language. **Signup**: one row per address per form (`@@unique([formId,
+  email])`), `pending` → `confirmed` → `added`, or `blocked` with a
+  `blockedCode`, or `expired`. It holds what was typed (`values`) only until
+  the record is written; from then on it names the record by reference.
+- **Fixed words**: `NEWSLETTER_SIGNUP_WORDS`, per `UiLanguage`. The words
+  around a form — the required marker, every answer a submit gets, the
+  confirmation email, the hosted pages — are shown to the world by code with
+  no session and no admin catalogue, so they live in one table the
+  renderer, the embed script, the public routes and the worker all read. A
+  new form takes its title, its button and its email field's label from the
+  table in its language; the team may change all three.
+
+### A form
+
+- **Every member of the team writes every form of it**, as with campaigns; a
+  form of another team answers `NEWSLETTER_FORM_NOT_FOUND`. A team keeps at
+  most fifty (`NEWSLETTER_FORM_LIMIT`).
+- **A field is a promise to write a CRM property**, so a form asks only for
+  what the CRM lets the person saving it write. `GET …/forms/properties` is
+  the import's own reading of the CRM (`properties()`, through the import's
+  gate, `requireCustomerImportAuthority`), narrowed to the writable `text`,
+  `personal_name`, `email`, `phone` and `enum` properties, a choice's options
+  cut to fifty. A save of `fields` is held to the same reading
+  (`checkNewsletterSignupFields`): the property exists, is writable and is
+  asked for in its own kind (`newsletterSignupFieldKindFor`); the email field
+  is the CRM's email identity, which duplicates are found by; a choice offers
+  only the property's own options; and no property is asked twice except a
+  person's name, whose given and family name are joined in field order.
+  Anything else is `NEWSLETTER_FORM_FIELD_INVALID` with the tags at fault.
+- **A new form sends from whoever the team's last campaign was from**, when
+  the person creating it may send from that mailbox (`newsletterLastFrom`); a
+  mailbox is chosen through `requireNewsletterSender`, and a list must be the
+  team's (`NEWSLETTER_LIST_NOT_FOUND`).
+- **`blocked` says why a form takes nobody**: `noList` when its list was
+  deleted, `noSender` when it has no mailbox of the team's that is switched
+  on. A mailbox that needs reconnecting still counts — the email waits for it,
+  as a newsletter does, rather than the form turning people away. While
+  `blocked` is set the public routes answer `words.errors.notAccepting` and
+  the public form says `accepting: false`.
+
+### A submit
+
+The script posts the form to `post-json`, a site's plain `<form>` posts to
+`post`, and a site that called Mailchimp with `post-json?c=?` gets JSONP from
+the same address. Every answer is `200` and `NewsletterSubscribeResultSchema`
+(`{ result, msg, field }`) in the form's language, with `field` naming the
+input at fault; only a form that is not there answers `404`, and only on the
+form read. A submit meets, in order:
+
+1. the form exists and is not `blocked` (`words.errors.notAccepting`);
+2. the honeypot (`newsletterSignupHoneypotName`) is empty — a filled one is
+   answered as a success and nothing is kept;
+3. the limits below (`words.errors.tooMany`), then the proof of work and the
+   team's managed challenge ([keeping the forms clean](#keeping-the-forms-clean),
+   `words.errors.challenge`);
+4. `EMAIL` is one bare address a mail server takes (`normalizeOutboundAddress`;
+   `words.errors.email`, `field: 'EMAIL'`);
+5. every required field has a value, none is longer than
+   `fieldValueCharacters`, and a choice is one of its options
+   (`words.errors.required` with the field); tags the form does not have are
+   not read;
+6. an address the team's mail bounced from for good is refused as
+   `words.errors.email`; one that unsubscribed may sign up again.
+
+Then the address's one row (`recordNewsletterSignup`): none — a `pending`
+row, its confirmation email and a consent write; `pending` — the new values
+and another email, at most one per address per five minutes; `expired` — a
+new signup on the same row, with its own days to confirm; `confirmed`,
+`added` or `blocked` — `words.alreadySubscribed`, and nothing changes.
+`source` is `hosted` when the request's `Origin` (or `Referer`) is the
+admin's, else `embed`; `pageOrigin` is that page's host.
+
+A plain post is answered `303`: to the admin's `sentPage?email=` (with
+`&already=1` for somebody already in), or to `page?error=<key>&field=<tag>`,
+where `<key>` names the entry of `words.errors` the page shows. A JSONP
+callback is a name (`[A-Za-z_$][\w$]{0,63}`), never code, and the answer is
+`application/javascript`.
+
+### Confirming
+
+The confirmation email links `…/subscribe/confirm/:token`, a `signup` token
+of `newsletter-tokens.ts`. Pressing it makes a `pending` row `confirmed`,
+lifts the person's own stops on the form's list and on every newsletter — it
+is their *Subscribe again* — and queues their consent; a bounce stays. It
+lands on the form's own `redirectUrl`, else the admin's `confirmedPage`. A
+link pressed again lands in the same place and changes nothing; an expired
+signup's lands on `invalidPage`; a token that names nobody is `404`
+(`NEWSLETTER_SIGNUP_LINK_INVALID`). A link checker's `HEAD` is told where the
+link leads and confirms nobody.
+
+### Consent
+
+Whether a person may be sent marketing is a fact of the person, kept in the
+CRM with three values: `not_confirmed` (never confirmed — imported people,
+and a signup whose link is not pressed yet), `confirmed` (they pressed the
+link, or a colleague recorded consent they hold), `declined` (they left every
+newsletter, or asked not to be written to). DeepCRM keeps it in three system
+attributes of the person (`NEWSLETTER_CONSENT_DEEPCRM_ATTRIBUTES`), and
+`declined` is also its own do-not-contact entry, so every product that asks
+DeepCRM hears it; HubSpot keeps it in three contact properties Nessie defines
+the first time it writes one (`NEWSLETTER_CONSENT_HUBSPOT_PROPERTIES`).
+
+- **It moves on the person's own act, at once.** Signing up, pressing the
+  link, unsubscribing from everything and subscribing again each queue one
+  `newsletter.consent-write` job (`enqueueNewsletterConsentWrite`) in the
+  transaction that made the act durable here, named by the team, a hash of
+  the address and the moment. The worker writes it, and for a signup the
+  record and its place on the list, through DeepCRM's subject-attested call —
+  Nessie's app key and a context saying `actor: "subject"` for the one tool,
+  with no person and no delegation (`subjectToolCallHeaders`,
+  `createDeepCrmSubjectToolCall`) — or HubSpot's sync token. Nothing waits for
+  a colleague to open a page.
+
+  | The act | The job |
+  | --- | --- |
+  | A submit that makes a `pending` row (or starts an expired one again) | `not_confirmed`, `signup_form`, with the signup and the form |
+  | Pressing the confirmation link | `confirmed`, `signup_form`, with the signup and the form |
+  | Unsubscribing from every newsletter (`scope: 'all'`) | `declined`, `unsubscribe` |
+  | *Subscribe again* on the unsubscribe page | `confirmed`, `resubscribe` |
+
+  Leaving one list and resending a pending person's email queue nothing.
+- **A colleague reads and sets it as themselves.** The record page's
+  `GET …/records/:recordId` carries `consent`, read from the record as the
+  person looking, never from a cache (`null` when the CRM could not say). `PUT
+  …/records/:recordId/consent` (`NewsletterConsentUpdateSchema`) records it in
+  the CRM as them, as `manual` — DeepCRM's `crm_consent_set` under their
+  delegation, or HubSpot's properties — and `confirmed` needs where the
+  consent came from. The audit names the state, never the reason's words.
+- **The audience leaves out `declined`**, read from the record as the sender
+  reads it, and counts them in `skipped.declined`. `not_confirmed` people
+  still receive, as imported lists always have: the state is evidence, not a
+  gate.
+
+### Limits
+
+Through the API's limiter (`services/rate-limit.ts`), on its fixed windows,
+failing open, handler-applied so a refusal is the form's own words rather
+than a `429`:
+
+| Bucket | Key | Default |
+| --- | --- | --- |
+| `newsletterSubscribeIp` | the place a submit with a solved challenge comes from | 20 a minute |
+| `newsletterSubscribePlainIp` | the place a plain submit comes from | 5 a minute |
+| `newsletterSubscribeForm` | the form | 600 an hour |
+| `newsletterSignupAddress` | the address, when an email would go | 1 in five minutes |
+| `newsletterSignupAddressDay` | the address, when an email would go | 5 a day |
+| `newsletterChallengeIp` | the place a challenge is asked from (a `429`, not words) | 60 a minute |
+
+A place over its limit does not spend the form's. The public routes still
+count against the `publicRouteIp` floor every public route has.
+
+### Any site may read and post
+
+The form read, the challenge and `post-json` (with its preflight) answer
+`Access-Control-Allow-Origin: *`, without credentials, allowing the one
+`content-type` header the script sends. They say so in their own route
+`config.cors`, which the API's single `@fastify/cors` registration
+(`createApiCorsOptions`) reads over its allow-list; every other route answers
+that allow-list exactly as before. The answers carry nothing of anybody's
+session.
+
+### Keeping the forms clean
+
+Every public form is protected by layers that run on Nessie's own servers and
+send nothing to anybody; a team that wants a managed challenge as well brings
+its own Turnstile or hCaptcha keys. A challenge proves work, not a person, so
+passing one never lifts a limit, and every refusal is the one generic
+`words.errors.challenge` or `words.errors.tooMany`: a bot learns nothing from
+`msg`. The rules, in the order a submit meets them:
+
+| Layer | Rule |
+| --- | --- |
+| Honeypot | `b_<id>` not empty → answered as a success, nothing kept |
+| Limits | per place 20 a minute with a solved challenge, 5 without (`newsletterSubscribeIp`, `newsletterSubscribePlainIp`); per form 600 an hour |
+| Proof of work | `GET /api/newsletter/forms/:id/challenge` answers an ALTCHA challenge (`altcha-lib`, `PBKDF2/SHA-256`, cost 5000, counter 5000–10000, ten minutes, signed with keys derived from `NESSIE_AUTH_SECRET`, naming the form and the moment it was issued). The script posts the solution as `altcha`; the routes verify it, refuse one that is forged, expired, for another form or handed in under three seconds after issue, and spend it once in `public_form_challenges` (by its signature; the sweep forgets expired rows, `sweepPublicFormChallenges`) |
+| Plain post | a post with no `altcha` is the no-script path: allowed under the tighter limit, and refused by a form that asks for a managed challenge |
+| Managed challenge | a form with `challenge` on and a team provider: the token in `cf-turnstile-response` or `h-captcha-response` is checked at the provider's siteverify through `safeFetch`, five seconds, no answer is a refusal; `success` is required, and for Turnstile the answer's `hostname` must be the posting page's host |
+| Confirmation emails | per address one in five minutes and five a day (`newsletterSignupAddress`, `newsletterSignupAddressDay`), counted only when an email would go |
+| Flags | never a refusal; the Signups tab shows them: `disposable` (the registrable domain is on `disposable-email-domains-js`), `fast` (solved within three to five seconds), `repeated` (the address came to one of the team's forms in the last day) |
+
+A team's provider, site key and secret are Newsletter › Settings
+(`NewsletterSettingsSchema.challenge`). The secret is sealed in the secret
+store the moment it is written and only its reference is kept
+(`challengeSecretRef`); settings answer `secretSet`, never the secret. A new
+site key keeps the secret, another provider drops it, and removing the
+provider drops both and turns the challenge off on every form of the team. A
+form may ask for the challenge only while the team holds a provider's key and
+secret (`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`); the public form says which
+widget to draw (`challenge: { provider, siteKey }`).
+
+### Where a form is live
+
+A form is installed when its snippet runs on a real page: the script asks for
+its challenge as the page loads, and a post counts too. The challenge and post
+routes take the page's origin from `Origin`, else the `Referer`'s origin, and
+note it on the form (`installation`: first and last seen, up to twenty origins
+in the order first seen) in one conditional statement, at most once an hour
+for an origin already known (`recordNewsletterSignupFormSeen`). Outside a
+browser an `Origin` can be forged, so a later caller only adds to the list and
+never renames the channel, which is named after the first; once twenty are
+held, new origins are dropped. The challenge route answers a place at most 60
+times a minute (`newsletterChallengeIp`), since it writes. Nessie's own hosted page and
+the admin's preview never count, nor does a page with an opaque origin; in
+production neither does a developer's `localhost`. Recording is a by-product
+of answering the page: its failure never fails the request. An installed form
+is listed under Clients › Channels only when the team turns `channel` on — a
+signup does not ask to be contacted — and is recorded either way.
+
+A new form created with no list (`listId: null`) gets a contact list of its
+own, named after the form (with " (2)", " (3)"… when the team has that name),
+in the same transaction, so the form is that list's one source; it counts
+against the team's 200 lists like any other.
+
+### Routes
+
+Signed in, under `/api/comms/newsletter`, through the newsletter route
+context: `GET` and `POST /forms`; `GET /forms/properties`; `GET`, `PATCH`
+and `DELETE /forms/:id`; `GET /forms/:id/signups` (newest first, by state,
+`q` over the address and the typed name, paged by when they signed up);
+`POST /forms/:id/signups/:signupId/resend` (a pending person's email again,
+`NEWSLETTER_SIGNUP_NOT_PENDING` otherwise); `DELETE
+/forms/:id/signups/:signupId` (the row goes; the CRM is not touched); `GET
+/records/:recordId` and `PUT /records/:recordId/consent`. Forms are audited
+when created, changed and deleted, a signup when a colleague takes it out,
+and consent when a colleague sets it — by field name and state, never by
+what anybody typed.
 
 ## Who may do what
 
@@ -772,6 +1020,10 @@ chapter lands here. This is the part no request waits for, and the script.
   function, and once over real SMTP framing to a local socket; they drive the
   sweeps, which look at every campaign in the database, so they need a
   database of their own.
+- Signup forms and consent: `api/test/newsletter-signup-*-db.test.ts` and
+  `newsletter-consent-db.test.ts` (forms, the public routes, the layers that
+  keep forms clean, where a form is live, the signups page, consent) and the
+  team-admin `newsletter-signup-fields.test.ts`, in the same gate.
 - Signup forms' confirmation email and embed script: `packages/schemas`
   `newsletter-signup-email.test.ts` (every language, escaping),
   `worker/test/db/newsletter-signup-confirmation.test.ts` (sent once, a lost

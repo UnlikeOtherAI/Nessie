@@ -286,6 +286,7 @@ export const startWorker = async (
   const clients = registerWorkerClientsSubscriptions({
     abortSignal: abortController.signal,
     config,
+    deepCrm,
     encryptionKeyRing,
     fileService,
     prisma,
