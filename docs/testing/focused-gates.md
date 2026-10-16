@@ -42,6 +42,14 @@ reads, agent visibility and websocket/query-key regressions. The separate
 headless PERF-02 scenarios prove closed-bell traffic and owning-page controls;
 they remain outside CI. See [shell read verification](interface-shell-reads.md).
 
+The selector/continuation tranche uses `test:pagination-performance` through
+Turbo on admin, API, schemas and team-admin. It covers canonical workflow
+installation contracts, bounded selector queries, guarded whole-set reads and
+task-set continuation/total semantics. Run `pagination-list-ui.test.tsx` with
+the existing local admin UI runner, and the PERF-09 headless scenarios locally;
+neither belongs in CI. These checks require the complete server/provider
+predecessor for team-owned spaces. See [bounded selectors](bounded-selector-pagination.md).
+
 The independent channel/board tranche uses `test:directory-board-performance`
 through Turbo on API, runtime and team-admin with its isolated `DATABASE_URL`.
 It covers unread/recency query equivalence, run-derived record batches, selected
