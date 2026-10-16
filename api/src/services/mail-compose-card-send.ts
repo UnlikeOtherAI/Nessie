@@ -12,6 +12,7 @@ import {
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
 import { toInputJson } from '../db/prisma-json.js'
+import { readGmailUndoWindowMs } from '../config/gmail-undo-window.js'
 import { emitAuditEvent } from './audit.js'
 import type { RouteDeps } from '../routes/types.js'
 
@@ -35,6 +36,7 @@ export const sendMailComposeCard = async (
   values: Record<string, unknown>,
   transport: Pick<ConnectedMailDeps, 'fetchImpl' | 'sendMailbox'> = {},
 ): Promise<void> => {
+  const undoWindowMs = readGmailUndoWindowMs()
   const record = MailComposeCardRecordSchema.safeParse(card.mailCompose)
   if (!record.success || actorContext.actor.actorType !== 'user'
     || actorContext.actionContext.agentCredentialId || card.waitRunId) {
@@ -110,7 +112,7 @@ export const sendMailComposeCard = async (
       }, serviceDeps)
       await sendDraftForUser(deps.prisma, { ...actor, connectionId: record.data.accountId,
         draftActionId: draft.id, expectedFingerprint: draft.contentFingerprint,
-        holdMs: Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000),
+        holdMs: undoWindowMs,
       }, serviceDeps)
     }
   }

@@ -16,6 +16,7 @@ import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { EmailAttachmentError } from '@nessie/runtime'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { readGmailUndoWindowMs } from '../config/gmail-undo-window.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
@@ -30,8 +31,6 @@ import type { RouteDeps } from './types.js'
  * identifiers, so this is the boundary that actually keeps a draft's recipients
  * and body away from everybody but the person whose mailbox it is.
  */
-
-const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
 
 /** Every draft route keys on a uuid; an unvalidated id reaches Prisma as P2023
  *  and answers 500 where an unknown draft answers 404. */
@@ -126,6 +125,7 @@ export const registerGmailDraftRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
+  const undoWindowMs = readGmailUndoWindowMs()
   const { prisma, requireActorContext, encryptionKeyRing } = deps
   const draftDeps = { encryptionSecret: encryptionKeyRing }
 
@@ -269,7 +269,7 @@ export const registerGmailDraftRoutes = (
           ...(body.expectedFingerprint
             ? { expectedFingerprint: body.expectedFingerprint }
             : {}),
-          ...(body.immediate ? {} : { holdMs: UNDO_WINDOW_MS }),
+          ...(body.immediate ? {} : { holdMs: undoWindowMs }),
         },
         draftDeps,
       )

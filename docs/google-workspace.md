@@ -63,7 +63,12 @@ derive a capability from a raw scope string at a call site. Plan and phasing:
   the content". Facts not restated there: `sendDraftForUser` holds a direct human
   send for an optional caller-selected `holdMs` undo window so the card can offer
   Undo. The human Mail form selects that window with
-  `NESSIE_GMAIL_UNDO_WINDOW_MS` (default 15s); the low-level service also accepts
+  `NESSIE_GMAIL_UNDO_WINDOW_MS` (default 15s). The API validates it as a
+  non-negative safe integer number of milliseconds when the mail routes register
+  and when the agent-card send begins; malformed, fractional, negative or unsafe
+  values fail with a configuration error. Setting it to `0` explicitly disables
+  the undo hold, while the direct Gmail Send action's `immediate: true` remains
+  an explicit per-send way to skip a configured hold. The low-level service accepts
   an explicit `holdMs`. A worker sweep dispatches it when the window elapses — without the
   sweep a held send would sit in `sending` forever. A failed read before send
   returns the row to `draft`; an uncertain send stays `delivery_unknown` so
