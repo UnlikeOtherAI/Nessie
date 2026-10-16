@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { type AuthorizedActionContext } from '@nessie/schemas'
 
-import { requireHumanActor } from './executor-access.js'
+import { prepareExecutorAuthorizationRead, requireHumanActor } from './executor-access.js'
 import { lockExecutorMutation } from './executor-access-mutations.js'
 import { bindExecutorCandidateInTransaction } from './executor-binding.js'
 import { readExecutorCommandResult } from './executor-command-results.js'
@@ -247,6 +247,7 @@ export const confirmExecutorWorkspacePromotion = async (
       'Workspace promotion requires a human requester.',
     )
   }
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   return prisma.$transaction(async (tx) => {
     const continuation = await tx.executorContinuation.findUnique({
       where: { id: input.promotionId },
@@ -351,7 +352,7 @@ export const confirmExecutorWorkspacePromotion = async (
       candidateHandle: input.candidateHandle,
       operationKey: 'workspace.promote',
       runId: promotion.runId,
-    })
+    }, { authorizationRead, uoaIdentity: actorContext.actionContext.uoaIdentity })
     const commandId = randomUUID()
     const approvalDigest = executorContinuationSubjectDigest({
       actorUserId,

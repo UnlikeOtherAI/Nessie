@@ -4,6 +4,7 @@ import { buildPage, decodeKeysetCursor, resolvePageLimit,
   type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 
 import { lockExecutorMutation } from './executor-access-mutations.js'
+import type { ExecutorAuthorizationRead } from './executor-access.js'
 import type { AuthorizeCurrentExecutorTeamPeople } from './executor-sharing.js'
 import { requireHostSession, sessionAccessWhere, sessionNotFound, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
@@ -62,10 +63,11 @@ export const listExecutorSessionShares = async (
 export const changeExecutorSessionShare = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: HostSessionId,
   change: { shareUserId: string } | { removeUserId: string },
+  authorizationRead: ExecutorAuthorizationRead,
   authorizeCurrentTeamPeople: AuthorizeCurrentExecutorTeamPeople,
 ) => prisma.$transaction(async (tx) => {
   await lockExecutorMutation(tx, input.executorId)
-  await requireHostSession(tx, actor, input, true)
+  await requireHostSession(tx, actor, input, true, authorizationRead)
   const subjectUserId = 'shareUserId' in change ? change.shareUserId : change.removeUserId
   const currentPeople = await authorizeCurrentTeamPeople(tx, {
     actorUserId: actor.actor.actorId,

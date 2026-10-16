@@ -23,7 +23,9 @@ export const ExecutorSharingViewSchema = z.object({
   ownerUserId: z.string().uuid(),
   everyone: z.boolean(),
   people: z.array(z.object({ userId: z.string().uuid(), name: z.string().nullable(), role: z.enum(['use', 'admin']) }).strict()),
-  projects: z.array(z.object({ projectId: z.string().uuid(), name: z.string().nullable() }).strict()),
+  projects: z.array(z.object({
+    projectId: z.string().uuid(), name: z.string().nullable(), nameRedacted: z.boolean(),
+  }).strict()),
   availablePeople: z.array(z.object({ userId: z.string().uuid(), name: z.string().nullable() }).strict()),
   availableProjects: z.array(z.object({ projectId: z.string().uuid(), name: z.string().nullable() }).strict()),
 }).strict()

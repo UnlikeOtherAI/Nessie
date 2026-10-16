@@ -60,13 +60,15 @@ const carriedWorld = async (world: LeaseWorld) => {
     where: { runId: run.id, operationKey: 'mcp.call' }, select: { id: true },
   })
   // A control: before anything ends, that binding dispatches.
-  await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, binding.id))
+  await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+    tx, binding.id, { authorizationRead: null },
+  ))
   return { binding, launch, reply }
 }
 
 const assertFenced = async (world: LeaseWorld, bindingId: string) => {
   await assert.rejects(
-    world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, bindingId)),
+    world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, bindingId, { authorizationRead: null })),
     (error: unknown) => (error as { code?: string }).code === 'EXECUTOR_BINDING_FENCED',
   )
 }

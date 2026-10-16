@@ -7,6 +7,7 @@ import {
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction } from './executor-binding.js'
+import { prepareStoredExecutorAuthorizationRead } from './executor-access.js'
 import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -94,6 +95,9 @@ export const bindTicketExecutors = async (
       const candidate = availability.candidates.find((entry) =>
         operationKeys.every((key) => entry.operationKeys.includes(key)))
       if (!candidate) continue
+      const authorizationRead = await prepareStoredExecutorAuthorizationRead(prisma, {
+        organizationId: work.organizationId, userId: machine.pairingOwnerUserId,
+      })
       await prisma.$transaction(async (tx) => {
         await tx.executorAvailabilityCandidate.update({
           where: { handleDigest: executorCandidateHandleDigest(candidate.handle) }, data: { runId: input.runId },
@@ -101,7 +105,7 @@ export const bindTicketExecutors = async (
         const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
           actorUserId: machine.pairingOwnerUserId, candidateHandle: candidate.handle, operationKeys,
           runId: input.runId, systemKickoff: { messageId: work.messageId },
-        })
+        }, { authorizationRead })
         await assertTicketMachineBindingCurrent(tx, {
           runId: input.runId, executorId: machine.id, ticketWorkId: work.id,
         }, { actorUserId: machine.pairingOwnerUserId, agentId: work.agentId })

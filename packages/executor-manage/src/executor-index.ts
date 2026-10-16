@@ -7,7 +7,8 @@ import { executorViewerAccess, executorViewerAccessInclude } from './executor-vi
 import { isOrganizationManager, requireHumanActor } from './executor-access.js'
 import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { executorHasLiveTeamEntitlement, prepareExecutorAuthorizationRead,
+  resolveExecutorActorEntitlements } from './executor-access.js'
 
 const readExecutors = async (
   prisma: PrismaClient,
@@ -18,14 +19,15 @@ const readExecutors = async (
   const userId = requireHumanActor(actorContext)
   if (!userId) return { rows: [], total: 0, userId: undefined }
   const organizationId = actorContext.tenant.organizationId
-  const entitlements = await resolveLiveEntitlements(prisma, {
-    organizationId,
-    uoaIdentity: actorContext.actionContext.uoaIdentity,
-    userId,
-  })
-  if (entitlements.kind === 'denied'
-    || (entitlements.kind === 'uoa' && actorContext.tenant.teamId
-      && !entitlements.teamIds.includes(actorContext.tenant.teamId))) {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  const entitlements = await resolveExecutorActorEntitlements(prisma, {
+    organizationId, uoaIdentity: actorContext.actionContext.uoaIdentity, userId,
+  }, authorizationRead)
+  if (entitlements.kind === 'denied' || (actorContext.tenant.teamId
+    && !await executorHasLiveTeamEntitlement(prisma, {
+      organizationId, teamId: actorContext.tenant.teamId, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, authorizationRead))) {
     return { rows: [], total: 0, userId }
   }
   const [localMembership, projectMemberships] = await Promise.all([

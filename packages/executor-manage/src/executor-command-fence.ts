@@ -12,7 +12,8 @@ import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
 import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
 import { resolveChatReminderMachines } from './executor-chat-reminder-binding.js'
-import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
+import { executorHasLiveTeamEntitlement } from './executor-access.js'
+import type { ExecutorAuthorizationContext } from './executor-access.js'
 
 const CODING_SESSION_OPERATION_KEYS = new Set([
   'coding.launch',
@@ -52,6 +53,7 @@ export type ExecutorCommandBindingFacts = {
 export const assertExecutorCommandBindingCurrent = async (
   tx: Prisma.TransactionClient,
   bindingId: string,
+  authorization: ExecutorAuthorizationContext,
   options: {
     allowPendingBrowserOpen?: boolean
     allowPendingCodingLaunch?: boolean
@@ -201,7 +203,7 @@ export const assertExecutorCommandBindingCurrent = async (
       'Executor binding is no longer authorized for new work.',
     )
   }
-  const [capabilityRevision, run, entitlements, agent, logicalTools] = await Promise.all([
+  const [capabilityRevision, run, agent, logicalTools] = await Promise.all([
     tx.executorCapabilityRevision.findUnique({
       where: { id: binding.capabilityRevisionId },
       select: { descriptor: true, reviewStatus: true },
@@ -215,9 +217,6 @@ export const assertExecutorCommandBindingCurrent = async (
           organizationId: true, projectId: true, teamId: true, project: { select: { teamId: true } },
         } } } },
       },
-    }),
-    resolveExecutorActorEntitlements(tx, {
-      organizationId: executor.organizationId, userId: candidate.actorUserId,
     }),
     tx.agent.findFirst({
       where: { id: candidate.agentId, organizationId: executor.organizationId },
@@ -283,7 +282,8 @@ export const assertExecutorCommandBindingCurrent = async (
       organizationId: executor.organizationId,
       teamId: run ? channelRoomTeamId(run.thread.channel) : '',
       userId: candidate.actorUserId,
-    }, entitlements))
+      uoaIdentity: authorization.uoaIdentity,
+    }, authorization.authorizationRead))
     || !decision.available
   ) {
     throw new ExecutorError(

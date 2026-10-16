@@ -126,6 +126,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
       organizationId: actor.tenant.organizationId,
       policyId,
       requestId: actor.actionContext.requestId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
       userId: actor.actor.actorId,
     }) : 'not_found'
     if (outcome === 'not_found') {

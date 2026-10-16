@@ -148,6 +148,7 @@ test('candidate binding pins a run operation and advances a distinct fence', asy
   const result = await bindExecutorCandidate(
     bindingPrisma(state),
     { actorUserId, candidateHandle: handle, operationKey: 'sandbox.stop', runId },
+    { authorizationRead: null },
     new Date('2026-08-12T12:00:00.000Z'),
   )
 
@@ -162,6 +163,7 @@ test('binding rejects a candidate after its authorization revision changes', asy
     bindExecutorCandidate(
       bindingPrisma({ authorizationRevision: 8 }),
       { actorUserId, candidateHandle: handle, operationKey: 'sandbox.stop', runId },
+      { authorizationRead: null },
       new Date('2026-08-12T12:00:00.000Z'),
     ),
     { code: 'EXECUTOR_CANDIDATE_INVALID' },
@@ -178,6 +180,7 @@ test('a candidate binds an exact operation bundle before one final consume', asy
       operationKeys: ['file.read', 'workspace.review'],
       runId,
     },
+    { authorizationRead: null },
     new Date('2026-08-12T12:00:00.000Z'),
   )
 
@@ -196,6 +199,7 @@ test('coding operations reject every partial or mixed executor bundle before can
         operationKeys: ['coding.launch', 'coding.observe', 'sandbox.stop'],
         runId,
       },
+      { authorizationRead: null },
       new Date('2026-08-12T12:00:00.000Z'),
     ),
     { code: 'EXECUTOR_CANDIDATE_INVALID' },
@@ -213,6 +217,7 @@ test('browser act and command runs reject partial isolated bundles before candid
       bindExecutorCandidateBundleInTransaction(
         bindingPrisma(state) as unknown as Prisma.TransactionClient,
         { actorUserId, candidateHandle: handle, operationKeys, runId },
+        { authorizationRead: null },
         new Date('2026-08-12T12:00:00.000Z'),
       ),
       { code: 'EXECUTOR_CANDIDATE_INVALID' },

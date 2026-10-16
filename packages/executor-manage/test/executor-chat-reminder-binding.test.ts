@@ -49,7 +49,9 @@ dbTest('a self-reminder and its next wake retain three chat machines without imp
       assert.deepEqual(new Set(bindings.map((binding) => binding.executorId)), new Set(machines))
       assert.ok(bindings.every((binding) => !binding.leaseId && !binding.standingPolicyId))
       for (const binding of bindings) {
-        const current = await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, binding.id))
+        const current = await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+          tx, binding.id, { authorizationRead: null },
+        ))
         assert.equal(current.owner.actorUserId, world.holderId)
       }
       assert.equal(await bindChatReminderExecutors(world.prisma, input), false, 'redelivery does not bind again')
@@ -65,7 +67,9 @@ dbTest('a bound reminder cannot dispatch after its audience changes or its creat
     const input = await reminderRun(world, source)
     assert.equal(await bindChatReminderExecutors(world.prisma, input), true)
     const binding = await world.prisma.executorBinding.findFirstOrThrow({ where: { runId: input.runId } })
-    const dispatch = () => world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, binding.id))
+    const dispatch = () => world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(
+      tx, binding.id, { authorizationRead: null },
+    ))
     await dispatch()
     await world.prisma.channelMember.create({ data: { channelId: world.channelId, userId: world.memberId } })
     await assert.rejects(dispatch, /no longer authorized/)
