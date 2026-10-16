@@ -7,7 +7,7 @@ const meta = (total) => ({ total, hasMore: false, nextCursor: null, prevCursor: 
 export const spaceId = uid(1)
 
 export const installBaselineFixture = async (context, { threadRows = 1, cards = 50, pages = 100,
-  role = 'admin', team = 'primary', uoa = false } = {}) => {
+  role = 'admin', team = 'primary', uoa = false, products = 0, news = 0 } = {}) => {
   const shell = createReadCacheFixtures({ navigationStyle: 'tree' })
   const teamId = team === 'primary' ? ids.team : uid(2)
   const roots = Array.from({ length: threadRows }, (_, index) => ({
@@ -17,6 +17,18 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
   }))
   const replies = roots.map((root, index) => ({ ...root, id: uid(200 + index),
     rootMessageId: root.id, content: `Performance answer ${index + 1}` }))
+  const productRows = Array.from({ length: products }, (_, index) => ({
+    id: uid(20_000 + index), slug: `performance-product-${index + 1}`, name: `Performance product ${index + 1}`,
+    accountLink: null, apiBaseUrl: null, authMode: 'oauth_mcp', capabilities: [], category: 'research',
+    createdAt: at, updatedAt: at, defaultInstallState: 'native', healthDetail: null, healthStatus: 'setup_required',
+    launchUrl: null, mcpCatalogEntryId: null, mcpInstallation: null, pluginManifestRef: `performance/${index + 1}`,
+    setupHint: null, sortOrder: index, summary: 'Synthetic service.', teamEnablement: null,
+  }))
+  const articles = Array.from({ length: news }, (_, index) => ({
+    id: uid(21_000 + index), title: `Performance news ${index + 1}`, body: 'Synthetic news article. '.repeat(1000),
+    imageUrl: null, youtubeUrl: null, youtubeId: null, publishedAt: at, publicationVersion: index + 1,
+    createdAt: at, updatedAt: at,
+  }))
   const tasks = Array.from({ length: cards }, (_, index) => ({
     id: uid(300 + index), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
     columnId: '11111111-1111-4111-8111-000000000006', position: index,
@@ -57,6 +69,16 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
     if (path === '/api/announcements/banner') return json(null)
+    if (path === '/api/news') return json({ articles, unreadCount: 0, notificationsMuted: false })
+    if (path === '/api/integrations/products') return json(productRows)
+    const product = productRows.find((entry) => path === `/api/integrations/products/${entry.slug}/manifest`)
+    if (product) return json({ apiVersion: 'integrations.nessie.io/v1', kind: 'NessieIntegrationPlugin',
+      manifestRef: product.pluginManifestRef, productSlug: product.slug, name: product.name,
+      version: '0.0.1', vendor: 'Synthetic fixture', install: [{ mode: 'link_out', availability: 'both',
+        label: 'Open', requiredForAgentUse: false, setup: 'Open the team.' }],
+      mcp: { catalogTemplate: null, toolBundleRef: null, tools: [] }, ui: { pages: [], cards: [], controls: [] },
+      artifacts: [], privacy: { dataBoundary: 'none', defaultImportPolicy: 'none', prohibitedByDefault: [] },
+      usage: { ledger: 'none', connectorType: null, costFields: [] }, surfaces: [] })
     if (team === 'independent' && ['/api/channels', '/api/projects', '/api/favorites', '/api/users',
       '/api/agents', '/api/agents/all'].includes(path)) return json([])
     if (team === 'independent' && path === '/api/teams') return json([{ id: teamId,
@@ -92,6 +114,6 @@ export const installBaselineFixture = async (context, { threadRows = 1, cards = 
       json: { error: { code: 'FORBIDDEN', message: 'Restricted synthetic content' } } })
     return shell.respond(route, request)
   })
-  return { shell, ids, channels, spaceId, rowCounts: { threadRows, cards, pages },
+  return { shell, ids, channels, spaceId, rowCounts: { threadRows, cards, pages, products, news },
     proof: 'mock-http', role, team, uoa, restrictedId: uid(9999) }
 }

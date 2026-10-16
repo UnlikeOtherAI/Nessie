@@ -47,6 +47,22 @@ export const scenarios = [
     await go(page, baseURL, `/channels/${channels[0].id}`)
     await channelReady(page)
   }, { idleMs: 60_000, samples: 1, warmups: 0 }),
+  ...[[1, 1], [20, 100]].map(([products, news]) => scenario(`shell-${products}-products-${news}-news`,
+    `Shell with ${products} products and ${news} large articles`, async ({ page, baseURL }) => {
+      await go(page, baseURL, `/channels/${channels[0].id}`)
+      await channelReady(page)
+    }, { prepare: ({ context }) => installBaselineFixture(context, { products, news }) })),
+  scenario('bell-open', 'Open the recent Alerts list after the Channels root is usable', async ({ page, baseURL }) => {
+    await go(page, baseURL, '/channels')
+    await page.getByText('General', { exact: true }).filter({ visible: true }).first().waitFor()
+    await page.getByRole('button', { name: 'Alerts', exact: true }).filter({ visible: true }).first().click()
+    await page.getByText('No alerts yet', { exact: true }).waitFor()
+  }),
+  ...[1, 100].map((news) => scenario(`news-${news}`, `${news} large news articles on the owning surface`,
+    async ({ page, baseURL }) => {
+      await go(page, baseURL, '/news')
+      await page.getByText('Performance news 1', { exact: true }).waitFor()
+    }, { prepare: ({ context }) => installBaselineFixture(context, { news }) })),
   ...[1, 25].map((threadRows) => scenario(`threads-${threadRows}`, `${threadRows} inbox cards fully rendered`,
     async ({ page, baseURL }) => {
       await go(page, baseURL, '/threads')
