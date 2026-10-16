@@ -17,6 +17,7 @@ dbTest('25 displayed installations project bounded newest run summaries with can
   const planner = new pg.Client({ connectionString: process.env.DATABASE_URL })
   const app = Fastify()
   const organizationId = randomUUID(), projectId = randomUUID(), userId = randomUUID(), templateId = randomUUID()
+  const foreignProjectId = randomUUID()
   const teamId = randomUUID(), foreignTeamId = randomUUID(), channelId = randomUUID(), foreignChannelId = randomUUID()
   const hiddenChannelId = randomUUID(), hiddenId = randomUUID(), foreignId = randomUUID(), noChannelId = randomUUID()
   const installations = Array.from({ length: 26 }, () => randomUUID()).sort().reverse()
@@ -52,11 +53,17 @@ dbTest('25 displayed installations project bounded newest run summaries with can
   await prisma.organization.create({ data: { id: organizationId, name: 'Run summary fixture' } })
   await prisma.user.create({ data: { id: userId, email: `${userId}@pagination.invalid`, displayName: 'Local reader' } })
   await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
-  await prisma.project.create({ data: { id: projectId, organizationId, name: 'Summary project' } })
-  await prisma.team.createMany({ data: [teamId, foreignTeamId].map(id => ({ id, projectId, name: id })) })
+  await prisma.project.createMany({ data: [projectId, foreignProjectId].map(id => ({
+    id, organizationId, name: 'Summary project',
+  })) })
+  await prisma.team.createMany({ data: [{ id: teamId, projectId }, { id: foreignTeamId, projectId: foreignProjectId }]
+    .map(row => ({ ...row, name: row.id })) })
+  await prisma.project.update({ where: { id: projectId }, data: { teamId } })
+  await prisma.project.update({ where: { id: foreignProjectId }, data: { teamId: foreignTeamId } })
   await prisma.channel.createMany({ data: [
-    { id: channelId, teamId }, { id: hiddenChannelId, teamId }, { id: foreignChannelId, teamId: foreignTeamId },
-  ].map(row => ({ ...row, organizationId, projectId, slug: row.id, label: row.id, visibility: 'protected' as const })) })
+    { id: channelId, teamId, projectId }, { id: hiddenChannelId, teamId, projectId },
+    { id: foreignChannelId, teamId: foreignTeamId, projectId: foreignProjectId },
+  ].map(row => ({ ...row, organizationId, slug: row.id, label: row.id, visibility: 'protected' as const })) })
   await prisma.channelMember.createMany({ data: [channelId, foreignChannelId].map(id => ({ channelId: id, userId })) })
   await prisma.workflowTemplate.create({ data: { id: templateId, organizationId, name: 'Summary workflow',
     graphJson: { steps: [] }, createdByActorType: 'user', createdByActorId: userId } })

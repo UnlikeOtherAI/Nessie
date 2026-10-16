@@ -14,6 +14,7 @@ dbTest('137 channel automations page with canonical names, stable ties and live 
   const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
   const app = Fastify()
   const organizationId = randomUUID(), userId = randomUUID(), projectId = randomUUID()
+  const otherProjectId = randomUUID()
   const teamId = randomUUID(), otherTeamId = randomUUID(), channelId = randomUUID(), otherChannelId = randomUUID()
   const hiddenChannelId = randomUUID()
   const ids = Array.from({ length: 137 }, () => randomUUID()).sort().reverse()
@@ -32,11 +33,17 @@ dbTest('137 channel automations page with canonical names, stable ties and live 
     await prisma.organization.create({ data: { id: organizationId, name: 'Pagination fixture' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Local reader' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
-    await prisma.project.create({ data: { id: projectId, organizationId, name: 'Pagination fixture' } })
-    await prisma.team.createMany({ data: [teamId, otherTeamId].map(id => ({ id, projectId, name: id })) })
+    await prisma.project.createMany({ data: [projectId, otherProjectId].map(id => ({
+      id, organizationId, name: 'Pagination fixture',
+    })) })
+    await prisma.team.createMany({ data: [{ id: teamId, projectId }, { id: otherTeamId, projectId: otherProjectId }]
+      .map(row => ({ ...row, name: row.id })) })
+    await prisma.project.update({ where: { id: projectId }, data: { teamId } })
+    await prisma.project.update({ where: { id: otherProjectId }, data: { teamId: otherTeamId } })
     await prisma.channel.createMany({ data: [
-      { id: channelId, teamId }, { id: otherChannelId, teamId: otherTeamId }, { id: hiddenChannelId, teamId },
-    ].map(row => ({ ...row, organizationId, projectId, slug: row.id, label: row.id, visibility: 'protected' as const })) })
+      { id: channelId, teamId, projectId }, { id: otherChannelId, teamId: otherTeamId, projectId: otherProjectId },
+      { id: hiddenChannelId, teamId, projectId },
+    ].map(row => ({ ...row, organizationId, slug: row.id, label: row.id, visibility: 'protected' as const })) })
     await prisma.channelMember.create({ data: { channelId, userId } })
     await prisma.workflowTemplate.createMany({ data: templates.map((id, index) => ({ id, organizationId,
       name: `Automation ${index + 1}`, graphJson: { secretGraph: 'x'.repeat(1000) },
