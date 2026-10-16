@@ -11,21 +11,21 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('SQL direct containment is equivalent to the canonical disclosure predicate', async (t) => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `basis-sql-${randomUUID()}` } })
-  const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Basis SQL' } })
-  const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Basis SQL' } })
-  const channel = await prisma.channel.create({ data: {
-    organizationId: organization.id, teamId: team.id, projectId: anchor.id, label: 'Basis SQL',
-  } })
-  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   t.after(async () => {
-    await prisma.message.deleteMany({ where: { threadId: thread.id } })
-    await prisma.thread.delete({ where: { id: thread.id } })
-    await prisma.channel.delete({ where: { id: channel.id } })
-    await prisma.team.delete({ where: { id: team.id } })
-    await prisma.project.delete({ where: { id: anchor.id } })
+    await prisma.message.deleteMany({ where: { thread: { channel: { organizationId: organization.id } } } })
+    await prisma.thread.deleteMany({ where: { channel: { organizationId: organization.id } } })
+    await prisma.channel.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.team.deleteMany({ where: { project: { organizationId: organization.id } } })
+    await prisma.project.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
   })
+  const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Basis SQL' } })
+  const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Basis SQL' } })
+  const channel = await prisma.channel.create({ data: {
+    organizationId: organization.id, teamId: team.id, projectId: anchor.id, label: 'Basis SQL', slug: 'basis-sql',
+  } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const user = { scopeType: 'user', scopeId: randomUUID() }
   const project = { scopeType: 'project', scopeId: randomUUID() }
   const other = { scopeType: 'user', scopeId: randomUUID() }

@@ -23,11 +23,13 @@ export const seedThreadActivityPerformance = async (
       organizationId: organization.id, projectId: project.id, teamId: team.id,
       type: dm ? 'dm' : 'standard', visibility: dm ? 'private' : 'public',
       label: `${index === 0 ? 'Selected' : 'Independent'} ${dm ? 'DM' : 'room'}`,
+      slug: dm ? null : `perf03-room-${index}`,
       members: { create: users.map((user) => ({ userId: user.id })) },
     } }))))
   const privateChannel = await prisma.channel.create({ data: {
     organizationId: organization.id, projectId: project.id, teamId: teams[0]!.id,
-    label: 'Private source', visibility: 'private', members: { create: { userId: users[1]!.id } },
+    label: 'Private source', slug: 'perf03-private-source', visibility: 'private',
+    members: { create: { userId: users[1]!.id } },
   } })
   const threads = await Promise.all(channels.map((channel) => prisma.thread.create({ data: { channelId: channel.id } })))
   const rootIds: string[] = []

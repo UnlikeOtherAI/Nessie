@@ -48,6 +48,9 @@ canonical entitlements share exactly the same fetch/resolver references. It
 checks a positive disclosed inbox, hidden newest replies, selected-team
 isolation, scope retirement, and next-request UOA revocation/team retirement.
 This is controlled provider proof, not a production UOA credential journey.
+The contract leg also verifies that malformed caller input remains a 400 while
+invalid server-produced output reaches the global 500 handler without exposing
+the invalid value or its schema error in the response.
 
 The local headless consumer scenarios are under
 `admin/e2e/interface-performance/scenarios/perf-03/`. They reuse the common
