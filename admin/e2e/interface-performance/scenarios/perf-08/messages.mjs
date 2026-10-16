@@ -100,7 +100,9 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     assert.equal(await page.locator('[data-message-id]').count(), pages * 50)
     // Other old rows stay reachable and no duplicate is promoted to the end.
     assert.equal(await page.locator(`[data-message-id="${targetId}"]`).count(), 1)
-    const storage = await page.evaluate(() => ({ local: Object.values(localStorage), session: Object.values(sessionStorage) }))
+    const storage = await page.evaluate(() => ({
+      local: Object.values(localStorage), session: Object.values(sessionStorage),
+    }))
     assert.equal(JSON.stringify(storage).includes('Committed external edit'), false)
     assert.equal(JSON.stringify(storage).includes('Performance history message'), false)
   },
