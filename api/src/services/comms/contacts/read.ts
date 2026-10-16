@@ -13,7 +13,7 @@ import type {
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
 import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
-import { identityAssignmentViews } from './assignment.js'
+import { identityAssignmentViews } from './assignment-views.js'
 import type { ContactServiceDeps } from './deps.js'
 
 /**
@@ -262,3 +262,38 @@ export const loadContactSummaries = async (
   return summaries
 }
 
+
+/**
+ * The contact each CRM record is linked to, as its summary: the join the
+ * People list, a lifecycle stage and a contact list's members all make. Only
+ * an active link in the team's CRM, from a contact of that team, counts; when
+ * two contacts name one record, the one linked first shows it.
+ */
+export const loadRecordContacts = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  authority: CommsCrmAuthority,
+  recordIds: string[],
+  scope: CommsConversationScope,
+): Promise<Map<string, CommsContactSummary>> => {
+  if (recordIds.length === 0) return new Map()
+  const links = await deps.prisma.commsContactRecordLink.findMany({
+    where: {
+      authorityId: authority.id, revokedAt: null, providerRecordId: { in: [...new Set(recordIds)] },
+      contact: { organizationId: authority.organizationId, teamId: authority.teamId, mergedIntoId: null },
+    },
+    select: { contactId: true, providerRecordId: true },
+    orderBy: [{ linkedAt: 'asc' }, { id: 'asc' }],
+  })
+  const contactByRecord = new Map<string, string>()
+  for (const link of links) {
+    if (!contactByRecord.has(link.providerRecordId)) contactByRecord.set(link.providerRecordId, link.contactId)
+  }
+  const contactIds = [...new Set(contactByRecord.values())]
+  const summaries = await loadContactSummaries(deps, actor, contactIds.length === 0 ? []
+    : await deps.prisma.commsContact.findMany({ where: { id: { in: contactIds } } }), scope)
+  return new Map([...contactByRecord].flatMap(([recordId, contactId]) => {
+    const summary = summaries.get(contactId)
+    return summary ? [[recordId, summary] as const] : []
+  }))
+}

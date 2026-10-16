@@ -29,6 +29,18 @@ import { mailSyncSettings } from '../services/accounts/mail-sync-settings.js'
 import { writeAccountAgentAccess } from './account-grant-write.js'
 import type { RouteDeps } from './types.js'
 
+export type AccountRouteDeps = Pick<RouteDeps,
+  | 'allowedCorsOrigins'
+  | 'isJsonContentType'
+  | 'listAccessibleProjectIds'
+  | 'parseHeaderValue'
+  | 'prisma'
+  | 'realtimeHub'
+  | 'requireActorContext'
+  | 'requireOrgAdmin'
+  | 'requireUserActor'
+> & { config: Pick<RouteDeps['config'], 'mode'> }
+
 /**
  * Accounts (plan §6.7, §10.1, §10.2): one read model over every login a
  * person or the company holds at another service, and the one write that
@@ -62,7 +74,7 @@ const notFound = (reply: FastifyReply): FastifyReply => {
   return reply
 }
 
-export const registerAccountRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerAccountRoutes = (app: FastifyInstance, deps: AccountRouteDeps): void => {
   const { prisma } = deps
 
   /** A person asking, never a program or an agent: these are a person's accounts. */

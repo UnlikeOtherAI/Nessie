@@ -364,5 +364,9 @@
   "transferRefusalSpreadsheetCopy": "Copiez les tableurs un par un.",
   "transferRefusalWiderAudience": "Ce déplacement rendrait le contenu visible à davantage de personnes.",
   "transferProgressUnknownReason": " — une erreur est survenue",
-  "transferProgress": "{{done}} sur {{total}}"
+  "transferProgress": "{{done}} sur {{total}}",
+  "projectReadoutHeadlineUnavailable": "Tout le monde dans ce projet peut voir ceci ; le nom du projet n’est pas disponible.",
+  "projectUnavailable": "Nom du projet indisponible",
+  "visibilityProjectUnavailable": "Tout le monde dans ce projet peut voir ceci ; le nom du projet n’est pas disponible.",
+  "transferAudienceProjectUnavailable": "Tout le monde dans ce projet verra {{subject}} ; le nom du projet n’est pas disponible."
 }

@@ -6,7 +6,7 @@ import {
   mergeSuggestionPairKey,
 } from '@nessie/team-admin'
 
-import { suggestionEvidence } from './suggestion-rows.js'
+import { suggestionEvidence } from './suggestion-evidence.js'
 
 /**
  * Keeping claims true when identities and links move

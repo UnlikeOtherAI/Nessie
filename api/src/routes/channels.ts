@@ -396,10 +396,11 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       teamId,
       currentUserId: actorContext.actor.actorId,
       targetUserId: userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
 
     if (!channel) {
-      sendApiError(reply, 403, 'USER_NOT_IN_ORGANIZATION', 'Target user is not a member of this organization')
+      sendApiError(reply, 403, 'USER_NOT_IN_ORGANIZATION', 'Target user is not an available member of this team')
       return reply
     }
 
@@ -472,6 +473,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       organizationId: actorContext.tenant.organizationId,
       teamId,
       userIds,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
 
     if (!channel) {

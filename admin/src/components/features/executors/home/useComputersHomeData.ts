@@ -27,8 +27,10 @@ export const useComputerAccessWords = () => {
     if (access.kind === 'owner') return { kind: 'yours' }
     if (access.kind === 'person') return { by: access.owner.name, kind: 'person' }
     if (access.kind === 'team') return { kind: 'team' }
-    const names = access.projects.map((project) => project.name ?? t('access.privateProject'))
-    return { kind: 'project', name: names.length ? names.join(', ') : t('access.privateProject') }
+    const names = access.projects.map((project) => project.nameRedacted
+      ? t('access.privateProject')
+      : project.name ?? t('access.projectUnavailable'))
+    return { kind: 'project', name: names.length ? names.join(', ') : t('access.projectUnavailable'), nameRedacted: false }
   }
 }
 

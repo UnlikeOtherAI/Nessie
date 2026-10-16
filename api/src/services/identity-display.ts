@@ -12,10 +12,8 @@ export type ExternalAuthTeam = {
  *
  * `displayName` and `avatarUrl` are OPTIONAL and mean "the provider asserted
  * this", never "here is something to show". Nessie no longer manufactures a
- * name when the provider supplies none: the profile is the provider's to own,
- * so an absent claim leaves the local mirror alone (see `uoa-profile-mirror.ts`)
- * and a brand-new row falls back to the email address until the provider says
- * otherwise.
+ * name when the provider supplies none. Generic OIDC profiles remain local;
+ * UOA profile claims are transient and never written to `User`.
  */
 export type ExternalAuthIdentity = {
   avatarUrl?: string

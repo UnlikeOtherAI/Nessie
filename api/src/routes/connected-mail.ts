@@ -21,7 +21,6 @@ import {
   readConnectedMailConversation,
   readConnectedMailAttachment,
   sendConnectedMailboxMail,
-  sendDraftForUser,
   updateDraftForUser,
 } from '@nessie/team-admin'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -32,6 +31,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import type { RouteDeps } from './types.js'
 
 const AccountParamsSchema = z.object({
@@ -41,8 +41,6 @@ const AccountParamsSchema = z.object({
 
 const DraftParamsSchema = AccountParamsSchema.extend({ draftId: z.string().uuid() }).strict()
 const SendActionParamsSchema = AccountParamsSchema.extend({ actionId: z.string().uuid() }).strict()
-const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
-
 const noStore = (reply: { header: (name: string, value: string) => unknown }): void => {
   reply.header('Cache-Control', 'private, no-store')
 }
@@ -64,7 +62,9 @@ const connectedMailStatus = (error: ConnectedMailError): number => {
 export const requireMailMutationRequest = (
   request: FastifyRequest,
   reply: Parameters<typeof sendApiError>[0],
-  deps: RouteDeps,
+  deps: Pick<RouteDeps, 'parseHeaderValue' | 'allowedCorsOrigins' | 'isJsonContentType'> & {
+    config: Pick<RouteDeps['config'], 'mode'>
+  },
   /**
    * `emptyBody`: the action carries no input (starting a sign-in), so no body,
    * or an empty JSON object, is accepted. The origin check is unchanged.
@@ -99,6 +99,7 @@ export const requireMailMutationRequest = (
 }
 
 export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+  const undoWindowMs = deps.gmailUndoWindowMs
   const { prisma, requireActorContext, requireUserActor } = deps
   const serviceDeps = {
     encryptionSecret: deps.encryptionKeyRing,
@@ -327,11 +328,11 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
         }
         const body = parseInput(ConnectedMailGmailDraftSendInputSchema, request.body, reply)
         if (!body) return reply
-        const result = await sendDraftForUser(prisma, {
+        const result = await deps.sendGmailDraft(prisma, {
           connectionId: params.accountId,
           draftActionId: body.draftId,
           expectedFingerprint: body.expectedFingerprint,
-          holdMs: UNDO_WINDOW_MS,
+          ...gmailDraftHoldOptions(undoWindowMs),
           organizationId: resolved.mailActor.organizationId,
           teamId: resolved.mailActor.teamId,
           userId: resolved.mailActor.userId,

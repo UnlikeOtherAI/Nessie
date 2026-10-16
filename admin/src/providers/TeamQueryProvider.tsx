@@ -4,7 +4,7 @@ import { getBaseUrl } from '../lib/api-client'
 import { isCurrentTeamContent } from '../lib/team-content-context'
 import { useAuthSession } from './AuthSessionProvider'
 import { createTeamQueryState } from './team-query-state'
-import { readCacheScope } from './read-cache-policy'
+import { readCacheScopeForSession } from './read-cache-policy'
 
 /** Mounted once per generation. Late optimistic rollbacks keep their retired client. */
 export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
@@ -12,7 +12,7 @@ export const TeamQueryProvider = ({ children }: PropsWithChildren) => {
   const state = useMemo(createTeamQueryState, [])
   // Authority comes from the freshly admitted /me, never from the disk snapshot.
   if (me && isCurrentTeamContent(state.context)) {
-    state.cache.activate(readCacheScope(getBaseUrl() || window.location.origin, me))
+    state.cache.activate(readCacheScopeForSession(getBaseUrl() || window.location.origin, me))
   }
   useEffect(() => {
     const { cache, client, context } = state

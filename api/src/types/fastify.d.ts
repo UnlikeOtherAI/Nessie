@@ -27,6 +27,10 @@ declare module 'fastify' {
 
   interface FastifyRequest {
     actorContext: AuthorizedActionContext | null
+    /** Fresh /org/me team bindings for this HTTP request only; never persisted with action context. */
+    uoaTeamIds?: string[]
+    /** Bound organization ID verified by the same live /org/me request. */
+    uoaOrganizationId?: string
     /**
      * Set only when the request authenticated with a voice device credential.
      * A route that must behave differently for the phone reads this; a route

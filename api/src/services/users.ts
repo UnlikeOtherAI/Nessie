@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { MemberRole, Prisma, PrismaClient, User } from '@prisma/client'
-import { parseChannelId, parseUserId, type TeamMemberRecord } from '@nessie/schemas'
-import { projectOrganizationWideMemberships } from '@nessie/team-admin'
+import { parseChannelId, parseUserId, type UoaSessionIdentity } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames, projectOrganizationWideMemberships } from '@nessie/team-admin'
 import type { UserRecord } from '../contracts/users-presence.js'
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
 
@@ -10,13 +10,14 @@ const mapUserRecord = (record: {
   avatarAttachmentId: string | null
   channelMembers: Array<{ channelId: string }>
   createdAt: Date
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   id: string
   organizationMembers: Array<{ role: string; deactivatedAt?: Date | null }>
   statuses: StatusWithRelations[]
   updatedAt: Date
-}): UserRecord => ({
+}): UserRecord => {
+  return ({
   id: parseUserId(record.id),
   email: record.email,
   displayName: record.displayName,
@@ -28,7 +29,8 @@ const mapUserRecord = (record: {
   avatarAttachmentId: record.avatarAttachmentId ?? undefined,
   createdAt: record.createdAt.toISOString(),
   updatedAt: record.updatedAt.toISOString(),
-})
+  })
+}
 
 const sessionUserInclude = {
   organizationMembers: {
@@ -133,80 +135,51 @@ export const toMemberDirectoryView = (
     }))
 }
 
-export class UoaIdentityMappingError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'UoaIdentityMappingError'
-  }
-}
+/**
+type LiveTeamPeopleReader = typeof listLiveTeamPeopleWithNames
 
 /**
- * Product principals whose identity and active org membership UOA just
- * returned to this actor. Channel membership, status, and timestamps remain
- * Nessie-owned; profile fields and the org role come only from the live
- * directory. A local principal with no stable subject is an audited migration
- * problem and cannot be joined by email or name.
+ * Product-addressable people currently admitted to one selected team. UOA
+ * supplies membership and profile fields; stable local user IDs only join
+ * those people to Nessie-owned channel membership, status and timestamps.
  */
-export const listUoaUsersForOrganization = async (
+export const listUoaUsersForTeam = async (
   prisma: PrismaClient,
-  organizationId: string,
-  directoryMembers: readonly TeamMemberRecord[],
+  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
+  readPeople: LiveTeamPeopleReader = listLiveTeamPeopleWithNames,
 ): Promise<UserRecord[]> => {
+  const people = await readPeople(prisma, input)
+  if (people.length === 0) return []
   const users = await prisma.user.findMany({
-    where: { organizationMembers: { some: { organizationId } } },
+    where: { id: { in: people.map((person) => person.userId) } },
     select: {
       channelMembers: {
-        where: { channel: { organizationId } },
+        where: { channel: { organizationId: input.organizationId, teamId: input.teamId } },
         select: { channelId: true },
       },
       createdAt: true,
       id: true,
       statuses: {
-        where: { organizationId },
+        where: { organizationId: input.organizationId },
         include: { schedules: true, rules: true },
         orderBy: { createdAt: 'asc' },
       },
-      uoaSub: true,
       updatedAt: true,
     },
     orderBy: { createdAt: 'asc' },
   })
-  const unbound = users.filter((user) => user.uoaSub === null)
-  if (unbound.length > 0) {
-    throw new UoaIdentityMappingError(
-      `${unbound.length} local principal(s) have no UOA subject in this bound organisation`,
-    )
-  }
-
-  const directoryBySubject = new Map<string, TeamMemberRecord>()
-  for (const member of directoryMembers) {
-    if (directoryBySubject.has(member.uoaSub)) {
-      throw new UoaIdentityMappingError(
-        `UOA returned the subject ${member.uoaSub} more than once`,
-      )
-    }
-    directoryBySubject.set(member.uoaSub, member)
-  }
-  return users.flatMap((user) => {
-    const member = user.uoaSub ? directoryBySubject.get(user.uoaSub) : undefined
-    // UOA no longer reports this local row as an active organisation member.
-    // It must disappear from product selectors even while later slices retain
-    // the local row for product history and authorization migration.
-    if (!member) return []
-    if (!member.email || !member.orgRole) {
-      throw new UoaIdentityMappingError(
-        `UOA returned an incomplete identity for subject ${member.uoaSub}`,
-      )
-    }
+  const userById = new Map(users.map((user) => [user.id, user]))
+  return people.flatMap((person) => {
+    const user = userById.get(person.userId)
+    if (!user) return []
     return [{
       activeStatus: resolveActiveStatus(user.statuses),
-      avatarUrl: member.avatarImageUrl,
       channelIds: user.channelMembers.map((entry) => parseChannelId(entry.channelId)),
       createdAt: user.createdAt.toISOString(),
-      displayName: member.displayName ?? member.email,
-      email: member.email,
+      displayName: person.displayName,
+      email: person.email,
       id: parseUserId(user.id),
-      role: member.orgRole,
+      role: person.orgRole,
       updatedAt: user.updatedAt.toISOString(),
     }]
   })
@@ -314,6 +287,10 @@ export const createUserForOrganization = async (
           include: { schedules: true, rules: true },
         },
       },
+    })
+
+    await transaction.organizationPrincipal.create({
+      data: { organizationId: input.organizationId, userId },
     })
 
     await transaction.organizationMember.create({

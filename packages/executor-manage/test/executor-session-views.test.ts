@@ -10,7 +10,7 @@ import {
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, changeExecutorSessionShare, listExecutorHostSessions,
 } from '../src/index.js'
-import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+import { leaseTestPrisma, seedLeaseWorld, localPeopleForTeam } from './lease-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const secret = 'session-view-test-encryption'
@@ -18,6 +18,11 @@ const secret = 'session-view-test-encryption'
 dbTest('session screens are owner-only, encrypted, independently relayed, and epoch fenced', async () => {
   const prisma = leaseTestPrisma()
   const world = await seedLeaseWorld(prisma, { codingSessions: true, pairingOwner: 'holder', scope: 'private' })
+  const team = await prisma.team.findFirstOrThrow({ where: { projectId: world.projectId } })
+  await prisma.teamMember.update({
+    where: { teamId_userId: { teamId: team.id, userId: world.adminId } }, data: { role: 'owner' },
+  })
+  const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
   const now = new Date()
   const { publicKey, privateKey } = generateKeyPairSync('ed25519')
   const ownerKey = `sha256:${'a'.repeat(64)}`
@@ -69,10 +74,18 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
     await assert.rejects(read(ids[0]!, world.adminContext), /Session not found/)
     const expired = new Date(now.getTime() + 31_000)
     const member = await prisma.user.findUniqueOrThrow({ where: { id: world.memberContext.actor.actorId } })
+    const currentPeople = await people()
+    const authorize = async (_tx: Parameters<Parameters<typeof changeExecutorSessionShare>[5]>[0], input:
+      Parameters<Parameters<typeof changeExecutorSessionShare>[5]>[1]) => {
+      const actor = currentPeople.find((person) => person.userId === input.actorUserId)
+      return actor ? { actor, subject: currentPeople.find((person) => person.userId === input.subjectUserId) ?? null } : null
+    }
     const input = { executorId: world.executorId, sessionId: ids[0]! }
-    await assert.rejects(changeExecutorSessionShare(prisma, world.adminContext, input, { email: member.email }),
+    await assert.rejects(changeExecutorSessionShare(prisma, world.adminContext, input,
+      { shareUserId: member.id }, null, authorize),
       /Session not found/)
-    await changeExecutorSessionShare(prisma, world.holderContext, input, { email: member.email })
+    await changeExecutorSessionShare(prisma, world.holderContext, input,
+      { shareUserId: member.id }, null, authorize)
     await exchange([], '1', later, [{
       sessionId: ids[0]!, ownerKey: 'sha256:' + 'c'.repeat(64), title: 'Different owner',
       agent: 'terminal', root: 'work', status: 'working', updatedAt: later.toISOString(),
@@ -84,9 +97,11 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
     await assert.rejects(read(ids[1]!, world.memberContext), /Session not found/)
     assert.deepEqual((await listExecutorHostSessions(prisma, world.memberContext)).data.map((s) => s.sessionId),
       [ids[0]])
-    await assert.rejects(changeExecutorSessionShare(prisma, world.memberContext, input, { email: member.email }),
+    await assert.rejects(changeExecutorSessionShare(prisma, world.memberContext, input,
+      { shareUserId: member.id }, null, authorize),
       /Session not found/)
-    await changeExecutorSessionShare(prisma, world.holderContext, input, { removeUserId: member.id })
+    await changeExecutorSessionShare(prisma, world.holderContext, input,
+      { removeUserId: member.id }, null, authorize)
     await assert.rejects(read(ids[0]!, world.memberContext), /Session not found/)
     assert.equal((await read(ids[0]!, world.holderContext, expired)).screen, null, 'an expired ciphertext is not served')
     await exchange([], '1', expired)
@@ -147,7 +162,9 @@ dbTest('external native sessions remain pairing-owner private even when an old s
     await assert.rejects(readExecutorSessionView(prisma, secret, world.memberContext, input), /Session not found/u)
     await assert.rejects(readExecutorSessionView(prisma, secret, world.adminContext, input), /Session not found/u)
     assert.deepEqual((await listExecutorHostSessions(prisma, world.memberContext)).data, [])
-    await assert.rejects(changeExecutorSessionShare(prisma, world.holderContext, input, { removeUserId: memberId }),
+    const authorize = async () => null
+    await assert.rejects(changeExecutorSessionShare(prisma, world.holderContext, input,
+      { removeUserId: memberId }, null, authorize),
       /Session not found/u)
   } finally { await world.cleanup(); await prisma.$disconnect() }
 })

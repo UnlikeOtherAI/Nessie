@@ -83,6 +83,7 @@ const makeApp = (input: {
   } as unknown as PrismaClient
   const app = Fastify()
   registerConnectedMailRoutes(app, {
+    gmailUndoWindowMs: 15_000,
     allowedCorsOrigins: new Set(),
     authSecret: 'test-secret',
     config: { mode: 'local' },

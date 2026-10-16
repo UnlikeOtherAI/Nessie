@@ -30,7 +30,7 @@ import { activateTeamContent, retireTeamContent } from '../lib/team-content-cont
 import { resetScreenBars } from '../navigation/screen-bar'
 import { resetScreenTitles } from '../navigation/screen'
 import { clearBlobCache } from '../lib/blob-cache'
-import { readCacheScope } from './read-cache-policy'
+import { readCacheScopeForSession } from './read-cache-policy'
 import { getSessionClientType } from '../lib/session-client'
 import { clearPendingLanguage, readPendingLanguage } from '../i18n/locale-cookie'
 import i18n from '../i18n/i18n'
@@ -110,7 +110,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
 
   const sessionQueryBoundary = useMemo(
     () => createSessionQueryBoundary({
-      cacheScope: (session) => readCacheScope(getBaseUrl(), session),
+      cacheScope: (session) => readCacheScopeForSession(getBaseUrl(), session),
       readCurrentMe: () => meRef.current,
       resetTenantQueries,
     }),

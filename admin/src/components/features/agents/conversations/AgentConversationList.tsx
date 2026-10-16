@@ -13,6 +13,7 @@ import { Pill } from '../../../primitives/Pill'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { UnreadBadge } from '../../../primitives/UnreadBadge'
 import {
+  conversationChannelTitle,
   conversationRoomLabel,
   conversationDisplayTitle,
   formatConversationTime,
@@ -314,7 +315,7 @@ export const AgentConversationList = ({
             ) : null}
           </span>
           {elsewhere ? (
-            <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">{exchange.channel.label}</span>
+            <span className="max-w-24 truncate text-xs text-[color:var(--tx3)]">{conversationChannelTitle(exchange.channel)}</span>
           ) : null}
         </button>
       </div>

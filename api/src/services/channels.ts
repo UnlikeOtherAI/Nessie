@@ -25,6 +25,7 @@ import {
   loadLastMessageAtByThread,
   loadUnreadCountsByThread,
   mapChannelRecord,
+  listLiveTeamPeopleWithNames,
   isAnnouncementAdministrator,
   resolveDmUserId,
   setChannelArchived,
@@ -59,9 +60,14 @@ export const listChannelsForUser = async (
   /**
    * The caller's verified organisation owner/admin standing
    * (`isAdminActor(actorContext)`). Omitted only by callers with no request
-   * role, which fall back to the `OrganizationMember` row.
+   * role; only unbound organizations may fall back to local membership rows.
    */
-  viewer: { isOrganizationAdmin?: boolean; actorContext?: AuthorizedActionContext } = {},
+  viewer: {
+    isOrganizationAdmin?: boolean
+    uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
+    uoaTeamRoles?: Record<string, string>
+    actorContext?: AuthorizedActionContext
+  } = {},
 ): Promise<ChannelRecord[]> => {
   const where: Record<string, unknown> = {
     organizationId,
@@ -185,22 +191,22 @@ export const listChannelsForUser = async (
 
   // `viewerCanManage` mirrors `canModifyChannel` (`@nessie/team-admin`), batched
   // rather than looked up per row: the viewer's channel membership is already
-  // loaded above, so only the organisation role (one row for this viewer) and
-  // — for the direct messages on this page, which keep their own rule — the
-  // team roles across their distinct teams are fetched, once each, instead of
-  // once per channel.
+  // loaded above. Local installs read roles from their local membership rows;
+  // bound organisations use the UOA roles admitted into this action context.
   const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
-  const [organization, viewerOrgMember, viewerTeamMembers] = await Promise.all([
-    prisma.organization.findUnique({
-      where: { id: organizationId }, select: { externalOrgId: true },
-    }),
+  const organization = await prisma.organization.findUnique({
+    where: { id: organizationId }, select: { externalOrgId: true },
+  })
+  const isUoaBound = organization?.externalOrgId !== null && organization?.externalOrgId !== undefined
+  const [viewerOrgMember, viewerTeamMembers] = await Promise.all([
     viewer.isOrganizationAdmin !== undefined
+      || isUoaBound
       ? Promise.resolve(null)
       : prisma.organizationMember.findFirst({
         where: { organizationId, userId },
         select: { role: true },
       }),
-    teamIds.length === 0
+    isUoaBound || teamIds.length === 0
       ? Promise.resolve([])
       : prisma.teamMember.findMany({
         where: { userId, teamId: { in: teamIds } },
@@ -211,8 +217,15 @@ export const listChannelsForUser = async (
     !organization?.externalOrgId && isAdminRole(viewerOrgMember?.role)
   )
   const viewerTeamRoleByTeamId = new Map(
-    viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role]),
+    viewerTeamMembers.map((teamMember) => [teamMember.teamId, teamMember.role] as const),
   )
+  const viewerTeamRole = (channel: (typeof channels)[number]): string | undefined => {
+    if (!isUoaBound) return viewerTeamRoleByTeamId.get(channel.teamId)
+    const externalTeamId = channel.team.externalTeamId
+    return externalTeamId
+      ? (viewer.uoaTeamRoles ?? viewer.actorContext?.actionContext.uoaTeamRoles)?.[externalTeamId]
+      : undefined
+  }
   const viewerMayModify = (channel: (typeof channels)[number]): boolean => {
     if (channel.systemChannelType) return false
     const isParticipant = channel.members[0] !== undefined
@@ -222,7 +235,7 @@ export const listChannelsForUser = async (
       if (!isParticipant) return false
       return viewerIsOrgAdmin
         || isAdminRole(channelRole)
-        || isAdminRole(viewerTeamRoleByTeamId.get(channel.teamId))
+        || isAdminRole(viewerTeamRole(channel))
     }
     if (isParticipant) return true
     // Management is not participation: an organisation admin may rename,
@@ -238,8 +251,8 @@ export const listChannelsForUser = async (
       isOrganizationAdmin: viewerIsOrgAdmin,
       externalOrgId: organization?.externalOrgId ?? null,
       externalTeamId: channel.team.externalTeamId,
-      uoaTeamRoles: viewer.actorContext?.actionContext.uoaTeamRoles,
-      localTeamRole: viewerTeamRoleByTeamId.get(channel.teamId),
+      uoaTeamRoles: viewer.uoaTeamRoles ?? viewer.actorContext?.actionContext.uoaTeamRoles,
+      localTeamRole: isUoaBound ? undefined : viewerTeamRoleByTeamId.get(channel.teamId),
     })
 
   const principalUserIds = [...new Set(
@@ -249,12 +262,23 @@ export const listChannelsForUser = async (
   )]
   const principalNames = new Map<string, string>()
   if (principalUserIds.length > 0) {
-    const users = await prisma.user.findMany({
-      where: { id: { in: principalUserIds } },
-      select: { displayName: true, id: true },
-    })
-    for (const principal of users) {
-      principalNames.set(principal.id, principal.displayName)
+    if (isUoaBound) {
+      const livePeople = await listLiveTeamPeopleWithNames(prisma, {
+        organizationId,
+        teamId: scope.teamId ?? scope.selectedTeamId,
+        uoaIdentity: viewer.uoaIdentity ?? viewer.actorContext?.actionContext.uoaIdentity,
+      })
+      for (const person of livePeople) {
+        if (person.displayName) principalNames.set(person.userId, person.displayName)
+      }
+    } else {
+      const users = await prisma.user.findMany({
+        where: { id: { in: principalUserIds } },
+        select: { displayName: true, id: true },
+      })
+      for (const principal of users) {
+        principalNames.set(principal.id, principal.displayName)
+      }
     }
   }
 
@@ -280,10 +304,11 @@ export const listChannelsForUser = async (
       })
 
     return {
-    id: parseChannelId(channel.id),
-    label: channel.label,
-    slug: channel.slug,
-    type: channel.type,
+      defaultTitleKind: channel.defaultTitleKind ?? null,
+      id: parseChannelId(channel.id),
+      label: channel.label,
+      slug: channel.slug,
+      type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,
     dmUserId: resolveDmUserId(channel, userId),
     visibility: channel.visibility,

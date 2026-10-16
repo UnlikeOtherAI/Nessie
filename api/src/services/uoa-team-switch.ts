@@ -20,7 +20,6 @@ import {
   resolveUoaTeamContext,
   TeamExternalBindingConflictError,
 } from './team-context.js'
-import { UoaSubjectConflictError } from './team-principal.js'
 
 const mapDirectAccessFailure = (error: UoaBillingError): never => {
   if (
@@ -123,12 +122,6 @@ export const materializeUoaTeam = async (
       team: input.identity.team,
     })
   } catch (error) {
-    if (error instanceof UoaSubjectConflictError) {
-      // A subject conflict during materialization is as permanent as a
-      // binding conflict: the source credential is already consumed upstream,
-      // so force a clean reauthentication rather than retaining a dead family.
-      throw new UoaRefreshBindingError(error.message)
-    }
     if (error instanceof UoaUnrecognizedRoleError) {
       // The target team claims a role this deployment cannot express as a
       // local standing. Refuse the switch outright — a coerced standing is the

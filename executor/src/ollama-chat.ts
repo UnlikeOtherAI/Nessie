@@ -231,6 +231,10 @@ export const streamOllamaChat = async function* (input: {
    * discover which, that the switch stays boolean.
    */
   think: boolean
+  /** DeepTest may defer physical context allocation to the owner's model configuration. */
+  useModelDefaultContext?: true
+  /** Supported only on a separately version-verified daemon; context loss must be an error. */
+  preventContextLoss?: true
 }): AsyncGenerator<OllamaChatEvent> {
   const base = assertLoopbackOrigin(input.origin)
   const fetchImpl = input.fetchImpl ?? defaultOllamaFetch
@@ -243,10 +247,11 @@ export const streamOllamaChat = async function* (input: {
         messages: input.attempt.messages.map(messageForOllama),
         model: input.attempt.modelName,
         options: {
-          num_ctx: input.attempt.numCtx,
+          ...(input.useModelDefaultContext ? {} : { num_ctx: input.attempt.numCtx }),
           ...(input.attempt.maxOutputTokens === undefined ? {} : { num_predict: input.attempt.maxOutputTokens }),
         },
         stream: true,
+        ...(input.preventContextLoss ? { truncate: false, shift: false } : {}),
         // Thinking rides its own stream field and is shown in the thought log;
         // a silent utility call, a `none` effort or a model without the
         // capability leave it off, so a bounded `num_predict` is never spent

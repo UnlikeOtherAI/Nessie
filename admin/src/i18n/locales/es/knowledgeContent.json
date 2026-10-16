@@ -215,7 +215,8 @@
     "failed": "No se pudo cambiar el uso compartido. Revisa la versión actual e inténtalo de nuevo.",
     "stale": "Esta revisión ya no está actualizada. Ciérrela y vuelva a revisar el texto publicado.",
     "reviewUnnamed": "Dejar que el proyecto lo lea",
-    "titleUnnamed": "¿Dejar que todos en el proyecto lean esta versión?"
+    "titleUnnamed": "¿Dejar que todos en el proyecto lean esta versión?",
+    "projectUnavailable": "Nombre del proyecto no disponible"
   },
   "spaceNameRequired": "Un espacio necesita un nombre. Hasta entonces conserva el anterior.",
   "folderNameRequired": "Una carpeta necesita un nombre. Hasta entonces conserva el anterior."

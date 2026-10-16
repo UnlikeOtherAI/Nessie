@@ -2,8 +2,8 @@ import { mailComposeSendFailure, sendMailComposeCard } from './mail-compose-card
 import { cancelMailComposeCard, isMailComposeCancel } from './mail-compose-card-cancel.js'
 import { browserSignInProof } from './browser-sign-in-progress.js'
 import { isAdminActor } from '@nessie/schemas'
-import { ExecutorError } from '@nessie/executor-manage'
-import { PreparedUoaReadExpired } from '@nessie/runtime'
+import { ExecutorError, prepareExecutorAuthorizationRead } from '@nessie/executor-manage'
+import { PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
 import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
 import type { CredentialStore } from "@nessie/dashboard";
@@ -49,20 +49,18 @@ import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
 import { ResumeRollback } from '@nessie/team-admin'
-import type { RouteDeps } from "../routes/types.js";
+import type { NessieConfig } from "@nessie/config";
+import type { SubscriptionSecretStore } from "@nessie/model-subscriptions";
+import type { SecretStore } from "@nessie/mcp-manage";
+import type { CaptureConfig } from "@nessie/memory";
+import type { MailComposeCardSendDeps } from "./mail-compose-card-send.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
-type ResponseDeps = Pick<
-  RouteDeps,
-  | "encryptionKeyRing"
-  | "buildChannelRealtimeScopes"
-  | "mcpSecretStore"
-  | "messageMemoryCaptureConfig"
-  | "prisma"
-  | "realtimeHub"
-> & {
+type ResponseDeps = Omit<MailComposeCardSendDeps, 'authSecret'> & {
+  mcpSecretStore: SecretStore;
+  messageMemoryCaptureConfig: CaptureConfig | null;
   authSecret?: string;
-  config?: RouteDeps['config'];
-  subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
+  config?: NessieConfig;
+  subscriptionSecrets?: SubscriptionSecretStore | null;
   browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
   dashboardCredentials: CredentialStore;
 };
@@ -320,9 +318,10 @@ export const respondToAgentCard = async (
       ? await prepareCommsQuestionAnswer(deps.prisma, { cardId: prepared.card.id,
         channelId: prepared.card.channelId, actor: input.actorContext }) : null;
   } catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE')
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
       throw new AgentCardResponseError(503, 'AUTHORIZATION_UNAVAILABLE', 'Team access is temporarily unavailable. Try again.');
-    if (error instanceof CommsQuestionError || error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED')
+    if (error instanceof CommsQuestionError
+      || error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
       throw new AgentCardResponseError(409, 'CLIENTS_QUESTION_UNAVAILABLE', 'Your current team access could not be confirmed.');
     throw error;
   }
@@ -330,6 +329,9 @@ export const respondToAgentCard = async (
     throw new AgentCardResponseError(422, 'CARD_INVALID_VALUES', 'Share an answer for this customer.');
   }
   if (shareQuestion) prepared.content = `Answer shared; the customer’s agent is resuming.\n\n${prepared.content}`;
+  const executorAuthorizationRead = executorAccessAnswer
+    ? await prepareExecutorAuthorizationRead(deps.prisma, input.actorContext)
+    : null
   try {
     outcome = await deps.prisma.$transaction(async (tx) => {
       const claimed = await claimOpenAgentCard(tx, prepared.card, {
@@ -344,7 +346,9 @@ export const respondToAgentCard = async (
       });
       if (!claimed) throw new ResumeRollback("run_not_waiting");
       await replaceModel?.(tx);
-      if (executorAccessAnswer) await applyExecutorAccessAnswer(tx, input.actorContext, prepared.card);
+      if (executorAccessAnswer) await applyExecutorAccessAnswer(
+        tx, input.actorContext, prepared.card, executorAuthorizationRead,
+      );
       const secretOutcomes = await storeAgentCardSecrets(tx, {
         browserCloud: {
           storeSecret: storeBrowserConnectionSecret(deps),

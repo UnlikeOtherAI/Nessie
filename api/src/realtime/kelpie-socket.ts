@@ -5,7 +5,7 @@ import { KELPIE_HEARTBEAT_MS, KELPIE_MAX_FRAME_BYTES, KELPIE_LIVENESS_MS,
   KelpieHelloSchema, KelpieNativeFrameSchema, type KelpieOwner, type KelpieServerFrame } from '@nessie/schemas'
 import { claimKelpieConnection, disconnectKelpieConnection, pollKelpieCommands, recordKelpieEvent,
   touchKelpieConnection, type KelpieConnection, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
-import { validateKelpieTicket, type KelpieTicketIdentity } from './kelpie-ticket.js'
+import { validateKelpieTicket, type KelpieTicketIdentity } from '../services/kelpie-ticket.js'
 
 export type KelpieSocketDeps = {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; onTerminal: KelpieTerminalHook;

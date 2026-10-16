@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { isUoaDeploymentConfigured, resolveStoredUoaSessionIdentity } from '@nessie/runtime'
 import type { TeamMemberRecord, UoaSessionIdentity } from '@nessie/schemas'
-import { listOrganisationMembers, withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 import {
   UoaRosterIdentityError, UoaRosterUnavailableError,
@@ -8,54 +8,99 @@ import {
 } from './uoa-org-roster.js'
 
 export type LiveTeamPerson = { userId: string }
+export type LiveTeamPersonWithName = LiveTeamPerson & {
+  displayName: string | null
+  email: string | null
+  avatarImageUrl: string | null
+  avatarAttachmentId?: string | null
+  orgRole: string | null
+  teamRole: string | null
+}
+export type LiveTeamPeoplePrisma = Pick<PrismaClient,
+  'organization' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>
 
-/** Current exact-team recipients, never a durable membership projection. */
-export const listLiveTeamPeople = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
+/** Current exact-team roster and display names, never a durable profile projection. */
+export const listLiveTeamPeopleWithNames = async (
+  prisma: LiveTeamPeoplePrisma,
+  input: { organizationId: string; teamId: string; userId?: string; uoaIdentity?: UoaSessionIdentity },
   deps: UoaRosterDeps = {},
-): Promise<LiveTeamPerson[]> => {
+): Promise<LiveTeamPersonWithName[]> => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { externalTeamId: true, organizationWide: true,
+    select: { externalOrgId: true, externalTeamId: true,
       project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) return []
   const externalOrgId = team.project.organization.externalOrgId
-  if (!externalOrgId) {
+  const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  if (!externalOrgId && hasTeamBinding) {
+    throw new UoaRosterIdentityError('The selected team has an UnlikeOtherAI binding without a bound organization.')
+  }
+  if (externalOrgId && (team.externalOrgId !== externalOrgId || !team.externalTeamId)) {
+    throw new UoaRosterIdentityError('The selected team has an incomplete or mismatched UnlikeOtherAI binding.')
+  }
+  if (!externalOrgId && !hasTeamBinding) {
+    if (deps.uoaConfigured ?? isUoaDeploymentConfigured()) {
+      throw new UoaRosterIdentityError('A UOA deployment cannot use local identity or team membership rows.')
+    }
     const members = await prisma.teamMember.findMany({
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
       } } },
-      select: { user: { select: { id: true } } },
+      select: { role: true, user: { select: { id: true, displayName: true, email: true, avatarUrl: true,
+        avatarAttachmentId: true,
+        organizationMembers: { where: { organizationId: input.organizationId, deactivatedAt: null },
+          take: 1, select: { role: true } } } } },
     })
-    return members.map((member) => ({ userId: member.user.id }))
+    return members.map((member) => ({
+      userId: member.user.id,
+      displayName: member.user.displayName,
+      email: member.user.email,
+      avatarImageUrl: member.user.avatarUrl ?? null,
+      ...(member.user.avatarAttachmentId ? { avatarAttachmentId: member.user.avatarAttachmentId } : {}),
+      orgRole: member.user.organizationMembers[0]?.role ?? null,
+      teamRole: member.role,
+    }))
   }
-  if (!team.organizationWide && !team.externalTeamId) {
-    throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI roster binding.')
+  // The organization and team bindings were validated together above; neither
+  // a legacy unbound container nor a partial team binding enables local mode.
+  if (!team.externalTeamId) throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI team binding.')
+  const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
+  const uoaIdentity = input.uoaIdentity ?? (input.userId
+    ? await resolveStoredUoaSessionIdentity(prisma, {
+      organizationId: input.organizationId,
+      userId: input.userId,
+    })
+    : null)
+  if (!uoaIdentity) {
+    throw new UoaRosterIdentityError('A current UnlikeOtherAI team identity is required to read this team roster.')
   }
-  const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId ?? '' }
-  const subjectDeps = team.organizationWide
-    ? withUoaOrgRosterSubjectAssertion(externalOrgId, input.uoaIdentity, deps)
-    : withUoaRosterSubjectAssertion(rosterTeam, input.uoaIdentity, deps)
+  const subjectDeps = withUoaRosterSubjectAssertion(rosterTeam, uoaIdentity, deps)
   const people: TeamMemberRecord[] = []
   const cursors = new Set<string>()
   let cursor: string | undefined
   for (let pageIndex = 0; pageIndex < 50; pageIndex += 1) {
     const query = { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }
-    const page = team.organizationWide
-      ? await listOrganisationMembers(externalOrgId, query, subjectDeps)
-      : await listTeamMembers(rosterTeam, query, subjectDeps)
-    people.push(...page.items)
+    const page = await listTeamMembers(rosterTeam, query, subjectDeps)
+    people.push(...page.items.filter((person) => person.status === 'ACTIVE'))
     if (!page.meta.hasMore) {
-      const local = await prisma.user.findMany({
-        where: { uoaSub: { in: people.map((person) => person.uoaSub) } },
-        select: { id: true, uoaSub: true },
+      const principals = await prisma.organizationPrincipal.findMany({
+        where: { organizationId: input.organizationId,
+          uoaSub: { in: people.map((person) => person.uoaSub) } },
+        select: { userId: true, uoaSub: true },
       })
-      const ids = new Map(local.map((person) => [person.uoaSub, person.id]))
+      const ids = new Map(principals.flatMap((principal) => principal.uoaSub
+        ? [[principal.uoaSub, principal.userId] as const] : []))
       return people.flatMap((person) => {
         const userId = ids.get(person.uoaSub)
-        return userId ? [{ userId }] : []
+        return userId ? [{
+          userId,
+          displayName: person.displayName ?? null,
+          email: person.email ?? null,
+          avatarImageUrl: person.avatarImageUrl ?? null,
+          orgRole: person.orgRole ?? null,
+          teamRole: person.teamRole ?? null,
+        }] : []
       })
     }
     const next = page.meta.nextCursor
@@ -65,3 +110,11 @@ export const listLiveTeamPeople = async (
   }
   throw new UoaRosterUnavailableError('UnlikeOtherAI returned an incomplete team roster.')
 }
+
+/** Current exact-team recipients, never a durable membership projection. */
+export const listLiveTeamPeople = async (
+  prisma: LiveTeamPeoplePrisma,
+  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
+  deps: UoaRosterDeps = {},
+): Promise<LiveTeamPerson[]> => (await listLiveTeamPeopleWithNames(prisma, input, deps))
+  .map(({ userId }) => ({ userId }))

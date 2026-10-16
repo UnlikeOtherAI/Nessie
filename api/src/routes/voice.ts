@@ -17,9 +17,8 @@ import { transcribeVoiceDictation } from '../services/voice/ledger-google-speech
 import {
   buildVoiceSystemInstruction,
   loadVoiceSeedTurns,
-  resolveVoiceName,
-  voiceToolNames,
 } from '../services/voice/voice-context.js'
+import { resolveVoiceName } from '../services/voice/voice-configuration.js'
 import {
   endVoiceSession,
   requireActiveSession,
@@ -28,7 +27,7 @@ import {
   startVoiceSession,
   voiceSessionBillingContext,
 } from '../services/voice/voice-session.js'
-import { runVoiceToolCall, voiceSessionCatalog } from '../services/voice/voice-tools.js'
+import { runVoiceToolCall, voiceSessionCatalog, voiceToolNames } from '../services/voice/voice-tools.js'
 
 import { registerVoiceCallRecordRoute } from './voice-call-record.js'
 import { registerVoiceConversationRoutes } from './voice-conversation.js'

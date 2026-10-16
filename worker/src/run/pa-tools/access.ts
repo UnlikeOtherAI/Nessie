@@ -125,16 +125,12 @@ export const resolveRunTeamId = (
   context.channel.owningTeamId ?? selectedTeamIdOf(context.actorContext.tenant)
 
 /**
- * The acting user plus their CURRENT organization role.
- *
- * The API re-reads the membership row on every request rather than trusting the
- * session claim, so a demoted owner loses owner routes immediately. A run's
- * `actorContext` is a snapshot taken when the run was enqueued, which can be
- * older still — so tools that mirror an organisation-management route resolve the role here
- * instead. A membership that is absent or deactivated is refused for the same
- * reason the API rejects the request outright.
+ * Read the acting user's current organisation and selected-team authority.
+ * Bound tenants use a fresh UOA `/org/me` response; the local membership rows
+ * remain authority only for unbound local mode. Run context claims are never
+ * accepted as a substitute for the live read.
  */
-export const resolveActingMember = async (
+const resolveLocalActingMember = async (
   context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel'>,
 ): Promise<ActingMember> => {
   const userId = requireActingUserId(context)
@@ -168,7 +164,7 @@ export const resolveActingMember = async (
   }
 }
 
-/** Current UOA authority for new identity-delegated mutations; local rows only in local mode. */
+/** Current UOA authority; local rows are consulted only in genuine local mode. */
 export const resolveLiveActingMember = async (
   context: Pick<BuiltinToolRuntimeContext, 'prisma' | 'actorContext' | 'channel'>,
   deps?: ResolveLiveEntitlementsDeps,
@@ -182,18 +178,23 @@ export const resolveLiveActingMember = async (
   const live = await resolveRunLiveEntitlements(context.prisma, {
     organizationId, userId, uoaIdentity: context.actorContext.actionContext.uoaIdentity,
   }, deps)
-  if (live.kind === 'local') return resolveActingMember(context)
+  if (live.kind === 'local') return resolveLocalActingMember(context)
   if (live.kind === 'denied' || !live.teamIds.includes(teamId)) {
     throw new Error('Your current organisation or team access does not allow this action.')
   }
   return {
     actorContext: actorContextInTeam({ ...context.actorContext,
       actor: { ...context.actorContext.actor, actorType: 'user', actorId: userId,
-        roles: [live.organizationRole] } }, teamId),
+        roles: [live.organizationRole] },
+      actionContext: { ...context.actorContext.actionContext, uoaTeamRoles: { ...live.teamRoles } },
+    }, teamId),
     isOrganizationAdmin: isAdminRole(live.organizationRole),
     organizationId, role: live.organizationRole, teamId, userId,
   }
 }
+
+/** Every assistant management/read tool obtains one current authority decision. */
+export const resolveActingMember = resolveLiveActingMember
 
 /**
  * Owner-gated tools stay visible to everyone and explain themselves, the same

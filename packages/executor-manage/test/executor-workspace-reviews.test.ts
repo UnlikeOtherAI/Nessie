@@ -17,6 +17,7 @@ const commandId = '00000000-0000-4000-8000-000000000104'
 const secret = 'workspace-review-secret'
 
 const actorContext = {
+  actionContext: { uoaIdentity: undefined },
   actor: { actorId: userId, actorType: 'user' },
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext
@@ -35,6 +36,7 @@ const encrypted = JSON.stringify(encryptWithKey(
 
 test('executor managers can inspect bounded review receipts without draft content', async () => {
   const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     executor: {
       findFirst: async () => ({
         authorizationRevision: 1,
@@ -69,7 +71,8 @@ test('executor managers can inspect bounded review receipts without draft conten
       findFirst: async () => ({ role: 'admin' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: {
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-membership' }),
       findUnique: async () => ({ deactivatedAt: null, role: 'member' }),
     },
   } as unknown as PrismaClient

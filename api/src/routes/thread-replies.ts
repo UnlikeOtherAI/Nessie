@@ -2,7 +2,8 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { followReplyThread, unfollowReplyThread } from '@nessie/runtime'
-import { SetMessageThreadFollowBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
+import { ThreadMessageRecordSchema } from '@nessie/schemas'
+import { SetMessageThreadFollowBodySchema } from '../contracts/messaging.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   mapMessageRecordWithAttachments,
@@ -67,7 +68,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
         await mapMessageRecordWithAttachments(prisma, message, {
           channelId: thread.channel.id,
           organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }),

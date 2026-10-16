@@ -13,6 +13,7 @@ import type {
   PersonalAssistantPresenceParticipant,
   UserRecord,
 } from '../../../../lib/api-client'
+import { memberDisplayName } from '../../../../lib/member-display-name'
 import {
   buildChannelMentionTargets,
   normalizeChannelLabel,
@@ -106,12 +107,10 @@ export const buildPersonalAssistantMentionEntities = (
   }))
 
 export const buildUserMentionEntities = (users: UserRecord[]): MentionEntity[] =>
-  users.map((user) => ({
-    id: user.id,
-    name: user.displayName,
-    type: 'user' as const,
-    trigger: '@' as const,
-  }))
+  users.flatMap((user) => {
+    const name = memberDisplayName(user.displayName, user.email)
+    return name ? [{ id: user.id, name, type: 'user' as const, trigger: '@' as const }] : []
+  })
 
 function findTokenMatch<T>(
   text: string,

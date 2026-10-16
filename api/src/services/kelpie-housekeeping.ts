@@ -1,5 +1,4 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import type { FastifyInstance } from 'fastify'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { settleKelpieJobs, kelpieRunBlockedSql, type KelpieJobRecord, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 
@@ -38,18 +37,4 @@ export const sweepKelpieGateway = async (prisma: PrismaClient, ring: EncryptionK
     }, { timeout: 30_000 }) } catch { failed = true }
   }
   if (failed) throw new Error('A Kelpie recovery record was unavailable.')
-}
-export const registerKelpieHousekeeping = (app: FastifyInstance, deps: {
-  prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput;
-}, onTerminal: KelpieTerminalHook): void => {
-  let running = false
-  const timer = setInterval(() => {
-    if (running) return
-    running = true
-    void sweepKelpieGateway(deps.prisma, deps.encryptionKeyRing, onTerminal)
-      .catch(() => app.log.warn('Kelpie housekeeping could not complete.'))
-      .finally(() => { running = false })
-  }, 10_000)
-  timer.unref()
-  app.addHook('onClose', async () => { clearInterval(timer) })
 }

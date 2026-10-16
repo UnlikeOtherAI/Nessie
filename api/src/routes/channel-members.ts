@@ -13,6 +13,7 @@ import {
   type ChannelMemberChange,
 } from '../services/channel-members.js'
 import type { RouteDeps } from './types.js'
+import { sendMemberManagementError } from './member-management-errors.js'
 
 // Both membership writes answer with the same union, so the mapping from a
 // service decision to a status code is written once.
@@ -120,10 +121,16 @@ export const registerChannelMemberRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
 
-    const result = await resolveChannelMentionAudience(prisma, actorContext, {
-      channelId,
-      userIds,
-    })
+    let result: Awaited<ReturnType<typeof resolveChannelMentionAudience>>
+    try {
+      result = await resolveChannelMentionAudience(prisma, actorContext, {
+        channelId,
+        userIds,
+      })
+    } catch (error) {
+      if (sendMemberManagementError(request, reply, error, 'team')) return reply
+      throw error
+    }
     if (result.kind === 'channel_not_found') {
       sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
       return reply

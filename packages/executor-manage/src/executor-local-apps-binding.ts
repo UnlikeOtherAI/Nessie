@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
 import { bindExecutorCandidateBundleInTransaction, type ExecutorBindingRecord } from './executor-binding.js'
+import { prepareExecutorAuthorizationRead } from './executor-access.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 
 export type PinnedLocalAppsBinding =
@@ -58,13 +59,14 @@ export const bindPinnedExecutorLocalApps = async (
     EXECUTOR_LOCAL_APPS_OPERATION_KEYS.every((key) => entry.operationKeys.includes(key))
   ))
   if (!candidate) return { kind: 'unavailable' }
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, input.actorContext)
   const bindings = await prisma.$transaction(async (tx) => {
     const bound = await bindExecutorCandidateBundleInTransaction(tx, {
       actorUserId: input.actorUserId,
       candidateHandle: candidate.handle,
       operationKeys: [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS],
       runId: input.runId,
-    }, now)
+    }, { authorizationRead, uoaIdentity: input.actorContext.actionContext.uoaIdentity }, now)
     await inBindTransaction?.(tx, bound)
     return bound
   })

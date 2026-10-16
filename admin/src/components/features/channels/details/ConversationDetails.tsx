@@ -6,6 +6,7 @@ import type {
   PersonalAssistantPresenceParticipant,
   UserRecord,
 } from '../../../../lib/api-client'
+import { channelDisplayTitle } from '../../../../lib/channel-display-title'
 import { getConversationRoute } from '../../../../lib/conversation-navigation'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { Sheet } from '../../../overlays/Sheet'
@@ -75,6 +76,10 @@ export const ConversationDetails = ({
   const location = useLocation()
   const navigate = useNavigate()
   const { t } = useTranslation('channels')
+  const displayTitle = channelDisplayTitle(channel, {
+    directMessage: t('child.info.directMessage'),
+    groupConversation: t('child.info.groupConversation'),
+  })
   const layout = useNavigationLayout()
   const route = getConversationRoute(location.pathname)
   const open = route !== null && route.channelId === channel.id && route.step !== 'conversation'
@@ -135,7 +140,7 @@ export const ConversationDetails = ({
       <ScreenHeader
         actions={addPeopleAction}
         backLabel={adding ? t('overhaul.backToPeople') : t('overhaul.backToConversation')}
-        eyebrow={isRoom(channel) ? `#${channel.label}` : channel.label}
+        eyebrow={isRoom(channel) ? `#${channel.label}` : displayTitle}
         onBack={onClose}
         tabs={adding ? undefined : (
           <TabBar

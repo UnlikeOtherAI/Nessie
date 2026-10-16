@@ -6,6 +6,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { privateMailboxRecipients, registerPrivateMailboxTransferRoutes } from '../src/routes/private-mailbox-transfer.js'
 import { UoaRosterUnavailableError } from '../src/services/uoa-org-roster.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import type { LiveTeamPersonWithName } from '@nessie/team-admin'
 
 const organizationId = '11111111-1111-4111-8111-111111111111'
 const userId = '22222222-2222-4222-8222-222222222222'
@@ -84,33 +85,25 @@ const boundDirectoryFixture = () => {
       uoaIdentity: { subject: 'owner-sub', organizationId: externalOrgId, teamId: externalTeamId, tokenVersion: 1 },
     },
   }
-  const rows = [
-    { id: userId, uoaSub: 'owner-sub' },
-    { id: recipientUserId, uoaSub: 'recipient-sub' },
-    { id: '66666666-6666-4666-8666-666666666666', uoaSub: 'other-team-sub' },
-  ].map((row) => ({ ...row, channelMembers: [], statuses: [], createdAt: new Date(0), updatedAt: new Date(0) }))
+  const rows = [userId, recipientUserId, '66666666-6666-4666-8666-666666666666']
+    .map((id) => ({ id, channelMembers: [], statuses: [], createdAt: new Date(0), updatedAt: new Date(0) }))
   const deps = { prisma: {
     organization: { findUnique: async () => ({ externalOrgId }) },
     team: { findFirst: async () => ({ id: teamId, externalOrgId, externalTeamId }) },
     user: { findMany: async () => rows },
   } } as unknown as RouteDeps
-  // The team endpoint's actual shape has no organisation role or email.
-  let subjects = ['owner-sub', 'recipient-sub']
+  let people: LiveTeamPersonWithName[] = [
+    { userId, displayName: 'Owner', email: 'owner@example.test', orgRole: 'member', teamRole: 'member' },
+    { userId: recipientUserId, displayName: 'Current profile', email: 'recipient@example.test',
+      orgRole: 'member', teamRole: 'member' },
+  ]
   const directory = {
-    teamMembers: async () => subjects.map((uoaSub) => ({ uoaSub, displayName: 'Team name', teamRole: 'member' })),
-    identities: {
-      list: async () => [
-        { uoaSub: 'owner-sub', email: 'owner@example.test', displayName: 'Owner', orgRole: 'member' },
-        { uoaSub: 'recipient-sub', email: 'recipient@example.test', displayName: 'Current profile', orgRole: 'member' },
-        { uoaSub: 'other-team-sub', email: 'other@example.test', displayName: 'Other team', orgRole: 'owner' },
-      ],
-      invalidateOrganization: () => undefined,
-    },
+    people: async () => people,
   }
-  return { deps, actor, directory, removeRecipient: () => { subjects = ['owner-sub'] } }
+  return { deps, actor, directory, removeRecipient: () => { people = [people[0]!] } }
 }
 
-test('a minimal live team roster uses UOA profiles and excludes people in other teams', async () => {
+test('the exact live team roster uses UOA profile fields and excludes the current actor', async () => {
   const f = boundDirectoryFixture()
   const recipients = await privateMailboxRecipients(f.deps, f.actor, f.directory)
   assert.deepEqual(recipients.map(({ id, email, displayName }) => ({ id, email, displayName })), [{
@@ -118,15 +111,15 @@ test('a minimal live team roster uses UOA profiles and excludes people in other 
   }])
 })
 
-test('fresh team removal closes transfer eligibility even while a display profile remains cached', async () => {
+test('fresh team removal closes transfer eligibility without a local profile fallback', async () => {
   const f = boundDirectoryFixture()
   assert.equal((await privateMailboxRecipients(f.deps, f.actor, f.directory)).length, 1)
   f.removeRecipient()
   assert.deepEqual(await privateMailboxRecipients(f.deps, f.actor, f.directory), [])
 })
 
-test('an unavailable profile directory cannot fall back to local or team profile fields', async () => {
+test('an unavailable live team reader cannot fall back to local profile fields', async () => {
   const f = boundDirectoryFixture()
-  f.directory.identities.list = async () => { throw new UoaRosterUnavailableError('Unavailable') }
+  f.directory.people = async () => { throw new UoaRosterUnavailableError('Unavailable') }
   await assert.rejects(privateMailboxRecipients(f.deps, f.actor, f.directory), UoaRosterUnavailableError)
 })

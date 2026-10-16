@@ -1,11 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import { parseAgentId, parseChannelId, parseOrganizationId, parseProjectId,
+import { ThreadRecordSchema, parseAgentId, parseChannelId, parseOrganizationId, parseProjectId,
   parseRunId, parseTeamId, parseThreadId, personalAssistantHomeKey,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { ensureDefaultThread, loadLastMessageAtByThread, readAgentVoiceName } from '@nessie/team-admin'
 import { PersonalAssistantStateResponseSchema } from '../contracts/agents.js'
-import { ThreadRecordSchema } from '../contracts/messaging.js'
 import { buildPersonalAssistantConfigSummary } from '../lib/personal-assistant-config-summary.js'
 
 export const isPersonalAssistantChannelType = (

@@ -17,9 +17,9 @@ import { addContactListMembers } from './members.js'
  */
 
 export const contactListNotFound = (): ContactActionError =>
-  new ContactActionError(404, 'CONTACT_LIST_NOT_FOUND', 'Contact list not found')
+  new ContactActionError('CONTACT_LIST_NOT_FOUND', 'Contact list not found')
 const nameTaken = (): ContactActionError =>
-  new ContactActionError(409, 'CONTACT_LIST_NAME_TAKEN', 'This team already has a list with that name')
+  new ContactActionError('CONTACT_LIST_NAME_TAKEN', 'This team already has a list with that name')
 
 const isUniqueViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002'
@@ -77,10 +77,10 @@ export const createContactList = async (
   deps: ContactServiceDeps, actor: AuthorizedActionContext, scope: CommsConversationScope, name: string,
 ): Promise<CommsContactList> => {
   const teamId = scope.teamIds[0]
-  if (!teamId) throw new ContactActionError(404, 'NOT_FOUND', 'Team not found')
+  if (!teamId) throw new ContactActionError('NOT_FOUND', 'Team not found')
   if (await deps.prisma.commsContactList.count({ where: { organizationId: scope.organizationId, teamId } })
     >= COMMS_CONTACT_LIST_LIMITS.listsPerTeam) {
-    throw new ContactActionError(409, 'CONTACT_LIST_LIMIT', 'This team has as many lists as it can keep')
+    throw new ContactActionError('CONTACT_LIST_LIMIT', 'This team has as many lists as it can keep')
   }
   let list: ListRow
   try {
@@ -133,7 +133,7 @@ export const addContactListRecords = async (
 ): Promise<{ changed: number; list: CommsContactList }> => {
   const list = await requireList(deps.prisma, scope, id)
   const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor)).find((row) => row.teamId === list.teamId)
-  if (!authority) throw new ContactActionError(404, 'CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
+  if (!authority) throw new ContactActionError('CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
   const reads = await deps.records.read(actor, authority, recordIds)
   const readable = recordIds.filter((recordId) => reads.get(recordId)?.status === 'ready')
   const changed = await addContactListMembers(deps.prisma, {

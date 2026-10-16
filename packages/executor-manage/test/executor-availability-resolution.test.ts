@@ -11,6 +11,7 @@ const actorUserId = '00000000-0000-4000-8000-000000000002'
 const agentId = '00000000-0000-4000-8000-000000000003'
 
 const actorContext = {
+  actionContext: { uoaIdentity: undefined },
   actor: { actorId: actorUserId, actorType: 'user' as const },
   tenant: { organizationId, teamId },
 } as never
@@ -46,6 +47,7 @@ const availabilityPrisma = (
   executor: ReturnType<typeof availableExecutor>,
   created: Array<Record<string, unknown>>,
 ): PrismaClient => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   team: { findFirst: async () => ({ externalTeamId: null }) },
   agent: {
     findFirst: async () => ({
@@ -77,7 +79,10 @@ const availabilityPrisma = (
     deleteMany: async () => ({ count: 0 }),
   },
   executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+  organizationMember: {
+    findFirst: async () => ({ id: 'local-membership' }),
+    findUnique: async () => ({ deactivatedAt: null }),
+  },
   toolRegistryEntry: {
     deleteMany: async () => ({ count: 0 }),
     upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({

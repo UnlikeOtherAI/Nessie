@@ -2,7 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { ClientRecordReferenceSchema,
   type CommsContactAgentRequest, type AuthorizedActionContext } from '@nessie/schemas'
-import { openSecret, sealSecret } from '@nessie/runtime'
+import { openSecret, sealSecret, type DeepCrmMcpIdentityService, type EncryptionKeyRingInput,
+  type PgRealtimeTransport } from '@nessie/runtime'
 import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized,
   findAgentChannelRole, smsAgentGrantAuthorized, teamScope } from '@nessie/team-admin'
 import { z } from 'zod'
@@ -14,8 +15,8 @@ import { createCrmProfileSetupService } from '../crm-records/profile-setup.js'
 import { createCrmRelationService } from '../crm-records/relations.js'
 import { createCrmAuthorityAccess } from '../crm-records/access.js'
 import { CrmRecordError } from '../crm-records/provider.js'
-import type { RouteDeps } from '../../../routes/types.js'
-import { assignContactIdentity, identityAssignmentViews } from './assignment.js'
+import { assignContactIdentity } from './assignment.js'
+import { identityAssignmentViews } from './assignment-views.js'
 import { contactEndpoints, contactStandings } from './access.js'
 import { createContactServiceDeps } from './deps.js'
 import { ContactActionError, contactNotFound } from './errors.js'
@@ -24,7 +25,7 @@ import { confirmCrmMessageSuggestion, decideCrmMessageSuggestion } from '../crm-
 import { enqueueConversationSuggestionReviews, listConversationSuggestions,
   suggestionConversation } from '../crm-message-suggestions.js'
 
-const forbidden = () => new ContactActionError(403, 'CONTACT_AGENT_FORBIDDEN',
+const forbidden = () => new ContactActionError('CONTACT_AGENT_FORBIDDEN',
   'This agent cannot manage that identity in the selected team.')
 const affiliationPurpose = 'comms.crm.agent-affiliation-confirmation'
 const AffiliationConfirmation = z.object({
@@ -47,7 +48,15 @@ const toolFor = (operation: CommsContactAgentRequest['action']['operation']): st
   }
 }
 
-const sponsorFor = async (deps: Pick<RouteDeps, 'prisma'>, request: CommsContactAgentRequest):
+export type ContactAgentOperationDeps = {
+  prisma: PrismaClient
+  encryptionKeyRing: EncryptionKeyRingInput
+  deepCrmMcpUrl: string
+  deepCrmMcpIdentity?: DeepCrmMcpIdentityService | null
+  realtimeHub: Pick<PgRealtimeTransport, 'publishWs'>
+}
+
+const sponsorFor = async (deps: Pick<ContactAgentOperationDeps, 'prisma'>, request: CommsContactAgentRequest):
 Promise<AuthorizedActionContext> => {
   const { actorContext, agentId, runId } = request
   const teamId = actorContext.tenant.teamId
@@ -162,8 +171,8 @@ const authorizedAgentConversation = async (prisma: PrismaClient,
 }
 
 /** One API-owned execution path for both the internal route and embedded worker. */
-export const createCommsContactAgentOperation = (deps: RouteDeps) => {
-  const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
+export const createCommsContactAgentOperation = (deps: ContactAgentOperationDeps) => {
+  const deepCrm = { mcpUrl: deps.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm, embeddingModel: null })

@@ -297,6 +297,9 @@ export const consumeRefreshToken = async (
   }
 
   let rotatedUoa: RotatedUoaCredential | null = null
+  let preparedBindingRoster: Awaited<ReturnType<NonNullable<
+    UoaRotationCallbacks['prepareUoaSessionBinding']
+  >>> | undefined
   const rotatedUoaIntent = preflight.uoa?.intent ?? null
   if (preflight.uoa) {
     try {
@@ -343,6 +346,13 @@ export const consumeRefreshToken = async (
         teamDirectory: refreshed.teamDirectory,
         ...(teamSwitch ? { targetIdentity: teamSwitch } : {}),
       })
+      if (input.prepareUoaSessionBinding) {
+        preparedBindingRoster = await input.prepareUoaSessionBinding({
+          nextIdentity: rotatedUoa.identity,
+          previousIdentity: preflight.uoa.expectedIdentity,
+          userId: preflight.presented.userId,
+        })
+      }
     } catch (error) {
       if (
         rotatedUoaIntent
@@ -428,6 +438,7 @@ export const consumeRefreshToken = async (
           rotatedUoa,
           presented.id,
           rotatedUoaIntent,
+          preparedBindingRoster,
         )
       }
       return successResult(tx, presented, input.rawToken, true)
@@ -470,6 +481,7 @@ export const consumeRefreshToken = async (
         rotatedUoa,
         successorId,
         rotatedUoaIntent,
+        preparedBindingRoster,
       )
     }
 

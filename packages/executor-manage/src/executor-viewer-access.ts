@@ -2,7 +2,7 @@ import type { ExecutorViewerAccess } from '@nessie/schemas'
 
 type ProjectFacts = {
   id: string
-  name: string
+  name: string | null
   visibility: string
   /** Narrowed by the read to the reader's own membership row, if any. */
   members: Array<{ userId: string }>
@@ -12,7 +12,7 @@ type ProjectFacts = {
 export type ExecutorViewerAccessRow = {
   pairingOwnerUserId: string
   scopeKind: 'private' | 'project' | 'organization'
-  pairingOwner: { id: string; displayName: string }
+  pairingOwner: { id: string }
   /** Narrowed by the read to the reader's own direct share, if any. */
   privateAssignments: Array<{ role: 'use' | 'admin' }>
   teamAccess: { everyone: boolean } | null
@@ -29,7 +29,7 @@ export const executorViewerAccessInclude = (userId: string) => {
     },
   }
   return {
-    pairingOwner: { select: { id: true, displayName: true } },
+    pairingOwner: { select: { id: true } },
     privateAssignments: { where: { principalKind: 'user' as const, userId }, select: { role: true } },
     projectAccess: { select: { project } },
     project,
@@ -38,10 +38,10 @@ export const executorViewerAccessInclude = (userId: string) => {
 
 // A project the reader could not open keeps its place in the answer but not
 // its name — the same rule the sharing view applies to its project list.
-const namedFor = (project: ProjectFacts) => ({
-  projectId: project.id,
-  name: project.visibility === 'public' || project.members.length > 0 ? project.name : null,
-})
+const namedFor = (project: ProjectFacts) => {
+  const nameRedacted = project.visibility !== 'public' && project.members.length === 0
+  return { projectId: project.id, name: nameRedacted ? null : project.name, nameRedacted }
+}
 
 /**
  * How the reader reaches a computer they can see, most personal first: they
@@ -52,7 +52,7 @@ const namedFor = (project: ProjectFacts) => ({
 export const executorViewerAccess = (row: ExecutorViewerAccessRow, userId: string): ExecutorViewerAccess => {
   if (row.pairingOwnerUserId === userId) return { kind: 'owner' }
   if (row.privateAssignments.length > 0) {
-    return { kind: 'person', owner: { userId: row.pairingOwner.id, name: row.pairingOwner.displayName } }
+    return { kind: 'person', owner: { userId: row.pairingOwner.id, name: null } }
   }
   if (row.teamAccess?.everyone || row.scopeKind === 'organization') return { kind: 'team' }
   const projects = row.projectAccess.map((entry) => entry.project)

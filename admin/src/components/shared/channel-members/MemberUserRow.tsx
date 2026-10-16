@@ -6,6 +6,7 @@ import { UserAvatar } from '../UserAvatar'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { CloseIcon } from './icons'
 import { actionBtnClass, rowClass } from './styles'
+import { memberDisplayName } from '../../../lib/member-display-name'
 
 export type MemberUser = Pick<
   UserRecord,
@@ -31,14 +32,16 @@ export const CurrentUserRow = ({
   onRemove,
 }: CurrentUserRowProps) => {
   const { t } = useTranslation('channels')
+  const { t: tAgents } = useTranslation('agents')
   const { token } = useAuthSession()
+  const displayName = memberDisplayName(user.displayName, user.email) ?? tAgents('ownership.unnamedMember')
   return (
   <div className={rowClass}>
     <AvatarBadges ringColor="var(--panel)" size={32} userId={user.id}>
       <UserAvatar
         avatarAttachmentId={user.avatarAttachmentId ?? undefined}
         avatarUrl={user.avatarUrl ?? undefined}
-        displayName={user.displayName}
+        displayName={displayName}
         size={32}
         token={token}
         userId={user.id}
@@ -46,13 +49,13 @@ export const CurrentUserRow = ({
     </AvatarBadges>
     <div className="min-w-0 flex-1">
       <div className="truncate text-sm font-medium text-[color:var(--tx)]">
-        {user.displayName}
+        {displayName}
         {user.id === currentUserId && (
           <span className="ml-1.5 text-xs text-[color:var(--tx3)]">({t('members.you')})</span>
         )}
       </div>
       <div className="truncate text-xs text-[color:var(--tx3)]">
-        {user.email}
+        {user.email ?? ''}
       </div>
     </div>
     <Pill radius="chip" size="sm">{t('members.user')}</Pill>
@@ -84,7 +87,9 @@ export const AvailableUserRow = ({
   onAdd,
 }: AvailableUserRowProps) => {
   const { t } = useTranslation('channels')
+  const { t: tAgents } = useTranslation('agents')
   const { token } = useAuthSession()
+  const displayName = memberDisplayName(user.displayName, user.email) ?? tAgents('ownership.unnamedMember')
   return (
   <div className={rowClass}>
     <AvatarBadges ringColor="var(--panel)" size={32} userId={user.id}>
@@ -92,7 +97,7 @@ export const AvailableUserRow = ({
         avatarAttachmentId={user.avatarAttachmentId ?? undefined}
         avatarUrl={user.avatarUrl ?? undefined}
         className="opacity-60"
-        displayName={user.displayName}
+        displayName={displayName}
         size={32}
         token={token}
         userId={user.id}
@@ -100,10 +105,10 @@ export const AvailableUserRow = ({
     </AvatarBadges>
     <div className="min-w-0 flex-1">
       <div className="truncate text-sm text-[color:var(--tx2)]">
-        {user.displayName}
+        {displayName}
       </div>
       <div className="truncate text-xs text-[color:var(--tx3)]">
-        {user.email}
+        {user.email ?? ''}
       </div>
     </div>
     <button

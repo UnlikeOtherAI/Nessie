@@ -4,6 +4,9 @@ import { EXISTING_CODING_SESSION_OWNER_KEY, ExecutorCodingSessionSummarySchema }
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import {
+  executorHasLiveTeamEntitlement, prepareExecutorAuthorizationRead, type ExecutorAuthorizationRead,
+} from './executor-access.js'
 
 export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
@@ -19,16 +22,23 @@ export const sessionSummary = (session: ExecutorHostSession) => ExecutorCodingSe
 
 /** Sharing is a terminal-output grant, never an executor assignment or control grant. */
 export const sessionAccessWhere = async (
-  prisma: Client, actor: AuthorizedActionContext,
+  prisma: Client, actor: AuthorizedActionContext, preparedRead?: ExecutorAuthorizationRead,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
-  if (actor.actor.actorType !== 'user') throw sessionNotFound()
+  if (actor.actor.actorType !== 'user') return { executorId: { in: [] } }
   const userId = actor.actor.actorId
+  const teamId = actor.tenant.teamId
+  const isTransaction = !('$transaction' in prisma)
+  const authorizationRead = preparedRead !== undefined ? preparedRead
+    : isTransaction ? null : await prepareExecutorAuthorizationRead(prisma, actor)
+  if (!teamId || !await executorHasLiveTeamEntitlement(prisma, {
+    organizationId: actor.tenant.organizationId, teamId, userId,
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  }, authorizationRead)) return { executorId: { in: [] } }
   return {
     executor: {
       AND: [await executorInSelectedTeamWhere(prisma, actor.tenant)],
       organizationId: actor.tenant.organizationId, removedAt: null, scopeKind: 'private',
       status: { not: 'revoked' },
-      organization: { members: { some: { userId, deactivatedAt: null } } },
     },
     OR: [
       { executor: { pairingOwnerUserId: userId, privateAssignments: {
@@ -41,9 +51,10 @@ export const sessionAccessWhere = async (
 
 export const requireHostSession = async (
   prisma: Client, actor: AuthorizedActionContext, input: HostSessionId, ownerOnly = false,
+  preparedRead?: ExecutorAuthorizationRead,
 ) => {
   const row = await prisma.executorHostSession.findFirst({
-    where: { AND: [await sessionAccessWhere(prisma, actor), input] },
+    where: { AND: [await sessionAccessWhere(prisma, actor, preparedRead), input] },
     include: { executor: { select: { pairingOwnerUserId: true, status: true, label: true, lastSeenAt: true } } },
   })
   const canShare = row?.executor.pairingOwnerUserId === actor.actor.actorId

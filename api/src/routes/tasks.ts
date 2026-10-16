@@ -195,7 +195,11 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const users = await listAssignableUsers(prisma, actorContext.tenant.organizationId)
+    const users = await listAssignableUsers(prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
     return createApiResponse(AssignableUserSchema.array().parse(users))
   })
 

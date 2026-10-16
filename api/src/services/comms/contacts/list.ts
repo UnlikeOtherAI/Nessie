@@ -1,30 +1,40 @@
-import { Prisma, type CommsContact } from '@prisma/client'
+import { Prisma, type CommsContact, type CommsCrmAuthority } from '@prisma/client'
 import {
   DEFAULT_PAGE_LIMIT,
   type AuthorizedActionContext,
+  type CommsContactCounts,
   type CommsContactListQuery,
   type CommsContactListResponse,
   type CommsContactListRow,
   type CommsContactSummary,
+  type CommsCustomerProviderPage,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { CommsConversationScope } from '../conversation-query.js'
-import { listVisibleCustomerAuthorities } from '../customer-authority-access.js'
+import { loadVisibleCustomerAuthority } from '../customer-authority-access.js'
 import type { ContactServiceDeps } from './deps.js'
 import { ContactActionError } from './errors.js'
 import { listContactListRows } from './list-members.js'
 import { contactCrmProvider, contactViewer } from './record-reader.js'
-import { loadContactSummaries } from './read.js'
+import { loadContactSummaries, loadRecordContacts } from './read.js'
 import { loadVisibleSuggestions } from './suggestion-rows.js'
 
 /**
- * The Contacts list (contact-identities/surfaces.md §2; api.md §2). Its rows,
- * search and sort are local: search matches the strings the channels supplied
- * — sender names, keys and Instagram usernames — because a CRM name is not
- * stored. The Lifecycle view is the one exception: its rows are the CRM's
- * records in a stage, each joined to a contact through its record link.
+ * The Contacts list (docs/plans/2026-10-16-clients-people-list.md §1, §5;
+ * contact-identities/api.md §2). `people`, the one general list, is the
+ * selected team's CRM people in the provider's order and paged by its cursor,
+ * read under the viewer and searched in the CRM, each joined to the contact
+ * whose active record link names it; a lifecycle stage narrows it the same
+ * way. A team without a CRM, or a read narrowed to one account, lists its
+ * contacts instead, because only contacts reached anyone. `unlinked` is the
+ * contacts with no person record link yet. Contact reads are local: search
+ * matches the strings the channels supplied — sender names, keys and
+ * Instagram usernames — because a CRM name is not stored.
  */
+
+/** The views this service answers; the route refuses `suggestions` and reads `all` as `people`. */
+export type ContactListInput = Omit<CommsContactListQuery, 'view'> & { view: 'people' | 'unlinked' }
 
 const OffsetCursorSchema = z.object({ offset: z.number().int().nonnegative() }).strict()
 
@@ -50,6 +60,8 @@ const pageContactIds = async (
     teamIds: string[]
     endpointId?: string | undefined
     q?: string | undefined
+    /** Only contacts with no active person record link. */
+    unlinked?: boolean
     sort: 'lastSeen' | 'name'
     offset: number
     limit: number
@@ -69,6 +81,9 @@ const pageContactIds = async (
     ))`)
   }
   const having = filters.length ? Prisma.sql`HAVING ${Prisma.join(filters, ' AND ')}` : Prisma.empty
+  const unlinked = input.unlinked ? Prisma.sql`AND NOT EXISTS (
+      SELECT 1 FROM comms_contact_record_links l WHERE l.contact_id = c.id AND l.revoked_at IS NULL
+    )` : Prisma.empty
   const order = input.sort === 'name'
     ? Prisma.sql`ORDER BY lower(label) ASC, id ASC`
     : Prisma.sql`ORDER BY last_seen DESC, id ASC`
@@ -81,6 +96,7 @@ const pageContactIds = async (
     WHERE c.organization_id = ${input.organizationId}::uuid
       AND c.team_id = ANY(${input.teamIds}::uuid[])
       AND c.merged_into_id IS NULL
+      ${unlinked}
     GROUP BY c.id
     ${having}
   `
@@ -104,24 +120,39 @@ const inOrder = (ids: string[], summaries: Map<string, CommsContactSummary>): Co
 const byIds = async (deps: ContactServiceDeps, ids: string[]): Promise<CommsContact[]> =>
   ids.length === 0 ? [] : deps.prisma.commsContact.findMany({ where: { id: { in: ids } } })
 
+const EMPTY_PAGE: CommsContactListResponse = {
+  rows: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 },
+}
+
 export const listContacts = async (
   deps: ContactServiceDeps,
   actor: AuthorizedActionContext,
   scope: CommsConversationScope,
-  query: CommsContactListQuery,
+  query: ContactListInput,
 ): Promise<CommsContactListResponse> => {
   const limit = query.limit ?? DEFAULT_PAGE_LIMIT
   if (query.stage) return listLifecycleContacts(deps, actor, scope, { ...query, teamId: query.teamId!, limit })
-  const offset = decodeCursor(query.cursor)
-  if (offset === null) throw new ContactActionError(400, 'VALIDATION_ERROR', 'Invalid contact cursor')
   if (query.listId) {
+    const offset = decodeCursor(query.cursor)
+    if (offset === null) throw new ContactActionError('VALIDATION_ERROR', 'Invalid contact cursor')
     return listContactListRows(deps, actor, scope, { listId: query.listId, offset, limit, cursorAt: encodeCursor })
   }
+  // The People list is one team's CRM; the scope is the selected team.
+  const teamId = query.teamId ?? (scope.teamIds.length === 1 ? scope.teamIds[0] : undefined)
+  const authority = teamId ? await loadVisibleCustomerAuthority(deps.prisma, actor, teamId) : null
+  if (query.view === 'people' && authority && !query.endpointId) {
+    return listPeople(deps, actor, scope, authority, { q: query.q?.trim() || undefined, cursor: query.cursor, limit })
+  }
+  // Without a CRM no contact has a person record to lack, as the count says.
+  if (query.view === 'unlinked' && !authority) return EMPTY_PAGE
+  const offset = decodeCursor(query.cursor)
+  if (offset === null) throw new ContactActionError('VALIDATION_ERROR', 'Invalid contact cursor')
   const { ids, total } = await pageContactIds(deps, {
     organizationId: actor.tenant.organizationId,
     teamIds: query.teamId ? [query.teamId] : scope.teamIds,
     endpointId: query.endpointId,
     q: query.q?.trim() || undefined,
+    unlinked: query.view === 'unlinked',
     sort: query.sort,
     offset,
     limit,
@@ -139,33 +170,18 @@ export const listContacts = async (
   }
 }
 
-/** The CRM's records in one stage, each shown as its contact when one is linked. */
-const listLifecycleContacts = async (
+/** A page of the CRM's records, each shown as its linked contact, else as the record. */
+const recordPage = async (
   deps: ContactServiceDeps,
   actor: AuthorizedActionContext,
   scope: CommsConversationScope,
-  query: CommsContactListQuery & { teamId: string; stage?: string; limit: number },
+  authority: CommsCrmAuthority,
+  page: CommsCustomerProviderPage & { total?: number | null },
 ): Promise<CommsContactListResponse> => {
-  const authority = (await listVisibleCustomerAuthorities(deps.prisma, actor))
-    .find((row) => row.teamId === query.teamId)
-  if (!authority) throw new ContactActionError(404, 'CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
-  const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
-  const page = await provider.listByLifecycle({
-    stage: query.stage!, limit: query.limit, ...(query.cursor ? { cursor: query.cursor } : {}),
-  })
-  const links = await deps.prisma.commsContactRecordLink.findMany({
-    where: {
-      authorityId: authority.id, revokedAt: null,
-      providerRecordId: { in: page.records.map((record) => record.key.recordId) },
-      contact: { mergedIntoId: null },
-    },
-    select: { contactId: true, providerRecordId: true },
-  })
-  const contactByRecord = new Map(links.map((link) => [link.providerRecordId, link.contactId]))
-  const summaries = await loadContactSummaries(deps, actor, await byIds(deps, [...contactByRecord.values()]), scope)
+  const recordIds = page.records.map((record) => record.key.recordId)
+  const contacts = await loadRecordContacts(deps, actor, authority, recordIds, scope)
   const rows: CommsContactListRow[] = page.records.map((record) => {
-    const contactId = contactByRecord.get(record.key.recordId)
-    const summary = contactId ? summaries.get(contactId) : undefined
+    const summary = contacts.get(record.key.recordId)
     return summary ? { ...summary, kind: 'contact' as const } : {
       kind: 'record' as const,
       record,
@@ -177,28 +193,66 @@ const listLifecycleContacts = async (
     meta: {
       hasMore: page.nextCursor !== null,
       nextCursor: page.nextCursor,
+      // A provider cursor pages forwards only.
       prevCursor: null,
-      ...(page.total !== null ? { total: page.total } : {}),
+      ...(typeof page.total === 'number' ? { total: page.total } : {}),
     },
   }
 }
 
-/** Contacts and open suggestions in the caller's scope, as the Contacts submenu counts them. */
+/** The team's CRM people, as `GET /api/comms/customers` reads them for one team. */
+const listPeople = async (
+  deps: ContactServiceDeps,
+  actor: AuthorizedActionContext,
+  scope: CommsConversationScope,
+  authority: CommsCrmAuthority,
+  input: { q: string | undefined; cursor: string | undefined; limit: number },
+): Promise<CommsContactListResponse> => {
+  const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
+  const page = await provider.list({
+    ...(input.q ? { query: input.q } : {}), ...(input.cursor ? { cursor: input.cursor } : {}), limit: input.limit,
+  })
+  return recordPage(deps, actor, scope, authority, page)
+}
+
+/** The CRM's records in one stage, each shown as its contact when one is linked. */
+const listLifecycleContacts = async (
+  deps: ContactServiceDeps,
+  actor: AuthorizedActionContext,
+  scope: CommsConversationScope,
+  query: ContactListInput & { teamId: string; stage?: string; limit: number },
+): Promise<CommsContactListResponse> => {
+  const authority = await loadVisibleCustomerAuthority(deps.prisma, actor, query.teamId)
+  if (!authority) throw new ContactActionError('CRM_SCOPE_NOT_FOUND', 'This team has no CRM')
+  const provider = await contactCrmProvider(deps, authority, contactViewer(actor))
+  const page = await provider.listByLifecycle({
+    stage: query.stage!, limit: query.limit, ...(query.cursor ? { cursor: query.cursor } : {}),
+  })
+  return recordPage(deps, actor, scope, authority, page)
+}
+
+/**
+ * The Contacts submenu's counts in the caller's scope: contacts, contacts not
+ * in the CRM yet (none in a team without a CRM), and open suggestions.
+ */
 export const countContacts = async (
   deps: ContactServiceDeps,
   actor: AuthorizedActionContext,
   teamIds: string[],
-): Promise<{ all: number; suggestions: number }> => {
-  const [all, suggestions] = await Promise.all([
-    teamIds.length === 0 ? 0 : deps.prisma.commsContact.count({
-      where: {
-        organizationId: actor.tenant.organizationId, teamId: { in: teamIds }, mergedIntoId: null,
-        identities: { some: {} },
-      },
+): Promise<CommsContactCounts> => {
+  const organizationId = actor.tenant.organizationId
+  const contacts = { organizationId, mergedIntoId: null, identities: { some: {} } }
+  const crmTeamIds = teamIds.length === 0 ? [] : (await deps.prisma.commsCrmAuthority.findMany({
+    where: { organizationId, teamId: { in: teamIds } }, select: { teamId: true },
+  })).map((row) => row.teamId)
+  const [all, unlinked, suggestions] = await Promise.all([
+    teamIds.length === 0 ? 0 : deps.prisma.commsContact.count({ where: { ...contacts, teamId: { in: teamIds } } }),
+    crmTeamIds.length === 0 ? 0 : deps.prisma.commsContact.count({
+      where: { ...contacts, teamId: { in: crmTeamIds }, recordLinks: { none: { revokedAt: null } } },
     }),
     loadVisibleSuggestions(deps, actor, { teamIds, status: 'open' }),
   ])
-  return { all, suggestions: suggestions.length }
+  return { all, unlinked, suggestions: suggestions.length }
 }
 
 /** Up to ten contacts of one team for the Merge into… picker, by the same local strings. */

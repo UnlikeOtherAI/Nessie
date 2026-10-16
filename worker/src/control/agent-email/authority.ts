@@ -1,5 +1,6 @@
 import type { AgentMailbox, PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox, resolveAgentMailboxAuthority, prepareUoaEntitlementRead, PreparedUoaReadExpired,
+  UoaEntitlementAuthorizationError,
   QueueRetryAfterError, type MailboxViewer, type PreparedUoaEntitlementRead } from '@nessie/runtime'
 import { MessageEmbedOriginSchema } from '@nessie/schemas'
 
@@ -11,9 +12,9 @@ const withFreshMailboxAuthority = async <T>(prisma: PrismaClient,
     const prepared = await prepareUoaEntitlementRead(prisma, { ...input, allowStoredIdentity: true })
     return await read(prepared)
   } catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') return null
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') return null
     if (error instanceof PreparedUoaReadExpired
-      || error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+      || error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
       throw new QueueRetryAfterError('Email identity authority is temporarily unavailable.', 20_000,
         { reason: 'email_authority_unavailable', cause: error })
     }

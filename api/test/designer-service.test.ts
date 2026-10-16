@@ -4,11 +4,12 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { ModelClient } from '@nessie/runtime'
-import Fastify, { type FastifyReply } from 'fastify'
+import Fastify from 'fastify'
 
 import { registerDesignerRoutes } from '../src/routes/designer.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { streamDesignerChat } from '../src/services/designer.js'
+import type { ChatEventStream } from '../src/services/chat-tool-loop.js'
 import type { DesignerChatInput } from '../src/services/designer-prompt.js'
 
 // This suite guards the wiring between the route/service input and
@@ -157,18 +158,14 @@ const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolea
   },
 } as unknown as PrismaClient)
 
-const createFakeReply = (): { chunks: string[]; reply: FastifyReply } => {
+const createFakeReply = (): { chunks: string[]; reply: ChatEventStream } => {
   const chunks: string[] = []
-  const raw = {
-    writeHead: () => raw,
-    write: (chunk: string) => {
-      chunks.push(chunk)
-      return true
-    },
-    end: () => {},
-    socket: { setNoDelay: () => {} },
+  const reply: ChatEventStream = {
+    open: () => {},
+    write: (event, data) => { chunks.push(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`) },
+    close: () => {},
   }
-  return { chunks, reply: { raw } as unknown as FastifyReply }
+  return { chunks, reply }
 }
 
 const runDesignerChat = async (
@@ -201,7 +198,6 @@ const runDesignerChat = async (
       modelProvider: 'openai',
       prisma: fakePrisma(prismaOverrides),
     },
-    {},
   )
 
   const systemMessage = capturedMessages.find((m) => m.role === 'system')
@@ -343,7 +339,7 @@ test('an unloaded form tool is rejected, then can be loaded and retried without 
   const { chunks, reply } = createFakeReply()
   await streamDesignerChat(reply, { formState: baseFormState, messages: [] }, modelClient,
     { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null,
-      modelProvider: 'openai', prisma: fakePrisma() }, {})
+      modelProvider: 'openai', prisma: fakePrisma() })
   assert.equal(bodies.length, 4)
   const rejection = (bodies[1]!['messages'] as Array<{ content?: string }>).find((item) =>
     item.content?.includes('not loaded'))
@@ -374,7 +370,6 @@ test('a model turn with no reply or form update reports an error to the chat', a
     { formState: baseFormState, messages: [{ content: 'Create a forecasting agent', role: 'user' }] },
     modelClient,
     { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null, modelProvider: 'openai', prisma: fakePrisma() },
-    {},
   )
 
   assert.ok(chunks.some((chunk) => chunk.includes('event: error')))
@@ -463,7 +458,6 @@ test('the Designer shows reasoning under either spelling and gives it back on th
     { formState: baseFormState, messages: [{ content: 'name it', role: 'user' }] },
     modelClient,
     { actorContext, designerModel: 'test-chat-model', ledgerIdentity: null, modelProvider: 'openai', prisma: fakePrisma() },
-    {},
   )
 
   assert.ok(

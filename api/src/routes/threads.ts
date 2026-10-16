@@ -7,6 +7,7 @@ import {
   parseOrganizationId,
   parseThreadId,
   parseUserId,
+  ThreadMessageRecordSchema,
 } from '@nessie/schemas'
 import { notificationPreview } from '@nessie/runtime'
 import {
@@ -18,7 +19,6 @@ import {
   ListThreadMessagesQuerySchema,
   MarkThreadReadBodySchema,
   RunThinkingLogSchema,
-  ThreadMessageRecordSchema,
   ThreadThinkingSchema,
   ToggleMessageReactionBodySchema,
   UpdateThreadMessageBodySchema,
@@ -92,7 +92,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       ...(actorContext.actor.actorType === 'user'
         ? { viewerUserId: actorContext.actor.actorId }
         : {}),
-      teamId: actorContext.tenant.teamId ?? null,
+      teamId: selectedTeamIdOf(actorContext.tenant),
       uoaIdentity: actorContext.actionContext.uoaIdentity,
     })
     return createApiResponse(
@@ -401,7 +401,13 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       return reply
     }
 
-    const record = await mapMessageRecordWithAttachments(prisma, result.message)
+    const record = await mapMessageRecordWithAttachments(prisma, result.message, {
+      channelId: thread.channel.id,
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
     await realtimeHub.publishWs(
       buildChannelRealtimeScopes({
         channelId: thread.channel.id,
@@ -475,6 +481,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
       channelId: thread.channel.id,
       organizationId: actorContext.tenant.organizationId,
       teamId: actorContext.tenant.teamId ?? null,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       userId: actorContext.actor.actorId,
     })
     await realtimeHub.publishWs(

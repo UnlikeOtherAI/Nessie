@@ -127,6 +127,10 @@ test('the audience line names who will be able to read the items', () => {
     'Everyone in the project P will see them.',
   )
   assert.equal(
+    transferAudienceLine(destination({ projectName: null, role: 'project', visibility: 'project' }), 1),
+    'Everyone in this project will see it; its name is unavailable.',
+  )
+  assert.equal(
     transferAudienceLine(destination({ name: 'Design', visibility: 'team' }), 2),
     'People added to Design will see them.',
   )

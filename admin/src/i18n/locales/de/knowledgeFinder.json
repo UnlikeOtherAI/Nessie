@@ -364,5 +364,9 @@
   "transferRefusalSpreadsheetCopy": "Kopieren Sie Tabellen einzeln.",
   "transferRefusalWiderAudience": "Durch diese Verschiebung könnten mehr Personen den Inhalt sehen.",
   "transferProgressUnknownReason": " — etwas ist schiefgelaufen",
-  "transferProgress": "{{done}} von {{total}}"
+  "transferProgress": "{{done}} von {{total}}",
+  "projectReadoutHeadlineUnavailable": "Alle in diesem Projekt können dies sehen; der Projektname ist nicht verfügbar.",
+  "projectUnavailable": "Projektname nicht verfügbar",
+  "visibilityProjectUnavailable": "Alle in diesem Projekt können dies sehen; der Projektname ist nicht verfügbar.",
+  "transferAudienceProjectUnavailable": "Alle in diesem Projekt sehen {{subject}}; der Projektname ist nicht verfügbar."
 }

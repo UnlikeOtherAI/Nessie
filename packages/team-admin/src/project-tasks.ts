@@ -47,7 +47,7 @@ import {
   resolveTaskHomeBoard,
 } from './board-placement.js'
 
-import { isOrganizationMember, type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
+import { isAssignableProjectTaskUser, type ProjectTaskAssignmentAttention } from './project-task-assignment.js'
 export { assignProjectTask, listAssignableProjectTaskUsers, type AssignableProjectTaskUser,
   type ProjectTaskAssignmentAttention, type ProjectTaskAssignError } from './project-task-assignment.js'
 
@@ -196,9 +196,14 @@ export const createProjectTask = async (
     projectId: input.projectId ?? null, boardId: input.boardId ?? null })
   if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
     select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
-  if (input.assigneeUserId && !(await isOrganizationMember(prisma, input.organizationId, input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
+  const selectedTeamId = input.actorContext.tenant.teamId
+  const isCurrentTeamPerson = (userId: string) => selectedTeamId
+    ? isAssignableProjectTaskUser(prisma, { organizationId: input.organizationId,
+      teamId: selectedTeamId, userId, uoaIdentity: input.actorContext.actionContext.uoaIdentity })
+    : Promise.resolve(false)
+  if (input.assigneeUserId && !(await isCurrentTeamPerson(input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
-  if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
+  if (input.ownerUserId && !(await isCurrentTeamPerson(input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
   const labelIds = [...new Set(input.labelIds ?? [])]
   if (labelIds.length > 0) {
     // A new ticket is native, so every label is local; it only has to be a

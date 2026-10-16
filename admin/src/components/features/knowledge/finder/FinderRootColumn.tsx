@@ -248,7 +248,7 @@ export const FinderRootColumn = ({
               // One identity tile, never a folder glyph standing in for a
               // project that already has a picture.
               leading={<ProjectAvatar size={20} token={token} />}
-              title={space.projectName ?? space.name}
+              title={space.projectName ?? t('projectUnavailable')}
             />
           )
         }
@@ -276,7 +276,7 @@ export const FinderRootColumn = ({
             key={row.id}
             kind="space"
             locked={space.writeRestricted}
-            subtitle={space.projectName ?? undefined}
+            subtitle={space.projectName ?? (space.visibility === 'project' ? t('projectUnavailable') : undefined)}
             title={space.name}
           />
         )

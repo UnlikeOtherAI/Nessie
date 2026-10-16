@@ -18,12 +18,14 @@ import {
   canManageExecutor,
   canViewExecutor,
   isOrganizationManager,
+  prepareExecutorAuthorizationRead,
   requireHumanActor,
   resolveExecutorHumanAccess,
   type ExecutorHumanAccess,
 } from './executor-access.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
 
 const PAIRING_TTL_MS = 10 * 60 * 1_000
 
@@ -152,27 +154,36 @@ const assertCreateScopeEntitlement = async (
       'A human organization member must create an executor in the active organization.',
     )
   }
-  const membership = await prisma.organizationMember.findUnique({
-    where: {
-      organizationId_userId: {
-        organizationId: input.scope.organizationId,
-        userId: actorUserId,
-      },
-    },
-    select: { deactivatedAt: true, role: true },
-  })
-  if (!membership || membership.deactivatedAt) {
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  const entitlements = await resolveExecutorActorEntitlements(prisma, {
+    organizationId: input.scope.organizationId,
+    userId: actorUserId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, authorizationRead)
+  if (entitlements.kind === 'denied'
+    || (actorContext.tenant.teamId && !await executorHasLiveTeamEntitlement(prisma, {
+      organizationId: input.scope.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorUserId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, authorizationRead))) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The pairing user is not an active organization member.',
     )
   }
+  const organizationRole = entitlements.kind === 'uoa'
+    ? entitlements.organizationRole
+    : (await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.scope.organizationId, userId: actorUserId } },
+      select: { deactivatedAt: true, role: true },
+    }))?.role ?? null
   if (input.scope.kind === 'private') {
     assertAssignmentShape(actorUserId, input.privateAssignments ?? [])
     return actorUserId
   }
   if (input.scope.kind === 'organization') {
-    if (!isOrganizationManager(membership.role)) {
+    if (!isOrganizationManager(organizationRole)) {
       throw new ExecutorError(
         EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
         'Organization executors require organization owner or admin access.',
@@ -196,7 +207,7 @@ const assertCreateScopeEntitlement = async (
   if (
     !project
     || !(
-      isOrganizationManager(membership.role)
+      isOrganizationManager(organizationRole)
       || projectMembership?.role === 'owner'
       || projectMembership?.role === 'admin'
     )
@@ -281,6 +292,7 @@ export const getExecutorForUser = async (
 ): Promise<{ executor: ExecutorRecord; access: ExecutorHumanAccess } | null> => {
   const userId = requireHumanActor(actorContext)
   if (!userId) return null
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
   const executor = await prisma.executor.findFirst({
     where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null,
       AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)] },
@@ -292,6 +304,8 @@ export const getExecutorForUser = async (
     actorContext.tenant.organizationId,
     userId,
     executor,
+    authorizationRead,
+    actorContext.actionContext.uoaIdentity,
   )
   if (!canViewExecutor(executor, access)) return null
   return { executor: recordFromRow(executor, userId), access }

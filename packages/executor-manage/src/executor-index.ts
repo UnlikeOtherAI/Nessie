@@ -7,6 +7,8 @@ import { executorViewerAccess, executorViewerAccessInclude } from './executor-vi
 import { isOrganizationManager, requireHumanActor } from './executor-access.js'
 import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
+import { executorHasLiveTeamEntitlement, prepareExecutorAuthorizationRead,
+  resolveExecutorActorEntitlements } from './executor-access.js'
 
 const readExecutors = async (
   prisma: PrismaClient,
@@ -17,19 +19,33 @@ const readExecutors = async (
   const userId = requireHumanActor(actorContext)
   if (!userId) return { rows: [], total: 0, userId: undefined }
   const organizationId = actorContext.tenant.organizationId
-  const [membership, projectMemberships] = await Promise.all([
-    prisma.organizationMember.findUnique({
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
+  const entitlements = await resolveExecutorActorEntitlements(prisma, {
+    organizationId, uoaIdentity: actorContext.actionContext.uoaIdentity, userId,
+  }, authorizationRead)
+  if (entitlements.kind === 'denied' || (actorContext.tenant.teamId
+    && !await executorHasLiveTeamEntitlement(prisma, {
+      organizationId, teamId: actorContext.tenant.teamId, userId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }, authorizationRead))) {
+    return { rows: [], total: 0, userId }
+  }
+  const [localMembership, projectMemberships] = await Promise.all([
+    entitlements.kind === 'local' ? prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId, userId } },
       select: { deactivatedAt: true, role: true },
-    }),
+    }) : null,
     prisma.projectMember.findMany({
       where: { userId, project: { organizationId } },
       select: { projectId: true },
     }),
   ])
-  if (!membership || membership.deactivatedAt) return { rows: [], total: 0, userId }
+  const organizationRole = entitlements.kind === 'uoa'
+    ? entitlements.organizationRole
+    : localMembership && !localMembership.deactivatedAt ? localMembership.role : null
+  if (!organizationRole) return { rows: [], total: 0, userId }
   await expireStaleExecutorHeartbeats(prisma, { organizationId }, now)
-  const visibleSharedScope = isOrganizationManager(membership.role)
+  const visibleSharedScope = isOrganizationManager(organizationRole)
   const projectIds = projectMemberships.map((entry) => entry.projectId)
   const teamScope = await executorInSelectedTeamWhere(prisma, actorContext.tenant)
   const where: Prisma.ExecutorWhereInput = {

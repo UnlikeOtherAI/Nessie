@@ -156,6 +156,9 @@ export const updateChannel = async (
     })
     data.label = label.label
     data.slug = label.slug
+    // An explicit rename makes the stored title user-authored; only creation
+    // candidates with their marker still set are translated by the UI.
+    data.defaultTitleKind = null
   }
   if (input.topic !== undefined) {
     data.topic = input.topic

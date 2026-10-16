@@ -1,21 +1,12 @@
-import type { NessieConfig } from '@nessie/config'
-import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { PrismaClient } from '@prisma/client'
-import type {
-  AuthorizedActionContext,
-  MeResponse,
-} from '@nessie/schemas'
+import type { PrismaClient, User } from '@prisma/client'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   isSessionTokenRevoked,
   verifySessionToken,
   type SessionTokenClaims,
 } from '../auth/session.js'
-import { sendApiError } from '../lib/api.js'
-import {
-  buildMeResponse,
-  createActorContextFromClaims,
-} from './auth.js'
+import { createActorContextFromClaims } from './auth.js'
 import { hasActiveUserSession } from './refresh-session-management.js'
 import {
   authorizeUoaRequest,
@@ -25,13 +16,15 @@ import {
 export type AuthenticatedRequestState = {
   actorContext: AuthorizedActionContext
   claims: SessionTokenClaims
-  me: MeResponse
+  user: User
+  /** Fresh /org/me team bindings for this HTTP request only; never serialized into an action context. */
+  uoaTeamIds?: string[]
+  /** Bound organization ID verified by this same live /org/me request. */
+  uoaOrganizationId?: string
 }
 
-type RequestAdmissionDependencies = {
+export type RequestAdmissionDependencies = {
   authSecret: string
-  config: NessieConfig
-  getAuthorizationToken: (request: FastifyRequest) => string | null
   isSessionRevokedById: (sessionId: string) => Promise<boolean>
   prisma: PrismaClient
   authorizeUoaRequest?: (
@@ -40,105 +33,111 @@ type RequestAdmissionDependencies = {
   ) => Promise<UoaRequestAuthorization>
 }
 
-/**
- * Reads a bearer from the normal header, or from a WebSocket upgrade query
- * where browsers cannot set request headers.
- */
-export const getAuthorizationToken = (request: FastifyRequest): string | null => {
-  const header = request.headers.authorization
-  if (header) {
-    const [scheme, token] = header.split(' ')
-    if (scheme === 'Bearer' && token) return token
-  }
+export type RequestAdmissionResult =
+  | { kind: 'authenticated'; state: AuthenticatedRequestState }
+  | {
+      kind: 'refused'
+      code:
+        | 'AUTH_REQUIRED'
+        | 'TOKEN_EXPIRED'
+        | 'TOKEN_INVALID'
+        | 'USER_NOT_FOUND'
+        | 'TOKEN_REVOKED'
+        | 'ORGANIZATION_ACCESS_REQUIRED'
+        | 'ACCOUNT_DEACTIVATED'
+        | 'ORGANIZATION_MEMBERSHIP_REQUIRED'
+        | 'UOA_ACCESS_REVOKED'
+        | 'UOA_AUTHORIZATION_UNAVAILABLE'
+      message: string
+    }
 
-  if (request.headers.upgrade?.toLowerCase() === 'websocket') {
-    const query = request.query as { token?: unknown } | undefined
-    if (query && typeof query.token === 'string' && query.token) return query.token
-  }
-
-  return null
-}
-
-/**
- * Admits one human API request. The dependency boundary keeps token parsing,
- * revocation, local membership, and UOA's live proof together without making
- * server construction or route tests boot a Fastify application.
- */
-export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
+/** Token admission and live authority check, independent of the HTTP request/response. */
+export const admitApiRequest = async (
+  token: string | null,
+  deps: RequestAdmissionDependencies,
+): Promise<RequestAdmissionResult> => {
   const authorize = deps.authorizeUoaRequest ?? authorizeUoaRequest
 
-  return async (
-    request: FastifyRequest,
-    reply: FastifyReply | null,
-  ): Promise<AuthenticatedRequestState | null> => {
-    const reject = (status: number, code: string, message: string): null => {
-      if (reply) sendApiError(reply, status, code, message)
-      return null
-    }
-    const token = deps.getAuthorizationToken(request)
-    if (!token) return reject(401, 'AUTH_REQUIRED', 'Missing or invalid authorization header')
+  const refuse = (code: Exclude<RequestAdmissionResult, { kind: 'authenticated' }>['code'], message: string): RequestAdmissionResult =>
+    ({ kind: 'refused', code, message })
+  if (!token) return refuse('AUTH_REQUIRED', 'Missing or invalid authorization header')
 
     const verification = verifySessionToken(token, deps.authSecret)
-    if (!verification.ok) return reject(401, verification.code, verification.message)
+    if (!verification.ok) return refuse(verification.code, verification.message)
 
     const user = await deps.prisma.user.findUnique({
       where: { id: verification.claims.sub },
     })
-    if (!user) return reject(401, 'USER_NOT_FOUND', 'User no longer exists')
+    if (!user) return refuse('USER_NOT_FOUND', 'User no longer exists')
 
     if (isSessionTokenRevoked(verification.claims, user.tokenVersion)) {
-      return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
+      return refuse('TOKEN_REVOKED', 'Session has been revoked')
     }
     if (await deps.isSessionRevokedById(verification.claims.sid)) {
-      return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
+      return refuse('TOKEN_REVOKED', 'Session has been revoked')
     }
     if (!(await hasActiveUserSession(deps.prisma, verification.claims.sub, verification.claims.sid))) {
-      return reject(401, 'TOKEN_REVOKED', 'Session has been revoked')
+      return refuse('TOKEN_REVOKED', 'Session has been revoked')
     }
 
-    const membership = await deps.prisma.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: verification.claims.org,
-          userId: verification.claims.sub,
-        },
-      },
-      select: { role: true, deactivatedAt: true },
-    })
-    if (membership?.deactivatedAt) {
-      return reject(403, 'ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
-    }
     const organization = await deps.prisma.organization.findUnique({
       where: { id: verification.claims.org },
       select: { externalOrgId: true },
     })
-    if (!membership && organization?.externalOrgId) {
-      return reject(
-        403,
+    if (!organization) {
+      return refuse('ORGANIZATION_ACCESS_REQUIRED', 'This organisation is not available')
+    }
+
+    let membership: { role: string; deactivatedAt: Date | null } | null = null
+    let uoaTeamIds: string[] | undefined
+    let uoaOrganizationId: string | undefined
+    if (organization.externalOrgId) {
+      const identity = verification.claims.uoaIdentity
+      if (!identity || !user.uoaSub || user.uoaSub !== identity.subject) {
+        return refuse('UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+      }
+    } else {
+      membership = await deps.prisma.organizationMember.findUnique({
+        where: {
+          organizationId_userId: {
+            organizationId: verification.claims.org,
+            userId: verification.claims.sub,
+          },
+        },
+        select: { role: true, deactivatedAt: true },
+      })
+      if (membership?.deactivatedAt) {
+        return refuse('ACCOUNT_DEACTIVATED', 'Your access to this organisation has been deactivated')
+      }
+    }
+
+    if (!membership && !organization.externalOrgId) {
+      return refuse(
         'ORGANIZATION_MEMBERSHIP_REQUIRED',
-        'Your membership of this organisation is no longer held by UnlikeOtherAI',
+        'You are not a member of this organisation',
       )
     }
 
     const actorContext = createActorContextFromClaims(verification.claims)
     if (membership) actorContext.actor.roles = [membership.role]
-    if (organization?.externalOrgId) {
+    if (organization.externalOrgId) {
       const authorization = await authorize(organization.externalOrgId, verification.claims.uoaIdentity)
       if (authorization.status === 'unavailable') {
-        return reject(503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
+        return refuse('UOA_AUTHORIZATION_UNAVAILABLE', 'UnlikeOtherAI could not verify your access. Please retry.')
       }
       if (authorization.status === 'forbidden') {
-        return reject(403, 'UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
+        return refuse('UOA_ACCESS_REVOKED', 'Sign in with UnlikeOtherAI to verify your current access.')
       }
       actorContext.actor.roles = [authorization.role]
       actorContext.actionContext.uoaTeamRoles = authorization.teamRoles ?? {}
+      uoaTeamIds = authorization.externalTeamIds
+      uoaOrganizationId = organization.externalOrgId
     }
-    request.actorContext = actorContext
-
-    return {
+    return { kind: 'authenticated', state: {
       actorContext,
       claims: verification.claims,
-      me: await buildMeResponse(deps.prisma, user, verification.claims, deps.config),
-    }
-  }
+      user,
+      ...(uoaTeamIds ? { uoaTeamIds } : {}),
+      ...(uoaOrganizationId ? { uoaOrganizationId } : {}),
+    } }
 }

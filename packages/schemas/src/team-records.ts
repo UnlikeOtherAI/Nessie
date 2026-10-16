@@ -56,6 +56,11 @@ export type PersonalAssistantPresenceParticipant = z.infer<
 export const ChannelRecordSchema = z.object({
   /** Integrated conversation: access and lifetime belong to this dashboard. */
   dashboardId: z.string().uuid().nullish(),
+  /**
+   * A localized candidate title supplied by Nessie at creation. Absent/null
+   * means preserve and render `label` as a user-authored or legacy title.
+   */
+  defaultTitleKind: z.enum(['direct_message', 'group_conversation']).nullable().optional(),
   /** Clients owns navigation for this internal activity room. */
   clientsEndpointId: z.string().uuid().optional(),
   decisionPolicy: ChannelDecisionPolicySchema.nullish(),
@@ -82,7 +87,7 @@ export const ChannelRecordSchema = z.object({
   projectId: ProjectIdSchema.nullable(),
   projectName: NonEmptyStringSchema.nullable(),
   teamId: TeamIdSchema,
-  teamName: NonEmptyStringSchema,
+  teamName: NonEmptyStringSchema.nullable(),
   defaultThreadId: ThreadIdSchema,
   // How many messages in this room the viewer has not read, and when its
   // default thread last received one (`null` when it has none).
@@ -173,7 +178,7 @@ export const isProjectOwnedChannelRecord = (channel: ChannelRecord): channel is 
  */
 export const ProjectRecordSchema = z.object({
   id: ProjectIdSchema,
-  name: NonEmptyStringSchema,
+  name: NonEmptyStringSchema.nullable(),
   avatarEmoji: z.string().min(1).max(32).nullable(),
   avatarAttachmentId: z.string().uuid().nullable(),
   // Optional on the wire so an older API build that omits it still parses.
@@ -195,7 +200,7 @@ export type ProjectRecord = z.infer<typeof ProjectRecordSchema>
  */
 export const ProjectDirectoryMemberSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   avatarAttachmentId: z.string().uuid().nullable(),
 })
@@ -217,7 +222,7 @@ export const ProjectDirectoryEntrySchema = z.discriminatedUnion('access', [
   z.object({
     access: z.literal('limited'),
     id: ProjectIdSchema,
-    name: NonEmptyStringSchema,
+    name: NonEmptyStringSchema.nullable(),
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
     members: z.array(ProjectDirectoryMemberSchema),
@@ -225,7 +230,7 @@ export const ProjectDirectoryEntrySchema = z.discriminatedUnion('access', [
   z.object({
     access: z.literal('full'),
     id: ProjectIdSchema,
-    name: NonEmptyStringSchema,
+    name: NonEmptyStringSchema.nullable(),
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
     members: z.array(ProjectDirectoryMemberSchema),
@@ -250,8 +255,8 @@ export const ChannelDirectoryEntrySchema = z.discriminatedUnion('access', [
     description: z.string().nullable(),
     visibility: z.enum(['public', 'protected']),
     members: z.array(ProjectDirectoryMemberSchema),
-    projectName: NonEmptyStringSchema,
-    teamName: NonEmptyStringSchema,
+    projectName: NonEmptyStringSchema.nullable(),
+    teamName: NonEmptyStringSchema.nullable(),
   }).strict(),
   z.object({
     access: z.literal('full'),
@@ -269,21 +274,24 @@ export const TeamCallProviderSchema = z.enum([
 
 export const TeamRecordSchema = z.object({
   id: TeamIdSchema,
-  name: NonEmptyStringSchema,
+  name: NonEmptyStringSchema.nullable(),
   projectId: ProjectIdSchema,
   projectIds: z.array(ProjectIdSchema).optional(),
   // Which provider a call in this team is minted with. Whether that provider is
   // *configured* on this deployment is answered by the API alone, so it is not
   // part of the record.
   callProvider: TeamCallProviderSchema,
-  memberCount: z.number().int().nonnegative().optional(),
+  // Some providers (including UOA) do not expose a count to this reader.
+  // `null` is unavailable; `0` is a verified empty team.
+  memberCount: z.number().int().nonnegative().nullable().optional(),
   // An organisation-wide team: everyone in the organisation is in it, and its
   // owners and admins are the organisation's (docs/standards/team-model.md).
   organizationWide: z.boolean().optional(),
   // Whether the person asking is a member of this team — the placement
   // `createProjectForUser` requires of anybody but an organisation owner or
   // admin. Present when the reader was asked on a viewer's behalf.
-  viewerIsMember: z.boolean().optional(),
+  // Null means this provider did not return a membership fact.
+  viewerIsMember: z.boolean().nullable().optional(),
   createdAt: TimestampSchema,
 })
 export type TeamRecord = z.infer<typeof TeamRecordSchema>

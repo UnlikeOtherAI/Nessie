@@ -1,4 +1,5 @@
 import type { PrismaClient, User } from '@prisma/client'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import {
   parseOrganizationId,
@@ -13,13 +14,17 @@ import {
 import type { SessionTokenClaims } from '../auth/session.js'
 import type { AuthProviderDescriptor } from '../contracts/auth.js'
 import {
-  deriveUoaTeamDirectoryFromTeams,
   readUoaTeamDirectory,
 } from './uoa-directory-cache.js'
 import {
   refreshStaleUoaTeamDirectory,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
+import {
+  UoaRosterIdentityError,
+  UoaRosterRejectedError,
+  UoaRosterUnavailableError,
+} from './uoa-org-roster.js'
 
 export const LOCAL_AUTH_PROVIDER_ID = 'local'
 
@@ -97,25 +102,25 @@ export const loadUserMemberships = async (
   prisma: PrismaClient,
   userId: string,
 ): Promise<MeMembership[]> => {
-  // Three flat queries grouped in memory rather than a nested loop: this runs on
-  // every /auth/me, and the previous shape issued one project query per
-  // organisation plus one team query per project.
+  // Local-only hierarchy for unbound sessions. Bound UOA hierarchies come from
+  // the verified directory; legacy membership rows are never a display fallback.
   const [orgMembers, projectMembers, teamMembers] = await Promise.all([
     prisma.organizationMember.findMany({
-      where: { userId },
-      include: { organization: { select: { id: true, name: true } } },
+      where: { userId, organization: { externalOrgId: null } },
+      include: { organization: { select: { externalOrgId: true, id: true, name: true } } },
     }),
     prisma.projectMember.findMany({
-      where: { userId, project: { deletedAt: null } },
+      where: { userId, project: { deletedAt: null, organization: { externalOrgId: null } } },
       include: { project: { select: { id: true, name: true, organizationId: true } } },
     }),
     prisma.teamMember.findMany({
-      where: { userId },
+      where: { userId, team: { project: { organization: { externalOrgId: null } } } },
       include: {
         team: {
           select: {
             id: true,
             name: true,
+            externalTeamId: true,
             organizationWide: true,
             project: { select: { id: true, teamId: true } },
             projects: { select: { id: true } },
@@ -138,7 +143,9 @@ export const loadUserMemberships = async (
       const list = teamsByProject.get(projectId) ?? []
       list.push({
         teamId: parseTeamId(tm.team.id),
-        teamName: tm.team.name,
+        // A bound team name is UOA-owned. The durable row is not a fallback
+        // directory when the verified cache is cold or unavailable.
+        teamName: tm.team.externalTeamId ? null : tm.team.name,
         ...(tm.team.organizationWide ? { organizationWide: true } : {}),
       })
       teamsByProject.set(projectId, list)
@@ -158,7 +165,9 @@ export const loadUserMemberships = async (
 
   return orgMembers.map((om) => ({
     organizationId: parseOrganizationId(om.organization.id),
-    organizationName: om.organization.name,
+    // Bound organization names are resolved by the live directory. This
+    // memberships projection may describe local installations only.
+    organizationName: om.organization.externalOrgId ? null : om.organization.name,
     role: om.role,
     projects: projectsByOrganization.get(om.organizationId) ?? [],
   }))
@@ -221,32 +230,27 @@ const uoaTeamDirectoryFromEntries = (
 }
 
 // UOA's directory identifies teams with the external team id used for
-// login. The avatar relay intentionally accepts only a local Team id and checks
-// a live TeamMember row, so add that id only for teams this person can
-// already reach in Nessie. This keeps every picker image entitlement-scoped.
+// login. The verified UOA directory is the entitlement source; map its stable
+// team references to local IDs only where Nessie has materialized a team.
 const addLocalTeamAvatarIds = async (
   prisma: PrismaClient,
-  userId: string,
   teams: NonNullable<MeResponse['uoaTeams']>,
 ): Promise<MeResponse['uoaTeams']> => {
   const externalTeamIds = [...new Set(teams.map((team) => team.teamId))]
   const reachableTeams = await prisma.team.findMany({
     where: {
       externalTeamId: { in: externalTeamIds },
-      members: { some: { userId } },
     },
     select: {
       externalOrgId: true,
       externalTeamId: true,
       id: true,
-      project: { select: { organization: { select: { name: true } } } },
     },
   })
   const localTeams = new Map(
     reachableTeams.flatMap((team) => team.externalOrgId && team.externalTeamId
       ? [[`${team.externalOrgId}:${team.externalTeamId}`, {
           avatarTeamId: parseTeamId(team.id),
-          orgName: team.project.organization.name,
         }] as const]
       : []),
   )
@@ -257,16 +261,13 @@ const addLocalTeamAvatarIds = async (
     return {
       ...team,
       avatarTeamId: localTeam.avatarTeamId,
-      ...(team.orgName ? {} : { orgName: localTeam.orgName }),
     }
   })
 }
 
 // UOA owns the directory, so Nessie holds it only in the bounded in-memory
-// cache written at login and at every UOA token rotation. A cold cache (fresh
-// process, or another replica that has not rotated this session yet) degrades
-// to the local Team → UOA team mapping rather than to nothing, so the
-// switcher keeps working until the next rotation restores the real thing.
+// cache. A cold cache must be refilled through UOA; local membership/name
+// projections cannot stand in for the provider's current hierarchy.
 //
 // Logins and rotations are not the only moments the directory changes, though,
 // and they can be half an hour apart: an invitation created for someone already
@@ -311,7 +312,7 @@ export const loadUoaTeamDirectory = async (
     console.warn('[uoa] directory freshness refresh failed', error)
   }
   const directory = readUoaTeamDirectory(userId)
-    ?? await deriveUoaTeamDirectoryFromTeams(prisma, userId)
+    ?? { entries: [], pendingInvites: undefined }
   const teams = uoaTeamDirectoryFromEntries(
     directory.entries,
     session.identity?.teamId,
@@ -319,7 +320,7 @@ export const loadUoaTeamDirectory = async (
   return {
     uoaPendingInvites: directory.pendingInvites,
     uoaTeams: teams
-      ? await addLocalTeamAvatarIds(prisma, userId, teams)
+      ? await addLocalTeamAvatarIds(prisma, teams)
       : undefined,
   }
 }
@@ -332,15 +333,52 @@ export const buildMeResponse = async (
   // Only the UOA freshness read travels through here, and only so a test can
   // pin the upstream it would otherwise reach. Production passes nothing.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
+  readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
 ): Promise<MeResponse> => {
-  // The profile is read straight off the mirror. This used to manufacture a
-  // display name from the email local part and persist it on every call, which
-  // made Nessie a second profile authority; the mirror is now re-synced from
-  // the provider's verified claims at login/switch/refresh instead
-  // (`uoa-profile-mirror.ts`), and a row still named by its email address
-  // renders that way until the provider supplies a name.
+  const externalOrg = claims.providerType === 'uoa'
+    ? await prisma.organization.findUnique({
+        where: { id: claims.org },
+        select: { externalOrgId: true },
+      })
+    : null
+  let currentProfile: {
+    avatarImageUrl: string | null
+    displayName: string | null
+    email: string | null
+    orgRole: string | null
+  } | null = null
+  if (claims.providerType === 'uoa') {
+    const identity = claims.uoaIdentity
+    if (identity && externalOrg?.externalOrgId) {
+      try {
+        const people = await readTeamPeople(prisma, {
+          organizationId: claims.org,
+          teamId: claims.team,
+          uoaIdentity: identity,
+        })
+        const person = people.find((entry) => entry.userId === user.id)
+        if (person) {
+          currentProfile = {
+            avatarImageUrl: person.avatarImageUrl,
+            displayName: person.displayName,
+            email: person.email,
+            orgRole: person.orgRole,
+          }
+        }
+      } catch (error) {
+        // Profile is display data, never an admission dependency. A failed
+        // read renders neutrally; it never revives the durable local copy.
+        if (
+          !(error instanceof UoaRosterUnavailableError)
+          && !(error instanceof UoaRosterRejectedError)
+          && !(error instanceof UoaRosterIdentityError)
+        ) throw error
+      }
+    }
+  }
+
   const [memberships, uoaDirectory] = await Promise.all([
-    loadUserMemberships(prisma, user.id),
+    claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
       organizationId: parseOrganizationId(claims.org),
@@ -348,15 +386,12 @@ export const buildMeResponse = async (
     }, uoaDirectoryRefreshDeps),
   ])
 
-  // Surface the live per-org role for the active context org so the admin's
-  // client-side gating matches the server's now-authoritative role check
-  // (authenticateRequest re-resolves actor.roles from the same membership): a
-  // demoted owner immediately loses owner-only UI instead of seeing buttons that
-  // 403. Fall back to the token claim for actors with no membership in this org.
+  // UOA role fields come from the live exact-team roster above; a directory
+  // outage or missing role removes client-side privileged controls safely.
   const activeOrgId = parseOrganizationId(claims.org)
-  const activeRole = memberships.find(
-    (membership) => membership.organizationId === activeOrgId,
-  )?.role
+  const activeRole = claims.providerType === 'uoa'
+    ? currentProfile?.orgRole
+    : memberships.find((membership) => membership.organizationId === activeOrgId)?.role
 
   // A session standing in an organisation-wide team keeps the UOA credential
   // of the person's own team, so the directory's "active" row is not the team
@@ -388,12 +423,15 @@ export const buildMeResponse = async (
   return {
     user: {
       id: parseUserId(user.id),
-      email: user.email,
-      displayName: user.displayName,
-      avatarUrl: user.avatarUrl ?? undefined,
-      avatarAttachmentId: user.avatarAttachmentId ?? undefined,
-      pronouns: user.pronouns ?? undefined,
-      roleIds: activeRole ? [activeRole] : claims.roles,
+      email: currentProfile?.email ?? (claims.providerType === 'uoa' ? null : user.email),
+      displayName: currentProfile?.displayName ?? (claims.providerType === 'uoa' ? null : user.displayName),
+      avatarUrl: claims.providerType === 'uoa'
+        ? currentProfile?.avatarImageUrl ?? undefined
+        : user.avatarUrl ?? undefined,
+      avatarAttachmentId: claims.providerType === 'uoa' ? undefined : user.avatarAttachmentId ?? undefined,
+      pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
+      roleIds: claims.providerType === 'uoa' ? (activeRole ? [activeRole] : [])
+        : activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
       preferences,
     },

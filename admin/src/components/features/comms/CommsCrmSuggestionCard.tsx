@@ -23,8 +23,10 @@ const markOf = (suggestion: CommsCrmSuggestion): IconName =>
       : suggestion.kind === 'location' ? 'home'
         : detailOf(suggestion) === 'email' ? 'mail' : 'phone'
 
-const recordHome = (kind: CommsCrmSuggestion['kind']): string =>
-  kind === 'business' ? '/comms/businesses' : kind === 'location' ? '/comms/locations' : '/comms/customers'
+/** Where to look for a record whose creation was not confirmed: a person is searched for in People. */
+const recordHome = (suggestion: CommsCrmSuggestion): string =>
+  suggestion.kind === 'business' ? '/comms/businesses' : suggestion.kind === 'location' ? '/comms/locations'
+    : `/comms/customers?${new URLSearchParams({ view: 'people', q: suggestion.displayName })}`
 
 /** What the row says the detail is, after its name: "new person at Harbour Holdings". */
 const describe = (t: Translate, suggestion: CommsCrmSuggestion): string => {
@@ -166,8 +168,9 @@ const CommsCrmSuggestionRow = ({ contact, conversationId, suggestion }: {
   if (suggestion.status === 'unknown') {
     const sentence = t('crmSuggestions.notConfirmed', { name: label })
     return row({ plain: sentence, text: <span className="text-[color:var(--tx2)]">{sentence}</span>, actions: (
-      <Link className="admin-button admin-button-secondary admin-button-compact" to={recordHome(suggestion.kind)}>
-        {t('crmSuggestions.openRecords')}
+      <Link className="admin-button admin-button-secondary admin-button-compact" to={recordHome(suggestion)}>
+        {t(suggestion.kind === 'business' || suggestion.kind === 'location'
+          ? 'crmSuggestions.openRecords' : 'crmSuggestions.findPerson')}
       </Link>
     ) })
   }

@@ -6,7 +6,7 @@ import { KelpieError, listKelpieDevices, readKelpieJob, readKelpieJobRecord, res
   revokeKelpieDevice, allowKelpieDevice, cancelKelpieJob, resolveKelpieAccess,
   type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { attachKelpieSocket } from '../services/kelpie-socket.js'
+import { attachKelpieSocket } from '../realtime/kelpie-socket.js'
 import { authorizeKelpieDispatch, type KelpieToolPolicyGate } from '../services/kelpie-dispatch.js'
 import type { RouteDeps } from './types.js'
 

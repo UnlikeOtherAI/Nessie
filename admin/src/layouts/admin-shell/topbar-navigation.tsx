@@ -4,6 +4,7 @@ import { useChannels } from '../../facades/channels/hooks'
 import { recordRecentChannel, useRecentChannels } from './useRecentChannels'
 import { useTransientMenu } from './TransientMenuContext'
 import { useTranslation } from 'react-i18next'
+import { channelDisplayTitle } from '../../lib/channel-display-title'
 
 export const useRecordRecentChannelVisits = () => {
   const location = useLocation()
@@ -13,7 +14,12 @@ export const useRecordRecentChannelVisits = () => {
     const match = location.pathname.match(/^\/channels\/([^/]+)/)
     if (!match) return
     const channel = channels.find((entry) => entry.id === match[1])
-    if (channel) recordRecentChannel({ id: channel.id, label: channel.label })
+    if (channel) recordRecentChannel({
+      defaultTitleKind: channel.defaultTitleKind,
+      id: channel.id,
+      label: channel.label,
+      type: channel.type,
+    })
   }, [location.pathname, channels])
 }
 
@@ -72,6 +78,7 @@ export const RecentChannelsMenu = ({
   style,
 }: RecentChannelsMenuProps) => {
   const { t } = useTranslation('shell')
+  const { t: channelsT } = useTranslation('channels')
   const navigate = useNavigate()
   const recents = useRecentChannels()
 
@@ -90,8 +97,11 @@ export const RecentChannelsMenu = ({
             }}
             type="button"
           >
-            <span className="text-[color:var(--tx3)]">#</span>
-            <span className="min-w-0 flex-1 truncate">{channel.label}</span>
+            {channel.type !== 'dm' ? <span className="text-[color:var(--tx3)]">#</span> : null}
+            <span className="min-w-0 flex-1 truncate">{channelDisplayTitle(channel, {
+              directMessage: channelsT('child.info.directMessage'),
+              groupConversation: channelsT('child.info.groupConversation'),
+            })}</span>
           </button>
         ))
       )}

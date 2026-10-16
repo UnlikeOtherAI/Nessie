@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { resolveBoardSourceAdapter } from '@nessie/board-sources'
 import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { LinearBoardConfigSchema, LinearBoardSetupRecordSchema, PutLinearBoardConfigBodySchema,
@@ -12,7 +13,9 @@ import type { RouteDeps } from '../types.js'
 const ParamsSchema = z.object({ projectId: z.string().uuid(), sourceId: z.string().uuid() }).strict()
 
 const refusal = (reply: FastifyReply, error: unknown) => {
-  const code = error instanceof Error ? error.message : ''
+  const code = error instanceof UoaEntitlementAuthorizationError
+    ? error.kind === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'LINEAR_OWNER_ACCESS_REVOKED'
+    : error instanceof Error ? error.message : ''
   const messages: Record<string, [number, string]> = {
     SOURCE_NOT_FOUND: [404, 'Source not found.'],
     CONNECTION_NOT_OWNED: [403, 'Only the connection owner can configure its managed boards.'],

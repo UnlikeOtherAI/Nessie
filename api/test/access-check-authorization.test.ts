@@ -5,7 +5,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { UoaRosterUnavailableError } from '@nessie/team-admin'
 
 import { registerAccessCheckRoutes, type SystemAdminAuthority } from '../src/routes/access-check.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import type { AccessCheckRouteDeps } from '../src/routes/access-check.js'
 
 const harness = async (roles: string[], authority?: SystemAdminAuthority) => {
   const app = Fastify()
@@ -15,9 +15,10 @@ const harness = async (roles: string[], authority?: SystemAdminAuthority) => {
     tenant: { organizationId: '00000000-0000-4000-8000-000000000002' },
   }
   const deps = {
+    checkAccess: async () => ({ kind: 'not_found', what: 'account' } as const),
     requireActorContext: () => actor,
     requireUserActor: () => true,
-  } as unknown as RouteDeps
+  } satisfies AccessCheckRouteDeps
   registerAccessCheckRoutes(app, deps, authority)
   await app.ready()
   return app

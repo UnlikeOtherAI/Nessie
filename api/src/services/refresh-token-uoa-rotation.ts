@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { PreparedLiveTeamPeopleRead } from '@nessie/team-admin'
 
 import {
   identityFromCredential,
@@ -29,12 +30,18 @@ import { AUTH_LOCK_TRANSACTION_OPTIONS } from './user-session-lock.js'
 import type { UoaTeamDirectory } from './uoa-team-directory.js'
 
 export type UoaRotationCallbacks = {
+  prepareUoaSessionBinding?: (input: {
+    nextIdentity: UoaSessionIdentity
+    previousIdentity: UoaSessionIdentity
+    userId: string
+  }) => Promise<PreparedLiveTeamPeopleRead>
   advanceUoaSessionBinding?: (input: {
     nextIdentity: UoaSessionIdentity
     previousIdentity: UoaSessionIdentity
     userId: string
     team?: ExternalAuthTeam
     teamDirectory?: UoaTeamDirectory
+    preparedBindingRoster?: PreparedLiveTeamPeopleRead
   }, transaction: Prisma.TransactionClient) => Promise<void>
   afterUoaSessionBinding?: (input: {
     nextIdentity: UoaSessionIdentity
@@ -158,6 +165,7 @@ export const commitUoaRotation = async (
   rotated: RotatedUoaCredential,
   lastLocalTokenId: string,
   switchIntent: UoaTeamSwitchIntentRecord | null,
+  preparedBindingRoster?: PreparedLiveTeamPeopleRead,
 ): Promise<void> => {
   const current = await loadBoundUoaCredential(transaction, presented)
   if (uoaRotationAlreadyPersisted(current, rotated, lastLocalTokenId)) return
@@ -199,6 +207,7 @@ export const commitUoaRotation = async (
     userId: presented.userId,
     team: rotated.team,
     teamDirectory: rotated.teamDirectory,
+    preparedBindingRoster,
   }, transaction)
   await persistUoaRotation(transaction, { lastLocalTokenId, rotated })
   if (currentIntent) {

@@ -3,13 +3,12 @@ import { randomUUID } from 'node:crypto'
 
 import { Prisma, PrismaClient, type CommsCrmProvider } from '@prisma/client'
 import Fastify from 'fastify'
-import { createPgSecretStore } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext, CommsCustomerSummary } from '@nessie/schemas'
 import { resolveContactIdentity, type SenderFacts } from '@nessie/team-admin'
 
 import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
+import type { ContactRouteDeps } from '../src/routes/comms/contacts.js'
 import { registerCustomerCommsConversationRoutes } from '../src/routes/customer-comms-conversations.js'
-import type { RouteDeps } from '../src/routes/types.js'
 import {
   CustomerProviderError,
   type CustomerProvider,
@@ -51,7 +50,15 @@ export const stubCrm = (): StubCrm => {
   }
   const visible = () => [...crm.records.values()].filter((row) => !crm.hidden.has(row.key.recordId))
   const provider: CustomerProvider = {
-    list: async () => ({ records: visible(), nextCursor: null }),
+    // A search matches the record's name, as a CRM's own search would find it.
+    list: async (input) => {
+      crm.calls.push({ method: 'list', args: input })
+      const query = input.query?.toLocaleLowerCase()
+      return {
+        records: visible().filter((row) => !query || row.displayName.toLocaleLowerCase().includes(query)),
+        nextCursor: null,
+      }
+    },
     get: async (recordId) => {
       crm.calls.push({ method: 'get', args: recordId })
       return crm.hidden.has(recordId) ? null : crm.records.get(recordId) ?? null
@@ -215,8 +222,9 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
     allowedCorsOrigins: new Set([ORIGIN]),
     config: { mode: 'local', integrations: { deepCrmMcpUrl: 'https://deepcrm.example.test/mcp' } },
     sharedModelClient: { embeddingModel: TEST_EMBEDDING_MODEL },
-    mcpSecretStore: createPgSecretStore(prisma, 'isolated-test-encryption-key', { refPrefix: 'secret_mcp_' }),
-  } as unknown as RouteDeps
+    realtimeHub: { publishWs: async () => undefined },
+    localInferenceRelay: { authorizesWorker: () => false },
+  } satisfies ContactRouteDeps
   registerCommsContactRoutes(app, deps, { resolveProvider: async () => crm.provider,
     ...(resolveRecordProvider ? { resolveRecordProvider } : {}) })
   registerCustomerCommsConversationRoutes(app, deps)

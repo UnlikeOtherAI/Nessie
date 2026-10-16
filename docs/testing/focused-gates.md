@@ -19,6 +19,10 @@ API service ownership boundaries and value-import cycles use the root
 legacy-edge baseline is exact and must shrink as refactors remove dependencies.
 The gate's parser and baseline regressions run with
 `node --test scripts/lint-api-architecture.test.mjs`.
+Transport-neutral Agent Designer and newsletter event loops, the HTTP/SSE
+framing adapter, local password refusal, and live UOA request-admission and
+access-check HTTP contracts use `test:api-transport-contracts` on API through
+Turbo with `DATABASE_URL` exported.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,
 Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
@@ -29,10 +33,25 @@ no database connection or LISTEN client is opened.
 
 ## Runs, budgets and recovery
 
+Request validation, safe server response-schema failures, project/team member
+bodies, Remember's signed callback wire errors and typed authority refusals use
+`test:request-failure-contracts` through Turbo on API with an exclusive migrated
+`DATABASE_URL`; it intentionally avoids the broad worker test prerequisite.
+The worker's mail authority typed-failure adapter is covered by
+`test:agent-email-authority` through Turbo on worker with `DATABASE_URL` exported.
+The runtime's typed UOA denial/outage contract is covered by
+`test:linear-managed` through Turbo on runtime with `DATABASE_URL` exported.
+
 Native voice provisioning proof, live UOA selected-team admission, retryable
 voice-hook outages and both assistant-reply disclosure lanes use
 `test:voice-authority` through Turbo on API, runtime and team-admin with an
 exclusive migrated `DATABASE_URL`; see [voice authority](voice-authority.md).
+
+Voice configuration, tool declarations/catalogue, call records and live session
+tool behavior use `test:product-awareness` and `test:soft-budgets` through Turbo
+on API with `DATABASE_URL` exported. Agent-todo route ownership and lifecycle
+use `test:todo-lifecycle` through Turbo on API with the same database and test
+encryption ring.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 
@@ -44,6 +63,41 @@ Durable composer sends, transactional agent wakes and same-key retry follow
 [message recovery](message-recovery.md); run `test:context-integration`
 through Turbo with `DATABASE_URL` exported.
 
+The public thread-message and attachment runtime schemas, inferred consumer
+types, nullable live-author labels, and API attachment mapper use
+`test:message-record-contract` on API and schemas through Turbo with
+`DATABASE_URL` exported. `test:identity-consumers` also checks that an author
+with an unavailable live label is never rendered as the viewer. Run API,
+client-core and admin typechecks through Turbo to catch consumer drift.
+
+The team directory base and API response records, including the API-owned call
+provider availability and directory ownership flags, use
+`test:team-api-record-contract` on API, admin and schemas through Turbo with
+`DATABASE_URL` exported. Run client-core typecheck through Turbo to verify the
+established `TeamRecord` alias remains inferred from the API response schema.
+Browser identity snapshots, including the cross-scope purge of old profile and
+entitlement copies while preserving product drafts, use `test:identity-consumers`
+on admin through Turbo. Run the headless `test:e2e:read-cache` journey after
+changes to cache activation or reload behavior. Team picker and UOA team-create
+dialog behavior use `test:identity-consumers` and `test:ui:identity-consumers`;
+run the headless tenant/team destination flow when those user journeys change.
+API `/me`, live user directories, refresh-bound roster consumption, and project
+grants against exact UOA team membership use `test:identity-readers-delivery`
+through Turbo on API. That gate also verifies stable-principal name hydration,
+exact-team channel-member admission, UOA-role lookup by external team id,
+selected-team DM recipients, and live author hydration for thread reads and
+activity.
+Knowledge page-share recipients are checked against the exact selected-team
+roster in that gate via `knowledge-shares.test.ts`; a same-organization person
+outside the selected team is refused.
+Nullable project labels in computer sharing and Knowledge surfaces preserve an explicit unavailable
+state in `test:identity-consumers`; run the existing headless executor sharing journey for the edited
+overview and People tabs. The project label must never fall back to a local anchor or Documents-folder
+name.
+Generated DM title markers localize only newly-created defaults while preserving
+custom and legacy titles; `test:identity-consumers` checks the title projection,
+and `test:identity-readers-delivery` covers exact-team DM admission. Exercise the
+DM sidebar and conversation header at desktop and 390px after API/title changes.
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate
@@ -59,6 +113,30 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 
 ## Auth, sessions and tenancy
 
+UOA identity attribution backfill and the product-FK cutover use
+`NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
+test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
+dedicated scratch database: one isolated schema covers a successful Prisma
+upgrade, an ambiguous-subject preflight refusal, and a deliberately orphaned
+attribution that must roll back the multi-statement FK cutover. It verifies bound profile
+erasure from pre-migration NOT NULL columns, unbound local retention, anchor
+stability, tenant/subject immutability, restoration of earlier FKs and product
+rows after a later FK refusal, and that bound UOA labels are cleared while local
+team names and Nessie-owned project names are preserved. The hierarchy-name
+case starts from pre-cutover NOT NULL name columns, verifies they accept NULL,
+rejects bound label rewrites and binding a named project as a team anchor, and
+preserves genuine names even when legacy `Team.project_id` references them.
+`organization-rename-uoa.test.ts` checks that accepted
+organization renames update only the bounded UOA directory and that a cold
+directory returns a null label. The team-admin project-structure database test
+checks directory labels hydrate bound teams and cold misses remain null through
+`DATABASE_URL=… pnpm exec turbo run test:uoa-team-directory
+--filter=@nessie/team-admin`.
+
+Assistant tools that act for a person use current UOA organisation and selected-team authority; `test:identity-ci-correction` through Turbo on worker verifies fresh role, team revocation, outage and genuine local-mode behavior with `DATABASE_URL` exported.
+
+Live selected-team recipient resolution for task assignment, messages, calls, announcements and worker deliveries uses `test:uoa-live-recipient-delivery` through Turbo on worker with `DATABASE_URL` exported; it includes the Clients attention recipient, dashboard source authority and board-source exact-team audience regressions. The shared UOA team roster's active-status filtering, current message-author profiles, stored background identity, pagination/error contract, malformed binding refusal, read-only backend notification audiences, local organization-wide projection boundaries, API/worker project-creation authority and prepared exact-team roster receipts use `test:live-team-people` through Turbo on team-admin; stored UOA entitlement reads use `test:uoa-live-entitlements` through Turbo on runtime.
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
@@ -66,6 +144,11 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+Invitation attention keeps stable references in alerts and hydrates current UOA
+labels at read time. Run `test:uoa-invitation-attention` on API through Turbo
+with `DATABASE_URL` exported; the immutable alert scrub proof also requires
+`NESSIE_TEST_EMPTY_DATABASE_URL` pointing to a dedicated scratch database.
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 
@@ -84,6 +167,8 @@ Customer-answer recovery and ordinary restart context fences share the API/worke
 - Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](../deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](clients-sms-production-provider.md).
 
 - Clients Add contacts (by hand, import, pasted text) and contact-list verification follow [the client import evaluation](client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
+
+- Contact identity assignment, merge/unmerge, suggestions and CRM record links use `test:clients-identity` through Turbo with a dedicated migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported; the gate includes the contact suggestion database regression suite.
 
 - Clients operator defaults, client language routing, exact-model team policy, cached message translation and reviewed translated replies follow [Clients translation](../standards/clients-translation.md).
 
@@ -114,6 +199,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 - Platform-owned skill documents, published agent reads and seed maintenance follow [platform skills](../standards/platform-skills.md); run `test:platform-skills` through Turbo with a dedicated `DATABASE_URL`.
 
 ## Executors
+
+- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
 
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
@@ -149,6 +236,8 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache).
 
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+
+- Live assignee lists and task assignment use the selected team's current UOA roster; `test:ticket-source-work` through Turbo covers the local attribution anchor and provider-worker lifecycle with `DATABASE_URL` exported.
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 

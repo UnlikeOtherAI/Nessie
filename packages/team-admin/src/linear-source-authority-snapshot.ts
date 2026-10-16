@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, type PreparedUoaEntitlementRead } from '@nessie/runtime'
+import { prepareUoaEntitlementRead, UoaEntitlementAuthorizationError,
+  type PreparedUoaEntitlementRead } from '@nessie/runtime'
 import { readLinearSourceTeamUsers } from './linear-source-people.js'
 import { projectOwningTeamId } from '@nessie/db'
 import { isAdminRole, parseLinearBoardConfig } from '@nessie/schemas'
@@ -46,7 +47,7 @@ export const createLinearSourceAuthorityReader = (prisma: PrismaClient, sourceId
     }
     const preparedUoaRead = await prepareUoaEntitlementRead(prisma, { organizationId: before.organizationId,
       userId: before.connection.ownerUserId, allowStoredIdentity: true }).catch(cause => {
-      if (cause instanceof Error && cause.message === 'UOA_AUTHORIZATION_DENIED') {
+      if (cause instanceof UoaEntitlementAuthorizationError && cause.kind === 'denied') {
         throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
       }
       throw cause

@@ -63,7 +63,11 @@ const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): b
 
 export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'encryptionKeyRing'
+    | 'parseHeaderValue' | 'allowedCorsOrigins' | 'isJsonContentType'
+    | 'sharedModelClient' | 'deepCrmMcpIdentity'> & {
+      config: Pick<RouteDeps['config'], 'mode'> & { integrations: { deepCrmMcpUrl: string } }
+    },
   meta: CommsMetaRuntime | null = null,
   options: {
     /** The lifecycle reader the Dashboard and the menu share; one of its own when absent. */

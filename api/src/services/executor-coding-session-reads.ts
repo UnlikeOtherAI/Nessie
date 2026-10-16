@@ -10,7 +10,7 @@ import {
   getExecutorForManagement,
   reportedExecutorCodingSessions,
 } from '@nessie/executor-manage'
-import { buildAgentEntitlementWhere } from '@nessie/team-admin'
+import { buildAgentEntitlementWhere, listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { EXISTING_CODING_SESSION_OWNER_KEY, isAdminActor, type AuthorizedActionContext, type ExecutorCodingSessionListResponse } from '@nessie/schemas'
 
 import { loadTicketSessionOwners } from './executor-coding-session-tickets.js'
@@ -88,6 +88,15 @@ export const listExecutorCodingSessions = async (
     select: { id: true, name: true },
   })
   const agentNames = new Map(named.map((agent) => [agent.id, agent.name]))
+  const people = actor.tenant.teamId && tickets.size > 0
+    ? await listLiveTeamPeopleWithNames(prisma, {
+      organizationId,
+      teamId: actor.tenant.teamId,
+      userId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+    })
+    : []
+  const peopleById = new Map(people.map((person) => [person.userId, person]))
   return {
     canClose,
     sessions: sessions.map((session) => {
@@ -100,7 +109,10 @@ export const listExecutorCodingSessions = async (
           && (request.sessionId === null || request.sessionId === session.sessionId)
         )),
         ownerAgentName: (agentId && agentNames.get(agentId)) || null,
-        ...(ticket ? { ticketWork: ticket.ticketWork } : {}),
+        ...(ticket ? { ticketWork: {
+          ...ticket.ticketWork,
+          authorName: peopleById.get(ticket.authorUserId)?.displayName ?? null,
+        } } : {}),
       }
     }),
   }

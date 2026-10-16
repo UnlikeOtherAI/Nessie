@@ -5,7 +5,7 @@ import {
   canReadExecutorStatus, getExecutorForManagement, getExecutorSharing, listExecutorsForProject,
   listVisibleExecutors, resolveExecutorAvailabilityCandidates, updateExecutorSharing,
 } from '../src/index.js'
-import { leaseTestPrisma, seedLeaseWorld, LOCAL_APPS } from './lease-fixture.js'
+import { leaseTestPrisma, seedLeaseWorld, LOCAL_APPS, localPeopleForTeam } from './lease-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -16,11 +16,19 @@ dbTest('sharing grants use by team or project, administration only explicitly or
   const foreignProject = await prisma.project.create({ data: { organizationId: world.organizationId, name: 'Other team project' } })
   try {
     await prisma.project.update({ where: { id: world.projectId }, data: { teamId: team.id } })
-    await prisma.teamMember.createMany({ data: [
-      { teamId: team.id, userId: world.adminId, role: 'owner' },
-      { teamId: team.id, userId: world.holderId, role: 'admin' },
-      { teamId: team.id, userId: world.memberId, role: 'member' },
-    ] })
+    await prisma.teamMember.update({
+      where: { teamId_userId: { teamId: team.id, userId: world.adminId } }, data: { role: 'owner' },
+    })
+    await prisma.teamMember.update({
+      where: { teamId_userId: { teamId: team.id, userId: world.holderId } }, data: { role: 'admin' },
+    })
+    const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
+    const authorize = async (_tx: Parameters<Parameters<typeof updateExecutorSharing>[4]>[0], input:
+      Parameters<Parameters<typeof updateExecutorSharing>[4]>[1]) => {
+      const roster = await people()
+      const actor = roster.find((person) => person.userId === input.actorUserId)
+      return actor ? { actor, subject: roster.find((person) => person.userId === input.subjectUserId) ?? null } : null
+    }
     await prisma.executorPrivateAssignment.deleteMany({
       where: { executorId: world.executorId, userId: world.holderId },
     })
@@ -29,6 +37,7 @@ dbTest('sharing grants use by team or project, administration only explicitly or
     const manage = (userId: string) => getExecutorForManagement(prisma, world.contextFor(userId), world.executorId)
     const change = (value: Parameters<typeof updateExecutorSharing>[2]['change']) => updateExecutorSharing(
       prisma, world.adminContext, { executorId: world.executorId, teamId: team.id, change: value },
+      null, authorize,
     )
     const available = (projectId?: string) => resolveExecutorAvailabilityCandidates(prisma, world.memberContext, {
       agentId: world.agentId, operationKeys: LOCAL_APPS, ...(projectId ? { projectId } : {}),
@@ -57,9 +66,9 @@ dbTest('sharing grants use by team or project, administration only explicitly or
     assert.equal((await available(world.projectId)).candidates.length, 1)
     assert.equal((await available()).candidates.length, 0, 'project grant does not authorize unrelated work')
     await prisma.project.update({ where: { id: world.projectId }, data: { visibility: 'protected' } })
-    const sharing = await getExecutorSharing(prisma, world.adminContext, world.executorId, team.id)
+    const sharing = await getExecutorSharing(prisma, world.adminContext, world.executorId, team.id, await people())
     assert.equal(sharing.ownerUserId, world.adminId)
-    assert.deepEqual(sharing.projects, [{ projectId: world.projectId, name: 'Private project' }])
+    assert.deepEqual(sharing.projects, [{ projectId: world.projectId, name: null, nameRedacted: true }])
     await change({ kind: 'project', projectId: world.projectId, enabled: false })
     assert.equal(await visible(world.memberId), false)
     await change({ kind: 'team', enabled: true })

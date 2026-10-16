@@ -11,8 +11,8 @@ import { PrismaClient } from '@prisma/client'
  *
  * The row is the live authorization: `authenticateRequest` re-resolves
  * `actor.roles` from it. An absent row used to pass through unconditionally, so
- * a membership UOA had withdrawn — and which
- * `reconcileUoaMembershipProjection` now removes — kept authorizing requests
+ * a membership UOA had withdrawn — and which must be rejected by the live
+ * admission check regardless of a retained legacy projection — kept authorizing requests
  * until the access token expired. Inside a UOA-bound organisation that is now a
  * refusal; inside an unbound one the pass-through survives, because a local
  * install legitimately holds sessions with no membership row (the bootstrap
@@ -157,7 +157,7 @@ const withContext = async (
   }
 }
 
-dbTest('a UOA-bound organisation refuses a session with no membership row', async () => {
+dbTest('a UOA-bound organisation does not treat a missing local projection as its UOA verdict', async () => {
   await withContext(
     { externalOrgId: `uoa-org-auth-${randomUUID()}`, withMembership: false },
     async (context, _prisma, seeded) => {
@@ -165,12 +165,12 @@ dbTest('a UOA-bound organisation refuses a session with no membership row', asyn
 
       assert.equal(state, null)
       assert.equal(reply.statusCode, 403)
-      assert.equal(reply.body?.error?.code, 'ORGANIZATION_MEMBERSHIP_REQUIRED')
+      assert.equal(reply.body?.error?.code, 'UOA_ACCESS_REVOKED')
     },
   )
 })
 
-dbTest('a UOA-bound organisation refuses a deactivated membership', async () => {
+dbTest('a UOA-bound organisation does not use local deactivation as UOA membership authority', async () => {
   await withContext(
     { externalOrgId: `uoa-org-auth-${randomUUID()}`, withMembership: true },
     async (context, prisma, seeded) => {
@@ -186,7 +186,7 @@ dbTest('a UOA-bound organisation refuses a deactivated membership', async () => 
       const { reply, state } = await authenticate(context, seeded.token)
       assert.equal(state, null)
       assert.equal(reply.statusCode, 403)
-      assert.equal(reply.body?.error?.code, 'ACCOUNT_DEACTIVATED')
+      assert.equal(reply.body?.error?.code, 'UOA_ACCESS_REVOKED')
     },
   )
 })

@@ -71,7 +71,10 @@ export const SpaceSettingsDialog = ({
             id: member.userId,
           }]
         : [])
-    : (usersQuery.data ?? []).map((user) => ({ id: user.id, label: user.displayName }))
+    : (usersQuery.data ?? []).map((user) => ({
+        id: user.id,
+        label: user.displayName ?? user.email ?? t('teamMember'),
+      }))
 
   // Built from the actual values, not the query wrapper's object identity:
   // what a refused choice goes back to, and what opening the dialog shows.

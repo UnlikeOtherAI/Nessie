@@ -3,10 +3,11 @@ import { EmailAttachmentError, loadEmailAttachments } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 
-import type { RouteDeps } from '../routes/types.js'
+import type { PrismaClient } from '@prisma/client'
+import type { FileService } from '@nessie/runtime'
 
 export const loadMailSendFiles = (
-  deps: Pick<RouteDeps, 'prisma' | 'fileService'>,
+  deps: { prisma: PrismaClient; fileService: FileService },
   actor: AuthorizedActionContext,
   ids: readonly string[] = [],
 ) => loadEmailAttachments({ prisma: deps.prisma, files: deps.fileService }, {

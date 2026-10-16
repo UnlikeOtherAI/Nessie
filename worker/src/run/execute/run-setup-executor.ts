@@ -67,12 +67,22 @@ export const prepareRunExecutorToolset = async (
       console.warn('[worker] could not publish the executor lease notice for run', context.run.id, error)
     })
   }
+  const actorContext = payload.actorContext
+  const userId = actorContext.actionContext.effectiveUserId
+    ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined)
   return buildExecutorToolset(deps.prisma, {
     agentId: context.agent.id,
     agentToolPolicy: input.toolPolicy,
     encryptionSecret: deps.executorCommandEncryptionSecret,
     hostOutput: input.hostOutput,
     organizationId: context.channel.organizationId,
+    ...(userId ? { authorizationSubject: {
+        mode: 'request' as const,
+        organizationId: context.channel.organizationId,
+        userId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
+      } } : {}),
     runId: context.run.id,
     ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
     ticketWork: context.ticketWorkMachine?.coding ?? null,

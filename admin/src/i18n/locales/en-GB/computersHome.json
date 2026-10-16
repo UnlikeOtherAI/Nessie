@@ -53,7 +53,8 @@
     "person": "Shared by {{name}}",
     "team": "Everyone in {{team}}",
     "project": "Project: {{project}}",
-    "privateProject": "a private project"
+    "privateProject": "a private project",
+    "projectUnavailable": "project name unavailable"
   },
   "tabs": {
     "label": "Computers sections",

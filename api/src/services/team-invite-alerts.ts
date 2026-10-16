@@ -11,10 +11,6 @@ const inviteMetadata = (
   inviteId: invite.inviteId,
   organizationId: invite.organizationId,
   teamId: invite.teamId,
-  teamName: invite.teamName,
-  ...(invite.orgName ? { orgName: invite.orgName } : {}),
-  ...(invite.invitedBy ? { invitedBy: invite.invitedBy } : {}),
-  ...(invite.expiresAt ? { expiresAt: invite.expiresAt } : {}),
 })
 
 /**
@@ -29,18 +25,13 @@ const inviteMetadata = (
  * cross-organisation case — and `visibleUserAlertWhere` requires an active
  * membership of the row's organisation, so filing it under the inviting
  * organisation would create a row nobody could ever see. The invitation's own
- * organisation travels in the metadata (`organizationId`, `orgName`) and is
- * what the switcher, bell and `/alerts` name on the row; acceptance posts that
- * organisation to `/api/team/invitations/:inviteId/accept`, which never reads
- * the session's active organisation.
+ * organisation and team travel as stable references in metadata; acceptance
+ * posts that organisation to `/api/team/invitations/:inviteId/accept`, which
+ * never reads the session's active organisation.
  *
- * This row is the single named exception to "a UOA directory lives only in the
- * bounded in-memory cache" (`services/uoa-directory-cache.ts`, which states the
- * rule and this exception's bounds). It is permitted because it is
- * self-reconciling — every verified directory rewrites it and deletes what UOA
- * no longer lists — and because nothing reads it as authority: the invitation
- * is accepted or declined at UOA. Do not take it as licence to persist any
- * other UOA-owned field.
+ * The alert contains stable references only. UOA owns invitation status,
+ * hierarchy labels, inviter identity and expiry; invitation-alert-display
+ * resolves those fields from the current directory when a reader opens it.
  */
 export const syncTeamInviteAlerts = async (
   prisma: PrismaClient,

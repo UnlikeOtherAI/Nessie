@@ -2,13 +2,11 @@ import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
 
 import {
   createTeamEnvironmentInTransaction,
-  projectOrganizationIntoTeam,
 } from '@nessie/team-admin'
 import {
   resolveExternalTeamSelection,
   type ExternalAuthTeam,
 } from './identity-display.js'
-import type { UoaTeamDirectoryEntry } from './uoa-team-directory.js'
 import {
   NO_UOA_ROLE_CLAIMS,
   resolveUoaRoleClaims,
@@ -23,60 +21,6 @@ export class TeamExternalBindingConflictError extends Error {
     super('The selected external organization and team conflict with an existing team binding.')
     this.name = 'TeamExternalBindingConflictError'
   }
-}
-
-// A birth-time placeholder name: the UOA access token carries team ids
-// only, so it is healed from UOA's verified team directory by
-// `syncExternalTeamNames` (at login and token refresh), mirroring
-// org-name healing. `Team.name`/`Project.name` for a UOA-bound team are
-// non-authoritative mirrors of UOA's label.
-const teamDisplayName = (externalTeamId: string): string =>
-  `Team ${externalTeamId.slice(0, 8)}`
-
-/**
- * Mirror UOA's team labels onto the local Team rows and their owning
- * Projects. `Team.name`/`Project.name` for a UOA-bound team are
- * non-authoritative display data (the same doctrine as `Organization.name`),
- * so this runs best-effort beside `syncExternalOrganizationNames` wherever
- * the verified team directory arrives, and only rewrites rows whose
- * stored name differs. An entry with a blank label never blanks a real name.
- */
-export const syncExternalTeamNames = async (
-  prisma: Pick<PrismaClient, 'team' | 'project'>,
-  directory: UoaTeamDirectoryEntry[] | undefined,
-): Promise<void> => {
-  if (!directory) return
-  const labelByExternalTeamId = new Map<string, string>()
-  for (const entry of directory) {
-    const label = entry.label?.trim()
-    if (label) labelByExternalTeamId.set(entry.teamId, label)
-  }
-  for (const [externalTeamId, label] of labelByExternalTeamId) {
-    await mirrorExternalTeamName(prisma, externalTeamId, label)
-  }
-}
-
-/**
- * Write one UOA team label onto the local rows that mirror it: the Team
- * and the Project fabricated to hold it, which `createTeamEnvironment`
- * names identically (`docs/standards/team-model.md`). Shared with the
- * rename relay so a rename lands on exactly the rows the next directory sync
- * would heal — a rename that touched only the Team would be half-reverted the
- * moment either row was read for a label.
- */
-export const mirrorExternalTeamName = async (
-  prisma: Pick<PrismaClient, 'team' | 'project'>,
-  externalTeamId: string,
-  label: string,
-): Promise<void> => {
-  await prisma.team.updateMany({
-    where: { externalTeamId, name: { not: label } },
-    data: { name: label },
-  })
-  await prisma.project.updateMany({
-    where: { teams: { some: { externalTeamId } }, name: { not: label } },
-    data: { name: label },
-  })
 }
 
 // The environment a login resolves to: the project/team plus its #general
@@ -130,51 +74,8 @@ const createTeamEnvironment = async (
 ): Promise<{ projectId: string; teamId: string; channelId: string }> =>
   createTeamEnvironmentInTransaction(transaction, {
     ...input,
-    name: teamDisplayName(input.externalTeamId),
+    name: null,
   })
-
-/**
- * The one exception to "a bound team's local row is born in materialization":
- * an organisation-wide team. Its flag is set only when it is created, and the
- * create relay (`POST /api/teams/teams`) is the only moment that knows it, so
- * the local environment is written there — after UOA has answered with the
- * team it created — and the creator's switch then joins the existing row.
- * Idempotent: a retried create, or a team somebody materialized first, is
- * marked rather than duplicated. Every active member of the organisation is
- * projected into it in the same transaction.
- */
-export const materializeOrganizationWideTeam = async (
-  prisma: PrismaClient,
-  input: { externalOrgId: string; externalTeamId: string; name: string; organizationId: string },
-): Promise<{ teamId: string }> => prisma.$transaction(async (tx) => {
-  await lockExternalTeam(tx, input.externalOrgId, input.externalTeamId)
-  const existing = await tx.team.findUnique({
-    where: { externalTeamId: input.externalTeamId },
-    select: { externalOrgId: true, id: true, project: { select: { organizationId: true } } },
-  })
-  if (
-    existing
-    && (existing.project.organizationId !== input.organizationId
-      || existing.externalOrgId !== input.externalOrgId)
-  ) {
-    throw new TeamExternalBindingConflictError()
-  }
-  const teamId = existing
-    ? (await tx.team.update({
-        where: { id: existing.id },
-        data: { organizationWide: true },
-        select: { id: true },
-      })).id
-    : (await createTeamEnvironmentInTransaction(tx, {
-        externalOrgId: input.externalOrgId,
-        externalTeamId: input.externalTeamId,
-        name: input.name,
-        organizationId: input.organizationId,
-        organizationWide: true,
-      })).teamId
-  await projectOrganizationIntoTeam(tx, { organizationId: input.organizationId, teamId })
-  return { teamId }
-}, AUTH_LOCK_TRANSACTION_OPTIONS)
 
 // The target branch itself: join the existing bound team (validating the
 // binding against this organization and selection), or provision a fresh
@@ -224,9 +125,8 @@ export const materializeTeamTargetInTransaction = async (
     projectId: created.projectId,
     teamId: created.teamId,
     channelId: created.channelId,
-    // The first person to materialize a team owns its team — but only
-    // when UOA sent no role for it. A verified claim is the authority.
-    teamRole: claims.teamRole ?? 'owner',
+    // Membership and role belong to UOA; a missing role never grants owner.
+    teamRole: claims.teamRole ?? 'member',
     claims,
   }
 }

@@ -6,15 +6,16 @@ import { type AuthorizedActionContext, parseThreadId } from "@nessie/schemas";
 import { emitAuditEvent } from "./audit.js";
 import type { LoadedAgentCard } from "./agent-cards.js";
 import { publishMessageReply } from "./message-delivery.js";
-import type { RouteDeps } from "../routes/types.js";
+import type { PrismaClient } from "@prisma/client";
+import type { CaptureConfig } from "@nessie/memory";
+import type { WsScope } from "@nessie/schemas";
 
-type AnnounceDeps = Pick<
-  RouteDeps,
-  | "buildChannelRealtimeScopes"
-  | "messageMemoryCaptureConfig"
-  | "prisma"
-  | "realtimeHub"
->;
+type AnnounceDeps = {
+  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[];
+  messageMemoryCaptureConfig: CaptureConfig | null;
+  prisma: PrismaClient;
+  realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> };
+};
 
 /**
  * One step after the press committed. It is logged and never thrown: the

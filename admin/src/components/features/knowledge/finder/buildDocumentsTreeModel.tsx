@@ -346,7 +346,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       items: {
         items: (root.projects ?? []).map(({ space: projectSpace }) => space(
           { id: projectSpace.spaceId, kind: 'space', role: 'project', space: projectSpace },
-          projectSpace.projectName ?? projectSpace.name,
+          projectSpace.projectName ?? input.t('projectUnavailable'),
           <ProjectAvatar size={picture} token={token} />,
         )),
         status: 'ready',

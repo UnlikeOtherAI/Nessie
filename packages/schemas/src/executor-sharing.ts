@@ -22,10 +22,12 @@ export const ExecutorSharingViewSchema = z.object({
   teamId: z.string().uuid(),
   ownerUserId: z.string().uuid(),
   everyone: z.boolean(),
-  people: z.array(z.object({ userId: z.string().uuid(), name: z.string(), role: z.enum(['use', 'admin']) }).strict()),
-  projects: z.array(z.object({ projectId: z.string().uuid(), name: z.string() }).strict()),
-  availablePeople: z.array(z.object({ userId: z.string().uuid(), name: z.string() }).strict()),
-  availableProjects: z.array(z.object({ projectId: z.string().uuid(), name: z.string() }).strict()),
+  people: z.array(z.object({ userId: z.string().uuid(), name: z.string().nullable(), role: z.enum(['use', 'admin']) }).strict()),
+  projects: z.array(z.object({
+    projectId: z.string().uuid(), name: z.string().nullable(), nameRedacted: z.boolean(),
+  }).strict()),
+  availablePeople: z.array(z.object({ userId: z.string().uuid(), name: z.string().nullable() }).strict()),
+  availableProjects: z.array(z.object({ projectId: z.string().uuid(), name: z.string().nullable() }).strict()),
 }).strict()
 export type ExecutorSharingView = z.infer<typeof ExecutorSharingViewSchema>
 
@@ -39,12 +41,14 @@ export const ExecutorViewerAccessSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('owner') }).strict(),
   z.object({
     kind: z.literal('person'),
-    owner: z.object({ userId: z.string().uuid(), name: z.string() }).strict(),
+    owner: z.object({ userId: z.string().uuid(), name: z.string().nullable() }).strict(),
   }).strict(),
   z.object({ kind: z.literal('team') }).strict(),
   z.object({
     kind: z.literal('project'),
-    projects: z.array(z.object({ projectId: z.string().uuid(), name: z.string().nullable() }).strict()),
+    projects: z.array(z.object({
+      projectId: z.string().uuid(), name: z.string().nullable(), nameRedacted: z.boolean(),
+    }).strict()),
   }).strict(),
 ])
 export type ExecutorViewerAccess = z.infer<typeof ExecutorViewerAccessSchema>

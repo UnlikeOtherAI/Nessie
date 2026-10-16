@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import {
   createProjectForUser,
   deleteProject,
@@ -10,14 +11,17 @@ import {
 } from '@nessie/team-admin'
 
 import {
+  AddMemberBodySchema,
   CreateProjectBodySchema,
   ProjectMemberRecordSchema,
+  ProjectMemberParamsSchema,
   ProjectRecordSchema,
   UpdateProjectBodySchema,
 } from '../contracts/team.js'
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { sendMemberManagementError } from './member-management-errors.js'
 import { registerProjectReadRoutes } from './project-reads.js'
 import type { RouteDeps } from './types.js'
 
@@ -31,12 +35,9 @@ const toProjectRecord = mapProjectRecord
  *
  * One kind of project is not Nessie's: the anchor project `createTeamEnvironment`
  * fabricates for a UOA-bound team (`Team.projectId`). Sign-in writes its
- * `ProjectMember` rows from the verified team membership
- * (`ensureTeamMemberships`), re-projects their role (`projectUoaRoles`) and
- * removes them when UOA withdraws the team (`reconcileUoaMembershipProjection`).
- * A local write there would fight that projection — a removal undone at the next
- * login, an addition surviving as a second authority UOA never granted — so it
- * is refused, and the team's membership is the place to change it.
+ * `ProjectMember` is removed as a grant for this anchor; the live team binding
+ * is its access proof. A local write there would invent membership UOA never
+ * granted, so it is refused and the team's membership is changed at UOA.
  */
 const projectMembershipSelect = {
   id: true,
@@ -96,7 +97,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    return createApiResponse(ProjectMemberRecordSchema.array().parse(project.members.map((m) => ({
+    return createApiResponse(parseApiResponse(ProjectMemberRecordSchema.array(), project.members.map((m) => ({
       userId: m.userId,
       displayName: m.user.displayName,
       email: m.user.email,
@@ -111,25 +112,25 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    const body = CreateProjectBodySchema.safeParse(request.body)
-    if (!body.success) {
-      sendApiError(reply, 400, 'PROJECT_TEAM_REQUIRED', 'A project name and an existing team are required')
-      return reply
-    }
+    const body = parseInput(CreateProjectBodySchema, request.body, reply)
+    if (!body) return reply
 
     // The same function the `project_create` tool calls: the creator's
     // membership row and the default board columns are written in one place.
     let project
     try {
       project = await createProjectForUser(prisma, {
-        name: body.data.name,
+        name: body.name,
         organizationId: actorContext.tenant.organizationId,
         selectedTeamId: selectedTeamIdOf(actorContext.tenant),
-        teamId: body.data.teamId,
+        teamId: body.teamId,
         userId: actorContext.actor.actorId,
+        ...(actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+          : {}),
         // Defaulting is `createProjectForUser`'s, not the route's, so the
         // Agent Designer's `project_create` tool lands on the same `public`.
-        ...(body.data.visibility === undefined ? {} : { visibility: body.data.visibility }),
+        ...(body.visibility === undefined ? {} : { visibility: body.visibility }),
       })
     } catch (error) {
       if (error instanceof ProjectValidationError) {
@@ -148,7 +149,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     })
 
     return reply.code(201).send(
-      createApiResponse(ProjectRecordSchema.parse(project)),
+      createApiResponse(parseApiResponse(ProjectRecordSchema, project)),
     )
   })
 
@@ -182,17 +183,14 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       return reply
     }
 
-    // A project backing a UOA team takes its name from that team:
-    // `syncExternalTeamNames` rewrites it from the verified directory on
-    // every login and rotation. Accepting a local rename made the value persist
-    // just long enough to look saved before a refresh silently reverted it.
-    // The avatar below is Nessie's own and stays editable.
+    // A UOA team's anchor Project must not become a durable local label
+    // fallback. Rename the team in team settings instead.
     if (body.name !== undefined && project.teams.length > 0 && body.name !== project.name) {
       sendApiError(
         reply,
         409,
         'TEAM_NAME_MANAGED_BY_SSO',
-        'This team is named in UnlikeOtherAI. Rename it there and the change will appear here.',
+        'Rename this team in team settings.',
       )
       return reply
     }
@@ -247,7 +245,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
       outcome: 'success',
     })
 
-    return createApiResponse(ProjectRecordSchema.parse(toProjectRecord(updatedProject)))
+    return createApiResponse(parseApiResponse(ProjectRecordSchema, toProjectRecord(updatedProject)))
   })
 
   app.delete('/api/projects/:projectId', async (request, reply) => {
@@ -312,11 +310,8 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
 
     // `role` is still accepted and stored, but it grants nothing: every member
     // of a project has the same rights in it (`canModifyProject`).
-    const body = request.body as { userId?: string; role?: string } | undefined
-    if (!body?.userId) {
-      sendApiError(reply, 400, 'USER_ID_REQUIRED', 'userId is required')
-      return reply
-    }
+    const body = parseInput(AddMemberBodySchema, request.body, reply)
+    if (!body) return reply
 
     const role = resolveMembershipRole(body.role)
     if (!role) {
@@ -345,14 +340,38 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
     // `userId` is raw request body. Confirm it is an active member of this
     // organisation so a foreign-tenant or deactivated id cannot be written into
     // the membership table.
-    const targetIsOrgMember = await prisma.organizationMember.count({
-      where: {
-        deactivatedAt: null,
-        organizationId: actorContext.tenant.organizationId,
-        userId: body.userId,
-      },
+    const organization = await prisma.organization.findUnique({
+      where: { id: actorContext.tenant.organizationId },
+      select: { externalOrgId: true },
     })
-    if (targetIsOrgMember === 0) {
+    let targetIsInScope = false
+    if (organization?.externalOrgId) {
+      const identity = actorContext.actionContext.uoaIdentity
+      if (!identity) {
+        sendApiError(reply, 403, 'UOA_SESSION_REQUIRED', 'Sign in with UnlikeOtherAI to verify team access.')
+        return reply
+      }
+      try {
+        const people = await listLiveTeamPeopleWithNames(prisma, {
+          organizationId: actorContext.tenant.organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          uoaIdentity: identity,
+        })
+        targetIsInScope = people.some((person) => person.userId === body.userId)
+      } catch (error) {
+        if (sendMemberManagementError(request, reply, error, 'team')) return reply
+        throw error
+      }
+    } else {
+      targetIsInScope = await prisma.organizationMember.count({
+        where: {
+          deactivatedAt: null,
+          organizationId: actorContext.tenant.organizationId,
+          userId: body.userId,
+        },
+      }) > 0
+    }
+    if (!targetIsInScope) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'User is not a member of this organization')
       return reply
     }
@@ -371,7 +390,9 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
   app.delete('/api/projects/:projectId/members/:userId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const { projectId, userId } = request.params as { projectId: string; userId: string }
+    const params = parseInput(ProjectMemberParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { projectId, userId } = params
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
 
     const project = await prisma.project.findFirst({

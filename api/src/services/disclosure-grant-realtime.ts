@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseThreadId, type WsScope } from '@nessie/schemas'
 
-import type { RealtimeHub } from '../routes/types.js'
 
 type BuildChannelRealtimeScopes = (input: {
   channelId: string
@@ -19,7 +18,7 @@ export const publishMessageDisclosureChanged = async (input: {
   buildChannelRealtimeScopes: BuildChannelRealtimeScopes
   messageId: string
   prisma: PrismaClient
-  realtimeHub: Pick<RealtimeHub, 'publishWs'>
+  realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> }
 }): Promise<void> => {
   const message = await input.prisma.message.findUnique({
     where: { id: input.messageId },

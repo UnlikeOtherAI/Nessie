@@ -98,8 +98,9 @@ export const getDisplayName = (
     return i18n.t('child.systemName', { ns: 'channels' })
   }
 
-  // Prefer the message's embedded author so every sender shows their own name
-  // (not the viewer's). Fall back to the viewer's name for optimistic messages
-  // and any legacy row that predates author hydration.
-  return entry.author?.displayName ?? meDisplayName
+  // A present author with no live label is not the viewer. Only rows with no
+  // embedded author at all use the viewer label (optimistic/legacy records).
+  return entry.author
+    ? entry.author.displayName ?? i18n.t('reactions.someone', { ns: 'channels' })
+    : meDisplayName
 }

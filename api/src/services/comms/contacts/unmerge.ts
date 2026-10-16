@@ -19,8 +19,7 @@ import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
  * records without conflicts.
  */
 
-const forbidden = (missing: Array<{ label: string }>, verb: string) => new ContactActionError(
-  403, 'CONTACT_FORBIDDEN',
+const forbidden = (missing: Array<{ label: string }>, verb: string) => new ContactActionError('CONTACT_FORBIDDEN',
   `Only a manager of ${missing.map((endpoint) => endpoint.label).join(', ') || 'these channels'} can ${verb}.`,
   { endpoints: missing },
 )
@@ -67,7 +66,7 @@ export const unmergeContacts = async (
   merge: MergeRow,
 ): Promise<CommsContactUnmergeResult> => {
   if (merge.unmergedAt) {
-    throw new ContactActionError(409, 'MERGE_ALREADY_UNMERGED', 'This merge was already undone')
+    throw new ContactActionError('MERGE_ALREADY_UNMERGED', 'This merge was already undone')
   }
   const [survivor, merged] = await Promise.all([
     deps.prisma.commsContact.findUnique({ where: { id: merge.survivorId } }),
@@ -107,7 +106,7 @@ export const unmergeContacts = async (
       data: { unmergedAt: new Date(), unmergedByUserId: actor.actor.actorId },
     })
     if (unmerged.count !== 1) {
-      throw new ContactActionError(409, 'MERGE_ALREADY_UNMERGED', 'This merge was already undone')
+      throw new ContactActionError('MERGE_ALREADY_UNMERGED', 'This merge was already undone')
     }
     await tx.commsContactIdentity.updateMany({
       where: { id: { in: returning.map((identity) => identity.id) } },
@@ -174,13 +173,13 @@ export const splitContactIdentity = async (
   const identity = await deps.prisma.commsContactIdentity.findFirst({
     where: { id: identityId, contactId: contact.id }, select: { id: true },
   })
-  if (!identity) throw new ContactActionError(404, 'CONTACT_NOT_FOUND', 'Identity not found on this contact')
+  if (!identity) throw new ContactActionError('CONTACT_NOT_FOUND', 'Identity not found on this contact')
   const standing = await combinedStanding(deps.prisma, actor, [contact.id])
   if (!standing.canAct) throw forbidden(standing.missing, 'change this contact')
   const created = await deps.prisma.$transaction(async (tx) => {
     const remaining = await tx.commsContactIdentity.count({ where: { contactId: contact.id } })
     if (remaining <= 1) {
-      throw new ContactActionError(409, 'CONTACT_LAST_IDENTITY', 'This is the contact’s only identity')
+      throw new ContactActionError('CONTACT_LAST_IDENTITY', 'This is the contact’s only identity')
     }
     const touched = await tx.commsContact.updateMany({
       where: { id: contact.id, mergedIntoId: null },

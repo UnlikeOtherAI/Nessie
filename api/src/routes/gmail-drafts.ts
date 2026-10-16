@@ -7,7 +7,6 @@ import {
   listSendAuthorizations,
   readDraftForUser,
   revokeSendAuthorization,
-  sendDraftForUser,
   undoHeldSend,
   updateDraftForUser,
   SEND_GRANT_DURATIONS,
@@ -16,11 +15,12 @@ import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { EmailAttachmentError } from '@nessie/runtime'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
-import type { RouteDeps } from './types.js'
+import type { GmailDraftRouteDeps } from './types.js'
 
 /**
  * The owner-gated draft surface behind the in-chat card.
@@ -30,8 +30,6 @@ import type { RouteDeps } from './types.js'
  * identifiers, so this is the boundary that actually keeps a draft's recipients
  * and body away from everybody but the person whose mailbox it is.
  */
-
-const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
 
 /** Every draft route keys on a uuid; an unvalidated id reaches Prisma as P2023
  *  and answers 500 where an unknown draft answers 404. */
@@ -106,7 +104,7 @@ const statusForDraftError = (code: GmailDraftError['code']): number => {
 const requireDraftUndoRequest = (
   request: FastifyRequest,
   reply: Parameters<typeof sendApiError>[0],
-  deps: RouteDeps,
+  deps: GmailDraftRouteDeps,
 ): boolean => {
   const origin = deps.parseHeaderValue(request.headers.origin)
   if (!origin || !isOriginAllowed({
@@ -124,8 +122,9 @@ const requireDraftUndoRequest = (
 
 export const registerGmailDraftRoutes = (
   app: FastifyInstance,
-  deps: RouteDeps,
+  deps: GmailDraftRouteDeps,
 ): void => {
+  const undoWindowMs = deps.gmailUndoWindowMs
   const { prisma, requireActorContext, encryptionKeyRing } = deps
   const draftDeps = { encryptionSecret: encryptionKeyRing }
 
@@ -259,7 +258,7 @@ export const registerGmailDraftRoutes = (
     const body = parseInput(SendSchema, request.body ?? {}, reply)
     if (!body) return reply
     try {
-      const result = await sendDraftForUser(
+      const result = await deps.sendGmailDraft(
         prisma,
         {
           organizationId: actorContext.tenant.organizationId,
@@ -269,7 +268,7 @@ export const registerGmailDraftRoutes = (
           ...(body.expectedFingerprint
             ? { expectedFingerprint: body.expectedFingerprint }
             : {}),
-          ...(body.immediate ? {} : { holdMs: UNDO_WINDOW_MS }),
+          ...gmailDraftHoldOptions(undoWindowMs, body.immediate),
         },
         draftDeps,
       )

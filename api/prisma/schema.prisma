@@ -1332,28 +1332,17 @@ model User {
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  email                                 String                                 @unique
-  // Stable UnlikeOtherAI subject (`sub`) — THE principal key for UOA SSO
-  // resolution. Nullable: local/password accounts and generic OIDC principals
-  // never carry one, and a UOA row whose backfill was ambiguous stays NULL
-  // until the next login adopts it (or fails closed on a conflict). Email
-  // remains unique but is no longer an identity join key on the UOA path.
+  /// Local-auth / non-UOA OIDC address. Null for UOA principals: their email
+  /// is resolved from UOA on each bounded identity-directory read.
+  email                                 String?                                @unique
+  // Stable UnlikeOtherAI subject (`sub`) — the only durable UOA identity key.
+  // Null for local/password accounts and generic OIDC principals. Bound-mode
+  // migrations stop on an ambiguous subject; login never adopts by email.
   uoaSub                                String?                                @unique @map("uoa_sub")
-  // NON-AUTHORITATIVE MIRROR of the identity provider's profile. UOA owns the
-  // profile of every SSO principal; these columns exist only so a name and a
-  // picture can be rendered without a round trip per row, and they are re-synced
-  // from the provider's verified claims at login, team switch, and session
-  // refresh (`api/src/services/uoa-profile-mirror.ts`). Nothing manufactures a
-  // value: a row the provider has not named carries its email address until it
-  // does. Dropping the columns for UOA deployments is Phase 3's later step (see
-  // docs/plans/2026-08-14-uoa-sso-gap-analysis.md).
-  displayName                           String                                 @map("display_name")
+  /// Local-auth / non-UOA OIDC profile. Null for UOA principals.
+  displayName                           String?                                @map("display_name")
   passwordHash                          String?                                @map("password_hash")
-  // Provider-supplied avatar (e.g. the Google OIDC `picture` claim) — part of the
-  // same mirror. `avatarAttachmentId` is a locally uploaded picture, reachable
-  // only in deployments with no UOA (a UOA session's `PATCH /api/auth/me/avatar`
-  // is refused and its picture lives in UOA). Client precedence: UOA relay >
-  // local attachment > this > initials.
+  // Local-auth / non-UOA OIDC profile data; UOA profiles are read from UOA.
   avatarUrl                             String?                                @map("avatar_url")
   avatarAttachmentId                    String?                                @map("avatar_attachment_id") @db.Uuid
   pronouns                              String?
@@ -1372,6 +1361,7 @@ model User {
   createdAt                             DateTime                               @default(now()) @map("created_at")
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   organizationMembers                   OrganizationMember[]
+  organizationPrincipals                 OrganizationPrincipal[]
   projectMembers                        ProjectMember[]
   teamMembers                           TeamMember[]
   channelMembers                        ChannelMember[]
@@ -1666,11 +1656,9 @@ model Organization {
   commsMetaConnectSessions CommsMetaConnectSession[]
   commsEndpointAgentAccess CommsEndpointAgentAccess[]
   id                                    String                                 @id @default(uuid()) @db.Uuid
-  // For a UOA-provisioned organization, `name` is a NON-authoritative mirror of
-  // UOA's `orgName` (same doctrine as the user profile mirror): synced wherever
-  // the team directory carries it, placeholder
-  // `Organisation ${externalOrgId.slice(0, 8)}` at first provisioning.
-  name                                  String
+  // Null for a UOA-bound organization. Its name is resolved through the live
+  // UOA directory, never stored on this stable binding row.
+  name                                  String?
   // Stable UnlikeOtherAI organisation id this Organization mirrors 1:1.
   // Null = a local-mode organization (bootstrap / no-SSO installs, and the
   // generic-OIDC shared organization).
@@ -1701,6 +1689,7 @@ model Organization {
   updatedAt                             DateTime                               @updatedAt @map("updated_at")
   logoAttachment                        Attachment?                            @relation("OrganizationLogo", fields: [logoAttachmentId], references: [id], onDelete: SetNull)
   members                               OrganizationMember[]
+  principals                            OrganizationPrincipal[]
   projects                              Project[]
   channels                              Channel[]
   thoughts                              Thought[]
@@ -2038,29 +2027,44 @@ model OrganizationMember {
   createdAt                   DateTime                     @default(now()) @map("created_at")
   organization                Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user                        User                         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Agents this member stewards. Tenancy only — a retained deactivated row
-  /// still satisfies the FK, so readers re-derive liveness.
-  ownedAgents                 Agent[]                      @relation("AgentOwner")
-  /// Personal model subscriptions this member has linked. Same tenancy-only
-  /// contract as `ownedAgents`: liveness is re-derived, never assumed.
-  modelSubscriptions          ModelSubscription[]          @relation("ModelSubscriptionOwner")
-  /// Personal Browserbase connections. Tenancy only, exactly as `ownedAgents`.
-  cloudBrowserConnections     CloudBrowserConnection[]     @relation("CloudBrowserConnectionOwner")
-  scopedSettings              ScopedSetting[]              @relation("ScopedSettingOwner")
-  agentBrowserLogins          AgentBrowserLogin[]          @relation("AgentBrowserLoginMember")
-  agentBrowsers               AgentBrowser[]               @relation("AgentBrowserPrincipal")
-  /// Personal SMTP/IMAP mailboxes. Tenancy only, exactly as `ownedAgents`.
-  mailboxConnections          MailboxConnection[]          @relation("MailboxConnectionOwner")
-  browserCookieImports        BrowserCookieImport[]        @relation("BrowserCookieImportActor")
-
   @@unique([organizationId, userId])
   @@map("organization_members")
+}
+
+/// A stable product-attribution reference, not a membership or authorization
+/// row. In a UOA-bound organisation `uoaSub` is the immutable upstream subject;
+/// in an unbound local organisation `uoaSub` is null and `userId` identifies
+/// the local principal. This row intentionally carries no profile, role,
+/// activation or membership state. Its existence never grants access.
+model OrganizationPrincipal {
+  id               String       @id @default(uuid()) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  userId           String       @map("user_id") @db.Uuid
+  uoaSub           String?      @map("uoa_sub")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localInferenceHosts LocalInferenceHost[]       @relation("LocalInferenceHostCustodian")
+  ownedAgents      Agent[]                      @relation("AgentOwner")
+  modelSubscriptions ModelSubscription[]        @relation("ModelSubscriptionOwner")
+  cloudBrowserConnections CloudBrowserConnection[] @relation("CloudBrowserConnectionOwner")
+  scopedSettings   ScopedSetting[]              @relation("ScopedSettingOwner")
+  agentBrowserLogins AgentBrowserLogin[]         @relation("AgentBrowserLoginMember")
+  agentBrowsers    AgentBrowser[]               @relation("AgentBrowserPrincipal")
+  mailboxConnections MailboxConnection[]          @relation("MailboxConnectionOwner")
+  browserCookieImports BrowserCookieImport[]     @relation("BrowserCookieImportActor")
+
+  @@unique([organizationId, userId], map: "organization_principals_org_user_key")
+  @@unique([organizationId, uoaSub], map: "organization_principals_org_uoa_sub_key")
+  @@map("organization_principals")
 }
 
 model Project {
   executorAccess ExecutorProjectAccess[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
+  // Nullable for the bound-team anchor project, whose label is UOA-owned.
+  // Genuine Nessie project names remain product-owned data.
+  name                     String?
   // A project can show one member-chosen identity in the sidebar: either an
   // emoji or a cropped image attachment. The update route keeps them mutually
   // exclusive so the display never needs a precedence rule.
@@ -2929,7 +2933,9 @@ model Team {
   commsTranslationPolicy CommsTranslationPolicy?
   commsMetaPageConnections CommsMetaPageConnection[]
   id                       String                    @id @default(uuid()) @db.Uuid
-  name                     String
+  // Null for a UOA-bound team. Its name is resolved through the live UOA
+  // directory, never stored on this stable binding row.
+  name                     String?
   projectId                String                    @map("project_id") @db.Uuid
   systemManaged            Boolean                   @default(false) @map("system_managed")
   callProvider             String                    @default("google_meet") @map("call_provider")
@@ -3023,6 +3029,9 @@ model Channel {
   dashboardId                           String?                                @unique @map("dashboard_id") @db.Uuid
   dashboard                             Dashboard?                             @relation(fields: [dashboardId], references: [id], onDelete: Cascade)
   label                                 String
+  /// Present only when the product supplied this localized-default candidate;
+  /// null means the label is an existing or user-authored conversation title.
+  defaultTitleKind                      String?                                @map("default_title_kind") @db.VarChar(32)
   slug                                  String?
   type                                  ChannelType                            @default(standard)
   systemChannelType                     ChannelSystemType?                     @map("system_channel_type")
@@ -4016,13 +4025,9 @@ model Agent {
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.
   /// NULL means unowned (org-level), which is a rendered category, not an error.
   ///
-  /// The composite relation to OrganizationMember enforces TENANCY at the
-  /// storage boundary: the owner must be a member of THIS agent's organization,
-  /// which a bare User FK cannot express and which matters because
-  /// `spawn_subtask` writes agents outside the shared creation chokepoint.
-  /// It does NOT prove the membership is live — deactivated rows are retained
-  /// deliberately — so every read re-derives `deactivatedAt: null` instead of
-  /// trusting the pointer. See docs/plans/2026-08-29-people-and-their-agents.md.
+  /// Stable attribution to the owner in this organization. This relation
+  /// preserves the product-owned agent when UOA removes the person; it grants
+  /// no access, which every read derives from current authority.
   ownerUserId                    String?                         @map("owner_user_id") @db.Uuid
   /// Intentionally nullable and without an Organization FK: system / personal-
   /// assistant agents may be global (no owning org). Do not "fix" to required.
@@ -4091,9 +4096,9 @@ model Agent {
   organization                   Organization?                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   // NoAction, not the Prisma default SetNull: on a COMPOSITE foreign key
   // SET NULL blanks every referencing column, which would wipe the agent's
-  // organizationId along with its owner. organization_members rows are never
-  // deleted (deactivation is a reversible flag), so this never fires.
-  ownerMembership                OrganizationMember?             @relation("AgentOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  // organizationId along with its owner. Attribution survives membership
+  // removal, so this relation must remain stable after UOA revokes access.
+  ownerPrincipal                 OrganizationPrincipal?           @relation("AgentOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
   /// SetNull, not Cascade: disconnecting a subscription must never delete the
   /// agent. The run-time gate then fails closed on the dangling selection and
   /// names the remedy, which is the behaviour a person expects.
@@ -10740,10 +10745,9 @@ model ModelSubscription {
   agents       Agent[]
   runs         Run[]
   organization Organization                 @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, exactly as `Agent.ownerUserId` does it:
-  /// the owner must be a member of THIS organization. It does not prove the
-  /// membership is live — every read re-derives `deactivatedAt: null`.
-  owner        OrganizationMember?          @relation("ModelSubscriptionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable product attribution only; access is checked against current
+  /// authority and entitlement, never inferred from this relation.
+  ownerPrincipal OrganizationPrincipal?     @relation("ModelSubscriptionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([organizationId, id, userId])
   @@unique([organizationId, userId, provider, providerAccountId])
@@ -10878,10 +10882,9 @@ model ScopedSetting {
   /// project), so this FK proves the team exists and the service re-checks
   /// that it belongs to this organization.
   team         Team?               @relation("ScopedSettingTeam", fields: [teamId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent: a
-  /// user-scoped row's owner must be a member of THIS organization. It does
-  /// not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("ScopedSettingOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable product attribution only; this relation never proves current
+  /// membership or grants access.
+  ownerPrincipal OrganizationPrincipal? @relation("ScopedSettingOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([organizationId, key])
   /// ONE ROW PER LEVEL PER KEY, and it is already enforced — by three PARTIAL
@@ -10942,6 +10945,7 @@ model LocalInferenceHost {
   personalTeamId           String?                   @map("personal_team_id")
   personalDelegationId     String?                   @unique @map("personal_delegation_id") @db.Uuid
   personalDelegation       ExecutorPersonalInferenceDelegation? @relation(fields: [personalDelegationId], references: [id], onDelete: Restrict)
+  custodian                OrganizationPrincipal @relation("LocalInferenceHostCustodian", fields: [organizationId, custodianUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
   publicKey                String?                   @map("public_key")
   publicKeyFingerprint     String?                   @unique @map("public_key_fingerprint")
   displayLabel             String                    @map("display_label")
@@ -11241,10 +11245,9 @@ model CloudBrowserConnection {
   updatedAt       DateTime @updatedAt @map("updated_at")
 
   organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  /// Tenancy at the storage boundary, the `Agent.ownerMembership` precedent:
-  /// a user-scoped connection's owner must be a member of THIS organization.
-  /// It does not prove the membership is live — readers re-derive that.
-  owner        OrganizationMember? @relation("CloudBrowserConnectionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable product attribution only; this relation never proves current
+  /// membership or grants access.
+  ownerPrincipal OrganizationPrincipal? @relation("CloudBrowserConnectionOwner", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
   /// Teams carry no organization_id of their own (tenancy runs through their
   /// project), so this FK proves the team exists and the service re-checks
   /// that it belongs to this organization.
@@ -11460,7 +11463,7 @@ model BrowserCookieImport {
   updatedAt      DateTime                 @updatedAt @map("updated_at")
 
   organization    Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  actorMembership OrganizationMember @relation("BrowserCookieImportActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction)
+  actorPrincipal OrganizationPrincipal @relation("BrowserCookieImportActor", fields: [organizationId, actorId], references: [organizationId, userId], onDelete: Cascade, onUpdate: NoAction)
   agent           Agent              @relation(fields: [organizationId, agentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
   thread          Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
   team            Team?              @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -11535,10 +11538,9 @@ model AgentBrowser {
   organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team         Team                   @relation(fields: [teamId], references: [id], onDelete: Cascade)
   connection   CloudBrowserConnection @relation(fields: [organizationId, connectionId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
-  /// Composite, the `AgentBrowserLogin.member` precedent: the principal must
-  /// be a member of THIS organization, so one tenant's person can never hold a
-  /// browser inside another tenant's.
-  principal    OrganizationMember?    @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable attribution only; current authority is checked when the browser is
+  /// accessed, not inferred from this retained record.
+  principal    OrganizationPrincipal? @relation("AgentBrowserPrincipal", fields: [organizationId, principalUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
   logins   AgentBrowserLogin[]
   browsers CloudBrowser[]
@@ -11623,7 +11625,7 @@ model AgentBrowserLogin {
 
   organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   agentBrowser AgentBrowser       @relation(fields: [agentBrowserId], references: [id], onDelete: Cascade)
-  member       OrganizationMember @relation("AgentBrowserLoginMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  principal    OrganizationPrincipal @relation("AgentBrowserLoginMember", fields: [organizationId, userId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([agentBrowserId])
   @@index([organizationId, userId])
@@ -11725,10 +11727,9 @@ model MailboxConnection {
 
   organization    Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   team            Team?                          @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  /// Tenancy in the database, the `Agent.ownerMembership` pattern: the
-  /// composite key proves the owner is a member of THIS organization. NoAction
-  /// because SET NULL on a composite key blanks organizationId with it.
-  ownerMembership OrganizationMember?            @relation("MailboxConnectionOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
+  /// Stable product attribution only; current authority is checked at use time.
+  /// NoAction because SET NULL on a composite key blanks organizationId too.
+  ownerPrincipal OrganizationPrincipal?           @relation("MailboxConnectionOwner", fields: [organizationId, ownerUserId], references: [organizationId, userId], onDelete: NoAction, onUpdate: NoAction)
   credential      MailboxConnectionCredential?
   agentAccess     MailboxConnectionAgentAccess[]
   sendActions     MailboxSendAction[]

@@ -8,6 +8,7 @@ import {
   confirmExecutorAccessChange,
   confirmExecutorEnrollment,
   bindExecutorCandidate,
+  prepareExecutorAuthorizationRead,
   createExecutor,
   ExecutorError,
   getExecutorAccessChangeForUser,
@@ -50,6 +51,7 @@ import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
 import { publishMessageNew } from '../services/message-delivery.js'
 import { applyExecutorAccessChangeEffects, applyRejectedExecutorAccessChangeEffects } from '@nessie/team-admin'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { loadLedgerIdentitySettings } from '@nessie/runtime'
 import { AgentToolPolicyError } from '../services/agent-tool-policy.js'
 import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
@@ -103,13 +105,31 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
       index: z.enum(['1']).optional(), ownership: z.enum(['mine', 'shared']).optional(),
     }), request.query, reply)
     if (!query) return reply
+    const people = actorContext.actor.actorType === 'user' && actorContext.tenant.teamId
+      ? await listLiveTeamPeopleWithNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId,
+        userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      })
+      : []
+    const peopleById = new Map(people.map((person) => [person.userId, person]))
+    const withCurrentOwnerName = <T extends { viewerAccess?: { kind: string; owner?: { userId: string; name: string | null } } }>(
+      record: T,
+    ): T => {
+      const owner = record.viewerAccess?.kind === 'person' ? record.viewerAccess.owner : undefined
+      if (!owner) return record
+      return { ...record, viewerAccess: { ...record.viewerAccess!, owner: {
+        ...owner, name: peopleById.get(owner.userId)?.displayName ?? null,
+      } } }
+    }
     if (query.index) {
       const page = await listExecutorIndex(prisma, actorContext, query)
-      return createApiResponse(ExecutorRecordSchema.array().parse(page.data), page.meta)
+      return createApiResponse(ExecutorRecordSchema.array().parse(page.data.map(withCurrentOwnerName)), page.meta)
     }
     const executors = query.projectId ? await listExecutorsForProject(prisma, actorContext, query.projectId)
       : await listVisibleExecutors(prisma, actorContext)
-    return createApiResponse(ExecutorRecordSchema.array().parse(executors))
+    return createApiResponse(ExecutorRecordSchema.array().parse(executors.map(withCurrentOwnerName)))
   })
 
   app.post('/api/executors', async (request, reply) => {
@@ -173,12 +193,13 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
     }
     const { runId } = request.params as { runId: string }
     try {
+      const authorizationRead = await prepareExecutorAuthorizationRead(prisma, actorContext)
       const binding = await bindExecutorCandidate(prisma, {
         actorUserId: actorContext.actor.actorId,
         candidateHandle: body.candidateHandle,
         operationKey: body.operationKey,
         runId,
-      })
+      }, { authorizationRead, uoaIdentity: actorContext.actionContext.uoaIdentity })
       return createApiResponse(ExecutorRunBindSchema.parse({
         bindingId: binding.bindingId,
         capabilityRevision: binding.capabilityRevision,
@@ -456,7 +477,7 @@ export const registerExecutorRoutes = (app: FastifyInstance, deps: RouteDeps): v
         accessChangeId,
         confirmationToken: body.confirmationToken,
         freshVerificationSatisfied,
-      }, (tx, confirmed) => applyExecutorAccessChangeEffects(tx, {
+      }, (tx, confirmed, authorizationRead) => applyExecutorAccessChangeEffects(tx, authorizationRead, {
         actorContext, change: confirmed.change, executorId: confirmed.executorId, ledgerSigningConfigured,
       }))
       await emitAuditEvent(prisma, {

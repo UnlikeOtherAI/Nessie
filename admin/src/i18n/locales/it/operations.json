@@ -432,6 +432,7 @@
     "memberCount_one": "{{count}} membro",
     "memberCount_other": "{{count}} membri",
     "memberCount": "{{count}} members",
+    "memberCountUnavailable": "Numero di membri non disponibile",
     "memberCount_few": "{{count}} membri"
   },
   "runTiming": {

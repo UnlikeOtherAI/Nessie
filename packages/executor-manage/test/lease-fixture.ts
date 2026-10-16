@@ -14,6 +14,7 @@ import {
   createExecutorConversationLeaseInTransaction,
   ensureExecutorLogicalTools,
   EXECUTOR_LOCAL_APPS_OPERATION_KEYS,
+  prepareExecutorAuthorizationRead,
   resolveExecutorAvailabilityCandidates,
 } from '../src/index.js'
 
@@ -90,6 +91,24 @@ export type LeaseWorldOptions = {
   scope?: 'organization' | 'project' | 'private'
 }
 
+/** Fixture-only local roster for unbound install tests. Production supplies the current exact-team UOA roster. */
+export const localPeopleForTeam = async (prisma: PrismaClient, organizationId: string, teamId: string) => {
+  const members = await prisma.teamMember.findMany({
+    where: { teamId, user: { organizationMembers: {
+      some: { organizationId, deactivatedAt: null },
+    } } },
+    select: { role: true, user: { select: {
+      id: true, displayName: true, email: true,
+      organizationMembers: { where: { organizationId, deactivatedAt: null }, take: 1,
+        select: { role: true } },
+    } } },
+  })
+  return members.map((entry) => ({
+    userId: entry.user.id, displayName: entry.user.displayName, email: entry.user.email,
+    orgRole: entry.user.organizationMembers[0]?.role ?? null, teamRole: entry.role,
+  }))
+}
+
 export const seedLeaseWorld = async (
   prisma: PrismaClient,
   options: LeaseWorldOptions = {},
@@ -111,6 +130,12 @@ export const seedLeaseWorld = async (
   })
   const project = await prisma.project.create({ data: { name: 'p', organizationId } })
   const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: holderId, role: 'member' },
+    { teamId: team.id, userId: memberId, role: 'member' },
+    { teamId: team.id, userId: adminId, role: 'admin' },
+  ] })
   const channel = await prisma.channel.create({
     data: { label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id },
   })
@@ -179,6 +204,8 @@ export const seedLeaseWorld = async (
     await prisma.thread.deleteMany({ where: { channelId: channel.id } })
     await prisma.channel.deleteMany({ where: { id: channel.id } })
     await prisma.agent.deleteMany({ where: { id: agentId } })
+    await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
+    await prisma.project.updateMany({ where: { id: project.id, teamId: team.id }, data: { teamId: null } })
     await prisma.team.deleteMany({ where: { id: team.id } })
     await prisma.project.deleteMany({ where: { id: project.id } })
     await prisma.organizationMember.deleteMany({ where: { organizationId } })
@@ -211,11 +238,12 @@ export const launchLocalApps = async (world: LeaseWorld) => {
   })
   const candidate = availability.candidates[0]
   if (!candidate) throw new Error(`No local-apps candidate: ${JSON.stringify(availability.explanations)}`)
+  const authorizationRead = await prepareExecutorAuthorizationRead(prisma, world.holderContext)
   return prisma.$transaction(async (tx) => {
     const bindings = await bindExecutorCandidateBundleInTransaction(tx, {
       actorUserId: world.holderId, candidateHandle: candidate.handle,
       operationKeys: LOCAL_APPS as never, runId: run.id,
-    })
+    }, { authorizationRead, uoaIdentity: world.holderContext.actionContext.uoaIdentity })
     const lease = await createExecutorConversationLeaseInTransaction(tx, {
       actorContext: world.holderContext, agentId: world.agentId,
       bindingIds: bindings.map((binding) => binding.bindingId), executorId: world.executorId,

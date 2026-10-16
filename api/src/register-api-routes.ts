@@ -5,7 +5,7 @@ import { registerPlatformSkillImportRoutes } from './routes/platform-skill-impor
 import { registerAppCurationRoutes } from './routes/apps-curation.js'
 import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
-import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
+import { registerKelpieHousekeeping } from './lib/kelpie-housekeeping.js'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import { kelpieToolPolicyAllows, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'
@@ -91,6 +91,8 @@ import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
 import { registerAccountRoutes } from './routes/accounts.js'
 import { registerAccessCheckRoutes } from './routes/access-check.js'
+import { accountViewer } from './routes/accounts.js'
+import { runAccessCheck } from './services/accounts/access-check/access-check.js'
 import { registerConnectedMailRoutes } from './routes/connected-mail.js'
 import { registerModelSubscriptionRoutes } from './routes/model-subscriptions.js'
 import { registerModelTierRoutes } from './routes/model-tiers.js'
@@ -286,7 +288,11 @@ export const registerApiRoutes = (
   const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
-  registerAccessCheckRoutes(app, deps)
+  registerAccessCheckRoutes(app, {
+    checkAccess: (actor, input) => runAccessCheck(deps.prisma, accountViewer(actor), actor, input),
+    requireActorContext: deps.requireActorContext,
+    requireUserActor: deps.requireUserActor,
+  })
   registerConnectedMailRoutes(app, deps)
   registerCapabilityRoutes(app, deps)
   registerUserRoutes(app, deps)

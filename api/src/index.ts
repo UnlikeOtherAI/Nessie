@@ -52,6 +52,7 @@ import { registerInferenceModelCatalogRoutes } from './routes/inference-model-ca
 import { registerMcpRoutes } from './routes/mcp.js'
 import { registerPlatformPushRoutes } from './routes/platform-push.js'
 import { registerToolBundleRoutes } from './routes/tools-bundles.js'
+import { sendDraftForUser } from '@nessie/team-admin'
 
 export { createCorsOriginChecker } from './lib/server-context.js'
 
@@ -286,6 +287,7 @@ const constructApp = async (
 
   const deps: RouteDeps = {
     ...serverContext,
+    sendGmailDraft: sendDraftForUser,
     lifecycle,
     realtimeHub,
     sharedModelClient,
@@ -374,7 +376,13 @@ const constructApp = async (
     app,
     lifecycle,
     localInferenceFrames: localInferenceRelay.frames,
-    clientsIdentityOperation: createCommsContactAgentOperation(deps),
+    clientsIdentityOperation: createCommsContactAgentOperation({
+      prisma: deps.prisma,
+      encryptionKeyRing: deps.encryptionKeyRing,
+      deepCrmMcpUrl: deps.config.integrations.deepCrmMcpUrl,
+      deepCrmMcpIdentity: deps.deepCrmMcpIdentity,
+      realtimeHub,
+    }),
     realtimeHub,
     resourceOwner,
   }

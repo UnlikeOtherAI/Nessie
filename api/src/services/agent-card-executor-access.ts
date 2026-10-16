@@ -4,6 +4,7 @@ import {
   confirmExecutorAccessChangeInTransaction,
   EXECUTOR_ALLOW_ACCESS_CARD_ACTION_KEY,
   ExecutorError, EXECUTOR_ERROR_CODES,
+  type ExecutorAuthorizationRead,
   getExecutorAccessChangeForUser,
   issueExecutorAccessChangeConfirmationToken,
 } from '@nessie/executor-manage';
@@ -19,6 +20,7 @@ export const applyExecutorAccessAnswer = async (
   tx: Prisma.TransactionClient,
   actorContext: AuthorizedActionContext,
   card: LoadedAgentCard,
+  authorizationRead: ExecutorAuthorizationRead,
 ): Promise<void> => {
   const accessChangeId = card.executorAccessChangeId;
   if (!accessChangeId) throw new ExecutorError(EXECUTOR_ERROR_CODES.ACCESS_CHANGE_STALE, 'This card has no prepared machine access.');
@@ -36,5 +38,5 @@ export const applyExecutorAccessAnswer = async (
   }, (transaction, change) => applyExecutorAgentPolicyChange(transaction, {
     ...change, actorUserId: actorContext.actor.actorId, actorTeamId: selectedTeamIdOf(actorContext.tenant),
     organizationId: card.organizationId,
-  }));
+  }), authorizationRead);
 };

@@ -8,12 +8,19 @@ use serde::Deserialize;
 
 pub(super) const EXECUTOR_STATE_FILE: &str = "executor-state.json";
 const DEEPTEST_SOURCE_GRANT_FILE: &str = "deeptest-source-grant.json";
+const DEEPTEST_GRANT_FILES: [&str; 3] = [
+    DEEPTEST_SOURCE_GRANT_FILE,
+    "deeptest-execution-grant.json",
+    "deeptest-inference-grant.json",
+];
 const STATE_MUTATION_LOCK_FILE: &str = "executor-state-mutation.lock";
 
-pub(crate) fn has_deeptest_source_grant(state_dir: &Path) -> bool {
-    fs::symlink_metadata(state_dir.join(DEEPTEST_SOURCE_GRANT_FILE))
-        .map(|metadata| metadata.is_file() && !metadata.file_type().is_symlink())
-        .unwrap_or(false)
+pub(crate) fn has_deeptest_native_grant(state_dir: &Path) -> bool {
+    DEEPTEST_GRANT_FILES.iter().any(|name| {
+        fs::symlink_metadata(state_dir.join(name))
+            .map(|metadata| metadata.is_file() && !metadata.file_type().is_symlink())
+            .unwrap_or(false)
+    })
 }
 
 #[derive(Deserialize)]
@@ -73,24 +80,27 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
         writeln!(lock, "{}", std::process::id())
             .and_then(|_| lock.sync_all())
             .map_err(|_| "Nessie Desktop could not secure the executor state update.".to_owned())?;
-        let grant_file = state_dir.join(DEEPTEST_SOURCE_GRANT_FILE);
-        let removed_grant = match fs::symlink_metadata(&grant_file) {
-            Ok(metadata) => {
-                if metadata.file_type().is_symlink() || !metadata.is_file() {
-                    return Err(
-                        "Nessie Desktop DeepTest source grant must be an ordinary file.".to_owned(),
-                    );
+        let mut removed_grant = false;
+        for name in DEEPTEST_GRANT_FILES {
+            let grant_file = state_dir.join(name);
+            removed_grant |= match fs::symlink_metadata(&grant_file) {
+                Ok(metadata) => {
+                    if metadata.file_type().is_symlink() || !metadata.is_file() {
+                        return Err(
+                            "Nessie Desktop DeepTest grant must be an ordinary file.".to_owned()
+                        );
+                    }
+                    fs::remove_file(&grant_file).map_err(|_| {
+                        "Nessie Desktop could not revoke the DeepTest grant.".to_owned()
+                    })?;
+                    true
                 }
-                fs::remove_file(&grant_file).map_err(|_| {
-                    "Nessie Desktop could not revoke the DeepTest source grant.".to_owned()
-                })?;
-                true
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
-            Err(_) => {
-                return Err("Nessie Desktop could not verify the DeepTest source grant.".to_owned())
-            }
-        };
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+                Err(_) => {
+                    return Err("Nessie Desktop could not verify the DeepTest grant.".to_owned())
+                }
+            };
+        }
         let state_file = state_dir.join(EXECUTOR_STATE_FILE);
         let metadata = match fs::symlink_metadata(&state_file) {
             Ok(metadata) => Some(metadata),
@@ -135,8 +145,9 @@ pub(crate) fn forget_local_pairing(state_dir: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        forget_local_pairing, has_deeptest_source_grant, private_workspace_label,
-        DEEPTEST_SOURCE_GRANT_FILE, EXECUTOR_STATE_FILE, STATE_MUTATION_LOCK_FILE,
+        forget_local_pairing, has_deeptest_native_grant, private_workspace_label,
+        DEEPTEST_GRANT_FILES, DEEPTEST_SOURCE_GRANT_FILE, EXECUTOR_STATE_FILE,
+        STATE_MUTATION_LOCK_FILE,
     };
     use std::fs;
 
@@ -150,15 +161,19 @@ mod tests {
     }
 
     #[test]
-    fn forget_removes_the_source_grant_and_paired_state() {
+    fn forget_removes_every_native_grant_before_paired_state() {
         let directory = state_dir("forget");
         fs::write(directory.join(EXECUTOR_STATE_FILE), "paired").expect("state");
-        fs::write(directory.join(DEEPTEST_SOURCE_GRANT_FILE), "grant").expect("grant");
+        for name in DEEPTEST_GRANT_FILES {
+            fs::write(directory.join(name), "grant").expect("grant");
+        }
 
         forget_local_pairing(&directory).expect("forget must revoke both local files");
 
         assert!(!directory.join(EXECUTOR_STATE_FILE).exists());
-        assert!(!directory.join(DEEPTEST_SOURCE_GRANT_FILE).exists());
+        for name in DEEPTEST_GRANT_FILES {
+            assert!(!directory.join(name).exists());
+        }
         assert!(!directory.join(STATE_MUTATION_LOCK_FILE).exists());
         fs::remove_dir_all(&directory).ok();
     }
@@ -187,12 +202,34 @@ mod tests {
         fs::write(runtime_directory.join("draft"), "local draft").expect("draft");
         fs::write(&grant_file, "grant").expect("grant");
 
-        assert!(has_deeptest_source_grant(&directory));
+        assert!(has_deeptest_native_grant(&directory));
         forget_local_pairing(&directory).expect("the orphan grant must remain revocable");
         assert!(!grant_file.exists());
         assert!(!runtime_directory.exists());
         assert!(!directory.join(STATE_MUTATION_LOCK_FILE).exists());
         fs::remove_dir_all(&directory).ok();
+    }
+
+    #[test]
+    fn an_orphaned_inference_grant_remains_reachable_and_revocable() {
+        let directory = state_dir("inference-orphan");
+        let grant = directory.join("deeptest-inference-grant.json");
+        fs::write(&grant, "grant").expect("inference grant");
+        assert!(has_deeptest_native_grant(&directory));
+        forget_local_pairing(&directory).expect("orphan inference grant must be revocable");
+        assert!(!grant.exists());
+        fs::remove_dir_all(directory).ok();
+    }
+
+    #[test]
+    fn a_nonordinary_inference_grant_keeps_paired_state_intact() {
+        let directory = state_dir("inference-invalid");
+        let state = directory.join(EXECUTOR_STATE_FILE);
+        fs::write(&state, "paired").expect("state");
+        fs::create_dir(directory.join("deeptest-inference-grant.json")).expect("invalid grant");
+        assert!(forget_local_pairing(&directory).is_err());
+        assert!(state.exists());
+        fs::remove_dir_all(directory).ok();
     }
 
     #[test]

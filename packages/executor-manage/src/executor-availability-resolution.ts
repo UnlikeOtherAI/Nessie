@@ -22,6 +22,7 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
 import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
+import { resolveLiveEntitlements } from '@nessie/runtime'
 
 const CANDIDATE_TTL_MS = 5 * 60 * 1_000
 
@@ -134,17 +135,21 @@ export const resolveExecutorAvailabilityCandidates = async (
     )
   }
   const organizationId = actorContext.tenant.organizationId
-  const [membership, agent] = await Promise.all([
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId, userId: actorUserId } },
-      select: { deactivatedAt: true },
+  const [entitlements, agent] = await Promise.all([
+    resolveLiveEntitlements(prisma, {
+      organizationId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      userId: actorUserId,
     }),
     prisma.agent.findFirst({
       where: { id: input.agentId, organizationId },
       select: { id: true, toolPolicy: true },
     }),
   ])
-  if (!membership || membership.deactivatedAt || !agent) {
+  if (entitlements.kind === 'denied'
+    || (entitlements.kind === 'uoa' && actorContext.tenant.teamId
+      && !entitlements.teamIds.includes(actorContext.tenant.teamId))
+    || !agent) {
     throw new ExecutorError(
       EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The requested executor availability target is not available.',

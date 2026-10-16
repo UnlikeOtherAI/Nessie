@@ -96,7 +96,6 @@ export type UoaTeam = {
   externalOrgId: string | null
   // The UOA team id — `Team.externalTeamId`.
   externalTeamId: string
-  name: string
 }
 
 export type UoaAvatarDeps = {
@@ -205,13 +204,12 @@ export const resolveUoaTeam = async (
         : {}),
       ...(input.userId ? { members: { some: { userId: input.userId } } } : {}),
     },
-    select: { externalOrgId: true, externalTeamId: true, name: true },
+    select: { externalOrgId: true, externalTeamId: true },
   })
   return team?.externalTeamId
     ? {
       externalOrgId: team.externalOrgId ?? null,
       externalTeamId: team.externalTeamId,
-      name: team.name,
     }
     : null
 }

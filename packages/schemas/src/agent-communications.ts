@@ -18,7 +18,11 @@ export const AgentCommunicationSummarySchema = z.object({
   lastMessagePreview: z.string(),
   lastMessageNotice: AgentMessageNoticeSchema.optional(),
   threadId: ThreadIdSchema,
-  channel: z.object({ id: ChannelIdSchema, label: z.string() }),
+  channel: z.object({
+    id: ChannelIdSchema,
+    label: z.string(),
+    defaultTitleKind: z.enum(['direct_message', 'group_conversation']).nullable().optional(),
+  }),
 })
 export type AgentCommunicationSummary = z.infer<typeof AgentCommunicationSummarySchema>
 

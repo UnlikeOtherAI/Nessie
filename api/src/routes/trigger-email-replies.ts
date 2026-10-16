@@ -1,9 +1,12 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { EmailTriggerReplyRequestSchema } from '@nessie/schemas'
 import { emailTriggerReplyConsent, EmailTriggerReplyError, EmailTriggerReplyConflict, SEND_GRANT_DURATIONS } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
+
+type TriggerEmailReplyDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext'>
 
 const ParamsSchema = z.object({ triggerId: z.string().uuid(), consentId: z.string().uuid().optional() })
 const ApproveSchema = z.object({ duration: z.enum(SEND_GRANT_DURATIONS) }).strict()
@@ -14,14 +17,14 @@ const refuse = (error: unknown, reply: FastifyReply) => {
     })
   } else if (error instanceof EmailTriggerReplyError) {
     sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'This email trigger is not available.')
-  } else if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+  } else if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
     sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Your team access could not be confirmed. Try again.')
   } else throw error
   return reply
 }
 
 /** Approval is an owner HTTP action. The assistant's corresponding tools cannot call it. */
-export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: TriggerEmailReplyDeps): void => {
   app.get('/api/triggers/:triggerId/email-replies', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ParamsSchema, request.params, reply, 'params')

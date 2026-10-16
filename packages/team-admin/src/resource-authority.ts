@@ -1,6 +1,12 @@
 import type { Channel, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { isAdminRole } from '@nessie/schemas'
+import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import {
+  isUoaDeploymentConfigured,
+  resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 
 import { isGroupDm } from './channel-records.js'
 import {
@@ -69,12 +75,10 @@ export const canModifyProject = async (
  * Whether a person can edit a project's boards right now — the question a
  * ticket trigger asks of whoever moved, created or commented on a ticket
  * before it lets that start or steer an agent's work
- * (docs/standards/ticket-work.md). `canModifyProject` over the live
- * membership row: a deactivated member, or someone no longer in the
- * organisation, edits nothing. The worker asks it after the request has gone,
- * so it reads the row; a REST caller also passes the request's own verified
- * role (`isOrganizationAdmin`, see `ChannelModifier`), so a UOA demotion that
- * has not reached the local row yet is not board-editor standing.
+ * (docs/standards/ticket-work.md). `canModifyProject` over current authority.
+ * A background local-mode caller checks its local membership row; a REST
+ * caller passes its request-admitted live UOA admin decision, so stale local
+ * identity rows cannot deny or grant board access.
  *
  * A REST caller also passes its selected `teamId`, so a project of another team
  * is no board of theirs. The worker's ticket-work machinery decides after the
@@ -82,22 +86,59 @@ export const canModifyProject = async (
  * project, so the boundary there is that project's own team.
  */
 export const canMemberEditProjectBoards = async (
-  prisma: ProjectAccessReader,
-  input: { organizationId: string; userId: string; projectId: string; isOrganizationAdmin?: boolean; teamId?: string },
+  prisma: ProjectAccessReader & Pick<PrismaClient, 'organization' | 'productAccountLink' | 'team'>,
+  input: {
+    organizationId: string
+    userId: string
+    projectId: string
+    teamId?: string
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
+  },
 ): Promise<boolean> => {
-  const [member, teamId] = await Promise.all([
-    prisma.organizationMember.findUnique({
+  const teamId = input.teamId ?? await projectOwningTeamId(prisma, input.projectId)
+  if (!teamId) return false
+  const team = await prisma.team.findFirst({
+    where: { id: teamId, project: { organizationId: input.organizationId } },
+    select: { externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
+  })
+  if (!team) return false
+  const externalOrgId = team.project.organization.externalOrgId
+  const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  const isBound = externalOrgId !== null || hasTeamBinding
+  let isOrganizationAdmin: boolean
+
+  if (isBound) {
+    if (!externalOrgId || team.externalOrgId !== externalOrgId || !team.externalTeamId) return false
+    if (!('$transaction' in prisma) && !input.entitlementDeps?.preparedUoaRead) {
+      throw new UoaEntitlementAuthorizationError('unavailable')
+    }
+    const decision = await resolveLiveEntitlementDecision(prisma, {
+      allowStoredIdentity: true,
+      organizationId: input.organizationId,
+      userId: input.userId,
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    }, input.entitlementDeps)
+    if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
+    if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !decision.entitlements.teamIds.includes(teamId)) return false
+    isOrganizationAdmin = isAdminRole(decision.entitlements.organizationRole)
+  } else {
+    if (input.entitlementDeps?.preparedUoaRead
+      || (input.entitlementDeps?.uoaConfigured ?? isUoaDeploymentConfigured())) return false
+    const member = await prisma.organizationMember.findUnique({
       where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
       select: { role: true, deactivatedAt: true },
-    }),
-    input.teamId ?? projectOwningTeamId(prisma, input.projectId),
-  ])
-  if (!member || member.deactivatedAt || !teamId) return false
+    })
+    if (!member || member.deactivatedAt) return false
+    isOrganizationAdmin = isAdminRole(member.role)
+  }
   return canModifyProject(prisma, {
     organizationId: input.organizationId,
     userId: input.userId,
     teamId,
-    isOrganizationAdmin: input.isOrganizationAdmin ?? isAdminRole(member.role),
+    isOrganizationAdmin,
   }, input.projectId)
 }
 

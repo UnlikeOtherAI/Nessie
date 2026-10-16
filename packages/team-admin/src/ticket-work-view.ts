@@ -233,7 +233,7 @@ export const loadTaskTicketWork = async (
     organizationId: string
     teamId: string
     viewerUserId: string
-    isOrganizationAdmin?: boolean
+    uoaIdentity?: UoaSessionIdentity
     personNames?: TicketPersonNames
   },
 ): Promise<TaskTicketWorkRecord> => {
@@ -248,7 +248,7 @@ export const loadTaskTicketWork = async (
         userId: input.viewerUserId,
         projectId: task.projectId,
         teamId: input.teamId,
-        ...(input.isOrganizationAdmin !== undefined ? { isOrganizationAdmin: input.isOrganizationAdmin } : {}),
+        ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
       })
     : false
   const rows = await prisma.agentTicketWork.findMany({
@@ -432,7 +432,7 @@ export const loadTicketWorkThreadGate = async (
   prisma: PrismaClient,
   input: {
     threadId: string; organizationId: string; teamId: string; userId: string
-    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
@@ -466,7 +466,7 @@ export const loadTicketWorkThreadGate = async (
     viewerCanPost: await canPostInTicketWorkThread(prisma, {
       thread: work,
       userId: input.userId,
-      ...(input.isOrganizationAdmin === undefined ? {} : { isOrganizationAdmin: input.isOrganizationAdmin }),
+      ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     }),
     // A deleted trigger wakes nobody, the way a disabled one does not.
     messageOutcome: record?.trigger

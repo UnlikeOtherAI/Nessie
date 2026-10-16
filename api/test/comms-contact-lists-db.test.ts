@@ -115,6 +115,9 @@ dbTest('a team without a CRM keeps its lists and shows no members; malformed inp
   await f.prisma.commsCrmAuthority.delete({ where: { id: f.authority.id } })
   assert.deepEqual((await f.lists()).map((row) => [row.name, row.count]), [['Prague leads', 0]])
   assert.deepEqual((await f.api.get(`/api/comms/contacts?listId=${list.id}`)).json().data.rows, [])
+  const missingCrmStage = await f.api.get(`/api/comms/contacts?teamId=${f.seed.teamA}&stage=lead`)
+  assert.equal(missingCrmStage.statusCode, 404)
+  assert.equal(missingCrmStage.json().error.code, 'CRM_SCOPE_NOT_FOUND')
   assert.equal((await f.api.send('POST', `/api/comms/contact-lists/${list.id}/members`, { recordIds: ['r1'] })).json().error.code,
     'CRM_SCOPE_NOT_FOUND')
   assert.equal((await f.create('   ')).statusCode, 400)

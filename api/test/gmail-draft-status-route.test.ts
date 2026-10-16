@@ -34,6 +34,7 @@ test('the owner-only Gmail action status exposes no message content', async () =
     },
   } as unknown as PrismaClient
   registerGmailDraftRoutes(app, {
+    gmailUndoWindowMs: 15_000,
     authSecret: 'test-secret',
     prisma,
     requireActorContext: () => actorContext,
@@ -79,7 +80,8 @@ test('a standing Gmail grant can come only from the pending frozen Gmail send it
       return { expiresAt: null, id: '66666666-6666-4666-8666-666666666666' }
     } },
   } as unknown as PrismaClient
-  registerGmailDraftRoutes(app, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
+  registerGmailDraftRoutes(app, { authSecret: 'test-secret', gmailUndoWindowMs: 15_000, prisma,
+    requireActorContext: () => actorContext } as never)
   try {
     const response = await app.inject({
       method: 'POST', url: '/api/gmail/send-grants/from-approval',
@@ -112,7 +114,8 @@ test('grant-from-approval rejects every approval that is not the live pinned Gma
         return rejected ? null : { agentId: userId, resumeState: { args: {} } }
       } },
     } as unknown as PrismaClient
-    registerGmailDraftRoutes(app, { authSecret: 'test-secret', prisma, requireActorContext: () => actorContext } as never)
+    registerGmailDraftRoutes(app, { authSecret: 'test-secret', gmailUndoWindowMs: 15_000, prisma,
+      requireActorContext: () => actorContext } as never)
     try {
       const response = await app.inject({
         method: 'POST', url: '/api/gmail/send-grants/from-approval',

@@ -3,6 +3,9 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
 import { buildPage, decodeKeysetCursor, resolvePageLimit,
   type AuthorizedActionContext, type PaginationParams } from '@nessie/schemas'
 
+import { lockExecutorMutation } from './executor-access-mutations.js'
+import type { ExecutorAuthorizationRead } from './executor-access.js'
+import type { AuthorizeCurrentExecutorTeamPeople } from './executor-sharing.js'
 import { requireHostSession, sessionAccessWhere, sessionNotFound, sessionSummary, type HostSessionId } from './executor-session-access.js'
 
 export const listExecutorHostSessions = async (
@@ -42,31 +45,42 @@ export const listExecutorHostSessions = async (
 
 export const listExecutorSessionShares = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: HostSessionId,
+  people: readonly { userId: string; displayName: string | null; email: string | null }[],
 ) => {
   await requireHostSession(prisma, actor, input, true)
-  return (await prisma.executorHostSessionShare.findMany({
-    where: input, include: { user: { select: { id: true, displayName: true, email: true } } },
+  const shares = await prisma.executorHostSessionShare.findMany({
+    where: input, select: { userId: true },
     orderBy: { createdAt: 'asc' },
-  })).map(({ user }) => ({ userId: user.id, displayName: user.displayName, email: user.email }))
+  })
+  const liveById = new Map(people.map((person) => [person.userId, person]))
+  return shares.flatMap(({ userId }) => {
+    const person = liveById.get(userId)
+    return person ? [{ userId, displayName: person.displayName, email: person.email }] : []
+  })
 }
 
-/** The pairing owner's explicit grant; recipients must be active people in the same organisation. */
+/** The pairing owner's explicit grant; recipients must be present in the current selected-team roster. */
 export const changeExecutorSessionShare = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: HostSessionId,
-  change: { email: string } | { removeUserId: string },
+  change: { shareUserId: string } | { removeUserId: string },
+  authorizationRead: ExecutorAuthorizationRead,
+  authorizeCurrentTeamPeople: AuthorizeCurrentExecutorTeamPeople,
 ) => prisma.$transaction(async (tx) => {
-  await requireHostSession(tx, actor, input, true)
+  await lockExecutorMutation(tx, input.executorId)
+  await requireHostSession(tx, actor, input, true, authorizationRead)
+  const subjectUserId = 'shareUserId' in change ? change.shareUserId : change.removeUserId
+  const currentPeople = await authorizeCurrentTeamPeople(tx, {
+    actorUserId: actor.actor.actorId,
+    organizationId: actor.tenant.organizationId,
+    subjectUserId,
+    teamId: actor.tenant.teamId ?? '',
+    uoaIdentity: actor.actionContext.uoaIdentity,
+  })
+  if (!currentPeople || currentPeople.actor.userId !== actor.actor.actorId) throw sessionNotFound()
   let userId: string
-  if ('email' in change) {
-    const member = await tx.organizationMember.findFirst({
-      where: {
-        organizationId: actor.tenant.organizationId, deactivatedAt: null,
-        user: { email: { equals: change.email.trim(), mode: 'insensitive' } },
-      },
-      select: { userId: true },
-    })
-    if (!member) throw sessionNotFound()
-    userId = member.userId
+  if ('shareUserId' in change) {
+    userId = change.shareUserId
+    if (currentPeople.subject?.userId !== userId) throw sessionNotFound()
     if (userId === actor.actor.actorId) return
     await tx.executorHostSessionShare.upsert({
       where: { executorId_sessionId_userId: { ...input, userId } },
@@ -77,7 +91,7 @@ export const changeExecutorSessionShare = async (
     await tx.executorHostSessionShare.deleteMany({ where: { ...input, userId } })
   }
   await writeAuditEntryInTransaction(tx, {
-    action: 'email' in change ? 'executor.session.shared' : 'executor.session.share_revoked',
+    action: 'shareUserId' in change ? 'executor.session.shared' : 'executor.session.share_revoked',
     actorId: actor.actor.actorId, actorType: 'user', organizationId: actor.tenant.organizationId,
     metadata: { executorId: input.executorId, userId }, outcome: 'success',
     requestId: actor.actionContext.requestId, resourceId: input.sessionId, resourceType: 'executor_host_session',

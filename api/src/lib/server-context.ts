@@ -1,5 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
+import { resolveGmailUndoWindowMs } from '../config/gmail-undo-window.js'
 
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
@@ -20,10 +21,7 @@ import { lockBootstrapInitialization } from '../db/seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
 import { localAdminOrigin } from './local-admin.js'
 import { parseOriginList } from './server-origin-policy.js'
-import {
-  createRequestAdmission,
-  getAuthorizationToken,
-} from '../services/request-admission.js'
+import { createRequestAdmission, getAuthorizationToken } from './request-admission.js'
 
 export type { AuthenticatedRequestState } from '../services/request-admission.js'
 
@@ -78,6 +76,7 @@ type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
  */
 export const createServerContext = () => {
   const config = loadConfig()
+  const gmailUndoWindowMs = resolveGmailUndoWindowMs(process.env)
   if (!process.env.DATABASE_URL) {
     process.env.DATABASE_URL = config.database.url
   }
@@ -338,8 +337,6 @@ export const createServerContext = () => {
   const isSessionRevokedById = createAuthSessionRevocationChecker(prisma)
   const authenticateRequest = createRequestAdmission({
     authSecret,
-    config,
-    getAuthorizationToken,
     isSessionRevokedById,
     prisma,
   })
@@ -385,6 +382,7 @@ export const createServerContext = () => {
   const prismaLease = retainPrismaClientLease(prisma)
   return {
     config,
+    gmailUndoWindowMs,
     prisma,
     databaseUrl,
     authSecret,

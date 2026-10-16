@@ -176,6 +176,13 @@ export const projectUoaRoles = async (
     userId: string
   },
 ): Promise<{ orgRole: MemberRole | null }> => {
+  const organization = await tx.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
+  })
+  // Bound membership and roles are consumed from UOA at request admission.
+  // Returning the verified claim lets login/refresh issue a useful token, but
+  // no local membership row is created or refreshed as a second authority.
+  if (organization?.externalOrgId) return { orgRole: input.claims.orgRole }
   let orgRole: MemberRole | null = null
   if (input.claims.orgRole) {
     orgRole = await projectOrgRole(tx, {
@@ -231,154 +238,38 @@ export const buildUoaAssertedTeams = (input: {
   return asserted
 }
 
-/**
- * The revocation half of the projection.
- *
- * `projectUoaRoles` re-applies the roles UOA claims; without this, nothing ever
- * removes a membership UOA has withdrawn, so the local rows — which
- * `authenticateRequest` reads as the live authorization — were append-only and
- * outlived the UOA membership that authorized them (2026-09-05 API review,
- * FO2-1). Run inside the rotation transaction, against the same verified
- * directory the switcher is rendered from.
- *
- * Only **UOA-bound** rows are reconciled: a `Team` with no `externalTeamId`
- * (a local team, a `systemManaged` surface) and an `Organization` with no
- * `externalOrgId` (the unbound local install) have no upstream authority to be
- * reconciled against, and are left exactly as they are. An organisation the
- * directory does not name at all is one UOA no longer places this person in,
- * so its membership is deactivated rather than deleted — the row and its audit
- * history stay, and `ensureTeamMemberships` clears the flag again the moment
- * UOA re-asserts a team there.
- */
-export const reconcileUoaMembershipProjection = async (
+/** Revoke product access affected by a fresh UOA membership snapshot. */
+export const reconcileUoaAuthority = async (
   tx: Prisma.TransactionClient,
   input: { asserted: UoaAssertedTeams; userId: string },
-): Promise<{ deactivatedOrganizationIds: string[]; revokedTeamIds: string[] }> => {
-  const memberships = await tx.teamMember.findMany({
+): Promise<{ leftOrganizationIds: string[]; revokedTeamIds: string[] }> => {
+  const principals = await tx.organizationPrincipal.findMany({
     where: {
-      team: {
-        externalTeamId: { not: null },
-        OR: [
-          { project: { organization: { externalOrgId: { not: null } } } },
-          { projects: { some: { organization: { externalOrgId: { not: null } } } } },
-        ],
-      },
-      userId: input.userId,
-    },
-    select: {
-      team: {
-        select: {
-          externalTeamId: true,
-          id: true,
-          organizationWide: true,
-          project: {
-            select: {
-              id: true,
-              teamId: true,
-              organization: { select: { externalOrgId: true } },
-            },
-          },
-          projects: { select: { id: true, organization: { select: { externalOrgId: true } } } },
-        },
-      },
-    },
-  })
-  const resolvedMemberships = memberships.flatMap(({ team }) => {
-    const projects = [
-      ...team.projects,
-      ...(team.project.teamId ? [] : [team.project]),
-    ]
-    return [{
-      team,
-      externalOrgId: team.project.organization.externalOrgId,
-      projectIds: [...new Set(projects.map((project) => project.id))],
-    }]
-  })
-  const revoked = resolvedMemberships.filter(({ externalOrgId, team }) => {
-    if (!externalOrgId || !team.externalTeamId) return false
-    const assertedTeams = input.asserted.get(externalOrgId)
-    // An organisation-wide team's members are everyone UOA places in the
-    // organisation, not the people UOA lists in that team: the membership
-    // goes when UOA asserts no team in the organisation at all.
-    if (team.organizationWide) return !assertedTeams || assertedTeams.size === 0
-    return !assertedTeams?.has(team.externalTeamId)
-  })
-
-  if (revoked.length > 0) {
-    await tx.teamMember.deleteMany({
-      where: { teamId: { in: revoked.map(({ team }) => team.id) }, userId: input.userId },
-    })
-    // A project row is the team row's other half (`ensureTeamMemberships`
-    // writes them together), so it follows the team out — unless another team
-    // this person still holds hangs off the same project, which the schema
-    // still permits (`Team.projectId` has no `@unique`).
-    const stillHeld = new Set((await tx.teamMember.findMany({
-      where: { userId: input.userId },
-      select: {
-        team: {
-          select: {
-            project: { select: { id: true, teamId: true } },
-            projects: { select: { id: true } },
-          },
-        },
-      },
-    })).flatMap(({ team }) => [
-      ...team.projects.map((project) => project.id),
-      ...(team.project.teamId ? [] : [team.project.id]),
-    ]))
-    const orphanedProjectIds = [...new Set(revoked.flatMap(({ projectIds }) => projectIds))]
-      .filter((projectId) => !stillHeld.has(projectId))
-    if (orphanedProjectIds.length > 0) {
-      await tx.projectMember.deleteMany({
-        where: { projectId: { in: orphanedProjectIds }, userId: input.userId },
-      })
-    }
-  }
-
-  const organizationMemberships = await tx.organizationMember.findMany({
-    where: {
-      deactivatedAt: null,
       organization: { externalOrgId: { not: null } },
       userId: input.userId,
     },
-    select: { organizationId: true },
+    select: { organizationId: true, organization: { select: { externalOrgId: true } } },
   })
-  const deactivatedOrganizationIds: string[] = []
-  for (const membership of organizationMemberships) {
-    // Any team at all — including a local one inside a bound organisation —
-    // keeps the membership: the question here is whether UOA still places this
-    // person in the organisation, not which teams they hold. An
-    // organisation-wide team is the exception: it follows the organisation
-    // membership, so it can never be what keeps it.
-    const teams = await tx.teamMember.count({
-      where: {
-        team: { organizationWide: false, project: { organizationId: membership.organizationId } },
-        userId: input.userId,
-      },
-    })
-    if (teams > 0) continue
-    await tx.organizationMember.updateMany({
-      where: {
-        deactivatedAt: null,
-        organizationId: membership.organizationId,
-        userId: input.userId,
-      },
-      data: { deactivatedAt: new Date() },
-    })
-    // Out of the organisation is out of its organisation-wide teams.
-    await tx.teamMember.deleteMany({
-      where: {
-        team: { organizationWide: true, project: { organizationId: membership.organizationId } },
-        userId: input.userId,
-      },
-    })
-    deactivatedOrganizationIds.push(membership.organizationId)
-  }
+  const organizationIds = principals.map(({ organizationId }) => organizationId)
+  const teams = organizationIds.length === 0 ? [] : await tx.team.findMany({
+    where: { externalTeamId: { not: null }, project: { organizationId: { in: organizationIds } } },
+    select: { id: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
+  })
+  const revoked = teams.filter(({ externalTeamId, project }) => {
+    const externalOrgId = project.organization.externalOrgId
+    return Boolean(externalOrgId && externalTeamId && !input.asserted.get(externalOrgId)?.has(externalTeamId))
+  })
+  const leftOrganizationIds = principals.flatMap(({ organizationId, organization }) => {
+    const externalOrgId = organization.externalOrgId
+    const assertedTeams = externalOrgId ? input.asserted.get(externalOrgId) : undefined
+    return !assertedTeams || assertedTeams.size === 0 ? [organizationId] : []
+  })
 
   // UOA no longer placing this person in a project or an organisation ends
   // any machine access they gave a ticket trigger there, in this same
   // transaction (docs/standards/ticket-work-machine-access.md → fences).
-  for (const organizationId of deactivatedOrganizationIds) {
+  for (const organizationId of leftOrganizationIds) {
     await endStandingPoliciesForAuthorInTransaction(tx, { deactivated: true, organizationId, userId: input.userId })
   }
   if (revoked.length > 0) {
@@ -393,7 +284,7 @@ export const reconcileUoaMembershipProjection = async (
   }
 
   return {
-    deactivatedOrganizationIds,
+    leftOrganizationIds,
     revokedTeamIds: revoked.map(({ team }) => team.id),
   }
 }

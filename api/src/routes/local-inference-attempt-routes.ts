@@ -3,8 +3,8 @@ import { LOCAL_INFERENCE_SOCKET_PATH } from '@nessie/local-inference-host'
 import { LOCAL_INFERENCE_CHANNEL_PATH } from '@nessie/runtime'
 
 import { sendApiError } from '../lib/api.js'
-import { attachLocalInferenceDaemonSocket } from '../services/local-inference-daemon-socket.js'
-import { attachLocalInferenceWorkerChannel } from '../services/local-inference-worker-channel.js'
+import { attachLocalInferenceDaemonSocket } from '../realtime/local-inference-daemon-socket.js'
+import { attachLocalInferenceWorkerChannel } from '../realtime/local-inference-worker-channel.js'
 import type { RouteDeps } from './types.js'
 import { registerLocalInferenceReceiptRoutes } from './local-inference-receipt-routes.js'
 

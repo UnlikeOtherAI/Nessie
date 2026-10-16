@@ -99,16 +99,16 @@ export const mergeContacts = async (
   const merged = await loadVisibleContact(deps.prisma, actor, input.mergedContactId)
   if (!merged) throw contactNotFound()
   if (merged.id === survivor.id) {
-    throw new ContactActionError(400, 'VALIDATION_ERROR', 'Choose another contact to merge')
+    throw new ContactActionError('VALIDATION_ERROR', 'Choose another contact to merge')
   }
   if (merged.mergedIntoId) throw contactMerged(merged.mergedIntoId)
   if (survivor.mergedIntoId) throw contactMerged(survivor.mergedIntoId)
   if (merged.teamId !== survivor.teamId) {
-    throw new ContactActionError(409, 'CONTACT_SCOPE_MISMATCH', 'Contacts in different teams cannot be merged')
+    throw new ContactActionError('CONTACT_SCOPE_MISMATCH', 'Contacts in different teams cannot be merged')
   }
   const standing = await combinedStanding(deps.prisma, actor, [survivor.id, merged.id])
   if (!standing.canAct) {
-    throw new ContactActionError(403, 'CONTACT_FORBIDDEN',
+    throw new ContactActionError('CONTACT_FORBIDDEN',
       `Only a manager of ${standing.missing.map((endpoint) => endpoint.label).join(', ') || 'these channels'} can merge these contacts.`,
       { endpoints: standing.missing })
   }
@@ -135,7 +135,7 @@ export const mergeContacts = async (
   const differentRecords = Boolean(survivorLink && mergedLink
     && survivorLink.providerRecordId !== mergedLink.providerRecordId)
   if (differentRecords && !input.crm) {
-    throw new ContactActionError(400, 'CRM_CHOICE_REQUIRED',
+    throw new ContactActionError('CRM_CHOICE_REQUIRED',
       'Both contacts are linked to different CRM records; choose which record to keep.')
   }
   const keepMerged = differentRecords && input.crm?.keepRecordOf === 'merged'
@@ -145,7 +145,7 @@ export const mergeContacts = async (
     if (authority && (survivorLink || mergedLink)) {
       const current = await tx.commsCrmAuthority.findUnique({ where: { id: authority.id } })
       if (current?.provider !== authority.provider || current.connectionRef !== authority.connectionRef) {
-        throw new ContactActionError(409, 'CRM_AUTHORITY_CHANGED', 'CRM choice changed; review the merge again.')
+        throw new ContactActionError('CRM_AUTHORITY_CHANGED', 'CRM choice changed; review the merge again.')
       }
     }
     await lockContacts(tx, [survivor.id, merged.id])
@@ -156,7 +156,7 @@ export const mergeContacts = async (
     const assignedPeople = new Set(assigned.map((row) =>
       row.kind === 'person' ? `${row.authorityId}:${row.providerRecordId}` : row.kind ?? 'unassigned'))
     if (assignedPeople.has('business') || assignedPeople.size > 1) {
-      throw new ContactActionError(409, 'CONTACT_ASSIGNMENT_CONFLICT',
+      throw new ContactActionError('CONTACT_ASSIGNMENT_CONFLICT',
         'These addresses have different assignments; move each address before merging contacts')
     }
     const kept = await tx.commsContact.updateMany({
@@ -262,7 +262,7 @@ export const retryCrmMerge = async (
   if (merge.crmState === 'done' || merge.crmState === 'not_requested' || merge.unmergedAt) return merge
   const standing = await combinedStanding(deps.prisma, actor, [merge.survivorId])
   if (!standing.canAct) {
-    throw new ContactActionError(403, 'CONTACT_FORBIDDEN',
+    throw new ContactActionError('CONTACT_FORBIDDEN',
       `Only a manager of ${standing.missing.map((endpoint) => endpoint.label).join(', ') || 'these channels'} can retry this merge.`,
       { endpoints: standing.missing })
   }

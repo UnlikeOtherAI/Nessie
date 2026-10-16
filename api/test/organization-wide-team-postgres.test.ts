@@ -23,7 +23,7 @@ const { createSessionIssuers } = await import('../src/services/session-issuers.j
 const { resolveEnteredOrganizationWideTeam } = await import('../src/services/organization-wide-session.js')
 const { setOrganizationMemberDeactivated } = await import('../src/services/local-organization-membership.js')
 const { createUserForOrganization } = await import('../src/services/users.js')
-const { reconcileUoaMembershipProjection, buildUoaAssertedTeams } = await import('../src/services/uoa-roles.js')
+const { reconcileUoaAuthority, buildUoaAssertedTeams } = await import('../src/services/uoa-roles.js')
 const { materializeOrganizationWideTeam } = await import('../src/services/team-target.js')
 const {
   createProjectForUser,
@@ -133,6 +133,7 @@ const switchTo = (
     userId: input.userId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
   }),
+  currentRoles: ['member'],
   organizationId: input.organizationId,
   projectId: input.to.projectId,
   teamId: input.to.teamId,
@@ -338,7 +339,7 @@ dbTest('somebody added to the organisation later is in it; somebody removed from
 const seedBoundOrganization = async (prisma: PrismaClient) => {
   const externalOrgId = `uoa-org-${randomUUID()}`
   const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `bound-${randomUUID()}` },
+    data: { externalOrgId, name: null },
   })
   const person = await createUser(prisma, 'bound-person')
   await prisma.organizationMember.create({
@@ -347,13 +348,13 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const own = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: `uoa-team-${randomUUID()}`,
-    name: 'Own team',
+    name: null,
     organizationId: organization.id,
   }))
   const other = await prisma.$transaction((tx) => createTeamEnvironmentInTransaction(tx, {
     externalOrgId,
     externalTeamId: `uoa-team-${randomUUID()}`,
-    name: 'Someone else\'s team',
+    name: null,
     organizationId: organization.id,
   }))
   await prisma.teamMember.create({ data: { role: 'member', teamId: own.teamId, userId: person.id } })
@@ -363,7 +364,6 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   const wide = await materializeOrganizationWideTeam(prisma, {
     externalOrgId,
     externalTeamId: wideExternalTeamId,
-    name: 'Everyone',
     organizationId: organization.id,
   })
   const wideTeam = await prisma.team.findUniqueOrThrow({ where: { id: wide.teamId } })
@@ -383,23 +383,23 @@ const seedBoundOrganization = async (prisma: PrismaClient) => {
   }
 }
 
-dbTest('a UOA session enters its organisation\'s organisation-wide team on the organisation its credential proves, and no other team that way', async () => {
+dbTest('organization-wide metadata does not replace UOA membership in the exact team', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seedBoundOrganization(prisma)
     // Made with the organisation projected into it.
     assert.equal(await prisma.teamMember.count({
       where: { teamId: fixture.wide.teamId, userId: fixture.person.id },
-    }), 1)
-    const entered = await switchTo(prisma, {
+    }), 0, 'bound team materialization creates no local membership projection')
+    await assert.rejects(switchTo(prisma, {
       from: fixture.own,
       organizationId: fixture.organizationId,
       to: fixture.wide,
       uoaIdentity: fixture.identity,
       userId: fixture.person.id,
-    })
-    assert.equal(entered.session.claims.team, fixture.wide.teamId)
-    // The credential stays on the person's own team.
-    assert.equal(entered.session.claims.uoaIdentity?.teamId, fixture.identity.teamId)
+    }), (error) => refusalCode(error) === 'SSO_TEAM_REAUTH_REQUIRED')
+    assert.equal(await prisma.teamMember.count({
+      where: { teamId: fixture.wide.teamId, userId: fixture.person.id },
+    }), 0, 'the refused switch does not create a local membership projection')
 
     await prisma.teamMember.create({ data: { teamId: fixture.other.teamId, userId: fixture.person.id } })
     await prisma.projectMember.create({ data: { projectId: fixture.other.projectId, userId: fixture.person.id } })
@@ -427,23 +427,23 @@ dbTest('UOA withdrawing the organisation withdraws the organisation-wide team, w
       where: { organizationId_userId: { organizationId: fixture.organizationId, userId: fixture.person.id } },
     })
 
-    // UOA still places the person in the organisation (through their own
-    // team), without listing the organisation-wide team: it stays.
-    await prisma.$transaction((tx) => reconcileUoaMembershipProjection(tx, {
+    // Reconciliation ends Nessie-owned machine access but creates no membership
+    // projection; exact-team admission reads UOA directly.
+    await prisma.$transaction((tx) => reconcileUoaAuthority(tx, {
       asserted: buildUoaAssertedTeams({ entries: [{ organizationId: fixture.externalOrgId, teamId: ownExternal }] }),
       userId: fixture.person.id,
     }))
-    assert.equal(await wideRow(), 1)
+    assert.equal(await wideRow(), 0)
     assert.equal((await orgMember()).deactivatedAt, null)
 
-    // UOA places the person in no team of the organisation: the
-    // organisation-wide row neither survives nor keeps the organisation.
-    const reconciled = await prisma.$transaction((tx) => reconcileUoaMembershipProjection(tx, {
+    // The snapshot reports the revoked team and organization without mutating
+    // legacy mirror rows. A later data-contraction migration owns their removal.
+    const reconciled = await prisma.$transaction((tx) => reconcileUoaAuthority(tx, {
       asserted: buildUoaAssertedTeams({ entries: [] }),
       userId: fixture.person.id,
     }))
+    assert.ok(reconciled.leftOrganizationIds.includes(fixture.organizationId))
     assert.equal(await wideRow(), 0)
-    assert.ok(reconciled.deactivatedOrganizationIds.includes(fixture.organizationId))
-    assert.notEqual((await orgMember()).deactivatedAt, null)
+    assert.equal((await orgMember()).deactivatedAt, null)
   })
 })

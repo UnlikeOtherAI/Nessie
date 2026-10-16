@@ -29,6 +29,7 @@ import {
   uoaTeamMembershipDirectory,
   type UoaTeamMembershipDirectory,
 } from '../services/uoa-team-memberships.js'
+import { readUoaTeamDirectory } from '../services/uoa-directory-cache.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireOrganizationAdministrator } from './organization-roster-access.js'
 import type { RouteDeps } from './types.js'
@@ -123,7 +124,10 @@ export const registerPeopleRoutes = (
         items: await withLocalIds(page.items),
         permissions: page.permissions,
         source: 'provider' as const,
-        team: { id: team.id, name: team.name },
+        team: { id: team.id, name: team.externalTeamId
+          ? readUoaTeamDirectory(actorContext.actor.actorId)?.entries
+            .find((entry) => entry.teamId === team.externalTeamId)?.label ?? null
+          : team.name },
       }, page.meta)
     }
 
@@ -135,11 +139,13 @@ export const registerPeopleRoutes = (
       { status, ...pageQuery(query) },
       withUoaOrgRosterSubjectAssertion(externalOrgId, identity, rosterDeps),
     )
+    const verifiedDirectory = readUoaTeamDirectory(actorContext.actor.actorId)
     const teamsBySubject = identity
       ? await memberships.membershipsBySubject({
           externalOrgId,
           identity,
           teams: await listBoundOrganizationTeams(prisma, organizationId),
+          labels: new Map((verifiedDirectory?.entries ?? []).map((entry) => [entry.teamId, entry.label])),
         })
       : new Map()
     const items = await withLocalIds(page.items)
@@ -175,7 +181,10 @@ export const registerPeopleRoutes = (
         items: page.items,
         permissions: localPermissions(actorContext, 'team'),
         source: 'local' as const,
-        team: { id: team.id, name: team.name },
+        team: { id: team.id, name: team.externalTeamId
+          ? readUoaTeamDirectory(actorContext.actor.actorId)?.entries
+            .find((entry) => entry.teamId === team.externalTeamId)?.label ?? null
+          : team.name },
       }, page.meta)
     }
 

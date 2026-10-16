@@ -1,24 +1,130 @@
-# Existing UOA identity authority debt
+# UOA identity authority migration
 
-The personal-inference implementation reads only stable UOA references and live
-API-backed authority. It must not depend on the existing durable profile mirrors.
+Status: identity/attribution foundation and hierarchy-label cleanup are
+implemented. A01 remains open until every bound reader and writer is cut over,
+UOA-derived membership/role rows stop being written and are removed, and bound
+hierarchy access has no durable projection. The personal-inference
+implementation reads only stable UOA references and live API-backed authority.
+It must not depend on durable profile, membership, role, or hierarchy copies.
 
-`api/prisma/schema.prisma`'s `User` model still stores `email`, `displayName` and
-`avatarUrl` beside `uoaSub`. Its comment calls them a non-authoritative mirror and
-defers removal to Phase 3 of
-[the UOA gap analysis](2026-08-14-uoa-sso-gap-analysis.md).
-`api/src/services/uoa-profile-mirror.ts` still writes that mirror. Calling it
-non-authoritative does not satisfy the sole-identity-authority rule: durable UOA
-profile duplication remains debt.
+The foundation changes `User.email` and `User.displayName` to nullable local-only
+fields, removes UOA profile writes and the profile mirror service, and resolves
+`/api/auth/me` profile data through the bounded UOA identity directory. Its
+immutable migration clears UOA profile values and local credentials from bound
+principals. UOA subject, organisation and team identifiers remain stable
+references. An unresolved UOA profile is nullable in the response; it never
+falls back to a previous local copy.
 
-The required separate repair is an API-backed profile read through a bounded,
-revocation-aware in-memory cache, then an immutable data/schema migration removing
-UOA profile/password duplication and all mirror fallbacks. Retain only stable
-subject/reference and genuinely product-specific extensions. Local credentials
-may remain only for genuinely unbound installs. Read/write authority for UOA
-organisation/team hierarchy and membership must likewise use the UOA API rather
-than a second durable hierarchy or membership source.
+The foundation also adds `OrganizationPrincipal`, a stable product attribution
+anchor containing only the local principal reference and (for bound tenants)
+the UOA subject. It carries no membership, role, profile or activation data.
+The expand migration backfills it from current membership rows, refuses bound
+rows without a stable subject, and keeps it populated through the rolling-deploy
+compatibility trigger. Bound tenant and principal subjects are immutable and
+must match; a tenant with local principals cannot be silently bound to UOA.
+UOA sign-in materializes a separate tenant by stable external organization id.
+Converting an existing local tenant requires an explicit future migration with
+verified subject mapping; matching local email addresses is not an identity
+proof.
 
-This existing migration is outside the approved ChatGPT scope. No compatibility
-copy or parallel identity path is added here; its new auth gate already uses the
-proper live API boundary and fails closed when that authority is unavailable.
+Product-owned foreign keys now target that anchor, preserving owner and actor
+attribution when UOA membership changes. The cutover covers agents, model
+subscriptions, scoped settings, cloud browser connections, browser cookie
+imports, agent browser principals and logins, mailbox connections, and local
+inference custodians. These relations preserve attribution only and do not
+grant access. The historical browser personal-access-grant table was dropped
+before this cutover and is not in the current FK inventory.
+
+Bound organization, team, and team-anchor project names are nullable and contain
+no copied or generated fallback label. The hierarchy-name migration clears
+previous UOA names while preserving unbound names and genuinely Nessie-owned
+project names. Login, token refresh, and rename return UOA's live names or keep
+them in the bounded in-memory directory cache; a cold cache never reconstructs
+the provider directory from local membership rows. The same migration is
+registered as deploy-incompatible because old API replicas require and rewrite
+copied labels during the migration window. Bound consumers must return an
+explicit unavailable result when no live or fresh cached UOA label exists.
+Database checks prevent bound organization/team labels from being written
+again; triggers also prevent a bound team's anchor project from reacquiring a
+copied label while preserving names on genuine Nessie projects.
+
+The anchor-project cleanup follows the historical materialization contract:
+`team-target.ts` created a new project and then a team that referenced that
+project, while `createTeamEnvironmentInTransaction` created the project first,
+bound its `team_id` back to the newly created team, and was also used by the
+UOA organization-wide-team path. No production path was found that binds an
+existing user-created project to a UOA team. The migration refuses a bound
+team whose referenced project is owned by a different team or is shared by
+multiple bound teams; it changes no labels before this preflight succeeds.
+The full baseline upgrade test exercises a named product project in the same
+bound team as the separate anchor, plus a contradictory cross-team anchor that
+must roll the migration back before labels or nullability change.
+
+The API selected-team admission no longer treats `Team.organizationWide` as a
+bound membership grant. A bound team requires its exact verified
+`externalTeamId` in the current UOA roster, even when the Nessie sharing flag
+is set; a missing binding fails closed. UOA has no matching org-wide field.
+Operators must preflight each legacy bound org-wide team against a current
+UOA directory, confirm a unique one-to-one team id, then manage its members in
+UOA. No bulk UOA membership mutation or local identity guess is part of this
+cutover.
+
+The next API/browser slice also removes durable invitation label snapshots.
+Migration `20261016130000_uoa_invitation_attention_references` scrubs existing
+`UserAlert` metadata to stable invite/org/team references and prevents those
+alerts from regaining UOA labels, inviter identity or expiry. Browser read
+snapshots are disabled for UOA sessions; the v1 cache key is retired, and the
+remaining local read cache excludes profile and hierarchy-label DTOs.
+
+The API reader cutover now has an explicit proof inventory. `/api/auth/me` and
+the user directory resolve bound profiles from UOA; project member grants use
+the exact live team roster, and `/api/teams` uses fresh admitted external team
+ids plus live labels. Ticket and alert person names enumerate stable
+`OrganizationPrincipal` references before joining them to the live org
+directory, while channel member changes use the channel's owning team roster.
+Channel-management summaries map roles from UOA external team ids; they do not
+consult bound `TeamMember` rows. These API behaviours are covered by
+`test:identity-readers-delivery`, including `ticket-person-names.test.ts`,
+`channel-member-authority.test.ts`, and the mismatched local/external team-id
+case in `channel-last-message.test.ts`. The gate has been extended but remains
+pending a run with the isolated migrated database.
+
+| Reader/writer family | Current owner | Behavioural proof | Remaining limitation |
+| --- | --- | --- | --- |
+| Current profile and `/api/users` | API auth and user-directory routes; `@nessie/team-admin` live roster | `uoa-identity-users-route.test.ts`, `test:identity-readers-delivery` | A live UOA subject without an existing principal has no product user id and is omitted. |
+| Team and project membership/admission | Request admission and project reads/writes; `@nessie/team-admin` exact-team authority | `uoa-session-context.test.ts`, `switch-actor-context-postgres.test.ts`, `project-equal-rights-routes.test.ts` | Final removal of UOA-derived membership and anchor-project projection rows is still pending. |
+| Sign-in, refresh, recovery and local membership writers | `ensureTeamMemberships` writes OrganizationMember/ProjectMember/TeamMember only for unbound orgs; bound principals retain only stable OrganizationPrincipal plus product-owned channel joins. Local user creation, local team-member management and role/deactivation routes refuse bound tenants. `projectUoaRoles` returns bound claims without projection; revocation reconciliation retains standing-policy revocation effects. | `team-context-existing-user.test.ts`, `auth-login-team-recovery-fence.test.ts`, `uoa-roles.test.ts`, `uoa-membership-revocation-postgres.test.ts` | Run exact bound login/refresh/recovery writer gates against the final integration; final DB projection contraction and constraints remain with its later owner. |
+| Ticket, alert and source person names | `organizationPersonNames` joins live names through `OrganizationPrincipal` | `ticket-person-names.test.ts` | A missing current UOA identity or unavailable provider fails closed; API acceptance is pending. |
+| Channel member/manager decisions | `channel-members.ts` and `channels.ts`; local rows are read only for unbound organizations | `channel-member-authority.test.ts`, `channel-last-message.test.ts` | Focused API acceptance remains pending. |
+| Channel roster labels | `channel-directory.ts` joins channel member references to `listLiveTeamPeopleWithNames` for bound teams; local user labels are used only for unbound installs | `channel-member-authority.test.ts`, `channel-last-message.test.ts` | API acceptance remains pending; raw channel joins still retain stable user IDs for product conversation membership. |
+| Announcement recipients | `announcement-audience.ts` reads exact active UOA team subjects for bound sends and uses local `TeamMember` only for unbound installs; reminder delivery rechecks live team entitlement | `announcement-confirmation-display.test.ts`, `announcement` focused API tests | Bound announcement read/write coverage remains part of final API verification. |
+| Private-mailbox transfer recipients | `private-mailbox-transfer.ts` uses the exact live selected-team roster for bound recipients and local `TeamMember` plus local profiles for unbound recipients | `private-mailbox-transfer` API tests | Final bound transfer acceptance remains pending. |
+| Knowledge page-share recipients | `knowledge-shares.ts` passes the admitted identity and selected team to `listLiveTeamPeopleWithNames`; error output no longer reads copied bound display names | API route stale-projection regression in `knowledge-shares.test.ts`; live roster behavior in `@nessie/team-admin` `live-team-people.test.ts` | Route regression injects the live reader to prove selected team and identity propagation. Real provider-backed API gate remains pending. |
+| Message author display | `hydrateMessageAuthors` in `@nessie/team-admin`, wired into thread history, activity, create/replay, replies, edits, deletes, agent-conversation opens and integration handoffs | `message-author-hydration.test.ts`, API `test:identity-readers-delivery`, schema `test:message-record-contract`, admin `test:identity-consumers` | Realtime announces only the stable author reference; clients refresh the message read model for the current profile. API and browser gates remain pending. |
+| DM recipients and titles | `channel-dms.ts` checks the channel's owning team roster; new generic defaults carry `Channel.defaultTitleKind` and localize in the admin, while an explicit rename clears it | `channel-dms.test.ts`, `channel-member-authority.test.ts`, `channel-display-title.test.ts`, headless DM flow | Existing labels stay unclassified and intact because their provenance cannot distinguish generated defaults from titles people chose. No string matching or profile fallback. |
+| Invitation labels and browser read snapshots | Invitation display route and admin read-cache policy | `test:uoa-invitation-attention`, `test:identity-consumers` | Final cache and database contraction remains a later tranche. |
+
+The following API profile readers remain under audit and are not accepted as
+bound-safe from the inventory alone: `calls.ts` participant/host display names,
+`voice.ts` and `voice-call-record.ts` user labels, and owner-label projections
+in `board-sources/connections.ts` and `browser-cloud-agent.ts`. Their response
+paths need the selected-team live author/profile seam or an explicit proof that
+the value is product-owned. The browser-cloud authorization paths are owned by
+the resource-reader tranche; no `User` profile fallback is implied by this
+list. MCP attribution, local usage, and local-only settings are separately
+classified by their consumer contracts before the final projection cleanup.
+
+Remaining work removes bound-mode membership and role projections after all
+API, worker, job, realtime, display and UI readers move to the canonical UOA
+API boundaries. The `organization_members`, `team_members`, and UOA-derived
+`project_members` rows and their consumers are still present; the attribution
+FK cutover and label cleanup do not remove them. The upstream contract for
+bound `organizationWide` teams is now explicit: the flag never grants UOA
+membership, and bound access requires the exact live UOA team binding. The
+read-only operator preflight and resumable mapping are recorded in
+[`bound organization-wide team migration`](2026-10-16-bound-organization-wide-team-migration.md).
+Final membership-row contraction must preserve local projections only for
+unbound local organization-wide teams.
+The attribution anchor must survive membership removal for product and audit
+records, but its existence never grants access. Genuine Nessie-owned project
+grants remain independent and must be preserved.

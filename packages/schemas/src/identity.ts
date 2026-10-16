@@ -140,15 +140,14 @@ export const UserPreferencesSchema = z.object({
 })
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>
 
-// Avatar precedence (resolved by the client): the UnlikeOtherAI-hosted picture
-// (relayed at GET /api/users/:id/avatar, 404 for an unlinked user) comes first
-// — UOA owns the profile — then `avatarAttachmentId` (a locally uploaded
-// avatar, only reachable in deployments with no UOA), then `avatarUrl` (the
-// provider/Google picture), then initials.
+// UOA profile fields are nullable: an unavailable or erased UOA profile renders
+// neutrally rather than reviving a durable local copy. Avatar precedence for
+// local/non-UOA accounts is local attachment, provider picture, then initials;
+// UOA avatars use GET /api/users/:id/avatar.
 export const MeUserSchema = z.object({
   id: UserIdSchema,
-  email: z.string().email(),
-  displayName: NonEmptyStringSchema,
+  email: z.string().email().nullable(),
+  displayName: NonEmptyStringSchema.nullable(),
   avatarUrl: z.string().url().optional(),
   avatarAttachmentId: z.string().uuid().optional(),
   pronouns: z.string().optional(),
@@ -216,14 +215,14 @@ export type MeAuth = z.infer<typeof MeAuthSchema>
 
 export const MeMembershipSchema = z.object({
   organizationId: OrganizationIdSchema,
-  organizationName: z.string().optional(),
+  organizationName: z.string().nullable().optional(),
   role: z.string(),
   projects: z.array(z.object({
     projectId: ProjectIdSchema,
-    projectName: z.string().optional(),
+    projectName: z.string().nullable().optional(),
     teams: z.array(z.object({
       teamId: TeamIdSchema,
-      teamName: z.string().optional(),
+      teamName: z.string().nullable().optional(),
       // Everyone in the organisation is in this team. It is entered through
       // `switch-context` even from a UOA session (docs/standards/team-model.md).
       organizationWide: z.boolean().optional(),
@@ -303,7 +302,10 @@ export type MeResponse = z.infer<typeof MeResponseSchema>
 
 export const OrganizationSummarySchema = z.object({
   id: OrganizationIdSchema,
-  name: z.string(),
+  // Bound organization names come from the live UOA directory and stay null
+  // when no verified directory answer is available. Local installs retain
+  // their product-owned name.
+  name: z.string().nullable(),
   role: z.string(),
   logoAttachmentId: z.string().uuid().nullable(),
   stripImageMetadata: z.boolean(),

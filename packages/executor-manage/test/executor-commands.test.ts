@@ -29,7 +29,9 @@ const digest = (value: unknown): string =>
 test('command payload and terminal result are encrypted at rest and receipt transitions are ordered', async () => {
   const state: Record<string, unknown> = {
     binding: {
+      candidateHandleDigest: 'sha256:binding-provenance',
       capabilityRevision: { revision: 1 },
+      executor: { organizationId },
       fence: BigInt(7),
       operationKey: 'sandbox.stop',
     },
@@ -107,12 +109,21 @@ test('command payload and terminal result are encrypted at rest and receipt tran
       }, reviewStatus: 'active' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-membership' }),
+      findUnique: async () => ({ deactivatedAt: null }),
+    },
+    team: { findFirst: async () => ({
+      id: 'local-team', externalOrgId: null, externalTeamId: null,
+      project: { organization: { externalOrgId: null } },
+    }) },
+    teamMember: { findUnique: async () => ({ userId: '00000000-0000-4000-8000-000000000006' }) },
     agent: { findFirst: async () => ({ toolPolicy: { 'executor.sandbox.stop': true } }) },
     run: {
       findUnique: async () => ({
         agentId: '00000000-0000-4000-8000-000000000007',
-        thread: { channel: { organizationId, projectId: null } },
+        thread: { channel: { organizationId, projectId: null, teamId: 'local-team' } },
         triggerMessage: { userId: '00000000-0000-4000-8000-000000000006' },
       }),
     },
@@ -454,11 +465,20 @@ const currentBindingPrisma = (
       }, reviewStatus: 'active' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-membership' }),
+      findUnique: async () => ({ deactivatedAt: null }),
+    },
+    team: { findFirst: async () => ({
+      id: 'local-team', externalOrgId: null, externalTeamId: null,
+      project: { organization: { externalOrgId: null } },
+    }) },
+    teamMember: { findUnique: async () => ({ userId: candidate.actorUserId }) },
     run: {
       findUnique: async () => ({
         agentId: candidate.agentId,
-        thread: { channel: { organizationId, projectId: null } },
+        thread: { channel: { organizationId, projectId: null, teamId: 'local-team' } },
         triggerMessage: { userId: candidate.actorUserId },
       }),
     },
@@ -477,12 +497,14 @@ test('dispatch rechecks the private user and agent assignments held by a binding
     assertExecutorCommandBindingCurrent(
       currentBindingPrisma(true) as never,
       bindingId,
+      { authorizationRead: null },
     ),
   )
   await assert.rejects(
     assertExecutorCommandBindingCurrent(
       currentBindingPrisma(false) as never,
       bindingId,
+      { authorizationRead: null },
     ),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
@@ -493,6 +515,7 @@ test('an ordinary workspace review does not require a coding session', async () 
     assertExecutorCommandBindingCurrent(
       currentBindingPrisma(true, 'workspace.review') as never,
       bindingId,
+      { authorizationRead: null },
     ),
   )
 })
@@ -513,7 +536,7 @@ test('delivery fences a browser command after its session is stopped', async () 
     },
   })
   await assert.rejects(
-    assertExecutorCommandBindingCurrent(client as unknown as never, bindingId),
+    assertExecutorCommandBindingCurrent(client as unknown as never, bindingId, { authorizationRead: null }),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   assert.equal(reads, 2)
@@ -522,21 +545,21 @@ test('delivery fences a browser command after its session is stopped', async () 
 test('only browser.open can consume its own pending browser session', async () => {
   const client = currentBindingPrisma(true, 'browser.open', 'pending') as never
   await assert.rejects(
-    assertExecutorCommandBindingCurrent(client, bindingId),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   await assert.doesNotReject(
-    assertExecutorCommandBindingCurrent(client, bindingId, { allowPendingBrowserOpen: true }),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, { allowPendingBrowserOpen: true }),
   )
 })
 
 test('only coding.launch can consume its own pending coding session', async () => {
   const client = currentBindingPrisma(true, 'coding.launch', 'pending') as never
   await assert.rejects(
-    assertExecutorCommandBindingCurrent(client, bindingId),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }),
     { code: 'EXECUTOR_BINDING_FENCED' },
   )
   await assert.doesNotReject(
-    assertExecutorCommandBindingCurrent(client, bindingId, { allowPendingCodingLaunch: true }),
+    assertExecutorCommandBindingCurrent(client, bindingId, { authorizationRead: null }, { allowPendingCodingLaunch: true }),
   )
 })

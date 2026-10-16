@@ -1,4 +1,4 @@
-import { isAdminActor } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import type { FastifyInstance } from 'fastify'
 
@@ -7,7 +7,6 @@ import {
   CreateUserBodySchema,
   UpdateUserRoleBodySchema,
   UserRecordSchema,
-  type UserRecord,
 } from '../contracts/users-presence.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { sendAvatarImage, sendAvatarNotFound } from './avatar-response.js'
@@ -19,17 +18,11 @@ import {
 } from '../services/uoa-avatar.js'
 import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
-  uoaIdentityDirectory,
-  type UoaIdentityDirectory,
-} from '../services/uoa-identity-directory.js'
-import {
   createUserForOrganization,
   getOrganizationMembership,
   getOrganizationUserRecord,
-  listUoaUsersForOrganization,
+  listUoaUsersForTeam,
   listUsersForOrganization,
-  toMemberDirectoryView,
-  UoaIdentityMappingError,
 } from '../services/users.js'
 import {
   setOrganizationMemberDeactivated,
@@ -37,13 +30,13 @@ import {
 } from '../services/local-organization-membership.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
-import { sendMemberManagementError } from './member-management-errors.js'
+import { registerUserDirectoryRoute } from './users-directory.js'
 import type { RouteDeps } from './types.js'
 
 export const registerUserRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
+  readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
 ): void => {
   const {
     prisma,
@@ -53,68 +46,14 @@ export const registerUserRoutes = (
     MEMBERSHIP_ROLES,
   } = deps
 
-  /**
-   * The organisation's people directory. Any authenticated member may read it,
-   * because every doorway that addresses a person — the DM `+` picker, the
-   * sidebar, search, @mentions, project and watcher pickers — is built on it.
-   * The response is shaped by the caller's role: an owner or admin receives the
-   * management record, everyone else the directory view
-   * (`toMemberDirectoryView`), which drops deactivated people and their
-   * deactivation timestamp and narrows `channelIds` to channels the viewer
-   * shares.
-   */
-  app.get('/api/users', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) {
-      return reply
-    }
-
-    const isOrganizationAdmin = isAdminActor(actorContext)
-    const shapeForActor = (users: UserRecord[]): UserRecord[] =>
-      isOrganizationAdmin ? users : toMemberDirectoryView(users, actorContext.actor.actorId)
-
-    const organizationId = actorContext.tenant.organizationId
-    const organization = await prisma.organization.findUnique({
+  registerUserDirectoryRoute(app, {
+    requireActorContext,
+    isUoaBound: async (organizationId) => Boolean((await prisma.organization.findUnique({
       where: { id: organizationId },
       select: { externalOrgId: true },
-    })
-    if (organization?.externalOrgId) {
-      const identity = actorContext.actionContext.uoaIdentity
-      if (!identity) {
-        sendApiError(
-          reply,
-          403,
-          'UOA_SESSION_REQUIRED',
-          'UnlikeOtherAI could not verify your session. Sign in again and select this team.',
-        )
-        return reply
-      }
-      try {
-        const members = await identityDirectory.list({
-          externalOrgId: organization.externalOrgId,
-          identity,
-        })
-        const users = await listUoaUsersForOrganization(prisma, organizationId, members)
-        return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
-      } catch (error) {
-        if (error instanceof UoaIdentityMappingError) {
-          request.log.error({ err: error, organizationId }, 'uoa identity mapping incomplete')
-          sendApiError(
-            reply,
-            409,
-            'UOA_IDENTITY_MAPPING_REQUIRED',
-            'This organisation has legacy people without a stable UnlikeOtherAI subject. '
-              + 'Run the identity migration audit before using this directory.',
-          )
-          return reply
-        }
-        if (sendMemberManagementError(request, reply, error, 'organization')) return reply
-        throw error
-      }
-    }
-
-    const users = await listUsersForOrganization(prisma, organizationId)
-    return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
+    }))?.externalOrgId),
+    readBoundUsers: (input) => listUoaUsersForTeam(prisma, input, readTeamPeople),
+    readLocalUsers: (organizationId) => listUsersForOrganization(prisma, organizationId),
   })
 
   app.post('/api/users', async (request, reply) => {

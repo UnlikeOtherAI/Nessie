@@ -3,6 +3,7 @@ import {
   assessStandingPolicyMachine,
   executorsAdministeredBy,
   offersReviewedCodingSessions,
+  prepareExecutorAuthorizationReadForSubject,
 } from '@nessie/executor-manage'
 import {
   ExecutorCapabilityDescriptorSchema,
@@ -18,6 +19,7 @@ import {
   TicketWorkStatusSchema,
   type ExecutorStandingPolicyRow,
   type StandingPolicyMachineOption,
+  type UoaSessionIdentity,
   type TriggerMachineAccessState,
   type TriggerMachineAccessView,
 } from '@nessie/schemas'
@@ -183,8 +185,13 @@ export const loadTriggerMachineAccess = async (
  */
 export const listStandingPolicyMachineOptions = async (
   prisma: PrismaClient,
-  input: { authorUserId: string; organizationId: string },
+  input: { authorUserId: string; organizationId: string; uoaIdentity?: UoaSessionIdentity },
 ): Promise<StandingPolicyMachineOption[]> => {
+  const authorizationRead = await prepareExecutorAuthorizationReadForSubject(prisma, {
+    organizationId: input.organizationId,
+    userId: input.authorUserId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  })
   const executors = await prisma.executor.findMany({
     where: {
       organizationId: input.organizationId, pairingOwnerUserId: input.authorUserId, removedAt: null, scopeKind: 'private',
@@ -203,6 +210,8 @@ export const listStandingPolicyMachineOptions = async (
       organizationId: input.organizationId,
       requireOnline: true,
       ticketUsd: STANDING_POLICY_LIMIT_CEILINGS.ticketUsd,
+      authorizationRead,
+      uoaIdentity: input.uoaIdentity,
     })
     const facts = assessed.ok ? assessed.facts : await reviewedFactsOf(prisma, executor.id)
     options.push({

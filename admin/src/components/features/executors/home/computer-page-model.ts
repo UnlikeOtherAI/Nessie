@@ -75,7 +75,7 @@ export type ComputerDetail = Omit<ComputerSummary, 'access' | 'os'> & {
     everyoneInTeam: boolean
     owner: string
     people: Array<{ id: string; name: string; role: 'admin' | 'use' }>
-    projects: Array<{ id: string; name: string }>
+    projects: Array<{ id: string; name: string | null; nameRedacted: boolean }>
     /** Who and what it could still be shared with, in the computer's team. */
     candidates: { people: Array<{ id: string; name: string }>; projects: Array<{ id: string; name: string }> }
   } | null

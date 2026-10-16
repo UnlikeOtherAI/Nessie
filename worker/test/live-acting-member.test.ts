@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
-import { resolveLiveActingMember } from '../src/run/pa-tools/access.js'
+import { resolveActingMember, resolveLiveActingMember } from '../src/run/pa-tools/access.js'
 import { RunAuthorityUnavailableError } from '../src/run/run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
@@ -53,6 +53,9 @@ test('fresh UOA role replaces stale owner claims without reading a local mirror'
   assert.deepEqual(member.actorContext.actor.roles, ['member'])
   assert.equal(member.actorContext.actor.actorId, userId)
   assert.equal(member.actorContext.tenant.teamId, teamId)
+  const defaultMember = await resolveActingMember(fixture(), deps())
+  assert.equal(defaultMember.role, 'member')
+  assert.deepEqual(defaultMember.actorContext.actionContext.uoaTeamRoles, {})
   assert.equal((await resolveLiveActingMember(fixture(), deps('admin'))).isOrganizationAdmin, true)
 })
 

@@ -89,8 +89,11 @@ export const createSessionQueryBoundary = (
 } => ({
   beforeApply: async (payload) => {
     const current = input.readCurrentMe()
-    const entitlementsChanged = current && input.cacheScope
-      && input.cacheScope(current) !== input.cacheScope(payload.me)
+    const entitlementsChanged = current && (
+      JSON.stringify([current.user.roleIds, current.user.superAdmin, current.memberships ?? []])
+        !== JSON.stringify([payload.me.user.roleIds, payload.me.user.superAdmin, payload.me.memberships ?? []])
+      || input.cacheScope && input.cacheScope(current) !== input.cacheScope(payload.me)
+    )
     if (!hasSessionBoundaryChanged(current, payload.me) && !entitlementsChanged) return
     await input.resetTenantQueries()
   },

@@ -14,21 +14,18 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
   const prisma = leaseTestPrisma()
   const world = await seedLeaseWorld(prisma, { scope: 'private' })
   const teamA = world.adminContext.tenant.teamId!
-  const externalA = `uoa-${randomUUID()}`
-  const externalB = `uoa-${randomUUID()}`
   const projectB = await prisma.project.create({ data: { organizationId: world.organizationId, name: 'Sibling project' } })
-  const teamB = await prisma.team.create({ data: { projectId: projectB.id, name: 'Sibling team', externalTeamId: externalB } })
+  const teamB = await prisma.team.create({ data: { projectId: projectB.id, name: 'Sibling team' } })
   const siblingId = randomUUID()
   const unplacedId = randomUUID()
   try {
-    await prisma.team.update({ where: { id: teamA }, data: { externalTeamId: externalA } })
     await prisma.project.update({ where: { id: projectB.id }, data: { teamId: teamB.id } })
-    await prisma.teamMember.createMany({ data: [teamA, teamB.id].flatMap((teamId) =>
-      [world.adminId, world.holderId, world.memberId].map((userId) => ({ teamId, userId, role: 'admin' as const }))) })
-    await prisma.executor.update({ where: { id: world.executorId }, data: { pairingTeamId: externalA } })
+    await prisma.teamMember.updateMany({ where: { teamId: teamA }, data: { role: 'admin' } })
+    await prisma.teamMember.createMany({ data: [world.adminId, world.holderId, world.memberId]
+      .map((userId) => ({ teamId: teamB.id, userId, role: 'admin' as const })) })
     await prisma.executor.createMany({ data: [
       { id: siblingId, organizationId: world.organizationId, pairingOwnerUserId: world.adminId,
-        pairingTeamId: externalB, scopeKind: 'private', label: 'Sibling computer', status: 'online', lastSeenAt: new Date() },
+        pairingTeamId: teamB.id, scopeKind: 'private', label: 'Sibling computer', status: 'online', lastSeenAt: new Date() },
       { id: unplacedId, organizationId: world.organizationId, pairingOwnerUserId: world.adminId,
         scopeKind: 'private', label: 'Unplaced computer' },
     ] })
@@ -69,7 +66,7 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
     assert.equal(await getExecutorForManagement(prisma, world.adminContext, siblingId), null)
     await assert.rejects(updateExecutorSharing(prisma, world.adminContext, {
       executorId: siblingId, teamId: teamB.id, change: { kind: 'team', enabled: true },
-    }), { code: 'EXECUTOR_NOT_FOUND' })
+    }, null, async () => null), { code: 'EXECUTOR_NOT_FOUND' })
     assert.equal(await canReadExecutorStatus(prisma, { executorId: siblingId,
       organizationId: world.organizationId, userId: world.adminId, teamId: teamA }), false)
     assert.equal(await canReadExecutorStatus(prisma, { executorId: siblingId,

@@ -1,13 +1,10 @@
 import type { CommsContactSuggestion as SuggestionRow, CommsCrmAuthority, Prisma } from '@prisma/client'
 import {
   COMMS_CONTACT_EVIDENCE_KINDS,
-  CommsContactEvidenceSchema,
   type AuthorizedActionContext,
-  type CommsContactEvidence,
   type CommsContactSuggestion,
   type CommsCustomerSummary,
 } from '@nessie/schemas'
-import { z } from 'zod'
 
 import type { CommsConversationScope } from '../conversation-query.js'
 import { contactStandings } from './access.js'
@@ -22,10 +19,7 @@ import { loadContactSummaries } from './read.js'
  * when the viewer cannot read that record, because it then drives no decision.
  */
 
-const EvidenceListSchema = z.array(CommsContactEvidenceSchema)
-
-export const suggestionEvidence = (row: Pick<SuggestionRow, 'evidence'>): CommsContactEvidence[] =>
-  EvidenceListSchema.parse(row.evidence)
+import { suggestionEvidence } from './suggestion-evidence.js'
 
 /**
  * Ranking in every list: rows carrying more than one kind of evidence first,

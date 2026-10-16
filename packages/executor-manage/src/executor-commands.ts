@@ -5,6 +5,7 @@ import { assertExecutorMcpCallPayload } from './executor-coding-session-owner.js
 import { touchExecutorConversationLeaseForBinding } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { assertExecutorCommandBindingCurrent } from './executor-command-fence.js'
+import { prepareStoredExecutorAuthorizationRead, type ExecutorAuthorizationContext } from './executor-access.js'
 
 export type ExecutorCommandCreateInput = {
   bindingId: string
@@ -14,6 +15,16 @@ export type ExecutorCommandCreateInput = {
   queueJobId: string
   toolCallId: string
   payload: Record<string, unknown>
+}
+
+type ExecutorCommandPreparation = {
+  actorUserId: string | null
+  bindingId: string
+  candidateHandleDigest: string
+  commandId: string
+}
+type ExecutorCommandAuthorization = ExecutorAuthorizationContext & {
+  preparedCommand: ExecutorCommandPreparation | null
 }
 
 /**
@@ -85,6 +96,7 @@ export const pollExecutorCommandInTransaction = async (
   tx: Prisma.TransactionClient,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
+  authorization: ExecutorCommandAuthorization,
   now = new Date(),
 ): Promise<ExecutorCommandEnvelope | null> => {
     const command = await tx.executorCommand.findFirst({
@@ -104,6 +116,13 @@ export const pollExecutorCommandInTransaction = async (
       orderBy: { createdAt: 'asc' },
     })
     if (!command?.deliveryPayloadCiphertext || !command.payloadExpiresAt) return null
+    const prepared = authorization.preparedCommand
+    if (!prepared || prepared.commandId !== command.id || prepared.bindingId !== command.bindingId
+      || prepared.candidateHandleDigest !== command.binding.candidateHandleDigest) return null
+    const currentCandidate = await tx.executorAvailabilityCandidate.findUnique({
+      where: { handleDigest: command.binding.candidateHandleDigest }, select: { actorUserId: true },
+    })
+    if ((currentCandidate?.actorUserId ?? null) !== prepared.actorUserId) return null
     if (command.cancelRequestedAt) {
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, EXECUTOR_COMMAND_CANCELLED_RESULT, now)
       return null
@@ -112,6 +131,7 @@ export const pollExecutorCommandInTransaction = async (
       const current = await assertExecutorCommandBindingCurrent(
         tx,
         command.bindingId,
+        authorization,
         { now },
       )
       if (current.executorId !== executorId) {
@@ -158,11 +178,40 @@ export const pollExecutorCommandInTransaction = async (
     })
 }
 
+export const prepareExecutorCommandAuthorizationRead = async (
+  prisma: PrismaClient,
+  executorId: string,
+  now = new Date(),
+): Promise<ExecutorCommandAuthorization> => {
+  const command = await prisma.executorCommand.findFirst({
+    where: { binding: { executorId }, payloadExpiresAt: { gt: now },
+      queueJob: { status: 'processing' }, state: 'leased' },
+    select: { id: true, bindingId: true,
+      binding: { select: { candidateHandleDigest: true, executor: { select: { organizationId: true } } } } },
+    orderBy: { createdAt: 'asc' },
+  })
+  const candidate = command ? await prisma.executorAvailabilityCandidate.findUnique({
+    where: { handleDigest: command.binding.candidateHandleDigest }, select: { actorUserId: true },
+  }) : null
+  return {
+    authorizationRead: command && candidate ? await prepareStoredExecutorAuthorizationRead(prisma, {
+      organizationId: command.binding.executor.organizationId, userId: candidate.actorUserId,
+    }) : null,
+    preparedCommand: command ? {
+      actorUserId: candidate?.actorUserId ?? null,
+      bindingId: command.bindingId,
+      candidateHandleDigest: command.binding.candidateHandleDigest,
+      commandId: command.id,
+    } : null,
+  }
+}
+
 export const pollExecutorCommand = async (
   prisma: PrismaClient,
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
   executorId: string,
   now = new Date(),
-): Promise<ExecutorCommandEnvelope | null> => prisma.$transaction(
-  (tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, now),
-)
+): Promise<ExecutorCommandEnvelope | null> => {
+  const authorization = await prepareExecutorCommandAuthorizationRead(prisma, executorId, now)
+  return prisma.$transaction((tx) => pollExecutorCommandInTransaction(tx, encryptionSecret, executorId, authorization, now))
+}

@@ -59,13 +59,11 @@ type LocalTeam = {
   externalTeamId: string
   id: string
   name: string
-  organizationName?: string
 }
 
 type TeamQuery = {
   where: {
     externalTeamId?: { in?: string[]; not?: null }
-    members: { some: { userId: string } }
   }
 }
 
@@ -83,22 +81,17 @@ const makePrisma = (localTeams: LocalTeam[] = []) => ({
   organizationMember: { findMany: async () => [] },
   projectMember: { findMany: async () => [] },
   teamMember: { findMany: async () => [] },
+  organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-active' }) },
   team: {
     findMany: async ({ where }: TeamQuery) => {
-      assert.equal(where.members.some.userId, userId)
-      // Two callers share this model: the avatar relay resolves local ids for
-      // named external teams, the degraded fallback lists every locally
-      // materialized UOA team this person belongs to.
+      assert.equal('members' in where, false)
+      // The verified UOA directory is the source; this lookup only adds a
+      // local avatar route when Nessie has a matching stable team reference.
       const externalIds = where.externalTeamId?.in
       const teams = externalIds
         ? localTeams.filter((team) => externalIds.includes(team.externalTeamId))
-        : localTeams
-      return teams.map((team) => ({
-        ...team,
-        project: {
-          organization: { name: team.organizationName ?? 'Mirrored organization' },
-        },
-      }))
+        : []
+      return teams
     },
   },
   user: { update: async () => user },
@@ -128,6 +121,7 @@ Object.assign(process.env, {
 
 /** No UOA credentials in scope: the freshness read is skipped entirely. */
 const noUoaDeps = { settings: null } as const
+const emptyTeamPeople: Parameters<typeof buildMeResponse>[5] = async () => []
 
 const verifiedDirectory = (
   entries: UoaTeamDirectory['entries'],
@@ -160,11 +154,10 @@ test('a cached directory is served without touching the account link', async () 
     externalOrgId: 'uoa-org-active',
     externalTeamId: 'uoa-team-active',
     id: teamId,
-    name: 'Local mirror of the active team',
-    organizationName: 'Active org',
+    name: 'Team uoa-team',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyTeamPeople)
 
   assert.deepEqual(me.uoaTeams, [
     {
@@ -192,6 +185,19 @@ test('a cached directory is served without touching the account link', async () 
     teamName: 'Invited team',
     invitedBy: 'Grace Hopper',
   }])
+  clearUoaTeamDirectoryCache()
+})
+
+test('a cold cache never reconstructs UOA hierarchy from local membership rows', async () => {
+  clearUoaTeamDirectoryCache()
+  const prisma = makePrisma([{
+    externalOrgId: 'uoa-org-active',
+    externalTeamId: 'uoa-team-active',
+    id: teamId,
+    name: 'Local projection',
+  }])
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyTeamPeople)
+  assert.equal(me.uoaTeams, undefined)
   clearUoaTeamDirectoryCache()
 })
 
@@ -225,7 +231,7 @@ test('an invitation from another organisation is served, and names it', async ()
     organizationName: 'Alpha Team',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyTeamPeople)
 
   assert.deepEqual(me.uoaPendingInvites, [{
     inviteId: 'invite-bravo-three',
@@ -251,7 +257,7 @@ test('a cold cache degrades to the local Team → UOA team mapping', async () =>
     organizationName: 'Nessie Works',
   }])
 
-  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(prisma, user, claims, config, noUoaDeps, emptyTeamPeople)
 
   // Label comes from the local team name and the avatar from UOA's
   // deterministic per-team image URL; the org name is simply unknown until the
@@ -271,7 +277,7 @@ test('a cold cache degrades to the local Team → UOA team mapping', async () =>
 
 test('a person with no locally materialized team gets no directory', async () => {
   clearUoaTeamDirectoryCache()
-  const me = await buildMeResponse(makePrisma(), user, claims, config, noUoaDeps)
+  const me = await buildMeResponse(makePrisma(), user, claims, config, noUoaDeps, emptyTeamPeople)
   assert.equal(me.uoaTeams, undefined)
 })
 
@@ -360,7 +366,7 @@ test('a directory older than the freshness bound is re-read before /auth/me answ
     resolveHost: async () => ['93.184.216.34'],
   }
 
-  const me = await buildMeResponse(prisma, user, claims, config, deps)
+  const me = await buildMeResponse(prisma, user, claims, config, deps, emptyTeamPeople)
 
   assert.equal(calls, 1)
   assert.deepEqual(me.uoaPendingInvites, [{
@@ -372,7 +378,7 @@ test('a directory older than the freshness bound is re-read before /auth/me answ
   }])
 
   // The rewritten copy is now current, so the next answer costs no UOA read.
-  const again = await buildMeResponse(prisma, user, claims, config, deps)
+  const again = await buildMeResponse(prisma, user, claims, config, deps, emptyTeamPeople)
   assert.equal(calls, 1)
   assert.deepEqual(again.uoaPendingInvites, me.uoaPendingInvites)
   clearUoaTeamDirectoryCache()
@@ -403,7 +409,7 @@ test('a UOA outage answers /auth/me from the cached copy', async () => {
       status: 503, headers: { 'content-type': 'application/json' },
     })) as Parameters<typeof buildMeResponse>[4]['fetchImpl'],
     resolveHost: async () => ['93.184.216.34'],
-  })
+  }, emptyTeamPeople)
 
   assert.deepEqual(me.uoaPendingInvites, cached.pendingInvites)
   assert.deepEqual(readUoaTeamDirectory(userId), cached)

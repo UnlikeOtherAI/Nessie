@@ -4,6 +4,7 @@ import { agentDisplayName } from '../../components/features/agents/agent-display
 import { isExternalAgentChannel } from '../../facades/personal-assistant/channel-kinds';
 import type { ResolvedChatAssistantSurface } from '../../facades/integrations/useProductSurfaces';
 import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client';
+import { channelDisplayTitle } from '../../lib/channel-display-title';
 import {
   resolveAgentDms,
   resolvePeopleDirectory,
@@ -68,9 +69,10 @@ export const useSidebarDms = ({
   users,
 }: UseSidebarDmsInput): UseSidebarDmsResult => {
   const { t: agentT } = useTranslation('agents');
+  const { t: channelT } = useTranslation('channels');
   const peopleDirectory = useMemo<SidebarPerson[]>(
-    () => resolvePeopleDirectory(me, users, channels),
-    [channels, me, users],
+    () => resolvePeopleDirectory(me, users, channels, agentT('ownership.unnamedMember')),
+    [agentT, channels, me, users],
   );
 
   const sidebarPeople = useMemo<SidebarPerson[]>(
@@ -133,8 +135,14 @@ export const useSidebarDms = ({
     () =>
       channels
         .filter((channel) => channel.isGroupDm === true)
-        .map((channel) => ({ dmChannelId: channel.id, label: channel.label })),
-    [channels],
+        .map((channel) => ({
+          dmChannelId: channel.id,
+          label: channelDisplayTitle(channel, {
+            directMessage: channelT('child.info.directMessage'),
+            groupConversation: channelT('child.info.groupConversation'),
+          }),
+        })),
+    [channelT, channels],
   );
 
   return {

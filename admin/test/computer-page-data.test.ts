@@ -75,7 +75,7 @@ const sharing: ExecutorSharingView = {
   executorId,
   ownerUserId: owner,
   people: [{ name: 'Ondrej', role: 'admin', userId: owner }, { name: 'Jana', role: 'admin', userId: reader }],
-  projects: [{ name: 'Website', projectId: '00000000-0000-4000-8000-0000000000b1' }],
+  projects: [{ name: 'Website', nameRedacted: false, projectId: '00000000-0000-4000-8000-0000000000b1' }],
   teamId: '00000000-0000-4000-8000-0000000000e1',
 }
 
@@ -133,6 +133,30 @@ test('the owner is named apart from the people it is shared with, and candidates
   assert.deepEqual(computer.sharing?.candidates.projects, [])
   assert.deepEqual(computer.access, { by: 'Ondrej', kind: 'person' })
   assert.deepEqual(toComputerDetail(sources({ record: record({ pairedByViewer: true }) })).access, { kind: 'yours' })
+})
+
+test('a cleared bound project name remains unavailable through the page model', () => {
+  const computer = toComputerDetail(sources({
+    sharing: { ...sharing, projects: [{
+      projectId: '00000000-0000-4000-8000-0000000000b1', name: null, nameRedacted: false,
+    }] },
+  }))
+  assert.deepEqual(computer.sharing?.projects, [{
+    id: '00000000-0000-4000-8000-0000000000b1', name: null, nameRedacted: false,
+  }])
+  assert.deepEqual(computer.access, { kind: 'project', name: null, nameRedacted: false })
+})
+
+test('private project redaction survives through the page model', () => {
+  const computer = toComputerDetail(sources({
+    sharing: { ...sharing, projects: [{
+      projectId: '00000000-0000-4000-8000-0000000000b1', name: null, nameRedacted: true,
+    }] },
+  }))
+  assert.deepEqual(computer.sharing?.projects, [{
+    id: '00000000-0000-4000-8000-0000000000b1', name: null, nameRedacted: true,
+  }])
+  assert.deepEqual(computer.access, { kind: 'project', name: null, nameRedacted: true })
 })
 
 test('a reader who does not administer it is told who can see more, never shown an empty answer', () => {

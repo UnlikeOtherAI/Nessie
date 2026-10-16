@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 
-import { sendApiError } from './api.js'
+import { ApiResponseContractError, sendApiError } from './api.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
 
@@ -27,8 +27,8 @@ const isClientFastifyError = (
  * Backstop behind the ~50 domain-specific `send*Error` mappers used across
  * routes (`agent-route-errors.ts`, `executor-route-errors.ts`, …): those
  * still run first and `return` before an error reaches here. This handler
- * only catches what nothing recognized — an unguarded `.parse()`, a rejected
- * promise, a genuine bug — and guarantees every response leaving the API
+ * only catches what nothing recognized — a rejected promise, a genuine bug —
+ * and guarantees every response leaving the API
  * uses the one canonical `{ error: { code, message, field?, details? } }`
  * envelope from `sendApiError`, never Fastify's own default shape.
  */
@@ -39,15 +39,27 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
         error.statusCode === 403 ? 'UOA_DIRECTORY_ACCESS_REVOKED' : 'UOA_DIRECTORY_UNAVAILABLE', error.message)
       return
     }
+    if (error instanceof ApiResponseContractError) {
+      request.log.error({
+        issueCount: error.validationError.issues.length,
+        issuePaths: error.validationError.issues.map((issue) => issue.path),
+      }, 'API response contract failed')
+      sendApiError(reply, 500, 'INTERNAL_ERROR', 'An unexpected error occurred')
+      return
+    }
+
+    // A bare ZodError is not evidence that the caller supplied invalid data:
+    // route response DTOs and trusted server state also use `.parse()`. Caller
+    // input must go through parseInput (or Fastify's validator), which sends
+    // the deliberate 400 envelope at the boundary. An unclassified ZodError
+    // therefore indicates a server contract/state failure and follows the
+    // safe logged 500 path below.
     if (error instanceof ZodError) {
-      sendApiError(
-        reply,
-        400,
-        'VALIDATION_ERROR',
-        error.issues[0]?.message ?? 'Invalid request payload',
-        undefined,
-        error.flatten(),
-      )
+      request.log.error({
+        issueCount: error.issues.length,
+        issuePaths: error.issues.map((issue) => issue.path),
+      }, 'Unhandled Zod validation error')
+      sendApiError(reply, 500, 'INTERNAL_ERROR', 'An unexpected error occurred')
       return
     }
 

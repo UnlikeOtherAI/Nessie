@@ -11,6 +11,7 @@ import { appDetailHref } from '../apps/app-card-presentation'
 import { selectBestPassage } from '../../../lib/highlight-passage'
 import i18n from '../../../i18n/i18n'
 import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
+import { channelDisplayTitle } from '../../../lib/channel-display-title'
 
 const searchText = (key: string, fallback: string, values?: Record<string, string>): string => {
   if (!i18n.isInitialized) {
@@ -63,6 +64,7 @@ const channelParts = (entry: ChannelDirectoryEntry) => entry.access === 'full'
       description: entry.channel.description,
       id: entry.channel.id,
       label: entry.channel.label,
+      defaultTitleKind: entry.channel.defaultTitleKind,
       projectName: entry.channel.projectName,
       visibility: entry.channel.visibility,
     }
@@ -70,6 +72,7 @@ const channelParts = (entry: ChannelDirectoryEntry) => entry.access === 'full'
       description: entry.description,
       id: entry.id,
       label: entry.label,
+      defaultTitleKind: undefined,
       projectName: entry.projectName,
       visibility: entry.visibility,
     }
@@ -126,7 +129,10 @@ export const buildSearchResultItems = (
       // person is added; navigating would silently show a different room.
       ...(entry.access === 'full' ? { href: `/channels/${channel.id}` } : {}),
       id: `channel:${channel.id}`,
-      primary: channel.label,
+      primary: channelDisplayTitle(channel, {
+        directMessage: i18n.t('child.info.directMessage', { ns: 'channels' }),
+        groupConversation: i18n.t('child.info.groupConversation', { ns: 'channels' }),
+      }),
       secondary: excerpt(channel.description, query)
         ?? (entry.access === 'limited'
           ? `${channel.projectName} · ${searchText('protected', 'Protected')}`

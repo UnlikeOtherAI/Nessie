@@ -364,5 +364,9 @@
   "transferRefusalSpreadsheetCopy": "Tabulky kopírujte po jedné.",
   "transferRefusalWiderAudience": "Tímto přesunem by obsah získalo více lidí.",
   "transferProgressUnknownReason": " — došlo k chybě",
-  "transferProgress": "{{done}} z {{total}}"
+  "transferProgress": "{{done}} z {{total}}",
+  "projectReadoutHeadlineUnavailable": "Toto mohou zobrazit všichni v tomto projektu; jeho název není dostupný.",
+  "projectUnavailable": "Název projektu není dostupný",
+  "visibilityProjectUnavailable": "Toto mohou zobrazit všichni v tomto projektu; jeho název není dostupný.",
+  "transferAudienceProjectUnavailable": "Všichni v tomto projektu uvidí {{subject}}; jeho název není dostupný."
 }

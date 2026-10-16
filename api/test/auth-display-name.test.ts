@@ -22,71 +22,69 @@ const claims: SessionTokenClaims = {
   sid: 'session-1',
   sub: userId,
   team: teamId,
+  uoaIdentity: {
+    organizationId: 'uoa-org-active',
+    subject: 'uoa-subject',
+    teamId: 'uoa-team-active',
+    tokenVersion: 3,
+  },
 }
 
-const makeUser = (displayName: string): User => ({
+const user: User = {
   avatarAttachmentId: null,
   avatarUrl: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
-  displayName,
-  email: 'ada.lovelace@example.com',
+  displayName: null,
+  email: null,
   id: userId,
   passwordHash: null,
   preferences: null,
   pronouns: null,
   superAdmin: false,
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-})
-
-const makePrisma = () => {
-  const updates: Array<{ displayName: string; id: string }> = []
-  const prisma = {
-    // loadUserMemberships now issues its three membership queries in parallel
-    // rather than nesting them, so all three must exist on the fake.
-    organizationMember: {
-      findMany: async () => [],
-    },
-    projectMember: { findMany: async () => [] },
-    teamMember: { findMany: async () => [] },
-    // The UOA directory is served from the in-memory cache with a local
-    // Team-mapping fallback; neither is seeded here, so this person has none.
-    team: { findMany: async () => [] },
-    user: {
-      update: async ({ data, where }: { data: { displayName: string }; where: { id: string } }) => {
-        updates.push({ displayName: data.displayName, id: where.id })
-        return makeUser(data.displayName)
-      },
-    },
-  } as unknown as PrismaClient
-
-  return { prisma, updates }
 }
 
-test('buildMeResponse no longer manufactures a display name from the email', async () => {
-  // The synthesizer is gone: the profile is UOA's, and a row still named by its
-  // address renders that way until UOA supplies a name (the mirror is re-synced
-  // from verified claims at login/switch/refresh, never here).
-  const { prisma, updates } = makePrisma()
-  const me = await buildMeResponse(
-    prisma,
-    makeUser('ada.lovelace@example.com'),
-    claims,
-    { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
-  )
+const prisma = {
+  organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-active' }) },
+  organizationMember: { findMany: async () => [] },
+  projectMember: { findMany: async () => [] },
+  teamMember: { findMany: async () => [] },
+  team: { findMany: async () => [] },
+} as unknown as PrismaClient
 
-  assert.equal(me.user.displayName, 'ada.lovelace@example.com')
-  assert.deepEqual(updates, [])
+const config = {
+  auth: { autoRedirectToSso: true },
+  automaticMembership: { enabled: false },
+  mode: 'hosted',
+} as Parameters<typeof buildMeResponse>[3]
+
+test('buildMeResponse reads the UOA profile and never falls back to local profile fields', async () => {
+  const readTeamPeople: Parameters<typeof buildMeResponse>[5] = async () => [{
+    userId,
+    email: 'ada@uoa.example',
+    displayName: 'Ada Lovelace',
+    orgRole: 'admin',
+    teamRole: null,
+  }]
+
+  const me = await buildMeResponse(prisma, user, claims, config, { settings: null }, readTeamPeople)
+
+  assert.equal(me.user.email, 'ada@uoa.example')
+  assert.equal(me.user.displayName, 'Ada Lovelace')
+  assert.equal(me.user.avatarUrl, undefined)
+  assert.equal(me.user.avatarAttachmentId, undefined)
+  assert.deepEqual(me.user.roleIds, ['admin'])
+  assert.deepEqual(me.memberships, [], 'bound membership rows are not exposed as a second hierarchy')
 })
 
-test('buildMeResponse writes nothing while hydrating a session', async () => {
-  const { prisma, updates } = makePrisma()
-  const me = await buildMeResponse(
-    prisma,
-    makeUser('Ada L.'),
-    claims,
-    { auth: { autoRedirectToSso: true }, automaticMembership: { enabled: false }, mode: 'hosted' } as Parameters<typeof buildMeResponse>[3],
-  )
+test('an unavailable UOA profile renders neutrally instead of reviving a durable copy', async () => {
+  const staleLocalUser = { ...user, displayName: 'Stale local name', email: 'stale@example.test' }
+  const readTeamPeople: Parameters<typeof buildMeResponse>[5] = async () => []
 
-  assert.equal(me.user.displayName, 'Ada L.')
-  assert.deepEqual(updates, [])
+  const me = await buildMeResponse(prisma, staleLocalUser, claims, config, { settings: null }, readTeamPeople)
+
+  assert.equal(me.user.email, null)
+  assert.equal(me.user.displayName, null)
+  assert.equal(me.user.avatarUrl, undefined)
+  assert.deepEqual(me.user.roleIds, [], 'stale token role claims do not restore UOA-owned roles')
 })

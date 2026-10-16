@@ -10,14 +10,14 @@ import {
   withActionContext,
   type AuthorizedActionContext,
   type WsScope,
+  ThreadRecordSchema,
 } from '@nessie/schemas'
 
 import type { createRealtimeHub } from '../realtime/hub.js'
 import { ChannelRecordSchema } from '../contracts/team.js'
-import { ThreadRecordSchema } from '../contracts/messaging.js'
 import { enqueueRunExecution } from '@nessie/db'
 import { publishMessageNew } from './message-delivery.js'
-import { mapMessageRecord } from './message-read-model.js'
+import { hydrateMessageRecordAuthors, mapMessageRecord } from './message-read-model.js'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
 import { ensurePersonalAssistantBootstrap } from './personal-assistant.js'
 
@@ -193,7 +193,12 @@ export const createPersonalAssistantIntegrationHandoff = async (
 
   return {
     channel,
-    message: committed.messageRecord,
+    message: (await hydrateMessageRecordAuthors(deps.prisma, [committed.messageRecord], {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }))[0]!,
     thread,
   }
 }

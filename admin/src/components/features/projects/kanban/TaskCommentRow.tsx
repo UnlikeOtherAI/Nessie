@@ -20,7 +20,7 @@ import { detectSecrets } from '@nessie/schemas'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/task-comments/hooks'
-import type { AttachmentRecord } from '../../../../lib/uploads'
+import type { AttachmentRecord } from '@nessie/schemas'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 

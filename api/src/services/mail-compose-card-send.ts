@@ -7,13 +7,17 @@ import {
 import { ImapError, normalizeMessageId, readMailboxMessage } from '@nessie/agent-mail'
 import {
   composeDraftForUser, ConnectedMailError, GmailDraftError, listConnectedMailAccounts,
-  mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail, sendDraftForUser,
+  mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
+import type { PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { WsScope } from '@nessie/schemas'
+import type { sendDraftForUser } from '@nessie/team-admin'
 import { toInputJson } from '../db/prisma-json.js'
+import { gmailDraftHoldOptions } from '../config/gmail-undo-window.js'
 import { emitAuditEvent } from './audit.js'
-import type { RouteDeps } from '../routes/types.js'
 
 export class MailComposeCardSendError extends Error {
   constructor(readonly code: 'CARD_NOT_OPEN' | 'CARD_INVALID_VALUES' | 'MAIL_SEND_PENDING' | 'MAIL_SEND_UNAVAILABLE') {
@@ -23,18 +27,28 @@ export class MailComposeCardSendError extends Error {
   }
 }
 
+export type MailComposeCardSendDeps = {
+  prisma: PrismaClient
+  encryptionKeyRing: EncryptionKeyRingInput
+  realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> }
+  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[]
+  gmailUndoWindowMs: number
+  sendGmailDraft: typeof sendDraftForUser
+  authSecret?: string
+}
+
 const recipients = (value: unknown): string[] => typeof value === 'string'
   ? value.split(',').map((part) => part.trim()).filter(Boolean) : []
 
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
-  deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
-    & { authSecret?: string },
+  deps: MailComposeCardSendDeps,
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
   values: Record<string, unknown>,
   transport: Pick<ConnectedMailDeps, 'fetchImpl' | 'sendMailbox'> = {},
 ): Promise<void> => {
+  const undoWindowMs = deps.gmailUndoWindowMs
   const record = MailComposeCardRecordSchema.safeParse(card.mailCompose)
   if (!record.success || actorContext.actor.actorType !== 'user'
     || actorContext.actionContext.agentCredentialId || card.waitRunId) {
@@ -108,9 +122,9 @@ export const sendMailComposeCard = async (
         providerThreadId: mail.providerThreadId, message: { ...mail,
           ...(mail.inReplyTo ? { references: [mail.inReplyTo] } : {}) },
       }, serviceDeps)
-      await sendDraftForUser(deps.prisma, { ...actor, connectionId: record.data.accountId,
+      await deps.sendGmailDraft(deps.prisma, { ...actor, connectionId: record.data.accountId,
         draftActionId: draft.id, expectedFingerprint: draft.contentFingerprint,
-        holdMs: Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000),
+        ...gmailDraftHoldOptions(undoWindowMs),
       }, serviceDeps)
     }
   }

@@ -21,8 +21,8 @@ unavailable, malformed, incomplete, duplicate or conflicting target data fails
 the whole page (503). Both success and failure use `private, no-store`.
 
 `teamName`, `orgName` and `invitedBy` may be null. A complete valid response
-without an invitation retains the admitted row, stable invitation/org/team ids
-and expiry with null labels. Missing stored labels never erase valid action
+without an invitation retains the admitted row and stable invitation/org/team
+references with null labels. Missing stored labels never erase valid action
 references. The bell is the owning surface and invitation row its doorway;
 consumers must render nullable labels without inventing a person or name.
 This read-only projection is separate from the existing invitation lifecycle
@@ -71,22 +71,23 @@ text; the shared Usage and billing screen owns the remedy.
 
 ## Who a mention can address
 
-**Anyone active in the organisation can be @mentioned; only somebody who can
-read the room is ever notified.** Candidates are people with an active
-`OrganizationMember` row — they accepted their invitation and have a Nessie
-principal. A UOA roster entry with no local user, a pending invitation and a
-deactivated member are never candidates, in the composer or on the server.
+**Only a person in the room's current team can be @mentioned or notified.** The
+server intersects channel membership with the exact team's live UOA roster and
+current display names. For unbound local installs, `TeamMember` remains the
+authority. A UOA roster entry with no local principal, a pending invitation, a
+revoked team member, or a person whose current display name is unavailable is
+never resolved by stale local profile data.
 
 - **The composer offers everyone.** `useChannelParticipants` hands
   `useChannelMentions` the whole active directory (`mentionableUsers`, from
   `GET /api/users`), not the room's participants.
-- **The server resolves against the room's audience.** `resolveMessageMentions`
-  matches against the channel's members plus, for an **open** channel,
-  `listOpenChannelMentionCandidates` — every active organisation member.
-  `isOpenMentionChannel` (`@nessie/runtime`) is the one definition: public, not
-  a DM, not a system conversation. The API's message create and the worker's
-  agent-authored `createMessageMentionAlerts` both use it, so a person and an
-  agent address exactly the same people.
+- **The server resolves against current team membership.** API message creation
+  and worker agent-authored `createMessageMentionAlerts` fetch the live team
+  roster through `listLiveTeamPeopleWithNames`; channel members are intersected
+  with it, and an **open** channel uses the same team roster. `isOpenMentionChannel`
+  (`@nessie/runtime`) remains the one definition: public, not a DM, not a system
+  conversation. Neither path treats a local `OrganizationMember` row or copied
+  `User.displayName` as bound authority.
 - **A private or protected channel addresses members only.** A non-member named
   there is not in `metadata.mentions.userIds`, so they get no `UserAlert` row,
   no reply-thread follow, no `alert.created`, and — because push recipients are
@@ -94,9 +95,9 @@ deactivated member are never candidates, in the composer or on the server.
   no content snippet. `visibleUserAlertWhere` enforces the same rule on read: a
   `mention` row surfaces only while its recipient is a member of the channel or
   the channel is open, so even a stray row stays hidden.
-- **An open channel rings a non-member.** `handlePushDispatch` adds the active
-  organisation members in `mentionUserIds` who never joined an open channel,
-  framed as a mention; a private channel never widens its recipients. A job
+- **An open channel rings a non-member.** `handlePushDispatch` adds the current
+  team members in `mentionUserIds` who never joined an open channel, framed as
+  a mention; a private channel never widens its recipients. A job
   with explicit `recipientUserIds` (a DeepWater result naming its requester)
   follows the same rule for the mentioned people it addresses, and never rings
   anyone outside that list.
@@ -133,10 +134,10 @@ the invitation's own organisation. An invitation routinely arrives from an
 organisation the recipient does not belong to yet, and `visibleUserAlertWhere`
 requires an active membership of the row's organisation — so filing one under
 the inviting organisation creates a row nobody can ever see. The invitation's
-own organisation travels in the row's metadata (`organizationId`, and `orgName`
-when UOA supplies it), which is what the switcher, bell and `/alerts` name on
-the row so two organisations that both own a "General" can be told apart.
-Acceptance posts that metadata organisation to
+own organisation and team travel as stable references in the row's metadata
+(`organizationId`, `teamId` and `inviteId`). Hierarchy labels, inviter identity
+and expiry are resolved from the current UOA directory and never copied into
+the alert. Acceptance posts that metadata organisation to
 `POST /api/team/invitations/:inviteId/accept`, which never reads the session's
 active organisation.
 

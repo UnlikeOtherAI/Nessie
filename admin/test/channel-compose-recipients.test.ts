@@ -42,6 +42,7 @@ const options = (agents: AgentRecord[], query: string, users: UserRecord[] = [])
     limit: 8,
     query,
     selectedKeys: new Set<string>(),
+    unnamedMemberLabel: 'Unnamed member',
     users,
   })
 
@@ -151,6 +152,7 @@ test('the reader is offered as themselves, marked, and found by their own name',
     query: 'ondrej',
     selectedKeys: new Set<string>(),
     self: { label: 'Ondrej Rafaj (you)', userId: 'me' },
+    unnamedMemberLabel: 'Unnamed member',
     users: [me, colleague],
   })
   assert.deepEqual(listed.map((entry) => [entry.id, entry.label]), [['me', 'Ondrej Rafaj (you)']])

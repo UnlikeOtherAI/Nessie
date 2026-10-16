@@ -64,6 +64,8 @@ Three facts, each load-bearing:
 3. **A project belongs to exactly one team.** "Which team does this
    project belong to?" must always have exactly one answer.
 
+Bound roster, profile, notification and lock-safe receipt rules: [live team authority](live-team-authority.md).
+
 ### Reading guide: the names are crossed
 
 This is the part that trips everyone, so read it once and it will stop biting:
@@ -141,15 +143,15 @@ organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
 **An organisation-wide team is the one sanctioned way to share content with
-the whole organisation** (decided 2026-10-02). It is a team like any other —
-its own boundary, nothing of it appears inside another team, and its
-projects, rooms and conversations are read through the same predicates as
-every team's, with no arm of its own. Only an organisation owner or admin can
-make one, with a single switch ("Just make it org-wide") when the team is
-created; `Team.organizationWide` is set then and never changed. It is for
-announcements and whatever else the whole organisation should see. Do not
-reach for a visibility value, a shared root or an admin arm to share across
-teams; put the content in an organisation-wide team.
+the whole organisation in an unbound local install** (decided 2026-10-02). It
+is a team like any other — its own boundary, nothing of it appears inside
+another team, and its projects, rooms and conversations use the same
+predicates as every team's. Only a local organisation owner or admin can make
+one, with a single switch ("Just make it org-wide") when the team is created;
+`Team.organizationWide` is set then and never changed. It is for announcements
+and whatever else the whole local organisation should see. A UOA-bound
+organisation gets its hierarchy and membership from UOA; a local flag cannot
+add people or teams. See the live authority rule below.
 
 Channels inside an organisation-wide team work exactly as channels in any
 team do: a regular channel is one a person who is not in it joins themselves;
@@ -157,24 +159,31 @@ a **locked** channel shows a lock and only the people invited or added to it
 see its contents; a **mandatory** one reaches everyone. An organisation-wide
 team adds no channel rule of its own.
 
-The organisation-wide toggle is Nessie's own and needs nothing new from the
-SSO: who is in the organisation, and who administers it, are facts the SSO
-already supplies, and an organisation-wide team admits exactly those people.
-Nothing of it is written to UOA (`packages/team-admin/src/organization-wide-teams.ts`).
-Membership is projected into the `TeamMember`/`ProjectMember` rows every
-predicate reads — for everyone at creation, then per person at sign-in, local
-user creation, token rotation, local role change or reactivation, and entry —
-with the organisation role as the team role. A local deactivation deletes the
-rows, UOA reconciliation withdraws them once UOA places the person in no team
-of the organisation, and they never keep an organisation membership alive.
-Entering through `switch-context` creates the person's home there as any team
-switch does. A UOA session enters on the organisation its credential proves;
-the credential stays on the person's own team, so the session remembers the
-team (`AuthSession.organizationWideTeamId`) for a refresh to re-enter, until a
-switch through UOA. Live entitlements and bound mandatory announcements count
-the organisation. People see the create dialog's
-switch, an *Organisation-wide* mark in the picker, Admin › Teams and the team's
-page, and People saying everyone is in it.
+The organisation-wide toggle is Nessie's own and applies only to unbound local
+installs. UOA-bound teams require an exact verified `Team.externalTeamId`;
+legacy flags and local membership rows grant no access or display claim, and
+the UOA creation relay refuses the option. Missing or mismatched bindings fail
+closed. See the [resumable bound organization-wide team migration](../plans/2026-10-16-bound-organization-wide-team-migration.md).
+
+For an unbound local organisation, the organisation-wide toggle is Nessie's
+own and its members are projected into `TeamMember`/`ProjectMember` rows using
+the local organisation membership. That local mode remains supported.
+
+For a UOA-bound organisation, `Team.organizationWide` is not an authority
+override. A bound team is admitted only when it has a trustworthy
+`externalTeamId` and UOA's current response names that exact team; roster,
+roles, announcements and recipients come from that team's live UOA data. A
+missing binding or a team absent from the live response fails closed. A local
+flag, local `OrganizationMember` row, or projected `TeamMember` row cannot
+grant every UOA organisation member access. If an existing bound team is meant
+to be organisation-wide, its upstream UOA team and membership must be checked
+and corrected by an authorised operator, then the existing local row must be
+bound to that exact UOA team. The resumable preflight and operator steps are in
+[`bound organization-wide team migration`](../plans/2026-10-16-bound-organization-wide-team-migration.md).
+Nothing in this procedure bulk-mutates UOA membership or invents membership
+from local rows. The UOA team-creation relay refuses `organizationWide` before
+creating anything upstream, and stale local flags are omitted from the UOA
+team picker and directory response.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared
@@ -205,15 +214,12 @@ project read composes `projectInTeamWhere` / `channelInTeamWhere` /
 made it. A context with no team at all (an agent
 credential paired without one) matches no team: `selectedTeamIdOf` fails
 closed. In the worker an agent's team is its run's channel's project's team
-(`resolveRunTeamId`) — a home or direct message is in its team's channel root,
-so a run woken there (a reminder, a schedule, mail, ticket work, delegated
-work in a built-in agent's home) acts in that team, never in the hidden system
-team its `Channel.teamId` names. Every home and direct message key names its
-team (`personalAssistantHomeKey`, `globalAgentHomeKey`, `personDmKey`,
-`groupDmKey`, `sharedAgentDmKey` in `@nessie/schemas` → `system-home-keys.ts`,
-the one place they are spelled), so a person in two teams has a separate
-assistant conversation, global-agent home and DM in each, and switching teams
-back returns to the first team's conversations intact. A team named in a request
+(`resolveRunTeamId`). A home or direct message lives in that team's channel
+root, so reminders, schedules, mail, ticket work and delegated work act in the
+owning team, not the hidden system team named by `Channel.teamId`. A person in
+two teams has separate home and DM conversations in each; switching back
+returns to the first team's conversations intact. Key ownership and names
+follow [the direct-message title standard](dm-title-provenance.md). A team named in a request
 is never a way out of the selected one: `createProjectForUser` and
 `createChannelForUser` answer any other team as missing, and `?teamId=` on
 `GET /api/channels` only narrows inside the selected team.
@@ -343,11 +349,10 @@ and two of them have their own causes:
   cannot commit without a Project to hang from. The phantom project is forced,
   not chosen. (`Channel.projectId` is non-nullable too, so a channel compels one
   independently.)
-- **Half caused by the FK.** That fabricated project *exists* because of the FK,
-  but it *shares the team's name* because `createTeamEnvironment`
-  computes one `name` and hands it to both rows. The duplicate that
-  `syncExternalTeamNames` then has to heal twice is that convention, not
-  the FK.
+- **Half caused by the FK.** That fabricated project exists because of the FK
+  and used to share UOA's label because materialization created the project/team
+  pair together. The migration preflights that pairing before clearing the
+  anchor label; separate named projects in the same team remain product-owned.
 
 Two more defects are commonly filed with these and do **not** follow from the
 direction, though inverting it happens to resolve both:
@@ -693,35 +698,29 @@ does: see [docs/standards/calls.md](calls.md).
 ## Changing what UOA owns, from inside Nessie
 
 "UOA is the authority" is a rule about **where the value is stored**, not about
-where a person is allowed to stand when they change it. Refusing the edit was
-never the invariant; writing a second copy was. So a team's name and its
-company picture are both changed from the team's page (`/admin/teams/:teamId`) → General, and both
-writes are relayed to UOA and then mirrored from the record UOA echoes back —
-never written locally and hoped for. Two consequences, both load-bearing:
-
-- **The mirror is written from UOA's response, not from the request.** UOA
-  normalizes what it accepted, so mirroring the echoed value is what makes the
-  two agree by construction. A refusal or an outage upstream must change
-  nothing locally, or the next `syncExternalTeamNames` silently reverts it
-  and the rename looks like it worked for one page load.
-- **Both rows carry the label.** `createTeamEnvironment` names the Team and
-  the Project it fabricates identically, so a rename heals both through
-  `mirrorExternalTeamName` — the same function the directory sync uses.
+where a person is allowed to stand when they change it. A team's name and
+organisation name are relayed from their in-context admin pages to UOA. The
+accepted response updates only the bounded in-memory directory cache. Bound
+`Organization.name`, `Team.name`, and the team-anchor `Project.name` remain
+null; genuine Nessie project names and local-install hierarchy names remain
+durable. The directory cache expires, is refreshed from UOA, and is never
+reconstructed from local rows. When no verified cached label exists, the API
+returns null and the surface must show its explicit unavailable state rather
+than a fabricated or stale database label.
 
 ### Creation, renames, and the unbound install
 
 **Creating** an organisation or team happens in-app against UOA's org API
 rather than by redirecting a person into its chooser for a second interactive
-login; the local rows are still born only in `materializeUoaTeam`, from what
-the silent switch grant proved — an organisation-wide team excepted
-(§"Which door creates a team")
+login; bound local rows are born only in `materializeUoaTeam`, from what
+the silent switch grant proved (§"Which door creates a team")
 ([docs/plans/2026-09-02-in-app-organisation-creation.md](../plans/2026-09-02-in-app-organisation-creation.md)).
 The same materialization provisions Nessie's own agents for the person who
 entered — the Personal Assistant and every global agent, one row per
 organisation and a home DM each — so a team or organisation somebody just
 created is never without them until their next login
 ([global agents](global-agents.md) → the bootstrap paragraph).
-The org name is UOA's mirror, so a **rename is a relayed
+The org name is UOA-owned, so a **rename is a relayed
 `PUT /org/organisations/:orgId` write**. An install with no IdP keeps one
 unbound organisation (`externalOrgId` null). Budgets, policies, audit, the
 member directory, and org settings all scope per UOA organisation
@@ -795,31 +794,25 @@ standing before its roster or mutations run. Neither path may relay with only a
 domain-hash bearer, because that would replace UOA's live authorization with a
 local membership decision.
 
-### The current durable projection is a migration gap
+### Existing durable projections are migration data, not authority
 
-`OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows currently
-copy UOA claims (an organisation-wide team's rows project the organisation's).
-`authenticateRequest` re-resolves the acting role from the
-durable `OrganizationMember` row, making that copy an enforcement authority.
-Session-time reconciliation narrows the gap but does not make the copy an
-acceptable cache:
+Older `OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows
+may still exist in bound tenants. New UOA login, recovery and refresh paths do
+not create, update or delete those rows. `projectUoaRoles` returns verified
+claims for the session without persisting them, and `ensureTeamMemberships`
+maintains only Nessie-owned channel membership for a bound team. The
+`reconcileUoaAuthority` pass in
+[`api/src/services/uoa-roles.ts`](../../api/src/services/uoa-roles.ts) compares
+the verified snapshot and ends Nessie standing policies where their author lost
+the required UOA scope; it does not edit membership projections. A later
+contraction migration owns deleting those remaining copies after all readers
+have moved to live UOA checks.
 
-- Every session rotation carries a verified team directory, and
-  `reconcileUoaMembershipProjection`
-  ([api/src/services/uoa-roles.ts](../../api/src/services/uoa-roles.ts)) removes
-  each UOA-bound `TeamMember` row that directory no longer asserts, then
-  deactivates an `OrganizationMember` for a bound organisation UOA no longer
-  places the person in at all. Deactivation keeps the row and its history, and
-  `ensureTeamMemberships` clears it again the moment UOA re-asserts a team
-  there — in a bound organisation `deactivatedAt` is copied UOA state too.
-- In a UOA-bound organisation, a session whose `OrganizationMember` row is gone
-  is refused (`ORGANIZATION_MEMBERSHIP_REQUIRED`) rather than passed through:
-  every session there was minted from a proven UOA membership, so an absent row
-  means the membership was withdrawn. An unbound organisation keeps the
-  pass-through, because a local install legitimately holds sessions with no row.
-- Rows with no binding are never reconciled: a `Team` with no `externalTeamId`
-  and an `Organization` with no `externalOrgId` have no upstream authority to be
-  reconciled against.
+Bound authentication and admission must use a fresh exact UOA result, not the
+presence, role or deactivation state of a legacy row. Unbound organizations
+continue to use their local organization, team and project membership rows.
+Rows without a verified UOA binding are not reconciled against an upstream
+directory.
 
 The target state removes these UOA-owned roles and memberships from durable
 authorization. Bound-tenant consumers call one UOA API-backed boundary and may
@@ -860,22 +853,27 @@ that relays, `POST /api/teams/teams`. A team is a UOA team; a locally created
 one there would be a level of the hierarchy UOA has never heard of, holding
 `TeamMember` rows nothing upstream authorized.
 
-All three doors take `organizationWide` for an owner or admin only. Through the
-relay it is the one team whose local row is not born in materialization: once
-UOA has created it, `materializeOrganizationWideTeam` writes the row with its
-flag and projects the organisation, and the creator's switch joins that row.
+The local `POST /api/teams` door and `team_create` tool accept
+`organizationWide` for an owner or admin only. The UOA team-creation relay has
+no equivalent provider grant and refuses this option without creating a team.
 
 ## What Nessie must not store
 
 UOA owns identity and the organisation/team hierarchy, so Nessie keeps no second
 copy of it: no local authority over an organisation's or team's name and
 no second authority over who is in which team. That is the target, not a
-description of today — `OrganizationMember`, `TeamMember` and `ProjectMember`
-all still exist and are re-projected from UOA's claims rather than derived live,
-and profile and team names are still mirrored locally. The binding keys (`Organization.externalOrgId`,
-`Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what
-makes asking UOA possible. That rule, and the outstanding gaps against it, are
-in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md) uses live exact-team proof.
+description of today — `OrganizationMember`, `TeamMember` and UOA-derived
+`ProjectMember` rows still exist and their consumers have not all moved to live
+authority. Bound profile fields and copied organisation/team/anchor-project
+names are now cleared; those name columns are nullable, and their local values
+must not become a fallback for UOA-owned labels. The bounded directory cache
+may supply a recently verified label; a cold or unavailable directory must be
+surfaced as unavailable. Database guards prevent bound organization, team, and
+team-anchor labels returning while preserving product project names. The binding keys (`Organization.externalOrgId`,
+`Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what makes
+asking UOA possible. The remaining consumer cutover and membership cleanup are
+in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md)
+uses live exact-team proof.
 
 The first identity-read migration slice is deliberately narrower than that
 target. In a UOA-bound organisation, legacy `GET /api/users` now reads the live
@@ -984,7 +982,6 @@ And **no automatic path may name a role or remove a membership**: membership is
 read first and the add is skipped when the person is already there, so a team
 owner is never demoted, and narrowing or disabling a rule stops future grants
 and nothing else.
-
 
 ### Organisation ownership handover
 

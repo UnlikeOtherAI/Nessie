@@ -118,11 +118,13 @@ test('a Windows desktop executor persists its own backend and supervisor', async
 })
 
 const actorContext = {
+  actionContext: { uoaIdentity: undefined },
   actor: { actorId: userId, actorType: 'user' },
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext
 
 const listPrisma = (platformFacts: unknown, pairingOwnerUserId = userId) => ({
+  organization: { findUnique: async () => ({ externalOrgId: null }) },
   executor: {
     findMany: async () => [{
       authorizationRevision: 1,
@@ -150,6 +152,7 @@ const listPrisma = (platformFacts: unknown, pairingOwnerUserId = userId) => ({
     updateMany: async () => ({ count: 0 }),
   },
   organizationMember: {
+    findFirst: async () => ({ id: 'local-membership' }),
     findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
   },
   projectMember: {

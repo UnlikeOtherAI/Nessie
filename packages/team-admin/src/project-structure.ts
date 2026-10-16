@@ -6,8 +6,14 @@ import {
   parseProjectId,
   parseTeamId,
   type ProjectRecord,
-  type TeamRecord,
+  type TeamDirectoryRecord,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
+import {
+  hasLiveTeamEntitlement,
+  isUoaDeploymentConfigured,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 
 import { seedDefaultBoard } from './board-structure.js'
 import { organizationTeamsWhere } from './organization-teams.js'
@@ -253,37 +259,62 @@ export const listProjectsForUser = async (
  */
 export const listTeamsForOrganization = async (
   prisma: PrismaClient,
-  input: { organizationId: string; projectIds?: string[]; selectedTeamId: string; viewerUserId?: string },
-): Promise<(TeamRecord & { memberCount: number })[]> => {
+  input: {
+    externalTeamLabels?: ReadonlyMap<string, string>
+    currentUoaMembership?: { userId: string; externalOrgId: string; externalTeamIds: ReadonlySet<string> }
+    organizationId: string
+    projectIds?: string[]
+    selectedTeamId: string
+    viewerUserId?: string
+  },
+): Promise<(Omit<TeamDirectoryRecord, 'memberCount' | 'viewerIsMember'> & {
+  memberCount: number | null
+  viewerIsMember?: boolean | null
+})[]> => {
   const teams = await prisma.team.findMany({
     where: organizationTeamsWhere(input.organizationId),
     include: {
       members: { select: { userId: true } },
+      project: { select: { organization: { select: { externalOrgId: true } } } },
       projects: { where: { deletedAt: null }, select: { id: true } },
     },
     orderBy: { createdAt: 'asc' },
   })
   return teams.flatMap((team) => {
+    const organizationExternalOrgId = team.project.organization.externalOrgId
+    const genuinelyLocal = organizationExternalOrgId === null
+      && team.externalOrgId === null && team.externalTeamId === null
+    const externallyBound = organizationExternalOrgId !== null
+      || team.externalOrgId !== null || team.externalTeamId !== null
+    const validBound = Boolean(organizationExternalOrgId && team.externalOrgId === organizationExternalOrgId
+      && team.externalTeamId)
+    const currentTeamMembership = validBound
+      && input.currentUoaMembership?.userId === input.viewerUserId
+      && input.currentUoaMembership.externalOrgId === organizationExternalOrgId
+      && Boolean(team.externalTeamId && input.currentUoaMembership.externalTeamIds.has(team.externalTeamId))
+    if (!genuinelyLocal && (!validBound || !currentTeamMembership)) return []
     const projectIds = team.id === input.selectedTeamId
       ? [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]
       : []
     if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return []
     return [{
-    callProvider: team.callProvider as TeamRecord['callProvider'],
+    callProvider: team.callProvider as TeamDirectoryRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
-    // UOA holds a bound team's name, so a rename here is relayed to UOA
-    // rather than written locally; a surface uses this to say so. The external
-    // id itself is never exposed — a surface needs the fact, not the identifier.
-    externallyManaged: team.externalTeamId !== null,
+    // Bound names are hydrated from the live UOA directory and may be null
+    // while that authority is unavailable. The external id itself is never
+    // exposed — a surface needs the fact, not the identifier.
+    externallyManaged: externallyBound,
     id: parseTeamId(team.id),
-    memberCount: team.members.length,
+    memberCount: externallyBound ? null : team.members.length,
     // Everyone in the organisation is in it; a surface says so instead of
     // listing them.
-    organizationWide: team.organizationWide,
+    ...(!externallyBound ? { organizationWide: team.organizationWide } : {}),
     ...(input.viewerUserId
-      ? { viewerIsMember: team.members.some((member) => member.userId === input.viewerUserId) }
+      ? { viewerIsMember: externallyBound ? true : team.members.some((member) => member.userId === input.viewerUserId) }
       : {}),
-    name: team.name,
+    name: team.externalTeamId
+      ? input.externalTeamLabels?.get(team.externalTeamId) ?? null
+      : team.name,
     projectId: parseProjectId(team.projectId),
     projectIds: projectIds.map(parseProjectId),
     }]
@@ -320,6 +351,8 @@ export const createProjectForUser = async (
     selectedTeamId: string
     teamId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
     visibility?: 'public' | 'protected'
   },
 ): Promise<ProjectRecord> => {
@@ -335,27 +368,53 @@ export const createProjectForUser = async (
   // write itself uses the canonical Project.teamId relation.
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { id: true },
+    select: { id: true, externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) throw new ProjectValidationError('Team not found in this organization')
-  const [teamMember, organizationMember] = await Promise.all([
-    prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: team.id, userId: input.userId } },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-      select: { deactivatedAt: true, role: true },
-    }),
-  ])
-  if (
-    !organizationMember
-    || organizationMember.deactivatedAt
-    || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')
-  ) {
+  const externalOrgId = team.project.organization.externalOrgId
+  const isBound = Boolean(externalOrgId || team.externalOrgId || team.externalTeamId)
+  const isValidBound = Boolean(externalOrgId && team.externalOrgId === externalOrgId && team.externalTeamId)
+  if (isBound && !isValidBound) throw new ProjectValidationError('Team authority is unavailable')
+  if (isBound && !await hasLiveTeamEntitlement(prisma, {
+    organizationId: input.organizationId,
+    teamId: team.id,
+    userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  }, input.entitlementDeps)) {
     throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
+  if (!isBound) {
+    if (input.entitlementDeps?.preparedUoaRead
+      || (input.entitlementDeps?.uoaConfigured ?? isUoaDeploymentConfigured())) {
+      throw new ProjectValidationError('Team authority is unavailable')
+    }
+    const [teamMember, organizationMember] = await Promise.all([
+      prisma.teamMember.findUnique({
+        where: { teamId_userId: { teamId: team.id, userId: input.userId } },
+        select: { id: true },
+      }),
+      prisma.organizationMember.findUnique({
+        where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+        select: { deactivatedAt: true, role: true },
+      }),
+    ])
+    if (!organizationMember || organizationMember.deactivatedAt
+      || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')) {
+      throw new ProjectValidationError('You are not allowed to create a project in that team')
+    }
+  }
   const project = await prisma.$transaction(async (tx) => {
+    const currentTeam = await tx.team.findFirst({
+      where: { id: team.id, project: { organizationId: input.organizationId } },
+      select: { externalOrgId: true, externalTeamId: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } } },
+    })
+    if (!currentTeam || currentTeam.externalOrgId !== team.externalOrgId
+      || currentTeam.externalTeamId !== team.externalTeamId
+      || currentTeam.project.organization.externalOrgId !== externalOrgId) {
+      throw new ProjectValidationError('Team authority changed; retry the request')
+    }
     const created = await tx.project.create({
       data: {
         name,

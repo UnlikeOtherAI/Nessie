@@ -1,7 +1,23 @@
 import { loadAvailableAgent, loadTodoRecordScope, publishTodoUpdate,
   requestedTodoCreationScope, requireInstanceActor, requireTemplateActor } from './agent-todo-access.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { startAgentTodoRun } from '@nessie/team-admin'
+import {
+  AGENT_TODO_ERROR_CODES,
+  AgentTodoError,
+  archiveAgentTodoTemplate,
+  cancelAgentTodo,
+  createAgentTodoFromTemplate,
+  createAgentTodoTemplate,
+  createStandaloneAgentTodo,
+  getAgentTodo,
+  getAgentTodoTemplate,
+  listAgentTodoItems,
+  listAgentTodoTemplates,
+  listAgentTodos,
+  startAgentTodoRun,
+  updateAgentTodoStep,
+  updateAgentTodoTemplate,
+} from '@nessie/team-admin'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
 import { z } from 'zod'
 import { DEFAULT_PAGE_LIMIT } from '@nessie/schemas'
@@ -31,22 +47,6 @@ import {
   sendMalformedIfMatch,
   sendRevisionConflict,
 } from '../lib/if-match.js'
-import {
-  AGENT_TODO_ERROR_CODES,
-  AgentTodoError,
-  archiveAgentTodoTemplate,
-  cancelAgentTodo,
-  createAgentTodoFromTemplate,
-  createAgentTodoTemplate,
-  createStandaloneAgentTodo,
-  getAgentTodo,
-  getAgentTodoTemplate,
-  listAgentTodoTemplates,
-  listAgentTodos,
-  listAgentTodoItems,
-  updateAgentTodoStep,
-  updateAgentTodoTemplate,
-} from '../services/agent-todos.js'
 import type { RouteDeps } from './types.js'
 
 const sendAgentTodoError = (reply: FastifyReply, error: unknown): boolean => {

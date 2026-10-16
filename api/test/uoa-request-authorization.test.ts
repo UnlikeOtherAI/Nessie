@@ -6,7 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import type { PinnedFetch } from '@nessie/runtime'
 import { issueSessionToken } from '../src/auth/session.js'
-import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
+import { createRequestAdmission } from '../src/lib/request-admission.js'
 import { authorizeUoaRequest } from '../src/services/uoa-request-authorization.js'
 
 const privateKey = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({
@@ -130,7 +130,7 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   }, secret, 60).token
   // Read-only fake: an attempt to rotate or revoke credentials fails the test.
   const prisma = {
-    user: { findUnique: async () => ({ id, tokenVersion: 0 }) },
+    user: { findUnique: async () => ({ id, tokenVersion: 0, uoaSub: 'alice' }) },
     organization: { findUnique: async () => ({ externalOrgId: 'org_acme' }) },
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
     refreshToken: { findFirst: async () => ({ id: 'active-refresh-token' }) },
@@ -138,7 +138,7 @@ test('HTTP admission denies integration failures with 503 while preserving authe
   let upstreamStatus = 400
   const deps = requestDeps((async () => json({ error: 'An error occurred' }, upstreamStatus)) as PinnedFetch)
   const admit = createRequestAdmission({
-    authSecret: secret, config: {} as never, getAuthorizationToken,
+    authSecret: secret,
     isSessionRevokedById: async () => false, prisma,
     authorizeUoaRequest: (org, identity) => authorizeUoaRequest(org, identity, deps),
   })

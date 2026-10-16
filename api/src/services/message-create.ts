@@ -3,13 +3,13 @@ import type { PrismaClient } from '@prisma/client'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
+  isOpenMentionChannel,
   followReplyThread,
-  listOpenChannelMentionCandidates,
   mergeMentionCandidates,
   notificationPreview,
   resolveMessageMentions,
 } from '@nessie/runtime'
-import { selectedTeamIdOf } from '@nessie/db'
+import { channelRoomTeamId, selectedTeamIdOf } from '@nessie/db'
 import {
   PERSON_MESSAGE_AUTHORSHIP,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -17,6 +17,7 @@ import {
 } from '@nessie/schemas'
 import {
   enqueueTicketWorkThreadMessage,
+  listLiveTeamPeopleWithNames,
   nameConversationFromMessage,
   type ConversationTitleOrigin,
 } from '@nessie/team-admin'
@@ -106,7 +107,7 @@ export const createThreadMessage = async (
           },
           members: {
             select: {
-              user: { select: { id: true, displayName: true } },
+              user: { select: { id: true } },
             },
           },
           id: true,
@@ -172,15 +173,24 @@ export const createThreadMessage = async (
   // when the channel is open. A non-member of a private or protected channel is
   // never a candidate, so a send that did not invite them writes no alert, no
   // follow and no mention push for them.
-  const openMentionCandidates = input.content.includes('@')
-    ? await listOpenChannelMentionCandidates(prisma, thread.channel)
+  const liveTeamPeople = input.content.includes('@') && thread.channel.teamId
+    ? await listLiveTeamPeopleWithNames(prisma, {
+      organizationId: thread.channel.organizationId,
+      teamId: channelRoomTeamId(thread.channel),
+      uoaIdentity: input.actorContext?.actionContext.uoaIdentity,
+    })
+    : []
+  const livePeopleById = new Map(liveTeamPeople.map((person) => [person.userId, person]))
+  const channelMentionCandidates = thread.channel.members.flatMap((member) => {
+    const livePerson = livePeopleById.get(member.user.id)
+    return livePerson ? [livePerson] : []
+  })
+  const openMentionCandidates = isOpenMentionChannel(thread.channel)
+    ? liveTeamPeople
     : []
   const mentions = resolveMessageMentions(input.content, {
     members: mergeMentionCandidates(
-      thread.channel.members.map((m) => ({
-        userId: m.user.id,
-        displayName: m.user.displayName,
-      })),
+      channelMentionCandidates,
       openMentionCandidates,
     ),
   })
