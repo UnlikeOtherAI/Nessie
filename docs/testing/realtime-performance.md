@@ -175,8 +175,9 @@ client rather than the static default client.
 Registered ownership currently covers `usePagedList`, board definitions/tasks,
 board-source synchronization reads, and the page's active-call poll. Global
 badges/session/revocation remain enabled outside the layer. Other unpaged read
-owners are not yet adopted: the full polling inventory and idle trace remain
-open. Unregistered pages retain active-read pull refresh; do not claim complete
+owners are not yet adopted: the [caller inventory](retained-read-inventory.md)
+now names global/mixed/page/operation readers; idle traces and their remaining
+adoption are open. Unregistered pages retain active-read pull refresh; do not claim complete
 page isolation from this compatibility fallback or three fixture pages.
 
 Proposed unit gate additions are `layer-read-activity.test.ts` and the updated
