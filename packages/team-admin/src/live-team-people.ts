@@ -8,7 +8,12 @@ import {
 } from './uoa-org-roster.js'
 
 export type LiveTeamPerson = { userId: string }
-export type LiveTeamPersonWithName = LiveTeamPerson & { displayName: string | null }
+export type LiveTeamPersonWithName = LiveTeamPerson & {
+  displayName: string | null
+  email: string | null
+  orgRole: string | null
+  teamRole: string | null
+}
 export type LiveTeamPeoplePrisma = Pick<PrismaClient,
   'organization' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>
 
@@ -30,9 +35,17 @@ export const listLiveTeamPeopleWithNames = async (
       where: { teamId: input.teamId, user: { organizationMembers: {
         some: { organizationId: input.organizationId, deactivatedAt: null },
       } } },
-      select: { user: { select: { id: true, displayName: true } } },
+      select: { role: true, user: { select: { id: true, displayName: true, email: true,
+        organizationMembers: { where: { organizationId: input.organizationId, deactivatedAt: null },
+          take: 1, select: { role: true } } } } },
     })
-    return members.map((member) => ({ userId: member.user.id, displayName: member.user.displayName }))
+    return members.map((member) => ({
+      userId: member.user.id,
+      displayName: member.user.displayName,
+      email: member.user.email,
+      orgRole: member.user.organizationMembers[0]?.role ?? null,
+      teamRole: member.role,
+    }))
   }
   if (!team.externalTeamId) {
     throw new UoaRosterIdentityError('The selected team has no UnlikeOtherAI team binding.')
@@ -65,7 +78,13 @@ export const listLiveTeamPeopleWithNames = async (
         ? [[principal.uoaSub, principal.userId] as const] : []))
       return people.flatMap((person) => {
         const userId = ids.get(person.uoaSub)
-        return userId ? [{ userId, displayName: person.displayName ?? null }] : []
+        return userId ? [{
+          userId,
+          displayName: person.displayName ?? null,
+          email: person.email ?? null,
+          orgRole: person.orgRole ?? null,
+          teamRole: person.teamRole ?? null,
+        }] : []
       })
     }
     const next = page.meta.nextCursor
