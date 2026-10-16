@@ -261,15 +261,17 @@ stored on their membership beside `muted`
 `PATCH /api/channels/:channelId/conversation-start` through
 `setConversationStartForUser`, which refuses a room with no agent in it). On,
 pressing the agent's sidebar entry — every layout's, the phone's list
-included — opens the DM's latest conversation instead of its home: the first
-row of the DM's own list, asked for afresh and skipping a ticket's or a
+included — reads that choice afresh from the team's Channels API, then opens
+the DM's latest conversation instead of its home: the first row of the DM's
+own list, asked for afresh and skipping a ticket's or a
 document's thread (`useAgentDmEntry`, `useLatestAgentConversation`), as one
 page of fifteen under a key of its own (`agentKeys.latestConversation`), so a
 list a reader has paged deep is never re-read page by page for the press to wait
 on. With nothing said in the DM yet it opens the home. Pressed while already in that
-DM, the entry opens the home, which is where the choice is unmade; on a phone,
-Back from the conversation reaches it too. Only the newest press navigates, so
-a slow answer never pulls the reader back from somewhere they went since.
+DM, the entry opens the home, which is where the choice is unmade. A menu
+selection returns to Channels with one Back on every layout, including when
+the setting opened the latest conversation. Only the newest press navigates,
+so a slow answer never pulls the reader back from somewhere they went since.
 
 ## One-on-one rooms
 
