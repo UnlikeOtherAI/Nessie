@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:incremental-message-reads": "node scripts/run-tests.mjs unit test/thread-message-updates.test.ts test/thread-message-update-races.test.ts test/thread-message-update-previews.test.ts test/thread-reaction-updates.test.ts test/thread-message-history.test.ts test/sent-message-cache.test.ts test/query-key-invariants.test.ts",
     "test:pagination-performance": "node scripts/run-tests.mjs unit test/pagination-continuation.test.ts test/comms-saved-replies-import.test.ts test/query-key-invariants.test.ts",
     "test:interface-shell-performance": "node scripts/run-tests.mjs unit test/product-surface-directory.test.ts test/agent-activity-socket.test.ts test/agent-edit-authority.test.ts test/query-key-invariants.test.ts test/query-keys.test.ts test/sidebar-rail-product-surfaces.test.ts",
     "test:thread-inbox-performance": "node scripts/run-tests.mjs unit test/thread-activity-cache.test.ts test/thread-inbox-presentation.test.ts test/thread-read-invalidation.test.ts",

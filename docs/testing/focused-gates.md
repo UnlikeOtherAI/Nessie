@@ -40,6 +40,17 @@ unit gate covers the same thread cache, card presentation and read invalidation
 cases without requiring another ticket's source files. It has normal dependency
 builds and contains no UI tests; the combined gate remains the integrated check.
 
+Targeted message updates use `test:incremental-message-reads` through Turbo on
+admin, worker and API with an exclusive migrated `DATABASE_URL`, `TZ=UTC` and
+the CI test encryption ring. The API leg follows the worker DB leg on that
+database. It covers current-viewer exact message reads, unread reply counts,
+worker notifications for the actual target, history/reaction/send preservation,
+and held races involving restricted previews, replacement queries and retired
+contexts. These are render-free tests. Run the PERF-08 1/5/20-page headless
+scenarios locally, inspect their screenshots and record request/byte/CPU
+measurements separately; browser journeys never enter CI. See
+[incremental message reads](incremental-message-reads.md).
+
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact
 agent/product contracts, live signed UOA admission, the News page and attention

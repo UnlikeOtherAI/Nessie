@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:incremental-message-reads": "node --test --test-concurrency=1 --import tsx test/thread-message-incremental-read.test.ts test/reply-threads.test.ts test/message-read-disclosure.test.ts",
     "eval:interface-shell-news": "node --import tsx ../admin/e2e/interface-performance/scenarios/perf-02/database.js",
     "test:document-directory-performance": "node --test --test-concurrency=1 --import tsx test/knowledge-recent-pages.test.ts test/knowledge-base-routes.test.ts test/knowledge-body-disclosure.test.ts test/knowledge-root-agent-repair.test.ts test/knowledge-shared-summaries-db.test.ts",
     "test:pagination-performance": "node --test --test-concurrency=1 --import tsx test/pagination-selector-performance.test.ts test/knowledge-space-list-query.test.ts test/workflow-installation-summary-db.test.ts",
