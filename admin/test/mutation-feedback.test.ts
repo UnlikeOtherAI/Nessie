@@ -61,6 +61,10 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'pages/admin/ModelChoicesPage.tsx':
+    'Hands its write to ModelChoicesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
+  'pages/admin/ModelProfilesPage.tsx':
+    'Hands its write to ModelProfilesScreen, whose useAutosave reads the refusal onto the one SaveStatus line.',
   'components/features/comms/CommsQueue.tsx':
     'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
     + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
