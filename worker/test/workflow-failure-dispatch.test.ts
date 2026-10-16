@@ -39,7 +39,9 @@ const makeFakePrisma = (state: State): WorkflowFailureDispatchPrisma =>
         state.orgMembers.find(
           (member) => member.userId === where.userId && member.deactivatedAt === null,
         ) ?? null,
-      findMany: async ({ where }: { where: { organizationId: string; userId: { in: string[] }; deactivatedAt: null } }) =>
+      findMany: async ({ where }: {
+        where: { organizationId: string; userId: { in: string[] }; deactivatedAt: null }
+      }) =>
         state.orgMembers.filter((member) => state.teamPeople.includes(member.userId)
           && member.deactivatedAt === null && where.userId.in.includes(member.userId))
           .map(({ userId }) => ({ userId, user: { displayName: userId } })),

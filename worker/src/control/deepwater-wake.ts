@@ -36,12 +36,13 @@ import { deepWaterReplyRoot } from './deepwater-messages.js'
 
 type Tx = Prisma.TransactionClient
 
-export type DeepWaterWakeAuthorization =
+export type DeepWaterWakeAuthorization = (
   | { kind: 'ready'; read: PreparedUoaEntitlementRead | null }
   | { kind: 'unreachable' }
   | { kind: 'retry' }
+) & { [preparedSettings]?: UoaDelegatedIdentitySettings | null }
 
-const preparedSettings = new WeakMap<DeepWaterWakeAuthorization, UoaDelegatedIdentitySettings | null>()
+const preparedSettings = Symbol('deepwater wake delegated identity settings')
 
 /** Prepare UOA before the run lock; the bounded opaque receipt is rechecked inside the transaction. */
 export const prepareDeepWaterWakeAuthorization = async (
@@ -57,7 +58,9 @@ export const prepareDeepWaterWakeAuthorization = async (
       uoaIdentity: run.uoaIdentity,
     }, deps)
     const authorization: DeepWaterWakeAuthorization = { kind: 'ready', read }
-    if (deps.settings !== undefined) preparedSettings.set(authorization, deps.settings)
+    if (deps.settings !== undefined) {
+      Object.defineProperty(authorization, preparedSettings, { value: deps.settings })
+    }
     return authorization
   } catch (error) {
     if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') {
@@ -114,7 +117,7 @@ export const wakeDeepWaterAgent = async (
       uoaIdentity: run.uoaIdentity,
     }, {
       preparedUoaRead: authorization.read,
-      ...(preparedSettings.has(authorization) ? { settings: preparedSettings.get(authorization) } : {}),
+      ...(preparedSettings in authorization ? { settings: authorization[preparedSettings] } : {}),
     })
   } catch (error) {
     if (error instanceof PreparedUoaReadExpired) {

@@ -310,7 +310,11 @@ export const seedWatchFixture = async (options: { bound?: boolean } = {}): Promi
       return inserted.run
     },
     attach: async (runId, result) => {
-      await prisma.$transaction((tx) => applyDeepWaterScopeResult(tx, { organizationId: organization.id, runId, result }))
+      await prisma.$transaction((tx) => applyDeepWaterScopeResult(tx, {
+        organizationId: organization.id,
+        runId,
+        result,
+      }))
     },
     read,
     cleanup: async () => {
