@@ -594,3 +594,20 @@ admin unit/rendered passes and immutable red/green checkpoints are recorded
 above; later extensions require their own runs. Real browser/screenshots,
 parent manual inspection, measurements and full acceptance remain open. No
 source inspection or unexecuted test is reported as a runtime pass.
+
+### Concurrent entitlement questions
+
+The four controlled concurrency regressions executed through the normal API
+Turbo prerequisite chain on Minis. All four failed on the unchanged gate:
+twenty same-key deliveries asked twenty team questions, shared transport
+failure started two questions, and an issuance-expired positive answer still
+admitted its original caller. Retired deliveries remained unable to write.
+The complete RED log is `root-realtime-gate-red-c78a1f9e6e.log`; it includes
+35 successful prerequisite tasks and zero skipped/cancelled tests.
+
+The existing gate now stores its pending promise within the same five-second
+issuance window. Different keys remain independent. A rejected promise removes
+only its own receipt; a late/expired completion returns false and cannot replace
+a newer verdict. Direct executor custody still runs for every event. This adds
+no permission authority or broader cache. The identical four-test GREEN and
+the full API/runtime/mixed-scope evaluations remain required at this source.

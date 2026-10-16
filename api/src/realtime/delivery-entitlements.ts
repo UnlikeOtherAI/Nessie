@@ -71,7 +71,9 @@ export type RealtimeDeliveryEntitlements = {
  * unmemoized membership query would be one round trip per token. A short window
  * keeps the worst-case exposure after a revocation to that window — bounded,
  * and far shorter than the connection lifetimes it replaces — while collapsing
- * a burst of hundreds of events into a single query.
+ * a burst of hundreds of events into a single query. Pending callers share the
+ * same question only within its issuance window. Expired answers cannot admit
+ * delivery or replace a newer verdict; rejected questions may retry.
  */
 export const REALTIME_ENTITLEMENT_TTL_MS = 5_000
 
@@ -81,7 +83,7 @@ export const createEntitlementGate = <TKey extends string>(
 ): ((key: TKey) => Promise<boolean>) => {
   const ttlMs = options.ttlMs ?? REALTIME_ENTITLEMENT_TTL_MS
   const now = options.now ?? Date.now
-  const cache = new Map<TKey, { allowed: boolean; expiresAt: number }>()
+  const cache = new Map<TKey, { allowed: Promise<boolean>; expiresAt: number }>()
 
   return async (key: TKey): Promise<boolean> => {
     const cached = cache.get(key)
@@ -89,8 +91,15 @@ export const createEntitlementGate = <TKey extends string>(
     if (cached && cached.expiresAt > at) {
       return cached.allowed
     }
-    const allowed = await load(key)
-    cache.set(key, { allowed, expiresAt: at + ttlMs })
+    const expiresAt = at + ttlMs
+    const allowed: Promise<boolean> = Promise.resolve().then(() => load(key)).then(
+      (value) => cache.get(key)?.allowed === allowed && expiresAt > now() && value,
+      (error: unknown) => {
+        if (cache.get(key)?.allowed === allowed) cache.delete(key)
+        throw error
+      },
+    )
+    cache.set(key, { allowed, expiresAt })
     return allowed
   }
 }
