@@ -4,7 +4,7 @@ PERF-07 starts from product/evaluator commit `688a1d2d5`. Its owning surfaces
 are the existing project board, dashboard and retained navigation layers;
 replay recovery belongs to the shell's existing shared event stream. No new
 product doorway is proposed. This document records source checkpoints and
-controlled admin results separately from pending real API/DB/browser evidence.
+controlled admin and real database results separately from pending browser/cost evidence.
 No board delta protocol is admitted.
 
 F38's general paged-read cancellation is a separate bounded investigation from
@@ -38,9 +38,9 @@ database `nessie_interface_perf_20261016_07`. Durable evidence belongs outside
 the checkout at `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-07`.
 Portable execution is reserved on Maxis. A granted direct Minis lane completed
 an offline install, Prisma generation and focused admin builds/tests recorded
-below. Dedicated Maxis dependency/migration setup has receipts below; API/runtime
-suites, owning servers, real browser and accepted timing runs remain scheduled
-acceptance work.
+below. Dedicated Maxis dependency/migration setup and direct Minis API/runtime
+results have receipts below. Owning servers, real browser and accepted timing
+runs remain scheduled acceptance work.
 
 ## Current-main focused checkpoint
 
@@ -67,8 +67,8 @@ External logs use `*-ee50799172.log`, with the ordered checkpoint in
 `admin-client-tranche-ee50799172.json`; immutable HTTP RED and GREEN are
 `f38-red-8e99b19b1c.{json,log}` and `f38-green-ee50799172.{json,log}`. They are
 copied to Minis as well as retained on Maxis. Owning-page headless screenshots,
-the parent's personal flows, real API/runtime gates and serialized production
-measurements are still open. The API concurrency repair remains root-owned.
+the parent's personal flows and serialized production measurements are still open.
+The subsequent real API/runtime checkpoint is recorded below.
 
 The cancellation correction reuses the existing TanStack query lifetime and
 client-core request envelope; no cancellation registry/cache or navigation
@@ -101,8 +101,8 @@ The user write-owner extraction had also lost the existing duplicate-live-event
 warning. It now reuses the canonical watermark logger for direct and queued
 live duplicates, preserving event IDs, delivered watermarks and replay behavior;
 the original regression stays intact and a queued duplicate control is added.
-No authority decision, reference oracle or timeout is weakened. These repairs'
-API execution remains pending.
+No authority decision, reference oracle or timeout is weakened. Their failed
+and successful retries are recorded next.
 
 Retry `a3e5e3da04` passed all 35 runtime tests and 65/66 API tests with zero skips.
 All original 15 failures were repaired, including the real mixed-scope PostgreSQL
@@ -112,16 +112,40 @@ delivers `11` before `42` after sorting, rather than treating `11` as already
 delivered. The corrected fixture first actually delivers `42`, then queues
 `43,42,11`; it requires the new `43` once and both duplicate diagnostics against
 the genuinely delivered `42`. No production ordering or watermark rule changes
-to accommodate the fixture. Both failed attempts remain retained; a clean
-complete retry is still required.
+to accommodate the fixture. Both failed attempts remain retained.
+
+The complete immutable retry at `fc9053c80f` exited zero: API 66/66 and runtime
+35/35 passed, with zero failures, cancellations or skips. Normal Turbo completed
+37/37 tasks with 35 prerequisite build cache hits. Team-admin's unchanged
+one-test calls publication leg had passed in the first attempt. The third
+receipt is `backend-realtime-fc9053c80f-attempt3.{json,log}`. It includes actual
+PostgreSQL cursor/retention/routing, current-invite/legacy-call and original
+selected-team scope controls, plus declared-collaborator delivery and LISTEN
+regressions. A controlled collaborator is not a successful real UOA HTTP proof.
+Direct executor custody remains per event; its original immediate-revocation
+test passed unchanged. The final thread-route fixture also passed, followed by
+the three user-stream cases; there was no hung final request or timeout.
+
+The 6m53.932s Turbo elapsed time is descriptive only: unrelated compilers kept
+Minis at 100% CPU at admission. No compiler was started by these cached tests,
+and these runs establish no latency improvement. Real provider/HTTP journeys,
+full owner lint/types, migration rolling-version disposition, replay and
+5,000-distinct-scope cost measurements, board snapshots/bursts, polling traces
+and parent browser inspection remain open. The original PERF-03 exhaustive
+35-by-240 oracle and final selected-team-admission gate are separate required
+runs; their previous timeout/failure evidence is not superseded by this pass.
+
+The following source-history sections retain their original checkpoint context;
+the current execution results above supersede earlier unexecuted descriptions
+only for the exact registered cases that ran.
 
 ## Source findings and owners
 
 Current source checkpoints add `realtime-delivery-routing.test.ts` at the
 runtime owner, `realtime-replay-authorization.test.ts` at the API delivery owner,
 and `thread-gap-recovery.test.ts` at the actual thread consumer. Root has wired
-their focused gates. Controlled admin results are recorded below; API/runtime
-execution remains pending. The API source covers full original
+their focused gates. Controlled admin results are recorded below; the current
+API/runtime gate passed at `fc9053c80f`. The API source covers full original
 channel scope refusal, NULL legacy coalescing, internal scan/delivered separation,
 five-second revocation, live ordering, retired connections, auth control, idless
 old publishers and the executor resource seam.
@@ -479,15 +503,14 @@ per-connection team-count, retained identity, missing-team/auth-control,
 unaddressed-routing and held team/channel retirement controls. Its controlled
 collaborator counts are not SQL/UOA/HTTP timings; execution and real-provider/
 DB measurement remain pending.
-`realtime-entitlement-concurrency.test.ts` is an additional expected-RED
-preparation exercising 20 concurrently invoked WS
-notifications while the first team question is held. The existing gate caches
-completed booleans only; source inspection does not establish its runtime load
-count. Companion cases cover independent keys, a shared rejection followed by
+`realtime-entitlement-concurrency.test.ts` exercises 20 concurrently invoked WS
+notifications while the first team question is held. The actual original gate
+RED and existing-owner pending-promise repair are recorded below. Companion
+cases cover independent keys, a shared rejection followed by
 retry, issuance expiry while the prior result is held, and retirement before a
 shared question settles. Executor custody must still run 20 times for 20 valid
-events after team admission. Production behavior is unchanged pending an actual
-retained RED run; no promise-sharing or widened cache policy has landed.
+events after team admission. Pending questions share the same issuance-bound
+five-second receipt; no wider cache policy is introduced.
 The narrow Turbo `test:realtime-gate-concurrency --filter=@nessie/api
 --concurrency=1` command retains normal dependency builds and privately exported
 database environment, but runs only these four controlled unit cases. It needs
@@ -503,8 +526,9 @@ organization-plus-user hints must succeed; another recipient must not. Mixed
 A/B channel scopes cannot skip B's check. A channel-A plus explicit team-B audience without a recipient
 also must fail, while ordinary channel-A publication remains deliverable. This
 uses the same selected-team predicate before either resource/recipient success,
-without changing original agent/org routing semantics. These are source-prepared
-local authority controls, not executed SQL/UOA/session evidence. Calls and DeepWater already publish
+without changing original agent/org routing semantics. These local PostgreSQL
+authority controls passed in the `fc9053c80f` API gate; they do not supply UOA
+HTTP/session evidence. Calls and DeepWater already publish
 separate user/channel audiences rather than relying on recipient bypass.
 The thread registration now also retains that original admitted UOA identity
 through the route/input/hub/viewer boundary, as the existing WS and user lanes
@@ -626,8 +650,8 @@ duplicate/out-of-order frames, bootstrap/live races, team switch and mixed
 clients must converge to fresh entitled reads without exposing revoked data.
 The root must independently drive and inspect the final desktop/phone flows.
 
-Expiry/reset and replay authorization source and their regressions are prepared.
-Their API/runtime/real-provider focused execution remains open. Controlled
+Expiry/reset and replay authorization passed their registered API/runtime gates
+at `fc9053c80f`; successful real-provider HTTP execution remains open. Controlled
 admin unit/rendered passes and immutable red/green checkpoints are recorded
 above; later extensions require their own runs. Real browser/screenshots,
 parent manual inspection, measurements and full acceptance remain open. No
@@ -652,4 +676,5 @@ no permission authority or broader cache. The identical gate then passed at
 tasks (35 prerequisite cache hits), exit zero. The
 [RED/GREEN inventory](../evidence/2026-10-16-interface-performance/realtime-concurrency-red-green.json)
 records raw log hashes and scope. This is declared-collaborator coverage;
-the full API/runtime/mixed-scope evaluations remain required.
+the combined API/runtime/mixed-scope gate also passed at `fc9053c80f` as recorded
+above. Distinct-scope/provider cost measurements remain required.
