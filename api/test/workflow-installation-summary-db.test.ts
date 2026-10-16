@@ -177,6 +177,12 @@ dbTest('25 displayed installations project bounded newest run summaries with can
     assert.deepEqual(intersected.data, [], 'an authority fragment cannot replace an explicit selector or organization')
     assert.equal(intersected.meta.total, 0)
   }
+  const mismatchedId = randomUUID()
+  await prisma.workflowInstallation.create({ data: { id: mismatchedId, organizationId, channelId,
+    teamId: foreignTeamId, workflowTemplateId: templateId, workflowTemplateVersion: 1, active: true, status: 'active',
+    createdAt: new Date(at.getTime() - 100_000), createdByActorType: 'user', createdByActorId: userId } })
+  await prisma.workflowRun.create({ data: { organizationId, installationId: mismatchedId, status: 'cancelled',
+    createdAt: at, startedByActorType: 'user', startedByActorId: userId, input: { payload } } })
   for (const role of ['member', 'admin']) {
     actor = AuthorizedActionContextSchema.parse({ ...actor, actor: { ...actor.actor, roles: [role] } })
     assert.equal((await read())[0]?.latestRun?.status, latest.get(installations[0]!)!.status)
@@ -186,6 +192,9 @@ dbTest('25 displayed installations project bounded newest run summaries with can
     assert.equal((await read(hiddenChannelId)).length, role === 'admin' ? 1 : 0)
     assert.deepEqual((await exact(hiddenId)).data.map((row: { id: string }) => row.id), role === 'admin' ? [hiddenId] : [])
     assert.deepEqual((await exact(foreignId)).data, [], 'an exact ID cannot widen selected-team access')
+    assert.equal((await history(mismatchedId)).statusCode, 404, 'canonical history refuses another installing team')
+    assert.deepEqual((await exact(mismatchedId)).data, [],
+      'a visible channel must not disclose a foreign-team installation or its run summary')
     actor = AuthorizedActionContextSchema.parse({ ...actor, tenant: { ...actor.tenant, teamId: foreignTeamId } })
     assert.deepEqual(await read(), [])
     assert.equal((await read(foreignChannelId))[0]?.latestRun?.status, latest.get(foreignId)!.status)
