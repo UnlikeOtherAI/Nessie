@@ -141,15 +141,15 @@ organisation member" about content, read "within the selected team"; this
 section wins, and the sentence that disagrees is the one to correct.
 
 **An organisation-wide team is the one sanctioned way to share content with
-the whole organisation** (decided 2026-10-02). It is a team like any other —
-its own boundary, nothing of it appears inside another team, and its
-projects, rooms and conversations are read through the same predicates as
-every team's, with no arm of its own. Only an organisation owner or admin can
-make one, with a single switch ("Just make it org-wide") when the team is
-created; `Team.organizationWide` is set then and never changed. It is for
-announcements and whatever else the whole organisation should see. Do not
-reach for a visibility value, a shared root or an admin arm to share across
-teams; put the content in an organisation-wide team.
+the whole organisation in an unbound local install** (decided 2026-10-02). It
+is a team like any other — its own boundary, nothing of it appears inside
+another team, and its projects, rooms and conversations use the same
+predicates as every team's. Only a local organisation owner or admin can make
+one, with a single switch ("Just make it org-wide") when the team is created;
+`Team.organizationWide` is set then and never changed. It is for announcements
+and whatever else the whole local organisation should see. A UOA-bound
+organisation gets its hierarchy and membership from UOA; a local flag cannot
+add people or teams. See the live authority rule below.
 
 Channels inside an organisation-wide team work exactly as channels in any
 team do: a regular channel is one a person who is not in it joins themselves;
@@ -157,24 +157,23 @@ a **locked** channel shows a lock and only the people invited or added to it
 see its contents; a **mandatory** one reaches everyone. An organisation-wide
 team adds no channel rule of its own.
 
-The organisation-wide toggle is Nessie's own and needs nothing new from the
-SSO: who is in the organisation, and who administers it, are facts the SSO
-already supplies, and an organisation-wide team admits exactly those people.
-Nothing of it is written to UOA (`packages/team-admin/src/organization-wide-teams.ts`).
-Membership is projected into the `TeamMember`/`ProjectMember` rows every
-predicate reads — for everyone at creation, then per person at sign-in, local
-user creation, token rotation, local role change or reactivation, and entry —
-with the organisation role as the team role. A local deactivation deletes the
-rows, UOA reconciliation withdraws them once UOA places the person in no team
-of the organisation, and they never keep an organisation membership alive.
-Entering through `switch-context` creates the person's home there as any team
-switch does. A UOA session enters on the organisation its credential proves;
-the credential stays on the person's own team, so the session remembers the
-team (`AuthSession.organizationWideTeamId`) for a refresh to re-enter, until a
-switch through UOA. Live entitlements and bound mandatory announcements count
-the organisation. People see the create dialog's
-switch, an *Organisation-wide* mark in the picker, Admin › Teams and the team's
-page, and People saying everyone is in it.
+For an unbound local organisation, the organisation-wide toggle is Nessie's
+own and its members are projected into `TeamMember`/`ProjectMember` rows using
+the local organisation membership. That local mode remains supported.
+
+For a UOA-bound organisation, `Team.organizationWide` is not an authority
+override. A bound team is admitted only when it has a trustworthy
+`externalTeamId` and UOA's current response names that exact team; roster,
+roles, announcements and recipients come from that team's live UOA data. A
+missing binding or a team absent from the live response fails closed. A local
+flag, local `OrganizationMember` row, or projected `TeamMember` row cannot
+grant every UOA organisation member access. If an existing bound team is meant
+to be organisation-wide, its upstream UOA team and membership must be checked
+and corrected by an authorised operator, then the existing local row must be
+bound to that exact UOA team. The resumable preflight and operator steps are in
+[`bound organization-wide team migration`](../plans/2026-10-16-bound-organization-wide-team-migration.md).
+Nothing in this procedure bulk-mutates UOA membership or invents membership
+from local rows.
 
 This is a correction, not a refinement. Until 2026-10-02 this file said a
 public project was readable by every organisation member, kept one shared

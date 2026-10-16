@@ -141,7 +141,11 @@ export const runTicketPeopleReadTool = async (
   }
 
   const [people, unmapped] = await Promise.all([
-    listAssignableProjectTaskUsers(context.prisma, member.organizationId),
+    listAssignableProjectTaskUsers(context.prisma, {
+      organizationId: member.organizationId,
+      teamId: member.teamId,
+      uoaIdentity: member.actorContext.actionContext.uoaIdentity,
+    }),
     listUnmappedTicketPeople(context.prisma, member.organizationId, {
       projectId: args.projectId,
     }),

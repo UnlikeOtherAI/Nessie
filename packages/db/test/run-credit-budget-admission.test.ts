@@ -14,13 +14,13 @@ runDatabaseTest('a capped run and its admission are one durable queue unit', asy
   try {
     await assert.rejects(prisma.$transaction(async (tx) => {
       const organization = await tx.organization.create({ data: {
-        name: `credit-budget-admission-${randomUUID()}`, externalOrgId: `org_${randomUUID()}`,
+        name: null, externalOrgId: `org_${randomUUID()}`,
       } })
       const project = await tx.project.create({ data: {
         name: 'Billing proof', organizationId: organization.id,
       } })
       const team = await tx.team.create({ data: {
-        name: 'Billing proof', projectId: project.id,
+        name: null, projectId: project.id,
         externalOrgId: organization.externalOrgId, externalTeamId: `team_${randomUUID()}`,
       } })
       const [channel, agent] = await Promise.all([

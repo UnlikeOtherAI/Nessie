@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  listLiveTeamPeopleWithNames,
   issueCallActionToken,
 } from '@nessie/team-admin'
 import type {
@@ -8,6 +9,8 @@ import type {
 } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import type { UiLanguage } from '@nessie/schemas'
+import { channelRoomTeamId } from '@nessie/db'
+import { hasLiveTeamEntitlement } from '@nessie/runtime'
 
 import { shouldSuppressPushForPreferences } from './push-preferences.js'
 import { defaultPushRetryDelayMs } from './push-retry.js'
@@ -25,7 +28,9 @@ const CALL_PUSH_CATEGORY = 'incoming-calls'
 
 export type CallRingDispatchPrisma = PushDeliveryPrisma & Pick<
   PrismaClient,
-  'call' | 'channelMember' | 'organizationMember' | 'user'
+  'call' | 'channelMember' | 'team' | 'teamMember' | 'organization' | 'organizationMember'
+  | 'organizationPrincipal'
+  | 'productAccountLink' | 'user'
 >
 
 export type CallRingDispatchDeps = {
@@ -62,27 +67,25 @@ const loadCallPushContext = async (
   const call = await prisma.call.findUnique({
     where: { id: input.callId },
     select: {
-      channel: { select: { id: true, label: true, organizationId: true } },
+      channel: { select: { id: true, label: true, organizationId: true, teamId: true,
+        project: { select: { teamId: true } } } },
       id: true,
       invites: { where: { userId: input.userId }, select: { state: true } },
       meetingUri: true,
       revision: true,
       ringExpiresAt: true,
-      startedBy: { select: { displayName: true } },
+      startedBy: { select: { id: true } },
       status: true,
     },
   })
   if (!call) return null
   const [invite] = call.invites
   if (!invite || call.invites.length !== 1) return null
-  const [membership, channelMembership, user] = await Promise.all([
-    prisma.organizationMember.findFirst({
-      where: {
-        deactivatedAt: null,
-        organizationId: call.channel.organizationId,
-        userId: input.userId,
-      },
-      select: { id: true },
+  const [teamEntitlement, channelMembership, user] = await Promise.all([
+    hasLiveTeamEntitlement(prisma, {
+      organizationId: call.channel.organizationId,
+      teamId: channelRoomTeamId(call.channel),
+      userId: input.userId,
     }),
     prisma.channelMember.findFirst({
       where: { channelId: call.channel.id, userId: input.userId },
@@ -90,7 +93,12 @@ const loadCallPushContext = async (
     }),
     prisma.user.findUnique({ where: { id: input.userId }, select: { preferences: true } }),
   ])
-  if (!membership || !channelMembership || !user) return null
+  if (!teamEntitlement || !channelMembership || !user) return null
+  const [starter] = await listLiveTeamPeopleWithNames(prisma, {
+    organizationId: call.channel.organizationId,
+    teamId: channelRoomTeamId(call.channel),
+    userId: input.userId,
+  }).then((people) => people.filter((person) => person.userId === call.startedBy.id))
 
   return {
     callId: call.id,
@@ -100,7 +108,7 @@ const loadCallPushContext = async (
     organizationId: call.channel.organizationId,
     revision: call.revision,
     ringExpiresAt: call.ringExpiresAt,
-    startedByDisplayName: call.startedBy.displayName,
+    startedByDisplayName: starter?.displayName ?? 'Someone',
     status: call.status,
     inviteState: invite.state,
     userId: input.userId,

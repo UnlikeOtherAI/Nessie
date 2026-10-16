@@ -14,15 +14,15 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 databaseTest('run billing origin survives replay and binds each child to its admitted root', async () => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const org = await prisma.organization.create({ data: { name: `Billing origin ${suffix}` } })
   const uoaOrgId = `billing-org-${suffix}`
   const uoaTeamId = `billing-team-${suffix}`
+  const org = await prisma.organization.create({ data: { name: null, externalOrgId: uoaOrgId } })
   const owner = `billing-owner-${suffix}`
   const jobIds: string[] = []
   try {
     const project = await prisma.project.create({ data: { name: 'Billing', organizationId: org.id } })
     const team = await prisma.team.create({ data: {
-      name: 'Billing', projectId: project.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId,
+      name: null, projectId: project.id, externalOrgId: uoaOrgId, externalTeamId: uoaTeamId,
     } })
     const channel = await prisma.channel.create({ data: {
       label: 'Billing', slug: `billing-${suffix}`,
@@ -135,7 +135,7 @@ databaseTest('run billing origin survives replay and binds each child to its adm
       freeParentId = resumed.id
     }
     const siblingProject = await prisma.project.create({ data: { name: 'Sibling', organizationId: org.id } })
-    const siblingTeam = await prisma.team.create({ data: { name: 'Sibling', projectId: siblingProject.id,
+    const siblingTeam = await prisma.team.create({ data: { name: null, projectId: siblingProject.id,
       externalOrgId: uoaOrgId, externalTeamId: `sibling-${suffix}` } })
     for (const invalid of [
       { ...freeAttribution, organizationId: randomUUID() },

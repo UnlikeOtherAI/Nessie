@@ -2,11 +2,10 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
+import { resolveLocalUserIdsByUoaSub, resolveUoaSubByLocalUserId } from '@nessie/team-admin'
 
 import {
-  listOrganisationMembers,
   listTeamMembers,
-  withUoaOrgRosterSubjectAssertion,
   withUoaRosterSubjectAssertion,
 } from './uoa-org-roster.js'
 
@@ -22,10 +21,10 @@ type AudienceChannel = {
   teamId: string
   project: {
     teamId: string | null
-    team: { externalTeamId: string | null; organizationWide?: boolean } | null
+    team: { externalTeamId: string | null } | null
   } | null
   organization: { externalOrgId: string | null }
-  team: { externalTeamId: string | null; organizationWide?: boolean }
+  team: { externalTeamId: string | null }
 }
 
 /**
@@ -39,19 +38,17 @@ export const announcementAudienceTeam = (channel: Pick<AudienceChannel, 'project
     ? {
         externalTeamId: channel.project.team?.externalTeamId ?? null,
         id: channel.project.teamId,
-        organizationWide: channel.project.team?.organizationWide ?? false,
       }
     : {
         externalTeamId: channel.team.externalTeamId,
         id: channel.teamId,
-        organizationWide: channel.team.organizationWide ?? false,
       }
 
 }
 
 /** The select every reader of `announcementAudienceTeam` needs on a channel's project. */
 export const announcementAudienceProjectSelect = {
-  select: { teamId: true, team: { select: { externalTeamId: true, organizationWide: true } } },
+  select: { teamId: true, team: { select: { externalTeamId: true } } },
 } as const
 
 const listAllPages = async (
@@ -88,43 +85,25 @@ export const listAnnouncementRecipients = async (
   if (externalOrgId) {
     const identity = actorContext.actionContext.uoaIdentity
     if (!identity) throw new Error('A UOA announcement requires a verified session')
-    const author = await prisma.user.findUnique({
-      where: { id: authorUserId }, select: { uoaSub: true },
-    })
-    if (!author?.uoaSub) throw new Error('Announcement author has no UOA subject')
     const audienceTeam = announcementAudienceTeam(channel)
-    // An organisation-wide team's members are everyone in the organisation,
-    // which UOA's roster of that one team does not list.
-    const roster = audienceTeam.organizationWide
-      ? await listAllPages((cursor) => listOrganisationMembers(
-        externalOrgId,
-        { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-        withUoaOrgRosterSubjectAssertion(externalOrgId, identity),
-      ))
-      : await listAllPages((cursor) => {
-        if (!audienceTeam.externalTeamId) throw new Error('Team has no UOA reference')
-        const team = { externalOrgId, externalTeamId: audienceTeam.externalTeamId }
-        return listTeamMembers(
-          team,
-          { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
-          withUoaRosterSubjectAssertion(team, identity),
-        )
-      })
+    const authorSubject = await resolveUoaSubByLocalUserId(
+      prisma, channel.organizationId, authorUserId,
+    )
+    if (!authorSubject) throw new Error('Announcement author has no UOA principal binding')
+    if (!audienceTeam.externalTeamId) throw new Error('Announcement team has no UOA team binding')
+    const team = { externalOrgId, externalTeamId: audienceTeam.externalTeamId }
+    const roster = await listAllPages((cursor) => listTeamMembers(
+      team,
+      { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) },
+      withUoaRosterSubjectAssertion(team, identity),
+    ))
     if (roster.some((member) => member.status !== 'ACTIVE')) {
       throw new AnnouncementAudienceIncompleteError('UOA returned an incomplete active announcement roster')
     }
     const subjects = [...new Set(roster.filter((member) =>
-      member.uoaSub !== author.uoaSub,
+      member.uoaSub !== authorSubject,
     ).map((member) => member.uoaSub))]
-    const users = subjects.length > 0 ? await prisma.user.findMany({
-      where: { uoaSub: { in: subjects }, organizationMembers: { some: {
-        organizationId: channel.organizationId, deactivatedAt: null,
-      } } },
-      select: { id: true, uoaSub: true },
-    }) : []
-    const userBySubject = new Map(users.flatMap((user) =>
-      user.uoaSub ? [[user.uoaSub, user.id] as const] : [],
-    ))
+    const userBySubject = await resolveLocalUserIdsByUoaSub(prisma, channel.organizationId, subjects)
     const nameBySubject = new Map(roster.flatMap((member) =>
       member.displayName ? [[member.uoaSub, member.displayName] as const] : [],
     ))

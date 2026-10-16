@@ -34,10 +34,10 @@ export const seedResourceShare = async (
     }),
   ])
   const sourceOrganization = await prisma.organization.create({
-    data: { externalOrgId: `uoa-source-${suffix}`, name: `source-${suffix}` },
+    data: { externalOrgId: `uoa-source-${suffix}`, name: null },
   })
   const recipientOrganization = await prisma.organization.create({
-    data: { externalOrgId: `uoa-recipient-${suffix}`, name: `recipient-${suffix}` },
+    data: { externalOrgId: `uoa-recipient-${suffix}`, name: null },
   })
   const sourceAnchor = await prisma.project.create({
     data: { name: 'Source team anchor', organizationId: sourceOrganization.id },
@@ -49,7 +49,7 @@ export const seedResourceShare = async (
     data: {
       externalOrgId: sourceOrganization.externalOrgId,
       externalTeamId: `uoa-source-team-${suffix}`,
-      name: 'Source team',
+      name: null,
       projectId: sourceAnchor.id,
     },
   })
@@ -57,7 +57,7 @@ export const seedResourceShare = async (
     data: {
       externalOrgId: recipientOrganization.externalOrgId,
       externalTeamId: `uoa-recipient-team-${suffix}`,
-      name: 'Recipient team',
+      name: null,
       projectId: recipientAnchor.id,
     },
   })
