@@ -86,7 +86,8 @@ export const menuSavedReadFixture = () => {
       canManageBilling: false, canReadStatement: false,
       scope: { organisationId: ids.org, teamId: ids.team, userId: user ?? ids.user, tokenVersion: 0 },
     }))
-    if (['/api/alerts', '/api/integrations/products', `/api/projects/${ids.project}/sources`,
+    if (['/api/alerts', '/api/integrations/products', '/api/tasks', '/api/dashboards',
+      '/api/knowledge-base/recent-pages', `/api/projects/${ids.project}/sources`,
       `/api/projects/${ids.project}/fields`, `/api/knowledge-base/tasks/${task.id}/pages`,
       `/api/projects/${ids.project}/boards/${board.id}/labels`].includes(path)) return json([])
     if (path === `/api/projects/${ids.project}/boards/${board.id}/types`) return json({ types: [] })
