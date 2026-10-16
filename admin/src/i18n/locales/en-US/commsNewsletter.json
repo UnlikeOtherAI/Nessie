@@ -5,7 +5,6 @@
     "duplicate": "Duplicate",
     "more": "More",
     "preview": "Preview",
-    "rename": "Rename",
     "resend": "Resend…",
     "viewEmail": "View email",
     "retry": "Try again"
@@ -246,11 +245,6 @@
     "defaultName": "{{name}} (copy)",
     "confirm": "Create draft",
     "failed": "The copy could not be made. Try again."
-  },
-  "rename": {
-    "title": "Rename campaign",
-    "confirm": "Rename",
-    "failed": "The name could not be changed. Try again."
   },
   "template": {
     "title": "Save as template",
@@ -947,5 +941,9 @@
     "lead": "A layout, a design, one of your templates, or a past campaign. You can change everything in the builder.",
     "open": "Open the builder",
     "failed": "The email could not be started. Try again."
+  },
+  "rename": {
+    "label": "Rename campaign",
+    "failed": "The name could not be changed."
   }
 }

@@ -8,7 +8,6 @@
   "defaultCategory": "Produktanleitungen",
   "cancel": "Abbrechen",
   "saving": "Wird gespeichert…",
-  "saveDetails": "Details speichern",
   "writeInstructions": "Anleitung schreiben",
   "saveError": "Die Fähigkeit konnte nicht gespeichert werden.",
   "loadError": "Fähigkeiten konnten nicht geladen werden.",
@@ -25,7 +24,6 @@
   "publish": "Fähigkeit veröffentlichen",
   "unpublish": "Veröffentlichung zurückziehen",
   "conflict": "Diese Fähigkeit wurde geändert. Laden Sie sie vor dem Speichern neu; Ihre Bearbeitung bleibt erhalten.",
-  "detailsSaved": "Details gespeichert. Veröffentlichen Sie die Fähigkeit, sobald sie bereit ist.",
   "versionSaved": "Version gespeichert. Veröffentlichen Sie die Fähigkeit, sobald sie bereit ist.",
   "publishedNotice": "Fähigkeit veröffentlicht. Agenten können diese Anleitung laden.",
   "withdrawWarning": "Agenten verlieren den Zugriff auf diese Fähigkeit, einschließlich früherer veröffentlichter Versionen. Sie können sie später erneut veröffentlichen.",
@@ -117,5 +115,8 @@
   "readAtStart": "Zu Beginn jeder Aufgabe lesen",
   "readAtStartSkill": "Zu Beginn jeder Aufgabe lesen: {{skill}}",
   "addedByNessie": "Von Nessie hinzugefügt",
-  "agentConflict": "Jemand anderes hat diese Fähigkeiten geändert. Die Schalter zeigen jetzt den gespeicherten Stand."
+  "agentConflict": "Jemand anderes hat diese Fähigkeiten geändert. Die Schalter zeigen jetzt den gespeicherten Stand.",
+  "reloadLatest": "Aktuelle Version laden",
+  "creating": "Wird erstellt…",
+  "detailRequired": "Eine Fähigkeit braucht einen Namen und eine Beschreibung."
 }

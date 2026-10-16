@@ -343,8 +343,6 @@
     "transportLabel": "Connection method",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Legacy SSE",
-    "transportSave": "Save method",
-    "transportSaving": "Saving…",
     "transportLoading": "Loading connection…",
     "transportLoadFailed": "Could not load this connection.",
     "transportSaveFailed": "Could not save the connection method.",

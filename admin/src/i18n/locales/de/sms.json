@@ -155,7 +155,6 @@
   "applicationDetails": "Unternehmensdaten und Dokumente",
   "selectDocument": "Vorhandenes Dokument auswählen",
   "selectAnswer": "Antwort auswählen",
-  "saveDraft": "Entwurf speichern",
   "approvalBeforePurchase": "Dieser Antrag muss genehmigt sein, bevor eine Nummer hinzugefügt werden kann.",
   "noInventory": "Keine SMS-fähigen Mobilnummern verfügbar. Versuchen Sie es später erneut.",
   "numberName": "Name der Nummer",
@@ -193,7 +192,6 @@
   "smartEncodingExplanation": "Ersetzt bestimmte Unicode-Satzzeichen durch GSM-kompatible Zeichen. Nicht alle Unicode-Zeichen werden umgewandelt.",
   "validityPeriod": "Gültigkeit in der Warteschlange (Sekunden)",
   "validityExplanation": "Von 1 bis 36.000 Sekunden. Nachrichten, die danach noch beim Telefonnummern-Anbieter warten, schlagen fehl, statt verspätet gesendet zu werden.",
-  "saveService": "Diensteinstellungen speichern",
   "managedSettings": "Weitere Anbietereinstellungen",
   "managedExplanation": "Diese Einstellungen verbinden eingehende Nachrichten, Absenderidentität und Zustellmeldungen mit Nessie.",
   "settings": {
@@ -232,7 +230,6 @@
   "chooseAgent": "Agent auswählen…",
   "automaticReplies": "Automatische Antworten des Agenten erlauben",
   "automaticRepliesExplanation": "Menschliche Übernahme, Abmeldungen, Länderbeschränkungen und Versandlimits gelten weiterhin.",
-  "saveAssignment": "Zuweisung speichern",
   "teamNumber": "Team-Telefonnummer",
   "help": {
     "numbers": "Fügen Sie eine SMS-Nummer für das ausgewählte Team hinzu. Wählen Sie den Kundenposteingang oder einen Agenten für eingehende SMS. Nessie übernimmt Routing und Anbietereinstellungen. Für SMS in andere Länder wenden Sie sich an den Support.",

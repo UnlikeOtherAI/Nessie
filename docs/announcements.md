@@ -19,8 +19,10 @@ link and X receive clicks in that original position. Plain banner text and
 the top bar's existing empty zones are explicit drag regions; window controls
 keep their own higher layer. Its X stores the current revision in that
 device's local storage. Closing it on one device does not close it elsewhere;
-editing and saving creates a new revision that can be shown again. A dismissed
-revision has no retrieval surface for the reader.
+editing creates a new revision that can be shown again. The editor saves as it
+changes — the text and link when each is left, **Show this banner to
+everyone** when it is pressed — so a revision is one committed change, never
+a keystroke. A dismissed revision has no retrieval surface for the reader.
 
 ## News
 
@@ -32,7 +34,10 @@ served only to signed-in readers after publication. News is a chronological
 article list. If an article has a YouTube link, its image (or YouTube thumbnail)
 is a preview button. The YouTube player is loaded only when the reader taps it.
 The editor keeps the selected article in the page URL so returning from News
-restores the article being edited.
+restores the article being edited. An article that exists saves as it changes:
+its fields when each is left, an image when it is picked, **Published for
+everyone** when it is pressed; its dialog has Delete and Close. A new article
+exists once **Create article** is pressed.
 
 **News** is in the account menu. On a single-column mobile layout it opens a
 full page with the navigation framework's Back to the actual origin. On wider

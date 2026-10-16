@@ -59,9 +59,10 @@ const groupRow = (page, group) =>
     .first()
 const article = (page, label) =>
   page.locator('article').filter({ has: page.getByRole('heading', { name: label, exact: true }) })
+// Directions and mappings save as they change: there is no Save, and the line says when the last change landed.
 const save = async (page) => {
-  await page.getByRole('button', { name: 'Save directions', exact: true }).click()
-  await page.getByText('Directions and field mappings saved.', { exact: true }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Save directions', exact: true }).count(), 0)
+  await page.getByRole('status').filter({ hasText: /^Saved$/ }).waitFor()
 }
 const run = async () => {
   await mkdir(shots, { recursive: true })
@@ -77,7 +78,7 @@ const run = async () => {
         ordinary = await open(browser, ordinaryFixture)
       try {
         await visit(ordinary.page, '/comms/crm-settings')
-        await ordinary.page.getByRole('heading', { name: 'Customer CRM', exact: true }).waitFor()
+        await ordinary.page.getByRole('heading', { name: 'Customer records', exact: true }).waitFor()
         assert.equal(
           await ordinary.page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).count(),
           0,
@@ -114,7 +115,7 @@ const run = async () => {
       ordinary = await open(browser, ordinaryFixture)
     try {
       await visit(ordinary.page, '/comms/crm-settings')
-      await ordinary.page.getByRole('heading', { name: 'Customer CRM', exact: true }).waitFor()
+      await ordinary.page.getByRole('heading', { name: 'Customer records', exact: true }).waitFor()
       assert.equal(
         await ordinary.page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).count(),
         0,
@@ -174,7 +175,7 @@ const run = async () => {
       await direction(page, 'Companies', 'To HubSpot')
       await direction(page, 'Email history', 'From HubSpot')
       await save(page)
-      const saved = JSON.parse(fixture.calls.find((call) => call.pathname.endsWith('/config')).body)
+      const saved = JSON.parse(fixture.calls.filter((call) => call.pathname.endsWith('/config')).at(-1).body)
       assert.equal(saved.groups.contacts.direction, 'both')
       assert.equal(saved.groups.companies.direction, 'to_hubspot')
       assert.equal(saved.groups.emails.direction, 'from_hubspot')

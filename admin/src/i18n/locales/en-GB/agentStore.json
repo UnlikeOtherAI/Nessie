@@ -428,9 +428,6 @@
     "noChanges": "Nothing was changed.",
     "edit": "Edit",
     "editLabel": "Text to be published",
-    "save": "Save",
-    "saving": "Saving…",
-    "cancel": "Cancel",
     "saveError": "It could not be saved.",
     "shapeError": "Keep the name on the first line after “# ” and each step under “## ”.",
     "leaveOut": "Leave this out",
@@ -468,7 +465,9 @@
     "openListing": "Open the listing",
     "takeBack": "Take it back",
     "takeBackError": "It could not be taken back.",
-    "doneTitle": "Published"
+    "doneTitle": "Published",
+    "close": "Close",
+    "doneEditing": "Done"
   },
   "finding": {
     "link_external": "A link or address that points outside Nessie.",

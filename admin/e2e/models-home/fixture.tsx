@@ -256,7 +256,7 @@ const Fixture = () => {
     <ModelChoicesScreen
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
       onBack={() => go({ page: null, source: null })}
-      onSave={() => undefined}
+      onSave={() => Promise.resolve()}
       scope={scope}
       settings={choicesSettings(scope, first, params.get('source'), allChoices)}
     />

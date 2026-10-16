@@ -392,7 +392,6 @@
     "addContacts": "Añadir contactos",
     "newList": "Lista nueva",
     "contactsMenu": "Añadir a Contactos",
-    "renameList": "Cambiar nombre",
     "deleteList": "Eliminar lista",
     "listMenu": "Más para {{name}}",
     "listCount_one": "{{count}} contacto en esta lista",

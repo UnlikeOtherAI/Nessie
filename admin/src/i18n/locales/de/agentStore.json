@@ -428,9 +428,6 @@
     "noChanges": "Es wurde nichts geändert.",
     "edit": "Bearbeiten",
     "editLabel": "Zu veröffentlichender Text",
-    "save": "Speichern",
-    "saving": "Wird gespeichert…",
-    "cancel": "Abbrechen",
     "saveError": "Das konnte nicht gespeichert werden.",
     "shapeError": "Belasse den Namen in der ersten Zeile nach „# “ und jeden Schritt unter „## “.",
     "leaveOut": "Weglassen",
@@ -468,7 +465,9 @@
     "openListing": "Eintrag öffnen",
     "takeBack": "Zurücknehmen",
     "takeBackError": "Das konnte nicht zurückgenommen werden.",
-    "doneTitle": "Veröffentlicht"
+    "doneTitle": "Veröffentlicht",
+    "close": "Schließen",
+    "doneEditing": "Fertig"
   },
   "finding": {
     "link_external": "Ein Link oder eine Adresse, die aus Nessie hinausführt.",

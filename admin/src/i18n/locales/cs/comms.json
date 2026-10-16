@@ -400,7 +400,6 @@
     "addContacts": "Přidat kontakty",
     "newList": "Nový seznam",
     "contactsMenu": "Přidat do Kontaktů",
-    "renameList": "Přejmenovat",
     "deleteList": "Smazat seznam",
     "listMenu": "Další možnosti pro {{name}}",
     "listCount_one": "{{count}} kontakt v tomto seznamu",

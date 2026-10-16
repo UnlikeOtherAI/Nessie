@@ -10,6 +10,7 @@ import type {
 } from '@nessie/schemas'
 
 import { MembersRosterPanel } from '../../src/components/features/settings/MembersRosterPanel'
+import { initializeLocalization } from '../../src/i18n/i18n'
 import { AlertsBell } from '../../src/layouts/admin-shell/AlertsBell'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { FocusModeProvider } from '../../src/providers/FocusModeProvider'
@@ -236,6 +237,8 @@ const client = { getPage, get: getPage, post: mutate('POST'), put: mutate('PUT')
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Fixture root missing')
 document.documentElement.dataset.theme = 'sandstone'
+// The roster's words come from the catalogs, which nothing else on this page loads.
+await initializeLocalization()
 createRoot(root).render(
   <QueryClientProvider client={queryClient}>
     <AuthSessionProvider><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>

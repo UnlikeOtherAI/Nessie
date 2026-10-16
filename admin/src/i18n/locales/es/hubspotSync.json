@@ -32,9 +32,7 @@
     "off": "Desactivado",
     "to_hubspot": "A HubSpot",
     "from_hubspot": "Desde HubSpot",
-    "both": "En ambos sentidos",
-    "save": "Guardar direcciones",
-    "saved": "Direcciones y correspondencias de campos guardadas."
+    "both": "En ambos sentidos"
   },
   "groups": {
     "companies": "Empresas",

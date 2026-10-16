@@ -5,7 +5,6 @@
     "duplicate": "Dupliquer",
     "more": "Plus",
     "preview": "Aperçu",
-    "rename": "Renommer",
     "resend": "Renvoyer…",
     "viewEmail": "Voir l’e-mail",
     "retry": "Réessayer"
@@ -246,11 +245,6 @@
     "defaultName": "{{name}} (copie)",
     "confirm": "Créer le brouillon",
     "failed": "La copie n’a pas pu être créée. Réessayez."
-  },
-  "rename": {
-    "title": "Renommer la campagne",
-    "confirm": "Renommer",
-    "failed": "Le nom n’a pas pu être modifié. Réessayez."
   },
   "template": {
     "title": "Enregistrer comme modèle",
@@ -947,5 +941,9 @@
     "lead": "Une mise en page, un modèle, l’un de vos modèles enregistrés ou une campagne passée. Tout reste modifiable dans l’éditeur.",
     "open": "Ouvrir l’éditeur",
     "failed": "L’e-mail n’a pas pu être commencé. Réessayez."
+  },
+  "rename": {
+    "label": "Renommer la campagne",
+    "failed": "Le nom n’a pas pu être modifié."
   }
 }

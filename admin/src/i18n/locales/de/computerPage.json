@@ -56,7 +56,6 @@
     "setHereDescription": "Hier können Sie das ändern.",
     "setHereReadOnly": "Nur seine Administratoren können das ändern.",
     "name": "Name:",
-    "rename": "Umbenennen",
     "agents": "Agenten, die ihn nutzen dürfen:",
     "agentsNone": "noch keine",
     "chooseAgents": "Agenten auswählen",
@@ -78,7 +77,8 @@
     "appsNone": "Noch keine Apps",
     "models": "KI, die auf diesem Computer läuft",
     "modelsNone": "Darauf ist noch kein Modell bereit",
-    "manageModels": "Aus- oder einschalten"
+    "manageModels": "Aus- oder einschalten",
+    "renameHint": "Tippen Sie oben auf den Namen, um ihn zu ändern."
   },
   "agents": {
     "title": "Agenten, die ihn nutzen dürfen",
@@ -183,11 +183,7 @@
     }
   },
   "rename": {
-    "title": "Computer umbenennen",
-    "description": "Der Name, den alle in Nessie sehen. Der Computer behält seinen eigenen Namen.",
-    "label": "Name",
-    "cancel": "Abbrechen",
-    "save": "Speichern"
+    "label": "Computer umbenennen"
   },
   "errors": {
     "agent": "Der Zugriff dieses Agenten konnte nicht geändert werden. Versuchen Sie es erneut.",

@@ -86,7 +86,7 @@ export const verifyResponsiveBilling = async ({ browser, fixtureContext, sourceF
       await page.getByText(billing.budgets.empty, { exact: true }).waitFor()
       await check('usage')
       await page.getByLabel(billing.budgets.limitLabel, { exact: true }).fill('2500.125')
-      await page.getByRole('button', { name: billing.budgets.save, exact: true }).scrollIntoViewIfNeeded()
+      await page.getByRole('button', { name: billing.budgets.add, exact: true }).scrollIntoViewIfNeeded()
       assert.doesNotMatch(await page.locator('.admin-page-body').innerText(), /\b(?:tokens|markup|USD|Inherit|Stop paid work at the cap)\b/)
       await check('new-credit-budget')
       assert.equal(current.state.purchases, 0)

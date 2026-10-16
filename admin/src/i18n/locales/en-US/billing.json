@@ -119,8 +119,7 @@
     "seats": "Seats",
     "notBilled": "Not billed — preview control only",
     "close": "Close",
-    "notConnected": "Not connected to billing yet",
-    "save": "Save"
+    "notConnected": "Not connected to billing yet"
   },
   "addons": {
     "title": "Subscriptions & add-ons",
@@ -191,12 +190,10 @@
     "loadError": "Storage quotas are unavailable. Try again.",
     "used": "{{used}} stored of {{limit}}",
     "unlimited": "unlimited storage",
-    "scopeLabel": "Storage scope",
-    "selectScope": "Select a scope",
     "limitLabel": "Limit in GB (leave blank for unlimited)",
-    "saving": "Saving…",
-    "save": "Save storage limit",
-    "saveError": "The storage limit could not be saved. Try again."
+    "saveError": "The storage limit could not be saved. Try again.",
+    "limitFor": "Limit in GB for {{scope}}",
+    "limitInvalid": "Enter a number of GB, or leave it blank for unlimited."
   },
   "budgets": {
     "heldRunsTitle": "Held runs",
@@ -218,12 +215,10 @@
     "loading": "Loading credit budgets…",
     "loadError": "Credit budgets are unavailable. Try again.",
     "empty": "No credit budgets are configured for this team.",
-    "edit": "Edit",
     "delete": "Delete",
     "deleteTitle": "Delete credit budget",
     "deleteBody": "This credit budget will stop applying. Paid work will follow any remaining credit budgets.",
     "newTitle": "New credit budget",
-    "editTitle": "Edit credit budget",
     "scopeLabel": "Scope",
     "projectLabel": "Project",
     "selectProject": "Select a project",
@@ -234,11 +229,7 @@
     "warnLabel": "Warn at %",
     "degradeProvider": "Fallback provider",
     "degradeModel": "Fallback model",
-    "saving": "Saving…",
-    "save": "Save budget",
-    "cancel": "Cancel",
     "saveError": "The credit budget could not be saved. Try again.",
-    "saved": "Credit budget updated.",
     "limit": "{{amount}} credits",
     "spentHeld": "{{spent}} spent · {{held}} held",
     "remaining": "{{amount}} remaining",
@@ -263,7 +254,10 @@
       "unlimited": "No cap at this scope"
     },
     "openConversation": "Open conversation",
-    "replaceLegacy": "Replace with enforced cap"
+    "add": "Add budget",
+    "modeFor": "Rule for {{budget}}",
+    "limitFor": "Credit limit for {{budget}}",
+    "legacyHint": "This budget uses an older rule. Choose one to replace it."
   },
   "cycles": {
     "view": "View billing cycles",

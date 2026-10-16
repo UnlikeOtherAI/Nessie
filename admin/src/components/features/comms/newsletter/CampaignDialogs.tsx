@@ -8,7 +8,6 @@ import {
   useDuplicateNewsletterCampaign,
   useNewsletterTemplates,
   useSaveNewsletterTemplate,
-  useUpdateNewsletterCampaign,
 } from '../../../../facades/comms-newsletter/hooks'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { Dialog } from '../../../shared/Dialog'
@@ -70,44 +69,6 @@ export const DuplicateCampaignDialog = ({ campaign, onClose, onDuplicated }: {
         </FormField>
         <FormError>{error}</FormError>
         <DialogButtons disabled={!name.trim()} label={t('duplicate.confirm')} onClose={onClose} pending={duplicate.isPending} />
-      </form>
-    </Dialog>
-  )
-}
-
-/** Rename: the team's name for the campaign; the subject is edited on the page. */
-export const RenameCampaignDialog = ({ campaign, onClose, open }: {
-  campaign: Named
-  onClose: () => void
-  open: boolean
-}) => {
-  const { t } = useTranslation('commsNewsletter')
-  const refusal = useNewsletterRefusal()
-  const update = useUpdateNewsletterCampaign()
-  const [name, setName] = useState(campaign.name)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    if (!open) return
-    setName(campaign.name)
-    setError('')
-  }, [campaign.name, open])
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    if (!name.trim()) return
-    setError('')
-    update.mutateAsync({ id: campaign.id, patch: { name: name.trim() } })
-      .then(onClose)
-      .catch((failure: unknown) => setError(refusal(failure, t('rename.failed'))))
-  }
-  return (
-    <Dialog dismissDisabled={update.isPending} onClose={onClose} open={open} title={t('rename.title')}>
-      <form className="grid gap-4 pt-3" onSubmit={submit}>
-        <FormField label={t('new.name')} required>
-          <Input autoFocus maxLength={NEWSLETTER_LIMITS.nameCharacters}
-            onChange={(event) => setName(event.target.value)} value={name} />
-        </FormField>
-        <FormError>{error}</FormError>
-        <DialogButtons disabled={!name.trim()} label={t('rename.confirm')} onClose={onClose} pending={update.isPending} />
       </form>
     </Dialog>
   )

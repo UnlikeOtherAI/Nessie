@@ -119,8 +119,7 @@
     "seats": "Puestos",
     "notBilled": "Sin cargo — solo vista previa",
     "close": "Cerrar",
-    "notConnected": "Aún no conectado a la facturación",
-    "save": "Guardar"
+    "notConnected": "Aún no conectado a la facturación"
   },
   "addons": {
     "title": "Suscripciones y complementos",
@@ -191,12 +190,10 @@
     "loadError": "Los límites de almacenamiento no están disponibles. Inténtalo de nuevo.",
     "used": "{{used}} almacenados de {{limit}}",
     "unlimited": "almacenamiento ilimitado",
-    "scopeLabel": "Ámbito de almacenamiento",
-    "selectScope": "Selecciona un ámbito",
     "limitLabel": "Límite en GB (vacío para ilimitado)",
-    "saving": "Guardando…",
-    "save": "Guardar límite de almacenamiento",
-    "saveError": "No se pudo guardar el límite de almacenamiento. Inténtalo de nuevo."
+    "saveError": "No se pudo guardar el límite de almacenamiento. Inténtalo de nuevo.",
+    "limitFor": "Límite en GB para {{scope}}",
+    "limitInvalid": "Escribe un número de GB o déjalo vacío para no limitar."
   },
   "budgets": {
     "heldRunsTitle": "Ejecuciones retenidas",
@@ -218,12 +215,10 @@
     "loading": "Cargando presupuestos de créditos…",
     "loadError": "Los presupuestos de créditos no están disponibles. Inténtalo de nuevo.",
     "empty": "No hay presupuestos de créditos para este equipo.",
-    "edit": "Editar",
     "delete": "Eliminar",
     "deleteTitle": "Eliminar presupuesto de créditos",
     "deleteBody": "Este presupuesto dejará de aplicarse. El trabajo de pago seguirá los demás presupuestos de créditos.",
     "newTitle": "Nuevo presupuesto de créditos",
-    "editTitle": "Editar presupuesto de créditos",
     "scopeLabel": "Ámbito",
     "projectLabel": "Proyecto",
     "selectProject": "Selecciona un proyecto",
@@ -234,11 +229,7 @@
     "warnLabel": "Avisar al %",
     "degradeProvider": "Proveedor alternativo",
     "degradeModel": "Modelo alternativo",
-    "saving": "Guardando…",
-    "save": "Guardar presupuesto",
-    "cancel": "Cancelar",
     "saveError": "No se pudo guardar el presupuesto de créditos. Inténtalo de nuevo.",
-    "saved": "Presupuesto de créditos actualizado.",
     "limit": "{{amount}} créditos",
     "spentHeld": "{{spent}} gastados · {{held}} reservados",
     "remaining": "{{amount}} restantes",
@@ -263,7 +254,10 @@
       "unlimited": "Sin límite en este ámbito"
     },
     "openConversation": "Abrir conversación",
-    "replaceLegacy": "Sustituir por un límite obligatorio"
+    "add": "Añadir presupuesto",
+    "modeFor": "Regla para {{budget}}",
+    "limitFor": "Límite de créditos para {{budget}}",
+    "legacyHint": "Este presupuesto usa una regla antigua. Elige otra para sustituirla."
   },
   "cycles": {
     "view": "Ver ciclos de facturación",

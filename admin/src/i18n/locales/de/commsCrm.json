@@ -61,9 +61,6 @@
     "hubSpotDescription": "Nutzen Sie weiter Ihr HubSpot. Fügen Sie ein Service-Token für ein diesem Team vorbehaltenes Portal ein.",
     "serviceToken": "HubSpot-Token der privaten App",
     "dedicatedScope": "Ich bestätige, dass dieses Token zu einem eigenen Portal für dieses Team gehört.",
-    "save": "Speichern",
-    "saved": "Gespeichert.",
-    "deepCrmReady": "Die Nessie-Daten sind für dieses Team bereit.",
     "saveFailed": "Die Wahl konnte nicht gespeichert werden.",
     "loadFailed": "Die Einstellungen der Kundendaten konnten nicht geladen werden.",
     "noTeams": "Das aktuelle Team ist nicht verfügbar. Wechseln Sie das Team und versuchen Sie es erneut.",
@@ -85,12 +82,11 @@
     },
     "phoneAttribute": "Telefon-Attribut (optional)",
     "phoneAttributeHelp": "Das Attribut mit der Telefonnummer eines Kunden. Ohne es werden WhatsApp-Nummern keinen DeepCRM-Datensätzen zugeordnet.",
-    "deepCrmReadyAgents": "Agenten nutzen es im Namen der Person, für die sie handeln – die Tools wählen Sie im Tab Zugriff jedes Agenten.",
-    "openAgents": "Agenten öffnen",
     "hubSpotSync": "HubSpot-Synchronisierung",
     "advanced": "Feldnamen der Datensätze",
     "advancedHelp": "Nur für ein DeepCRM mit eigenen Datensatztypen. Die Standardeinrichtung braucht hier keine Änderung.",
-    "serviceTokenHelp": "In HubSpot: Einstellungen › Integrationen › Private Apps. Die App braucht die Bereiche Kontakte und Unternehmen."
+    "serviceTokenHelp": "In HubSpot: Einstellungen › Integrationen › Private Apps. Die App braucht die Bereiche Kontakte und Unternehmen.",
+    "connectHubSpot": "HubSpot verbinden"
   },
   "detail": {
     "title": "Kunde",
@@ -1073,10 +1069,8 @@
       "taken": "Ihr Team hat bereits eine Liste namens {{name}}."
     },
     "rename": {
-      "title": "Liste umbenennen",
-      "submit": "Umbenennen",
-      "pending": "Wird umbenannt…",
-      "failed": "Die Liste konnte nicht umbenannt werden. Versuchen Sie es erneut."
+      "failed": "Die Liste konnte nicht umbenannt werden. Versuchen Sie es erneut.",
+      "label": "Liste umbenennen"
     },
     "delete": {
       "action": "Liste löschen",

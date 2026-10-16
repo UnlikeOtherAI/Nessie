@@ -3,10 +3,12 @@
 //
 // What this proves that a unit test cannot: the derived palette actually
 // repaints the real shell — rail, sidebar, header, cards — because the preview
-// is the app rather than a miniature; a blocking check leaves the page painted
-// in the last valid draft, so an administrator cannot type themselves into a
-// screen they can no longer read; the palette survives a reload before any
-// network response; and it does NOT reach the signed-out sign-in screen.
+// is the app rather than a miniature; colours save as they are picked, with no
+// Save button, and a palette that fails a check is held — never written — while
+// the page stays painted in the last valid one, so an administrator cannot
+// type themselves into a screen they can no longer read; the palette survives a
+// reload before any network response; and it does NOT reach the signed-out
+// sign-in screen.
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -51,7 +53,7 @@ const goto = async (page, path) => {
 }
 
 const setColour = async (page, label, hex) => {
-  const field = page.getByLabel(`${label} hex value`)
+  const field = page.getByLabel(`${label}: hexadecimal colour value`)
   await field.fill(hex)
   await field.blur()
   await page.waitForTimeout(500)
@@ -93,6 +95,15 @@ try {
   page.on('pageerror', (error) => failures.push(`page error: ${String(error)}`))
   await mkdir(outDir, { recursive: true })
   const shot = (name) => page.screenshot({ path: resolve(outDir, `${name}.png`) })
+  // Every theme the page writes, in order.
+  const writes = []
+  page.on('request', (request) => {
+    if (request.method() === 'PATCH' && new URL(request.url()).pathname === '/api/organizations/current') {
+      writes.push(JSON.parse(request.postData() ?? '{}').theme)
+    }
+  })
+  // A colour rests for 800 ms before it is written.
+  const settle = () => page.waitForTimeout(1500)
 
   console.log('no palette yet')
   await goto(page, '/admin/organisation?tab=appearance')
@@ -100,34 +111,39 @@ try {
   check('the Appearance tab is on the organisation screen',
     (await page.locator('[role="tablist"] >> text=Appearance').count()) > 0, true)
   check('nothing to remove', await page.locator('button:has-text("Remove theme")').count(), 0)
-  check('nothing to reset', await page.locator('text=Reset to saved').count(), 0)
+  check('no Save button', await page.locator('button:has-text("Save theme")').count(), 0)
+  check('opening the page writes nothing', writes.length, 0)
 
-  console.log('a dark brand draft repaints the real shell')
+  console.log('a dark brand palette repaints the real shell and saves itself')
   await page.locator('[role="radiogroup"] >> text=Dark').click()
   await page.waitForTimeout(400)
   await setColour(page, 'Accent', BRAND.accent)
   await setColour(page, 'Background', BRAND.surface)
+  await settle()
   await shot('02-draft-dark')
+  check('the passing palette was written', writes.at(-1)?.accent, BRAND.accent)
+  check('as the dark one', writes.at(-1)?.surface, BRAND.surface)
   let state = await themeState(page)
   check('data-theme', state.dataTheme, 'organization')
   check('the accent is the brand’s, verbatim', state.accent, BRAND.accent)
   check('the rail is derived from it', state.rail, '#021b19')
   check('one style block carries the palette', state.styleBlock, true)
 
-  console.log('a palette whose accent cannot be seen is refused')
+  console.log('a palette whose accent cannot be seen is held')
+  const beforeBlocked = writes.length
   await setColour(page, 'Accent', '#1f2937')
+  await settle()
   await shot('03-blocked')
-  check('Save is disabled', await page.locator('button:has-text("Save theme")').first().isDisabled(), true)
+  check('nothing is written while it fails a check', writes.length, beforeBlocked)
   check('the reason is on screen', (await page.locator('text=/needs 3:1/').count()) > 0, true)
   state = await themeState(page)
-  check('the page still reads, in the last valid draft', state.accent, BRAND.accent)
+  check('the page still reads, in the last valid palette', state.accent, BRAND.accent)
 
-  console.log('saving makes it the organisation’s default')
+  console.log('a palette that passes again is the organisation’s default')
   await setColour(page, 'Accent', BRAND.accent)
-  await page.locator('button:has-text("Save theme")').first().click()
-  await page.waitForTimeout(1500)
+  await settle()
   await shot('04-saved')
-  check('saved', (await page.locator('text=/Theme saved/').count()) > 0, true)
+  check('written once it passed', writes.length, beforeBlocked + 1)
   check('Remove is now offered', (await page.locator('button:has-text("Remove theme")').count()) > 0, true)
 
   console.log('a reload paints it before the API answers')

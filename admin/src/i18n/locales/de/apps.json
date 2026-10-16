@@ -343,8 +343,6 @@
     "transportLabel": "Verbindungsmethode",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Älteres SSE",
-    "transportSave": "Methode speichern",
-    "transportSaving": "Wird gespeichert…",
     "transportLoading": "Verbindung wird geladen…",
     "transportLoadFailed": "Verbindung konnte nicht geladen werden.",
     "transportSaveFailed": "Verbindungsmethode konnte nicht gespeichert werden.",

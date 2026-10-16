@@ -8,7 +8,6 @@
   "defaultCategory": "Guide del prodotto",
   "cancel": "Annulla",
   "saving": "Salvataggio…",
-  "saveDetails": "Salva dettagli",
   "writeInstructions": "Scrivi istruzioni",
   "saveError": "Impossibile salvare la competenza.",
   "loadError": "Impossibile caricare le competenze.",
@@ -25,7 +24,6 @@
   "publish": "Pubblica competenza",
   "unpublish": "Ritira pubblicazione",
   "conflict": "Questa competenza è cambiata. Aggiorna prima di salvare; la tua modifica viene conservata.",
-  "detailsSaved": "Dettagli salvati. Pubblica la competenza quando è pronta.",
   "versionSaved": "Versione salvata. Pubblica la competenza quando è pronta.",
   "publishedNotice": "Competenza pubblicata. Gli agenti possono caricare queste istruzioni.",
   "withdrawWarning": "Gli agenti perderanno l’accesso a questa competenza, comprese le versioni pubblicate in precedenza. Potrai pubblicarla di nuovo.",
@@ -117,5 +115,8 @@
   "readAtStart": "Leggerla all’inizio di ogni attività",
   "readAtStartSkill": "Leggerla all’inizio di ogni attività: {{skill}}",
   "addedByNessie": "Aggiunta da Nessie",
-  "agentConflict": "Qualcun altro ha modificato queste competenze. Gli interruttori ora mostrano ciò che è salvato."
+  "agentConflict": "Qualcun altro ha modificato queste competenze. Gli interruttori ora mostrano ciò che è salvato.",
+  "reloadLatest": "Ricarica l’ultima versione",
+  "creating": "Creazione…",
+  "detailRequired": "Una competenza ha bisogno di un nome e di una descrizione."
 }

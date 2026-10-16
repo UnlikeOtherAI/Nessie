@@ -343,8 +343,6 @@
     "transportLabel": "Méthode de connexion",
     "transportHttp": "HTTP en flux",
     "transportSse": "Ancien SSE",
-    "transportSave": "Enregistrer la méthode",
-    "transportSaving": "Enregistrement…",
     "transportLoading": "Chargement de la connexion…",
     "transportLoadFailed": "Impossible de charger cette connexion.",
     "transportSaveFailed": "Impossible d’enregistrer la méthode de connexion.",

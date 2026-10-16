@@ -32,9 +32,7 @@
     "off": "Désactivé",
     "to_hubspot": "Vers HubSpot",
     "from_hubspot": "Depuis HubSpot",
-    "both": "Dans les deux sens",
-    "save": "Enregistrer les sens",
-    "saved": "Sens et correspondances des champs enregistrés."
+    "both": "Dans les deux sens"
   },
   "groups": {
     "companies": "Entreprises",

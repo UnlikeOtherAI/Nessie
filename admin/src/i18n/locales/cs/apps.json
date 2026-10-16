@@ -343,8 +343,6 @@
     "transportLabel": "Způsob připojení",
     "transportHttp": "Streamable HTTP",
     "transportSse": "Starší SSE",
-    "transportSave": "Uložit způsob",
-    "transportSaving": "Ukládání…",
     "transportLoading": "Načítání připojení…",
     "transportLoadFailed": "Připojení se nepodařilo načíst.",
     "transportSaveFailed": "Způsob připojení se nepodařilo uložit.",

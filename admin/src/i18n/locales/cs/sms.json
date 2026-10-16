@@ -156,7 +156,6 @@
   "applicationDetails": "Údaje firmy a dokumenty",
   "selectDocument": "Vyberte existující dokument",
   "selectAnswer": "Vyberte odpověď",
-  "saveDraft": "Uložit koncept",
   "approvalBeforePurchase": "Než přidáte číslo, musí být tato žádost schválena.",
   "noInventory": "Nejsou dostupná žádná mobilní čísla s podporou SMS. Zkuste to později.",
   "numberName": "Název čísla",
@@ -194,7 +193,6 @@
   "smartEncodingExplanation": "Nahrazuje vybrané znaky Unicode znaky kompatibilními s GSM. Nepřevádí všechen text Unicode.",
   "validityPeriod": "Platnost ve frontě (sekundy)",
   "validityExplanation": "Od 1 do 36 000 sekund. Zprávy, které u poskytovatele telefonních čísel čekají déle, selžou namísto pozdního odeslání.",
-  "saveService": "Uložit nastavení služby",
   "managedSettings": "Další nastavení poskytovatele",
   "managedExplanation": "Tyto volby udržují příchozí zprávy, identitu odesílatele a doručenky propojené s Nessie.",
   "settings": {
@@ -233,7 +231,6 @@
   "chooseAgent": "Vyberte agenta…",
   "automaticReplies": "Povolit agentovi automatické odpovědi",
   "automaticRepliesExplanation": "Stále platí převzetí člověkem, odhlášení, omezení cílových zemí a limity odesílání.",
-  "saveAssignment": "Uložit přiřazení",
   "teamNumber": "Telefonní číslo týmu",
   "help": {
     "numbers": "Přidejte SMS číslo pro vybraný tým. Pro příchozí zprávy vyberte schránku Klienti nebo agenta. Nessie zajistí směrování a nastavení poskytovatele. Pro SMS do jiných zemí kontaktujte podporu.",
