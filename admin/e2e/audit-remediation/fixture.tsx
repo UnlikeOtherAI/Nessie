@@ -27,7 +27,9 @@ const queries = new QueryClient({ defaultOptions: {
 } })
 const client = createApiClient({ baseUrl: '', token: 'documents-fixture' })
 const session = { me: { user: { id: ID, roleIds: ['owner'], superAdmin: false, preferences: {} },
-  context: { organizationId: ID, projectId: ID, teamId: ID } }, token: 'documents-fixture',
+  auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
+  context: { organizationId: ID, projectId: ID, teamId: ID },
+  session: { issuedAt: '2026-10-15T12:00:00Z', sessionId: 'documents-fixture-session' } }, token: 'documents-fixture',
 sessionState: 'authenticated' } as never
 
 const CreationControls = () => {
