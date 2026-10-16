@@ -16,6 +16,10 @@ and all bodies, storage refs and version comments are removed from the response.
 Reviewed project-body releases retain their live grant/source checks. Latest
 uses the same batched authority read without duplicating its row enrichment.
 Neither endpoint adds document bodies or identity data to browser persistence.
+Shared-subtree summaries load only the root's id, space, project and lifecycle
+facts before checking its existing share. A shared document root must not cause
+a full-page body read merely to authorize the subtree. The legacy full-page
+endpoint retains its existing provider read.
 The finite root and summary GETs reuse admission's request-bound canonical UOA
 proof in their viewer assembly. Writes, body/history reads and other unflagged
 routes retain fresh reads. Publisher/source grant authority remains independent;
@@ -76,6 +80,34 @@ Successful empty trees show the existing empty label in the reading pane.
 Writable empty folders name the actual translated New action.
 
 ## Verification
+
+The PERF-04 follow-up adds four distinct database proofs. The ordinary scale
+matrix covers 100 and 1,000 pages at one and twenty revisions; the literal
+caption oracle covers retained historical basis, known and unknown source
+authors, safe published captions and denied viewers; the release-cost fixture
+counts exact published-body materialization and exercises revoked/changed grant
+pins and lost publisher standing; the API shared-root fixture refuses full-page
+hydration while checking historical-source denial and share revocation.
+Their test files are `page-summaries-scale-db.test.ts`,
+`page-summary-caption-db.test.ts`, `page-summary-releases-db.test.ts` and
+`knowledge-shared-summaries-db.test.ts`. They remain unverified until the scoped
+Turbo gate executes them against the allocated migrated database.
+
+The instrumentation drains Prisma's query events and counts actual string body
+values in returned Prisma results. Materialized result bytes mean JSON-encoded
+Prisma values, not PostgreSQL protocol bytes or physical reads. Response bytes
+include the established null body/reference/comment placeholders. Ordinary rows
+must materialize zero version text. Required size/indexing queries may compute
+`octet_length(body)` inside PostgreSQL; that is separate database work and must
+not be described as zero body storage access. Published-only caption reads are
+an explicit exception proposal, pending measured fidelity/cost evidence and the
+orchestrator's acceptance. No caption is persisted as another authority.
+
+The literal oracle records the frozen reference revision and expected outcomes
+without invoking the candidate projection to decide those expectations. The
+older diagnostic compares algorithms under the current authority functions;
+it is not an execution of the entire historical product or an authenticated HTTP
+baseline. N1 count diagnostics make no latency improvement claim.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows

@@ -95,7 +95,14 @@ export const listSharedRootSubtree = async (
   const space = await provider.getSpace(organizationId, input.spaceId)
   if (!space) return null
   if (canReadSpace(space, input.viewer)) return null
-  const root = await provider.getPage(organizationId, input.rootPageId)
+  // A subtree summary needs the root's share facts, never its current bodies.
+  // The full legacy read keeps its existing provider contract; native subtree
+  // traversal below already owns the summary's scoped database facts.
+  const root = input.summaries ? await prisma.knowledgePage.findFirst({
+    where: { id: input.rootPageId, organizationId, deletedAt: null },
+    select: { id: true, spaceId: true, projectId: true, status: true },
+  }).then(page => page ? { ...page, deletedAt: null } : null)
+    : await provider.getPage(organizationId, input.rootPageId)
   if (!root || root.spaceId !== input.spaceId) return null
   const holds = await viewerHoldsPageShare(prisma, {
     organizationId,
