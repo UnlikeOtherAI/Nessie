@@ -46,6 +46,33 @@ draft-clear dependency and action callbacks. Immutable message/reaction updates,
 context changes and changed handlers continue through the boundary. No
 virtualizer, client cache, identity store or navigation framework is introduced.
 
+The remaining-module audit at `d9bf4fc3d` found 8,427,385 tree-shaken bytes
+before minification in the initial entry. The largest support costs were the
+schema package (1,237,020), Zod (384,434), React DOM (561,467), React Router
+(219,478), and Font Awesome core (140,880). The complete en-GB resource accounts
+for 808,260 source bytes. These are rankings, not separately attributable gzip.
+This local build has no configured Sentry DSN and removes its SDK; the source
+still installs the existing reporter before localization. Hosted diagnostics
+bytes are outside this local bundle comparison.
+
+The dashboard/grid family accounted for 265,757 pre-minification bytes across
+42 modules. Both the scaled conversation preview and the workspace pulled the
+shared canvas into plain chat. A bounded follow-up experiment makes those two
+consumers use one `LazyDashboardCanvas`, with the existing 256 px skeleton and
+the existing scaled-frame measurement. The full dashboard route still uses
+the same canvas. The import-graph gate proves no initial path reaches it;
+production byte savings and dashboard flows must pass before accepting this
+additional boundary.
+
+Further schema-barrel/Zod changes need a package-wide side-effect and public
+export review; lazy UI imports alone do not remove those shared validators.
+Namespace splitting would replace seven complete catalogs with loading and
+error boundaries across 51 namespaces per language. Retain complete selected
+and fallback catalogs for this tranche rather than add that contract expansion.
+The six selected-language chunks currently cost 227,253–258,852 gzip9 bytes
+each. This deferral keeps the observed fallback and recovery behavior and
+requires no new loading provider.
+
 ## Reproduction
 
 Use the assigned API/admin ports 5974/5975. A dev-only manual fixture is:
