@@ -41,6 +41,12 @@ const creationFixture = (createCommsFixtures, {
         created.push(record)
         return json(route, { state: 'done', recordId: 'created-17' })
       }
+      // People lists the person just created, as the CRM now holds them.
+      if (url.pathname === '/api/comms/contacts' && request.method() === 'GET' && created.length
+        && url.searchParams.get('view') !== 'unlinked') return json(route, {
+        rows: created.map((record) => ({ kind: 'record', record, seed: record.key.recordId })),
+        meta: { hasMore: false, nextCursor: null, prevCursor: null, total: created.length },
+      })
       if (url.pathname === '/api/comms/customers' && request.method() === 'GET') return json(route, {
         records: created, scopes: configured ? [{ teamId: base.ids.team, provider: 'hubspot', status: 'ready', nextCursor: null }] : [],
         nextCursor: null,
@@ -101,8 +107,8 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     await page.screenshot({ path: join(shots, 'client-created-person.png'), fullPage: true })
     assert(fixture.creates.length === 2, 'One retry caused extra CRM creates')
     assert(fixture.creates[1].teamId === fixture.ids.team, 'The create used the directory filter instead of the active team')
-    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'Records', exact: true }).click()
-    await page.getByRole('heading', { name: 'Records', exact: true }).waitFor()
+    await page.getByRole('navigation', { name: 'Clients' }).getByRole('link', { name: 'People', exact: true }).click()
+    await page.getByRole('heading', { name: 'People', exact: true }).waitFor()
     await page.getByRole('table').getByRole('link', { name: 'Robin Smith', exact: true }).waitFor()
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByRole('table').getByRole('link', { name: 'Robin Smith', exact: true }).waitFor()

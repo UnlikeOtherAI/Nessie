@@ -44,7 +44,7 @@ export const CreatePersonDialog = ({ contact, onClose }: { contact: CreatePerson
         const target = { kind: 'person' as const, provider: schema.provider, objectId: schema.objectId ?? '', recordId }
         // Awaited rather than given callbacks: closing the dialog unmounts this, and mutate()'s own go with it.
         void assign.mutateAsync({ contactId: contact.contactId, target })
-          .then(() => navigate(crmRecordPath({ ...schema, kind: 'objects' }, recordId)))
+          .then(() => navigate(crmRecordPath({ kind: 'contacts', provider: schema.provider, teamId: schema.teamId }, recordId)))
           .catch(() => {
             pushToast({ body: t('unlinked.linkFailed', { contact: contact.label }), title: name })
             return navigate(contactPath(contact.contactId, true))
