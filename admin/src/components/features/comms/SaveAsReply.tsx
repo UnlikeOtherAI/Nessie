@@ -59,8 +59,8 @@ export const SaveAsReply = ({ teamId, body, open, onClose }: SaveAsReplyProps) =
               <SavedReplySpaceSelector spaces={spaces} value={selectedSpace?.id ?? ''}
                 onChange={setSpaceId} writableOnly /> : null}
             {selectedSpace ? <>
-            <FormField id="saved-reply-title" label={t('save.name')} required>
-              <Input id="saved-reply-title" maxLength={240} onChange={(event) => setTitle(event.target.value)} value={title} />
+            <FormField label={t('save.name')} required>
+              <Input maxLength={240} onChange={(event) => setTitle(event.target.value)} value={title} />
             </FormField>
             <FormField id="saved-reply-body" label={t('save.body')} required>
               <textarea className="admin-input min-h-40 w-full" id="saved-reply-body"
