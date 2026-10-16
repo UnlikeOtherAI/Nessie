@@ -1,3 +1,4 @@
+import { runThresholds } from './threshold-run.mjs'
 import { runBenchmarks } from './benchmark.mjs'
 import { runMedia } from './media-run.mjs'
 import { runAdapters } from './adapters-run.mjs'
@@ -110,6 +111,7 @@ try {
   }
   measurements.push(...await runBenchmarks(browser))
   await writeFile(resolve(directory, 'measurements.json'), `${JSON.stringify(measurements, null, 2)}\n`)
+  await runThresholds(browser)
   await runAdapters(browser, directory)
   await runMedia(browser)
   await writeFile(resolve(directory, 'measurements.json'), `${JSON.stringify(measurements, null, 2)}\n`)
