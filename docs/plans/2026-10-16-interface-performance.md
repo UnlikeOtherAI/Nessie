@@ -643,6 +643,16 @@ coverage. Detect expired replay cursors as well as overflow; recover with a
 fresh entitled snapshot. Reuse existing transport/storage where it can prove
 these properties; document any narrowly necessary new revision/change storage.
 
+Replay must also reuse the current delivery authority. Source review found a
+held user connection can retain a private channel ID after membership removal:
+live delivery denies it after its bounded freshness window, while LISTEN
+recovery previously wrote stored previews directly. Apply the existing
+canonical delivery gates to backlog and pending replay. Proven global session
+and revocation events must still arrive; uncertain legacy scope gets one
+coalesced gap and entitled REST reconciliation. Do not infer authority from
+message text, introduce another policy or perform an authority HTTP request for
+every replayed event. Measure gate/query counts and preserve old gap consumers.
+
 Preserve board pool/sprint/filter/order semantics, moves and access revocation.
 Use content-free hints and currently entitled reads. On access loss remove data
 even when a detail request can no longer return it. Publish the contract for
@@ -920,6 +930,7 @@ the change is simple and introduces no material maintenance burden.
 | F37 | Equivalent filter objects may create different serialized query keys | PERF-09 | Reproduce duplicate work; canonicalize only if cheap and useful | Planned |
 | F38 | Abandoned GET/page reads cannot pass an AbortSignal | PERF-07 | Measure; add small transport plumbing only if useful | Planned |
 | F39 | Channel Automations reads a run-history page per visible installation for one status/time | PERF-09 | Reproduce; adopt small entitled latest-run projection if coherent | Lead source review found useWorkflowInstallationRuns in every row; runtime count, authority equivalence, SQL shape and maintenance review pending |
+| F40 | LISTEN recovery can replay stored channel previews past the live delivery gate | PERF-07 | Mandatory canonical authorization correction | Source counterexample confirmed; small existing-owner replay/pending gate reuse admitted, with revocation/global-event/gap/coalescing and cost regressions required |
 
 ## Integration and completion
 
