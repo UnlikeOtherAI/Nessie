@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AgentConfigProjectionRecord, AgentRecord } from '@nessie/schemas'
+import type { AgentConfigProjectionRecord, AgentRecord, UoaSessionIdentity } from '@nessie/schemas'
 
 import { findEntitledAgent, type AgentEntitlementScope } from './agent-list.js'
 
@@ -77,6 +77,7 @@ export const readAgentRecordForActor = async (
     /** The selected team: the channels the record lists are that team's. */
     teamId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<AgentReadResult | null> => {
   const scope: AgentEntitlementScope = {
@@ -85,6 +86,7 @@ export const readAgentRecordForActor = async (
     includeUnbound: input.isOrganizationAdmin,
     organizationId: input.organizationId,
     teamId: input.teamId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
     userId: input.userId,
   }
   const record = await findEntitledAgent(prisma, input.agentId, scope)
