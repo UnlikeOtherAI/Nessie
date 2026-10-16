@@ -44,7 +44,9 @@ const waitFor = async (condition: () => boolean): Promise<void> => {
 
 // Each connection delivers exactly one frame with an increasing id, then
 // holds the stream open until aborted.
-const stubStream = (options: { allowLateFrames?: boolean; initialFrame?: (connection: number) => string | null } = {}): {
+const stubStream = (options: {
+  allowLateFrames?: boolean; initialFrame?: (connection: number) => string | null
+} = {}): {
   opened: Opened[]; emit: (wire: string, connection?: number) => void; restore: () => void
 } => {
   const opened: Opened[] = []
