@@ -5,7 +5,6 @@ import { getBaseUrl, type ThreadMessageRecord } from '../../lib/api-client'
 import { readSseStream, type SseFrame } from '../../lib/sse'
 import { threadKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useApiClient } from '../../providers/ApiClientProvider'
 import { useDocumentStreams, type DocumentFrameData, type DocumentStreamController } from './document-stream'
 import type { DocumentStreamStore } from './document-stream-store'
 import type { DocumentStreamEntry } from './document-stream-entries'
@@ -17,7 +16,7 @@ import {
 } from './thinking'
 import { applyThreadReaction } from './reaction-updates'
 import { createThreadGapRecovery } from './thread-gap-recovery'
-import { hasCachedThreadMessage, refreshThreadMessage } from './message-updates'
+import { hasCachedThreadMessage, reconcileThreadMessages } from './message-updates'
 
 type StreamState = {
   // Documents an agent is writing into this thread. Structural state only —
@@ -60,7 +59,6 @@ const baseUrl = getBaseUrl()
 export const useThreadStream = (threadId?: string): StreamState => {
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
-  const apiClient = useApiClient()
   const [pendingMessages, setPendingMessages] = useState<StreamState['pendingMessages']>([])
   const documents = useDocumentStreams(threadId)
   // The connection effect must not re-run when the document controller's
@@ -227,19 +225,16 @@ export const useThreadStream = (threadId?: string): StreamState => {
       }
 
       if (frame.event === 'stream.done') {
-        let refresh: Promise<void> | undefined
         // A restricted reply closes the stream content-free: the terminator
         // carries `restricted` and an empty `content`, because the thread SSE
         // connection has no viewer to filter per-recipient. Writing that empty
         // body into the cache would pin a blank message for an entitled reader
         // and never recover, so refetch through the gated list endpoint — which
         // returns the real content, or the withheld placeholder, per viewer.
-        if (data.messageId && hasCachedThreadMessage(queryClient, threadId, data.messageId)) {
-          // Watch completions can update an older row. Read it in place through
-          // the current-record owner; a completion is not a new-feed insertion.
-          refresh = refreshThreadMessage(queryClient, apiClient, threadId, data.messageId,
-            () => !cancelled && isCurrentTeamContent(context))
-        } else if (data.messageId && !data.restricted && data.content !== undefined) {
+        // A watch completion can name an older row. Its canonical history read
+        // updates that row where it stands; it must not become a newest insertion.
+        if (data.messageId && !hasCachedThreadMessage(queryClient, threadId, data.messageId)
+          && !data.restricted && data.content !== undefined) {
           const historyKey = data.rootMessageId
             ? threadKeys.repliesOf(threadId, data.rootMessageId)
             : threadKeys.messages(threadId)
@@ -266,17 +261,9 @@ export const useThreadStream = (threadId?: string): StreamState => {
         setPendingMessages((current) =>
           current.filter((message) => message.runId !== data.runId),
         )
-        const reconcile = () => {
-          if (cancelled || !isCurrentTeamContent(context)) return
-          // Silent metadata writers still require full scoped reconciliation.
-          // Run it after the target read so that read cannot cancel this safety net.
-          void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
-          if (data.rootMessageId) {
-            void queryClient.invalidateQueries({ queryKey: threadKeys.repliesOf(threadId, data.rootMessageId) })
-          }
-        }
-        if (refresh) void refresh.then(reconcile, reconcile)
-        else reconcile()
+        // Silent writers require full scoped coverage independently of a pending
+        // lifecycle target/mutation. The reconciliation owner retains that duty.
+        reconcileThreadMessages(queryClient, threadId)
         return
       }
 
@@ -346,7 +333,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
       cancelled = true
       activeController?.abort()
     }
-  }, [apiClient, queryClient, threadId, token])
+  }, [queryClient, threadId, token])
 
   return useMemo(
     () => ({

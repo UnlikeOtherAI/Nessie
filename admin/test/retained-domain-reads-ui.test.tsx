@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 // Actual domain observers and stream consumer. Local rendered gate only.
-test('covered domain reads pause, retain imperative privacy checks and serialize watch completion recovery', async (t) => {
+test('covered reads retain privacy checks and completion recovers independently of a pending target', async (t) => {
   const dom = new JSDOM('<!doctype html><section id="layer" data-phone-navigation-route="fixture"><div id="root"></div></section>',
     { url: 'https://app.example', pretendToBeVisual: true })
   const previous = new Map<string, PropertyDescriptor | undefined>()
@@ -31,7 +31,7 @@ test('covered domain reads pause, retain imperative privacy checks and serialize
   const { useUnreadDirectMessageSummary } = await import('../src/facades/threads/unread-direct-messages.js')
   const { useThreadBrowserSessions } = await import('../src/facades/browser-cloud/hooks.js')
   const { useBoardTicketWork } = await import('../src/facades/ticket-work/hooks.js')
-  const { refreshThreadMessage } = await import('../src/facades/threads/message-updates.js')
+  const { refreshThreadMessage, runThreadMessageMutation } = await import('../src/facades/threads/message-updates.js')
   const { threadKeys } = await import('../src/facades/threads/keys.js')
   const { flattenThreadMessagePages } = await import('../src/facades/threads/queries.js')
   const { message, pages, uid, threadId } = await import('./thread-message-update-fixture.js')
@@ -61,6 +61,12 @@ test('covered domain reads pause, retain imperative privacy checks and serialize
   client.setQueryData(threadKeys.messages(threadId), structuredClone(history))
   let heldTarget: Promise<Response> | undefined
   let releaseTarget: ((value: Response) => void) | undefined
+  let holdNextHistory = false
+  let releaseHistory: (() => void) | undefined
+  const historyAttempts: { completed: boolean }[] = []
+  let finishMutation: (() => void) | undefined
+  let pendingTarget: Promise<void> | undefined
+  let targetCurrent = true
   let stream: ReadableStreamDefaultController<Uint8Array> | undefined
   const originalFetch = globalThis.fetch
   globalThis.fetch = async (request, options) => {
@@ -75,7 +81,15 @@ test('covered domain reads pause, retain imperative privacy checks and serialize
     if (url.pathname.endsWith(`/messages/${current.id}`)) return heldTarget ?? Response.json({ data: { message: current } })
     if (url.pathname.endsWith('/messages')) {
       const index = url.searchParams.has('before') ? 1 : 0
-      return Response.json(history.pages[index])
+      const attempt = { completed: false }
+      historyAttempts.push(attempt)
+      const response = Response.json(history.pages[index])
+      if (holdNextHistory && index === 0) {
+        holdNextHistory = false
+        await new Promise<void>((resolve) => { releaseHistory = resolve })
+      }
+      attempt.completed = true
+      return response
     }
     if (url.pathname.endsWith('/thinking')) return Response.json({ data: { runs: [] } })
     if (url.pathname.endsWith('/document-streams')) return Response.json({ data: { sessions: [] } })
@@ -142,8 +156,9 @@ test('covered domain reads pause, retain imperative privacy checks and serialize
     await flush()
     assert.equal(count('/unread/summary'), badgeBeforePull, 'pull refresh reaches registered page reads, not the shell')
 
-    // A watch completion names an older cached message. The target proof must
-    // settle before full safety reconciliation, which covers silent writers too.
+    // An earlier lifecycle target is waiting for a mutation. Completion starts
+    // required full coverage; resuming that target must not cancel the only
+    // recovery and then starve it on a never-settling one-record GET.
     history = pages(2)
     history.pages[1]!.data[0] = message(1, { role: 'assistant' })
     current = { ...history.pages[1]!.data[0]!, content: 'Current watch result' }
@@ -151,28 +166,44 @@ test('covered domain reads pause, retain imperative privacy checks and serialize
     await flush()
     assert.ok(stream)
     heldTarget = new Promise<Response>((resolve) => { releaseTarget = resolve })
+    const mutation = runThreadMessageMutation(client, threadId, current.id,
+      () => new Promise<void>((resolve) => { finishMutation = resolve }))
+    pendingTarget = refreshThreadMessage(client, api, threadId, current.id, () => targetCurrent)
+    await flush()
     const fullBefore = count('/messages')
+    const completedBefore = historyAttempts.filter((attempt) => attempt.completed).length
     const targetBefore = count(`/messages/${current.id}`)
+    holdNextHistory = true
     await act(async () => stream!.enqueue(new TextEncoder().encode(`event: stream.done\ndata: ${JSON.stringify({
       runId: uid(40), messageId: current.id, content: 'Unverified completion', createdAt: current.createdAt,
     })}\n\n`)))
     await flush()
-    assert.equal(count(`/messages/${current.id}`), targetBefore + 1)
-    assert.equal(count('/messages'), fullBefore, 'full reconciliation must not be started then cancelled by the target read')
+    assert.equal(count(`/messages/${current.id}`), targetBefore, 'completion itself adds no target GET')
+    assert.equal(count('/messages'), fullBefore + 1, 'completion starts scoped full recovery without waiting for mutation')
     assert.deepEqual(client.getQueryData<typeof history>(threadKeys.messages(threadId))?.pages.map((page) =>
       page.data.map((row) => row.id)), history.pages.map((page) => page.data.map((row) => row.id)))
     history.pages[1]!.data[0] = current
     history.pages[0]!.data[0] = { ...history.pages[0]!.data[0]!, metadata: { silentWriter: true } }
-    await act(async () => releaseTarget!(Response.json({ data: { message: current } })))
+    await act(async () => { finishMutation!(); await mutation })
     await flush()
-    assert.equal(count('/messages'), fullBefore + 2, 'one scoped infinite-query reconciliation reads its two existing pages')
+    assert.equal(count(`/messages/${current.id}`), targetBefore + 1, 'earlier lifecycle target is now held on HTTP')
+    assert.equal(count('/messages'), fullBefore + 3, 'cancelled full recovery restarts both pages independently of held target')
+    assert.equal(historyAttempts.filter((attempt) => attempt.completed).length, completedBefore + 2)
     const final = client.getQueryData<typeof history>(threadKeys.messages(threadId))!
     assert.deepEqual(final.pages.map((page) => page.data.map((row) => row.id)),
       history.pages.map((page) => page.data.map((row) => row.id)))
     assert.equal(flattenThreadMessagePages(final).find((row) => row.id === current.id)?.content, 'Current watch result')
     assert.equal(final.pages[0]!.data[0]!.metadata?.silentWriter, true, 'unsupported-writer completion safety remains')
+    await act(async () => releaseHistory!())
+    await flush()
+    assert.equal(client.getQueryData<typeof history>(threadKeys.messages(threadId))?.pages[0]!.data[0]!
+      .metadata?.silentWriter, true, 'late cancelled history cannot replace completed recovery')
   } finally {
+    targetCurrent = false
+    finishMutation?.()
+    releaseHistory?.()
     releaseTarget?.(Response.json({ data: { message: current } }))
+    await pendingTarget
     await act(async () => root.unmount())
     retireTeamContent()
     client.clear()

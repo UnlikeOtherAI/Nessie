@@ -185,11 +185,15 @@ page isolation from this compatibility fallback or three fixture pages.
 Covered message lifecycle events retain PERF08's bounded canonical current-record
 read: disclosure/deletion and preview retirement must take effect before reveal.
 These correctness requests remain in burst counts. A known-row watch completion
-uses that same owner without moving the row to the newest page, then reconciles
-the scoped history after the target read settles. Full completion reconciliation
-remains necessary for silent metadata writers. `retained-domain-reads-ui.test.tsx`
+skips speculative insertion and starts the existing full scoped reconciliation
+immediately; it adds no target GET and cannot await a hung target/mutation.
+Full completion reconciliation remains necessary for silent metadata writers.
+The message-read owner must preserve required full-read coverage if an earlier
+lifecycle target resumes and cancels that read. That coordinated repair and the
+held-mutation/held-history/never-settling-target regression remain open.
+`retained-domain-reads-ui.test.tsx`
 adds actual thread/browser/ticket observers, shell badge independence, targeted
-body retirement while covered, retained draft/scroll and this serialized
+body retirement while covered, retained draft/scroll and independent
 completion recovery. Its controlled HTTP fixture is not a server authority proof;
 execution and rendered browser evidence remain pending.
 
@@ -222,7 +226,10 @@ per-broadcast receipts apply shared cache effects once per QueryClient. Dashboar
 resubscription receipts retain each subscriber's distinct scoped ids. A named
 new-message cache invalidation no longer depends on which subscriber runs first.
 There is no event history, second cache, transport or wire contract. The green
-run and broader retained-screen evidence remain pending. This is a local
+run at `da0a60510d` passed the same one-test assertion (one invalidation, one
+query-function attempt, zero aborts; zero skips). The isolated layer UI run also
+passed its one three-layer DOM/draft/scroll/global-read case. Broader actual-domain
+and rendered browser evidence remain pending. This is a local
 rendered gate, never a CI unit.
 
 F23 source audit names the existing wire limits before narrowing: `task.updated`
