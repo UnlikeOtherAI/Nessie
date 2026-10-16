@@ -609,5 +609,9 @@ The existing gate now stores its pending promise within the same five-second
 issuance window. Different keys remain independent. A rejected promise removes
 only its own receipt; a late/expired completion returns false and cannot replace
 a newer verdict. Direct executor custody still runs for every event. This adds
-no permission authority or broader cache. The identical four-test GREEN and
-the full API/runtime/mixed-scope evaluations remain required at this source.
+no permission authority or broader cache. The identical gate then passed at
+`4c07f82dc1`: four tests, zero failures/cancellations/skips, and 36 normal Turbo
+tasks (35 prerequisite cache hits), exit zero. The
+[RED/GREEN inventory](../evidence/2026-10-16-interface-performance/realtime-concurrency-red-green.json)
+records raw log hashes and scope. This is declared-collaborator coverage;
+the full API/runtime/mixed-scope evaluations remain required.
