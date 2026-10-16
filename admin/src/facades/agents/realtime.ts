@@ -11,8 +11,8 @@ import { invalidateApprovalRealtime } from '../approvals/realtime'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
-import { projectKeys } from '../projects/keys'
 import { taskKeys } from '../tasks/keys'
+import { invalidateTaskRealtime } from '../tasks/realtime'
 import { threadKeys } from '../threads/keys'
 import { agentKeys } from './keys'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -208,37 +208,7 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    if (message.event === 'task.updated') {
-      // The socket names no checklist content. Refetching the task and its
-      // checklist preserves the REST entitlement check and lets an open
-      // Checklist tab stay open while another writer changes a step.
-      void queryClient.invalidateQueries({ queryKey: taskKeys.all })
-      void queryClient.invalidateQueries({
-        queryKey: taskKeys.checklist(message.data.taskId),
-      })
-      // An open dialog reads `presented`, its own root: another writer's save
-      // (a person, an agent, a sync) must reach it too — and so must an open
-      // epic's, whose progress counts this ticket. The family, then: only the
-      // dialogs on screen refetch.
-      void queryClient.invalidateQueries({ queryKey: taskKeys.presentedAll })
-      return
-    }
-
-    if (message.event === 'task.activity') {
-      // Content-free (a task id and its project id), like `board.updated`: a
-      // comment, file, checklist or epic grouping changed on this ticket. The refetch is the
-      // entitlement check. `presented` is its own root, so it is named; the
-      // board lists carry the card counts and refresh by project.
-      void queryClient.invalidateQueries({ queryKey: taskKeys.checklist(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.epicTickets(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.comments(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.attachments(message.data.taskId) })
-      void queryClient.invalidateQueries({ queryKey: taskKeys.presented(message.data.taskId) })
-      void queryClient.invalidateQueries({
-        queryKey: taskKeys.forProject(message.data.projectId),
-      })
-      return
-    }
+    if (invalidateTaskRealtime(queryClient, message)) return
 
     if (message.event === 'agent.todo.updated') {
       // The event carries no title, step, or note. A to-do card can therefore
@@ -278,30 +248,6 @@ export const useAgentRealtime = (input: {
       // Refetching is the ACL check and rejects stale/out-of-order payloads.
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(message.data.dashboardId) })
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.widgetDataAll })
-      return
-    }
-
-    if (message.event === 'board.updated') {
-      // Column/name changes must refresh the board shell as well as its cards.
-      void queryClient.invalidateQueries({ queryKey: projectKeys.boards(message.data.projectId) })
-      // Content-free by design: a project id and nothing else, on the
-      // organisation scope. The refetch is the entitlement check, so a
-      // project id reaching somebody who is not a member reveals nothing
-      // they can read — the `dashboard.updated` reasoning.
-      void queryClient.invalidateQueries({
-        queryKey: taskKeys.forProject(message.data.projectId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: projectKeys.sources(message.data.projectId),
-      })
-      // Label create, rename, recolour and delete publish this too, and so
-      // does every change to a board's ticket types.
-      void queryClient.invalidateQueries({
-        queryKey: projectKeys.labels(message.data.projectId),
-      })
-      void queryClient.invalidateQueries({
-        queryKey: projectKeys.types(message.data.projectId),
-      })
       return
     }
 

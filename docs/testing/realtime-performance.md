@@ -260,7 +260,23 @@ affected keys per burst. Narrow a task-id event only where canonical cached
 metadata proves its owning/affected collections; an unseen task or uncertain
 move/filter membership still needs explicit scoped reconciliation. Cached absence
 is not evidence that a new card cannot enter a board. No task/board wire change,
-writer migration, invalidation consolidation or delta pilot is implemented yet.
+writer migration or delta pilot is implemented.
+
+The task facade now owns a fixed 16 ms hint flush, never reset by arrivals.
+`board.updated` preserves all five existing project families; repeated hints
+coalesce those canonical keys, including overlapping prefixes. `task.activity`
+retains the named task facets and every project named during the window.
+An id/status-only `task.updated` cannot prove a move destination, new parent or
+filter membership, so all collection/epic/presented coverage remains. Only
+independent task-specific checklist/comment/attachment/work reads of other ids
+are excluded. The generation-bound pending state stores ids/keys, not content,
+permissions or a second data cache. It retires on the existing context abort.
+`task-realtime.test.ts` prepares real QueryObserver 1/5/20 separate timer-task
+bursts, unrelated-project/facet preservation, unknown move/epic coverage,
+non-reset flush and retirement assertions. Its run and real HTTP/byte/CPU
+burst measurements remain pending; synchronous source fixtures are not a
+performance result. The F22 rendered fixture now advances this explicit window
+and requires a fresh run; its earlier immutable red/green logs are preserved.
 
 The calls follow-through now uses one calls-owned resource evaluator inside the
 existing canonical delivery phase for known live/replay/pending calls and the

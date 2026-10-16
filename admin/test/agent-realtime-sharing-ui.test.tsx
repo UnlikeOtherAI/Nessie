@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context.js'
 
 /** Actual shell/dashboard hook composition; the transport and query client are real owners. */
-test('one broadcast causes one shared cache refresh while both legitimate subscribers stay connected', async () => {
+test('one broadcast causes one shared cache refresh while both legitimate subscribers stay connected', async (t) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://app.example' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   type Listener = (event: unknown) => void
@@ -32,6 +32,7 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
     Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
   }
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const React = await import('react')
   const { act, createElement: h } = React
   const oldReact = Object.getOwnPropertyDescriptor(globalThis, 'React')
@@ -97,6 +98,7 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     assert.equal(dom.window.document.querySelector('[data-dashboard]')?.textContent, 'connected')
     await act(async () => sockets[0]!.deliver({ type: 'event', event: 'board.updated',
       ts: new Date().toISOString(), data: { projectId } }))
+    await act(async () => t.mock.timers.tick(16))
     const observed = { invalidations, attempted: attempts.length,
       aborted: attempts.filter((attempt) => attempt.aborted).length }
     for (const attempt of attempts) attempt.finish()
@@ -108,6 +110,7 @@ test('one broadcast causes one shared cache refresh while both legitimate subscr
     for (const attempt of attempts) attempt.finish()
     await act(async () => root.unmount())
     stop(); client.clear(); retireTeamContent(); dom.window.close()
+    t.mock.timers.reset()
     if (oldReact) Object.defineProperty(globalThis, 'React', oldReact)
     else Reflect.deleteProperty(globalThis, 'React')
     for (const [name, descriptor] of previous) {
