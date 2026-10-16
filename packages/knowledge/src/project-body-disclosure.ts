@@ -8,8 +8,9 @@ import {
   type DisclosureViewer, type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 import { canWriteSpace, loadSpaceViewer } from './access.js'
-import { mapSpace, spaceInclude, versionInclude } from './native-mappers.js'
+import { mapSpace, mapVersion, spaceInclude, versionInclude } from './native-mappers.js'
 import { lockNativePage } from './native-page-lock.js'
+import type { KnowledgePageVersionRecord } from './types.js'
 
 type Db = PrismaClient | Prisma.TransactionClient
 const fail = (message = 'Review the current published body before sharing it.', status = 409): never => {
@@ -153,17 +154,20 @@ export const shareProjectBodyDisclosure = async (
 
 export type PublishedBodyDisclosure = { id: string; projectId: string; versionId: string }
 export type PreparedBodyDisclosureRead = (db: Db, lock?: boolean) => Promise<PublishedBodyDisclosure | null>
+type PreparedBodyDisclosureSubjectRead = (db: Db, lock?: boolean) => Promise<{
+  release: PublishedBodyDisclosure; version: KnowledgePageVersionRecord | null
+} | null>
 
-/** Prepare the fresh grantor proof outside locks. Reuse that exact proof during final provider dispatch. */
-export const preparePublishedBodyDisclosureRead = async (
+/** Internal projection read: the returned body is the same subject whose pins and authority were just checked. */
+export const preparePublishedBodyDisclosureSubjectRead = async (
   db: PrismaClient, input: { organizationId: string; versionId: string; viewer: DisclosureViewer },
   deps: ResolveLiveEntitlementsDeps = {},
-): Promise<PreparedBodyDisclosureRead> => {
+): Promise<PreparedBodyDisclosureSubjectRead> => {
   const grant = await db.disclosureGrant.findFirst({ where: {
     organizationId: input.organizationId, knowledgeVersionId: input.versionId, audienceKind: 'project',
     revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
   } })
-  const denied: PreparedBodyDisclosureRead = async () => null
+  const denied: PreparedBodyDisclosureSubjectRead = async () => null
   if (!grant?.teamId || input.viewer.kind === 'denied' || input.viewer.kind === 'autonomous'
     || input.viewer.teamId !== grant.teamId || !viewerSatisfiesBasis([
       { scopeType: 'project', scopeId: grant.audienceId },
@@ -212,6 +216,16 @@ export const preparePublishedBodyDisclosureRead = async (
     const pins = projectBodyDisclosurePins(subject)
     if (active.contentHash !== pins.contentHash || active.basisHash !== pins.basisHash) return null
     await assertAuthority(current, subject, authority, deps)
-    return { id: active.id, projectId: subject.page.projectId, versionId: subject.id }
+    return { release: { id: active.id, projectId: subject.page.projectId, versionId: subject.id },
+      version: mapVersion(subject) }
   }
+}
+
+/** Prepare fresh grantor proof outside locks; existing dispatch callers receive only the release receipt. */
+export const preparePublishedBodyDisclosureRead = async (
+  db: PrismaClient, input: { organizationId: string; versionId: string; viewer: DisclosureViewer },
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<PreparedBodyDisclosureRead> => {
+  const read = await preparePublishedBodyDisclosureSubjectRead(db, input, deps)
+  return async (current, lock = false) => (await read(current, lock))?.release ?? null
 }

@@ -332,5 +332,8 @@ export { resolveKnowledgeFileVersionSource } from './document-version-source.js'
 
 export { lockNativePage } from './native-page-lock.js'
 
-export * from './project-body-disclosure.js'
+export { projectBodyDisclosurePins, reviewProjectBodyDisclosure, shareProjectBodyDisclosure,
+  preparePublishedBodyDisclosureRead } from './project-body-disclosure.js'
+export type { ProjectBodyDisclosureReview, PublishedBodyDisclosure,
+  PreparedBodyDisclosureRead } from './project-body-disclosure.js'
 export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'

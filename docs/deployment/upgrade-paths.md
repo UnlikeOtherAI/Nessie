@@ -75,6 +75,19 @@ A migration that half-applied (one containing `CREATE INDEX CONCURRENTLY`, say,
 which cannot run in a transaction) is **not** a candidate and has to be
 resolved by hand against the real database.
 
+The additive `20261016180000_knowledge_pages_active_updated_index` migration
+uses one concurrent statement for the active Documents Latest range. A failed
+build can leave an invalid `knowledge_pages_active_updated_idx`; a blind replay
+would then fail on its name. Inspect the actual migration row and the index's
+`pg_index.indisvalid`/`indisready` and definition, allow the blocking transaction
+to finish, remove only that confirmed failed build's invalid index concurrently,
+and mark the failed migration rolled back before replaying the immutable file.
+An already valid completed index requires reconciliation against the exact
+migration statement rather than dropping a live index blindly. Do not add this
+nontransactional migration to automatic transactional rollback recovery. The
+[Documents evaluation](../testing/document-menu-loading.md) records the actual
+blocked-build/drop recovery probe and the accepted read/storage tradeoff.
+
 ### One-time: per-UOA-organisation tenancy (2026-08-15)
 
 Nessie keeps **one `Organization` per UOA organisation**
