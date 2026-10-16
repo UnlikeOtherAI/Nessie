@@ -1,3 +1,6 @@
+import { runBenchmarks } from './benchmark.mjs'
+import { runMedia } from './media-run.mjs'
+import { runAdapters } from './adapters-run.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -105,14 +108,10 @@ try {
     assert.deepEqual(mail.errors, [])
     await mail.page.close()
   }
-  for (const query of ['?baseline', '']) {
-    const { page, errors } = await open(1280, query)
-    measurements.push(await page.evaluate((mode) => ({ mode,
-      firstRenderMs: performance.now() - window.__virtualFixture.started,
-      mounted: document.querySelectorAll('[data-message-id]').length }), query ? 'baseline' : 'virtual'))
-    assert.deepEqual(errors, [])
-    await page.close()
-  }
+  measurements.push(...await runBenchmarks(browser))
+  await writeFile(resolve(directory, 'measurements.json'), `${JSON.stringify(measurements, null, 2)}\n`)
+  await runAdapters(browser, directory)
+  await runMedia(browser)
   await writeFile(resolve(directory, 'measurements.json'), `${JSON.stringify(measurements, null, 2)}\n`)
   console.log(JSON.stringify(measurements))
   console.log('chat virtualization: all checks passed')
