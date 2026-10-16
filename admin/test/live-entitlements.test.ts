@@ -1,9 +1,9 @@
+import { sessionEntitlementKey } from '../src/providers/auth-session-query-reset'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient } from '@tanstack/react-query'
 import { parseTeamId } from '@nessie/schemas'
 import { createLiveMeResponseApplier, createSessionQueryBoundary } from '../src/providers/auth-session-query-reset'
-import { readCacheScope, projectCachedRead } from '../src/providers/read-cache-policy'
 import { createReadQueryCache, READ_CACHE_KEY } from '../src/lib/read-query-cache'
 import { projectKeys } from '../src/facades/projects/keys'
 import { makeMe, project } from '../e2e/live-entitlements/data'
@@ -17,7 +17,7 @@ test('live /me changes reset entitlements before publication and refuse a respon
     readCurrentMe: () => current,
     readCurrentToken: () => token,
     beforeApply: createSessionQueryBoundary({
-      cacheScope: (session) => JSON.stringify(session.user.roleIds),
+      entitlementKey: (session) => JSON.stringify(session.user.roleIds),
       readCurrentMe: () => current,
       resetTenantQueries: async () => {
         events.push('retire')
@@ -48,7 +48,7 @@ test('unchanged entitlements do not retire content for equal reads or preference
   const apply = createLiveMeResponseApplier({
     readCurrentMe: () => current, readCurrentToken: () => 'same-token',
     beforeApply: createSessionQueryBoundary({
-      readCurrentMe: () => current, cacheScope: (me) => readCacheScope('https://app.example', me),
+      readCurrentMe: () => current, entitlementKey: (me) => sessionEntitlementKey('https://app.example', me),
       resetTenantQueries: async () => { resets += 1 },
     }).beforeApply,
     commit: (next) => { commits += 1; current = next },
@@ -71,7 +71,7 @@ test('a later live echo wins while an earlier entitlement reset is still waiting
   const apply = createLiveMeResponseApplier({
     readCurrentMe: () => current, readCurrentToken: () => 'same-token',
     beforeApply: createSessionQueryBoundary({
-      readCurrentMe: () => current, cacheScope: (me) => readCacheScope('https://app.example', me),
+      readCurrentMe: () => current, entitlementKey: (me) => sessionEntitlementKey('https://app.example', me),
       resetTenantQueries: () => new Promise<void>((done) => { release = done }),
     }).beforeApply,
     commit: (next) => { current = next; commits.push(next.user.roleIds[0]!) },
@@ -90,7 +90,7 @@ test('a queued old-session echo cannot reset content admitted after switching cr
   let boundaryCalls = 0, resets = 0, commits = 0
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })
   const boundary = createSessionQueryBoundary({
-    readCurrentMe: () => current, cacheScope: (me) => readCacheScope('https://app.example', me),
+    readCurrentMe: () => current, entitlementKey: (me) => sessionEntitlementKey('https://app.example', me),
     resetTenantQueries: async () => {
       resets += 1
       client.clear()
@@ -127,12 +127,12 @@ test('organizationWide membership changes belong to the existing entitlement sco
   const next = makeMe('member', true)
   const unspecified = makeMe('member')
   unspecified.memberships![0]!.projects[0]!.teams[0]!.organizationWide = undefined
-  assert.equal(readCacheScope('https://app.example', current),
-    readCacheScope('https://app.example', unspecified))
-  assert.notEqual(readCacheScope('https://app.example', current), readCacheScope('https://app.example', next))
+  assert.equal(sessionEntitlementKey('https://app.example', current),
+    sessionEntitlementKey('https://app.example', unspecified))
+  assert.notEqual(sessionEntitlementKey('https://app.example', current), sessionEntitlementKey('https://app.example', next))
   let resets = 0
   await createSessionQueryBoundary({
-    readCurrentMe: () => current, cacheScope: (me) => readCacheScope('https://app.example', me),
+    readCurrentMe: () => current, entitlementKey: (me) => sessionEntitlementKey('https://app.example', me),
     resetTenantQueries: async () => { resets += 1 },
   }).beforeApply({ me: next })
   assert.equal(resets, 1)
@@ -145,7 +145,7 @@ test('a live cache scope change cannot persist the previous entitlement content 
     removeItem: (key: string) => { values.delete(key) } }
   const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })
   const cache = createReadQueryCache({
-    queryClient, project: projectCachedRead, storage: () => storage, now: () => now,
+    queryClient, project: (_key, data) => data, storage: () => storage, now: () => now,
   })
   try {
     cache.activate('owner')

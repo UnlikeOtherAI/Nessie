@@ -94,7 +94,7 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
 }) => {
   const { t, i18n } = useTranslation('projects')
   const { t: tCommon } = useTranslation('common')
-  const { token } = useAuthSession()
+  const { me, token } = useAuthSession()
   const resolveActor = useActorNames()
   const attachmentsQuery = useTaskAttachments(taskId)
   const startUpload = useStartTaskUpload()
@@ -158,7 +158,8 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
   }
 
   const open = (attachment: TaskAttachmentRecord) => {
-    const record = asAttachmentRecord(attachment)
+    if (!me) return
+    const record = asAttachmentRecord(attachment, me.context.organizationId)
     if (canViewAttachment(record)) openAttachment(record)
     else void downloadAuthedPath(attachment.downloadPath, attachment.filename, token).catch(() => undefined)
   }

@@ -1,3 +1,4 @@
+import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill } from '../components/primitives/Pill'
@@ -33,6 +34,7 @@ const bindingPhrase = (rule: PolicyRule, rolePhrase: Record<string, string>, nob
 
 export const PolicyPage = () => {
   const { t } = useTranslation('operations')
+  const isOrganizationAdmin = useIsOrganizationAdmin()
   const [createOpen, setCreateOpen] = useState(false)
   const [newResourceType, setNewResourceType] = useState('agent')
   const [newAction, setNewAction] = useState('view')

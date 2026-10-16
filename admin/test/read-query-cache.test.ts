@@ -1,3 +1,4 @@
+import { ProjectRecordSchema, BoardRecordSchema } from '@nessie/schemas'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
@@ -12,6 +13,15 @@ import { taskKeys } from '../src/facades/tasks/keys.js'
 import { agentKeys } from '../src/facades/agents/keys.js'
 import { SIDEBAR_TREE_PAGE_SIZE } from '../src/components/features/agents/conversations/sidebar-tree-window.js'
 import { favoriteKeys } from '../src/facades/favorites/keys.js'
+
+// Generic cache-engine fixture: production persists only favorite references.
+const engineProjection: typeof projectCachedRead = (key, data) => {
+  const schema = JSON.stringify(key) === JSON.stringify(projectKeys.all) ? ProjectRecordSchema.array()
+    : JSON.stringify(key) === JSON.stringify(projectKeys.boards(project.id)) ? BoardRecordSchema.array() : null
+  if (!schema) return projectCachedRead(key, data)
+  const result = schema.safeParse(data)
+  return result.success ? result.data : undefined
+}
 
 const createStore = () => {
   const values = new Map<string, string>()
@@ -32,7 +42,7 @@ const project = {
 const harness = (storage = createStore(), now = NOW) => {
   const queryClient = client()
   const cache = createReadQueryCache({
-    queryClient, storage: () => storage, project: projectCachedRead, now: () => now,
+    queryClient, storage: () => storage, project: engineProjection, now: () => now,
   })
   cache.start()
   cache.activate('account-a')
@@ -45,7 +55,7 @@ const save = () => {
   return state.storage
 }
 
-test('reload renders the exact cached project immediately and revalidates even Infinity-fresh reads', async () => {
+test('the generic cache engine hydrates an explicitly permitted record and revalidates even Infinity-fresh reads', async () => {
   const { cache, queryClient } = harness(save())
   let resolve: ((data: typeof project[]) => void) | undefined
   const observer = new QueryObserver(queryClient, {
@@ -79,7 +89,7 @@ test('snapshots exclude private content, membership decisions and malformed reco
   queryClient.clear()
 })
 
-test('an agent DM\'s conversations restore by name only, as the first page of the same list', () => {
+test('private conversation rows require a fresh read, while favorite references restore', () => {
   const agentId = '33333333-3333-4333-8333-333333333333'
   const channelId = '44444444-4444-4444-8444-444444444444'
   const conversation = {
@@ -114,15 +124,8 @@ test('an agent DM\'s conversations restore by name only, as the first page of th
   assert.ok(!raw.includes('Private'), 'no preview, progress line, suggestion or search reaches the disk')
 
   const reloaded = harness(first.storage)
-  const restored = reloaded.queryClient.getQueryData(sidebarKey) as {
-    pages: Array<{ data: Array<typeof conversation>, meta: unknown }>, pageParams: unknown[]
-  }
-  assert.equal(restored.pages.length, 1)
-  assert.deepEqual(restored.pageParams, [undefined])
-  assert.equal(restored.pages[0]?.data[0]?.title, 'Quarterly numbers')
-  assert.equal(restored.pages[0]?.data[0]?.unreadCount, 2)
-  assert.equal(restored.pages[0]?.data[0]?.lastMessagePreview, null)
-  assert.equal(restored.pages[0]?.data[0]?.activeRun, null)
+  assert.equal(reloaded.queryClient.getQueryData(sidebarKey), undefined)
+  assert.ok(!raw.includes(conversation.title), 'private titles are not saved')
   assert.deepEqual(reloaded.queryClient.getQueryData(favoriteKeys.all),
     [{ targetId: agentId, targetType: 'agent', createdAt: '2026-09-26T00:00:00.000Z' }])
   reloaded.cache.stop()
@@ -173,7 +176,7 @@ test('server denial removes stale content and its disk copy; a network failure p
 test('storage denial never prevents live query use', () => {
   const queryClient = client()
   const cache = createReadQueryCache({
-    queryClient, project: projectCachedRead,
+    queryClient, project: engineProjection,
     storage: () => { throw new Error('storage denied') }, now: () => NOW,
   })
   cache.start()
@@ -201,7 +204,7 @@ test('quota failure removes the old snapshot while memory remains usable', () =>
   const storage = save()
   const queryClient = client()
   const cache = createReadQueryCache({
-    queryClient, now: () => NOW, project: projectCachedRead,
+    queryClient, now: () => NOW, project: engineProjection,
     storage: () => ({ ...storage, setItem: () => { throw new Error('quota exceeded') } }),
   })
   cache.activate('account-a')

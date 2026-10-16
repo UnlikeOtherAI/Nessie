@@ -6,8 +6,8 @@ import { billingCyclesListV2JsonSchema, billingCycleDetailV2JsonSchema,
   type BillingCustomerInvoicesListV1, type BillingCustomerInvoiceDetailV1 } from '@unlikeotherai/billing-statement-protocol'
 import type { ApiResponseDataSchema } from '@nessie/client-core'
 
-const ajv = new Ajv2020.default({ allErrors: true, strict: true })
-addFormats.default(ajv)
+const ajv = new Ajv2020({ allErrors: true, strict: true })
+addFormats(ajv)
 const contract = <T>(schema: object): ApiResponseDataSchema<T> => {
   const validate = ajv.compile<T>(schema)
   return { safeParse: (input) => validate(input)
