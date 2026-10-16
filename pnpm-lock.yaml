@@ -1256,6 +1256,9 @@ importers:
       '@nessie/knowledge':
         specifier: workspace:*
         version: link:../knowledge
+      '@nessie/mcp-client':
+        specifier: workspace:*
+        version: link:../mcp-client
       '@nessie/model-subscriptions':
         specifier: workspace:*
         version: link:../model-subscriptions
