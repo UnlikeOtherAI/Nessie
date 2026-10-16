@@ -228,6 +228,11 @@ these captures support API request/response-byte comparison only. Qualifying
 paired latency work must use the same production build mode separately. The
 new three-action comparison is prepared but has not yet run; its results must
 not be inferred from source or combined with the six four-action results below.
+An initial twenty-page candidate phone run reached edit/reaction successfully
+but timed out on a hidden Delete toolbar; its failed artifacts remain retained.
+The shared evaluator now reopens touch actions through neutral row padding,
+avoiding a nested reaction button or an older strip's normal idle fade. It uses
+real touch input and awaits the visible strip, without forcing hidden controls.
 
 ## Evidence status
 

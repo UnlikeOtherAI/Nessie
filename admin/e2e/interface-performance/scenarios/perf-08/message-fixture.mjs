@@ -57,8 +57,15 @@ export const prepareMessageFixture = async (input, pages) => {
 }
 
 export const reveal = async (page) => {
-  await targetRow(page).scrollIntoViewIfNeeded()
+  const row = targetRow(page)
+  await row.scrollIntoViewIfNeeded()
   if (page.viewportSize().width < 640) {
-    if (await targetRow(page).getAttribute('data-actions-open') !== 'true') await targetRow(page).tap()
-  } else await targetRow(page).hover()
+    // A reaction can occupy the row's centre, and an old open strip can be
+    // approaching its normal idle fade. Reopen through neutral row padding,
+    // using actual touch input rather than hitting a nested action/pill.
+    const padding = { position: { x: 4, y: 4 } }
+    if (await row.getAttribute('data-actions-open') === 'true') await row.tap(padding)
+    await row.tap(padding)
+    await row.locator('.admin-msg-actions').waitFor({ state: 'visible' })
+  } else await row.hover()
 }
