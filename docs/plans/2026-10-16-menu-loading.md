@@ -399,3 +399,14 @@ focused runtime/types pending. Follow-up preserves real UOA external-ID picker
 entries and withholds unproved content for generic unauthenticated snapshots
 without misclassifying expiry. Source-only review found no further proven
 resource/receipt/rotation defect; final runtime/rendered acceptance remains open.
+
+### Startup saved-read retirement correction
+
+The real recovery evaluation found denied B disk reads surviving a held startup refresh because no admitted context/provider existed to receive an abort. The reviewed bounded correction reuses the existing scoped key builder, deriving only an exact deletion address from the current expected token's structural subject/org/team claims. These hints never admit content. Only that origin/subject/org/team read snapshot is removed, synchronously before awaiting renewal; drafts, credentials and unrelated scopes remain. Explicit retirement also fences an initially null generation.
+
+- [x] Review the key-builder reuse and current-token race contract before implementation.
+- [ ] Implement and verify exact scoped disk retirement and repeated null-generation fencing.
+- [ ] Prove malformed/stale tokens, other origins/subjects/teams, drafts and credentials are preserved.
+- [ ] Rerun the strict actual-provider startup/held-refresh/late-response browser regression.
+
+Frozen pre-correction source `5bac587eb` passed 64 API tests with zero skips and 40/40 scoped type tasks (9 cached, 19m27.631s). Its API transport-isolation limitation remains explicit until the fixture follow-up; this type result predates the startup correction.
