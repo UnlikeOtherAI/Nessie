@@ -143,7 +143,8 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
       </PageBody>
       {twoColumns ? null : (
         <Sheet onClose={() => setSheetOpen(false)} open={sheetOpen} side="bottom" title={t('preview.title')}>
-          <div className="p-4">{sheetOpen ? previewPanel : null}</div>
+          {/* The phone's tab bar floats over the sheet's end, so the caption keeps clear of it. */}
+          <div className="p-4 pb-24">{sheetOpen ? previewPanel : null}</div>
         </Sheet>
       )}
     </HelpRailLayout>
