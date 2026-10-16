@@ -49,7 +49,7 @@ where this chapter is silent, that standard is the rule.
 | Route | Body | Answer |
 | --- | --- | --- |
 | `POST /api/comms/website-chat` | `WebsiteChatCreateInputSchema` | `WebsiteChatCreateResponseSchema`; creates the endpoint and the widget with schema defaults, the first domain in `allowedDomains` when given |
-| `GET /api/comms/website-chat/:endpointId` | — | `WebsiteChatWidgetSchema`, `scriptUrl` = `NESSIE_API_PUBLIC_URL + '/widget/v1/chat.js'` |
+| `GET /api/comms/website-chat/:endpointId` | — | `WebsiteChatWidgetSchema`, `scriptUrl` = `NESSIE_API_PUBLIC_URL + '/api/widget/v1/chat.js'` |
 | `PATCH /api/comms/website-chat/:endpointId` | `WebsiteChatWidgetPatchSchema` | the widget; `409 REVISION_STALE` when `revision` is behind, with the live widget in `details` |
 | `POST /api/comms/website-chat/:endpointId/key` | `{}` | `WebsiteChatKeyRotationSchema`; the old key answers `404` from then on |
 | `DELETE /api/comms/website-chat/:endpointId` | `{ remove: true }` | `{ removed: true }`; the endpoint is disconnected, conversations stay in the Inbox |
@@ -80,7 +80,7 @@ CORS for these routes is decided here, not by the admin-origin policy.
 | `GET /conversations/:id` | bearer token | the conversation (last 200 messages) and its `cursor`, or `404` when the token does not match; `403 ORIGIN_NOT_ALLOWED` keeps the browser's memory of the conversation |
 | `POST /conversations/:id/messages` | `WebsiteChatVisitorMessageInputSchema` | `WebsiteChatMessageSchema`; `clientId` is unique per conversation and a repeat answers the stored message |
 | `GET /conversations/:id/events?after=<cursor>&wait=<ms≤25000>` | bearer token | `{ events, cursor }`; holds up to `wait` for the first event; typing events come from the reader's existing typing route (`services/comms/typing.ts`) and the agent's run start |
-| `GET /widget/v1/chat.js` (no key) | — | the built loader, `Cache-Control: public, max-age=3600`, `ETag` of the build |
+| `GET /api/widget/v1/chat.js` (no key; under `/api` because only that prefix is certain to reach the API through the host's edge) | — | the built loader, `Cache-Control: public, max-age=3600`, `ETag` of the build |
 
 Fixed limits (`WEBSITE_CHAT_FIXED_LIMITS`), answered with `429` and a
 `Retry-After`: 10 messages a minute per conversation, 20 new

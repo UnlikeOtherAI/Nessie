@@ -17,7 +17,7 @@ export const webIds = {
 }
 
 const KEY = 'wc_7Qk2mN9vL4xR8sT1wY6zB3cD'
-const SCRIPT_URL = 'https://api.nessie.works/widget/v1/chat.js'
+const SCRIPT_URL = 'https://api.nessie.works/api/widget/v1/chat.js'
 
 const defaults = () => ({
   appearance: {
