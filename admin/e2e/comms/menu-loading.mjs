@@ -20,7 +20,7 @@ const barrier = () => {
 }
 const stagesPath = '/api/comms/overview/stages'
 // Enough real list rows to prove a refresh notice is outside the scrolling list.
-const longListRoute = (route, pathname) => ({ fulfill: (options) => {
+const longListRoute = (route, pathname, conversationId) => ({ fulfill: (options) => {
   const response = JSON.parse(options.body)
   if (pathname === '/api/comms/conversations/stage-counts') {
     response.data.stages.find((stage) => stage.key === 'customer').count += 18
@@ -30,9 +30,11 @@ const longListRoute = (route, pathname) => ({ fulfill: (options) => {
   } else {
     const field = pathname === '/api/comms/contacts' ? 'rows' : 'conversations'
     const original = response.data[field]
+    const source = original.find((row) => row.id === conversationId) ?? original[0]
     response.data[field] = [...original, ...Array.from({ length: 18 }, (_, index) => ({
-      ...original[0], id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
-      label: `Fixture contact ${index + 1}`, customerLabel: `Fixture sender ${index + 1}`,
+      ...source, id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
+      ...(field === 'rows' ? { label: `Fixture contact ${index + 1}` }
+        : { customerLabel: `Fixture sender ${index + 1}`, assignedUserId: null, assignedUserLabel: null }),
     }))]
     if (response.data.meta) response.data.meta.total = response.data[field].length
   }
@@ -90,7 +92,7 @@ try {
       return fixture.respond(request.method() === 'GET' && !new URL(request.url()).searchParams.has('stage')
         && ['/api/comms/contacts', '/api/comms/conversations', '/api/comms/contacts/counts',
           '/api/comms/conversations/counts', '/api/comms/conversations/stage-counts'].includes(pathname)
-        ? longListRoute(route, pathname) : route, request)
+        ? longListRoute(route, pathname, fixture.ids.conversation) : route, request)
     })
     const shot = async (name) => {
       await page.waitForTimeout(300)
