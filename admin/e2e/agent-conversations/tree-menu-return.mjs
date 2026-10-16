@@ -64,7 +64,10 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   assert.equal(await latest.getAttribute('aria-checked'), 'true')
   for (const viewport of ['desktop', 'tablet', 'phone']) {
     const page = gallery.pages[viewport]
-    await goto(page, '/channels')
+    // On wide layouts Channels restores its active room. Enter from another
+    // room: pressing the already-active DM deliberately opens its home so
+    // the switch remains reachable even when this preference is on.
+    await goto(page, viewport === 'phone' ? '/channels' : `/channels/${fixture.privateRoom.id}`)
     const agentRow = page.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
       hasText: fixture.agent.name,
     }).first()
