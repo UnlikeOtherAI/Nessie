@@ -5,7 +5,7 @@ import { AddContactsDialog } from '../../components/features/comms/add-contacts/
 import { DeleteListDialog, NewListDialog } from '../../components/features/comms/contacts/ContactListDialogs'
 import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
 import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
-import { SidebarMenu, type SidebarMenuChildren } from '../../components/shared/sidebar-menu'
+import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactLists } from '../../facades/comms-contact-lists/hooks'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import {
@@ -13,9 +13,9 @@ import {
   useCommsStageCounts, useCommsTeamOpenCounts,
 } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
-import { retainCommsReadAfterError } from '../../facades/comms/refresh'
+import { commsReadAccessDenied, retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
-import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
+import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
@@ -84,12 +84,15 @@ export const CommsSidebarNav = () => {
   const openInStage = new Map(stageCounts.data?.state === 'ready'
     ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
   const stageState = (query: ReturnType<typeof useCommsStages>, enabled: boolean):
-  (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean }) | undefined => {
+  ClientsMenuStageState | undefined => {
     if (!enabled) return undefined
+    if (commsReadAccessDenied(query)) return { status: 'denied', message: comms('dashboard.lifecycle.denied') }
+    const retainRows = query.data?.state === 'ready' && retainCommsReadAfterError(query)
     if (query.isError) return {
-      status: 'error', message: comms('dashboard.lifecycle.error'), retryLabel: comms('dashboard.lifecycle.retry'),
+      status: 'error', message: comms(retainRows ? 'dashboard.lifecycle.refreshFailed' : 'dashboard.lifecycle.error'),
+      retryLabel: comms('dashboard.lifecycle.retry'),
       onRetry: () => { void query.refetch() },
-      retainRows: query.data?.state === 'ready' && retainCommsReadAfterError(query),
+      retainRows,
     }
     return query.isPending ? { status: 'loading', label: comms('dashboard.lifecycle.loading') } : undefined
   }

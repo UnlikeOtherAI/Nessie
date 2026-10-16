@@ -87,11 +87,15 @@ export type ClientsMenuInboxStages = {
   stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
 
-type ClientsMenuStageState = Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean }
+export type ClientsMenuStageState =
+  (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean })
+  | { status: 'denied'; message: string }
 
 /** Shared notes can sit beside existing rows when only their refresh failed. */
 const stageChildren = (id: string, items: SidebarMenuItem[], state?: ClientsMenuStageState): SidebarMenuChildren =>
-  state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
+  state?.status === 'denied' ? { status: 'ready', items: [{
+    id: `${id}:denied`, kind: 'note', tone: 'error', text: state.message,
+  }] } : state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
     id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
     action: { label: state.retryLabel, onPress: state.onRetry },
   }] } : state ?? { status: 'ready', items }

@@ -157,6 +157,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         </div>
       ) : null}
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
+      {refreshFailed ? <QueryState className="shrink-0 px-3 py-2" errorLabel={t('queue.refreshFailed')}
+        loadingLabel={t('queue.loading')} query={conversations}>{() => null}</QueryState> : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
           // A stage is read from the CRM, so a failure under one is the CRM's.
@@ -187,8 +189,6 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
             ) : null}
           </>}
         </QueryState>
-        {refreshFailed ? <QueryState errorLabel={criteria.stage ? t('queue.stageError') : t('queue.error')}
-          loadingLabel={t('queue.loading')} query={conversations}>{() => null}</QueryState> : null}
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
       <AddChannelDialog

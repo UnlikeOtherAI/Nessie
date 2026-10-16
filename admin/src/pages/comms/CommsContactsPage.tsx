@@ -380,6 +380,9 @@ export const CommsContactsPage = () => {
             query={q} teamId={teamId} teams={recordTeams} toolbar={toolbar} />
         ) : (
           <>
+          {refreshFailed ? <QueryState className="shrink-0 px-[var(--page-gutter)] py-3"
+            errorLabel={t('contacts.refreshFailed')} loadingLabel={tComms('queue.loading')}
+            query={list.query}>{() => null}</QueryState> : null}
           <PageBody className="gap-4">
             {toolbar}
             <div className="grid gap-0">
@@ -395,8 +398,6 @@ export const CommsContactsPage = () => {
                 teams={teams}
               />}
             </QueryState>
-            {refreshFailed ? <QueryState errorLabel={t('contacts.loadFailed')} loadingLabel={tComms('queue.loading')}
-              query={list.query}>{() => null}</QueryState> : null}
             </div>
           </PageBody>
           <PageFooter>
