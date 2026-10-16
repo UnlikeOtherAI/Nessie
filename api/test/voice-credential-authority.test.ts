@@ -101,16 +101,22 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
     const identity = await bindVoiceCredentialSeed(prisma, seeded)
     const minted = await mintVoiceDeviceCredential(prisma,
       { ...seeded, tokenVersion: 0, uoaIdentity: identity })
-    // Stale local authority is deliberately opposite to UOA's current role.
-    await prisma.organizationMember.update({ where: { organizationId_userId: {
-      organizationId: seeded.organizationId, userId: seeded.userId,
-    } }, data: { deactivatedAt: new Date(), role: 'owner' } })
+    const assertNoCopiedMembership = async () => {
+      assert.equal(await prisma.organizationMember.count({ where: {
+        organizationId: seeded.organizationId, userId: seeded.userId,
+      } }), 0)
+      assert.equal(await prisma.teamMember.count({ where: {
+        teamId: seeded.teamId, userId: seeded.userId,
+      } }), 0)
+    }
+    await assertNoCopiedMembership()
     for (const role of ['admin', 'member']) {
       const verified = await verifyVoiceDeviceCredential(prisma, minted.token,
         async () => ({ ...allowed, role }))
       assert.ok(verified.ok)
       assert.deepEqual(verified.actorContext.actor.roles, [role])
       assert.deepEqual(verified.actorContext.actionContext.uoaTeamRoles, { 'uoa-team-a': 'member' })
+      await assertNoCopiedMembership()
     }
     for (const externalTeamIds of [['uoa-team-b'], [], undefined]) {
       const result = await verifyVoiceDeviceCredential(prisma, minted.token,

@@ -22,7 +22,7 @@ export const withVoiceCredentialSeed = async (
   }
   try {
     const identity = {
-      subject: 'subject-a',
+      subject: `voice-subject-${seeded.userId}`,
       organizationId: `uoa-${seeded.organizationId}`,
       teamId: 'uoa-team-a',
       tokenVersion: 4,
@@ -80,8 +80,9 @@ export const withVoiceCredentialSeed = async (
       id: seeded.installationId, organizationId: seeded.organizationId, platform: 'ios', userId: seeded.userId,
     } })
     await prisma.refreshToken.create({ data: {
-      expiresAt: new Date(Date.now() + 86_400_000), familyId: randomUUID(), providerId: 'local',
-      providerType: 'password', sessionId: seeded.sessionId,
+      expiresAt: new Date(Date.now() + 86_400_000), familyId: randomUUID(),
+      providerId: bound ? 'uoa' : 'local', providerType: bound ? 'uoa' : 'password',
+      sessionId: seeded.sessionId,
       tokenHash: `hash-${seeded.sessionId}`, userId: seeded.userId,
     } })
     await run(prisma, seeded)
@@ -107,7 +108,7 @@ export const withVoiceCredentialSeed = async (
 }
 
 export const bindVoiceCredentialSeed = async (prisma: PrismaClient, seeded: VoiceCredentialSeed) => {
-  const identity = { subject: 'subject-a', organizationId: `uoa-${seeded.organizationId}`,
+  const identity = { subject: `voice-subject-${seeded.userId}`, organizationId: `uoa-${seeded.organizationId}`,
     teamId: 'uoa-team-a', tokenVersion: 4 }
   const [organization, principal, team] = await Promise.all([
     prisma.organization.findUnique({ where: { id: seeded.organizationId }, select: { externalOrgId: true } }),
