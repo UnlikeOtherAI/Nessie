@@ -130,8 +130,10 @@ Keep fixed ports, verify started services, and do not stop another owner's job.
 - [x] Preserve recency, unread indicators, ticket/document grouping and More.
 - [x] Use shared pending/error/empty states; show empty only after success.
 - [x] Retain rows, expansion, selection and scroll during background refresh.
-- [ ] Investigate snapshot eligibility, eviction, flush timing and hydration
-  for the reported reload symptom; hand snapshot changes to MENU-D.
+- [x] Investigate snapshot eligibility, eviction, flush timing and hydration
+  and hand snapshot changes to MENU-D; its exact-key/envelope/round-trip and
+  no-revival proof is linked below. The original session-specific miss remains
+  unreproduced and is separately unchecked in the baseline criteria.
 - [x] Profile larger histories; optimise the broad candidate scan only if
   measured query work warrants it, with deterministic cursor behaviour.
 - [x] Add focused real-boundary tests and headless reload/navigation cases.
@@ -262,18 +264,33 @@ desktop and phone using the existing layout sizes. Include error/retry evidence
 where the behaviour changes. Backend-only changes still need the owning UI
 journey and network evidence; a screenshot is not a latency measurement.
 
-The lead must:
+The lead requirements below were completed through independent Sol review and
+implementation verification under the user's Sol-only delegation direction. Each
+checked criterion is linked to its evidence; this does not replace the remaining
+CI, production-measurement or cleanup gates.
 
-- [ ] Review every worker diff for security, architecture, scope and copy.
-- [ ] Check every UI string's translations and required translation lint.
-- [ ] View each submitted screenshot, check its fixture/route and tested SHA,
+- [x] Review every worker diff for security, architecture, scope and copy.
+- [x] Check every UI string's translations and required translation lint.
+- [x] View each submitted screenshot, check its fixture/route and tested SHA,
   and inspect the functional assertions behind it.
-- [ ] Re-run the key journey against the integrated tree rather than accepting
+- [x] Re-run the key journey against the integrated tree rather than accepting
   screenshots from an isolated branch as integration proof.
-- [ ] Check permissions, source disclosure and SQL/CRM request counts with tests;
+- [x] Check permissions, source disclosure and SQL/CRM request counts with tests;
   screenshots alone cannot establish these properties.
-- [ ] Verify every worker PR correction before accepting its final revision.
-- [ ] Preserve every requirement and commit during integration.
+- [x] Verify every worker PR correction before accepting its final revision.
+- [x] Preserve every requirement and commit during integration.
+
+Source/copy/architecture and correction dispositions are recorded in the
+[independent review](../evidence/2026-10-16-menu-loading/independent-sol-final-review.md)
+and [visual dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md).
+The [integrated proof](../evidence/2026-10-16-menu-loading/INTEGRATED-FINAL/README.md),
+[strict recovery proof](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/README.md)
+and [current-main proof](../evidence/2026-10-16-menu-loading/MAIN-MERGE/README.md)
+link tested sources, assertions, raw logs, all accepted image inventories and hashes.
+They cover permission/source/count tests, seven-locale lint, integrated journeys,
+all corrected revisions and retained source history. The current-main proof
+supersedes only the changed People/async-token seams; unrelated prior proof
+retains its original scope.
 
 ## Final acceptance and delivery
 
@@ -297,8 +314,13 @@ they do not enter CI. Verify only changed components and their dependencies.
 - [x] Document listings preserve all entitled pages, safe published captions,
   shares, ordering and detail opening without full-version/history hydration;
   selective released-body caption reads are counted and never serialized.
-- [ ] Another account/team, revoked grants, 401/403/404 and late responses cannot
+- [x] Another account/team, revoked grants, 401/403/404 and late responses cannot
   restore or retain forbidden data; transient failures preserve permitted reads.
+  Linked proof: D denial/rollback/account isolation in INTEGRATED-FINAL; exact
+  startup/resume/held-renewal and eight late B HTTP 200 receipts in SELECTED-TEAM;
+  Clients metadata denial and retained transient reads in MENU-B/people-integration.
+  These are deterministic fixture/unit/real-DB boundaries, not a claim that the
+  original session-specific reload miss was reproduced.
 - [x] Existing create/open/more/filter/back/retry flows in the four affected
   surfaces pass integrated regression checks at desktop and phone sizes.
 - [x] Required focused lint/typechecks/tests and translated UI checks pass.
@@ -312,7 +334,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 
 | Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
 | --- | --- | --- | --- | --- |
-| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots/assertions and prior Opus review completed. Initial A+B integrated headless rerun passed at `def2ae6b0`; [preserved proof](../evidence/2026-10-16-menu-loading/INTEGRATED-A-INITIAL/manifest.json). Final C/D combined rerun remains | `1c348375f` |
+| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots/assertions and prior Opus review completed. Initial A+B integrated headless rerun passed at `def2ae6b0`; [preserved proof](../evidence/2026-10-16-menu-loading/INTEGRATED-A-INITIAL/manifest.json). Final C/D combined rerun passed at product `03c580731`; see INTEGRATED-FINAL | `1c348375f` |
 | MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be`; correction [#1372](https://github.com/UnlikeOtherAI/Nessie/pull/1372) / `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); correction product `a027297f4`, focused `97cb5305c`, browser `2a60ee33a` | Independent Sol review opened all 34 final frames, verified every manifest hash, and reviewed source/assertions. Root accepted correction; [dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md). Integrated rerun passed at product `03c580731`; see INTEGRATED-FINAL | Baseline `1de49ddc6`; correction `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` |
 | MENU-C | [#1374](https://github.com/UnlikeOtherAI/Nessie/pull/1374) / evidence `02b7769af14eba42d9c15629334e31f13f043996`; status product `8b685bd7e`, harness `299bd47da` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-C/MANIFEST.md); 54 accepted PNGs, per-check source SHAs | Source/assertions and all final frames reviewed; 54 hashes verified. False-zero footer correction verified. Final-source types and combined rerun passed at product `03c580731`; see INTEGRATED-FINAL | `5724eb53ab28abd233bc909625070712712f0c4a` |
 | MENU-D | Evidence `f2a427f044b9d1d455b4325ecb92addf86ffda7c`; production `01c1b6c0f`; unit/UI `2048fe6aa` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-D/manifest.json); 42 current PNGs at review `5300a76e3` / cold `975c5215c`, supporting board proof separate | All 217 artifact hashes/bytes match; current images and assertions reviewed. Independent [Sol report](../evidence/2026-10-16-menu-loading/independent-sol-final-review.md) accepts integration only. Combined checks and rendered review passed at product `03c580731`; see INTEGRATED-FINAL | `0aa6aa545`; review `03c580731` |
@@ -413,13 +435,13 @@ Frozen pre-correction source `5bac587eb` passed 64 API tests with zero skips and
 
 ### Strict repair focused verification
 
-[SELECTED-TEAM proof](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/README.md) records final unit/API/type source `577271dc23`, production startup correction `878e8dedaf`, exact commands and private-safe database coverage. API 64 + admin 30 passed with zero skips; unchanged client-core 19 pass is reused by exact package tree. API/admin owner types passed 40/40 tasks (38 cached). These verify the checked source/contract criteria; actual-provider rendered recovery now passed its full both-width evaluation and independent reconciliation, as recorded below. Earlier failed fixture attempts and pre-correction proof remain diagnostic, not final acceptance. The historical whole-migration/product-choice hold is withdrawn; the separate A01 debt plan remains open. No final PR/promotion/merge is authorized by this local proof.
+[SELECTED-TEAM proof](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/README.md) records final unit/API/type source `577271dc23`, production startup correction `878e8dedaf`, exact commands and private-safe database coverage. API 64 + admin 30 passed with zero skips; unchanged client-core 19 pass is reused by exact package tree. API/admin owner types passed 40/40 tasks (38 cached). These verify the checked source/contract criteria; actual-provider rendered recovery now passed its full both-width evaluation and independent reconciliation, as recorded below. Earlier failed fixture attempts and pre-correction proof remain diagnostic, not final acceptance. The historical whole-migration/product-choice hold is withdrawn; the separate A01 debt plan remains open. That local proof did not itself authorize release. Final PR [#1379](https://github.com/UnlikeOtherAI/Nessie/pull/1379) is now open; required green CI and merge remain separate.
 
 ### Final rendered recovery and brief audit
 
 [The selected-team recovery manifest](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/rendered-proof/manifest.json) pins run `6ef79cc9ea`, product `878e8dedaf` and evidence `dacf73fd169e80d67b5d2ba09113d240505c6c00`: 14/14 ALL cases, both widths, 50 accepted images, 54 artifact hashes/byte lengths matched, eight authorized late B HTTP 200 receipts, zero unexpected routes/caught React errors. Startup and resume remove B UI/disk while A proof is held; 503 retains valid rotating source material and 401 signs out. Strict unit/API/type proof is `577271dc23`; all changed production inputs match the accepted runtime correction. Independent report `dca4dc164e` accepts local source/brief/security/architecture/rendered reconciliation for final PR preparation. It does not accept CI, release, broader A01 migration or cleanup.
 
-The full brief audit retains the original-session reproduction limit, unmeasured production latency/prewarming criteria, human live-profile boundary and adjacent PERF-04/PERF-09 ownership. Prior 250-test/182-frame menu proof remains scoped to product `03c580731`; new 94-test/50-frame recovery proof does not relabel it as a latest-head rerun. All worker source histories and B/C scoped scripts/schema exports are retained. The final single PR, exact-head required CI, official branch promotion and post-delivery cleanup remain open. No agent PR or main push has been created.
+The full brief audit retains the original-session reproduction limit, unmeasured production latency/prewarming criteria, human live-profile boundary and adjacent PERF-04/PERF-09 ownership. Prior 250-test/182-frame menu proof remains scoped to product `03c580731`; new 94-test/50-frame recovery proof does not relabel it as a latest-head rerun. All worker source histories and B/C scoped scripts/schema exports are retained. The final single PR [#1379](https://github.com/UnlikeOtherAI/Nessie/pull/1379) is open directly from `codex/menu-integration-sol`; a duplicate official-branch promotion is unnecessary. Exact-head required CI, green merge and post-delivery cleanup remain open. No main push has been created.
 
 ### Final CI expectation reconciliation
 
@@ -442,3 +464,19 @@ including the request-read proof added by this tranche. Focused Clients unit,
 rendered and headless People/lifecycle verification plus strict selected-team
 API checks and affected owner types are pending on the resolved source. Earlier
 proof remains valid for its recorded inputs, not an assertion of this merge.
+
+### Current-main merge acceptance
+
+- [x] Resolve all seven conflicts preserving main People/JOSE behavior and all menu contracts.
+- [x] Verify strict selected-team API interoperation: final 67 passed, zero skips, including three real-DB membership cases.
+- [x] Verify Clients 36 unit cases and corrected API/admin types (40 type owners; 50 total tasks).
+- [x] Verify both-width People loading and all four provider editor journeys: 48 accepted images, strict transport/React guards.
+- [x] Independently review source, rendered frames and artifact hashes; retain failed attempts separately.
+
+[Current-main proof](../evidence/2026-10-16-menu-loading/MAIN-MERGE/README.md) supersedes the
+pending merge-verification paragraph above. The actual missing translation binding
+was fixed at `f3004aaea2`; CI's incomplete Fastify request double was corrected
+at `90f9b002a5` without runtime relaxation. The accepted product/harness inputs are
+unchanged by that fixture-only correction. PR #1379 uses `codex/menu-integration-sol`
+directly, retaining the original branch/worker source history; no duplicate official
+branch push is needed. Final-head required CI, green merge and cleanup stay open.
