@@ -245,6 +245,11 @@
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
     },
+    "test:website-chat-crm": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "test:clients-identity": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],

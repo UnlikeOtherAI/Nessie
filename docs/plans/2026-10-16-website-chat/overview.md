@@ -141,7 +141,7 @@ Read [api.md](api.md) for the routes and rules and
    delete; folder candidates from the existing spaces list.
 3. Public routes under `/api/widget/v1/:key/…` with the origin check,
    the fixed limits, the visitor token, long-poll events, and
-   `GET /widget/v1/chat.js` serving the built loader with a long cache.
+   `GET /api/widget/v1/chat.js` serving the built loader with a long cache.
 4. Intake: the message into the Clients store as an inbound `web` stream
    message (contact identity `web:<visitorId>`, email identity when
    given), the CRM write through the facade, `onEligibleInbound` and the

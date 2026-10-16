@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { importPropertyTakesSeveralColumns, type CommsCustomerImportMapping, type CommsCustomerImportProperty,
   type CommsCustomerImportRow } from '@nessie/schemas'
-import { normaliseCrmPhone } from '../contacts/normalise.js'
+import { normaliseCrmPhone } from '@nessie/team-admin'
 import { CustomerImportError } from './errors.js'
 import type { CustomerImportSourceRow } from './parser.js'
 
