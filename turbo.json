@@ -604,6 +604,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
     },
+    "test:team-api-record-contract": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:crm-profiles": {
       "dependsOn": ["^build"],
       "cache": false,

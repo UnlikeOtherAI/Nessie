@@ -6,7 +6,7 @@ import {
   parseProjectId,
   parseTeamId,
   type ProjectRecord,
-  type TeamRecord,
+  type TeamDirectoryRecord,
 } from '@nessie/schemas'
 
 import { seedDefaultBoard } from './board-structure.js'
@@ -254,7 +254,7 @@ export const listProjectsForUser = async (
 export const listTeamsForOrganization = async (
   prisma: PrismaClient,
   input: { organizationId: string; projectIds?: string[]; selectedTeamId: string; viewerUserId?: string },
-): Promise<(TeamRecord & { memberCount: number })[]> => {
+): Promise<(TeamDirectoryRecord & { memberCount: number })[]> => {
   const teams = await prisma.team.findMany({
     where: organizationTeamsWhere(input.organizationId),
     include: {
@@ -269,7 +269,7 @@ export const listTeamsForOrganization = async (
       : []
     if (input.projectIds && !projectIds.some((projectId) => input.projectIds!.includes(projectId))) return []
     return [{
-    callProvider: team.callProvider as TeamRecord['callProvider'],
+    callProvider: team.callProvider as TeamDirectoryRecord['callProvider'],
     createdAt: team.createdAt.toISOString(),
     // UOA holds a bound team's name, so a rename here is relayed to UOA
     // rather than written locally; a surface uses this to say so. The external

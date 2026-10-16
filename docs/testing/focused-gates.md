@@ -48,6 +48,12 @@ types, and API attachment mapper use `test:message-record-contract` on API and
 schemas through Turbo with `DATABASE_URL` exported. Run API, client-core and
 admin typechecks through Turbo to catch consumer drift.
 
+The team directory base and API response records, including the API-owned call
+provider availability and directory ownership flags, use
+`test:team-api-record-contract` on API, admin and schemas through Turbo with
+`DATABASE_URL` exported. Run client-core typecheck through Turbo to verify the
+established `TeamRecord` alias remains inferred from the API response schema.
+
 Workflow admission, durable approval delivery and maintenance shutdown use `test:workflow-delivery`; narrow consumer gates are `test:workflow-completion-recovery` and `test:workflow-authoring-recovery`, with an exclusive migrated `DATABASE_URL`; see [the recovery delivery contract](../plans/2026-10-15-remediation-recovery-delivery.md).
 
 Working-run steering records use the focused `test:thought-steering` Turbo gate

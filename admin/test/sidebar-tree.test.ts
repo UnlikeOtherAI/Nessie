@@ -64,8 +64,26 @@ test('standalone channels do not displace channels from their projects', () => {
     starredChannelIds: new Set(),
     starredProjectIds: new Set(),
     teams: [
-      { createdAt: '2026-08-20T10:00:00.000Z', id: IDS.selkieTeam, memberCount: 1, name: 'Selkie', projectId: IDS.selkieProject },
-      { createdAt: '2026-08-20T10:00:00.000Z', id: IDS.otherTeam, memberCount: 1, name: 'Other team', projectId: IDS.otherProject },
+      {
+        callProvider: 'jitsi',
+        callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+        createdAt: '2026-08-20T10:00:00.000Z',
+        externallyManaged: false,
+        id: IDS.selkieTeam,
+        memberCount: 1,
+        name: 'Selkie',
+        projectId: IDS.selkieProject,
+      },
+      {
+        callProvider: 'jitsi',
+        callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+        createdAt: '2026-08-20T10:00:00.000Z',
+        externallyManaged: false,
+        id: IDS.otherTeam,
+        memberCount: 1,
+        name: 'Other team',
+        projectId: IDS.otherProject,
+      },
     ] satisfies TeamRecord[],
   })
 

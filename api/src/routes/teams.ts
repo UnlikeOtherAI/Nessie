@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { resolvePageLimit } from '@nessie/schemas'
+import { resolvePageLimit, TeamApiRecordSchema } from '@nessie/schemas'
 import {
   CallLinkProviderSchema,
   createTeamForUser,
@@ -209,10 +209,10 @@ export const registerTeamRoutes = (
 
     const callProviderAvailability = configuredCallProviders()
 
-    return createApiResponse(teams.map((team) => ({
+    return createApiResponse(TeamApiRecordSchema.array().parse(teams.map((team) => ({
       ...team,
       callProviderAvailability,
-    })))
+    }))))
   })
 
   app.post('/api/teams', async (request, reply) => {
@@ -275,10 +275,11 @@ export const registerTeamRoutes = (
       ...(organizationWide ? { metadata: { organizationWide: true } } : {}),
     })
 
-    return reply.code(201).send(createApiResponse({
+    return reply.code(201).send(createApiResponse(TeamApiRecordSchema.parse({
       ...team,
+      externallyManaged: false,
       callProviderAvailability: configuredCallProviders(),
-    }))
+    })))
   })
 
   app.post('/api/teams/:teamId/members', async (request, reply) => {
