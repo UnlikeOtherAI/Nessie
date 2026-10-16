@@ -117,6 +117,8 @@ separate. CPU evidence uses CDP TaskDuration/ScriptDuration and observed long
 tasks. Windows load averages are unavailable; capture the Windows CPU/process
 probe beside the report before heavy runs. Throttles apply to the measured
 phase; prepare work is excluded from measured timing.
+Each subsequent host snapshot also records a host CPU counter delta since the
+preceding snapshot; this interval includes the preceding browser work.
 
 The idle shell scenario observes 60 seconds after readiness. Run its sample
 separately; 30 repeated idle windows are unnecessary for the polling budget.
