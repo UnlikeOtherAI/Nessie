@@ -30,6 +30,7 @@ export const ReplySummaryBar = ({
   onOpen,
 }: ReplySummaryBarProps) => {
   const { t } = useTranslation('channels')
+  const { t: common } = useTranslation('common')
   const participants = [...new Set(participantIds)]
     .map((id) => resolveParticipant(id))
     .filter((participant): participant is ThreadParticipant => participant !== null)
@@ -56,7 +57,7 @@ export const ReplySummaryBar = ({
               className={index === 0 ? '' : '-ml-1.5'}
               key={
                 participant.kind === 'user'
-                  ? `user:${participant.displayName}:${index}`
+                  ? `user:${participant.userId}:${index}`
                   : `agent:${participant.agent.id}`
               }
             >
@@ -65,7 +66,7 @@ export const ReplySummaryBar = ({
                   avatarAttachmentId={participant.avatarAttachmentId ?? undefined}
                   avatarUrl={participant.avatarUrl ?? undefined}
                   className="ring-2 ring-[color:var(--main)]"
-                  displayName={participant.displayName}
+                  displayName={participant.displayName ?? common('unknownUser')}
                   size={20}
                   token={token}
                   userId={participant.userId}

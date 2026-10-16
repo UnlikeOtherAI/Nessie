@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { usePagedList, type PagedList } from '../../../facades/pagination/usePagedList'
 import { AgentTriggerRecordSchema } from '@nessie/schemas'
 import { triggerKeys } from '../../../facades/triggers/keys'
@@ -147,6 +148,7 @@ export type TriggersPageState = TriggerRegistry & {
 }
 
 export const useTriggersPageState = (): TriggersPageState => {
+  const { t } = useTranslation('triggers')
   // The four organisation-management reads stay gated on this flag; the page's refusal is
   // <OrganizationAdminGate>, which asks the same question of the same session.
   const isOrganizationAdmin = useIsOrganizationAdmin()
@@ -194,7 +196,7 @@ export const useTriggersPageState = (): TriggersPageState => {
   const agentOptions = directory.agents.map((agent) => ({ value: agent.id, label: agent.name }))
   const projectOptions = projects.map((project) => ({
     value: project.id,
-    label: project.name ?? triggerText('filters.projectNameUnavailable'),
+    label: project.name ?? t('filters.projectNameUnavailable'),
   }))
 
   // A list narrowed to one agent creates for that agent; otherwise a new

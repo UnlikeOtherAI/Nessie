@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { faEllipsis, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { TaskAttachmentRecord, TaskCommentRecord } from '@nessie/schemas'
+import { type TaskAttachmentRecord, type TaskCommentRecord } from '@nessie/schemas'
 import { IdentityTile } from '../../../primitives/IdentityTile'
 import { Pill } from '../../../primitives/Pill'
 import { ContextMenu } from '../../../overlays/ContextMenu'
@@ -11,7 +11,7 @@ import { useContextMenu } from '../../../overlays/useContextMenu'
 import { useActorNames } from '../../../shared/ActorName'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { MessageAttachments } from '../../../shared/MessageAttachments'
+import type { ViewableAttachment } from '../../../shared/AttachmentViewer'
 import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { TaskCommentInput } from './TaskCommentInput'
@@ -20,9 +20,9 @@ import { detectSecrets } from '@nessie/schemas'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { PROVIDER_LABEL, type BoardSourceProvider } from '../../../../facades/board-sources/hooks'
 import { useDeleteTaskComment, useUpdateTaskComment } from '../../../../facades/task-comments/hooks'
-import type { AttachmentRecord } from '@nessie/schemas'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
+import { MessageAttachments, type AttachmentViewRecord } from '../../../shared/MessageAttachments'
 
 /** "3 min ago" — the row's glance; the exact time rides on `title`. */
 export const relativeTime = (iso: string, now = Date.now(), t?: TFunction<'projects'>, locale?: string): string => {
@@ -63,22 +63,31 @@ export const ProviderTile = ({ provider, size = 28 }: { provider: BoardSourcePro
 )
 
 /**
- * A ticket file as the chat renderer's record, so a comment's files reuse the
- * chat's previews and download chips instead of a second renderer.
+ * The ticket's real file paths and metadata, passed through the shared message
+ * attachment renderer without manufacturing message-only fields.
  */
-export const asAttachmentRecord = (
+export const asAttachmentViewRecord = (
   attachment: TaskAttachmentRecord,
-): Pick<AttachmentRecord, 'filename' | 'id' | 'mime'> => ({
+): AttachmentViewRecord => ({
+  ...(attachment.external && attachment.external.status !== 'stored'
+    ? { externalUrl: attachment.downloadPath }
+    : { downloadPath: attachment.downloadPath }),
   filename: attachment.filename,
+  hasThumbnail: attachment.hasThumbnail,
   id: attachment.id,
+  kind: attachment.kind,
   mime: attachment.mime,
+  sizeBytes: attachment.sizeBytes,
+  thumbnailPath: attachment.thumbnailPath,
+  width: attachment.width,
+  height: attachment.height,
 })
 
 type TaskCommentRowProps = {
   comment: TaskCommentRecord
   /** The ticket mirrors a source: a comment with no `external` stays in Nessie. */
   mirrored: boolean
-  onOpenAttachment: (attachment: Pick<AttachmentRecord, 'filename' | 'id' | 'mime'>) => void
+  onOpenAttachment: (attachment: ViewableAttachment) => void
   taskId: string
 }
 
@@ -132,7 +141,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
     )
   }
 
-  const files = comment.attachments.filter((attachment) => !attachment.inline).map(asAttachmentRecord)
+  const files = comment.attachments.filter((attachment) => !attachment.inline)
   const menuItems = [
     ...(comment.viewerCanEdit
       ? [{
@@ -242,7 +251,7 @@ export const TaskCommentRow = ({ comment, mirrored, onOpenAttachment, taskId }: 
             </MessageMarkdown>
           </div>
         )}
-        {files.length > 0 ? <MessageAttachments attachments={files} onOpenAttachment={onOpenAttachment} /> : null}
+        <MessageAttachments attachments={files.map(asAttachmentViewRecord)} onOpenAttachment={onOpenAttachment} />
         {error ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       </div>
 

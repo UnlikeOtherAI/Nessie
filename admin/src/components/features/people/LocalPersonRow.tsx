@@ -57,6 +57,7 @@ export const LocalPersonRow = ({
   const { t } = useTranslation('settings')
   const updateRole = useUpdateUserRole()
   const setDeactivated = useSetUserDeactivated()
+  const displayName = person.displayName ?? t('people.unnamed')
   const [handoverOpen, setHandoverOpen] = useState(false)
   const menu = useContextMenu()
   const menuButton = useRef<HTMLButtonElement | null>(null)
@@ -108,7 +109,7 @@ export const LocalPersonRow = ({
         <Pill size="sm" uppercase={false}>{roleWord('owner')}</Pill>
       ) : (
         <Select
-          aria-label={t('people.roleFor', { value: person.displayName })}
+          aria-label={t('people.roleFor', { value: displayName })}
           disabled={!canManage || isSelf || deactivated || busy}
           onChange={(event) => void act(
             () => updateRole.mutateAsync({ role: event.target.value, userId: person.userId }),
@@ -127,12 +128,12 @@ export const LocalPersonRow = ({
           <button
             aria-expanded={menu.anchor !== null}
             aria-haspopup="menu"
-            aria-label={t('people.moreActionsFor', { value: person.displayName })}
+            aria-label={t('people.moreActionsFor', { value: displayName })}
             className="settings-row-icon-action settings-row-icon-action-compact"
             disabled={busy}
             onClick={(event) => menu.openFor(event.currentTarget)}
             ref={menuButton}
-            title={t('people.moreActionsFor', { value: person.displayName })}
+            title={t('people.moreActionsFor', { value: displayName })}
             type="button"
           >
             <Icon name="ellipsis" size="md" />
@@ -140,7 +141,7 @@ export const LocalPersonRow = ({
           <ContextMenu
             anchor={menu.anchor}
             items={menuItems}
-            label={t('people.moreActionsFor', { value: person.displayName })}
+            label={t('people.moreActionsFor', { value: displayName })}
             onClose={menu.close}
             placement="bottom-end"
             returnFocusRef={menuButton}
@@ -162,7 +163,7 @@ export const LocalPersonRow = ({
           avatarAttachmentId={person.avatarAttachmentId}
           avatarUrl={person.avatarUrl}
           className={deactivated ? 'opacity-60' : undefined}
-          displayName={person.displayName}
+          displayName={displayName}
           size={40}
           token={token}
           userId={person.userId}
@@ -173,7 +174,7 @@ export const LocalPersonRow = ({
         : [person.email, localTeamsLine(person)].join(' · ')}
       title={(
         <span className="font-semibold">
-          {person.displayName}
+          {displayName}
           {isSelf ? <span className="ml-1 font-normal text-[color:var(--tx3)]">{t('people.you')}</span> : null}
         </span>
       )}
@@ -183,7 +184,7 @@ export const LocalPersonRow = ({
       {ownedAgents ? <PersonAgents agents={ownedAgents} flush token={token} /> : null}
       <FormError className="mt-2">{error}</FormError>
     </Row>
-    <OwnershipTransferDialog memberId={person.userId} name={person.displayName}
+    <OwnershipTransferDialog memberId={person.userId} name={displayName}
       onClose={() => setHandoverOpen(false)} open={handoverOpen} />
     </>
   )

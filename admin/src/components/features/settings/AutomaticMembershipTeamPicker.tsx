@@ -82,7 +82,7 @@ export const AutomaticMembershipTeamPicker = ({
                 checked={selected.includes(team.id)}
                 disabled={disabled}
                 key={team.id}
-                label={team.name}
+                label={team.name ?? t('team.teamNameUnavailable')}
                 onChange={(checked) => toggle(team.id, checked)}
               />
             ))}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Model } from '@ironcalc/wasm'
 import { columnIndexToLabel, type SpreadsheetPresenceEvent } from '@nessie/schemas'
 import { cellRect, HEADER_COLUMN_WIDTH, HEADER_ROW_HEIGHT } from '../spreadsheet-geometry'
@@ -70,6 +71,7 @@ export const PresenceOverlay = ({
   sheet,
   touchHandles = [],
 }: PresenceOverlayProps) => {
+  const { t } = useTranslation('common')
   const [placed, setPlaced] = useState<PlacedPeer[]>([])
 
   // Peers on this sheet only, and identified by the frame's own fields so a
@@ -143,7 +145,7 @@ export const PresenceOverlay = ({
               }
             : null,
           isAgent: peer.actor.type === 'agent',
-          name: peer.actor.displayName,
+            name: peer.actor.displayName ?? t('unknownUser'),
           rect,
           tag,
         })
@@ -161,7 +163,7 @@ export const PresenceOverlay = ({
     // `onSheet` is rebuilt every render; `key` is its content, which is what
     // actually decides whether anything moved.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bounds, container, key, model, revision, sheet])
+  }, [bounds, container, key, model, revision, sheet, t])
 
   if (placed.length === 0 && touchHandles.length === 0) return null
 

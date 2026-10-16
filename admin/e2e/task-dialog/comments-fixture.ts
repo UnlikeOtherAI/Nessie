@@ -22,7 +22,7 @@ export const createFixtureComment = (
 export const createFixtureComments = (input: {
   taskId: TaskCommentRecord['taskId']; sourceId: string; agentId: Extract<TaskCommentRecord['author'],
     { kind: 'agent' }>['agentId']; userId: Extract<TaskCommentRecord['author'], { kind: 'user' }>['userId']
-  at: string; imageId: string; scenario: string; mirrored: boolean
+  at: string; imageId: string; pdfId: string; linkId: string; scenario: string; mirrored: boolean
   attachment: (id: string, filename: string, mime: string, extra: Partial<TaskAttachmentRecord>) => TaskAttachmentRecord
 }): TaskCommentRecord[] => {
   const comment = (n: number, author: TaskCommentRecord['author'], body: string, extra: Partial<TaskCommentRecord> = {}) =>
@@ -47,14 +47,25 @@ export const createFixtureComments = (input: {
     comments[2] = { ...comments[2]!, external: null }
   }
   if (input.scenario === 'viewer-back') {
-    // A comment that carries a picture, so the viewer can be opened from both of
-    // the dialog's owners of it: the Attachments list and a comment's files.
+    // Exercise the shared preview/download surface with task-owned file paths,
+    // plus a provider link, from the comment row itself.
     comments[1] = {
       ...comments[1]!,
-      attachments: [input.attachment(input.imageId, 'render-trace.png', 'image/png', {
-        commentId: comments[1]!.id, hasThumbnail: true, height: 180, sizeBytes: '65536',
-        thumbnailPath: `/api/attachments/${input.imageId}/thumbnail`, width: 320,
-      })],
+      attachments: [
+        input.attachment(input.imageId, 'render-trace.png', 'image/png', {
+          commentId: comments[1]!.id, hasThumbnail: true, height: 180, sizeBytes: '65536',
+          thumbnailPath: `/api/attachments/${input.imageId}/thumbnail`, width: 320,
+        }),
+        input.attachment(input.pdfId, 'performance-profile.pdf', 'application/pdf', {
+          commentId: comments[1]!.id, sizeBytes: '96256',
+        }),
+        input.attachment(input.linkId, 'Linear reference.txt', 'text/plain', {
+          commentId: comments[1]!.id,
+          downloadPath: 'https://linear.app/acme/issue/ENG-142',
+          external: { sourceId: input.sourceId, provider: 'linear',
+            externalUrl: 'https://linear.app/acme/issue/ENG-142', title: 'ENG-142', status: 'link' },
+        }),
+      ],
     }
   }
 

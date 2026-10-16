@@ -99,7 +99,7 @@ export const resolvePeopleDirectory = (
   const people = [
     {
       id: me.user.id,
-      label: me.user.displayName,
+      label: me.user.displayName ?? unnamedMemberLabel,
       avatarUrl: currentUser?.avatarUrl ?? me.user.avatarUrl ?? null,
       avatarAttachmentId: currentUser?.avatarAttachmentId ?? me.user.avatarAttachmentId ?? null,
       isViewer: true,

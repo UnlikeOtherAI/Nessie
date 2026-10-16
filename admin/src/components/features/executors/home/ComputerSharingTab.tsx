@@ -25,6 +25,7 @@ type Role = 'admin' | 'use'
  */
 export const ComputerSharingTab = ({ actions, computer, pending, teamName, users }: ComputerSharingTabProps) => {
   const { t } = useTranslation(['computerPage', 'computersHome'])
+  const { t: common } = useTranslation('common')
   const [adding, setAdding] = useState<Recipient[]>([])
   const [role, setRole] = useState<Role>('use')
   const [project, setProject] = useState('')
@@ -61,9 +62,9 @@ export const ComputerSharingTab = ({ actions, computer, pending, teamName, users
             </li>
             {sharing.people.map((entry) => (
               <li className="flex items-center gap-3 py-3" key={entry.id}>
-                <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{entry.name}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">{entry.name ?? common('unknownUser')}</span>
                 <span className="w-28 shrink-0">
-                  {roleSelect(entry.role, t('people.accessFor', { name: entry.name }),
+                  {roleSelect(entry.role, t('people.accessFor', { name: entry.name ?? common('unknownUser') }),
                     (next) => actions.onShare({ kind: 'person', role: next, userId: entry.id }))}
                 </span>
                 <button className="admin-button admin-button-secondary" disabled={pending}

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { MeResponse } from '@nessie/schemas'
 import {
-  createReadQueryCache, purgeAllReadCacheKeys, purgeLegacyReadCacheKeys,
+  createReadQueryCache, purgeBoundReadCacheKeys, purgeLegacyReadCacheKeys,
   READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
 } from '../src/lib/read-query-cache.js'
 import { projectCachedRead, readCacheScope, readCacheScopeForSession } from '../src/providers/read-cache-policy.js'
@@ -227,19 +227,38 @@ test('scope follows server, person, tenant and entitlements, but ignores token r
   assert.equal(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
 })
 
-test('bound sessions purge every scoped read snapshot while leaving product state intact', () => {
-  const local = {
+test('bound activation purges unknown read scopes and preserves only proven local snapshots', () => {
+  const bound = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false, displayName: 'First' },
     context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
     auth: { providerType: 'uoa' }, memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
   } as unknown as MeResponse
-  assert.equal(readCacheScopeForSession('https://server-a', local), '')
+  const local = {
+    user: { id: 'local-person', roleIds: ['member'], superAdmin: false },
+    context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team' },
+    auth: { providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'local-org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  const localKey = `nessie.content.v1:local-scope:${READ_CACHE_KEY}`
+  const localSnapshot = JSON.stringify({
+    version: 2,
+    scope: readCacheScopeForSession('https://server-a', local),
+    entries: [],
+  })
+  const unknownSnapshot = (scope: string) => JSON.stringify({
+    version: 2,
+    scope: JSON.stringify(['unproven-install', scope]),
+    entries: [],
+  })
+  assert.equal(readCacheScopeForSession('https://server-a', bound), '')
   const values = new Map<string, string>([
     ['nessie.read-cache.v1', 'legacy profile snapshot'],
     ['nessie.content.v1:inactive-a:nessie.read-cache.v1', 'inactive legacy role snapshot'],
     ['nessie.content.v1:inactive-b:nessie.read-cache.v1', 'inactive legacy profile snapshot'],
-    [`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`, 'old bound read snapshot'],
-    [`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`, 'another old bound snapshot'],
+    [`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`, unknownSnapshot('inactive-a')],
+    [`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`, unknownSnapshot('inactive-b')],
+    [`nessie.content.v1:inactive-c:${READ_CACHE_KEY}`, 'malformed old read snapshot'],
+    [localKey, localSnapshot],
     ['nessie.content.v1:inactive-a:nessie.draft.v1', 'person-authored draft'],
   ])
   const storage = { get length() { return values.size },
@@ -254,14 +273,22 @@ test('bound sessions purge every scoped read snapshot while leaving product stat
   const queryClient = client()
   const cache = createReadQueryCache({ queryClient, storage: () => storage,
     project: projectCachedRead, purgeLegacy: () => purgeLegacyReadCacheKeys(storage),
-    purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
-  cache.activate(readCacheScopeForSession('https://server-a', local))
+    purgeBound: () => purgeBoundReadCacheKeys(storage), now: () => NOW })
+  cache.activate(readCacheScopeForSession('https://server-a', bound))
+  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false,
+    'a valid v2 snapshot without local-install provenance is removed at bound activation')
+  assert.equal(values.has(`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`), false,
+    'the same purge covers another inactive account scope immediately')
+  assert.equal(values.has(`nessie.content.v1:inactive-c:${READ_CACHE_KEY}`), false,
+    'malformed v2 snapshots are removed at bound activation')
+  cache.activate(readCacheScopeForSession('https://server-a', bound))
   assert.equal(values.has('nessie.read-cache.v1'), false)
-  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), true,
-    'a local account does not purge other scoped local snapshots')
-  cache.activate('')
-  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false)
-  assert.equal(values.has(`nessie.content.v1:inactive-b:${READ_CACHE_KEY}`), false)
+  assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false,
+    'an old v2 snapshot without provenance is not trusted')
+  assert.equal(values.has(localKey), true,
+    'a snapshot whose serialized scope explicitly names local provenance is retained')
+  cache.clear()
+  assert.equal(values.has(localKey), true)
   assert.equal(values.has(READ_CACHE_KEY), false)
   assert.equal(values.has('nessie.content.v1:inactive-a:nessie.draft.v1'), true)
   cache.stop()

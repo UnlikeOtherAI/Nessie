@@ -51,7 +51,8 @@ const Fixture = () => {
       userPresence: 'online', userFocusMode: false, language: 'en-GB', userStatusEmoji: null }))
   }, [pathname])
   const shellItems = buildShellItems({
-    labels: { recents: 'Recent channels', emptyRecents: 'Empty', alerts: 'Alerts', focus: 'Focus', account: 'Account menu' },
+    labels: { recents: 'Recent channels', emptyRecents: 'Empty', alerts: 'Alerts', focus: 'Focus', account: 'Account menu',
+      directMessageTitle: 'Direct message', groupConversationTitle: 'Group conversation' },
     recents: [{ id: 'room', label: 'Room' }], unreadCount: 3, focusEnabled: focus, focusUpdating: false,
     onNavigate: (path) => { record(path); navigate(path) }, onToggleFocus: () => { setFocus((value) => !value); record('focus') },
     onAccount: () => record('account'), onTeam: (left) => record(`team:${left}`),
