@@ -117,10 +117,14 @@ and selected-team admission, signed UOA transport and real PostgreSQL/provider
 pagination, including membership removal/restoration and refusal before resource
 SQL. The route registration test bounds finite request-proof reuse. Existing
 saved-directory key policy and Details viewport rules run in the admin leg.
-Run `pnpm --filter @nessie/admin test:ui:pagination-performance` locally for
+Run `pnpm exec turbo run test:ui:pagination-performance --filter=@nessie/admin` locally for
 `pagination-list-ui.test.tsx`, `workflow-summary-ui.test.tsx` and
-`workflow-column-owner-ui.test.tsx`, and the PERF-09 headless scenarios locally;
-neither belongs in CI. Knowledge checks intersect readability and admitted team
+`workflow-column-owner-ui.test.tsx`, followed by
+`workflow-summary-freshness-ui.test.tsx` in its own existing-runner process so
+the query observer first loads after browser globals. The latter exercises the
+real bounded foreground interval, terminal/error stops, layer reveal and retired
+responses. Run the PERF-09 headless scenarios locally too; neither belongs in CI.
+Knowledge checks intersect readability and admitted team
 ownership before both page selection and counting, including reverse/capped
 pages and missing-team refusal. Signed route acceptance also requires the
 reviewed selected-team admission predecessor. See [bounded selectors](bounded-selector-pagination.md).
