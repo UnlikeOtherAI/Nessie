@@ -10,7 +10,7 @@ import { readNewsAttention, readNewsPage } from '../src/services/platform-news.j
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('real News queries stay body-free and bounded as the archive grows; every article remains reachable', async () => {
+dbTest('News attention stays body-free and each bounded owning page carries its displayed articles', async () => {
   const prisma = new PrismaClient({ log: [{ level: 'query', emit: 'event' }] })
   const queries: string[] = []
   let marker: (() => void) | undefined
@@ -55,8 +55,8 @@ dbTest('real News queries stay body-free and bounded as the archive grows; every
       const page = await readNewsPage(prisma, { limit: 25, cursor })
       await drain()
       assert.ok(page.data.length <= 25)
-      assert.ok(page.data.every((article) => !('body' in article)))
-      assert.ok(queries.every((sql) => !sql.includes('"body"')))
+      assert.ok(page.data.every((article) => typeof article.body === 'string'))
+      assert.equal(queries.filter((sql) => sql.includes('platform_news_articles')).length, 1)
       for (const article of page.data) {
         assert.ok(!seen.has(article.id)); seen.add(article.id)
       }
@@ -69,6 +69,14 @@ dbTest('real News queries stay body-free and bounded as the archive grows; every
     const second = await readNewsPage(prisma, { limit: 25, cursor: first.meta.nextCursor! })
     const previous = await readNewsPage(prisma, { limit: 25, cursor: second.meta.prevCursor!, direction: 'backward' })
     assert.deepEqual(previous.data.map((row) => row.id), first.data.map((row) => row.id))
+    assert.equal(first.meta.prevCursor, null)
+    const beyondEnd = await readNewsPage(prisma, { limit: 25, cursor: String(version - 100) })
+    assert.deepEqual(beyondEnd, { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } })
+    const beforeStart = await readNewsPage(prisma, {
+      limit: 25, cursor: String(version + 1), direction: 'backward',
+    })
+    assert.deepEqual(beforeStart, { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } })
+    assert.equal((await readNewsPage(prisma, { limit: 1000 })).data.length, 100)
 
     const app = Fastify()
     const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: userId, roles: ['member'] },
@@ -83,12 +91,15 @@ dbTest('real News queries stay body-free and bounded as the archive grows; every
       const summary = await app.inject({ url: '/api/news/attention' })
       assert.equal(summary.statusCode, 200)
       assert.ok(!summary.body.includes('Large publication body'))
-      const body = await app.inject({ url: `/api/news/${ids[0]}` })
-      assert.equal(body.json().data.body, 'Large publication body. '.repeat(800))
+      const body = await app.inject({ url: '/api/news/archive?limit=25' })
+      assert.equal(body.json().data.length, 25)
+      assert.equal(body.json().data[0].body, 'Large publication body. '.repeat(800))
+      assert.equal((await app.inject({ url: '/api/news/archive?limit=101' })).statusCode, 400)
       assert.equal((await app.inject({ url: '/api/news/archive?cursor=not-a-cursor' })).statusCode, 400)
       const draft = await prisma.platformNewsArticle.create({ data: { title: 'Draft', body: 'Private draft' } })
       ids.push(draft.id)
-      assert.equal((await app.inject({ url: `/api/news/${draft.id}` })).statusCode, 404)
+      assert.ok(!(await readNewsPage(prisma, { limit: 100 })).data.some((article) => article.id === draft.id))
+      assert.equal((await app.inject({ url: `/api/news/${draft.id}/image` })).statusCode, 404)
       assert.equal((await app.inject({ url: '/api/platform/announcements' })).statusCode, 403)
       await app.inject({ method: 'POST', url: '/api/news/read', payload: { throughVersion: version - 1 } })
       assert.equal((await readNewsAttention(prisma, userId)).unreadCount, 1)
@@ -96,6 +107,18 @@ dbTest('real News queries stay body-free and bounded as the archive grows; every
       assert.equal((await readNewsAttention(prisma, userId)).unreadCount, 0)
       await app.inject({ method: 'PATCH', url: '/api/news/preferences', payload: { notificationsMuted: true } })
       assert.equal((await readNewsAttention(prisma, userId)).notificationsMuted, true)
+      await prisma.platformNewsArticle.update({ where: { id: draft.id }, data: {
+        body: 'New publication body', publishedAt: new Date(), publicationVersion: version + 1,
+      } })
+      await app.inject({ method: 'POST', url: '/api/news/read', payload: { throughVersion: version } })
+      assert.equal((await readNewsAttention(prisma, userId)).unreadCount, 1,
+        'a publication arriving after the visible page remains unread')
+      assert.equal((await app.inject({ url: '/api/news/archive?limit=25' })).json().data[0].body, 'New publication body')
+      await prisma.platformNewsArticle.update({ where: { id: draft.id }, data: {
+        body: 'Edited same publication',
+      } })
+      assert.equal((await app.inject({ url: '/api/news/archive?limit=25' })).json().data[0].body, 'Edited same publication')
+      assert.equal((await readNewsAttention(prisma, userId)).newest?.publicationVersion, version + 1)
     } finally { await app.close() }
   } finally {
     await prisma.platformNewsArticle.deleteMany({ where: { id: { in: ids } } })

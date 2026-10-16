@@ -87,7 +87,7 @@ export const useExternalAgentIdentity = (
   channel: ChannelRecord | null | undefined,
 ): ExternalAgentIdentity | null => {
   const isExternal = isExternalAgentChannel(channel)
-  const productsQuery = useIntegratedProducts()
+  const productsQuery = useProductSurfaceDirectory()
   const product = isExternal
     ? productsQuery.data?.find((entry) => entry.name === channel?.label)
     : undefined

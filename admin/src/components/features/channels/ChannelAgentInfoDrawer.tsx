@@ -10,6 +10,7 @@ import type {
 } from '../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
+import { QueryState } from '../../shared/QueryState'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelAgentGlyph } from './ChannelAgentGlyph'
@@ -331,11 +332,14 @@ export const ChannelAgentInfoDrawer = ({
                 {t('agentInfo.close')}
               </button>
             </div>
-            {detail.data?.systemPrompt ? (
+            <QueryState className="mt-4 text-xs" errorLabel={t('detail.loadFailed', { ns: 'agents' })}
+              loadingLabel={t('detail.loading', { ns: 'agents' })} query={detail}>
+              {() => detail.data?.systemPrompt ? (
               <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
                 {detail.data.systemPrompt}
               </p>
-            ) : null}
+              ) : null}
+            </QueryState>
             <button
               className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
               onClick={() => onOpenActivity(agent.id)}

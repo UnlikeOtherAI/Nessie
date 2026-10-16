@@ -32,12 +32,13 @@ test('news attention admits only the newest publication and account attention fa
 })
 
 test('surface discovery cannot carry account metadata, installation secrets or a full manifest', () => {
-  const parsed = ProductSurfaceDirectoryEntrySchema.parse({ slug: 'example', name: 'Example', capabilities: ['chat'],
+  const parsed = ProductSurfaceDirectoryEntrySchema.parse({ slug: 'example', name: 'Example', summary: 'Description',
+    capabilities: ['chat'],
     accountLink: { status: 'linked', uoaSub: 'forbidden-profile', metadata: { secret: 'not-shell-content' } },
     teamEnablement: { enabled: true, externalTeamId: 'forbidden-hierarchy' },
     mcpInstallation: { lifecycleState: 'active', credentialRef: 'secret' }, surfaces: [],
     manifest: { prompts: ['large instructions'] } })
-  assert.deepEqual(parsed, { slug: 'example', name: 'Example', capabilities: ['chat'],
+  assert.deepEqual(parsed, { slug: 'example', name: 'Example', summary: 'Description', capabilities: ['chat'],
     accountLink: { status: 'linked' }, teamEnablement: { enabled: true },
     mcpInstallation: { lifecycleState: 'active' }, surfaces: [] })
 })

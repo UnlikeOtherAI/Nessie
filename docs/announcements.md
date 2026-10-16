@@ -30,12 +30,14 @@ The operator writes a header with text, an image, or a YouTube link, optionally
 combining them. Images can use a public URL or an uploaded PNG, JPEG, WebP or
 GIF (up to 5 MB). A header-only draft can be saved, while a published article
 needs at least one content item. Uploaded images are stored once per article and
-served only to signed-in readers after publication. News is a chronological article list with the shared Previous/Next and page-size controls.
-The archive reads one bounded metadata page (25 by default, 100 maximum); only
-articles on the displayed News page request their bodies. The publication
-sequence orders pages, so publishing an old draft does not strand it behind
-its creation date. Article detail keys carry the metadata revision: editing an
-existing publication refreshes its body without creating another publication. If an article has a YouTube link, its image (or YouTube thumbnail)
+served only to signed-in readers after publication. News is a chronological
+article list with the shared Previous/Next and page-size controls. The archive
+reads one bounded article page (25 by default, 100 maximum), including the
+bodies displayed on that page in the same response. There is no per-article
+request fan-out. The publication sequence orders pages, so publishing an old
+draft does not strand it behind its creation date. Editing a publication
+refreshes its body through the page read without creating another publication.
+If an article has a YouTube link, its image (or YouTube thumbnail)
 is a preview button. The YouTube player is loaded only when the reader taps it.
 The editor keeps the selected article in the page URL so returning from News
 restores the article being edited. An article that exists saves as it changes:
@@ -62,7 +64,9 @@ the small in-app toast and avatar dot, while retaining the menu counter. The
 toast opens News when tapped. The shell polls the body-free attention projection every 30 seconds and also
 refreshes on focus. It contains only the newest publication id/title/version,
 unread count and mute preference, independent of archive size. The owning
-reader refreshes its bounded metadata page on the same cadence. Opening the
+reader refreshes its bounded article page on the same cadence. Read and mute
+acknowledgements refresh only attention state, so they do not transfer the
+article page again. Opening the
 first page acknowledges the publication version actually returned there; a
 publication arriving between that read and acknowledgement stays unread.
 
@@ -71,10 +75,9 @@ publication arriving between that read and acknowledgement stays unread.
 - `GET /api/announcements/banner`: active strip for a signed-in human.
 - `GET /api/news/attention`: the account menu and global notification bridge
   share one compact, body-free read.
-- `GET /api/news/archive`: published metadata with the shared pagination
-  envelope, bounded `limit`, opaque publication cursor and forward/backward
-  direction. `GET /api/news/{id}` reads one published article body; a draft or
-  missing id answers 404.
+- `GET /api/news/archive`: one page of published articles, including their
+  displayed bodies, with the shared pagination envelope, bounded `limit`,
+  opaque publication cursor and forward/backward direction. Drafts are absent.
 - `POST /api/news/read` with `throughVersion` from the visible first archive
   page, and `PATCH /api/news/preferences`: account read marker and notification
   preference. The legacy `GET /api/news` feed envelope remains for older open

@@ -10,9 +10,11 @@ client provider, cache, navigation or pagination framework is introduced.
   remain active; opening revalidates eight rows with zero stale time.
 - The shell's `/api/news/attention` is body-free and independent of archive
   growth. The shared account read carries only newest-publication identity,
-  unread count and mute. `/api/news/archive` is bounded metadata and
-  `/api/news/{id}` reads one displayed publication's body. The first visible
-  archive page supplies the read marker. The old unpaged `/api/news` wire
+  unread count and mute. `/api/news/archive` returns one bounded page with
+  the bodies actually displayed, using `NewsArticleSchema` for every row.
+  Twenty-five visible articles require one page GET, not 25 detail GETs.
+  Read/mute acknowledgements refresh only attention, so they do not reread
+  article bodies. The first visible archive page supplies the read marker. The old unpaged `/api/news` wire
   contract remains for already-open browser bundles; those old bundles retain
   their former archive transfer cost until they reload.
 - `/api/agents/directory` selects the entitled superset once. Ordinary/all and
@@ -27,7 +29,11 @@ client provider, cache, navigation or pagination framework is introduced.
   existing requirement facts and surface declarations. Its SQL shares the
   complete catalogue's joins and team/organisation/system installation
   preference, without selecting account metadata or full manifest content.
-  Existing enablement writes invalidate the same catalogue family.
+  The external-conversation identity consumer shares that directory, including
+  the existing product-summary fallback, and reads a manifest only for the
+  product whose conversation is open. Ordinary channels never request the
+  full catalogue as an incidental identity dependency. Existing enablement
+  writes invalidate the same catalogue family.
 
 The new agent readers use canonical live entitlements, selected-team admission
 and the existing entitlement predicate. UOA owner labels are resolved through
@@ -45,7 +51,8 @@ through Turbo with the allocated `DATABASE_URL`, normal prerequisites and
 
 - schemas: `src/__tests__/shell-projections.test.ts`;
 - team-admin: `test/agent-directory.test.ts` plus existing agent-list/read tests;
-- API: `test/interface-shell-reads-db.test.ts` plus existing index pagination;
+- API: `test/interface-shell-reads-db.test.ts`,
+  `test/agent-directory-uoa-admission.test.ts` plus existing index pagination;
 - admin unit: `test/product-surface-directory.test.ts`, agent/realtime/key tests;
 - browser (local, headless):
   `admin/e2e/interface-performance/scenarios/perf-02/shell.mjs`.
@@ -55,10 +62,18 @@ instance-global publication surface, so its scale comparison needs that
 exclusive fixture database, not the shared local install. The database test
 drains Prisma query events through a fixed marker before counting. It compares
 one and 100 large articles with identical newest/unread state, traverses the
-archive forward and backward, verifies unpublished-detail refusal and
-read/mute writes, and checks agent team/private-owner exclusions. Controlled
+archive forward and backward, verifies first/final/empty pages, the 100-row cap,
+draft exclusion, edited publication bodies, concurrent-publication read markers
+and read/mute writes, and checks agent team/private-owner exclusions. Controlled
 browser responses prove client counts/races only; UOA-shaped HTTP fixtures do
-not prove live UOA authorization or SQL latency.
+not prove live UOA authorization or SQL latency. The separate UOA admission
+regression uses actual signed session JWTs, `createRequestAdmission`, the global
+HTTP auth hook, the signed UOA subject assertion, canonical UOA response parsers
+and the actual directory/detail route handlers. Its injected UOA transport
+checks the assertion signature and exact subject/org/team/epoch, then returns
+admission, revocation or outage. The database projection is doubled in that
+HTTP test; PostgreSQL exclusion/query coverage remains in the database gate.
+It proves freshness at the controlled UOA boundary, not production UOA uptime.
 
 The browser scenarios cover the 60-second closed bell, fresh/keyboard open,
 incoming-event/read controls, 1/20-product discovery, 1/100-News shell reads,
@@ -86,7 +101,9 @@ The source inventory found these configuration consumers: the Agents detail
 page and its instructions/settings/access form, the mounted conversation
 Agent tab and tool switches, the selected participant drawer's instructions,
 and avatar-generation intent. They now fetch the actual entitled detail before
-using configuration. Clone/copy sends only the source id to the canonical
+using configuration. Participant instructions retain loading/error/Retry through
+the existing `QueryState`; a failed detail read does not masquerade as an empty
+prompt. Clone/copy sends only the source id to the canonical
 server clone operation. New-agent creation starts a fresh form. PA voice
 sessions retain the internal full loader; the shell GET/bootstrap serialize
 only the compact agent projection.
@@ -99,3 +116,18 @@ returns activity metadata, whereas the existing assistant-tool
 `readAgentRecordForActor` intentionally returns configuration only for a
 system-managed agent. This checkpoint does not claim that inherited privacy
 policy discrepancy is resolved. It must be reviewed before acceptance.
+
+The concrete inherited privacy risk is metadata from a system-managed
+organisation singleton: `status`, `currentRunId`, `currentToolName`,
+`currentToolStartedAt`, `lastActivityAt` and `channelIds`. The administrator's
+existing unbound-list arm also widens its relation reads within the selected
+team, so a global agent's last tool/run timing and private DM references may
+come from another member's conversation. Ordinary members' relation reads keep
+the existing public/participant filter, but the stored singleton status is
+still aggregate state. No message body or prompt content is added by the
+compact projection. The new detail route uses the same existing entitled list
+predicate with fresh UOA proof and does not widen that audience. Resolving the
+policy mismatch requires one reviewed system-agent display/configuration
+contract and its owning UI consumers; inventing operational values to satisfy
+`AgentRecord` would hide the issue. Parent acceptance must explicitly decide
+that inherited boundary before this ticket is considered complete.

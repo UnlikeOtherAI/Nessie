@@ -4,19 +4,16 @@ import {
   useMarkNewsRead,
   useNewsAttention,
   useNewsArchive,
-  useNewsArticle,
   useSetNewsMuted,
-  type NewsArticleSummary,
+  type NewsArticle,
 } from '../../../facades/announcements/hooks'
 import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { PageFooter } from '../../shared/PageBody'
-import { QueryState } from '../../shared/QueryState'
 import { Switch } from '../../primitives/Switch'
 
-const NewsArticleItem = ({ article }: { article: NewsArticleSummary }) => {
-  const detail = useNewsArticle(article.id, article.updatedAt)
+const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   const { t, i18n } = useTranslation('announcements')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
@@ -58,13 +55,11 @@ const NewsArticleItem = ({ article }: { article: NewsArticleSummary }) => {
           <img alt={t('imageAlt', { title: article.title })} className="mt-4 aspect-video w-full rounded-lg object-cover"
             loading="lazy" src={poster} />
         ) : null}
-        <QueryState errorLabel={t('newsLoadFailed')} loadingLabel={t('newsLoading')} query={detail}>
-          {() => detail.data?.body ? (
+        {article.body ? (
           <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[color:var(--tx2)]">
-            {detail.data.body}
+            {article.body}
           </p>
-          ) : null}
-        </QueryState>
+        ) : null}
       </article>
     </li>
   )

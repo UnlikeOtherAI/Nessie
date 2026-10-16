@@ -41,6 +41,7 @@ export const scenarios = [
       if (!fixture.candidate()) return
       assert.equal(result.requestRecords.filter(({ url }) => url === '/api/agents/directory').length, 1)
       assert.equal(result.requestRecords.filter(({ url }) => url.startsWith('/api/agents?')).length, 0)
+      assert.equal(result.requestRecords.filter(({ url }) => url === '/api/integrations/products').length, 0)
       assert.ok(result.requestRecords.filter(({ url }) => url.startsWith('/api/integrations/product')).length <= 2)
       assert.ok(result.requestRecords.every(({ url }) => !url.includes('/manifest')))
       assert.ok(result.requestRecords.every(({ url }) => !url.startsWith('/api/news/archive')
@@ -48,9 +49,15 @@ export const scenarios = [
     } })),
   scenario('news-archive', 'Every article in a 100-row archive remains reachable with shared pagination and mute',
     async ({ page, baseURL, fixture }) => {
+      const markedRead = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/news/read')
       await go(page, baseURL, '/news')
       await page.getByText('Performance news 1', { exact: true }).waitFor()
+      await markedRead
       if (fixture.candidate()) {
+        await page.waitForTimeout(300)
+        assert.equal(fixture.readVersion(), 100)
+        assert.equal(fixture.requests.filter(({ path }) => path === '/api/news/archive').length, 1)
+        assert.equal(await page.locator('ol > li').count(), 25)
         for (const last of [25, 50, 75, 100]) {
           await page.getByText(`Performance news ${last}`, { exact: true }).waitFor()
           if (last < 100) await page.getByRole('button', { name: 'Next page', exact: true }).click()
@@ -59,9 +66,36 @@ export const scenarios = [
         await page.getByText('Performance news 51', { exact: true }).waitFor()
         await page.reload({ waitUntil: 'domcontentloaded' })
         await page.getByText('Performance news 51', { exact: true }).waitFor()
+        assert.equal(fixture.requests.filter(({ path }) => path === '/api/news/read').length, 1)
       } else await page.getByText('Performance news 100', { exact: true }).waitFor()
+      const pageReads = fixture.requests.filter(({ path }) => path === '/api/news/archive').length
+      const muted = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/news/preferences')
       await page.getByRole('switch').check()
-    }, { prepare: ({ context }) => installShellFixture(context, { news: 100 }) }),
+      await muted
+      if (fixture.candidate()) {
+        await page.waitForTimeout(300)
+        assert.equal(fixture.newsMuted(), true)
+        assert.equal(fixture.requests.filter(({ path }) => path === '/api/news/archive').length, pageReads,
+          'read/mute state never refetches article bodies')
+      }
+    }, { prepare: ({ context }) => installShellFixture(context, { news: 100 }), finalize: ({ fixture, result }) => {
+      if (!fixture.candidate()) return
+      const pages = fixture.requests.filter(({ path }) => path === '/api/news/archive')
+      assert.equal(pages.length, 6, 'one body page per requested URL, including reload')
+      assert.ok(fixture.requests.every(({ path }) => !/^\/api\/news\/[0-9a-f-]{36}$/.test(path)))
+      result.owningNewsProof = { fixtureMode: 'mock-http', pages: pages.length,
+        pageDataBytes: pages.map(({ bytes }) => bytes), requestedLimits: pages.map(({ limit }) => limit) }
+    } }),
+  scenario('news-one', 'One displayed News article requires one owning page read',
+    async ({ page, baseURL }) => {
+      await go(page, baseURL, '/news')
+      await page.getByText('Performance news 1', { exact: true }).waitFor()
+    }, { finalize: ({ fixture, result }) => {
+      if (!fixture.candidate()) return
+      const pages = fixture.requests.filter(({ path }) => path === '/api/news/archive')
+      assert.equal(pages.length, 1)
+      result.owningNewsProof = { fixtureMode: 'mock-http', pages: 1, pageDataBytes: pages[0].bytes }
+    } }),
   ...[false, true].map((omitted) => scenario(omitted ? 'omitted-channel' : 'listed-channel',
     `Useful conversation content while the directory is delayed (${omitted ? 'omitted integration' : 'listed'})`,
     async ({ page, baseURL, fixture }) => {

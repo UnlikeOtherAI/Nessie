@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { NewsArticleSchema, NewsArticleSummarySchema, NewsAttentionSchema, type NewsAttention } from '@nessie/schemas'
+import { NewsArticleSchema, NewsAttentionSchema, type NewsAttention } from '@nessie/schemas'
 import { usePagedList } from '../pagination/usePagedList'
-export type { NewsArticle, NewsArticleSummary } from '@nessie/schemas'
-import type { NewsArticle, NewsArticleSummary } from '@nessie/schemas'
+export type { NewsArticle } from '@nessie/schemas'
+import type { NewsArticle } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -32,7 +32,6 @@ const keys = {
   news: ['platform-announcements', 'news'] as const,
   newsForUser: (userId: string | undefined) => ['platform-announcements', 'news', 'attention', userId] as const,
   archive: ['platform-announcements', 'news', 'archive'] as const,
-  article: (id: string, revision: string) => ['platform-announcements', 'news', 'article', id, revision] as const,
   operator: ['platform-announcements', 'operator'] as const,
 }
 
@@ -57,18 +56,10 @@ export const useNewsAttention = () => {
   })
 }
 
-export const useNewsArchive = () => usePagedList<NewsArticleSummary>({
+export const useNewsArchive = () => usePagedList<NewsArticle>({
   preferenceKey: 'news', paramPrefix: 'news', path: '/api/news/archive',
-  queryKey: keys.archive, schema: NewsArticleSummarySchema.array(), refetchInterval: 30_000,
+  queryKey: keys.archive, schema: NewsArticleSchema.array(), refetchInterval: 30_000,
 })
-
-export const useNewsArticle = (id: string, revision: string) => {
-  const apiClient = useApiClient()
-  return useQuery({
-    queryKey: keys.article(id, revision),
-    queryFn: () => apiClient.get(`/api/news/${id}`, NewsArticleSchema),
-  })
-}
 
 export const useMarkNewsRead = () => {
   const apiClient = useApiClient()
@@ -87,7 +78,7 @@ export const useMarkNewsRead = () => {
     onError: (_error, _variables, context) => {
       if (context?.previous) cache.setQueryData(queryKey, context.previous)
     },
-    onSuccess: () => { void cache.invalidateQueries({ queryKey: keys.news }) },
+    onSuccess: () => { void cache.invalidateQueries({ queryKey }) },
   })
 }
 
@@ -109,7 +100,7 @@ export const useSetNewsMuted = () => {
     onError: (_error, _variables, context) => {
       if (context?.previous) cache.setQueryData(queryKey, context.previous)
     },
-    onSuccess: () => { void cache.invalidateQueries({ queryKey: keys.news }) },
+    onSuccess: () => { void cache.invalidateQueries({ queryKey }) },
   })
 }
 

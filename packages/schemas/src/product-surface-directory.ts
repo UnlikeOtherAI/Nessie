@@ -4,7 +4,7 @@ import { ProductSurfaceSchema } from './integration-plugin.js'
 
 /** Shell discovery needs activation decisions and declarations, never account metadata or full manifests. */
 export const ProductSurfaceDirectoryEntrySchema = IntegratedProductResponseSchema.pick({
-  slug: true, name: true, capabilities: true,
+  slug: true, name: true, summary: true, capabilities: true,
 }).extend({
   accountLink: IntegratedProductResponseSchema.shape.accountLink.unwrap().pick({ status: true }).nullable(),
   teamEnablement: IntegratedProductResponseSchema.shape.teamEnablement.unwrap().pick({ enabled: true }).nullable(),

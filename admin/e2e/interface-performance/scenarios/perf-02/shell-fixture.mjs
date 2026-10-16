@@ -21,7 +21,6 @@ export const installShellFixture = async (context, { products = 1, news = 1,
     title: `Performance news ${index + 1}`, body: `Article ${index + 1} body. `.repeat(1000),
     imageUrl: null, youtubeUrl: null, youtubeId: null, publishedAt: at,
     publicationVersion: news - index, createdAt: at, updatedAt: at }))
-  const compact = articles.map(({ body: _body, ...article }) => article)
   const newest = () => articles[0] ? { id: articles[0].id, title: articles[0].title,
     publicationVersion: articles[0].publicationVersion } : null
   const attention = () => ({ newest: newest(), unreadCount: articles.filter((row) =>
@@ -47,7 +46,8 @@ export const installShellFixture = async (context, { products = 1, news = 1,
     const url = new URL(request.url())
     const path = url.pathname
     const json = (data, meta) => {
-      requests.push({ path, method: request.method(), bytes: Buffer.byteLength(JSON.stringify(data)) })
+      requests.push({ path, method: request.method(), bytes: Buffer.byteLength(JSON.stringify(data)),
+        limit: url.searchParams.get('limit') })
       return route.fulfill({ json: { data, ...(meta ? { meta } : {}) } })
     }
     if (path === '/api/channels') {
@@ -71,6 +71,7 @@ export const installShellFixture = async (context, { products = 1, news = 1,
       systemPrompt: 'Stored configuration instructions', toolPolicy: { browser_open: true }, effort: 'medium' })
     if (path === '/api/integrations/product-surfaces') return json(Array.from({ length: products }, (_, index) => ({
       slug: `performance-product-${index + 1}`, name: `Performance product ${index + 1}`,
+      summary: 'Synthetic service.',
       capabilities: [], accountLink: null, teamEnablement: null, mcpInstallation: null, surfaces: [],
     })))
     if (path === '/api/news/attention') return json(attention())
@@ -79,15 +80,13 @@ export const installShellFixture = async (context, { products = 1, news = 1,
       const limit = Number(url.searchParams.get('limit') ?? 25)
       const version = Number(url.searchParams.get('cursor') ?? news + 1)
       const backward = url.searchParams.get('direction') === 'backward'
-      const candidates = compact.filter((row) => backward ? row.publicationVersion > version : row.publicationVersion < version)
+      const candidates = articles.filter((row) => backward ? row.publicationVersion > version : row.publicationVersion < version)
       const selected = backward ? candidates.slice(-limit) : candidates.slice(0, limit)
       const more = candidates.length > limit
       return json(selected, { hasMore: backward || more,
         nextCursor: (backward || more) && selected.length ? String(selected.at(-1).publicationVersion) : null,
         prevCursor: version <= news && selected.length ? String(selected[0].publicationVersion) : null })
     }
-    const article = articles.find((row) => path === `/api/news/${row.id}`)
-    if (article) return json(article)
     if (path === '/api/news/read') { lastSeen = Math.max(lastSeen, request.postDataJSON().throughVersion); return json({}) }
     if (path === '/api/news/preferences') { muted = request.postDataJSON().notificationsMuted; return json({ notificationsMuted: muted }) }
     if (path === '/api/alerts/summary') return json({ unreadCount: alertRead ? 0 : 1,
@@ -97,6 +96,8 @@ export const installShellFixture = async (context, { products = 1, news = 1,
     return route.fallback()
   })
   return { ...base, requests, omitted,
+    readVersion: () => lastSeen,
+    newsMuted: () => muted,
     candidate: () => requests.some(({ path }) => path === '/api/agents/directory'),
     evidence: { ...base.evidence, directoryDelay, detailDelay,
       proofLimit: 'Controlled HTTP only; UOA-shaped fixture is not live UOA authorization evidence.' } }

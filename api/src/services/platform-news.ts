@@ -21,8 +21,8 @@ export const readNewsAttention = async (prisma: PrismaClient, userId: string) =>
   return NewsAttentionSchema.parse({ newest, unreadCount, notificationsMuted: state?.notificationsMuted ?? false })
 }
 
-export const NEWS_ARTICLE_SUMMARY_SELECT = {
-  id: true, title: true, imageUrl: true, youtubeUrl: true, publishedAt: true,
+export const NEWS_ARTICLE_PAGE_SELECT = {
+  id: true, title: true, body: true, imageUrl: true, youtubeUrl: true, publishedAt: true,
   publicationVersion: true, createdAt: true, updatedAt: true,
 } satisfies Prisma.PlatformNewsArticleSelect
 
@@ -39,7 +39,7 @@ export const readNewsPage = async (prisma: PrismaClient, query: PaginationParams
     where: { publicationVersion: version === null ? { not: null } : backward ? { gt: version } : { lt: version } },
     orderBy: { publicationVersion: backward ? 'asc' : 'desc' },
     take: limit + 1,
-    select: NEWS_ARTICLE_SUMMARY_SELECT,
+    select: NEWS_ARTICLE_PAGE_SELECT,
   })
   const extra = rows.length > limit
   const data = rows.slice(0, limit)

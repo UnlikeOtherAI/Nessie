@@ -73,7 +73,7 @@ const fullCatalogueColumns = Prisma.sql`
       mcp_instance.updated_at AS mcp_instance_updated_at
 `
 const surfaceCatalogueColumns = Prisma.sql`
-  p.slug, p.name, p.capabilities,
+  p.slug, p.name, p.summary, p.capabilities,
   pal.status::text AS account_status,
   pte.enabled AS team_enablement_enabled,
   mcp_instance.lifecycle_state::text AS mcp_instance_lifecycle_state

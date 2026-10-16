@@ -4,7 +4,7 @@ import type { ProductSurfaceDirectoryEntry } from '@nessie/schemas'
 import { collectProductSurfaces } from '../src/facades/integrations/useProductSurfaces'
 
 const product = (overrides: Partial<ProductSurfaceDirectoryEntry> = {}): ProductSurfaceDirectoryEntry => ({
-  slug: 'service', name: 'Service', capabilities: ['chat'], accountLink: { status: 'linked' },
+  slug: 'service', name: 'Service', summary: 'Service description', capabilities: ['chat'], accountLink: { status: 'linked' },
   teamEnablement: { enabled: true }, mcpInstallation: { lifecycleState: 'active' },
   surfaces: [{ type: 'chat_assistant', productSlug: 'service', channelKind: 'external_agent', label: 'Ask Service',
     requires: { linked: true, teamEnabled: true, capability: 'chat', connectorActive: true } }], ...overrides,

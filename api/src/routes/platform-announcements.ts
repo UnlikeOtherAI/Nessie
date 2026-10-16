@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
-import { NewsArticleSchema, NewsArticleSummarySchema, PaginationParamsSchema } from '@nessie/schemas'
+import { NewsArticleSchema, PaginationParamsSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import type { RouteDeps } from './types.js'
@@ -144,11 +144,7 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: P
     }), request.query, reply, 'query')
     if (!query) return reply
     const page = await readNewsPage(prisma, query)
-    return createApiResponse(page.data.map((article) => NewsArticleSummarySchema.parse({ ...article,
-      publishedAt: article.publishedAt?.toISOString() ?? null,
-      createdAt: article.createdAt.toISOString(), updatedAt: article.updatedAt.toISOString(),
-      youtubeId: article.youtubeUrl ? youtubeId(article.youtubeUrl) : null,
-    })), page.meta)
+    return createApiResponse(page.data.map(articleForWire), page.meta)
   })
 
   // Older open browser bundles expect the complete, unpaged feed envelope.
@@ -167,17 +163,6 @@ export const registerPlatformAnnouncementRoutes = (app: FastifyInstance, deps: P
       unreadCount: articles.filter((article) =>
         (article.publicationVersion ?? 0) > (state?.lastSeenPublicationVersion ?? 0)).length,
       notificationsMuted: state?.notificationsMuted ?? false })
-  })
-
-  app.get('/api/news/:id', async (request, reply) => {
-    if (!reader(request, reply)) return reply
-    const params = parseInput(ArticleParams, request.params, reply, 'params')
-    if (!params) return reply
-    const article = await prisma.platformNewsArticle.findFirst({
-      where: { id: params.id, publicationVersion: { not: null } },
-    })
-    if (!article) return sendApiError(reply, 404, 'NOT_FOUND', 'Article not found')
-    return createApiResponse(articleForWire(article))
   })
 
   app.get('/api/news/:id/image', async (request, reply) => {
