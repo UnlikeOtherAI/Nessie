@@ -6,6 +6,10 @@ import { createWsNotificationDelivery, type ThreadSseConnection,
   type UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
 
+// Channel/ordering mechanics assume this explicitly admitted local team.
+// Fresh team authority itself is proved by the selected-team delivery gate.
+const fixtureTeamId = '70000000-0000-4000-8000-000000000907'
+
 const org = parseOrganizationId('70000000-0000-4000-8000-000000000001')
 const user = parseUserId('70000000-0000-4000-8000-000000000002')
 const first = parseChannelId('70000000-0000-4000-8000-000000000003')
@@ -24,8 +28,10 @@ const deferred = () => {
 }
 const fixture = (options: Parameters<typeof createWsNotificationDelivery>[0] = {}) => {
   const frames: string[] = []
-  const delivery = createWsNotificationDelivery(options)
+  const delivery = createWsNotificationDelivery({ ...options, entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId, ...options.entitlements } })
   const connection: UserSseConnection = {
+    teamId: fixtureTeamId,
     kind: 'user', userId: user, organizationId: org, channelIds: new Set([first]),
     scopes, hydrating: true, lastEventId: 0n, pending: [],
     response: { once: () => undefined, write: (chunk) => { frames.push(chunk); return true } },
@@ -121,7 +127,7 @@ test('an old idless publisher survives hydration and retains no fabricated curso
   assert.equal(f.connection.lastEventId, 0n)
 })
 
-test('executor replay uses the same resource check and bounded gate as live delivery', async () => {
+test('executor replay checks current resource custody on every event just like live delivery', async () => {
   let checks = 0
   const f = fixture({ entitlements: { canAccessExecutorEvent: async () => { checks += 1; return false } } })
   const executorMessage = { type: 'event' as const, event: 'executor.status.changed', ts: new Date().toISOString(),
@@ -132,15 +138,18 @@ test('executor replay uses the same resource check and bounded gate as live deli
   assert.equal(result, 'denied')
   assert.deepEqual(f.frames, [])
   await f.deliverUserReplayEvent(f.connection, { ...row, id: 2n })
-  assert.equal(checks, 1, 'valid executor envelopes must consult the resource authority once in the bounded burst')
+  assert.equal(checks, 2, 'each valid executor envelope must consult current resource authority, even inside the team TTL')
 })
 
 test('thread live checks serialize before watermarks', async () => {
   const hold = deferred()
   const frames: string[] = []
-  const f = createWsNotificationDelivery({ canAccessChannelEvent: async () => { await hold.promise; return true } })
+  const f = createWsNotificationDelivery({
+    entitlements: { canAccessTeamEvent: async ({ teamId, selectedTeamId }) =>
+        teamId === fixtureTeamId && selectedTeamId === fixtureTeamId }, canAccessChannelEvent: async () => { await hold.promise; return true } })
   const connection: ThreadSseConnection = { kind: 'thread', threadId: 'thread', channelId: first,
-    viewer: { userId: user, organizationId: org }, hydrating: false, pending: [], lastSequence: 0,
+    viewer: {
+    teamId: fixtureTeamId, userId: user, organizationId: org }, hydrating: false, pending: [], lastSequence: 0,
     saturated: false, response: { once: () => undefined, write: (chunk) => { frames.push(chunk); return true } } }
   f.threadSseConnections.add(connection)
   const one = f.deliverNotification({ kind: 'sse', event: 'stream.delta', sequence: 1, threadId: 'thread',

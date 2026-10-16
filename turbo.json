@@ -15,6 +15,9 @@
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:realtime-gate-concurrency": {
+      "dependsOn": ["^build"], "cache": false, "outputs": [], "env": ["DATABASE_URL", "TZ"]
+    },
     "@nessie/api#test:realtime-performance": {
       "dependsOn": ["^build", "@nessie/runtime#test:realtime-performance"],
       "cache": false, "outputs": [],
@@ -77,6 +80,12 @@
     "test:ui:menu-loading": {
       "dependsOn": ["^build"], "cache": false, "outputs": [],
       "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:chat-virtualization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:ui:chat-virtualization": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:jwt-auth": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "test:voice-authority": {
       "dependsOn": ["^build"], "cache": false,

@@ -53,13 +53,13 @@ database with a signed `/org/me` provider transport. Admission, directory and
 canonical entitlements share exactly the same fetch/resolver references. It
 checks a positive disclosed inbox, hidden newest replies, selected-team
 isolation, scope retirement, and next-request UOA revocation/team retirement.
-Organization admission still allows an active organization member whose selected
-external team was retired. The canonical live disclosure viewer then denies that
-team: all three reads return 200 with empty items/zero unread counts, without
-bodies or root identifiers, despite retained local membership rows. Every request
-must make one fresh signed provider read. Restoring the team permits the next
-read; organization-wide UOA revocation returns 403. The regression preserves
-this distinction rather than requiring a new admission policy.
+The accepted central admission guard refuses an active organization member whose
+selected external team was retired. All three reads must return 403 with
+`UOA_SELECTED_TEAM_REQUIRED`, no data envelope, bodies or root identifiers,
+despite retained local membership rows. Every request must make one fresh signed
+provider read. Restoring the team permits the next read; organization-wide UOA
+revocation also returns 403. The earlier empty 200 fixture contract is superseded
+by that shared admission correction, rather than a thread-specific policy.
 This is controlled provider proof, not a production UOA credential journey.
 The contract leg also verifies that malformed caller input remains a 400 while
 invalid server-produced output reaches the global 500 handler without exposing
@@ -105,9 +105,10 @@ and build checks, not latency measurements.
 The API retry at that revision recorded 16 passes, five failures and one timeout
 cancellation with no skipped tests. Four failures were teardown errors from the
 fixture's newly explicit `Project.teamId` reference; teardown now clears that
-reference before deleting its teams. The UOA case incorrectly expected retired
-team admission to return 403; the corrected expectation above checks empty,
-freshly authorized reads instead. Both failed logs remain in the durable evidence
+reference before deleting its teams. The UOA case used the earlier retired-team
+admission contract. The shared selected-team correction now requires 403 before
+any inbox data is returned; this fixture follows that accepted guard. Both
+failed logs remain in the durable evidence
 directory. The exhaustive comparison hit its existing 180-second timeout; phase
 diagnostics now distinguish seeding, independent references, candidate pages,
 state changes and cleanup on its next run. Its fixture, assertions and frozen

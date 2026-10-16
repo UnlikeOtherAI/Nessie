@@ -415,6 +415,10 @@ try {
       await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`, { waitUntil: 'domcontentloaded' })
       const speaks = page.getByRole('group', { name: 'Languages this client speaks' })
       await speaks.getByText('Vietnamese', { exact: true }).waitFor()
+      // A contact not in the CRM yet keeps its own page, which says so first.
+      await page.getByText('Not in your CRM yet.', { exact: true }).waitFor()
+      assert.equal(await page.getByRole('heading', { name: 'CRM record' }).count(), 0,
+        'the contact page draws no CRM record of its own')
       assert.equal(await page.getByText('Reply in', { exact: true }).count(), 0,
         'one language leaves nothing to choose replies in')
       assert.equal(await page.getByRole('button', { name: /Save/ }).count(), 0, 'the section saves as it changes')

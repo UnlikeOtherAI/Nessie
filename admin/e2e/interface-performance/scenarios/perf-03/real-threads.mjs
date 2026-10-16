@@ -23,13 +23,13 @@ export const scenarios = process.env.PERF03_REAL_API === '1' ? [{
       const claims = { sub: seed.input.userId, org: seed.input.organizationId,
         proj: seed.channels[0].projectId, team: seed.input.teamId, roles: ['member'],
         providerId: 'local', providerType: 'local-bootstrap', tv: 0 }
-      const session = issueSessionToken(claims, process.env.NESSIE_AUTH_SECRET, 600)
+      const session = await issueSessionToken(claims, process.env.NESSIE_AUTH_SECRET, 600)
       await recordAuthSession(prisma, { sessionId: session.sessionId, userId: seed.input.userId })
       await prisma.refreshToken.create({ data: { userId: seed.input.userId, sessionId: session.sessionId,
         familyId: randomUUID(), tokenHash: randomUUID(), expiresAt: new Date(Date.now() + 600_000),
         providerId: 'local', providerType: 'local-bootstrap',
       } })
-      const switched = issueSessionToken({ ...claims, team: seed.teams[1].id }, process.env.NESSIE_AUTH_SECRET,
+      const switched = await issueSessionToken({ ...claims, team: seed.teams[1].id }, process.env.NESSIE_AUTH_SECRET,
         600, session.sessionId)
       const call = async (path, { method = 'GET', body, token = session.token } = {}) => {
         const response = await fetch(`${API_URL}${path}`, { method,

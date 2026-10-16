@@ -41,7 +41,7 @@ export const runBrowserEvaluation = async ({ evidence, manualReview = false }) =
     return JSON.parse(bytes.toString('utf8')).data
   }
   const session = async (s, userId, role) => {
-    const issued = issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
+    const issued = await issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,
       sub: userId, roles: [role], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
     process.env.NESSIE_AUTH_SECRET, 3600)
     await prisma.refreshToken.create({ data: {

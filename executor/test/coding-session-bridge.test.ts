@@ -112,6 +112,14 @@ test('a host killed with -9 reads as host_lost, and the next send resumes withou
   try {
     const sessionId = await started(harness, { prompt: '#sleep=120000 a long refactor' })
     await harness.waitForStatus(sessionId, (body) => body.status === 'working')
+    // Working precedes the agent's init. This case needs a durably confirmed transcript;
+    // the following case checks replay of messages lost before that confirmation.
+    await waitUntil(async () => {
+      const state = JSON.parse(await readFile(
+        join(harness.stateDir, 'sessions', sessionId, 'session.json'), 'utf8',
+      )) as { agentSessionStarted?: boolean }
+      return state.agentSessionStarted === true ? true : undefined
+    }, 30_000, 'the agent session confirmation to be persisted')
     const lockPath = join(harness.stateDir, 'sessions', sessionId, 'host.lock')
     const host = JSON.parse(await readFile(lockPath, 'utf8')) as { pid: number }
     const firstAgent = (await harness.agents()).find((entry) => entry.event === 'start')!

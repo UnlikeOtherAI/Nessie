@@ -63,8 +63,8 @@ test('HTTP GET admission and canonical entitlement read share one UOA call, then
       project: { organization: { name: 'UOA organisation' } } }] },
   } as unknown as PrismaClient
   const secret = 'synthetic-request-proof-secret'
-  const token = issueSessionToken({ sub: id, org: id, proj: id, team: id, roles: ['member'],
-    providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: identity }, secret, 60).token
+  const token = (await issueSessionToken({ sub: id, org: id, proj: id, team: id, roles: ['member'],
+    providerId: 'uoa', providerType: 'uoa', tv: 0, uoaIdentity: identity }, secret, 60)).token
   const config = loadConfig({ argv: [], env: { NESSIE_MODE: 'local' } })
   const admit = createRequestAdmission({ authSecret: secret, config, getAuthorizationToken,
     isSessionRevokedById: async () => false, prisma,

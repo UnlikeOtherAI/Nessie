@@ -60,15 +60,12 @@ export const shouldDeliverWsNotification = async (
   const notificationDashboardScopes = notificationScopes.filter(
     (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',
   )
-  if (notificationUserScopes.length > 0) return true
-
   if (notificationChannelScopes.length > 0) {
     for (const scope of notificationChannelScopes) {
       if (!(await input.canAccessChannel(scope.channelId))) {
         return false
       }
     }
-    return true
   }
 
   if (notificationDashboardScopes.length > 0) {
@@ -77,8 +74,17 @@ export const shouldDeliverWsNotification = async (
         return false
       }
     }
-    return true
   }
+
+  // A recipient narrows addressing, not the resource's selected-team boundary.
+  // Preserve user-only/org+user hints, but never let an explicit recipient skip
+  // its original channel, dashboard or team authority.
+  for (const scope of notificationScopes) {
+    if (scope.kind === 'team' && (!input.canAccessTeam
+      || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
+  }
+  if (notificationUserScopes.length > 0) return true
+  if (notificationChannelScopes.length > 0 || notificationDashboardScopes.length > 0) return true
 
   // Organization and agent scopes were authorized at subscribe time and never
   // again, so a deactivated member kept the org feed and a person who lost
@@ -91,8 +97,6 @@ export const shouldDeliverWsNotification = async (
       && !(await input.canAccessOrganization(scope.organizationId))) {
       return false
     }
-    if (scope.kind === 'team' && (!input.canAccessTeam
-      || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
     if (scope.kind === 'agent' && !(await input.canAccessAgent(scope.agentId))) {
       return false
     }
@@ -157,7 +161,6 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       agent: (agentId: string) => Promise<boolean>
       channel: (channelId: string) => Promise<boolean>
       dashboard: (dashboardId: string) => Promise<boolean>
-      executor: (executorId: string) => Promise<boolean>
       organization: (organizationId: string) => Promise<boolean>
       team: (key: string) => Promise<boolean>
     }
@@ -193,8 +196,6 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       clock,
     )
     const gates = {
-      executor: createEntitlementGate(async (executorId: string) =>
-        await input.entitlements?.canAccessExecutorEvent?.({ executorId, ...identity }) ?? false, clock),
       team: createEntitlementGate(async (key: string) => {
         const [organizationId, teamId] = key.split(':')
         if (!organizationId || !teamId || identity.teamId !== teamId) return false
@@ -250,7 +251,9 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
   ): Promise<boolean> => {
     const viewer = connection.viewer
     if (!viewer) return true
-    if (!viewer.teamId || !await gatesFor(connection, viewer).team(`${viewer.organizationId}:${viewer.teamId}`)) {
+    if (retired.has(connection)) return false
+    const gates = gatesFor(connection, viewer)
+    if (!viewer.teamId || !await gates.team(`${viewer.organizationId}:${viewer.teamId}`) || retired.has(connection)) {
       return false
     }
     if (connection.channelId === null) {
@@ -258,7 +261,8 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
         (await input.entitlements?.resolveThreadChannelId?.(connection.threadId)) ?? null
       if (connection.channelId === null) return false
     }
-    return gatesFor(connection, viewer).channel(connection.channelId)
+    if (retired.has(connection)) return false
+    return await gates.channel(connection.channelId) && !retired.has(connection)
   }
 
   const shouldDeliverEvent = async (
@@ -267,6 +271,7 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
     scopes: WsScope[],
   ): Promise<boolean> => {
     if (retired.has(connection)) return false
+    if (!isWsNotificationAddressed(connection.scopes, scopes)) return false
     const presence = message.event === 'executor.status.changed'
       ? ExecutorStatusChangedSchema.safeParse(message.data) : null
     if (presence && !presence.success) return false
@@ -290,7 +295,13 @@ export const createWsDeliveryAuthorization = (input: WsDeliveryAuthorizationOpti
       canAccessTeam: (organizationId, teamId) => gates.team(`${organizationId}:${teamId}`),
     })
     if (!allowed || retired.has(connection)) return false
-    if (presence?.success && !await gates.executor(presence.data.executorId)) return false
+    // Executor resource custody was checked on every status in the existing
+    // live path. Reusing delivery must not widen it to the team gate's 5 s TTL.
+    if (presence?.success && !await input.entitlements?.canAccessExecutorEvent?.({
+      executorId: presence.data.executorId, organizationId: connection.organizationId,
+      teamId: connection.teamId, userId: connection.userId,
+    })) return false
+    if (retired.has(connection)) return false
     return !isCallDeliveryEvent(message.event) || await callDeliveryFor(connection)?.authorize(message) === true
   }
 

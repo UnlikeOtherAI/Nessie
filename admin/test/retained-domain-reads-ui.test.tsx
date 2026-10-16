@@ -27,7 +27,8 @@ test('covered reads retain privacy checks and completion recovers independently 
   const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
   const { OverlayLayerProvider } = await import('../src/navigation/overlay-layer.js')
   const { useLayerRefresh } = await import('../src/navigation/layer-read-activity.js')
-  const { useThreadMessages, useThreadStream } = await import('../src/facades/threads/hooks.js')
+  const { useThreadMessages, useThreadMessage, useThreadReplies, useThreadStream } =
+    await import('../src/facades/threads/hooks.js')
   const { useUnreadDirectMessageSummary } = await import('../src/facades/threads/unread-direct-messages.js')
   const { useThreadBrowserSessions } = await import('../src/facades/browser-cloud/hooks.js')
   const { useBoardTicketWork } = await import('../src/facades/ticket-work/hooks.js')
@@ -60,9 +61,16 @@ test('covered reads retain privacy checks and completion recovers independently 
   let history = pages(1)
   history.pages[0]!.data = [message(1, { role: 'assistant' }), message(2)]
   let current = history.pages[0]!.data[0]!
+  const detailRoot = message(90)
+  const detailReplies = pages(1, detailRoot.id)
+  detailReplies.pages[0]!.data = [message(91, { rootMessageId: detailRoot.id })]
   client.setQueryData(threadKeys.messages(threadId), structuredClone(history))
   let heldTarget: Promise<Response> | undefined
   let releaseTarget: ((value: Response) => void) | undefined
+  let heldRoot: Promise<Response> | undefined
+  let heldReplies: Promise<Response> | undefined
+  let releaseRoot: ((value: Response) => void) | undefined
+  let releaseReplies: ((value: Response) => void) | undefined
   let holdNextHistory = false
   let releaseHistory: (() => void) | undefined
   const historyAttempts: { completed: boolean }[] = []
@@ -80,9 +88,13 @@ test('covered reads retain privacy checks and completion recovers independently 
         try { controller.error(new DOMException('aborted', 'AbortError')) } catch { /* already closed */ }
       }, { once: true })
     } }), { status: 200, headers: { 'content-type': 'text/event-stream' } })
+    if (url.pathname.endsWith(`/messages/${detailRoot.id}`)) {
+      return heldRoot ?? Response.json({ data: { message: detailRoot } })
+    }
     if (url.pathname.endsWith(`/messages/${current.id}`)) return heldTarget ?? Response.json({ data: { message: current } })
     if (url.pathname.endsWith('/messages')) {
       const index = url.searchParams.has('before') ? 1 : 0
+      if (url.searchParams.has('rootMessageId')) return heldReplies ?? Response.json(detailReplies.pages[index])
       const attempt = { completed: false }
       historyAttempts.push(attempt)
       const response = Response.json(history.pages[index])
@@ -105,20 +117,24 @@ test('covered reads retain privacy checks and completion recovers independently 
   })
   const count = (suffix: string) => paths.filter((path) => path.split('?')[0]!.endsWith(suffix)).length
   let refresh: (() => Promise<unknown>) | undefined
-  const Page = ({ streaming }: { streaming: boolean }) => {
+  const Page = ({ streaming, details }: { streaming: boolean; details: boolean }) => {
     const messages = useThreadMessages(threadId, { refetchInterval: 5_000 })
+    const rootDetail = useThreadMessage(details ? threadId : undefined, details ? detailRoot.id : undefined)
+    const replies = useThreadReplies(details ? threadId : undefined, details ? detailRoot.id : undefined)
     useThreadBrowserSessions(threadId, { refetchInterval: 5_000 })
     useBoardTicketWork(uid(30), uid(31))
     useThreadStream(streaming ? threadId : undefined)
     refresh = useLayerRefresh()
     return h('div', null, h('input', { defaultValue: 'draft' }),
       h('div', { 'data-messages': true }, messages.data.map((row) => h('p', { key: row.id },
-        row.restricted ? 'withheld' : row.content))))
+        row.restricted ? 'withheld' : row.content))),
+      h('div', { 'data-root-body': true }, rootDetail.data?.message.content),
+      h('div', { 'data-reply-bodies': true }, replies.data.map((row) => h('p', { key: row.id }, row.content))))
   }
   const Global = () => { useUnreadDirectMessageSummary(); return null }
-  const render = (streaming = false) => root.render(h(AuthSessionContext.Provider, { value: session },
+  const render = (streaming = false, details = false) => root.render(h(AuthSessionContext.Provider, { value: session },
     h(ApiClientProvider, { client: api }, h(QueryClientProvider, { client }, h(Global),
-      h(OverlayLayerProvider, { element: () => layer }, h(Page, { streaming }))))))
+      h(OverlayLayerProvider, { element: () => layer }, h(Page, { streaming, details }))))))
   try {
     activateTeamContent({ apiOrigin: dom.window.location.origin, userId: me.user.id,
       organizationId: me.context.organizationId, teamId: me.context.teamId })
@@ -215,9 +231,15 @@ test('covered reads retain privacy checks and completion recovers independently 
     heldTarget = undefined
     history = pages(1)
     history.pages[0]!.data = [message(1)]
-    await act(async () => client.setQueryData(threadKeys.messages(threadId), structuredClone(history)))
+    const siblingRootKey = threadKeys.message(uid(777), detailRoot.id)
+    client.setQueryData(siblingRootKey, { message: message(93, { threadId: uid(777) }) })
+    await act(async () => {
+      client.setQueryData(threadKeys.messages(threadId), structuredClone(history)); render(true, true)
+    })
     await flush()
     assert.ok(scroller.textContent?.includes('Private message 1'))
+    assert.ok(layer.querySelector('[data-root-body]')?.textContent?.includes('Private message 90'))
+    assert.ok(layer.querySelector('[data-reply-bodies]')?.textContent?.includes('Private message 91'))
     await act(async () => layer.setAttribute('inert', ''))
     await flush()
     const beforeGap = count('/messages')
@@ -227,21 +249,38 @@ test('covered reads retain privacy checks and completion recovers independently 
     assert.equal(count('/messages'), beforeGap, 'covered observers do not start avoidable full reads')
     history.pages[0]!.data[0] = message(1, { restricted: true, content: '' })
     holdNextHistory = true
+    heldRoot = new Promise<Response>((resolve) => { releaseRoot = resolve })
+    heldReplies = new Promise<Response>((resolve) => { releaseReplies = resolve })
     await act(async () => layer.removeAttribute('inert'))
     await flush()
-    assert.equal(count('/messages'), beforeGap + 1, 'reveal begins the current authoritative read')
+    assert.equal(count('/messages'), beforeGap + 2, 'reveal starts one current history and one reply read')
     assert.equal(scroller.textContent?.includes('Private message 1'), false,
       'a gap-invalidated readable body must not revive while the reveal response is held')
+    assert.equal(layer.querySelector('[data-root-body]')?.textContent?.includes('Private message 90'), false)
+    assert.equal(layer.querySelector('[data-reply-bodies]')?.textContent?.includes('Private message 91'), false)
     assert.equal(input.value, 'retained draft')
     assert.equal(scroller.scrollTop, 117)
     await act(async () => releaseHistory!())
     await flush()
     assert.equal(scroller.textContent?.includes('Private message 1'), false)
     assert.ok(scroller.textContent?.includes('withheld'))
+    assert.equal(layer.querySelector('[data-root-body]')?.textContent?.includes('Private message 90'), false,
+      'main history success cannot clear a separately held root detail obligation')
+    await act(async () => {
+      releaseRoot!(Response.json({ error: { code: 'THREAD_NOT_FOUND', message: 'Thread not found' } }, { status: 403 }))
+      releaseReplies!(Response.json({ error: { code: 'THREAD_NOT_FOUND', message: 'Thread not found' } }, { status: 404 }))
+    })
+    await flush()
+    assert.equal(layer.querySelector('[data-root-body]')?.textContent?.includes('Private message 90'), false)
+    assert.equal(layer.querySelector('[data-reply-bodies]')?.textContent?.includes('Private message 91'), false)
+    assert.equal(client.getQueryState(siblingRootKey)?.isInvalidated, false, 'another thread root identity remains separate')
+    assert.equal(client.getQueryData<{ message: { content: string } }>(siblingRootKey)?.message.content, 'Private message 93')
   } finally {
     targetCurrent = false
     finishMutation?.()
     releaseHistory?.()
+    releaseRoot?.(Response.json({ data: { message: detailRoot } }))
+    releaseReplies?.(Response.json(detailReplies.pages[0]))
     releaseTarget?.(Response.json({ data: { message: current } }))
     await pendingTarget
     await act(async () => root.unmount())

@@ -23,10 +23,10 @@ const USER = '11111111-1111-4111-8111-111111111111'
 const SID = '22222222-2222-4222-8222-222222222222'
 const FAMILY = '33333333-3333-4333-8333-333333333333'
 const IDENTITY = { subject: 'subject', organizationId: 'uoa-org-acme', teamId: 'uoa-team-design', tokenVersion: 7 }
-const TOKEN = issueSessionToken({
+const TOKEN = (await issueSessionToken({
   sub: USER, org: 'local-org', proj: 'local-project', team: 'local-team', roles: ['member'], tv: 4,
   providerId: 'uoa', providerType: 'uoa', uoaIdentity: IDENTITY,
-}, SECRET, 600, SID).token
+}, SECRET, 600, SID)).token
 
 const appFor = async (input: { human?: boolean; missingCookie?: boolean; otherSession?: boolean } = {}) => {
   clearUoaTeamDirectoryCache()

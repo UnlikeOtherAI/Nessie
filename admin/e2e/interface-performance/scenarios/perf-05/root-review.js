@@ -44,9 +44,9 @@ try {
     ['admin', fixtureReport.manualReview.adminId]]) {
     const session = await prisma.refreshToken.findFirstOrThrow({ where: { userId, revokedAt: null },
       orderBy: { createdAt: 'desc' }, select: { sessionId: true } })
-    const token = issueSessionToken({ org: scope.organizationId, proj: scope.projectId, team: scope.teamId,
+    const token = (await issueSessionToken({ org: scope.organizationId, proj: scope.projectId, team: scope.teamId,
       sub: userId, roles: [role], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
-    'perf05-synthetic-local-session-authority', 3600, session.sessionId).token
+    'perf05-synthetic-local-session-authority', 3600, session.sessionId)).token
     for (const [viewport, width, height] of [['desktop', 1280, 800], ['phone', 390, 844]]) {
       const context = await browser.newContext({ viewport: { width, height }, hasTouch: viewport === 'phone' })
       await context.addInitScript((value) => localStorage.setItem('nessie.admin.token', value), token)

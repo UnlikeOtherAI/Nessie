@@ -14,6 +14,7 @@ import {
 } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsReadAccessDenied, retainCommsReadAfterError } from '../../facades/comms/refresh'
+import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { buildClientsMenuModel, type ClientsMenuStageState } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
@@ -47,6 +48,9 @@ export const CommsSidebarNav = () => {
   // Merge suggestions remain visible when Contacts is folded. The stages are the
   // list's own team's, or the one team with a CRM; the server decides which.
   const contactCounts = useContactCounts('')
+  // Nobody is "not in the CRM yet" until the selected team has a CRM to be in.
+  const authorities = useCustomerAuthorities()
+  const hasCrm = (authorities.data?.authorities.length ?? 0) > 0
   const lists = useContactLists()
   const dialogList = lists.data?.find((list) => list.id === listDialog?.id)
   const onContacts = pathname === '/comms/customers'
@@ -65,7 +69,7 @@ export const CommsSidebarNav = () => {
   // across a reload. The moment one is staged here, it carries on there.
   const continueOnContacts = (importId: string) => {
     setAdding(false)
-    void navigate(`/comms/customers?${new URLSearchParams({ importId, view: 'all' }).toString()}`)
+    void navigate(`/comms/customers?${new URLSearchParams({ importId, view: 'people' }).toString()}`)
   }
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const recordStages = useCommsStages(stageTeam, recordsExpanded)
@@ -109,6 +113,7 @@ export const CommsSidebarNav = () => {
           accountAttention: Object.fromEntries((attention.data ?? []).map((row) => [row.endpointId, row.count])),
           contactCounts: contactCounts.data,
           counts: counts.data,
+          hasCrm,
           inboxStages: inboxStageList
             ? { stages: inboxStageList.map((stage) => ({ ...stage, count: openInStage.get(stage.key) })) }
             : null,
@@ -142,19 +147,19 @@ export const CommsSidebarNav = () => {
         importId={null}
         onBatchId={continueOnContacts}
         onClose={() => setAdding(false)}
-        onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'all' })) }}
+        onOpenList={(id) => { setAdding(false); void navigate(commsContactsPath({ list: id, view: 'people' })) }}
         onReset={noImportToForget}
         open={adding && !onContacts}
       />
       {listDialog?.kind === 'new' ? (
         <NewListDialog lists={lists.data ?? []} onClose={() => setListDialog(null)}
-          onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'all' }))} />
+          onCreated={(id) => void navigate(commsContactsPath({ list: id, view: 'people' }))} />
       ) : null}
 
       {listDialog?.kind === 'delete' && dialogList ? (
         <DeleteListDialog list={dialogList} onClose={() => setListDialog(null)}
           // The list on screen is gone: its page would say so, so go to everyone instead.
-          onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'all' })) }} />
+          onDeleted={() => { if (onList(dialogList.id)) void navigate(commsContactsPath({ view: 'people' })) }} />
       ) : null}
       <ConnectMailboxDialog onClose={() => setConnectingMailbox(false)} open={connectingMailbox} />
     </>

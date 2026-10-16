@@ -64,6 +64,17 @@ The runtime leg includes exact live UOA-to-local team mapping on PostgreSQL;
 `test:live-team-mapping` isolates that unit/DB contract with normal prerequisites.
 It checks both organisation bindings, current roster removal, organisation-wide
 flags, hidden home ownership and the explicit stored-link background path.
+The API leg includes original thread identity relay, ordinary selected-team
+delivery and the existing immediate executor-resource-revocation control. Its
+team freshness window must not cache an executor resource decision that was
+previously checked on every status event.
+`test:realtime-gate-concurrency --filter=@nessie/api` isolates the four controlled
+held-authority unit cases with normal `^build`, exported `DATABASE_URL` and
+`TZ=UTC`, without the runtime database-suite prerequisite. It proves same-key
+concurrent WS questions, different keys/failure retry, issuance expiry and
+retirement; it does not prove SQL, session admission or UOA transport authority.
+Preserve its actual RED before changing the existing gate, then run the identical
+GREEN and the full `test:realtime-performance` gate for real database coverage.
 Run `test:ui:realtime-layer-performance`,
 `test:ui:realtime-sharing-performance` and `test:ui:incoming-call-performance`
 locally on admin. Each command starts its own UI process so DOM/TanStack setup
@@ -160,6 +171,10 @@ The document-directory performance follow-up uses
 authority, published-only captions, body-free project recency and existing
 root/recent ordering. The worker leg retains the published-body release wrapper,
 email/SMTP dispatch and current source/epoch/lock fences. No rendering tests run in this gate.
+Session JWT compatibility, strict HS256 headers/claims, imported-key reuse,
+expired-token exact-session logout, live revocation, UOA admission and Gmail
+RS256 push verification use `test:jwt-auth` through Turbo on `@nessie/api` with
+a migrated `DATABASE_URL`; see [session tokens](../deployment-modes-and-auth-spec/session-tokens.md).
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
@@ -217,6 +232,8 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
+- DeepTest native inference grammar, grant revocation, model pins and CLI tool proposals use `test:local-openai` through Turbo on `@nessie/executor`; see [native adapters](../standards/deeptest-native-adapter.md#inference-grant-and-protocol). These are hermetic tests with no paid provider calls.
+
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](executor-chatgpt-backend.md).
@@ -229,6 +246,14 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
   Shared browser requests and product-specific session operations follow [browser control](../standards/browser-control.md).
   The focused `test:executor-sessions` Turbo gate on API, worker and team-admin covers computer routes, team boundaries, local-app session flows and ticket policies; export `DATABASE_URL` for an exclusive migrated database.
   Executor code expiry/retry, CLI compatibility and swept-receipt recovery use `test:executor-pairing` through Turbo on executor and executor-manage, with an exclusive migrated `DATABASE_URL` for the server tests; see [executor pairing](../executor-pairing.md).
+
+- Windows service recovery fixtures use `cargo test --manifest-path
+  executor/service-windows/Cargo.toml` on Windows. Select
+  `recovery_retries_an_offline_connect` as the test-name filter for repeated
+  offline/recovery/shutdown regression runs. The fixture waits for the failed
+  connect child to be observed and its future backoff scheduled before restoring
+  connectivity; Start's initial retry timestamp alone is not that proof.
+  Phase names identify a timed-out wait. These checks do not require an installer.
 
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](../standards/executor-sharing.md); named internal links, owning-project channel references and the `nessie_link` tool follow [agent voice](../standards/agent-voice.md).
 
@@ -290,3 +315,13 @@ is retired while A renewal is held/unavailable, then only fresh A can activate.
 See [selected-team recovery](selected-team-admission.md).
 
 Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.
+## Chat transcripts
+
+`@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
+scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
+headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
+reset, long histories and first-message mail arrival. For a scoped mail/date
+follow-up, run `node admin/e2e/chat-virtualization/scope-run.mjs`; its
+`--date-focus` mode checks SVG ownership, same/earlier-day prepends and focus
+scope reset. See
+[chat virtualization](../standards/chat-virtualization.md).

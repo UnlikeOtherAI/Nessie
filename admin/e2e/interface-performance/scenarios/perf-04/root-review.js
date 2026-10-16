@@ -42,9 +42,9 @@ try {
     stage = 'existing-session'
     const session = await prisma.refreshToken.findFirstOrThrow({ where: { userId, revokedAt: null,
       expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' }, select: { sessionId: true } })
-    const token = issueSessionToken({ org: scope.organizationId, proj: scope.projectId, team: scope.teamId,
+    const token = (await issueSessionToken({ org: scope.organizationId, proj: scope.projectId, team: scope.teamId,
       sub: userId, roles: [role], providerId: 'local', providerType: 'local-bootstrap', tv: 0 },
-    'perf04-synthetic-local-session-authority', 3600, session.sessionId).token
+    'perf04-synthetic-local-session-authority', 3600, session.sessionId)).token
     const request = async (path, expected = 200) => {
       stage = `http:${path}`
       const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${token}` } })

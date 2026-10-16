@@ -8,6 +8,7 @@ import Fastify from 'fastify'
 import { registerThreadRoutes } from '../src/routes/threads.js'
 import {
   createWsNotificationDelivery,
+  type AddThreadSseConnectionInput,
   type ThreadSseConnection,
 } from '../src/realtime/notification-delivery.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
@@ -83,6 +84,7 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
       return channelAccess
     },
     entitlements: {
+      canAccessTeamEvent: async ({ teamId, selectedTeamId }) => teamId === TEAM_ID && selectedTeamId === TEAM_ID,
       resolveThreadChannelId: async (threadId) => {
         assert.equal(threadId, THREAD_ID)
         return CHANNEL_ID
@@ -114,7 +116,7 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
     prisma,
     realtimeHub: {
       addSseConnection: async (
-        input: string | { kind: 'thread'; organizationId: string; threadId: string; userId: string },
+        input: string | AddThreadSseConnectionInput,
         response: { once: (event: 'drain', listener: () => void) => unknown; write: (chunk: string) => boolean },
       ) => {
         capturedAddSseInput = input
@@ -136,7 +138,8 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
           viewer:
             typeof input === 'string'
               ? null
-              : { organizationId: input.organizationId, userId: input.userId },
+              : { organizationId: input.organizationId, userId: input.userId, teamId: input.teamId,
+                  uoaIdentity: input.uoaIdentity },
         }
         threadSseConnections.add(connection)
         return connection
@@ -161,6 +164,7 @@ test('a channel member revoked mid-stream stops receiving GET /api/threads/:id/s
       kind: 'thread',
       organizationId: ORGANIZATION_ID,
       teamId: TEAM_ID,
+      uoaIdentity: undefined,
       threadId: THREAD_ID,
       userId: USER_ID,
     })

@@ -8,6 +8,7 @@ import {
   observeOllamaInventory,
 } from '../src/ollama-observed.js'
 import type { OllamaFetch } from '../src/ollama-client.js'
+import { createOllamaBackend } from '../src/local-inference-backend.js'
 
 const DIGEST = 'a'.repeat(64)
 
@@ -50,6 +51,35 @@ test('a cloud marker wins over a friendly local-looking model name', async () =>
   assert.ok(model)
   assert.equal(model.name, 'looks-local:latest')
   assert.equal(isStructurallyLocalOllamaModel(model), false)
+})
+
+test('architectural context capacity follows the model declared by real Ollama metadata', async () => {
+  const observe = (modelInfo: Record<string, unknown>) => observeOllamaInventory(undefined, async (url, init) => {
+    if (!url.endsWith('/api/show')) return inventoryFetch()(url, init)
+    return json({ capabilities: ['completion', 'tools'], details: { family: 'qwen35' }, model_info: modelInfo })
+  })
+  const real = await observe({ 'general.architecture': 'qwen35', 'qwen35.context_length': 262144 })
+  assert.equal(real.models[0]?.numCtxCap, 262144)
+  const general = await observe({ 'general.context_length': 8192,
+    'general.architecture': 'qwen35', 'qwen35.context_length': 262144 })
+  assert.equal(general.models[0]?.numCtxCap, 8192)
+  for (const modelInfo of [
+    { 'general.architecture': 'different', 'qwen35.context_length': 262144 },
+    { 'general.architecture': 'qwen35', 'qwen35.context_length': '262144' },
+  ]) assert.equal((await observe(modelInfo)).models[0]?.numCtxCap, null)
+})
+
+test('DeepTest context protection refuses older Ollama while ordinary host discovery stays compatible', async () => {
+  const origin = 'http://127.0.0.1:11434'
+  await assert.rejects(createOllamaBackend(origin, {
+    requireUntruncatedContext: true, fetchImpl: inventoryFetch(),
+  }).observe(), /0\.40\.0/u)
+  assert.equal((await createOllamaBackend(origin, { fetchImpl: inventoryFetch() }).observe()).length, 1)
+  const modern: OllamaFetch = (url, init) => url.endsWith('/api/version')
+    ? Promise.resolve(json({ version: '0.40.0' })) : inventoryFetch()(url, init)
+  assert.equal((await createOllamaBackend(origin, {
+    requireUntruncatedContext: true, fetchImpl: modern,
+  }).observe()).length, 1)
 })
 
 test('a result with any remote marker or changed digest is refused before acceptance', () => {

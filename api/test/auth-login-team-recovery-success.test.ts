@@ -32,7 +32,7 @@ test('Alice reauthorizing as Bob on the SAME target is an identity mismatch', as
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
   })
 
@@ -46,7 +46,7 @@ test('a wrong organization target is refused BEFORE the billing confirm', async 
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: { organizationId: 'uoa-org-b', teamId: TEAM },
   })
 
@@ -60,7 +60,7 @@ test('a wrong team within the same organization is refused BEFORE the billing co
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: { organizationId: ORG, teamId: 'uoa-team-b' },
   })
 
@@ -77,7 +77,7 @@ test('same subject and target with a REGRESSED epoch is refused BEFORE any effec
   const app = await buildApp(spy)
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer(),
+    bearer: (await aliceBearer()),
     expectedTeam: EXPECTED,
   })
 
@@ -115,7 +115,7 @@ test('a cross-org reauthorization lands in the freshly materialized TARGET org',
   })
 
   const response = await recoveryExchange(app, {
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: { organizationId: 'uoa-org-b', teamId: 'uoa-team-b' },
   })
 
@@ -173,7 +173,7 @@ test('same subject with a newer epoch and an email colliding with another local 
   const response = await recoveryExchange(app, {
     // The bearer's local organization claim IS the recovery's org scope: it
     // must be the seeded organization holding the exact link.
-    bearer: aliceBearer({ org: organizationId }),
+    bearer: (await aliceBearer({ org: organizationId })),
     expectedTeam: EXPECTED,
   })
 

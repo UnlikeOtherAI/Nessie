@@ -2,6 +2,12 @@
 
 > Status: active target-state design.
 
+For the continuing admin coding standard, read
+[Admin UI architecture](standards/admin/architecture.md). It expands the
+frontend ownership rules below; the dated
+[admin architecture review](reviews/2026-10-16-admin-architecture-review.md)
+separates current gaps from older findings that have been resolved.
+
 ## 1) Core rule
 
 There are two different meanings of "provider" in this project.
@@ -272,9 +278,12 @@ Two rules the tree does not state on its own:
 ### 5.4 Dependency direction
 
 `admin/src/i18n` is a self-contained base layer available to every UI layer.
-The ten UI layers remain ordered, and an import may only run downward. An
-arrow is "may import from"; a layer may always import from itself, from
-`node_modules`, and from the `@nessie/*` workspace packages.
+The table lists allowed dependencies. An arrow is "may import from"; a layer
+may always import from itself, from `node_modules`, and from the `@nessie/*`
+workspace packages. Provider/facade and provider/navigation dependencies are
+permitted in both directions, so this policy alone does not prove the module
+graph is acyclic. Keep context contracts separate from their composition when
+that removes a runtime cycle.
 
 ```text
 i18n                   →  i18n (shared locale catalogs and formatters)
@@ -307,10 +316,11 @@ plumbing through every call site, which §6 forbids.
 
 `scripts/lint-admin-layers.mjs` enforces this on every `pnpm lint`. It resolves
 each relative specifier against the importing file's real path, classifies both
-ends by longest-prefix match, and fails on an upward edge. Two escapes exist,
-both narrow and both carrying their reason in the script: an `EXCEPTIONS` entry
-for a named file (`navigation/prewarm.ts` must call the destination's exact
-`fetch*`), and a shrinking `ALLOWLIST` of individual edges. The allowlist
+ends by longest-prefix match, and fails on a disallowed edge. Two kinds of
+escape exist, both narrow and both carrying their reason in the script: named
+`EXCEPTIONS` (`navigation/prewarm.ts` must call the destination's exact `fetch*`,
+and `providers/AppProvider.tsx` is the application composition root), and a
+shrinking `ALLOWLIST` of individual edges. The allowlist
 self-checks — an entry whose edge no longer exists fails the gate until the
 line is deleted — so it can only shrink. Inverting the dependency (moving the
 shared symbol down) is always the fix; adding a line is the admission that the

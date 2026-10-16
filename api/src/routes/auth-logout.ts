@@ -157,7 +157,7 @@ export const registerAuthLogoutRoute = (
 
     const bearer = deps.getAuthorizationToken(request)
     const verification = bearer
-      ? verifySessionTokenForLogout(bearer, deps.authSecret)
+      ? (await verifySessionTokenForLogout(bearer, deps.authSecret))
       : null
     if (verification?.ok) {
       const sessionId = verification.claims.sid

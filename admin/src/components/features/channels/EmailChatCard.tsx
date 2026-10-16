@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -40,7 +41,7 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
   const previewId = useId()
   const address = { accountId: doorway.accountId, source: doorway.source, folder: doorway.folder }
   const conversation = useConnectedMailConversation(address, threadId)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState(`email-chat:${threadId}:expanded`, false)
   const [open, setOpen] = useState(false)
   const [checking, setChecking] = useState(false)
   // A failed refresh must hide cached mail, including an already-open reader.
@@ -89,7 +90,9 @@ const EmailChatRow = ({ doorway, ownAddress, threadId }: Props & { ownAddress: s
       ) : null}
       <Dialog onClose={() => setOpen(false)} open={open && Boolean(readable)} size="full" title={message.subject || t('emailCard.noSubject')}>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
-          <ConnectedMailConversationView conversation={readable!} ownAddress={ownAddress} onReply={(reply, mode) => {
+          <ConnectedMailConversationView
+            scopeKey={JSON.stringify([address.source, address.accountId, address.folder, readable!.id])}
+            conversation={readable!} ownAddress={ownAddress} onReply={(reply, mode) => {
             setOpen(false)
             navigate(mailReplyPath(address, reply, mode))
           }} />
