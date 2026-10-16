@@ -13,16 +13,20 @@ export const BoardProjectManager = (board: { projectId: string; boardId: string 
   const openHome = useOpenGlobalAgentHome(board)
   return (
     <Section title={t('boardSettings.projectManager')} description={t('boardSettings.projectManagerDescription')}>
-      <button
-        className="admin-button admin-button-primary"
-        disabled={openHome.isPending}
-        onClick={() => openHome.mutate('project-manager', {
-          onSuccess: ({ channel }) => navigate(`/channels/${channel.id}`),
-        })}
-        type="button"
-      >
-        {t('boardSettings.askProjectManager')}
-      </button>
+      {/* Secondary and at its own width: the header's Open board is the
+          page's one primary, and a bare grid child would span the page. */}
+      <div>
+        <button
+          className="admin-button admin-button-secondary"
+          disabled={openHome.isPending}
+          onClick={() => openHome.mutate('project-manager', {
+            onSuccess: ({ channel }) => navigate(`/channels/${channel.id}`),
+          })}
+          type="button"
+        >
+          {t('boardSettings.askProjectManager')}
+        </button>
+      </div>
       <FormError>{openHome.isError ? formErrorMessage(openHome.error, t('boardSettings.projectManagerError')) : undefined}</FormError>
     </Section>
   )
