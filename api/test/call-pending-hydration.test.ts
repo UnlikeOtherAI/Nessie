@@ -36,7 +36,7 @@ test('pending call replay is rechecked after authorization changes during hydrat
     canAccessChannelEvent: async (request) => request.channelId === channelId && channelAccess,
     entitlements: {
       canAccessAgentEvent: async () => false,
-      canAccessOrganizationEvent: async () => false,
+      canAccessOrganizationEvent: async () => true,
       canAccessTeamEvent: async (request) => request.teamId === request.selectedTeamId && channelAccess,
       resolveThreadChannelId: async () => null,
     },
