@@ -98,8 +98,8 @@ try {
       await capture('retry-ready')
       empty = true
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=tree`, { waitUntil: 'domcontentloaded' })
-      await current.getByText('Nothing here yet.', { exact: true }).first().waitFor()
-      if (width >= 1024) assert.match(await current.locator('[data-finder-status-bar]').innerText(), /0 items/)
+      if (width >= 1024) await current.locator('[data-finder-status-bar]').getByText('0 items', { exact: true }).waitFor()
+      else await current.getByText('Nothing here yet — use New file, or drop a file to upload.', { exact: true }).waitFor()
       await capture('successful-empty')
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [])

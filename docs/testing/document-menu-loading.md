@@ -20,8 +20,11 @@ Neither endpoint adds document bodies or identity data to browser persistence.
 Root reads batch-load existing project Documents spaces with membership facts.
 Only missing folders use the existing advisory-locked ensure, so first-use and
 concurrent reads still produce a reachable folder. My Documents keeps its
-locked ensure. The bounded legacy agent-core repair is retained: removing it
-requires a durable migration/creation recovery path and is not claimed here.
+locked ensure. The bounded legacy agent-core repair uses the canonical agent
+entitlement predicate in one id-only query for missing/incomplete migration
+markers. A completed team never hydrates the agent catalogue, profiles, runs
+or tool calls. Incomplete agents keep the same idempotent synchronous repair;
+a storage failure remains incomplete and the next doorway retries it.
 
 Queries keep the destination's own cache while refreshing. A different space,
 page or history has no previous-target placeholder. Loading, empty and retry
@@ -37,7 +40,9 @@ and 32 KiB ordinary bodies, checks exact entitled row IDs and safe published
 captions, and records timings, SQL count and wire size. Query counts drain the
 Prisma event stream through a marker query. The API gate includes
 `knowledge-base-routes.test.ts`, which checks the space gate and typed summary
-route without full-history calls.
+route without full-history calls. `knowledge-root-agent-repair.test.ts` verifies
+the one-query completed path, exact selected-team/private-agent boundaries,
+first-use interruption, successful retry and no restaging after completion.
 
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and
