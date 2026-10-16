@@ -151,6 +151,7 @@ const makeProvider = (
     getPage: async () => makePage(),
     getSpace: async () => makeSpace(),
     listPages: async () => [],
+    listPageSummaries: async () => [],
     listRecentPages: async () => [],
     listSpaces: async () => ({ data: [], meta: { cursor: null, hasMore: false } }),
     listVersions: async () => [makePage().latestVersion]
@@ -360,6 +361,42 @@ test('knowledge page listing verifies the space before listing pages', async () 
     url: `/api/knowledge-base/spaces/${spaceId}/pages`,
   })
 
+  assert.equal(response.statusCode, 404)
+  assert.deepEqual(calls, [])
+  await app.close()
+})
+
+test('Finder summary route uses its typed provider read after the space gate, without full history reads', async () => {
+  const { app, calls } = makeApp('allow', {
+    listPages: async () => { throw new Error('Finder must not hydrate full pages') },
+    listVersions: async () => { throw new Error('Finder must not hydrate history') },
+    listPageSummaries: async (input) => {
+      assert.equal(input.spaceId, spaceId)
+      calls.push('listPageSummaries')
+      const page = makePage({ kind: 'document', revision: 0, taskId: null })
+      return [{ ...page, latestVersion: page.latestVersion ? { ...page.latestVersion,
+        body: null, bodyRef: null, changeComment: null, attachmentId: null, sourceContentHash: null,
+      } : null, childPageIds: [] }]
+    },
+  })
+  const response = await app.inject({ method: 'GET',
+    url: `/api/knowledge-base/spaces/${spaceId}/page-summaries` })
+  assert.equal(response.statusCode, 200, response.body)
+  assert.deepEqual(calls, ['listPageSummaries'])
+  const page = response.json().data[0]
+  assert.equal(page.id, pageId)
+  assert.equal(page.latestVersion.body, null)
+  assert.equal('basisScopes' in page.latestVersion, false, 'internal authority metadata does not cross the wire')
+  await app.close()
+})
+
+test('Finder summaries refuse a missing space before querying any page metadata', async () => {
+  const { app, calls } = makeApp('allow', {
+    getSpace: async () => null,
+    listPageSummaries: async () => { calls.push('summary'); return [] },
+  })
+  const response = await app.inject({ method: 'GET',
+    url: `/api/knowledge-base/spaces/${spaceId}/page-summaries` })
   assert.equal(response.statusCode, 404)
   assert.deepEqual(calls, [])
   await app.close()

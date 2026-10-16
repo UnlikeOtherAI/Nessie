@@ -229,6 +229,8 @@ const knowledgeRoot = {
 }
 
 const page = (id, spaceId, title, kind, extra = {}) => ({
+  organizationId: ids.org, projectId: ids.delivery, visibility: 'project', sensitivityTier: 'normal',
+  taskId: null, createdBy: ids.user, deletedAt: null,
   id, spaceId, title, summary: null, kind, metadata: null, parentPageId: null, position: 0,
   status: 'published', labels: [], latestVersion: null, publishedVersion: null,
   publishedVersionId: null, childPageIds: [], sourceRef: `kb://first-party/pages/${id}`,
@@ -403,7 +405,7 @@ export const createSidebarMenuFixtures = ({
 
     if (path === '/api/knowledge-base/root') return knowledgeRoot
     if (path === '/api/knowledge-base/my-docs') return spaceRecord(knowledgeRoot.myDocuments)
-    const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/pages$/u.exec(path)
+    const spacePages = /^\/api\/knowledge-base\/spaces\/([^/]+)\/(?:pages|page-summaries)$/u.exec(path)
     if (spacePages) return pages[spacePages[1]] ?? []
     const oneSpace = /^\/api\/knowledge-base\/spaces\/([^/]+)$/u.exec(path)
     if (oneSpace) {

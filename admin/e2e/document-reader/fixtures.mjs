@@ -1,5 +1,5 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
-import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+import { KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 
 const { ids } = createMailFixtures()
 
@@ -38,9 +38,13 @@ export const markdown = `# Laundry options
 [18] Hotel linen study — https://example.org/hotel
 `
 const page = (id, title, kind, parentPageId, metadata = {}) => ({
+  organizationId: ids.organization, projectId: ids.project, visibility: 'private', sensitivityTier: 'normal',
+  taskId: null, createdBy: ids.user, deletedAt: null, revision: 0, childPageIds: [],
   id, spaceId, title, kind, parentPageId, metadata, position: 0, status: 'draft',
   labels: [], summary: null, createdAt: stamp, updatedAt: stamp,
-  latestVersion: kind === 'folder' ? null : { id, body: markdown, createdAt: stamp, authorType: 'user' },
+  latestVersion: kind === 'folder' ? null : { id, pageId: id, versionNumber: 1,
+    body: markdown, bodyRef: null, attachmentId: null, sourceContentHash: null,
+    changeComment: null, authorId: ids.user, createdAt: stamp, authorType: 'user' },
   publishedVersion: null, publishedVersionId: null,
   sourceRef: `knowledge:${id}`, visibilityReason: 'owner', policyChainTrace: [],
 })
@@ -51,8 +55,8 @@ const pages = [
     { deepWaterReport: { runId: reportId, reportFileId: reportId } }),
   page(plainId, 'Markdown notes', 'document', nestedId),
   { ...page(htmlId, 'Rich text notes', 'document', nestedId), latestVersion: {
-    id: htmlId, body: '<h2>Rich text section</h2><p><strong>Legacy</strong> document.</p>',
-    createdAt: stamp, authorType: 'user',
+    ...page(htmlId, '', 'document', null).latestVersion,
+    body: '<h2>Rich text section</h2><p><strong>Legacy</strong> document.</p>',
   } },
 ]
 const otherPage = { ...page(otherPageId, 'Other space notes', 'document', null), spaceId: otherSpaceId }
@@ -73,6 +77,10 @@ const agentSpace = { ...space, id: agentSpaceId, spaceId: agentSpaceId, name: 'R
 const spaces = [space, otherSpace, agentSpace]
 for (const entry of spaces) KnowledgeSpaceResponseSchema.parse(entry)
 const meta = { total: 0, hasMore: false, nextCursor: null, prevCursor: null }
+export const documentListing = (rows) => rows.map(row => KnowledgePageSummarySchema.parse({ ...row,
+  latestVersion: row.latestVersion ? { ...row.latestVersion, body: null, bodyRef: null, changeComment: null } : null,
+  publishedVersion: row.publishedVersion ? { ...row.publishedVersion, body: null, bodyRef: null, changeComment: null } : null,
+}))
 export const installDocumentFixtures = async (context) => {
   const shell = createMailFixtures()
   await context.addInitScript(() => {
@@ -105,6 +113,9 @@ export const installDocumentFixtures = async (context) => {
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(pages)
     if (path === `/api/knowledge-base/spaces/${otherSpaceId}/pages`) return json([otherPage])
     if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`) return json([agentPage])
+    if (path === `/api/knowledge-base/spaces/${spaceId}/page-summaries`) return json(documentListing(pages))
+    if (path === `/api/knowledge-base/spaces/${otherSpaceId}/page-summaries`) return json(documentListing([otherPage]))
+    if (path === `/api/knowledge-base/spaces/${agentSpaceId}/page-summaries`) return json(documentListing([agentPage]))
     if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
     const found = [...pages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
