@@ -32,6 +32,7 @@ export const menuSavedReadFixture = () => {
   let status = 200
   let revision = 0
   let detailRevision = 0
+  let detailTitle = null
   let taskStatus = 200
   let transitionBarrier = null
   let releaseTransition
@@ -43,7 +44,7 @@ export const menuSavedReadFixture = () => {
   const epic = { id: uuid(700), title: privateBody,
     type: { id: uuid(701), name: 'Epic', systemNameKey: 'epic', role: 'epic', color: '#8b5cf6', icon: 'epic' },
     status: 'in_progress', archivedAt: null, columnId: board.columns[0].id, progress: { total: 1, done: 0 } }
-  const currentTask = () => ({ ...task, title: revision ? 'Updated delivery ticket' : task.title,
+  const currentTask = () => ({ ...task, title: detailTitle ?? (revision ? 'Updated delivery ticket' : task.title),
     parentTaskId: epic.id, updatedAt: new Date(Date.parse(task.updatedAt) + detailRevision * 1000).toISOString(),
     assigneeUserId: ids.user, assigneeName: profileName, ownerName: profileName,
     purpose: privateBody, detail: privateBody, fieldValues: { [uuid(400)]: { displayName: profileName } } })
@@ -162,7 +163,7 @@ export const menuSavedReadFixture = () => {
   }
   return {
     calls, pending, directoryRequests, respond, unexpected,
-    refreshDetail: () => { detailRevision += 1; return currentTask().updatedAt },
+    refreshDetail: (title) => { detailRevision += 1; detailTitle = title; return currentTask().updatedAt },
     hold: (onlySummaries = false) => {
       summariesOnly = onlySummaries; pending.length = 0; barrier = new Promise((done) => { release = done })
     },

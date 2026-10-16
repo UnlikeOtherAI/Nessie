@@ -271,7 +271,7 @@ try {
       assert.equal(await page.getByText('A ticket needs a title. Until it has one, it keeps the old title.', { exact: true }).count(), 0)
       if (phase === 'review') {
         await titleInput.fill('Same task local title')
-        const updatedAt = fixture.refreshDetail()
+        const updatedAt = fixture.refreshDetail('Refreshed server title')
         const refreshed = page.waitForResponse((response) =>
           new URL(response.url()).pathname === `/api/tasks/${task.id}`)
         activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
@@ -279,6 +279,23 @@ try {
         assert.equal((await (await refreshed).json()).data.updatedAt, updatedAt)
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
         assert.equal(await titleInput.inputValue(), 'Same task local title', 'same-id refresh keeps the active edit')
+        const localField = await titleInput.elementHandle()
+        await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
+        const freshConfirmation = page.getByRole('dialog', { name: 'Cancel “Refreshed server title”?', exact: true })
+        await freshConfirmation.waitFor()
+        assert.deepEqual(await localField.evaluate((node) => ({ connected: node.isConnected, value: node.value })),
+          { connected: true, value: 'Same task local title' })
+        await shot('same-task-canonical-refresh')
+        await freshConfirmation.getByTestId('confirm-dialog-cancel').click()
+        await freshConfirmation.waitFor({ state: 'detached' })
+        assert.equal(await titleInput.inputValue(), 'Same task local title')
+        fixture.refreshDetail('Updated delivery ticket')
+        const restoredTitle = page.waitForResponse((response) =>
+          new URL(response.url()).pathname === `/api/tasks/${task.id}`)
+        activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
+          data: { taskId: task.id, status: 'inbox' } }))
+        assert.equal((await (await restoredTitle).json()).data.title, 'Updated delivery ticket')
+
         await titleInput.fill('Updated delivery ticket')
         await titleInput.press('Tab')
       }
