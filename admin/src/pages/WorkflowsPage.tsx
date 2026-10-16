@@ -7,7 +7,7 @@ import type {
   WorkflowRunRecord,
   WorkflowTemplateRecord,
 } from '../lib/api-client'
-import { useInstallWorkflowTemplate } from '../facades/workflows/hooks'
+import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate } from '../facades/workflows/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
@@ -99,6 +99,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     queryKey: workflowKeys.templates,
   })
   const templates = templatesList.items
+  const requestedTemplate = useWorkflowTemplate(selectedTemplateId,
+    isWorkflowAdmin && templatesList.query.isSuccess && Boolean(selectedTemplateId)
+      && !templates.some(template => template.id === selectedTemplateId))
   const failedRunsList = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-failed-runs',
     params: { status: 'failed' },
     paramPrefix: 'failed-runs-',
@@ -122,6 +125,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     queryKey: workflowKeys.installations,
   })
   const installations = installationsList.items
+  const requestedInstallation = useWorkflowInstallation({ installationId: selectedInstallationId,
+    workflowTemplateId: selectedTemplateId }, installationsList.query.isSuccess
+      && !installations.some(installation => installation.id === selectedInstallationId))
 
   const sortedTemplates = useMemo(
     () =>
@@ -150,15 +156,12 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     )
   }, [searchQuery, sortedTemplates])
 
-  const effectiveTemplateId =
-    selectedTemplateId &&
-    sortedTemplates.some((template) => template.id === selectedTemplateId)
-      ? selectedTemplateId
-      : filteredTemplates[0]?.id
+  const effectiveTemplateId = selectedTemplateId ?? filteredTemplates[0]?.id
 
   const selectedTemplate = useMemo(
-    () => sortedTemplates.find((template) => template.id === effectiveTemplateId),
-    [effectiveTemplateId, sortedTemplates],
+    () => sortedTemplates.find((template) => template.id === effectiveTemplateId)
+      ?? (requestedTemplate.data?.id === effectiveTemplateId ? requestedTemplate.data : undefined),
+    [effectiveTemplateId, requestedTemplate.data, sortedTemplates],
   )
 
   const installationRuns = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
@@ -171,8 +174,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     () =>
       selectedInstallationId
         ? installations.find((entry) => entry.id === selectedInstallationId)
+          ?? (requestedInstallation.data?.id === selectedInstallationId ? requestedInstallation.data : undefined)
         : undefined,
-    [installations, selectedInstallationId],
+    [installations, requestedInstallation.data, selectedInstallationId],
   )
 
   const selectTemplate = (template: WorkflowTemplateRecord) => {
@@ -299,9 +303,8 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
           installation={selectedInstallation}
           onSelectRun={setSelectedRunId}
           selectedRunId={selectedRunId}
-          template={sortedTemplates.find(
-            (template) => template.id === selectedInstallation.workflowTemplateId,
-          )}
+          template={selectedTemplate?.id === selectedInstallation.workflowTemplateId ? selectedTemplate
+            : sortedTemplates.find(template => template.id === selectedInstallation.workflowTemplateId)}
           templates={sortedTemplates}
         />
       </ColumnBrowserColumn>,

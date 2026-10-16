@@ -11,6 +11,7 @@ import {
   InstallWorkflowTemplateBodySchema,
   UpdateWorkflowInstallationBodySchema,
   WorkflowInstallationRecordSchema,
+  WorkflowInstallationListQuerySchema,
   WorkflowListQuerySchema,
   WorkflowRunRecordSchema,
 } from '../../contracts/workflows.js'
@@ -155,7 +156,7 @@ export const registerWorkflowInstallationRoutes = (
       return reply
     }
 
-    const query = parseInput(WorkflowListQuerySchema, request.query ?? {}, reply)
+    const query = parseInput(WorkflowInstallationListQuerySchema, request.query ?? {}, reply)
     if (!query) {
       return reply
     }
@@ -169,6 +170,9 @@ export const registerWorkflowInstallationRoutes = (
       actorContext.tenant.organizationId,
       {
         ...query,
+        // Non-admin agent/service list access is legacy metadata access; its
+        // canonical history gate refuses it, so it must not gain run summaries.
+        includeLatestRun: isWorkflowAdmin(actorContext) || actorContext.actor.actorType === 'user',
         ...(entitlementWhere ? { entitlementWhere } : {}),
       },
     )
