@@ -52,7 +52,7 @@ export class RequestLedger {
   finish(request, values = {}) {
     const record = this.byRequest.get(request)
     if (!record) return
-    Object.assign(record, values, { state: 'completed', endedMs: this.clock() - this.startedAt })
+    Object.assign(record, values, { state: 'completed', endedMs: values.endedMs ?? this.clock() - this.startedAt })
   }
 
   fail(request) {
@@ -86,11 +86,12 @@ export class RequestLedger {
     const started = (request) => this.start(request)
     const failed = (request) => this.fail(request)
     const finished = (request) => {
+      const endedMs = this.clock() - this.startedAt
       const work = (async () => {
         const response = await request.response()
         const sizes = await request.sizes().catch(() => null)
         const body = await response?.body().catch(() => null)
-        this.finish(request, { status: response?.status() ?? null,
+        this.finish(request, { endedMs, status: response?.status() ?? null,
           decodedBytes: body?.byteLength ?? null, responseBodyBytes: sizes?.responseBodySize ?? null })
       })().finally(() => this.pending.delete(work))
       this.pending.add(work)

@@ -832,22 +832,22 @@ the change is simple and introduces no material maintenance burden.
 
 | ID | Finding | Owner | Admission | Disposition and evidence |
 | --- | --- | --- | --- | --- |
-| F01 | All locales eager in startup | PERF-01 | Implement | Planned |
-| F02 | Ticket/editor eager through shell and chat | PERF-01 | Implement | Planned |
+| F01 | All locales eager in startup | PERF-01 | Implement | Implementation pushed in 246e64eb4; measurement and visual acceptance pending |
+| F02 | Ticket/editor eager through shell and chat | PERF-01 | Implement | Implementation pushed in 246e64eb4; entry-point and visual acceptance pending |
 | F03 | GeoJS blocks unsupported-language startup | PERF-01 | Measure; retain language semantics | Planned |
-| F04 | Feed/date derivation repeats on composer updates | PERF-01 | Implement cheap stable derivation | Planned |
+| F04 | Feed/date derivation repeats on composer updates | PERF-01 | Implement cheap stable derivation | Implementation pushed in 246e64eb4; real-flow CPU evaluation pending |
 | F05 | Long histories may need row memoization/virtualization | PERF-01 | Profile after F04; avoid broad rewrite without gain | Planned |
-| F06 | Snapshot rewrites on unrelated query activity | PERF-06 | Implement dirty projection writes | Planned |
-| F07 | Persistent UOA profiles/hierarchy/permissions and scope | PERF-06 | Mandatory authority correction and migration | Planned |
-| F08 | Threads list then two reads per card | PERF-03 | Implement | Planned |
-| F09 | Full thread/DM payloads for global badges | PERF-03 | Implement | Planned |
-| F10 | Entire followed reply history before activity pagination | PERF-03 | Implement correct bounded/batched strategy | Planned |
+| F06 | Snapshot rewrites on unrelated query activity | PERF-06 | Implement dirty projection writes | MENU-D owns implementation; PERF-06 adoption review/evals pending |
+| F07 | Persistent UOA profiles/hierarchy/permissions and scope | PERF-06 | Mandatory authority correction and migration | MENU-D owns implementation; recursive migration and race proof pending |
+| F08 | Threads list then two reads per card | PERF-03 | Implement | Worker implementing; no accepted measurement yet |
+| F09 | Full thread/DM payloads for global badges | PERF-03 | Implement | Worker implementing; no accepted measurement yet |
+| F10 | Entire followed reply history before activity pagination | PERF-03 | Implement correct bounded/batched strategy | Worker implementing; exact disclosure oracle/DB evidence pending |
 | F11 | Overlapping full agent directories with prompts/policies | PERF-02 | Implement | Planned |
 | F12 | Full news archive repeatedly read by global notification | PERF-02 | Implement | Planned |
 | F13 | Closed bell polls rows | PERF-02 | Implement | Planned |
 | F14 | Product catalogue to per-product manifest waterfall | PERF-02 | Implement compact projection | Planned |
 | F15 | Cold channel directory/detail request race | PERF-02 | Measure; preserve fast direct/integrated links | Planned |
-| F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | Planned |
+| F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | MENU-C owns implementation; exact-caption body-read exception requires independent review and measured disposition |
 | F17 | Latest documents index/order mismatch | PERF-04 | EXPLAIN and adopt only if worthwhile | Planned |
 | F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Planned |
 | F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Planned |

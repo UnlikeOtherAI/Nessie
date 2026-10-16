@@ -4,6 +4,14 @@ Which headless `@nessie/admin` browser suite covers what, and how to run it.
 They run locally on request, never in GitHub Actions; the rules are in
 [the testing standard](../standards/testing.md#browser-usability-evaluations).
 
+- **Interface loading measurements:** `pnpm --filter @nessie/admin
+  test:e2e:interface-performance` runs local headless scenarios over controlled
+  HTTP or explicitly authenticated real-API fixtures. It records cold/warm
+  readiness, attempted/completed/canceled requests, bytes, CPU, idle traffic and
+  desktop/phone screenshots. Use the [evaluation guide](interface-performance.md)
+  for durable evidence, frozen before/after revisions and sampling. A mocked
+  response is not SQL or live-admission evidence. The orchestrator inspects
+  screenshots and exercises the affected controls before accepting a tranche.
 - Project peer tools and task-owned Checklist (independent of private agent to-dos) are covered by
   [the collaboration standard](../standards/global-agents.md) and
   [the sales verification walkthrough](../testing/sales-agent-collaboration.md).
