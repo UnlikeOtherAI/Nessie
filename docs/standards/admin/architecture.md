@@ -58,8 +58,9 @@ a single admin component.
 
 Name a module after the responsibility it owns. Use PascalCase for component
 files and components, `useX` for React hooks, and the established kebab-case
-convention for noncomponent modules and domain directories. Exported functions
-and values use camelCase; types use PascalCase. Preserve external route,
+convention for noncomponent modules and domain directories. Functions and
+ordinary values use camelCase; types use PascalCase. Preserve established
+constant naming, external route,
 protocol and product identifiers, and do not rename unrelated files for style.
 
 A facade normally starts with `hooks.ts` and `keys.ts`. Split a growing facade
@@ -165,7 +166,9 @@ callbacks. A disabled query is not an authority guard for a manual retry.
 React context distributes an existing owner. It must not become a second
 durable identity or entity store. UOA owns human identity, profile, membership,
 invitations and its organisation/team hierarchy. UI projections and bounded
-caches are not authority. Do not introduce local passwords, copied profile
+in-memory caches are not authority; never persist duplicate UOA-owned profiles,
+membership or hierarchy in browser snapshots or their scope metadata. Do not
+introduce local passwords, copied profile
 records or local membership fallbacks; stop and plan the API-backed migration
 when encountering such a duplicate. The API review owns the existing durable
 identity migration; the UI consumes the corrected contract.
