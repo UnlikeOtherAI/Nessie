@@ -9,8 +9,12 @@ import { TabBar } from '../../../primitives/TabBar'
 export type WebsiteChatPreviewState = 'closed' | 'form' | 'chat'
 export const WEBSITE_CHAT_PREVIEW_STATES: readonly WebsiteChatPreviewState[] = ['closed', 'form', 'chat']
 
-/** The page is laid out at this size and scaled to whatever column it gets. */
-const FRAME = { height: 520, width: 480 } as const
+/**
+ * The page is laid out at this size and scaled to whatever column it gets:
+ * wide enough for the 380px panel and its offsets, narrow enough that a
+ * 320px column still shows it at three quarters.
+ */
+const FRAME = { height: 520, width: 440 } as const
 
 /**
  * A small browser window with a page of grey lines, so the bubble has a

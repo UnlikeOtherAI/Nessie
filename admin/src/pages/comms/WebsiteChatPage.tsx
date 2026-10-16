@@ -27,8 +27,12 @@ import { useCommsEndpointAgents } from '../../facades/comms/agents'
 import { useWebsiteChatWidget } from '../../facades/comms/website-chat'
 import { WebsiteChatAnswersSection } from './WebsiteChatAnswersSection'
 
-/** The steps and the preview stand side by side from this content width. */
-const TWO_COLUMNS_FROM = 960
+/**
+ * The steps and the preview stand side by side from this content width: a
+ * 1280px screen leaves the admin's centred column about 900px once the rail
+ * and the sidebar have theirs, and that is where the preview earns its place.
+ */
+const TWO_COLUMNS_FROM = 820
 
 export type WebsiteChatPageFixture = {
   initialHelpOpen?: boolean
@@ -122,7 +126,7 @@ export const WebsiteChatPageBody = ({ endpoint, fixture, widget }: {
       <PageBody>
         <div className="min-w-0" ref={stackRef}>
           <div
-            className={twoColumns ? 'grid grid-cols-[minmax(0,640px)_minmax(320px,1fr)] items-start gap-10' : 'grid gap-8'}
+            className={twoColumns ? 'grid grid-cols-[minmax(0,1fr)_minmax(300px,38%)] items-start gap-8' : 'grid gap-8'}
             data-columns={twoColumns ? 'two' : 'one'}
           >
             <div className="grid min-w-0 gap-10">
