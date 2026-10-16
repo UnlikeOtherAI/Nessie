@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } from './menu-fixture.mjs'
@@ -12,6 +13,7 @@ const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e
 const phase = process.env.MENU_SAVED_READ_PHASE ?? 'all'
 assert(['all', 'board', 'review', 'cold'].includes(phase), 'MENU_SAVED_READ_PHASE must be all, board, review or cold')
 const results = []
+const screenshots = []
 const saved = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
 const waitSaved = (page, text) => page.waitForFunction((value) => Object.keys(localStorage)
@@ -91,7 +93,17 @@ try {
         }))
       })
     })
-    const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`), animations: 'disabled' })
+    const shot = async (state) => {
+      await waitForStackSettled(page)
+      const geometry = await page.evaluate(() => ({ documentWidth: document.documentElement.scrollWidth,
+        viewportWidth: innerWidth, pathname: location.pathname,
+        layerPathname: document.querySelector('[data-phone-navigation-layer="current"]')
+          ?.getAttribute('data-phone-navigation-pathname') }))
+      assert(geometry.documentWidth <= geometry.viewportWidth + 1, `${name}/${state} has no document overflow`)
+      const file = `${name}-${state}.png`
+      await page.screenshot({ path: resolve(output, file), animations: 'disabled' })
+      screenshots.push({ file, ...geometry })
+    }
     const go = (path) => page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
     const navigate = (path) => page.evaluate(async (destination) => {
       const { router } = await import('/src/router.tsx')
@@ -447,5 +459,6 @@ try {
       throw error
     } finally { fixture.release(); fixture.releasePatch(); fixture.failTransition(); await context.close() }
   }
-  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ ...provenance, phase, results }, null, 2))
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ ...provenance, phase, results,
+    screenshots }, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }
