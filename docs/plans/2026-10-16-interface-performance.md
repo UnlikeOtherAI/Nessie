@@ -3,6 +3,8 @@
 Status: implementation started on 16 October 2026 with the user's authorization.
 The frozen product baseline is `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
 Harness-only evaluator commits are recorded separately from the product tree.
+Measured checkpoints and their proof limits are recorded in the
+[verification notes](../evidence/2026-10-16-interface-performance/checkpoints.md).
 
 An active `Nessie menu` run owns Channels sidebar summaries/UOA request proof,
 Clients menu loading, Documents metadata/disclosure batching (MENU-C), and the
