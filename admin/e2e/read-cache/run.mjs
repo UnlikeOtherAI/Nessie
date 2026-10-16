@@ -196,6 +196,7 @@ try {
       await shot('other-person-held')
       fixture.release()
       await visible(page, 'Project 25').waitFor()
+      await waitSaved(page, 'Project 25')
       fixture.fail(403)
       await page.reload({ waitUntil: 'domcontentloaded' })
       await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
