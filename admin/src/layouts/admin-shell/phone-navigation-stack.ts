@@ -194,7 +194,8 @@ export const advancePhoneNavigationStack = <Payload>(
   // place in the section's route hierarchy.
   const routeIndex = routeIndexOf(stack)
   const current = stack.entries[routeIndex]
-  if (returnTo && stack.entries[routeIndex - 1]?.pathname !== returnTo) {
+  if (returnTo && !(current?.pathname === pathname && routeIndex === 1
+    && stack.entries[0]?.pathname === returnTo)) {
     return createPhoneNavigationStack(pathname, payload, layout, seed, undefined, returnTo)
   }
   if (!current || screen.section !== current.section) {
