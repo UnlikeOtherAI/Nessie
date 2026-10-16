@@ -24,7 +24,7 @@ import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
 import { useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
-import { menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
+import { menuRootState, menuSelectionHistory, readMenuReturnTo } from '../../navigation/menu-return'
 import { ANNOUNCER_ATTRIBUTE } from '../../navigation/settle'
 import { routeBackLabelKey } from '../../navigation/route-back-labels'
 import { isStackTransitioning, whenStackSettled } from '../../navigation/transition-state'
@@ -244,7 +244,7 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
           root,
         )
         if (plan === 'replace-root-then-push') {
-          void nav(root, { replace: true, flushSync: true })
+          void nav(root, { replace: true, state: menuRootState(), flushSync: true })
         }
         void nav(to, { replace: plan === 'replace', state, flushSync: true })
       },
