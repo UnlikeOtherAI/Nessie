@@ -42,3 +42,24 @@ they contain synthetic fixtures and local paths, not production traffic.
 Old failure PNGs are retained here under diagnostic names. They do not establish
 current behavior or a successful feature check. The parent manifest records the
 final successful sources and any remaining verification separately.
+
+## Scoped footer false-zero finding
+
+Independent review of `e3d8c85b6` found a production defect in the Project Docs
+error frame: the error/Retry body was accompanied by a misleading `0 items`
+footer. Its original frame is preserved only here as
+`project-docs-e3d8c85b6-false-zero-footer-1280.png`.
+
+Before the project ensure resolved, the active column key was still `root`.
+`DocumentsFinder` chose its disabled organisation root query as the footer read,
+even though this was project scope. `90122e148` requires organisation scope for
+that choice and otherwise follows the real scoped pages read. `8b685bd7e` also
+routes unresolved initial scoped reads through the existing loading/error
+component, so phones with no footer show loading instead of a blank body.
+An existing selected space remains visible during background fetching. The
+final targeted harness at `299bd47da` checks held ensure, successful empty,
+error and retry at both widths; the parent manifest records its result.
+
+The earlier interim typecheck exited zero, but production changed during the
+status correction. It is not counted as a final-source typecheck. The combined
+branch must verify its exact final tree before the main PR.

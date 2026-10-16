@@ -106,14 +106,29 @@ This is an inference from the real guarded path plus the observed successful
 requests, not a direct dump of stored drafts. Fixture admission is explicitly
 synthetic; it does not establish real-server authentication or relax a gate.
 
-The 24 Project Docs frames are `writable-empty`, `readonly` and `retry` at both
-widths, plus `new-<view>`, `editor-<view>` and `saved-<view>` for each of the three
-views at both widths. Writable emptiness names the visible New action without
+The full creation journey's frames remain historical proof of unchanged save
+behavior. Independent review found a real false-zero footer in its original
+desktop `retry` frame; that frame is retired to `attempts/` and replaced in the
+accepted path. `PROJECT_DOCS_CASES=status node admin/e2e/project-docs/run.mjs`
+passed headlessly at both widths on final source
+`299bd47da50e2a445d9bf520e99dbd25dfb0d42c`, with zero page errors. It holds the
+initial ensure, checks loading without a zero count, releases a successful empty
+result with the valid desktop zero count, then checks error/Retry without zero
+and successful retry. Phones show loading in the existing shared state component.
+The footer follows the scoped read, not the disabled organisation root query;
+loaded content remains visible during background fetching.
+
+The 28 Project Docs frames are `writable-empty`, `readonly`, `retry`,
+`ensure-pending` and `ensure-empty` at both widths, plus `new-<view>`,
+`editor-<view>` and `saved-<view>` for each of the three views at both widths.
+The refreshed `readonly`, `retry` and new `ensure-*` frames are final-source
+status evidence; the remaining frames are the unchanged creation proof at
+`e3d8c85b6`. Writable emptiness names the visible New action without
 claiming a phone file-drop action. Read-only emptiness is neutral and has no New.
 
 ## Final focused checks
 
-Exact commands, sources, hosts, counts, raw-log hashes and all 50 accepted PNG
+Exact commands, sources, hosts, counts, raw-log hashes and all 54 accepted PNG
 hashes are in `verification.json`; extracted result lines are in
 `verification-output.txt`. Maxis ran the real-DB checks and bounded compiler
 chain. API `test:document-links` passed 39/39 with zero skips at `f2ce5f12d`:
@@ -126,15 +141,18 @@ state; production integrity rules were retained.
 API typecheck passed at `ff668dc16` (36 tasks). Admin typecheck passed at
 `4da117712` (11 tasks), and the later receipt-fixture route correction passed
 direct admin typecheck at `446e5a3e2` on local Minis because Maxis was released
-to the sibling queue. The final admission/trace fixture change's exact-SHA CI
-Type Check is still pending at the time of this evidence preparation.
+to the sibling queue. An interim local typecheck during the status correction
+also exited zero, but is not attributed to the final production source. Final
+source `299bd47da` requires the integrated exact-tree Type Check; it remains
+explicitly pending here, with no final-source local pass claimed.
 Focused admin tasks at `4da117712` passed: `test:documents-menu-loading` 8,
 `test:ui:documents-menu-loading` 6, `test:documents-draft-identity` 1 and
 `test:ui:documents-recovery` 9, all with zero skips. All package tests used Turbo
 with the actual disposable `DATABASE_URL` exported. UI tasks ran locally, never
 in CI. C-owned ESLint passed all 46 changed code files at `fb28a4e04`; the later
-Project Docs fixture/runner pair passed at `e3d8c85b6`. Final seven-locale
-translation lint passed after the copy update at `96656e381`.
+Project Docs fixture/runner pair passed at `e3d8c85b6`, and all three status-fix
+code files passed at `299bd47da`. Seven-locale translation lint passed again
+after the status fix at `8b685bd7e`; it adds no new copy or keys.
 
 Sanitized failed/incomplete attempts and their diagnosis live in `attempts/`.
 They are deliberately excluded from the accepted screenshot inventory. The

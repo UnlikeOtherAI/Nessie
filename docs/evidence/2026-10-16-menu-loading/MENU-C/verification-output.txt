@@ -118,3 +118,8 @@ Host: Minis direct local session; source: e3d8c85b671ea4d79460d7b74343b7d647d889
 Command: node admin/e2e/project-docs/run.mjs
 Successful widths: 1280,390
 
+Project Docs scoped pending/error/empty status
+Host: Minis direct local session; source: 299bd47da50e2a445d9bf520e99dbd25dfb0d42c
+Command: PROJECT_DOCS_CASES=status node admin/e2e/project-docs/run.mjs
+Successful widths: 1280,390
+
