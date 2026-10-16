@@ -8,6 +8,10 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:dependency-contracts": {
+      "dependsOn": ["^build"], "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "test:api-transport-contracts": {
       "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
@@ -17,6 +21,9 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
     "@nessie/runtime#test:uoa-live-entitlements": {
+      "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/db#test:user-alert-visibility": {
       "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
     "@nessie/team-admin#test:live-team-people": {
@@ -65,6 +72,7 @@
     "test:documents-worker-write": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-publication-lock": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-provider-fixture": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
+    "test:spreadsheet-actor-authority": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:documents-draft-identity": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:documents-publication-cas": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:documents-recovery": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
@@ -94,7 +102,25 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
-    "@nessie/api#test:app-lifecycle": {
+    "test:app-lifecycle": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/worker#test:app-lifecycle-unit": {
+      "dependsOn": [],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "@nessie/worker#test:app-lifecycle": {
+      "dependsOn": ["@nessie/runtime#build"],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
+    "test:authority-callers": {
       "dependsOn": ["^build"],
       "outputs": [],
       "cache": false,
@@ -360,6 +386,12 @@
       "cache": false
     },
     "@nessie/api#test:uoa-organization-principal-migration": {
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]
+    },
+    "@nessie/api#test:uoa-operational-alert-references": {
+      "dependsOn": [],
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]

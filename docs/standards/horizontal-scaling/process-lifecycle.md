@@ -138,13 +138,11 @@ reconcile job serialise on the same key.
 `SIGTERM` exits immediately, so in-flight requests reset mid-transaction and
 SSE/WS clients get no close frame. `app.close()` alone is not the fix either —
 Fastify 5.8's `forceCloseConnections` defaults to `'idle'`, so it hangs on an
-open stream. The API (1.1) and the gateway (8.3) now drain, in
-`api/src/lifecycle.ts` and `gateway/src/index.ts`, each only when started as the
-main module so an embedder keeps its own signals. The worker still does not, and
-is worse: `stop()` aborts, clears timers and closes the pool while a handler is
-still running, and the abort path returns without ack or nack (5.1,
-`worker/src/index.ts:1191-1226`), so a 20-minute run dies mid-inference with its
-terminal writes throwing on a closed pool.
+open stream. The API (1.1), gateway (8.3) and standalone worker drain in
+`api/src/lifecycle.ts`, `gateway/src/index.ts` and `worker/src/index.ts`.
+Only a process's entry point owns its signals; the API owns them when it embeds
+the worker. The worker previously closed its pool while a handler was still
+running, losing that handler's terminal writes.
 
 **Corollary.** The API marks itself draining so `/api/health/ready` answers 503,
 writes `event: shutdown` with `retry: 2000` and ends every SSE connection,
@@ -152,9 +150,10 @@ closes every WebSocket with 1012, then calls `app.close()` under a hard exit
 timer (`NESSIE_SHUTDOWN_TIMEOUT_MS`, default 25 s) set below the platform grace.
 The worker sets a draining flag first so no topic claims again, passes the
 `AbortSignal` into `handler(job)` so the agentic loop reaches its
-cancel/checkpoint path, awaits in-flight handlers under a deadline, and acks or
-nacks before the pool closes. Drain is solved by checkpointing inside sixty
-seconds, not by asking the platform for a longer grace.
+cancel/checkpoint path, awaits in-flight handlers under a deadline, and attempts
+to nack unfinished claims before the pool closes. Drain is solved by
+checkpointing inside sixty seconds, not by asking the platform for a longer
+grace.
 
 **That signal is raised when the drain BEGINS, never at its deadline**, and the
 distinction is the whole point: a warning that arrives when the time is already
@@ -166,17 +165,18 @@ handler that ignores it runs to completion and is acked exactly as before, and
 only the deadline's `abandon()` takes a job away. **And nothing a handler writes
 through may be closed while it is still writing.** `drainQueueSubscriptions`
 awaits every subscription's `done` under `NESSIE_WORKER_DRAIN_TIMEOUT_MS`,
-abandons what is left (which nacks every held job, and the nack announces its
-topic, so a successor re-claims at once rather than waiting out the five-minute
-lock), then waits a second, shorter window
-(`DEFAULT_WORKER_ABANDON_SETTLE_MS`) for those handlers to fall out before
+then abandons what is left. Each abandon attempts to nack its held jobs and
+announce their topics so a successor can re-claim at once. Nacks and handlers'
+final writes share one shorter window (`DEFAULT_WORKER_ABANDON_SETTLE_MS`) before
 `stop()` closes the local-inference channel, the `LISTEN` connection, the
 transport, the pool and the Prisma client. Returning at the
 nack instead is what left a run's release write executing against a closing pool,
 so a successor saw a run "held by a live executor" that had already exited. The
-settle window is bounded and its expiry is reported, because a handler parked in
-an uninterruptible await must not hold `SIGTERM` open until the platform
-`SIGKILL`s the process.
+shared window is bounded and separately reports unfinished nacks and handlers.
+A stuck nack leaves release unconfirmed; the claim may wait for its lock to
+expire. Neither a blocked database write nor a handler parked in an
+uninterruptible await may hold `SIGTERM` open until the platform `SIGKILL`s the
+process.
 
 **Exactly one of acknowledge and nack is ever applied to a job.** The deadline
 and the handler both want to settle the row, they issue their statements on
@@ -212,13 +212,16 @@ only when every checked-out client is back, and a handler already written off �
 parked on a row lock its successor now holds — never returns its one. The
 transports therefore close in order under one shared hard deadline
 (`DEFAULT_WORKER_TEARDOWN_TIMEOUT_MS`, 10 s; 25 + 5 + 10 leaves twenty seconds
-of the grace unspent), and when that deadline is what ended the shutdown it says
-so and names the transport still closing. `stop()` is memoised, because `SIGINT`
+of the grace unspent). If one close hangs, every remaining close is attempted
+once when the deadline fires, including the worker's Prisma lease release; an
+embedded worker has no process exit to release that lease. The result names
+every step unfinished at the deadline. `stop()` is memoised, because `SIGINT`
 and `SIGTERM` are both registered and an operator's Ctrl-C during an
 orchestrator's `SIGTERM` drain otherwise ran a second drain and a second
 `pool.end()` — which pg rejects, and which the signal handler's floating promise
-turned into an unhandled rejection that killed the process mid-shutdown. The
-second signal joins the first.
+turned into an unhandled rejection that killed the process mid-shutdown. Both
+signal handlers remain registered throughout the drain, so a second signal joins
+the first rather than taking Node's default exit path.
 
 ## 8. Instance identity is a UUID minted at boot, never `HOSTNAME`
 

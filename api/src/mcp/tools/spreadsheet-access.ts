@@ -11,6 +11,7 @@ import {
   type SheetToolId,
   type SpreadsheetWriteActor,
 } from '@nessie/knowledge'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { z, type ZodTypeAny } from 'zod'
 
@@ -105,15 +106,21 @@ export const actorFor = async (
   input: { requestId?: unknown },
 ): Promise<SheetActor> => {
   const actorId = context.actorContext.actor.actorId
-  const user = await context.prisma.user.findUnique({
-    where: { id: actorId },
-    select: { displayName: true },
-  })
+  const teamId = context.actorContext.tenant.teamId
+  const people = teamId ? await listLiveTeamPeopleWithNames(context.prisma, {
+    organizationId: context.actorContext.tenant.organizationId,
+    teamId,
+    userId: actorId,
+    ...(context.actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity }
+      : {}),
+  }) : []
+  const displayName = people.find((person) => person.userId === actorId)?.displayName ?? null
   return {
     actor: {
       type: 'user',
       id: actorId,
-      displayName: user?.displayName ?? 'Someone',
+      displayName,
       ...(context.actorContext.actionContext.agentCredentialId
         ? { agentCredentialId: context.actorContext.actionContext.agentCredentialId }
         : {}),
@@ -164,7 +171,7 @@ export const openPage = async (
   context: McpToolContext,
   identifier: string,
   mode: 'read' | 'write',
-): Promise<{ page: { id: string; spaceId: string; title: string } } | { error: string }> => {
+): Promise<{ page: { id: string; projectId: string; spaceId: string; title: string } } | { error: string }> => {
   const access = context.knowledge
   if (!access) return NOT_AVAILABLE
   const organizationId = context.actorContext.tenant.organizationId
@@ -192,6 +199,38 @@ export const openPage = async (
     return PAGE_UNREACHABLE
   }
   return { page }
+}
+
+/** Resolve only authors who are still visible in this page's owning team. */
+const liveSpreadsheetAuthorNames = async (
+  context: McpToolContext,
+  input: { organizationId: string; pageId: string; authorUserIds: readonly string[] },
+): Promise<ReadonlyMap<string, string | null>> => {
+  if (input.authorUserIds.length === 0) return new Map()
+  const page = await context.knowledge?.provider.getPage(input.organizationId, input.pageId)
+  if (!page || page.kind !== 'spreadsheet') return new Map()
+  const project = await context.prisma.project.findFirst({
+    where: { id: page.projectId, organizationId: input.organizationId, deletedAt: null },
+    select: { teamId: true },
+  })
+  const actorContext = context.actorContext
+  const teamId = project?.teamId
+  // The request's selected team is the human-visible boundary. A page shared
+  // from another team may remain readable under its product grant, but its
+  // authors' identity labels do not cross that boundary.
+  if (!teamId || actorContext.tenant.teamId !== teamId) return new Map()
+  const people = await listLiveTeamPeopleWithNames(context.prisma, {
+    organizationId: input.organizationId,
+    teamId,
+    userId: actorContext.actor.actorId,
+    ...(actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+      : {}),
+  })
+  const requested = new Set(input.authorUserIds)
+  return new Map(people
+    .filter(({ userId }) => requested.has(userId))
+    .map(({ userId, displayName }) => [userId, displayName] as const))
 }
 
 /**
@@ -258,6 +297,7 @@ export const pageTool = (
           organizationId: context.actorContext.tenant.organizationId,
           pageId: opened.page.id,
           ...who,
+          resolveHumanAuthorNames: (input) => liveSpreadsheetAuthorNames(context, input),
         },
         toolId,
         input,

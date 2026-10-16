@@ -355,6 +355,7 @@ export const registerProjectRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         const people = await listLiveTeamPeopleWithNames(prisma, {
           organizationId: actorContext.tenant.organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
+          userId: actorContext.actor.actorId,
           uoaIdentity: identity,
         })
         targetIsInScope = people.some((person) => person.userId === body.userId)

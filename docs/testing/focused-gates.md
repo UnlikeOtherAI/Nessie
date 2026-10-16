@@ -14,6 +14,12 @@ browser suites these entries name are catalogued in
 
 ## API architecture
 
+Accounts, mailbox automation, executor grant routes and operational health use
+`test:dependency-contracts` on `@nessie/api` through Turbo with an exclusive
+migrated `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring exported.
+The health regression supplies only the limiter's two read methods and rate
+configuration; provider credential access remains explicit on account routes.
+
 API service ownership boundaries and value-import cycles use the root
 `pnpm lint:api-architecture` gate (including in `pnpm lint`); its annotated
 legacy-edge baseline is exact and must shrink as refactors remove dependencies.
@@ -25,13 +31,28 @@ access-check HTTP contracts use `test:api-transport-contracts` on API through
 Turbo with `DATABASE_URL` exported.
 
 API app construction rollback, reverse-order shutdown ownership, import purity,
-Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour
-and maintenance shutdown use `test:app-lifecycle` through Turbo on `@nessie/api`
-with `DATABASE_URL` exported. The app-construction cases use an unopened Prisma
+Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour,
+maintenance shutdown and PostgreSQL listener cancellation use `test:app-lifecycle`
+through Turbo on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` with an
+exclusive migrated `DATABASE_URL` exported. The worker cases also cover repeated
+same/mixed shutdown signals and bounded nacks and handler settlement.
+The app-construction cases use an unopened Prisma
 client, real `pg.Pool` objects and a passive realtime transport; worker
 ownership cases start the real worker against the isolated migrated database,
 including standalone signal handling, repeated stop and rollback after later
 startup resources have been acquired.
+The source-only `test:app-lifecycle-unit` task on `@nessie/worker` covers drain
+deadlines, teardown attempts and signal joining independently of API builds.
+It imports only Node values and the worker lifecycle module; its runtime type
+import is erased, so this task consumes no sibling `dist` and needs no
+prerequisite builds. The worker database-backed gate explicitly builds runtime
+and its dependencies, which supply its queue provider; it consumes no other
+worker dependency. The API lifecycle gate retains `^build`, including the real
+worker build for its ownership tests.
+Worker notification team admission and browser private-write preflight use
+`test:authority-callers` on `@nessie/worker` through Turbo with `DATABASE_URL`
+exported. It covers missing-team refusal before viewer reads, admitted UOA
+identity propagation and the private-browser write gate.
 
 ## Runs, budgets and recovery
 
@@ -137,9 +158,28 @@ checks directory labels hydrate bound teams and cold misses remain null through
 
 Assistant tools that act for a person use current UOA organisation and selected-team authority; `test:identity-ci-correction` through Turbo on worker verifies fresh role, team revocation, outage and genuine local-mode behavior with `DATABASE_URL` exported.
 
-Live selected-team recipient resolution for task assignment, messages, calls, announcements and worker deliveries uses `test:uoa-live-recipient-delivery` through Turbo on worker with `DATABASE_URL` exported; it includes the Clients attention recipient, dashboard source authority and board-source exact-team audience regressions. The shared UOA team roster's active-status filtering, current message-author profiles, stored background identity, pagination/error contract, malformed binding refusal, read-only backend notification audiences, local organization-wide projection boundaries, API/worker project-creation authority and prepared exact-team roster receipts use `test:live-team-people` through Turbo on team-admin; stored UOA entitlement reads use `test:uoa-live-entitlements` through Turbo on runtime.
+Live selected-team recipient resolution for task assignment, messages, calls,
+announcements and worker deliveries uses `test:uoa-live-recipient-delivery`
+through Turbo on worker with `DATABASE_URL` exported; it includes the Clients
+attention recipient, dashboard source authority and board-source exact-team
+audience regressions. The shared UOA team roster's active-status filtering,
+current message-author profiles, agent-owner hydration in bound and local
+modes, stored background identity, pagination/error contract, malformed
+binding refusal, read-only backend notification audiences, Agent Store sender
+profiles, local organization-wide projection boundaries, API/worker
+project-creation authority and prepared exact-team roster receipts use
+`test:live-team-people` through Turbo on team-admin; stored UOA entitlement
+reads use `test:uoa-live-entitlements` through Turbo on runtime.
 
 The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts. Team/project scopes intersect the live organization-admin roster with the owning team's active roster; private trigger owners are checked against that exact team. It proves roster-outage retry behavior, omission of bound hierarchy labels from budget jobs and automatic-membership alert metadata, and product/local label preservation. The API migration proof is `test:uoa-operational-alert-references` with `NESSIE_TEST_EMPTY_DATABASE_URL` set to a dedicated scratch database; it verifies structural scrubbing and redaction of legacy worker writes.
+
+User-alert list, summary, read, and badge predicates use the current actor and
+selected-team audience, including project budget and task-set scopes. Verify
+the database predicate with
+`DATABASE_URL=… pnpm exec turbo run test:user-alert-visibility --filter=@nessie/db`.
+This gate includes current UOA authority for bound billing attention and
+agent-owned published-space alerts, plus local-mode and revoked/cross-team
+visibility cases.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
@@ -187,6 +227,8 @@ through Turbo with `DATABASE_URL` exported, and the local headless
 `test:e2e:newsletter` screens and journeys.
 
 ## Documents and knowledge
+
+Spreadsheet actor-reference/profile projection uses `test:spreadsheet-actor-authority` on `@nessie/knowledge` through Turbo. It verifies that persisted human references carry no copied display name and product-owned agent labels remain available.
 
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](document-recovery.md).
 

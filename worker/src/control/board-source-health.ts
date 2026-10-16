@@ -102,7 +102,7 @@ export const healthAlertRecipients = async (
       where: { projectId: source.projectId, role: { in: ['owner', 'admin'] } },
       select: { userId: true },
     }),
-    listNotificationOrganizationAdmins(prisma, { organizationId: source.organizationId }, rosterDeps),
+    listNotificationOrganizationAdmins(prisma, { organizationId: source.organizationId, teamId }, rosterDeps),
     listNotificationTeamPeople(prisma, { organizationId: source.organizationId, teamId }, rosterDeps),
   ])
   const eligible = new Set(teamPeople)

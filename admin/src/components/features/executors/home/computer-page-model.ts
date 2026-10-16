@@ -77,7 +77,10 @@ export type ComputerDetail = Omit<ComputerSummary, 'access' | 'os'> & {
     people: Array<{ id: string; name: string; role: 'admin' | 'use' }>
     projects: Array<{ id: string; name: string | null; nameRedacted: boolean }>
     /** Who and what it could still be shared with, in the computer's team. */
-    candidates: { people: Array<{ id: string; name: string | null }>; projects: Array<{ id: string; name: string | null }> }
+    candidates: {
+      people: Array<{ id: string; name: string | null }>
+      projects: Array<{ id: string; name: string | null }>
+    }
   } | null
   sessions: ComputerSession[]
   /**

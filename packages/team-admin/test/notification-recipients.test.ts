@@ -4,8 +4,10 @@ import test from 'node:test'
 import type { TeamMemberRecord } from '@nessie/schemas'
 import { UoaRosterIdentityError, UoaRosterUnavailableError } from '../src/uoa-org-roster.js'
 import {
+  listDomainBackendOrganizationPeopleWithNames,
   listNotificationOrganizationAdmins,
   listNotificationTeamPeople,
+  resolveDomainBackendOrganizationName,
   type NotificationRecipientsPrisma,
 } from '../src/notification-recipients.js'
 
@@ -15,6 +17,7 @@ const page = (items: TeamMemberRecord[], hasMore = false, nextCursor: string | n
 
 const prisma = (input: {
   externalOrgId: string | null
+  organizationName?: string | null
   team?: { externalOrgId: string | null; externalTeamId: string | null } | null
   principals?: Array<{ userId: string; uoaSub: string }>
   localAdmins?: string[]
@@ -22,11 +25,12 @@ const prisma = (input: {
 }): NotificationRecipientsPrisma & { reads: { localOrg: number; localTeam: number; principals: number } } => {
   const reads = { localOrg: 0, localTeam: 0, principals: 0 }
   return {
-    organization: { findUnique: async () => ({ externalOrgId: input.externalOrgId }) },
+    organization: { findUnique: async () => ({ externalOrgId: input.externalOrgId,
+      name: input.organizationName ?? null }) },
     team: { findFirst: async () => input.team ?? null },
     organizationMember: { findMany: async () => {
       reads.localOrg += 1
-      return (input.localAdmins ?? []).map((userId) => ({ userId }))
+      return (input.localAdmins ?? []).map((userId) => ({ userId, user: { displayName: 'Local owner' } }))
     } },
     teamMember: { findMany: async () => {
       reads.localTeam += 1
@@ -129,4 +133,57 @@ test('incomplete backend pagination rejects rather than treating a partial roste
   await assert.rejects(listNotificationOrganizationAdmins(prisma({ externalOrgId: 'uoa-org' }), {
     organizationId: 'local-org',
   }, { readOrganization: async () => page([], true, 'repeat') }), UoaRosterUnavailableError)
+})
+
+test('cross-organization staff profile reads use active UOA names and existing principals', async () => {
+  const db = prisma({ externalOrgId: 'uoa-org', principals: [
+    { userId: 'staff-owner', uoaSub: 'owner-sub' },
+    { userId: 'staff-inactive', uoaSub: 'inactive-sub' },
+    { userId: 'not-requested', uoaSub: 'other-sub' },
+  ] })
+  const people = await listDomainBackendOrganizationPeopleWithNames(db, {
+    organizationId: 'local-org', userIds: ['staff-owner', 'staff-inactive'],
+  }, {
+    readOrganization: async (orgId) => {
+      assert.equal(orgId, 'uoa-org')
+      return page([
+        { uoaSub: 'owner-sub', status: 'ACTIVE', displayName: 'Current owner', orgRole: 'owner' },
+        { uoaSub: 'inactive-sub', status: 'DEACTIVATED', displayName: 'Old name', orgRole: 'member' },
+        { uoaSub: 'other-sub', status: 'ACTIVE', displayName: 'Unrequested', orgRole: 'member' },
+      ])
+    },
+  })
+  assert.deepEqual(people, [{ userId: 'staff-owner', displayName: 'Current owner', orgRole: 'owner' }])
+  assert.equal(db.reads.localOrg, 0)
+})
+
+test('cross-organization staff profile reads keep local profiles only in a no-UOA install', async () => {
+  const db = prisma({ externalOrgId: null, localAdmins: ['staff-owner'] })
+  assert.deepEqual(await listDomainBackendOrganizationPeopleWithNames(db, {
+    organizationId: 'local-org', userIds: ['staff-owner'],
+  }, { uoaConfigured: false }), [
+    { userId: 'staff-owner', displayName: 'Local owner', orgRole: null },
+  ])
+  await assert.rejects(listDomainBackendOrganizationPeopleWithNames(db, {
+    organizationId: 'local-org', userIds: ['staff-owner'],
+  }, { uoaConfigured: true }), UoaRosterIdentityError)
+})
+
+test('backend organization labels come from UOA while local labels require genuine local mode', async () => {
+  const bound = prisma({ externalOrgId: 'uoa-org' })
+  const liveName = await resolveDomainBackendOrganizationName(bound, { organizationId: 'local-org' }, {
+    readOrganizationName: async (externalOrgId) => {
+      assert.equal(externalOrgId, 'uoa-org')
+      return 'Current UOA organization'
+    },
+  })
+  assert.equal(liveName, 'Current UOA organization')
+
+  const local = prisma({ externalOrgId: null, organizationName: 'Local organization' })
+  assert.equal(await resolveDomainBackendOrganizationName(local, { organizationId: 'local-org' }, {
+    uoaConfigured: false,
+  }), 'Local organization')
+  await assert.rejects(resolveDomainBackendOrganizationName(local, { organizationId: 'local-org' }, {
+    uoaConfigured: true,
+  }), UoaRosterIdentityError)
 })

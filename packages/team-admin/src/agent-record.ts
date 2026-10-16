@@ -301,7 +301,7 @@ export const mapAgentRecord = (agent: {
   speakingStyle?: string | null
   toolPolicy?: unknown
   updatedAt: Date
-}): AgentRecord => {
+}, ownerProjection?: AgentOwner | null): AgentRecord => {
   const latestRun = agent.runs?.[0]
   const latestToolCall = latestRun?.toolCalls[0]
   const latestMessage = agent.messages?.[0]
@@ -316,7 +316,7 @@ export const mapAgentRecord = (agent: {
     ?? latestRun?.createdAt
     ?? agent.updatedAt
 
-  const owner = resolveAgentOwner(agent.ownerUserId)
+  const owner = ownerProjection === undefined ? resolveAgentOwner(agent.ownerUserId) : ownerProjection
 
   return {
     id: parseAgentId(agent.id),

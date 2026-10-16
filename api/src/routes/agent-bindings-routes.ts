@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { AgentRecordSchema, CreateAgentBindingBodySchema } from '../contracts/agents.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { enqueueInvitedAgentMentionReplay } from '../services/agent-invite-reply.js'
+import { hydrateAgentOwnerForActor } from '../services/agents.js'
 import {
   AgentBindingError,
   bindAgentToChannel,
@@ -102,7 +103,9 @@ export const registerAgentBindingsRoutes = (
       })
     }
 
-    return createApiResponse(AgentRecordSchema.parse(agent))
+    return createApiResponse(AgentRecordSchema.parse(
+      await hydrateAgentOwnerForActor(prisma, agent, actorContext),
+    ))
   })
 
   app.delete('/api/agents/:agentId/bindings/:channelId', async (request, reply) => {

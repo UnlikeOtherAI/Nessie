@@ -1,21 +1,19 @@
 import type { FastifyInstance } from 'fastify'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import type { NessieConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { OpsHealthResponseSchema, ReadinessResponseSchema } from '../contracts/ops-budget.js'
 import { createApiResponse } from '../lib/api.js'
 import { isDraining } from '../lifecycle.js'
-import { getOpsHealth, getReadiness } from '../services/ops-health.js'
+import { getOpsHealth, getReadiness, type OpsHealthConfig, type OpsHealthRateLimiter } from '../services/ops-health.js'
 import type { LifecycleState } from '../lifecycle.js'
-import type { RateLimiter } from '../services/rate-limit.js'
 
 export type HealthRouteDeps = {
-  config: { api: Pick<NessieConfig['api'], 'rateLimit'> }
+  config: OpsHealthConfig
   lifecycle: LifecycleState
   prisma: PrismaClient
-  rateLimiter: Pick<RateLimiter, 'windowSummary' | 'snapshot'>
+  rateLimiter: OpsHealthRateLimiter
   requireActorContext: (request: FastifyRequest, reply: FastifyReply) => AuthorizedActionContext | null
   requireSuperAdmin: (actor: AuthorizedActionContext, reply: FastifyReply) => Promise<boolean>
 }

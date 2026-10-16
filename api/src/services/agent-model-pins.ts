@@ -4,6 +4,7 @@ import type { AgentRecord } from '@nessie/schemas'
 import {
   agentEntitlementInclude,
   buildAgentEntitlementWhere,
+  resolveAgentOwnerProfiles,
   mapAgentRecord,
   type AgentEntitlementScope,
 } from '@nessie/team-admin'
@@ -58,5 +59,15 @@ export const listEntitledAgentsOnModel = async (
       provider: pair.provider,
     },
   })
-  return agents.map(mapAgentRecord)
+  const owners = await resolveAgentOwnerProfiles(prisma, {
+    organizationId: scope.organizationId,
+    ownerUserIds: agents.flatMap((agent) => agent.ownerUserId ? [agent.ownerUserId] : []),
+    teamId: scope.teamId,
+    ...(scope.uoaIdentity ? { uoaIdentity: scope.uoaIdentity } : {}),
+  })
+  return agents.map((agent) => mapAgentRecord(
+    agent, agent.ownerUserId
+      ? owners.get(agent.ownerUserId) ?? { userId: agent.ownerUserId, ownerState: 'unknown' }
+      : null,
+  ))
 }

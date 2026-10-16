@@ -61,6 +61,178 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
   assert.equal(await prisma.userAlert.count({ where }), 0)
 })
 
+runDatabaseTest('a verified bound alert reader does not require a mirrored organization member', async (t) => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const externalOrgId = `uoa-alert-org-${suffix}`
+  const externalTeamId = `uoa-alert-team-${suffix}`
+  const organization = await prisma.organization.create({
+    data: { externalOrgId, name: `bound alert ${suffix}` },
+  })
+  const user = await prisma.user.create({
+    data: { displayName: 'Bound invitee', email: `bound-alert-${suffix}@example.test` },
+  })
+  const project = await prisma.project.create({ data: { name: `anchor ${suffix}`, organizationId: organization.id } })
+  const team = await prisma.team.create({
+    data: { externalOrgId, externalTeamId, name: null, projectId: project.id },
+  })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const otherProject = await prisma.project.create({
+    data: { name: `other anchor ${suffix}`, organizationId: organization.id },
+  })
+  const otherTeam = await prisma.team.create({
+    data: { externalOrgId, externalTeamId: `uoa-alert-other-team-${suffix}`, name: null,
+      projectId: otherProject.id },
+  })
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
+  await prisma.userAlert.create({
+    data: {
+      eventKey: `team-invite:${suffix}`,
+      kind: 'team_invitation',
+      metadata: { inviteId: `invite-${suffix}`, organizationId: externalOrgId, teamId: externalTeamId },
+      organizationId: organization.id,
+      userId: user.id,
+    },
+  })
+  const projectBudget = await prisma.budgetAlert.create({ data: {
+    kind: 'threshold', organizationId: organization.id, period: 'monthly',
+    periodStart: new Date('2026-10-01T00:00:00Z'), scopeId: project.id, scopeType: 'project',
+  } })
+  const otherProjectBudget = await prisma.budgetAlert.create({ data: {
+    kind: 'threshold', organizationId: organization.id, period: 'monthly',
+    periodStart: new Date('2026-10-01T00:00:00Z'), scopeId: otherProject.id, scopeType: 'project',
+  } })
+  for (const marker of [projectBudget, otherProjectBudget]) {
+    await prisma.userAlert.create({
+      data: { budgetAlertId: marker.id, eventKey: `budget-alert:${marker.id}`, kind: 'budget_alert',
+        organizationId: organization.id, userId: user.id },
+    })
+  }
+  const currentChannel = await prisma.channel.create({ data: {
+    label: 'Personal Assistant', organizationId: organization.id, projectId: project.id,
+    teamId: team.id, type: 'dm', visibility: 'private',
+  } })
+  const otherChannel = await prisma.channel.create({ data: {
+    label: 'Other Personal Assistant', organizationId: organization.id, projectId: otherProject.id,
+    teamId: otherTeam.id, type: 'dm', visibility: 'private',
+  } })
+  const otherPublicChannel = await prisma.channel.create({ data: {
+    label: 'Other team public room', organizationId: organization.id, projectId: otherProject.id,
+    teamId: otherTeam.id, type: 'standard', visibility: 'public',
+  } })
+  const privateAgent = await prisma.agent.create({ data: {
+    name: `Owned agent ${suffix}`, organizationId: organization.id, teamId: team.id,
+    ownerUserId: user.id, visibility: 'private',
+  } })
+  const agentSpace = await prisma.knowledgeSpace.create({ data: {
+    name: `Agent documents ${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id,
+    ownerAgentId: privateAgent.id, createdBy: user.id, visibility: 'project',
+  } })
+  const publishedPage = await prisma.knowledgePage.create({ data: {
+    title: `Published ${suffix}`, organizationId: organization.id, projectId: project.id, spaceId: agentSpace.id,
+    teamId: team.id, createdBy: user.id, status: 'published',
+  } })
+  await prisma.userAlert.create({ data: {
+    eventKey: `knowledge-published:${suffix}`, kind: 'knowledge_published', knowledgePageId: publishedPage.id,
+    organizationId: organization.id, userId: user.id,
+  } })
+  await prisma.channelMember.create({
+    data: { channelId: currentChannel.id, userId: user.id },
+  })
+  await prisma.userAlert.createMany({ data: [
+    { eventKey: `mention-current:${suffix}`, kind: 'mention', channelId: currentChannel.id,
+      organizationId: organization.id, userId: user.id },
+    { eventKey: `mention-other:${suffix}`, kind: 'mention', channelId: otherPublicChannel.id,
+      organizationId: organization.id, userId: user.id },
+  ] })
+  const [currentThread, otherThread] = await Promise.all([
+    prisma.thread.create({ data: { channelId: currentChannel.id } }),
+    prisma.thread.create({ data: { channelId: otherChannel.id } }),
+  ])
+  const taskSetData = {
+    capacityKey: 'test', disclosure: {}, executionAgentId: user.id, instructions: 'test',
+    launchOrigin: {}, name: 'test', objective: 'test', organizationId: organization.id,
+    output: {}, ownerUserId: user.id, processor: {}, status: 'blocked',
+  }
+  const [currentTaskSet, otherTaskSet] = await Promise.all([
+    prisma.taskSet.create({ data: { ...taskSetData, executionThreadId: currentThread.id } }),
+    prisma.taskSet.create({ data: { ...taskSetData, executionThreadId: otherThread.id } }),
+  ])
+  await Promise.all([currentTaskSet, otherTaskSet].map((taskSet) => prisma.userAlert.create({
+    data: { eventKey: `task-set-health:${taskSet.id}`, kind: 'task_set_health', taskSetId: taskSet.id,
+      organizationId: organization.id, userId: user.id },
+  })))
+  await prisma.userAlert.create({
+    data: {
+      eventKey: `team-invite-other:${suffix}`,
+      kind: 'team_invitation',
+      metadata: { inviteId: `invite-other-${suffix}`, organizationId: externalOrgId,
+        teamId: `uoa-alert-other-team-${suffix}` },
+      organizationId: organization.id,
+      userId: user.id,
+    },
+  })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
+
+  const input = {
+    organizationId: organization.id,
+    teamId: team.id,
+    userId: user.id,
+    currentAuthority: {
+      kind: 'uoa' as const,
+      organizationId: organization.id,
+      userId: user.id,
+      selectedTeamId: team.id,
+      selectedExternalTeamId: externalTeamId,
+      externalTeamIds: [externalTeamId],
+      localTeamIds: [team.id],
+      organizationRole: 'owner',
+      teamProductScopes: [{ teamId: team.id, projectIds: [project.id], taskSetIds: [currentTaskSet.id] }],
+    },
+  }
+  // Live authority alone reaches the owner's private agent space; no member
+  // projection is present to satisfy the nested agent-visibility predicate.
+  assert.equal(await prisma.organizationMember.count({
+    where: { organizationId: organization.id, userId: user.id },
+  }), 0)
+  const selectedRows = await prisma.userAlert.findMany({
+    where: visibleUserAlertWhere(input), select: { budgetAlertId: true, kind: true },
+  })
+  assert.deepEqual(selectedRows.map(({ kind, budgetAlertId }) => [kind, budgetAlertId]).sort(), [
+    ['budget_alert', projectBudget.id],
+    ['knowledge_published', null],
+    ['mention', null],
+    ['task_set_health', null],
+    ['team_invitation', null],
+  ].sort(), 'selected team sees its own invitation and project budget, but not another team’s')
+  assert.equal(selectedRows.some(({ kind }) => kind === 'knowledge_published'), true,
+    'a verified UOA owner can still see their own agent-owned published space without a mirrored OrganizationMember')
+  // A historical local projection cannot grant a bound UOA identity.
+  await prisma.organizationMember.create({ data: { organizationId: organization.id, userId: user.id } })
+  assert.equal(await prisma.userAlert.count({ where: {
+    AND: [visibleUserAlertWhere({ ...input,
+      currentAuthority: { ...input.currentAuthority, selectedTeamId: null, selectedExternalTeamId: null },
+      teamId: undefined,
+    }), { kind: 'mention' }],
+  } }), 1, 'badge includes the current team mention and excludes a revoked other-team public mention')
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
+    organizationId: organization.id, teamId: team.id, userId: user.id,
+  }) }), 0, 'a stale local membership cannot authorize a bound UOA inbox')
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ ...input,
+    currentAuthority: { ...input.currentAuthority, selectedTeamId: randomUUID() },
+  }) }), 0, 'a live decision from another selected team cannot be reused')
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ ...input,
+    currentAuthority: { ...input.currentAuthority, organizationId: randomUUID() },
+  }) }), 0, 'a live decision from another organization cannot be reused')
+  assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({ ...input,
+    currentAuthority: { ...input.currentAuthority, userId: randomUUID() },
+  }) }), 0, 'a live decision for another user cannot be reused')
+})
+
 runDatabaseTest('local inference health remains private to the current host custodian', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()

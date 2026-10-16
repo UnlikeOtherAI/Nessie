@@ -49,6 +49,7 @@ export const createPgListener = (
   const channels = new Map<string, Set<Subscriber>>()
   let listened = new Set<string>()
   let client: Client | null = null
+  let pendingClient: Client | null = null
   let closed = false
   let connecting: Promise<void> | null = null
   let reconnectDelay = RECONNECT_DELAY_MS
@@ -103,6 +104,7 @@ export const createPgListener = (
       const next = new Client(
         typeof connectionConfig === 'string' ? { connectionString: connectionConfig } : connectionConfig,
       )
+      pendingClient = next
       next.on('notification', (message) => {
         const subscribers = channels.get(message.channel)
         if (!subscribers) return
@@ -110,10 +112,11 @@ export const createPgListener = (
           try { subscriber.handler(message.payload ?? '') } catch (error) { report(error) }
         }
       })
-      next.on('error', (error) => { report(error); drop(next) })
+      next.on('error', (error) => { if (!closed) report(error); drop(next) })
       next.on('end', () => drop(next))
       try {
         await next.connect()
+        if (closed) return
         // A channel subscribed while these run is still visited: a `Map`
         // iterator reaches keys added before it finishes.
         const established = new Set<string>()
@@ -127,6 +130,7 @@ export const createPgListener = (
           return
         }
         client = next
+        pendingClient = null
         listened = established
         reconnectDelay = RECONNECT_DELAY_MS
         livenessTimer = setInterval(() => probe(next), LIVENESS_INTERVAL_MS)
@@ -134,9 +138,15 @@ export const createPgListener = (
         for (const channel of established) announceListening(channel)
       } catch (error) {
         next.removeAllListeners()
-        await next.end().catch(() => undefined)
-        report(error)
-        scheduleReconnect()
+        // close() destroys a pending socket to interrupt a stalled handshake.
+        // That socket needs no second, potentially unbounded, graceful end.
+        if (!closed) {
+          await next.end().catch(() => undefined)
+          report(error)
+          scheduleReconnect()
+        }
+      } finally {
+        if (pendingClient === next) pendingClient = null
       }
     })()
     try { await connecting } finally { connecting = null }
@@ -172,6 +182,11 @@ export const createPgListener = (
       if (livenessTimer) clearInterval(livenessTimer)
       livenessTimer = null
       channels.clear()
+      const pending = pendingClient
+      if (pending) {
+        pending.connection.stream.destroy()
+      }
+      await connecting
       const current = client
       client = null
       if (current) {

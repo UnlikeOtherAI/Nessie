@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
+import { hasLiveTeamEntitlement } from '@nessie/runtime'
 import {
   ChannelDecisionPolicySchema,
   isAdminRole,
@@ -266,6 +267,7 @@ export const listChannelsForUser = async (
       const livePeople = await listLiveTeamPeopleWithNames(prisma, {
         organizationId,
         teamId: scope.teamId ?? scope.selectedTeamId,
+        userId,
         uoaIdentity: viewer.uoaIdentity ?? viewer.actorContext?.actionContext.uoaIdentity,
       })
       for (const person of livePeople) {
@@ -366,6 +368,7 @@ export const joinPublicChannel = async (
     teamId: string
     channelId: string
     isOrganizationAdmin?: boolean
+    uoaIdentity?: AuthorizedActionContext['actionContext']['uoaIdentity']
   },
 ): Promise<ChannelRecord | null> => {
   const channel = await prisma.channel.findUnique({
@@ -383,10 +386,23 @@ export const joinPublicChannel = async (
     return null
   }
 
-  const isOrgMember = await prisma.organizationMember.count({
-    where: { organizationId: input.organizationId, userId: input.userId },
+  const organization = await prisma.organization.findUnique({
+    where: { id: input.organizationId }, select: { externalOrgId: true },
   })
-  if (!isOrgMember) {
+  if (!organization) return null
+  const canJoin = organization.externalOrgId
+    ? input.uoaIdentity
+      ? await hasLiveTeamEntitlement(prisma, {
+        organizationId: input.organizationId, teamId: input.teamId,
+        userId: input.userId, uoaIdentity: input.uoaIdentity,
+      })
+      : false
+    : await prisma.organizationMember.findFirst({
+      where: { organizationId: input.organizationId, userId: input.userId,
+        deactivatedAt: null, organization: { externalOrgId: null } },
+      select: { id: true },
+    }).then(Boolean)
+  if (!canJoin) {
     return null
   }
 

@@ -2,13 +2,17 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { canAccessInstanceScope, canManageInstanceScope, canStartOAuthForInstance, listInstancesVisibleToUser,
-  mcpRoleFromRoles, resolveMcpUserAccess, storeInstanceSecret } from '../src/index.js'
+  mcpOrganizationRoleFromUoa, mcpRoleFromRoles, resolveMcpUserAccess, storeInstanceSecret } from '../src/index.js'
 
 test('known-role admission agrees with admin gates regardless of role order and refuses unknown authority', () => {
   assert.equal(mcpRoleFromRoles(['member', 'owner']), 'owner')
   assert.equal(mcpRoleFromRoles(['owner', 'member']), 'owner')
   assert.equal(mcpRoleFromRoles(['member', 'admin']), 'admin')
   assert.equal(mcpRoleFromRoles(['lead']), 'admin', 'the existing UOA role alias keeps its admitted API standing')
+  assert.equal(mcpOrganizationRoleFromUoa('lead'), null, 'a team lead is not an organization admin')
+  assert.equal(mcpOrganizationRoleFromUoa('owner'), 'owner')
+  assert.equal(mcpOrganizationRoleFromUoa('admin'), 'admin')
+  assert.equal(mcpOrganizationRoleFromUoa('unexpected'), null)
   assert.equal(mcpRoleFromRoles([]), null)
   assert.equal(mcpRoleFromRoles(undefined), null)
   assert.equal(mcpRoleFromRoles(['unrecognized-role']), null)

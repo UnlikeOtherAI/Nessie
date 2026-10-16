@@ -71,6 +71,7 @@ const currentTeamPersonNames = async (
   input: { organizationId: string; teamId: string; readerUserId: string; personUserIds: Array<string | null> },
 ): Promise<Map<string, string | null>> => {
   const people = await listLiveTeamPeopleWithNames(prisma, {
+    allowStoredIdentity: true,
     organizationId: input.organizationId,
     teamId: input.teamId,
     userId: input.readerUserId,
@@ -139,12 +140,12 @@ const resolveAttention = async (
       select: { id: true },
     })
     if (!projectMembership) return null
-    const names = await currentTeamPersonNames(prisma, {
+    const names = teamId ? await currentTeamPersonNames(prisma, {
       organizationId: alert.organizationId,
       teamId,
       readerUserId: alert.userId,
       personUserIds: [alert.actorUser?.id ?? null],
-    })
+    }) : new Map<string, string | null>()
     const assigner = (alert.actorUser?.id ? names.get(alert.actorUser.id) : null) ?? 'Someone'
     const copyValues: Record<string, string | number> = { actor: assigner }
     if (alert.task.title) copyValues.title = alert.task.title
@@ -180,6 +181,7 @@ const resolveAttention = async (
       organizationId: alert.organizationId,
       spaceId: page.spaceId,
     })
+    if (!teamId) return null
     const [projectMembership, viewer, disclosureViewer, versions] = await Promise.all([
       prisma.projectMember.findFirst({
         where: { projectId: page.projectId, userId: alert.userId },
@@ -236,15 +238,14 @@ const resolveAttention = async (
   if (alert.kind === 'call_missed') {
     const call = alert.call
     if (!call || !alert.channelId || !alert.threadId) return null
-    if (!await hasCurrentTeamEntitlement(prisma, alert.organizationId,
-      call.channel.project?.teamId ?? call.channel.teamId, alert.userId)) return null
     const teamId = call.channel.project?.teamId ?? call.channel.teamId
-    const names = teamId ? await currentTeamPersonNames(prisma, {
+    if (!teamId || !await hasCurrentTeamEntitlement(prisma, alert.organizationId, teamId, alert.userId)) return null
+    const names = await currentTeamPersonNames(prisma, {
       organizationId: alert.organizationId,
       teamId,
       readerUserId: alert.userId,
       personUserIds: [call.startedBy.id],
-    }) : new Map<string, string | null>()
+    })
     const caller = names.get(call.startedBy.id) ?? 'Someone'
     return {
       alert,

@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hasLiveTeamEntitlement, prepareUoaEntitlementRead, type PreparedUoaEntitlementRead,
+  type UoaLiveEntitlementsPrisma,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { parseSystemHomeKey, privateAgentHomeKey, type UoaSessionIdentity } from '@nessie/schemas'
 
@@ -12,7 +13,8 @@ import { parseSystemHomeKey, privateAgentHomeKey, type UoaSessionIdentity } from
  */
 export type PrivateBrowserHomeDatabase = Pick<
   PrismaClient,
-  'agent' | 'agentBinding' | 'channelMember' | 'organization' | 'productAccountLink' | 'team' | 'teamMember' | 'thread'
+  'agent' | 'agentBinding' | 'channelMember' | 'organization' | 'organizationMember'
+  | 'productAccountLink' | 'team' | 'teamMember' | 'thread'
 >
 
 export type PrivateBrowserHome = {
@@ -25,7 +27,7 @@ export type PrivateBrowserHome = {
   entitlementDeps?: ResolveLiveEntitlementsDeps
 }
 
-type BrowserTeamAuthorityInput = {
+export type BrowserTeamAuthorityInput = {
   organizationId: string
   teamId: string
   userId: string
@@ -34,13 +36,15 @@ type BrowserTeamAuthorityInput = {
   entitlementDeps?: ResolveLiveEntitlementsDeps
 }
 
+type BrowserTeamAuthorityDatabase = UoaLiveEntitlementsPrisma & Pick<PrismaClient, 'teamMember'>
+
 /**
  * Current exact-team authority for browser state. A bound human request must
  * carry its admitted UOA identity; a prepared receipt is accepted only when a
  * caller has deliberately prepared it before entering a transaction/lock.
  */
 export const hasBrowserCloudTeamAuthority = async (
-  prisma: PrivateBrowserHomeDatabase | Prisma.TransactionClient,
+  prisma: BrowserTeamAuthorityDatabase | Prisma.TransactionClient,
   input: BrowserTeamAuthorityInput,
 ): Promise<boolean> => {
   const team = await prisma.team.findFirst({

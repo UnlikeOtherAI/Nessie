@@ -7,7 +7,9 @@ import { canReadSpace, readCanonicalAgentCore } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { cloneAgentRecord, createAgentRecord, validateAgentCreateInput } from '../services/agents.js'
+import {
+  cloneAgentRecord, createAgentRecord, hydrateAgentOwnerForActor, validateAgentCreateInput,
+} from '../services/agents.js'
 import {
   assertAgentModelSelection,
   generateAvatarForNewAgent,
@@ -202,7 +204,9 @@ export const registerAgentCreationRoutes = (
       resourceType: 'agent',
     })
 
-    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(agent)))
+    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(
+      await hydrateAgentOwnerForActor(prisma, agent, actorContext),
+    )))
   })
 }
 
@@ -285,6 +289,8 @@ export const registerAgentCloneRoutes = (
       },
     )
 
-    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(cloned)))
+    return reply.code(201).send(createApiResponse(AgentRecordSchema.parse(
+      await hydrateAgentOwnerForActor(prisma, cloned, actorContext),
+    )))
   })
 }

@@ -1,7 +1,10 @@
 import type { FastifyInstance } from 'fastify';
-import { type KnowledgeSpaceRecord } from '@nessie/knowledge';
+import { KnowledgeSpaceMemberAuthorityError, type KnowledgeSpaceMemberValidator, type KnowledgeSpaceRecord } from '@nessie/knowledge';
+import type { Prisma } from '@prisma/client';
+import { consumePreparedLiveTeamPeople, prepareLiveTeamPeopleWithNames } from '@nessie/team-admin';
 import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
+import { sendPreparedLiveTeamPeopleError, sendUoaAuthorityError } from '../lib/uoa-authority-errors.js';
 import { emitAuditEvent } from '../services/audit.js';
 import { attachSpaceEnvelope, canViewerReachProject, canManageKnowledgeSpaceAccess, createKnowledgeAccess, requireKnowledgePolicy, requireProjectId, requestIds, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js';
@@ -12,6 +15,60 @@ export const registerKnowledgeSpaceRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
   const { provider, buildViewer, accessSpace } = access
+
+  const prepareMemberValidator = async (
+    actorContext: import('@nessie/schemas').AuthorizedActionContext,
+    teamId: string | null,
+    memberUserIds: readonly string[] | undefined,
+  ): Promise<KnowledgeSpaceMemberValidator | undefined> => {
+    if (!memberUserIds?.length) return undefined
+    const organizationId = actorContext.tenant.organizationId
+    const organization = await prisma.organization.findUnique({
+      where: { id: organizationId }, select: { externalOrgId: true },
+    })
+    if (!organization?.externalOrgId) return undefined
+    const userId = actorContext.actionContext.effectiveUserId
+      ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null)
+    const uoaIdentity = actorContext.actionContext.uoaIdentity
+    if (!teamId || !userId || !uoaIdentity) throw new KnowledgeSpaceMemberAuthorityError('required')
+    const receipt = await prepareLiveTeamPeopleWithNames(prisma, {
+      organizationId, teamId, userId, uoaIdentity,
+    })
+    return Object.freeze({
+      validateInTransaction: async (
+        tx: Prisma.TransactionClient,
+        input: { organizationId: string; teamId: string; memberUserIds: readonly string[] },
+      ) => {
+        const people = await consumePreparedLiveTeamPeople(tx, receipt, {
+          organizationId: input.organizationId, teamId: input.teamId, userId, uoaIdentity,
+        })
+        const activeIds = new Set(people.map(({ userId: id }) => id))
+        if (input.memberUserIds.some((id) => !activeIds.has(id))) {
+          throw new KnowledgeSpaceMemberAuthorityError('denied')
+        }
+      },
+    })
+  }
+
+  const sendMemberMutationError = (
+    reply: Parameters<typeof sendApiError>[0],
+    error: unknown,
+  ): boolean => {
+    if (error instanceof KnowledgeSpaceMemberAuthorityError) {
+      sendApiError(reply, error.code === 'denied' ? 403 : 503,
+        error.code === 'denied' ? 'KNOWLEDGE_SPACE_MEMBER_DENIED' : 'UOA_DIRECTORY_UNAVAILABLE',
+        error.code === 'denied'
+          ? 'One or more selected people are no longer members of this team.'
+          : 'Current team membership could not be checked. Try again shortly.')
+      return true
+    }
+    if (sendPreparedLiveTeamPeopleError(reply, error, {
+      missingCode: 'KNOWLEDGE_SPACE_NOT_FOUND', missingMessage: 'Space or team not found',
+      staleCode: 'KNOWLEDGE_SPACE_MEMBER_AUTHORITY_CHANGED',
+      staleMessage: 'Team membership changed while the space was being updated. Try again.',
+    })) return true
+    return sendUoaAuthorityError(reply, error)
+  }
 
   app.get('/api/knowledge-base/spaces', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -72,7 +129,7 @@ export const registerKnowledgeSpaceRoutes = (
     // in a project reached via one of their channel bindings; services keep bypass.
     const project = await prisma.project.findFirst({
       where: { id: projectId, organizationId: actorContext.tenant.organizationId, deletedAt: null },
-      select: { id: true },
+      select: { id: true, teamId: true },
     })
     if (!project || !canViewerReachProject(viewer, projectId)) {
       sendApiError(
@@ -85,13 +142,15 @@ export const registerKnowledgeSpaceRoutes = (
     }
     let space: KnowledgeSpaceRecord
     try {
+      const memberValidator = await prepareMemberValidator(actorContext, project.teamId, body.memberUserIds)
       space = await provider.createSpace({
         ...body,
         organizationId: actorContext.tenant.organizationId,
         projectId,
         createdBy: actorContext.actor.actorId,
-      })
+      }, memberValidator)
     } catch (error) {
+      if (sendMemberMutationError(reply, error)) return reply
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_SPACE_INVALID',
         message: 'Knowledge space could not be created',
@@ -160,8 +219,15 @@ export const registerKnowledgeSpaceRoutes = (
     }
     let space: KnowledgeSpaceRecord | null
     try {
-      space = await provider.updateSpace(actorContext.tenant.organizationId, spaceId, body)
+      const project = await prisma.project.findFirst({
+        where: { id: currentSpace.projectId, organizationId: actorContext.tenant.organizationId },
+        select: { teamId: true },
+      })
+      const owningTeamId = currentSpace.teamId ?? project?.teamId ?? null
+      const memberValidator = await prepareMemberValidator(actorContext, owningTeamId, body.memberUserIds)
+      space = await provider.updateSpace(actorContext.tenant.organizationId, spaceId, body, memberValidator)
     } catch (error) {
+      if (sendMemberMutationError(reply, error)) return reply
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_SPACE_INVALID',
         message: 'Knowledge space could not be updated',

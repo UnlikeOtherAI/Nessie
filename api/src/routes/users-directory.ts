@@ -13,6 +13,7 @@ export type UserDirectoryRouteDeps = Pick<RouteDeps, 'requireActorContext'> & {
   readBoundUsers: (input: {
     organizationId: string
     teamId: string
+    userId: string
     uoaIdentity: UoaSessionIdentity
   }) => Promise<UserRecord[]>
   readLocalUsers: (organizationId: string) => Promise<UserRecord[]>
@@ -44,6 +45,7 @@ export const registerUserDirectoryRoute = (
         const users = await deps.readBoundUsers({
           organizationId,
           teamId: selectedTeamIdOf(actorContext.tenant),
+          userId: actorContext.actor.actorId,
           uoaIdentity: actorContext.actionContext.uoaIdentity,
         })
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
