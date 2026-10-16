@@ -18,7 +18,8 @@ const until = async (check, message) => {
 const closed = (page) => page.locator('[role="dialog"]').filter({ hasText: 'Edit lifecycle stages' })
   .waitFor({ state: 'detached' })
 const settled = (editor) => editor.evaluate(async (node) => {
-  await Promise.all(node.parentElement.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)))
+  const animations = node.parentElement.getAnimations({ subtree: true })
+  await Promise.all(animations.map((animation) => animation.finished.catch(() => undefined)))
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 })
 
