@@ -32,7 +32,7 @@ export const registerDashboardSharingRoutes = (
   // it pins the spec and the exact dataset so a later edit or a retention
   // sweep cannot change what somebody quoted into a conversation.
   app.post('/api/dashboard-widgets/:id/freeze', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -46,7 +46,7 @@ export const registerDashboardSharingRoutes = (
   })
 
   app.post('/api/dashboard-embeds', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const body = parseInput(EmbedBodySchema, request.body, reply, 'body')
     if (!body) return reply
@@ -62,7 +62,7 @@ export const registerDashboardSharingRoutes = (
   // The one read path all three surfaces share. Both checks run here, so a
   // copied embed id is worth nothing on its own.
   app.get('/api/dashboard-embeds/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -97,7 +97,7 @@ export const registerDashboardSharingRoutes = (
   })
 
   app.get('/api/dashboards/:id/grants', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -110,7 +110,7 @@ export const registerDashboardSharingRoutes = (
   })
 
   app.post('/api/dashboards/:id/grants', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply
@@ -126,7 +126,7 @@ export const registerDashboardSharingRoutes = (
   })
 
   app.delete('/api/dashboard-grants/:id', async (request, reply) => {
-    const context = await contextFor(request, reply as never)
+    const context = await contextFor(request, reply)
     if (!context) return reply
     const params = parseInput(IdParamsSchema, request.params, reply, 'params')
     if (!params) return reply

@@ -15,7 +15,7 @@ audience-superset patterns),
 agent-audience predicate),
 [2026-08-29-people-and-their-agents.md](2026-08-29-people-and-their-agents.md)
 (ownership = stewardship, landed),
-[2026-08-13-live-document-streaming/overview.md](2026-08-13-live-document-streaming/overview.md)
+[2026-08-13-live-document-streaming/overview.md](../done/2026-08-13-live-document-streaming/overview.md)
 (the compose/edit primitive this design rides),
 [2026-08-11-viewer-scoped-agent-knowledge.md](2026-08-11-viewer-scoped-agent-knowledge.md)
 + [2026-08-11-disclosure-boundaries-build.md](2026-08-11-disclosure-boundaries-build.md)

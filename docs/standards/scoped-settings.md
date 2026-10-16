@@ -21,7 +21,7 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   above them to lock or inherit. `ScopedSetting` rows carry an organisation on
   every row, which is the wrong shape for a choice that must not flip when a
   person switches team
-  ([the reasoning](../plans/2026-09-05-organisation-custom-theme.md)). The day
+  ([the reasoning](../done/2026-09-05-organisation-custom-theme.md)). The day
   such a setting gains an organisation or team level, it moves here.
 - **An installation-wide default sits above the cascade, in its own table.**
   `ScopedSetting` rows carry an organisation on every row, which the

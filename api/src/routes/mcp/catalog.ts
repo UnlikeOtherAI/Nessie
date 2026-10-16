@@ -36,7 +36,7 @@ import { JsonRecordSchema, sendMcpError, type McpSubRegistrarContext } from './s
 
 /**
  * Catalog sub-registrar (plan §6,
- * `docs/plans/2026-05-30-mcp-store-publishing-approval.md`).
+ * `docs/done/2026-05-30-mcp-store-publishing-approval.md`).
  *
  * CRUD plus the lifecycle transitions on `McpCatalogEntry`:
  * - any signed-in user creates/edits/self-publishes their own `private`

@@ -39,7 +39,7 @@ file is the rule**.
   is filed, so a status written meanwhile is the stale fact — and a superseded
   save keeps the page and attachment it created. The rule and the reasoning:
   [horizontal-scaling/work-durability.md](horizontal-scaling/work-durability.md) → invariant 4.
-  Spec: `docs/plans/2026-08-13-live-document-streaming/overview.md`.
+  Spec: `docs/done/2026-08-13-live-document-streaming/overview.md`.
 
 ## Detail
 
@@ -55,7 +55,7 @@ The mechanics beyond those —
 restriction barrier, connector enrichment, lane details, cancellation, SSE
 events and REST surface — are in
 [docs/live-document-streaming.md](../live-document-streaming.md). Spec:
-[docs/plans/2026-08-13-live-document-streaming/overview.md](../plans/2026-08-13-live-document-streaming/overview.md).
+[docs/done/2026-08-13-live-document-streaming/overview.md](../done/2026-08-13-live-document-streaming/overview.md).
 
 An edited document's authorized REST detail is a complete durable snapshot;
 its advisory `lastSeq: 0` cannot order live splices. The client always adopts

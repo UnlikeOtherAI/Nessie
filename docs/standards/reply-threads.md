@@ -187,7 +187,7 @@ originating screen; a cold link returns to this clean conversation history.
 
 **Navigation style.** Where the DM's list lives is the reader's choice
 (`User.preferences.navigationStyle`, made in Appearance; absent is Classic;
-[the plan](../plans/2026-09-29-navigation-style-preference.md)). In **Tree** an
+[the plan](../done/2026-09-29-navigation-style-preference.md)). In **Tree** an
 agent DM is the parent of its conversations in the left navigation tree; in
 **Classic** its row is a plain row with nothing under it and the DM lists its
 conversations itself, as described below. Never both: the same list twice is

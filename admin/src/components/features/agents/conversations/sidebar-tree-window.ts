@@ -7,7 +7,7 @@ import type { AgentConversationRecord } from '@nessie/schemas'
  * A list opens with what was said in the last two days, never fewer than three
  * rows and never more than fifteen. Load more adds ten to whatever is shown,
  * as often as the reader presses it
- * (docs/plans/2026-09-29-navigation-style-preference.md).
+ * (docs/done/2026-09-29-navigation-style-preference.md).
  */
 
 /** The most rows an opened list starts with, however busy the last two days were. */
