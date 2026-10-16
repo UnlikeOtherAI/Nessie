@@ -21,7 +21,7 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { useMessageJump } from '../useMessageJump'
 import { ChannelComposer } from '../ChannelComposer'
 import { ChannelMessageFeed } from '../ChannelMessageFeed'
-import { buildFeedItems } from '../channel-feed'
+import { useFeedItems } from '../useFeedItems'
 import { useAgentLivenessHint } from '../useAgentLivenessHint'
 import { replyComposerDraftKey } from '../composer-draft'
 import { useChannelComposer } from '../useChannelComposer'
@@ -84,7 +84,7 @@ export const ThreadReplyPanel = ({
   thread,
   token,
 }: ThreadReplyPanelProps) => {
-  const { t, i18n } = useTranslation('channels')
+  const { t } = useTranslation('channels')
   const { t: commonT } = useTranslation('common')
   const {
     activeThreadId,
@@ -186,7 +186,7 @@ export const ThreadReplyPanel = ({
     () => (root ? [root, ...replies] : []),
     [replies, root],
   )
-  const threadFeedItems = useMemo(() => buildFeedItems(threadMessages, i18n.language), [threadMessages, i18n.language])
+  const threadFeedItems = useFeedItems(threadMessages)
   // Same ambient hint as the channel feed, scoped to this reply thread: the
   // page already filtered `pendingMessages` to runs replying here, so a bubble
   // in this panel hides the hint instead of stacking with it.

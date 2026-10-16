@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { ChannelMessageFeed } from '../components/features/channels/ChannelMessageFeed'
-import { buildFeedItems } from '../components/features/channels/channel-feed'
+import { useFeedItems } from '../components/features/channels/useFeedItems'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { communicationHistoryPath, useAgentCommunication } from '../facades/agents/communications'
@@ -18,7 +18,7 @@ const noAgents = new Map<string, AgentRecord>()
 /** Historical briefs and replies use the chat feed, with Copy as the only message action. */
 export const AgentCommunicationPage = () => {
   const { agentId, communicationId } = useParams<{ agentId: string; communicationId: string }>()
-  const { t, i18n } = useTranslation('agentConversations')
+  const { t } = useTranslation('agentConversations')
   const { token, me } = useAuthSession()
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
@@ -28,6 +28,7 @@ export const AgentCommunicationPage = () => {
     ...message, role: 'assistant', attachmentCount: 0,
     ...(message.notice ? { metadata: { agentPresentationNotice: message.notice } } : {}),
   })) ?? [], [detail])
+  const feedItems = useFeedItems(messages)
   const identities = useMemo(() => new Map(detail?.participants.map((person) => [person.id, person]) ?? []), [detail])
   const fallback = communicationHistoryPath(agentId ?? '')
   const back = () => {
@@ -50,7 +51,7 @@ export const AgentCommunicationPage = () => {
             channelId={detail?.channel.id ?? null}
             agentById={noAgents} agentMap={noAgents}
             editingContent="" editingMessageId={null}
-            feedItems={buildFeedItems(messages, i18n.language)}
+            feedItems={feedItems}
             isPersonalAssistantConversation={false}
             meAvatar={{}} meDisplayName={me?.user.displayName ?? ''} meUserId={me?.user.id ?? ''}
             optimisticMessages={[]} pendingMessages={[]}

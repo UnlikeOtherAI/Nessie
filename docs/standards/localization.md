@@ -80,8 +80,16 @@ feature, and its source catalog is British English in the `en-GB` directory.
 Every namespace must be registered in `admin/src/i18n/namespaces.ts` and each
 locale's JSON imported and mapped in `admin/src/i18n/locales/<language>/catalog.ts`.
 The small `admin/src/i18n/catalogs.ts` aggregate maps language codes to those
-typed registries. Translation lint checks both links, including wrong-locale
-wiring and missing namespace imports. Keep one readable import per line;
+typed registries through literal dynamic imports, with one chunk per language.
+Startup requests the selected language and British English fallback only.
+The existing i18next instance loads each complete catalog once; concurrent
+namespace reads share that import, and a failed import can be retried.
+The language picker loads the next catalog before changing the visible
+language or writing its preference. An unavailable chunk keeps the current
+language usable, and a slower earlier selection cannot replace a later one.
+Account and UOA preference authority and the native locale bridge are unchanged.
+Translation lint checks both links, including wrong-locale wiring and missing
+namespace imports. Keep one readable import per line;
 locale ownership keeps the registry within the source-file limit.
 
 Catalogs are JSON objects whose leaf keys and value types match across all

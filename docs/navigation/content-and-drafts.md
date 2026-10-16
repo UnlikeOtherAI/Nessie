@@ -98,6 +98,19 @@ answers. The audit and limits are recorded in
 
 ### Prewarming and placeholder surfaces
 
+Ticket entry points in the Create menu, boards and conversations share
+`components/features/projects/kanban/LazyTaskDialog.tsx`. A closed dialog
+downloads no dialog code. Its description's rich editor loads only when the
+person opens that field for editing. The existing dialog, overlay, draft and
+upload owners handle the loaded form; the loading boundary introduces no
+alternate navigation or draft store.
+
+Conversation feeds derive date groups from the actual message array, active
+locale and local calendar day. Composer edits retain that result; new messages,
+message edits, language changes and midnight replace it. Resuming a paused
+WebView refreshes the day too. Each heading is formatted once per date group,
+and rows reuse date/time formatters for the active locale.
+
 - **Prewarm on intent** — `admin/src/navigation/prewarm.ts`. `usePrewarm()`
   returns `prewarm(to)`; `prewarmRowHandlers(prewarm, to)` is what a row
   spreads onto its element, firing on `pointerdown`, `touchstart` and `focus`

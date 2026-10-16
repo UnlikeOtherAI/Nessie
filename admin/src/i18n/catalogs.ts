@@ -1,21 +1,29 @@
 import type { Language } from './languages'
-import { translationNamespaces, type TranslationNamespace } from './namespaces'
-import enGB from './locales/en-GB/catalog'
-import enUS from './locales/en-US/catalog'
-import cs from './locales/cs/catalog'
-import de from './locales/de/catalog'
-import fr from './locales/fr/catalog'
-import it from './locales/it/catalog'
-import es from './locales/es/catalog'
+export type TranslationCatalog = typeof import('./locales/en-GB/catalog').default
 
-export const catalogs = {
-  'en-GB': enGB,
-  'en-US': enUS,
-  'cs': cs,
-  'de': de,
-  'fr': fr,
-  'it': it,
-  'es': es,
-} satisfies Record<Language, Record<TranslationNamespace, unknown>>
+// One boundary per language keeps the feature-owned namespace registries typed
+// without transferring every language before the first screen can render.
+export const catalogLoaders = {
+  'en-GB': () => import('./locales/en-GB/catalog'),
+  'en-US': () => import('./locales/en-US/catalog'),
+  'cs': () => import('./locales/cs/catalog'),
+  'de': () => import('./locales/de/catalog'),
+  'fr': () => import('./locales/fr/catalog'),
+  'it': () => import('./locales/it/catalog'),
+  'es': () => import('./locales/es/catalog'),
+} satisfies Record<Language, () => Promise<{ default: TranslationCatalog }>>
 
-export { translationNamespaces }
+const pendingCatalogs = new Map<Language, Promise<TranslationCatalog>>()
+
+export const loadCatalog = (language: Language): Promise<TranslationCatalog> => {
+  const pending = pendingCatalogs.get(language)
+  if (pending) return pending
+  const loaded = catalogLoaders[language]().then((module) => module.default).catch((error: unknown) => {
+    pendingCatalogs.delete(language)
+    throw error
+  })
+  pendingCatalogs.set(language, loaded)
+  return loaded
+}
+
+export { translationNamespaces } from './namespaces'

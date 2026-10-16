@@ -1,10 +1,32 @@
-import i18n from 'i18next'
+import i18n, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { catalogs, translationNamespaces } from './catalogs'
-import { DEFAULT_LANGUAGE, isLanguage, languageFromCountry, languageFromInterface, type Language } from './languages'
+import { loadCatalog, translationNamespaces } from './catalogs'
+import { DEFAULT_LANGUAGE, LANGUAGES, isLanguage, languageFromCountry, languageFromInterface, type Language } from './languages'
 import { readPendingLanguage } from './locale-cookie'
 
 export const LANGUAGE_STORAGE_KEY = 'nessie.language'
+
+const catalogBackend: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read: (language, namespace, callback) => {
+    if (!isLanguage(language) || !translationNamespaces.includes(namespace as typeof translationNamespaces[number])) {
+      callback(new Error('Unsupported translation catalog'), false)
+      return
+    }
+    void loadCatalog(language).then((catalog) => {
+      callback(null, catalog[namespace as keyof typeof catalog])
+    }).catch((error: unknown) => callback(error, false))
+  },
+}
+
+/** Load every namespace before a picker or account preference changes the UI. */
+export const prepareLanguage = async (language: Language): Promise<void> => {
+  const catalog = await loadCatalog(language)
+  for (const namespace of translationNamespaces) {
+    i18n.addResourceBundle(language, namespace, catalog[namespace], true, true)
+  }
+}
 
 const readStoredLanguage = (): string | null => {
   try {
@@ -63,15 +85,25 @@ export const initializeLocalization = async (): Promise<unknown> => {
   const initial = await chooseInitialLanguage(
     readPendingLanguage(), readStoredLanguage(), interfaceLanguages(), lookupCountry,
   )
-  return i18n.use(initReactI18next).init({
-    resources: catalogs,
+  await i18n.use(catalogBackend).use(initReactI18next).init({
     lng: initial,
+    supportedLngs: LANGUAGES.map(({ code }) => code),
+    load: 'currentOnly',
     fallbackLng: DEFAULT_LANGUAGE,
     defaultNS: 'accountMenu',
     ns: [...translationNamespaces],
     interpolation: { escapeValue: false },
     returnNull: false,
   })
+  const complete = (language: Language) => translationNamespaces.every((namespace) => i18n.hasResourceBundle(language, namespace))
+  if (complete(initial)) return
+  if (complete(DEFAULT_LANGUAGE)) {
+    await i18n.changeLanguage(DEFAULT_LANGUAGE)
+    return
+  }
+  // The error reporter is installed before initialization. Never mount a screen
+  // containing raw translation keys after an unavailable first catalog load.
+  throw new Error('Unable to load translation catalog')
 }
 
 export default i18n
