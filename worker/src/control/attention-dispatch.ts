@@ -181,6 +181,7 @@ const resolveAttention = async (
       organizationId: alert.organizationId,
       spaceId: page.spaceId,
     })
+    if (!teamId) return null
     const [projectMembership, viewer, disclosureViewer, versions] = await Promise.all([
       prisma.projectMember.findFirst({
         where: { projectId: page.projectId, userId: alert.userId },

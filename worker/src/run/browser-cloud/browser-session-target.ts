@@ -8,7 +8,7 @@ import {
   type BrowserSessionRefusal,
 } from '@nessie/browser-cloud'
 import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
-import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { isBrowserWriteTool } from '../execute/private-conversation-write-gate.js'
 import type { RunContext } from '../execute/types.js'
@@ -23,6 +23,13 @@ export type RunBrowserFacts = {
   run: { id: string; principalUserId?: string | null; threadId: string }
   actorContext?: { actionContext: { uoaIdentity?: UoaSessionIdentity } }
   uoaIdentity?: UoaSessionIdentity
+}
+
+type BrowserWriteContext = {
+  agent: Pick<RunContext['agent'], 'id' | 'visibility' | 'ownerUserId'>
+  channel: Pick<RunContext['channel'], 'id' | 'organizationId'>
+  consumedSources: Pick<RunContext['consumedSources'], 'privateConversationSources'>
+  run: Pick<RunContext['run'], 'id' | 'principalUserId' | 'threadId'>
 }
 
 /** The kind a call named, if it named a valid one. */
@@ -88,8 +95,8 @@ export const browserWriteTarget = async (
  */
 export const runBrowserWriteTarget = async (
   prisma: PrismaClient,
-  context: RunContext,
-  actorContext: AuthorizedActionContext,
+  context: BrowserWriteContext,
+  actorContext: NonNullable<RunBrowserFacts['actorContext']>,
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<{ kind: BrowserSessionKind; ownerUserId: string | null } | null> =>
