@@ -59,7 +59,10 @@ remain independent. A 500/transient read keeps successful data and normal rollba
 
 ## Verification ledger
 
-- Implementation checkpoint: source complete; tests and browser evidence pending.
+- Final product source `694df35e8`: 100 unit and 2 local UI tests passed with
+  zero skips; 11/11 focused Turbo tasks passed. Admin typecheck, scoped lint and
+  all seven locale translation checks passed. These admin tests contain no
+  database cases.
 - Run `pnpm exec turbo run test:menu-loading test:ui:menu-loading --filter=@nessie/admin --concurrency=1`
   with `DATABASE_URL` exported. UI tests stay local and never run in CI.
 - Local headless `@nessie/admin test:e2e:read-cache` uses synthetic HTTP data,
@@ -70,5 +73,12 @@ remain independent. A 500/transient read keeps successful data and normal rollba
   journeys at both widths. Results explicitly name the phase; it does not claim
   the earlier agents/directory-paging phases passed. The default `all` runs every
   journey and remains the combined verification command.
-- Evidence will be committed under
-  `docs/evidence/2026-10-16-menu-loading/MENU-D/` with its tested source SHA.
+- Strict board phase `3fcb2b779` passed at 1280×800 and 390×844, including the
+  actual held transition/refusal/failed rollback/immediate reload sequence.
+- Default all phase `cc71d6c11` passed both widths, including each of 25 exact
+  recent agent conversation names/order, More, directory paging/Retry/doorways
+  and the full board phase. All four result records passed.
+  Unexpected API routes and caught React exceptions fail the browser result;
+  every mounted fixture response has an explicit contract.
+- Evidence and exact phase/source limitations are recorded in
+  [MENU-D evidence](../evidence/2026-10-16-menu-loading/MENU-D/README.md).
