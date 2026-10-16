@@ -161,13 +161,24 @@ export const stubUoaUpstream = (
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString()
     if (url.includes('/org/me')) {
-      spy.orgMeReads = (spy.orgMeReads ?? 0) + 1
-      const assertion = new Headers(init?.headers).get('X-UOA-Subject-Assertion')
-      assert.match(assertion ?? '', /^[^.]+\.[^.]+\.[^.]+$/)
+      const headers = new Headers(init?.headers)
+      const assertion = headers.get('X-UOA-Subject-Assertion')
+      if (assertion) {
+        spy.orgMeReads = (spy.orgMeReads ?? 0) + 1
+        assert.match(assertion, /^[^.]+\.[^.]+\.[^.]+$/)
+        assert.equal(init?.method, 'GET')
+      } else {
+        // Login's existing directory read uses the freshly exchanged token.
+        assert.equal(headers.get('X-UOA-Access-Token'), `Bearer ${token}`)
+      }
       const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
         org: { org_id: string; teams: string[] }
       }
-      return json({ org: { ...claims.org, org_role: 'owner' } })
+      return json({ org: { ...claims.org, org_role: 'owner',
+        team_directory: claims.org.teams.map((teamId) => ({
+          orgId: claims.org.org_id, teamId, name: 'Verified UOA team', orgName: 'Verified UOA organization',
+        })),
+      } })
     }
     if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
