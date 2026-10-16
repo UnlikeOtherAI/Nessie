@@ -168,6 +168,12 @@ export const WebsiteChatWidgetSchema = z.object({
    */
   supportAgent: z.object({ agentId: z.string().uuid(), name: z.string() }).strict().nullable(),
   /**
+   * The person a visitor's email is written to the team's CRM as — the
+   * widget's creator, since every DeepCRM call acts for one person; null when
+   * they left, which stops the capture until a manager takes it over.
+   */
+  crmIdentity: z.object({ userId: z.string().uuid(), name: z.string() }).strict().nullable(),
+  /**
    * The public key the snippet carries: `wc_` + 24 url-safe characters. Not a
    * secret; rotating it retires old embeds.
    */
