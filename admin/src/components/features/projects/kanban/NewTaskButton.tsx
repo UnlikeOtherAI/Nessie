@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TaskDialog } from './TaskDialog'
+import { TaskDialog } from './LazyTaskDialog'
 
 type NewTaskButtonProps = {
   // When set, new tasks belong to this project; otherwise the dialog shows a picker.

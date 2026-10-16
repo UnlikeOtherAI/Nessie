@@ -6,7 +6,7 @@ import { formErrorMessage } from '../../facades/forms/form-errors'
 import { ProjectDashboard } from '../../components/features/projects/ProjectDashboard'
 import { projectBoardName } from '../../components/features/projects/board-name-presentation'
 import { ProjectPageHeader } from '../../components/features/projects/ProjectPageHeader'
-import { TaskDialog } from '../../components/features/projects/kanban/TaskDialog'
+import { TaskDialog } from '../../components/features/projects/kanban/LazyTaskDialog'
 import type {
   PageHeaderAction,
   PageHeaderMenuItem,

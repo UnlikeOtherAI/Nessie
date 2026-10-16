@@ -1,0 +1,111 @@
+// Ticket-owned warm interaction profile. This does not measure cold startup.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { isAbsolute, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { launchBrowser } from '../../../navigation/lib/browser.mjs'
+import { VIEWPORTS, REPO_ROOT } from '../../../navigation/lib/config.mjs'
+import { hostSnapshot, installLongTaskObserver, measureScenario } from '../../harness/browser-measurement.mjs'
+import { summarizeRuns } from '../../harness/statistics.mjs'
+import { prepareTypingFixture } from './typing.mjs'
+
+const { values } = parseArgs({ options: { evidence: { type: 'string' },
+  'baseline-url': { type: 'string', default: 'http://127.0.0.1:5965' },
+  'candidate-url': { type: 'string', default: 'http://127.0.0.1:5975' },
+  'baseline-revision': { type: 'string', default: '95fa0a3860ed4042a13acb3bb8db8541eb920fee' },
+  'candidate-revision': { type: 'string' }, viewport: { type: 'string', default: 'desktop' },
+  samples: { type: 'string', default: '30' }, warmups: { type: 'string', default: '5' },
+  pages: { type: 'string', default: '1,5,20' },
+} })
+assert.ok(values.evidence && isAbsolute(values.evidence) && !values.evidence.replaceAll('\\', '/').includes('/.worktrees/'))
+assert.ok(values['candidate-revision'], 'Name the exact built candidate revision')
+assert.ok(VIEWPORTS[values.viewport])
+const samples = Number(values.samples)
+const warmups = Number(values.warmups)
+assert.ok(Number.isInteger(samples) && samples > 0 && Number.isInteger(warmups) && warmups >= 0)
+const scales = values.pages.split(',').map(Number)
+assert.ok(scales.length && scales.every((scale) => [1, 5, 20].includes(scale)))
+for (const url of [values['baseline-url'], values['candidate-url']]) {
+  assert.ok(!(await fetch(url).then((response) => response.text())).includes('@vite/client'), 'Use production previews')
+}
+await mkdir(values.evidence, { recursive: true })
+const report = { evaluatorRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT,
+  encoding: 'utf8', windowsHide: true }).trim(), host: hostSnapshot(), runs: [], preparation: [],
+  protocol: { samples, warmups, pages: scales, viewport: values.viewport, alternating: true,
+    cache: 'One baseline and one candidate context per scale; history loaded once, reused warm contexts.',
+    editsPerCycle: 4, measuredEditsPerContext: samples * 4,
+    method: 'Four actual composer input events returning the draft to empty, then a fixed up/down scroll. CDP CPU boundaries exclude history preparation.' },
+  limitations: samples < 30 || warmups < 5 ? ['Calibration only: below the warm interaction sample protocol.'] : [],
+}
+const save = async () => {
+  report.summary = summarizeRuns(report.runs.filter((run) => run.target === 'candidate'))
+  report.baselineSummary = summarizeRuns(report.runs.filter((run) => run.target === 'baseline'))
+  await writeFile(resolve(values.evidence, 'warm-typing.json'), `${JSON.stringify(report, null, 2)}\n`)
+}
+const browser = await launchBrowser()
+report.browser = browser.version()
+try {
+  for (const historyPages of scales) {
+    const targets = []
+    try {
+      for (const label of ['baseline', 'candidate']) {
+        const viewport = VIEWPORTS[values.viewport]
+        const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height },
+          hasTouch: viewport.hasTouch, deviceScaleFactor: 2, locale: 'en-GB' })
+        await installLongTaskObserver(context)
+        const page = await context.newPage()
+        page.setDefaultTimeout(30_000)
+        page.setDefaultNavigationTimeout(120_000)
+        const errors = []
+        page.on('pageerror', (error) => errors.push(error.name))
+        page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+        const baseURL = values[`${label}-url`]
+        const started = performance.now()
+        const fixture = await prepareTypingFixture({ page, context, baseURL }, historyPages)
+        report.preparation.push({ target: label, historyPages, durationMs: performance.now() - started,
+          loadedPages: fixture.loadedPages.size, renderedRows: await page.locator('[data-message-id]').count() })
+        targets.push({ context, page, fixture, label, baseURL, errors })
+      }
+      for (let index = -warmups; index < samples; index += 1) {
+        const order = index % 2 ? [...targets].reverse() : targets
+        for (const target of order) {
+          const { page, context, fixture, label, baseURL, errors } = target
+          await fixture.composer.click()
+          await page.evaluate(() => {
+            window.__perfDateHeadingFormats = 0; window.__perfClockFormats = 0
+            window.__interfacePerformanceLongTasks = []
+          })
+          const latencies = []
+          const scenario = { settleMs: 0, run: async () => {
+            for (let edit = 0; edit < 4; edit += 1) {
+              const started = performance.now()
+              if (edit % 2) await page.keyboard.press('Backspace')
+              else await page.keyboard.insertText('a')
+              await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+              latencies.push(performance.now() - started)
+            }
+            assert.equal((await fixture.composer.innerText()).trim(), '')
+            const scroller = page.getByTestId('channel-content-scroll')
+            await scroller.evaluate((element) => { element.scrollTop = Math.max(0, element.scrollHeight - element.clientHeight - 240) })
+            await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+            await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
+            await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+          } }
+          const result = await measureScenario({ page, context, fixture, scenario, baseURL,
+            profile: 'standard', viewport: values.viewport })
+          assert.deepEqual(errors, [], 'Warm interactions must not hide browser or caught render errors')
+          report.runs.push({ ...result, scenario: `perf-01-warm-typing-${historyPages}-pages`,
+            viewport: values.viewport, profile: 'standard', target: label, sample: index, warmup: index < 0, status: 'passed',
+            productRevision: values[`${label}-revision`], inputLatenciesMs: latencies,
+            dateHeadingFormats: await page.evaluate(() => window.__perfDateHeadingFormats),
+            rowClockFormats: await page.evaluate(() => window.__perfClockFormats) })
+          await save()
+        }
+      }
+      for (const { page, label } of targets) await page.screenshot({ path: resolve(values.evidence,
+        `${label}-${historyPages}-pages-${values.viewport}.png`) })
+      console.log(`warm typing ${historyPages} pages: ${samples} measured alternating cycles passed`)
+    } finally { for (const { context } of targets) await context.close() }
+  }
+} finally { await save(); await browser.close() }

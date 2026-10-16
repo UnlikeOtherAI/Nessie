@@ -3,7 +3,7 @@ import { ApiClientError } from '@nessie/client-core'
 
 import { usePresentedTask } from '../../../facades/tasks/hooks'
 import { Notice } from '../../primitives/Notice'
-import { TaskDialog } from '../projects/kanban/TaskDialog'
+import { TaskDialog } from '../projects/kanban/LazyTaskDialog'
 
 /**
  * A ticket opened from a conversation, over the conversation.

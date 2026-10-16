@@ -18,10 +18,8 @@ export type FeedItem =
   | { kind: 'date'; key: string; label: string }
   | { kind: 'message'; message: ThreadMessageRecord }
 
-const formatDayLabel = (value: string, locale: string): string => {
-  const date = new Date(value)
-  const today = new Date()
-  const yesterday = new Date()
+const formatDayLabel = (date: Date, locale: string, today: Date): string => {
+  const yesterday = new Date(today)
   yesterday.setDate(today.getDate() - 1)
 
   const sameDay = (left: Date, right: Date) =>
@@ -37,37 +35,41 @@ const formatDayLabel = (value: string, locale: string): string => {
     return i18n.t('messageFeed.yesterday', { lng: locale, ns: 'channels' })
   }
 
-  return date.toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  return feedFormatters(locale).day.format(date)
 }
 
-const formatDayKey = (value: string): string => {
-  const date = new Date(value)
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0'),
-  ].join('-')
+export const feedDayKey = (date: Date): string => [
+  date.getFullYear(),
+  String(date.getMonth() + 1).padStart(2, '0'),
+  String(date.getDate()).padStart(2, '0'),
+].join('-')
+
+let formatters: { locale: string; day: Intl.DateTimeFormat; clock: Intl.DateTimeFormat } | undefined
+const feedFormatters = (locale: string) => {
+  if (formatters?.locale !== locale) {
+    formatters = {
+      locale,
+      day: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
+      clock: new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }),
+    }
+  }
+  return formatters
 }
 
 export const formatClock = (value: string, locale = i18n.language): string =>
-  new Date(value).toLocaleTimeString(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  feedFormatters(locale).clock.format(new Date(value))
 
-export const buildFeedItems = (messages: ThreadMessageRecord[], locale = i18n.language): FeedItem[] => {
+export const buildFeedItems = (
+  messages: ThreadMessageRecord[], locale = i18n.language, today = new Date(),
+): FeedItem[] => {
   const items: FeedItem[] = []
   let previousDateKey: string | null = null
 
   for (const message of messages) {
-    const dateKey = formatDayKey(message.createdAt)
-    const dateLabel = formatDayLabel(message.createdAt, locale)
+    const date = new Date(message.createdAt)
+    const dateKey = feedDayKey(date)
     if (dateKey !== previousDateKey) {
-      items.push({ kind: 'date', key: dateKey, label: dateLabel })
+      items.push({ kind: 'date', key: dateKey, label: formatDayLabel(date, locale, today) })
       previousDateKey = dateKey
     }
     items.push({ kind: 'message', message })

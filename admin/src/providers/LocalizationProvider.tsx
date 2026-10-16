@@ -2,10 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useTranslation } from 'react-i18next'
 import { useUpdatePreferences } from '../facades/auth/hooks'
 import { DEFAULT_LANGUAGE, isLanguage, type Language } from '../i18n/languages'
-import i18n, { LANGUAGE_STORAGE_KEY } from '../i18n/i18n'
+import { LANGUAGE_STORAGE_KEY, prepareLanguage } from '../i18n/i18n'
 import { clearPendingLanguage, readPendingLanguage, writePendingLanguage } from '../i18n/locale-cookie'
 import { publishNativeLanguage } from '../lib/native-shell'
+import { isCurrentTeamContent } from '../lib/team-content-context'
 import { useAuthSession } from './AuthSessionProvider'
+import { useTeamContentContext } from './useTeamContentContext'
 
 type LocalizationValue = { language: Language; setLanguage: (language: Language) => void }
 const LocalizationContext = createContext<LocalizationValue | null>(null)
@@ -20,20 +22,45 @@ const storeLanguage = (language: Language): void => {
 
 export const LocalizationProvider = ({ children }: PropsWithChildren) => {
   const { me, setUoaLocale } = useAuthSession()
+  const contentContext = useTeamContentContext()
   const { mutate: updatePreferences } = useUpdatePreferences()
   const { i18n: activeI18n } = useTranslation()
   const savedLanguage = me?.user.preferences?.language
   const language = isLanguage(activeI18n.language) ? activeI18n.language : DEFAULT_LANGUAGE
   const selectionRevision = useRef(0)
+  const languageLoadRevision = useRef(0)
   const pendingLanguage = useRef<Language | null>(null)
   const pendingCommit = useRef<string | null>(null)
   const pendingFailures = useRef(0)
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [retryRevision, setRetryRevision] = useState(0)
+  const mounted = useRef(true)
 
-  useEffect(() => () => {
-    if (retryTimer.current) clearTimeout(retryTimer.current)
-  }, [])
+  const applyLanguage = useCallback(async (next: Language): Promise<boolean> => {
+    const revision = ++languageLoadRevision.current
+    await prepareLanguage(next)
+    if (!mounted.current || !isCurrentTeamContent(contentContext)
+      || revision !== languageLoadRevision.current) return false
+    await activeI18n.changeLanguage(next)
+    if (!mounted.current || !isCurrentTeamContent(contentContext)
+      || revision !== languageLoadRevision.current) return false
+    storeLanguage(next)
+    return true
+  }, [activeI18n, contentContext])
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      languageLoadRevision.current += 1
+      selectionRevision.current += 1
+      pendingLanguage.current = null
+      pendingCommit.current = null
+      pendingFailures.current = 0
+      if (retryTimer.current) clearTimeout(retryTimer.current)
+      retryTimer.current = null
+    }
+  }, [contentContext])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -49,10 +76,10 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
     // on sign-in. Only an explicit choice is written to the account.
     const accountLanguage = isLanguage(savedLanguage) ? savedLanguage : language
     if (activeI18n.language !== accountLanguage) {
-      void activeI18n.changeLanguage(accountLanguage)
-      storeLanguage(accountLanguage)
+      // An unavailable chunk leaves the already usable language in place.
+      void applyLanguage(accountLanguage).catch(() => undefined)
     }
-  }, [activeI18n, language, me, savedLanguage])
+  }, [activeI18n, applyLanguage, language, me, savedLanguage])
 
   useEffect(() => {
     if (!me) {
@@ -67,15 +94,15 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
     retryTimer.current = null
     pendingCommit.current = commitKey
     pendingLanguage.current = staged
-    storeLanguage(staged)
-    if (activeI18n.language !== staged) void activeI18n.changeLanguage(staged)
 
     const finish = (): void => {
+      if (!mounted.current || !isCurrentTeamContent(contentContext)) return
       if (readPendingLanguage() === staged) clearPendingLanguage()
       if (pendingLanguage.current === staged) pendingLanguage.current = null
       pendingFailures.current = 0
     }
     const retry = (): void => {
+      if (!mounted.current || !isCurrentTeamContent(contentContext)) return
       if (pendingCommit.current !== commitKey) return
       pendingCommit.current = null
       if (readPendingLanguage() !== staged || retryTimer.current) return
@@ -85,44 +112,45 @@ export const LocalizationProvider = ({ children }: PropsWithChildren) => {
         setRetryRevision((revision) => revision + 1)
       }, delay)
     }
-    if (me.auth.providerType === 'uoa') {
-      void setUoaLocale(staged).then(finish).catch(retry)
-    } else {
-      updatePreferences({ language: staged }, { onSuccess: finish, onError: retry })
-    }
-  }, [activeI18n, me, retryRevision, setUoaLocale, updatePreferences])
+    void applyLanguage(staged).then((applied) => {
+      if (!applied) return
+      if (me.auth.providerType === 'uoa') {
+        void setUoaLocale(staged).then(finish).catch(retry)
+      } else {
+        updatePreferences({ language: staged }, { onSuccess: finish, onError: retry })
+      }
+    }).catch(retry)
+  }, [applyLanguage, contentContext, me, retryRevision, setUoaLocale, updatePreferences])
 
   const setLanguage = useCallback((next: Language) => {
     // Selecting the currently displayed language before sign-in is still an
     // explicit preference: stage it even if the first-paint hint matched.
-    if (!me) writePendingLanguage(next)
-    if (next === language) return
-    const previous = language
     const revision = ++selectionRevision.current
+    if (next === language) {
+      languageLoadRevision.current += 1
+      pendingLanguage.current = null
+      if (!me) writePendingLanguage(next)
+      return
+    }
+    const previous = language
     const isUoaSession = me?.auth.providerType === 'uoa'
     pendingLanguage.current = me ? next : null
-    if (me) clearPendingLanguage()
-    storeLanguage(next)
-    void i18n.changeLanguage(next)
-    if (me && isUoaSession) {
-      void setUoaLocale(next).catch(() => {
-        if (selectionRevision.current === revision) {
-          pendingLanguage.current = null
-          storeLanguage(previous)
-          void i18n.changeLanguage(previous)
-        }
-      })
-    } else if (me) {
-      updatePreferences({ language: next }, {
-        onError: () => {
-          if (selectionRevision.current !== revision) return
-          pendingLanguage.current = null
-          storeLanguage(previous)
-          void i18n.changeLanguage(previous)
-        },
-      })
+    const rollback = (): void => {
+      if (!mounted.current || !isCurrentTeamContent(contentContext) || selectionRevision.current !== revision) return
+      pendingLanguage.current = null
+      void applyLanguage(previous).catch(() => undefined)
     }
-  }, [language, me, setUoaLocale, updatePreferences])
+    void applyLanguage(next).then((applied) => {
+      if (!applied || !isCurrentTeamContent(contentContext) || selectionRevision.current !== revision) return
+      if (!me) {
+        writePendingLanguage(next)
+      } else {
+        clearPendingLanguage()
+        if (isUoaSession) void setUoaLocale(next).catch(rollback)
+        else updatePreferences({ language: next }, { onError: rollback })
+      }
+    }).catch(rollback)
+  }, [applyLanguage, contentContext, language, me, setUoaLocale, updatePreferences])
 
   const value = useMemo(() => ({ language, setLanguage }), [language, setLanguage])
   return <LocalizationContext.Provider value={value}>{children}</LocalizationContext.Provider>

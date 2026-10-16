@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode, SetStateAction } from 'react'
+import { useCallback, useMemo, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ExternalAgentIdentity } from '../../../../facades/integrations/hooks'
 import type {
@@ -241,6 +241,14 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
     submitEdit,
     updatePending,
   } = messageActions
+  const meAvatar = useMemo(() => ({ avatarAttachmentId: me.user.avatarAttachmentId, avatarUrl: me.user.avatarUrl }),
+    [me.user.avatarAttachmentId, me.user.avatarUrl])
+  const shareMessageMutation = shareRestricted.mutateAsync
+  const shareMessage = useCallback(async (messageId: string,
+    input: Omit<Parameters<typeof shareMessageMutation>[0], 'messageId'>) => {
+    await shareMessageMutation({ messageId, ...input })
+  }, [shareMessageMutation])
+  const saveMessageEdit = useCallback((messageId: string) => void submitEdit(messageId), [submitEdit])
   const researchButton = useResearchComposerButton(composer.message)
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
@@ -346,10 +354,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   historyStatus={messageHistory}
                   isExternalAgentConversation={isExternalAgentConversation}
                   isPersonalAssistantConversation={isPersonalAssistantConversation}
-                  meAvatar={{
-                    avatarAttachmentId: me.user.avatarAttachmentId,
-                    avatarUrl: me.user.avatarUrl,
-                  }}
+                  meAvatar={meAvatar}
                   meDisplayName={me.user.displayName}
                   meUserId={me.user.id}
                   optimisticMessages={composer.optimisticMessages}
@@ -368,9 +373,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                       />
                     ) : emptyState
                   }
-                  shareRestrictedMessage={async (messageId, input) => {
-                    await shareRestricted.mutateAsync({ messageId, ...input })
-                  }}
+                  shareRestrictedMessage={shareMessage}
                   onAddReaction={addReaction}
                   onCancelEdit={cancelEdit}
                   onChangeEditingContent={changeEditingContent}
@@ -382,7 +385,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   }
                   onSelectUser={activeChannel?.type === 'dm' ? undefined : onSelectMessageUser}
                   onStartEdit={startEdit}
-                  onSubmitEdit={(messageId) => void submitEdit(messageId)}
+                  onSubmitEdit={saveMessageEdit}
                   resolveThreadParticipant={replyThread.resolveThreadParticipant}
                 />
               ) : null}

@@ -18,7 +18,7 @@ import {
   type ChannelAgentParticipant,
   type MessageUserIdentity,
 } from '../channel-participants'
-import { buildFeedItems } from '../channel-feed'
+import { useFeedItems } from '../useFeedItems'
 import { channelComposerDraftKey } from '../composer-draft'
 import { useAgentLivenessHint } from '../useAgentLivenessHint'
 import { useChannelComposer } from '../useChannelComposer'
@@ -102,6 +102,7 @@ export const useChannelMessageSurface = ({
     isPlaceholderData: threadMessagesArePlaceholder,
     pageCount: threadMessagePageCount,
   } = messagesQuery
+  const feedItems = useFeedItems(threadMessages)
   const { documentSessions, documentStore, pendingMessages } = useThreadStream(activeThreadId)
   const { mentionEntities, renderContent } = useChannelMentions({
     activeChannel,
@@ -260,7 +261,7 @@ export const useChannelMessageSurface = ({
     documentStore,
     executorLauncher,
     kelpieComposer,
-    feedItems: buildFeedItems(threadMessages),
+    feedItems,
     feedScroll,
     fetchOlderThreadMessages,
     hasOlderThreadMessages,

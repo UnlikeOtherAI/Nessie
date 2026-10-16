@@ -5,7 +5,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { toPublishedBar } from '../src/components/shared/screen-bar-actions'
-import { catalogs } from '../src/i18n/catalogs.js'
+import { catalogs } from './support/catalogs.js'
 
 const source = (path: string): string =>
   readFileSync(isAbsolute(path) ? path : fileURLToPath(new URL(path, import.meta.url)), 'utf8')

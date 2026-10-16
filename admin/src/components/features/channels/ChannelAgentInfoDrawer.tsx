@@ -19,7 +19,7 @@ import {
   ChannelMessageFeed,
   type MessageHistoryStatus,
 } from './ChannelMessageFeed'
-import { buildFeedItems } from './channel-feed'
+import { useFeedItems } from './useFeedItems'
 import { type ChannelAgentParticipant } from './channel-participants'
 import {
   useStickToBottom,
@@ -127,7 +127,7 @@ export const ChannelAgentInfoDrawer = ({
   threadMessageLoader,
   token,
 }: ChannelAgentInfoDrawerProps) => {
-  const { t, i18n } = useTranslation('channels')
+  const { t } = useTranslation('channels')
   const {
     message,
     setMessage,
@@ -192,7 +192,7 @@ export const ChannelAgentInfoDrawer = ({
       : [],
     [selectedAgentRecord, pendingMessages],
   )
-  const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
+  const feedItems = useFeedItems(agentMessages)
 
   const sendAddressedText = useCallback(
     async (rawText: string) => {

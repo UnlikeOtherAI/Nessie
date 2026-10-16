@@ -18,6 +18,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
 import { areConversationParticipantsSettled } from '../channel-tabs'
+import { EMPTY_PERSONAL_ASSISTANT_PRESENCES } from '../personal-assistant-presence'
 import type { ConversationRenameDoorway } from '../rename-conversation'
 import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
@@ -343,7 +344,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             voiceCallSupported={voiceCallSupported}
             channelLiveness={messageSurface.channelLiveness}
             channelUsers={channelUsers}
-            personalAssistantPresences={activeChannel?.personalAssistantPresences ?? []}
+            personalAssistantPresences={activeChannel?.personalAssistantPresences ?? EMPTY_PERSONAL_ASSISTANT_PRESENCES}
             chatDrop={messageSurface.chatDrop}
             composePlaceholder={composePlaceholder}
             composer={messageSurface.composer}

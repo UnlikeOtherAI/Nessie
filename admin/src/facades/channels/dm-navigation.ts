@@ -54,14 +54,14 @@ export const useNavigateToDm = (): ((userId: string) => void) => {
  */
 export const useAgentDmDoorway = () => {
   const navigate = useNavigate()
-  const startConversation = useStartChannelConversation()
+  const { mutate: startConversation, isPending } = useStartChannelConversation()
   const open = useCallback((agentId: string, onError?: (error: Error) => void) => {
-    startConversation.mutate({ agentIds: [agentId] }, {
+    startConversation({ agentIds: [agentId] }, {
       onError,
       onSuccess: (channel) => { void navigate(`/channels/${channel.id}`) },
     })
   }, [navigate, startConversation])
-  return { open, isPending: startConversation.isPending }
+  return { open, isPending }
 }
 
 /** Retains the mentions' callable doorway while sharing its pending/error flow. */
