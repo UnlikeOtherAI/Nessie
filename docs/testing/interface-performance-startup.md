@@ -267,11 +267,74 @@ every server update changes only one row. At `d9bf4fc3d`, Maxis passed the next
 normal production build/module audit (30.91 seconds), lint/typecheck, and 36
 focused units with no skips. Production browser verification of those later
 changes remains pending.
-Final acceptance remains open for the corrected
-negative console scenarios, missing-chunk checks, 1/5/20-page warm comparisons,
-and five-warmup/thirty-sample alternating cold latency on an idle host. The
-GeoJS pending-paint and additional namespace-splitting dispositions require
-those final measurements; neither is silently marked complete.
+Final acceptance remains open for the corrected negative console scenarios,
+missing-chunk checks, 1/5/20-page warm comparisons, and
+five-warmup/thirty-sample alternating cold latency on an idle host. The bounded
+country and remaining-module decisions below use the preserved d9 artifact;
+source-sensitive country checks and the module inventory must repeat against
+the final integrated production candidate.
+
+The bounded country control in `geojs-d9-control-ff6645` passed all twelve cells
+on Maxis: six cases at 1280×800 and 390×844. The product is
+`d9bf4fc3dc356cc8edd443142a0ef6977bf948cf`, the clean evaluator is
+`ff6645d9482e71dffeafbaba206018b6b62232f8`, and live entry hashes matched the
+saved normal build before and after. Stored German, pending Italian and the
+first supported browser language (French after unsupported Dutch) each made
+zero country requests. With no supported preference or browser language, the
+held country request reached the existing 1,500 ms abort after 1,502.4 ms on
+desktop and 1,508.8 ms on phone. A rejected request fell back to English; a
+successful synthetic Czech country response selected Czech. Every first
+controlled picker/title commit and first native locale message used the
+expected language, with no intervening wrong-language shell. Automatic country
+selection created no pending preference; the explicit pending preference was
+preserved. All twelve screenshots were inspected.
+
+F03 therefore retains the existing bounded country lookup and first-language
+semantics. Moving it after the first shell would either paint English before
+the supported country language or require a new pending UI. It cannot reduce
+country traffic on the three already-skipped paths. The observed worst case
+is a real approximately 1.5-second pre-shell wait on the unsupported-language
+path; that cost is explicit, not removed or reported as a speed gain. These
+are N=1 controlled correctness/abort observations, not a startup latency
+distribution: host activity overlapped, GeoJS/UOA transport was synthetic, and
+the DOM observer does not measure paint. Delayed response after an explicit
+selection remains a separate durable startup race case, not a country
+authority or a reason to overwrite the choice.
+
+The saved d9 module analysis in `remaining-cost-d9-db2d39` records two static
+scripts at 4,053,179 decoded bytes and 1,221,064 normalized gzip-9 bytes. Its six
+nondefault catalog chunks range from 227,253 to 258,852 gzip-9 bytes each. The
+complete embedded fallback contains 51 namespaces: isolated compact JSON is
+748,310 bytes, or 216,019 gzip-9 bytes. The corresponding 52 rendered modules
+total 808,260 bytes before minification. Isolated JSON compression is neither
+an additive part of entry compression nor a promised namespace-splitting gain.
+
+F28 retains the reviewed shared Canvas boundary as the small existing-owner
+experiment; its attributable bytes still require the matched current-source
+eager/lazy normal production pair. Other large families have no similarly
+small proven doorway: schema/validator modules total 1,621,454 pre-minification
+bytes across 266 modules, React DOM/router/query total 874,567 across 44, icon
+libraries total 314,340 across 159, and the native API totals 91,302 across six.
+These named families are rankings, not transitive removable closures. The
+dashboard/grid family is 33 modules and 213,175 bytes under its explicit
+feature/package predicate; it is narrower than the earlier 42-module
+transitive investigation and is not an attributable saving.
+
+React, routing, query state, message Markdown and shared shell controls are
+needed before the measured message/composer readiness; moving them to another
+request alone does not remove them from initial transfer. The schema barrel
+and two Zod versions require a package export/side-effect and private-library
+contract review. Further namespace splitting would multiply selected/fallback
+readiness, native publication and missing-chunk recovery states beyond the
+current complete-catalog contract. Native window controls already have an
+existing adapter and require native lifecycle proof; the central Icon uses
+Lucide while remaining Font Awesome consumers require a separate migration.
+The shared drag controls also serve the first sidebar's pointer/keyboard
+reordering. Those are broader changes than the admitted Canvas boundary, with
+no attributable gzip or first-content benefit established here. They remain
+explicitly deferred, conditional on the final audit confirming these owners
+and costs. Early error reporting stays eager. The local d9 build has no hosted
+Sentry DSN, so its tree-shaken diagnostics cannot establish hosted bundle size.
 
 Local evaluator calibration against the preserved `74a6dfeec` production output
 passed all six first-missing/persistent-missing locale, ticket and editor cases.

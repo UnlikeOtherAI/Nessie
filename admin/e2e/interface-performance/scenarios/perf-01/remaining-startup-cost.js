@@ -59,6 +59,7 @@ const report = { productRevision: values['product-revision'], evaluatorRevision:
     method: 'Complete product-pinned JSON resource, serialized in source-path order; isolated compression only.' },
   costs, largestPackages: audit.packages.slice(0, 12), largestModules: audit.modules.slice(0, 24),
   limitations: ['Module rendered lengths are tree-shaken/pre-minification rankings, not attributable gzip savings.',
+    'Named structural families are not transitive dependency closures or independent removable boundaries.',
     'Isolated fallback compression is not an additive part of entry compression or a namespace-splitting saving.',
     'Static closure excludes on-intent chunks; actual first-content browser requests remain the transfer oracle.',
     'A saved older artifact does not establish current-main cost or hosted diagnostics size.'],
