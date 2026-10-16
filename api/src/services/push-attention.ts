@@ -10,23 +10,12 @@ import {
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
 
-type AttentionTransaction = Pick<Prisma.TransactionClient,
-  | 'agent'
-  | 'agentBinding'
-  | 'channelMember'
-  | 'organization'
-  | 'organizationMember'
-  | 'organizationPrincipal'
-  | 'productAccountLink'
-  | 'project'
-  | 'projectMember'
-  | 'team'
-  | 'teamMember'
-  | 'knowledgeSpace'
-  | 'userAlert'
-  | '$executeRaw'
->
-type PreparedAudienceTransaction = Pick<AttentionTransaction,
+type AttentionQueueTransaction = Pick<Prisma.TransactionClient, '$executeRaw' | 'userAlert'>
+type PublicationAttentionTransaction = AttentionQueueTransaction
+  & Pick<Prisma.TransactionClient,
+    'agent' | 'agentBinding' | 'channelMember' | 'knowledgeSpace' | 'projectMember'
+  >
+type PreparedAudienceTransaction = Pick<Prisma.TransactionClient,
   'organization' | 'organizationMember' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'
 >
 
@@ -68,7 +57,7 @@ export const prepareTeamAttentionAudience = async (
 // must not pay for agent visibility at all, and per-member reads inside this
 // interactive transaction would turn one publish into an N+1 query pattern.
 const loadAgentAudience = async (
-  tx: AttentionTransaction,
+  tx: Pick<PublicationAttentionTransaction, 'agent' | 'agentBinding' | 'channelMember'>,
   input: { organizationId: string; ownerAgentId: string; liveTeamUserIds: ReadonlySet<string> },
 ): Promise<Set<string>> => {
   const agent = await tx.agent.findFirst({
@@ -112,28 +101,24 @@ const loadAgentAudience = async (
 }
 
 /**
- * A newer assignment or publication supersedes every older unread generation
- * for the same target. Keep the old records for audit, but retire them before
- * creating the new one so an assignment-away/assign-back or re-publication
- * cannot make stale attention return to a person's badges.
+ * A newer publication supersedes older unread generations for the same page.
+ * Keep old records for audit, but retire them before creating the new one so
+ * re-publication cannot make stale attention return to a person's badges.
  */
 const retireSupersededAttention = async (
-  tx: AttentionTransaction,
+  tx: Pick<AttentionQueueTransaction, 'userAlert'>,
   input: {
     eventKey: string
-    kind: 'knowledge_published' | 'task_assigned'
-    knowledgePageId?: string
+    knowledgePageId: string
     organizationId: string
-    taskId?: string
   },
 ): Promise<void> => {
   await tx.userAlert.updateMany({
     where: {
-      kind: input.kind,
+      kind: 'knowledge_published',
       organizationId: input.organizationId,
       readAt: null,
-      ...(input.taskId ? { taskId: input.taskId } : {}),
-      ...(input.knowledgePageId ? { knowledgePageId: input.knowledgePageId } : {}),
+      knowledgePageId: input.knowledgePageId,
       // The idempotent retry of this exact source event must keep its newly
       // created row unread. `null` is included for safe handling of any
       // historic generation created before event keys were introduced.
@@ -144,75 +129,12 @@ const retireSupersededAttention = async (
 }
 
 /**
- * Persist one recipient-private assignment alert and its queue outbox row.
- * This is deliberately called from the task mutation transaction: no task can
- * commit with an attention record but without a recoverable delivery job.
- */
-export const createTaskAssignmentAttention = async (
-  tx: AttentionTransaction,
-  input: {
-    actorUserId: string
-    assigneeUserId: string | null
-    eventKey: string
-    organizationId: string
-    projectId: string | null
-    taskId: string
-    teamId: string
-  },
-  audience: PreparedTeamAttentionAudience,
-): Promise<void> => {
-  await retireSupersededAttention(tx, {
-    eventKey: input.eventKey,
-    kind: 'task_assigned',
-    organizationId: input.organizationId,
-    taskId: input.taskId,
-  })
-
-  // There is no reachable Board doorway for a projectless task, nor a useful
-  // notification when the actor just assigned the work to themself.
-  if (!input.assigneeUserId || !input.projectId || input.assigneeUserId === input.actorUserId) {
-    return
-  }
-
-  // The Board page is team-scoped. A live team receipt and an actual project
-  // grant are both required before creating a deep link.
-  if (audience.organizationId !== input.organizationId || audience.teamId !== input.teamId) {
-    throw new PreparedLiveTeamPeopleError('binding_changed')
-  }
-  const liveTeamUserIds = await audience.consume(tx)
-  if (!liveTeamUserIds.has(input.assigneeUserId)) return
-  const projectMember = await tx.projectMember.findFirst({
-    where: { projectId: input.projectId, userId: input.assigneeUserId },
-    select: { id: true },
-  })
-  if (!projectMember) return
-
-  const alert = await tx.userAlert.upsert({
-    where: {
-      userId_eventKey: { eventKey: input.eventKey, userId: input.assigneeUserId },
-    },
-    create: {
-      actorUserId: input.actorUserId,
-      eventKey: input.eventKey,
-      kind: 'task_assigned',
-      organizationId: input.organizationId,
-      projectId: input.projectId,
-      taskId: input.taskId,
-      userId: input.assigneeUserId,
-    },
-    update: {},
-    select: { id: true },
-  })
-  await enqueueAttentionDispatch(tx, { alertId: alert.id })
-}
-
-/**
  * Writes one publication alert for every active human who can presently read
  * the space. The same `canReadSpace` rule the reader uses decides recipients;
  * therefore no separate, gradually-diverging access heuristic exists here.
  */
 export const createKnowledgePublicationAttention = async (
-  tx: AttentionTransaction,
+  tx: PublicationAttentionTransaction & PreparedAudienceTransaction,
   input: {
     actorUserId: string | null
     organizationId: string
@@ -256,7 +178,6 @@ export const createKnowledgePublicationAttention = async (
 
   await retireSupersededAttention(tx, {
     eventKey,
-    kind: 'knowledge_published',
     knowledgePageId: input.pageId,
     organizationId: input.organizationId,
   })

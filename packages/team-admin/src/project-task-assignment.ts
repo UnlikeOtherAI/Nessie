@@ -31,7 +31,10 @@ export const listAssignableProjectTaskUsers = async (
     : [])
 
 export type ProjectTaskAssignmentAttention = (
-  tx: Prisma.TransactionClient,
+  tx: Pick<Prisma.TransactionClient,
+    '$executeRaw' | 'organization' | 'organizationMember' | 'organizationPrincipal'
+    | 'productAccountLink' | 'projectMember' | 'team' | 'teamMember' | 'userAlert'
+  >,
   input: {
     actorUserId: string
     assigneeUserId: string | null
@@ -39,6 +42,7 @@ export type ProjectTaskAssignmentAttention = (
     organizationId: string
     projectId: string | null
     taskId: string
+    teamId: string | null
   },
 ) => Promise<void>
 
@@ -199,6 +203,7 @@ export const assignProjectTask = async (
     await input.assignmentAttention?.(tx, {
       actorUserId: input.actorContext.actor.actorId, assigneeUserId: userId, eventKey: `task-assigned:${event.id}`,
       organizationId: input.organizationId, projectId: existing.projectId, taskId: existing.id,
+      teamId: input.actorContext.tenant.teamId ?? null,
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })

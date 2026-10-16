@@ -306,6 +306,7 @@ export const createProjectTask = async (
       actorUserId: input.createdByUserId, assigneeUserId: input.assigneeUserId ?? null,
       eventKey: `task-assigned:${event.id}`, organizationId: input.organizationId,
       projectId: input.projectId ?? null, taskId: created.id,
+      teamId: input.actorContext.tenant.teamId ?? null,
     })
     if (labelIds.length > 0) {
       await applyTaskLabelPlan(tx, {

@@ -6,7 +6,7 @@ import {
   archiveProjectDoneTasks,
   assignProjectTask,
   createProjectTask,
-  createProjectTaskAssignmentAttention,
+  prepareProjectTaskAssignmentAttention,
   listBoards,
   listTaskFieldDefinitions,
   listProjectTasks,
@@ -215,6 +215,9 @@ export const runTicketCreateTool = async (
     projectId: args.projectId,
     taskUserIds: [args.assigneeUserId ?? null],
   })
+  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
+    context.prisma, member.actorContext, args.assigneeUserId ?? null,
+  )
   const created = await createProjectTask(context.prisma, {
     ...args,
     actorContext: member.actorContext,
@@ -224,7 +227,7 @@ export const runTicketCreateTool = async (
     createdByUserId: member.userId,
     parentTaskId: parentTicketId,
     parentReadable: parentReadableFor(context, member),
-    assignmentAttention: createProjectTaskAssignmentAttention,
+    assignmentAttention,
     ...ticketEventAuthorFor(context),
     ...(context.modelClient
       ? {
@@ -378,6 +381,9 @@ export const runTicketAssignTool = async (
   const args = AssignInput.parse(input)
   const member = await resolveActingMember(context)
   await projectTicketFor(context, member, args.ticketId)
+  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
+    context.prisma, member.actorContext, args.assigneeUserId ?? null,
+  )
   const assigned = await assignProjectTask(
     context.prisma,
     {
@@ -386,7 +392,7 @@ export const runTicketAssignTool = async (
       assigneeAgentId: args.assigneeAgentId,
       organizationId: member.organizationId,
       actorContext: member.actorContext,
-      assignmentAttention: createProjectTaskAssignmentAttention,
+      assignmentAttention,
       ...ticketEventAuthorFor(context),
     },
     writeBackFor(context),

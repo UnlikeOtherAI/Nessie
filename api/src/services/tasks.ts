@@ -6,7 +6,7 @@ import {
   assignProjectTask,
   createProjectTask,
   createBoardSourceWriteBack,
-  createProjectTaskAssignmentAttention,
+  prepareProjectTaskAssignmentAttention,
   getProjectTask,
   isProjectTaskTransitionValid,
   listAssignableProjectTaskUsers,
@@ -314,18 +314,27 @@ export const updateTask = (
 export const createHumanTask = async (
   prisma: PrismaClient,
   input: Omit<CreateProjectTaskInput, 'assignmentAttention'>,
-) => createProjectTask(prisma, { ...input, assignmentAttention: createProjectTaskAssignmentAttention })
+): Promise<Awaited<ReturnType<typeof createProjectTask>>> => {
+  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
+    prisma, input.actorContext, input.assigneeUserId,
+  )
+  return createProjectTask(prisma, { ...input, assignmentAttention })
+}
 
 export const assignTask = async (
   prisma: PrismaClient,
   input: Parameters<typeof assignProjectTask>[1],
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput,
-) =>
-  assignProjectTask(
+): Promise<Awaited<ReturnType<typeof assignProjectTask>>> => {
+  const assignmentAttention = await prepareProjectTaskAssignmentAttention(
+    prisma, input.actorContext, input.assigneeUserId,
+  )
+  return assignProjectTask(
     prisma,
-    { ...input, assignmentAttention: createProjectTaskAssignmentAttention },
+    { ...input, assignmentAttention },
     createBoardSourceWriteBack({ prisma, encryptionSecret }),
   )
+}
 
 export const archiveDoneTasks = async (
   prisma: PrismaClient,
