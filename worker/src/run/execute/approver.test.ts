@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import { UoaEntitlementAuthorizationError, resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { liveApproverOrNull } from './approver.js'
 
 const ids = { organizationId: 'org', teamId: 'team', userId: 'person' }
 
 test('approver admission requires current UOA membership in the owning team', async () => {
   let inputSeen: unknown
-  const resolve = async (_prisma: PrismaClient, input: unknown) => {
+  const resolve: typeof resolveLiveEntitlementDecision = async (_prisma, input) => {
     inputSeen = input
     return { status: 'allowed' as const, entitlements: {
       kind: 'uoa' as const,

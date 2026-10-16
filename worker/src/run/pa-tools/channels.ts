@@ -303,11 +303,12 @@ export const runChannelJoinTool = async (
   if (!input.channelId) {
     throw new Error('channelId is required.')
   }
+  const channelId = ChannelIdSchema.parse(input.channelId)
 
   const channel = await context.prisma.channel.findUnique({
     where: {
-      id: input.channelId,
       ...buildVisibleChannelWhere(organizationId, userId, teamId),
+      id: channelId,
     },
     select: {
       organizationId: true,
@@ -326,14 +327,14 @@ export const runChannelJoinTool = async (
   }
 
   await context.prisma.channelMember.upsert({
-    where: { channelId_userId: { channelId: input.channelId, userId } },
-    create: { channelId: input.channelId, userId },
+    where: { channelId_userId: { channelId, userId } },
+    create: { channelId, userId },
     update: {},
   })
 
   return {
-    inputSummary: `channelId=${input.channelId}`,
-    outputPreview: `Joined channelId=${input.channelId} | ${formatChannelRef(channel)}`,
+    inputSummary: `channelId=${channelId}`,
+    outputPreview: `Joined channelId=${channelId} | ${formatChannelRef(channel)}`,
     toolName: 'channel_join',
   }
 }

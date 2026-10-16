@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { parseOrganizationId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { resolveMessageDestination } from '../pa-tools/message-destination.js'
@@ -61,11 +61,11 @@ export const maybeAuthorizeDisclosureShare = async (input: {
     destination = await resolveMessageDestination({
       actorContext: input.actorContext,
       channel: {
-        organizationId: input.context.channel.organizationId,
+        organizationId: parseOrganizationId(input.context.channel.organizationId),
         owningTeamId: input.context.channel.owningTeamId ?? null,
       },
       prisma: input.prisma,
-      run: { threadId: input.context.run.threadId },
+      run: { id: input.context.run.id, messageId: request.id, threadId: input.context.run.threadId },
     }, {
       channelId: typeof input.args['channelId'] === 'string' ? input.args['channelId'] : undefined,
       content,

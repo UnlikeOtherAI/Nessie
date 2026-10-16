@@ -67,8 +67,8 @@ withFixture('bound DeepWater wakes use exact live UOA teams and retry without wr
     where: { organizationId: ids.organization, userId: ids.requester, uoaSub: identity.subject },
   }), 1)
   assert.deepEqual(await prisma.user.findUniqueOrThrow({
-    where: { id: ids.requester }, select: { displayName: true, email: true, avatarImageUrl: true },
-  }), { displayName: null, email: null, avatarImageUrl: null })
+    where: { id: ids.requester }, select: { displayName: true, email: true, avatarUrl: true },
+  }), { displayName: null, email: null, avatarUrl: null })
   assert.deepEqual(await prisma.organization.findUniqueOrThrow({
     where: { id: ids.organization }, select: { externalOrgId: true, name: true },
   }), { externalOrgId: identity.organizationId, name: null })
