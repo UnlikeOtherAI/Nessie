@@ -70,8 +70,8 @@ export const createDashboardMembership = (
         team: { project: { organizationId } } } })
       const currentOrganization = await prisma.organization.findUnique({ where: { id: organizationId },
         select: { externalOrgId: true } })
-      return memberCount > 0 && Boolean(currentOrganization) && !currentOrganization.externalOrgId
-        && !isUoaDeploymentConfigured()
+      if (!currentOrganization || currentOrganization.externalOrgId || isUoaDeploymentConfigured()) return false
+      return memberCount > 0
     },
 
     isChannelMember: async (userId, channelId) => {
