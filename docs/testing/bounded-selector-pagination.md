@@ -143,7 +143,9 @@ node --import tsx e2e/interface-performance/scenarios/perf-09/contact-depth.js -
 node --import tsx e2e/interface-performance/scenarios/perf-09/query-key-order.js --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-09/query-keys
 ```
 
-The Contacts driver seeds 1,000/10,000 unlinked contacts with two identities
+The Contacts driver reads the current `people` view in a team with no CRM
+authority, so it exercises the local contact fallback. It seeds 1,000/10,000
+contacts with two identities
 each, tied newest timestamps/names and stable IDs. It alternates shallow/deep
 reads for both existing sorts, records aggregate selector plans with buffers,
 and writes from a second database client between pages to expose duplicate or
@@ -201,8 +203,8 @@ after an older refusal and an older cached page before a newer 403 are covered.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
-its scroll/older-message behavior. CRM lifecycle contacts pass the provider's
-opaque cursor through `listLifecycleContacts` in
+its scroll/older-message behavior. CRM-backed People and lifecycle contacts pass
+the provider's opaque cursor through `listPeople` and `listLifecycleContacts` in
 `api/src/services/comms/contacts/list.ts`; local offsets do not replace it.
 Collection changes/deltas are synchronization checkpoints with their owning
 revision, deletion and reset contracts, rather than user-visible page positions.
