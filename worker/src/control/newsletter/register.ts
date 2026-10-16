@@ -1,10 +1,21 @@
 import type { PrismaClient } from '@prisma/client'
-import { NEWSLETTER_SEND_TOPIC, NewsletterSendJobSchema } from '@nessie/schemas'
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import {
+  NEWSLETTER_CONSENT_WRITE_TOPIC,
+  NEWSLETTER_SEND_TOPIC,
+  NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
+  NewsletterConsentWriteJobSchema,
+  NewsletterSendJobSchema,
+  NewsletterSignupConfirmationJobSchema,
+} from '@nessie/schemas'
 import { newsletterOrigins } from '@nessie/team-admin'
 
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
+import type { DeepCrmSubjectCallFor } from './consent-deepcrm.js'
+import { writeNewsletterConsent } from './consent-write.js'
 import { NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'
 import { sendNewsletterBatch } from './send-batch.js'
+import { sendNewsletterSignupConfirmation } from './signup-confirmation.js'
 import { sweepNewsletterCampaigns } from './sweep.js'
 
 /**
@@ -37,9 +48,61 @@ export const registerNewsletterSendSubscription = (
 }
 
 /**
- * Every worker looks for due and stalled campaigns on its own timer. The
- * sweep's writes are the claim (see `sweep.ts`), so there is no leader and no
- * job in between.
+ * A signup form's confirmation emails, one job per email. A form's mailbox
+ * sends one message per job, so the topic takes the queue's default of one
+ * job at a time in each worker.
+ */
+export const registerNewsletterSignupConfirmationSubscription = (
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+): void => {
+  const { abortSignal, config, encryptionKeyRing, prisma, subscribe } = deps
+  subscribe(
+    NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
+    async (job) => {
+      // The API verifies the confirmation link with this secret; see the send subscription above.
+      const secret = config.auth.secret
+      if (!secret) throw new Error('Signup forms need NESSIE_AUTH_SECRET: the confirmation link is signed with it.')
+      await sendNewsletterSignupConfirmation({
+        encryptionSecret: encryptionKeyRing,
+        origins: () => newsletterOrigins(config),
+        prisma,
+        secret,
+      }, NewsletterSignupConfirmationJobSchema.parse(job.payload), { attempt: job.attempt, enqueuedAt: job.enqueuedAt })
+    },
+    { signal: abortSignal },
+  )
+}
+
+/**
+ * Marketing consent written into the team's CRM on the person's own act, one
+ * job per act. DeepCRM is reached with a subject-attested call made for the
+ * team (`deepCrmSubjectCall`); HubSpot with the team's own connection.
+ */
+export const registerNewsletterConsentWriteSubscription = (
+  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'> & {
+    deepCrmSubjectCall: DeepCrmSubjectCallFor
+  },
+): void => {
+  const { abortSignal, deepCrmSubjectCall, encryptionKeyRing, prisma, subscribe } = deps
+  const secrets = createMcpSecretResolver(prisma, encryptionKeyRing)
+  subscribe(
+    NEWSLETTER_CONSENT_WRITE_TOPIC,
+    async (job) => {
+      await writeNewsletterConsent({
+        deepCrmCall: deepCrmSubjectCall,
+        prisma,
+        resolveSecret: (ref) => secrets.resolve(ref),
+      }, NewsletterConsentWriteJobSchema.parse(job.payload), { attempt: job.attempt })
+    },
+    { signal: abortSignal },
+  )
+}
+
+/**
+ * Every worker looks for due and stalled campaigns, and for signups nobody
+ * confirmed, on its own timer. The sweep's writes are the claim (see
+ * `sweep.ts` and `signup-sweep.ts`), so there is no leader and no job in
+ * between.
  */
 export const startNewsletterSweep = (deps: {
   abortSignal: AbortSignal

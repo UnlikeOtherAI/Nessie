@@ -164,7 +164,11 @@
     "handoverReferenceHelp": "Una nota para el registro: quién acordó el cambio, o un número de ticket. Al menos 8 caracteres.",
     "monitorHelp": "Nessie lee el buzón compartido con el acceso de esta persona. Elige a alguien que se quede en el equipo.",
     "accessHelp": "Quienes responden leen y contestan. Los gestores además cambian quién tiene acceso y cómo está configurado el canal.",
-    "choosePerson": "Elige una persona"
+    "choosePerson": "Elige una persona",
+    "websites": {
+      "title": "Websites",
+      "seen": "Signup form · seen {{when}}"
+    }
   },
   "sync": {
     "action": "Sincronizar",

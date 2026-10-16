@@ -230,7 +230,11 @@ export const renderNewsletterSignupPreviewDocument = (
   origins: Pick<NewsletterSignupOrigins, 'api'>,
 ): string => `<!doctype html><html lang="${esc(form.language)}"><head><meta charset="utf-8">`
   + `<meta name="viewport" content="width=device-width, initial-scale=1">`
-  + `<style>html,body{margin:0;background:#f5f7fa}body{padding:24px;font:15px/1.45 ${FONT};color:#1f2933}</style>`
+  + `<style>html,body{margin:0;background:#f5f7fa}body{padding:24px;font:15px/1.45 ${FONT};color:#1f2933}`
+  // No provider script runs in the preview, so the challenge's place is drawn as a labelled box.
+  + `.nessie-challenge:empty{display:flex;align-items:center;justify-content:center;min-height:65px;`
+  + `border:1px dashed #9aa5b1;border-radius:6px;color:#52606d;font-size:13px}`
+  + `.cf-turnstile:empty::after{content:"Cloudflare Turnstile"}.h-captcha:empty::after{content:"hCaptcha"}</style>`
   + `</head><body>${renderNewsletterSignupMarkup(form, origins)}</body></html>`
 
 const KIND_WORDS: Record<NewsletterSignupFieldKind, string> = {

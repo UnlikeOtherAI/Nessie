@@ -572,7 +572,11 @@ form Nessie draws — signup forms now, contact forms next.
   admin preview never count. The server writes at most once per form, per
   origin, per hour, and a failure to record never fails the public request.
 - **The form records `installation`**: when it was first and last seen, and
-  up to twenty origins, newest first. Null until the snippet has run.
+  up to twenty origins in the order first seen. Null until the snippet has
+  run. The channel is named after the first origin. Outside a browser an
+  `Origin` header can be forged, so a later caller cannot rename a channel.
+  Once twenty are held, new origins are dropped rather than replacing old
+  ones. The challenge route has a per-IP rate limit like the submit routes.
 - **An installed signup form can be a channel, when the team says so.**
   A signup does not ask to be contacted, so `channel` is off by default and
   the form's Who joins where group has the switch. A contact form, which does

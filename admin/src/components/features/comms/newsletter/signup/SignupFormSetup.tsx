@@ -53,6 +53,7 @@ export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: 
   const settings = useNewsletterSettings()
   const provider = settings.data?.challenge ?? null
   const [challengeError, setChallengeError] = useState('')
+  const [channelError, setChannelError] = useState('')
   const words = signupDefaultWords(form.language)
   const [fieldsError, setFieldsError] = useState('')
   const [after, setAfter] = useState<After>(form.redirectUrl === null ? 'page' : 'redirect')
@@ -91,6 +92,17 @@ export const SignupFormSetup = ({ form, lists, properties, senders, teamName }: 
               </SavedSelect>
             </SettingsRow>
           )}
+          <SettingsRow description={t('forms.setup.channel.help')} title={t('forms.setup.channel.title')}>
+            <div className="grid justify-items-end gap-1">
+              <Switch checked={form.channel} disabled={update.isPending} label={t('forms.setup.channel.title')}
+                onChange={(checked) => {
+                  setChannelError('')
+                  save({ channel: checked }).catch((failure: unknown) =>
+                    setChannelError(refusal(failure, t('errors.notSaved'))))
+                }} />
+              {channelError ? <p className="text-xs text-[color:var(--danger-text)]" role="alert">{channelError}</p> : null}
+            </div>
+          </SettingsRow>
           <SettingsRow description={t('forms.setup.language.help')} title={t('forms.setup.language.title')}>
             <SavedSelect label={t('forms.setup.language.title')} onSave={(value) => save({ language: value as UiLanguage })}
               size="compact" value={form.language}>

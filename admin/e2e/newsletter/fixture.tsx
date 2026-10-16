@@ -1,3 +1,4 @@
+import { ChannelList } from '../../src/pages/comms/ChannelList'
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -151,6 +152,11 @@ const Fixture = () => (
     <Route element={<Shell><Campaign /></Shell>} path="/comms/newsletter/campaigns/:campaignId" />
     <Route element={<Shell><Content /></Shell>} path="/comms/newsletter/campaigns/:campaignId/content" />
     <Route element={<Shell><RecordSection /></Shell>} path="/fixture/record" />
+    <Route element={(
+      <Shell>
+        <div className="p-6"><div className="record-list-frame flex min-h-[26rem]"><ChannelList /></div></div>
+      </Shell>
+    )} path="/fixture/channels" />
     <Route element={<p className="p-6 text-sm">Unknown fixture path.</p>} path="*" />
   </Routes>
 )

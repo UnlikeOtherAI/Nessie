@@ -1,7 +1,7 @@
 import { Prisma, type CommsCustomerImportBatch, type CommsCustomerImportRow } from '@prisma/client'
 import { COMMS_CUSTOMER_IMPORT_LIMITS, type AuthorizedActionContext, type CommsCustomerImportRow as PublicRow,
   type CommsCustomerKey } from '@nessie/schemas'
-import { addImportedContactListMember } from '../contact-lists/members.js'
+import { addImportedContactListMember } from '@nessie/team-admin'
 import type { CustomerProvider } from '../customer-provider.js'
 import { emitAuditEvent } from '../../audit.js'
 import { CustomerImportError } from './errors.js'

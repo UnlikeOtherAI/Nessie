@@ -164,7 +164,11 @@
     "handoverReferenceHelp": "Une note pour mémoire : qui a validé le passage, ou un numéro de ticket. Au moins 8 caractères.",
     "monitorHelp": "Nessie lit la boîte partagée avec l’accès de cette personne. Choisissez quelqu’un qui reste dans l’équipe.",
     "accessHelp": "Les répondants lisent et répondent. Les responsables changent en plus qui a accès et comment le canal est configuré.",
-    "choosePerson": "Choisir une personne"
+    "choosePerson": "Choisir une personne",
+    "websites": {
+      "title": "Websites",
+      "seen": "Signup form · seen {{when}}"
+    }
   },
   "sync": {
     "action": "Synchroniser",
