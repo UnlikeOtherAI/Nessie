@@ -1,16 +1,23 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import Fastify, { type FastifyInstance } from 'fastify'
+import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify'
 import { type AuthorizedActionContext } from '@nessie/schemas'
-import { listAccessibleProjectIds } from '@nessie/team-admin'
+import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
 
 import { sendApiError } from '../src/lib/api.js'
 import { registerAccessCheckRoutes } from '../src/routes/access-check.js'
-import { accountViewer } from '../src/routes/accounts.js'
+import { accountViewer, type AccountRouteDeps } from '../src/routes/accounts.js'
 import { runAccessCheck } from '../src/services/accounts/access-check/access-check.js'
 import { registerAccountRoutes } from '../src/routes/accounts.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
+
+type AccountsHarnessDeps = AccountRouteDeps & Pick<RouteDeps,
+  | 'encryptionKeyRing'
+  | 'isTriggerAccessibleToActor'
+  | 'resolveAgentTriggerHolder'
+>
 
 /**
  * A real database for the accounts routes: one organisation with an owner,
@@ -52,7 +59,7 @@ export type AccountsHarness = {
 const GMAIL_READ_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 
 export const createAccountsHarness = async (prisma: PrismaClient,
-  registerExtras?: (app: FastifyInstance, deps: RouteDeps) => void,
+  registerExtras?: (app: FastifyInstance, deps: AccountsHarnessDeps) => void,
 ): Promise<AccountsHarness> => {
   const suffix = randomUUID()
   const people: Person[] = ['owner', 'admin', 'member', 'other']
@@ -242,21 +249,27 @@ export const createAccountsHarness = async (prisma: PrismaClient,
   }) as unknown as AuthorizedActionContext
 
   const published: string[] = []
+  const config = loadConfig()
+  const requestHelpers = createRequestHelpers(prisma)
 
   const deps = {
-    listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, {
-      isOrganizationAdmin: current === 'owner' || current === 'admin',
-      organizationId: organization.id,
-      teamId: team.id,
-      userId: users[current],
-    }),
+    allowedCorsOrigins: [],
+    config: { mode: config.mode },
+    encryptionKeyRing: resolveEncryptionKeyRing(config, config.auth.secret),
+    isJsonContentType: (request: FastifyRequest) =>
+      request.headers['content-type']?.toLowerCase().startsWith('application/json') ?? false,
+    isTriggerAccessibleToActor: requestHelpers.isTriggerAccessibleToActor,
+    listAccessibleProjectIds: requestHelpers.listAccessibleProjectIds,
+    parseHeaderValue: (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value,
     prisma,
     realtimeHub: {
-      publishWs: async (_scopes: unknown, input: { event: string }) => {
+      publishWs: async (_scopes, input) => {
         published.push(input.event)
         return input
       },
     },
+    resolveAgentTriggerHolder: (context: AuthorizedActionContext, agentId: string) =>
+      requestHelpers.resolveAgentTriggerHolder(context, agentId),
     requireActorContext: () => actor(),
 
     requireOrgAdmin: (context: AuthorizedActionContext, reply: Parameters<typeof sendApiError>[0]) => {
@@ -265,7 +278,7 @@ export const createAccountsHarness = async (prisma: PrismaClient,
       return false
     },
     requireUserActor: () => true,
-  } as unknown as RouteDeps
+  } satisfies AccountsHarnessDeps
 
   const app = Fastify()
   registerAccountRoutes(app, deps)

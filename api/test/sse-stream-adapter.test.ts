@@ -1,47 +1,88 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { FastifyReply } from 'fastify'
+import type { PrismaClient } from '@prisma/client'
+import type { ModelClient } from '@nessie/runtime'
+import Fastify from 'fastify'
 
+import {
+  NEWSLETTER_DEFAULT_STYLE,
+  NewsletterDesignerChatRequestSchema,
+} from '@nessie/schemas'
 import { createSseEventStream } from '../src/routes/sse-stream.js'
+import { streamNewsletterDesignerChat } from '../src/services/newsletter-designer.js'
 
-test('SSE adapter owns headers, exact event framing, and response close', () => {
-  const writes: string[] = []
-  let status: number | undefined
-  let headers: Record<string, string> | undefined
-  let closed = false
-  let noDelay = false
-  const reply = {
-    raw: {
-      socket: { setNoDelay: (value: boolean) => { noDelay = value } },
-      writeHead: (code: number, values: Record<string, string>) => {
-        status = code
-        headers = values
+const chatInput = NewsletterDesignerChatRequestSchema.parse({
+  document: {
+    root: { props: { ...NEWSLETTER_DEFAULT_STYLE } },
+    content: [
+      { type: 'Heading', props: { id: 'title', align: 'left', level: 'h1', text: 'Hello' } },
+      { type: 'Text', props: { id: 'intro', html: '<p>Welcome.</p>' } },
+    ],
+  },
+  messages: [{ role: 'user', content: 'Describe this email.' }],
+  previewText: '',
+  subject: 'Test email',
+})
+
+const modelClient = (failure?: Error): ModelClient => ({
+  chatModel: 'test-model',
+  fetchCompletion: async () => {
+    if (failure) throw failure
+    return new Response(
+      'data: {"choices":[{"delta":{"content":"A clear subject and short introduction."}}]}\n\n'
+        + 'data: [DONE]\n\n',
+    )
+  },
+  usage: { record: () => {} },
+} as unknown as ModelClient)
+
+const capture = async (failure?: Error) => {
+  const app = Fastify()
+  app.post('/stream', async (_request, reply) => {
+    await streamNewsletterDesignerChat(
+      createSseEventStream(reply, { 'Access-Control-Allow-Origin': 'https://app.test' }),
+      chatInput,
+      modelClient(failure),
+      {
+        actorContext: {
+          actor: { actorType: 'user', actorId: 'user-test' },
+          tenant: { organizationId: 'org-test' },
+          actionContext: { requestId: 'request-test' },
+        },
+        ledgerIdentity: null,
+        model: 'test-model',
+        modelProvider: 'openai',
+        prisma: {} as PrismaClient,
+        systemComponent: 'newsletter-designer',
       },
-      write: (chunk: string) => { writes.push(chunk) },
-      end: () => { closed = true },
-    },
-  } as unknown as FastifyReply
-  const stream = createSseEventStream(reply, { 'Access-Control-Allow-Origin': 'https://app.test' })
-
-  stream.open()
-  stream.write('text.delta', { text: 'hello' })
-  stream.write('error', { code: 'MODEL_FAILED', message: 'Unavailable' })
-  stream.write('done', { ok: false })
-  stream.close()
-
-  assert.equal(status, 200)
-  assert.deepEqual(headers, {
-    'Access-Control-Allow-Origin': 'https://app.test',
-    'Cache-Control': 'no-cache',
-    Connection: 'keep-alive',
-    'Content-Type': 'text/event-stream',
-    'X-Accel-Buffering': 'no',
+    )
+    return reply
   })
-  assert.equal(noDelay, true)
-  assert.deepEqual(writes, [
-    'event: text.delta\ndata: {"text":"hello"}\n\n',
-    'event: error\ndata: {"code":"MODEL_FAILED","message":"Unavailable"}\n\n',
-    'event: done\ndata: {"ok":false}\n\n',
-  ])
-  assert.equal(closed, true)
+  try {
+    return await app.inject({ method: 'POST', url: '/stream' })
+  } finally {
+    await app.close()
+  }
+}
+
+test('Fastify SSE response preserves successful event framing and closes', async () => {
+  const response = await capture()
+  assert.equal(response.statusCode, 200)
+  assert.equal(response.headers['content-type'], 'text/event-stream')
+  assert.equal(response.headers['cache-control'], 'no-cache')
+  assert.equal(response.headers.connection, 'keep-alive')
+  assert.equal(response.headers['x-accel-buffering'], 'no')
+  assert.equal(response.headers['access-control-allow-origin'], 'https://app.test')
+  assert.equal(response.body,
+    'event: text.delta\ndata: {"content":"A clear subject and short introduction."}\n\n'
+    + 'event: done\ndata: {}\n\n')
+})
+
+test('Fastify SSE response frames a service failure and closes cleanly', async () => {
+  const response = await capture(new Error('model offline'))
+  assert.equal(response.statusCode, 200)
+  assert.equal(response.headers['content-type'], 'text/event-stream')
+  assert.equal(response.body,
+    'event: error\ndata: {"code":"UNAVAILABLE"}\n\n'
+    + 'event: done\ndata: {}\n\n')
 })

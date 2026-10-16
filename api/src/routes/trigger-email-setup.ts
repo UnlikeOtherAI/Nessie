@@ -6,6 +6,8 @@ import { configureEmailTrigger, EmailTriggerSetupError, CommsEndpointAgentError,
   readClientsEmailTriggerSources, readEmailTriggerSetupOptions } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
+
+type TriggerEmailSetupDeps = Pick<RouteDeps, 'encryptionKeyRing' | 'prisma' | 'requireActorContext' | 'requireUserActor'>
 import { accountViewer } from './accounts.js'
 
 const Params = z.object({ agentId: z.string().uuid() }).strict()
@@ -16,7 +18,7 @@ const handleSetupError = (reply: FastifyReply, error: unknown): boolean => {
 }
 
 /** The common builder and requester tools share the writer; HTTP never receives a sending grant. */
-export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerEmailTriggerSetupRoutes = (app: FastifyInstance, deps: TriggerEmailSetupDeps): void => {
   const person = (request: FastifyRequest, reply: FastifyReply): AuthorizedActionContext | null => {
     const actor = deps.requireActorContext(request, reply)
     return actor && deps.requireUserActor(actor, reply) ? actor : null

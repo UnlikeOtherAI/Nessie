@@ -6,6 +6,8 @@ import { emailTriggerReplyConsent, EmailTriggerReplyError, EmailTriggerReplyConf
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
+type TriggerEmailReplyDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext'>
+
 const ParamsSchema = z.object({ triggerId: z.string().uuid(), consentId: z.string().uuid().optional() })
 const ApproveSchema = z.object({ duration: z.enum(SEND_GRANT_DURATIONS) }).strict()
 const refuse = (error: unknown, reply: FastifyReply) => {
@@ -22,7 +24,7 @@ const refuse = (error: unknown, reply: FastifyReply) => {
 }
 
 /** Approval is an owner HTTP action. The assistant's corresponding tools cannot call it. */
-export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerEmailTriggerReplyRoutes = (app: FastifyInstance, deps: TriggerEmailReplyDeps): void => {
   app.get('/api/triggers/:triggerId/email-replies', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(ParamsSchema, request.params, reply, 'params')

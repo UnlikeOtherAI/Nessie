@@ -10,8 +10,12 @@ import { listTriggerDeliveryHistory } from '../services/trigger-history.js'
 import { createTriggerReader } from './trigger-readable.js'
 import type { RouteDeps } from './types.js'
 
+type TriggerReadDeps = Pick<RouteDeps,
+  'isTriggerAccessibleToActor' | 'prisma' | 'requireActorContext' | 'requireOrgAdmin' | 'resolveAgentTriggerHolder'
+>
+
 /** The owning history and bounded activity previews share the trigger's reader gate. */
-export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerTriggerReadRoutes = (app: FastifyInstance, deps: TriggerReadDeps): void => {
   const reader = createTriggerReader(deps)
   const readableTrigger = async (actor: AuthorizedActionContext, id: string, reply: FastifyReply) => {
     try { return await reader(actor, id) }
