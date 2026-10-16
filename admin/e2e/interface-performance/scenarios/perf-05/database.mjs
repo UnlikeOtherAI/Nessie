@@ -35,7 +35,11 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   assert.ok(evidence && isAbsolute(evidence), 'Use an absolute durable evidence path')
   assert.ok(process.env.DATABASE_URL, 'Export the dedicated database privately')
   assert.equal(new URL(process.env.DATABASE_URL).pathname.slice(1), 'nessie_interface_perf_20261016_05')
-  const prisma = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
+  const connection = new URL(process.env.DATABASE_URL)
+  connection.searchParams.set('connection_limit', '4')
+  connection.searchParams.set('pool_timeout', '60')
+  const prisma = new PrismaClient({ datasources: { db: { url: connection.toString() } },
+    log: [{ emit: 'event', level: 'query' }] })
   const meter = createDatabaseMeasurement(prisma)
   let captured = []
   let capture = false
@@ -46,7 +50,7 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   })
   const report = { schemaVersion: 1, host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'],
     { encoding: 'utf8' }).trim(), proof: 'real-postgres-service-read', recordedAt: new Date().toISOString(),
-  channels: [], cards: [], indexes: [], limitations: [
+  connectionLimit: 4, channels: [], cards: [], indexes: [], limitations: [
     'Database transport uses the scoped Maxis-to-Minis SSH tunnel; elapsed client time is not API latency.',
     'SQL execution medians/p95 use five warmups and 30 alternating EXPLAIN ANALYZE samples per query pair.',
     'Card counts use one warmed sample per path. Pool acquisition probes are separate from query counts.',
