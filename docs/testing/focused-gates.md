@@ -77,17 +77,19 @@ use `test:todo-lifecycle` through Turbo on API with the same database and test
 encryption ring.
 
 Call records use the shared nullable `@nessie/schemas` contract. API
-`test:call-profile-contract` and team-admin `test:call-profile-authority` run
-through Turbo with `DATABASE_URL` exported. The API gate verifies a bound HTTP
-read hydrates names from the exact live team roster and that the actual
-`realtime_events` row contains only the stable caller reference with null
-profile fields. The team-admin gate covers both call-link entitlement modes,
-channel placement, selected-team call-start scope and the profile-free durable
-event payload. The bound API fixture proves both link modes and call start from
-live UOA authority with no local org/team membership projections.
-The headless `@nessie/admin` `test:e2e:incoming-call` flow proves a durable
-null-profile event is hydrated from the live call read before the caller name
-is shown, with screenshots of both states.
+API `test:call-profile-contract`, API `test:call-incoming-delivery`, and
+team-admin `test:call-profile-authority` run through Turbo with `DATABASE_URL`
+exported. The API profile gate verifies a bound HTTP read hydrates names from
+the exact live team roster and that the actual `realtime_events` row contains
+only the stable caller reference with null profile fields. The incoming
+delivery gate checks selected-team authorization on live and replay rings,
+including revocation and an unavailable authority. The team-admin gate covers
+both call-link entitlement modes, channel placement, selected-team call-start
+scope and the profile-free durable event payload. The bound API fixture proves
+both link modes and call start from live UOA authority with no local org/team
+membership projections. The headless `@nessie/admin` `test:e2e:incoming-call`
+flow proves a durable null-profile event is hydrated from the live call read
+before the caller name is shown, with screenshots of both states.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 

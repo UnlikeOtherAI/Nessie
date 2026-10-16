@@ -277,6 +277,83 @@ test('a user stream burst costs one channel query, and still stops on revocation
   assert.equal(channelChecks, 2)
 })
 
+test('incoming calls require the selected channel for live delivery and replay', async () => {
+  const clock = createClock()
+  const teamA = '40000000-0000-4000-8000-000000000007'
+  const teamB = '40000000-0000-4000-8000-000000000008'
+  let teamAAccess = true
+  let channelAuthorityAvailable = true
+  const channelChecks: string[] = []
+  const { deliverNotification, userSseConnections, wsConnections } = createWsNotificationDelivery({
+    canAccessChannelEvent: async (request) => {
+      channelChecks.push(`${request.teamId}:${request.channelId}`)
+      if (!channelAuthorityAvailable) throw new Error('UOA unavailable')
+      return request.teamId === teamA && teamAAccess
+    },
+    now: clock.now,
+  })
+  const userScopes: WsScope[] = [{ kind: 'user', organizationId: ORGANIZATION_ID, userId: USER_ID }]
+  const liveTeamA: string[] = []
+  const liveTeamB: string[] = []
+  userSseConnections.add({ ...createUserConnection(liveTeamA), scopes: userScopes, teamId: teamA })
+  userSseConnections.add({ ...createUserConnection(liveTeamB), scopes: userScopes, teamId: teamB })
+  const wsTeamA: WsEventMessage[] = []
+  const wsTeamB: WsEventMessage[] = []
+  wsConnections.add({
+    close: () => undefined,
+    organizationId: ORGANIZATION_ID,
+    scopes: userScopes,
+    send: (message) => wsTeamA.push(message),
+    teamId: teamA,
+    userId: USER_ID,
+  })
+  wsConnections.add({
+    close: () => undefined,
+    organizationId: ORGANIZATION_ID,
+    scopes: userScopes,
+    send: (message) => wsTeamB.push(message),
+    teamId: teamB,
+    userId: USER_ID,
+  })
+
+  const message: WsEventMessage = {
+    data: {
+      callId: '40000000-0000-4000-8000-000000000009',
+      channelId: CHANNEL_ID,
+      channelName: 'Team A room',
+      caller: { avatarUrl: null, displayName: null, id: USER_ID },
+      expiresAt: new Date(1_000).toISOString(),
+      meetingUri: 'https://meet.example.test/call',
+      revision: 1,
+    },
+    event: 'call.incoming',
+    ts: new Date(0).toISOString(),
+    type: 'event',
+  }
+  const scopes: WsScope[] = userScopes
+  await deliverNotification({ kind: 'ws', message, scopes })
+
+  assert.equal(liveTeamA.length, 1, 'the selected team receives the live ring')
+  assert.equal(liveTeamB.length, 0, 'same-org membership in another team is insufficient')
+  assert.equal(wsTeamA.length, 1)
+  assert.equal(wsTeamB.length, 0)
+
+  teamAAccess = false
+  clock.advancePastTtl()
+  await deliverNotification({ eventId: '1', kind: 'ws', message, scopes })
+
+  assert.equal(liveTeamA.length, 1, 'revocation also blocks replay delivery')
+  assert.equal(wsTeamA.length, 1)
+  channelAuthorityAvailable = false
+  clock.advancePastTtl()
+  await deliverNotification({ eventId: '2', kind: 'ws', message, scopes })
+
+  assert.equal(liveTeamA.length, 1, 'an authority outage fails closed during replay')
+  assert.equal(wsTeamA.length, 1)
+  assert.equal(channelChecks.length, 12, 'each selected-team connection rechecks the call channel')
+  assert.ok(channelChecks.some((entry) => entry.startsWith(`${teamB}:`)))
+})
+
 test('a ws burst costs one channel query, and still stops on revocation', async () => {
   const clock = createClock()
   let channelAccess = true

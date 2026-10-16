@@ -4,7 +4,7 @@ import {
   type RealtimeReplayEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import { CallIncomingEventSchema, ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -245,6 +245,7 @@ export const shouldDeliverWsNotification = async (
     canAccessOrganization: (organizationId: string) => Promise<boolean>
     canAccessTeam?: (organizationId: string, teamId: string) => Promise<boolean>
     connectionScopes: WsScope[]
+    message: Pick<WsEventMessage, 'data' | 'event'>
     notificationScopes: WsScope[]
   },
 ): Promise<boolean> => {
@@ -268,11 +269,30 @@ export const shouldDeliverWsNotification = async (
     (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',
   )
   if (notificationUserScopes.length > 0) {
-    return input.connectionScopes.some((scope) =>
+    const isTargetedUser = input.connectionScopes.some((scope) =>
       scope.kind === 'user' && notificationUserScopes.some((target) =>
         target.userId === scope.userId && target.organizationId === scope.organizationId,
       ),
     )
+    if (!isTargetedUser) return false
+
+    // Incoming calls are persisted with a private user scope so invitee
+    // delivery survives reconnect. That scope alone is not sufficient: the
+    // selected team is also the content boundary, and a user may belong to
+    // several teams in one organization. Keep the publisher's scopes separate
+    // for replay priority, then re-authorize the call's channel on every live
+    // or replay delivery. A missing/invalid payload or unavailable gate fails
+    // closed rather than leaking the caller, channel label, or meeting URI.
+    if (input.message.event === 'call.incoming') {
+      const call = CallIncomingEventSchema.safeParse(input.message.data)
+      if (!call.success) return false
+      try {
+        if (!(await input.canAccessChannel(call.data.channelId))) return false
+      } catch {
+        return false
+      }
+    }
+    return true
   }
   const notificationScopeKeys = new Set(notificationScopes.map(toScopeKey))
 
@@ -666,6 +686,7 @@ export const createWsNotificationDelivery = (input: {
       )
       const shouldDeliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes,
+        message: notification.message,
         notificationScopes: notification.scopes,
         canAccessAgent: gates.agent,
         canAccessChannel: gates.channel,
@@ -720,6 +741,7 @@ export const createWsNotificationDelivery = (input: {
       )
       const shouldDeliver = await shouldDeliverWsNotification({
         connectionScopes: connection.scopes,
+        message: notification.message,
         notificationScopes: notification.scopes,
         canAccessAgent: gates.agent,
         canAccessChannel: gates.channel,
