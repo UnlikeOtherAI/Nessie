@@ -6,7 +6,6 @@ import ts from 'typescript'
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..')
 const API_ROOT = path.join(REPO_ROOT, 'api')
-const SOURCE_ROOT = path.join(API_ROOT, 'src')
 const BASELINE_PATH = path.join(REPO_ROOT, 'scripts/api-architecture-baseline.json')
 const ROOT_MODULES = new Set(['index.ts', 'register-api-routes.ts'])
 
@@ -50,6 +49,9 @@ function moduleReferences(sourceFile) {
   function visit(node) {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       add(node.moduleSpecifier, sourceIsTypeOnly(node))
+    } else if (ts.isImportTypeNode(node)) {
+      const argument = node.argument
+      if (ts.isLiteralTypeNode(argument)) add(argument.literal, true)
     } else if (ts.isImportEqualsDeclaration(node)
       && ts.isExternalModuleReference(node.moduleReference)) {
       add(node.moduleReference.expression, node.isTypeOnly)
@@ -111,6 +113,13 @@ export async function analyzeApi(apiRoot = API_ROOT) {
   const config = ts.readConfigFile(configPath, ts.sys.readFile)
   if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'))
   const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, apiRoot, undefined, configPath)
+  if (parsed.errors.length > 0) {
+    throw new Error(ts.formatDiagnostics(parsed.errors, {
+      getCurrentDirectory: ts.sys.getCurrentDirectory,
+      getCanonicalFileName: (fileName) => fileName,
+      getNewLine: () => ts.sys.newLine,
+    }))
+  }
   const files = await collectTypeScriptFiles(sourceRoot)
   const fileSet = new Set(files.map((file) => path.resolve(file)))
   const moduleResolutionCache = ts.createModuleResolutionCache(
@@ -145,6 +154,7 @@ export async function analyzeApi(apiRoot = API_ROOT) {
       })
     }
   }
+  const uniqueForbiddenEdges = [...new Map(forbiddenEdges.map((edge) => [edgeKey(edge), edge])).values()]
 
   const dependencyByKey = new Map()
   for (const edge of edges) {
@@ -167,7 +177,7 @@ export async function analyzeApi(apiRoot = API_ROOT) {
   }).sort((a, b) => a.edges[0].from.localeCompare(b.edges[0].from))
 
   return {
-    forbiddenEdges: forbiddenEdges.sort((a, b) => `${a.from}\0${a.to}`.localeCompare(`${b.from}\0${b.to}`)),
+    forbiddenEdges: uniqueForbiddenEdges.sort((a, b) => edgeKey(a).localeCompare(edgeKey(b))),
     valueCycles,
   }
 }
@@ -180,16 +190,50 @@ function cycleKey(cycle) {
   return cycle.edges.map(edgeKey).sort().join('\n')
 }
 
+const LEGACY_SEED = Object.freeze({
+  forbiddenEdges: Object.freeze([
+    'services/agent-card-executor-review.ts\0routes/types.ts\0type',
+    'services/agent-card-model-replacement.ts\0routes/types.ts\0type',
+    'services/agent-card-response-announce.ts\0routes/types.ts\0type',
+    'services/agent-card-response.ts\0routes/types.ts\0type',
+    'services/agent-store-seeding.ts\0routes/types.ts\0type',
+    'services/board-source-webhook-removal.ts\0routes/types.ts\0type',
+    'services/comms/contacts/agent-operations.ts\0routes/types.ts\0type',
+    'services/comms/sms-authority.ts\0routes/types.ts\0type',
+    'services/custom-theme-access.ts\0routes/types.ts\0type',
+    'services/disclosure-grant-realtime.ts\0routes/types.ts\0type',
+    'services/local-password-login.ts\0routes/auth-shared.ts\0type',
+    'services/local-password-login.ts\0routes/types.ts\0type',
+    'services/mail-compose-card-cancel.ts\0routes/types.ts\0type',
+    'services/mail-compose-card-send.ts\0routes/types.ts\0type',
+    'services/mail-send-files.ts\0routes/types.ts\0type',
+    'services/ops-health.ts\0routes/auth-rate-limit.ts\0value',
+  ]),
+  valueCycles: Object.freeze([
+    'routes/mailbox-connections.ts\0routes/private-mailbox-transfer.ts\0\n'
+      + 'routes/private-mailbox-transfer.ts\0routes/mailbox-connections.ts\0',
+    'services/comms/contacts/assignment.ts\0services/comms/contacts/suggestion-rekey.ts\0\n'
+      + 'services/comms/contacts/read.ts\0services/comms/contacts/assignment.ts\0\n'
+      + 'services/comms/contacts/suggestion-rekey.ts\0services/comms/contacts/suggestion-rows.ts\0\n'
+      + 'services/comms/contacts/suggestion-rows.ts\0services/comms/contacts/read.ts\0',
+    'services/voice/voice-context.ts\0services/voice/voice-tools.ts\0\n'
+      + 'services/voice/voice-session.ts\0services/voice/voice-context.ts\0\n'
+      + 'services/voice/voice-tools.ts\0services/voice/voice-session.ts\0',
+  ]),
+})
+
 export function compareBaseline(actual, baseline) {
   const errors = []
   for (const section of ['forbiddenEdges', 'valueCycles']) {
     const keyOf = section === 'forbiddenEdges' ? edgeKey : cycleKey
     const actualByKey = new Map(actual[section].map((entry) => [keyOf(entry), entry]))
     const baselineByKey = new Map(baseline[section].map((entry) => [keyOf(entry), entry]))
+    const seededKeys = new Set(LEGACY_SEED[section])
     for (const [key, entry] of actualByKey) {
       if (!baselineByKey.has(key)) errors.push(`new ${section === 'forbiddenEdges' ? 'forbidden edge' : 'value cycle'}: ${JSON.stringify(entry)}`)
     }
     for (const [key, entry] of baselineByKey) {
+      if (!seededKeys.has(key)) errors.push(`baseline ${section === 'forbiddenEdges' ? 'edge' : 'cycle'} exceeds the immutable legacy seed: ${JSON.stringify(entry)}`)
       if (!actualByKey.has(key)) errors.push(`stale baseline ${section === 'forbiddenEdges' ? 'edge' : 'cycle'}: ${JSON.stringify(entry)}`)
       if (typeof entry.reason !== 'string' || entry.reason.trim().length === 0) {
         errors.push(`baseline ${section === 'forbiddenEdges' ? 'edge' : 'cycle'} needs an ownership reason: ${JSON.stringify(entry)}`)

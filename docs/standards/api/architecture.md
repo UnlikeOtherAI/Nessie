@@ -59,7 +59,9 @@ or the composition roots, including type-only imports, and checks value-import
 cycles separately. The annotated exceptions in
 `scripts/api-architecture-baseline.json` must match the source exactly: new
 edges or cycles fail, and removing a legacy edge or cycle requires removing its
-annotation in the same change. Type-only cycles are allowed unless they cross
+annotation in the same change. An immutable seed in the checker limits the
+baseline to those original exceptions, so changing the source and baseline
+together cannot admit new debt. Type-only cycles are allowed unless they cross
 the service ownership boundary.
 
 ## Naming and module shape
