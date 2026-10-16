@@ -77,8 +77,15 @@ rows. Raw JSON, original PNGs and the unsuccessful earlier contenteditable
 oracle remain in `F05/editor-state-before-fixed` and `F05/editor-state-before-ecfb7acebd`
 outside worktrees. Both successful baseline PNGs were personally inspected.
 These counters measure avoidable render work, not elapsed CPU or latency.
-The row-local candidate and its extended draft/save oracle require fresh
-browser verification before acceptance.
+Root's candidate run on `90f1d21417` passed at both widths: forty edited-row
+clock calls and zero calls across unrelated rows during the twenty inputs.
+Cancel/reopen restored the exact draft; Save submitted and rendered the latest
+text. Root inspected both original captures and a separate clear phone capture
+from evaluator `6c87c5b813`. The [inspection inventory](../evidence/2026-10-16-interface-performance/root-editor-state-review.json)
+retains source/evaluator trees, raw report and image hashes, and the measured
+counts. This accepts the isolated row-local render-work correction; the final
+combined `VirtualTranscript` traversal and editor-node controls above still
+require execution.
 
 The remaining-module audit at `d9bf4fc3d` found 8,427,385 tree-shaken bytes
 before minification in the initial entry. The largest support costs were the
