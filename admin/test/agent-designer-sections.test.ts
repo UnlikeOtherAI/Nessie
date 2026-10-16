@@ -53,9 +53,10 @@ test('Instructions and Settings are one form with one reducer, saved as it chang
   assert.match(settings, /<AgentNameRoleFields form=\{form\}/)
   assert.match(settings, /<AgentModelFields agentId=\{agent\.id\} form=\{form\}/)
   assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner(?:State|Bindings)?\(/)
-  // No Save bar and no leave guard for the form: each tab draws the one save line.
-  assert.doesNotMatch(page, /AgentSaveBar|form\.isDirty/)
-  assert.match(page, /<AgentLeaveGuard active=\{skills\.dirty\}/)
+  // No Save bar and no leave guard anywhere: every tab saves as it changes and draws the one save line,
+  // and leaving the Instructions tab seals the version its saves were written into.
+  assert.doesNotMatch(page, /AgentSaveBar|AgentLeaveGuard|form\.isDirty|skills\.dirty/)
+  assert.match(page, /sealInstructions/)
   assert.match(instructions, /<AgentSaveLine form=\{form\} \/>/)
   assert.match(settings, /<AgentSaveLine form=\{form\} \/>/)
   assert.equal(form.match(/useAgentAutosave\(/g)?.length, 1, 'one writer for an existing agent')
