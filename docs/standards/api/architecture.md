@@ -190,6 +190,12 @@ client's malformed request.
 
 ## Identity, scope and mutation authority
 
+Call records retain stable human references only. HTTP call responses may
+hydrate nullable names from the admitted caller's exact selected-team roster;
+durable `call.incoming` realtime events carry the caller reference with null
+profile fields because the replay log persists their payload. A consumer that
+needs a current name reads it through its admitted call view.
+
 Read the [team model](../team-model.md) and
 [organisation administration](../organization-administration.md)
 before changing these boundaries. UOA owns durable human identity, profiles,

@@ -9,8 +9,13 @@ import {
   publishCallTransitionRealtime,
   startCallForUser,
   CallStartError,
+  PreparedLiveTeamPeopleError,
+  UoaRosterIdentityError,
+  UoaRosterRejectedError,
+  UoaRosterUnavailableError,
   verifyCallActionToken,
 } from '@nessie/team-admin'
+import type { UoaRosterDeps } from '@nessie/team-admin'
 import { z } from 'zod'
 import { CallRecordSchema, EmptyBodySchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -44,7 +49,25 @@ const sendStateError = (reply: FastifyReply, error: CallStateError): void => {
   sendApiError(reply, status, code, message)
 }
 
-export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+const sendCallAuthorityError = (reply: FastifyReply, error: unknown): boolean => {
+  if (error instanceof UoaRosterUnavailableError
+    || (error instanceof CallLinkError && error.code === 'AUTHORITY_UNAVAILABLE')) {
+    sendApiError(reply, 503, 'CALL_AUTHORITY_UNAVAILABLE', 'Team access could not be verified. Try again shortly.')
+    return true
+  }
+  if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError
+    || error instanceof PreparedLiveTeamPeopleError) {
+    sendApiError(reply, 403, 'CALL_AUTHORITY_DENIED', 'Current team access is required to use calls')
+    return true
+  }
+  return false
+}
+
+export const registerCallRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  uoaRosterDeps?: UoaRosterDeps,
+): void => {
   const {
     authSecret,
     encryptionKeyRing,
@@ -57,10 +80,9 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
   const publishStarted = async (
     callId: string,
-    uoaIdentity: NonNullable<ReturnType<typeof requireActorContext>>['actionContext']['uoaIdentity'],
   ): Promise<void> => {
     try {
-      await publishCallStartedRealtime(prisma, realtimeHub, callId, { uoaIdentity })
+      await publishCallStartedRealtime(prisma, realtimeHub, callId)
     } catch (error) {
       app.log.error({ callId, err: error }, '[calls] failed to publish call start')
     }
@@ -76,18 +98,19 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     }
   }
 
+  const currentCallPeople = async (
+    actorContext: NonNullable<ReturnType<typeof requireActorContext>>,
+  ) => listLiveTeamPeopleWithNames(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: actorContext.actor.actorId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }, uoaRosterDeps)
+
   const hydrateCallPeople = async (
     call: Awaited<ReturnType<typeof mapCallRecord>>,
     actorContext: NonNullable<ReturnType<typeof requireActorContext>>,
-  ) => {
-    const people = await listLiveTeamPeopleWithNames(prisma, {
-      organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-    })
-    return hydrateCallRecordPeople(call, people)
-  }
+  ) => hydrateCallRecordPeople(call, await currentCallPeople(actorContext))
 
   const requireMemberCall = async (userId: string, organizationId: string, callId: string, teamId: string) => {
     const call = await getCallInOrganization(prisma, callId, organizationId)
@@ -102,6 +125,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if (!actorContext || !body) return reply
     const { channelId } = request.params as { channelId: string }
     try {
+      const people = await currentCallPeople(actorContext)
       const created = await startCallForUser(
         prisma,
         {
@@ -109,13 +133,18 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
           actingUserId: actorContext.actor.actorId,
           expectedOrganizationId: actorContext.tenant.organizationId,
           ...(body.provider ? { provider: body.provider } : {}),
+          uoaIdentity: actorContext.actionContext.uoaIdentity,
         },
-        { callLink: { encryptionSecret: encryptionKeyRing } },
+        {
+          callLink: { encryptionSecret: encryptionKeyRing },
+          ...(uoaRosterDeps ? { uoaRoster: uoaRosterDeps } : {}),
+        },
       )
-      const call = CallRecordSchema.parse(await hydrateCallPeople(mapCallRecord(created), actorContext))
-      await publishStarted(call.id, actorContext.actionContext.uoaIdentity)
+      const call = CallRecordSchema.parse(hydrateCallRecordPeople(mapCallRecord(created), people))
+      await publishStarted(call.id)
       return reply.code(201).send(createApiResponse(call))
     } catch (error) {
+      if (sendCallAuthorityError(reply, error)) return reply
       if (error instanceof CallStartError) {
         if (error.code === 'CHANNEL_NOT_FOUND') sendApiError(reply, 404, 'CHANNEL_NOT_FOUND', 'Channel not found')
         else if (error.code === 'CHANNEL_SYSTEM_MANAGED') sendApiError(reply, 403, 'CHANNEL_SYSTEM_MANAGED', 'Calls are not available in the Personal Assistant DM')
@@ -146,14 +175,16 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         return reply
       }
       try {
+        const people = await currentCallPeople(actorContext)
         const result = await transition(prisma, callId, actorContext.actor.actorId)
-        const call = CallRecordSchema.parse(await hydrateCallPeople(result.call, actorContext))
+        const call = CallRecordSchema.parse(hydrateCallRecordPeople(result.call, people))
         if (result.changed) {
           await publishTransition(call.id, [actorContext.actor.actorId])
         }
         if (!result.changed) return reply.code(200).send(createApiResponse({ ...call, code: 'CALL_ALREADY_ACCEPTED' }))
         return createApiResponse(call)
       } catch (error) {
+        if (sendCallAuthorityError(reply, error)) return reply
         if (error instanceof CallStateError) {
           sendStateError(reply, error)
           return reply
@@ -186,6 +217,7 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       await publishTransition(result.call.id, [claims.userId])
       return reply.code(204).send()
     } catch (error) {
+      if (sendCallAuthorityError(reply, error)) return reply
       if (error instanceof CallStateError) {
         // Never disclose a call or invite through the unauthenticated path.
         sendApiError(reply, 401, 'CALL_RESPONSE_TOKEN_INVALID', 'Invalid call response token')
@@ -206,11 +238,13 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     try {
+      const people = await currentCallPeople(actorContext)
       const result = await cancelCall(prisma, callId, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(await hydrateCallPeople(result.call, actorContext))
+      const call = CallRecordSchema.parse(hydrateCallRecordPeople(result.call, people))
       await publishTransition(call.id, call.invites.filter((invite) => invite.state === 'cancelled').map((invite) => invite.userId))
       return createApiResponse(call)
     } catch (error) {
+      if (sendCallAuthorityError(reply, error)) return reply
       if (error instanceof CallStateError) {
         sendStateError(reply, error)
         return reply
@@ -235,8 +269,9 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     try {
+      const people = await currentCallPeople(actorContext)
       const result = await endCall(prisma, liveCall.id, actorContext.actor.actorId)
-      const call = CallRecordSchema.parse(await hydrateCallPeople(result.call, actorContext))
+      const call = CallRecordSchema.parse(hydrateCallRecordPeople(result.call, people))
       const ringingInviteeIds = call.invites.filter((invite) => invite.state === 'ringing').map((invite) => invite.userId)
       await publishTransition(call.id, ringingInviteeIds)
       return createApiResponse(call)
@@ -260,6 +295,12 @@ export const registerCallRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       return reply
     }
     const result = await getLiveCallForChannel(prisma, channelId)
-    return createApiResponse(result ? CallRecordSchema.parse(await hydrateCallPeople(result, actorContext)) : null)
+    if (!result) return createApiResponse(null)
+    try {
+      return createApiResponse(CallRecordSchema.parse(await hydrateCallPeople(result, actorContext)))
+    } catch (error) {
+      if (sendCallAuthorityError(reply, error)) return reply
+      throw error
+    }
   })
 }

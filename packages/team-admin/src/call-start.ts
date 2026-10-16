@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { enqueueQueueJob } from '@nessie/db'
+import { channelRoomTeamId, enqueueQueueJob } from '@nessie/db'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   createCallLinkForTeamUser,
@@ -7,6 +8,14 @@ import {
   type CallLinkProvider,
 } from './call-links.js'
 import { enqueueCallRingDispatch } from './call-push-jobs.js'
+import { listLiveTeamPeopleWithNames } from './live-team-people.js'
+import {
+  consumePreparedLiveTeamPeople,
+  PreparedLiveTeamPeopleError,
+  prepareLiveTeamPeopleWithNames,
+  type PreparedLiveTeamPeopleRead,
+} from './prepared-live-team-people.js'
+import type { UoaRosterDeps } from './uoa-org-roster.js'
 
 const DEFAULT_RING_TIMEOUT_MS = 45_000
 
@@ -28,12 +37,14 @@ export type StartCallForUserInput = {
   createdViaAgentId?: string
   expectedOrganizationId?: string
   provider?: CallLinkProvider
+  uoaIdentity?: UoaSessionIdentity
 }
 
 export type StartCallForUserDependencies = {
   callLink?: CreateCallLinkDependencies
   env?: Record<string, string | undefined>
   now?: () => Date
+  uoaRoster?: UoaRosterDeps
 }
 
 /**
@@ -48,21 +59,19 @@ export const startCallForUser = async (
 ) => {
   const channel = await prisma.channel.findUnique({
     where: { id: input.channelId },
-    select: { id: true, organizationId: true, systemChannelType: true, teamId: true },
+    select: {
+      id: true,
+      organizationId: true,
+      systemChannelType: true,
+      teamId: true,
+      project: { select: { teamId: true } },
+    },
   })
   if (!channel || (input.expectedOrganizationId && channel.organizationId !== input.expectedOrganizationId)) {
     throw new CallStartError('CHANNEL_NOT_FOUND')
   }
 
-  const actorMembership = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: channel.organizationId,
-      userId: input.actingUserId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!actorMembership) throw new CallStartError('CHANNEL_NOT_FOUND')
+  const teamId = channelRoomTeamId(channel)
   const channelMembership = await prisma.channelMember.findFirst({
     where: { channelId: channel.id, userId: input.actingUserId },
     select: { id: true },
@@ -72,51 +81,77 @@ export const startCallForUser = async (
     throw new CallStartError('CHANNEL_SYSTEM_MANAGED')
   }
 
-  const humanMembers = await prisma.channelMember.findMany({
-    where: {
-      channelId: channel.id,
-      user: {
-        organizationMembers: {
-          some: { organizationId: channel.organizationId, deactivatedAt: null },
-        },
-      },
-    },
-    select: { userId: true },
+  const roster = await listLiveTeamPeopleWithNames(prisma, {
+    organizationId: channel.organizationId,
+    teamId,
+    userId: input.actingUserId,
+    uoaIdentity: input.uoaIdentity,
+  }, dependencies.uoaRoster)
+  const channelMembers = await prisma.channelMember.findMany({
+    where: { channelId: channel.id }, select: { userId: true },
   })
-  if (humanMembers.length < 2) throw new CallStartError('CALL_REQUIRES_PARTICIPANTS')
+  const channelMemberIds = new Set(channelMembers.map(({ userId }) => userId))
+  const eligibleMembers = roster.filter(({ userId }) => channelMemberIds.has(userId))
+  if (!eligibleMembers.some(({ userId }) => userId === input.actingUserId)) {
+    throw new CallStartError('CHANNEL_NOT_FOUND')
+  }
+  if (eligibleMembers.length < 2) throw new CallStartError('CALL_REQUIRES_PARTICIPANTS')
 
   const link = await createCallLinkForTeamUser(
     prisma,
     {
-      // The channel's own tenant, already re-read above, and the entitlement
-      // this path actually holds: membership of THIS channel, checked at
-      // `channelMembership`. A public channel's members are not necessarily in
-      // its team, so team membership is not the gate here.
+      // The canonical live roster authorizes the selected team; ChannelMember
+      // is the product-owned placement that makes a person an invitee here.
       entitlement: 'channel_member',
+      channelId: channel.id,
       organizationId: channel.organizationId,
       provider: input.provider,
-      teamId: channel.teamId,
+      teamId,
       userId: input.actingUserId,
+      uoaIdentity: input.uoaIdentity,
     },
     dependencies.callLink,
   )
+  // The provider call may take longer than the prepared-roster receipt's
+  // freshness window, so capture the transaction receipt immediately after it.
+  let preparedRoster: PreparedLiveTeamPeopleRead
+  try {
+    preparedRoster = await prepareLiveTeamPeopleWithNames(prisma, {
+      organizationId: channel.organizationId,
+      teamId,
+      userId: input.actingUserId,
+      uoaIdentity: input.uoaIdentity,
+    }, dependencies.uoaRoster)
+  } catch (error) {
+    if (error instanceof PreparedLiveTeamPeopleError) throw new CallStartError('CHANNEL_NOT_FOUND')
+    throw error
+  }
   const now = dependencies.now?.() ?? new Date()
   const timeoutMs = ringTimeoutMs(dependencies.env ?? process.env)
   const ringExpiresAt = new Date(now.getTime() + timeoutMs)
 
   try {
     return await prisma.$transaction(async (tx) => {
-      // Re-read against the target tenant inside the write transaction. A user
-      // removed while the provider link was minted must not create a call.
-      const liveActor = await tx.organizationMember.findFirst({
-        where: {
-          organizationId: channel.organizationId,
-          userId: input.actingUserId,
-          deactivatedAt: null,
+      const liveChannel = await tx.channel.findFirst({
+        where: { id: channel.id, organizationId: channel.organizationId },
+        select: {
+          id: true,
+          systemChannelType: true,
+          teamId: true,
+          project: { select: { teamId: true } },
         },
-        select: { id: true },
       })
-      if (!liveActor) throw new CallStartError('CHANNEL_NOT_FOUND')
+      if (!liveChannel || liveChannel.systemChannelType === 'personal_assistant'
+        || channelRoomTeamId(liveChannel) !== teamId) {
+        throw new CallStartError('CHANNEL_NOT_FOUND')
+      }
+      const livePeople = await consumePreparedLiveTeamPeople(tx, preparedRoster, {
+        organizationId: channel.organizationId,
+        teamId,
+        userId: input.actingUserId,
+        uoaIdentity: input.uoaIdentity,
+      })
+      const authorizedIds = new Set(livePeople.map(({ userId }) => userId))
       const liveChannelMembership = await tx.channelMember.findFirst({
         where: { channelId: channel.id, userId: input.actingUserId },
         select: { id: true },
@@ -124,16 +159,12 @@ export const startCallForUser = async (
       if (!liveChannelMembership) throw new CallStartError('CHANNEL_NOT_FOUND')
 
       const liveMembers = await tx.channelMember.findMany({
-        where: {
-          channelId: channel.id,
-          user: {
-            organizationMembers: {
-              some: { organizationId: channel.organizationId, deactivatedAt: null },
-            },
-          },
-        },
+        where: { channelId: channel.id, userId: { in: [...authorizedIds] } },
         select: { userId: true },
       })
+      if (!liveMembers.some(({ userId }) => userId === input.actingUserId)) {
+        throw new CallStartError('CHANNEL_NOT_FOUND')
+      }
       if (liveMembers.length < 2) throw new CallStartError('CALL_REQUIRES_PARTICIPANTS')
 
       const call = await tx.call.create({

@@ -1,6 +1,9 @@
 import { randomBytes as nodeRandomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { hasLiveTeamEntitlement, UoaEntitlementAuthorizationError } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import {
   createGoogleMeetSpace,
@@ -27,6 +30,7 @@ export type CallLinkErrorCode =
   | 'GOOGLE_ACCOUNT_AMBIGUOUS'
   | 'MEET_SCOPE_MISSING'
   | 'GOOGLE_REAUTH_REQUIRED'
+  | 'AUTHORITY_UNAVAILABLE'
   | 'MEET_LINK_FAILED'
   | 'PROVIDER_NOT_CONFIGURED'
   | 'TEAM_NOT_FOUND'
@@ -108,27 +112,15 @@ export type CreateCallLinkInput = {
    * refused on mismatch, the way `loadChannelTeamProject` already does it.
    */
   organizationId: string
-  /**
-   * How this caller earned the right to mint a link for this team. Stated, not
-   * inherited — the same reason `createProjectForUser` keeps its owner gate out
-   * of the function.
-   *
-   * - `team_member`: the caller NAMED the team (the request body, a tool
-   *   argument), so being in it is the whole entitlement, and `TeamMember` is
-   *   checked here. Organisation membership is not enough:
-   *   `docs/standards/team-model.md` makes the team the unit people are members
-   *   of, and treating "in the org" as sufficient erases that level.
-   * - `channel_member`: the caller named a CHANNEL and the team was derived
-   *   from it. `startCallForUser` has already required membership of that
-   *   channel, which is the narrower fact — a public channel's members are not
-   *   necessarily in its team, so re-checking `TeamMember` here would refuse
-   *   calls the call route allows.
-   */
-  entitlement: 'team_member' | 'channel_member'
   teamId: string
   userId: string
   provider?: CallLinkProvider
-}
+} & (
+  /** A named team requires current membership in that exact team. */
+  | { entitlement: 'team_member'; uoaIdentity?: UoaSessionIdentity }
+  /** A named channel requires exact-team authority and its product ChannelMember placement. */
+  | { entitlement: 'channel_member'; channelId: string; uoaIdentity?: UoaSessionIdentity }
+)
 
 export type CreateCallLinkResult = {
   provider: CallLinkProvider
@@ -141,6 +133,7 @@ export type CreateCallLinkDependencies = {
   randomBytes?: (size: number) => Uint8Array
   loadGoogleCredential?: typeof loadUserGoogleCommsCredential
   createGoogleMeeting?: typeof createGoogleMeetSpace
+  liveEntitlements?: ResolveLiveEntitlementsDeps
 }
 
 const mapCredentialError = (error: CommsCredentialCoordinatorError): CallLinkError => {
@@ -181,17 +174,36 @@ export const createCallLinkForTeamUser = async (
     throw new CallLinkError('TEAM_NOT_FOUND')
   }
 
-  const activeInOrganization = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  if (!activeInOrganization) throw new CallLinkError('TEAM_NOT_FOUND')
-
-  if (input.entitlement === 'team_member') {
+  if (input.entitlement === 'channel_member') {
+    let hasCurrentTeamAccess = false
+    try {
+      hasCurrentTeamAccess = await hasLiveTeamEntitlement(prisma, {
+        organizationId: input.organizationId,
+        teamId: input.teamId,
+        userId: input.userId,
+        uoaIdentity: input.uoaIdentity,
+      }, dependencies.liveEntitlements)
+    } catch (error) {
+      if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
+        throw new CallLinkError('AUTHORITY_UNAVAILABLE')
+      }
+      throw error
+    }
+    if (!hasCurrentTeamAccess) throw new CallLinkError('TEAM_NOT_FOUND')
+    const channelMembership = await prisma.channelMember.findFirst({
+      where: { channelId: input.channelId, userId: input.userId }, select: { id: true },
+    })
+    if (!channelMembership) throw new CallLinkError('TEAM_NOT_FOUND')
+  } else {
+    const activeInOrganization = await prisma.organizationMember.findFirst({
+      where: {
+        organizationId: input.organizationId,
+        userId: input.userId,
+        deactivatedAt: null,
+      },
+      select: { id: true },
+    })
+    if (!activeInOrganization) throw new CallLinkError('TEAM_NOT_FOUND')
     const teamMembership = await prisma.teamMember.findUnique({
       where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
       select: { id: true },

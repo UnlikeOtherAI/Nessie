@@ -76,12 +76,13 @@ on API with `DATABASE_URL` exported. Agent-todo route ownership and lifecycle
 use `test:todo-lifecycle` through Turbo on API with the same database and test
 encryption ring.
 
-Call record and incoming-call profile projections use the shared nullable
-`@nessie/schemas` contract, API `test:call-profile-contract`, and team-admin
-`test:call-profile-authority` through Turbo with `DATABASE_URL` exported. The
-team-admin gate proves the realtime event reads the current local selected-team
-roster; UOA-bound callers provide their admitted identity through the same
-canonical roster helper.
+Call records use the shared nullable `@nessie/schemas` contract. API
+`test:call-profile-contract` and team-admin `test:call-profile-authority` run
+through Turbo with `DATABASE_URL` exported. The API gate verifies a bound HTTP
+read hydrates names from the exact live team roster and that the actual
+`realtime_events` row contains only the stable caller reference with null
+profile fields. The team-admin gate covers call-start membership and the
+profile-free durable event payload.
 
 Project-optional billing admission and null-safe root proof use `test:run-billing-origin` on API, runtime and worker through Turbo with `DATABASE_URL` exported; see [run budgets](../standards/tech-and-run-budgets.md).
 

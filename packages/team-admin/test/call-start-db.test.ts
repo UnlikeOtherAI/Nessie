@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { CallIncomingEventSchema } from '@nessie/schemas'
 
 import { CallStartError, publishCallStartedRealtime, startCallForUser } from '../src/index.js'
 
@@ -133,7 +134,7 @@ runDatabaseTest('startCallForUser keeps a Personal Assistant channel invisible t
   )
 })
 
-runDatabaseTest('incoming call events hydrate the caller from the current selected-team roster', async (t) => {
+runDatabaseTest('durable incoming call events carry a stable caller reference without copied profile', async (t) => {
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   const call = await startCallForUser(prisma, {
@@ -154,9 +155,10 @@ runDatabaseTest('incoming call events hydrate the caller from the current select
 
   const incoming = events.find((event) => event.event === 'call.incoming')
   assert.ok(incoming)
-  assert.deepEqual(incoming.data.caller, {
+  const payload = CallIncomingEventSchema.parse(incoming.data)
+  assert.deepEqual(payload.caller, {
     id: fixture.userId,
-    displayName: 'Caller',
+    displayName: null,
     avatarUrl: null,
   })
 })

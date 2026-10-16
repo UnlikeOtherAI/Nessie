@@ -1,15 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelRoomTeamId } from '@nessie/db'
 import {
   parseChannelId,
   parseOrganizationId,
   parseUserId,
 } from '@nessie/schemas'
-import type { UoaSessionIdentity } from '@nessie/schemas'
-import type { LiveTeamPeoplePrisma } from './live-team-people.js'
-import { listLiveTeamPeopleWithNames } from './live-team-people.js'
-
-type CallRealtimePrisma = Pick<PrismaClient, 'call'> & LiveTeamPeoplePrisma
+type CallRealtimePrisma = Pick<PrismaClient, 'call'>
 type CallRealtimeTransport = Pick<import('@nessie/runtime').PgRealtimeTransport, 'publishWs'>
 
 const callRealtimeSelect = {
@@ -71,20 +66,11 @@ export const publishCallStartedRealtime = async (
   prisma: CallRealtimePrisma,
   transport: CallRealtimeTransport,
   callId: string,
-  input: { uoaIdentity?: UoaSessionIdentity } = {},
 ): Promise<void> => {
   const call = await loadCall(prisma, callId)
   if (!call) return
   await publishChannelUpdate(transport, call)
   if (!call.meetingUri || !call.ringExpiresAt) return
-  const people = await listLiveTeamPeopleWithNames(prisma, {
-    organizationId: call.channel.organizationId,
-    teamId: channelRoomTeamId(call.channel),
-    userId: call.startedBy.id,
-    uoaIdentity: input.uoaIdentity,
-  })
-  const caller = people.find((person) => person.userId === call.startedBy.id)
-
   for (const invite of call.invites) {
     if (invite.state !== 'ringing') continue
     await transport.publishWs(userScope(call, invite.userId), {
@@ -95,8 +81,11 @@ export const publishCallStartedRealtime = async (
         channelName: call.channel.label,
         caller: {
           id: parseUserId(call.startedBy.id),
-          displayName: caller?.displayName ?? null,
-          avatarUrl: caller?.avatarImageUrl ?? null,
+          // publishWs appends this payload to durable realtime_events. Keep
+          // only the stable reference here; clients hydrate current identity
+          // from an admitted call read.
+          displayName: null,
+          avatarUrl: null,
         },
         meetingUri: call.meetingUri,
         expiresAt: call.ringExpiresAt.toISOString(),

@@ -54,6 +54,9 @@ const rethrowCallLinkError = (error: CallLinkError): never => {
     )
   }
   if (error.code === 'TEAM_NOT_FOUND') throw new Error('Team not found')
+  if (error.code === 'AUTHORITY_UNAVAILABLE') {
+    throw new Error('Team access could not be verified. Try again shortly.')
+  }
   if (error.code === 'MEET_LINK_FAILED') {
     throw new Error('Google Meet could not create a link. Try again shortly.')
   }
@@ -122,6 +125,7 @@ export const runCallStartTool = async (
       actingUserId: member.userId,
       channelId: args.channelId,
       createdViaAgentId: context.agentId,
+      uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       ...(args.provider ? { provider: args.provider } : {}),
     }, { callLink: { encryptionSecret: context.executorCommandEncryptionSecret } })
 
@@ -129,9 +133,7 @@ export const runCallStartTool = async (
     // best effort; durable ring jobs created by startCallForUser still deliver
     // the actual calls when a realtime publication is temporarily unavailable.
     try {
-      await publishCallStartedRealtime(context.prisma, context.realtimeTransport, call.id, {
-        uoaIdentity: context.actorContext.actionContext.uoaIdentity,
-      })
+      await publishCallStartedRealtime(context.prisma, context.realtimeTransport, call.id)
     } catch {
       // Keep the committed call and its ring jobs, matching the REST route.
     }
