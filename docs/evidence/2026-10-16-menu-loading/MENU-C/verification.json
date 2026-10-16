@@ -1,0 +1,474 @@
+{
+  "finalSource": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+  "database": "nessie_menu_loading_20261016",
+  "environment": "DATABASE_URL exported for every Turbo test; TZ=UTC; concurrency=1; compiler heaps <=5120MiB",
+  "checks": [
+    {
+      "name": "API disclosure/root repair/request proof",
+      "source": "f2ce5f12df5c95780fae63e14d63c1e29d29d2f0",
+      "command": "pnpm exec turbo run test:document-links --filter=@nessie/api --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "passed": 39,
+      "skipped": 0,
+      "rawLogSha256": "64ccad7cd1856b9274a90e531841ab5e681a1a5700ea85ccb2522cbd9eec6f01"
+    },
+    {
+      "name": "Knowledge root and summaries",
+      "source": "f2ce5f12df5c95780fae63e14d63c1e29d29d2f0",
+      "command": "pnpm exec turbo run test:menu-loading --filter=@nessie/knowledge --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "passed": 2,
+      "skipped": 0,
+      "rawLogSha256": "faff00bdb7013a9ccfcb16363f044ba0eb2b271819648cf308058a6cac76a2f4"
+    },
+    {
+      "name": "API typecheck",
+      "source": "ff668dc16678ac55d21cbd761d5884c350724f10",
+      "command": "pnpm exec turbo run typecheck --filter=@nessie/api --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "rawLogSha256": "6536f04c9918deb828bfb7b738bafceac789e8909497cbe5c3e8e9e63278fcaf"
+    },
+    {
+      "name": "Admin typecheck",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "command": "pnpm exec turbo run typecheck --filter=@nessie/admin --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "rawLogSha256": "1e535e50bf85ab822194b324e9bb367724f4a518f8ec7a713861270b0e329762"
+    },
+    {
+      "name": "test:documents-menu-loading",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "command": "pnpm exec turbo run test:documents-menu-loading --filter=@nessie/admin --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "passed": 8,
+      "skipped": 0,
+      "rawLogSha256": "3e9a3e29e5a4de984587da9474cbef79e2c13e3ad3b30a2131b0c87e325acda7"
+    },
+    {
+      "name": "test:ui:documents-menu-loading",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "command": "pnpm exec turbo run test:ui:documents-menu-loading --filter=@nessie/admin --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "passed": 6,
+      "skipped": 0,
+      "rawLogSha256": "6dda6964e9bd7f85f139ff14babc8414bab878842a5bbfd4dd6db7afdf669941"
+    },
+    {
+      "name": "test:documents-draft-identity",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "command": "pnpm exec turbo run test:documents-draft-identity --filter=@nessie/admin --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "passed": 1,
+      "skipped": 0,
+      "rawLogSha256": "994f841a525434f703cbc070cc64bb7ee88bf1f9eb7df84dd833e17d5c6a2225"
+    },
+    {
+      "name": "test:ui:documents-recovery",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "command": "pnpm exec turbo run test:ui:documents-recovery --filter=@nessie/admin --concurrency=1",
+      "host": "Maxis",
+      "exit": 0,
+      "passed": 9,
+      "skipped": 0,
+      "rawLogSha256": "00e8ac99713655959fe3ffba514b3f25f69ec6658afb40b08a461dc7a0ce7ed6"
+    },
+    {
+      "name": "Receipt-fixture admin typecheck",
+      "source": "446e5a3e23692192e3bff13a88bf1c5cf13efdca",
+      "command": "pnpm --filter @nessie/admin typecheck",
+      "host": "Minis direct local session",
+      "exit": 0,
+      "reason": "Maxis lane released to sibling queue; one bounded 5120MiB compiler",
+      "rawLogSha256": "9f83f961833dbdf38d723ae1925ac3c41360011bef2ed672fd40d0fbc413bb5b"
+    }
+  ],
+  "browserChecks": [
+    {
+      "name": "Documents loading",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "widths": [
+        1280,
+        390
+      ],
+      "command": "node admin/e2e/document-menu-loading/run.mjs",
+      "host": "Minis direct local session",
+      "headless": true,
+      "successfulWidths": true,
+      "rawLogSha256": "9bbf9b8ef944356e197f43f9b374258bfe5defaeefc1a7e8a9873596035feb18"
+    },
+    {
+      "name": "Document reader phone",
+      "source": "ff668dc16678ac55d21cbd761d5884c350724f10",
+      "widths": [
+        390
+      ],
+      "command": "node admin/e2e/document-reader/run.mjs",
+      "note": "Phone passed; same run desktop selector failure is separately retained in attempts.",
+      "host": "Minis direct local session",
+      "headless": true,
+      "successfulWidths": true,
+      "rawLogSha256": "09e6c0308cd3140b731bf140ccf8ec09b195cfe971c64716042d237f3fd250d0"
+    },
+    {
+      "name": "Document reader desktop",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "widths": [
+        1280
+      ],
+      "command": "NESSIE_DOCUMENT_READER_WIDTHS=1280 node admin/e2e/document-reader/run.mjs",
+      "host": "Minis direct local session",
+      "headless": true,
+      "successfulWidths": true,
+      "rawLogSha256": "456caf8538282daabf8c85ed297b418ad207dad463a2057ea4ada4075410a02c"
+    },
+    {
+      "name": "Project Docs",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "widths": [
+        1280,
+        390
+      ],
+      "command": "node admin/e2e/project-docs/run.mjs",
+      "host": "Minis direct local session",
+      "headless": true,
+      "successfulWidths": true,
+      "rawLogSha256": "7d6654ed582eb72d5af0a723cf5e826e33abfc3acd646ab3e08d77ce0beb7242"
+    },
+    {
+      "name": "Project Docs scoped pending/error/empty status",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "widths": [
+        1280,
+        390
+      ],
+      "command": "PROJECT_DOCS_CASES=status node admin/e2e/project-docs/run.mjs",
+      "host": "Minis direct local session",
+      "headless": true,
+      "successfulWidths": true,
+      "rawLogSha256": "8a295c526b38dff7a90d0693fa735a299fce393f577764f84d7ff145756c86e1"
+    }
+  ],
+  "lint": [
+    {
+      "source": "fb28a4e04def4f34328e07cf5b8427d805f60932",
+      "host": "Maxis",
+      "files": 46,
+      "exit": 0,
+      "command": "pnpm exec eslint --no-warn-ignored <C-owned first-parent changed .ts/.tsx/.mjs files>"
+    },
+    {
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "host": "Minis",
+      "exit": 0,
+      "command": "pnpm exec eslint admin/e2e/project-docs/fixture.tsx admin/e2e/project-docs/run.mjs"
+    },
+    {
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "host": "Minis",
+      "exit": 0,
+      "command": "pnpm exec eslint DocumentsFinder.tsx project-docs/fixture.tsx project-docs/run.mjs",
+      "rawLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": "96656e381a835551bb3e05a61bfbcb4c1a8c174c",
+      "host": "Minis",
+      "exit": 0,
+      "command": "pnpm lint:translations",
+      "locales": [
+        "en-GB",
+        "en-US",
+        "cs",
+        "de",
+        "fr",
+        "it",
+        "es"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "name": "Final scoped status production fix Type Check",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "status": "Pending integrated exact-tree typecheck; interim local pass is not attributed to final source"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "cold-loading-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "44a6b16d9f1f4070534b1ca302751dbbd9007a7cc16211af79c2f6ac901ac789"
+    },
+    {
+      "path": "cold-loading-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "81f4c4d3b85a69f4b788ffd8d203d7ac2d72b728994f0665d63fe62ca5a3e4c6"
+    },
+    {
+      "path": "destination-loading-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "3fd42e5d81e8a09cc8930843a69d0e620ddb04ad51f2fd18bc7f868c2a37449c"
+    },
+    {
+      "path": "destination-loading-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "995b160d773e245122d7d45082d6e91171eb48585565c3993f2c028448268ffa"
+    },
+    {
+      "path": "destination-ready-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "941e692985d07ff1574113127f4805e915ee9177fa5eec23c198f02462b2a38e"
+    },
+    {
+      "path": "destination-ready-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "8f35e1e874d99761e0507095da5dadc924c52d3c089c8dacb0204a5832cd85e5"
+    },
+    {
+      "path": "document-open-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "589a33146d962ee49cd4aabea3c6cc26066d4238dbe25e79d57f34d0802993a5"
+    },
+    {
+      "path": "document-open-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "a7726253c1a5876be03bbed1be53de86da92d3080fc1c36761a2f6e253809ac6"
+    },
+    {
+      "path": "error-retry-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "d99c23027c5ca151fb79e0b4481ba8e53f6ce82df0440599b3ee155cb7c1ceec"
+    },
+    {
+      "path": "error-retry-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "62f8b342b565ca558f04343397cce67df7f0fe23048981d377120a1fdf5163a7"
+    },
+    {
+      "path": "finder-ready-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "716a95f93e7b6150d0797660cb149149d5afc2024eaebd7151cdeba449532cbf"
+    },
+    {
+      "path": "finder-ready-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "6d54d4bc3bba8c425e082607cf3210aa1d139ab2ddfa71cca12960b4428408dc"
+    },
+    {
+      "path": "project-docs/editor-columns-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "89fb679c1bb4b392ce02b9eb820d63b8286971f9fa790d1d1ae17082e1daca59"
+    },
+    {
+      "path": "project-docs/editor-columns-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "81e735f438ab6fc99ff7639ed44d36cdf301e3f9f449932798a12a3ca37e3c68"
+    },
+    {
+      "path": "project-docs/editor-list-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "89fb679c1bb4b392ce02b9eb820d63b8286971f9fa790d1d1ae17082e1daca59"
+    },
+    {
+      "path": "project-docs/editor-list-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "81e735f438ab6fc99ff7639ed44d36cdf301e3f9f449932798a12a3ca37e3c68"
+    },
+    {
+      "path": "project-docs/editor-tree-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "89fb679c1bb4b392ce02b9eb820d63b8286971f9fa790d1d1ae17082e1daca59"
+    },
+    {
+      "path": "project-docs/editor-tree-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "81e735f438ab6fc99ff7639ed44d36cdf301e3f9f449932798a12a3ca37e3c68"
+    },
+    {
+      "path": "project-docs/ensure-empty-1280.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "4e1c38352cfebd909a57fda325d4f092dc683caee45b9a50bc19e58ba661f6d5"
+    },
+    {
+      "path": "project-docs/ensure-empty-390.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "11e4c334894f6369b23d64355616047bd547a47c6fdf59f29f348e13f9dea453"
+    },
+    {
+      "path": "project-docs/ensure-pending-1280.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "d6ac9140010b19923f414cc8a220e99d853c34b984136d4dafdc001fb2fb0f80"
+    },
+    {
+      "path": "project-docs/ensure-pending-390.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "fcc4f752eecee5da739d3c7ef6fe8db1f733e8048c3b8645cfd8cbf96dcbf044"
+    },
+    {
+      "path": "project-docs/new-columns-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "94835409f768d567de3a40ec58747724aa0197f3ac52ca0ee3990794e48a7196"
+    },
+    {
+      "path": "project-docs/new-columns-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "f9895ac274ed3b9d6a53b02d9faa5ab5458fabff53461c8404a4af0c34b2fc42"
+    },
+    {
+      "path": "project-docs/new-list-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "70516d65336bd7cf935b7c0796bd237843e8dea372464aeb7f04e24c3100aada"
+    },
+    {
+      "path": "project-docs/new-list-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "f9895ac274ed3b9d6a53b02d9faa5ab5458fabff53461c8404a4af0c34b2fc42"
+    },
+    {
+      "path": "project-docs/new-tree-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "a5f106a510bc2029fc0e7fc5f36c9ecfc5e2893f412be2474ac2f461c32d5da6"
+    },
+    {
+      "path": "project-docs/new-tree-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "c690af496bf401c4cde57acaf3eb2cc952a00742ca4b45b5c4724bb0fc926f94"
+    },
+    {
+      "path": "project-docs/readonly-1280.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "4ab16dc3b436bbc44efdba7cf0bfa6c9d04849163ef580413e704accb287bf6b"
+    },
+    {
+      "path": "project-docs/readonly-390.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "441594467922c7ae4a4095c200ed66e0a76a2b2ecb0d658f5c8ff343bd6f2eaf"
+    },
+    {
+      "path": "project-docs/retry-1280.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "84833d442d6558781a6b8b06a315c0f81e69d4866650613dde7c49f202f3cfcf"
+    },
+    {
+      "path": "project-docs/retry-390.png",
+      "source": "299bd47da50e2a445d9bf520e99dbd25dfb0d42c",
+      "sha256": "75e24c2aebc8cc5e2efc1a5f75f41f4031f024fa83284898c6f19997b84d0111"
+    },
+    {
+      "path": "project-docs/saved-columns-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "beac302ce913aa2b3d1e0b6ef8de868ec372512cc6283817fcac302bda891eaf"
+    },
+    {
+      "path": "project-docs/saved-columns-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "ac02b5c991f45ae70ae91e27baabd5f79166c2246d990c3eba2cf990147bc9fa"
+    },
+    {
+      "path": "project-docs/saved-list-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "82b8d04a562ccb4e0919f3b49b569b9f5f8f3388868c90b09635e0c9642195ef"
+    },
+    {
+      "path": "project-docs/saved-list-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "ac02b5c991f45ae70ae91e27baabd5f79166c2246d990c3eba2cf990147bc9fa"
+    },
+    {
+      "path": "project-docs/saved-tree-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "f325c789eab7749d1dc5e9a44e8ccd61434f404661bfc9ee0f1864d6162544ac"
+    },
+    {
+      "path": "project-docs/saved-tree-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "ac02b5c991f45ae70ae91e27baabd5f79166c2246d990c3eba2cf990147bc9fa"
+    },
+    {
+      "path": "project-docs/writable-empty-1280.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "4e1c38352cfebd909a57fda325d4f092dc683caee45b9a50bc19e58ba661f6d5"
+    },
+    {
+      "path": "project-docs/writable-empty-390.png",
+      "source": "e3d8c85b671ea4d79460d7b74343b7d647d8898b",
+      "sha256": "11e4c334894f6369b23d64355616047bd547a47c6fdf59f29f348e13f9dea453"
+    },
+    {
+      "path": "project-docs-detail-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "5eb2441fdc53ce5680016ed953d0a5d05d01e123823ec0377cebaa4601dbf953"
+    },
+    {
+      "path": "project-docs-detail-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "e97ac271f7dbe761698b9261a0e42b5d98e0e0f502c6a623ea72564efcfc742d"
+    },
+    {
+      "path": "reader/final-reference-1280.png",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "sha256": "0b287ebeb12495cc3d7f470b54bf052173abe61e8692bff4676dc57275be3499"
+    },
+    {
+      "path": "reader/final-reference-390.png",
+      "source": "ff668dc16678ac55d21cbd761d5884c350724f10",
+      "sha256": "2aee5f8ecaf9284a9a50483236ddb22dde25cd7c2642c83ffef4b0e10c948b83"
+    },
+    {
+      "path": "reader/markdown-1280.png",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "sha256": "552a0ed0d48c9aa278c4985ed7ea7a529593e20ec713c4c9a422b484cfa267be"
+    },
+    {
+      "path": "reader/markdown-390.png",
+      "source": "ff668dc16678ac55d21cbd761d5884c350724f10",
+      "sha256": "4a862ddda51f5736185a41c1942d9cecb2279edd6dc015f67df83330a4e691ea"
+    },
+    {
+      "path": "reader/report-sources-1280.png",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "sha256": "07f3b7df6f87eef0299be7ff11df14efbbbb07f274e3f407d57b459742124d9e"
+    },
+    {
+      "path": "reader/report-sources-390.png",
+      "source": "ff668dc16678ac55d21cbd761d5884c350724f10",
+      "sha256": "f337ad76dcba15a378a0f13c839e1cf19cf3f072d26d627de34126587fcbc897"
+    },
+    {
+      "path": "reader/saved-query-link-1280.png",
+      "source": "4da117712505e854e52e52492b503af106bbc53c",
+      "sha256": "32f32d089e30e12402c3800701a277a93a1ff497cc8dd783b55b71265fbfcedc"
+    },
+    {
+      "path": "reader/saved-query-link-390.png",
+      "source": "ff668dc16678ac55d21cbd761d5884c350724f10",
+      "sha256": "a7726253c1a5876be03bbed1be53de86da92d3080fc1c36761a2f6e253809ac6"
+    },
+    {
+      "path": "retry-ready-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "1635ea8624cb9ffa8c1afb6c4352024752084d3df47e856427cfefca7860a7c5"
+    },
+    {
+      "path": "retry-ready-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "8292d27e412541fe47a86dc170809eecd33595575268dfba244caea45879bc09"
+    },
+    {
+      "path": "successful-empty-1280.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "0439c7ac9927294dcae9eb764bd1f986b68b61bcfc2a49de33b78cc3e173933d"
+    },
+    {
+      "path": "successful-empty-390.png",
+      "source": "0930969a1454761dd89b939e0ad52877f1a63284",
+      "sha256": "dd839f7afbfbcd70327e1ae24fd4f5d645fd85d5403154a648ca0ef503b247b0"
+    }
+  ]
+}

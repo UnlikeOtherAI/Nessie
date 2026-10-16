@@ -1,0 +1,30 @@
+[
+  {
+    "width": 1280,
+    "reads": [
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000096/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries"
+    ],
+    "passed": true
+  },
+  {
+    "width": 390,
+    "reads": [
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000096/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries",
+      "/api/knowledge-base/spaces/00000000-0000-4000-8000-000000000091/page-summaries"
+    ],
+    "passed": true
+  }
+]
