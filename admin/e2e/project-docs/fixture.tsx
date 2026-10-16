@@ -37,7 +37,7 @@ const unexpected = (path: string): never => { throw new Error(`Unexpected fixtur
 const get = async (path: string) => {
   const route = path.split('?')[0]
   const receiptPrefix = `/api/knowledge-base/spaces/${spaceId}/page-creations/`
-  if (route.startsWith(receiptPrefix)) {
+  if (route?.startsWith(receiptPrefix)) {
     const receipt = receipts.get(route.slice(receiptPrefix.length))
     if (!receipt) throw new ApiClientError('No creation receipt', 'KNOWLEDGE_CREATION_NOT_FOUND', 404)
     return receipt
