@@ -500,7 +500,9 @@ test('an agent’s conversations hang under its row, remembered by agent', () =>
   })
   assert.equal(cto.childrenDomId, 'sidebar-agent-sessions-cto')
   assert.ok(cto.children && isSidebarBranch(cto.children), 'they load when the row is opened')
-  assert.deepEqual(cto.children.params, {
+  const { openFromMenu: openCtoFromMenu, ...ctoParams } = cto.children.params
+  assert.equal(typeof openCtoFromMenu, 'function')
+  assert.deepEqual(ctoParams, {
     agentId: 'cto',
     agentName: 'CTO',
     channelId: 'dm-cto',
@@ -649,7 +651,9 @@ test('a starred agent DM is the row Direct messages draws for it, with its pictu
   // Its conversations hang under it, open or closed as wherever else it is listed.
   assert.deepEqual(dm.expansion, listed.expansion)
   assert.ok(dm.children && isSidebarBranch(dm.children), 'its conversations load under it')
-  assert.deepEqual(dm.children.params, {
+  const { openFromMenu: openStarredFromMenu, ...starredParams } = dm.children.params
+  assert.equal(typeof openStarredFromMenu, 'function')
+  assert.deepEqual(starredParams, {
     agentId: 'cto',
     agentName: 'CTO',
     channelId: 'dm-cto',
