@@ -72,6 +72,7 @@ emptyDbTest('clears UOA-owned hierarchy labels and preserves local project names
     'SELECT name FROM teams ORDER BY external_team_id NULLS LAST',
   )).rows.map((row) => row.name), [
     null,
+    null,
     'Local Team Name',
   ])
   assert.equal((await client.query('SELECT name FROM projects WHERE id = $1', [boundProject])).rows[0].name, null,
