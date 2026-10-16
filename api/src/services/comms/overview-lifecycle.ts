@@ -9,7 +9,7 @@ import {
 
 import { listVisibleCustomerAuthorities } from './customer-authority-access.js'
 import { readProfileMapping } from './crm-records/access.js'
-import { CustomerProviderError } from './customer-provider.js'
+import { CustomerProviderError } from '@nessie/team-admin'
 import {
   customerViewer, resolveCustomerProvider, type DeepCrmConnection,
 } from './customer-provider-resolution.js'

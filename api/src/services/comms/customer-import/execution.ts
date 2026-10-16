@@ -2,7 +2,7 @@ import { Prisma, type CommsCustomerImportBatch, type CommsCustomerImportRow } fr
 import { COMMS_CUSTOMER_IMPORT_LIMITS, type AuthorizedActionContext, type CommsCustomerImportRow as PublicRow,
   type CommsCustomerKey } from '@nessie/schemas'
 import { addImportedContactListMember } from '../contact-lists/members.js'
-import type { CustomerProvider } from '../customer-provider.js'
+import type { CustomerProvider } from '@nessie/team-admin'
 import { emitAuditEvent } from '../../audit.js'
 import { CustomerImportError } from './errors.js'
 import { importNow, type CustomerImportDeps } from './deps.js'
@@ -12,7 +12,7 @@ import { importAuditActor, loadCustomerImport, renewCustomerImportLease,
 import { convertImportRows, importMappingHash, type ConvertedImportRow } from './conversion.js'
 import { importArgumentsHash } from './preparation.js'
 import { readCustomerImport } from './view.js'
-import { CustomerImportWriteError } from './write-errors.js'
+import { CustomerImportWriteError } from '@nessie/team-admin'
 
 const keyFor = (id: string, ordinal: number): string => `nessie:clients-import:${id}:${ordinal}`
 const saveTerminalReceipt = async (deps: CustomerImportDeps, batch: CommsCustomerImportBatch, row: PublicRow) => {

@@ -15,7 +15,7 @@ import {
   type CustomerProvider,
   type CustomerRecordMergeOutcome,
   type CustomerRecordUnmergeOutcome,
-} from '../src/services/comms/customer-provider.js'
+} from '@nessie/team-admin'
 import type { resolveCrmRecordProvider } from '../src/services/comms/crm-records/resolution.js'
 
 /**
