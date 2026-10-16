@@ -416,6 +416,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     const result = await putBoardSourceMappings(prisma, project.id, sourceId, {
       ...body,
       actorUserId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       viewer: {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
