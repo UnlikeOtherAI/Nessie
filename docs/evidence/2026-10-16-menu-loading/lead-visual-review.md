@@ -25,6 +25,33 @@ cover 401/403/404 classification separately. The remaining prior decisions below
 still apply; this review does not establish production latency or integrated
 runtime coverage. Revised Documents and new Projects evidence remain pending.
 
+## Documents handoff review before final correction
+
+The Sol integration worker inspected MENU-C PR #1374 head `8a84e37ea`, all
+50 accepted PNGs in `verification.json`, all 50 matching SHA-256 hashes, and
+the functional assertions/source behind them. The 18 loading frames retain
+their recorded earlier source; the phone empty frame is explicitly historical.
+The eight reader frames and 24 Project Docs frames carry their exact separate
+source revisions. Diagnostic attempts are outside the accepted inventory.
+
+Prior finding 4 is resolved by `reader/final-reference-{1280,390}.png` and the
+actual body-link scroll/trial-click assertion: the final report reference is
+above the floating bar at both widths. No reader-layout change was needed.
+Prior finding 5's changed copy is resolved in the final writable-empty frames:
+both widths name the visible New action without a phone drop instruction;
+read-only frames say only “Nothing here yet.” and expose no New action.
+All three Project Docs views open the same editor and save to the canonical
+space. The successful guarded path and two receipt GETs/one create establish
+creation recovery, rather than a screenshot alone.
+
+One new blocking finding remains: `project-docs/retry-1280.png` shows a load
+error with Retry but also “0 items” in the footer. The worker was asked to fix
+the active read's scope selection and assert that pending/failed project-folder
+resolution cannot claim zero items, then recapture the affected state. Other
+existing details (duplicate upload wording, reader typography and truncation)
+are not introduced by this diff and are not a redesign requirement here.
+Final C acceptance and its last exact-source typecheck remain pending.
+
 ## Lead disposition
 
 | Finding | Decision and evidence |
