@@ -356,7 +356,8 @@ export const ConnectedMailPage = () => {
       query={conversation}
     >
       {() => conversation.data
-        ? <MailReader conversation={conversation.data} heading={single ? 'h2' : 'h1'}
+        ? <MailReader scopeKey={JSON.stringify([accountIdentity, conversation.data.id])}
+          conversation={conversation.data} heading={single ? 'h2' : 'h1'}
           onReply={reply} ownAddress={account?.address} readError={readError} />
         : null}
     </QueryState>
@@ -399,7 +400,8 @@ export const ConnectedMailPage = () => {
 }
 
 /** The open email: its subject, then the conversation, scrolled as one. */
-const MailReader = ({ conversation, heading: Heading, onReply, ownAddress, readError }: {
+const MailReader = ({ scopeKey, conversation, heading: Heading, onReply, ownAddress, readError }: {
+  scopeKey: string
   conversation: ConnectedMailConversation
   heading: 'h1' | 'h2'
   onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
@@ -413,7 +415,8 @@ const MailReader = ({ conversation, heading: Heading, onReply, ownAddress, readE
         {conversation.messages[0]?.subject || t('mail.noSubject')}
       </Heading>
       <FormError className="mb-4">{readError}</FormError>
-      <ConnectedMailConversationView conversation={conversation} onReply={onReply} ownAddress={ownAddress} />
+      <ConnectedMailConversationView scopeKey={scopeKey} conversation={conversation}
+        onReply={onReply} ownAddress={ownAddress} />
     </div>
   )
 }
