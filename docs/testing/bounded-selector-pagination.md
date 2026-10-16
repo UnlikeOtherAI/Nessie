@@ -202,6 +202,8 @@ that opens it. Parent observers used to compose deeper columns are explicitly
 disabled for fetching and observe the same canonical query keys. No separate
 cache or activity override is introduced. The controlled same-template journey
 delays its prerequisite page by 150 ms to reproduce this ordering deterministically.
+Administrator journeys also delay the template catalogue by 250 ms while
+retaining zero first-page and one missing-page exact-template read.
 An existing exact-read error remains closed even if the current page contains
 the row. The existing QueryState Retry performs that canonical exact read and
 recovers when access returns; no timestamp arbitration or second freshness

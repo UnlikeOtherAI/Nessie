@@ -7,6 +7,17 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
   description: 'Projected latest status avoids history fan-out while Run now, Pause and Open retain their doorways',
   prepare: async ({ context }) => {
     const fixture = await installAutomations(context, { role, sharedTemplate })
+    if (role === 'admin') {
+      let delayed = false
+      await context.route('**/api/workflows?*', async route => {
+        if (!delayed) {
+          delayed = true
+          // Author metadata must remain owned after the installation stage opens.
+          await new Promise(done => setTimeout(done, 250))
+        }
+        return route.fallback()
+      })
+    }
     if (sharedTemplate) {
       let delayed = false
       await context.route('**/api/workflow-installations?*', async route => {
@@ -100,6 +111,7 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
     result.assertions = { role, sharedTemplate, projectedLastRun: true, preInteractionRunHistoryReads: 0,
       runNowRefresh: true, pauseControls: role === 'admin', owningHistoryDoorway: true,
       owningTemplatePager: role === 'admin' && sharedTemplate, delayedPrerequisitePage: sharedTemplate,
+      delayedTemplateCatalogue: role === 'admin',
       postInteractionHistoryRequests: fixture.reads.filter(read => read.path.endsWith('/runs')).length }
   },
 })))
