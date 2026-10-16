@@ -263,7 +263,15 @@ the same unchanged mergeable head in the same turn. Owner runs sharing the SHA
 were not substituted for this parent delivery evidence.
 
 Fetched origin/main was the exact merge and the ancestry check passed.
-Automatic Deploy `38839069555` started from the push. Actual image publications
-and Hetzner promotion are pending; CI success alone is not production evidence.
+Automatic Deploy `38839069555` started from the push and succeeded. The actual
+admin `116774781666` and web `116774781668` jobs succeeded; their publication
+steps completed at02:11:23Z and02:11:25Z respectively. Actual app job
+`116774781683` completed its publication step at02:13:50Z and job at02:13:53Z.
+
+Actual Hetzner job `116775597647` explicitly deployed
+`844aa5d5d3d868a1ef53a24a12f305ee02d7f8be`. Its `Deploy prebuilt images` step
+succeeded at02:18:05Z and the job succeeded at02:18:08Z. At02:20Z the parent
+fetched exact origin/main844aa5d5 and verified deployed ancestry. This confirms
+production delivery of this scoped batch; it does not close the entire finding.
 No further local allocation or passing repeat is needed. The original failure,
 all raw artifacts and the unchanged issue dispositions remain preserved.
