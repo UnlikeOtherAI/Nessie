@@ -23,8 +23,7 @@ const FRAME = { height: 520, width: 440 } as const
  */
 const BrowserFrame = ({ address, pageRef }: { address: string; pageRef: React.RefObject<HTMLDivElement | null> }) => (
   <div
-    className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]"
-    style={{ boxShadow: '0 12px 40px rgba(11, 23, 42, 0.12)' }}
+    className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-xl"
   >
     <div className="flex h-9 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] bg-[color:var(--overlay-weak)] px-3">
       <span className="flex gap-1.5" aria-hidden="true">

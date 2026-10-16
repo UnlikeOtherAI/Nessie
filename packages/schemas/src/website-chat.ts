@@ -77,8 +77,9 @@ export const WebsiteChatConsentSchema = z.object({
   required: z.boolean().default(false),
   /** The sentence beside the tick box. */
   text: z.string().trim().min(1).max(300).default('I agree to the terms and the privacy policy.'),
-  /** Where "Read them" leads; nothing is linked without it. */
-  url: z.string().url().nullable().default(null),
+  /** Where "Read them" leads, a web address and nothing else; nothing is linked without it. */
+  url: z.string().url().refine((value) => /^https?:\/\//i.test(value), { message: 'http(s) address' })
+    .nullable().default(null),
 }).strict()
 export type WebsiteChatConsent = z.infer<typeof WebsiteChatConsentSchema>
 
@@ -253,6 +254,8 @@ export const WebsiteChatConversationSchema = z.object({
   state: WebsiteChatConversationStateSchema,
   handling: WebsiteChatHandlingSchema,
   messages: z.array(WebsiteChatMessageSchema),
+  /** The events position after `messages`, so the widget's first poll starts there; null when there is none yet. */
+  cursor: z.string().nullable(),
 }).strict()
 export type WebsiteChatConversation = z.infer<typeof WebsiteChatConversationSchema>
 

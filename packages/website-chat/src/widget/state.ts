@@ -26,6 +26,8 @@ export type WidgetState = {
   stage: WidgetStage
   availability: WebsiteChatAvailability
   conversation: WebsiteChatConversationRef | null
+  /** Where the conversation's copy ends, so polling starts after it; null before a conversation or a preview. */
+  cursor: string | null
   timeline: TimelineEntry[]
   /** Null until a conversation exists. */
   handling: WebsiteChatHandling | null
@@ -58,6 +60,7 @@ export const initialState = (availability: WebsiteChatAvailability): WidgetState
   stage: 'form',
   availability,
   conversation: null,
+  cursor: null,
   timeline: [],
   handling: null,
   typing: false,
@@ -135,6 +138,7 @@ export const reduce = (state: WidgetState, action: WidgetAction): WidgetState =>
         ...state,
         stage: conversationState === 'resolved' ? 'resolved' : 'chat',
         conversation: { conversationId, visitorToken },
+        cursor: action.conversation.cursor,
         timeline: timelineOf(messages),
         handling,
         typing: false,
@@ -155,6 +159,7 @@ export const reduce = (state: WidgetState, action: WidgetAction): WidgetState =>
         ...state,
         stage: 'form',
         conversation: null,
+        cursor: null,
         timeline: [],
         handling: null,
         typing: false,

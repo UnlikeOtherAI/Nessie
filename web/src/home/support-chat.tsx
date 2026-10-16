@@ -19,6 +19,16 @@ import {
 
 const PREVIEW_STATES: readonly WebsiteChatPreviewState[] = ['closed', 'form', 'chat', 'handover', 'resolved', 'offline']
 
+/** The browser's storage, or nothing where it is blocked; the bubble appears either way. */
+const storageOrNone = (): Storage | false => {
+  try {
+    window.localStorage.getItem('nessie-chat')
+    return window.localStorage
+  } catch {
+    return false
+  }
+}
+
 /** How Nessie's own bubble looks, as the admin's "live" fixture designs it: the site's navy, a pill, our words. */
 const DEMO_CONFIG: WebsiteChatPublicConfig = {
   key: 'demo',
@@ -61,7 +71,7 @@ export function SupportChat({ apiOrigin }: { apiOrigin: string }) {
         config,
         pageUrl: window.location.href,
         placement: 'viewport',
-        storage: demo ? false : window.localStorage,
+        storage: demo ? false : storageOrNone(),
         transport,
       })
       const state = params.get('chatState')

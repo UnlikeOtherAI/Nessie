@@ -88,7 +88,7 @@ mark), `message` (an envelope), `sparkle` (a four-point star), `headset`,
 
 **The panel.** 380 × min(600 px, 100vh − bubble − 2·offset − 12 px),
 anchored above the bubble on the same side with a 12 px gap, 16 px
-radius, the shadow `0 24px 64px rgba(11,23,42,.24)`. Under 480 px of
+radius, the shadow `0 24px 64px rgba(11,23,42,.24)`. Under 420 px of
 viewport width it is the whole viewport (`100vw × 100dvh`, no radius) with
 its own close control in the header; the bubble hides underneath. It
 opens scaling from the corner (0.96 → 1) and fading over 160 ms;

@@ -35,6 +35,22 @@ export const refusalLine = (detail: unknown): string => {
   return `Nessie chat did not load: ${reasons[code] ?? code}`
 }
 
+/**
+ * The page's localStorage, or nothing: a site in a frame, or a browser that
+ * blocks third-party storage, throws on the property itself, and the bubble
+ * must still appear — only the reload then forgets the conversation.
+ */
+export const storageOrNone = (scope: { localStorage?: Storage }): Storage | false => {
+  try {
+    const storage = scope.localStorage
+    if (!storage) return false
+    storage.getItem('nessie-chat')
+    return storage
+  } catch {
+    return false
+  }
+}
+
 export const bootLoader = async (deps: LoaderDeps): Promise<NessieChatGlobal | null> => {
   if (deps.scope.NessieChat) {
     deps.info('Nessie chat is already on this page; the second script tag was ignored.')
@@ -50,10 +66,12 @@ export const bootLoader = async (deps: LoaderDeps): Promise<NessieChatGlobal | n
     return null
   }
   let handle: WebsiteChatHandle | null = null
+  let destroyed = false
   const api: NessieChatGlobal = {
     open: () => handle?.open(),
     close: () => handle?.close(),
     destroy: () => {
+      destroyed = true
       handle?.destroy()
       handle = null
       delete deps.scope.NessieChat
@@ -63,6 +81,8 @@ export const bootLoader = async (deps: LoaderDeps): Promise<NessieChatGlobal | n
   try {
     const transport = deps.createTransport(new URL(deps.script.src).origin, key)
     const config = await transport.config()
+    // Destroyed while the config was on its way: nothing mounts after the page let go.
+    if (destroyed) return null
     handle = deps.mount(config, transport)
     return api
   } catch (detail) {

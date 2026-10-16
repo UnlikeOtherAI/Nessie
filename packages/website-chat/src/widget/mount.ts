@@ -87,9 +87,9 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
     shell.live.textContent = text
   }
 
-  /** Polls the conversation on screen, when there is one still open. */
+  /** Polls the conversation on screen, when there is one still open, from where its copy ends. */
   const watch = (): void => {
-    if (state.conversation && state.stage !== 'resolved') poller.watch(state.conversation)
+    if (state.conversation && state.stage !== 'resolved') poller.watch(state.conversation, state.cursor)
     else poller.stop()
   }
 
@@ -242,6 +242,8 @@ export const mountWebsiteChat = (options: WebsiteChatMountOptions): WebsiteChatH
       applyAppearance(shell, config.appearance)
       renderBubble(shell, doc, config.appearance)
       build()
+      // A rebuilt panel starts empty; the conversation it held is drawn again from the state.
+      sync(null)
       dispatch({ type: 'availability', availability: availabilityOverride ?? config.availability })
     },
     show: (preview) => {

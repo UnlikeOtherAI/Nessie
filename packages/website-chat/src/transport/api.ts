@@ -71,8 +71,9 @@ export const createApiTransport = (
         method: 'GET',
         token: visitorToken,
       })
-      // Gone, or the token no longer matches: the browser forgets the conversation.
-      if (response.status === 401 || response.status === 403 || response.status === 404) return null
+      // Gone, or the token no longer matches: the browser forgets the conversation. A refused origin
+      // (403) is the page's standing, not the conversation's, and is reported rather than forgotten.
+      if (response.status === 401 || response.status === 404) return null
       return read<WebsiteChatConversation>(response)
     },
     send: async (conversation, messageInput) =>

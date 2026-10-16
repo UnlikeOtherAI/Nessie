@@ -130,7 +130,9 @@ export const createDemoTransport = (
     start: (startInput) => {
       const message = visitorMessage(startInput.message)
       playTeamTurns()
-      return Promise.resolve({ conversationId, visitorToken: 'demo', state: 'open', handling: 'agent', messages: [message] })
+      return Promise.resolve({
+        conversationId, visitorToken: 'demo', state: 'open', handling: 'agent', messages: [message], cursor: null,
+      })
     },
     resume: () => Promise.resolve(null),
     send: (_conversation, messageInput) => {
