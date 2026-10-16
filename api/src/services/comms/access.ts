@@ -85,7 +85,7 @@ export const eligibleCommsAssignees = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   teamIds: string[],
-): Promise<Array<{ id: string; displayName: string }>> => {
+): Promise<Array<{ id: string; displayName: string | null }>> => {
   const uniqueTeamIds = [...new Set(teamIds)]
   const organization = await prisma.organization.findUnique({
     where: { id: actor.tenant.organizationId },
@@ -142,7 +142,7 @@ export const eligibleCommsResponders = async (
   actor: AuthorizedActionContext,
   teamIds: string[],
   endpointIds: string[],
-): Promise<Array<{ id: string; displayName: string }>> => {
+): Promise<Array<{ id: string; displayName: string | null }>> => {
   const users = await eligibleCommsAssignees(prisma, actor, teamIds)
   const uniqueEndpointIds = [...new Set(endpointIds)]
   if (uniqueEndpointIds.length === 0 || users.length === 0) return []

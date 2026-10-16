@@ -84,7 +84,7 @@ export const resolvePrivateAgentConversation = async (
   }
   if (entitlement.status !== 'allowed') return { kind: 'none' }
   const uoaMembershipVerified = entitlement.entitlements.kind === 'uoa'
-  const ownerIsCurrentTeamMember = uoaMembershipVerified
+  const ownerIsCurrentTeamMember = entitlement.entitlements.kind === 'uoa'
     ? entitlement.entitlements.teamIds.includes(input.teamId)
     : await hasLiveTeamEntitlement(prisma, {
       organizationId: input.organizationId,

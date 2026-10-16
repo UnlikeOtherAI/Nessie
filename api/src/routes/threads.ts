@@ -357,7 +357,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
     if (workThread && !(await canPostInTicketWorkThread(prisma, {
       thread: workThread,
       userId: actorContext.actor.actorId,
-      isOrganizationAdmin: isAdminActor(actorContext),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
     }))) {
       sendApiError(reply, 403, 'TICKET_WORK_THREAD_READ_ONLY', TICKET_WORK_THREAD_READ_ONLY_SENTENCE)
       return reply

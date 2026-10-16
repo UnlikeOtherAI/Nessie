@@ -137,6 +137,11 @@ const fakePrisma = (overrides: { failExecutors?: boolean; withExecutors?: boolea
   organizationMember: {
     findUnique: async () => ({ deactivatedAt: null, role: 'owner' }),
   },
+  organization: {
+    // Exercise the local-install authorization path instead of letting a
+    // missing organization row make the executor appear inaccessible.
+    findUnique: async () => ({ externalOrgId: null }),
+  },
   projectMember: { findMany: async () => [], findUnique: async () => null },
   toolRegistryEntry: {
     findMany: async (args: { where?: { builtin?: boolean } }) =>

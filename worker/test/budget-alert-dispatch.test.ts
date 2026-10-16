@@ -22,7 +22,9 @@ const ENCRYPTION_KEY_RING = {
   legacyKey: AUTH_SECRET,
 } as const
 
-const encrypt = (plaintext: string) => encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, plaintext)
+const encrypt = (plaintext: string) => encryptWithKeyRing(
+  ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, plaintext,
+)
 
 type OrgMember = { userId: string; role: 'owner' | 'admin' | 'member'; deactivatedAt: Date | null }
 type ScopeMember = { userId: string; role: 'owner' | 'admin' | 'member' }
@@ -308,6 +310,7 @@ test('org-scoped budget notifies owners and admins', async () => {
 
 test('bound budget alerts use active UOA admins and never read local admin rows', async () => {
   const state = ownersState({
+    markers: [marker({ scopeType: 'organization', scopeId: 'org-1' })],
     externalOrgId: 'uoa-org-1',
     orgMembers: [{ userId: 'stale-local-admin', role: 'owner', deactivatedAt: null }],
     principals: [{ userId: 'live-admin', uoaSub: 'uoa-live-admin' }],

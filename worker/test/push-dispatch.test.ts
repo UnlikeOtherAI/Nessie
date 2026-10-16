@@ -325,8 +325,8 @@ test('withholds a generic protected reply when its grantor has been deactivated'
 })
 
 test('excludes the author and notifies only active organization members', async () => {
-  // The handler requires an active organization membership as well as channel
-  // membership, so deactivated users cannot receive a retained-channel push.
+  // The handler requires current organization and selected-team authority as
+  // well as channel membership, so stale local memberships cannot receive a push.
   let appliedWhere: unknown
   const state: FakeState = {
     creds: [apnsCred()],
@@ -346,15 +346,7 @@ test('excludes the author and notifies only active organization members', async 
     { prisma, encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
     payload({ authorUserId: 'author-1' }),
   )
-  assert.deepEqual(appliedWhere, {
-    channelId: 'channel-1',
-    userId: { not: 'author-1' },
-    user: {
-      organizationMembers: {
-        some: { deactivatedAt: null, organizationId: 'org-1' },
-      },
-    },
-  })
+  assert.deepEqual(appliedWhere, { channelId: 'channel-1', userId: { not: 'author-1' } })
   assert.equal(summary.sent, 1)
   assert.deepEqual(apnsCalls.map((c) => c.token), ['tok-u2'])
 })

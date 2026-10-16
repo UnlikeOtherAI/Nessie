@@ -43,9 +43,48 @@ const createPrincipal = async (prisma: PrismaClient) => {
   return { organizationId: organization.id, userId: user.id }
 }
 
+const createBoundPrincipal = async (prisma: PrismaClient) => {
+  const externalOrgId = `uoa-org-${randomUUID()}`
+  const externalTeamId = `uoa-team-${randomUUID()}`
+  const subject = `uoa-sub-${randomUUID()}`
+  const organization = await prisma.organization.create({
+    data: { externalOrgId, name: null },
+  })
+  const anchor = await prisma.project.create({
+    data: { name: null, organizationId: organization.id },
+  })
+  await prisma.team.create({
+    data: {
+      externalOrgId,
+      externalTeamId,
+      name: null,
+      projectId: anchor.id,
+    },
+  })
+  const user = await prisma.user.create({ data: { uoaSub: subject } })
+  await prisma.organizationPrincipal.create({
+    data: { organizationId: organization.id, userId: user.id, uoaSub: subject },
+  })
+  await prisma.productAccountLink.create({
+    data: {
+      activeOrgId: externalOrgId,
+      activeTeamId: externalTeamId,
+      externalAccountId: subject,
+      lastVerifiedAt: new Date(),
+      organizationId: organization.id,
+      productSlug: 'nessie',
+      status: 'linked',
+      uoaSub: subject,
+      uoaTokenVersion: 7,
+      userId: user.id,
+    },
+  })
+  return { externalOrgId, externalTeamId, organizationId: organization.id, subject, userId: user.id }
+}
+
 const issueUoaFamily = async (
   prisma: PrismaClient,
-  principal: Awaited<ReturnType<typeof createPrincipal>>,
+  principal: Awaited<ReturnType<typeof createBoundPrincipal>>,
   refreshToken = `uoa-${randomUUID()}`,
   refreshTokenExpiresAt = new Date(Date.now() + 30 * DAY_MS),
 ) => issueRefreshToken(prisma, {
@@ -59,9 +98,9 @@ const issueUoaFamily = async (
   uoaSession: {
     configUrl: 'https://api.example.com/api/auth/sso/config',
     identity: {
-      organizationId: 'uoa-org',
-      subject: 'uoa-user',
-      teamId: 'uoa-team',
+      organizationId: principal.externalOrgId,
+      subject: principal.subject,
+      teamId: principal.externalTeamId,
       tokenVersion: 7,
     },
     refreshToken,
@@ -98,16 +137,52 @@ const rotate = (
 runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica races', async (t) => {
   const prisma = new PrismaClient()
   const principal = await createPrincipal(prisma)
+  const uoaPrincipal = await createBoundPrincipal(prisma)
   t.after(async () => {
     await prisma.user.delete({ where: { id: principal.userId } }).catch(() => undefined)
     await prisma.organization.delete({
       where: { id: principal.organizationId },
     }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: uoaPrincipal.userId } }).catch(() => undefined)
+    await prisma.organization.delete({ where: { id: uoaPrincipal.organizationId } }).catch(() => undefined)
     await prisma.$disconnect()
   })
 
+  await t.test('bound issuance uses the stable subject and linked epoch without local membership projections', async () => {
+    assert.equal(await prisma.organizationMember.count({
+      where: { organizationId: uoaPrincipal.organizationId, userId: uoaPrincipal.userId },
+    }), 0)
+    const linkKey = { organizationId_userId_productSlug: {
+      organizationId: uoaPrincipal.organizationId, userId: uoaPrincipal.userId, productSlug: 'nessie',
+    } }
+    // Active team columns are last-seen metadata; the session uses its verified
+    // external tuple plus the stable local team binding instead.
+    await prisma.productAccountLink.update({
+      where: linkKey,
+      data: { activeOrgId: null, activeTeamId: null },
+    })
+    const issued = await issueUoaFamily(prisma, uoaPrincipal)
+    const stored = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashRefreshToken(issued.rawToken) },
+    })
+    assert.equal(stored.providerType, 'uoa')
+    assert.equal(await prisma.uoaSessionCredential.count({ where: { familyId: stored.familyId } }), 1)
+
+    await prisma.productAccountLink.update({ where: linkKey, data: { status: 'revoked' } })
+    await assert.rejects(issueUoaFamily(prisma, uoaPrincipal), /authenticated user state changed/)
+    await prisma.productAccountLink.update({
+      where: linkKey,
+      data: { status: 'linked', uoaTokenVersion: 8 },
+    })
+    await assert.rejects(issueUoaFamily(prisma, uoaPrincipal), /authenticated user state changed/)
+    await prisma.productAccountLink.update({
+      where: linkKey,
+      data: { uoaTokenVersion: 7 },
+    })
+  })
+
   await t.test('current rotation and ancestor replay return one exact successor', async () => {
-    const first = await issueUoaFamily(prisma, principal)
+    const first = await issueUoaFamily(prisma, uoaPrincipal)
     const second = await rotate(prisma, first.rawToken)
     assert.equal(second.ok, true)
     if (!second.ok) return
@@ -145,7 +220,7 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
       datasources: { db: { url: databaseUrl.toString() } },
     })
     t.after(() => singleConnectionPrisma.$disconnect())
-    const issued = await issueUoaFamily(singleConnectionPrisma, principal)
+    const issued = await issueUoaFamily(singleConnectionPrisma, uoaPrincipal)
     const gate = deferred()
     const entered = deferred()
     const rotation = rotate(
@@ -170,7 +245,7 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
   })
 
   await t.test('logout waiting on rotation revokes its resulting successor', async () => {
-    const issued = await issueUoaFamily(prisma, principal)
+    const issued = await issueUoaFamily(prisma, uoaPrincipal)
     const gate = deferred()
     const entered = deferred()
     // Upstream renewal deliberately holds no lock, so a logout started while it
@@ -273,7 +348,7 @@ runDatabaseTest('PostgreSQL refresh-family and user locks close cross-replica ra
     const expiredAt = new Date(Date.now() - 1_000)
     const issued = await issueUoaFamily(
       prisma,
-      principal,
+      uoaPrincipal,
       `expired-${randomUUID()}`,
       expiredAt,
     )

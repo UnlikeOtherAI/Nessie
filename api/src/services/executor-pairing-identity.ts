@@ -22,7 +22,7 @@ export const executorPairingAuthority = async (
 ): Promise<PairingClaimAuthority> => {
   const organization = await prisma.organization.findUnique({ where: { id: input.organizationId } })
   if (!organization) refuse()
-  let organizationName: string
+  let organizationName: string | null
   let manager: boolean
   let teams: ExecutorPairingOptions['teams']
   if (organization.externalOrgId) {
@@ -47,8 +47,7 @@ export const executorPairingAuthority = async (
     manager = org.org_role === 'owner' || org.org_role === 'admin'
     const entries = parseUoaTeamDirectoryPayload(payload, settings.authBaseUrl)?.entries.filter((entry) =>
       entry.organizationId === organization.externalOrgId && org.teams.includes(entry.teamId)) ?? []
-    organizationName = entries.find((entry) => entry.orgName)?.orgName ?? ''
-    if (!organizationName) refuse()
+    organizationName = entries.find((entry) => entry.orgName)?.orgName ?? null
     const references = await prisma.team.findMany({ where: {
       externalOrgId: organization.externalOrgId, externalTeamId: { in: entries.map((entry) => entry.teamId) },
       project: { organizationId: organization.id },

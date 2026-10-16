@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { CredentialStore } from '@nessie/dashboard'
 
 import { loginStatusOf, resetAgentBrowser } from '@nessie/browser-cloud'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import { AgentBrowserResponseSchema, BrowserLoginListSchema } from '../contracts/browser-cloud.js'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -51,6 +52,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
     select: {
       id: true,
       kind: true,
+      teamId: true,
       principalUserId: true,
       createdAt: true,
       lastUsedAt: true,
@@ -62,7 +64,6 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
           createdAt: true,
           userId: true,
           teamShareConfirmedAt: true,
-          member: { select: { user: { select: { displayName: true } } } },
         },
         orderBy: { createdAt: 'desc' },
       },
@@ -78,6 +79,15 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
     },
   })
   const loginStatus = loginStatusOf(browser)
+  const signerNames = actorContext.actor.actorType === 'user' && browser.logins.length > 0
+    ? await listLiveTeamPeopleWithNames(prisma, {
+      organizationId,
+      teamId: browser.teamId,
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
+    : []
+  const signerNameByUserId = new Map(signerNames.map((person) => [person.userId, person.displayName]))
 
   return createApiResponse(AgentBrowserResponseSchema.parse({
     browser: {
@@ -95,7 +105,7 @@ app.get('/api/agents/:agentId/browser', async (request, reply) => {
         serviceHint: login.serviceHint,
         createdAt: login.createdAt.toISOString(),
         signedInByUserId: login.userId,
-        signedInByName: login.member?.user.displayName ?? null,
+        signedInByName: signerNameByUserId.get(login.userId) ?? null,
       })) : [],
     },
   }))

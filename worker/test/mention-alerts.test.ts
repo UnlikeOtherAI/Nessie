@@ -39,10 +39,25 @@ const makeDeps = (input: {
   const prisma = {
     channel: {
       findUnique: async () => ({
+        organizationId: ORG,
+        teamId: 'team-1',
+        project: { teamId: 'team-1' },
+        organization: { externalOrgId: null },
         systemChannelType: null,
         type: 'standard',
         visibility: input.visibility ?? 'private',
       }),
+    },
+    team: {
+      findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+        project: { organization: { externalOrgId: null } } }),
+    },
+    teamMember: {
+      findMany: async () => [...input.members, ...(input.organizationMembers ?? [])]
+        .filter((member, index, people) => people.findIndex(({ id }) => id === member.id) === index)
+        .map((member) => ({ role: 'member', user: { id: member.id, displayName: member.displayName,
+          email: null, avatarUrl: null, avatarAttachmentId: null,
+          organizationMembers: [{ role: 'member' }] } })),
     },
     channelMember: {
       findMany: async () => input.members.map((member) => ({ user: member })),

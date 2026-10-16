@@ -114,5 +114,12 @@ test('bound automatic-membership repair alerts reach only active org admins in t
   })
 
   assert.equal(created, 1)
-  assert.deepEqual(recorded, [{ userId: 'admin-in-team' }])
+  assert.deepEqual(recorded, [{
+    automaticMembershipRuleId: 'rule-1',
+    eventKey: 'automatic-membership:rule:rule-1:9',
+    kind: 'automatic_membership_health',
+    metadata: { reason: 'The authorizing administrator no longer has access.' },
+    organizationId: 'organization-1',
+    userId: 'admin-in-team',
+  }])
 })
