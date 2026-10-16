@@ -141,7 +141,8 @@ export const runPairingCodeCli = async (
       }
       const input = args.includes('--pairing-input-stdin') ? await stdin() : {
         ...(workspace ? { workspaceRoot: workspace } : {}), replace: args.includes('--replace'),
-        ...(operations !== undefined ? { operationKeys: operations.split(',').map((entry) => entry.trim()) } : {}),
+        ...(operations !== undefined
+          ? { operationKeys: operations.split(',').map((entry) => entry.trim()) } : {}),
       }
       const operationKeys = pairingOperationKeys(input.operationKeys)
       const workspaceFolders = await requestedFolders(input)
