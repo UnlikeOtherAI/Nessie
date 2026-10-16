@@ -47,6 +47,21 @@ export const postPairing: ExecutorApiClient['pairing'] = async (origin, action, 
   }
 }
 
+/** Initial pairing may narrow the default workspace policy, never add host operations. */
+export const pairingOperationKeys = (value: unknown): string[] | undefined => {
+  if (value === undefined) return undefined
+  if (!Array.isArray(value) || value.length === 0 || new Set(value).size !== value.length
+    || value.some((operation) => typeof operation !== 'string'
+      || !(EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS as readonly string[]).includes(operation))) {
+    throw new Error('Choose distinct workspace operations for the initial pairing.')
+  }
+  return [...value] as string[]
+}
+
+const sameOperations = (left: readonly string[], right: readonly string[]): boolean => (
+  left.length === right.length && left.every((operation) => right.includes(operation))
+)
+
 const pairingDependencies = {
   acquireExecutorDaemonLease, clearExecutorState, clearPairingCode, configureExecutorWorkspaceFolders,
   loadExecutorState, loadPairingCode, postPairing, saveExecutorState, savePairingCode,
@@ -88,9 +103,12 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
     return { status: 'paired', apiBaseUrl: state.apiBaseUrl, ...labels(claim) }
   }
 
-  const localPolicy = (folders: ExecutorWorkspaceFolder[]): ExecutorLocalState['descriptor'] => ({
+  const localPolicy = (
+    folders: ExecutorWorkspaceFolder[],
+    operations: readonly string[] = EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS,
+  ): ExecutorLocalState['descriptor'] => ({
     limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65_536, maxSessions: 1 },
-    operationKeys: [...EXECUTOR_WORKSPACE_ONLY_OPERATION_KEYS], profiles: ['workspace_sandbox'], revision: 1,
+    operationKeys: [...operations], profiles: ['workspace_sandbox'], revision: 1,
     workspaceFolders: executorWorkspaceFolderNames(folders),
   })
 
@@ -123,12 +141,17 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
 
   const startPairingCode = async (input: {
     apiBaseUrl: string
+    operationKeys?: string[]
     replace?: boolean
     stateDir: string
     workspaceFolders: ExecutorWorkspaceFolder[]
   }): Promise<PairingCodeView> => {
+    const operations = pairingOperationKeys(input.operationKeys)
     const pending = await loadPairingCode(input.stateDir)
     if (pending) {
+      if (operations && !sameOperations(operations, pending.request.descriptor.descriptor.operationKeys)) {
+        throw new Error('This pairing already uses different operations. Finish it before choosing another policy.')
+      }
       const view = await pairingCodeStatus(input.stateDir)
       if (view.status !== 'expired') return view
       // Only the server's poll outcome may retire an attempt: an old local deadline
@@ -136,6 +159,10 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
       await clearPairingCode(input.stateDir)
     }
     const existing = await existingState(input.stateDir)
+    if (existing && !input.replace && operations
+      && !sameOperations(operations, existing.descriptor.operationKeys)) {
+      throw new Error('This computer is already paired with different operations. Change its permissions explicitly.')
+    }
     if (existing && !input.replace) return { ...await connectedView(existing), status: 'alreadyPaired' }
     if (existing && existing.apiBaseUrl !== input.apiBaseUrl) {
       throw new Error('Replace this pairing in the same Nessie service. Disconnect it before choosing a different service.')
@@ -149,7 +176,7 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
       const payload = {
         requestId: randomUUID(), timestamp: new Date().toISOString(), machineName: hostname().slice(0, 120),
         machinePublicKey: keys.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('base64url'),
-        descriptor: buildSignedDescriptor(machinePrivateKey, localPolicy(folders)),
+        descriptor: buildSignedDescriptor(machinePrivateKey, localPolicy(folders, operations)),
         ...(existing ? { replacesExecutorId: existing.executorId } : {}),
       }
       const prepared: PendingPairingCode = {
@@ -179,7 +206,9 @@ export const createPairingCodeClient = (overrides: Partial<typeof pairingDepende
     if (state && state.executorId !== claim.executorId) throw new Error('This computer already has another pairing.')
     if (!state) await saveExecutorState(directory, {
       commandPolicy: newLocalCommandPolicy(),
-      apiBaseUrl: pending.apiBaseUrl, descriptor: localPolicy(pending.workspaceFolders), executorId: claim.executorId,
+      apiBaseUrl: pending.apiBaseUrl,
+      descriptor: localPolicy(pending.workspaceFolders, pending.request.descriptor.descriptor.operationKeys),
+      executorId: claim.executorId,
       machinePrivateKey: pending.machinePrivateKey, machinePublicKey: pending.request.machinePublicKey,
       workspaceFolders: pending.workspaceFolders,
     })

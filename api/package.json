@@ -109,7 +109,8 @@
     "test:chatgpt-auth": "node --test --test-concurrency=1 --import tsx test/chatgpt-installed-contract.test.ts test/executor-personal-principal.test.ts test/executor-personal-disconnect.test.ts test/executor-personal-daemon-auth.test.ts test/executor-personal-receipt-auth.test.ts test/personal-inference-receipt-intake.test.ts test/personal-inference-never-accepted-flow.test.ts test/personal-inference-admission.test.ts test/personal-inference-public-read.test.ts test/personal-inference-agent-create.test.ts test/agent-routing-profile-contract.test.ts test/build-declaration-boundary.test.ts test/personal-message-delivery.test.ts test/personal-automation-authorization.test.ts test/personal-automation-admission.test.ts test/personal-automation-status.test.ts test/personal-knowledge-embedding-source.test.ts test/personal-inference-resource.test.ts test/personal-inference-controlplane.test.ts",
     "test:server-codex-retirement": "node --test --test-concurrency=1 --import tsx test/server-codex-retirement.test.ts",
     "test:app-lifecycle": "node --test --test-concurrency=1 --import tsx test/app-resource-owner.test.ts test/worker-resource-owner.test.ts test/api-composition-root.test.ts test/api-boot-no-seeding.test.ts test/health-readiness.test.ts test/maintenance-timers.test.ts",
-    "test:uoa-organization-principal-migration": "node --test --test-timeout=600000 --test-concurrency=1 --import tsx test/uoa-organization-principal-migration-db.test.ts test/uoa-hierarchy-name-migration-db.test.ts"
+    "test:uoa-organization-principal-migration": "node --test --test-timeout=600000 --test-concurrency=1 --import tsx test/uoa-organization-principal-migration-db.test.ts test/uoa-hierarchy-name-migration-db.test.ts",
+    "test:jwt-auth": "node --test --test-concurrency=2 --import tsx test/session-token.test.ts test/session-token-uoa-identity.test.ts test/session-revocation.test.ts test/gmail-push-auth.test.ts test/auth-logout-account-slot.test.ts test/auth-logout-exact-session.test.ts test/auth-logout-origin.test.ts test/auth-logout-revocation-cache.test.ts test/auth-session-revocation-db.test.ts test/auth-tenant-handoff.test.ts test/auth-login-team-target.test.ts test/auth-login-team-recovery-fence.test.ts test/auth-login-team-recovery-success.test.ts test/team-invitation-accept.test.ts test/organization-wide-team-postgres.test.ts test/switch-actor-context-postgres.test.ts test/uoa-membership-authentication-postgres.test.ts test/uoa-request-authorization.test.ts test/uoa-session-refresh.test.ts test/uoa-session-refresh-recovery.test.ts test/uoa-session-refresh-errors.test.ts test/refresh-token.test.ts test/refresh-token-postgres-races.test.ts test/refresh-token-team-switch.test.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
@@ -150,6 +151,7 @@
     "cron-parser": "^5.5.0",
     "fastify": "^5.8.4",
     "geoip-country": "5.0.202609300220",
+    "jose": "6.2.3",
     "pg": "^8.16.3",
     "pngjs": "7.0.0",
     "saxes": "6.0.0",

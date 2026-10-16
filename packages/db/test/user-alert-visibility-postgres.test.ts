@@ -23,6 +23,11 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
   await prisma.organizationMember.create({
     data: { organizationId: organization.id, userId: user.id },
   })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
   await prisma.userAlert.create({
     data: {
       eventKey: `team-invite:${suffix}`,
@@ -31,18 +36,11 @@ runDatabaseTest('team invitation alerts disappear when the recipient is deactiva
         inviteId: `invite-${suffix}`,
         organizationId: `uoa-org-${suffix}`,
         teamId: `uoa-team-${suffix}`,
-        teamName: 'Engineering',
       },
       organizationId: organization.id,
       userId: user.id,
     },
   })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
-    await prisma.$disconnect()
-  })
-
   const where = visibleUserAlertWhere({
     organizationId: organization.id,
     userId: user.id,
@@ -67,18 +65,27 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   const externalOrgId = `uoa-alert-org-${suffix}`
   const externalTeamId = `uoa-alert-team-${suffix}`
   const organization = await prisma.organization.create({
-    data: { externalOrgId, name: `bound alert ${suffix}` },
+    data: { externalOrgId, name: null },
   })
+  const subject = `bound-subject-${suffix}`
   const user = await prisma.user.create({
-    data: { displayName: 'Bound invitee', email: `bound-alert-${suffix}@example.test` },
+    data: { uoaSub: subject, displayName: null, email: null },
   })
-  const project = await prisma.project.create({ data: { name: `anchor ${suffix}`, organizationId: organization.id } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: user.id, uoaSub: subject,
+  } })
+  t.after(async () => {
+    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { name: null, organizationId: organization.id } })
   const team = await prisma.team.create({
     data: { externalOrgId, externalTeamId, name: null, projectId: project.id },
   })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
   const otherProject = await prisma.project.create({
-    data: { name: `other anchor ${suffix}`, organizationId: organization.id },
+    data: { name: null, organizationId: organization.id },
   })
   const otherTeam = await prisma.team.create({
     data: { externalOrgId, externalTeamId: `uoa-alert-other-team-${suffix}`, name: null,
@@ -117,7 +124,8 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
     teamId: otherTeam.id, type: 'dm', visibility: 'private',
   } })
   const otherPublicChannel = await prisma.channel.create({ data: {
-    label: 'Other team public room', organizationId: organization.id, projectId: otherProject.id,
+    label: 'Other team public room', slug: `other-public-${suffix}`,
+    organizationId: organization.id, projectId: otherProject.id,
     teamId: otherTeam.id, type: 'standard', visibility: 'public',
   } })
   const privateAgent = await prisma.agent.create({ data: {
@@ -126,7 +134,7 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
   } })
   const agentSpace = await prisma.knowledgeSpace.create({ data: {
     name: `Agent documents ${suffix}`, organizationId: organization.id, projectId: project.id, teamId: team.id,
-    ownerAgentId: privateAgent.id, createdBy: user.id, visibility: 'project',
+    ownerAgentId: privateAgent.id, createdBy: user.id, visibility: 'private',
   } })
   const publishedPage = await prisma.knowledgePage.create({ data: {
     title: `Published ${suffix}`, organizationId: organization.id, projectId: project.id, spaceId: agentSpace.id,
@@ -172,12 +180,6 @@ runDatabaseTest('a verified bound alert reader does not require a mirrored organ
       userId: user.id,
     },
   })
-  t.after(async () => {
-    await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
-    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)
-    await prisma.$disconnect()
-  })
-
   const input = {
     organizationId: organization.id,
     teamId: team.id,
