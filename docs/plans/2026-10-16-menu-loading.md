@@ -98,25 +98,25 @@ Keep fixed ports, verify started services, and do not stop another owner's job.
 
 ## MENU-A — UOA request proof and Channels
 
-- [ ] Establish one fresh UOA entitlement result per incoming request and reuse
+- [x] Establish one fresh UOA entitlement result per admitted read request and reuse
   it only for its exact actor, organisation and selected team.
-- [ ] Preserve revocation, source/disclosure checks, service/agent distinctions
+- [x] Preserve revocation, source/disclosure checks, service/agent distinctions
   and denial behaviour; add no durable or long-lived permission mirror.
-- [ ] Add a typed sidebar summary projection sharing existing selection,
+- [x] Add a typed sidebar summary projection sharing existing selection,
   authorisation, ordering and cursor logic with the full conversation reader.
-- [ ] Exclude preview, run-progress and terminal-outcome work unused by the menu.
-- [ ] Give summary and detail records explicit schemas/query identities.
-- [ ] Preserve recency, unread indicators, ticket/document grouping and More.
-- [ ] Use shared pending/error/empty states; show empty only after success.
-- [ ] Retain rows, expansion, selection and scroll during background refresh.
+- [x] Exclude preview, run-progress and terminal-outcome work unused by the menu.
+- [x] Give summary and detail records explicit schemas/query identities.
+- [x] Preserve recency, unread indicators, ticket/document grouping and More.
+- [x] Use shared pending/error/empty states; show empty only after success.
+- [x] Retain rows, expansion, selection and scroll during background refresh.
 - [ ] Investigate snapshot eligibility, eviction, flush timing and hydration
   for the reported reload symptom; hand snapshot changes to MENU-D.
-- [ ] Profile larger histories; optimise the broad candidate scan only if
+- [x] Profile larger histories; optimise the broad candidate scan only if
   measured query work warrants it, with deterministic cursor behaviour.
-- [ ] Add focused real-boundary tests and headless reload/navigation cases.
-- [ ] Update affected navigation/auth/loading documentation.
-- [ ] Produce review PR, screenshot manifest and before/after request evidence.
-- [ ] Lead independently reviews and integrates the tested SHA.
+- [x] Add focused real-boundary tests and headless reload/navigation cases.
+- [x] Update affected navigation/auth/loading documentation.
+- [x] Produce review PR, screenshot manifest and before/after request evidence.
+- [x] Lead independently reviews and integrates the tested SHA.
 
 Expected improvement is removal of repeated 260–400ms UOA round trips in the
 profiled path plus unused enrichment. This is a hypothesis to measure, not a
@@ -148,8 +148,9 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 - [ ] Batch-load existing project folders; provision only missing folders through
   the existing idempotent locked creation path.
 - [ ] Preserve first-use My Documents and reachable project-folder guarantees.
-- [ ] Remove recurring legacy repair from normal root latency only after a
-  durable retryable migration/creation path provides the same guarantee.
+- [ ] Make completed legacy repair a single canonical, id-only no-op query on
+  normal root reads; preserve the existing synchronous, idempotent retry for
+  genuinely incomplete documents, with selected-team and private-agent gates.
 - [ ] Introduce an explicit metadata-only listing projection shared by tree and
   Latest consumers, with batched disclosure metadata rather than full-version
   hydration. Ordinary entitled rows require no version bodies.
@@ -171,6 +172,10 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 No fire-and-forget repair, hand-editing of stuck jobs or silent truncation may
 substitute for a durable recovery path. If a migration prerequisite is too broad,
 retain that required criterion open and report the measured remaining cost.
+The reviewed repair decision retains synchronous recovery for incomplete rows
+instead of adding a queue or migration. Completed rows avoid hydrating the full
+agent catalog and its profiles, messages, tool calls and runs. This does not
+claim that first-use repair work has been moved off the request path.
 
 Reviewed caption constraint: existing storage has no persisted safe published
 caption. Restricted rows whose title must come from released content may batch
@@ -275,7 +280,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 
 | Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
 | --- | --- | --- | --- | --- |
-| MENU-A | Pending | Pending | Pending | Pending |
+| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots and assertions reviewed; cache restoration and integrated/Opus checks remain | `1c348375f` |
 | MENU-B | Pending | Pending | Pending | Pending |
 | MENU-C | Pending | Pending | Pending | Pending |
 | MENU-D | Pending | Pending | Pending | Pending |
@@ -284,5 +289,13 @@ MENU-A/B/C dispatched from `9696a7830910b372d79786cd8d9fd00cc6d65f45`.
 The user requested notice to the other process; the lead notified
 "Nessie general optimisations" of ownership and PERF-04/06 overlap on 2026-10-16.
 ChatterBox is unavailable in this session; direct thread notice was authorized.
+
+MENU-A passed 81 focused tests with zero skips, API/admin typechecks, scoped
+ESLint and seven-locale translation lint. Maxis ran portable checks; Minis ran
+headless desktop/phone flows. The five paired 990-thread samples over the DB
+tunnel were noisy and did not demonstrate a latency improvement (rich median
+338ms, summary 462ms). The established reductions are one canonical UOA read
+per opted-in request and two aggregate reads instead of five rich content reads.
+The candidate scan remains unchanged. MENU-D starts from integrated `1c348375f`.
 
 Final integrated evaluation and final main PR: pending.
