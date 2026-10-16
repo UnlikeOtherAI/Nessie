@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 import { createCommsPage } from './browser-context.mjs'
 import { createCommsFixtures } from './fixtures.mjs'
+import { strictClientsFixture, observeClientsPage, assertClientsProof } from './clients-proof.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'clients-loading')
 await mkdir(shots, { recursive: true })
@@ -33,7 +34,10 @@ const longListRoute = (route, pathname, conversationId) => ({ fulfill: (options)
     const source = original.find((row) => row.id === conversationId) ?? original[0]
     response.data[field] = [...original, ...Array.from({ length: 18 }, (_, index) => ({
       ...source, id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
-      ...(field === 'rows' ? { label: `Fixture contact ${index + 1}` }
+      ...(field === 'rows' ? { seed: `fixture-person-${index + 1}`, record: {
+        ...source.record, displayName: `Fixture person ${index + 1}`,
+        key: { ...source.record.key, recordId: `fixture-person-${index + 1}` },
+      } }
         : { customerLabel: `Fixture sender ${index + 1}`, assignedUserId: null, assignedUserLabel: null }),
     }))]
     if (response.data.meta) response.data.meta.total = response.data[field].length
@@ -54,7 +58,8 @@ try {
   await warmAdmin(browser, '/comms')
   for (const width of [1280, 390]) {
     const menuRoute = width === 1280 ? '/comms/inbox?view=all' : '/comms'
-    const fixture = createCommsFixtures()
+    const proof = strictClientsFixture(createCommsFixtures())
+    const { fixture } = proof
     const { context, page } = await createCommsPage(browser, fixture, width, 844, false, width === 390)
     const definitions = barrier()
     const counts = barrier()
@@ -66,8 +71,7 @@ try {
     let refreshStarted = false
     let summaryCalls = 0
     let definitionCalls = 0
-    const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    const errors = observeClientsPage(page)
     await context.route('**/api/**', async (route, request) => {
       const pathname = new URL(request.url()).pathname
       if (pathname === stagesPath) { definitionCalls += 1; await definitions.promise }
@@ -106,7 +110,7 @@ try {
       const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
       const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
       await menu.getByRole('status').filter({ hasText: 'Loading lifecycle stages' }).waitFor()
-      assert.equal(summaryCalls, 0, 'folded Records must not start counted lifecycle reads')
+      assert.equal(summaryCalls, 0, 'folded People must not start counted lifecycle reads')
       await menu.locator('a[href="/comms/inbox?view=all"]').waitFor()
       await shot('menu-cold-loading')
       definitions.release()
@@ -134,7 +138,7 @@ try {
       assert.equal(definitionCalls, callsBeforeParentReload, 'folded Inbox fetched its expanded Lifecycle child')
       await inbox.click()
       await lead.waitFor()
-      const records = menu.getByRole('button', { name: 'Expand records', exact: true })
+      const records = menu.getByRole('button', { name: 'Show lifecycle stages', exact: true })
       const firstSummary = page.waitForRequest((request) => new URL(request.url()).pathname === '/api/comms/overview/lifecycle')
       await records.click()
       await firstSummary
@@ -146,10 +150,10 @@ try {
       await contacts.waitFor()
       assert.equal(await contacts.getAttribute('aria-expanded'), 'false')
       await page.waitForTimeout(300)
-      assert.equal(summaryCalls, summariesBeforeReload, 'folded Contacts fetched its expanded Records child')
+      assert.equal(summaryCalls, summariesBeforeReload, 'folded Contacts fetched its expanded People child')
       await contacts.click()
       await menu.locator('a[href^="/comms/customers"][href*="stage=lead"]').waitFor()
-      await shot('records-labels-counts-held')
+      await shot('people-labels-counts-held')
       counts.release()
       await lead.click()
       await page.waitForURL((url) => url.searchParams.get('stage') === 'lead')
@@ -216,7 +220,7 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await deniedAlert.waitFor({ state: 'detached' })
       await lead.waitFor()
-      await menu.locator('a[href="/comms/customers?view=all"]').click()
+      await menu.locator('a[href="/comms/customers?view=people"]').click()
       await page.waitForURL((url) => url.pathname === '/comms/customers')
       await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
       await shot('contacts-settled')
@@ -232,7 +236,7 @@ try {
       failContacts = false
       await retry.click()
       await retry.waitFor({ state: 'detached' })
-      assert.deepEqual(errors, [])
+      assertClientsProof(proof, errors)
       console.log(`${width}px: loading, count-independent labels, persisted collapse/reopen, stable refresh and detail/Contacts passed`)
     } catch (error) {
       await page.screenshot({ path: join(shots, `failure-${width}.png`), fullPage: true })
@@ -243,8 +247,10 @@ try {
       await context.close()
     }
     // A provider refusal remains visibly retryable, never an empty stage list.
-    const failure = createCommsFixtures()
+    const coldProof = strictClientsFixture(createCommsFixtures())
+    const failure = coldProof.fixture
     const retryPage = await createCommsPage(browser, failure, width, 844, false, width === 390)
+    const coldErrors = observeClientsPage(retryPage.page)
     let unavailable = true
     await retryPage.context.route('**/api/comms/overview/stages*', (route, request) => unavailable
       ? route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { state: 'unavailable', provider: 'hubspot' } }) })
@@ -260,6 +266,7 @@ try {
       await menu.getByRole('button', { name: 'Retry', exact: true }).click()
       await menu.locator('a[href="/comms/inbox?view=all&stage=lead"]').waitFor()
       assert.equal(await menu.getByRole('alert').count(), 0)
+      assertClientsProof(coldProof, coldErrors)
     } finally { await retryPage.context.close() }
   }
   await writeFile(join(shots, 'scenarios.json'), JSON.stringify(evidence, null, 2) + '\n')
