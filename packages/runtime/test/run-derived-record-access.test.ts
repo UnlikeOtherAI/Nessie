@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { generateKeyPairSync } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { createRunDerivedRecordReader } from '../src/run-derived-record-access.js'
 import { buildGrantPrisma } from './disclosure-access-fixture.js'
+import { resolveLiveEntitlements } from '../src/uoa-live-entitlements.js'
 
 const viewer = { organizationId: 'org-1', teamId: 'team-1', userId: 'user-1', uoaIdentity: undefined }
 const row = (id: string) => ({
@@ -65,4 +67,48 @@ test('a proof for another human or selected team cannot authorize run cards', as
       [false])
   }
   assert.equal(queries, 0)
+})
+
+test('the canonical signed UOA proof admits a batch and the next revoked proof denies it', async () => {
+  const base = buildGrantPrisma()
+  base.prisma.organization.findUnique = (async () => ({ externalOrgId: 'uoa-org' })) as never
+  base.prisma.productAccountLink.findUnique = (async () => ({
+    status: 'linked', uoaSub: 'subject-1', uoaTokenVersion: 4,
+  })) as never
+  base.prisma.team.findMany = (async () => [{ id: 'team-1' }]) as never
+  let runQueries = 0
+  const prisma = { ...base.prisma, run: { findMany: async () => {
+    runQueries += 1
+    return [{ ...row('run-1'), basisScopes: [{ scopeId: 'team-1', scopeType: 'team' }] }]
+  } } } as unknown as PrismaClient
+  const identity = { organizationId: 'uoa-org', subject: 'subject-1', teamId: 'uoa-team-1', tokenVersion: 4 }
+  const privateKeyPem = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey
+    .export({ format: 'pem', type: 'pkcs1' }).toString()
+  let revoked = false
+  let wireReads = 0
+  const deps = {
+    settings: { authBaseUrl: 'https://uoa.example.test', clientSecret: 'synthetic', configUrl: 'https://nessie.example.test/config',
+      kid: 'perf05', privateKeyPem, sourceDomain: 'nessie.example.test' },
+    resolveHost: async () => ['8.8.8.8'] as never,
+    fetchImpl: (async (_url: unknown, init: RequestInit | undefined) => {
+      wireReads += 1
+      assert.ok(new Headers(init?.headers).get('x-uoa-subject-assertion'))
+      return new Response(JSON.stringify(revoked ? { code: 'SUBJECT_REVOKED' } : {
+        org: { org_id: 'uoa-org', org_role: 'admin', teams: ['uoa-team-1'] },
+      }), { status: revoked ? 403 : 200 })
+    }) as never,
+  }
+  const input = { ...viewer, uoaIdentity: identity }
+  const live = await resolveLiveEntitlements(prisma, input, deps)
+  assert.equal(live.kind, 'uoa')
+  assert.deepEqual(await createRunDerivedRecordReader(prisma, { ...input, liveEntitlements: live })
+    .readMany(Array.from({ length: 500 }, () => 'run-1')), Array.from({ length: 500 }, () => true))
+  assert.equal(runQueries, 1)
+  revoked = true
+  const nextProof = await resolveLiveEntitlements(prisma, input, deps)
+  assert.deepEqual(nextProof, { kind: 'denied' })
+  assert.deepEqual(await createRunDerivedRecordReader(prisma, { ...input, liveEntitlements: nextProof })
+    .readMany(['run-1']), [false])
+  assert.equal(wireReads, 2)
+  assert.equal(runQueries, 1, 'revocation cannot reuse an earlier request decision')
 })
