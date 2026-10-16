@@ -7,6 +7,8 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } from './menu-fixture.mjs'
 
 const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
+const phase = process.env.MENU_SAVED_READ_PHASE ?? 'all'
+assert(['all', 'board'].includes(phase), 'MENU_SAVED_READ_PHASE must be all or board')
 const results = []
 const saved = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
@@ -73,114 +75,121 @@ try {
       await router.navigate(destination)
     }, path)
     try {
-      fixture.hold(true)
-      await go('/channels')
-      assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
-        'the actual browser document is served by this worktree Vite source server')
-      await page.getByRole('status').filter({ hasText: 'Loading' }).first().waitFor()
-      assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
-      await shot('cold-held')
-      fixture.release()
-      await visible(page, 'Colleague 5 conversation 1').waitFor()
-      await visible(page, 'Jakub Rafaj').waitFor()
-      await waitSaved(page, 'Colleague 5 conversation 1')
-      assert.equal(await page.evaluate(() => Object.values(localStorage)
-        .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
-      const before = await saved(page)
-      assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
-      fixture.hold()
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      const restoredBranches = []
-      for (const agent of agents) {
-        for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
-        const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
-        const positions = Array.from({ length: 5 }, (_, index) =>
-          titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
-        assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
-          `${agent.name}'s five most recent ordinary titles retain order`)
-        assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
-        restoredBranches.push({ agentId: agent.id, titles: positions.map((position) => titles[position]), positions })
-        await visible(page, `${agent.name} conversation 5`).scrollIntoViewIfNeeded()
-        await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
+      if (phase === 'all') {
+        fixture.hold(true)
+        await go('/channels')
+        assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1,
+          'the actual browser document is served by this worktree Vite source server')
+        await page.getByRole('status').filter({ hasText: 'Loading' }).first().waitFor()
+        assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
+        await shot('cold-held')
+        fixture.release()
+        await visible(page, 'Colleague 5 conversation 1').waitFor()
+        await visible(page, 'Jakub Rafaj').waitFor()
+        await waitSaved(page, 'Colleague 5 conversation 1')
+        assert.equal(await page.evaluate(() => Object.values(localStorage)
+          .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
+        const before = await saved(page)
+        assert(!before.includes('Jakub Rafaj'), 'human profiles never enter saved menu data')
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        const restoredBranches = []
+        for (const agent of agents) {
+          for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
+          const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
+          const positions = Array.from({ length: 5 }, (_, index) =>
+            titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
+          assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
+            `${agent.name}'s five most recent ordinary titles retain order`)
+          assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
+          restoredBranches.push({ agentId: agent.id, titles: positions.map((position) => titles[position]), positions })
+          await visible(page, `${agent.name} conversation 5`).scrollIntoViewIfNeeded()
+          await shot(`restored-agent-${agents.indexOf(agent) + 1}-held`)
+        }
+        for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
+          `/api/agents/${agent.id}/conversation-summaries`)]) {
+          assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
+        }
+        assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
+        await shot('five-restored-held')
+        await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
+        await shot('five-restored-last-held')
+        fixture.release()
+        await visible(page, 'Colleague 5 conversation 1').waitFor()
+        await visible(page, 'Jakub Rafaj').waitFor()
+        await shot('five-settled')
+        await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+        await visible(page, 'CTO conversation 15').waitFor()
+        await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
+        await visible(page, 'CTO conversation 20').waitFor()
+        await shot('more')
+        results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
+          heldRequests: [...fixture.pending], restoredBranches, passed: true })
+
+        await navigate('/projects/directory')
+        await project(page, 'Project 25').waitFor()
+        await member(page).first().waitFor()
+        await waitSavedDirectory(page)
+        const directorySnapshot = await saved(page)
+        assert(!directorySnapshot.includes(profileName), 'directory members remain live')
+        assert(directorySnapshot.includes('"directory","{}",null,"forward",25'))
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await project(page, 'Project 25').waitFor()
+        assert(fixture.pending.includes('/api/projects/directory'))
+        assert.equal(await visible(page, profileName).count(), 0, 'no saved member labels or false empty-member claim')
+        await current(page).getByRole('button', { name: 'Next page', exact: true }).waitFor()
+        await shot('directory-restored-held')
+        fixture.release()
+        await member(page).first().waitFor()
+        await current(page).getByRole('button', { name: 'Next page', exact: true }).click()
+        await project(page, 'Project 31').waitFor()
+        assert(fixture.directoryRequests.some((request) => request.cursor === '25'
+          && request.direction === 'forward' && request.limit === '25'))
+        await waitSavedDirectory(page)
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await project(page, 'Project 31').waitFor()
+        assert.equal(await project(page, 'Project 25').count(), 0, 'page one cannot masquerade as page two')
+        await shot('directory-page-two-held')
+        fixture.release()
+        await member(page).first().waitFor()
+        await current(page).getByRole('button', { name: 'Previous page', exact: true }).click()
+        await project(page, 'Project 25').waitFor()
+        assert(fixture.directoryRequests.some((request) => request.cursor === '25' && request.direction === 'backward'))
+
+        fixture.fail()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+        await project(page, 'Project 25').waitFor()
+        await shot('directory-error-retry')
+        fixture.recover()
+        await page.getByRole('button', { name: 'Retry', exact: true }).click()
+        await member(page).first().waitFor()
+        await shot('directory-settled')
+
+        // A restored project row remains a normal destination doorway while the
+        // server, rather than persisted access flags, owns the detail decision.
+        fixture.hold()
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await current(page).getByRole('button', { name: 'Open Delivery', exact: true }).click()
+        await page.waitForURL((url) => url.pathname === `/projects/${ids.project}`
+          || url.pathname === `/projects/${ids.project}/board`)
+        await shot('restored-project-doorway-held')
+        fixture.release()
+        const boardDoorway = current(page).getByRole('navigation', { name: 'Project sections', exact: true })
+          .locator(`a[href="/projects/${ids.project}/board"]`)
+        await boardDoorway.getByText('Boards', { exact: true }).waitFor()
+        await shot('project-overview-board-doorway')
+        await boardDoorway.click()
+        await visible(page, 'Saved delivery ticket').waitFor()
+        await waitSavedBoard(page, 'Saved delivery ticket')
+      } else {
+        await go(`/projects/${ids.project}/board`)
+        assert.equal(await page.locator('script[src="/@vite/client"]').count(), 1)
+        await visible(page, 'Saved delivery ticket').waitFor()
+        await waitSavedBoard(page, 'Saved delivery ticket')
       }
-      for (const path of ['/api/agents', '/api/channels', ...agents.map((agent) =>
-        `/api/agents/${agent.id}/conversation-summaries`)]) {
-        assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
-      }
-      assert.equal(await visible(page, 'Jakub Rafaj').count(), 0, 'human profile labels await live reads')
-      await shot('five-restored-held')
-      await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
-      await shot('five-restored-last-held')
-      fixture.release()
-      await visible(page, 'Colleague 5 conversation 1').waitFor()
-      await visible(page, 'Jakub Rafaj').waitFor()
-      await shot('five-settled')
-      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
-      await visible(page, 'CTO conversation 15').waitFor()
-      await page.getByRole('button', { name: 'Load more conversations with CTO', exact: true }).click()
-      await visible(page, 'CTO conversation 20').waitFor()
-      await shot('more')
-      results.push({ viewport: name, scenario: 'five recent ordinary titles in each of five expanded agents restore in order',
-        heldRequests: [...fixture.pending], restoredBranches, passed: true })
-
-      await navigate('/projects/directory')
-      await project(page, 'Project 25').waitFor()
-      await member(page).first().waitFor()
-      await waitSavedDirectory(page)
-      const directorySnapshot = await saved(page)
-      assert(!directorySnapshot.includes(profileName), 'directory members remain live')
-      assert(directorySnapshot.includes('"directory","{}",null,"forward",25'))
-      fixture.hold()
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await project(page, 'Project 25').waitFor()
-      assert(fixture.pending.includes('/api/projects/directory'))
-      assert.equal(await visible(page, profileName).count(), 0, 'no saved member labels or false empty-member claim')
-      await current(page).getByRole('button', { name: 'Next page', exact: true }).waitFor()
-      await shot('directory-restored-held')
-      fixture.release()
-      await member(page).first().waitFor()
-      await current(page).getByRole('button', { name: 'Next page', exact: true }).click()
-      await project(page, 'Project 31').waitFor()
-      assert(fixture.directoryRequests.some((request) => request.cursor === '25'
-        && request.direction === 'forward' && request.limit === '25'))
-      await waitSavedDirectory(page)
-      fixture.hold()
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await project(page, 'Project 31').waitFor()
-      assert.equal(await project(page, 'Project 25').count(), 0, 'page one cannot masquerade as page two')
-      await shot('directory-page-two-held')
-      fixture.release()
-      await member(page).first().waitFor()
-      await current(page).getByRole('button', { name: 'Previous page', exact: true }).click()
-      await project(page, 'Project 25').waitFor()
-      assert(fixture.directoryRequests.some((request) => request.cursor === '25' && request.direction === 'backward'))
-
-      fixture.fail()
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
-      await project(page, 'Project 25').waitFor()
-      await shot('directory-error-retry')
-      fixture.recover()
-      await page.getByRole('button', { name: 'Retry', exact: true }).click()
-      await member(page).first().waitFor()
-      await shot('directory-settled')
-
-      // A restored project row remains a normal destination doorway while the
-      // server, rather than persisted access flags, owns the detail decision.
-      fixture.hold()
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await current(page).getByRole('button', { name: 'Open Delivery', exact: true }).click()
-      await page.waitForURL((url) => url.pathname === `/projects/${ids.project}`
-        || url.pathname === `/projects/${ids.project}/board`)
-      await shot('restored-project-doorway-held')
-      fixture.release()
-      const boardDoorway = current(page).getByRole('navigation', { name: 'Project sections', exact: true })
-        .locator(`a[href="/projects/${ids.project}/board"]`)
-      await boardDoorway.getByText('Boards', { exact: true }).waitFor()
-      await shot('project-overview-board-doorway')
-      await boardDoorway.click()
-      await visible(page, 'Saved delivery ticket').waitFor()
-      await waitSavedBoard(page, 'Saved delivery ticket')
       const cardsSnapshot = await saved(page)
       for (const value of [profileName, privateBody, 'viewerCanEdit', 'fieldValues', 'ownerName', 'assigneeName']) {
         assert(!cardsSnapshot.includes(value), `${value} is absent from the entire snapshot`)
@@ -240,7 +249,7 @@ try {
       await failed
       await page.getByRole('dialog').getByRole('alert')
         .filter({ hasText: 'The service is temporarily unavailable. Try again in a moment.' }).waitFor()
-      await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+      await page.getByRole('dialog').locator('form').getByRole('button', { name: 'Close', exact: true }).click()
       await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
       assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
       assert(!(await saved(page)).includes('Updated delivery ticket'))
@@ -303,5 +312,5 @@ try {
       throw error
     } finally { fixture.release(); fixture.failTransition(); await context.close() }
   }
-  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ results }, null, 2))
+  await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, results }, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }
