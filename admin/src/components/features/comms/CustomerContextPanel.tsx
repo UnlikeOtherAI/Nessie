@@ -51,7 +51,8 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
       .format(others.map((item) => tComms(`providers.${item}`)))
     : null
   const link = summary?.recordLink ?? null
-  const home = summary ? contactHomePath(summary) : ''
+  // The contact's own read is the fresher one once it is in; the conversation's summary stands in until then.
+  const home = contact ? contactHomePath(contact) : summary ? contactHomePath(summary) : ''
   const canAct = contact?.canAct ?? false
   const blocking = contact ? standingEndpoint([contact], manages) : null
   const standing = canAct ? undefined
