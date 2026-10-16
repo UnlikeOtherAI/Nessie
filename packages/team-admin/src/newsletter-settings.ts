@@ -1,10 +1,12 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { knowledgeSpaceInTeamWhere } from '@nessie/db'
-import type {
-  NewsletterFollowUp,
-  NewsletterPicturesFolder,
-  NewsletterSettings,
-  NewsletterSettingsUpdate,
+import {
+  NewsletterChallengeProviderSchema,
+  type NewsletterChallengeProvider,
+  type NewsletterFollowUp,
+  type NewsletterPicturesFolder,
+  type NewsletterSettings,
+  type NewsletterSettingsUpdate,
 } from '@nessie/schemas'
 
 import type { NewsletterDb } from './newsletter-campaign-view.js'
@@ -13,9 +15,43 @@ import { chooseNewsletterFollowUpAgent } from './newsletter-follow-up.js'
 
 /**
  * What every newsletter of a team shares (docs/standards/newsletter.md →
- * "Pictures", "Follow-up"): who is told what recipients did, the Documents
- * folder its pictures are kept in, and the postal address in the footer.
+ * "Pictures", "Follow-up", "Keeping the forms clean"): who is told what
+ * recipients did, the Documents folder its pictures are kept in, the postal
+ * address in the footer, and the managed challenge its forms may ask.
  */
+
+/** The team's managed challenge as kept: its secret by reference into the sealed store, never itself. */
+export type NewsletterChallengeStored = {
+  provider: NewsletterChallengeProvider
+  /** Null while no secret is held: the provider is named, but nothing can be verified yet. */
+  secretRef: string | null
+  siteKey: string
+}
+
+/**
+ * What a settings write may say about the challenge: the provider and site
+ * key, and a secret already sealed (`secretRef`), or null to keep the one held
+ * for the same provider.
+ */
+export type NewsletterChallengeWrite = { provider: NewsletterChallengeProvider; secretRef: string | null; siteKey: string }
+
+export type NewsletterSettingsWrite = Omit<NewsletterSettingsUpdate, 'challenge'> & {
+  challenge?: NewsletterChallengeWrite | null
+}
+
+export const readNewsletterChallengeSettings = async (
+  db: NewsletterDb,
+  scope: Pick<NewsletterScope, 'organizationId' | 'teamId'>,
+): Promise<NewsletterChallengeStored | null> => {
+  const settings = await db.newsletterSettings.findFirst({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId },
+    select: { challengeProvider: true, challengeSecretRef: true, challengeSiteKey: true },
+  })
+  const provider = NewsletterChallengeProviderSchema.safeParse(settings?.challengeProvider)
+  return provider.success && settings?.challengeSiteKey
+    ? { provider: provider.data, secretRef: settings.challengeSecretRef, siteKey: settings.challengeSiteKey }
+    : null
+}
 
 const FOLDER_DEPTH = 64
 
@@ -99,26 +135,58 @@ export const readNewsletterFollowUp = async (
 }
 
 export const readNewsletterSettings = async (db: NewsletterDb, scope: NewsletterScope): Promise<NewsletterSettings> => {
-  const [settings, followUp, picturesFolder] = await Promise.all([
+  const [settings, followUp, picturesFolder, challenge] = await Promise.all([
     db.newsletterSettings.findFirst({
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
       select: { postalAddress: true },
     }),
     readNewsletterFollowUp(db, scope),
     readNewsletterPicturesFolder(db, scope),
+    readNewsletterChallengeSettings(db, scope),
   ])
-  return { followUp, picturesFolder, postalAddress: settings?.postalAddress ?? '' }
+  return {
+    challenge: challenge
+      ? { provider: challenge.provider, secretSet: challenge.secretRef !== null, siteKey: challenge.siteKey }
+      : null,
+    followUp,
+    picturesFolder,
+    postalAddress: settings?.postalAddress ?? '',
+  }
+}
+
+/**
+ * A secret is held only for the provider it was given for: a new one replaces
+ * it, another provider drops it, and removing the provider drops both. A
+ * dropped secret is erased from the sealed store in the same transaction.
+ */
+const challengeChanges = async (
+  tx: Prisma.TransactionClient,
+  current: { challengeProvider: string | null; challengeSecretRef: string | null } | null,
+  challenge: NewsletterChallengeWrite | null | undefined,
+) => {
+  if (challenge === undefined) return {}
+  const kept = challenge && !challenge.secretRef && challenge.provider === current?.challengeProvider
+    ? current.challengeSecretRef : null
+  const secretRef = challenge?.secretRef ?? kept
+  if (current?.challengeSecretRef && current.challengeSecretRef !== secretRef) {
+    await tx.mcpOAuthSecret.deleteMany({ where: { ref: current.challengeSecretRef } })
+  }
+  return {
+    challengeProvider: challenge?.provider ?? null,
+    challengeSecretRef: challenge ? secretRef : null,
+    challengeSiteKey: challenge?.siteKey ?? null,
+  }
 }
 
 export const updateNewsletterSettings = async (
   prisma: PrismaClient,
   scope: NewsletterScope,
-  patch: NewsletterSettingsUpdate,
+  patch: NewsletterSettingsWrite,
 ): Promise<NewsletterSettings> => {
   await prisma.$transaction(async (tx) => {
     const current = await tx.newsletterSettings.findFirst({
       where: { organizationId: scope.organizationId, teamId: scope.teamId },
-      select: { defaultAgentId: true },
+      select: { challengeProvider: true, challengeSecretRef: true, defaultAgentId: true },
     })
     if (patch.defaultAgentId && patch.defaultAgentId !== current?.defaultAgentId) {
       await chooseNewsletterFollowUpAgent(tx, scope, patch.defaultAgentId)
@@ -127,6 +195,7 @@ export const updateNewsletterSettings = async (
       throw new NewsletterError('NEWSLETTER_PICTURES_FOLDER_NOT_FOUND', 'Folder not found')
     }
     const changes = {
+      ...await challengeChanges(tx, current, patch.challenge),
       ...(patch.defaultAgentId !== undefined ? { defaultAgentId: patch.defaultAgentId } : {}),
       ...(patch.picturesFolder !== undefined ? {
         picturesFolderPageId: patch.picturesFolder?.pageId ?? null,
