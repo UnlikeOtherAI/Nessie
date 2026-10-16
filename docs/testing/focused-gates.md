@@ -64,6 +64,10 @@ The runtime leg includes exact live UOA-to-local team mapping on PostgreSQL;
 `test:live-team-mapping` isolates that unit/DB contract with normal prerequisites.
 It checks both organisation bindings, current roster removal, organisation-wide
 flags, hidden home ownership and the explicit stored-link background path.
+The API leg includes original thread identity relay, ordinary selected-team
+delivery and the existing immediate executor-resource-revocation control. Its
+team freshness window must not cache an executor resource decision that was
+previously checked on every status event.
 Run `test:ui:realtime-layer-performance`,
 `test:ui:realtime-sharing-performance` and `test:ui:incoming-call-performance`
 locally on admin. Each command starts its own UI process so DOM/TanStack setup
