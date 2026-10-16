@@ -6,7 +6,7 @@ import { publishDeepCrmProductUpdated } from '@nessie/mcp-manage'
 import type { RealtimeNotificationPayload, RealtimeReplayEvent, WsEventMessage } from '@nessie/runtime'
 import { parseChannelId, parseOrganizationId, parseTeamId, WsEventSchema, type WsScope } from '@nessie/schemas'
 
-import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
 
 /**
  * `integration.product.updated` is new, and Nessie deploys blue-green: for the

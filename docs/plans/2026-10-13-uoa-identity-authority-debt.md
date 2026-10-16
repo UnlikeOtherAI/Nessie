@@ -138,14 +138,18 @@ The pending contraction migration is `20261016150000_remove_uoa_membership_proje
 It removes bound organization/team membership projections and only the
 historically materialized `Team.project_id` anchor-project grants. It retains
 all unbound local memberships and other project grants, even when those
-projects share a bound team. After migrations `20261016100000` through
-`20261016145000` have applied, and before applying it, operators must drain old
-API and worker replicas, then run the read-only, repeatable-read
-[`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql).
-Every reported issue is a stop condition: the migration repeats the checks
-inside its transaction and aborts before deletion if stable principal/profile,
-team binding, or anchor ownership is ambiguous. The preflight reports both
-the rows selected for removal and the local/product memberships that remain.
+projects share a bound team. Before any replica drain, `redeploy.sh` runs
+the baseline-compatible, read-only [`uoa-membership-deploy-preflight.sql`](../../api/scripts/uoa-membership-deploy-preflight.sql).
+Any reported ambiguity stops the release without changing the database or
+draining services. After it passes, the compatibility drain is followed by
+one normal `prisma migrate deploy` for the complete chain. The final migration
+repeats authoritative checks inside its transaction and aborts before
+deletion if identity, team binding, or anchor ownership is ambiguous or has
+changed since preflight. The expanded-schema, repeatable-read
+[`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql)
+is an optional detailed report after migration `20261016100000`, not a manual
+gate between migration runs. The report lists rows selected for removal
+and local/product memberships that remain.
 No email, display name, role, activation state, project name, or text matching
 is used to classify membership. Database triggers prevent bound membership,
 anchor grants, or copied UOA profile fields from being recreated afterward.

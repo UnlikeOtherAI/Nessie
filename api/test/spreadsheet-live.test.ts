@@ -11,7 +11,7 @@ import {
 import { DocumentSseEventSchema } from '@nessie/schemas'
 
 import { createDocumentLane, type DocumentSseConnection } from '../src/realtime/document-lane.js'
-import { createWsNotificationDelivery } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
 
 /**
  * The per-document live lane.

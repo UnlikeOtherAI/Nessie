@@ -5,7 +5,8 @@ import type { PgRealtimeTransport, WsEventMessage } from '@nessie/runtime'
 import type { WsScope } from '@nessie/schemas'
 
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
-import { createWsNotificationDelivery, type UserSseConnection } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
+import type { UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { REALTIME_ENTITLEMENT_TTL_MS } from '../src/realtime/delivery-entitlements.js'
 
 const organizationId = '40000000-0000-4000-8000-000000000001'

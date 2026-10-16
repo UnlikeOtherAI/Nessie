@@ -25,7 +25,8 @@ import {
 } from '@nessie/team-admin'
 import { registerCallRoutes } from '../src/routes/calls.js'
 import { createConnectionHydration } from '../src/realtime/connection-hydration.js'
-import { createWsNotificationDelivery, type UserSseConnection } from '../src/realtime/notification-delivery.js'
+import { createWsNotificationDelivery } from '../src/realtime/notification-fanout.js'
+import type { UserSseConnection } from '../src/realtime/notification-delivery.js'
 import { createChannelViewerAccess } from '../src/services/channel-viewer-access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 

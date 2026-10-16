@@ -7,7 +7,7 @@ import type { WsEventMessage, RealtimeNotificationPayload } from '@nessie/runtim
 import type { WsScope } from '@nessie/schemas'
 
 import { createWsNotificationDelivery, shouldDeliverWsNotification } from
-  '../src/realtime/notification-delivery.js'
+  '../src/realtime/notification-fanout.js'
 import { createRealtimeDeliveryEntitlements, REALTIME_ENTITLEMENT_TTL_MS } from
   '../src/realtime/delivery-entitlements.js'
 
