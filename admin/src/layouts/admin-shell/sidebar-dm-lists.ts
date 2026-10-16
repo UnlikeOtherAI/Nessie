@@ -4,7 +4,8 @@ import {
   isPersonalAssistantChannel,
   isUserDmChannel,
 } from '../../facades/personal-assistant/channel-kinds'
-import type { AgentRecord, ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client'
+import type { ChannelRecord, MeResponse, UserRecord } from '../../lib/api-client'
+import type { AgentDmNavigationRecord, AgentMenuRecord } from '@nessie/schemas'
 import type { SidebarAgentDm, SidebarPerson } from './types'
 
 /**
@@ -18,7 +19,7 @@ import type { SidebarAgentDm, SidebarPerson } from './types'
  * makes its own row vanish underneath them.
  */
 export const isStartedConversation = (
-  channel: ChannelRecord,
+  channel: Pick<ChannelRecord, 'id' | 'lastMessageAt'>,
   currentChannelId?: string,
 ): boolean => Boolean(channel.lastMessageAt) || channel.id === currentChannelId
 
@@ -152,10 +153,10 @@ export const resolvePeopleWithConversations = (
 ]
 
 type ResolveAgentDmsInput = {
-  agents: AgentRecord[]
-  channels: ChannelRecord[]
+  agents: AgentMenuRecord[]
+  channels: Array<AgentDmNavigationRecord & { label?: string }>
   currentChannelId?: string
-  displayAgentName?: (agent: AgentRecord) => string
+  displayAgentName?: (agent: AgentMenuRecord) => string
   pinnedChannelIds: Set<string>
   /**
    * Starred rooms. A starred agent DM resolves before anything is said in it,
@@ -163,7 +164,7 @@ type ResolveAgentDmsInput = {
    * agent's picture and conversations. Direct messages skips it either way.
    */
   starredChannelIds?: ReadonlySet<string>
-  systemAgents: AgentRecord[]
+  systemAgents: AgentMenuRecord[]
 }
 
 export const resolveAgentDms = ({
@@ -206,7 +207,7 @@ export const resolveAgentDms = ({
       // External agents (DeepSignal, ...) bind a system-managed `Agent` row
       // that the general agent list excludes, so it never resolves above —
       // fall back to the channel's own label, keyed by channel id.
-      if (isExternalAgentChannel(channel)) {
+      if (isExternalAgentChannel(channel) && channel.label !== undefined) {
         return [{ dmChannelId: channel.id, id: channel.id, agentId: null, label: channel.label }]
       }
       // A global agent (the Agent Designer, ...) is system-managed too, so it
@@ -217,6 +218,7 @@ export const resolveAgentDms = ({
         const globalAgent = systemAgents.find((candidate) =>
           candidate.channelIds.includes(channel.id),
         )
+        if (!globalAgent && channel.label === undefined) return []
         return [{
           dmChannelId: channel.id,
           id: globalAgent?.id ?? channel.id,
@@ -227,7 +229,7 @@ export const resolveAgentDms = ({
           } } : {}),
           label: globalAgent
             ? displayAgentName?.(globalAgent) ?? globalAgent.name
-            : channel.label,
+            : channel.label!,
           ...(globalAgent?.systemManaged && globalAgent.systemSlug
             ? { displayIdentity: {
               agentKind: globalAgent.agentKind,

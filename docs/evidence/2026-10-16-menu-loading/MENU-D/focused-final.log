@@ -1,0 +1,195 @@
+• turbo 2.9.5
+
+   • Packages in scope: @nessie/admin
+   • Running test:menu-loading, test:ui:menu-loading in 1 packages
+   • Remote caching disabled, using shared worktree cache
+
+@nessie/config:build: cache hit, replaying logs 46b53bab8990e93e
+@nessie/config:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/config:build: 
+@nessie/config:build: > @nessie/config@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\config
+@nessie/config:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/config:build: 
+@nessie/schemas:build: cache hit, replaying logs f0945876879f139e
+@nessie/schemas:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/schemas:build: 
+@nessie/schemas:build: > @nessie/schemas@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\packages\schemas
+@nessie/schemas:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/schemas:build: 
+@nessie/screen-bar:build: cache hit, replaying logs d35fdb65ff3ad34d
+@nessie/screen-bar:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/screen-bar:build: 
+@nessie/screen-bar:build: > @nessie/screen-bar@0.0.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\screen-bar
+@nessie/screen-bar:build: > tsx scripts/generate-artifacts.mjs --check
+@nessie/screen-bar:build: 
+@unlikeotherai/billing-statement-protocol:build: cache hit, replaying logs a5dbac39afa66378
+@unlikeotherai/billing-statement-protocol:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@unlikeotherai/billing-statement-protocol:build: 
+@unlikeotherai/billing-statement-protocol:build: > @unlikeotherai/billing-statement-protocol@5.8.0 build C:\Users\ondre\Projects\Nessie\.claude\worktrees\ui-review-simplify-07e18d\packages\billing-statement-protocol
+@unlikeotherai/billing-statement-protocol:build: > tsc -p tsconfig.build.json && node scripts/generate-artifacts.mjs --check
+@unlikeotherai/billing-statement-protocol:build: 
+@nessie/spreadsheet:build: cache hit, replaying logs f826cee5700bc031
+@nessie/spreadsheet:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/spreadsheet:build: 
+@nessie/spreadsheet:build: > @nessie/spreadsheet@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\packages\spreadsheet
+@nessie/spreadsheet:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/spreadsheet:build: 
+@nessie/db:build: cache hit, replaying logs 6f60ca34ca08acfe
+@nessie/db:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/db:build: 
+@nessie/db:build: > @nessie/db@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\packages\db
+@nessie/db:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/db:build: 
+@nessie/client-core:build: cache hit, replaying logs 1f78579a84311feb
+@nessie/client-core:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/client-core:build: 
+@nessie/client-core:build: > @nessie/client-core@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\packages\client-core
+@nessie/client-core:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/client-core:build: 
+@nessie/runtime:build: cache hit, replaying logs 5a7cbb4ae33163b8
+@nessie/runtime:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/runtime:build: 
+@nessie/runtime:build: > @nessie/runtime@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\packages\runtime
+@nessie/runtime:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/runtime:build: 
+@nessie/mock-llm:build: cache hit, replaying logs b631d457cd18c471
+@nessie/mock-llm:build:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/mock-llm:build: 
+@nessie/mock-llm:build: > @nessie/mock-llm@0.0.0 build C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\packages\mock-llm
+@nessie/mock-llm:build: > node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json
+@nessie/mock-llm:build: 
+@nessie/admin:test:menu-loading: cache bypass, force executing 83897a27adef600e
+@nessie/admin:test:menu-loading:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:test:menu-loading: 
+@nessie/admin:test:menu-loading: > @nessie/admin@0.0.0 test:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+@nessie/admin:test:menu-loading: > node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-policy.test.ts test/read-cache-events.test.ts test/query-key-invariants.test.ts test/prewarm.test.ts test/auth-session-query-reset.test.ts test/team-content-context.test.ts test/sidebar-dm-conversations.test.ts test/team-invitation-cache.test.ts test/board-assignee-filter.test.ts test/board-list-tree.test.ts test/managed-board-moves.test.ts
+@nessie/admin:test:menu-loading: 
+@nessie/admin:test:menu-loading: ✔ changed live entitlements reset cached reads even when the user and tenant are unchanged (2.799ms)
+@nessie/admin:test:menu-loading: ✔ session boundary comparison covers user, organization, project, and team (0.2773ms)
+@nessie/admin:test:menu-loading: ✔ late profile responses cannot restore an old session boundary (0.2421ms)
+@nessie/admin:test:menu-loading: ✔ a delayed startup snapshot cannot overwrite a refreshed token session (0.3644ms)
+@nessie/admin:test:menu-loading: ✔ startup restoration accepts a snapshot while its bearer remains current (0.1735ms)
+@nessie/admin:test:menu-loading: ✔ ordinary refresh clears tenant queries before applying a changed context (1.6414ms)
+@nessie/admin:test:menu-loading: ✔ same-context refresh does not clear and an explicit switch clears once (0.6608ms)
+@nessie/admin:test:menu-loading: ✔ authentication rejection clears cached tenant data (0.5073ms)
+@nessie/admin:test:menu-loading: ✔ explicit session clearing uses the same cache boundary (0.4652ms)
+@nessie/admin:test:menu-loading: ✔ same-tenant different user clears before applying the replacement identity (0.745ms)
+@nessie/admin:test:menu-loading: ✔ saved cards keep known assignment filters but never claim unknown external/unassigned results (0.3441ms)
+@nessie/admin:test:menu-loading: ✔ "all" keeps every card (0.2539ms)
+@nessie/admin:test:menu-loading: ✔ "me" keeps only the viewer's own cards (0.1313ms)
+@nessie/admin:test:menu-loading: ✔ "me" matches nothing while the session is still unknown (0.0823ms)
+@nessie/admin:test:menu-loading: ✔ a projected private worker stays under its owner and is never unassigned (0.1282ms)
+@nessie/admin:test:menu-loading: ✔ a provider person nobody is mapped to is not "unassigned" (0.2151ms)
+@nessie/admin:test:menu-loading: ✔ an unmapped provider person is filtered by their provider id, not their name (0.2308ms)
+@nessie/admin:test:menu-loading: ✔ two providers sharing an external id stay separate people (0.1057ms)
+@nessie/admin:test:menu-loading: ✔ a mapped remote person is filtered as the Nessie user, never as a remote option (0.199ms)
+@nessie/admin:test:menu-loading: ✔ options offer the whole team plus every unmapped person holding a card (0.1702ms)
+@nessie/admin:test:menu-loading: ✔ an unrecognised or stale filter falls back to showing everything (0.1096ms)
+@nessie/admin:test:menu-loading: ✔ drop slots distinguish column roots from epic children and omit the dragged source (0.8612ms)
+@nessie/admin:test:menu-loading: ✔ rows follow the columns' positions, then the board read's order within a column (0.7375ms)
+@nessie/admin:test:menu-loading: ✔ an epic's tickets follow their sibling order, whatever their columns (0.5802ms)
+@nessie/admin:test:menu-loading: ✔ an epic the rows do not hold is drawn for its tickets, from the read's epics (0.2954ms)
+@nessie/admin:test:menu-loading: ✔ a context epic sorts by its column, after the rows of that column (0.1734ms)
+@nessie/admin:test:menu-loading: ✔ a link the read did not resolve leaves the ticket at the top level (0.1375ms)
+@nessie/admin:test:menu-loading: ✔ a filter shows every match; an epic that does not match but holds matches is a context row (0.1822ms)
+@nessie/admin:test:menu-loading: ✔ archived rows appear only with Show archived, last within their level (0.2364ms)
+@nessie/admin:test:menu-loading: ✔ an archived epic still heads its live tickets, muted, as a context row (0.2548ms)
+@nessie/admin:test:menu-loading: ✔ a collapsed epic keeps its tickets in the tree but says they are folded (0.2806ms)
+@nessie/admin:test:menu-loading: ✔ an epic is never drawn under another epic (0.1754ms)
+@nessie/admin:test:menu-loading: ✔ one epic projects into each child stage, preserving context and archived children (0.6889ms)
+@nessie/admin:test:menu-loading: ✔ projection order uses the earliest child placement per stage, including collapsed and filtered rows (0.5031ms)
+@nessie/admin:test:menu-loading: ✔ same-category release states stay distinct while foreign, retired and ambiguous targets are refused (0.2562ms)
+@nessie/admin:test:menu-loading: ✔ nested card and projected epic drop targets resolve to the display column (0.2691ms)
+@nessie/admin:test:menu-loading: ✔ a remembered managed board cannot become a native ticket destination (0.2702ms)
+@nessie/admin:test:menu-loading: ✔ project intent warms default-board cards and respects an explicit board without waiting for its directory (25.1612ms)
+@nessie/admin:test:menu-loading: ✔ the registry maps each destination to its screen's own keys and fetchers (109.8695ms)
+@nessie/admin:test:menu-loading: ✔ a channel with no cached record warms nothing rather than guessing (15.3533ms)
+@nessie/admin:test:menu-loading: ✔ every project route warms the same board, and a screen with no id does not match (0.4623ms)
+@nessie/admin:test:menu-loading: ✔ a row's pointerdown prefetches once inside the TTL (29.7493ms)
+@nessie/admin:test:menu-loading: ✔ prewarm never spells a fetch of its own (0.9447ms)
+@nessie/admin:test:menu-loading: ✔ navigating rows prewarm before the click (81.3029ms)
+@nessie/admin:test:menu-loading: ✔ the registry is a small closed set, not a growing switch (0.2355ms)
+@nessie/admin:test:menu-loading: ✔ the key modules are enumerated from the facades, not from one module (0.3648ms)
+@nessie/admin:test:menu-loading: ✔ every key family is reachable from its own root (4.3676ms)
+@nessie/admin:test:menu-loading: ✔ no exception outlives its reason (0.8216ms)
+@nessie/admin:test:menu-loading: ✔ every family root is the exact prefix its own children are built from (0.3087ms)
+@nessie/admin:test:menu-loading: ✔ no two facades claim the same key (4.6222ms)
+@nessie/admin:test:menu-loading: ✔ a facade declares its key family in keys.ts and nowhere else (726.8593ms)
+@nessie/admin:test:menu-loading: ✔ no raw query-key literal outside a key module (6975.4659ms)
+@nessie/admin:test:menu-loading: ✔ the raw-key scan detects a literal when one is present (0.515ms)
+@nessie/admin:test:menu-loading: ✔ ticket comments, attachments and labels are reachable from their roots (0.4238ms)
+@nessie/admin:test:menu-loading: ✔ 1,000 unrelated events and 1,000 unchanged eligible reads write zero snapshot bytes (115.0911ms)
+@nessie/admin:test:menu-loading: ✔ optimistic values stay off disk while a mutation is pending (7.8828ms)
+@nessie/admin:test:menu-loading: ✔ a canonical refusal clears its saved navigation children before another reload (4.6442ms)
+@nessie/admin:test:menu-loading: ✔ scope replacement cancels old reads and cannot re-save the old generation (2.3337ms)
+@nessie/admin:test:menu-loading: ✔ denial removes the disk file during a pending mutation, including parameterized parents (4.9896ms)
+@nessie/admin:test:menu-loading: ✔ old versions never revive, and current files are sanitized synchronously (2.5733ms)
+@nessie/admin:test:menu-loading: ✔ a same-team refusal fences in-flight family reads; an explicit fresh retry can recover (5.0886ms)
+@nessie/admin:test:menu-loading: ✔ legacy unscoped and every team file are purged without deleting other local state (1.4955ms)
+@nessie/admin:test:menu-loading: ✔ task rollback owns only patched arrays and yields to newer deeply-equal successes or query replacements (3.5467ms)
+@nessie/admin:test:menu-loading: ✔ failed transition callbacks respect refusals, aggregates and transient reads through settlement/reload (25.7922ms)
+@nessie/admin:test:menu-loading: ✔ the actual paged directory factory and envelope restore the exact cursor, direction and size (3.3928ms)
+@nessie/admin:test:menu-loading: ✔ menu projections recursively exclude profiles, hierarchy, membership, permissions and arbitrary fields (3.743ms)
+@nessie/admin:test:menu-loading: ✔ full DTO and authority families cannot be revived as product metadata (2.4086ms)
+@nessie/admin:test:menu-loading: ✔ scope is an opaque stable authority digest; profile labels never enter its material (2.8667ms)
+@nessie/admin:test:menu-loading: ✔ board card metadata cannot hydrate a full task or copy body/profile/permission fields (2.4941ms)
+@nessie/admin:test:menu-loading: ✔ reload renders the exact cached project immediately and revalidates even Infinity-fresh reads (28.1355ms)
+@nessie/admin:test:menu-loading: ✔ snapshots exclude private content, membership decisions and malformed records (3.5094ms)
+@nessie/admin:test:menu-loading: ✔ an agent DM's summary restores by name only, as the first page of the same list (4.3839ms)
+@nessie/admin:test:menu-loading: ✔ a different account, expired snapshot, future date, or malformed storage restores nothing (18.3328ms)
+@nessie/admin:test:menu-loading: ✔ logout fences scheduled saves and late completions before clearing memory (0.9019ms)
+@nessie/admin:test:menu-loading: ✔ server denial removes stale content and its disk copy; a network failure preserves the last read (4.1363ms)
+@nessie/admin:test:menu-loading: ✔ storage denial never prevents live query use (2.9131ms)
+@nessie/admin:test:menu-loading: ✔ oversized entries cannot crowd smaller reads out of the bounded snapshot (7.2204ms)
+@nessie/admin:test:menu-loading: ✔ quota failure removes the old snapshot while memory remains usable (15.3143ms)
+@nessie/admin:test:menu-loading: ✔ scope follows server, person, tenant and entitlements, but ignores token rotation and display names (7.0765ms)
+@nessie/admin:test:menu-loading: ✔ a colleague with no conversation is in the directory but not in Direct messages (1.518ms)
+@nessie/admin:test:menu-loading: ✔ a colleague appears once their DM holds a message (4.1698ms)
+@nessie/admin:test:menu-loading: ✔ and drops off once it has been quiet for the whole window (1.0551ms)
+@nessie/admin:test:menu-loading: ✔ the conversation being viewed stays listed before its first message (0.6249ms)
+@nessie/admin:test:menu-loading: ✔ the viewer's own DM is always listed first, before it exists and after it goes quiet (0.6133ms)
+@nessie/admin:test:menu-loading: ✔ the window is a fortnight, counted from the last message (0.2697ms)
+@nessie/admin:test:menu-loading: ✔ a quiet DM stays while it still holds something unread (0.167ms)
+@nessie/admin:test:menu-loading: ✔ the DM on screen never ages out underneath the reader (0.9609ms)
+@nessie/admin:test:menu-loading: ✔ the Agent Designer's provisioned home DM is not listed until it is used (1.1629ms)
+@nessie/admin:test:menu-loading: ✔ a system Dashboard Designer DM carries its structural localized identity (0.8308ms)
+@nessie/admin:test:menu-loading: ✔ an agent's home DM is not listed until it is used (2.1959ms)
+@nessie/admin:test:menu-loading: ✔ a starred agent's home DM resolves before it is used, so Starred can draw the agent (3.3997ms)
+@nessie/admin:test:menu-loading: ✔ a local agent DM retains its exact inference binding for the shared readiness indicator (0.9274ms)
+@nessie/admin:test:menu-loading: ✔ team boundary rejects delayed success, failure and same-team replay after A-B-A (5.842ms)
+@nessie/admin:test:menu-loading: ✔ durable keys survive a return but differ by API, human, organization and real team (1.4105ms)
+@nessie/admin:test:menu-loading: ✔ voice retirement preserves A transcript without replaying it through B; legacy remains held (1.009ms)
+@nessie/admin:test:menu-loading: ✔ late optimistic rollback and invalidation retain A client after B is mounted (338.7059ms)
+@nessie/admin:test:menu-loading: ✔ a redirect waiting for motion cannot replay A route state in B on an unchanged URL (26.7358ms)
+@nessie/admin:test:menu-loading: ✔ late custom mutation callbacks cannot toast, navigate or settle into the replacement team (16.3977ms)
+@nessie/admin:test:menu-loading: ✔ invitation labels never serialize or hydrate over a current canonical-null alert (1.27ms)
+@nessie/admin:test:menu-loading: ✔ the real scoped API client refuses a late prior-recipient invitation read before returning display (37.7407ms)
+@nessie/admin:test:menu-loading: ℹ tests 100
+@nessie/admin:test:menu-loading: ℹ suites 0
+@nessie/admin:test:menu-loading: ℹ pass 100
+@nessie/admin:test:menu-loading: ℹ fail 0
+@nessie/admin:test:menu-loading: ℹ cancelled 0
+@nessie/admin:test:menu-loading: ℹ skipped 0
+@nessie/admin:test:menu-loading: ℹ todo 0
+@nessie/admin:test:menu-loading: ℹ duration_ms 23819.3416
+@nessie/admin:test:ui:menu-loading: cache bypass, force executing b9fe9236b883ba2e
+@nessie/admin:test:ui:menu-loading:  WARN  Issue while reading "C:\Users\ondre\.npmrc". Failed to replace env in config: ${NPM_TOKEN}
+@nessie/admin:test:ui:menu-loading: 
+@nessie/admin:test:ui:menu-loading: > @nessie/admin@0.0.0 test:ui:menu-loading C:\Users\ondre\Projects\Nessie\.worktrees\menu-d-projects\admin
+@nessie/admin:test:ui:menu-loading: > node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts test/saved-product-read.test.ts
+@nessie/admin:test:ui:menu-loading: 
+@nessie/admin:test:ui:menu-loading: ✔ saved menu metadata survives pending/transient reads, resolves live and disappears on refusal (208.8228ms)
+@nessie/admin:test:ui:menu-loading: ✔ StrictMode keeps admitted hydrated products; real retirement clears them and teardown stops writes (2269.1491ms)
+@nessie/admin:test:ui:menu-loading: ℹ tests 2
+@nessie/admin:test:ui:menu-loading: ℹ suites 0
+@nessie/admin:test:ui:menu-loading: ℹ pass 2
+@nessie/admin:test:ui:menu-loading: ℹ fail 0
+@nessie/admin:test:ui:menu-loading: ℹ cancelled 0
+@nessie/admin:test:ui:menu-loading: ℹ skipped 0
+@nessie/admin:test:ui:menu-loading: ℹ todo 0
+@nessie/admin:test:ui:menu-loading: ℹ duration_ms 15928.1884
+
+ Tasks:    11 successful, 11 total
+Cached:    9 cached, 11 total
+  Time:    42.762s 
+

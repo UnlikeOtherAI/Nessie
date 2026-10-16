@@ -7,6 +7,7 @@ import {
   type KnowledgeSpaceResponse,
 } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../src/facades/knowledge/hooks.js'
+import { page as fixturePage } from './knowledge-page-deep-link-fixture.js'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 
@@ -115,7 +116,7 @@ test('a deep-linked space outside the scoped list uses its detail write verdict'
     calls.push(path)
     if (path.startsWith('/api/knowledge-base/spaces?')) return [listedSpace] as TData
     if (path === `/api/knowledge-base/spaces/${personalSpaceId}`) return personalSpace as TData
-    if (path.includes('/pages')) return [] as TData
+    if (path.includes('/page-summaries')) return [] as TData
     throw new Error(`Unexpected GET ${path}`)
   }
   const getPage: ApiClient['getPage'] = async <TData,>(path: string) => ({
@@ -193,13 +194,13 @@ test('switching spaces never paints the previous space’s pages while the next 
 
   const alpha = makeSpace({ canWrite: true, id: listedSpaceId, name: 'Alpha documents' })
   const beta = makeSpace({ canWrite: true, id: personalSpaceId, name: 'Beta documents' })
-  const oldPage = { id: personalPageId, parentPageId: null, position: 0, title: 'Old folder' } as KnowledgePageRecord
+  const oldPage = { ...fixturePage, id: personalPageId, spaceId: alpha.id, title: 'Old folder' }
   let finishNextRead: ((pages: KnowledgePageRecord[]) => void) | undefined
   const nextRead = new Promise<KnowledgePageRecord[]>((resolve) => { finishNextRead = resolve })
   const get: ApiClient['get'] = async <TData,>(path: string): Promise<TData> => {
     if (path.startsWith('/api/knowledge-base/spaces?')) return [alpha, beta] as TData
-    if (path === `/api/knowledge-base/spaces/${alpha.id}/pages`) return [oldPage] as TData
-    if (path === `/api/knowledge-base/spaces/${beta.id}/pages`) return nextRead as Promise<TData>
+    if (path === `/api/knowledge-base/spaces/${alpha.id}/page-summaries`) return [oldPage] as TData
+    if (path === `/api/knowledge-base/spaces/${beta.id}/page-summaries`) return nextRead as Promise<TData>
     throw new Error(`Unexpected GET ${path}`)
   }
   const getPage: ApiClient['getPage'] = async <TData,>(path: string) => ({

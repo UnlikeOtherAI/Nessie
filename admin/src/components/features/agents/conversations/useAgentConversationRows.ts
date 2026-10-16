@@ -1,8 +1,10 @@
-import type { AgentConversationRecord } from '@nessie/schemas'
+import { AgentConversationSummarySchema, type AgentConversationRecord, type AgentConversationSummary } from '@nessie/schemas'
 
 import { useAgentConversations } from '../../../../facades/agents/hooks'
 import { useConversation } from '../../../../facades/threads/conversation'
 import { unlistedStandingConversation } from './standing-conversation'
+import { conversationRowWindow } from './conversation-row-window'
+import { useSidebarConversations } from '../../../../facades/agents/sidebar-conversations'
 
 type AgentConversationRowsInput = {
   /** The conversation on screen, listed first while nothing has been said in it. */
@@ -28,9 +30,8 @@ type AgentConversationRowsInput = {
  * yet, and how they fold — a ticket's work threads under Tickets, a document
  * trigger's review threads under Documents, everything else as it comes.
  *
- * The chat column, the agent page, an agent DM's own column and the Channels
- * menu (in Tree) all read this, so what is listed and in what order cannot
- * differ between them.
+ * The rich browser and the Channels tree share the standing-thread and window
+ * rules here, so selection and folding cannot diverge between their records.
  */
 export const useAgentConversationRows = ({
   activeThreadId,
@@ -68,27 +69,33 @@ export const useAgentConversationRows = ({
   const visible = hideEmptyRooms
     ? query.data.filter((row) => !row.isGeneral || row.lastActivityAt !== null) : query.data
   const rows = standing ? [standing, ...visible] : visible
-  const limit = typeof requestedLimit === 'function' ? requestedLimit(rows) : requestedLimit
-  const conversations = limit === null ? rows : rows.slice(0, limit)
-  const onScreen = (folded: AgentConversationRecord[]) =>
-    folded.some((conversation) => conversation.id === activeThreadId)
-  const tickets = conversations.filter((conversation) => conversation.ticket)
-  const documents = conversations.filter((conversation) => !conversation.ticket && conversation.document)
-
   return {
-    conversations,
-    documents,
-    documentsOnScreen: onScreen(documents),
-    /** More than `limit` lists, or more the server has not sent. */
-    hasMore: limit !== null && (rows.length > limit || query.hasNextPage),
-    /** How many rows are listed, when the list is cut; null when it is not. */
-    limit,
-    /** Every row loaded so far, listed or not. */
-    loaded: rows.length,
-    others: conversations.filter((conversation) => !conversation.ticket && !conversation.document),
+    ...conversationRowWindow({ activeThreadId, rows, limit: requestedLimit, hasNextPage: query.hasNextPage }),
     query,
     searching,
-    tickets,
-    ticketsOnScreen: onScreen(tickets),
+  }
+}
+
+/** The menu uses the same standing-thread and grouping rules with its explicit summary record. */
+export const useSidebarConversationRows = (input: {
+  activeThreadId: string | null
+  agentId: string
+  channelId: string
+  pageSize: number
+  limit: (rows: AgentConversationSummary[]) => number
+}) => {
+  const query = useSidebarConversations(input.agentId, input.channelId, input.pageSize)
+  const activeListed = query.data.some((row) => row.id === input.activeThreadId)
+  const standingRecord = useConversation(input.activeThreadId ?? undefined, {
+    enabled: input.activeThreadId !== null && query.isSuccess && !activeListed,
+  }).data
+  const standing = unlistedStandingConversation({
+    activeThreadId: input.activeThreadId, agentId: input.agentId, listed: query.data,
+    record: standingRecord, roomId: input.channelId,
+  })
+  const rows = standing ? [AgentConversationSummarySchema.parse(standing), ...query.data] : query.data
+  return {
+    ...conversationRowWindow({ ...input, rows, hasNextPage: query.hasNextPage }),
+    query,
   }
 }

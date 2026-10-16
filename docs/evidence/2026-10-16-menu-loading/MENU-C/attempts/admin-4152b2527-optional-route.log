@@ -1,0 +1,9 @@
+
+> @nessie/admin@0.0.0 typecheck C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin
+> node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+
+e2e/project-docs/fixture.tsx(40,7): error TS18048: 'route' is possibly 'undefined'.
+e2e/project-docs/fixture.tsx(41,34): error TS18048: 'route' is possibly 'undefined'.
+C:\Users\ondre\Projects\Nessie\.worktrees\menu-c-documents\admin:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @nessie/admin@0.0.0 typecheck: `node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json`
+Exit status 2

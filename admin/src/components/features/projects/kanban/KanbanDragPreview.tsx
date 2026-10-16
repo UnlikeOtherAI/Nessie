@@ -1,7 +1,7 @@
 import { DragOverlay } from '@dnd-kit/core'
 import { OverlayPortal } from '../../../overlays/OverlayPortal'
 import { OVERLAY_LAYER } from '../../../../navigation/overlay'
-import type { BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import type { KanbanGroupNode } from './kanban-groups'
 import { KanbanCardPreview } from './KanbanCard'
 import { KanbanEpicPreview } from './KanbanEpicGroup'
@@ -11,8 +11,8 @@ type TicketAppearance = ComponentProps<typeof KanbanCardPreview>
 
 /** Viewport coordinates and the source's dimensions keep its grip under the pointer. */
 export const KanbanDragPreview = ({ task, group, expanded, appearance }: {
-  task?: BoardTaskRecord; group?: KanbanGroupNode; expanded: boolean
-  appearance: (task: BoardTaskRecord) => TicketAppearance
+  task?: BoardCardDisplayRecord; group?: KanbanGroupNode; expanded: boolean
+  appearance: (task: BoardCardDisplayRecord) => TicketAppearance
 }) => (
   <OverlayPortal>
     <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none' }} zIndex={OVERLAY_LAYER.card}>

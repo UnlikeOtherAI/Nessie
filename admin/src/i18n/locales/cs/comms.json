@@ -220,7 +220,8 @@
     "unread": "{{count}} nepřečtených zpráv",
     "stageTitle": "Fáze životního cyklu: {{stage}}",
     "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "Konverzace se nepodařilo obnovit. Zobrazuje se naposledy načtený seznam."
   },
   "crmSuggestions": {
     "found": "Nalezeno v této zprávě",
@@ -442,7 +443,9 @@
       "unavailable": "Fáze životního cyklu teď nejsou z {{provider}} dostupné",
       "retry": "Zkusit znovu",
       "loading": "Načítám fáze životního cyklu…",
-      "error": "Fáze životního cyklu se nepodařilo načíst."
+      "error": "Fáze životního cyklu se nepodařilo načíst.",
+      "refreshFailed": "Fáze se nepodařilo obnovit.",
+      "denied": "K těmto fázím nemáte přístup."
     },
     "inbox": {
       "title": "Doručené",

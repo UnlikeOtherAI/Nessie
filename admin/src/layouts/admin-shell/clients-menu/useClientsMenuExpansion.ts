@@ -34,6 +34,8 @@ export const useClientsMenuExpansion = () => {
 
   return {
     contactsExpanded: !collapsedSections[CONTACTS_EXPANSION_ID],
+    recordsExpanded: !collapsedSections[CONTACTS_EXPANSION_ID] && !collapsedSections[PEOPLE_EXPANSION_ID],
+    inboxLifecycleExpanded: !collapsedSections[INBOX_EXPANSION_ID] && !collapsedSections[INBOX_LIFECYCLE_EXPANSION_ID],
     controller,
     inboxExpanded: !collapsedSections[INBOX_EXPANSION_ID],
   }

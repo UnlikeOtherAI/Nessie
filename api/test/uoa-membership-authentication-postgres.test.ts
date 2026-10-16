@@ -128,7 +128,9 @@ const authenticate = async (
 ): Promise<{ reply: Reply; state: unknown }> => {
   const request = {
     headers: { authorization: `Bearer ${token}` },
+    method: 'GET',
     query: {},
+    routeOptions: { config: {} },
   } as unknown as FastifyRequest
   const reply = replyDouble()
   const state = await context.authenticateRequest(request, reply)
