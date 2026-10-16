@@ -60,9 +60,9 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
     }
     const request = async (path, status = 200, role = 'member') => {
       const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${sessions.get(role)}` } })
-      assert.equal(response.status, status, `${path}: HTTP ${response.status}`)
       const bytes = Buffer.from(await response.arrayBuffer())
       report.http.push({ path, role, status: response.status, decodedResponseBytes: bytes.length })
+      assert.equal(response.status, status, `${path}: HTTP ${response.status}`)
       return status === 200 ? JSON.parse(bytes.toString('utf8')).data : null
     }
     const rows = await request(`/api/knowledge-base/spaces/${s.spaceId}/page-summaries`)
@@ -78,9 +78,10 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
       && !latest.some(row => [s.deniedId, s.foreignId].includes(row.id)))
     const shared = await request(`/api/knowledge-base/spaces/${s.privateSpaceId}/page-summaries?sharedRootPageId=${s.sharedId}`)
     assert.deepEqual(shared.map(row => row.id), [s.sharedId])
-    await request(`/api/knowledge-base/spaces/${s.foreignSpaceId}/page-summaries`, 403)
+    // accessSpace deliberately makes another team's space indistinguishable from missing.
+    await request(`/api/knowledge-base/spaces/${s.foreignSpaceId}/page-summaries`, 404)
     await request(`/api/knowledge-base/recent-pages?projectId=${s.foreignProjectId}&limit=5`, 404)
-    await request(`/api/knowledge-base/spaces/${s.foreignSpaceId}/page-summaries`, 403, 'admin')
+    await request(`/api/knowledge-base/spaces/${s.foreignSpaceId}/page-summaries`, 404, 'admin')
     await request(`/api/knowledge-base/recent-pages?projectId=${s.foreignProjectId}&limit=5`, 404, 'admin')
     browser = await launchBrowser()
     for (const role of ['member', 'admin']) for (const viewport of ['desktop', 'phone']) {
@@ -155,7 +156,8 @@ export const runDocumentsBrowser = async ({ evidence, manualReview = false }) =>
     }
   } catch (error) {
     primaryError = error
-    report.failure ??= { stage: 'setup-http', name: error.name, code: error.code ?? null }
+    report.failure ??= { stage: 'setup-http', name: error.name, code: error.code ?? null,
+      ...(error instanceof assert.AssertionError ? { message: error.message } : {}) }
   } finally {
     for (const [phase, action] of [['browser', () => browser?.close()], ['admin', () => stopProcess(admin)],
       ['api', () => stopProcess(api)], ['fixture', () => fixture?.cleanup()], ['disconnect', () => prisma.$disconnect()]]) {
