@@ -8,7 +8,6 @@ import {
   type KnowledgePageRecord,
 } from '../../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../../facades/knowledge/keys'
-import { toFormErrors } from '../../../facades/forms/form-errors'
 import { AUTOSAVE_REST_MS, useAutosave } from '../../../hooks/useAutosave'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { SaveStatus } from '../../shared/SaveStatus'
@@ -73,9 +72,8 @@ export const PageAutosaveEditor = ({
   const formId = useId()
   const queryClient = useQueryClient()
   const autosavePage = useAutosaveKnowledgePage()
+  // A refused publication toasts through the app-wide default, as the reader's Publish does.
   const publishPage = usePublishKnowledgePage()
-  const publication = useRef(publishPage)
-  publication.current = publishPage
   const [values, setValues] = useState(() => valuesOf(page))
   const [titleError, setTitleError] = useState<string | undefined>()
   const [conflict, setConflict] = useState(false)
@@ -119,7 +117,6 @@ export const PageAutosaveEditor = ({
     current.current = next
     setValues(next)
     setConflict(false)
-    if (publication.current.isError) publication.current.reset()
     if (Object.keys(patch).every((key) => key === 'labelInput')) return
     if (!next.title.trim()) {
       setTitleError(t('titleRequired'))
@@ -180,9 +177,6 @@ export const PageAutosaveEditor = ({
     } satisfies PageHeaderAction] : []),
   ]
   const location = pageLocation(spaceName, page, pages, values.title)
-  const refusal = conflict
-    ? common('autosave.conflict')
-    : publishPage.isError ? toFormErrors(publishPage.error).formError ?? null : null
 
   return (
     <div className="h-full">
@@ -197,9 +191,9 @@ export const PageAutosaveEditor = ({
             </nav>
             <SaveStatus
               className="shrink-0"
-              error={refusal}
-              onRetry={conflict ? undefined : publishPage.isError ? publish : retry}
-              state={refusal ? 'failed' : state}
+              error={conflict ? common('autosave.conflict') : null}
+              onRetry={conflict ? undefined : retry}
+              state={conflict ? 'failed' : state}
             />
           </div>
         )}
