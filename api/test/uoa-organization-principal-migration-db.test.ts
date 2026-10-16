@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -14,6 +14,11 @@ const emptyDbTest = DATABASE_URL ? test : test.skip
 const ANCHOR_MIGRATION = '20261016100000_organization_principal_attribution'
 const prismaDir = resolve(import.meta.dirname, '../prisma')
 const prismaCli = createRequire(import.meta.url).resolve('prisma/build/index.js')
+const anchorMigrationSql = readFileSync(join(prismaDir, 'migrations', ANCHOR_MIGRATION, 'migration.sql'), 'utf8')
+const anchorPreflightSql = anchorMigrationSql.match(/DO \$\$[\s\S]*?END \$\$;/)?.[0]
+assert.ok(anchorPreflightSql, 'the anchor migration has a preflight assertion block')
+const foreignKeyMigrationSql = readFileSync(
+  join(prismaDir, 'migrations', '20261016110000_organization_principal_product_foreign_keys', 'migration.sql'), 'utf8')
 
 const migrationUrl = (schema: string): string => {
   const url = new URL(DATABASE_URL!)
@@ -67,7 +72,6 @@ const insertOrgAndUser = async (
 emptyDbTest('backfills bound identity anchors, preserves local principals, and fails on ambiguous bound humans', async (t) => {
   const suffix = randomUUID().replaceAll('-', '')
   const successSchema = `uoa_anchor_ok_${suffix}`
-  const badSchema = `uoa_anchor_bad_${suffix}`
   const successClient = await createSchema(successSchema)
   t.after(async () => {
     await successClient.query(`DROP SCHEMA "${successSchema}" CASCADE`)
@@ -98,6 +102,25 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,
   [randomUUID(), bound.organizationId, bound.userId, randomUUID(), local.organizationId, local.userId])
+  const settingOwnerId = randomUUID()
+  const settingOwnerSubject = `setting-owner-${suffix}`
+  await successClient.query(`
+    INSERT INTO users (id, email, display_name, uoa_sub, updated_at)
+    VALUES ($1, $2, 'Legacy scoped-setting owner', $3, now())`,
+  [settingOwnerId, `setting-owner-${suffix}@example.test`, settingOwnerSubject])
+  await successClient.query(`
+    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), bound.organizationId, settingOwnerId])
+  const agentId = randomUUID()
+  await successClient.query(`
+    INSERT INTO agents (id, name, organization_id, owner_user_id, updated_at)
+    VALUES ($1, 'Migration rollback fixture', $2, $3, now())`, [agentId, bound.organizationId, bound.userId])
+  const settingId = randomUUID()
+  await successClient.query(`
+    INSERT INTO scoped_settings
+      (id, organization_id, scope, user_id, key, updated_by_user_id, created_at, updated_at)
+    VALUES ($1, $2, 'user', $3, 'migration.rollback', $3, now(), now())`,
+  [settingId, bound.organizationId, settingOwnerId])
 
   const throughAnchor = prepareMigrations(successSchema, true)
   try {
@@ -125,7 +148,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     SELECT id, organization_id, user_id, uoa_sub
     FROM organization_principals WHERE organization_id = ANY($1::uuid[])`,
   [[bound.organizationId, local.organizationId]])
-  assert.equal(anchors.rows.length, 2)
+  assert.equal(anchors.rows.length, 3)
   const boundAnchor = anchors.rows.find((row) => row.user_id === bound.userId)
   const localAnchor = anchors.rows.find((row) => row.user_id === local.userId)
   assert.deepEqual(
@@ -137,20 +160,39 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
 
   const preservedMembership = await successClient.query(`
     SELECT role, deactivated_at FROM organization_members WHERE organization_id = $1`, [bound.organizationId])
-  assert.equal(preservedMembership.rows[0].role, 'owner')
-  assert.ok(preservedMembership.rows[0].deactivated_at, 'the live-membership projection remains intact for the dependent cutover')
+  assert.ok(preservedMembership.rows.some((row) => row.role === 'owner' && row.deactivated_at),
+    'the deactivated owner projection remains intact for the dependent cutover')
+  assert.ok(preservedMembership.rows.some((row) => row.role === 'member' && !row.deactivated_at),
+    'the active product-row owner projection remains intact for the dependent cutover')
 
-  const agentId = randomUUID()
-  const settingId = randomUUID()
+  await successClient.query(`DELETE FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
+    [bound.organizationId, settingOwnerId])
+  await assert.rejects(
+    successClient.query(foreignKeyMigrationSql),
+    (error: unknown) => error instanceof Error
+      && 'code' in error && error.code === '23503'
+      && 'constraint' in error && error.constraint === 'scoped_settings_owner_fkey',
+    'the later ScopedSetting FK must fail with its concrete integrity violation',
+  )
+  await successClient.query('ROLLBACK')
+  const restoredForeignKeys = await successClient.query(`
+    SELECT constraint_row.conname, referenced.relname AS referenced_table
+    FROM pg_constraint constraint_row
+    JOIN pg_class referenced ON referenced.oid = constraint_row.confrelid
+    WHERE constraint_row.conname IN (
+      'agents_organization_id_owner_user_id_fkey', 'scoped_settings_owner_fkey')
+    ORDER BY constraint_row.conname`)
+  assert.deepEqual(restoredForeignKeys.rows.map((row) => [row.conname, row.referenced_table]), [
+    ['agents_organization_id_owner_user_id_fkey', 'organization_members'],
+    ['scoped_settings_owner_fkey', 'organization_members'],
+  ], 'transaction rollback restores the earlier Agent FK after a later ScopedSetting FK fails')
+  assert.equal((await successClient.query('SELECT id FROM agents WHERE id = $1', [agentId])).rows.length, 1)
+  assert.equal((await successClient.query('SELECT id FROM scoped_settings WHERE id = $1', [settingId])).rows.length, 1)
+  const settingAnchorId = anchorIds.get(settingOwnerId)
+  assert.ok(settingAnchorId, 'the setting owner has a stable anchor before retrying the cutover')
   await successClient.query(`
-    INSERT INTO agents (id, name, organization_id, owner_user_id, updated_at)
-    VALUES ($1, 'Retained owner agent', $2, $3, now())`,
-  [agentId, bound.organizationId, bound.userId])
-  await successClient.query(`
-    INSERT INTO scoped_settings
-      (id, organization_id, scope, user_id, key, value, updated_by_user_id, updated_at)
-    VALUES ($1, $2, 'user', $3, 'retained.preference', '"kept"'::jsonb, $3, now())`,
-  [settingId, bound.organizationId, bound.userId])
+    INSERT INTO organization_principals (id, organization_id, user_id, uoa_sub)
+    VALUES ($1, $2, $3, $4)`, [settingAnchorId, bound.organizationId, settingOwnerId, settingOwnerSubject])
 
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
@@ -186,22 +228,17 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.equal(foreignKeys.rows.length, 9)
   assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
 
-  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = $2`,
-    [bound.organizationId, bound.userId])
-  const retainedProducts = await successClient.query(`
-    SELECT 'agent' AS kind, id FROM agents WHERE id = $1
-    UNION ALL
-    SELECT 'setting' AS kind, id FROM scoped_settings WHERE id = $2`, [agentId, settingId])
-  assert.deepEqual(
-    retainedProducts.rows.map((row) => row.kind).sort(),
-    ['agent', 'setting'],
-    'product-owned rows survive removal of the bound membership after their FKs move to the anchor',
-  )
-  const retainedAnchor = await successClient.query(`
-    SELECT id, uoa_sub FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
-  [bound.organizationId, bound.userId])
-  assert.deepEqual([retainedAnchor.rows[0]?.id, retainedAnchor.rows[0]?.uoa_sub],
-    [anchorIds.get(bound.userId), `subject-${suffix}`])
+  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
+    [bound.organizationId, [bound.userId, settingOwnerId]])
+  assert.equal((await successClient.query(`
+    SELECT id FROM organization_principals
+    WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
+  [bound.organizationId, [bound.userId, settingOwnerId]])).rows.length, 2,
+  'stable anchors survive removal of UOA-derived organization membership')
+  assert.equal((await successClient.query('SELECT id FROM agents WHERE id = $1', [agentId])).rows.length, 1,
+    'Agent attribution survives source membership removal')
+  assert.equal((await successClient.query('SELECT id FROM scoped_settings WHERE id = $1', [settingId])).rows.length, 1,
+    'ScopedSetting attribution survives source membership removal')
 
   await assert.rejects(
     successClient.query(`UPDATE users SET uoa_sub = 'replacement-subject' WHERE id = $1`, [bound.userId]),
@@ -240,98 +277,30 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   assert.equal(newBoundAnchor.rows[0].uoa_sub, `subject-empty-${suffix}`,
     'a fresh empty tenant can bind and admit a subject-backed principal')
 
-  const badClient = await createSchema(badSchema)
-  t.after(async () => {
-    await badClient.query(`DROP SCHEMA "${badSchema}" CASCADE`)
-    await badClient.end()
-  })
-  const badBefore = prepareMigrations(badSchema, false)
-  try {
-    const baseline = migrateDeploy(join(badBefore, 'schema.prisma'), badSchema)
-    assert.equal(baseline.status, 0, `ambiguous baseline migration failed:\n${baseline.stdout}\n${baseline.stderr}`)
-  } finally {
-    rmSync(badBefore, { recursive: true, force: true })
-  }
-  const ambiguous = await insertOrgAndUser(badClient, {
+  const ambiguous = await insertOrgAndUser(successClient, {
     bound: true,
     subject: null,
     suffix: `ambiguous-${suffix}`,
   })
-  await badClient.query(`
+  await successClient.query(`ALTER TABLE organization_members DISABLE TRIGGER organization_members_create_attribution_anchor`)
+  await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
     VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), ambiguous.organizationId, ambiguous.userId])
-  const rejected = migrateDeploy(join(prismaDir, 'schema.prisma'), badSchema)
-  assert.notEqual(rejected.status, 0, 'migration must refuse a bound human without a stable subject')
-  assert.match(`${rejected.stdout}\n${rejected.stderr}`, /a UOA-bound member has no stable UOA subject/i)
-})
-
-emptyDbTest('rolls back the product FK migration when attribution is missing', async (t) => {
-  const suffix = randomUUID().replaceAll('-', '')
-  const schema = `uoa_fk_rollback_${suffix}`
-  const client = await createSchema(schema)
-  t.after(async () => {
-    await client.query(`DROP SCHEMA "${schema}" CASCADE`)
-    await client.end()
-  })
-  const before = prepareMigrations(schema, false)
-  try {
-    const baseline = migrateDeploy(join(before, 'schema.prisma'), schema)
-    assert.equal(baseline.status, 0, `baseline migration failed:\n${baseline.stdout}\n${baseline.stderr}`)
-  } finally {
-    rmSync(before, { recursive: true, force: true })
-  }
-
-  const owner = await insertOrgAndUser(client, {
-    bound: true,
-    subject: `subject-owner-${suffix}`,
-    suffix: `owner-${suffix}`,
-  })
-  const settingOwner = await insertOrgAndUser(client, {
-    bound: true,
-    subject: `subject-setting-${suffix}`,
-    suffix: `setting-${suffix}`,
-  })
-  await client.query(`
-    INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
-    VALUES ($1, $2, $3, 'member', now()), ($4, $5, $6, 'member', now())`,
-  [randomUUID(), owner.organizationId, owner.userId, randomUUID(), settingOwner.organizationId, settingOwner.userId])
-  const agentId = randomUUID()
-  await client.query(`
-    INSERT INTO agents (id, name, organization_id, owner_user_id, updated_at)
-    VALUES ($1, 'Migration rollback fixture', $2, $3, now())`, [agentId, owner.organizationId, owner.userId])
-  const settingId = randomUUID()
-  await client.query(`
-    INSERT INTO scoped_settings
-      (id, organization_id, scope, user_id, key, updated_by_user_id, created_at, updated_at)
-    VALUES ($1, $2, 'user', $3, 'migration.rollback', $3, now(), now())`,
-  [settingId, settingOwner.organizationId, settingOwner.userId])
-
-  const throughAnchor = prepareMigrations(schema, true)
-  try {
-    const deployed = migrateDeploy(join(throughAnchor, 'schema.prisma'), schema)
-    assert.equal(deployed.status, 0, `attribution migration failed:\n${deployed.stdout}\n${deployed.stderr}`)
-  } finally {
-    rmSync(throughAnchor, { recursive: true, force: true })
-  }
-  await client.query(`DELETE FROM organization_principals WHERE organization_id = $1 AND user_id = $2`,
-    [settingOwner.organizationId, settingOwner.userId])
-
-  const failed = migrateDeploy(join(prismaDir, 'schema.prisma'), schema)
-  assert.notEqual(failed.status, 0, 'FK cutover must refuse an orphaned product attribution')
-  assert.match(`${failed.stdout}\n${failed.stderr}`, /foreign key constraint/i)
-  const original = await client.query(`
-    SELECT referenced.relname AS referenced_table
-    FROM pg_constraint constraint_row
-    JOIN pg_class referenced ON referenced.oid = constraint_row.confrelid
-    WHERE constraint_row.conname IN (
-      'agents_organization_id_owner_user_id_fkey', 'scoped_settings_owner_fkey')
-    ORDER BY constraint_row.conname`)
-  assert.deepEqual(original.rows.map((row) => [row.conname, row.referenced_table]), [
-    ['agents_organization_id_owner_user_id_fkey', 'organization_members'],
-    ['scoped_settings_owner_fkey', 'organization_members'],
-  ], 'transaction rollback restores the earlier Agent FK after a later ScopedSetting FK fails')
-  const agent = await client.query(`SELECT id FROM agents WHERE id = $1`, [agentId])
-  assert.equal(agent.rows.length, 1, 'the Agent row survives a refused FK migration')
-  const setting = await client.query(`SELECT id FROM scoped_settings WHERE id = $1`, [settingId])
-  assert.equal(setting.rows.length, 1, 'the ScopedSetting row survives a refused FK migration')
+  await successClient.query(`ALTER TABLE organization_members ENABLE TRIGGER organization_members_create_attribution_anchor`)
+  await assert.rejects(
+    successClient.query(anchorPreflightSql),
+    /a UOA-bound member has no stable UOA subject/i,
+    'preflight must refuse a bound human without a stable subject',
+  )
+  const ambiguousState = await successClient.query(`
+    SELECT person.email, person.display_name, principal.id AS principal_id
+    FROM users person
+    LEFT JOIN organization_principals principal
+      ON principal.organization_id = $1 AND principal.user_id = person.id
+    WHERE person.id = $2`, [ambiguous.organizationId, ambiguous.userId])
+  assert.deepEqual(ambiguousState.rows[0], {
+    email: ambiguous.email,
+    display_name: 'Copied profile',
+    principal_id: null,
+  }, 'failed preflight preserves profile data and creates no partial anchor')
 })
