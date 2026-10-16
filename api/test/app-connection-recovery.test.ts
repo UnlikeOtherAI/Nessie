@@ -26,11 +26,37 @@ test('only typed HTTP 401 proves credential rejection', () => {
 
 databaseTest('ordinary-agent recovery is private, exact-credential scoped and resumes once with catch-up', async (t) => {
   const prisma = new PrismaClient()
+  let completed = false
+  const fixtureScope: Record<string, string> = {}
+  t.after(async () => {
+    try {
+      if (!completed) {
+        t.diagnostic(JSON.stringify({ retainedRecoveryFixture: fixtureScope }))
+        return
+      }
+      const ids = [watched.id, paused.id, colleague.id]
+      await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'threadId' = ${thread.id} OR payload->>'triggerId' IN (${watched.id}, ${paused.id}, ${colleague.id})`
+      await prisma.agentAppConnectionRequest.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
+      await prisma.agentTriggerDelivery.deleteMany({ where: { triggerId: { in: ids } } })
+      await prisma.run.deleteMany({ where: { threadId: thread.id } })
+      await prisma.task.deleteMany({ where: { organizationId: organization.id } })
+      await prisma.agentTrigger.deleteMany({ where: { id: { in: ids } } })
+      await prisma.message.deleteMany({ where: { threadId: thread.id } })
+      await prisma.organization.delete({ where: { id: organization.id } })
+      await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } })
+    } finally {
+      await prisma.$disconnect()
+    }
+  })
   const organization = await prisma.organization.create({ data: { name: `recovery-${randomUUID()}` } })
+  fixtureScope.organizationId = organization.id
   const project = await prisma.project.create({ data: { name: 'Recovery project', organizationId: organization.id } })
   const team = await prisma.team.create({ data: { name: 'Recovery team', projectId: project.id } })
   const user = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Requester' } })
+  fixtureScope.userId = user.id
   const other = await prisma.user.create({ data: { email: `${randomUUID()}@recovery.test`, displayName: 'Colleague' } })
+  fixtureScope.otherUserId = other.id
   const channel = await prisma.channel.create({ data: { label: 'Shared work', slug: randomUUID(),
     organizationId: organization.id, projectId: project.id, teamId: team.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
@@ -39,12 +65,15 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   await prisma.organizationMember.createMany({ data: [user, other].map((person) => ({
     organizationId: organization.id, userId: person.id, role: 'member' as const,
   })) })
-  await prisma.channelMember.createMany({ data: [user, other].map((person) => ({ channelId: channel.id, userId: person.id })) })
+  await prisma.channelMember.createMany({
+    data: [user, other].map((person) => ({ channelId: channel.id, userId: person.id })),
+  })
   const catalog = await prisma.mcpCatalogEntry.create({ data: { name: `recovery-${randomUUID()}`, label: 'Linear fixture',
     description: 'Issue tracking fixture', protocol: 'http', authMethod: 'bearer', authConfig: { method: 'bearer' },
     defaultTransportConfig: { transport: 'http', url: 'https://example.com/mcp' }, createdBy: user.id,
     organizationId: organization.id, status: 'published', visibility: 'public', moderationState: 'approved', trustLevel: 'verified' } })
-  const instance = await prisma.mcpServerInstance.create({ data: { catalogEntryId: catalog.id, organizationId: organization.id,
+  const instance = await prisma.mcpServerInstance.create({ data: {
+    catalogEntryId: catalog.id, organizationId: organization.id,
     scopeType: 'channel', scopeId: channel.id, installedBy: user.id, lifecycleState: 'active' } })
   const failedRef = `secret_${randomUUID()}`
   const otherRef = `secret_${randomUUID()}`
@@ -56,7 +85,8 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
     scopeId: organization.id, resourceType: 'agent', action: 'invoke', effect: 'allow',
     bindings: { create: { actorType: 'role', actorId: 'member' } } } })
   const actor = (personId: string): AuthorizedActionContext => ({ actor: { actorType: 'user', actorId: personId, roles: ['member'] },
-    actionContext: { requestId: randomUUID() }, tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
+    actionContext: { requestId: randomUUID() },
+    tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
   } as AuthorizedActionContext)
   const makeTrigger = (personId: string, enabled = true) => prisma.agentTrigger.create({ data: {
     agentId: agent.id, type: 'interval', enabled, status: enabled ? 'active' : 'paused',
@@ -69,25 +99,14 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   const paused = await makeTrigger(user.id, false)
   const colleague = await makeTrigger(other.id)
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, triggerId: watched.id, status: 'completed' } })
-  t.after(async () => {
-    const ids = [watched.id, paused.id, colleague.id]
-    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE payload->>'threadId' = ${thread.id} OR payload->>'triggerId' IN (${watched.id}, ${paused.id}, ${colleague.id})`
-    await prisma.agentAppConnectionRequest.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
-    await prisma.agentTriggerDelivery.deleteMany({ where: { triggerId: { in: ids } } })
-    await prisma.run.deleteMany({ where: { threadId: thread.id } })
-    await prisma.task.deleteMany({ where: { organizationId: organization.id } })
-    await prisma.agentTrigger.deleteMany({ where: { id: { in: ids } } })
-    await prisma.message.deleteMany({ where: { threadId: thread.id } })
-    await prisma.organization.delete({ where: { id: organization.id } })
-    await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } })
-    await prisma.$disconnect()
-  })
   for (const routine of [watched, paused]) await recordTriggerMcpDependency(prisma, {
     instanceId: instance.id, credentialRef: failedRef, triggerId: routine.id,
   })
-  await recordTriggerMcpDependency(prisma, { instanceId: instance.id, credentialRef: otherRef, triggerId: colleague.id })
-  const recovery = createMcpCredentialRecovery(prisma, { organizationId: organization.id, agentId: agent.id, userId: user.id,
+  await recordTriggerMcpDependency(prisma, {
+    instanceId: instance.id, credentialRef: otherRef, triggerId: colleague.id,
+  })
+  const recovery = createMcpCredentialRecovery(prisma, {
+    organizationId: organization.id, agentId: agent.id, userId: user.id,
     run: { triggerId: watched.id, threadId: thread.id, runId: run.id } })
   const rejectedUse = { instanceId: instance.id, credentialRef: failedRef }
   assert.equal(await recovery.reject(rejectedUse, new McpAuthError('forbidden', { statusCode: 403 })), false)
@@ -102,7 +121,9 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   assert.equal(stopped.healthRevision, 1)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: paused.id } })).status, 'paused')
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: colleague.id } })).enabled, true)
-  assert.equal(await recordTriggerMcpDependency(prisma, { instanceId: instance.id, credentialRef: failedRef, triggerId: watched.id }), false)
+  assert.equal(await recordTriggerMcpDependency(prisma, {
+    instanceId: instance.id, credentialRef: failedRef, triggerId: watched.id,
+  }), false)
   const use = { instanceId: instance.id, credentialRef: failedRef, organizationId: organization.id,
     current: { agentId: agent.id, threadId: thread.id, userId: user.id, originRunId: run.id } }
   await Promise.all([offerAppConnectionRecovery(prisma, use), offerAppConnectionRecovery(prisma, use)])
@@ -112,6 +133,18 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   const card = await getAppConnectionRequestPresenter(prisma, actor(user.id), request.id)
   assert.equal(card?.action, 'reconnect')
   assert.equal(card?.recovery?.pausedRoutineCount, 1)
+  const siblingProject = await prisma.project.create({ data: {
+    name: 'Sibling recovery team', organizationId: organization.id,
+  } })
+  const sibling = await prisma.team.create({ data: { name: 'Sibling recovery team', projectId: siblingProject.id } })
+  await prisma.project.update({ where: { id: siblingProject.id }, data: { teamId: sibling.id } })
+  await prisma.mcpServerInstance.update({ where: { id: instance.id },
+    data: { scopeType: 'organization', scopeId: organization.id } })
+  const siblingActor = actor(user.id)
+  siblingActor.tenant.teamId = sibling.id as typeof siblingActor.tenant.teamId
+  assert.equal(await getAppConnectionRequestPresenter(prisma, siblingActor, request.id), null,
+    'even a shared organization connector cannot expose another selected team’s recovery thread')
+  await prisma.mcpServerInstance.update({ where: { id: instance.id }, data: { scopeType: 'channel', scopeId: channel.id } })
   assert.equal(await getAppConnectionRequestPresenter(prisma, actor(other.id), request.id), null)
   assert.doesNotMatch(JSON.stringify(card), /secret_|credentialRef|authorizationUrl/)
   const metadata = (await prisma.message.findUniqueOrThrow({ where: { id: request.messageId } })).metadata
@@ -173,7 +206,9 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   await assert.rejects(resumeAppConnectionRecovery(prisma, context, request.id))
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: watched.id } }), 0)
   failProbe = false
-  const results = await Promise.all([resumeAppConnectionRecovery(prisma, context, request.id), resumeAppConnectionRecovery(prisma, context, request.id)])
+  const results = await Promise.all([
+    resumeAppConnectionRecovery(prisma, context, request.id), resumeAppConnectionRecovery(prisma, context, request.id),
+  ])
   assert.equal(results.reduce((sum, value) => sum + value.resumedCount, 0), 1)
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: watched.id } })).enabled, true)
   assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: watched.id } }), 1)
@@ -181,4 +216,5 @@ databaseTest('ordinary-agent recovery is private, exact-credential scoped and re
   const delivery = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: watched.id } })
   assert.equal((delivery.payload as { recovery: { catchUp: boolean } }).recovery.catchUp, true)
   assert.equal((await getAppConnectionRequestPresenter(prisma, actor(user.id), request.id))?.action, 'none')
+  completed = true
 })

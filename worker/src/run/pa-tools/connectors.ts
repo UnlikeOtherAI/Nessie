@@ -284,7 +284,8 @@ export const runConnectorTestTool = async (
       toolName: 'connector_test',
     }
   }
-  const summary = await runTestAndDescribe(context, ctx.organizationId, input.instanceId, ctx.userId)
+  const summary = await runTestAndDescribe(context, ctx.organizationId, input.instanceId,
+    ctx.userId, ctx.access.selectedTeamId ?? '')
   return {
     inputSummary: `instanceId=${input.instanceId}`,
     outputPreview: summary,

@@ -248,7 +248,8 @@ export const runConnectorInstallTool = async (
       `This connector ${describeAuth(entry.authMethod, null)} (instanceId=${instance.id}). `
       + CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION
   } else {
-    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id, ctx.userId)
+    testSummary = await runTestAndDescribe(context, ctx.organizationId, instance.id,
+      ctx.userId, ctx.access.selectedTeamId ?? '')
   }
 
   return {
