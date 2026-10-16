@@ -87,7 +87,7 @@ const fixture = (pairingClaim: ExecutorPairingClaim = claim) => {
       if (action === 'connection') return pairingClaim
       if (action === 'poll' && losePoll) { losePoll = false; throw new Error('poll response lost') }
       return { status: stage, pairingId, fingerprint, expiresAt: '2099-01-01T00:00:00.000Z',
-        ...(stage === 'waiting' ? {} : { claim }) }
+        ...(stage === 'waiting' ? {} : { claim: pairingClaim }) }
     },
   })
   return {
