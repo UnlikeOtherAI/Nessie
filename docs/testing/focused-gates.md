@@ -196,7 +196,10 @@ Set `ADMIN_ARCHITECTURE_EVIDENCE_DIR` outside the checkout for screenshots.
 `node admin/e2e/navigation-forms/run.mjs --surface=policy` narrows the existing
 form journey to the moved policy operations; the unfiltered fixture also tests
 unrelated news, security and backlog flows. Billing-cycle/invoice and routed
-tool-feedback journeys cover the other moved facades.
+tool-feedback journeys cover the other moved facades. The composer-send-recovery
+journey verifies uploaded attachment persistence/retry; the connected-mail
+journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
+reload and send without unrelated mail workflows.
 
 ## Chat transcripts
 
