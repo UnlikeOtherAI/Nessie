@@ -145,7 +145,7 @@ type LiveTeamPeopleReader = typeof listLiveTeamPeopleWithNames
  */
 export const listUoaUsersForTeam = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity },
+  input: { organizationId: string; teamId: string; userId: string; uoaIdentity: UoaSessionIdentity },
   readPeople: LiveTeamPeopleReader = listLiveTeamPeopleWithNames,
 ): Promise<UserRecord[]> => {
   const people = await readPeople(prisma, input)

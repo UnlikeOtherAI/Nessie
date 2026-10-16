@@ -6,6 +6,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listUoaUsersForTeam, listUsersForOrganization, toMemberDirectoryView } from '../services/users.js'
+import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
@@ -35,8 +36,13 @@ export const privateMailboxRecipients = async (
   })
   if (!organization) return []
   if (organization.externalOrgId) {
+    const uoaIdentity = actor.actionContext.uoaIdentity
+    if (!uoaIdentity) {
+      throw new UoaRosterIdentityError('A current UnlikeOtherAI session is required.')
+    }
     const people = await listUoaUsersForTeam(deps.prisma, {
-      organizationId, teamId, uoaIdentity: actor.actionContext.uoaIdentity,
+      organizationId, teamId, userId: actor.actor.actorId,
+      uoaIdentity,
     }, directory.people)
     return toMemberDirectoryView(people,
       actor.actor.actorId).filter((person) => person.id !== actor.actor.actorId)

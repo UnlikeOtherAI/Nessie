@@ -466,11 +466,15 @@ dbTest('a member deletes a channel: it is kept, hidden, and nothing changes it a
     assert.equal(await isChannelMember(prisma, publicChannelId, creatorUserId), true, 'members are kept')
 
     for (const includeArchived of [false, true]) {
-      const listed = await listChannelsForUser(prisma, creatorUserId, orgId, { selectedTeamId: teamId }, includeArchived)
+      const listed = await listChannelsForUser(
+        prisma, creatorUserId, orgId, { selectedTeamId: teamId }, includeArchived,
+      )
       assert.equal(listed.some((channel) => channel.id === publicChannelId), false)
     }
     assert.equal(
-      await setChannelArchived(prisma, { ...manageInput(publicChannelId, creatorUserId), archived: false }),
+      await setChannelArchived(prisma, {
+        ...manageInput(publicChannelId, creatorUserId), archived: false,
+      }),
       null,
       'a deleted channel cannot be unarchived back into view',
     )

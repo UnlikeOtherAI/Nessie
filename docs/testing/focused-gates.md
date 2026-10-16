@@ -163,6 +163,11 @@ reads use `test:uoa-live-entitlements` through Turbo on runtime.
 
 The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts. Team/project scopes intersect the live organization-admin roster with the owning team's active roster; private trigger owners are checked against that exact team. It proves roster-outage retry behavior, omission of bound hierarchy labels from budget jobs and automatic-membership alert metadata, and product/local label preservation. The API migration proof is `test:uoa-operational-alert-references` with `NESSIE_TEST_EMPTY_DATABASE_URL` set to a dedicated scratch database; it verifies structural scrubbing and redaction of legacy worker writes.
 
+User-alert list, summary, read, and badge predicates use the current actor and
+selected-team audience, including project budget and task-set scopes. Verify
+the database predicate with
+`DATABASE_URL=… pnpm exec turbo run test:user-alert-visibility --filter=@nessie/db`.
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.

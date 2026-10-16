@@ -32,6 +32,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { requireApiKnowledgeInferenceOrigin } from '../services/knowledge-inference-origin.js'
 import { provisionVisibleAgentCoreDocuments } from '../services/agent-core-documents.js'
+import { liveBoundProjectLabel } from '../services/uoa-project-label.js'
 import {
   attachSpaceEnvelope,
   canManageKnowledgeSpaceAccess,
@@ -133,6 +134,41 @@ export const registerKnowledgeFinderRoutes = (
       provider,
       canManageAccess: (space) => canManageKnowledgeSpaceAccess(space, actorContext, viewer),
     })
+    const projectIds = new Set([
+      ...(root.myDocuments.projectName === null ? [root.myDocuments.projectId] : []),
+      ...root.projects.filter((row) => row.projectName === null).map((row) => row.projectId),
+      ...root.agentHomes.filter((space) => space.projectName === null).map((space) => space.projectId),
+      ...root.shared.filter((space) => space.projectName === null).map((space) => space.projectId),
+    ])
+    const projectLabels = new Map(await Promise.all([...projectIds].map(async (id) => [
+      id,
+      await liveBoundProjectLabel(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        projectId: id,
+        userId: actorContext.actor.actorId,
+        selectedTeamId: actorContext.tenant.teamId ?? null,
+        verifiedTeamIds: request.uoaTeamIds,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }),
+    ] as const)))
+    const withLiveProjectLabel = <T extends { projectId: string; projectName: string | null }>(space: T): T =>
+      space.projectName !== null
+        ? space
+        : { ...space, projectName: projectLabels.get(space.projectId) ?? null }
+    const hydratedRoot = {
+      ...root,
+      myDocuments: withLiveProjectLabel(root.myDocuments),
+      projects: root.projects.map((row) => {
+        const projectName = projectLabels.get(row.projectId) ?? row.projectName
+        return {
+          ...row,
+          projectName,
+          space: withLiveProjectLabel({ ...row.space, projectName: row.space.projectName }),
+        }
+      }),
+      agentHomes: root.agentHomes.map(withLiveProjectLabel),
+      shared: root.shared.map(withLiveProjectLabel),
+    }
     if (myDocumentsCreated) {
       await emitAuditEvent(prisma, {
         actorContext,
@@ -144,7 +180,7 @@ export const registerKnowledgeFinderRoutes = (
         ...requestIds(request),
       })
     }
-    return createApiResponse(KnowledgeRootSchema.parse(root))
+    return createApiResponse(KnowledgeRootSchema.parse(hydratedRoot))
   })
 
   app.get('/api/knowledge-base/latest', async (request, reply) => {

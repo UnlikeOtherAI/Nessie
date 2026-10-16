@@ -41,6 +41,7 @@ const liveBoundPeople = async (
   return listLiveTeamPeopleWithNames(prisma, {
     organizationId: actorContext.tenant.organizationId,
     teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: actorContext.actor.actorId,
     uoaIdentity: identity,
   })
 }
