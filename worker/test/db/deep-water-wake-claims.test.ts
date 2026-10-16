@@ -108,7 +108,7 @@ withFixture('bound DeepWater wakes use exact live UOA teams and retry without wr
         team_roles: { [identity.teamId]: 'member' },
       },
     }), { status: responseStatus, headers: { 'content-type': 'application/json' } }),
-    resolveHost: async () => ['203.0.113.1'],
+    resolveHost: async () => ['8.8.8.8'],
   }
   const snapshot = async () => ({
     messages: await prisma.message.count({ where: { threadId: ids.thread } }),

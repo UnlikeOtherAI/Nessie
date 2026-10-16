@@ -43,7 +43,7 @@ export type DeepWaterWakeAuthorization =
 
 const preparedSettings = new WeakMap<DeepWaterWakeAuthorization, UoaDelegatedIdentitySettings | null>()
 
-/** Prepare UOA outside the caller's run lock; the transaction consumes this one-use read. */
+/** Prepare UOA before the run lock; the bounded opaque receipt is rechecked inside the transaction. */
 export const prepareDeepWaterWakeAuthorization = async (
   prisma: PrismaClient,
   run: DeepWaterBriefRun,

@@ -7,6 +7,7 @@ import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { queueTriggerRun } from '../src/control/trigger-run.js'
 import { buildRunMemoryConsolidationJobPayload } from '../src/run/memory-consolidation.js'
 import { runScheduleTaskTool } from '../src/run/schedule-tools.js'
+import { TriggerLaunchOriginError } from '../src/control/trigger-origin.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
 
 const ORGANIZATION_ID = '10000000-0000-4000-8000-000000000001'
@@ -298,7 +299,10 @@ test('saved team outside the organization fails before run enqueue', async () =>
   const config = await createSchedule()
   const harness = createTriggerHarness(false)
 
-  await assert.rejects(fireSchedule(harness, config), /does not belong/)
+  await assert.rejects(
+    fireSchedule(harness, config),
+    (error: unknown) => error instanceof TriggerLaunchOriginError && error.reason === 'team_unreachable',
+  )
   // One transaction, and it is the health transition — which commits its own
   // alert enqueue atomically, so a crash cannot leave a dead schedule with no
   // alert. `queuePayloads` below is what proves no RUN was dispatched.
