@@ -60,7 +60,8 @@ export const registerKnowledgePageReadRoutes = (
     const pages = summaries ? await provider.listPageSummaries(input) : await provider.listPages(input)
     const readablePages = summaries ? pages : await filterReadablePages(viewer, pages, true)
     return createApiResponse(readablePages.map((page) => summaries
-      ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision)) : attachPageEnvelope(page, decision)))
+      ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
+      : attachPageEnvelope(page, decision)))
   }
   app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
   app.get('/api/knowledge-base/spaces/:spaceId/page-summaries',
