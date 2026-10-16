@@ -66,6 +66,11 @@ const chunkPrivacyWhere = (viewer?: SpaceViewer): Prisma.Sql => {
   return Prisma.sql`AND c.private_to_agent_id IS NULL`
 }
 
+// A fence of spaces: only these, and none at all when it is empty.
+const spaceFenceWhere = (spaceIds: readonly string[]): Prisma.Sql => spaceIds.length > 0
+  ? Prisma.sql`AND p.space_id IN (${Prisma.join(spaceIds.map((id) => Prisma.sql`${id}::uuid`))})`
+  : Prisma.sql`AND FALSE`
+
 // Predicates shared by the lexical and semantic candidate queries: same
 // organization/lifecycle/scope filters, restricted to the latest version's
 // chunks and (when a viewer is supplied) the spaces/chunks they may read.
@@ -79,6 +84,7 @@ const sharedChunkWhere = (input: HybridSearchPagesInput): Prisma.Sql => {
     AND p.status <> 'archived'::"KnowledgePageStatus"
     ${input.projectId ? Prisma.sql`AND p.project_id = ${input.projectId}::uuid` : Prisma.empty}
     ${input.spaceId ? Prisma.sql`AND p.space_id = ${input.spaceId}::uuid` : Prisma.empty}
+    ${input.spaceIds ? spaceFenceWhere(input.spaceIds) : Prisma.empty}
     ${input.taskId ? Prisma.sql`AND c.task_id = ${input.taskId}::uuid` : Prisma.empty}
     ${spaceFilter ? Prisma.sql`AND p.space_id IN (${spaceFilter})` : Prisma.empty}
     ${chunkPrivacyWhere(input.viewer)}

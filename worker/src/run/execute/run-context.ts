@@ -7,6 +7,8 @@ import { parseAgentRunLimits } from '../run-budget.js'
 import type { RunContext } from './types.js'
 import { admitRunAgentCore } from './agent-core-admission.js'
 import { loadCommsConversationIdForThread } from './comms-conversation-context.js'
+import { isClientsReplyRun } from './clients-reply-setup.js'
+import { loadWebsiteChatRunAnswerSpaceIds } from './website-chat-answer-spaces.js'
 import { admitGenericWorkerContext } from '../generic-worker-assignment.js'
 
 export const loadRunContext = async (
@@ -128,6 +130,10 @@ export const loadRunContext = async (
       : Promise.resolve([]),
     loadCommsConversationIdForThread(prisma, run.thread.id),
   ])
+  // A website visitor's wake is fenced to its channel's folders before any tool resolves.
+  const websiteChatAnswerSpaceIds = await loadWebsiteChatRunAnswerSpaceIds(prisma, {
+    conversationId: commsConversationId, clientsReply: isClientsReplyRun(payload.actorContext),
+  })
   const agent = run.agent
   const soleReaderUserId = soleReaderOfChannel({ ...run.thread.channel, members })
   // Resolved once, before anything streams: the gate is monotone only while
@@ -145,6 +151,7 @@ export const loadRunContext = async (
     emailConversationId: emailConversation?.id ?? null,
     emailMailboxId: emailConversation?.mailboxId ?? null,
     commsConversationId,
+    websiteChatAnswerSpaceIds,
     soleReaderScopes,
     soleReaderUserId,
     channel: {
