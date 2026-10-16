@@ -5,14 +5,25 @@ import Fastify from 'fastify'
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 
+import { parseApiResponse, parseInput } from '../src/lib/api.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 
-const buildTestApp = () => {
-  const app = Fastify({ logger: false })
+const buildTestApp = (logs?: string[]) => {
+  const app = Fastify({ logger: logs
+    ? { level: 'error', stream: { write: (line: string) => { logs.push(line); return true } } }
+    : false })
   registerApiErrorHandler(app)
 
   app.get('/zod-error', () => {
     z.object({ name: z.string() }).parse({})
+  })
+
+  app.get('/response-contract-error', () =>
+    parseApiResponse(z.object({ name: z.string() }), {}))
+
+  app.post('/input-validation', async (request, reply) => {
+    const body = parseInput(z.object({ name: z.string() }), request.body, reply)
+    return body ? { data: body } : reply
   })
 
   app.get('/bug', () => {
@@ -55,6 +66,24 @@ test('setErrorHandler maps a ZodError to the canonical VALIDATION_ERROR envelope
     const body = response.json() as { error: { code: string; message: string } }
     assert.equal(body.error.code, 'VALIDATION_ERROR')
     assert.ok(body.error.message)
+  } finally {
+    await app.close()
+  }
+})
+
+test('request validation stays 400 while a server response contract failure is logged as safe 500', async () => {
+  const logs: string[] = []
+  const app = buildTestApp(logs)
+  try {
+    const input = await app.inject({ method: 'POST', url: '/input-validation', payload: {} })
+    assert.equal(input.statusCode, 400)
+    assert.equal(input.json().error.code, 'VALIDATION_ERROR')
+
+    const output = await app.inject({ method: 'GET', url: '/response-contract-error' })
+    assert.equal(output.statusCode, 500)
+    assert.deepEqual(output.json(), { error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred' } })
+    assert.ok(logs.some(line => line.includes('API response contract failed')))
+    assert.ok(!output.body.includes('name'))
   } finally {
     await app.close()
   }

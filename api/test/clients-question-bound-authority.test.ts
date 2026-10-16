@@ -4,7 +4,7 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
 import { decodeClientsReplyToken, prepareCommsQuestionReplyAuthority } from '@nessie/team-admin'
-import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { UoaEntitlementAuthorizationError, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { wakeClientsConversation } from '../../worker/src/control/clients-reply-run.js'
 import { receipt, withQuestion } from './clients-question-fixture.js'
 
@@ -61,9 +61,11 @@ for (const failure of ['none', 'team_revoked', 'issuer_revoked', 'epoch_changed'
         agentId: f.agentId, runId: run.id, purpose: CLIENTS_REPLY_PURPOSE, conversationId: f.conversation.id,
         receipt: token }, deps)
       if (failure === 'issuer_revoked') {
-        await assert.rejects(prepare(), /UOA_AUTHORIZATION_DENIED/)
+        await assert.rejects(prepare(), error =>
+          error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
       } else if (failure === 'unavailable') {
-        await assert.rejects(prepare(), /UOA_AUTHORIZATION_UNAVAILABLE/)
+        await assert.rejects(prepare(), error =>
+          error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
       } else {
         const authority = await prepare()
         assert.ok(authority)

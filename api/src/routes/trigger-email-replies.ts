@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { EmailTriggerReplyRequestSchema } from '@nessie/schemas'
 import { emailTriggerReplyConsent, EmailTriggerReplyError, EmailTriggerReplyConflict, SEND_GRANT_DURATIONS } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -14,7 +15,7 @@ const refuse = (error: unknown, reply: FastifyReply) => {
     })
   } else if (error instanceof EmailTriggerReplyError) {
     sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'This email trigger is not available.')
-  } else if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+  } else if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
     sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Your team access could not be confirmed. Try again.')
   } else throw error
   return reply

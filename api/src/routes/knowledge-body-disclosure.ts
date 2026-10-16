@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   reviewProjectBodyDisclosure, shareProjectBodyDisclosure,
 } from '@nessie/knowledge'
-import { DisclosureGrantError, PreparedUoaReadExpired } from '@nessie/runtime'
+import { DisclosureGrantError, PreparedUoaReadExpired, UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { ShareKnowledgeBodyDisclosureSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
@@ -24,12 +24,12 @@ const sendError = (reply: FastifyReply, error: unknown): void => {
     sendApiError(reply, error.status, error.code, error.message)
     return
   }
-  if (error instanceof PreparedUoaReadExpired || error instanceof Error
-    && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+  if (error instanceof PreparedUoaReadExpired
+    || error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
     sendApiError(reply, 503, 'DISCLOSURE_AUTHORITY_UNAVAILABLE', 'Source access could not be checked. Try again shortly.')
     return
   }
-  if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') {
+  if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') {
     sendApiError(reply, 403, 'DISCLOSURE_GRANT_NOT_ENTITLED', 'Your current source access does not allow this share.')
     return
   }

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import { listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
 import { AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -36,7 +36,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
         teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
         includeSystemManaged: true,
       }, listQuery.listTab, listQuery)
-      return createApiResponse(AgentRecordSchema.array().parse(page.data), page.meta)
+      return createApiResponse(parseApiResponse(AgentRecordSchema.array(), page.data), page.meta)
     }
     const agents = await listAgentsForUser(
       prisma,
@@ -46,7 +46,7 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
       isOrganizationAdmin,
       includeSystemManaged,
     )
-    return createApiResponse(AgentRecordSchema.array().parse(agents))
+    return createApiResponse(parseApiResponse(AgentRecordSchema.array(), agents))
   })
 
 }

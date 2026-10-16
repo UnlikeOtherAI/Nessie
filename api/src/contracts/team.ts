@@ -2,6 +2,7 @@ import {
   AgentIdSchema,
   ChannelDecisionPolicySchema,
   ChannelIdSchema,
+  ProjectIdSchema,
   TeamIdSchema,
   UserIdSchema,
 } from '@nessie/schemas'
@@ -70,6 +71,34 @@ export const ProjectMemberRecordSchema = z.object({
   role: z.string(),
 })
 export type ProjectMemberRecord = z.infer<typeof ProjectMemberRecordSchema>
+
+/** Fields shared by the project and unbound-team member-add routes. */
+export const AddMemberBodySchema = z.object({
+  role: z.string().optional(),
+  userId: UserIdSchema,
+}).strict()
+export type AddMemberBody = z.infer<typeof AddMemberBodySchema>
+
+export const ProjectMemberParamsSchema = z.object({
+  projectId: ProjectIdSchema,
+  userId: UserIdSchema,
+}).strict()
+export type ProjectMemberParams = z.infer<typeof ProjectMemberParamsSchema>
+
+export const ListTeamsQuerySchema = z.object({
+  projectId: ProjectIdSchema.optional(),
+}).strict()
+export type ListTeamsQuery = z.infer<typeof ListTeamsQuerySchema>
+
+export const CreateTeamBodySchema = z.object({
+  name: NonEmptyStringSchema,
+  organizationWide: z.boolean().optional(),
+  projectId: ProjectIdSchema.optional(),
+}).strict().refine(
+  body => body.organizationWide === true || body.projectId !== undefined,
+  { message: 'projectId is required unless organizationWide is true', path: ['projectId'] },
+)
+export type CreateTeamBody = z.infer<typeof CreateTeamBodySchema>
 
 export const CallParticipantRecordSchema = z.object({
   userId: UserIdSchema,

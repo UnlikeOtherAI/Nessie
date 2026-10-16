@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+  UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import { isAdminRole, SetMailSyncSettingsSchema, type AccountKind,
   type AuthorizedActionContext, type MailSyncSettings } from '@nessie/schemas'
 
@@ -25,7 +26,7 @@ export const mailSyncSettings = async (
       await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     const decision = await resolveLiveEntitlementDecision(tx, principal, { preparedUoaRead })
-    if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+    if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
     if (decision.status !== 'allowed') return null
     const live = decision.entitlements
     const member = live.kind === 'local' ? await tx.organizationMember.findUnique({ where: {

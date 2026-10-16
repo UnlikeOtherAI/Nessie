@@ -1,6 +1,7 @@
 import { assertFrozenOutboundFiles } from './outbound-attachments.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { agentMailSourceHash, canReadAgentMailbox, prepareUoaEntitlementRead,
+  UoaEntitlementAuthorizationError,
   PreparedUoaReadExpired, type PreparedUoaEntitlementRead } from '@nessie/runtime'
 
 export class FrozenEmailAuthorityUnavailableError extends Error {}
@@ -22,7 +23,7 @@ export const prepareFrozenEmailAuthority = async (prisma: PrismaClient, args: Fr
     return await prepareUoaEntitlementRead(prisma, { organizationId: mailbox.organizationId,
       userId: args.frozenEmailSend.principalUserId, allowStoredIdentity: true })
   } catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
       throw new FrozenEmailAuthorityUnavailableError('Email identity authority is unavailable.', { cause: error })
     }
     throw error

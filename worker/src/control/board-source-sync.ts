@@ -19,7 +19,8 @@ import {
   BOARD_SOURCE_CLAIM_TIMEOUT_MS,
   parseLinearBoardConfig,
 } from '@nessie/schemas'
-import { AT_REST_SECRET_PURPOSE, type FileService, sealSecret } from '@nessie/runtime'
+import { AT_REST_SECRET_PURPOSE, type FileService, sealSecret,
+  UoaEntitlementAuthorizationError } from '@nessie/runtime'
 import {
   type ActivitySourceContext,
   applyInboundAssets,
@@ -516,9 +517,10 @@ const handleSyncFailure = async (
   }
 
   const failures = source.consecutiveFailures + 1
-  const authorizationCode = cause instanceof Error && [
-    'LINEAR_OWNER_ACCESS_REVOKED', 'UOA_AUTHORIZATION_UNAVAILABLE',
-  ].includes(cause.message) ? cause.message : null
+  const authorizationCode = cause instanceof UoaEntitlementAuthorizationError
+    && cause.kind === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE'
+    : cause instanceof Error && cause.message === 'LINEAR_OWNER_ACCESS_REVOKED'
+      ? cause.message : null
   const exhausted = backoffMs(failures) >= BOARD_SOURCE_BACKOFF_CEILING_MS
   await prisma.boardSource.update({
     where: { id: source.id },

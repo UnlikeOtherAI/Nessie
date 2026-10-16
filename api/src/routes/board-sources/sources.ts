@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { UoaEntitlementAuthorizationError } from '@nessie/runtime'
 
 import {
   AdapterNotRegisteredError,
@@ -353,7 +354,7 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (parseLinearBoardConfig(source.linearBoardConfig)) {
       try { await readLinearSourceAuthority(prisma, sourceId, { userId: actorContext.actor.actorId,
         uoaIdentity: actorContext.actionContext.uoaIdentity }) } catch (error) {
-        if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+        if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
           sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Access could not be verified. Try again shortly.')
           return reply
         }

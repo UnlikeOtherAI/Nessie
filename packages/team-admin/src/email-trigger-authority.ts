@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision,
+import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import type { MailAutomationViewer } from './mail-automation-settings.js'
@@ -19,10 +19,10 @@ export const prepareEmailTriggerAuthority = async (
   let preparedUoaRead
   try { preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal, deps) }
   catch (error) {
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_DENIED') {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_UNAVAILABLE', 'Current email access is no longer available.', 404)
     }
-    if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable') {
       throw new EmailTriggerSetupError('EMAIL_TRIGGER_AUTHORITY_UNAVAILABLE',
         'Current email access could not be checked. Try again when identity authority is available.', 503)
     }

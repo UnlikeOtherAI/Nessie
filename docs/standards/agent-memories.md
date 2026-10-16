@@ -188,6 +188,18 @@ to the session middleware only and carries its own proof:
   `mayProcess` for the configured `jina` processor, with no separate consent.
   The decision is signed with Nessie's UOA config key and lives 30 seconds.
 
+The callback has one wire-contract owner in `@nessie/schemas`:
+`RememberSourceAuthorizationRequestSchema` validates the signed request,
+`RememberSourceAuthorizationResponseSchema` validates the successful
+`{ decisionToken }` response, and `RememberSourceAuthorizationErrorSchema`
+aliases the shared API error envelope. A request validation failure is a 400
+`VALIDATION_ERROR`; a bad or stale proof is a 403 `SOURCE_AUTHORITY_DENIED`;
+an authority outage is a 503 `SOURCE_AUTHORITY_UNAVAILABLE`. Remember uses the
+HTTP status to refuse and verifies the decision token on success. This is an
+explicit signed internal protocol: its successful token stays unwrapped, while
+failures use the shared structured envelope. Error bodies never include proof,
+payload or key diagnostics.
+
 It is stateless by construction: the binding Remember echoes is the one Nessie
 signed into that request, so it already names the person, the agent and the
 one change asked for. There is no grant table, no replay table — a replayed

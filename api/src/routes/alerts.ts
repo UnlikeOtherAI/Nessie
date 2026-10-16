@@ -8,7 +8,7 @@ import {
   MarkAlertsReadBodySchema,
   MarkAlertsReadResponseSchema,
 } from '../contracts/alerts.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
@@ -69,7 +69,7 @@ export const registerAlertRoutes = (
     })
 
     const alerts = await projectInvitationAlertDisplay(prisma, actorContext, result.data, invitationDisplay)
-    return createApiResponse(ListAlertsResponseSchema.parse(alerts), result.meta)
+    return createApiResponse(parseApiResponse(ListAlertsResponseSchema, alerts), result.meta)
   })
 
   app.get('/api/alerts/summary', async (request, reply) => {
@@ -91,7 +91,7 @@ export const registerAlertRoutes = (
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     })
-    return createApiResponse(AttentionSummarySchema.parse(summary))
+    return createApiResponse(parseApiResponse(AttentionSummarySchema, summary))
   })
 
   app.post('/api/alerts/read', async (request, reply) => {
@@ -160,7 +160,7 @@ export const registerAlertRoutes = (
     }
 
     return createApiResponse(
-      MarkAlertsReadResponseSchema.parse({
+      parseApiResponse(MarkAlertsReadResponseSchema, {
         read: result.read,
         unreadCount: result.unreadCount,
       }),

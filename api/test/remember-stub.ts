@@ -3,7 +3,8 @@ import { createHash, createPublicKey, generateKeyPairSync, randomUUID, sign, ver
 import type { FastifyInstance } from 'fastify'
 import { rememberCanonicalJson, rememberRequestHash, type RememberConnection } from '@nessie/memory'
 import {
-  RememberCohortSchema, type RememberCohort, type RememberRevision, type RememberSource, type RememberSourceDecision,
+  RememberCohortSchema, RememberSourceAuthorizationErrorSchema, RememberSourceAuthorizationResponseSchema,
+  type RememberCohort, type RememberRevision, type RememberSource, type RememberSourceDecision,
 } from '@nessie/schemas'
 
 /**
@@ -172,11 +173,13 @@ export const createRememberStub = (input: {
       url: '/api/internal/remember/source-authorize',
     })
     if (response.statusCode !== 200) {
+      RememberSourceAuthorizationErrorSchema.parse(response.json())
       const result = { decision: null, status: response.statusCode }
       callbacks.push(result)
       return result
     }
-    const claims = verifyNessieJwt((response.json() as { decisionToken: string }).decisionToken)
+    const success = RememberSourceAuthorizationResponseSchema.parse(response.json())
+    const claims = verifyNessieJwt(success.decisionToken)
     const decision = claims.decision as RememberSourceDecision
     if (claims.sub !== binding.subject || rememberCanonicalJson(decision.binding) !== rememberCanonicalJson(binding)
       || decision.requestHash !== requestHash || decision.expiresAt > (claims.exp as number)

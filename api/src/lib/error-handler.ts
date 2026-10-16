@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 
-import { sendApiError } from './api.js'
+import { ApiResponseContractError, sendApiError } from './api.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
 
@@ -27,8 +27,8 @@ const isClientFastifyError = (
  * Backstop behind the ~50 domain-specific `send*Error` mappers used across
  * routes (`agent-route-errors.ts`, `executor-route-errors.ts`, …): those
  * still run first and `return` before an error reaches here. This handler
- * only catches what nothing recognized — an unguarded `.parse()`, a rejected
- * promise, a genuine bug — and guarantees every response leaving the API
+ * only catches what nothing recognized — a rejected promise, a genuine bug —
+ * and guarantees every response leaving the API
  * uses the one canonical `{ error: { code, message, field?, details? } }`
  * envelope from `sendApiError`, never Fastify's own default shape.
  */
@@ -48,6 +48,12 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
         undefined,
         error.flatten(),
       )
+      return
+    }
+
+    if (error instanceof ApiResponseContractError) {
+      request.log.error({ err: error, validationError: error.validationError }, 'API response contract failed')
+      sendApiError(reply, 500, 'INTERNAL_ERROR', 'An unexpected error occurred')
       return
     }
 

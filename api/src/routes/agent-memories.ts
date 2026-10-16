@@ -7,10 +7,11 @@ import {
   AgentMemoryListQuerySchema,
   AgentMemorySettingsBodySchema,
   RememberSourceAuthorizationRequestSchema,
+  RememberSourceAuthorizationResponseSchema,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
 
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   AgentMemoryError,
   checkMemoryConnection,
@@ -186,22 +187,27 @@ export const registerAgentMemoryRoutes = (app: FastifyInstance, deps: AgentMemor
   app.post('/api/internal/remember/source-authorize', { bodyLimit: 2 * 1024 * 1024, config: { public: true } },
     async (request, reply) => {
       const connection = memories.connection
-      if (!connection) return reply.code(503).send({ error: 'source_authority_unavailable' })
-      const parsed = RememberSourceAuthorizationRequestSchema.safeParse(request.body)
-      if (!parsed.success) return reply.code(400).send({ error: 'invalid_source_request' })
+      if (!connection) return sendApiError(reply, 503, 'SOURCE_AUTHORITY_UNAVAILABLE',
+        'Source access could not be checked. Try again shortly.')
+      const parsed = parseInput(RememberSourceAuthorizationRequestSchema, request.body, reply)
+      if (!parsed) return reply
+      let decision: Awaited<ReturnType<typeof decideMemorySources>>
       try {
         keys ??= createRememberKeyResolver(connection.origin)
-        await verifyRememberSourceRequest(request.headers['x-remember-source-request'], parsed.data, {
+        await verifyRememberSourceRequest(request.headers['x-remember-source-request'], parsed, {
           connection, now: memories.now, resolveKey: keys,
         })
-        const decision = await decideMemorySources({
+        decision = await decideMemorySources({
           connection, now: memories.now, pool: memories.pool, prisma: memories.prisma, ...deps.sourceAuthority,
-        }, parsed.data)
-        return reply.send({ decisionToken: signMemorySourceDecision(connection, decision, memories.now) })
+        }, parsed)
       } catch (failure) {
         const status = failure instanceof MemorySourceAuthorityError ? failure.status : 503
         if (!(failure instanceof MemorySourceAuthorityError)) request.log.error({ err: failure }, 'memory source check failed')
-        return reply.code(status).send({ error: status === 403 ? 'source_authority_denied' : 'source_authority_unavailable' })
+        return sendApiError(reply, status, status === 403 ? 'SOURCE_AUTHORITY_DENIED' : 'SOURCE_AUTHORITY_UNAVAILABLE',
+          status === 403 ? 'This source request is not authorized.' : 'Source access could not be checked. Try again shortly.')
       }
+      return reply.send(parseApiResponse(RememberSourceAuthorizationResponseSchema, {
+        decisionToken: signMemorySourceDecision(connection, decision, memories.now),
+      }))
     })
 }

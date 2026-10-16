@@ -6,6 +6,7 @@ import {
   prepareUoaEntitlementRead, PreparedUoaReadExpired,
   resolveLiveEntitlementDecision,
   resolveLiveEntitlements,
+  UoaEntitlementAuthorizationError,
   type UoaLiveEntitlementsPrisma,
 } from '../src/uoa-live-entitlements.js'
 
@@ -130,6 +131,15 @@ test('device disclosure keeps UOA unavailability distinct from an authoritative 
 
   assert.deepEqual(unavailable, { status: 'unavailable' })
   assert.deepEqual(denied, { status: 'denied' })
+
+  await assert.rejects(prepareUoaEntitlementRead(prisma(), {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(async () => new Response('temporarily unavailable', { status: 503 }))), error =>
+    error instanceof UoaEntitlementAuthorizationError && error.kind === 'unavailable')
+  await assert.rejects(prepareUoaEntitlementRead(prisma(), {
+    organizationId: 'local-org', uoaIdentity: identity, userId: 'user-1',
+  }, deps(async () => new Response('no', { status: 403 }))), error =>
+    error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied')
 })
 
 test('prepared canonical reads bind subject, org, team and epoch and remap local references without HTTP', async () => {

@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
-import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, UoaEntitlementAuthorizationError,
+  type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, parseLinearBoardConfig, type UoaSessionIdentity } from '@nessie/schemas'
 import { canModifyProject } from './resource-authority.js'
 import type { ProjectViewer } from './project-structure.js'
@@ -23,7 +24,7 @@ export const readLinearSourceAuthority = async (
   const standing = async () => {
     const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: source.organizationId,
       userId, ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }) }, deps)
-    if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+    if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
     if (decision.status === 'denied') return null
     const live = decision.entitlements
     if (live.kind === 'uoa') {
