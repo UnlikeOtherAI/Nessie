@@ -46,7 +46,9 @@ the CI test encryption ring. The API leg follows the worker DB leg on that
 database. It covers current-viewer exact message reads, unread reply counts,
 worker notifications for the actual target, history/reaction/send preservation,
 and held races involving restricted previews, replacement queries and retired
-contexts. These are render-free tests. Run the PERF-08 1/5/20-page headless
+contexts. The required-full-read regression holds a targeted read indefinitely
+while completion recovery still finishes, and rejects old/manual successes as
+proof of a new full read. These are render-free tests. Run the PERF-08 1/5/20-page headless
 scenarios locally, inspect their screenshots and record request/byte/CPU
 measurements separately; browser journeys never enter CI. See
 [incremental message reads](incremental-message-reads.md).
