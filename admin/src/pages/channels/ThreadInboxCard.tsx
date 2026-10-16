@@ -179,7 +179,7 @@ export const ThreadInboxCard = ({
       ) : null}
       {!isLoading && !hasFailed ? (
         <>
-          <ChannelMessageFeed
+          <ChannelMessageFeed follow={false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}
@@ -232,7 +232,7 @@ export const ThreadInboxCard = ({
               <span aria-hidden="true" className="h-px flex-1 bg-[color:var(--sep)]" />
             </button>
           ) : null}
-          <ChannelMessageFeed
+          <ChannelMessageFeed follow={false}
             channelId={activity.channelId}
             agentById={agentMap}
             agentMap={agentMap}

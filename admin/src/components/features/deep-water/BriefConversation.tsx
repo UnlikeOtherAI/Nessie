@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefMessageView, DeepWaterBriefView } from '@nessie/schemas'
@@ -118,7 +119,8 @@ export const BriefConversation = ({
             {t('conversation.plannerIntro', { planner: brief.planner.displayName })}
           </p>
         ) : null}
-        {brief.messages.map((entry) => (
+        <VirtualTranscript items={brief.messages} scopeKey={brief.id} gap={8}
+          itemKey={(entry) => entry.id} renderItem={(entry) => (
           <MessageRow
             key={entry.id}
             message={entry}
@@ -126,13 +128,12 @@ export const BriefConversation = ({
             plannerName={brief.planner.displayName}
             resolveName={resolveName}
           />
-        ))}
-        {replying ? (
+        )} footer={replying ? (
           <p className="text-sm text-[color:var(--tx2)]" data-testid="research-brief-replying">
             {t('conversation.replying', { planner: brief.planner.displayName })}
             {elapsed ? <span className="ml-1 tabular-nums text-[color:var(--tx3)]">{elapsed}</span> : null}
           </p>
-        ) : null}
+        ) : undefined} />
       </div>
 
       {turn.status === 'failed' ? (
