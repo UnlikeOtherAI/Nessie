@@ -16,6 +16,10 @@ and all bodies, storage refs and version comments are removed from the response.
 Reviewed project-body releases retain their live grant/source checks. Latest
 uses the same batched authority read without duplicating its row enrichment.
 Neither endpoint adds document bodies or identity data to browser persistence.
+Shared-subtree summaries load only the root's id, space, project and lifecycle
+facts before checking its existing share. A shared document root must not cause
+a full-page body read merely to authorize the subtree. The legacy full-page
+endpoint retains its existing provider read.
 The finite root and summary GETs reuse admission's request-bound canonical UOA
 proof in their viewer assembly. Writes, body/history reads and other unflagged
 routes retain fresh reads. Publisher/source grant authority remains independent;
@@ -77,6 +81,34 @@ Writable empty folders name the actual translated New action.
 
 ## Verification
 
+The PERF-04 follow-up adds four distinct database proofs. The ordinary scale
+matrix covers 100 and 1,000 pages at one and twenty revisions; the literal
+caption oracle covers retained historical basis, known and unknown source
+authors, safe published captions and denied viewers; the release-cost fixture
+counts exact published-body materialization and exercises revoked/changed grant
+pins and lost publisher standing; the API shared-root fixture refuses full-page
+hydration while checking historical-source denial and share revocation.
+Their test files are `page-summaries-scale-db.test.ts`,
+`page-summary-caption-db.test.ts`, `page-summary-releases-db.test.ts` and
+`knowledge-shared-summaries-db.test.ts`. They remain unverified until the scoped
+Turbo gate executes them against the allocated migrated database.
+
+The instrumentation drains Prisma's query events and counts actual string body
+values in returned Prisma results. Materialized result bytes mean JSON-encoded
+Prisma values, not PostgreSQL protocol bytes or physical reads. Response bytes
+include the established null body/reference/comment placeholders. Ordinary rows
+must materialize zero version text. Required size/indexing queries may compute
+`octet_length(body)` inside PostgreSQL; that is separate database work and must
+not be described as zero body storage access. Published-only caption reads are
+an explicit exception proposal, pending measured fidelity/cost evidence and the
+orchestrator's acceptance. No caption is persisted as another authority.
+
+The literal oracle records the frozen reference revision and expected outcomes
+without invoking the candidate projection to decide those expectations. The
+older diagnostic compares algorithms under the current authority functions;
+it is not an execution of the entire historical product or an authenticated HTTP
+baseline. N1 count diagnostics make no latency improvement claim.
+
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
 and clean up their own organisation. The listing regression compares the old
@@ -91,10 +123,17 @@ first-use interruption, successful retry, a one-agent budget after complete
 markers are filtered, no restaging after completion, and the existing staged
 update path for a pending zero-count cutover.
 
-The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
-It still uses its full page/history access path and integrity contract; moving
-its metadata authority read onto this projection is an adjacent follow-up with
-no latency improvement claimed by this tranche.
+The project dashboard's bounded five-row `recent-pages` follow-up uses the
+same metadata authority projection. Its endpoint and response stay unchanged;
+the focused `test:document-directory-performance` gate proves that refused
+history cannot supply a title and that no detail/history reads authorize the
+rows. Real database and rendered evidence must be recorded before acceptance;
+the route's fake-provider regression alone does not establish either result.
+
+Provider directory inputs belong to `listing-inputs.ts`, alongside the existing
+space, page and recent-list inputs. The public provider contract never imports
+a native implementation module; native and external adapters implement the same
+types. This boundary changes no runtime read or authorization rule.
 
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and
