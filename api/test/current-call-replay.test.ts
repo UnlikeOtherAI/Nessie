@@ -42,12 +42,15 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   const reader = await prisma.user.create({ data: { displayName: 'Local invitee', email: `${randomUUID()}@local.test` } })
   const stranger = await prisma.user.create({ data: { displayName: 'Local outsider', email: `${randomUUID()}@local.test` } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'calls' } })
+  const otherProject = await prisma.project.create({ data: { organizationId: org.id, name: 'other calls' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'selected' } })
-  const otherTeam = await prisma.team.create({ data: { projectId: project.id, name: 'other' } })
+  const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'other' } })
+  await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await prisma.project.update({ where: { id: otherProject.id }, data: { teamId: otherTeam.id } })
   const entitlements = createRealtimeDeliveryEntitlements(prisma)
   t.after(async () => {
     try {
-      await prisma.project.update({ where: { id: project.id }, data: { teamId: null } })
+      await prisma.project.updateMany({ where: { id: { in: [project.id, otherProject.id] } }, data: { teamId: null } })
       await prisma.organization.delete({ where: { id: org.id } })
       await prisma.team.deleteMany({ where: { id: { in: [team.id, otherTeam.id] } } })
       await prisma.user.deleteMany({ where: { id: { in: [caller.id, reader.id, stranger.id] } } })
@@ -61,7 +64,7 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
     { teamId: otherTeam.id, userId: reader.id },
   ] })
   const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
-    teamId: team.id, label: 'current room', visibility: 'private',
+    teamId: team.id, label: 'current room', slug: 'current-room', visibility: 'private',
     members: { create: [{ userId: reader.id }, { userId: stranger.id }, { userId: caller.id }] } } })
   const call = await prisma.call.create({ data: { channelId: channel.id, startedById: caller.id,
     status: 'ringing', revision: 1, meetingUri: 'https://meet.example.test/current',
@@ -127,6 +130,11 @@ databaseTest('legacy call replay uses current joined-member/invite proofs and or
   const coldOldClient = reduceIncomingCallEvent(initialIncomingCallState(), {
     currentUserId: reader.id, now: Date.now(), eventId: ring.id.toString(), event: originalRing })
   assert.equal(coldOldClient.calls.size, 1, 'the unchanged old reducer can still ring after its retained cursor was pruned')
+  const beforeIdless = frames.length
+  await delivery.deliverNotification({ kind: 'ws', message: originalRing, scopes: userScope })
+  assert.equal(frames.length, beforeIdless + 1, 'an authorized old idless call publisher still reaches the user lane')
+  assert.ok(frames.at(-1)?.startsWith('event: call.incoming\n'))
+  assert.equal(connection.lastEventId, ring.id, 'the idless call cannot invent replay coverage')
 
   // The old reducer's terminal contract is a real event id plus its original
   // invite/call state. No current snapshot may be written under a historical id.

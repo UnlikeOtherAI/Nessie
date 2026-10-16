@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { buildMessageEnvelope, createRealtimeDeliveryRouting, getChannelIfMember, type WsEventMessage } from '@nessie/runtime'
-import { parseChannelId, parseDashboardId, parseOrganizationId, parseTeamId, parseUserId,
+import { parseChannelId, parseOrganizationId, parseTeamId, parseUserId,
   type UoaSessionIdentity, type WsScope } from
   '@nessie/schemas'
 import { createWsNotificationDelivery, type ThreadSseConnection, type UserSseConnection } from
@@ -83,7 +83,7 @@ test('missing selected team fails closed while auth control and unrelated routin
 })
 
 test('an explicit recipient cannot skip an original dashboard scope', async () => {
-  const dashboardId = parseDashboardId('70000000-0000-4000-8000-000000000705')
+  const dashboardId = '70000000-0000-4000-8000-000000000705'
   let checks = 0
   let allowed = false
   const question = {
@@ -150,7 +150,8 @@ databaseTest('original recipient plus resource scopes preserve selected-team aut
     teams.push(team.id)
     await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
-      teamId: team.id, label: name, visibility: 'private', members: { create: { userId: reader.id } } } })
+      teamId: team.id, label: name, slug: name.toLowerCase(), visibility: 'private',
+      members: { create: { userId: reader.id } } } })
     return { team, channel }
   }
   const a = await room('A')
