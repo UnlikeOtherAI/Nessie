@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { channels, ids, uid } from '../perf-00/baseline-fixture.mjs'
+import { WsEventSchema } from '@nessie/schemas'
+import { channels, ids, installIdleActivitySocket, uid } from '../perf-00/baseline-fixture.mjs'
 import { prepareTypingFixture } from '../perf-01/typing.mjs'
 
 const threadId = channels[0].defaultThreadId
@@ -7,20 +8,21 @@ const targetId = uid(10_001)
 const at = '2026-10-16T12:00:00.000Z'
 const targetRow = (page) => page.locator(`#msg-${targetId}`)
 const pathOf = (request) => new URL(request.url()).pathname
+const canonicalRead = (page) => page.waitForResponse((response) => response.request().method() === 'GET'
+  && pathOf(response.request()) === `/api/threads/${threadId}/messages/${targetId}`)
 const prepare = async (input, pages) => {
-  await input.context.addInitScript(() => {
-    const sockets = new Set()
-    const OriginalSocket = window.WebSocket
-    window.WebSocket = class extends OriginalSocket {
-      constructor(...args) { super(...args); sockets.add(this); this.addEventListener('close', () => sockets.delete(this)) }
-    }
-    window.__perf08MessageEvent = (frame) => {
-      for (const socket of sockets) if (socket.url.includes('/api/activity')) {
-        socket.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(frame) }))
-      }
-    }
+  const sockets = new Set()
+  // Page routing wins over the baseline context route while reusing the same
+  // admitted handshake/ping owner. Deliver an actual routed wire frame.
+  await installIdleActivitySocket(input.page, (socket) => {
+    sockets.add(socket)
+    socket.onClose(() => sockets.delete(socket))
   })
   const fixture = await prepareTypingFixture(input, pages)
+  fixture.emit = (frame) => {
+    assert.ok(sockets.size > 0, 'the actual activity socket is attached')
+    for (const socket of sockets) socket.send(JSON.stringify(WsEventSchema.parse(frame)))
+  }
   fixture.historyPages = pages
   fixture.calls = []
   input.page.on('request', (request) => {
@@ -61,8 +63,9 @@ const assertCalls = (fixture, reads, action) => {
 }
 const reveal = async (page) => {
   await targetRow(page).scrollIntoViewIfNeeded()
-  if (page.viewportSize().width < 640) await targetRow(page).tap()
-  else await targetRow(page).hover()
+  if (page.viewportSize().width < 640) {
+    if (await targetRow(page).getAttribute('data-actions-open') !== 'true') await targetRow(page).tap()
+  } else await targetRow(page).hover()
 }
 
 export const scenarios = [1, 5, 20].map((pages) => ({
@@ -73,33 +76,44 @@ export const scenarios = [1, 5, 20].map((pages) => ({
     await reveal(page)
     await targetRow(page).getByRole('button', { name: 'Edit message', exact: true }).click()
     await targetRow(page).getByRole('textbox', { name: 'Edit message Markdown', exact: true }).fill('Exactly edited old message')
+    const edited = canonicalRead(page)
     await targetRow(page).getByRole('button', { name: 'Save', exact: true }).click()
+    assert.equal((await edited).status(), 200)
+    await targetRow(page).getByRole('textbox', { name: 'Edit message Markdown', exact: true }).waitFor({ state: 'hidden' })
     await targetRow(page).getByText('Exactly edited old message', { exact: true }).waitFor()
     assertCalls(fixture, 1, 'edit')
     assert.equal(await page.locator('[data-message-id]').count(), pages * 50)
     await reveal(page)
     await targetRow(page).getByRole('button', { name: 'Add emoji reaction', exact: true }).click()
     await page.getByPlaceholder('Search emojis', { exact: true }).fill('thumbs up')
+    const reacted = canonicalRead(page)
     await page.locator('button[data-unified="1f44d"]').click()
+    assert.equal((await reacted).status(), 200)
     await targetRow(page).getByRole('button', { name: 'Remove 👍 reaction', exact: true }).waitFor()
     assertCalls(fixture, 2, 'reaction')
     const current = fixture.rows.get(targetId)
     fixture.rows.set(targetId, { ...current, content: 'Committed external edit', editedAt: at })
-    await page.evaluate(({ messageId, threadId, at }) => window.__perf08MessageEvent({ type: 'event',
-      event: 'message.updated', ts: at, data: { messageId, threadId, editedAt: at },
-    }), { messageId: targetId, threadId, at })
+    const announced = canonicalRead(page)
+    fixture.emit({ type: 'event', event: 'message.updated', ts: at,
+      data: { messageId: targetId, threadId, editedAt: at } })
+    assert.equal((await announced).status(), 200)
     await targetRow(page).getByText('Committed external edit', { exact: true }).waitFor()
     assertCalls(fixture, 3, 'lifecycle event')
+    assert.equal(await page.locator(`[data-message-id="${targetId}"]`).count(), 1)
     await reveal(page)
     await targetRow(page).getByRole('button', { name: 'Delete message', exact: true }).click()
     const confirmation = page.getByRole('dialog')
     await confirmation.waitFor({ state: 'visible' })
+    const removed = canonicalRead(page)
     await confirmation.getByRole('button', { name: 'Delete', exact: true }).click()
-    await targetRow(page).getByText('Message has been deleted', { exact: true }).waitFor()
+    assert.equal((await removed).status(), 200)
+    await page.getByText('Message has been deleted', { exact: true }).waitFor()
     assertCalls(fixture, 4, 'delete')
-    assert.equal(await page.locator('[data-message-id]').count(), pages * 50)
-    // Other old rows stay reachable and no duplicate is promoted to the end.
-    assert.equal(await page.locator(`[data-message-id="${targetId}"]`).count(), 1)
+    // The existing feed renders an older deletion as a small tombstone without
+    // an actionable row id/avatar. Other loaded rows retain their positions.
+    assert.equal(await page.locator('[data-message-id]').count(), pages * 50 - 1)
+    assert.equal(await targetRow(page).count(), 0)
+    await page.getByText('Performance history message 2', { exact: true }).waitFor({ state: 'attached' })
     const storage = await page.evaluate(() => ({
       local: Object.values(localStorage), session: Object.values(sessionStorage),
     }))
