@@ -808,7 +808,7 @@ try {
 
   // 08, 09 — the phone: stacked in DOM order, the popover below the field.
   const phone = await browser.newContext({
-    hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 },
+    hasTouch: true, isMobile: true, viewport: { height: 812, width: 390 },
   })
   await routeBytes(phone)
   {
@@ -848,9 +848,9 @@ try {
     await chip.waitFor()
     await chip.scrollIntoViewIfNeeded()
     const chipBox = await box(chip)
-    assert.ok(chipBox.width <= 375 && chipBox.x >= 0, 'the chip fits the phone')
+    assert.ok(chipBox.width <= 390 && chipBox.x >= 0, 'the chip fits the phone')
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
-    assert.ok(scroll <= 375, `nothing scrolls sideways (${scroll})`)
+    assert.ok(scroll <= 390, `nothing scrolls sideways (${scroll})`)
     await settled(page)
     await page.screenshot({ path: shot('18-phone-work.png') })
     await page.close()

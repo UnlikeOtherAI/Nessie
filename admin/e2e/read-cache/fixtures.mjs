@@ -6,7 +6,8 @@ const board = {
   id: ids.board, projectId: ids.project, name: 'Delivery board', systemNameKey: null, iconEmoji: null,
   style: 'kanban', isDefault: true, position: 0, filter: { sources: 'all' },
   columns: [{
-    id: uuid(6), boardId: ids.board, name: 'To do', systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
+    id: uuid(6), boardId: ids.board, name: 'To do', iconEmoji: null,
+    systemNameKey: null, category: 'todo', position: 0, stateBindings: [],
   }],
 }
 const task = {
@@ -119,13 +120,15 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
       const offset = Number(url.searchParams.get('cursor') ?? 0)
-      const rows = url.searchParams.get('channelId') === sidebar.dmId ? conversations : []
+      const channelId = url.searchParams.get('channelId')
+      const rows = channelId === null || channelId === sidebar.dmId ? conversations : []
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),
         meta: { hasMore: more, nextCursor: more ? String(offset + limit) : null, prevCursor: null },
       } })
     }
+    if (path === `/api/agents/${sidebar.agentId}/communications`) return json({ items: [] })
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
     if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
     if (path === `/api/projects/${ids.project}/boards`) return json([board])
