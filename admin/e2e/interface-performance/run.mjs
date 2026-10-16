@@ -29,6 +29,10 @@ const numeric = (key, minimum) => {
 const samples = numeric('samples', 1)
 const warmups = numeric('warmups', 0)
 assert.ok(['capture', 'compare'].includes(values.mode), 'mode must be capture or compare')
+if (values.mode === 'compare') {
+  assert.ok(values.baseline || values['baseline-url'], 'Compare needs --baseline or --baseline-url')
+}
+if (values['baseline-url']) assert.ok(values['baseline-revision'], 'Alternating runs need --baseline-revision')
 assert.ok(values.evidence && isAbsolute(values.evidence), '--evidence must be an absolute durable directory')
 const evidence = resolve(values.evidence)
 assert.ok(relative(REPO_ROOT, evidence).startsWith('..'), 'Evidence must live outside this worktree')
@@ -84,6 +88,10 @@ try {
   const baseURL = values['base-url'] ?? ADMIN_URL
   const html = await fetch(baseURL).then((response) => response.text())
   assert.equal(html.includes('@vite/client'), adminMode() === 'dev', 'Server build mode must match requested mode')
+  if (values['baseline-url']) {
+    const baselineHtml = await fetch(values['baseline-url']).then((response) => response.text())
+    assert.equal(baselineHtml.includes('@vite/client'), adminMode() === 'dev', 'Baseline build mode must match')
+  }
   browser = await launchBrowser()
   report.browser = browser.version()
   const viewports = values.viewport === 'all' ? ['desktop', 'phone'] : [values.viewport]
@@ -138,7 +146,12 @@ try {
   if (values.baseline) {
     const baseline = JSON.parse(await readFile(values.baseline, 'utf8'))
     report.comparison = compareResults(baseline, report)
-    if (values.mode === 'compare') assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
+    if (values.mode === 'compare') {
+      assert.equal(baseline.buildMode, report.buildMode, 'Compare the same build mode')
+      assert.equal(baseline.host.hostname, report.host.hostname, 'Compare the same host')
+      assert.equal(baseline.browser, report.browser, 'Compare the same browser version')
+      assert.equal(baseline.protocol.profile, report.protocol.profile, 'Compare the same throttle profile')
+    }
   }
 } finally {
   await save()

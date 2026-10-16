@@ -28,6 +28,8 @@ const report = { schemaVersion: 1, proof: 'real-postgres-service-read', productR
     'One warm-up and one count sample per scale: no server latency acceptance claim.',
     'The null disclosure viewer isolates the baseline hydration work; live UOA admission is not exercised.',
     'Database transport may use a scoped SSH tunnel; elapsed time is recorded but not compared as API latency.'] }
+report.evaluatorRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
+report.fixture.timestamp = fixtureTime.toISOString()
 let capturePlan = false
 let pageQuery = null
 prisma.$on('query', (event) => {
