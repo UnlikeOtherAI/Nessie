@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { TaskTicketWorkRecordSchema } from '@nessie/schemas'
 import { channels, ids, installBaselineFixture, uid } from '../perf-00/baseline-fixture.mjs'
 import { go, observeScripts } from './startup.mjs'
 
@@ -20,6 +21,12 @@ export const prepareTicketFixture = async ({ context, page }) => {
   fixture.updates = []
   fixture.uploads = 0
   fixture.links = []
+  const work = TaskTicketWorkRecordSchema.parse({ records: [], delegated: [], lastSkip: null,
+    history: [], viewerCanEditBoard: true })
+  fixture.consoleErrors = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') fixture.consoleErrors.push(message.text())
+  })
   await context.route('**/api/**', async (route) => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -54,6 +61,7 @@ export const prepareTicketFixture = async ({ context, page }) => {
     }
     if (path === `/api/tasks/${fixture.task.id}/comments`) return json({ comments: [], nextCursor: null, total: 0 })
     if (path === `/api/tasks/${fixture.task.id}/checklist`) return json(null)
+    if (path === `/api/tasks/${fixture.task.id}/work`) return json(work)
     if (path === `/api/threads/${channels[0].defaultThreadId}/messages`) {
       return route.fulfill({ json: { data: [{ id: uid(8000), threadId: channels[0].defaultThreadId,
         role: 'assistant', agentId: null, userId: null, rootMessageId: null, reactions: [], createdAt: at,
@@ -66,6 +74,9 @@ export const prepareTicketFixture = async ({ context, page }) => {
   return fixture
 }
 const prepare = prepareTicketFixture
+const assertNoRenderFailures = async ({ fixture }) => {
+  assert.deepEqual(fixture.consoleErrors, [], 'Ticket flow must have no console or caught React render errors')
+}
 
 const dialog = (page) => page.getByRole('dialog').filter({ has: page.getByRole('textbox', { name: /^Title/ }) })
 const openDescription = async (page) => {
@@ -121,7 +132,7 @@ export const scenarios = [
       assert.match(fixture.created[0].detail, /Description retained across dismissal/)
       assert.ok(fixture.created[0].attachmentIds.includes(imageId))
       assert.equal(fixture.uploads, 1)
-    } },
+    }, finalize: assertNoRenderFailures },
   ...['board', 'chat'].map((doorway) => ({
     id: `perf-01-${doorway}-ticket-editor`, ticket: 'PERF-01', fixtureMode: 'mock-http',
     description: `${doorway} ticket edits through the shared dialog/editor`, prepare,
@@ -142,5 +153,6 @@ export const scenarios = [
       await dialog(page).waitFor({ state: 'hidden' })
       assert.ok(fixture.updates.some((update) => update.detail === `Description edited from ${doorway}`))
     },
+    finalize: assertNoRenderFailures,
   })),
 ]
