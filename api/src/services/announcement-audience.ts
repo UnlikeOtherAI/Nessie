@@ -58,7 +58,6 @@ export const announcementAudienceProjectSelect = {
   select: { teamId: true, team: { select: { externalTeamId: true } } },
 } as const
 
-/** Product scopes are derived from validated team IDs, never from request IDs. */
 const listAllPages = async (
   load: (cursor?: string) => Promise<{
     items: TeamMemberRecord[]

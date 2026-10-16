@@ -16,7 +16,9 @@ import { canReadTemporaryDelegationRun } from './agent-specialist-jobs.js'
 const participantSelect = { id: true, name: true, avatarAttachmentId: true } as const
 const threadSelect = {
   id: true, title: true,
-  channel: { select: { id: true, label: true, defaultTitleKind: true, type: true, visibility: true, systemChannelType: true } },
+  channel: { select: {
+    id: true, label: true, defaultTitleKind: true, type: true, visibility: true, systemChannelType: true,
+  } },
 } as const
 const privateConversation = (channel: { type: string; visibility: string; systemChannelType: string | null }) =>
   channel.type === 'dm' || channel.visibility !== 'public' || channel.systemChannelType !== null
