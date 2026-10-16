@@ -47,10 +47,10 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput & {
     || input.currentAuthority?.teamProductScopes !== undefined
   const visibleBudgetScopes: Prisma.BudgetAlertWhereInput[] | undefined = visibleTeamIds
     ? [
-        { scopeType: 'organization', scopeId: input.organizationId },
-        ...visibleTeamIds.map((teamId) => ({ scopeType: 'team', scopeId: teamId })),
+        { scopeType: 'organization' as const, scopeId: input.organizationId },
+        ...visibleTeamIds.map((teamId) => ({ scopeType: 'team' as const, scopeId: teamId })),
         ...(visibleProjectIds.length > 0
-          ? [{ scopeType: 'project', scopeId: { in: [...visibleProjectIds] } }]
+          ? [{ scopeType: 'project' as const, scopeId: { in: [...visibleProjectIds] } }]
           : []),
       ]
     : undefined
