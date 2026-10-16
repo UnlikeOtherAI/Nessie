@@ -7,6 +7,26 @@ product doorway is proposed. This document records source checkpoints and
 controlled admin results separately from pending real API/DB/browser evidence.
 No board delta protocol is admitted.
 
+F38's general paged-read cancellation is a separate bounded investigation from
+the essential current-call `get(signal)` lifetime. At the adopted current-main
+source, `getPage` does not expose/forward the optional signal that `get` already
+supports. `admin/test/paged-list-cancellation-ui.test.tsx` prepares four local-only
+rendered evaluations using real authenticated loopback HTTP and held response
+bodies: one same-key observer survives, a covered mounted observer is preserved,
+last-reader unmount, and filter switch. Immutable `8e99b19b1c` produced the actual
+RED on Maxis: two shared/covered controls passed; both abandoned-read assertions
+failed with the server recording `aborted:false, completed:false`. All four ran
+with zero skips/cancellations and nine normal cached `^build` prerequisites.
+The current small correction adds optional `getPage` signal forwarding and
+passes TanStack's signal from the existing query function. Identical `ee50799172`
+GREEN passed all four real HTTP tests with zero skips/cancellations; both abandoned
+responses closed before their bodies, while shared/covered reads completed.
+The fixture records actual request/finish/abort facts, not mocked
+fetch calls or elapsed-time savings; it does not prove cancellation of backend
+SQL/work after HTTP abandonment. It leaves PERF09's params hash, cursor/trail
+behavior, labels and layer admission intact. The separate essential current-call
+GET lifetime already consumes its existing optional signal.
+
 The [browser evidence recipe](realtime-performance-browser.md) lists the
 controlled 50/500-card event cells and the separate real owning-surface
 acceptance flows. Its commands and unexecuted fixtures are not reported as
@@ -21,6 +41,41 @@ an offline install, Prisma generation and focused admin builds/tests recorded
 below. Dedicated Maxis dependency/migration setup has receipts below; API/runtime
 suites, owning servers, real browser and accepted timing runs remain scheduled
 acceptance work.
+
+## Current-main focused checkpoint
+
+At `ee50799172`, following the `c4992962a6` integration, Maxis ran the normal
+focused Turbo path with private DB07 environment, a generated current Prisma
+client, 5 GiB heaps and concurrency one. Admin's realtime unit leg passed 52/52
+and client-core passed 17/17, with zero failures/skips/cancellations. Four separate
+fresh local UI processes each passed their one rendered test: retained domain,
+shared realtime handlers, layer activity and incoming-call provider. The F38
+HTTP process separately passed 4/4. Owner lint/typecheck passed all 22 tasks
+(18 cached); scoped lint on the new HTTP fixture and migration evaluator also
+passed. Normal prerequisite builds were preserved. These admin/client checks
+do not supply API, live-provider or database-suite authority coverage.
+
+The retained test now executes the detail/replies extension as well as main
+history: a covered gap followed by reveal cannot paint any old readable body
+while the three authoritative responses are held; root 403 and replies 404 keep
+their old bodies withheld. An unrelated thread's root stays untouched. Ordinary
+visible completion retains the feed/draft/scroll while its response is held, and
+the prior mutation/held-target race still converges through the full history
+safety net with its silent-writer metadata and original row positions.
+
+External logs use `*-ee50799172.log`, with the ordered checkpoint in
+`admin-client-tranche-ee50799172.json`; immutable HTTP RED and GREEN are
+`f38-red-8e99b19b1c.{json,log}` and `f38-green-ee50799172.{json,log}`. They are
+copied to Minis as well as retained on Maxis. Owning-page headless screenshots,
+the parent's personal flows, real API/runtime gates and serialized production
+measurements are still open. The API concurrency repair remains root-owned.
+
+The cancellation correction reuses the existing TanStack query lifetime and
+client-core request envelope; no cancellation registry/cache or navigation
+mechanism is added. It cancels only a genuinely abandoned query, preserving
+same-key observers and mounted covered readers. Its optional client argument
+adds no wire/version requirement. Migration verification uses the existing
+Prisma CLI and immutable ledger, not a second schema authority.
 
 ## Source findings and owners
 
@@ -93,7 +148,8 @@ filenode, all 620 migrations finished and zero unfinished receipts. The test's
 own fixture organization was cleaned up. No database reset or manual migration
 receipt edit occurred. Evidence in the external PERF-07 directory is
 `migration-8308051689/migration-proof.json`, `read-only-audit.json` beside it,
-`migration-run-8308051689.log` and `offline-install-8308051689.{json,log}`.
+`migration-wrapper-failure-8308051689.json`, the empty interrupted wrapper log
+`migration-run-8308051689.log`, and `offline-install-8308051689.{json,log}`.
 
 The admitted current-call recovery source adds API `current-incoming-calls.test.ts`,
 admin `incoming-call-recovery.test.ts`, the existing shared-stream/rotation tests,

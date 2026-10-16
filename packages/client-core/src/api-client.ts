@@ -29,6 +29,7 @@ export type ApiClient = {
   getPage: <TData>(
     path: string,
     schema?: ApiResponseDataSchema<TData>,
+    options?: { signal?: AbortSignal },
   ) => Promise<ApiResponse<TData>>
   /** A paged search POST also needs its cursor metadata. */
   postPage: <TData>(
@@ -243,7 +244,9 @@ export const createApiClient = ({
   ): Promise<TData> => (await requestEnvelope<TData>(path, init, schema)).data
 
   return {
-    getPage: (path, schema) => requestEnvelope(path, { method: 'GET' }, schema),
+    getPage: (path, schema, options) => requestEnvelope(path, {
+      method: 'GET', ...(options?.signal ? { signal: options.signal } : {}),
+    }, schema),
     postPage: (path, body, schema) => requestEnvelope(path, {
       method: 'POST', body: body === undefined ? undefined : JSON.stringify(body),
     }, schema),
