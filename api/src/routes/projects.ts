@@ -35,7 +35,7 @@ const toProjectRecord = mapProjectRecord
  * fabricates for a UOA-bound team (`Team.projectId`). Sign-in writes its
  * `ProjectMember` rows from the verified team membership
  * (`ensureTeamMemberships`), re-projects their role (`projectUoaRoles`) and
- * removes them when UOA withdraws the team (`reconcileUoaMembershipProjection`).
+ * removes them when UOA withdraws the team (`reconcileUoaAuthority`).
  * A local write there would fight that projection — a removal undone at the next
  * login, an addition surviving as a second authority UOA never granted — so it
  * is refused, and the team's membership is the place to change it.

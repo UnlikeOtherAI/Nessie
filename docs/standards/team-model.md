@@ -805,31 +805,25 @@ standing before its roster or mutations run. Neither path may relay with only a
 domain-hash bearer, because that would replace UOA's live authorization with a
 local membership decision.
 
-### The current durable projection is a migration gap
+### Existing durable projections are migration data, not authority
 
-`OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows currently
-copy UOA claims (an organisation-wide team's rows project the organisation's).
-`authenticateRequest` re-resolves the acting role from the
-durable `OrganizationMember` row, making that copy an enforcement authority.
-Session-time reconciliation narrows the gap but does not make the copy an
-acceptable cache:
+Older `OrganizationMember`, `TeamMember` and UOA-derived `ProjectMember` rows
+may still exist in bound tenants. New UOA login, recovery and refresh paths do
+not create, update or delete those rows. `projectUoaRoles` returns verified
+claims for the session without persisting them, and `ensureTeamMemberships`
+maintains only Nessie-owned channel membership for a bound team. The
+`reconcileUoaAuthority` pass in
+[`api/src/services/uoa-roles.ts`](../../api/src/services/uoa-roles.ts) compares
+the verified snapshot and ends Nessie standing policies where their author lost
+the required UOA scope; it does not edit membership projections. A later
+contraction migration owns deleting those remaining copies after all readers
+have moved to live UOA checks.
 
-- Every session rotation carries a verified team directory, and
-  `reconcileUoaMembershipProjection`
-  ([api/src/services/uoa-roles.ts](../../api/src/services/uoa-roles.ts)) removes
-  each UOA-bound `TeamMember` row that directory no longer asserts, then
-  deactivates an `OrganizationMember` for a bound organisation UOA no longer
-  places the person in at all. Deactivation keeps the row and its history, and
-  `ensureTeamMemberships` clears it again the moment UOA re-asserts a team
-  there — in a bound organisation `deactivatedAt` is copied UOA state too.
-- In a UOA-bound organisation, a session whose `OrganizationMember` row is gone
-  is refused (`ORGANIZATION_MEMBERSHIP_REQUIRED`) rather than passed through:
-  every session there was minted from a proven UOA membership, so an absent row
-  means the membership was withdrawn. An unbound organisation keeps the
-  pass-through, because a local install legitimately holds sessions with no row.
-- Rows with no binding are never reconciled: a `Team` with no `externalTeamId`
-  and an `Organization` with no `externalOrgId` have no upstream authority to be
-  reconciled against.
+Bound authentication and admission must use a fresh exact UOA result, not the
+presence, role or deactivation state of a legacy row. Unbound organizations
+continue to use their local organization, team and project membership rows.
+Rows without a verified UOA binding are not reconciled against an upstream
+directory.
 
 The target state removes these UOA-owned roles and memberships from durable
 authorization. Bound-tenant consumers call one UOA API-backed boundary and may

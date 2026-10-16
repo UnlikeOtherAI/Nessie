@@ -5,7 +5,6 @@ import type { PrismaClient, User } from '@prisma/client'
 
 import type { SessionTokenClaims } from '../src/auth/session.js'
 import { buildMeResponse } from '../src/services/auth.js'
-import type { UoaIdentityDirectory } from '../src/services/uoa-identity-directory.js'
 
 const userId = '00000000-0000-4000-8000-00000000000a'
 const organizationId = '00000000-0000-4000-8000-000000000001'
@@ -60,35 +59,32 @@ const config = {
 } as Parameters<typeof buildMeResponse>[3]
 
 test('buildMeResponse reads the UOA profile and never falls back to local profile fields', async () => {
-  const identityDirectory: UoaIdentityDirectory = {
-    invalidateOrganization: () => undefined,
-    list: async () => [{
-      uoaSub: 'uoa-subject',
-      email: 'ada@uoa.example',
-      displayName: 'Ada Lovelace',
-      avatarImageUrl: 'https://uoa.example/ada.png',
-      status: 'ACTIVE',
-    }],
-  }
+  const readTeamPeople: Parameters<typeof buildMeResponse>[5] = async () => [{
+    userId,
+    email: 'ada@uoa.example',
+    displayName: 'Ada Lovelace',
+    orgRole: 'admin',
+    teamRole: null,
+  }]
 
-  const me = await buildMeResponse(prisma, user, claims, config, { settings: null }, identityDirectory)
+  const me = await buildMeResponse(prisma, user, claims, config, { settings: null }, readTeamPeople)
 
   assert.equal(me.user.email, 'ada@uoa.example')
   assert.equal(me.user.displayName, 'Ada Lovelace')
-  assert.equal(me.user.avatarUrl, 'https://uoa.example/ada.png')
+  assert.equal(me.user.avatarUrl, undefined)
   assert.equal(me.user.avatarAttachmentId, undefined)
+  assert.deepEqual(me.user.roleIds, ['admin'])
+  assert.deepEqual(me.memberships, [], 'bound membership rows are not exposed as a second hierarchy')
 })
 
 test('an unavailable UOA profile renders neutrally instead of reviving a durable copy', async () => {
   const staleLocalUser = { ...user, displayName: 'Stale local name', email: 'stale@example.test' }
-  const identityDirectory: UoaIdentityDirectory = {
-    invalidateOrganization: () => undefined,
-    list: async () => [],
-  }
+  const readTeamPeople: Parameters<typeof buildMeResponse>[5] = async () => []
 
-  const me = await buildMeResponse(prisma, staleLocalUser, claims, config, { settings: null }, identityDirectory)
+  const me = await buildMeResponse(prisma, staleLocalUser, claims, config, { settings: null }, readTeamPeople)
 
   assert.equal(me.user.email, null)
   assert.equal(me.user.displayName, null)
   assert.equal(me.user.avatarUrl, undefined)
+  assert.deepEqual(me.user.roleIds, [], 'stale token role claims do not restore UOA-owned roles')
 })

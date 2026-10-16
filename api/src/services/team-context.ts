@@ -15,7 +15,7 @@ import {
   ensureTeamMemberships,
   ensureTeamPrincipal,
   findExistingPrincipal,
-  isFirstOrganizationMember,
+  isFirstOrganizationPrincipal,
   readOrgRole,
 } from './team-principal.js'
 import {
@@ -149,6 +149,9 @@ const resolveRecoveryContext = async (
   const organizationId = externalOrgId
     ? (await materializeExternalOrganizationInTransaction(tx, externalOrgId)).id
     : input.organizationId
+  const firstOrgPrincipal = externalOrgId
+    ? await isFirstOrganizationPrincipal(tx, organizationId)
+    : false
   if (input.recoveryLinkClaim) {
     await input.recoveryLinkClaim(tx, organizationId)
   }
@@ -171,9 +174,6 @@ const resolveRecoveryContext = async (
   // After the claim and the target, so a refused claim writes nothing. The
   // team's own channel root, with its shared #general and #random.
   await ensureSharedChannelRootInTransaction(tx, { organizationId, teamId: target.teamId })
-  const firstOrgMember = externalOrgId
-    ? await isFirstOrganizationMember(tx, organizationId)
-    : false
   // Recovery is a login-equivalent for the target team: the memberships
   // helper re-projects the verified UOA role claims exactly as the login path
   // does, so a switch-recovery cannot resurrect a role UOA no longer asserts.
@@ -184,10 +184,10 @@ const resolveRecoveryContext = async (
     teamId: target.teamId,
     channelId: target.channelId,
     claims: target.claims,
-    orgRole: target.claims.orgRole ?? (firstOrgMember ? 'owner' : 'member'),
+    orgRole: target.claims.orgRole ?? 'member',
     teamRole: target.teamRole,
   })
-  if (firstOrgMember) {
+  if (firstOrgPrincipal) {
     await seedDefaultPolicies(tx, organizationId, existing.id)
   }
   return {
@@ -247,18 +247,16 @@ const initializeSharedOrganization = async (
  * - Team selection with an external org id → the per-UOA-org Organization
  *   (resolved-or-created 1:1 by `Organization.externalOrgId` under its
  *   advisory lock — never the ambient oldest-organization lookup), with the
- *   team project+team materialized INSIDE it. First entry into a
- *   brand-new org: the `org_role` claim decides the local role; with no claim
- *   the first materializer of the org owns it (mirror of the team rule).
+ *   team project+team materialized INSIDE it. No local role or membership is
+ *   inferred from insertion order; a missing verified role is not an owner grant.
  * - No team selection → the shared/default org and the user's
  *   existing/default team (generic OIDC and legacy logins, byte-for-byte).
  * - Known team, team exists → join it.
- * - Known team, no team yet → auto-provision it; the first person owns it
- *   unless UOA sent a role for that team, which wins.
+ * - Known team, no team yet → auto-provision its Nessie structure. UOA remains
+ *   the source of membership and roles for the bound team.
  *
- * Roles are a projection of the verified UOA claims, re-applied on every login
- * and recovery (`uoa-roles.ts`), so a UOA promotion or demotion propagates.
- * Dimensions UOA did not claim are left exactly as they were.
+ * Verified UOA claims remain session context. They do not create durable
+ * membership or role projections for a bound organization.
  */
 export const resolveUoaTeamContext = async (
   prisma: PrismaClient,

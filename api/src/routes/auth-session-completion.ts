@@ -92,7 +92,7 @@ export const completeConsumedAuthSession = async (
         projectId: uoaContext.projectId,
         providerId: consumed.providerId,
         providerType: consumed.providerType as SessionTokenClaims['providerType'],
-        roles: [uoaContext.role],
+        roles: uoaContext.role ? [uoaContext.role] : [],
         sessionId: consumed.sessionId,
         teamId: uoaContext.teamId,
         uoaIdentity: consumed.uoaIdentity,

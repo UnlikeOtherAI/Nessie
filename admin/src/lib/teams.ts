@@ -111,7 +111,7 @@ export const teamsAcrossAccounts = (
       others.push({
         ...rest,
         account: {
-          email: account.user.email,
+      email: account.user.email ?? '',
           providerId: account.auth.providerId,
           slot: account.slot,
           userId: account.user.id,

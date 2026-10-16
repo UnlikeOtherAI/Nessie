@@ -1,14 +1,11 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { TransferPrivateMailboxBodySchema, UserRecordSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { isLiveCommsTeamMember, requirePrivateMailboxOwner, transferPrivateMailbox } from '@nessie/team-admin'
+import { isLiveCommsTeamMember, listLiveTeamPeopleWithNames, requirePrivateMailboxOwner, transferPrivateMailbox } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { listActiveUoaTeamMembers } from '../services/comms/access.js'
-import { uoaIdentityDirectory, type UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
-import { UoaRosterIdentityError } from '../services/uoa-org-roster.js'
-import { listUoaUsersForOrganization, listUsersForOrganization, toMemberDirectoryView } from '../services/users.js'
+import { listUoaUsersForTeam, listUsersForOrganization, toMemberDirectoryView } from '../services/users.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { sendMailboxConnectionRefusal } from './mailbox-connection-errors.js'
@@ -17,11 +14,10 @@ import type { RouteDeps } from './types.js'
 const IdSchema = z.object({ id: z.string().uuid() }).strict()
 
 type RecipientDirectory = {
-  identities: UoaIdentityDirectory
-  teamMembers: typeof listActiveUoaTeamMembers
+  people: typeof listLiveTeamPeopleWithNames
 }
 const recipientDirectory: RecipientDirectory = {
-  identities: uoaIdentityDirectory, teamMembers: listActiveUoaTeamMembers,
+  people: listLiveTeamPeopleWithNames,
 }
 
 /** The transfer picker and mutation ask the same live selected-team directory. */
@@ -34,27 +30,15 @@ export const privateMailboxRecipients = async (
     organizationId, teamId, userId: actor.actor.actorId,
     uoaTeamRoles: actor.actionContext.uoaTeamRoles,
   })) return []
-  const team = await deps.prisma.team.findFirst({ where: {
-    id: teamId, project: { organizationId },
-  }, select: { externalOrgId: true, externalTeamId: true } })
   const organization = await deps.prisma.organization.findUnique({
     where: { id: organizationId }, select: { externalOrgId: true },
   })
-  if (!team || !organization) return []
+  if (!organization) return []
   if (organization.externalOrgId) {
-    if (team.externalOrgId !== organization.externalOrgId || !team.externalTeamId) return []
-    const identity = actor.actionContext.uoaIdentity
-    if (!identity) throw new UoaRosterIdentityError('The current UOA session is required.')
-    const members = await directory.teamMembers({
-      externalOrgId: organization.externalOrgId, externalTeamId: team.externalTeamId,
-    }, actor)
-    // Team membership carries subjects and team roles, not complete identities.
-    // Profiles come from UOA's existing organisation directory; the fresh team
-    // roster alone decides which subjects may be offered or transferred to.
-    const subjects = new Set(members.map((member) => member.uoaSub))
-    const profiles = (await directory.identities.list({ externalOrgId: organization.externalOrgId, identity }))
-      .filter((member) => subjects.has(member.uoaSub))
-    return toMemberDirectoryView(await listUoaUsersForOrganization(deps.prisma, organizationId, profiles),
+    const people = await listUoaUsersForTeam(deps.prisma, {
+      organizationId, teamId, uoaIdentity: actor.actionContext.uoaIdentity,
+    }, directory.people)
+    return toMemberDirectoryView(people,
       actor.actor.actorId).filter((person) => person.id !== actor.actor.actorId)
   }
   const members = await deps.prisma.teamMember.findMany({ where: { teamId }, select: { userId: true } })

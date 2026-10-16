@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import { z } from 'zod'
 import {
   listProjectDirectory,
@@ -15,6 +16,8 @@ import {
   parseProjectId,
   parseUserId,
   ProjectDirectoryEntrySchema,
+  type AuthorizedActionContext,
+  type ProjectDirectoryEntry,
 } from '@nessie/schemas'
 
 import { ProjectRecordSchema } from '../contracts/team.js'
@@ -22,6 +25,45 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 const toProjectRecord = mapProjectRecord
+
+const liveBoundPeople = async (
+  prisma: RouteDeps['prisma'],
+  actorContext: AuthorizedActionContext,
+) => {
+  const organization = await prisma.organization.findUnique({
+    where: { id: actorContext.tenant.organizationId }, select: { externalOrgId: true },
+  })
+  if (!organization?.externalOrgId) return null
+  const identity = actorContext.actionContext.uoaIdentity
+  if (!identity) return []
+  return listLiveTeamPeopleWithNames(prisma, {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    uoaIdentity: identity,
+  })
+}
+
+const refreshDirectoryPeople = async (
+  prisma: RouteDeps['prisma'],
+  actorContext: AuthorizedActionContext,
+  entries: ProjectDirectoryEntry[],
+): Promise<ProjectDirectoryEntry[]> => {
+  const people = await liveBoundPeople(prisma, actorContext)
+  if (people === null) return entries
+  const byId = new Map(people.map((person) => [person.userId, person]))
+  return entries.map((entry) => ({
+    ...entry,
+    members: entry.members.flatMap((member) => {
+      const person = byId.get(member.userId)
+      return person ? [{
+        avatarAttachmentId: null,
+        avatarUrl: null,
+        displayName: person.displayName,
+        userId: member.userId,
+      }] : []
+    }),
+  }))
+}
 
 /**
  * Reading projects, shaped by what the caller is entitled to see.
@@ -76,7 +118,8 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }, query)
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(page.data), page.meta)
+    const entries = await refreshDirectoryPeople(prisma, actorContext, page.data)
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries), page.meta)
   })
 
   // Explicit lookup is wider than browsing by exactly one fact: a protected
@@ -102,7 +145,8 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         query: query.query,
       },
     )
-    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(entries))
+    const refreshed = await refreshDirectoryPeople(prisma, actorContext, entries)
+    return createApiResponse(ProjectDirectoryEntrySchema.array().parse(refreshed))
   })
 
   /**
@@ -160,20 +204,29 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     // Deactivated people are dropped: a `ProjectMember` row outlives the
     // person's access, and a name on a list is a disclosure of its own.
-    const active = new Set(
-      (await prisma.organizationMember.findMany({
-        where: { organizationId: actorContext.tenant.organizationId, deactivatedAt: null },
-        select: { userId: true },
-      })).map((member) => member.userId),
-    )
-    const members = project.members
-      .filter((member) => active.has(member.userId))
-      .map((member) => ({
+    const livePeople = await liveBoundPeople(prisma, actorContext)
+    const activeIds = livePeople === null
+      ? new Set((await prisma.organizationMember.findMany({
+          where: { organizationId: actorContext.tenant.organizationId, deactivatedAt: null },
+          select: { userId: true },
+        })).map((member) => member.userId))
+      : new Set(livePeople.map((person) => person.userId))
+    const liveById = new Map(livePeople?.map((person) => [person.userId, person]) ?? [])
+    const members = project.members.flatMap((member) => {
+      if (!activeIds.has(member.userId)) return []
+      const live = liveById.get(member.userId)
+      return [livePeople === null ? {
         avatarAttachmentId: member.user.avatarAttachmentId,
         avatarUrl: member.user.avatarUrl,
         displayName: member.user.displayName,
         userId: parseUserId(member.userId),
-      }))
+      } : {
+        avatarAttachmentId: null,
+        avatarUrl: null,
+        displayName: live?.displayName ?? null,
+        userId: parseUserId(member.userId),
+      }]
+    })
     const base = {
       description: project.description,
       id: parseProjectId(project.id),

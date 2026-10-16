@@ -1,4 +1,5 @@
 import type { PrismaClient, User } from '@prisma/client'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import type { AuthProviderConfig, NessieConfig } from '@nessie/config'
 import {
   parseOrganizationId,
@@ -19,10 +20,6 @@ import {
   refreshStaleUoaTeamDirectory,
   type UoaDirectoryRefreshDeps,
 } from './uoa-directory-refresh.js'
-import {
-  uoaIdentityDirectory,
-  type UoaIdentityDirectory,
-} from './uoa-identity-directory.js'
 import {
   UoaRosterIdentityError,
   UoaRosterRejectedError,
@@ -105,20 +102,19 @@ export const loadUserMemberships = async (
   prisma: PrismaClient,
   userId: string,
 ): Promise<MeMembership[]> => {
-  // Three flat queries grouped in memory rather than a nested loop: this runs on
-  // every /auth/me, and the previous shape issued one project query per
-  // organisation plus one team query per project.
+  // Local-only hierarchy for unbound sessions. Bound UOA hierarchies come from
+  // the verified directory; legacy membership rows are never a display fallback.
   const [orgMembers, projectMembers, teamMembers] = await Promise.all([
     prisma.organizationMember.findMany({
-      where: { userId },
+      where: { userId, organization: { externalOrgId: null } },
       include: { organization: { select: { externalOrgId: true, id: true, name: true } } },
     }),
     prisma.projectMember.findMany({
-      where: { userId, project: { deletedAt: null } },
+      where: { userId, project: { deletedAt: null, organization: { externalOrgId: null } } },
       include: { project: { select: { id: true, name: true, organizationId: true } } },
     }),
     prisma.teamMember.findMany({
-      where: { userId },
+      where: { userId, team: { project: { organization: { externalOrgId: null } } } },
       include: {
         team: {
           select: {
@@ -337,7 +333,7 @@ export const buildMeResponse = async (
   // Only the UOA freshness read travels through here, and only so a test can
   // pin the upstream it would otherwise reach. Production passes nothing.
   uoaDirectoryRefreshDeps: UoaDirectoryRefreshDeps = {},
-  identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
+  readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
 ): Promise<MeResponse> => {
   const externalOrg = claims.providerType === 'uoa'
     ? await prisma.organization.findUnique({
@@ -345,21 +341,24 @@ export const buildMeResponse = async (
         select: { externalOrgId: true },
       })
     : null
-  let currentProfile: { avatarUrl?: string; displayName: string | null; email: string } | null = null
+  let currentProfile: {
+    displayName: string | null; email: string | null; orgRole: string | null
+  } | null = null
   if (claims.providerType === 'uoa') {
     const identity = claims.uoaIdentity
     if (identity && externalOrg?.externalOrgId) {
       try {
-        const directory = await identityDirectory.list({
-          externalOrgId: externalOrg.externalOrgId,
-          identity,
+        const people = await readTeamPeople(prisma, {
+          organizationId: claims.org,
+          teamId: claims.team,
+          uoaIdentity: identity,
         })
-        const member = directory.find((entry) => entry.uoaSub === identity.subject)
-        if (member?.status === 'ACTIVE' && member.email) {
+        const person = people.find((entry) => entry.userId === user.id)
+        if (person) {
           currentProfile = {
-            ...(member.avatarImageUrl ? { avatarUrl: member.avatarImageUrl } : {}),
-            displayName: member.displayName ?? null,
-            email: member.email,
+            displayName: person.displayName,
+            email: person.email,
+            orgRole: person.orgRole,
           }
         }
       } catch (error) {
@@ -375,7 +374,7 @@ export const buildMeResponse = async (
   }
 
   const [memberships, uoaDirectory] = await Promise.all([
-    loadUserMemberships(prisma, user.id),
+    claims.providerType === 'uoa' ? Promise.resolve([]) : loadUserMemberships(prisma, user.id),
     loadUoaTeamDirectory(prisma, user.id, {
       identity: claims.uoaIdentity,
       organizationId: parseOrganizationId(claims.org),
@@ -383,14 +382,11 @@ export const buildMeResponse = async (
     }, uoaDirectoryRefreshDeps),
   ])
 
-  // Surface the live per-org role for the active context org so the admin's
-  // client-side gating matches the server's now-authoritative role check
-  // (authenticateRequest re-resolves actor.roles from the same membership): a
-  // demoted owner immediately loses owner-only UI instead of seeing buttons that
-  // 403. Fall back to the token claim for actors with no membership in this org.
+  // UOA role fields come from the live exact-team roster above; a directory
+  // outage or missing role removes client-side privileged controls safely.
   const activeOrgId = parseOrganizationId(claims.org)
   const activeRole = claims.providerType === 'uoa'
-    ? undefined
+    ? currentProfile?.orgRole
     : memberships.find((membership) => membership.organizationId === activeOrgId)?.role
 
   // A session standing in an organisation-wide team keeps the UOA credential
@@ -425,10 +421,11 @@ export const buildMeResponse = async (
       id: parseUserId(user.id),
       email: currentProfile?.email ?? (claims.providerType === 'uoa' ? null : user.email),
       displayName: currentProfile?.displayName ?? (claims.providerType === 'uoa' ? null : user.displayName),
-      avatarUrl: currentProfile?.avatarUrl ?? (claims.providerType === 'uoa' ? undefined : user.avatarUrl ?? undefined),
+      avatarUrl: claims.providerType === 'uoa' ? undefined : user.avatarUrl ?? undefined,
       avatarAttachmentId: claims.providerType === 'uoa' ? undefined : user.avatarAttachmentId ?? undefined,
       pronouns: claims.providerType === 'uoa' ? undefined : user.pronouns ?? undefined,
-      roleIds: activeRole ? [activeRole] : claims.roles,
+      roleIds: claims.providerType === 'uoa' ? (activeRole ? [activeRole] : [])
+        : activeRole ? [activeRole] : claims.roles,
       superAdmin: user.superAdmin,
       preferences,
     },

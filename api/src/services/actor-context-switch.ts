@@ -70,7 +70,7 @@ export const switchActorContext = async (
   const [organization, team, project, ownership] = await Promise.all([
     prisma.organization.findUnique({ where: { id: organizationId }, select: { externalOrgId: true } }),
     prisma.team.findUnique({ where: { id: teamId }, select: {
-      externalOrgId: true, externalTeamId: true,
+      externalOrgId: true, externalTeamId: true, projectId: true,
     } }),
     prisma.project.findUnique({ where: { id: projectId } }),
     resolveTeamProject(prisma, { organizationId, projectId, teamId }),
@@ -118,20 +118,23 @@ export const switchActorContext = async (
       )
     }
     // The local organisation-wide setting is local admission only. Its stored
-    // TeamMember/ProjectMember projection is never consulted for a bound team.
+    // membership projections are never consulted for a bound team.
     organizationWide = await enterOrganizationWideTeam(prisma, { organizationId, teamId, userId })
   }
 
+  const teamAnchorProject = projectId === team?.projectId
+  const requiresProjectGrant = !targetIsUoaBound || !teamAnchorProject
   const [projectMember, teamMember] = await Promise.all([
-    targetIsUoaBound
-      ? Promise.resolve(null)
-      : prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } }),
+    requiresProjectGrant
+      ? prisma.projectMember.findUnique({ where: { projectId_userId: { projectId, userId } } })
+      : Promise.resolve(null),
     targetIsUoaBound
       ? Promise.resolve(null)
       : prisma.teamMember.findUnique({ where: { teamId_userId: { teamId, userId } } }),
   ])
   if (!project || project.deletedAt || project.organizationId !== organizationId || !team || !ownership
-    || (!targetIsUoaBound && (!projectMember || !teamMember))) {
+    || (requiresProjectGrant && !projectMember)
+    || (!targetIsUoaBound && !teamMember)) {
     throw new ActorContextSwitchError(
       'NOT_A_MEMBER',
       'Not a member of this project/team',

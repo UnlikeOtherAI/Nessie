@@ -1,5 +1,4 @@
 import { Prisma, type MemberRole, type PrismaClient } from '@prisma/client'
-import { projectOrganizationWideMemberships } from '@nessie/team-admin'
 
 import { enqueueAutomaticMembershipProvisioning } from './automatic-membership/signin.js'
 import { lockExternalOrganization } from './external-organization.js'
@@ -79,13 +78,9 @@ const resolvePrincipalUser = async (
   })
 }
 
-// Ensure a user has org/project/team/channel membership for a team. The
-// upserts are create-only — they never rewrite a role behind UOA's back, and
-// they resurrect a deactivated org membership in exactly one case, the
-// UOA-bound organisation explained at the org upsert below. Role *changes*
-// come from exactly one
-// place afterwards: `projectUoaRoles`, replaying the verified claims, so a
-// dimension UOA did not claim keeps whatever the row already held.
+// Ensure local membership rows exist for an unbound team. Bound UOA membership
+// and roles are read from UOA at admission; this function only maintains the
+// product-owned channel membership there.
 // Exported for the account-bound recovery transaction in team-context.ts,
 // which writes memberships for an already-proven principal inside its own
 // locked transaction.
@@ -102,33 +97,29 @@ export const ensureTeamMemberships = async (
     teamRole: MemberRole
   },
 ): Promise<void> => {
-  // `deactivatedAt` is local state in an unbound organisation and a projection
-  // in a UOA-bound one: `reconcileUoaMembershipProjection` sets it when UOA
-  // stops placing this person in the organisation, so a freshly proven
-  // UOA-asserted team membership there must clear it again. Without that the
-  // withdrawal would be irreversible — a bound organisation has no local
-  // reactivation route (`routes/membership-mode-gate.ts`). An unbound
-  // organisation keeps the create-only rule: a locally deactivated member
-  // stays deactivated until an owner reactivates them.
+  // Existing bound rows are legacy data only. Login never creates, refreshes,
+  // or reactivates them; live admission reads the exact UOA organization/team.
   const organization = await prisma.organization.findUnique({
     where: { id: input.organizationId },
     select: { externalOrgId: true },
   })
-  await prisma.organizationMember.upsert({
-    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-    update: organization?.externalOrgId ? { deactivatedAt: null } : {},
-    create: { organizationId: input.organizationId, userId: input.userId, role: input.orgRole },
-  })
-  await prisma.projectMember.upsert({
-    where: { projectId_userId: { projectId: input.projectId, userId: input.userId } },
-    update: {},
-    create: { projectId: input.projectId, userId: input.userId, role: input.teamRole },
-  })
-  await prisma.teamMember.upsert({
-    where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
-    update: {},
-    create: { teamId: input.teamId, userId: input.userId, role: input.teamRole },
-  })
+  if (!organization?.externalOrgId) {
+    await prisma.organizationMember.upsert({
+      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+      update: {},
+      create: { organizationId: input.organizationId, userId: input.userId, role: input.orgRole },
+    })
+    await prisma.projectMember.upsert({
+      where: { projectId_userId: { projectId: input.projectId, userId: input.userId } },
+      update: {},
+      create: { projectId: input.projectId, userId: input.userId, role: input.teamRole },
+    })
+    await prisma.teamMember.upsert({
+      where: { teamId_userId: { teamId: input.teamId, userId: input.userId } },
+      update: {},
+      create: { teamId: input.teamId, userId: input.userId, role: input.teamRole },
+    })
+  }
   if (input.channelId) {
     await prisma.channelMember.upsert({
       where: { channelId_userId: { channelId: input.channelId, userId: input.userId } },
@@ -143,32 +134,14 @@ export const ensureTeamMemberships = async (
     teamId: input.teamId,
     userId: input.userId,
   })
-  // Everyone in the organisation is in its organisation-wide teams, so a
-  // person who joined after one was made is in it from this sign-in on. Last,
-  // so an organisation-wide team's role follows the organisation role even
-  // when UOA's claims named a role for it above.
-  await projectOrganizationWideMemberships(prisma, {
-    organizationId: input.organizationId,
-    userId: input.userId,
-  })
 }
 
-/**
- * First entry into a brand-new UOA organization: with no verified `org_role`
- * claim, the first materializer of the ORG becomes its owner — the exact
- * mirror of the first-materializer team rule, for the same reason (somebody
- * must be able to administer what was just created; a verified claim always
- * wins). Evaluated as "no organization member exists yet" under the
- * per-external-org advisory lock rather than as a created-this-call flag, so
- * an org row orphaned by a failed first login still gets an owner on the next
- * one. Exported for the account-bound recovery transaction, which holds the
- * same lock.
- */
-export const isFirstOrganizationMember = async (
+/** Whether this principal is the first linked person in this UOA organization. */
+export const isFirstOrganizationPrincipal = async (
   tx: Prisma.TransactionClient,
   organizationId: string,
 ): Promise<boolean> =>
-  (await tx.organizationMember.count({ where: { organizationId } })) === 0
+  (await tx.organizationPrincipal.count({ where: { organizationId } })) === 0
 
 // Read the user's org role after membership was ensured and UOA's claims were
 // projected — the role the access token is scoped to. Exported for the
@@ -247,6 +220,9 @@ export const ensureTeamPrincipal = async (
   }
   await advisoryLock(transaction, `nessie:uoa-principal:${input.email}`)
   const user = await resolvePrincipalUser(transaction, input)
+  const firstOrgPrincipal = input.externalOrgId
+    ? await isFirstOrganizationPrincipal(transaction, input.organizationId)
+    : false
   await transaction.organizationPrincipal.upsert({
     where: { organizationId_userId: { organizationId: input.organizationId, userId: user.id } },
     update: {},
@@ -256,9 +232,6 @@ export const ensureTeamPrincipal = async (
       uoaSub: input.uoaSub ?? null,
     },
   })
-  const firstOrgMember = input.externalOrgId
-    ? await isFirstOrganizationMember(transaction, input.organizationId)
-    : false
   await ensureTeamMemberships(transaction, {
     userId: user.id,
     organizationId: input.organizationId,
@@ -266,13 +239,11 @@ export const ensureTeamPrincipal = async (
     teamId: input.teamId,
     channelId: input.channelId,
     claims: input.claims,
-    // UOA's verified `org_role` decides the org membership. With no claim,
-    // the first materializer of a brand-new UOA organization owns it (mirror
-    // of the team rule); everyone else defaults to `member`.
-    orgRole: input.claims.orgRole ?? (firstOrgMember ? 'owner' : 'member'),
+    // A missing UOA role never grants local ownership by insertion order.
+    orgRole: input.claims.orgRole ?? 'member',
     teamRole: input.teamRole,
   })
-  if (firstOrgMember) {
+  if (firstOrgPrincipal) {
     // A freshly materialized organization has no policy rules, and the engine
     // denies by default — seed the same defaults the bootstrap org gets, once,
     // attributed to the first member (idempotent; also self-healed at startup).

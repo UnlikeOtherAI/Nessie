@@ -195,7 +195,7 @@ export type ProjectRecord = z.infer<typeof ProjectRecordSchema>
  */
 export const ProjectDirectoryMemberSchema = z.object({
   userId: UserIdSchema,
-  displayName: z.string(),
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   avatarAttachmentId: z.string().uuid().nullable(),
 })

@@ -125,9 +125,8 @@ export const materializeTeamTargetInTransaction = async (
     projectId: created.projectId,
     teamId: created.teamId,
     channelId: created.channelId,
-    // The first person to materialize a team owns its team — but only
-    // when UOA sent no role for it. A verified claim is the authority.
-    teamRole: claims.teamRole ?? 'owner',
+    // Membership and role belong to UOA; a missing role never grants owner.
+    teamRole: claims.teamRole ?? 'member',
     claims,
   }
 }

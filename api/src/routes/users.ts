@@ -1,4 +1,6 @@
 import { isAdminActor } from '@nessie/schemas'
+import { selectedTeamIdOf } from '@nessie/db'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 
 import type { FastifyInstance } from 'fastify'
 
@@ -19,17 +21,12 @@ import {
 } from '../services/uoa-avatar.js'
 import { sendLocalMembershipError } from './local-membership-errors.js'
 import {
-  uoaIdentityDirectory,
-  type UoaIdentityDirectory,
-} from '../services/uoa-identity-directory.js'
-import {
   createUserForOrganization,
   getOrganizationMembership,
   getOrganizationUserRecord,
-  listUoaUsersForOrganization,
+  listUoaUsersForTeam,
   listUsersForOrganization,
   toMemberDirectoryView,
-  UoaIdentityMappingError,
 } from '../services/users.js'
 import {
   setOrganizationMemberDeactivated,
@@ -43,7 +40,7 @@ import type { RouteDeps } from './types.js'
 export const registerUserRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  identityDirectory: UoaIdentityDirectory = uoaIdentityDirectory,
+  readTeamPeople: typeof listLiveTeamPeopleWithNames = listLiveTeamPeopleWithNames,
 ): void => {
   const {
     prisma,
@@ -90,25 +87,14 @@ export const registerUserRoutes = (
         return reply
       }
       try {
-        const members = await identityDirectory.list({
-          externalOrgId: organization.externalOrgId,
-          identity,
-        })
-        const users = await listUoaUsersForOrganization(prisma, organizationId, members)
+        const users = await listUoaUsersForTeam(prisma, {
+          organizationId,
+          teamId: selectedTeamIdOf(actorContext.tenant),
+          uoaIdentity: identity,
+        }, readTeamPeople)
         return createApiResponse(UserRecordSchema.array().parse(shapeForActor(users)))
       } catch (error) {
-        if (error instanceof UoaIdentityMappingError) {
-          request.log.error({ err: error, organizationId }, 'uoa identity mapping incomplete')
-          sendApiError(
-            reply,
-            409,
-            'UOA_IDENTITY_MAPPING_REQUIRED',
-            'This organisation has legacy people without a stable UnlikeOtherAI subject. '
-              + 'Run the identity migration audit before using this directory.',
-          )
-          return reply
-        }
-        if (sendMemberManagementError(request, reply, error, 'organization')) return reply
+        if (sendMemberManagementError(request, reply, error, 'team')) return reply
         throw error
       }
     }

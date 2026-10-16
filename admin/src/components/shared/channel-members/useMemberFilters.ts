@@ -43,8 +43,8 @@ export const useUserMemberFilters = <T extends MemberUser>({
   const lowerSearch = search.toLowerCase().trim()
   const matchesSearch = useCallback((user: T) =>
     !lowerSearch
-    || user.displayName.toLowerCase().includes(lowerSearch)
-    || user.email.toLowerCase().includes(lowerSearch), [lowerSearch])
+    || user.displayName?.toLowerCase().includes(lowerSearch) === true
+    || user.email?.toLowerCase().includes(lowerSearch) === true, [lowerSearch])
 
   const filteredUsers = useMemo(
     () => members.filter(matchesSearch),

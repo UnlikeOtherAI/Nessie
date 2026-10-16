@@ -83,7 +83,7 @@ export const RecipientBar = ({
   inputRef: callerRef,
   self = null,
 }: RecipientBarProps) => {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'agents'])
   const categoryLabels: Record<RecipientOption['category'], string> = {
     person: t('recipientCategory.person'),
     'private agent': t('recipientCategory.privateAgent'),
@@ -108,8 +108,16 @@ export const RecipientBar = ({
     [recipients],
   )
   const options = useMemo<RecipientOption[]>(
-    () => buildRecipientOptions({ agents, limit, query, selectedKeys, self, users }),
-    [agents, limit, query, selectedKeys, self, users],
+    () => buildRecipientOptions({
+      agents,
+      limit,
+      query,
+      selectedKeys,
+      self,
+      unnamedMemberLabel: t('unnamedMember', { ns: 'agents' }),
+      users,
+    }),
+    [agents, limit, query, selectedKeys, self, t, users],
   )
 
   const add = useCallback(

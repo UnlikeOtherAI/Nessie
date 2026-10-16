@@ -36,7 +36,7 @@ const createCache = (storage: ReturnType<typeof createStore>) => {
   return { cache, queryClient }
 }
 
-test('team read cache preserves provider controls and redacts live UOA labels', () => {
+test('team read cache preserves provider controls and locally owned labels', () => {
   const storage = createStore()
   const first = createCache(storage)
   first.queryClient.setQueryData(teamKeys.all, [record])
@@ -46,11 +46,11 @@ test('team read cache preserves provider controls and redacts live UOA labels', 
     entries: Array<{ data: Array<Record<string, unknown>> }>
   }
   assert.equal(snapshot.entries[0]?.data[0]?.externallyManaged, true)
-  assert.equal(snapshot.entries[0]?.data[0]?.name, null)
+  assert.equal(snapshot.entries[0]?.data[0]?.name, record.name)
   assert.deepEqual(snapshot.entries[0]?.data[0]?.callProviderAvailability, record.callProviderAvailability)
 
   const restored = createCache(storage)
-  assert.deepEqual(restored.queryClient.getQueryData(teamKeys.all), [{ ...record, name: null }])
+  assert.deepEqual(restored.queryClient.getQueryData(teamKeys.all), [record])
   restored.cache.stop()
   restored.queryClient.clear()
   first.queryClient.clear()

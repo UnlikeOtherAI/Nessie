@@ -290,6 +290,38 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
   })
 })
 
+dbTest('a UOA team grant does not open another private project in that team', async () => {
+  await withPrisma(async (prisma) => {
+    const fixture = await seed(prisma, { orgMember: true, projectMember: false, teamMember: false })
+    const externalOrgId = `uoa-org-${randomUUID()}`
+    const externalTeamId = `uoa-team-${randomUUID()}`
+    await prisma.team.update({
+      data: { externalOrgId, externalTeamId },
+      where: { id: fixture.teamId },
+    })
+    await prisma.organization.update({ where: { id: fixture.organizationId }, data: { externalOrgId } })
+    const privateProject = await prisma.project.create({
+      data: { name: `private-${randomUUID()}`, organizationId: fixture.organizationId, teamId: fixture.teamId },
+    })
+    const identity = {
+      organizationId: externalOrgId,
+      subject: 'uoa-subject',
+      teamId: externalTeamId,
+      tokenVersion: 0,
+    }
+    await assert.rejects(
+      switchTo(prisma, fixture, { providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id }),
+      (error: unknown) => error instanceof ActorContextSwitchError && error.code === 'NOT_A_MEMBER',
+    )
+    await prisma.projectMember.create({ data: { projectId: privateProject.id, userId: fixture.userId } })
+    const { session } = await switchTo(prisma, fixture, {
+      providerType: 'uoa', uoaIdentity: identity, projectId: privateProject.id,
+    })
+    assert.equal(session.claims.proj, privateProject.id,
+      'the explicit Nessie project grant remains usable within the admitted UOA team')
+  })
+})
+
 dbTest('a non-UOA session cannot enter a UOA-bound team either', async () => {
   await withPrisma(async (prisma) => {
     const fixture = await seed(prisma, { orgMember: true, projectMember: true, teamMember: true })
