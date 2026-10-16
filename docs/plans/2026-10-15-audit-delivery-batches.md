@@ -230,9 +230,16 @@ Guide-only evidence42edb3179aaf7c21687de851a5fd6b7443bea2ef was reviewed and
 integrated without changing frozen delivery66. Failed84192 evidence remains
 intact. This accepts selected controlled fixtures and changed-package compilers,
 not live DB/UOA/provider or broader canonical execution. All runtime is released.
-Next submit the coherent parent delivery branch, then require all12 current-head
-checks and its actual aggregate Test before merge and automatic promotion.
-N-37 and the overall issue counts remain open and unchanged.
+[PR1356](https://github.com/UnlikeOtherAI/Nessie/pull/1356) is open and attached
+from parent `fix/sol-audit-descriptor-integration-20261016`, frozen at the exact
+accepted66e4118/tree3d5. The actual eleventh body is preserved as
+`.codex-pr-descriptor-body.md`. Delivery CI38829377066 and Desktop38829377070
+started00:25:16Z on that head and remain pending. Owner CI38828061043 shares
+the SHA; its passing check names cannot replace the delivery run's actual
+aggregate Test. Require all12 current-head checks and actual delivery Test,
+merge in the same turn when green, then verify automatic publication/deploy
+and main ancestry. No new head push, local repeat or runtime allocation is
+needed. N-37 and the overall issue counts remain open and unchanged.
 
 ### Delivered next-stage component: N-38 dashboard request typing
 
