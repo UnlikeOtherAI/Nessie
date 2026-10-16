@@ -154,7 +154,7 @@ try {
       await page.getByRole('menuitem', { name: 'Assign to me', exact: true }).click()
       await page.getByRole('button', { name: 'Assignee: Alex Example', exact: true }).waitFor()
       if (width === 390) {
-        await page.getByRole('link', { name: 'Clients', exact: true }).click()
+        await page.getByRole('button', { name: 'Clients', exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/comms')
       }
       const stageAlert = menu.getByRole('alert').filter({ hasText: 'Lifecycle stages could not be loaded.' }).first()
