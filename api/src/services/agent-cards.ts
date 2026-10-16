@@ -279,7 +279,7 @@ export const presentAgentCard = async (
         if (!signIn) return null
         const here = await isPrivateBrowserHome(prisma, {
           agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId,
-          teamId: viewer.teamId, userId: viewerUserId, uoaIdentity: viewer.uoaIdentity,
+          userId: viewerUserId, uoaIdentity: viewer.uoaIdentity,
         })
         return {
           mode: signIn.mode, service: signIn.service, session: signIn.session,

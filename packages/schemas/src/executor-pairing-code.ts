@@ -5,7 +5,7 @@ import { ExecutorPlatformFactsSchema } from './executor-platform.js'
 
 const Signature = z.string().regex(/^[A-Za-z0-9_-]{86}$/)
 const Digest = z.string().regex(/^sha256:[a-f0-9]{64}$/)
-const NamedReference = z.object({ id: z.string().min(1), name: z.string().min(1) }).strict()
+const NamedReference = z.object({ id: z.string().min(1), name: z.string().min(1).nullable() }).strict()
 export const ExecutorPairingCodeSchema = z.string().regex(/^[0-9]{8}$/)
 export const ExecutorPairingStartPayloadSchema = z.object({
   requestId: z.string().uuid(),

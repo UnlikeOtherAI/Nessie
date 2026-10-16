@@ -13,7 +13,7 @@ import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
 type AttentionQueueTransaction = Pick<Prisma.TransactionClient, '$executeRaw' | 'userAlert'>
 type PublicationAttentionTransaction = AttentionQueueTransaction
   & Pick<Prisma.TransactionClient,
-    'agent' | 'agentBinding' | 'channelMember' | 'knowledgeSpace' | 'projectMember'
+    'agent' | 'agentBinding' | 'channelMember' | 'knowledgeSpace' | 'project' | 'projectMember'
   >
 type PreparedAudienceTransaction = Pick<Prisma.TransactionClient,
   'organization' | 'organizationMember' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'
