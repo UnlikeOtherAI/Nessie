@@ -200,6 +200,31 @@ initial red result before changing shared cache ownership. It is a local rendere
 gate, never a CI unit. PERF08's accepted realtime adapter must be integrated
 before modifying that shared owner.
 
+F23 source audit names the existing wire limits before narrowing: `task.updated`
+contains only `taskId` and `status`, while `task.activity` and `board.updated`
+include `projectId`. The owning publishers remain
+`team-admin/task-realtime.ts` and `task-activity-realtime.ts`; REST, MCP and worker
+execution use those publishers. A board hint can mean labels, ticket types,
+definitions or source sync, so dropping one of its existing project families
+without a more precise contract would lose legitimate updates. Coalesce those
+affected keys per burst. Narrow a task-id event only where canonical cached
+metadata proves its owning/affected collections; an unseen task or uncertain
+move/filter membership still needs explicit scoped reconciliation. Cached absence
+is not evidence that a new card cannot enter a board. No task/board wire change,
+writer migration, invalidation consolidation or delta pilot is implemented yet.
+
+The calls follow-through under review uses one calls-owned resource evaluator
+inside the existing canonical delivery phase. Known-routing recipient calls need
+the same selected-team/member/invite facts as legacy calls; recipient equality
+alone is insufficient. Channel `call.updated` banners must retain their intended
+joined non-invitee audience. A bounded live resource cache must expire/drop its
+metadata and refresh newer revisions; replay facts must remain one ephemeral
+batch rather than N lookups. TTL crossing, new pending calls and separate local
+accepted/deep-link presentation retirement still need implementation and proof.
+The existing ringing-only collection cannot establish authority for a separately
+presented accepted call. These gaps are not marked complete by the current
+mixed-version source regressions.
+
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent
 teams, restricted cards and a controlled UOA path. Record calls to invalidation,
