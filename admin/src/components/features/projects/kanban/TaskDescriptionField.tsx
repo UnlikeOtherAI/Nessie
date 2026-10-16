@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SectionLabel } from '../../../primitives/SectionLabel'
-import { MarkdownEditor } from '../../../shared/markdown-editor/MarkdownEditor'
+import { MarkdownEditor } from '../../../shared/markdown-editor/LazyMarkdownEditor'
 import { MessageMarkdown } from '../../channels/MessageMarkdown'
 import { useTaskImageUpload } from '../../../../facades/task-attachments/hooks'
 import type { UploadProgress } from '../../../../lib/upload-xhr'

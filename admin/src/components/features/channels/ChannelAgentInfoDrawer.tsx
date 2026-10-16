@@ -1,3 +1,4 @@
+import { useAgentRecord } from '../../../facades/agents/hooks'
 import { useCallback, useMemo, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -9,6 +10,7 @@ import type {
 } from '../../../lib/api-client'
 import type { PendingStreamMessage } from '../../../facades/threads/thinking'
 import { OversizePasteDialog } from '../../shared/OversizePasteDialog'
+import { QueryState } from '../../shared/QueryState'
 import { Sheet } from '../../overlays/Sheet'
 import type { MentionEntity } from '../../shared/MentionInput'
 import { ChannelAgentGlyph } from './ChannelAgentGlyph'
@@ -19,7 +21,7 @@ import {
   ChannelMessageFeed,
   type MessageHistoryStatus,
 } from './ChannelMessageFeed'
-import { buildFeedItems } from './channel-feed'
+import { useFeedItems } from './useFeedItems'
 import { type ChannelAgentParticipant } from './channel-participants'
 import {
   useStickToBottom,
@@ -127,7 +129,7 @@ export const ChannelAgentInfoDrawer = ({
   threadMessageLoader,
   token,
 }: ChannelAgentInfoDrawerProps) => {
-  const { t, i18n } = useTranslation('channels')
+  const { t } = useTranslation('channels')
   const {
     message,
     setMessage,
@@ -175,6 +177,7 @@ export const ChannelAgentInfoDrawer = ({
     [agents],
   )
   const selectedAgentRecord = agent && !isPersonalAssistantPresence(agent) ? agent : null
+  const detail = useAgentRecord(selectedAgentRecord?.id)
   const agentMessages = useMemo(
     () =>
       selectedAgentRecord
@@ -192,7 +195,7 @@ export const ChannelAgentInfoDrawer = ({
       : [],
     [selectedAgentRecord, pendingMessages],
   )
-  const feedItems = useMemo(() => buildFeedItems(agentMessages, i18n.language), [agentMessages, i18n.language])
+  const feedItems = useFeedItems(agentMessages)
 
   const sendAddressedText = useCallback(
     async (rawText: string) => {
@@ -329,11 +332,14 @@ export const ChannelAgentInfoDrawer = ({
                 {t('agentInfo.close')}
               </button>
             </div>
-            {agent.systemPrompt ? (
+            <QueryState className="mt-4 text-xs" errorLabel={t('detail.loadFailed', { ns: 'agents' })}
+              loadingLabel={t('detail.loading', { ns: 'agents' })} query={detail}>
+              {() => detail.data?.systemPrompt ? (
               <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
-                {agent.systemPrompt}
+                {detail.data.systemPrompt}
               </p>
-            ) : null}
+              ) : null}
+            </QueryState>
             <button
               className="admin-button admin-button-secondary admin-button-compact mt-4 h-8"
               onClick={() => onOpenActivity(agent.id)}

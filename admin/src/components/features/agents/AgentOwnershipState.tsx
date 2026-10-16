@@ -34,9 +34,9 @@ type AgentOwnershipStateProps = {
   agent: AgentRecord
 }
 
-export const agentOwnershipLabel = (agent: AgentRecord, viewer: AgentEditViewer): string => {
+export const agentOwnershipLabel = (agent: AgentRecord, viewer: AgentEditViewer, resolvedOwnerName?: string): string => {
   const state = agentOwnershipState(agent)
-  const ownerName = memberDisplayName(agent.owner?.displayName)
+  const ownerName = memberDisplayName(resolvedOwnerName ?? agent.owner?.displayName)
     ?? i18n.t('ownership.anotherMember', { ns: 'agents' })
   const isViewerOwner = Boolean(viewer.userId) && agent.ownerUserId === viewer.userId
 

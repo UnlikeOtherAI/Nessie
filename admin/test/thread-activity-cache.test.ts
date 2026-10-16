@@ -14,9 +14,13 @@ const activity = (input: {
 }) => ({
   channelId: 'channel-1',
   channelLabel: 'general',
+  threadTitle: null,
+  threadAgentId: null,
   latestReply: { content: 'Latest reply', createdAt: '2026-09-01T12:00:00.000Z', id: 'reply-1' },
   replyCount: 1,
-  root: { content: 'Root', createdAt: '2026-09-01T11:00:00.000Z', id: input.rootMessageId },
+  root: { content: 'Root', createdAt: '2026-09-01T11:00:00.000Z', id: input.rootMessageId,
+    threadId: input.threadId, role: 'user' as const, attachmentCount: 0 },
+  recentReplies: [],
   ...input,
 })
 

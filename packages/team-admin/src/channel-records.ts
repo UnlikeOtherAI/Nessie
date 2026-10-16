@@ -125,9 +125,9 @@ export const loadTeamProjectScope = async (
   }
 }
 
-// Last activity per thread: `MAX(created_at)` over the thread's messages, the
+// Last activity per thread: one newest row through the message keyset index, the
 // honest source for "when did this room last say anything". It is deliberately
-// a *separate* aggregate from loadUnreadCountsByThread: recency includes the
+// a *separate* read from loadUnreadCountsByThread: recency includes the
 // entire history while unread counts apply each root's cursor. Tombstoned
 // messages still count for recency: deletion does not undo activity.
 export const loadLastMessageAtByThread = async (
@@ -140,11 +140,14 @@ export const loadLastMessageAtByThread = async (
 
   const rows = await prisma.$queryRaw<ThreadLastMessageRow[]>(Prisma.sql`
     SELECT
-      m.thread_id AS thread_id,
-      MAX(m.created_at) AS last_message_at
-    FROM "messages" m
-    WHERE m.thread_id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
-    GROUP BY m.thread_id
+      t.id AS thread_id,
+      latest.created_at AS last_message_at
+    FROM "threads" t
+    JOIN LATERAL (
+      SELECT m.created_at FROM "messages" m WHERE m.thread_id = t.id
+      ORDER BY m.created_at DESC, m.id DESC LIMIT 1
+    ) latest ON TRUE
+    WHERE t.id IN (${Prisma.join(threadIds.map((threadId) => Prisma.sql`${threadId}::uuid`))})
   `)
 
   const activity = new Map<string, string>()
@@ -156,7 +159,7 @@ export const loadLastMessageAtByThread = async (
   return activity
 }
 
-// The same aggregate one level up: `MAX(created_at)` per *channel*, across
+// The same read one level up: the newest row per thread, then MAX per *channel*, across
 // every thread in it. Same shape and the same ISO-8601 contract as
 // `loadLastMessageAtByThread`, so a caller can hand either straight to a sort.
 //
@@ -164,12 +167,13 @@ export const loadLastMessageAtByThread = async (
 // a question about rooms, and answering it by selecting each candidate's
 // threads and scoring them in memory fetches a set bounded by nothing — one
 // row per thread of up to `AGENT_CONVERSATION_CANDIDATE_LIMIT` channels. One
-// grouped query is a fixed cost whatever a room's thread count is. Tombstoned
+// query returns one row per room rather than its conversations. Tombstoned
 // messages are excluded here (a deleted message is not activity a room should
 // be ranked by); the per-thread aggregate retains them for recency.
 export const loadLastMessageAtByChannel = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   channelIds: string[],
+  options: { includeDeleted?: boolean } = {},
 ): Promise<Map<string, string>> => {
   if (channelIds.length === 0) {
     return new Map()
@@ -178,11 +182,14 @@ export const loadLastMessageAtByChannel = async (
   const rows = await prisma.$queryRaw<ChannelLastMessageRow[]>(Prisma.sql`
     SELECT
       t.channel_id AS channel_id,
-      MAX(m.created_at) AS last_message_at
-    FROM "messages" m
-    JOIN "threads" t ON t.id = m.thread_id
+      MAX(latest.created_at) AS last_message_at
+    FROM "threads" t
+    JOIN LATERAL (
+      SELECT m.created_at FROM "messages" m
+      WHERE m.thread_id = t.id ${options.includeDeleted ? Prisma.empty : Prisma.sql`AND m.deleted_at IS NULL`}
+      ORDER BY m.created_at DESC, m.id DESC LIMIT 1
+    ) latest ON TRUE
     WHERE t.channel_id IN (${Prisma.join(channelIds.map((channelId) => Prisma.sql`${channelId}::uuid`))})
-      AND m.deleted_at IS NULL
     GROUP BY t.channel_id
   `)
 
@@ -259,7 +266,7 @@ export const mapChannelRecord = async (
   // responses — a record without the field would blank a row's recency the
   // moment anyone renamed or joined a channel.
   const lastMessageAt =
-    (await loadLastMessageAtByThread(prisma, [defaultThreadId])).get(defaultThreadId) ?? null
+    (await loadLastMessageAtByChannel(prisma, [channel.id], { includeDeleted: true })).get(channel.id) ?? null
   const [team, project] = await Promise.all([
     channel.team ?? prisma.team.findUniqueOrThrow({
       where: { id: channel.teamId },

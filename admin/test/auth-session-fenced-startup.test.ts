@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { JSDOM } from 'jsdom'
 import { initializeLocalization } from '../src/i18n/i18n'
-import { catalogs } from '../src/i18n/catalogs'
+import { catalogs } from './support/catalogs'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
 import { retireAppQueryClient } from './support/app-query-client.js'
 

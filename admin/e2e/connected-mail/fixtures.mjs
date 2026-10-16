@@ -167,6 +167,8 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/integrations/products') return []
     if (pathname === '/api/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
+    if (pathname === '/api/threads/activity/summary'
+      || pathname === '/api/direct-messages/unread/summary') return { unreadTotal: 0 }
     if (pathname === '/api/workflow-runs') return []
     if (pathname === '/api/direct-messages/unread') return { items: [] }
     if (pathname === '/api/personal-assistant') return null

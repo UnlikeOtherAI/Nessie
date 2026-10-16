@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { AgentAvailabilityProjectionSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
+import { AgentAvailabilityProjectionSchema, AgentDirectoryRecordSchema, AgentRecordSchema, AgentConversationSuggestionsSchema } from '@nessie/schemas'
 import {
   infiniteQueryOptions,
   keepPreviousData,
@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query'
 import type {
   AgentModelOption,
+  AgentDirectoryRecord,
   AgentAvailabilityProjection,
   AgentActivityResponse,
   AgentChild,
@@ -21,7 +22,7 @@ import type {
   ApiResponse,
   ToolCallEntry,
 } from '@nessie/schemas'
-import type { AgentRecord, ApiClient } from '../../lib/api-client'
+import type { ApiClient } from '../../lib/api-client'
 import { usePagedList } from '../pagination/usePagedList'
 import { agentKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -32,78 +33,38 @@ export type AgentListScope = 'all' | 'visible'
 
 export type PausedPrivateAgentCount = { count: number }
 
-/**
- * The agents the caller is entitled to see. Default (`visible`) is the
- * non-system list every surface has always used. `all` additionally pulls the
- * read-only system tier (Personal Assistant + `systemManaged` agents) via
- * `?scope=all`, for the Agents page's Personal / Global tabs; it is cached
- * under its own key so it never overwrites the default list the rest of the app
- * reads.
- */
+/** One compact entitled superset shared by shell identities and placement. */
 export const useAgents = (options?: { enabled?: boolean; scope?: AgentListScope }) => {
   const apiClient = useApiClient()
   const scope = options?.scope ?? 'visible'
-
-  return useQuery<AgentRecord[]>({
-    queryKey: scope === 'all' ? agentKeys.allScopes : agentKeys.all,
-    queryFn: () =>
-      apiClient.get(
-        scope === 'all' ? '/api/agents?scope=all' : '/api/agents',
-        AgentRecordSchema.array(),
-      ),
+  const query = useQuery<AgentDirectoryRecord[]>({
+    queryKey: agentKeys.directory,
+    queryFn: () => apiClient.get('/api/agents/directory', AgentDirectoryRecordSchema.array()),
     enabled: options?.enabled ?? true,
+  })
+  const data = useMemo(() => scope === 'all' ? query.data : query.data?.filter((agent) =>
+    !agent.systemManaged && agent.agentKind !== 'personal_assistant'), [query.data, scope])
+  return { ...query, data }
+}
+
+/** Configuration is read only when its existing owning surface is opened. */
+export const useAgentRecord = (agentId?: string, enabled = true) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    queryKey: agentKeys.record(agentId),
+    queryFn: () => apiClient.get(`/api/agents/${agentId}`, AgentRecordSchema),
+    enabled: Boolean(agentId) && enabled,
+    retry: false,
   })
 }
 
-/**
- * The agents a channel can hold: the ordinary list, plus the app-provided
- * shared agents (the Agent Designer, the Librarian) that `bindAgentToChannel`
- * now places like any other.
- *
- * `GET /api/agents` omits every `systemManaged` row, so the members popup, the
- * channel roster and the @mention typeahead were all structurally blind to a
- * global agent — the same defect class as the address book. `?scope=all` is the
- * superset, and the identity directory already holds that exact query, so this
- * costs no extra request.
- *
- * The filter is `surfacePolicy`, which is precisely this question in the
- * record: `dm_only` is the Personal Assistant (added through its own presence
- * control) and an external-agent product (added by its integration), which are
- * exactly the two agents `isChannelBindableAgent` refuses on the server. One
- * sentence, both sides.
- */
+/** The server's surface policy controls which directory entries a room may hold. */
 export const useChannelPlaceableAgents = () => {
-  const visible = useAgents()
-  const allScopes = useAgents({ scope: 'all' })
-
-  const data = useMemo(() => {
-    const rows = visible.data ?? []
-    if (!allScopes.data) return rows
-    const known = new Set(rows.map((agent) => agent.id))
-    return [
-      ...rows,
-      ...allScopes.data.filter((agent) =>
-        !known.has(agent.id)
-        && agent.systemManaged === true
-        && agent.surfacePolicy !== 'dm_only'),
-    ]
-  }, [allScopes.data, visible.data])
-
-  // Only the ordinary list decides pending/error: the system tier is additive,
-  // so a failed `scope=all` read must degrade to today's list rather than blank
-  // a channel roster that has nothing to do with global agents.
-  //
-  // `systemAgentsPending` is the one question the tier still has to answer on
-  // its own: a global agent's home DM is bound to that agent alone, so until
-  // this read lands the conversation has no agent at all. A caller that
-  // decides from the agent — which conversation sections exist — waits on it;
-  // a failed read settles it (`isPending` is false on error) and degrades.
-  return {
-    data,
-    isError: visible.isError,
-    isPending: visible.isPending,
-    systemAgentsPending: allScopes.isPending,
-  }
+  const query = useAgents({ scope: 'all' })
+  const data = useMemo(() => query.data?.filter((agent) =>
+    !agent.systemManaged && agent.agentKind !== 'personal_assistant'
+    || agent.systemManaged === true && agent.surfacePolicy !== 'dm_only') ?? [], [query.data])
+  return { data, isError: query.isError, isPending: query.isPending, systemAgentsPending: query.isPending }
 }
 
 /** Owner-only aggregate for the Members tree; it never fetches private rows. */
@@ -420,8 +381,8 @@ export const useAgentConversationSuggestions = (agentId: string, channelId: stri
   })
 }
 
-export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentRecord>({
+export const useAgentList = (tab: 'mine' | 'shared' | 'built-in') => usePagedList<AgentDirectoryRecord>({
     preferenceKey: 'agents',
-  path: '/api/agents', queryKey: agentKeys.all, schema: AgentRecordSchema.array(),
+  path: '/api/agents', queryKey: agentKeys.all, schema: AgentDirectoryRecordSchema.array(),
   params: { scope: 'all', listTab: tab }, scope: tab,
 })

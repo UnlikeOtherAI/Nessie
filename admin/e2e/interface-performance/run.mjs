@@ -64,6 +64,7 @@ const root = new URL('./scenarios/', import.meta.url)
 const scenarios = []
 for (const directory of await readdir(root, { withFileTypes: true })) {
   if (!directory.isDirectory() || !/^perf-\d{2}$/.test(directory.name)) continue
+  if (values.ticket !== 'all' && directory.name !== values.ticket.toLowerCase()) continue
   for (const file of await readdir(new URL(`${directory.name}/`, root))) {
     if (!file.endsWith('.mjs')) continue
     const module = await import(new URL(`${directory.name}/${file}`, root))

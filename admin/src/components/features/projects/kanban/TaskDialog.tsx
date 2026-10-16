@@ -40,7 +40,7 @@ import { TabBar } from '../../../primitives/TabBar'
 type TaskDialogTab = 'details' | 'checklist'
 const TASK_DIALOG_TABS: readonly TaskDialogTab[] = ['details', 'checklist']
 
-type TaskDialogProps = {
+export type TaskDialogProps = {
   open: boolean
   onClose: () => void
   // When set, the dialog edits this task; otherwise it creates a new one.

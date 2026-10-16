@@ -16,7 +16,7 @@ import {
   getDocumentTriggerSummary,
 } from '../src/components/features/triggers/document-trigger-presentation'
 import { getDefaultCreateState, triggerTargetChannels } from '../src/components/features/triggers/trigger-config'
-import { catalogs } from '../src/i18n/catalogs'
+import { catalogs } from './support/catalogs'
 import { LANGUAGES } from '../src/i18n/languages'
 import type { AgentRecord, ChannelRecord } from '../src/lib/api-client'
 

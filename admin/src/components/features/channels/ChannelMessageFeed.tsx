@@ -33,6 +33,7 @@ import { type ChannelAgentParticipant, type MessageUserIdentity } from './channe
 import type { ThreadParticipant } from './thread-panel/thread-replies'
 import {
   indexPersonalAssistantPresences,
+  EMPTY_PERSONAL_ASSISTANT_PRESENCES,
   personalAssistantPresenceKey,
 } from './personal-assistant-presence'
 import { useResolveReactorName } from './useResolveReactorName'
@@ -176,7 +177,7 @@ export const ChannelMessageFeed = ({
   meUserId,
   meAvatar,
   channelUsers,
-  personalAssistantPresences = [],
+  personalAssistantPresences = EMPTY_PERSONAL_ASSISTANT_PRESENCES,
   token,
   isPersonalAssistantConversation,
   isExternalAgentConversation = false,

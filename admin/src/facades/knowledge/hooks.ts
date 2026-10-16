@@ -1,11 +1,13 @@
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
   KnowledgeIndexingState,
   KnowledgePageKind,
   KnowledgePageTransferState,
+  KnowledgePageSummary,
   KnowledgeSpaceResponse,
 } from '@nessie/schemas'
+import { KnowledgePageSummarySchema } from '@nessie/schemas'
 import type { ApiClient } from '../../lib/api-client'
 import { knowledgeKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -31,6 +33,10 @@ export type KnowledgeVersionRecord = {
   policyChainTrace: string[]
 }
 
+// Full page responses envelope the page, not its nested versions. The history
+// endpoint envelopes each version instead; keep that stronger contract above.
+type KnowledgeNestedVersion = Omit<KnowledgeVersionRecord, 'sourceRef' | 'visibilityReason' | 'policyChainTrace'>
+
 // Re-exported from the shared contract rather than hand-written: this type was
 // one of three independent spellings of the page kind, and the API's own
 // contract was missing it entirely. A spreadsheet is one of its kinds, not a
@@ -43,6 +49,9 @@ export type { KnowledgePageKind } from '@nessie/schemas'
 export type KnowledgeSpaceRecord = KnowledgeSpaceResponse
 
 export type KnowledgePageRecord = {
+  organizationId?: string
+  createdBy?: string
+  taskId?: string | null
   projectId?: string
   visibility?: string
   sensitivityTier?: string
@@ -60,8 +69,8 @@ export type KnowledgePageRecord = {
   position: number
   status: 'draft' | 'published' | 'archived'
   labels: string[]
-  latestVersion: KnowledgeVersionRecord | null
-  publishedVersion: KnowledgeVersionRecord | null
+  latestVersion: KnowledgeNestedVersion | null
+  publishedVersion: KnowledgeNestedVersion | null
   publishedVersionId: string | null
   childPageIds?: string[]
   sourceRef: string
@@ -160,14 +169,14 @@ export const fetchKnowledgeSpace = (
 export const fetchKnowledgeSpacePages = (
   apiClient: ApiClient,
   spaceId: string,
-): Promise<KnowledgePageRecord[]> =>
-  apiClient.get(`/api/knowledge-base/spaces/${spaceId}/pages`)
+): Promise<KnowledgePageSummary[]> =>
+  apiClient.get<unknown>(`/api/knowledge-base/spaces/${spaceId}/page-summaries`)
+    .then(data => KnowledgePageSummarySchema.array().parse(data))
 
 export const useKnowledgeSpace = (spaceId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<KnowledgeSpaceRecord>({
-    placeholderData: keepPreviousData,
     enabled: Boolean(spaceId),
     queryKey: knowledgeKeys.space(spaceId),
     queryFn: () => fetchKnowledgeSpace(apiClient, spaceId ?? ''),
@@ -177,9 +186,8 @@ export const useKnowledgeSpace = (spaceId?: string) => {
 export const useKnowledgePages = (spaceId?: string) => {
   const apiClient = useApiClient()
 
-  return useQuery<KnowledgePageRecord[]>({
-    placeholderData: keepPreviousData,
-    queryKey: knowledgeKeys.pages(spaceId),
+  return useQuery<KnowledgePageSummary[]>({
+    queryKey: knowledgeKeys.pageSummaries(spaceId),
     queryFn: () => fetchKnowledgeSpacePages(apiClient, spaceId ?? ''),
     enabled: Boolean(spaceId),
   })
@@ -189,7 +197,6 @@ export const useKnowledgePage = (pageId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<KnowledgePageRecord>({
-    placeholderData: keepPreviousData,
     queryKey: knowledgeKeys.page(pageId),
     queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}`),
     enabled: Boolean(pageId),
@@ -219,7 +226,6 @@ export const useKnowledgeVersions = (pageId?: string) => {
   const apiClient = useApiClient()
 
   return useQuery<KnowledgeVersionRecord[]>({
-    placeholderData: keepPreviousData,
     queryKey: knowledgeKeys.versions(pageId),
     queryFn: () => apiClient.get(`/api/knowledge-base/pages/${pageId}/versions`),
     enabled: Boolean(pageId),

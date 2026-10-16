@@ -5,12 +5,16 @@ type ThreadUnreadRow = { thread_id: string; unread_count: bigint | number }
 
 // Internal kickoffs and tombstones cannot be read in a chat. Ticket work
 // events are the system-role exception: these rows are rendered in the feed.
-export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
+const unreadMessageEligibility = (userId: string): Prisma.Sql => Prisma.sql`
   m.deleted_at IS NULL
   AND (m.role <> 'system' OR m.metadata->'ticketWorkEvent'->>'kind' IN (
     ${Prisma.join(TicketWorkThreadEventSchema.options.map((option) => option.shape.kind.value))}
   ))
   AND (m.user_id IS NULL OR m.user_id <> ${userId}::uuid)
+`
+
+export const unreadMessagePredicate = (userId: string): Prisma.Sql => Prisma.sql`
+  ${unreadMessageEligibility(userId)}
   AND (
     COALESCE(mcrs.last_read_at, trs.last_read_at) IS NULL
     OR m.created_at > COALESCE(mcrs.last_read_at, trs.last_read_at)
@@ -45,13 +49,45 @@ const loadUnreadCounts = async (
   userId: string,
 ): Promise<Map<string, number>> => {
   const rows = await prisma.$queryRaw<ThreadUnreadRow[]>(Prisma.sql`
-    SELECT
-      t.id AS thread_id,
-      COUNT(m.id) FILTER (WHERE ${unreadMessagePredicate(userId)}) AS unread_count
-    FROM "threads" t
-    LEFT JOIN "messages" m ON m.thread_id = t.id
-    ${messageReadStateJoins(userId)}
-    WHERE ${threadFilter}
+    WITH selected_threads AS MATERIALIZED (
+      SELECT t.id, trs.last_read_at
+      FROM "threads" t
+      LEFT JOIN "thread_read_states" trs
+        ON trs.thread_id = t.id AND trs.user_id = ${userId}::uuid
+      WHERE ${threadFilter}
+    ), unread AS (
+      -- Unopened roots inherit the container watermark. Restrict the indexed
+      -- message read before looking for a more precise root override.
+      SELECT t.id AS thread_id, m.id
+      FROM selected_threads t
+      JOIN "messages" m ON m.thread_id = t.id
+        AND m.created_at > COALESCE(t.last_read_at, '-infinity'::timestamp)
+      LEFT JOIN "message_conversation_read_states" mcrs
+        ON mcrs.user_id = ${userId}::uuid
+        AND mcrs.root_message_id = COALESCE(m.root_message_id, m.id)
+      WHERE mcrs.id IS NULL AND ${unreadMessageEligibility(userId)}
+      UNION ALL
+      -- An opened root has its own watermark, even when it is older than the
+      -- container's. Drive these reads from its cursor, never from history.
+      SELECT root.thread_id, candidate.id
+      FROM "message_conversation_read_states" mcrs
+      JOIN "messages" root ON root.id = mcrs.root_message_id
+      JOIN selected_threads t ON t.id = root.thread_id
+      JOIN LATERAL (
+        SELECT m.id FROM "messages" m
+        WHERE m.id = root.id AND m.created_at > mcrs.last_read_at
+          AND ${unreadMessageEligibility(userId)}
+        UNION ALL
+        SELECT m.id FROM "messages" m
+        WHERE m.root_message_id = root.id AND m.created_at >= mcrs.last_read_at
+          AND (m.created_at > mcrs.last_read_at
+            OR mcrs.last_read_message_id = root.id OR m.id > mcrs.last_read_message_id)
+          AND ${unreadMessageEligibility(userId)}
+      ) candidate ON TRUE
+      WHERE mcrs.user_id = ${userId}::uuid
+    )
+    SELECT t.id AS thread_id, COUNT(unread.id) AS unread_count
+    FROM selected_threads t LEFT JOIN unread ON unread.thread_id = t.id
     GROUP BY t.id
   `)
 

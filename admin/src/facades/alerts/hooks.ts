@@ -68,12 +68,14 @@ const parseAlertEventData = (frameData: string): Record<string, unknown> | null 
 // `data`, so pagination cursors are not reachable through it — callers pick a
 // limit up front instead. The full-page list uses `usePagedList`, which reads
 // the same route through `getPage` and keeps the cursors.
-export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) => {
+export const useAlerts = (options?: { enabled?: boolean; limit?: number; unreadOnly?: boolean }) => {
   const apiClient = useApiClient()
   const limit = options?.limit ?? 50
   const unreadOnly = options?.unreadOnly ?? false
 
   return useQuery<AlertsListResponse>({
+    enabled: options?.enabled ?? true,
+    staleTime: 0,
     queryKey: alertKeys.list(limit, unreadOnly),
     queryFn: () => {
       const params = new URLSearchParams({ limit: String(limit) })

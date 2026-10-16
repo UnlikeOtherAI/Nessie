@@ -9,6 +9,7 @@ import { MailProviderMark } from '../../../components/features/mailbox/MailProvi
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
+  type SidebarMenuChildren,
   type SidebarMenuGroup,
   type SidebarMenuItem,
   type SidebarMenuModel,
@@ -74,7 +75,7 @@ export type ClientsMenuList = { count: number; id: string; name: string }
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
-  stages: ReadonlyArray<{ count: number } & CommsLifecycleStage>
+  stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
   teamId: string
 }
 
@@ -85,6 +86,19 @@ export type ClientsMenuLifecycle = {
 export type ClientsMenuInboxStages = {
   stages: ReadonlyArray<{ count?: number | undefined } & CommsLifecycleStage>
 }
+
+export type ClientsMenuStageState =
+  (Exclude<SidebarMenuChildren, { status: 'ready' }> & { retainRows?: boolean })
+  | { status: 'denied'; message: string }
+
+/** Shared notes can sit beside existing rows when only their refresh failed. */
+const stageChildren = (id: string, items: SidebarMenuItem[], state?: ClientsMenuStageState): SidebarMenuChildren =>
+  state?.status === 'denied' ? { status: 'ready', items: [{
+    id: `${id}:denied`, kind: 'note', tone: 'error', text: state.message,
+  }] } : state?.status === 'error' && state.retainRows ? { status: 'ready', items: [...items, {
+    id: `${id}:refresh-error`, kind: 'note', tone: 'error', text: state.message,
+    action: { label: state.retryLabel, onPress: state.onRetry },
+  }] } : state ?? { status: 'ready', items }
 
 const stageMark = (stage: CommsLifecycleStage) => <LifecycleStageMark stage={stage} />
 
@@ -106,6 +120,10 @@ export type ClientsMenuInput = {
    * has a CRM; nothing otherwise (inbox.md §2).
    */
   inboxStages?: ClientsMenuInboxStages | null
+  /** Keep the disclosure reachable before its first read, including when folded. */
+  inboxStageDoorway?: boolean
+  inboxStageState?: ClientsMenuStageState | undefined
+  recordsStageState?: ClientsMenuStageState | undefined
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   /** The team's lists, oldest first; absent until the read lands. */
@@ -138,6 +156,9 @@ export const buildClientsMenuModel = ({
   contactCounts,
   counts,
   inboxStages,
+  inboxStageDoorway,
+  inboxStageState,
+  recordsStageState,
   lifecycle,
   lists,
   mailboxes,
@@ -200,13 +221,14 @@ export const buildClientsMenuModel = ({
   // stage of the team's CRM, counting the open conversations it opens, under
   // the accounts. Without an account no conversation can be in a stage, so
   // the rows would open onto nothing.
-  const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0 && accounts.length > 0
+  const hasStageDoorway = inboxStageDoorway || inboxStageState || inboxStages?.stages.length
+  const stageQueues: SidebarMenuItem[] = hasStageDoorway && accounts.length > 0
     ? [{
         id: INBOX_LIFECYCLE_EXPANSION_ID, kind: 'fold', label: t.comms('navigation.lifecycle'),
         indentChildren: true, startsOpen: true,
-        children: { status: 'ready', items: inboxStages.stages.map((stage) =>
+        children: stageChildren('inbox-stages', (inboxStages?.stages ?? []).map((stage) =>
           queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage), { stage: stage.key, view: 'all' },
-            stage.count)) },
+            stage.count)), inboxStageState),
       }]
     : []
 
@@ -302,12 +324,12 @@ export const buildClientsMenuModel = ({
       ...contacts('contacts:records', t.comms('navigation.crmRecords'), 'contacts', { view: 'records' }),
       expansion: { id: RECORDS_EXPANSION_ID, mode: 'toggle', startsExpanded: false,
         labels: { expand: t.comms('menu.expandRecords'), collapse: t.comms('menu.collapseRecords') } },
-      children: { status: 'ready', items: (lifecycle?.stages ?? []).map((stage) => ({
+      children: stageChildren('record-stages', (lifecycle?.stages ?? []).map((stage) => ({
         ...contacts(`stage:${stage.key}`, stage.label, 'lifecycleStage',
           { stage: stage.key, team: lifecycle!.teamId, view: 'all' },
-          { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
+          stage.count === undefined ? undefined : { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count }),
         leading: stageMark(stage),
-      })) },
+      })), recordsStageState),
     },
     // The team's lists, each a door onto its members. Renaming and deleting
     // are the row's own "⋯", so a list with nothing in it is still one row.

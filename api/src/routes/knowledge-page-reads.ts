@@ -1,8 +1,9 @@
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { KnowledgePageSummarySchema } from '@nessie/schemas';
 import { buildNativeSourceRef, htmlToPlainText } from '@nessie/knowledge';
 import { attributionFromActorContext } from '@nessie/runtime';
 import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js';
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
 import { getQueryEmbedding } from '../services/search-query-embedding.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
 import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
@@ -15,7 +16,7 @@ export const registerKnowledgePageReadRoutes = (
   const { provider, buildViewer, accessSpace, accessPageSpace, canReadVersion,
     filterReadablePages, buildDisclosureViewer, readablePage } = access
 
-  app.get('/api/knowledge-base/spaces/:spaceId/pages', async (request, reply) => {
+  const listSpacePages = (summaries: boolean) => async (request: FastifyRequest, reply: FastifyReply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const query = parseInput(KnowledgeListQuerySchema, request.query, reply, 'query')
@@ -34,11 +35,14 @@ export const registerKnowledgePageReadRoutes = (
         viewer,
         spaceId,
         rootPageId: sharedRootPageId,
+        summaries,
       })
       if (shared) {
-        const readable = await filterReadablePages(viewer, shared.pages)
+        const readable = summaries ? shared.pages : await filterReadablePages(viewer, shared.pages)
         return createApiResponse(
-          readable.map((page) => attachPageEnvelope(page, decision)),
+          readable.map((page) => summaries
+            ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
+            : attachPageEnvelope(page, decision)),
           // `PaginationMeta` has no `truncated`, and widening it would change
           // every response in the instance; a subtree cut at its row cap says
           // so with the field that already means "there is more than this".
@@ -47,15 +51,20 @@ export const registerKnowledgePageReadRoutes = (
       }
     }
     if (!(await accessSpace(actorContext, spaceId, viewer, 'read', reply))) return reply
-    const pages = await provider.listPages({
+    const input = {
       disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
       organizationId: actorContext.tenant.organizationId,
       spaceId,
       includeArchived: query.includeArchived === 'true',
-    })
-    const readablePages = await filterReadablePages(viewer, pages, true)
-    return createApiResponse(readablePages.map((page) => attachPageEnvelope(page, decision)))
-  })
+    }
+    const pages = summaries ? await provider.listPageSummaries(input) : await provider.listPages(input)
+    const readablePages = summaries ? pages : await filterReadablePages(viewer, pages, true)
+    return createApiResponse(readablePages.map((page) => summaries
+      ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision)) : attachPageEnvelope(page, decision)))
+  }
+  app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
+  app.get('/api/knowledge-base/spaces/:spaceId/page-summaries',
+    { config: { reuseUoaRead: true } }, listSpacePages(true))
 
   app.post('/api/knowledge-base/search', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

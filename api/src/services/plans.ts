@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { channelInTeamWhere } from '@nessie/db'
 import {
   parseAgentId,
@@ -14,7 +15,6 @@ import {
   toInputJsonObjectWithDefault,
   toJsonRecord,
 } from './contract-helpers.js'
-import { canUserReadRunDerivedRecord } from './run-derived-read.js'
 
 export const PLAN_ERROR_CODES = {
   STEP_SEQUENCE_CONFLICT: 'PLAN_STEP_SEQUENCE_CONFLICT',

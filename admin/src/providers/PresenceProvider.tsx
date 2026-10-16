@@ -194,7 +194,8 @@ export const useUserPresence = (userId: string | null | undefined): PresenceView
 // calling useUserPresence per row (which would violate the rules of hooks).
 export const usePresenceLookup = (): ((userId: string | null | undefined) => PresenceView | null) => {
   const ctx = useContext(PresenceContext)
-  return (userId) => (ctx && userId ? ctx.getPresence(userId) : null)
+  const lookup = ctx?.getPresence
+  return useCallback((userId: string | null | undefined) => (lookup && userId ? lookup(userId) : null), [lookup])
 }
 
 export const useSelfPresence = (): SelfPresence | null => {

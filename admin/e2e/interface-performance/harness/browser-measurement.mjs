@@ -50,14 +50,19 @@ export const measureScenario = async ({ page, context, scenario, fixture, baseUR
   const payloadBytes = (payload) => typeof payload === 'string'
     ? Buffer.byteLength(payload, 'utf8') : payload.byteLength
   const frames = { websocketSent: 0, websocketReceived: 0, websocketBytes: 0, eventSourceMessages: 0 }
-  page.on('websocket', (socket) => {
-    socket.on('framesent', ({ payload }) => {
+  const observedSockets = []
+  const observeSocket = (socket) => {
+    const sent = ({ payload }) => {
       frames.websocketSent += 1; frames.websocketBytes += payloadBytes(payload)
-    })
-    socket.on('framereceived', ({ payload }) => {
+    }
+    const received = ({ payload }) => {
       frames.websocketReceived += 1; frames.websocketBytes += payloadBytes(payload)
-    })
-  })
+    }
+    socket.on('framesent', sent)
+    socket.on('framereceived', received)
+    observedSockets.push({ socket, sent, received })
+  }
+  page.on('websocket', observeSocket)
   cdp.on('Network.eventSourceMessageReceived', () => { frames.eventSourceMessages += 1 })
   try {
     await scenario.run({ page, context, baseURL, fixture, profile, viewport })
@@ -85,6 +90,13 @@ export const measureScenario = async ({ page, context, scenario, fixture, baseUR
     await scenario.finalize?.({ page, fixture, result })
   } catch (error) {
     throw Object.assign(error, { measurement: result })
-  } finally { await cdp.detach() }
+  } finally {
+    page.off('websocket', observeSocket)
+    for (const { socket, sent, received } of observedSockets) {
+      socket.off('framesent', sent)
+      socket.off('framereceived', received)
+    }
+    await cdp.detach()
+  }
   return result
 }

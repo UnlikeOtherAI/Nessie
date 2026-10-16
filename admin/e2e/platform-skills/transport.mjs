@@ -276,7 +276,9 @@ export const installTransport = async (context) => {
     if (path === '/api/alerts/summary') data = { assignedWork: { projects: {}, total: 0 },
       knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (path === '/api/direct-messages/unread') data = { items: [] }
-    if (path === '/api/threads/activity') data = { items: [], hasMore: false, nextCursor: null, unreadTotal: 0 }
+    if (path === '/api/threads/activity') data = { items: [], hasMore: false, unreadTotal: 0 }
+    if (path === '/api/threads/activity/summary'
+      || path === '/api/direct-messages/unread/summary') data = { unreadTotal: 0 }
     if (path === '/api/themes') data = { themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'dark', canManageOrganization: false, canManageTeam: false }
     if (['/api/presence/heartbeat', '/api/push-surfaces/heartbeat'].includes(path)) data = {}

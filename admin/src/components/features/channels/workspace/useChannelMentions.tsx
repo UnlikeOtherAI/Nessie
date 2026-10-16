@@ -5,7 +5,7 @@ import type { MentionEntity } from '../../../shared/MentionInput'
 import { getAgentGlyph } from '../../../shared/AgentAvatar'
 import { useNavigateToAgentDm } from '../../../../facades/channels/dm-navigation'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
-import { personalAssistantDisplayName } from '../personal-assistant-presence'
+import { EMPTY_PERSONAL_ASSISTANT_PRESENCES, personalAssistantDisplayName } from '../personal-assistant-presence'
 import { isUserDmChannel } from '../../../../facades/personal-assistant/hooks'
 import type {
   AgentRecord,
@@ -138,7 +138,7 @@ export const useChannelMentions = ({
   agents,
   channels,
   mentionUsers,
-  personalAssistantPresences = [],
+  personalAssistantPresences = EMPTY_PERSONAL_ASSISTANT_PRESENCES,
 }: UseChannelMentionsParams): UseChannelMentionsResult => {
   const { t } = useTranslation('channels')
   const { me } = useAuthSession()

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useProjects } from '../../../../facades/projects/hooks'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { TaskDialog } from './TaskDialog'
+import { TaskDialog } from './LazyTaskDialog'
 
 type CreateTicketDialogProps = {
   onClose: () => void

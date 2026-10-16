@@ -81,6 +81,14 @@ The HTML template should be broken into reusable primitives and composed upward.
 
 ## 4) Do not create a React Context provider for every entity
 
+Conversation rendering retains immutable messages and derived feed items in
+their existing owners. `ChannelMessageRow` uses React's default shallow memo;
+presence lookups, avatar fields and action callbacks stay stable until their
+real inputs change. Do not ignore callbacks or identity/disclosure inputs in
+a custom comparator. Locale/context updates and immutable message/reaction
+updates must still render. The [startup evaluation](testing/interface-performance-startup.md)
+records the real composer profile and local browser regression.
+
 This is the key correction.
 
 It is a bad architecture to create:

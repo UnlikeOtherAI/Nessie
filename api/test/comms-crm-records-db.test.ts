@@ -160,7 +160,7 @@ dbTest(
         create: unused,
         findByIdentity: unused,
         listByLifecycle: unused,
-        lifecycleSummary: unused,
+        lifecycleStages: async () => ({ stages: [] }), lifecycleSummary: unused,
         mergeRecords: unused,
         unmergeRecords: unused,
         get: async (id) => ({

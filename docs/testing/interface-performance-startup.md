@@ -1,0 +1,207 @@
+# Startup and conversation rendering evaluation
+
+PERF-01 uses the common [performance protocol](interface-performance.md).
+The frozen product baseline is `95fa0a3860ed4042a13acb3bb8db8541eb920fee`;
+later evaluator-only commits do not change that product baseline.
+
+## Boundaries and ownership
+
+The existing i18next singleton owns localization. `catalogs.ts` includes the
+complete en-GB fallback and literal dynamic imports for the other six complete
+catalogs. This deliberately keeps a usable fallback after an unavailable chunk.
+It transfers the same required fallback bytes as a separate fallback chunk,
+without making the first usable error screen depend on another network read.
+The existing preference precedence, UOA authority and native bridge stay in
+their owners. Async application and preference completion use the existing
+team-content generation and mounted lifetime; retired identities cannot commit
+a held language load.
+
+Unsupported browser languages still use the existing country suggestion with
+an exact 1,500 ms abort timeout before the first React render. Delayed,
+rejected and late-choice browser cases exercise this exceptional path. Moving
+that decision after mounting would either paint an incorrect initial language
+and replace it or add a bootstrap screen. This ticket keeps the bounded
+country lookup and existing first-paint semantics; the explicit picker choice
+continues to win after a late response. No new pending shell is justified by
+the current correctness evidence. This is a recorded deferral, not a startup
+latency improvement claim.
+
+Every existing ticket doorway uses `LazyTaskDialog`, which opens the existing
+Dialog/Skeleton while the single shared TaskDialog import resolves. Description
+editing loads the existing MarkdownEditor on intent. Drafts, uploads, URL tabs,
+Back and stale-build recovery retain their existing owners. No shell UI or
+component-local reload mechanism is added. The first error reporter remains
+in the eager entry graph.
+
+`useFeedItems` derives by immutable message-array identity, locale and local day.
+The local midnight timer and focus/visibility reconciliation update Today and
+Yesterday after a sleeping tab resumes. Date headings format once per group;
+the existing feed module retains only the latest locale's date/clock pair.
+
+The first real 1,000-row profile found zero date regrouping during 100 composer
+edits but expensive row rendering. The existing ChannelMessageRow therefore
+uses React's default shallow `memo`, with no ignored props or custom comparator.
+Existing owners stabilize the presence lookup, avatar fields, mention inputs,
+draft-clear dependency and action callbacks. Immutable message/reaction updates,
+context changes and changed handlers continue through the boundary. No
+virtualizer, client cache, identity store or navigation framework is introduced.
+
+The remaining-module audit at `d9bf4fc3d` found 8,427,385 tree-shaken bytes
+before minification in the initial entry. The largest support costs were the
+schema package (1,237,020), Zod (384,434), React DOM (561,467), React Router
+(219,478), and Font Awesome core (140,880). The complete en-GB resource accounts
+for 808,260 source bytes. These are rankings, not separately attributable gzip.
+This local build has no configured Sentry DSN and removes its SDK; the source
+still installs the existing reporter before localization. Hosted diagnostics
+bytes are outside this local bundle comparison.
+
+The dashboard/grid family accounted for 265,757 pre-minification bytes across
+42 modules. Both the scaled conversation preview and the workspace pulled the
+shared canvas into plain chat. A bounded follow-up experiment makes those two
+consumers use one `LazyDashboardCanvas`, with the existing 256 px skeleton and
+the existing scaled-frame measurement. The full dashboard route still uses
+the same canvas. The import-graph gate proves no initial path reaches it;
+production byte savings and dashboard flows must pass before accepting this
+additional boundary.
+
+Further schema-barrel/Zod changes need a package-wide side-effect and public
+export review; lazy UI imports alone do not remove those shared validators.
+Namespace splitting would replace seven complete catalogs with loading and
+error boundaries across 51 namespaces per language. Retain complete selected
+and fallback catalogs for this tranche rather than add that contract expansion.
+The six selected-language chunks currently cost 227,253–258,852 gzip9 bytes
+each. This deferral keeps the observed fallback and recovery behavior and
+requires no new loading provider.
+
+## Reproduction
+
+Use the assigned API/admin ports 5974/5975. A dev-only manual fixture is:
+
+```powershell
+$env:NESSIE_API_PORT='5974'
+$env:NESSIE_ADMIN_PORT='5975'
+node admin/e2e/interface-performance/scenarios/perf-01/preview.js
+```
+
+Start the ordinary admin dev server separately. Open
+`/e2e/interface-performance/scenarios/perf-01/preview.html?surface=board`, or
+omit the query for chat. The fixture is synthetic and uses no real account or
+database. Headless scenarios supply the shared schema-valid idle activity
+socket; a manual browser fixture needs the same socket interception.
+
+Cold readiness and structural flows use the common runner with `--ticket
+PERF-01`. The scenarios cover all seven languages, native locale publication,
+GeoJS timeout/rejection/late choice, shell creation with a retained image draft,
+and board/chat description edits. Editor readiness means exact initial text
+and completed autofocus, since Tiptap schedules its initial selection after
+mount. Editing requires exact replacement, exact PATCH body/200 response, exact
+read text and persistence after Close/reopen. Caught React errors and unexpected
+console errors fail acceptance. Signed-out 401s and intentionally rejected
+GeoJS requests are declared by exact route and Chromium message, not a broad
+console filter. The public empty-account response follows the actual API.
+Signed-out readiness includes the actual startup cookie-restoration response;
+the visible language picker alone can precede that request's completion.
+
+The production-only missing-chunk check covers language, ticket, editor and canvas
+imports with a first missing asset and a persistently missing asset:
+
+```powershell
+node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
+```
+
+Warm typing profiling loads each 1/5/20-page history once per baseline/candidate
+context, then reuses those contexts for five warmups and thirty alternating
+input/scroll cycles. Each cycle performs four real input events and returns
+the draft to empty; thirty measured cycles contain 120 input events per
+context. CDP boundaries exclude history preparation. This is a warm interaction
+profile and must not be reported as cold latency:
+
+The frame observer attaches after preparation, so traffic totals do not include
+frames on sockets that were already open. They cannot prove zero realtime
+frames. Each foreground change retains normal focus reconciliation; any work
+that crosses the capture boundary is counted. Failed preparation and measured
+cycles remain in the report.
+
+```powershell
+node admin/e2e/interface-performance/scenarios/perf-01/warm-typing.js --baseline-url http://127.0.0.1:5965 --candidate-url http://127.0.0.1:5975 --candidate-revision BUILT_SHA --viewport desktop --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/warm-typing
+```
+
+Run the row/feed/lifetime component regressions locally through `test:ui`;
+they must remain outside CI. The root focused unit gate owns source import
+boundaries, catalog loading, locale/native semantics and date derivation.
+`presence-lookup-stability.test.tsx` renders the actual PresenceProvider: its
+lookup stays stable through 100 unrelated renders, then changes and exposes
+the new live presence/status map. `row-updates.mjs` tests actual message rows
+through the real browser surface rather than replacing their child graph.
+
+To audit remaining startup support modules, run `bundle-analysis.js --evidence
+ABSOLUTE_DIRECTORY` with the ordinary 5 GiB build heap after the normal lint,
+typecheck and dependency gates. It invokes Vite's normal production API with a
+read-only `generateBundle` observer. `startup-modules.json` ranks tree-shaken,
+pre-minification module lengths and records static/dynamic chunk edges. Those
+module lengths are a cost ranking, not independently attributable gzip bytes.
+
+## Recorded evidence and limits
+
+Evidence lives outside worktrees at
+`C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01` on Maxis
+and Minis. Parent inspection independently passed board/chat replacement,
+PATCH and reopened exact text at 1280×800 and 390×844 on product `74a6dfeec`;
+screenshots and `description-interactions.json` are in `parent-startup-review/r4`.
+
+An initial production structural capture on Maxis used one fresh context per
+viewport, no warmups. Both viewports downloaded exactly the two scripts below
+before the real channel message/composer became usable. These are deterministic
+byte/work observations, not accepted latency distributions.
+
+| Product | Requested scripts | Decoded JS | Standard gzip level 9 | Actual response body bytes |
+| --- | --- | ---: | ---: | ---: |
+| Frozen 95fa baseline | `/boot-theme.js`, `/assets/index-H2Curi-M.js` | 9,568,129 | 2,890,072 | 2,895,284 |
+| Candidate 74a6dfeec | `/boot-theme.js`, `/assets/index-CMsJjYzD.js` | 4,052,993 | 1,221,069 | 1,224,259 |
+
+Normalized gzip falls 57.75%; decoded JavaScript falls 57.64%. Actual browser
+`request.sizes().responseBodySize` falls 57.72%. A separate negotiated GET
+confirmed `Content-Encoding: gzip` for both entry assets. Standard gzip totals
+come from downloaded decoded bodies compressed at level 9; actual body bytes
+are recorded separately. They exclude response headers. Future captures retain
+the encoding of every script response too. The en-GB catalog is inside the
+entry; nondefault-language captures must include their selected catalog chunk.
+
+The pre-row-memo candidate completed 20×50 loaded messages and 100 actual edits
+with zero date-heading formats. Preparation took about 18.9 seconds. The edits
+cost 80,183 ms script CPU / 88,051 ms task CPU; input-to-next-frame median was
+793 ms and p95 1,455 ms in this single profile. This justifies the small row
+memoization change; it is not a before/after improvement claim. Phone profiling
+was interrupted before measurement to release the shared build host.
+
+At `74a6dfeec`, Maxis passed admin lint/typecheck/build and the focused Turbo
+gate (35 unit tests, no skips), plus four local-only feed/language lifetime
+regressions. Further row changes require their own checks and production build.
+The real browser row regression passes in desktop and phone dev layouts:
+100 composer inputs cause zero row clock/date formats; exact message editing
+and a reaction refresh still reach the shared rows. It retains all formats
+caused by message-list and author-name-basis changes rather than pretending
+every server update changes only one row. Production verification is pending.
+Final acceptance remains open for the corrected
+negative console scenarios, missing-chunk checks, 1/5/20-page warm comparisons,
+and five-warmup/thirty-sample alternating cold latency on an idle host. The
+GeoJS pending-paint and additional namespace-splitting dispositions require
+those final measurements; neither is silently marked complete.
+
+Local evaluator calibration against the preserved `74a6dfeec` production output
+passed all six first-missing/persistent-missing locale, ticket and editor cases.
+Every case loaded exactly two documents: the initial document and one reload.
+The JSON and screenshots are in `chunk-recovery-calibration-74-r3`; the archive
+SHA256 is `C5D4A31E4F51FA89FA1175585AE1A595E5B422A34B3D677C647B1C76687BFFCA`.
+This calibrates recovery assertions on the older candidate, not runtime
+acceptance of the later row memoization. The saturated-host phone history
+failure remains in `dev-functional-4a6c6c59d`; no timing claim uses that run.
+
+The added canvas boundary first passed its actual dev-source desktop/phone
+journey in `dev-dashboard-canvas-a177-r3`: both fetched compact preview data,
+resolved all six widgets, measured a 1,596 px unscaled canvas into the existing
+380 px frame, opened the workspace, refreshed a failed widget, and saved one
+drag with `If-Match: 1` before Done sealed revision 2. The desktop keyboard
+resize and both overflow/error checks passed. Those captures load the new
+source modules, not the older preserved production output. A fresh clean
+revision capture and normal production byte comparison follow the experiment.

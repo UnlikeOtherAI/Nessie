@@ -22,7 +22,7 @@ export const registerKnowledgeRecentPagesRoutes = (
   deps: KnowledgeRouteDeps,
 ): void => {
   const { requireActorContext, isProjectAccessibleToActor } = deps
-  const { provider, buildViewer, buildDisclosureViewer, filterReadablePages } = createKnowledgeAccess(deps)
+  const { provider, buildViewer, buildDisclosureViewer } = createKnowledgeAccess(deps)
 
   app.get('/api/knowledge-base/recent-pages', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -51,14 +51,16 @@ export const registerKnowledgeRecentPagesRoutes = (
       limit: query.limit,
       viewer,
     })
-    // The provider's compact recency projection has only title metadata. Load
-    // the bounded result set through the shared version reader before exposing
-    // those titles; space membership alone is not sufficient for a
-    // private-derived version.
-    const pages = (await Promise.all(data.map((row) =>
-      provider.getPage(actorContext.tenant.organizationId, row.id))))
-      .filter((page): page is NonNullable<typeof page> => page !== null)
-    const readable = new Set((await filterReadablePages(viewer, pages)).map((page) => page.id))
+    // Recency titles require complete history authority, just as Latest does.
+    // Reuse its metadata proof instead of hydrating each page and its history.
+    const pages = await provider.listPageSummaries({
+      organizationId: actorContext.tenant.organizationId,
+      pageIds: data.map((row) => row.id),
+      disclosureViewer: buildDisclosureViewer(viewer) ?? undefined,
+      publishedProjection: false,
+      includeRowFacts: false,
+    })
+    const readable = new Set(pages.map((page) => page.id))
     return createApiResponse(data.filter((row) => readable.has(row.id)))
   })
 }

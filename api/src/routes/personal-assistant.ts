@@ -1,10 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import { isAdminActor } from '@nessie/schemas'
+import { AgentDirectoryRecordSchema, PersonalAssistantShellStateResponseSchema, isAdminActor } from '@nessie/schemas'
 
 import { DeletePersonalAssistantPresenceBodySchema } from '../contracts/team.js'
 import { PersonalAssistantBootstrapResponseSchema } from '../contracts/agents.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
 import { ensurePersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
 import { ensurePersonalAssistantBootstrap } from '../services/personal-assistant.js'
@@ -29,7 +29,8 @@ export const registerPersonalAssistantRoutes = (
   app.get('/api/personal-assistant', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext || !requireUserActor(actorContext, reply)) return reply
-    return createApiResponse(await loadPersonalAssistantState(actorContext))
+    return createApiResponse(parseOutput(PersonalAssistantShellStateResponseSchema.nullable(),
+      await loadPersonalAssistantState(actorContext)))
   })
 
   app.post('/api/personal-assistant/bootstrap', async (request, reply) => {
@@ -77,8 +78,8 @@ export const registerPersonalAssistantRoutes = (
 
     return reply.code(200).send(
       createApiResponse(
-        PersonalAssistantBootstrapResponseSchema.parse({
-          agent: state.agent,
+        parseOutput(PersonalAssistantBootstrapResponseSchema, {
+          agent: parseOutput(AgentDirectoryRecordSchema, state.agent),
           channel: state.channel,
           configSummary: state.configSummary,
           instance: null,

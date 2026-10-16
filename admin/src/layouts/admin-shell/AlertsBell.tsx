@@ -49,7 +49,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const rows = useAlerts({ limit: DROPDOWN_ALERT_COUNT })
+  const rows = useAlerts({ enabled: open, limit: DROPDOWN_ALERT_COUNT })
   const summary = useAttentionSummary()
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
