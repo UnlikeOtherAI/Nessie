@@ -1,0 +1,103 @@
+# Replay authorization: review proposal
+
+This is an unimplemented PERF-07 design, separate from the expiry/reset source
+checkpoint `13875b391`. Root review is required before adding a column or
+changing publication/replay authorization. It is not a board delta protocol.
+
+## Existing behavior and the concrete failure
+
+`publishWsEvent` persists the original `WsEventMessage` as `payload`, plus the
+first channel and recipient scopes as columns. A large NOTIFY uses `ws-ref`;
+the reference resolves to that same persisted message. Ref envelopes do not
+replace stored payloads with content-free hints. `message.new` can carry a
+200-character body preview.
+
+Live delivery calls `shouldDeliverWsNotification`, per-connection scope gates
+and the executor-status resource check. Hydration instead directly writes each
+row. A private channel retained in a connection's original subscription can
+therefore replay its stored previews after channel access is revoked and the
+live gate would deny them. A LISTEN recovery is sufficient; no new subscription
+or malicious client is required.
+
+The recipient branch in the existing live predicate takes precedence over
+channel/other scopes. Per-recipient `call.incoming` contains private caller,
+channel and meeting information. Strengthening that inherited live policy is
+separate work; reusing it must not be described as resolving every live
+selected-team boundary.
+
+The shared gap handler invalidates React Query reads. Incoming calls instead
+live in an SSE reducer: the provider verifies a ring it already knows over
+REST, but a generic gap does not discover an unknown active invitation. Dropping
+all historical recipient events cannot be called complete recovery. Cold-zero
+replay and the REST/SSE attach race must retain explicit coverage.
+
+## Alternatives
+
+| Alternative | Cost | Coverage and limit |
+| --- | --- | --- |
+| Recheck channel-only legacy rows; uncertain recipient rows request one gap | No schema/storage change; reuse existing gates | Closes the demonstrated private-channel leak for provable routing. It does not restore complete original multi-scope authority, nor recover reducer-owned active calls merely by invalidating queries. Any typed recipient exception needs source-backed ownership and the applicable live checks. |
+| Nullable original-routing column on the existing event row | One additive JSONB column, one internal versioned descriptor, no new index/table/revision store | New rows preserve the exact descriptor needed to reuse the complete existing live decision. Legacy/old-writer rows remain uncertain; their recovery and essential event compatibility still require explicit treatment. |
+
+Routing metadata inside the existing payload JSON is **rejected**. An older
+server selects that payload verbatim and serializes it onto SSE. An older
+client stripping unknown fields does not prevent the server from transmitting
+internal recipient, channel or team ids. No such payload change is implemented.
+
+## Minimal column option, if admitted
+
+Add one nullable `realtime_events.delivery_routing JSONB` column without a
+default, backfill, index, new table or revision counter. Its internal descriptor
+is versioned and contains original normalized `WsScope[]` only. It records
+routing facts from publication, never current memberships, profiles, permission
+answers or a UOA entitlement receipt. Retention remains the existing 24 hours.
+
+Use one schema at the runtime transport owner. Unknown version, malformed
+descriptor, unrecognized/dropped scope fields or absent routing remains
+uncertain; no permissive reconstruction from message prose or guessed ids.
+The original `type/event/data/ts` payload and all NOTIFY/ref compatibility
+envelopes retain their wire shape. New readers keep routing outside `payload`;
+every formatter serializes only the message. Old explicit SELECT/INSERT lists
+ignore the new column entirely, so rolling old replicas cannot transmit it.
+
+The existing ordered publication transaction writes message and routing in the
+same INSERT, under its existing organization advisory lock. There is no extra
+query, second transaction, lock or transport publication. Do not convert the
+global id into a collection revision or change rowless publishers in this work.
+
+Idempotency retains existing payload and audience-column checks. For a new row,
+compare the original routing as a set: order and duplicate scopes do not change
+intent, different/wider scopes must be rejected. An old NULL-routing row stays
+NULL on conflict, even when a new writer retries it. Do not backfill historical
+authority from retry input, rewrite the old payload, notify a second time, or
+hand-edit a stuck publication to recover it. Old writers' `ON CONFLICT DO
+NOTHING` similarly leave a new row's descriptor intact.
+
+Migration is additive and immutable once committed, following
+[build and release](../standards/build-and-release.md#migrations-are-immutable).
+Roll forward by deploying the column before any reader/writer uses it; old
+writers continue producing NULL safely during a rolling overlap. Existing
+explicit queries remain valid. Any later repair is a new migration, never an
+edit to the committed one. No migration is written or executed before admission.
+
+## Common delivery seam and verification obligations
+
+The API delivery owner should expose one decision used by live delivery,
+backlog and queued-live drain. Reuse the whole applicable existing scope and
+executor resource checks, their connection-local freshness gates and canonical
+authority collaborators. Pending events retain original routing too. Await the
+ordered drain, account for events queued while checks await, and emit at most
+one gap per hydration for uncertain coverage. Do not invent a delivered id
+for a withheld row or label a gap as committed collection coverage.
+
+Do not trade a replay leak for an authorization storm. Record predicate, DB
+and provider-call counts for a 5,000-event same-scope replay and distinct-scope
+cases. Preserve the existing freshness bound; do not lengthen it to make counts
+look better. Use batching only through an established canonical authority owner.
+
+Before acceptance prove revoked-channel privacy, unknown legacy rows, valid
+recipient/global essentials, live auth/session revocation, current entitlements,
+forged future resume, pending order and LISTEN recovery. Include an active call
+whose announcement lands around bootstrap, not just query-backed lists. Exercise
+old/new writer and reader combinations, unchanged wire payloads, normalization,
+idempotent retries and refused widening. Real PostgreSQL/HTTP execution and
+rendered checks remain pending; source inspection supplies no runtime pass.
