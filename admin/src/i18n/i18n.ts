@@ -16,7 +16,7 @@ const catalogBackend: BackendModule = {
     }
     void loadCatalog(language).then((catalog) => {
       callback(null, catalog[namespace as keyof typeof catalog])
-    }).catch((error: unknown) => callback(error, false))
+    }).catch((error: unknown) => callback(error instanceof Error ? error : new Error('Unable to load translation catalog'), false))
   },
 }
 
