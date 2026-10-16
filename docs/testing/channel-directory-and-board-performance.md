@@ -140,9 +140,48 @@ new migration upgrade test applies. The 20,552 rows include the retained
 background tasks. Two earlier failed fixture organizations were inventoried
 and preserved; no global purge or live-content mutation was performed.
 
-Rendered owning-flow and lead interaction acceptance remain separate from the
-SQL/count evidence. Failed browser attempts are retained alongside successful
-repeats, with their exact source revisions.
+The corrected fixture at `29503912b` passed the scoped API gate again: 24 real
+database cases, zero failures/skips, fixture ESLint and all 36 prerequisite
+typecheck tasks. The API typecheck executed; 35 unchanged dependency tasks were
+replayed. Failed browser attempts remain alongside successful repeats, including
+the initial detail-envelope assertion, cold Vite timeouts, incorrect non-member
+composer assertion, loading-child capture and missing fixture-policy refusal.
+
+The real API/Vite journey at clean `29503912b`, tree
+`64672576b44097553529db3f4a9720f1be374233`, passed eight 50/500-card,
+member/admin, desktop/phone cells. All 32 captures were inspected. Loaded first
+epic pages contained ten entitled children at 50 cards and 25 at 500; full
+20/200-child equality remains the API oracle's proof. Actual decoded HTTP body
+sizes were 18,487/173,314 bytes for the 50/500 board reads, 1,986/1,979 bytes
+for member/admin channel lists, 1,004/1,005 bytes for detail, and 1,137 bytes
+for each successful task Documents read. These are candidate observations,
+not historical transfer reductions. Navigation-aborted streams and one thinking
+request remain counted in the request ledger. Vite source transfer is not a
+production-bundle result.
+
+The lead then personally drove four 500-card member/admin desktop/phone cells
+on that same retained API. Each reached 25 entitled children and 150/200 epic
+progress, real Documents 200, the member composer/admin Join state, with no
+overflow or page errors. All 20 lead captures were individually inspected;
+the final child captures, rather than earlier loading frames, establish loaded
+content. The earlier lead refusal/transition evidence remains in
+`root-20261016-review-r1`. This is scoped real-API local-bootstrap correctness,
+not live external UOA, production transfer or latency acceptance.
+
+Final automated manifest: `browser-20261016-06/browser.json`, SHA-256
+`12eb45ff348abc485af188c68082960baa9342863f7f8292558b79ad1680ce69`.
+Lead manifest: `root-20261016-review-r2/root-review.json`, SHA-256
+`1b6694f940b006cc4c2f9f99f79bc3785ec25c5f4b42d7961b2224412d8af259`.
+Both live below the durable PERF-05 directory; environment, inspection and
+screenshot-hash companions record Chrome 155.0.8059.40 and the declared
+1280/390 px profiles. After explicit lead release, ordinary fixture cleanup
+exited zero, both 6024/6025 listeners closed and the exact retained organization
+was absent. Earlier failed organizations remain preserved.
+
+Quiet SQL timing qualification is queued, not waived. Retained elapsed SQL and
+pool samples remain unaccepted until continuous physical Minis/PG and Maxis
+load can qualify a reserved repeat. Final integrated performance acceptance is
+also separate from these pinned structural and correctness checkpoints.
 
 The local-only evaluators under
 `admin/e2e/interface-performance/scenarios/perf-05/` run with
