@@ -1,14 +1,40 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
-import { listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
-import { AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { findEntitledAgent, listAgentDirectory, listAgentsForUser, listAgentsPage } from '@nessie/team-admin'
+import { AgentDirectoryRecordSchema, AgentRecordSchema, PaginationParamsSchema, isAdminActor } from '@nessie/schemas'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
+import { agentDirectoryScope } from '../services/agent-directory-reader.js'
 
-export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+type AgentIndexDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor'> & {
+  /** Same scoped UOA transport as admission; production uses the canonical defaults. */
+  entitlementReadDeps?: ResolveLiveEntitlementsDeps
+}
+
+export const registerAgentIndexRoutes = (app: FastifyInstance, deps: AgentIndexDeps): void => {
   const { prisma, requireActorContext } = deps
-  app.get('/api/agents', async (request, reply) => {
+  app.get('/api/agents/directory', { config: { reuseUoaRead: true } }, async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const scope = await agentDirectoryScope(prisma, actor, deps.entitlementReadDeps)
+    if (!scope) return sendApiError(reply, 403, 'AGENT_DIRECTORY_FORBIDDEN', 'Agent directory is not available')
+    return createApiResponse(AgentDirectoryRecordSchema.array().parse(await listAgentDirectory(prisma, scope)))
+  })
+
+  app.get('/api/agents/:agentId', { config: { reuseUoaRead: true } }, async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(z.object({ agentId: z.string().uuid() }), request.params, reply, 'params')
+    if (!params) return reply
+    const scope = await agentDirectoryScope(prisma, actor, deps.entitlementReadDeps)
+    const agent = scope ? await findEntitledAgent(prisma, params.agentId, scope) : null
+    if (!agent) return sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
+    return createApiResponse(AgentRecordSchema.parse(agent))
+  })
+
+  app.get('/api/agents', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
@@ -24,19 +50,18 @@ export const registerAgentIndexRoutes = (app: FastifyInstance, deps: RouteDeps):
     // Personal Assistant and other `systemManaged` agents) so it can group them
     // under its Personal / Global tabs. Every other caller omits it and gets the
     // unchanged non-system list.
-    const includeSystemManaged =
-      (request.query as { scope?: string }).scope === 'all'
     const listQuery = parseInput(PaginationParamsSchema.extend({
+      scope: z.enum(['all', 'visible']).optional(),
       listTab: z.enum(['mine', 'shared', 'built-in']).optional(),
     }), request.query, reply)
     if (!listQuery) return reply
+    const includeSystemManaged = listQuery.scope === 'all'
     if (listQuery.listTab) {
-      const page = await listAgentsPage(prisma, {
-        userId: actorContext.actor.actorId, organizationId: actorContext.tenant.organizationId,
-        teamId: selectedTeamIdOf(actorContext.tenant), includeUnbound: isOrganizationAdmin,
-        includeSystemManaged: true,
-      }, listQuery.listTab, listQuery)
-      return createApiResponse(AgentRecordSchema.array().parse(page.data), page.meta)
+      if (!deps.requireUserActor(actorContext, reply)) return reply
+      const scope = await agentDirectoryScope(prisma, actorContext, deps.entitlementReadDeps)
+      if (!scope) return sendApiError(reply, 403, 'AGENT_DIRECTORY_FORBIDDEN', 'Agent directory is not available')
+      const page = await listAgentsPage(prisma, scope, listQuery.listTab, listQuery)
+      return createApiResponse(AgentDirectoryRecordSchema.array().parse(page.data), page.meta)
     }
     const agents = await listAgentsForUser(
       prisma,

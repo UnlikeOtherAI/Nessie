@@ -4,6 +4,7 @@ import { ChannelIdSchema, ThreadIdSchema } from './ids.js'
 import { PersonalAssistantConfigSummarySchema } from './jobs.js'
 import { TimestampSchema } from './schema-primitives.js'
 import { AgentRecordSchema, ChannelRecordSchema } from './team-records.js'
+import { AgentDirectoryRecordSchema } from './agent-directory.js'
 
 /**
  * A container thread as the API names it: which room it is in and its title.
@@ -29,4 +30,9 @@ export const PersonalAssistantStateResponseSchema = z.object({
   instance: z.null().optional(),
   thread: ThreadRecordSchema.nullable().optional(),
   configSummary: PersonalAssistantConfigSummarySchema.optional(),
+})
+
+/** The HTTP shell read carries no agent configuration; the voice broker keeps its internal full read. */
+export const PersonalAssistantShellStateResponseSchema = PersonalAssistantStateResponseSchema.extend({
+  agent: AgentDirectoryRecordSchema.nullable(),
 })

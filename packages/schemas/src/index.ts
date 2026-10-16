@@ -290,3 +290,6 @@ export * from './autosave-versions.js'
 
 export * from './message-records.js'
 export * from './thread-activity.js'
+export * from './platform-announcements.js'
+export * from './product-surface-directory.js'
+export * from './agent-directory.js'

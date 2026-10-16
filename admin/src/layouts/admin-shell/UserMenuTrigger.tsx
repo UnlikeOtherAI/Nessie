@@ -4,7 +4,7 @@ import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAv
 import { Dialog } from '../../components/shared/Dialog'
 import { SessionDebugCode } from '../../components/shared/SessionDebugCode'
 import { NewsContent } from '../../components/features/announcements/NewsContent'
-import { useNews } from '../../facades/announcements/hooks'
+import { useNewsAttention } from '../../facades/announcements/hooks'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useDataUrl } from '../../lib/native-shell-avatar'
 import { useMyAvatarRevision } from '../../facades/auth/hooks'
@@ -43,7 +43,7 @@ export const UserMenuTrigger = ({
   const { me, token } = useAuthSession()
   const navigate = useNavigate()
   const layout = useNavigationLayout()
-  const news = useNews()
+  const news = useNewsAttention()
   const [newsOpen, setNewsOpen] = useState(false)
   const [debugOpen, setDebugOpen] = useState(false)
   const { focusModeEnabled } = useFocusMode()

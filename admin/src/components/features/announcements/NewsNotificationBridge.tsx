@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useNews } from '../../../facades/announcements/hooks'
+import { useNewsAttention } from '../../../facades/announcements/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
 
@@ -9,7 +9,7 @@ import { useToasts } from '../../../providers/ToastProvider'
 // own read marker. No per-organisation alert fan-out or duplicate DM is made.
 export const NewsNotificationBridge = () => {
   const { t } = useTranslation('announcements')
-  const news = useNews().data
+  const news = useNewsAttention().data
   const { me } = useAuthSession()
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ export const NewsNotificationBridge = () => {
   const latestSeen = useRef<string | null>(null)
   const accountId = useRef<string | null>(null)
   const initialized = useRef(false)
-  const newest = news?.articles[0]
+  const newest = news?.newest
 
   useEffect(() => {
     if (accountId.current !== (me?.user.id ?? null)) {

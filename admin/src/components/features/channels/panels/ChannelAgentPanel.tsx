@@ -1,3 +1,5 @@
+import { useAgentRecord } from '../../../../facades/agents/hooks'
+import { QueryState } from '../../../shared/QueryState'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type {
@@ -28,7 +30,7 @@ import { ChannelPersonalAssistantPresences } from './ChannelPersonalAssistantPre
  * without a second implementation of either. Editing is a link to that page,
  * not a second designer.
  */
-export const ChannelAgentPanel = ({
+const ChannelAgentPanelReady = ({
   activeChannel,
   agent,
   currentUserId,
@@ -119,4 +121,16 @@ export const ChannelAgentPanel = ({
       />
     </div>
   )
+}
+
+
+// This panel owns instructions and editable tool switches. A directory row
+// must never initialize those controls with absent configuration.
+export const ChannelAgentPanel = (props: Parameters<typeof ChannelAgentPanelReady>[0]) => {
+  const { t } = useTranslation('agents')
+  const detail = useAgentRecord(props.agent.id)
+  return <QueryState emptyLabel={t('detail.notFound')} errorLabel={t('detail.loadFailed')}
+    loadingLabel={t('detail.loading')} query={detail}>
+    {() => detail.data ? <ChannelAgentPanelReady {...props} agent={detail.data} /> : null}
+  </QueryState>
 }

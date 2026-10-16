@@ -10,6 +10,7 @@ export {
   useAgentDocuments,
   useAgentModelOptions,
   useAgents,
+  useAgentRecord,
   useAgentList,
   useAgentStatus,
   useChannelPlaceableAgents,
