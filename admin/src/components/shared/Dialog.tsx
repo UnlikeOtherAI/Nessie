@@ -72,9 +72,22 @@ const PANEL_STYLE: Record<DialogSize, CSSProperties> = {
     maxHeight: 'none',
     maxWidth: 'none',
     minHeight: 0,
-    overflow: 'hidden',
+    overflowX: 'hidden',
+    overflowY: 'hidden',
     width: 'calc(100vw - 2rem)',
   },
+}
+
+// A panel with a footer scrolls its body instead of itself. Longhands only,
+// like every size above: when a footer went away, React cleared an `overflow`
+// shorthand and took the `overflowY: 'auto'` it shadowed with it, so a dialog
+// whose step had no footer — Add contacts' columns — stopped scrolling and its
+// buttons sat below a phone's screen out of reach.
+const FOOTER_PANEL_STYLE: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  overflowX: 'hidden',
+  overflowY: 'hidden',
 }
 
 const SCRIM_STYLE: CSSProperties = {
@@ -168,9 +181,7 @@ export const Dialog = ({
           className="create-channel-panel"
           ref={overlay.panelRef}
           role="dialog"
-          style={{ ...PANEL_STYLE[size], ...(footer ? {
-            display: 'flex', flexDirection: 'column', overflow: 'hidden',
-          } as CSSProperties : undefined) }}
+          style={{ ...PANEL_STYLE[size], ...(footer ? FOOTER_PANEL_STYLE : undefined) }}
           tabIndex={-1}
         >
           <div className="create-channel-header shrink-0">
