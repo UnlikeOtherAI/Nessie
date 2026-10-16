@@ -62,16 +62,39 @@ through Turbo with the allocated `DATABASE_URL`, normal prerequisites and
 - browser (local, headless):
   `admin/e2e/interface-performance/scenarios/perf-02/shell.mjs`.
 
-Use the dedicated `nessie_interface_perf_20261016_02` database. News is an
-instance-global publication surface, so its scale comparison needs that
-exclusive fixture database, not the shared local install. The database test
-drains Prisma query events through a fixed marker before counting. It compares
-one and 100 large articles with identical newest/unread state, traverses the
-archive forward and backward, verifies first/final/empty pages, the 100-row cap,
-draft exclusion, edited publication bodies, concurrent-publication read markers
-and read/mute writes, and checks agent team/private-owner exclusions. Controlled
-browser responses prove client counts/races only; UOA-shaped HTTP fixtures do
-not prove live UOA authorization or SQL latency. The separate UOA admission
+The ordinary PostgreSQL regression is safe alongside other API/package suites.
+News is instance-global: unique fixture ids do not make the archive exclusive.
+The test publishes through the existing operator route, whose PostgreSQL
+sequence allocates versions. It neither invents high versions nor resets the
+sequence. A repeatable-read transaction compares the actual global metadata
+archive with the service's attention/pages in the same snapshot, including
+independent publications. Another connection commits a publication after the
+snapshot opens. Expected ordering, unread count and empty boundaries come from
+that snapshot's reference data, never a presumed global size or the fixture's
+extrema. The test traverses until its own publications are reached, checks
+body edits, draft exclusion and its own reader's monotonic read/mute state, and
+cleans only owned ids. Narrow service delegate types accept the real transaction
+client without partial-Prisma casts. Agent isolation still has its own scoped
+organisation/team fixture.
+
+Exact scale counts and byte equality live separately in the opt-in
+`admin/e2e/interface-performance/scenarios/perf-02/database.js` evaluator,
+outside ordinary test and browser-scenario discovery. Its allocated database is
+`nessie_interface_perf_20261016_02`; it refuses CI, another database name or an
+occupied News archive, rather than clearing foreign data. The orchestrator owns
+its Turbo command registration. It publishes 100 large articles through the
+real allocator, measures the body-free attention and single-query owning page,
+reaches all articles in four pages, then verifies Previous/reload, the 100-row
+cap and actual empty boundaries. It measures 100 before 1: deleting only its
+99 older articles retains the exact newest identity and personal read state,
+so attention JSON bytes and query count must be identical. Read/mute SQL must
+not select bodies. Legacy `/api/news` JSON bytes are recorded separately as the
+already-open-bundle compatibility cost. Query events are drained through the
+existing shared measurement harness. HTTP byte counts are actual Fastify JSON
+serialization; they are not compressed/network transfer or API latency proof.
+
+Controlled browser responses prove client counts/races only; UOA-shaped HTTP
+fixtures do not prove live UOA authorization or SQL latency. The separate UOA admission
 regression uses actual signed session JWTs, `createRequestAdmission`, the global
 HTTP auth hook, the signed UOA subject assertion, canonical UOA response parsers
 and the actual directory/detail route handlers. Its injected UOA transport
@@ -85,6 +108,11 @@ incoming-event/read controls, 1/20-product discovery, 1/100-News shell reads,
 all 100 archive articles, Previous/reload, and delayed listed/omitted channel
 links plus missing-route refusal. Record desktop 1280 and phone 390 screenshots,
 zero console/page/router-boundary errors and request starts/completions.
+
+Configuration loading/retry consumers use explicit `agents` and `common`
+translators alongside the existing `channels` translator. These reuse the
+seven-language catalogues; no error or Retry label relies on a different
+component's default namespace.
 
 ## Acceptance state
 
