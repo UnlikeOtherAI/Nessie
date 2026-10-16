@@ -45,7 +45,7 @@ export const seedDirectoryBoardPerformance = async (prisma: PrismaClient, count:
     sourceScopeId: revoked.id, sourceScopeType: 'project', grantedByUserId: s.insiderId, revokedAt: new Date(),
   } })
   const boardRow = await prisma.board.create({ data: {
-    organizationId: s.organizationId, projectId: s.projectId, name: 'Performance board', isDefault: true,
+    organizationId: s.organizationId, projectId: s.projectId, name: 'Performance board', isDefault: true, position: 0,
   } })
   await prisma.boardColumn.createMany({ data: ['todo', 'done'].map((category, position) => ({
     organizationId: s.organizationId, boardId: boardRow.id, category, name: category, position,

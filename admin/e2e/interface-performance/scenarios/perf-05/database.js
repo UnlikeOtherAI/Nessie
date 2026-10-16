@@ -181,7 +181,7 @@ const investigateIndexes = async (prisma, s, report) => {
       updatedAt: new Date('2026-10-16T08:00:00Z'), status: 'inbox' })),
   })
   const explicit = await prisma.board.create({ data: { organizationId: s.organizationId,
-    projectId: s.projectId, name: 'Explicit performance board' } })
+    projectId: s.projectId, name: 'Explicit performance board', position: 1 } })
   const sprint = await prisma.iteration.create({ data: { organizationId: s.organizationId,
     projectId: s.projectId, name: 'Performance sprint', position: 0 } })
   await prisma.task.updateMany({ where: { id: { in: s.rows.slice(0, 100).map((row) => row.id) } },
