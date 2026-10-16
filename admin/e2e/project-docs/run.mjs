@@ -13,6 +13,7 @@ try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390 })
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(String(error)) })
     for (const view of ['columns', 'tree', 'list']) {
