@@ -219,8 +219,10 @@ collaborators must be independently closeable and testable. A failure partway
 through construction must release resources acquired earlier, including failures
 before `buildApp` returns. Stop background producers before closing resources
 they consume, preserve drain/readiness behaviour and do not double-close shared
-pools. No new module-scope mutable authority or uncoordinated periodic job is
-allowed; follow [horizontal scaling](../horizontal-scaling/overview.md).
+pools. The app's resource owner closes handles once in reverse acquisition
+order; resources that take ownership of a passed handle close it exactly once.
+No new module-scope mutable authority or uncoordinated periodic job is allowed;
+follow [horizontal scaling](../horizontal-scaling/overview.md).
 Read environment/configuration at the owning adapter boundary; business
 operations should receive resolved values rather than rediscover ambient state.
 

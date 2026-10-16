@@ -82,10 +82,6 @@ export const createServerContext = () => {
     process.env.DATABASE_URL = config.database.url
   }
   const databaseUrl = process.env.DATABASE_URL
-  const prisma = getPrismaClient({
-    connectionLimit: config.database.poolMax,
-    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
-  })
 
   /**
    * Base domain for team hostnames, e.g. `nessie.works`, so a team lives at
@@ -146,6 +142,12 @@ export const createServerContext = () => {
     )
   })()
   const encryptionKeyRing = resolveEncryptionKeyRing(config, authSecret)
+  // Validate every fallible configuration value before acquiring the shared
+  // Prisma client, so a refused boot never leaves a client without an owner.
+  const prisma = getPrismaClient({
+    connectionLimit: config.database.poolMax,
+    log: config.mode === 'local' ? ['warn', 'error'] : ['error'],
+  })
 
   /**
    * The install's owner-bootstrap token, read from Postgres so every replica

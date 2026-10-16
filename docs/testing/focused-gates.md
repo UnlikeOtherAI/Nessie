@@ -20,6 +20,12 @@ legacy-edge baseline is exact and must shrink as refactors remove dependencies.
 The gate's parser and baseline regressions run with
 `node --test scripts/lint-api-architecture.test.mjs`.
 
+API app construction rollback, reverse-order shutdown ownership, import purity,
+readiness/drain behaviour and maintenance shutdown use
+`test:app-lifecycle` through Turbo on `@nessie/api` with `DATABASE_URL`
+exported. Its resource-boundary fixtures use fakes and open no database
+listeners.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
