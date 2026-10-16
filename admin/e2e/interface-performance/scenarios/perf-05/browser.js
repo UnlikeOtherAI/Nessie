@@ -24,14 +24,16 @@ export const runBrowserEvaluation = async ({ evidence }) => {
   const prisma = new PrismaClient()
   let api, admin, browser, fixture
   const report = { revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-    proof: 'authenticated-real-api-headless-browser', cells: [], limitations: [
+    proof: 'authenticated-real-api-headless-browser', cells: [], httpReads: [], limitations: [
       'Synthetic local-install identity uses the real bearer and live refresh-session admission.',
       'This journey does not claim live external UOA HTTP latency.',
     ] }
   const request = async (path, token) => {
     const response = await fetch(`${API_URL}${path}`, { headers: { authorization: `Bearer ${token}` } })
     assert.equal(response.status, 200, `${path}: HTTP ${response.status}`)
-    return (await response.json()).data
+    const bytes = Buffer.from(await response.arrayBuffer())
+    report.httpReads.push({ path, status: response.status, responseBodyBytes: bytes.length })
+    return JSON.parse(bytes.toString('utf8')).data
   }
   const session = async (s, userId, role) => {
     const issued = issueSessionToken({ org: s.organizationId, proj: s.projectId, team: s.teamId,

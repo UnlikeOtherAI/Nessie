@@ -12,6 +12,7 @@ import { loadUnreadCountsByThread, unreadMessagePredicate } from '../../../../..
 import { loadLastMessageAtByChannel } from '../../../../../packages/team-admin/src/channel-records.ts'
 import { seedDirectoryBoardPerformance } from '../../../../../api/test/directory-board-performance-fixture.ts'
 import { createDatabaseMeasurement } from '../../harness/database-measurement.mjs'
+import { loadFrozenRunAlgorithm } from './frozen-algorithm.js'
 
 const percentile = (values, fraction) => values.slice().sort((a, b) => a - b)[Math.ceil(values.length * fraction) - 1]
 const summary = (values) => ({ n: values.length, median: percentile(values, 0.5), p95: percentile(values, 0.95) })
@@ -41,6 +42,7 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   const prisma = new PrismaClient({ datasources: { db: { url: connection.toString() } },
     log: [{ emit: 'event', level: 'query' }] })
   const meter = createDatabaseMeasurement(prisma)
+  const frozen = await loadFrozenRunAlgorithm()
   let captured = []
   let capture = false
   prisma.$on('query', (event) => {
@@ -50,11 +52,13 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   })
   const report = { schemaVersion: 1, host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'],
     { encoding: 'utf8' }).trim(), proof: 'real-postgres-service-read', recordedAt: new Date().toISOString(),
-  connectionLimit: 4, channels: [], cards: [], indexes: [], limitations: [
+  connectionLimit: 4, frozenAlgorithm: frozen.provenance, channels: [], cards: [], indexes: [], limitations: [
     'Database transport uses the scoped Maxis-to-Minis SSH tunnel; elapsed client time is not API latency.',
     'SQL execution medians/p95 use five warmups and 30 alternating EXPLAIN ANALYZE samples per query pair.',
     'Card counts use one warmed sample per path. Pool acquisition probes are separate from query counts.',
     'Local-install service authorization; live UOA and HTTP admission are covered separately.',
+    'Historical run metadata/basis algorithm executes frozen95fa source with current canonical authority leaves.',
+    'Current scalar-v-batch counts are reported separately; neither run probe is historical HTTP timing.',
   ] }
   const explain = (query) => prisma.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query.sql}`, ...query.params)
   const planOf = (result) => result[0]['QUERY PLAN'][0]
@@ -69,13 +73,16 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       cleanups.push(s.cleanup)
       const own = s.rows.filter((row) => row.kind !== 8)
       const runIds = own.map((row) => row.kind === 9 ? null : row.runId)
-      const baseline = () => Promise.all(runIds.map((runId) => canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
+      const baseline = () => Promise.all(runIds.map((runId) => frozen.read(prisma, { ...s.viewer(), runId })))
+      const scalar = () => Promise.all(runIds.map((runId) => canUserReadRunDerivedRecord(prisma, { ...s.viewer(), runId })))
       const candidate = () => createRunDerivedRecordReader(prisma, s.viewer()).readMany(runIds)
       const expected = own.map((row) => [0, 2, 6, 9].includes(row.kind))
       for (const read of [baseline, candidate]) assert.deepEqual(await read(), expected)
       const before = await meter.measure(baseline)
+      const currentScalar = await meter.measure(scalar)
       const after = await meter.measure(candidate)
       assert.deepEqual(before.value, after.value)
+      assert.deepEqual(currentScalar.value, after.value)
       const probes = { baseline: [], candidate: [] }
       for (let sample = 0; sample < 5; sample++) for (const [name, read] of sample % 2
         ? [['candidate', candidate], ['baseline', baseline]] : [['baseline', baseline], ['candidate', candidate]]) {
@@ -87,7 +94,8 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       }
       report.cards.push({ count, comparedCards: own.length, distinctRuns: own.filter((row) => row.kind !== 9).length,
         foreignRunReferences: s.rows.filter((row) => row.kind === 8).length,
-        baseline: before.measurement, candidate: after.measurement,
+        frozenMetadataAlgorithm: before.measurement, currentScalarCallShape: currentScalar.measurement,
+        candidateBatch: after.measurement,
         poolAcquisitionProbeMs: { baseline: summary(probes.baseline), candidate: summary(probes.candidate) },
         decisionBytes: { baseline: Buffer.byteLength(JSON.stringify(before.value)),
           candidate: Buffer.byteLength(JSON.stringify(after.value)) } })
@@ -187,21 +195,81 @@ const investigateIndexes = async (prisma, s, report) => {
       `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query.text}`, ...query.values))[0]['QUERY PLAN'][0] })
     return plans
   }
-  report.indexes.push({ candidate: 'existing indexes', plans: await readPlans(), taskRows: 501 })
+  const writePlan = async () => {
+    let result
+    const rollback = new Error('perf05-owned-write-probe-rollback')
+    try {
+      await prisma.$transaction(async (tx) => {
+        result = (await tx.$queryRaw(Prisma.sql`
+          EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON)
+          UPDATE tasks SET updated_at = updated_at + interval '1 millisecond'
+          WHERE id IN (${Prisma.join(s.rows.slice(0, 50).map((row) => Prisma.sql`${row.id}::uuid`))})
+        `))[0]['QUERY PLAN'][0]
+        throw rollback
+      })
+    } catch (error) { if (error !== rollback) throw error }
+    return result
+  }
+  report.indexes.push({ candidate: 'existing indexes', plans: await readPlans(), taskRows: 501,
+    timestampUpdate50Rows: await writePlan() })
   const indexes = [
     ['perf05_candidate_project_recency', 'project_id, updated_at DESC, id DESC'],
     ['perf05_candidate_board_recency', 'board_id, updated_at DESC, id DESC'],
     ['perf05_candidate_board_iteration_recency', 'board_id, iteration_id, updated_at DESC, id DESC'],
   ]
   for (const [name, columns] of indexes) {
-    const started = performance.now()
-    await prisma.$executeRawUnsafe(`CREATE INDEX CONCURRENTLY ${name} ON tasks (${columns})`)
+    const creation = await createIndexWithWriteProbe(prisma, { name, columns, taskId: s.rows[0].id })
     try {
       await prisma.$executeRawUnsafe('ANALYZE tasks')
       const size = await prisma.$queryRawUnsafe('SELECT pg_relation_size($1::regclass) AS bytes', name)
-      report.indexes.push({ candidate: name, columns, createElapsedMs: performance.now() - started,
-        bytes: Number(size[0].bytes), plans: await readPlans() })
+      report.indexes.push({ candidate: name, columns, creation,
+        bytes: Number(size[0].bytes), plans: await readPlans(), timestampUpdate50Rows: await writePlan() })
     } finally { await prisma.$executeRawUnsafe(`DROP INDEX CONCURRENTLY ${name}`) }
+  }
+}
+
+/** A held old snapshot makes the concurrent build's DML compatibility observable. */
+const createIndexWithWriteProbe = async (prisma, { name, columns, taskId }) => {
+  let releaseSnapshot, snapshotReady
+  const held = new Promise((resolve) => { releaseSnapshot = resolve })
+  const ready = new Promise((resolve) => { snapshotReady = resolve })
+  const holder = prisma.$transaction(async (tx) => {
+    await tx.$queryRaw(Prisma.sql`SELECT id FROM tasks WHERE id = ${taskId}::uuid`)
+    snapshotReady()
+    await held
+  }, { isolationLevel: 'RepeatableRead', timeout: 30_000 })
+  await ready
+  const started = performance.now()
+  let creationFailure
+  const creating = prisma.$executeRawUnsafe(`CREATE INDEX CONCURRENTLY ${name} ON tasks (${columns})`)
+    .catch((error) => { creationFailure = error })
+  try {
+    const deadline = Date.now() + 10_000
+    let observed = []
+    while (Date.now() < deadline) {
+      observed = await prisma.$queryRaw(Prisma.sql`
+        SELECT locks.mode, locks.granted, activity.wait_event_type, activity.wait_event
+        FROM pg_locks locks JOIN pg_stat_activity activity ON activity.pid = locks.pid
+        WHERE locks.relation = 'tasks'::regclass AND activity.pid <> pg_backend_pid()
+          AND activity.query LIKE ${`CREATE INDEX CONCURRENTLY ${name}%`}
+      `)
+      if (observed.some((lock) => lock.mode === 'ShareUpdateExclusiveLock' && lock.granted)) break
+      if (creationFailure) throw creationFailure
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    assert.ok(observed.some((lock) => lock.mode === 'ShareUpdateExclusiveLock' && lock.granted),
+      'The concurrent build must hold its observed table lock while DML is tested')
+    const writeStarted = performance.now()
+    await prisma.$executeRaw(Prisma.sql`UPDATE tasks SET detail = detail WHERE id = ${taskId}::uuid`)
+    const writeWhileSnapshotHeldMs = performance.now() - writeStarted
+    return { mode: 'CONCURRENTLY', observedLocks: observed, writeWhileSnapshotHeldMs,
+      elapsedIncludingSnapshotBarrierMs: performance.now() - started,
+      proof: 'scoped update completed while the concurrent index held ShareUpdateExclusiveLock' }
+  } finally {
+    releaseSnapshot()
+    await holder
+    await creating
+    if (creationFailure) throw creationFailure
   }
 }
 
