@@ -125,6 +125,15 @@ without invoking the candidate projection to decide those expectations. The
 older diagnostic compares algorithms under the current authority functions;
 it is not an execution of the entire historical product or an authenticated HTTP
 baseline. N1 count diagnostics make no latency improvement claim.
+The local standalone `release-cost.js` compares all-released one/four-page
+fixtures at one revision, plus four pages with twenty restricted revisions.
+Its baseline executes the provider, readable-page and published-release
+projection algorithms directly from blob-pinned `95fa` Git source. Canonical
+authority, mappers and enrichment imports remain current and are identified in
+the provenance; this is not a whole historical module graph or HTTP baseline.
+The comparison records actual materialized bodies/rows/bytes, query counts and
+matching captions. It never substitutes ordinary-page query counts for release
+cost. Run with the same private allocated database and absolute `--evidence`.
 
 The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.js`
 investigation uses the allocated `nessie_interface_perf_20261016_04` database.
