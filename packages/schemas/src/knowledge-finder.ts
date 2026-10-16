@@ -217,7 +217,7 @@ export const KnowledgeAccessSummarySchema = z.discriminatedUnion('mode', [
   z.object({
     mode: z.literal('project'),
     projectId: UuidSchema,
-    projectName: NonEmptyStringSchema,
+    projectName: NonEmptyStringSchema.nullable(),
     memberCount: z.number().int().nonnegative(),
   }),
   // An ad-hoc space: visibility plus explicit members.
@@ -324,7 +324,7 @@ export const KnowledgeRootSchema = z.object({
   // a row that opens onto nothing.
   projects: z.array(z.object({
     projectId: UuidSchema,
-    projectName: NonEmptyStringSchema,
+    projectName: NonEmptyStringSchema.nullable(),
     space: KnowledgeRootSpaceSchema,
   })),
   // Agent homes stay available to Move/Copy and the dedicated Agents
