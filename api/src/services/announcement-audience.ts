@@ -216,7 +216,7 @@ export const materializeAnnouncementAlerts = async (
       message: { deletedAt: null, thread: { channel: { organizationId } } },
     },
     include: { message: { select: {
-      createdAt: true, userId: true, threadId: true, rootMessageId: true,
+      createdAt: true, userId: true, threadId: true,
       thread: { select: { channel: { select: {
         id: true, teamId: true, project: { select: { teamId: true } },
       } } } },
@@ -239,7 +239,6 @@ export const materializeAnnouncementAlerts = async (
     eventKey: `announcement:${delivery.messageId}`,
     messageId: delivery.messageId,
     threadId: delivery.message.threadId,
-    rootMessageId: delivery.message.rootMessageId,
     channelId: delivery.message.thread.channel.id,
     actorUserId: delivery.message.userId,
     createdAt: delivery.message.createdAt,
