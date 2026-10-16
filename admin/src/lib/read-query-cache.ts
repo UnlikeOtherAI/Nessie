@@ -51,7 +51,9 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
   }
   const cancelSave = () => { clearTimeout(timer); timer = undefined }
   const fresh = (at: number) => at <= now() && now() - at < READ_CACHE_MAX_AGE
-  const projectQuery = (key: QueryKey, data: unknown, updatedAt: number): (Projection & { data: unknown }) | undefined => {
+  const projectQuery = (
+    key: QueryKey, data: unknown, updatedAt: number,
+  ): (Projection & { data: unknown }) | undefined => {
     if (data === undefined || !fresh(updatedAt)) return undefined
     const projected = project(key, data)
     return projected === undefined ? undefined : { json: JSON.stringify(projected), data: projected, updatedAt }
@@ -114,9 +116,11 @@ export const createReadQueryCache = ({ queryClient, storage, project, deniedFami
           // Discard it synchronously; only the replacement write is deferred.
           remove()
           for (const query of queries) {
-            if (query.state.data !== undefined) query.setState({
-              data: undefined, dataUpdatedAt: 0, status: 'error', error: event.query.state.error,
-            })
+            // Cancellation is synchronous; suppress its normal rollback so it
+            // cannot resurrect an older successful value after this refusal.
+            void query.cancel({ revert: false, silent: true })
+            query.setState({ data: undefined, dataUpdatedAt: 0, status: 'error',
+              fetchStatus: 'idle', error: event.query.state.error })
           }
           flush()
           return

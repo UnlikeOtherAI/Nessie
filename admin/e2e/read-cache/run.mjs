@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { agents, channels, ids, menuSavedReadFixture, privateBody, profileName } from './menu-fixture.mjs'
+import { agents, ids, menuSavedReadFixture, privateBody, profileName } from './menu-fixture.mjs'
 
 const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
 const results = []
@@ -49,7 +49,7 @@ try {
       await router.navigate(destination)
     }, path)
     try {
-      fixture.hold()
+      fixture.hold(true)
       await go('/channels')
       await page.getByRole('status').filter({ hasText: 'Loading' }).first().waitFor()
       assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
@@ -69,6 +69,8 @@ try {
         assert(fixture.pending.includes(path), `${path} remains held while names are visible`)
       }
       await shot('five-restored-held')
+      await visible(page, 'Colleague 5 conversation 1').scrollIntoViewIfNeeded()
+      await shot('five-restored-last-held')
       fixture.release()
       await visible(page, 'Colleague 5 conversation 1').waitFor()
       await shot('five-settled')
@@ -150,6 +152,20 @@ try {
       await page.goBack()
       await visible(page, 'Updated delivery ticket').waitFor()
       await shot('board-back')
+
+      fixture.hold()
+      await go(`/projects/${ids.project}/board?assignee=unassigned`)
+      await page.locator('[data-skeleton="board"]').waitFor()
+      await shot('board-unknown-filter-held')
+      fixture.failTasks()
+      fixture.release()
+      await page.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      assert.equal(await visible(page, 'No cards for this person').count(), 0)
+      await shot('board-unknown-filter-error')
+      fixture.recoverTasks()
+      await page.getByRole('button', { name: 'Retry', exact: true }).click()
+      await navigate(`/projects/${ids.project}/board`)
+      await visible(page, 'Updated delivery ticket').waitFor()
 
       await navigate('/projects/directory')
       await visible(page, 'Project 25').waitFor()
