@@ -16,6 +16,7 @@ import {
   CommsLocationsPage,
   CommsNewsletterCampaignPage,
   CommsNewsletterContentPage,
+  CommsNewsletterFormPage,
   CommsNewsletterPage,
   CommsObjectsPage,
   CommsPage,
@@ -58,4 +59,5 @@ export const createClientsRoutes = (
   { path: '/comms/newsletter', element: lazyElement(CommsNewsletterPage, 'detail') },
   { path: '/comms/newsletter/campaigns/:campaignId', element: lazyElement(CommsNewsletterCampaignPage, 'detail') },
   { path: '/comms/newsletter/campaigns/:campaignId/content', element: lazyElement(CommsNewsletterContentPage, 'detail') },
+  { path: '/comms/newsletter/forms/:formId', element: lazyElement(CommsNewsletterFormPage, 'detail') },
 ]

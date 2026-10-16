@@ -10,6 +10,8 @@ import { CampaignScreen } from '../../src/components/features/comms/newsletter/C
 import { NewsletterHome } from '../../src/components/features/comms/newsletter/NewsletterHome'
 import { NewsletterRecordBlock } from '../../src/components/features/comms/newsletter/NewsletterRecordBlock'
 import { newsletterCampaignPath } from '../../src/components/features/comms/newsletter/newsletter-model'
+import { SignupFormScreen } from '../../src/components/features/comms/newsletter/signup/SignupFormScreen'
+import { SIGNUP_FORMS_PATH, signupFormPath } from '../../src/components/features/comms/newsletter/signup/signup-model'
 import { PageBody } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
 import { SidebarMenu } from '../../src/components/shared/sidebar-menu'
@@ -18,6 +20,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { buildClientsMenuModel } from '../../src/layouts/admin-shell/clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from '../../src/layouts/admin-shell/clients-menu/useClientsMenuExpansion'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { NewsletterSubscribePage } from '../../src/pages/NewsletterSubscribePage'
 import { NewsletterUnsubscribePage } from '../../src/pages/NewsletterUnsubscribePage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { installNewsletterApi } from './mock-api'
@@ -55,7 +58,20 @@ installNewsletterApi(scenario)
 
 const Home = () => {
   const navigate = useNavigate()
-  return <NewsletterHome initialHelpOpen={flag('help')} now={NOW} onOpenCampaign={(id) => void navigate(newsletterCampaignPath(id))} />
+  return (
+    <NewsletterHome initialHelpOpen={flag('help')} now={NOW} onOpenCampaign={(id) => void navigate(newsletterCampaignPath(id))}
+      onOpenForm={(id) => void navigate(signupFormPath(id))} />
+  )
+}
+
+/** One signup form, as the routed page wires it. */
+const SignupForm = () => {
+  const navigate = useNavigate()
+  const { formId = '' } = useParams()
+  return (
+    <SignupFormScreen formId={formId} onBack={() => void navigate(SIGNUP_FORMS_PATH)}
+      onDeleted={() => void navigate(SIGNUP_FORMS_PATH)} onOpenRecord={() => void navigate('/fixture/record')} />
+  )
 }
 
 const Campaign = () => {
@@ -128,6 +144,9 @@ const Shell = ({ children }: { children: React.ReactNode }) => {
 const Fixture = () => (
   <Routes>
     <Route element={<NewsletterUnsubscribePage />} path="/newsletter/unsubscribe/:token" />
+    <Route element={<NewsletterSubscribePage />} path="/newsletter/subscribe/:formId" />
+    <Route element={<NewsletterSubscribePage />} path="/newsletter/subscribe/:formId/:outcome" />
+    <Route element={<Shell><SignupForm /></Shell>} path="/comms/newsletter/forms/:formId" />
     <Route element={<Shell><Home /></Shell>} path="/comms/newsletter" />
     <Route element={<Shell><Campaign /></Shell>} path="/comms/newsletter/campaigns/:campaignId" />
     <Route element={<Shell><Content /></Shell>} path="/comms/newsletter/campaigns/:campaignId/content" />

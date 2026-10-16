@@ -283,3 +283,176 @@ script and its tests. Reads `worker/src/control/newsletter/` (`register.ts`,
 - `DATABASE_URL=… pnpm exec turbo run test:newsletter --filter=@nessie/api --filter=@nessie/worker`.
 - `pnpm --filter @nessie/admin test:e2e:newsletter-signup`.
 - Root `pnpm lint` (translations, navigation surfaces, migrations).
+
+## Revision 2 — marketing consent, and who writes the CRM
+
+Decided the same afternoon, after the first tranches began. Where this
+section contradicts the sections above, this section wins.
+
+### Decisions
+
+- **Consent is a state of the person, held in the CRM, with three values.**
+  `not_confirmed` — never confirmed: the default for imported people and for
+  somebody who signed up and has not pressed the link yet. `confirmed` — they
+  pressed the link in the confirmation email, or a colleague recorded consent
+  they hold, with a reason. `declined` — they unsubscribed from every
+  newsletter or asked not to be written to. In DeepCRM it is three system
+  attributes on the person object type (`marketing_consent`,
+  `marketing_consent_at`, `marketing_consent_source`), and `declined` is also
+  a suppression entry (kind `email`, channel `email`, reason `objection`,
+  sub-reason `opt_out`), so DeepCRM's do-not-contact authority holds it for
+  every product that asks. In HubSpot it is three contact properties Nessie
+  defines on first use (`nessie_marketing_consent`, `nessie_marketing_consent_at`,
+  `nessie_marketing_consent_source`).
+- **Nessie writes consent on the data subject's own act, at once, from the
+  worker.** Signing up, confirming, unsubscribing and subscribing again are
+  the person's own acts, not a colleague's, so they are not deferred to the
+  next colleague who opens a page. The "settle as the person who opens the
+  page" step of revision 1 is withdrawn: `POST …/forms/settle`,
+  `NewsletterSignupSettle*` and the admin's `SettleNotice` go.
+- **DeepCRM takes a subject-attested call for this and nothing else.** Nessie
+  presents its app key and an `X-Nessie-Context` with `actor: "subject"`, the
+  UOA `org` and `team` ids, `tool`, `args_sha256` and `requestId`, and no UOA
+  delegation. DeepCRM accepts it only for the tools the app's registry entry
+  allowlists (`subjectTools`), only for a tenant that already exists, and
+  audits it as actor `system` / `subject:<app>` with `on_behalf_of` null. For
+  HubSpot the worker uses the team's sync token, as the HubSpot sync already
+  does.
+- **A colleague may read and set consent on a record page, as themselves.**
+  Setting `confirmed` needs a reason (where the consent came from). An agent
+  may set `declined` only — a customer asked it to stop — never `confirmed`.
+- **The audience skips `declined`** (a new skipped reason beside the five),
+  read from the record as the sender reads it. `not_confirmed` people still
+  receive, as imported lists always have; the state is evidence, not a gate.
+- **The signup row's states stay.** `confirmed` now lasts until the worker's
+  write lands, seconds in the normal case. `blocked` gains the code
+  `unavailable`: the CRM would not answer for a day.
+
+### DeepCRM — Tranche D (Opus, repository `deepcrm.live`, worktree `.worktrees/marketing-consent`, branch `task/marketing-consent`)
+
+Attributes, added to the `person` object type of `docs/spec/templates/standard_crm.json`
+(and to every other template that defines a person-kind type, if any):
+
+| Slug | Type | Notes |
+| --- | --- | --- |
+| `marketing_consent` | `select` of `not_confirmed` (Not confirmed), `confirmed` (Confirmed), `declined` (Declined) | `is_system`, `is_indexed`, default `not_confirmed`, sensitivity `internal` |
+| `marketing_consent_at` | `datetime` | `is_system` |
+| `marketing_consent_source` | `select` of `signup_form`, `unsubscribe`, `resubscribe`, `import`, `manual` | `is_system` |
+
+Existing tenants: `crm_consent_set` and `crm_consent_get` ensure the three
+attributes exist on the resolved object type before acting (defined in the
+same transaction, one schema-version bump, one audit), so no migration is
+needed and `applyTemplateBatch` adds them on a re-apply too.
+
+Tools (`packages/schemas/src/tools-consent.ts`, `api/src/mcp/tools/consent.ts`,
+service in `api/src/services/consent.ts`):
+
+```
+crm_consent_set
+  in:  { email: string ≤320, state: 'not_confirmed'|'confirmed'|'declined',
+         source: 'signup_form'|'unsubscribe'|'resubscribe'|'import'|'manual',
+         at?: IsoDateTime (default now), object_type?: Slug,
+         create?: { data?: object }, reason?: string, idempotency_key?: string }
+  out: { record_id: string|null, created: boolean, state, previous_state: state|null,
+         at: IsoDateTime, suppressed: boolean }
+crm_consent_get
+  in:  { email: string, object_type?: Slug }
+  out: { record_id: string|null, state: state|null, at: IsoDateTime|null,
+         source: source|null, suppressed: boolean }
+```
+
+- `object_type` defaults to the tenant's one person-kind type: the type whose
+  primary attribute is a `personal_name` and that has a unique `email`
+  attribute. Two such types → `VALIDATION_FAILED` naming them.
+- The email is normalised by the `email` attribute's normaliser and matched
+  through the unique-key path `assertRecord` uses. No match: when `create` is
+  given, create the record from `create.data` with the email and the consent
+  attributes set; else answer `record_id: null` and write nothing. One match:
+  write the consent attributes when `state` differs or `at` is newer than the
+  stored `marketing_consent_at`. A multi-value collision → `DUPLICATE_FOUND`.
+- `declined` upserts the suppression entry (`email`/`email`/`objection`/`opt_out`,
+  `sourceRecordId`); any other state removes that email's suppression entries
+  whose reason is `objection` and sub-reason `opt_out` — never `erasure`,
+  `complaint` or `bounce`.
+- Record changes and audit in the one transaction, as every mutator.
+- Who may: a **subject** actor — allowed; the registry allowlist is the gate,
+  and record visibility is bypassed because consent is the subject's own fact.
+  A **human** — `record.edit` (and `record.create` when creating) under the
+  usual policy and visibility; `confirmed` needs `reason`. An **agent** —
+  `state: 'declined'` only; anything else `POLICY_DENIED`.
+
+Subject attestation (`packages/mcp-inbound`, `api/src/plugins/mcp-http.ts`,
+`api/src/services/context.ts`, `tenancy.ts`):
+
+- Context claims: `actor: 'agent' | 'human' | 'subject'`. For `subject`: no
+  `sub`, no `delegation_jti`; `org` (UOA org id) and `team` (UOA team id)
+  required; `tool` and `args_sha256` required (the binding has no delegation
+  to lean on); `requestId` as ever.
+- `authenticate`: a valid app key, no delegation header, a context with
+  `actor: 'subject'`, and the tool named in the app's `subjectTools` (new
+  registry field, default `[]`) → a subject principal. A delegation present
+  beside a subject context → `ambiguous_context`. Audit reasons
+  `subject_not_allowed` and `subject_tool_mismatch`.
+- Principal / ActorContext: `onBehalfOf` becomes nullable; the subject's
+  actor is `{ type: 'system', id: 'subject:<app>' }`, `role` null. No
+  sentinel ids anywhere.
+- Tenant: an existing tenant only, by the context's `org` and `team`
+  (`TENANT_NOT_FOUND`); a subject call never provisions.
+- The per-request server exposes to a subject principal only the tool its
+  context names; every other tool answers `POLICY_DENIED`. The replay
+  seen-set applies to `crm_consent_set`.
+- Docs: `auth-and-tenancy.md` §1 and §2, `spec/nessie-integration.md` (a
+  section "Consent on the data subject's own act"), `spec/contracts.md`,
+  `mcp-surface.md` (regenerated), `schema-engine.md` (the attributes), and a
+  plan file `docs/plans/09-marketing-consent.md` with an Acceptance block.
+- Tests: authenticate (subject happy path; missing allowlist; tool mismatch;
+  delegation beside a subject context; tenant missing), the consent service
+  (create, match, every transition, the suppression written and lifted, the
+  attributes ensured on an old tenant), the tool contract, agent refused
+  `confirmed`, human refused `confirmed` without a reason.
+
+### Nessie — what changes in the tranches above
+
+**Schemas (orchestrator):** `NEWSLETTER_CONSENT_STATES`, `NewsletterConsentSchema`
+`{ state, at, source }`, `NewsletterConsentUpdateSchema { state, reason? }`,
+`NewsletterRecordStandingSchema.consent: NewsletterConsent | null`,
+`NewsletterSkippedSchema.declined`, `NewsletterSignupBlock` + `unavailable`,
+the worker job `NEWSLETTER_CONSENT_WRITE_TOPIC` = `newsletter.consent-write`
+with `NewsletterConsentWriteJobSchema { teamId, email, state, source, at,
+signupId?, formId? }`; `NewsletterSignupSettle*` removed.
+
+**Tranche A amends:** no settle. Intake creates the pending row and enqueues a
+consent-write job (`state: 'not_confirmed'`, `source: 'signup_form'`,
+`signupId`, `formId`); confirm sets the row `confirmed` and enqueues
+(`confirmed`, `signup_form`, `signupId`); the public unsubscribe with
+`scope: 'all'` enqueues (`declined`, `unsubscribe`); resubscribe enqueues
+(`confirmed`, `resubscribe`). `GET …/newsletter/records/:recordId` adds
+`consent`, read from the record as the person (DeepCRM `crm_consent_get`
+under their delegation; HubSpot the three properties); `PUT
+…/newsletter/records/:recordId/consent` writes as the person (`crm_consent_set`
+/ the properties), `reason` required for `confirmed`. The audience skips
+`declined` and counts it. `packages/runtime` `deepcrm-mcp-identity.ts` gains
+`subjectToolCallHeaders({ org, team, tool, args, requestId })` signing
+`actor: 'subject'` — owned by A, consumed by B.
+
+**Tranche B amends:** the worker job `newsletter.consent-write`
+(`worker/src/control/newsletter/consent-write.ts`): resolve the team's
+`CommsCrmAuthority`; DeepCRM → a subject call to `crm_consent_set` with
+`create.data` built from the signup's values by each field's `propertyKey`
+(a `personal_name` from the name fields joined in field order; the email
+attribute from `EMAIL`) when `signupId` is given and the state is not
+`declined`; HubSpot → the sync token: search the contact by email, create
+when missing, ensure the three properties exist, set them. Then: for a
+`not_confirmed` signup write, record `authorityId`/`providerRecordId` on the
+row (state stays `pending`); for a `confirmed` signup write, add the list
+member and set the row `added`; a refusal (`APPROVAL_REQUIRED`,
+`POLICY_DENIED`, `VALIDATION_FAILED`, `DUPLICATE_FOUND`) sets `blocked` with
+the matching code; a CRM that does not answer retries with doubling delay up
+to six hours for a day, then `blocked: 'unavailable'`. Jobs without a
+`signupId` (unsubscribe, resubscribe) write consent and nothing else.
+
+**Orchestrator (UI):** `SettleNotice` goes; the signups table says
+"Confirmed — being added" for `confirmed`; the record page's newsletter block
+shows consent (the state, when, and where it came from) with "Mark as
+declined" / "Mark as not confirmed" / "Record consent…" (asks for the reason)
+for a colleague; the campaign report's left-out reasons gain `declined`.

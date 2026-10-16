@@ -82,6 +82,12 @@ export const CommsNewsletterContentPage = lazy(() =>
 export const NewsletterUnsubscribePage = lazy(() =>
   import('./pages/NewsletterUnsubscribePage').then((m) => ({ default: m.NewsletterUnsubscribePage })),
 )
+export const CommsNewsletterFormPage = lazy(() =>
+  import('./pages/comms/CommsNewsletterFormPage').then((m) => ({ default: m.CommsNewsletterFormPage })),
+)
+export const NewsletterSubscribePage = lazy(() =>
+  import('./pages/NewsletterSubscribePage').then((m) => ({ default: m.NewsletterSubscribePage })),
+)
 export const AgentDetailPage = lazy(() =>
   import('./pages/AgentDetailPage').then((m) => ({ default: m.AgentDetailPage })),
 )
