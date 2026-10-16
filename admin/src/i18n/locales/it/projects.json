@@ -614,6 +614,7 @@
     "sources": "Fonti",
     "loadError": "Impossibile caricare le impostazioni del progetto.",
     "unavailable": "Questo progetto non è disponibile.",
+    "projectNameUnavailable": "Nome del progetto non disponibile",
     "loading": "Caricamento delle impostazioni del progetto…",
     "boardsDescription": "Le board organizzano il lavoro del progetto in viste separate.",
     "computers": {

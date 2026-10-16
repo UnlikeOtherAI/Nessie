@@ -5,17 +5,17 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { organizationPersonNames } from '../src/services/organization-person-names.js'
+import { teamPersonNames } from '../src/services/team-person-names.js'
+import { UoaRosterIdentityError } from '@nessie/team-admin'
 
-const prisma = { organization: { findUnique: async () => ({ externalOrgId: 'external' }) },
-  user: { findMany: async () => { assert.fail('No local names fallback is permitted') } },
-} as unknown as PrismaClient
+const prisma = {} as PrismaClient
 
 for (const uoaIdentity of [undefined,
   { organizationId: 'other', subject: 'viewer', teamId: 'team', tokenVersion: 1 }]) {
   test(`MCP gives an actionable identity refusal for ${uoaIdentity ? 'wrong-org' : 'missing'} proof`, async () => {
     const context = { scopes: ['boards_read'], getTask: async () => {
-      await organizationPersonNames(prisma, { organizationId: 'local', uoaIdentity })(['owner'])
+      await teamPersonNames(prisma, { organizationId: 'local', teamId: 'team', userId: 'viewer', uoaIdentity },
+        async () => { throw new UoaRosterIdentityError('A current UOA session is required.') })(['owner'])
       assert.fail('A refused identity cannot return a ticket')
     } } as unknown as McpToolContext
     const server = buildNessieMcpServer(context)

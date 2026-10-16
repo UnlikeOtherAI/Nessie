@@ -33,7 +33,7 @@ type ThreadInboxCardProps = {
   currentUser: {
     avatarAttachmentId?: string | null
     avatarUrl?: string | null
-    displayName: string
+    displayName: string | null
     id: string
   }
   token: string | null
@@ -64,6 +64,7 @@ export const ThreadInboxCard = ({
     directMessage: t('child.info.directMessage'),
     groupConversation: t('child.info.groupConversation'),
   }
+  const currentUserDisplayName = currentUser.displayName ?? t('agents:ownership.unnamedMember')
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
   const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
   const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
@@ -200,7 +201,7 @@ export const ThreadInboxCard = ({
               avatarAttachmentId: currentUser.avatarAttachmentId ?? undefined,
               avatarUrl: currentUser.avatarUrl ?? undefined,
             }}
-            meDisplayName={currentUser.displayName}
+            meDisplayName={currentUserDisplayName}
             meUserId={currentUser.id}
             optimisticMessages={[]}
             pendingMessages={[]}
@@ -253,7 +254,7 @@ export const ThreadInboxCard = ({
               avatarAttachmentId: currentUser.avatarAttachmentId ?? undefined,
               avatarUrl: currentUser.avatarUrl ?? undefined,
             }}
-            meDisplayName={currentUser.displayName}
+            meDisplayName={currentUserDisplayName}
             meUserId={currentUser.id}
             optimisticMessages={composer.optimisticMessages}
             pendingMessages={[]}

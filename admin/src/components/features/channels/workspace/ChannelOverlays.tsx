@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChatToolDock } from '../tool-rail/ChatToolDock'
 import { useNavigate } from 'react-router-dom'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
@@ -139,6 +140,7 @@ export const ChannelOverlays = ({
   onOpenAgentActivity,
   onSendAsFile,
 }: ChannelOverlaysProps) => {
+  const { t } = useTranslation(['channels', 'common'])
   const navigate = useNavigate()
   const closeDashboard = () => {
     if (activeChannel) {
@@ -169,7 +171,7 @@ export const ChannelOverlays = ({
           avatarUrl: me.user.avatarUrl,
           avatarAttachmentId: me.user.avatarAttachmentId,
         }}
-        meDisplayName={me.user.displayName}
+        meDisplayName={me.user.displayName ?? t('common:unknownUser')}
         meUserId={me.user.id}
         mentionEntities={mentionEntities}
         conversationPendingMessages={pendingMessages}

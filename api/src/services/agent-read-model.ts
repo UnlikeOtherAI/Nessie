@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { hasLiveTeamEntitlement } from '@nessie/runtime'
 import {
   parseAgentId,
   parseRunId,
@@ -411,6 +412,13 @@ export const loadAgentChildren = async (
   if (!agent) return []
   if (!options?.includeSystemManaged && isSystemManagedAgent(agent)) return []
 
+  const viewerCanStewardInTeam = visibility.includeAllOrgChannels || await hasLiveTeamEntitlement(prisma, {
+    organizationId: visibility.organizationId,
+    teamId: visibility.teamId,
+    userId: visibility.userId,
+    uoaIdentity: visibility.uoaIdentity,
+  })
+
   const agents = await prisma.agent.findMany({
     where: {
       organizationId,
@@ -420,7 +428,7 @@ export const loadAgentChildren = async (
         : {
             OR: [
               { bindings: { some: { channel: buildAccessibleChannelWhere(visibility) } } },
-              { ownerMembership: { deactivatedAt: null }, ownerUserId: visibility.userId },
+              ...(viewerCanStewardInTeam ? [{ ownerUserId: visibility.userId, teamId: visibility.teamId }] : []),
             ],
           }),
     },

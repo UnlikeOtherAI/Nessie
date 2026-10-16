@@ -280,7 +280,7 @@ export const ProjectView = () => {
           onSelect: () => chrome.setShowArchived(!chrome.showArchived),
           title: t('boardView.showArchivedHelp'),
         },
-        ...(project
+        ...(project && project.memberCount !== null
           ? [
               {
                 icon: 'users' as const,

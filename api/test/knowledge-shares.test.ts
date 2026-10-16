@@ -5,7 +5,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, ensureMyDocsSpace } from '@nessie/knowledge'
-import type { LiveTeamPersonWithName } from '@nessie/team-admin'
+import { UoaRosterIdentityError, UoaRosterUnavailableError, type LiveTeamPersonWithName } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { registerKnowledgeBaseRoutes } from '../src/routes/knowledge-base.js'
 import { registerKnowledgeShareRoutes } from '../src/routes/knowledge-shares.js'
@@ -557,6 +557,44 @@ dbTest('share admission uses the admitted live roster even when a local projecti
     assert.equal(rosterInput?.uoaIdentity?.subject, `uoa-${seeded.ownerId}`)
   } finally {
     await app.close()
+    await teardown(seeded)
+  }
+})
+
+dbTest('share admission maps known UOA refusal and outage, while preserving unknown failures', async () => {
+  const seeded = await seed()
+  const space = await ensureMyDocsSpace(seeded.prisma, {
+    organizationId: seeded.organizationId, projectId: seeded.projectId, teamId: seeded.teamId, userId: seeded.ownerId,
+  })
+  const cases = [
+    { error: new UoaRosterIdentityError('identity refused'), status: 403 },
+    { error: new UoaRosterUnavailableError('directory down'), status: 503 },
+    { error: new Error('unexpected reader defect'), status: 500 },
+  ] as const
+  try {
+    for (const { error, status } of cases) {
+      const { app, as } = buildApp(seeded, async () => { throw error })
+      try {
+        const created = await as('owner', {
+          method: 'POST',
+          url: `/api/knowledge-base/spaces/${space.spaceId}/pages`,
+          payload: { title: 'Current membership', body: '<p>Current source</p>' },
+        })
+        assert.equal(created.statusCode, 201, created.body)
+        const pageId = dataOf<{ id: string }>(created).id
+        const response = await as('owner', {
+          method: 'POST',
+          url: `/api/knowledge-base/pages/${pageId}/shares`,
+          payload: { granteeUserId: seeded.granteeId },
+        })
+        assert.equal(response.statusCode, status)
+        if (status === 403) assert.equal(errorCode(response), 'SCOPE_ENTITLEMENT_DENIED')
+        if (status === 503) assert.equal(errorCode(response), 'UOA_DIRECTORY_UNAVAILABLE')
+      } finally {
+        await app.close()
+      }
+    }
+  } finally {
     await teardown(seeded)
   }
 })

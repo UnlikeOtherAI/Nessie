@@ -351,6 +351,7 @@
     "teams": "Teams",
     "name": "Name",
     "teamName": "Team name",
+    "teamNameUnavailable": "Team name unavailable",
     "renameHelp": "This name belongs to your UnlikeOtherAI team. Changing it here renames it there, so it changes in every other UnlikeOtherAI product too.",
     "renameInactiveHelp": "This name belongs to your UnlikeOtherAI team, and UnlikeOtherAI only accepts the change from inside it. Switch to this team to rename it.",
     "addressHelp": "This is your team’s address. Changing it changes the web address people use to reach it, and the old one stops working — {{slug}}.{{domain}}.",

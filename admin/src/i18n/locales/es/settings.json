@@ -351,6 +351,7 @@
     "teams": "Equipos",
     "name": "Nombre",
     "teamName": "Nombre del equipo",
+    "teamNameUnavailable": "Nombre del equipo no disponible",
     "renameHelp": "Este nombre pertenece a tu equipo de UnlikeOtherAI. Si lo cambias aquí, se cambia allí y en los demás productos de UnlikeOtherAI.",
     "renameInactiveHelp": "Este nombre pertenece a tu equipo de UnlikeOtherAI y solo se puede cambiar desde dentro del equipo. Cambia a este equipo para renombrarlo.",
     "addressHelp": "Esta es la dirección de tu equipo. Si la cambias, cambiará la dirección web y la anterior dejará de funcionar: {{slug}}.{{domain}}.",

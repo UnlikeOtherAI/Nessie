@@ -44,6 +44,22 @@ test('resolves aliased type imports, import types, re-exports and dynamic import
   }
 })
 
+test('an inline import type alone triggers the service ownership rule', async () => {
+  const sample = await fixture({
+    'services/consumer.ts': "type RouteContract = import('../routes/types.js').RouteDeps\nexport type ConsumerDeps = RouteContract\n",
+    'routes/types.ts': 'export type RouteDeps = { requestId: string }\n',
+  })
+  try {
+    const result = await analyzeApi(sample.apiRoot)
+    assert.deepEqual(result.forbiddenEdges, [
+      { from: 'services/consumer.ts', to: 'routes/types.ts', importKind: 'type' },
+    ])
+    assert.deepEqual(result.valueCycles, [])
+  } finally {
+    await sample.cleanup()
+  }
+})
+
 test('reports value import cycles and ignores a type-only cycle', async () => {
   const sample = await fixture({
     'services/a.ts': "import { b } from './b.js'\nexport const a = b\n",

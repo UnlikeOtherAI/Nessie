@@ -616,6 +616,7 @@
     "sources": "Zdroje",
     "loadError": "Nastavení projektu se nepodařilo načíst.",
     "unavailable": "Tento projekt není dostupný.",
+    "projectNameUnavailable": "Název projektu není dostupný",
     "loading": "Načítání nastavení projektu…",
     "boardsDescription": "Nástěnky rozdělují práci v projektu do samostatných přehledů.",
     "computers": {
