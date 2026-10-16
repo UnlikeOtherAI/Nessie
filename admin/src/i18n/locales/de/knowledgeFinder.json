@@ -14,7 +14,7 @@
   "currentFolder": "Aktueller Ordner",
   "items": "Elemente",
   "empty": "Hier ist noch nichts.",
-  "emptyWritable": "Hier ist noch nichts — verwenden Sie {{newAction}} oder ziehen Sie eine Datei hierher.",
+  "emptyWritable": "Hier ist noch nichts. Fügen Sie über {{newAction}} ein Dokument hinzu.",
   "otherProjectFolders": "Weitere Ordner in diesem Projekt",
   "canEdit": "Kann bearbeiten",
   "canView": "Kann ansehen",
