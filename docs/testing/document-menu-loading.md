@@ -78,6 +78,13 @@ first-use interruption, successful retry, a one-agent budget after complete
 markers are filtered, no restaging after completion, and the existing staged
 update path for a pending zero-count cutover.
 
+Both ordinary and shared-root summary responses use `parseOutput` from
+`api/src/lib/api.ts`, preserving the strict summary DTO while classifying invalid
+server output as an internal 500. The primitive matches canonical commit
+`93a5c5b26`; its ordinary error retains the Zod cause for server diagnostics.
+The route regression uses the real API error handler to distinguish invalid
+provider output (500) from malformed caller query input (400).
+
 The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
 It still uses its full page/history access path and integrity contract; moving
 its metadata authority read onto this projection is an adjacent follow-up with
