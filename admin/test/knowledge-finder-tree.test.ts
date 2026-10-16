@@ -171,7 +171,9 @@ test('returning to the Knowledge root route clears the previously selected root'
   const page = readSource('../src/pages/KnowledgeBasePage.tsx')
   const directory = readSource('../src/components/features/knowledge/useKnowledgeRootDirectory.ts')
 
-  assert.match(page, /useKnowledgeRootDirectory\(\{/)
+  const selection = readSource('../src/components/features/knowledge/useKnowledgeRouteSelection.ts')
+  assert.match(selection, /useKnowledgeRootDirectory\(\{/)
+  assert.doesNotMatch(page, /selectVirtual|useKnowledgeRootDirectory/)
   assert.match(directory, /pathname !== '\/knowledge-base'/)
   assert.match(directory, /selectedRoot !== null \|\| activeProductView !== undefined/)
   assert.match(directory, /selectVirtual\(null\)/)
