@@ -70,9 +70,11 @@ client remain unchanged. The agent-credential hook remains unchanged. Runtime
 request verbs remain unchanged. No profile mirror or unrelated identity work
 is included.
 
-The iOS `NessieVoiceApiError.isCredentialDead` source treats HTTP 401 and
-`VOICE_CREDENTIAL_OUT_OF_SCOPE` as credential-dead; its `postRaw` and
-`sendRetrying` refresh paths use that predicate. A 503 therefore remains an
+In `mobile/modules/nessie-voice-call/ios/NessieVoiceApi.swift`,
+`NessieVoiceApiError.isCredentialDead` (line 36, decision at line 38) treats HTTP
+401 and `VOICE_CREDENTIAL_OUT_OF_SCOPE` as credential-dead. Its `postRaw`
+(line 216, catch at line 220) and `sendRetrying` (line 232, catch at line 243)
+refresh paths use that predicate. A 503 therefore remains an
 ordinary HTTP error rather than forcing credential refresh. This is a source
 contract check only, not native execution or evidence of automatic call retry.
 No native build is needed for this server-only diff.
