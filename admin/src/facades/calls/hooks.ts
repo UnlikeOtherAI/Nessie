@@ -12,6 +12,7 @@ import { callKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { SseFrame } from '../../lib/sse'
 import { useEventStream } from '../realtime/event-stream'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 type CallRealtimeEvent =
   | { data: CallInviteUpdatedEvent; event: 'call.invite.updated' }
@@ -45,6 +46,7 @@ export const useActiveCall = (channelId: string | undefined) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
   const queryKey = callKeys.forChannel(channelId)
+  const active = useLayerRead(queryKey, Boolean(channelId))
 
   const onFrame = useCallback((frame: SseFrame): void => {
     const event = parseCallRealtimeEvent(frame)
@@ -88,7 +90,7 @@ export const useActiveCall = (channelId: string | undefined) => {
         return null
       }
     },
-    enabled: !!channelId,
+    enabled: active,
     staleTime: 10_000,
     refetchInterval: (query) => (query.state.data ? 5_000 : 30_000),
   })

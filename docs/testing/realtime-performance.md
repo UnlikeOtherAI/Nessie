@@ -162,6 +162,33 @@ Proposed focused additions, registered by the root in the existing Turbo gate:
 
 ## Board admission and rendered evaluations
 
+### Retained query ownership source
+
+The first F21 source tranche extends the existing overlay-layer provider with
+`navigation/layer-read-activity.tsx`. Its registered observer uses the canonical
+team QueryClient and is disabled while the existing layer is covered. A reveal
+marks its exact read stale before enabling it; shared in-flight work is retained.
+No read is cancelled, no stale time is widened, and no cache or team authority
+is introduced. `PhoneNavigationLayer` now gets pull refresh from that actual
+client rather than the static default client.
+
+Registered ownership currently covers `usePagedList`, board definitions/tasks,
+board-source synchronization reads, and the page's active-call poll. Global
+badges/session/revocation remain enabled outside the layer. Other unpaged read
+owners are not yet adopted: the full polling inventory and idle trace remain
+open. Unregistered pages retain active-read pull refresh; do not claim complete
+page isolation from this compatibility fallback or three fixture pages.
+
+Proposed unit gate additions are `layer-read-activity.test.ts` and the updated
+`pull-to-refresh.test.ts`; the new `layer-read-activity-ui.test.tsx` is rendered
+locally only, never in CI. They cover registration lifetime, actual-client
+isolation, empty-registration refresh, surviving shared observers, three covered
+layers, one reveal read and unchanged input DOM/scroll. No test has executed.
+Existing overlay/nested-stage/Back suites and the real desktop/phone three-layer
+journey remain required. The change follows the existing navigation→React Query
+and facade→navigation directions, adds no native bar contract or shell binary
+input, and leaves Back/DOM lifetime with the existing navigation owners.
+
 After accepted MENU-D source is integrated, reproduce the complete shell plus
 dashboard subscriber composition with ordinary members/admins in two independent
 teams, restricted cards and a controlled UOA path. Record calls to invalidation,
