@@ -850,20 +850,20 @@ the change is simple and introduces no material maintenance burden.
 | F03 | GeoJS blocks unsupported-language startup | PERF-01 | Measure; retain language semantics | Planned |
 | F04 | Feed/date derivation repeats on composer updates | PERF-01 | Implement cheap stable derivation | Implementation pushed in 246e64eb4; real-flow CPU evaluation pending |
 | F05 | Long histories may need row memoization/virtualization | PERF-01 | Profile after F04; avoid broad rewrite without gain | 1,000-row typing remains materially slow; small full-shallow row memo/stable-prop change pushed at 4a6c6c59d, real edit/reaction regressions passed; paired CPU/latency acceptance pending |
-| F06 | Snapshot rewrites on unrelated query activity | PERF-06 | Implement dirty projection writes | MENU-D owns implementation; PERF-06 adoption review/evals pending |
-| F07 | Persistent UOA profiles/hierarchy/permissions and scope | PERF-06 | Mandatory authority correction and migration | MENU-D owns implementation; recursive migration and race proof pending |
+| F06 | Snapshot rewrites on unrelated query activity | PERF-06 | Implement dirty projection writes | MENU-D source has concrete dirty projections and 1,000-event tests; independent Astra source review passed that design, execution/adoption pending |
+| F07 | Persistent UOA profiles/hierarchy/permissions and scope | PERF-06 | Mandatory authority correction and migration | MENU-D recursive migration/source design reviewed; same-generation failed mutation can revive refused data, blocking adoption until actual callback and immediate-reload regression pass |
 | F08 | Threads list then two reads per card | PERF-03 | Implement | Source checkpoint 7f43964e3 pushed; DB, browser and performance acceptance pending |
 | F09 | Full thread/DM payloads for global badges | PERF-03 | Implement | Body-free summaries and fresh request-scoped UOA proof implemented; canonical card unread tie rule retained with named old-activity discrepancy regression; DB acceptance pending |
 | F10 | Entire followed reply history before activity pagination | PERF-03 | Implement correct bounded/batched strategy | Bounded rich hydration/grant exceptions and independent oracle implemented at 7f43964e3; exact disclosure/DB evidence pending |
-| F11 | Overlapping full agent directories with prompts/policies | PERF-02 | Implement | Compact directory plus intent-loaded full configuration in source review; editing, avatar and entitlement acceptance pending |
-| F12 | Full news archive repeatedly read by global notification | PERF-02 | Implement | New compact attention/bounded archive/detail reads in source review; legacy unpaged contract retained for open bundles; acceptance pending |
+| F11 | Overlapping full agent directories with prompts/policies | PERF-02 | Implement | Compact directory plus intent-loaded full configuration integrated from 45cbaa8230; editing, avatar and entitlement acceptance pending |
+| F12 | Full news archive repeatedly read by global notification | PERF-02 | Implement | Compact attention and one bounded owning page integrated; per-row body waterfall removed in review, legacy unpaged contract retained for open bundles; acceptance pending |
 | F13 | Closed bell polls rows | PERF-02 | Implement | Open-only row read in source review; idle/open/freshness acceptance pending |
 | F14 | Product catalogue to per-product manifest waterfall | PERF-02 | Implement compact projection | One compact canonical registry in source review; exact gate/byte acceptance pending |
 | F15 | Cold channel directory/detail request race | PERF-02 | Measure; preserve fast direct/integrated links | Assigned with shell tranche; measured disposition pending |
 | F16 | Docs listing hydrates per-page full revision bodies | PERF-04 | Implement | MENU-C owns implementation; exact-caption body-read exception requires independent review and measured disposition |
 | F17 | Latest documents index/order mismatch | PERF-04 | EXPLAIN and adopt only if worthwhile | Planned |
-| F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Source 43643c05c uses indexed recency and disjoint unread tails; exact semantics/real DB evidence pending |
-| F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Canonical batch grant/read boundary pushed at 43643c05c; collision/search/team regressions prepared, real DB acceptance pending |
+| F18 | Channel unread and recency history-wide scans | PERF-05 | Implement improved query shape | Source 43643c05c integrated at dcd2f060f uses indexed recency and disjoint unread tails; exact semantics/real DB evidence pending |
+| F19 | Run-derived card/epic authorization query fan-out | PERF-05 | Implement batching | Canonical batch grant/read boundary integrated; API re-export shim removed at 1d62a9511, collision/search/team regressions prepared; real DB acceptance pending |
 | F20 | Board task ordering index mismatch | PERF-05 | EXPLAIN competing indexes after query fixes | Deterministic ID ties implemented; competing-index/write-cost evaluation pending, no index admitted |
 | F21 | Covered retained screens refresh as active observers | PERF-07 | Implement navigation-aware activity | Planned |
 | F22 | Duplicate realtime invalidation across subscribers | PERF-07 | Reproduce; fix only confirmed duplication | Planned |
@@ -874,11 +874,11 @@ the change is simple and introduces no material maintenance burden.
 | F27 | Messages invalidate all loaded history pages | PERF-08 | Implement targeted memory updates | Planned |
 | F28 | Further namespace/support-library splitting | PERF-01 | Measure remaining bundle; preserve early diagnostics | Planned |
 | F29 | Remaining polling cadence | PERF-02/07 | Measure after projections/events; preserve recovery | Planned |
-| F30 | Workflow selectors truncate at 100; Designer can duplicate an existing installation | PERF-09 | Mandatory complete lookup and bounded selector correction | Existing pagination audit worker recalled for implementation from 38ad7eb8e; source/evals pending |
-| F31 | Saved Replies drains all spaces before showing options | PERF-09/04 | Implement incremental selection; preserve all entitled options | Planned |
-| F32 | Task-set disclosure filtering makes positional labels/empty states misleading | PERF-09 | Mandatory truthful continuation and page-local presentation | Planned |
-| F33 | Filtered task-set item total reports unfiltered set size | PERF-09 | Mandatory matching total or explicit omission | Planned |
-| F34 | Intentional whole-set drains lack continuation validation | PERF-09 | Implement small validator for named concrete consumers | Planned |
+| F30 | Workflow selectors truncate at 100; Designer can duplicate an existing installation | PERF-09 | Mandatory complete lookup and bounded selector correction | Independent source checkpoint 94d15f493 pushed; all real/runtime/rendered evals pending |
+| F31 | Saved Replies drains all spaces before showing options | PERF-09/04 | Implement incremental selection; preserve all entitled options | Bounded shared selector source includes page/composer/save-as-reply; requires authoritative teamOwnedOnly server/provider follow-up on adopted MENU-C base, not shippable before it |
+| F32 | Task-set disclosure filtering makes positional labels/empty states misleading | PERF-09 | Mandatory truthful continuation and page-local presentation | Source preserves server reverse URLs and separates page-local labels from traversal; runtime/navigation acceptance pending |
+| F33 | Filtered task-set item total reports unfiltered set size | PERF-09 | Mandatory matching total or explicit omission | Source omits inaccurate filtered total; matching-set traversal proof pending |
+| F34 | Intentional whole-set drains lack continuation validation | PERF-09 | Implement small validator for named concrete consumers | Concrete shared validator and guarded consumers in source checkpoint; incomplete-inventory and empty-continuation evals pending |
 | F35 | Contacts hides offset paging behind opaque tokens | PERF-09 | Measure depth/mutation behavior; migrate only if justified | Planned |
 | F36 | Other cursor formats and provider envelopes differ | PERF-09 | Retain intentional protocols/adapters; no generic rewrite | Planned decision |
 | F37 | Equivalent filter objects may create different serialized query keys | PERF-09 | Reproduce duplicate work; canonicalize only if cheap and useful | Planned |
