@@ -166,8 +166,8 @@
     "accessHelp": "Odpovídající čtou a odpovídají. Správci navíc mění, kdo má přístup a jak je kanál nastavený.",
     "choosePerson": "Vyberte osobu",
     "websites": {
-      "title": "Websites",
-      "seen": "Signup form · seen {{when}}"
+      "title": "Weby",
+      "seen": "Přihlašovací formulář · naposledy {{when}}"
     }
   },
   "sync": {
