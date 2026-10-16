@@ -404,6 +404,11 @@ BEGIN
     RAISE EXCEPTION 'UOA team binding requires an unprojected membership anchor'
       USING ERRCODE = 'check_violation';
   END IF;
+  IF EXISTS (SELECT 1 FROM teams WHERE project_id = NEW.project_id
+      AND id <> NEW.id AND external_team_id IS NOT NULL) THEN
+    RAISE EXCEPTION 'a UOA team anchor project cannot be shared by multiple bound teams'
+      USING ERRCODE = 'check_violation';
+  END IF;
   RETURN NEW;
 END;
 $$;

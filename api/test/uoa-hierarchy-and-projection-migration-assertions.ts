@@ -6,6 +6,7 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 
 import pg from 'pg'
+import { verifyProjectionWriteGuards } from './uoa-projection-write-guard-assertions.js'
 
 const DATABASE_URL = process.env.NESSIE_TEST_EMPTY_DATABASE_URL!
 const prismaDir = resolve(import.meta.dirname, '../prisma')
@@ -231,70 +232,17 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   assert.deepEqual(boundProjectionCounts.rows[0], {
     organization_members: '0', team_members: '0', anchor_project_members: '0', product_project_members: '1',
   }, 'the final cut removes bound membership projections but preserves genuine same-team project grants')
-  await assert.rejects(
-    successClient.query(`INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
-      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), bound.organizationId, bound.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'bound OrganizationMember projection inserts are blocked after cutover',
-  )
-  await assert.rejects(
-    successClient.query(`UPDATE organization_members SET organization_id = $1
-      WHERE organization_id = $2 AND user_id = $3`, [bound.organizationId, local.organizationId, local.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'moving a local membership into a bound tenant is blocked',
-  )
-  await assert.rejects(
-    successClient.query(`INSERT INTO team_members (id, team_id, user_id, role, created_at)
-      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), boundTeamId, bound.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'bound TeamMember projection inserts are blocked after cutover',
-  )
-  await assert.rejects(
-    successClient.query(`UPDATE team_members SET team_id = $1 WHERE team_id = $2 AND user_id = $3`,
-      [boundTeamId, localTeamId, local.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'moving a local team membership into a bound team is blocked',
-  )
-  await assert.rejects(
-    successClient.query(`INSERT INTO project_members (id, project_id, user_id, role, created_at)
-      VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), boundProjectId, bound.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'UOA anchor project membership projection inserts are blocked after cutover',
-  )
-  await assert.rejects(
-    successClient.query(`UPDATE project_members SET project_id = $1
-      WHERE project_id = $2 AND user_id = $3`, [boundProjectId, productProjectId, bound.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'moving a real project grant to the UOA anchor is blocked',
-  )
-  await assert.rejects(
-    successClient.query(`UPDATE projects SET team_id = $1 WHERE id = $2`, [localTeamId, boundProjectId]),
-    (error: { code?: string }) => error.code === '23514',
-    'a bound team anchor cannot be reassigned to a different team after cutover',
-  )
-  await successClient.query(`UPDATE organization_members SET role = 'member'
-    WHERE organization_id = $1 AND user_id = $2`, [local.organizationId, local.userId])
-  await successClient.query(`UPDATE team_members SET role = 'member'
-    WHERE team_id = $1 AND user_id = $2`, [localTeamId, local.userId])
-  await successClient.query(`UPDATE project_members SET role = 'member'
-    WHERE project_id = $1 AND user_id = $2`, [productProjectId, bound.userId])
-  await assert.rejects(
-    successClient.query(`UPDATE projects SET name = 'copied again' WHERE id = $1`, [boundProjectId]),
-    (error: { code?: string }) => error.code === '23514',
-    'the actual upgrade installs the bound anchor project name guard',
-  )
-  await successClient.query(`UPDATE projects SET name = 'Product rename' WHERE id = $1`, [productProjectId])
-  assert.equal((await successClient.query(`SELECT name FROM projects WHERE id = $1`, [productProjectId])).rows[0].name,
-    'Product rename', 'the actual upgrade keeps names writable on genuine same-team projects')
-  await assert.rejects(
-    successClient.query(`UPDATE users SET display_name = 'copied again' WHERE id = $1`, [bound.userId]),
-    (error: { code?: string }) => error.code === '23514',
-    'the actual upgrade prevents bound UOA profiles from being copied back into User',
-  )
-  await successClient.query(`UPDATE users SET display_name = 'Local profile remains editable' WHERE id = $1`, [local.userId])
-  const localProfile = await successClient.query('SELECT display_name FROM users WHERE id = $1', [local.userId])
-  assert.equal(localProfile.rows[0].display_name,
-    'Local profile remains editable', 'unbound local profiles remain product-owned')
+  await verifyProjectionWriteGuards({
+    client: successClient,
+    boundOrganizationId: bound.organizationId,
+    boundTeamId,
+    boundProjectId,
+    boundUserId: bound.userId,
+    localOrganizationId: local.organizationId,
+    localTeamId,
+    localUserId: local.userId,
+    productProjectId,
+  })
 
   const raceClient = await connectSchema(successSchema)
   try {
@@ -492,6 +440,28 @@ export const verifyHierarchyAndProjectionCutover = async (input: {
   assert.equal((await successClient.query(`SELECT count(*) FROM project_members WHERE project_id = $1`,
     [conversionProjectId])).rows[0].count, '1',
   'binding an empty tenant preserves genuine Nessie project grants')
+  const sharedAnchorProjectId = randomUUID()
+  await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
+    VALUES ($1, NULL, $2, now(), now())`, [sharedAnchorProjectId, conversionOrganizationId])
+  await successClient.query(`INSERT INTO teams
+    (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+    VALUES ($1, NULL, $2, $3, $4, now(), now())`,
+  [randomUUID(), sharedAnchorProjectId, `uoa-org-conversion-${suffix}`, `uoa-team-anchor-first-${suffix}`])
+  await assert.rejects(
+    successClient.query(`INSERT INTO teams
+      (id, name, project_id, external_org_id, external_team_id, created_at, updated_at)
+      VALUES ($1, NULL, $2, $3, $4, now(), now())`,
+    [randomUUID(), sharedAnchorProjectId, `uoa-org-conversion-${suffix}`, `uoa-team-anchor-second-${suffix}`]),
+    (error: { code?: string; message?: string }) => error.code === '23514'
+      && /anchor project cannot be shared by multiple bound teams/i.test(error.message ?? ''),
+    'a second bound team cannot reuse an anchor whose project team_id is still null',
+  )
+  assert.equal((await successClient.query('SELECT team_id FROM projects WHERE id = $1',
+    [sharedAnchorProjectId])).rows[0].team_id, null,
+  'the uniqueness guard does not need to assign the anchor project team_id')
+  assert.equal((await successClient.query('SELECT count(*) FROM teams WHERE project_id = $1',
+    [sharedAnchorProjectId])).rows[0].count, '1',
+  'the failed second binding leaves the original team anchor intact')
   const emptyOrganizationId = randomUUID()
   await successClient.query(`
     INSERT INTO organizations (id, name, updated_at) VALUES ($1, NULL, now())`, [emptyOrganizationId])
