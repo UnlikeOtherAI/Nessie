@@ -205,13 +205,16 @@ The exact signed spaces route passed on the accepted selected-team admission
 predecessor, including the real registered-session revocation checker and
 drained resource-query receipts. This proves the mocked upstream contract and
 real PostgreSQL route; it does not prove live UOA or rate limiting.
-The SQL projection uses one statement and 25 lateral `LIMIT 1` lookups against
+The latest-run SQL projection uses one statement and 25 lateral `LIMIT 1` lookups against
 the existing installation/time index, with deterministic ID ties and no spill.
 The plan's rounded per-loop row average multiplied by 25 is 75, not an exact
 tuple count. This run's explicit former-reader reproduction returned 600 history
 rows and 3,120,742 bytes through 25 HTTP reads and 125 SQL statements; an earlier
-run recorded 126 SQL statements. These are structural observations, not latency
-results. No additional index was needed for the measured projection.
+run recorded 126 SQL statements. Those former route totals include authority
+checks, while the current single statement measures only the latest-run
+projection, not the whole installation-list endpoint. This is not a whole-
+endpoint 125-to-one SQL comparison. These are structural observations, not
+latency results. No additional index was needed for the measured projection.
 
 The local mounted suite passed nine cases at `6504ad0a62`, including one real
 HTTP read for reordered filters and no unrelated history/trigger refresh.
