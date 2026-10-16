@@ -660,9 +660,9 @@ element is there is in
 
 ## Signup forms: the confirmation email and the embed script
 
-The rest of the signup forms — the form, its fields, the public routes and the
-settle — are the plan's (`docs/plans/2026-10-16-newsletter-signup-forms.md`)
-until their chapter lands here. This is the part no request waits for.
+The rest of the signup forms — the form, its fields and the public routes —
+are the plan's (`docs/plans/2026-10-16-newsletter-signup-forms.md`) until their
+chapter lands here. This is the part no request waits for, and the script.
 
 - **One confirmation email per ask.** Every submit that makes or revives a
   pending signup, and every Resend, raises `confirmationCount` and queues
@@ -702,22 +702,55 @@ until their chapter lands here. This is the part no request waits for.
   written to for ninety days. The clock is `updated_at` — made, submitted again,
   resent, or its email sent — and the sweep's own writes leave it as it was.
   Each statement takes a bounded batch `FOR UPDATE SKIP LOCKED`.
-- **The embed script** is one dependency-free file served as written,
-  `api/src/newsletter-embed/embed.js`, at `GET /api/newsletter/embed.js`
+- **Consent is written on the person's own act** (`newsletter.consent-write`,
+  `worker/src/control/newsletter/consent-write.ts`). The team's CRM authority
+  decides where; a team with none writes nothing. DeepCRM takes one
+  subject-attested `crm_consent_set` (state, source, `at`, an idempotency key
+  per act, and for a signup `create.data` from the form's own fields: a name
+  asked twice joined as one `personal_name`, the email attribute from `EMAIL`);
+  HubSpot is written with the authority's own connection — the contact found by
+  address or made for a signup, `nessie_marketing_consent`, `…_at` and
+  `…_source` made on first use, and a later act already recorded left standing.
+  A signup job acts only on the row in the state it expects: `not_confirmed`
+  records the record on a `pending` row, `confirmed` adds it to the form's list
+  through `addContactListMembers` (`@nessie/team-admin`, the one membership
+  writer) and marks the row `added` with nothing typed kept. A refusal blocks
+  the row as `approvalRequired`, `denied`, `invalid` or `duplicate`, a gone list
+  as `noList`, and a CRM that does not answer is asked again on the
+  confirmation email's schedule for a day, then `unavailable`.
+- **The embed script** is one dependency-free ES5 file,
+  `api/src/newsletter-embed/embed.js`, served at `GET /api/newsletter/embed.js`
   (public, `application/javascript`, `cache-control: public, max-age=3600`,
-  `nosniff`); the API's build copies it into `dist` (`api/scripts/copy-static.mjs`)
-  and the route reads it once at start. It takes up the configs queued on
+  `nosniff`). The API's build writes it minified into `dist`
+  (`api/scripts/copy-static.mjs`, esbuild, ES5 in and out), which is what sites
+  download and what the 8 KB budget holds; the dev server serves the source.
+  The route reads it once at start. It takes up the configs queued on
   `window.nessieSignup` and replaces `push`, so the snippet's two scripts may
   run in either order, and a second copy of it does nothing. It listens for
   the submit of any `form[data-nessie-form]` whose config it holds, scopes every
   lookup to that form, checks required fields and the email's shape with the
   config's words (`input.nessie_inline_error` and a `div.nessie_inline_error`
-  after it, the first focused), and posts the form's fields urlencoded with
-  `fetch` to its action with `/post?` made `/post-json?`, `credentials: 'omit'`.
-  Success shows `msg` in `#nessie-success-response` and resets the form; an
-  error shows it in `#nessie-error-response` and marks the field it names; no
-  answer shows `words.failed`. The button is disabled while a post is in
-  flight. Without `fetch` the browser's own post goes ahead.
+  after it, the first focused), and posts every field of the form — a managed
+  challenge's own response field included — urlencoded with `fetch` to its
+  action with `/post?` made `/post-json?`, `credentials: 'omit'`. Success shows
+  `msg` in `#nessie-success-response` and resets the form; an error shows it in
+  `#nessie-error-response` and marks the field it names; no answer shows
+  `words.failed`. The button is disabled while a post is in flight. Without
+  `fetch` the browser's own post goes ahead.
+- **The proof of work.** When its config arrives, each form fetches its
+  challenge (`NEWSLETTER_SIGNUP_PUBLIC_PATHS.challenge`, `credentials: 'omit'`,
+  with the page's own `Origin`), which is how the API learns where the form is
+  installed before anybody signs up; nothing waits on it and nothing is
+  computed. The first focus of a field solves it — ALTCHA v2 as `altcha-lib`
+  issues it: the counter whose `KDF(nonce ‖ uint32be(counter), salt, cost)`
+  starts with `keyPrefix`, with WebCrypto `PBKDF2` or iterated `digest` — in up
+  to four Workers built from the script's own source, or on the page when the
+  page allows none. A challenge fetched on load that failed or expires within
+  the minute is fetched again. The submit waits up to thirty seconds for the
+  solution and posts it as `altcha` (`{ challenge, solution }` as JSON in
+  base64); with none it posts without, under the server's no-script limits. A
+  challenge is good for one post: after any answer but success the next one is
+  fetched and solved at once.
 
 ## Verification
 
@@ -743,9 +776,15 @@ until their chapter lands here. This is the part no request waits for.
   `newsletter-signup-email.test.ts` (every language, escaping),
   `worker/test/db/newsletter-signup-confirmation.test.ts` (sent once, a lost
   acknowledgement, a resend's count, every retry and refusal, two workers, the
-  sweep), and the API's `newsletter-embed-*.test.ts` — the script in `jsdom` on a
-  page with the snippet, and the route's headers — which also run alone, with
-  no database, as `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
+  sweep), `newsletter-consent-write.test.ts` (DeepCRM through to `added`, an
+  unsubscribe, every refusal, the retry, HubSpot, a team without a CRM), and
+  the API's `newsletter-embed-*.test.ts` — the served (minified) script in
+  `jsdom` on a page with the snippet, solving real `altcha-lib` challenges that
+  `verifySolution` then accepts, Workers included, and the route's headers —
+  which also run alone, with no database, as
+  `pnpm exec turbo run test:newsletter-embed --filter=@nessie/api`.
+  `api/test/support/altcha-solution.ts` solves a challenge as the script does,
+  for route tests that post like it.
 - The agent tools: `packages/runtime` `builtin-newsletter-tools.test.ts` (the
   nine, their category, the designer's form, and no tool that sends) and
   `worker/test/db/newsletter-tools.test.ts` (a draft prepared as a person,
