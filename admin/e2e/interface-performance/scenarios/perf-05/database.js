@@ -38,6 +38,9 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   })
   const report = { schemaVersion: 1, host: hostname(), revision: execFileSync('git', ['rev-parse', 'HEAD'],
     { encoding: 'utf8' }).trim(), proof: 'real-postgres-service-read', recordedAt: new Date().toISOString(),
+  tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
+  dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
+  buildMode: 'source-service-evaluation-with-built-workspace-dependencies',
   connectionLimit: 4, frozenAlgorithm: frozen.provenance, channels: [], cards: [], indexes: [], limitations: [
     'Database transport uses the scoped Maxis-to-Minis SSH tunnel; elapsed client time is not API latency.',
     'SQL execution medians/p95 use five warmups and 30 alternating EXPLAIN ANALYZE samples per query pair.',
@@ -54,6 +57,7 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
     await writeFile(resolve(evidence, 'database.json'), `${json(report)}\n`)
   }
   try {
+    report.postgres = await prisma.$queryRawUnsafe('SELECT version() AS version, current_database() AS database')
     for (const count of [50, 500]) {
       const s = await seedDirectoryBoardPerformance(prisma, count)
       cleanups.push(s.cleanup)
@@ -208,7 +212,9 @@ const investigateIndexes = async (prisma, s, report) => {
     ['perf05_candidate_board_iteration_recency', 'board_id, iteration_id, updated_at DESC, id DESC'],
   ]
   for (const [name, columns] of indexes) {
+    const started = performance.now()
     const creation = await createIndexWithWriteProbe(prisma, { name, columns, taskId: s.rows[0].id })
+    creation.totalElapsedIncludingSnapshotBarrierMs = performance.now() - started
     try {
       await prisma.$executeRawUnsafe('ANALYZE tasks')
       const size = await prisma.$queryRawUnsafe('SELECT pg_relation_size($1::regclass) AS bytes', name)
