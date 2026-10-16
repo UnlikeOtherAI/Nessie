@@ -3,13 +3,9 @@ import { buildProductAccess, NESSIE_CONCEPTS } from '@nessie/runtime'
 import {
   AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION,
   buildSpeakingStyleBlock,
-  DEFAULT_VOICE_NAME,
-  VoiceNameSchema,
   VOICE_SECRET_SAFETY_INSTRUCTION,
   SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
-  type VoiceName,
   type VoiceSeedTurn,
-  type VoiceSessionLimits,
 } from '@nessie/schemas'
 
 import { listThreadMessages } from '../message-read-model.js'
@@ -31,43 +27,6 @@ const SEED_MESSAGE_LIMIT = 30
 
 /** Per-message clamp, so one pasted wall of text cannot dominate the seed. */
 const SEED_MESSAGE_MAX_CHARS = 1_200
-
-const DEFAULT_MAX_DURATION_MS = 30 * 60_000
-const DEFAULT_MAX_TOOL_CALLS = 40
-
-const positiveInt = (raw: string | undefined, fallback: number): number => {
-  const parsed = Number(raw)
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
-}
-
-/**
- * Advisory effort targets for one call.
- *
- * Historical wire fields remain positive targets. Neither the relay nor the native
- * client refuses work or ends a call when these targets are reached.
- */
-export const resolveVoiceLimits = (env: NodeJS.ProcessEnv = process.env): VoiceSessionLimits => ({
-  maxDurationMs: positiveInt(env['NESSIE_VOICE_MAX_DURATION_MS'], DEFAULT_MAX_DURATION_MS),
-  maxToolCalls: positiveInt(env['NESSIE_VOICE_MAX_TOOL_CALLS'], DEFAULT_MAX_TOOL_CALLS),
-})
-
-/**
- * Which voice this call is spoken in.
- *
- * The agent's own choice wins; absent, the deployment default does. Both are
- * validated against the one curated list, because Gemini rejects an unknown
- * `voiceName` at setup — an operator typo in `NESSIE_VOICE_GEMINI_VOICE` would
- * otherwise fail every call on the deployment rather than falling back.
- */
-export const resolveVoiceName = (
-  agentVoiceName?: string | null,
-  env: NodeJS.ProcessEnv = process.env,
-): VoiceName => {
-  const agentChoice = VoiceNameSchema.safeParse(agentVoiceName)
-  if (agentChoice.success) return agentChoice.data
-  const deploymentDefault = VoiceNameSchema.safeParse(env['NESSIE_VOICE_GEMINI_VOICE']?.trim())
-  return deploymentDefault.success ? deploymentDefault.data : DEFAULT_VOICE_NAME
-}
 
 /**
  * The one thing that goes into `setup.systemInstruction`.
@@ -168,12 +127,3 @@ export const loadVoiceSeedTurns = async (
     ]
   })
 }
-
-/**
- * The functions the model may call during a call.
- *
- * Sourced from the tool registry rather than restated here, so the
- * declarations Gemini receives and the implementations the server will run
- * cannot drift apart.
- */
-export { voiceToolDeclarations as buildVoiceFunctionDeclarations, voiceToolNames } from './voice-tools.js'

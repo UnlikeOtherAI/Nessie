@@ -111,44 +111,6 @@
         }
       ],
       "reason": "Mailbox connection route installers still import one another; split their shared route wiring during the route-family cleanup."
-    },
-    {
-      "edges": [
-        {
-          "from": "services/comms/contacts/assignment.ts",
-          "to": "services/comms/contacts/suggestion-rekey.ts"
-        },
-        {
-          "from": "services/comms/contacts/read.ts",
-          "to": "services/comms/contacts/assignment.ts"
-        },
-        {
-          "from": "services/comms/contacts/suggestion-rekey.ts",
-          "to": "services/comms/contacts/suggestion-rows.ts"
-        },
-        {
-          "from": "services/comms/contacts/suggestion-rows.ts",
-          "to": "services/comms/contacts/read.ts"
-        }
-      ],
-      "reason": "Contacts assignment and suggestion read/rekey operations have reciprocal ownership; resolve with the contacts domain refactor."
-    },
-    {
-      "edges": [
-        {
-          "from": "services/voice/voice-context.ts",
-          "to": "services/voice/voice-tools.ts"
-        },
-        {
-          "from": "services/voice/voice-session.ts",
-          "to": "services/voice/voice-context.ts"
-        },
-        {
-          "from": "services/voice/voice-tools.ts",
-          "to": "services/voice/voice-session.ts"
-        }
-      ],
-      "reason": "Voice context, tools and session modules retain a value cycle; break it at the voice service composition boundary."
     }
   ]
 }
