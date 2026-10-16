@@ -354,6 +354,11 @@ authority-policy acceptance. See `INTEGRATED-STAGED-ABC/README.md` and raw logs;
 the dependency setup failure is retained. This predates D and does not check
 off the final combined-tree gate.
 
+The same frozen `398f31d19` then passed API/admin scoped typechecks on Maxis:
+40/40 tasks, 6 cached, 7m34.27s; both owner checks executed. This verifies final
+C source types in the staged A/B/C tree. D corrections and the final combined
+browser/check gates remain pending; the compiler lane was released afterward.
+
 Release prerequisite discovered during final review: a fresh UOA organisation
 proof did not centrally refuse a removed selected-team membership. Provisional
 ordinary-team admission correction `b84129505` and focused policy coverage
