@@ -159,6 +159,10 @@ behavior. The mounted HTTP regression records the actual hook's two-to-one
 request reduction. The standalone driver retains the former serialization as
 an explicit control and records the candidate separately.
 
+On a phone the existing automation row puts its actions beneath the name and
+status, keeping Open within the viewport. The browser journey checks that
+doorway as well as the pager's position in both the tab and Details homes.
+
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
 its scroll/older-message behavior. CRM lifecycle contacts pass the provider's

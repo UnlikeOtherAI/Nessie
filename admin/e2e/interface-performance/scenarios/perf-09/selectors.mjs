@@ -112,6 +112,11 @@ export const scenarios = [
       const bounds = await next(owner).boundingBox()
       const height = viewport === 'phone' ? 844 : 800
       assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height, 'footer remains visible')
+      const firstRow = owner.getByTestId('channel-automation-row').first()
+      await firstRow.scrollIntoViewIfNeeded()
+      const open = await firstRow.getByRole('button', { name: 'Open', exact: true }).boundingBox()
+      const width = viewport === 'phone' ? 390 : 1280
+      assert.ok(open && open.x >= 0 && open.x + open.width <= width, 'the row history doorway fits the viewport')
       await screenshotOverflow(page)
     },
     finalize: ({ result, fixture }) => {
