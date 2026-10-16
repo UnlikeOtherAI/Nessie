@@ -45,7 +45,7 @@ const AllowedWebsites = ({ domains, onChange }: {
         <ul className="flex flex-wrap gap-2" data-testid="website-chat-domains">
           {domains.map((domain) => (
             <li key={domain}>
-              <Pill radius="chip" size="md" tone="outline">
+              <Pill radius="chip" size="md" tone="outline" uppercase={false}>
                 <span className="font-mono">{domain}</span>
                 <button
                   aria-label={t('limits.removeDomain', { domain })}

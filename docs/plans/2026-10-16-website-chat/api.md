@@ -10,7 +10,8 @@ where this chapter is silent, that standard is the rule.
 
 - `CommsEndpointProvider` gains `web`. A widget's endpoint has
   `externalAccountId = key`, `label` the channel name, `address` the first
-  allowed domain or `—`, `status = active` from creation (there is nothing
+  allowed domain or an empty string (the list prints "No website yet"),
+  `status = active` from creation (there is nothing
   to connect), no mailbox and no Page connection (the CHECK admits a third
   kind: neither).
 - `CommsWebsiteChatWidget` — 1:1 with the endpoint: `key` (unique;

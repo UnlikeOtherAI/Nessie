@@ -19,18 +19,18 @@ import {
 
 const PREVIEW_STATES: readonly WebsiteChatPreviewState[] = ['closed', 'form', 'chat', 'handover', 'resolved', 'offline']
 
-/** How Nessie's own bubble looks: the site's sea blue, a circle, our words. */
+/** How Nessie's own bubble looks, as the admin's "live" fixture designs it: the site's navy, a pill, our words. */
 const DEMO_CONFIG: WebsiteChatPublicConfig = {
   key: 'demo',
   appearance: {
     position: 'bottom-right',
     offset: 24,
-    shape: 'circle',
+    shape: 'pill',
     size: 'medium',
     icon: { kind: 'mark', name: 'chat' },
-    accent: '#0266fa',
+    accent: '#0b172a',
     theme: 'light',
-    label: 'Chat with us',
+    label: 'Ask us anything',
     title: 'Nessie support',
     welcome: 'Hi! Ask about plans, self-hosting or anything in the docs. Our assistant answers right away and a person steps in when needed.',
     poweredBy: true,
@@ -38,7 +38,7 @@ const DEMO_CONFIG: WebsiteChatPublicConfig = {
   },
   intake: {
     name: 'optional',
-    email: 'optional',
+    email: 'required',
     consent: { required: true, text: 'I agree to the terms and the privacy policy.', url: 'https://nessie.works/terms' },
   },
   responder: { teamName: 'Nessie', agent: { name: 'Support', avatarUrl: null } },

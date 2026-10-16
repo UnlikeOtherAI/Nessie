@@ -6,8 +6,10 @@
     "status": {
       "notLive": "Ancora su nessun sito",
       "live": "Attiva su {{domain}}",
-      "paused": "Risposte automatiche in pausa",
-      "removed": "Rimossa"
+      "paused": "Risposte automatiche in pausa · riattivale nel passo 4",
+      "removed": "Rimossa",
+      "refused": "Attivo su {{domain}} · un sito è stato rifiutato (passo 4)",
+      "noFolders": "Attivo su {{domain}} · nessuna cartella da cui rispondere (passo 3)"
     },
     "removedBody": "Questa chat del sito è stata rimossa. Le sue conversazioni restano nella posta in arrivo.",
     "openInbox": "Apri la posta in arrivo",
@@ -15,14 +17,16 @@
     "conflict": "Aggiornato da qualcun altro proprio ora"
   },
   "add": {
-    "nameLabel": "Come si deve chiamare il canale?",
+    "nameLabel": "Nome",
     "namePlaceholder": "Sito web",
     "domainLabel": "Per quale sito web è?",
     "domainPlaceholder": "tuaazienda.it",
     "domainHelp": "Facoltativo. Potrai aggiungere altri siti più avanti.",
     "domainInvalid": "Inserisci un nome host come tuaazienda.it.",
     "create": "Crea",
-    "createError": "Impossibile creare la chat del sito. Riprova."
+    "createError": "Impossibile creare la chat del sito. Riprova.",
+    "nameHelp": "Lo vede solo il tuo team.",
+    "back": "Scegli un altro canale"
   },
   "preview": {
     "title": "Anteprima",
@@ -32,7 +36,7 @@
       "chat": "Conversazione"
     },
     "address": "tuo-sito.it",
-    "caption": "Ecco come lo vede un visitatore."
+    "caption": "Ecco come lo vede un visitatore. Le modifiche arrivano sul tuo sito al prossimo caricamento di una pagina."
   },
   "look": {
     "title": "A modo tuo",
@@ -58,17 +62,17 @@
     "shapes": {
       "circle": "Cerchio",
       "rounded": "Arrotondata",
-      "pill": "Con etichetta"
+      "pill": "Con testo"
     },
-    "label": "Etichetta",
+    "label": "Testo del pulsante",
     "size": "Dimensione",
     "sizes": {
       "small": "Piccola",
       "medium": "Media",
       "large": "Grande"
     },
-    "panelTitle": "Titolo",
-    "panelTitleHelp": "L’intestazione del pannello della chat.",
+    "panelTitle": "Titolo del pannello",
+    "panelTitleHelp": "Il titolo in cima al pannello della chat.",
     "welcome": "Messaggio di benvenuto",
     "welcomeHelp": "La prima cosa che legge un visitatore.",
     "more": "Altre opzioni",
@@ -94,7 +98,8 @@
       "fr": "Francese",
       "it": "Italiano",
       "es": "Spagnolo"
-    }
+    },
+    "emojiHint": "o un'emoji"
   },
   "intake": {
     "title": "Prima che scrivano",
@@ -126,19 +131,18 @@
       "error": "Impossibile aggiungere Assistenza. Riprova."
     },
     "folders": "Risponde da queste cartelle",
-    "foldersHelp": "Su questo canale l’agente legge solo queste cartelle e può soltanto rispondere o passare la conversazione. Nient’altro di ciò che sa fare altrove raggiunge un visitatore.",
-    "foldersEmpty": "Ancora nessuna cartella. L’agente può solo passare le conversazioni al tuo team.",
+    "foldersHelp": "L'agente risponde solo da queste cartelle e passa la chat al tuo team quando la risposta non c'è. Nient'altro di ciò che può fare altrove raggiunge un visitatore.",
+    "foldersEmpty": "Nessuna cartella ancora, quindi l'agente passa ogni chat al tuo team.",
     "addFolder": "Aggiungi cartella",
     "chooseFolder": "Scegli una cartella",
     "removeFolder": "Rimuovi {{name}}",
     "foldersError": "Impossibile caricare le cartelle.",
-    "noFolderCandidates": "Il tuo team non ha ancora cartelle di documenti.",
-    "handover": "Quando l’agente non è sicuro, lo dice e passa la conversazione al tuo team."
+    "noFolderCandidates": "Il tuo team non ha ancora cartelle di documenti."
   },
   "limits": {
     "title": "Al sicuro",
     "domains": "Siti autorizzati",
-    "domainsHelp": "La bolla si carica solo su questi siti. Usa *.example.com per tutti i sottodomini.",
+    "domainsHelp": "La bolla si carica solo su questi siti. Scrivi *.tuaazienda.it per includere shop.tuaazienda.it, blog.tuaazienda.it e così via.",
     "domainsEmpty": "Ancora nessun sito, quindi la bolla non si carica da nessuna parte.",
     "domainPlaceholder": "example.com",
     "addDomain": "Aggiungi",
@@ -156,7 +160,7 @@
     "fixedList": {
       "messages": "{{count}} messaggi al minuto per conversazione",
       "length": "{{count}} caratteri per messaggio",
-      "conversations": "{{count}} nuove conversazioni all’ora da uno stesso indirizzo",
+      "conversations": "{{count}} nuove conversazioni all'ora dalla stessa connessione internet",
       "open": "{{count}} conversazioni aperte per visitatore",
       "perConversation": "{{hour}} risposte automatiche all’ora e {{day}} al giorno per conversazione"
     },
@@ -164,8 +168,8 @@
   },
   "install": {
     "title": "Mettilo sul tuo sito",
-    "snippetLabel": "Il codice",
-    "snippetHelp": "Incollalo prima di </body> in ogni pagina che deve mostrare la bolla.",
+    "snippetLabel": "Il tuo codice",
+    "snippetHelp": "Copia questo codice e mandalo a chi gestisce il tuo sito. Va prima di </body> in ogni pagina che deve mostrare la bolla.",
     "copyCode": "Copia il codice",
     "ai": "Modifichi il sito con un assistente IA?",
     "copyPrompt": "Copia le istruzioni per un assistente IA",
@@ -176,8 +180,8 @@
       "never": "Ancora su nessun sito. Appena una pagina la carica, qui si vede dove.",
       "live": "Attiva su {{domain}} · vista l’ultima volta {{when}}"
     },
-    "csp": "Se il tuo sito ha una Content-Security-Policy",
-    "cspHelp": "Consenti {{origin}} in script-src e connect-src.",
+    "csp": "La bolla non compare? Una nota per il tuo sviluppatore web",
+    "cspHelp": "Consenti {{origin}} in script-src e connect-src della Content-Security-Policy del sito.",
     "advanced": "Avanzate",
     "key": "Chiave",
     "keyHelp": "Il frammento la contiene. Non è un segreto: chiunque può vederla nella tua pagina.",

@@ -98,7 +98,7 @@ export const createWebsiteChatFixtures = (scenarioName = 'first') => {
   ]
   const endpoint = () => ({
     id: webIds.endpoint, label: scenario.label, provider: 'web', teamId: '88888888-8888-4888-8888-888888888888',
-    address: scenario.limits.allowedDomains[0] ?? '—', mailboxConnectionId: null,
+    address: scenario.limits.allowedDomains[0] ?? '', mailboxConnectionId: null,
     status: scenario.removed ? 'disconnected' : 'active', canRead: true, canReply: !scenario.removed, canSync: false,
     canManage: true, historyComplete: true, historyTruncated: false, activatedAt: NOW,
     health: 'healthy', syncHealthCode: 'healthy', lastSyncAttemptAt: NOW, lastSyncedAt: NOW,

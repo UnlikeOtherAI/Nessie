@@ -6,8 +6,10 @@
     "status": {
       "notLive": "Todavía en ningún sitio",
       "live": "Activo en {{domain}}",
-      "paused": "Respuestas automáticas en pausa",
-      "removed": "Quitado"
+      "paused": "Respuestas automáticas en pausa · actívalas de nuevo en el paso 4",
+      "removed": "Quitado",
+      "refused": "Activo en {{domain}} · se rechazó un sitio web (paso 4)",
+      "noFolders": "Activo en {{domain}} · sin carpetas desde las que responder (paso 3)"
     },
     "removedBody": "Este chat web se quitó. Sus conversaciones se conservan en la bandeja de entrada.",
     "openInbox": "Abrir la bandeja de entrada",
@@ -15,14 +17,16 @@
     "conflict": "Alguien más lo acaba de actualizar"
   },
   "add": {
-    "nameLabel": "¿Cómo se debe llamar el canal?",
+    "nameLabel": "Nombre",
     "namePlaceholder": "Sitio web",
     "domainLabel": "¿Para qué sitio web es?",
     "domainPlaceholder": "tuempresa.es",
     "domainHelp": "Opcional. Puedes añadir más sitios más adelante.",
     "domainInvalid": "Introduce un nombre de host como tuempresa.es.",
     "create": "Crear",
-    "createError": "No se pudo crear el chat web. Inténtalo de nuevo."
+    "createError": "No se pudo crear el chat web. Inténtalo de nuevo.",
+    "nameHelp": "Solo lo ve tu equipo.",
+    "back": "Elegir otro canal"
   },
   "preview": {
     "title": "Vista previa",
@@ -32,7 +36,7 @@
       "chat": "Conversación"
     },
     "address": "tu-sitio.es",
-    "caption": "Así lo ve un visitante."
+    "caption": "Así lo ve un visitante. Los cambios llegan a tu web la próxima vez que se cargue una página."
   },
   "look": {
     "title": "A tu manera",
@@ -58,17 +62,17 @@
     "shapes": {
       "circle": "Círculo",
       "rounded": "Redondeada",
-      "pill": "Con etiqueta"
+      "pill": "Con texto"
     },
-    "label": "Etiqueta",
+    "label": "Texto del botón",
     "size": "Tamaño",
     "sizes": {
       "small": "Pequeño",
       "medium": "Mediano",
       "large": "Grande"
     },
-    "panelTitle": "Título",
-    "panelTitleHelp": "El encabezado del panel de chat.",
+    "panelTitle": "Título del panel",
+    "panelTitleHelp": "El título en la parte superior del panel de chat.",
     "welcome": "Mensaje de bienvenida",
     "welcomeHelp": "Lo primero que lee un visitante.",
     "more": "Más opciones",
@@ -94,7 +98,8 @@
       "fr": "Francés",
       "it": "Italiano",
       "es": "Español"
-    }
+    },
+    "emojiHint": "o un emoji"
   },
   "intake": {
     "title": "Antes de que escriban",
@@ -126,19 +131,18 @@
       "error": "No se pudo añadir Soporte. Inténtalo de nuevo."
     },
     "folders": "Responde desde estas carpetas",
-    "foldersHelp": "En este canal el agente solo lee estas carpetas y solo puede responder o pasar la conversación. Nada más de lo que sabe hacer en otros sitios llega a un visitante.",
-    "foldersEmpty": "Todavía no hay carpetas. El agente solo puede pasar las conversaciones a tu equipo.",
+    "foldersHelp": "El agente responde solo desde estas carpetas y pasa el chat a tu equipo cuando la respuesta no está ahí. Nada de lo que puede hacer en otro sitio llega a un visitante.",
+    "foldersEmpty": "Aún no hay carpetas, así que el agente pasa cada chat a tu equipo.",
     "addFolder": "Añadir carpeta",
     "chooseFolder": "Elige una carpeta",
     "removeFolder": "Quitar {{name}}",
     "foldersError": "No se pudieron cargar las carpetas.",
-    "noFolderCandidates": "Tu equipo todavía no tiene carpetas de documentos.",
-    "handover": "Cuando el agente no está seguro, lo dice y pasa la conversación a tu equipo."
+    "noFolderCandidates": "Tu equipo todavía no tiene carpetas de documentos."
   },
   "limits": {
     "title": "Mantenlo seguro",
     "domains": "Sitios permitidos",
-    "domainsHelp": "La burbuja solo se carga en estos sitios. Usa *.example.com para todos los subdominios.",
+    "domainsHelp": "La burbuja solo se carga en estos sitios. Escribe *.tuempresa.es para incluir shop.tuempresa.es, blog.tuempresa.es, etc.",
     "domainsEmpty": "Todavía no hay sitios, así que la burbuja no se carga en ningún lado.",
     "domainPlaceholder": "example.com",
     "addDomain": "Añadir",
@@ -156,7 +160,7 @@
     "fixedList": {
       "messages": "{{count}} mensajes por minuto por conversación",
       "length": "{{count}} caracteres por mensaje",
-      "conversations": "{{count}} conversaciones nuevas por hora desde una misma dirección",
+      "conversations": "{{count}} conversaciones nuevas por hora desde una misma conexión a internet",
       "open": "{{count}} conversaciones abiertas por visitante",
       "perConversation": "{{hour}} respuestas automáticas por hora y {{day}} al día por conversación"
     },
@@ -164,8 +168,8 @@
   },
   "install": {
     "title": "Ponlo en tu web",
-    "snippetLabel": "El código",
-    "snippetHelp": "Pégalo antes de </body> en cada página que deba mostrar la burbuja.",
+    "snippetLabel": "Tu código",
+    "snippetHelp": "Copia este código y envíaselo a quien gestione tu web. Va antes de </body> en cada página que deba mostrar la burbuja.",
     "copyCode": "Copiar código",
     "ai": "¿Editas tu web con un asistente de IA?",
     "copyPrompt": "Copiar instrucciones para un asistente de IA",
@@ -176,8 +180,8 @@
       "never": "Todavía en ningún sitio. En cuanto una página lo cargue, aquí se verá dónde.",
       "live": "Activo en {{domain}} · visto por última vez {{when}}"
     },
-    "csp": "Si tu sitio tiene una Content-Security-Policy",
-    "cspHelp": "Permite {{origin}} en script-src y connect-src.",
+    "csp": "¿No aparece la burbuja? Una nota para tu desarrollador web",
+    "cspHelp": "Permite {{origin}} en script-src y connect-src de la Content-Security-Policy del sitio.",
     "advanced": "Avanzado",
     "key": "Clave",
     "keyHelp": "El fragmento la lleva. No es un secreto: cualquiera puede verla en tu página.",

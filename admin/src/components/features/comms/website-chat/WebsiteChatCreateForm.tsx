@@ -11,7 +11,10 @@ import { normaliseWebsiteChatDomain } from './website-chat-snippet'
  * for the channel and, when the person already knows it, the website. Both
  * can change later on the page, so neither is in the way.
  */
-export const WebsiteChatCreateForm = ({ onCreated }: { onCreated: (endpointId: string) => void }) => {
+export const WebsiteChatCreateForm = ({ onBack, onCreated }: {
+  onBack: () => void
+  onCreated: (endpointId: string) => void
+}) => {
   const { t } = useTranslation('websiteChat')
   const create = useCreateWebsiteChat()
   const [label, setLabel] = useState('')
@@ -40,11 +43,11 @@ export const WebsiteChatCreateForm = ({ onCreated }: { onCreated: (endpointId: s
 
   return (
     <form
-      className="mt-3 grid gap-3 rounded-lg border border-[color:var(--sep)] p-3"
+      className="grid gap-3 py-1"
       data-testid="add-channel-web-form"
       onSubmit={(event) => void submit(event)}
     >
-      <FormField label={t('add.nameLabel')}>
+      <FormField help={t('add.nameHelp')} label={t('add.nameLabel')}>
         <Input
           autoFocus
           maxLength={80}
@@ -63,7 +66,10 @@ export const WebsiteChatCreateForm = ({ onCreated }: { onCreated: (endpointId: s
           value={domain}
         />
       </FormField>
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between gap-3">
+        <button className="text-sm text-[color:var(--lnk)] hover:underline" onClick={onBack} type="button">
+          {t('add.back')}
+        </button>
         <button className="admin-button admin-button-primary" disabled={create.isPending} type="submit">
           {t('add.create')}
         </button>

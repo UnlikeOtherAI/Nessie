@@ -6,8 +6,10 @@
     "status": {
       "notLive": "Zatím na žádném webu",
       "live": "Běží na {{domain}}",
-      "paused": "Automatické odpovědi pozastaveny",
-      "removed": "Odebráno"
+      "paused": "Automatické odpovědi pozastaveny · zapněte je znovu v kroku 4",
+      "removed": "Odebráno",
+      "refused": "Živě na {{domain}} · jeden web byl odmítnut (krok 4)",
+      "noFolders": "Živě na {{domain}} · žádné složky, ze kterých odpovídat (krok 3)"
     },
     "removedBody": "Tento webový chat byl odebrán. Jeho konverzace zůstávají ve Schránce.",
     "openInbox": "Otevřít Schránku",
@@ -15,14 +17,16 @@
     "conflict": "Právě teď upravil někdo jiný"
   },
   "add": {
-    "nameLabel": "Jak se má kanál jmenovat?",
+    "nameLabel": "Název",
     "namePlaceholder": "Web",
     "domainLabel": "Pro který web je určen?",
     "domainPlaceholder": "vasefirma.cz",
     "domainHelp": "Volitelné. Další weby můžete přidat později.",
     "domainInvalid": "Zadejte název hostitele jako vasefirma.cz.",
     "create": "Vytvořit",
-    "createError": "Webový chat se nepodařilo vytvořit. Zkuste to znovu."
+    "createError": "Webový chat se nepodařilo vytvořit. Zkuste to znovu.",
+    "nameHelp": "Vidí ho jen váš tým.",
+    "back": "Vybrat jiný kanál"
   },
   "preview": {
     "title": "Náhled",
@@ -32,7 +36,7 @@
       "chat": "Konverzace"
     },
     "address": "vas-web.cz",
-    "caption": "Takto to vidí návštěvník."
+    "caption": "Takto to vidí návštěvník. Změny se na webu projeví při příštím načtení stránky."
   },
   "look": {
     "title": "Přizpůsobte si ho",
@@ -58,17 +62,17 @@
     "shapes": {
       "circle": "Kruh",
       "rounded": "Zaoblený",
-      "pill": "S popiskem"
+      "pill": "S textem"
     },
-    "label": "Popisek",
+    "label": "Text tlačítka",
     "size": "Velikost",
     "sizes": {
       "small": "Malá",
       "medium": "Střední",
       "large": "Velká"
     },
-    "panelTitle": "Nadpis",
-    "panelTitleHelp": "Nadpis panelu chatu.",
+    "panelTitle": "Nadpis panelu",
+    "panelTitleHelp": "Nadpis v horní části chatovacího panelu.",
     "welcome": "Uvítací zpráva",
     "welcomeHelp": "První věc, kterou si návštěvník přečte.",
     "more": "Další možnosti",
@@ -94,7 +98,8 @@
       "fr": "Francouzština",
       "it": "Italština",
       "es": "Španělština"
-    }
+    },
+    "emojiHint": "nebo emoji"
   },
   "intake": {
     "title": "Než napíšou",
@@ -126,19 +131,18 @@
       "error": "Podporu se nepodařilo přidat. Zkuste to znovu."
     },
     "folders": "Odpovídá z těchto složek",
-    "foldersHelp": "Na tomto kanálu agent čte jen tyto složky a může pouze odpovědět nebo konverzaci předat. Nic dalšího, co umí jinde, se k návštěvníkovi nedostane.",
-    "foldersEmpty": "Zatím žádné složky. Agent může konverzace jen předat vašemu týmu.",
+    "foldersHelp": "Agent odpovídá jen z těchto složek a předá chat vašemu týmu, když v nich odpověď není. Nic jiného, co umí jinde, se k návštěvníkovi nedostane.",
+    "foldersEmpty": "Zatím žádné složky, takže agent předá každý chat vašemu týmu.",
     "addFolder": "Přidat složku",
     "chooseFolder": "Vyberte složku",
     "removeFolder": "Odebrat {{name}}",
     "foldersError": "Složky se nepodařilo načíst.",
-    "noFolderCandidates": "Váš tým zatím nemá žádné složky s dokumenty.",
-    "handover": "Když si agent není jistý, řekne to a předá konverzaci vašemu týmu."
+    "noFolderCandidates": "Váš tým zatím nemá žádné složky s dokumenty."
   },
   "limits": {
     "title": "Zabezpečení",
     "domains": "Povolené weby",
-    "domainsHelp": "Bublina se načte jen na těchto webech. Pro všechny subdomény použijte *.example.com.",
+    "domainsHelp": "Bublina se načte jen na těchto webech. Zadejte *.vasefirma.cz, aby platilo i pro shop.vasefirma.cz, blog.vasefirma.cz a podobně.",
     "domainsEmpty": "Zatím žádné weby, takže se bublina nikde nenačte.",
     "domainPlaceholder": "example.com",
     "addDomain": "Přidat",
@@ -156,7 +160,7 @@
     "fixedList": {
       "messages": "{{count}} zpráv za minutu na konverzaci",
       "length": "{{count}} znaků na zprávu",
-      "conversations": "{{count}} nových konverzací za hodinu z jedné adresy",
+      "conversations": "{{count}} nových konverzací za hodinu z jednoho internetového připojení",
       "open": "{{count}} otevřené konverzace na návštěvníka",
       "perConversation": "{{hour}} automatických odpovědí za hodinu a {{day}} za den na konverzaci"
     },
@@ -164,8 +168,8 @@
   },
   "install": {
     "title": "Umístěte ho na svůj web",
-    "snippetLabel": "Kód",
-    "snippetHelp": "Vložte ho před </body> na každou stránku, kde se má bublina zobrazit.",
+    "snippetLabel": "Váš kód",
+    "snippetHelp": "Zkopírujte tento kód a pošlete ho tomu, kdo spravuje váš web. Patří před </body> na každou stránku, kde se má bublina zobrazit.",
     "copyCode": "Kopírovat kód",
     "ai": "Upravujete web pomocí AI asistenta?",
     "copyPrompt": "Kopírovat pokyny pro AI asistenta",
@@ -176,8 +180,8 @@
       "never": "Zatím na žádném webu. Jakmile ho nějaká stránka načte, zobrazí se tu kde.",
       "live": "Běží na {{domain}} · naposledy viděn {{when}}"
     },
-    "csp": "Pokud má váš web Content-Security-Policy",
-    "cspHelp": "Povolte {{origin}} v script-src a connect-src.",
+    "csp": "Bublina se nezobrazuje? Poznámka pro vašeho vývojáře",
+    "cspHelp": "Povolte {{origin}} v direktivách script-src a connect-src v Content-Security-Policy webu.",
     "advanced": "Pokročilé",
     "key": "Klíč",
     "keyHelp": "Je součástí kódu. Není tajný a kdokoli ho na vaší stránce uvidí.",
