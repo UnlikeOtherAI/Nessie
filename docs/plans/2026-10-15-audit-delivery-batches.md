@@ -192,10 +192,31 @@ Parent integrates the reviewed test/task additions and
 whose descriptor implementation already exists, preserving its later contracts.
 The additional `focused-gates.md` signpost belongs to the newer main documentation
 and remains in the delivery tree; canonical uses this plan's guide link.
-The next gate is a sole Boundary runtime allocation after fresh combined capacity
-and release checks, on exact84192ee6/tree54e0a82e. The required worker build must
-be established from the normal prerequisite graph. Broader canonical execution
-and issue-level acceptance remain open.
+The first bounded Maxis allocation on exact84192ee6/tree54e0a82e stopped at a
+new fixture expectation: absent output schema was incorrectly equated with
+explicit null. MCP ran11 cases,10pass/1fail/0skip; Turbo33/35tasks,2cached,4m44s.
+MCP build executed cache miss160fcdf4b9b920ee; API/worker tests and worker build
+were not reached, and typechecks never started. The unchanged main fingerprint
+primitive omits undefined object keys and retains explicit null. Parent verified
+all8 raw artifact lengths/hashes and read the failure and explicit ALL-CHILD
+release00:06:56.4073699Z/followup00:07:12.2964632Z: all16 observed identities
+gone, roots/wrappers/listeners empty, original SSH35564/50340 intact.
+
+Guide-only failure evidence2e79aa4316604dd9988d57a6dda747c8d070852d remains on a
+separate preserved branch. The same owner then pushed source-only correction
+`66e4118dd32ff47928c7bc089940d3c36d78dc84`, tree
+`3d5b5bb1ab883321992f62212738a2490a0afc6d`. Only the new test and guide changed;
+all6 production blobs match84192. Parent independently computed both fixed
+legacy digests, reviewed all9 malformed-metadata cases against both output
+forms and their explicit distinction, and integrated the exact test/guide blobs.
+Configured-name, annotation and stale-grant assertions remain intact. The guide
+retains failed evidence and marks the corrected candidate UNRUN.
+
+Next is a separate sole Boundary runtime allocation after fresh combined
+capacity and clean frozen-source confirmation: the failed focused gate, then
+the still-unrun API/worker typechecks only after it passes. Required worker build
+must be established from the normal API test prerequisite graph. All Nessie
+slots are currently released; broader canonical and issue acceptance stay open.
 
 ### Delivered next-stage component: N-38 dashboard request typing
 
