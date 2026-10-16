@@ -65,7 +65,7 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   await revision(captioned.id, 2, true, '<p>Secret draft bytes</p>')
   await prisma.knowledgePage.update({ where: { id: captioned.id }, data: {
     publishedVersionId: publication.id, status: 'published', summary: 'Private summary', labels: { create: {
-      name: 'private', normalizedName: 'private',
+      organizationId: organization.id, name: 'private', normalizedName: 'private',
     } },
   } })
   const olderPrivate = await create('Historical private metadata')
