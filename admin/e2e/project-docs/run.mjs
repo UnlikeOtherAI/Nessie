@@ -66,7 +66,9 @@ try {
     }
     const footer = page.locator('[data-finder-status-bar]:visible')
     await page.goto(`${ADMIN_URL}/e2e/project-docs/index.html?state=pending`)
-    await page.waitForFunction(() => Boolean(window.__projectDocsFixture))
+    await page.waitForFunction(() => window.__projectDocsFixture?.writes
+      .some(write => write.path.endsWith('/documents')))
+    await page.locator('[data-phone-navigation-layer="current"]').waitFor()
     assert.equal(await page.getByText('0 items', { exact: true }).count(), 0)
     if (width === 1280) await footer.getByText('Loading documents…', { exact: true }).waitFor()
     await page.screenshot({ path: resolve(output, `ensure-pending-${width}.png`) })
