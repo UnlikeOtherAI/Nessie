@@ -30,7 +30,7 @@ import { emitAuditEvent } from '../services/audit.js'
 import { createThreadMessage } from '../services/message-create.js'
 import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js'
 import { deliverCreatedMessage } from '../services/message-delivery.js'
-import { mapMessageRecord } from '../services/message-read-model.js'
+import { hydrateMessageRecordAuthors, mapMessageRecord } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import type { RouteDeps } from './types.js'
 
@@ -416,7 +416,14 @@ const postOpeningMessage = async (input: {
     userId: actorContext.actor.actorId,
     ...(body.clientMessageId ? { clientMessageId: body.clientMessageId } : {}),
   })
-  if (result.kind === 'replayed') return mapMessageRecord(result.message, 0)
+  if (result.kind === 'replayed') {
+    return (await hydrateMessageRecordAuthors(deps.prisma, [mapMessageRecord(result.message, 0)], {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    }))[0]!
+  }
   if (result.kind !== 'created') return null
 
   await deliverCreatedMessage(deps, {
@@ -425,5 +432,10 @@ const postOpeningMessage = async (input: {
     result,
     thread,
   })
-  return mapMessageRecord(result.message, 0)
+  return (await hydrateMessageRecordAuthors(deps.prisma, [mapMessageRecord(result.message, 0)], {
+    organizationId: actorContext.tenant.organizationId,
+    teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: actorContext.actor.actorId,
+    uoaIdentity: actorContext.actionContext.uoaIdentity,
+  }))[0]!
 }

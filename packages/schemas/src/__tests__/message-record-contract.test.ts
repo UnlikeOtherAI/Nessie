@@ -28,6 +28,21 @@ test('public thread message contract is the runtime source for its inferred type
   assert.equal('clientMessageId' in record, false)
 })
 
+test('message authors preserve stable ids when their live label is unavailable', () => {
+  const record: ThreadMessageRecord = ThreadMessageRecordSchema.parse({
+    id: UUID,
+    threadId: UUID,
+    role: 'user',
+    content: 'A reply',
+    createdAt: '2026-10-16T12:00:00.000Z',
+    author: { id: UUID, displayName: null, avatarUrl: null, privateProfile: true },
+  })
+
+  assert.equal(record.author?.id, UUID)
+  assert.equal(record.author?.displayName, null)
+  assert.equal('privateProfile' in (record.author ?? {}), false)
+})
+
 test('public attachment contract preserves email linkage, thumbnail state, and JSON sizes', () => {
   const record: AttachmentRecord = AttachmentRecordSchema.parse({
     id: UUID,

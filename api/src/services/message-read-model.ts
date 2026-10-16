@@ -17,7 +17,12 @@ import {
   TicketWorkThreadEventSchema,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
-import { loadUnreadReplyCounts, messageInclude, type MessageWithReactions } from '@nessie/team-admin'
+import {
+  hydrateMessageAuthors,
+  loadUnreadReplyCounts,
+  messageInclude,
+  type MessageWithReactions,
+} from '@nessie/team-admin'
 
 
 /**
@@ -108,9 +113,7 @@ const mapThreadMessageRecord = (
   author: message.user
     ? {
         id: message.user.id,
-        displayName: message.user.displayName,
-        avatarUrl: message.user.avatarUrl ?? undefined,
-        avatarAttachmentId: message.user.avatarAttachmentId ?? undefined,
+        displayName: null,
       }
     : undefined,
   role: message.role,
@@ -161,6 +164,32 @@ export const mapMessageRecord = (
   attachmentCount?: number,
 ): ThreadMessageRecord => mapThreadMessageRecord(message, attachmentCount)
 
+export const hydrateMessageRecordAuthors = async (
+  prisma: PrismaClient,
+  records: ThreadMessageRecord[],
+  input: { organizationId: string; teamId: string; userId?: string; uoaIdentity?: UoaSessionIdentity },
+): Promise<ThreadMessageRecord[]> => {
+  const hydrated = await hydrateMessageAuthors(
+    prisma,
+    records.map((record) => ({ id: record.id, user: record.author ? { id: record.author.id } : null })),
+    input,
+  )
+  const byMessageId = new Map(hydrated.map((item) => [item.id, item.user]))
+  return records.map((record) => {
+    if (!record.author) return record
+    const author = byMessageId.get(record.id)
+    return {
+      ...record,
+      author: {
+        id: record.author.id,
+        displayName: author?.displayName ?? null,
+        avatarUrl: author?.avatarUrl ?? undefined,
+        avatarAttachmentId: author?.avatarAttachmentId ?? undefined,
+      },
+    }
+  })
+}
+
 /** What `soleReaderOfChannel` needs of a room: at most two members tell. */
 const soleReaderChannelSelect = {
   id: true,
@@ -200,14 +229,23 @@ export const mapMessageRecordWithAttachments = async (
     organizationId: string
     /** The reader's selected team; a basis is judged inside it. */
     teamId?: string | null
-    uoaIdentity?: UoaSessionIdentity
+    /** Context for the exact-team author projection. */
     userId: string
+    uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<ThreadMessageRecord> => {
   const counts = await loadAttachmentCounts(prisma, [message.id])
   const count = counts.get(message.id) ?? 0
   if (!viewer || message.basisScopes.length === 0) {
-    return mapThreadMessageRecord(message, count)
+    const record = mapThreadMessageRecord(message, count)
+    return viewer?.teamId
+      ? (await hydrateMessageRecordAuthors(prisma, [record], {
+        organizationId: viewer.organizationId,
+        teamId: viewer.teamId,
+        userId: viewer.userId,
+        uoaIdentity: viewer.uoaIdentity,
+      }))[0]!
+      : record
   }
   // Two questions, not one: may they read it, and is that on their own
   // entitlement? A grant recipient reads it but may not pass it on.
@@ -239,7 +277,7 @@ export const mapMessageRecordWithAttachments = async (
         organizationId: viewer.organizationId,
       }),
     ])
-    return mapThreadMessageRecord(
+    const record = mapThreadMessageRecord(
       message,
       count,
       false,
@@ -251,6 +289,14 @@ export const mapMessageRecordWithAttachments = async (
       && !hasUnattributedChannelSource
       && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
     )
+    return viewer.teamId
+      ? (await hydrateMessageRecordAuthors(prisma, [record], {
+        organizationId: viewer.organizationId,
+        teamId: viewer.teamId,
+        userId: viewer.userId,
+        uoaIdentity: viewer.uoaIdentity,
+      }))[0]!
+      : record
   }
   const readable = await canUserReadDisclosureBasis(prisma, {
     agentId: message.agentId,
@@ -262,7 +308,15 @@ export const mapMessageRecordWithAttachments = async (
     uoaIdentity: viewer.uoaIdentity,
     userId: viewer.userId,
   })
-  return mapThreadMessageRecord(message, count, !readable, false)
+  const record = mapThreadMessageRecord(message, count, !readable, false)
+  return viewer.teamId
+    ? (await hydrateMessageRecordAuthors(prisma, [record], {
+      organizationId: viewer.organizationId,
+      teamId: viewer.teamId,
+      userId: viewer.userId,
+      uoaIdentity: viewer.uoaIdentity,
+    }))[0]!
+    : record
 }
 
 /**
@@ -463,8 +517,7 @@ export const listThreadMessages = async (
     }
   }
 
-  return {
-    data: page
+  const records = page
       .slice()
       .reverse()
       .map((row) =>
@@ -483,7 +536,18 @@ export const listThreadMessages = async (
               return !hasUnattributedChannelSource
                 && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
             })(),
-        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 })),
+        ), unreadReplyCount: unreadReplies.get(row.id) ?? 0 }))
+  const hydratedRecords = options.organizationId && options.teamId
+    ? await hydrateMessageRecordAuthors(prisma, records, {
+      organizationId: options.organizationId,
+      teamId: options.teamId,
+      userId: options.viewerUserId,
+      uoaIdentity: options.uoaIdentity,
+    })
+    : records
+
+  return {
+    data: hydratedRecords,
     meta: {
       hasMore,
       nextCursor: hasMore && oldest ? `${oldest.createdAt.toISOString()}|${oldest.id}` : null,
