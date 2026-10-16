@@ -72,11 +72,11 @@ thread completion/gap reconciliation also remains in the request inventory.
 
 | Facade owner | Actual caller/home |
 | --- | --- |
-| Workflow run / task set | Run detail, Designer test run / task-set detail |
-| Agent Store version / App curation / Platform Skill review | Publish page / edit dialog / Platform Skills page |
-| Automatic membership / HubSpot Sync | Their settings panels/pages |
-| Local inference hosts | Connections, computer detail and local-model notices; inspect mixed consumers |
-| Personal automation authorization / trigger activity | Permission control / agent trigger panel |
+| Workflow run / task set | Registered read observers; Run detail, Designer test run / task-set detail. Execution/mutation owners remain independent. |
+| Agent Store version / App curation / Platform Skill review | Registered page/dialog reads; publishing/review execution continues on the server. Platform Skill refusal/authority control remains independent. |
+| Automatic membership / HubSpot Sync | Registered settings reads; server reconciliation is not paused. |
+| Local inference hosts | Registered observers; Connections, computer detail and global model notices retain independent enablement outside layers. |
+| Personal automation authorization / trigger activity | Registered read observers; no trigger execution or local consent operation paused. |
 | Executor view/coding sessions/counts/connection | Session page, computer detail/home, Add Computer |
 | Own executor leases | Lease indicator; trace whether its caller is global before pausing |
 | Kelpie devices/jobs / SMS directory/payment | Kelpie panel/composer / number and application/purchase flows |
@@ -86,6 +86,14 @@ thread completion/gap reconciliation also remains in the request inventory.
 | Import-source sign-in / Meta connect session | Add Contacts / connection flow |
 | Spreadsheet bootstrap / transfer status | Spreadsheet pane/live pane/finder / Finder transfer observation |
 | Chrome cookie import / Ops health | Import dialog / operational health page |
+
+The additional 34 observers above reuse their exact existing keys and enabled
+predicates; query functions, backend execution and summary invalidation keys do
+not change. The workflow/task-set hooks were coordinated with PERF09 before
+editing. These adapters have syntax inspection only; owner lint/types and actual
+covered/reveal requests remain pending. Payment-status POST reads and operation
+foreground watchers are deliberately still under lifecycle audit rather than
+treated as ordinary list polling.
 
 `useTriggerMachineAccess` and the old infinite `useThreadActivity` had no
 external call expression in this pass. `useSpecialistTeam` explicitly disables

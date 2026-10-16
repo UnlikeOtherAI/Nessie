@@ -1,3 +1,4 @@
+import { useLayerRead } from '../../navigation/layer-read-activity'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { WorkflowInstallationRecordSchema, WorkflowInstallationSelectorSchema,
@@ -22,10 +23,11 @@ import { readWorkflowInventory } from './inventory'
 export const useWorkflowTemplates = (enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(workflowKeys.templates, enabled)
   return useQuery<WorkflowTemplateRecord[]>({
     queryKey: workflowKeys.templates,
     queryFn: () => readWorkflowInventory<WorkflowTemplateRecord>(apiClient, '/api/workflows'),
-    enabled,
+    enabled: layerEnabled,
   })
 }
 
@@ -35,17 +37,22 @@ export const useWorkflowTemplate = (
 ) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(workflowKeys.template(workflowTemplateId), enabled && Boolean(workflowTemplateId))
   return useQuery<WorkflowTemplateRecord>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.template(workflowTemplateId),
     queryFn: () => apiClient.get(`/api/workflows/${workflowTemplateId}`),
-    enabled: enabled && Boolean(workflowTemplateId),
+    enabled: layerEnabled,
   })
 }
 
 /** Resolve an explicit URL selection outside the current page, without enlarging that page. */
 export const useWorkflowInstallation = (selection: Partial<WorkflowInstallationSelector>, enabled = true) => {
   const apiClient = useApiClient()
+  const layerEnabled = useLayerRead(
+    workflowKeys.installation(selection.installationId, selection.workflowTemplateId),
+    enabled && Boolean(selection.installationId && selection.workflowTemplateId),
+  )
   return useQuery<WorkflowInstallationRecord | null>({
     queryKey: workflowKeys.installation(selection.installationId, selection.workflowTemplateId),
     queryFn: async () => {
@@ -56,7 +63,7 @@ export const useWorkflowInstallation = (selection: Partial<WorkflowInstallationS
       return page.data.find(row => row.id === selector.installationId
         && row.workflowTemplateId === selector.workflowTemplateId) ?? null
     },
-    enabled: enabled && Boolean(selection.installationId && selection.workflowTemplateId),
+    enabled: layerEnabled,
   })
 }
 
@@ -118,11 +125,12 @@ export const useUpdateWorkflowTemplate = () => {
 export const useWorkflowInstallations = (enabled = true, channelId?: string) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(workflowKeys.installationsForChannel(channelId), enabled)
   return useQuery<WorkflowInstallationRecord[]>({
     queryKey: workflowKeys.installationsForChannel(channelId),
     queryFn: () => readWorkflowInventory<WorkflowInstallationRecord>(apiClient, '/api/workflow-installations',
       channelId ? { channelId } : {}),
-    enabled,
+    enabled: layerEnabled,
   })
 }
 
@@ -130,10 +138,11 @@ export const useWorkflowInstallations = (enabled = true, channelId?: string) => 
 export const useFailedWorkflowRuns = (enabled = true) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(workflowKeys.failedRuns, enabled)
   return useQuery<WorkflowRunRecord[]>({
     queryKey: workflowKeys.failedRuns,
     queryFn: () => apiClient.get('/api/workflow-runs?status=failed'),
-    enabled,
+    enabled: layerEnabled,
   })
 }
 
@@ -190,12 +199,13 @@ export const useWorkflowInstallationRuns = (
 ) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(workflowKeys.installationRuns(installationId), enabled && Boolean(installationId))
   return useQuery<WorkflowRunRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.installationRuns(installationId),
     queryFn: () =>
       apiClient.get(`/api/workflow-installations/${installationId}/runs`),
-    enabled: enabled && Boolean(installationId),
+    enabled: layerEnabled,
   })
 }
 
@@ -208,6 +218,9 @@ export const useWorkflowStepSamples = (
 ) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(
+    workflowKeys.templateStepSamples(workflowTemplateId), enabled && Boolean(workflowTemplateId),
+  )
   return useQuery<WorkflowStepSamplesRecord | null>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.templateStepSamples(workflowTemplateId),
@@ -220,7 +233,7 @@ export const useWorkflowStepSamples = (
         return null
       }
     },
-    enabled: enabled && Boolean(workflowTemplateId),
+    enabled: layerEnabled,
   })
 }
 
@@ -257,12 +270,15 @@ export const useWorkflowInstallationTriggers = (
 ) => {
   const apiClient = useApiClient()
 
+  const layerEnabled = useLayerRead(
+    workflowKeys.installationTriggers(installationId), enabled && Boolean(installationId),
+  )
   return useQuery<AgentTriggerRecord[]>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.installationTriggers(installationId),
     queryFn: () =>
       apiClient.get(`/api/workflow-installations/${installationId}/triggers`),
-    enabled: enabled && Boolean(installationId),
+    enabled: layerEnabled,
   })
 }
 
@@ -273,11 +289,12 @@ export const useWorkflowRun = (
 ) => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
+  const layerEnabled = useLayerRead(workflowKeys.run(workflowRunId), enabled && Boolean(workflowRunId))
   const query = useQuery<WorkflowRunDetail>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.run(workflowRunId),
     queryFn: () => apiClient.get(`/api/workflow-runs/${workflowRunId}`),
-    enabled: enabled && Boolean(workflowRunId),
+    enabled: layerEnabled,
     refetchInterval: pollWhileActive
       ? (query) => {
           const status = query.state.data?.run.status
