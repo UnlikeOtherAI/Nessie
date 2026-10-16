@@ -54,7 +54,13 @@ export const scenarios = [{ id: 'perf-01-row-local-edit-state', ticket: 'PERF-01
     assert.equal(await page.locator('[data-message-id]').count(), 50)
     await frames(page)
   },
-  finalize: ({ fixture, result }) => {
+  finalize: async ({ page, fixture, result }) => {
+    const row = page.locator(`#msg-${targetId}`)
+    if (page.viewportSize().width < 640 && await row.getAttribute('data-actions-open') === 'true') {
+      await row.tap({ position: { x: 4, y: 4 } })
+      await frames(page)
+      assert.equal(await row.getAttribute('data-actions-open'), 'false')
+    }
     const entries = Object.entries(fixture.editorClockCounts)
     result.rowLocalState = { rows: 50, editorInputs: 20, targetClock,
       editedRowClockCalls: Number(fixture.editorClockCounts[targetClock] ?? 0),
