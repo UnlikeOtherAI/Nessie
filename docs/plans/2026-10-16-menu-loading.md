@@ -64,6 +64,12 @@ The integration worktree is
 `C:\Users\ondre\Projects\Nessie\.worktrees\channel-history-load`, branch
 `codex/channel-history-load`. The primary checkout remains on main.
 
+Following the user's Sol-only orchestration direction, the integration worker
+owns `.worktrees/menu-integration-sol`, branch `codex/menu-integration-sol`,
+created from `def2ae6b07c1dfa9ea47ec7d4c5bb60c03da614e`. Root only coordinates
+acceptance and final delivery. Final integrated verification uses this worker's
+tree; its proposed fixed ports are 5944/5945, pending availability and lane grant.
+
 | ID | Ownership | Directory under `.worktrees/` | Branch | API/admin ports | Predecessors |
 | --- | --- | --- | --- | --- | --- |
 | MENU-A | Request-scoped UOA proof and Channels sidebar summary/loading | `menu-a-channels` | `codex/menu-a-channels` | 5864/5865 | Plan saved and pushed |
@@ -290,7 +296,7 @@ they do not enter CI. Verify only changed components and their dependencies.
 | Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
 | --- | --- | --- | --- | --- |
 | MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots and assertions reviewed; cache restoration and integrated/Opus checks remain | `1c348375f` |
-| MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); product `dad573105`, browser `18e272d63` | Code, all 34 screenshots and functional assertions reviewed; integrated/Opus checks remain | `1de49ddc6` |
+| MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be`; correction [#1372](https://github.com/UnlikeOtherAI/Nessie/pull/1372) / `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); correction product `a027297f4`, focused `97cb5305c`, browser `2a60ee33a` | Independent Sol review opened all 34 final frames, verified every manifest hash, and reviewed source/assertions. Root accepted correction; [dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md). Integrated rerun pending | Baseline `1de49ddc6`; correction `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` |
 | MENU-C | Pending | Pending | Pending | Pending |
 | MENU-D | Pending | Pending | Pending | Pending |
 
