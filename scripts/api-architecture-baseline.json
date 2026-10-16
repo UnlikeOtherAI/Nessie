@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "forbiddenEdges": [
+    {
+      "from": "services/agent-card-executor-review.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/agent-card-model-replacement.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/agent-card-response-announce.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/agent-card-response.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/agent-store-seeding.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/board-source-webhook-removal.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/comms/contacts/agent-operations.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/comms/sms-authority.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/custom-theme-access.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/disclosure-grant-realtime.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/local-password-login.ts",
+      "to": "routes/auth-shared.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on an HTTP refresh-cookie type; move the contract to the auth boundary owner."
+    },
+    {
+      "from": "services/local-password-login.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/mail-compose-card-cancel.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/mail-compose-card-send.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/mail-send-files.ts",
+      "to": "routes/types.ts",
+      "importKind": "type",
+      "reason": "Legacy service dependency on the route-composed RouteDeps object; replace it with a domain-owned dependency contract as the service refactor lands."
+    },
+    {
+      "from": "services/ops-health.ts",
+      "to": "routes/auth-rate-limit.ts",
+      "importKind": "value",
+      "reason": "Legacy service dependency on rate-limit policy exported by a route module; move the policy to its infrastructure owner."
+    }
+  ],
+  "valueCycles": [
+    {
+      "edges": [
+        {
+          "from": "routes/mailbox-connections.ts",
+          "to": "routes/private-mailbox-transfer.ts"
+        },
+        {
+          "from": "routes/private-mailbox-transfer.ts",
+          "to": "routes/mailbox-connections.ts"
+        }
+      ],
+      "reason": "Mailbox connection route installers still import one another; split their shared route wiring during the route-family cleanup."
+    },
+    {
+      "edges": [
+        {
+          "from": "services/comms/contacts/assignment.ts",
+          "to": "services/comms/contacts/suggestion-rekey.ts"
+        },
+        {
+          "from": "services/comms/contacts/read.ts",
+          "to": "services/comms/contacts/assignment.ts"
+        },
+        {
+          "from": "services/comms/contacts/suggestion-rekey.ts",
+          "to": "services/comms/contacts/suggestion-rows.ts"
+        },
+        {
+          "from": "services/comms/contacts/suggestion-rows.ts",
+          "to": "services/comms/contacts/read.ts"
+        }
+      ],
+      "reason": "Contacts assignment and suggestion read/rekey operations have reciprocal ownership; resolve with the contacts domain refactor."
+    },
+    {
+      "edges": [
+        {
+          "from": "services/voice/voice-context.ts",
+          "to": "services/voice/voice-tools.ts"
+        },
+        {
+          "from": "services/voice/voice-session.ts",
+          "to": "services/voice/voice-context.ts"
+        },
+        {
+          "from": "services/voice/voice-tools.ts",
+          "to": "services/voice/voice-session.ts"
+        }
+      ],
+      "reason": "Voice context, tools and session modules retain a value cycle; break it at the voice service composition boundary."
+    }
+  ]
+}

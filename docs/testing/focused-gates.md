@@ -12,6 +12,14 @@ When you add a gate, add it here under its area, not to `AGENTS.md`. The
 browser suites these entries name are catalogued in
 [browser-suites.md](browser-suites.md).
 
+## API architecture
+
+API service ownership boundaries and value-import cycles use the root
+`pnpm lint:api-architecture` gate (including in `pnpm lint`); its annotated
+legacy-edge baseline is exact and must shrink as refactors remove dependencies.
+The gate's parser and baseline regressions run with
+`node --test scripts/lint-api-architecture.test.mjs`.
+
 ## Runs, budgets and recovery
 
 Native voice provisioning proof, live UOA selected-team admission, retryable
