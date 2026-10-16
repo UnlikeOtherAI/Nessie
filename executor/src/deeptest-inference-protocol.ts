@@ -51,14 +51,16 @@ export const parseDeepTestInferenceRequest = (input: unknown): DeepTestInference
   if (!record(input)) return invalid()
   const base = Object.fromEntries(baseKeys.map((key) => [key, key === 'operation' ? 'hello' : input[key]]))
   parseDeepTestSourceRequest(base)
-  const chatKeys = ['model_id', 'model_digest', 'messages', 'tools', 'context_length', 'max_output_tokens', 'thinking', 'reasoning_effort']
+  const chatKeys = ['model_id', 'model_digest', 'messages', 'tools', 'context_length',
+    'max_output_tokens', 'thinking', 'reasoning_effort']
   const allowed = [...baseKeys, ...(input.operation === 'inference.chat' ? chatKeys : [])]
   if (Object.keys(input).some((key) => !allowed.includes(key))) return invalid()
   if (input.operation === 'hello' || input.operation === 'inference.models') return input as DeepTestInferenceRequest
   if (input.operation !== 'inference.chat'
     || typeof input.model_id !== 'string' || !/^(ollama|openai|codex|claude):[A-Za-z0-9_-]{1,300}$/u.test(input.model_id)
     || typeof input.model_digest !== 'string' || !/^[a-f0-9]{64}$/u.test(input.model_digest)
-    || input.context_length !== undefined && !number(input.context_length) || input.max_output_tokens !== undefined && !number(input.max_output_tokens)
+    || input.context_length !== undefined && !number(input.context_length)
+    || input.max_output_tokens !== undefined && !number(input.max_output_tokens)
     || input.thinking !== undefined && typeof input.thinking !== 'boolean'
     || input.reasoning_effort !== undefined && !['low', 'medium', 'high'].includes(String(input.reasoning_effort))
     || !Array.isArray(input.messages) || input.messages.length < 1 || input.messages.length > 1000
@@ -67,7 +69,8 @@ export const parseDeepTestInferenceRequest = (input: unknown): DeepTestInference
     const parsed = ProviderMessageSchema.safeParse(message)
     if (!parsed.success || JSON.stringify(parsed.data) !== JSON.stringify(message)) {
       // Object key order is immaterial; compare keys below rather than accepting schema stripping.
-      if (!parsed.success || !record(message) || Object.keys(message).some((key) => !Object.hasOwn(parsed.data, key))) return invalid()
+      if (!parsed.success || !record(message)
+        || Object.keys(message).some((key) => !Object.hasOwn(parsed.data, key))) return invalid()
     }
     if (!parsed.success || (typeof parsed.data.content !== 'string' && parsed.data.content !== null)) return invalid()
     if (record(message) && ('responsesContinuation' in message || 'historicalContext' in message)) return invalid()
@@ -81,7 +84,8 @@ export const parseDeepTestInferenceRequest = (input: unknown): DeepTestInference
     if (!record(tool) || Object.keys(tool).some((key) => !['toolName', 'description', 'inputSchema'].includes(key))
       || !ToolSchemaDescriptorSchema.safeParse(tool).success || String(tool.toolName).length > 200) return invalid()
   }
-  if (new Set(input.tools.map((tool) => (tool as { toolName: string }).toolName)).size !== input.tools.length) return invalid()
+  const names = input.tools.map((tool) => (tool as { toolName: string }).toolName)
+  if (new Set(names).size !== input.tools.length) return invalid()
   return input as DeepTestInferenceRequest
 }
 

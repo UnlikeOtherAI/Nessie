@@ -124,11 +124,14 @@ export const createDeepTestCodingBackends = async (
       },
       chat: async (request, signal) => {
         const selected = await configured()
-        if (request.model_id !== inferenceModelId(engine, selected.nativeModel) || request.model_digest !== selected.digest) throw new Error('MODEL_CHANGED')
+        if (request.model_id !== inferenceModelId(engine, selected.nativeModel) || request.model_digest !== selected.digest) {
+          throw new Error('MODEL_CHANGED')
+        }
         // Neither CLI exposes a reliable per-call output cap; never silently drop an explicit request.
         if (request.max_output_tokens !== undefined || request.thinking) throw new Error('UNSUPPORTED_CAPABILITY')
         const folder = await mkdtemp(join(tmpdir(), 'nessie-deeptest-inference-'))
-        const control = dependencies.control ?? createHostProcessControl(resolveExecutorEntry(), { environment: process.env })
+        const control = dependencies.control
+          ?? createHostProcessControl(resolveExecutorEntry(), { environment: process.env })
         if (control.refusal || signal.aborted) { await rm(folder, { recursive: true, force: true }); throw new Error('CANCELLED') }
         let child: ReturnType<typeof control.spawnAgent> | undefined
         let stopped = false
@@ -158,7 +161,9 @@ export const createDeepTestCodingBackends = async (
               const parsed = JSON.parse(line) as unknown
               if (!record(parsed)) throw new Error('INFERENCE_INCOMPLETE')
               if (engine === 'codex') {
-                if (record(parsed.item) && !['agent_message', 'reasoning'].includes(String(parsed.item.type))) throw new Error('INFERENCE_INCOMPLETE')
+                if (record(parsed.item) && !['agent_message', 'reasoning'].includes(String(parsed.item.type))) {
+                  throw new Error('INFERENCE_INCOMPLETE')
+                }
                 const signals = codex.accept(line)
                 if (signals.turnEnded) {
                   const result = codex.finish({ code: 0, interrupted: false })
@@ -177,7 +182,9 @@ export const createDeepTestCodingBackends = async (
               for (const [key, setter] of [
                 ['input_tokens', (value: number) => { inputTokens = value }],
                 ['output_tokens', (value: number) => { outputTokens = value }],
-              ] as const) if (usage && Number.isSafeInteger(usage[key]) && Number(usage[key]) >= 0) setter(Number(usage[key]))
+              ] as const) {
+                if (usage && Number.isSafeInteger(usage[key]) && Number(usage[key]) >= 0) setter(Number(usage[key]))
+              }
             } catch (error) { failure = error instanceof Error ? error : new Error('INFERENCE_INCOMPLETE'); stop() }
           }
           const exited = new Promise<number | null>((resolve, reject) => {

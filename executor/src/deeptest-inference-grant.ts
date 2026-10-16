@@ -28,11 +28,14 @@ const invalid = (): never => { throw new Error('The DeepTest inference grant is 
 export const parseDeepTestInferenceGrant = (input: unknown): DeepTestInferenceGrant => {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return invalid()
   const value = input as Record<string, unknown>
-  if (Object.keys(value).some((key) => !['executorId', 'engines', 'openaiConfigDigest', 'codingConfigDigest'].includes(key))
+  const keys = ['executorId', 'engines', 'openaiConfigDigest', 'codingConfigDigest']
+  if (Object.keys(value).some((key) => !keys.includes(key))
     || typeof value.executorId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(value.executorId)
     || !Array.isArray(value.engines) || value.engines.length < 1 || value.engines.length > 4
     || new Set(value.engines).size !== value.engines.length
-    || !value.engines.every((engine) => DEEPTEST_INFERENCE_ENGINES.includes(engine as DeepTestInferenceEngine))) return invalid()
+    || !value.engines.every((engine) => DEEPTEST_INFERENCE_ENGINES.includes(engine as DeepTestInferenceEngine))) {
+    return invalid()
+  }
   for (const key of ['openaiConfigDigest', 'codingConfigDigest']) {
     if (value[key] !== undefined && (typeof value[key] !== 'string' || !/^[a-f0-9]{64}$/u.test(value[key]))) return invalid()
   }

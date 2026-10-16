@@ -53,7 +53,8 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
       }
       let completed = false
       let bytes = 0
-      for await (const event of backend.stream({ attempt, origin: DEFAULT_OLLAMA_ORIGIN, signal, think: request.thinking === true })) {
+      const stream = backend.stream({ attempt, origin: DEFAULT_OLLAMA_ORIGIN, signal, think: request.thinking === true })
+      for await (const event of stream) {
         if (signal.aborted) throw new Error('CANCELLED')
         bytes += Buffer.byteLength(JSON.stringify(event), 'utf8')
         if (bytes > 16 * 1024 * 1024) throw new Error('OUTPUT_BYTES_LIMIT')
@@ -67,7 +68,8 @@ export const createDeepTestLocalBackend = (engine: 'ollama' | 'openai', backend:
         }
       }
       if (!completed) throw new Error('INFERENCE_INCOMPLETE')
-      const verified = (await eligible()).some((model) => model.name === selected.name && model.manifestDigest === selected.manifestDigest)
+      const verified = (await eligible()).some((model) =>
+        model.name === selected.name && model.manifestDigest === selected.manifestDigest)
       if (!verified || signal.aborted) throw new Error(signal.aborted ? 'CANCELLED' : 'MODEL_CHANGED')
       return result
     },
