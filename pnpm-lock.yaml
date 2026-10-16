@@ -367,6 +367,9 @@ importers:
       geoip-country:
         specifier: 5.0.202609300220
         version: 5.0.202609300220
+      jose:
+        specifier: 6.2.3
+        version: 6.2.3
       pg:
         specifier: ^8.16.3
         version: 8.20.0

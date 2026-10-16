@@ -92,13 +92,13 @@ const seedOrganization = async (prisma: PrismaClient) => {
   }
 }
 
-const claimsFor = (input: {
+const claimsFor = async (input: {
   organizationId: string
   projectId: string
   teamId: string
   userId: string
   uoaIdentity?: UoaIdentity
-}) => issueSessionToken({
+}) => (await issueSessionToken({
   org: input.organizationId,
   proj: input.projectId,
   providerId: input.uoaIdentity ? 'uoa' : 'local-bootstrap',
@@ -108,9 +108,9 @@ const claimsFor = (input: {
   team: input.teamId,
   tv: 0,
   ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-}, AUTH_SECRET, 3600).claims
+}, AUTH_SECRET, 3600)).claims
 
-const switchTo = (
+const switchTo = async (
   prisma: PrismaClient,
   input: {
     from: { projectId: string; teamId: string }
@@ -126,13 +126,13 @@ const switchTo = (
     prisma,
     tokenTtlSeconds: 3600,
   }).buildSessionForUser,
-  currentClaims: claimsFor({
+  currentClaims: (await claimsFor({
     organizationId: input.organizationId,
     projectId: input.from.projectId,
     teamId: input.from.teamId,
     userId: input.userId,
     ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
-  }),
+  })),
   organizationId: input.organizationId,
   projectId: input.to.projectId,
   teamId: input.to.teamId,
