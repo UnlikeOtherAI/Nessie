@@ -68,7 +68,7 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
         await mapMessageRecordWithAttachments(prisma, message, {
           channelId: thread.channel.id,
           organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
+          teamId: selectedTeamIdOf(actorContext.tenant),
           uoaIdentity: actorContext.actionContext.uoaIdentity,
           userId: actorContext.actor.actorId,
         }),

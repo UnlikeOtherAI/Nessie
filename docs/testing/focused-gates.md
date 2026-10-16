@@ -57,9 +57,11 @@ Durable composer sends, transactional agent wakes and same-key retry follow
 through Turbo with `DATABASE_URL` exported.
 
 The public thread-message and attachment runtime schemas, inferred consumer
-types, and API attachment mapper use `test:message-record-contract` on API and
-schemas through Turbo with `DATABASE_URL` exported. Run API, client-core and
-admin typechecks through Turbo to catch consumer drift.
+types, nullable live-author labels, and API attachment mapper use
+`test:message-record-contract` on API and schemas through Turbo with
+`DATABASE_URL` exported. `test:identity-consumers` also checks that an author
+with an unavailable live label is never rendered as the viewer. Run API,
+client-core and admin typechecks through Turbo to catch consumer drift.
 
 The team directory base and API response records, including the API-owned call
 provider availability and directory ownership flags, use
@@ -75,7 +77,9 @@ run the headless tenant/team destination flow when those user journeys change.
 API `/me`, live user directories, refresh-bound roster consumption, and project
 grants against exact UOA team membership use `test:identity-readers-delivery`
 through Turbo on API. That gate also verifies stable-principal name hydration,
-exact-team channel-member admission, and UOA-role lookup by external team id.
+exact-team channel-member admission, UOA-role lookup by external team id,
+selected-team DM recipients, and live author hydration for thread reads and
+activity.
 Nullable project labels in computer
 sharing preserve the unavailable state in `test:identity-consumers`; run the existing headless
 executor sharing journey for the edited overview and People tabs.

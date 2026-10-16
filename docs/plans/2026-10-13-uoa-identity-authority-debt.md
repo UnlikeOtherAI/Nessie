@@ -76,6 +76,29 @@ alerts from regaining UOA labels, inviter identity or expiry. Browser read
 snapshots are disabled for UOA sessions; the v1 cache key is retired, and the
 remaining local read cache excludes profile and hierarchy-label DTOs.
 
+The API reader cutover now has an explicit proof inventory. `/api/auth/me` and
+the user directory resolve bound profiles from UOA; project member grants use
+the exact live team roster, and `/api/teams` uses fresh admitted external team
+ids plus live labels. Ticket and alert person names enumerate stable
+`OrganizationPrincipal` references before joining them to the live org
+directory, while channel member changes use the channel's owning team roster.
+Channel-management summaries map roles from UOA external team ids; they do not
+consult bound `TeamMember` rows. These API behaviours are covered by
+`test:identity-readers-delivery`, including `ticket-person-names.test.ts`,
+`channel-member-authority.test.ts`, and the mismatched local/external team-id
+case in `channel-last-message.test.ts`. The gate has been extended but remains
+pending a run with the isolated migrated database.
+
+| Reader/writer family | Current owner | Behavioural proof | Remaining limitation |
+| --- | --- | --- | --- |
+| Current profile and `/api/users` | API auth and user-directory routes; `@nessie/team-admin` live roster | `uoa-identity-users-route.test.ts`, `test:identity-readers-delivery` | A live UOA subject without an existing principal has no product user id and is omitted. |
+| Team and project membership/admission | Request admission and project reads/writes; `@nessie/team-admin` exact-team authority | `uoa-session-context.test.ts`, `switch-actor-context-postgres.test.ts`, `project-equal-rights-routes.test.ts` | Final removal of UOA-derived membership and anchor-project projection rows is still pending. |
+| Ticket, alert and source person names | `organizationPersonNames` joins live names through `OrganizationPrincipal` | `ticket-person-names.test.ts` | A missing current UOA identity or unavailable provider fails closed; API acceptance is pending. |
+| Channel member/manager decisions | `channel-members.ts` and `channels.ts`; local rows are read only for unbound organizations | `channel-member-authority.test.ts`, `channel-last-message.test.ts` | Focused API acceptance remains pending. |
+| Message author display | `hydrateMessageAuthors` in `@nessie/team-admin`, wired into thread history, activity, create/replay, replies, edits, deletes, agent-conversation opens and integration handoffs | `message-author-hydration.test.ts`, API `test:identity-readers-delivery`, schema `test:message-record-contract`, admin `test:identity-consumers` | Realtime announces only the stable author reference; clients refresh the message read model for the current profile. API and browser gates remain pending. |
+| DM recipients and titles | `channel-dms.ts` checks the exact selected-team roster; new labels are generic and existing editable labels are preserved | `channel-dms.test.ts`, `team-boundary-homes-db.test.ts`, headless DM flow | Legacy generated labels have no persisted provenance distinct from user-edited titles; cleanup must preserve them unless an immutable structural marker proves generated origin. |
+| Invitation labels and browser read snapshots | Invitation display route and admin read-cache policy | `test:uoa-invitation-attention`, `test:identity-consumers` | Final cache and database contraction remains a later tranche. |
+
 Remaining work removes bound-mode membership and role projections after all
 API, worker, job, realtime, display and UI readers move to the canonical UOA
 API boundaries. The `organization_members`, `team_members`, and UOA-derived

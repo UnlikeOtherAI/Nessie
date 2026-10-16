@@ -26,6 +26,7 @@ import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-a
 import {
   mapMessageRecord,
   mapMessageRecordWithAttachments,
+  hydrateMessageRecordAuthors,
 } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import { sendAnnouncementAudienceError } from './announcement-audience-errors.js'
@@ -246,7 +247,13 @@ export const registerCreateThreadMessageRoute = (
       return reply.code(200).send(
         createApiResponse({
           message: ThreadMessageRecordSchema.parse(
-            await mapMessageRecordWithAttachments(prisma, result.message),
+            await mapMessageRecordWithAttachments(prisma, result.message, {
+              channelId: thread.channel.id,
+              organizationId: actorContext.tenant.organizationId,
+              teamId: selectedTeamIdOf(actorContext.tenant),
+              userId: actorContext.actor.actorId,
+              uoaIdentity: actorContext.actionContext.uoaIdentity,
+            }),
           ),
           pendingAgentInvites: [],
         }),
@@ -273,9 +280,16 @@ export const registerCreateThreadMessageRoute = (
 
     return reply.code(201).send(
       createApiResponse({
-        message: ThreadMessageRecordSchema.parse(
-          mapMessageRecord(result.message, result.linkedAttachmentCount),
-        ),
+        message: ThreadMessageRecordSchema.parse((await hydrateMessageRecordAuthors(
+          prisma,
+          [mapMessageRecord(result.message, result.linkedAttachmentCount)],
+          {
+            organizationId: actorContext.tenant.organizationId,
+            teamId: selectedTeamIdOf(actorContext.tenant),
+            userId: actorContext.actor.actorId,
+            uoaIdentity: actorContext.actionContext.uoaIdentity,
+          },
+        ))[0]!),
         pendingAgentInvites: result.pendingAgentInvites,
         // Present only when this message named its conversation (the first
         // top-level message in a still-unnamed agent thread). Additive: every

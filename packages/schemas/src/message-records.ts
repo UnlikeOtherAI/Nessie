@@ -19,7 +19,9 @@ export type MessageReactionRecord = z.infer<typeof MessageReactionRecordSchema>
 // the real sender's name + avatar without a separate lookup.
 export const MessageAuthorSchema = z.object({
   id: z.string().uuid(),
-  displayName: z.string(),
+  // Bound UOA authors may have no currently visible profile label. Keeping
+  // the stable author id lets consumers distinguish that from no author.
+  displayName: z.string().nullable(),
   avatarUrl: z.string().nullish(),
   avatarAttachmentId: z.string().uuid().nullish(),
 })

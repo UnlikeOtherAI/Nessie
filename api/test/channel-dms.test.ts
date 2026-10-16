@@ -23,7 +23,20 @@ const legacyChannelId = '00000000-0000-4000-8000-000000000012'
 // announcement controls remain unavailable.
 const announcementRead = {
   organization: { findUnique: async () => ({ externalOrgId: null }) },
-  teamMember: { findUnique: async () => null },
+  teamMember: {
+    findUnique: async () => null,
+    findMany: async () => [
+      { role: 'owner', user: { id: userId, displayName: 'Owner', email: null, avatarUrl: null,
+        avatarAttachmentId: null, organizationMembers: [{ role: 'owner' }] } },
+      { role: 'member', user: { id: otherUserId, displayName: 'Member', email: null, avatarUrl: null,
+        avatarAttachmentId: null, organizationMembers: [{ role: 'member' }] } },
+    ],
+  },
+}
+
+const localTeamBinding = {
+  findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+    project: { organization: { externalOrgId: null } } }),
 }
 
 type ChannelUpsertArgs = {
@@ -59,6 +72,7 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
       findUnique: async () => ({ displayName: 'Owner' }),
     },
     team: {
+      ...localTeamBinding,
       findUnique: async () => ({
         name: 'Default Team',
         project: {
@@ -111,10 +125,37 @@ test('findOrCreateDmChannel creates a one-member self DM', async () => {
   })
 
   assert.equal(channel?.id, channelId)
-  assert.equal(channel?.label, 'Owner')
+  assert.equal(channel?.label, 'Direct Message')
   assert.equal(upsertArgs?.create.dmKey, `${organizationId}:${teamId}:${userId}:${userId}`)
   assert.deepEqual(upsertArgs?.create.members.create, [{ userId }])
   assert.equal(upsertArgs?.create.projectId, projectId)
+})
+
+test('findOrCreateDmChannel refuses an organization member outside the selected team', async () => {
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    team: {
+      findFirst: async () => ({ externalOrgId: null, externalTeamId: null,
+        project: { organization: { externalOrgId: null } } }),
+      findUnique: async () => ({ project: { id: projectId, organizationId } }),
+    },
+    teamMember: {
+      findMany: async () => [{ role: 'owner', user: { id: userId, displayName: 'Owner', email: null,
+        avatarUrl: null, avatarAttachmentId: null, organizationMembers: [{ role: 'owner' }] } }],
+    },
+    organizationMember: {
+      count: async () => { throw new Error('DM admission must not use organization membership') },
+    },
+  } as unknown as PrismaClient
+
+  const channel = await findOrCreateDmChannel(prisma, {
+    currentUserId: userId,
+    organizationId,
+    targetUserId: otherUserId,
+    teamId,
+  })
+
+  assert.equal(channel, null)
 })
 
 test('findOrCreateDmChannel migrates a legacy one-member self DM key', async () => {
@@ -162,6 +203,7 @@ test('findOrCreateDmChannel migrates a legacy one-member self DM key', async () 
       findUnique: async () => ({ displayName: 'Owner' }),
     },
     team: {
+      ...localTeamBinding,
       findUnique: async () => ({
         name: 'Default Team',
         project: {
@@ -258,6 +300,7 @@ test('findOrCreateAgentDmChannel creates a one-user agent DM', async () => {
       },
     },
     team: {
+      ...localTeamBinding,
       findUnique: async () => ({
         project: {
           id: projectId,
@@ -374,6 +417,7 @@ test('findOrCreatePrivateConversationChannel creates a private mixed group DM', 
       findMany: async () => [{ id: agentId, name: 'Planner' }],
     },
     team: {
+      ...localTeamBinding,
       findUnique: async () => ({
         project: {
           id: projectId,
@@ -427,7 +471,7 @@ test('findOrCreatePrivateConversationChannel creates a private mixed group DM', 
   assert.equal(channel?.id, channelId)
   assert.equal(channel?.type, 'dm')
   assert.equal(channel?.isGroupDm, true)
-  assert.equal(createArgs?.data.label, 'Member, Planner')
+  assert.equal(createArgs?.data.label, 'Group conversation')
   assert.equal(
     createArgs?.data.dmKey,
     `${organizationId}:${teamId}:group:${userId}:${otherUserId}:agents:${agentId}`,
