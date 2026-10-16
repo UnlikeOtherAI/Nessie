@@ -63,8 +63,9 @@ const assertCalls = (fixture, reads, action) => {
 }
 const reveal = async (page) => {
   await targetRow(page).scrollIntoViewIfNeeded()
-  if (page.viewportSize().width < 640) await targetRow(page).tap()
-  else await targetRow(page).hover()
+  if (page.viewportSize().width < 640) {
+    if (await targetRow(page).getAttribute('data-actions-open') !== 'true') await targetRow(page).tap()
+  } else await targetRow(page).hover()
 }
 
 export const scenarios = [1, 5, 20].map((pages) => ({
