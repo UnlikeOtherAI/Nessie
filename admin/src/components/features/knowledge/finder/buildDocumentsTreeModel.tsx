@@ -148,7 +148,8 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
     ...input.rowsIn(parentPath.at(-1) ?? null).map((page): SidebarMenuRow => {
       const path = [...parentPath, page.id]
       const kind: Kind = page.kind
-      const holds = input.rowsIn(page.id).length > 0
+      // A folder a new folder is being named in holds that field, empty or not.
+      const holds = input.createFolderColumnKey === `folder:${page.id}` || input.rowsIn(page.id).length > 0
       const open = holds && input.expandedPageIds.has(page.id)
       const draft = page.status === 'draft' && (page.kind === 'document' || page.kind === 'spreadsheet')
       return {

@@ -41,7 +41,11 @@ export const ProjectDocumentsMenuPublisher = ({
 }: ProjectDocumentsMenuPublisherProps) => {
   const { t } = useTranslation('knowledgeFinder')
   const knowledge = useKnowledge()
-  const expansion = useDocumentsTreeExpansion({ pagePath, selectedSpaceId })
+  const expansion = useDocumentsTreeExpansion({
+    createFolderColumnKey: shown.createFolderColumnKey,
+    pagePath,
+    selectedSpaceId,
+  })
   const selectedPageId = activePageId ?? pagePath.at(-1)
   const spaces = knowledge.spaces
 
