@@ -103,8 +103,10 @@ predecessors. Record its actual base and evaluator revisions in the handoff.
 Current follow-ups reuse existing workers. The API auditor owns PERF-04 in
 `perf-20261016-04-documents` from `4f9eb3a32`, using 6014/6015 and the exclusive
 `nessie_interface_perf_20261016_04` database. Its contract/materialization
-checkpoint `865ac70b8` is integrated at `9e2b05486`; index, database, caption
-exception and rendered acceptance remain open. The Threads worker moved to
+checkpoint `865ac70b8` is integrated at `9e2b05486`; follow-up `3c806445f`
+is integrated at `5c5f153db`. Subtree reads now have one cohesive API service;
+the project-recency authority and temporary index investigators are prepared.
+Index, database, caption exception and rendered acceptance remain open. The Threads worker moved to
 `perf-20261016-07-realtime-boards` from `688a1d2d5`, using 6054/6055 and
 `nessie_interface_perf_20261016_07`. It may prepare evals and implement the
 independent bounded replay expiry/reset correction. Cache/retained-screen/board
