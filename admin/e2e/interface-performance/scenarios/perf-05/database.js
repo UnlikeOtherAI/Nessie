@@ -73,6 +73,11 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       const after = await meter.measure(candidate)
       assert.deepEqual(before.value, after.value)
       assert.deepEqual(currentScalar.value, after.value)
+      const foreignRuns = s.rows.filter((row) => row.kind === 8).map((row) => row.runId)
+      const oldForeign = await Promise.all(foreignRuns.map((runId) => frozen.read(prisma, { ...s.viewer(), runId })))
+      const newForeign = await createRunDerivedRecordReader(prisma, s.viewer()).readMany(foreignRuns)
+      assert.ok(oldForeign.every(Boolean), 'the frozen reader lacks the selected-team run boundary')
+      assert.ok(newForeign.every((value) => !value), 'the independent team oracle requires every foreign run to be absent')
       const probes = { baseline: [], candidate: [] }
       for (let sample = 0; sample < 5; sample++) for (const [name, read] of sample % 2
         ? [['candidate', candidate], ['baseline', baseline]] : [['baseline', baseline], ['candidate', candidate]]) {
@@ -84,6 +89,8 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
       }
       report.cards.push({ count, comparedCards: own.length, distinctRuns: own.filter((row) => row.kind !== 9).length,
         foreignRunReferences: s.rows.filter((row) => row.kind === 8).length,
+        foreignSourceCorrection: { expectedReadable: 0, frozenReadable: oldForeign.filter(Boolean).length,
+          candidateReadable: newForeign.filter(Boolean).length },
         frozenMetadataAlgorithm: before.measurement, currentScalarCallShape: currentScalar.measurement,
         candidateBatch: after.measurement,
         poolAcquisitionProbeMs: { baseline: summary(probes.baseline), candidate: summary(probes.candidate) },

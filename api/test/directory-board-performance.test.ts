@@ -18,10 +18,15 @@ for (const count of [50, 500]) databaseTest(`${count} cards/epic children match 
     assert.deepEqual(read.epics[0]?.progress, { total: s.expected.length,
       done: s.expected.filter((row) => row.index % 2 === 0).length })
     assert.ok(read.tasks.filter((task) => task.id !== s.epicId).every((task) => task.parentTaskId === s.epicId))
+    for (const columnId of new Set(read.tasks.map((task) => task.columnId))) {
+      const ordered = read.tasks.filter((task) => task.id !== s.epicId && task.columnId === columnId).map((task) => task.id)
+      assert.deepEqual(ordered, ordered.slice().sort().reverse(), 'equal activity times retain the descending id order')
+    }
     const list = await listTasks(prisma, s.organizationId, { ids: s.rows.slice(0, 50).map((row) => row.id) }, {
       teamId: s.teamId, actorUserId: userId, accessibleProjectIds: [s.projectId],
     }, userId, undefined)
     assert.deepEqual(list.map((task) => task.id).sort(), s.expected.filter((row) => row.index < 50).map((row) => row.id).sort())
+    assert.deepEqual(list.map((task) => task.id), list.map((task) => task.id).sort().reverse())
   }
   const foreign = s.rows.filter((row) => row.kind === 8)
   assert.deepEqual(await createRunDerivedRecordReader(prisma, s.viewer())
