@@ -1,5 +1,9 @@
 # MENU-B — Clients loading evidence
 
+The current integrated People navigation proof is in
+[people-integration/README.md](people-integration/README.md). The evidence below
+records the earlier Clients baseline before main moved lifecycle links to People.
+
 Clients stage links and row labels now read CRM definitions independently of
 customer counts. Inbox enrichment starts independent CRM and database reads
 together. Visible lists retain permitted rows through transient refresh failures
