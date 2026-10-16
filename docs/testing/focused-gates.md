@@ -43,6 +43,10 @@ prerequisite builds. The worker database-backed gate explicitly builds runtime
 and its dependencies, which supply its queue provider; it consumes no other
 worker dependency. The API lifecycle gate retains `^build`, including the real
 worker build for its ownership tests.
+Worker notification team admission and browser private-write preflight use
+`test:authority-callers` on `@nessie/worker` through Turbo with `DATABASE_URL`
+exported. It covers missing-team refusal before viewer reads, admitted UOA
+identity propagation and the private-browser write gate.
 
 ## Runs, budgets and recovery
 
