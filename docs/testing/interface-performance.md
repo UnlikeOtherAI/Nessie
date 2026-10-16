@@ -120,6 +120,10 @@ phase; prepare work is excluded from measured timing.
 Page exceptions, console errors and the English fixture's router error headings
 fail a scenario, including React errors caught by the route boundary. Controlled
 HTTP fixtures retain console text; real-service cases retain only type and hash.
+An intentional refused-read scenario may declare `expectedConsoleErrors` as
+exact `{ url: '/api/path', text: 'browser message' }` entries; the runner compares
+the complete ordered error list by safe path and hash. Its run must also assert
+the refused response. All other errors fail; no broad ignore pattern is used.
 The controlled activity socket acknowledges subscriptions and pings without
 generating events. Its frames remain mock traffic, not real-server idle proof.
 Each subsequent host snapshot also records a host CPU counter delta since the

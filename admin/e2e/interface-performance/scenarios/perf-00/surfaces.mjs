@@ -70,10 +70,14 @@ export const scenarios = [
       await go(page, baseURL, `/channels/${channels[0].id}`)
       await channelReady(page)
     }, { prepare: ({ context }) => installBaselineFixture(context, { products, news }) })),
-  scenario('bell-open', 'Open the recent Alerts list after the Channels root is usable', async ({ page, baseURL }) => {
+  scenario('bell-open', 'Open Alerts through the viewport owning doorway after Channels is usable',
+    async ({ page, baseURL, viewport }) => {
     await go(page, baseURL, '/channels')
     await channelDoorway(page, 'General').waitFor()
-    await page.getByRole('button', { name: 'Alerts', exact: true }).filter({ visible: true }).first().click()
+    if (viewport === 'phone') {
+      await page.getByRole('button', { name: 'Account menu', exact: true }).filter({ visible: true }).first().click()
+      await page.getByRole('link', { name: 'Alerts', exact: true }).click()
+    } else await page.getByRole('button', { name: 'Alerts', exact: true }).filter({ visible: true }).first().click()
     await page.getByText('No alerts yet', { exact: true }).waitFor()
   }),
   ...[1, 100].map((news) => scenario(`news-${news}`, `${news} large news articles on the owning surface`,
@@ -126,5 +130,7 @@ export const scenarios = [
       const status = await page.evaluate(async (id) => (await fetch(`/api/knowledge-base/pages/${id}`)).status,
         fixture.restrictedId)
       assert.equal(status, 403)
-    }, { prepare: ({ context }) => installBaselineFixture(context, { role: 'member', team: 'independent', uoa: true }) }),
+    }, { prepare: ({ context }) => installBaselineFixture(context, { role: 'member', team: 'independent', uoa: true }),
+      expectedConsoleErrors: [{ url: `/api/knowledge-base/pages/${uid(9999)}`,
+        text: 'Failed to load resource: the server responded with a status of 403 (Forbidden)' }] }),
 ]
