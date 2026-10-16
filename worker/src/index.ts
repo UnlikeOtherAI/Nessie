@@ -135,7 +135,7 @@ const startWorkerRuntime = async (
     ? null
     : createLocalInferenceChannelClient({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
   if (frameChannelClient) {
-    startupTeardown.push({ close: () => frameChannelClient.close(), label: 'local inference channel' })
+    startupTeardown.push({ close: async () => frameChannelClient.close(), label: 'local inference channel' })
   }
   const localInferenceFrames = options.localInferenceFrames ?? frameChannelClient
   if (!localInferenceFrames) throw new Error('NESSIE_INTERNAL_SERVICE_SECRET is required with NESSIE_API_INTERNAL_ORIGINS.')
