@@ -318,11 +318,6 @@ remains separate from this strict admission correction.
 Scoped predecessor acceptance does not establish the final combined performance
 run or release CI.
 
-The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
-It still uses its full page/history access path and integrity contract; moving
-its metadata authority read onto this projection is an adjacent follow-up with
-no latency improvement claimed by this tranche.
-
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and
 `NESSIE_DOCUMENT_MENU_ARTIFACTS_DIR` for durable output. The real app uses the

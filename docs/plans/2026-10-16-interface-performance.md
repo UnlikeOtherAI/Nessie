@@ -14,6 +14,13 @@ before any edits. Remaining criteria stay open until measured; another run's
 ownership does not count as completion. The user authorized direct coordination
 of ownership and shared Maxis build/test slots.
 
+The menu run is now merged through PR #1379 at `d908ef0f87`; root adopted that
+verified main ancestry at `b886cff879`. Its final People, selected-team,
+navigation and callback fixes remain attributed to that run. Source integration
+preserves this run's focused task registrations and the PERF-04 batched project
+recency proof. Earlier rendered receipts retain their exact source pins; final
+combined acceptance and this run's release checks remain open.
+
 The separately authorized [menu-loading run](2026-10-16-menu-loading.md) supplies
 the reviewed Channels/UOA precursor integrated at `64ba603b1`. Its reported
 checks passed; this run's personal rendered acceptance remains open. The same
