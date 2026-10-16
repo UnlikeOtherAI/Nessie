@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import crypto from 'node:crypto'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { parseOrganizationId, parseProjectId, parseTeamId,
-  type AuthorizedActionContext, type TeamMemberRecord } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId,
+  type AuthorizedActionContext } from '@nessie/schemas'
 
 import {
   AnnouncementMembershipDeniedError,
@@ -46,15 +45,15 @@ dbTest('announcement audience keeps local IDs distinct from UOA IDs through pers
     actionContext: { requestId: randomUUID(), teamId: parseTeamId(teamId), uoaIdentity: identity },
   })
   const providerRoster = async (team: { externalOrgId: string; externalTeamId: string }) => ({
-    items: (team.externalTeamId === externalTeamId
+    items: team.externalTeamId === externalTeamId
       ? [
           { uoaSub: authorSub, status: 'ACTIVE' },
           { uoaSub: recipientSub, status: 'ACTIVE', displayName: 'Current UOA name' },
         ]
-      : [{ uoaSub: otherTeamSub, status: 'ACTIVE' }]) as TeamMemberRecord[],
+      : [{ uoaSub: otherTeamSub, status: 'ACTIVE' }],
     meta: { hasMore: false, nextCursor: null },
   })
-  const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const settings = {
     authBaseUrl: 'https://uoa.example.test',
     clientSecret: 'test-client-secret',
@@ -80,20 +79,14 @@ dbTest('announcement audience keeps local IDs distinct from UOA IDs through pers
 
   try {
     await prisma.organization.create({ data: { id: organizationId, name: null, externalOrgId } })
-    await prisma.user.createMany({ data: [authorId, recipientId, otherTeamRecipientId].map((id) => ({ id })) })
-    await prisma.organizationPrincipal.createMany({ data: [
-      { organizationId, userId: authorId, uoaSub: authorSub },
-      { organizationId, userId: recipientId, uoaSub: recipientSub },
-      { organizationId, userId: otherTeamRecipientId, uoaSub: otherTeamSub },
-    ] })
-    await prisma.productAccountLink.createMany({ data: [
-      { organizationId, productSlug: 'nessie', status: 'linked', uoaSub: authorSub,
-        uoaTokenVersion: 3, activeOrgId: externalOrgId, activeTeamId: externalTeamId, userId: authorId },
-      { organizationId, productSlug: 'nessie', status: 'linked', uoaSub: recipientSub,
-        uoaTokenVersion: 3, activeOrgId: externalOrgId, activeTeamId: externalTeamId, userId: recipientId },
-      { organizationId, productSlug: 'nessie', status: 'linked', uoaSub: otherTeamSub,
-        uoaTokenVersion: 3, activeOrgId: externalOrgId, activeTeamId: otherExternalTeamId, userId: otherTeamRecipientId },
-    ] })
+    await prisma.user.create({ data: { id: authorId, uoaSub: authorSub } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId, userId: authorId, uoaSub: authorSub,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      organizationId, productSlug: 'nessie', status: 'linked', uoaSub: authorSub,
+      uoaTokenVersion: 3, activeOrgId: externalOrgId, activeTeamId: externalTeamId, userId: authorId,
+    } })
     await prisma.project.createMany({ data: [
       { id: anchorAId, organizationId, name: null },
       { id: anchorBId, organizationId, name: null },
@@ -116,7 +109,9 @@ dbTest('announcement audience keeps local IDs distinct from UOA IDs through pers
     const authorContext = actor(authorId, teamAId, authorIdentity)
     const recipients = await listAnnouncementRecipients(prisma, channel, authorContext, authorId, deps)
     assert.deepEqual(recipients, [{ recipientUoaSub: recipientSub,
-      displayName: 'Current UOA name', localUserId: recipientId }])
+      displayName: 'Current UOA name' }])
+    assert.ok(!recipients.some((person) => 'recipientUoaSub' in person
+      && person.recipientUoaSub === otherTeamSub))
 
     const audience = await currentAnnouncementAudience(prisma, authorContext, deps)
     assert.deepEqual(audience.teamIds, [teamAId])
@@ -131,6 +126,20 @@ dbTest('announcement audience keeps local IDs distinct from UOA IDs through pers
     const persistedDelivery = await prisma.announcementDelivery.findFirstOrThrow({ where: { messageId } })
     assert.equal(persistedDelivery.recipientUoaSub, recipientSub)
     assert.equal(persistedDelivery.recipientUserId, null)
+    assert.equal(await prisma.userAlert.count({ where: { messageId } }), 0,
+      'an unmaterialized UOA subject has a frozen delivery but no copied local alert')
+    await prisma.user.create({ data: { id: recipientId, uoaSub: recipientSub } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId, userId: recipientId, uoaSub: recipientSub,
+    } })
+    await prisma.productAccountLink.create({ data: {
+      organizationId, productSlug: 'nessie', status: 'linked', uoaSub: recipientSub,
+      uoaTokenVersion: 3, activeOrgId: externalOrgId, activeTeamId: externalTeamId, userId: recipientId,
+    } })
+    await prisma.user.create({ data: { id: otherTeamRecipientId, uoaSub: otherTeamSub } })
+    await prisma.organizationPrincipal.create({ data: {
+      organizationId, userId: otherTeamRecipientId, uoaSub: otherTeamSub,
+    } })
     const recipientContext = actor(recipientId, teamAId, recipientIdentity)
     await materializeAnnouncementAlerts(prisma, recipientContext, deps)
     const alert = await prisma.userAlert.findFirstOrThrow({ where: { messageId } })
@@ -145,12 +154,15 @@ dbTest('announcement audience keeps local IDs distinct from UOA IDs through pers
       prisma.organization.findUniqueOrThrow({ where: { id: organizationId }, select: { name: true } }),
       prisma.team.findMany({ where: { id: { in: [teamAId, teamBId] } }, select: { name: true } }),
       prisma.organizationPrincipal.findMany({ where: { organizationId },
-        select: { uoaSub: true, user: { select: { email: true, displayName: true, avatarUrl: true } } } }),
+        select: { uoaSub: true, user: { select: {
+          email: true, displayName: true, avatarUrl: true, uoaSub: true,
+        } } } }),
     ])
     assert.equal(storedOrg.name, null)
     assert.deepEqual(storedTeams.map(({ name }) => name), [null, null])
     assert.ok(storedPrincipals.every(({ user }) =>
       user.email === null && user.displayName === null && user.avatarUrl === null))
+    assert.ok(storedPrincipals.every(({ uoaSub, user }) => user.uoaSub === uoaSub))
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: [authorId, recipientId, otherTeamRecipientId] } } })
