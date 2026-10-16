@@ -21,6 +21,7 @@ import { useNewsletterRefusal } from './newsletter-errors'
 import { picturesFolderLabel } from './newsletter-format'
 import { EMAIL_ADDRESSES_PATH } from './newsletter-model'
 import { SavedSelect } from './SavedFields'
+import { ChallengeSettings } from './signup/ChallengeSettings'
 
 const NONE = ''
 
@@ -181,6 +182,12 @@ export const NewsletterSettingsTab = () => {
                   type="button">
                   {stored.picturesFolder ? t('settings.pictures.change') : t('settings.pictures.choose')}
                 </button>
+              </SettingsRow>
+            </SettingsGroup>
+            <SettingsGroup description={t('settings.challenge.help')} title={t('settings.challenge.title')}>
+              <SettingsRow layout="stacked" title={t('settings.challenge.row')}>
+                <ChallengeSettings key={`${stored.challenge?.provider ?? ''}:${stored.challenge?.siteKey ?? ''}`}
+                  stored={stored.challenge} />
               </SettingsRow>
             </SettingsGroup>
             <SettingsGroup description={t('settings.sending.help')} title={t('settings.sending.title')}>

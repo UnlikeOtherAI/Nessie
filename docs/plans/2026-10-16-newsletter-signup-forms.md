@@ -456,3 +456,107 @@ to six hours for a day, then `blocked: 'unavailable'`. Jobs without a
 shows consent (the state, when, and where it came from) with "Mark as
 declined" / "Mark as not confirmed" / "Record consent…" (asks for the reason)
 for a colleague; the campaign report's left-out reasons gain `declined`.
+
+## nessie.works — the form on Nessie's own site
+
+The landing page (`web/`) carries Nessie's own signup form, embedded with the
+code the product hands out and nothing else, so the public site is also the
+standing proof that the snippet works where a customer would put it.
+
+- `web/src/home/newsletter-snippet.ts` is the paste target: the embed code
+  from Clients › Newsletter › Signup forms › Add to your site, pasted whole
+  between its backticks. `NewsletterSignup` (`web/src/home/newsletter-signup.tsx`)
+  draws it near the foot of the page — the markup as pasted, then its two
+  scripts re-created in order, once — and draws nothing while the module is
+  empty. The site posts to `https://api.nessie.works` cross-origin, exactly as
+  a customer's site does.
+- The form must exist before it can be pasted, and it lives in production, so
+  the steps after this change ships are: in app.nessie.works, Clients ›
+  Newsletter › Signup forms › New signup form for the Nessie team's list,
+  with a sender mailbox and the fields wanted; copy the embed code; paste it
+  into `newsletter-snippet.ts`; commit. A changed title or field is a new
+  paste.
+- Before the first signup can reach DeepCRM, the DeepCRM operator adds
+  `"subjectTools": ["crm_consent_set", "crm_consent_get"]` to the `nessie`
+  entry of `DEEPCRM_APPS` (Tranche D's contract). Until then confirmed
+  signups wait as `confirmed` and the worker retries, then marks them
+  `blocked: unavailable` after a day.
+
+## Revision 3 — keeping the forms clean: spam and misuse
+
+Grounded in the OWASP Bot Management and Anti-Automation cheat sheet, the
+vendors' own documentation (Turnstile, hCaptcha, reCAPTCHA, ALTCHA, Akismet,
+OOPSpam, CleanTalk) and Mailchimp's published layers (reCAPTCHA optional on
+embedded forms, throttling, honeypots). The rules below apply to every public
+form Nessie draws — signup forms now, contact forms next.
+
+### Decisions
+
+- **The default needs no third party.** Every form is protected by layers
+  that run on Nessie's own servers and send nothing to anyone: a proof-of-work
+  challenge the script solves silently, a honeypot, a minimum fill time, rate
+  limits on three keys, a throttle on confirmation emails, and a
+  disposable-address list read as a signal. A team that wants a managed
+  challenge as well configures its own Turnstile or hCaptcha keys; Nessie
+  never ships one key for every customer's site, because Turnstile's free
+  widgets are bound to listed hostnames and a shared key would make Nessie
+  the processor for every visitor of every customer. reCAPTCHA is not
+  offered: it sets a Google cookie, its classic keys fail open over quota, and
+  it is the weakest fit for an EU product.
+- **A challenge proves work, not humanity**, so passing one never lifts a
+  rate limit (OWASP). Refusals are generic: a bot learns nothing from `msg`.
+- **A plain post without JavaScript still works**, as Mailchimp's does, but
+  it cannot solve the challenge, so it runs under a tighter per-IP limit and
+  is never offered to a form whose team asked for a managed challenge.
+- **No content classifier for now.** Akismet, OOPSpam and CleanTalk read the
+  message itself and are US processors; a contact form would need a DPA, a
+  privacy-notice entry and minimal payloads. The submissions screen flags the
+  signals Nessie has (disposable address, very fast fill, repeated address)
+  instead; a classifier can be a later per-team option.
+
+### The layers, in the order a submit meets them
+
+| Layer | Where | Rule |
+| --- | --- | --- |
+| Honeypot | renderer, routes | `b_<id>` non-empty → answer success, store nothing (as now) |
+| Proof of work | `GET /api/newsletter/forms/:id/challenge`, embed.js, routes | ALTCHA-compatible: `altcha-lib` `createChallenge` (`PBKDF2/SHA-256`, cost 5000, counter 5000–10000, `expiresAt` 10 min, HMAC with `NESSIE_AUTH_SECRET`) answered with CORS `*`; the script fetches one on the first focus, solves it in a Worker (WebCrypto, falling back to the main thread), and posts the base64 payload as `altcha`. The routes verify with `verifySolution`, refuse an expired, forged or already-used payload (single use in a `public_form_challenges` table keyed by the challenge's HMAC, swept with the signup sweep), and refuse a solution handed in less than three seconds after the challenge was issued (the minimum fill time). The hosted page gets all of this from the same script. |
+| Rate limits | routes, the existing limiter | per IP 20/min (JS posts) and 5/min (plain posts); per form 600/hour; per address one confirmation email per five minutes and five per day (list-bombing); generic 429 words (`words.errors.tooMany`) |
+| Address hygiene | routes | `normalizeOutboundAddress` as now; the registrable domain checked against `disposable-email-domains-js` (CC0, weekly) — a signup from such a domain is accepted and flagged `disposable` on its row (the confirmation email is the gate); the team's `bounced` skip list refuses as now |
+| Managed challenge (optional) | team settings, form, renderer, routes | A team enters its own Turnstile or hCaptcha site key and secret under Newsletter › Settings (the secret sealed in the secret store, never echoed); a form switches it on. The renderer then draws the provider's widget (`<div class="cf-turnstile" data-sitekey>` + `https://challenges.cloudflare.com/turnstile/v0/api.js`, or `<div class="h-captcha" data-sitekey>` + `https://js.hcaptcha.com/1/api.js`) above the button; the token arrives as `cf-turnstile-response` / `h-captcha-response` and the route verifies it through `safeFetch` at the provider's siteverify (`secret`, `response`, `remoteip`; hCaptcha also `sitekey`), requiring `success` and, for Turnstile, the `hostname` to be one the form has seen. A missing or failed token → `words.errors.challenge`. |
+| Replay | routes | the single-use rule above, and the existing confirm-link token rule |
+
+### Contract additions (`@nessie/schemas`)
+
+- `NewsletterChallengeProviderSchema = 'turnstile' | 'hcaptcha'`;
+  `NewsletterSettingsSchema.challenge: { provider, siteKey, secretSet: boolean } | null`;
+  `NewsletterSettingsUpdateSchema.challenge: { provider, siteKey, secret?: string } | null`
+  (secret written only when given; `secretSet` says one is held).
+- `NewsletterSignupFormSchema.challenge: boolean` (and `...Update`), refused
+  (`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`) when the team has no provider.
+- `NewsletterSignupFormPublicSchema.challenge: { provider, siteKey } | null`
+  so the renderer draws the widget and the hosted page too.
+- `NewsletterSignupSchema.flags: Array<'disposable' | 'fast' | 'repeated'>`.
+- `NEWSLETTER_SIGNUP_WORDS[*].errors.challenge` — "Please complete the check
+  above and try again." in every language.
+- `NEWSLETTER_SIGNUP_PUBLIC_PATHS.challenge(formId)`.
+- Error codes `NEWSLETTER_CHALLENGE_NOT_CONFIGURED`, `NEWSLETTER_CHALLENGE_FAILED`.
+
+### Who builds what
+
+- **Tranche A (server):** the challenge route and verification (`altcha-lib`
+  as an `api` dependency; the `public_form_challenges` table — a new
+  migration, immutable once committed), the stricter plain-post limit, the
+  daily confirmation cap, the disposable-domain flag
+  (`disposable-email-domains-js` as an `api` dependency), the team challenge
+  settings (secret through the existing sealed secret store), the per-form
+  switch, siteverify through `safeFetch` with a 5 s timeout that refuses on
+  no answer, and tests for each layer including replay and the fill-time floor.
+- **Tranche B (embed.js):** fetch the challenge on first focus of any field
+  (not on load — a page with the form in its footer must not do work for a
+  visitor who never scrolls), solve it with WebCrypto PBKDF2 in a Worker when
+  available, post it as `altcha`, show `words.errors.challenge` when the
+  server refuses the challenge, and leave the provider widgets alone (their
+  own scripts add the response field to the form). Size budget rises to 8 KB.
+- **Orchestrator (UI):** the settings rows (provider, site key, secret),
+  the form's "Ask a challenge" switch, the renderer's widget markup, the
+  flags on the signups table, translations, the plan and the standard.

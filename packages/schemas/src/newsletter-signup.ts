@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { PaginationMetaSchema } from './api.js'
 import { UiLanguageSchema } from './identity.js'
 import {
+  NewsletterChallengeProviderSchema,
   NewsletterConsentSourceSchema,
   NewsletterConsentStateSchema,
   NewsletterRecordRefSchema,
@@ -128,6 +129,8 @@ export const NewsletterSignupFormSchema = z.object({
   /** Null while the form takes signups. */
   blocked: NewsletterSignupFormBlockSchema.nullable(),
   buttonLabel: z.string(),
+  /** Whether the team's managed challenge (Turnstile or hCaptcha, its own keys) stands before the button. */
+  challenge: z.boolean(),
   counts: NewsletterSignupCountsSchema,
   createdAt: z.string().datetime(),
   description: z.string(),
@@ -179,6 +182,7 @@ export type NewsletterSignupFormCreate = z.infer<typeof NewsletterSignupFormCrea
 /** Every setting saves on its own; the server checks `fields` against the CRM's properties as the caller reads them. */
 export const NewsletterSignupFormUpdateSchema = z.object({
   buttonLabel: z.string().trim().min(1).max(NEWSLETTER_SIGNUP_LIMITS.buttonCharacters),
+  challenge: z.boolean(),
   description: z.string().trim().max(NEWSLETTER_SIGNUP_LIMITS.descriptionCharacters),
   fields: NewsletterSignupFieldsSchema,
   language: UiLanguageSchema,
@@ -245,6 +249,15 @@ export const NEWSLETTER_SIGNUP_BLOCKS = [
 export const NewsletterSignupBlockSchema = z.enum(NEWSLETTER_SIGNUP_BLOCKS)
 export type NewsletterSignupBlock = z.infer<typeof NewsletterSignupBlockSchema>
 
+/**
+ * What the intake noticed about a signup, for a person reading the list:
+ * a throwaway address, a form filled faster than a person types, or an
+ * address that keeps coming back. None refuses a signup by itself.
+ */
+export const NEWSLETTER_SIGNUP_FLAGS = ['disposable', 'fast', 'repeated'] as const
+export const NewsletterSignupFlagSchema = z.enum(NEWSLETTER_SIGNUP_FLAGS)
+export type NewsletterSignupFlag = z.infer<typeof NewsletterSignupFlagSchema>
+
 export const NewsletterSignupSchema = z.object({
   addedAt: z.string().datetime().nullable(),
   blockedCode: NewsletterSignupBlockSchema.nullable(),
@@ -253,6 +266,7 @@ export const NewsletterSignupSchema = z.object({
   confirmedAt: z.string().datetime().nullable(),
   createdAt: z.string().datetime(),
   email: z.string(),
+  flags: z.array(NewsletterSignupFlagSchema),
   formId: z.string().uuid(),
   id: z.string().uuid(),
   /**
@@ -298,6 +312,8 @@ export const NewsletterSignupFormPublicSchema = z.object({
   /** False while the form takes no signups; the pages say so instead of drawing fields. */
   accepting: z.boolean(),
   buttonLabel: z.string(),
+  /** The managed challenge to draw above the button, under the team's own site key; null for none. */
+  challenge: z.object({ provider: NewsletterChallengeProviderSchema, siteKey: z.string() }).strict().nullable(),
   description: z.string(),
   fields: z.array(NewsletterSignupFieldSchema.omit({ propertyKey: true })),
   id: z.string().uuid(),
@@ -336,6 +352,8 @@ export const newsletterSignupHoneypotName = (formId: string): string => `b_${for
  * admin's (`page`, `sentPage`, `confirmedPage`, `invalidPage`).
  */
 export const NEWSLETTER_SIGNUP_PUBLIC_PATHS = {
+  /** A proof-of-work challenge the script solves before posting; answered with CORS for any site. */
+  challenge: (formId: string) => `/api/newsletter/forms/${formId}/challenge`,
   /** The confirmation email's link: `token` is the signup's signed token; lands on `confirmedPage` or the redirect. */
   confirm: (token: string) => `/api/newsletter/subscribe/confirm/${token}`,
   /** The hosted page after the link is pressed. */

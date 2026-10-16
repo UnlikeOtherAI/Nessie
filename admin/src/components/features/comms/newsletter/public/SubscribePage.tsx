@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   newsletterSignupEmbedConfig,
   newsletterSignupPageWords,
-  newsletterSignupScriptUrl,
+  newsletterSignupScriptUrls,
   renderNewsletterSignupMarkup,
   type NewsletterSignupEmbedConfig,
   type NewsletterSignupFormPublic,
@@ -38,11 +38,12 @@ const HostedForm = ({ form }: { form: NewsletterSignupFormPublic }) => {
     const queue: NewsletterSignupEmbedConfig[] = window.nessieSignup ?? []
     window.nessieSignup = queue
     queue.push(newsletterSignupEmbedConfig(shown))
-    const src = newsletterSignupScriptUrl(origins)
-    if (!document.querySelector(`script[src="${src}"]`)) {
+    for (const src of newsletterSignupScriptUrls(shown, origins)) {
+      if (document.querySelector(`script[src="${src}"]`)) continue
       const script = document.createElement('script')
       script.src = src
       script.async = true
+      script.defer = true
       document.body.append(script)
     }
   }, [origins, shown])

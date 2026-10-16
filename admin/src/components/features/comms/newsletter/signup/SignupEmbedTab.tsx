@@ -8,6 +8,7 @@ import {
   type NewsletterSignupForm,
 } from '@nessie/schemas'
 
+import { useNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
 import { Notice } from '../../../../primitives/Notice'
 import { CopyField } from '../../../../shared/CopyField'
 import { Disclosure } from '../../../../shared/Disclosure'
@@ -51,7 +52,8 @@ const CodeBlock = ({ label, text }: { label: string; text: string }) => (
 export const SignupEmbedTab = ({ form, teamName }: { form: NewsletterSignupForm; teamName: string }) => {
   const { t } = useTranslation('commsNewsletter')
   const origins = signupOrigins()
-  const view = useMemo(() => publicFormView(form, teamName), [form, teamName])
+  const provider = useNewsletterSettings().data?.challenge ?? null
+  const view = useMemo(() => publicFormView(form, teamName, provider), [form, provider, teamName])
   const code = useMemo(() => renderNewsletterSignupEmbedCode(view, origins), [origins, view])
   const brief = useMemo(() => renderNewsletterSignupAssistantBrief(view, origins), [origins, view])
   const pageUrl = newsletterSignupPageUrl(origins, form.id)
