@@ -74,6 +74,7 @@
     "test:e2e:comms-senders": "node e2e/comms/sender-inbox.mjs",
     "test:e2e:comms-unreplied": "node e2e/comms/unreplied-inbox.mjs",
     "test:e2e:comms": "node e2e/comms/run.mjs",
+    "test:e2e:website-chat": "node e2e/website-chat/run.mjs",
     "test:e2e:identity-assignment": "node e2e/comms/identity-assignment.mjs",
     "test:e2e:crm-affiliation": "node e2e/crm-records/affiliation-assignment.mjs",
     "test:e2e:crm-suggestion-cards": "node e2e/comms/crm-suggestion-cards.mjs",
