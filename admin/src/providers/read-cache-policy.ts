@@ -3,13 +3,14 @@ import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationSummarySchema, AgentDmNavigationRecordSchema, AgentMenuRecordSchema,
   BoardRecordSchema, FavoriteRecordSchema, PaginationMetaSchema, ProjectRecordSchema,
-  SavedProjectDirectoryEntrySchema, type MeResponse,
+  SavedBoardCardsSchema, SavedProjectDirectoryEntrySchema, type MeResponse,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { agentKeys } from '../facades/agents/keys'
 import { channelKeys } from '../facades/channels/keys'
 import { favoriteKeys } from '../facades/favorites/keys'
 import { projectKeys } from '../facades/projects/keys'
+import { taskKeys } from '../facades/tasks/keys'
 import { paginationKeys } from '../lib/query-keys'
 
 const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
@@ -18,7 +19,8 @@ const same = (a: QueryKey, b: QueryKey) => hashKey(a) === hashKey(b)
 export const deniedReadFamilies = (key: QueryKey): QueryKey[] => {
   if (key[0] === agentKeys.all[0]) return [agentKeys.all]
   if (key[0] === channelKeys.all[0]) return [channelKeys.all, agentKeys.all]
-  if (key[0] === projectKeys.all[0]) return [projectKeys.all]
+  if (key[0] === projectKeys.all[0]) return [projectKeys.all, taskKeys.all]
+  if (key[0] === taskKeys.presentedAll[0]) return [taskKeys.presentedAll, taskKeys.all]
   return [key]
 }
 const ConversationPagesSchema = z.object({
@@ -63,6 +65,8 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   else if (same(key, projectKeys.all)) schema = ProjectRecordSchema.array()
   else if (isDirectoryPage(key)) schema = DirectoryPageSchema
   else if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) schema = BoardRecordSchema.array()
+  else if (typeof key[1] === 'string' && typeof key[3] === 'string'
+    && same(key, taskKeys.boardCards(key[1], key[3]))) schema = SavedBoardCardsSchema
   const result = schema?.safeParse(data)
   return result?.success ? result.data : undefined
 }

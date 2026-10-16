@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import type { TaskCardDisplayRecord } from '@nessie/schemas'
 import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { Pill } from '../../../primitives/Pill'
 import { RemotePersonPill } from './RemotePersonPill'
@@ -13,7 +13,7 @@ import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
  */
 
 /** How urgent the ticket is: the signal glyph, coloured by priority, its name as the tooltip. */
-export const TicketPriorityGlyph = ({ priority }: { priority: TaskRecord['priority'] }) => {
+export const TicketPriorityGlyph = ({ priority }: { priority: TaskCardDisplayRecord['priority'] }) => {
   const { t } = useTranslation('projects')
   return (
     <svg
@@ -41,9 +41,11 @@ export const TicketAssigneePill = ({
   task,
 }: {
   className?: string
-  task: Pick<TaskRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink'>
+  task: Pick<TaskCardDisplayRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink'>
 }) => {
   const { t } = useTranslation('projects')
+  // Saved cards have no profile projection; absence is not Unassigned.
+  if (task.assigneeName === undefined && task.externalLink === undefined) return null
   return !task.assigneeDelegated && task.assigneeName === null && task.externalLink?.remoteAssigneeDisplay ? (
     <RemotePersonPill
       className={className}

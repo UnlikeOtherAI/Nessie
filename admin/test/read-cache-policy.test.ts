@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
+import { BoardTaskRecordSchema } from '@nessie/schemas'
 import { agentKeys } from '../src/facades/agents/keys'
 import { channelKeys } from '../src/facades/channels/keys'
 import { organizationKeys } from '../src/facades/organization/keys'
@@ -43,7 +44,7 @@ test('menu projections recursively exclude profiles, hierarchy, membership, perm
   const agent = { id: id(4), name: 'CTO', role: 'Assistant', channelIds: [id(5)],
     owner: { userId: id(3), ...profile }, ownerUserId: id(3), toolPolicy: { [forbidden]: true },
     dmAddressable: true, systemPrompt: forbidden, organization: { name: forbidden }, permissions: [forbidden] }
-  const navigation = { id: id(5), type: 'dm', systemChannelType: null, lastMessageAt: at,
+  const navigation = { id: id(5), type: 'dm', lastMessageAt: at,
     label: forbidden, teamName: forbidden, team: { name: forbidden }, members: [profile],
     viewerCanManage: true, viewerIsMember: true, personalAssistantPresences: [profile] }
   const summary = { id: id(6), agentId: id(4), title: 'Plan release', titleIsDefault: false, isGeneral: false,
@@ -93,4 +94,22 @@ test('scope is an opaque stable authority digest; profile labels never enter its
     memberships: [{ ...me.memberships![0]!, role: 'admin' }] }), scope)
   assert.notEqual(readCacheScope('https://api.example.test', { ...me,
     context: { ...me.context, teamId: id(99) as never } }), scope)
+})
+
+test('board card metadata cannot hydrate a full task or copy body/profile/permission fields', () => {
+  const full = { id: id(11), organizationId: id(2), projectId: id(1), boardId: id(9),
+    iterationId: null, storyPoints: null, fieldValues: { [id(12)]: { profile } }, externalLink: null,
+    agentId: null, parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
+    dueDate: null, archivedAt: null, title: 'Delivery ticket', purpose: forbidden, detail: forbidden,
+    assigneeUserId: id(3), assigneeAgentId: null, assigneeName: forbidden, ownerUserId: id(3),
+    ownerName: forbidden, createdByUserId: id(3), labels: [], commentCount: 0, attachmentCount: 0,
+    viewerCanEdit: true, createdAt: at, updatedAt: at, columnId: id(13), position: 0 }
+  assert(BoardTaskRecordSchema.safeParse(full).success)
+  const projected = projectCachedRead(taskKeys.boardCards(id(1), id(9)), { tasks: [full], truncated: false, epics: [] })
+  assert(projected && typeof projected === 'object' && 'tasks' in projected)
+  assert(!JSON.stringify(projected).includes(forbidden))
+  assert(!JSON.stringify(projected).includes('viewerCanEdit'))
+  const [card] = (projected as { tasks: unknown[] }).tasks
+  assert.equal(BoardTaskRecordSchema.safeParse(card).success, false, 'full DTO contract remains strict')
+  assert.equal(projectCachedRead(taskKeys.forBoard(id(1), id(9)), { tasks: [full], truncated: false, epics: [] }), undefined)
 })

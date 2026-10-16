@@ -1,8 +1,9 @@
 import { useId, useMemo } from 'react'
+import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { BoardTicketWorkRecord, EpicSummary, TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 
-import type { BoardColumnRecord, BoardTaskRecord } from '../../../../facades/boards/hooks'
+import type { BoardColumnRecord } from '../../../../facades/boards/hooks'
 import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
@@ -15,7 +16,7 @@ import { statusLabel } from './kanban-config'
 import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
 import { useCollapsedEpics } from './useCollapsedEpics'
 
-type Node = BoardListNode<BoardTaskRecord>
+type Node = BoardListNode<BoardCardDisplayRecord>
 
 type BoardListViewProps = {
   board: { id: string; columns: readonly BoardColumnRecord[] }
@@ -28,7 +29,7 @@ type BoardListViewProps = {
   onOpenTask: (task: { id: string }) => void
   showArchived: boolean
   /** The cards to draw, already narrowed by the board's filters. */
-  tasks: readonly BoardTaskRecord[]
+  tasks: readonly BoardCardDisplayRecord[]
   ticketWork?: BoardTicketWorkRecord | undefined
 }
 

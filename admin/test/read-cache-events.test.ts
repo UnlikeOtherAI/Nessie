@@ -91,6 +91,7 @@ test('scope replacement cancels old reads and cannot re-save the old generation'
   let release!: (value: typeof product[]) => void
   try {
     h.put(); h.cache.flush()
+    await h.client.invalidateQueries({ queryKey: projectKeys.all })
     const pending = h.client.fetchQuery({ queryKey: projectKeys.all,
       queryFn: () => new Promise<typeof product[]>((done) => { release = done }) }).catch(() => undefined)
     h.cache.activate('replacement-authority')
