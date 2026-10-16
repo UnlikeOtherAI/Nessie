@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
 
 import {
   createProjectTaskAssignmentAttention,
+  prepareProjectTaskAssignmentAttention,
   type ProjectTaskAssignmentAudience,
 } from '../src/project-task-attention.js'
+import { actor, cleanup, mirror, runDatabaseTest, seed } from './board-source-local-worker-fixture.js'
 
 type AlertRow = {
   eventKey: string
@@ -30,11 +33,13 @@ const makeTransaction = (rows: AlertRow[]) => {
     $executeRaw: async () => { outboxWrites += 1; return 1 },
     projectMember: { findFirst: async () => ({ id: 'project-grant' }) },
     userAlert: {
-      updateMany: async ({ where }: { where: { eventKey: { not: string } | null } }) => {
-        const oldKey = where.eventKey && 'not' in where.eventKey ? where.eventKey.not : null
+      updateMany: async ({ where }: { where: { OR: Array<{ eventKey: { not: string } | null }> } }) => {
         let count = 0
         for (const row of rows) {
-          if (row.readAt !== null || row.eventKey === oldKey) continue
+          const shouldRetire = where.OR.some((condition) => condition.eventKey === null
+            ? row.eventKey === null
+            : row.eventKey.not !== row.eventKey)
+          if (row.readAt !== null || !shouldRetire) continue
           row.readAt = new Date()
           count += 1
         }
@@ -65,6 +70,9 @@ const makeAudience = (userIds: string[]): ProjectTaskAssignmentAudience => ({
 const input = (eventKey: string, overrides: Partial<{
   actorUserId: string
   assigneeUserId: string | null
+  organizationId: string
+  projectId: string
+  taskId: string
   teamId: string | null
 }> = {}) => ({
   actorUserId,
@@ -77,22 +85,73 @@ const input = (eventKey: string, overrides: Partial<{
   ...overrides,
 })
 
-test('a newer assignment retires the prior alert while an idempotent retry keeps its row', async () => {
-  const rows: AlertRow[] = []
-  const tx = makeTransaction(rows)
-  const attention = createProjectTaskAssignmentAttention(makeAudience([assigneeUserId]))
+runDatabaseTest('a newer assignment retires the prior alert while an idempotent retry keeps its row and queue job', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  let assigneeUserId: string | undefined
+  let taskId: string | undefined
+  t.after(async () => {
+    if (assigneeUserId && taskId) {
+      const alerts = await prisma.userAlert.findMany({ where: {
+        organizationId: s.organizationId, taskId, userId: assigneeUserId, kind: 'task_assigned',
+      }, select: { id: true } })
+      await prisma.queueJob.deleteMany({ where: {
+        idempotencyKey: { in: alerts.map(({ id }) => `attention:${id}`) },
+      } })
+    }
+    await cleanup(prisma, s)
+    if (assigneeUserId) await prisma.user.delete({ where: { id: assigneeUserId } })
+    await prisma.$disconnect()
+  })
+  const assignee = await prisma.user.create({ data: { displayName: 'Current teammate', email: `attention-${Date.now()}@example.test` } })
+  assigneeUserId = assignee.id
+  await prisma.organizationMember.create({ data: { organizationId: s.organizationId, userId: assignee.id } })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: assignee.id } })
+  await prisma.projectMember.create({ data: { projectId: s.projectId, userId: assignee.id } })
+  taskId = (await mirror(prisma, s)).taskId
+  const alertInput = (eventKey: string) => input(eventKey, {
+    actorUserId: s.userId, assigneeUserId: assignee.id, organizationId: s.organizationId,
+    projectId: s.projectId, taskId: taskId!, teamId: s.teamId,
+  })
 
-  await attention(tx as never, input('task-event-1'))
-  await attention(tx as never, input('task-event-1'))
-  assert.equal(rows.length, 1)
-  assert.equal(rows[0]?.readAt, null)
-  assert.equal(tx.outboxWrites(), 1)
+  const writeAttention = async (eventKey: string) => {
+    const attention = await prepareProjectTaskAssignmentAttention(prisma, actor(s), assignee.id)
+    await prisma.$transaction((tx) => attention(tx, alertInput(eventKey)))
+  }
+  await writeAttention('task-event-1')
+  const first = await prisma.userAlert.findMany({ where: { taskId, userId: assignee.id, kind: 'task_assigned' } })
+  assert.equal(first.length, 1)
+  assert.equal(first[0]?.readAt, null)
+  const firstJobKey = `attention:${first[0]!.id}`
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: firstJobKey, topic: 'attention.dispatch' } }), 1)
 
-  await attention(tx as never, input('task-event-2'))
+  await writeAttention('task-event-1')
+  assert.equal(await prisma.userAlert.count({ where: { taskId, userId: assignee.id, kind: 'task_assigned' } }), 1)
+  assert.equal(await prisma.userAlert.findUniqueOrThrow({ where: { id: first[0]!.id } }).then(({ readAt }) => readAt), null)
+  assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: firstJobKey, topic: 'attention.dispatch' } }), 1)
+
+  await writeAttention('task-event-2')
+  const rows = await prisma.userAlert.findMany({ where: { taskId, userId: assignee.id, kind: 'task_assigned' } })
   assert.equal(rows.length, 2)
-  assert.notEqual(rows[0]?.readAt, null)
-  assert.equal(rows[1]?.readAt, null)
-  assert.equal(tx.outboxWrites(), 2)
+  assert.notEqual(rows.find(({ eventKey }) => eventKey === 'task-event-1')?.readAt, null)
+  const current = rows.find(({ eventKey }) => eventKey === 'task-event-2')
+  assert.ok(current)
+  assert.equal(current.readAt, null)
+  assert.equal(await prisma.queueJob.count({ where: {
+    idempotencyKey: { in: rows.map(({ id }) => `attention:${id}`) }, topic: 'attention.dispatch',
+  } }), 2)
+
+  const rollbackAttention = await prepareProjectTaskAssignmentAttention(prisma, actor(s), assignee.id)
+  await assert.rejects(prisma.$transaction(async (tx) => {
+    await rollbackAttention(tx, alertInput('task-event-3'))
+    throw new Error('force task transaction rollback')
+  }), /force task transaction rollback/)
+  assert.equal(await prisma.userAlert.count({ where: { taskId, userId: assignee.id, kind: 'task_assigned' } }), 2)
+  assert.equal(await prisma.queueJob.count({ where: {
+    idempotencyKey: { in: rows.map(({ id }) => `attention:${id}`) }, topic: 'attention.dispatch',
+  } }), 2)
+  assert.equal((await prisma.userAlert.findUniqueOrThrow({ where: { id: first[0]!.id } })).readAt?.getTime(),
+    rows.find(({ eventKey }) => eventKey === 'task-event-1')?.readAt?.getTime())
 })
 
 test('a self-assignment still retires the previous alert without preparing a roster', async () => {
