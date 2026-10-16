@@ -7,6 +7,8 @@ import {
   SavedProjectDirectoryEntrySchema, type MeResponse,
 } from '@nessie/schemas'
 import { z } from 'zod'
+import { READ_CACHE_KEY } from '../lib/read-query-cache'
+import { scopedContentStorageKey, teamContentKey } from '../lib/team-content-context'
 import { agentKeys } from '../facades/agents/keys'
 import { channelKeys } from '../facades/channels/keys'
 import { favoriteKeys } from '../facades/favorites/keys'
@@ -93,4 +95,31 @@ export const readCacheScope = (baseUrl: string, me: MeResponse): string => {
   const digest = new Sha256()
   digest.update(authority)
   return Array.from(digest.digestSync(), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+const SessionReadHintsSchema = z.object({
+  sub: z.string().min(1), org: z.string().min(1), team: z.string().min(1),
+})
+
+/** Structural bearer hints address deletion only; they never admit or activate content. */
+export const retireSessionReadSnapshot = (
+  storage: () => Pick<Storage, 'removeItem'>,
+  apiOrigin: string,
+  expectedToken: string | null,
+  currentToken: string | null,
+): void => {
+  if (!expectedToken || expectedToken !== currentToken) return
+  try {
+    const parts = expectedToken.split('.')
+    if (parts.length !== 3 || parts.some((part) => !part)) return
+    const payload = parts[1]!.replace(/-/g, '+').replace(/_/g, '/')
+    const parsed = SessionReadHintsSchema.safeParse(JSON.parse(new TextDecoder().decode(
+      Uint8Array.from(atob(payload), (character) => character.charCodeAt(0)),
+    )))
+    if (!parsed.success) return
+    const key = scopedContentStorageKey(READ_CACHE_KEY, { key: teamContentKey({
+      apiOrigin, userId: parsed.data.sub, organizationId: parsed.data.org, teamId: parsed.data.team,
+    }) })
+    if (key) storage().removeItem(key)
+  } catch { /* Optional storage or malformed deletion hints cannot block session recovery. */ }
 }

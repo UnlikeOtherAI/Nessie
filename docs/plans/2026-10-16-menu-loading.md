@@ -31,6 +31,21 @@ Startup assets, Threads inbox, general board SQL, realtime deltas and selector
 pagination remain with that broader plan. Do not dispatch two owners to the
 same files. Its requested model overrides are not assignments for this run.
 
+Adjacent PERF-09 work remains outside this PR: a Saved Replies selector needs
+team-owned spaces, while the current spaces endpoint returns readable spaces
+inside the selected team, including project/agent spaces. No public filter
+currently means exact `space.teamId` ownership. The sibling follow-up must start
+after accepted MENU-C and, if implementing `teamOwnedOnly`, derive the team from
+the admitted viewer and apply exact ownership before both paging and counting.
+It must cover mixed ownership, sibling/no-team boundaries, cursors/counts and
+the 200-row limit. This menu run does not claim that selector is complete or
+that draining readable pages then filtering them provides correct paging.
+The sibling PERF-04 follow-up also owns deeper EXPLAIN/index investigation,
+caption-body byte accounting and moving the bounded dashboard recent-pages
+consumer to a separately reviewed metadata contract. MENU-C measures its own
+selective caption reads, but leaves that dashboard's full-history authority
+path unchanged. These adjacent investigations are not completed by this PR.
+
 ## Starting evidence
 
 Source audit: `54cc76b27d24f6646d4ee2bfd28772564bfbe940`.
@@ -63,6 +78,12 @@ Every worker gets an exclusive branch/worktree from the current integrated base.
 The integration worktree is
 `C:\Users\ondre\Projects\Nessie\.worktrees\channel-history-load`, branch
 `codex/channel-history-load`. The primary checkout remains on main.
+
+Following the user's Sol-only orchestration direction, the integration worker
+owns `.worktrees/menu-integration-sol`, branch `codex/menu-integration-sol`,
+created from `def2ae6b07c1dfa9ea47ec7d4c5bb60c03da614e`. Root only coordinates
+acceptance and final delivery. Final integrated verification uses this worker's
+tree; its proposed fixed ports are 5944/5945, pending availability and lane grant.
 
 | ID | Ownership | Directory under `.worktrees/` | Branch | API/admin ports | Predecessors |
 | --- | --- | --- | --- | --- | --- |
@@ -145,29 +166,29 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 
 - [ ] Baseline root/tree/Latest reads with existing and missing folders, small
   and large document sets, and multiple page revisions.
-- [ ] Batch-load existing project folders; provision only missing folders through
+- [x] Batch-load existing project folders; provision only missing folders through
   the existing idempotent locked creation path.
-- [ ] Preserve first-use My Documents and reachable project-folder guarantees.
-- [ ] Make completed legacy repair a single canonical, id-only no-op query on
+- [x] Preserve first-use My Documents and reachable project-folder guarantees.
+- [x] Make completed legacy repair a single canonical, id-only no-op query on
   normal root reads; preserve the existing synchronous, idempotent retry for
   genuinely incomplete documents, with selected-team and private-agent gates.
-- [ ] Introduce an explicit metadata-only listing projection shared by tree and
+- [x] Introduce an explicit metadata-only listing projection shared by tree and
   Latest consumers, with batched disclosure metadata rather than full-version
   hydration. Ordinary entitled rows require no version bodies.
-- [ ] Preserve safe published captions, legacy integrity requirements and
+- [x] Preserve safe published captions, legacy integrity requirements and
   private-derived disclosure rules; do not expose hidden draft metadata.
-- [ ] Preserve folders, order, shares, children and detail/body opening.
-- [ ] Keep Documents and Project Docs on the same Finder/provider implementation.
-- [ ] Retain only the destination's own data during loading; prevent prior-space
+- [x] Preserve folders, order, shares, children and detail/body opening.
+- [x] Keep Documents and Project Docs on the same Finder/provider implementation.
+- [x] Retain only the destination's own data during loading; prevent prior-space
   placeholder content appearing under a different space.
-- [ ] Measure large spaces before adding bounded folder-level reads; preserve
+- [x] Measure large spaces before adding bounded folder-level reads; preserve
   reachability and continuations if pagination is needed.
-- [ ] Keep bodies out of saved reads; coordinate any proposed metadata snapshot
+- [x] Keep bodies out of saved reads; coordinate any proposed metadata snapshot
   with MENU-D before implementation.
-- [ ] Run focused knowledge/API disclosure and provisioning tests plus headless
+- [x] Run focused knowledge/API disclosure and provisioning tests plus headless
   Finder, document-opening and Project Docs journeys.
-- [ ] Update knowledge/provider docs and produce review PR with screenshots.
-- [ ] Lead independently reviews and integrates the tested SHA.
+- [x] Update knowledge/provider docs and produce review PR with screenshots.
+- [x] Lead independently reviews and integrates the tested SHA.
 
 No fire-and-forget repair, hand-editing of stuck jobs or silent truncation may
 substitute for a durable recovery path. If a migration prerequisite is too broad,
@@ -185,37 +206,39 @@ do not claim universal zero-body database work or invent substitute titles.
 
 ## MENU-D — Projects and saved-read safety
 
-- [ ] Reproduce the actual paginated Projects directory cache miss in a durable
+- [x] Reproduce the actual paginated Projects directory cache miss in a durable
   regression using the screen's real key factory and response envelope.
-- [ ] Match parameters, cursor, direction and page size correctly.
-- [ ] Restore only eligible product metadata; resolve embedded people from live
+- [x] Match parameters, cursor, direction and page size correctly.
+- [x] Restore only eligible product metadata; resolve embedded people from live
   UOA-backed reads or bounded memory, with explicit shared response schemas.
-- [ ] Audit new/affected snapshot projections recursively for UOA-owned profiles,
+- [x] Audit new/affected snapshot projections recursively for UOA-owned profiles,
   hierarchy, membership and permission copies, including the scope key itself.
-- [ ] Version/invalidate incompatible snapshots; provide no legacy restoration
+- [x] Version/invalidate incompatible snapshots; provide no legacy restoration
   path that reintroduces prohibited values.
-- [ ] Preserve fresh /me validation, selected-team generations, late-write fences,
+- [x] Preserve fresh /me validation, selected-team generations, late-write fences,
   mutation fencing, age/size limits, denial clearing and transient-error recovery.
-- [ ] Clear refused canonical and derived display families synchronously,
+- [x] Clear refused canonical and derived display families synchronously,
   including disk snapshots while a mutation is pending; an immediate reload
   must not restore data whose refusal is already known.
-- [ ] Write no snapshot for 1,000 unrelated query events or unchanged eligible
+- [x] Write no snapshot for 1,000 unrelated query events or unchanged eligible
   projections; preserve bounded renewal after the prior receipt ages.
-- [ ] Test all Channels summary keys against the saved-read contract and verify
+- [x] Test all Channels summary keys against the saved-read contract and verify
   restoration before held network reads finish.
 - [ ] Inspect board/default-board prewarming and start independent reads together
   where measurable, preserving sprint/board entitlement dependencies.
-- [ ] Keep project/board paging, links and destination-specific placeholders sound.
-- [ ] Preserve saved board cards through an explicit product-only display
+- [x] Keep project/board paging, links and destination-specific placeholders sound.
+- [x] Preserve saved board cards through an explicit product-only display
   record: title/id navigation may restore, while body, arbitrary fields, external
   payloads, people and permission fields remain live. Drag/edit require live facts;
   filters must handle unknown metadata without inventing assignments or grants.
-- [ ] Add a narrow metadata snapshot only where the reviewed disclosure contract
+- [x] Add a narrow metadata snapshot only where the reviewed disclosure contract
   permits; do not broaden persistence merely to make a reload look faster.
-- [ ] Run saved-read lifecycle tests and headless directory/board/team-switch flows.
-- [ ] Update the canonical saved-read documentation and broader plan overlap notes.
-- [ ] Produce review PR, migration evidence and screenshots.
-- [ ] Lead independently reviews and integrates the tested SHA.
+- [x] Run saved-read lifecycle tests and headless directory/board/team-switch flows.
+- [x] Update the canonical saved-read documentation and broader plan overlap notes.
+- [x] Produce reviewed source, snapshot-version evidence and screenshots; no worker PR under the current workflow.
+- [x] Lead independently reviews and integrates the tested SHA.
+
+Scoped completion evidence: MENU-D manifest and independent Sol final review linked below. Fresh /me behavior and saved-read fences are verified within the existing authority contract; the historical local-flag authority gap is addressed by the strict repair below, whose final rendered acceptance is still pending. Independent prewarming timing remains unproven. Final integrated verification and release remain separate open gates.
 
 The existing server profile-mirror migration is tracked in
 [UOA identity authority debt](2026-10-13-uoa-identity-authority-debt.md).
@@ -261,25 +284,25 @@ they do not enter CI. Verify only changed components and their dependencies.
 
 - [ ] Fresh session, warm navigation and reload are measured separately with
   one and five expanded branches and small/large histories.
-- [ ] Cached eligible names appear before held list responses; fresh results
+- [x] Cached eligible names appear before held list responses; fresh results
   replace them without blanking, scroll jumps or expansion loss.
-- [ ] Cold reads show loading immediately; successful empty, unavailable and
+- [x] Cold reads show loading immediately; successful empty, unavailable and
   retry states remain distinct.
-- [ ] Summary responses omit unused enrichment and avoid repeated same-request
+- [x] Summary responses omit unused enrichment and avoid repeated same-request
   UOA authority reads; record before/after timings and sample sizes honestly.
-- [ ] Clients stage labels do not invoke stage counting; slow CRM counts do not
+- [x] Clients stage labels do not invoke stage counting; slow CRM counts do not
   block unrelated menu actions or silently change selected-stage filtering.
-- [ ] Project directory snapshots match actual paging keys and persist only
+- [x] Project directory snapshots match actual paging keys and persist only
   eligible product data; legacy forbidden sentinel values do not survive upgrade.
-- [ ] Document listings preserve all entitled pages, safe published captions,
+- [x] Document listings preserve all entitled pages, safe published captions,
   shares, ordering and detail opening without full-version/history hydration;
   selective released-body caption reads are counted and never serialized.
 - [ ] Another account/team, revoked grants, 401/403/404 and late responses cannot
   restore or retain forbidden data; transient failures preserve permitted reads.
-- [ ] Existing create/open/more/filter/back/retry flows in the four affected
+- [x] Existing create/open/more/filter/back/retry flows in the four affected
   surfaces pass integrated regression checks at desktop and phone sizes.
-- [ ] Required focused lint/typechecks/tests and translated UI checks pass.
-- [ ] All worker review PRs are reviewed and integrated; none targets main.
+- [x] Required focused lint/typechecks/tests and translated UI checks pass.
+- [x] All worker review PRs are reviewed and integrated; none targets main.
 - [ ] The final PR links this checklist, evidence and measured results, and
   states any unverified limitation. Required CI checks are green before merge.
 - [ ] Pull main after merge, remove only this run's completed worktrees and
@@ -289,10 +312,10 @@ they do not enter CI. Verify only changed components and their dependencies.
 
 | Ticket | Review PR / tested SHA | Worker evidence | Lead review | Integrated SHA |
 | --- | --- | --- | --- | --- |
-| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots and assertions reviewed; cache restoration and integrated/Opus checks remain | `1c348375f` |
-| MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); product `dad573105`, browser `18e272d63` | Code, all 34 screenshots and functional assertions reviewed; integrated/Opus checks remain | `1de49ddc6` |
-| MENU-C | Pending | Pending | Pending | Pending |
-| MENU-D | Pending | Pending | Pending | Pending |
+| MENU-A | [#1369](https://github.com/UnlikeOtherAI/Nessie/pull/1369) / `6b075df4f` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-A/README.md); product `aa471a2a9`, harness `284503bd0` | Code, all 14 screenshots/assertions and prior Opus review completed. Initial A+B integrated headless rerun passed at `def2ae6b0`; [preserved proof](../evidence/2026-10-16-menu-loading/INTEGRATED-A-INITIAL/manifest.json). Final C/D combined rerun remains | `1c348375f` |
+| MENU-B | [#1371](https://github.com/UnlikeOtherAI/Nessie/pull/1371) / `fab9735be`; correction [#1372](https://github.com/UnlikeOtherAI/Nessie/pull/1372) / `e383f84b83a2bf93b28133fad6dacaec3c9abc4e` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-B/README.md); correction product `a027297f4`, focused `97cb5305c`, browser `2a60ee33a` | Independent Sol review opened all 34 final frames, verified every manifest hash, and reviewed source/assertions. Root accepted correction; [dispositions](../evidence/2026-10-16-menu-loading/lead-visual-review.md). Integrated rerun passed at product `03c580731`; see INTEGRATED-FINAL | Baseline `1de49ddc6`; correction `4787c020ccbb4fdd04f6069227dfd0184b7f7f13` |
+| MENU-C | [#1374](https://github.com/UnlikeOtherAI/Nessie/pull/1374) / evidence `02b7769af14eba42d9c15629334e31f13f043996`; status product `8b685bd7e`, harness `299bd47da` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-C/MANIFEST.md); 54 accepted PNGs, per-check source SHAs | Source/assertions and all final frames reviewed; 54 hashes verified. False-zero footer correction verified. Final-source types and combined rerun passed at product `03c580731`; see INTEGRATED-FINAL | `5724eb53ab28abd233bc909625070712712f0c4a` |
+| MENU-D | Evidence `f2a427f044b9d1d455b4325ecb92addf86ffda7c`; production `01c1b6c0f`; unit/UI `2048fe6aa` | [Manifest](../evidence/2026-10-16-menu-loading/MENU-D/manifest.json); 42 current PNGs at review `5300a76e3` / cold `975c5215c`, supporting board proof separate | All 217 artifact hashes/bytes match; current images and assertions reviewed. Independent [Sol report](../evidence/2026-10-16-menu-loading/independent-sol-final-review.md) accepts integration only. Combined checks and rendered review passed at product `03c580731`; see INTEGRATED-FINAL | `0aa6aa545`; review `03c580731` |
 
 MENU-A/B/C dispatched from `9696a7830910b372d79786cd8d9fd00cc6d65f45`.
 The user requested notice to the other process; the lead notified
@@ -314,9 +337,80 @@ existing HubSpot/DeepCRM editor journeys passed. Actual adapters with synthetic
 ten-stage transport used one call per label read instead of eleven; these are
 removed-work measurements, not production timings. The first integrated MENU-A
 browser attempt failed at its initial HTML fetch with ECONNRESET before any
-application assertion; its rerun is queued after the local compiler lane clears.
+application assertion. The rerun passed at `def2ae6b0`, at 1280/390 widths with
+30 summary requests each and all assertions, after verifying its own Vite
+server on 5845 served `@vite/client`. Its 14 screenshots, results and log were
+copied unchanged into tracked `INTEGRATED-A-INITIAL` evidence with file hashes.
+This proof predates MENU-C/D and does not replace the final combined-tree run.
 CI found one 121-character browser-harness line; `e3c86920d` wraps it without
 changing assertions, and ESLint passed for every changed MENU-A browser file.
 Main-branch delivery remains gated on green integrated CI.
 
-Final integrated evaluation and final main PR: pending.
+Historical checkpoint: final integrated evaluation was pending here. It subsequently passed at product `03c580731` below; the final main PR remains pending.
+
+Staged A/B/C verification at frozen `398f31d19` passed on Maxis: 184 focused
+tests, zero failures/cancellations/skips, 43/43 Turbo tasks. Real isolated
+PostgreSQL coverage ran with all 618 migrations applied. Output-validation
+regression passed. Provisional admission tests are observed behavior, not
+authority-policy acceptance. See `INTEGRATED-STAGED-ABC/README.md` and raw logs;
+the dependency setup failure is retained. This predates D and does not check
+off the final combined-tree gate.
+
+The same frozen `398f31d19` then passed API/admin scoped typechecks on Maxis:
+40/40 tasks, 6 cached, 7m34.27s; both owner checks executed. This verifies final
+C source types in the staged A/B/C tree. D corrections and the final combined
+browser/check gates remain pending; the compiler lane was released afterward.
+
+Historical release prerequisite (the whole-migration/product-choice hold below is superseded by the bounded strict repair): a fresh UOA organisation
+proof did not centrally refuse a removed selected-team membership. Provisional
+ordinary-team admission correction `b84129505` and focused policy coverage
+`effa140ec` are pushed and their staged regressions passed, but policy acceptance remains blocked. The reused helper's
+existing organisation-wide exception trusts a local flag without fresh UOA
+membership-policy confirmation. Current provisioning creates a real UOA team
+and stores its external binding; the older "nothing written to UOA" standard
+is stale, and legacy unbound inventory is unknown. Identity implementation and
+final delivery are stopped pending the authority trace and reviewed prerequisite
+plan with agreed scope; no
+compatibility fallback or recovery bypass is approved. Performance integration
+and verification preparation can continue. See `integration-review.md` for the
+exact boundary and recovery-path findings.
+
+Historical D staging checkpoint (later combined verification and the bounded repair supersede its pending status): D final correction was accepted for integration at evidence `f2a427f044b9d1d455b4325ecb92addf86ffda7c`, production `01c1b6c0f09761dc30c57588576420d645cf0ac8`. Clean three-way merge `0aa6aa545` preserved B/C gates and shared schema exports; independent report `bb99604f3` was applied as `03c580731`. All 217 manifest hashes/byte lengths matched; current inventory is 42 PNGs (40 review at 5300a76e3, two cold at 975c5215c), with supporting board proof and failed diagnostics separate. Independent Sol review found no unresolved D product finding. Final integrated focused checks/types and browser journeys remain pending. UOA authority scope and release acceptance remain blocked; provisional admission regressions have executed successfully in the earlier staged gate, which does not accept their organisation-wide policy.
+
+Integrated local follow-up at product inputs `03c580731` passed 250 focused tests (API menu 55 + Clients 30; admin 120 unit +2 lifecycle UI +6 Documents UI +35 Clients unit; schemas 2), zero failures/cancellations/skips, 44/44 tasks. Isolated DATABASE_URL was exported; SELECT 1 and 618 applied/no pending migrations were verified without logging the connection. Schema/admin types passed 11/11 tasks (4 cached), both relevant owners covered. Integrated A/B/C/D ALL plus D editor-review headless journeys passed desktop/phone; C reader oracle-only correction is `e7e182aec`. See INTEGRATED-FINAL for logs, current images and manifest. Verification elapsed times are not product latency measurements. This historical product proof predates the strict selected-team repair below; it does not establish that later authority correction. Required CI/one final PR/promotion/cleanup remain pending.
+
+## Bounded selected-team admission correction
+
+The earlier whole-migration/product-choice hold is withdrawn: fresh exact UOA team membership is an existing authority requirement. The broader profile/projection/hierarchy debt remains separately planned. This tranche adds no automatic UOA policy, hierarchy migration, identity copy, compatibility fallback or new UI.
+
+- [x] Independent review approves the canonical typed admission/recovery contract before source edits.
+- [x] Ordinary session routes default to selected-team authority: fresh allowed UOA organisation proof plus exact external org/team binding of the selected non-system team and actual roster inclusion. Local flags, projected roles and missing/malformed/empty rosters grant nothing. Resource/disclosure checks remain independent.
+- [x] Add a typed route-owned identity/organisation admission purpose to the existing Fastify/auth mechanism, never a URL allowlist. Identity-only actors carry no selected product project/team and receive no reusable resource-read receipt. Explicit account/profile/organisation/recovery routes retain their own domain gates.
+- [x] Preserve /auth/me safely: a normal Me DTO is produced only for an admitted selected context. A valid identity with a refused selection gets a typed existing reauthentication/recovery failure, never a bootstrap/content-capable B context. No new UI or implicit target fallback.
+- [x] Permit source-credential /auth/uoa/team and /auth/switch-context recovery through identity/org admission; validate the target against fresh exact UOA roster and the existing source-credential/team-switch contract. Remove the local organisation-wide target bypass without enrolling anyone.
+- [x] Fence refresh completion: a remembered refused B is forgotten and cannot repeatedly mint B. Forget only the refused remembered selection, validate the canonical UOA-issued source context against fresh exact roster, and recover through the existing validated UOA context branch with its new rotating cookie. This is authoritative source recovery, never an arbitrary local target fallback. Preserve valid rotated source material; only a definitive source refusal follows existing reauthentication/revocation. An unavailable post-rotation proof must preserve the new handle for recovery.
+- [x] Verify local no-IdP and delegated agent/voice authority remain unchanged; strict bound-team checks also apply wherever the shared admission predicate is already used.
+- [x] Cover missing/cross-org/unbound/system-managed binding, malformed/missing/empty roster, stale local roles/projections, valid creator/member, next-request removal/restoration, no resource/root read before refusal, identity-only receipt isolation, safe /me/profile/org/recovery and remembered-B refresh-loop fencing.
+- [ ] Run only affected focused API/domain checks and scoped types in an agreed bounded lane; use real isolated DATABASE_URL and record zero-skip coverage. Run existing headless recovery flows only where the changed transport/UI contract requires them.
+- [ ] Update affected standards, debt-plan scope, menu ledger and review evidence; commit/push coherent checkpoints and provide exact source/test results for sibling adoption. No PR/main merge/promotion until final verification and review.
+
+Production contract checkpoint bd2e5ae4a passed scoped TypeScript/TSX ESLint;
+focused runtime/types pending. Follow-up preserves real UOA external-ID picker
+entries and withholds unproved content for generic unauthenticated snapshots
+without misclassifying expiry. Source-only review found no further proven
+resource/receipt/rotation defect; final runtime/rendered acceptance remains open.
+
+### Startup saved-read retirement correction
+
+The real recovery evaluation found denied B disk reads surviving a held startup refresh because no admitted context/provider existed to receive an abort. The reviewed bounded correction reuses the existing scoped key builder, deriving only an exact deletion address from the current expected token's structural subject/org/team claims. These hints never admit content. Only that origin/subject/org/team read snapshot is removed, synchronously before awaiting renewal; drafts, credentials and unrelated scopes remain. Explicit retirement also fences an initially null generation.
+
+- [x] Review the key-builder reuse and current-token race contract before implementation.
+- [x] Implement and verify exact scoped disk retirement and repeated null-generation fencing.
+- [x] Prove malformed/stale tokens, other origins/subjects/teams, drafts and credentials are preserved.
+- [ ] Rerun the strict actual-provider startup/held-refresh/late-response browser regression.
+
+Frozen pre-correction source `5bac587eb` passed 64 API tests with zero skips and 40/40 scoped type tasks (9 cached, 19m27.631s). Its API transport-isolation limitation remains explicit until the fixture follow-up; this type result predates the startup correction.
+
+### Strict repair focused verification
+
+[SELECTED-TEAM proof](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/README.md) records final unit/API/type source `577271dc23`, production startup correction `878e8dedaf`, exact commands and private-safe database coverage. API 64 + admin 30 passed with zero skips; unchanged client-core 19 pass is reused by exact package tree. API/admin owner types passed 40/40 tasks (38 cached). These verify the checked source/contract criteria; actual-provider rendered recovery remains open until its full both-width evaluation and independent reconciliation complete. Earlier failed fixture attempts and pre-correction proof remain diagnostic, not final acceptance. The historical whole-migration/product-choice hold is withdrawn; the separate A01 debt plan remains open. No final PR/promotion/merge is authorized by this local proof.

@@ -260,3 +260,17 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+
+## Selected-team admission and recovery
+
+Run `test:selected-team-admission` through Turbo on API, admin and client-core
+with the actual isolated DATABASE_URL, UTC and synthetic encryption ring. It
+covers exact UOA team admission, real Me/HTTP refusal before resource reads,
+identity-only receipt isolation, actual PostgreSQL refresh rotation with refused
+remembered selection and preserved source credential, explicit target switching,
+local-mode controls, shared renewal mapping and admin mutation replay fences.
+The existing real-app headless recovery flow remains local only; prove denied B
+is retired while A renewal is held/unavailable, then only fresh A can activate.
+See [selected-team recovery](selected-team-admission.md).
+
+Selected-team rendered recovery uses local-only `@nessie/admin test:e2e:selected-team-recovery` (never CI); see the recovery guide above.

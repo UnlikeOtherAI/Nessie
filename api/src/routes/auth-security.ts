@@ -75,7 +75,7 @@ export const registerAuthSecurityRoutes = (
     return verification.ok ? verification.claims.sid : null
   }
 
-  app.get('/api/auth/sessions', async (request, reply) => {
+  app.get('/api/auth/sessions', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const sessions = await listUserSessions(prisma, actorContext.actor.actorId)
@@ -91,7 +91,7 @@ export const registerAuthSecurityRoutes = (
     }))))
   })
 
-  app.delete('/api/auth/sessions/:sessionId', async (request, reply) => {
+  app.delete('/api/auth/sessions/:sessionId', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const { sessionId } = request.params as { sessionId: string }
@@ -118,7 +118,7 @@ export const registerAuthSecurityRoutes = (
     return createApiResponse({ revoked })
   })
 
-  app.post('/api/auth/password', async (request, reply) => {
+  app.post('/api/auth/password', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     // No local passwords outside `local` mode, so there is nothing to change:
@@ -200,7 +200,7 @@ export const registerAuthSecurityRoutes = (
     return createApiResponse({ ok: true })
   })
 
-  app.post('/api/auth/switch-context', async (request, reply) => {
+  app.post('/api/auth/switch-context', { config: { sessionAuthority: 'organization' } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const body = parseInput(SwitchContextBodySchema, request.body, reply)

@@ -299,6 +299,21 @@ Provider directory inputs belong to `listing-inputs.ts`, alongside the existing
 space, page and recent-list inputs. The public provider contract never imports
 a native implementation module; native and external adapters implement the same
 types. This boundary changes no runtime read or authorization rule.
+Both ordinary and shared-root summary responses use `parseOutput` from
+`api/src/lib/api.ts`, preserving the strict summary DTO while classifying invalid
+server output as an internal 500. The primitive matches canonical commit
+`93a5c5b26`; its ordinary error retains the Zod cause for server diagnostics.
+The route regression uses the real API error handler to distinguish invalid
+provider output (500) from malformed caller query input (400).
+
+The reviewed selected-team predecessor at `17a89afadf` requires the exact live
+external team and organisation binding, including flagged teams; local flags
+grant no exception. Its canonical organisation-purpose recovery strips product
+scope and freshly proves the source before restoring Me/content. See
+[selected-team admission and recovery](selected-team-admission.md) for the
+owning contract and focused evaluations. The separate durable identity/hierarchy
+debt program does not replace this strict request boundary. Scoped predecessor
+acceptance does not establish the final combined performance run or release CI.
 
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and
