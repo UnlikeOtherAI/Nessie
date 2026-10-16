@@ -26,17 +26,27 @@ export const scenarios = [
     // Reuse the existing cache fixture so its exact saved-read contract stays owned there.
     const { createReadCacheFixtures } = await import('../../../read-cache/fixtures.mjs')
     const fixture = createReadCacheFixtures()
+    let held = false
+    let release
+    const pending = []
+    const barrier = new Promise((resolve) => { release = resolve })
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
     await installIdleActivitySocket(context)
     await context.route('**/api/**', fixture.respond)
     await context.route('**/api/announcements/banner', (route) => route.fulfill({ json: { data: null } }))
+    await context.route('**/api/projects/*/boards/*/tasks*', async (route) => {
+      if (held) { pending.push(new URL(route.request().url()).pathname); await barrier }
+      return fixture.respond(route)
+    })
     await go(page, baseURL, `/projects/${ids.project}/board`)
     await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
     await page.waitForFunction(() => Object.keys(localStorage)
       .filter((key) => key.split(':').at(-1)?.startsWith('nessie.read-cache.'))
       .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
-    fixture.hold()
-    return fixture
+    // Admission reads remain live. Requiring a saved identity/team hierarchy
+    // before content can paint would invalidate the UOA snapshot migration.
+    held = true
+    return { ...fixture, pending, release }
   } }),
   scenario('warm-navigation', 'Return to General through its link after visiting Planning', async ({ page, viewport }) => {
     if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
