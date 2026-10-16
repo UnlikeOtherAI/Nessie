@@ -14,7 +14,8 @@ const readCacheKey = (page, userId = ids.user) => page.evaluate(({ userId, orgId
     if (!key.startsWith(prefix) || !key.endsWith(suffix)) return false
     try {
       const scope = JSON.parse(decodeURIComponent(key.slice(prefix.length, -suffix.length)))
-      return Array.isArray(scope) && scope[1] === userId && scope[2] === orgId && scope[3] === teamId
+      return Array.isArray(scope) && scope[1] === userId
+        && scope[2] === orgId && scope[3] === teamId
     } catch { return false }
   }) ?? null
 }, { userId, orgId: ids.org, teamId: ids.team })

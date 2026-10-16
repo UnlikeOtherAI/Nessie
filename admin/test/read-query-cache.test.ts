@@ -389,7 +389,9 @@ test('authority changes immediately purge every prior scoped v1/v2 read snapshot
     project: projectCachedRead, purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
   cache.activate('prior-local-scope')
   cache.activate('')
-  assert.deepEqual([...values.keys()], ['nessie.content.v1:old-team:nessie.draft.v1'])
+  assert.deepEqual(
+    [...values.keys()], ['nessie.content.v1:old-team:nessie.draft.v1'],
+  )
   cache.stop()
   queryClient.clear()
 })
