@@ -41,6 +41,7 @@ export const runDatabaseEvaluation = async ({ evidence }) => {
   tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim(),
   dirty: Boolean(execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()),
   buildMode: 'source-service-evaluation-with-built-workspace-dependencies',
+  timingAcceptance: 'unreviewed; host and shared PostgreSQL load must qualify elapsed samples',
   connectionLimit: 4, frozenAlgorithm: frozen.provenance, channels: [], cards: [], indexes: [], limitations: [
     'Database transport uses the scoped Maxis-to-Minis SSH tunnel; elapsed client time is not API latency.',
     'SQL execution medians/p95 use five warmups and 30 alternating EXPLAIN ANALYZE samples per query pair.',
