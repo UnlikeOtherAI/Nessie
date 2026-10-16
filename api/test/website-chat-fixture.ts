@@ -17,8 +17,7 @@ import {
 import { createLifecycleState } from '../src/lifecycle.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { createCorsOriginChecker } from '../src/lib/server-origin-policy.js'
-import { registerWebsiteChatPublicRoutes } from '../src/routes/website-chat-public.js'
-import type { RouteDeps } from '../src/routes/types.js'
+import { registerWebsiteChatPublicRoutes, type WebsiteChatPublicDeps } from '../src/routes/website-chat-public.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
 
 /**
@@ -95,17 +94,17 @@ export const websiteChatWorld = async (
     }),
   })
   registerApiErrorHandler(app)
-  const deps = {
+  const deps: WebsiteChatPublicDeps = {
     prisma,
     lifecycle,
     rateLimiter: new RateLimiter(prisma),
     realtimeHub: {
-      publishWs: async (scopes: unknown[], input: { event: string; data: unknown }) => {
-        published.push({ scopes, ...input })
-        return {}
+      publishWs: async (scopes, input) => {
+        published.push({ scopes, event: input.event, data: input.data })
+        return { type: 'event' as const, event: input.event, data: input.data, ts: new Date().toISOString() }
       },
     },
-  } as unknown as RouteDeps
+  }
   registerWebsiteChatPublicRoutes(app, deps)
   await app.ready()
 

@@ -24,6 +24,18 @@ const send = (f: WebsiteChatWorld, conversation: { conversationId: string; visit
 const inbound = (f: WebsiteChatWorld, conversationId: string) =>
   f.prisma.commsMessage.count({ where: { conversationId, kind: 'inbound' } })
 
+/**
+ * The limiter counts in fixed windows of the database's clock (`rate_limit_buckets`):
+ * start where the whole test fits inside one, or a window turning over mid-test resets the count.
+ */
+const insideOneWindow = async (f: WebsiteChatWorld, windowMs: number, needMs: number): Promise<void> => {
+  const [row] = await f.prisma.$queryRaw<Array<{ now: number }>>`
+    SELECT (EXTRACT(EPOCH FROM NOW()) * 1000)::float8 AS now
+  `
+  const left = windowMs - ((row?.now ?? 0) % windowMs)
+  if (left < needMs) await new Promise((resolve) => setTimeout(resolve, left + 250))
+}
+
 dbTest('a message is stored once per client id, and only in its own conversation', async (t) => {
   const f = await websiteChatWorld(t)
   const visitorId = `browser-${randomUUID()}`
@@ -102,6 +114,7 @@ dbTest('a visitor keeps at most three conversations open', async (t) => {
 dbTest('ten messages a minute in one conversation, then 429 with a Retry-After', async (t) => {
   const f = await websiteChatWorld(t)
   const conversation = await f.started()
+  await insideOneWindow(f, 60_000, 20_000)
   for (let index = 0; index < 10; index += 1) {
     assert.equal((await send(f, conversation, `Zpráva ${index}`)).statusCode, 201, `message ${index}`)
   }
@@ -118,6 +131,7 @@ dbTest('ten messages a minute in one conversation, then 429 with a Retry-After',
 dbTest('twenty new conversations an hour from one address on one widget, then 429', async (t) => {
   const f = await websiteChatWorld(t)
   const address = `203.0.113.${Math.floor(Math.random() * 200) + 20}`
+  await insideOneWindow(f, 3_600_000, 60_000)
   for (let index = 0; index < 20; index += 1) {
     assert.equal((await f.start({}, address)).response.statusCode, 201, `start ${index}`)
   }
