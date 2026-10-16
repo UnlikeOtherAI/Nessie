@@ -4,6 +4,7 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import type { NormalisedItem } from '@nessie/board-sources'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { applyInboundItem, type BoardSourceApplyContext } from '../src/board-source-apply.js'
 import {
@@ -325,6 +326,109 @@ runDatabaseTest('bound source mappings use current exact-team UOA emails, not co
       select: { email: true, displayName: true } }), [
       { email: null, displayName: null }, { email: null, displayName: null },
     ])
+  } finally {
+    if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
+    if (userIds.length > 0) await prisma.user.deleteMany({ where: { id: { in: userIds } } })
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('bound manual targets are current UOA org principals and remain team-scoped on projection', async () => {
+  const prisma = new PrismaClient()
+  let organizationId: string | undefined
+  const userIds: string[] = []
+  try {
+    const seeded = await seedBoundIdentityTeams(prisma, (id, userId) => {
+      organizationId = id
+      if (userId) userIds.push(userId)
+    })
+    const connection = await prisma.boardSourceConnection.create({ data: {
+      organizationId: seeded.organizationId,
+      ownerUserId: seeded.userAId,
+      provider: 'linear',
+      externalAccountId: seeded.subjectA,
+      externalTenantId: seeded.tenant.externalTenantKey,
+    } })
+    const board = await prisma.board.create({ data: {
+      organizationId: seeded.organizationId,
+      projectId: seeded.teamA.projectId,
+      name: 'Team A board',
+      isDefault: true,
+      position: 0,
+    } })
+    const source = await prisma.boardSource.create({ data: {
+      boardId: board.id,
+      projectId: seeded.teamA.projectId,
+      organizationId: seeded.organizationId,
+      connectionId: connection.id,
+      provider: 'linear',
+      name: 'Team A source',
+      container: { teamId: seeded.teamA.teamId },
+      containerKey: `team-a-${randomUUID()}`,
+      stateMapping: [],
+      fieldMappings: [],
+      createdByUserId: seeded.userAId,
+      checkpoint: { phase: 'initial' },
+    } })
+    const uoaIdentity: UoaSessionIdentity = {
+      organizationId: seeded.externalOrgId,
+      subject: seeded.subjectA,
+      teamId: `uoa-team-a-${seeded.tenant.externalTenantKey.slice('workspace-'.length)}`,
+      tokenVersion: 3,
+    }
+    const rosterDeps = {
+      uoaConfigured: true,
+      readOrganization: async () => ({ items: [
+        { uoaSub: seeded.subjectA, orgRole: 'admin', status: 'ACTIVE' },
+        { uoaSub: seeded.subjectB, orgRole: 'member', status: 'ACTIVE' },
+      ], meta: { hasMore: false } }),
+      readTeam: async (team: { externalOrgId: string; externalTeamId: string }) => {
+        assert.equal(team.externalOrgId, seeded.externalOrgId)
+        assert.equal(team.externalTeamId, uoaIdentity.teamId)
+        return { items: [
+          { uoaSub: seeded.subjectA, status: 'ACTIVE' },
+        ], meta: { hasMore: false } }
+      },
+    }
+    const input = {
+      stateMapping: [],
+      fieldMappings: [],
+      identityLinks: [{ externalUserId: 'provider-person-b', userId: seeded.userBId }],
+      actorUserId: seeded.userAId,
+      uoaIdentity,
+      viewer: {
+        isOrganizationAdmin: true,
+        organizationId: seeded.organizationId,
+        teamId: seeded.teamA.teamId,
+        userId: seeded.userAId,
+      },
+    }
+    await assert.rejects(
+      putBoardSourceMappings(prisma, seeded.teamA.projectId, source.id, {
+        ...input,
+        uoaIdentity: undefined,
+      }),
+      /identity/i,
+    )
+    const saved = await putBoardSourceMappings(prisma, seeded.teamA.projectId, source.id, input, rosterDeps)
+    assert.ok(!('error' in saved), JSON.stringify(saved))
+    assert.deepEqual(await prisma.boardSourceIdentityLink.findMany({
+      where: { organizationId: seeded.organizationId }, select: { userId: true, matchedBy: true },
+    }), [{ userId: seeded.userBId, matchedBy: 'manual' }])
+    const teamAProjection = await loadIdentityLinks(prisma, seeded.tenant, seeded.teamA.teamId, rosterDeps)
+    assert.equal(teamAProjection.has('provider-person-b'), false)
+
+    const rejected = await putBoardSourceMappings(prisma, seeded.teamA.projectId, source.id, {
+      ...input,
+      identityLinks: [{ externalUserId: 'provider-person-inactive', userId: seeded.userBId }],
+    }, {
+      ...rosterDeps,
+      readOrganization: async () => ({ items: [
+        { uoaSub: seeded.subjectA, orgRole: 'admin', status: 'ACTIVE' },
+        { uoaSub: seeded.subjectB, orgRole: 'member', status: 'DEACTIVATED' },
+      ], meta: { hasMore: false } }),
+    })
+    assert.deepEqual(rejected, { error: 'IDENTITY_TARGET_INVALID' })
   } finally {
     if (organizationId) await prisma.organization.deleteMany({ where: { id: organizationId } })
     if (userIds.length > 0) await prisma.user.deleteMany({ where: { id: { in: userIds } } })
