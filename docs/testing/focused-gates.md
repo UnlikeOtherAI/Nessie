@@ -175,7 +175,7 @@ through Turbo with `DATABASE_URL` exported. Run only the packages changed by the
 tranche. Rendering checks use local-only `test:ui:menu-loading`; browser journeys
 remain local and headless. The checklist and exact evidence are in
 [the menu-loading plan](../plans/2026-10-16-menu-loading.md).
-The Documents tranche's admin prewarm and displayed-space/deep-link regressions
+The Documents tranche's admin prewarm, Finder navigation/source contracts and displayed-space/deep-link regressions
 use `test:documents-menu-loading` and local-only
 `test:ui:documents-menu-loading`, filtered to `@nessie/admin`.
 The document-directory performance follow-up uses
@@ -196,6 +196,8 @@ One-off UOA debug login, recipient session ownership, and family logout follow
 UOA cold-start renewal, response recovery and refresh-family races use
 `DATABASE_URL=… pnpm exec turbo run test:auth-refresh --filter=@nessie/api`;
 see [authentication](../deployment-modes-and-auth-spec/authentication.md#refresh-tokens-rotating-server-tracked).
+
+The team switcher's avatar sources — the selected team reads the current-team relay first and keeps an uploaded picture, every other row keeps UOA's versioned public URL — use `test:custom-themes` on `@nessie/admin` through Turbo and the local headless `test:e2e:team-avatar-switcher` journey; see [browser suites](browser-suites.md) and the team avatar row in [functionality](../functionality.md).
 
 Browser team-entry handoffs preserve the selected named-cookie sign-in across origins; the focused `test:tenant-handoff` Turbo gate and local headless `test:e2e:tenant-handoff` journey follow [tenant handoffs](tenant-session-handoff.md).
 

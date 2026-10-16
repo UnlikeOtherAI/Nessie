@@ -241,7 +241,14 @@ holds until Load more is pressed, then holds; closing the row forgets it. Until
 the DM holds a conversation the tree is its **New conversation** row alone,
 and that row leads to the DM's session home instead of opening an empty thread
 — the home is where a first conversation starts; standing on it already, the
-press goes nowhere. An empty list is an empty page, never a 404, for any agent the reader
+press goes nowhere. Selecting a tree child or **New conversation** from the
+Channels menu carries that menu as its return address. Back and the edge swipe
+return directly to the menu on a phone, even when the menu was opened over an
+Agent detail or another conversation; the desktop and iPad history controls
+use the same return address. The agent row does this too when **Start with the
+latest conversation** opens the latest thread. Conversations opened from the
+room itself still return to the room. An empty list is an empty page, never a
+404, for any agent the reader
 may be told exists: `listAgentConversationsForUser` and `startAgentConversation`
 ask one question (`isAgentVisibleForConversations` — the agent entitlement, or
 the caller's own DM with the agent), because the entitlement alone refuses
@@ -278,15 +285,17 @@ stored on their membership beside `muted`
 `PATCH /api/channels/:channelId/conversation-start` through
 `setConversationStartForUser`, which refuses a room with no agent in it). On,
 pressing the agent's sidebar entry — every layout's, the phone's list
-included — opens the DM's latest conversation instead of its home: the first
-row of the DM's own list, asked for afresh and skipping a ticket's or a
+included — reads that choice afresh from the team's Channels API, then opens
+the DM's latest conversation instead of its home: the first row of the DM's
+own list, asked for afresh and skipping a ticket's or a
 document's thread (`useAgentDmEntry`, `useLatestAgentConversation`), as one
 page of fifteen under a key of its own (`agentKeys.latestConversation`), so a
 list a reader has paged deep is never re-read page by page for the press to wait
 on. With nothing said in the DM yet it opens the home. Pressed while already in that
-DM, the entry opens the home, which is where the choice is unmade; on a phone,
-Back from the conversation reaches it too. Only the newest press navigates, so
-a slow answer never pulls the reader back from somewhere they went since.
+DM, the entry opens the home, which is where the choice is unmade. A menu
+selection returns to Channels with one Back on every layout, including when
+the setting opened the latest conversation. Only the newest press navigates,
+so a slow answer never pulls the reader back from somewhere they went since.
 
 ## One-on-one rooms
 
