@@ -87,6 +87,8 @@ rows/options. They inherit the common 5-warmup/30-sample protocol. The separate
 one-sample acceptance cases, not latency evidence. The save-draft case keeps
 Next reachable through read-only pages and reaches the only writable space at
 237. Existing translated labels and the existing mutation are preserved.
+The save-draft title label is associated with its input, so both people using
+assistive technology and the headless journey can identify that control.
 
 `automation-controls.mjs` adds member/admin Run now, pause/resume and Open
 journeys on desktop and phone through the shared harness. Initial render and
