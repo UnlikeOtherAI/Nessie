@@ -430,3 +430,15 @@ The [focused reconciliation](../evidence/2026-10-16-menu-loading/SELECTED-TEAM/c
 passed 37 tests, zero failures/cancellations/skips, 12 tasks (9 cached). Earlier local
 oracle/encoding failures are retained. Required CI on the final pushed head remains
 open; this local pass does not mark release or cleanup complete.
+
+### Current-main conflict integration
+
+Main `389fb540ea` required a real merge after PR opening. Preserve its People
+lifecycle placement and single-list behavior while retaining independent stage
+metadata, pending/refusal handling, supplementary counts and visible refresh
+notices. People retains the existing Records cookie id. The JOSE session-token
+API is asynchronous; request admission, issuance and HTTP fixtures await it,
+including the request-read proof added by this tranche. Focused Clients unit,
+rendered and headless People/lifecycle verification plus strict selected-team
+API checks and affected owner types are pending on the resolved source. Earlier
+proof remains valid for its recorded inputs, not an assertion of this merge.

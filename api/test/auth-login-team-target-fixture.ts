@@ -246,14 +246,14 @@ const { clearUoaTeamDirectoryCache } = await import('../src/services/uoa-directo
 const { clearUoaDirectoryRefreshState } = await import('../src/services/uoa-directory-refresh.js')
 
 /** Mint the current Nessie bearer Alice holds while switching teams. */
-export const aliceBearer = (overrides?: {
+export const aliceBearer = async (overrides?: {
   org?: string
   providerId?: string
   providerType?: string
   subject?: string
   tv?: number
   uoaIdentity?: Record<string, unknown> | false
-}): string => issueSessionToken(
+}): Promise<string> => (await issueSessionToken(
   {
     org: overrides?.org ?? randomUUID(),
     proj: randomUUID(),
@@ -279,7 +279,7 @@ export const aliceBearer = (overrides?: {
   },
   AUTH_SECRET,
   3600,
-).token
+)).token
 
 /** UOA's exchange response for a subject returning to the expected team. */
 export const stubAliceExchange = (overrides?: {

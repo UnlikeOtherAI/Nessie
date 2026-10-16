@@ -95,22 +95,22 @@
     "noCompany": "No company on this record",
     "lifecycle": "Lifecycle stage",
     "owner": "Owner",
-    "provider": "CRM",
-    "recordOnly": "Record only: no contact in Clients is linked to this record yet."
+    "provider": "CRM"
   },
   "context": {
     "title": "Customer",
     "loading": "Loading the customer…",
     "unavailable": "Customer context is unavailable.",
     "unknownSender": "Unknown sender",
-    "open": "Open contact",
+    "open": "Open person",
     "alsoOn": "Also on {{channels}}"
   },
   "contacts": {
-    "title": "Contacts",
-    "tableLabel": "Contacts",
-    "search": "Search contacts",
+    "title": "People",
+    "tableLabel": "People",
+    "search": "Search people",
     "searchPlaceholder": "Names, addresses and numbers",
+    "searchPlaceholderCrm": "Names, emails and phone numbers",
     "team": "Team",
     "allTeams": "All teams",
     "sort": {
@@ -127,17 +127,10 @@
       "lifecycle": "Lifecycle stage",
       "email": "Email",
       "phone": "Phone",
-      "crm": "CRM",
       "open": "Open"
     },
-    "crm": {
-      "linked": "Linked",
-      "notLinked": "Not linked",
-      "suggested": "Suggested",
-      "recordOnly": "Record only"
-    },
     "unavailable": "Unavailable",
-    "noChannels": "No channels",
+    "noChannels": "Not reached yet",
     "openConversations_one": "{{count}} open conversation",
     "openConversations_other": "{{count}} open conversations",
     "openConversations": "{{count}} open conversations",
@@ -147,9 +140,11 @@
       "endpoint": "Reached through {{name}}",
       "unknownAccount": "an account you cannot see"
     },
-    "empty": "No contacts yet. A contact is anyone who writes to a connected channel, or someone you add.",
+    "empty": "Nobody here yet. Add people by hand, or import a list.",
+    "emptyNoCrm": "No contacts yet. A contact is anyone who writes to a connected channel. Customer records keep their details.",
     "connectChannel": "Connect a channel",
     "noMatch": "No contacts match. Search matches channel names, addresses and numbers.",
+    "noMatchCrm": "Nobody in your CRM matches. Search looks at names, emails and phone numbers.",
     "loadFailed": "Could not load contacts.",
     "retry": "Retry",
     "refreshFailed": "Couldn’t refresh contacts. Showing the last loaded list."
@@ -288,19 +283,9 @@
     "moveConfirm": "Move",
     "moveFailed": "Couldn't move this email or number.",
     "record": "CRM record",
-    "link": "Link CRM record",
-    "change": "Change record",
-    "unlink": "Unlink",
-    "openHubSpot": "Open in HubSpot",
-    "notLinked": "Not linked to a CRM record",
     "restricted": "A linked record is unavailable to you",
     "unavailable": "{{provider}} is unavailable right now",
     "retry": "Retry",
-    "lifecycle": "Lifecycle stage",
-    "owner": "Owner",
-    "unlinkTitle": "Unlink this record?",
-    "unlinkBody": "{{name}} stays in the CRM; this contact stops pointing at it.",
-    "unlinkFailed": "Could not unlink this record.",
     "mergeInto": "Merge into…",
     "sections": {
       "label": "Contact sections",
@@ -341,13 +326,6 @@
       "location": "A place a business has: a shop, an office, a site."
     }
   },
-  "records": {
-    "title": "Records",
-    "empty": "No records yet. Add a contact, or import a list.",
-    "loadFailed": "Could not load the records.",
-    "unavailable": "Records are unavailable for: {{teams}}.",
-    "chooseTeamToContinue": "Choose a team to see further pages of its records."
-  },
   "businesses": {
     "title": "Businesses",
     "add": "Add business",
@@ -364,7 +342,6 @@
     "contactTitle": "Contact custom fields",
     "add": "Add field",
     "edit": "Edit",
-    "editRecord": "Edit record",
     "label": "Name",
     "key": "Field key",
     "keyHelp": "Made from the name: lowercase letters, digits and underscores. It cannot change once the field exists.",
@@ -516,7 +493,7 @@
     },
     "outcome": "Outcome",
     "record": "CRM record",
-    "openRecord": "Open record",
+    "openRecord": "Open person",
     "retryRow": "Replay this row",
     "validationRows": "Row validation results",
     "resultsRows": "Import row receipts",
@@ -960,8 +937,8 @@
       "forbidden": "Only a team owner or admin can import from HubSpot.",
       "which": "Which contacts",
       "all": "All contacts",
-      "sameCrm": "Your HubSpot contacts are already in Nessie, under Records. There is nothing to import.",
-      "openRecords": "Open Records"
+      "sameCrm": "Your HubSpot contacts are already in Nessie, under People. There is nothing to import.",
+      "openPeople": "Open People"
     },
     "paste": {
       "label": "Text with people in it",
@@ -1089,7 +1066,30 @@
     },
     "empty": "Nobody in this list yet.",
     "gone": "This list no longer exists.",
-    "openAll": "Open all contacts",
+    "openAll": "Open People",
     "addTo": "Add people to {{list}}"
+  },
+  "unlinked": {
+    "title": "Not in your CRM yet",
+    "description": "They have written to you, but have no person in your CRM. Link each one to the right person, or create one.",
+    "inCrm": "In your CRM",
+    "link": "Link",
+    "create": "Create person",
+    "createLead": "A new person in your CRM for {{name}}. Their emails and numbers are linked to them.",
+    "showAll": "Show all {{count}}",
+    "maybe": "May be <strong>{{name}}</strong> in {{provider}}",
+    "search": "Search contacts",
+    "empty": "Everyone who has written to you is in your CRM.",
+    "linkFailed": "Added to your CRM, but {{contact}} could not be linked to them. Choose them here to finish."
+  },
+  "person": {
+    "notReached": "Not reached yet",
+    "lastActive": "last active {{time}}",
+    "duplicate": "{{name}} is linked to this person too, and may be the same contact.",
+    "noIdentities": "No emails or numbers are linked to this person yet.",
+    "unlinkedDoorway": "People not in your CRM yet",
+    "notInCrm": "Not in your CRM yet.",
+    "linkToPerson": "Link to a person",
+    "createPerson": "Create a person"
   }
 }

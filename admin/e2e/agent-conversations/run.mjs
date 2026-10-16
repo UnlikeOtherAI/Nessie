@@ -439,8 +439,8 @@ const main = async () => {
     ? async () => null : ensurePersonalAssistantBootstrap)
   agentDmChannelId = fixture.dmRoom.id
   plan.targetAgentName = fixture.agent.name
-  const ownerToken = tokenFor(issueSessionToken, fixture.owner, fixture.scope)
-  const outsiderToken = tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
+  const ownerToken = await tokenFor(issueSessionToken, fixture.owner, fixture.scope)
+  const outsiderToken = await tokenFor(issueSessionToken, fixture.outsider, fixture.scope)
   const runIds = []
   // The reader starts on Classic, the default, which is what the first case
   // judges: a DM nobody has talked in draws no column or section. From the
@@ -1259,7 +1259,7 @@ const main = async () => {
 
     // Someone in the room who cannot edit the board reads it, and is pointed at the ticket.
     const visitorContext = await openViewportContext(browser, {
-      name: 'desktop', token: tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
+      name: 'desktop', token: await tokenFor(issueSessionToken, ticketSeed.visitor, fixture.scope),
     })
     try {
       const visitorPage = (await visitorContext.newPage()).page

@@ -1,3 +1,4 @@
+import { useTranscriptRowState } from '../../primitives/transcript-row-state'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -26,7 +27,7 @@ const DELIVERY_ERROR_CODES = new Set([
 const MessageBody = ({ body }: { body: string }) => {
   const { t } = useTranslation('comms')
   const text = useRef<HTMLParagraphElement | null>(null)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState('comms:body-expanded', false)
   const [overflows, setOverflows] = useState(false)
   useLayoutEffect(() => {
     const element = text.current
@@ -54,7 +55,7 @@ const MessageBody = ({ body }: { body: string }) => {
 const AlternateLanguageBody = ({ body, flag, label }: { body: string; flag: string | null; label: string }) => {
   const { t } = useTranslation('comms')
   const text = useRef<HTMLParagraphElement | null>(null)
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useTranscriptRowState('comms:alternate-expanded', false)
   const [overflows, setOverflows] = useState(false)
   useLayoutEffect(() => {
     const element = text.current
@@ -109,8 +110,8 @@ export const CommsMessageBubble = ({
   const { t: billingText } = useTranslation('billing')
   const menu = useContextMenu()
   const button = useRef<HTMLButtonElement | null>(null)
-  const [manualTranslation, setManualTranslation] = useState(false)
-  const [showOriginal, setShowOriginal] = useState(false)
+  const [manualTranslation, setManualTranslation] = useTranscriptRowState('comms:manual-translation', false)
+  const [showOriginal, setShowOriginal] = useTranscriptRowState('comms:show-original', false)
   const targetLanguage = translation?.targetLanguage ?? null
   const retainedSource = message.kind === 'outbound' ? message.translationSource : null
   const retainedSourceMatches = Boolean(translation?.active && targetLanguage && retainedSource

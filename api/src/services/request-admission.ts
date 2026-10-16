@@ -81,7 +81,7 @@ export const createRequestAdmission = (deps: RequestAdmissionDependencies) => {
     const token = deps.getAuthorizationToken(request)
     if (!token) return reject(401, 'AUTH_REQUIRED', 'Missing or invalid authorization header')
 
-    const verification = verifySessionToken(token, deps.authSecret)
+    const verification = (await verifySessionToken(token, deps.authSecret))
     if (!verification.ok) return reject(401, verification.code, verification.message)
 
     const user = await deps.prisma.user.findUnique({

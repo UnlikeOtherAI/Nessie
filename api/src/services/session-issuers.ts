@@ -42,7 +42,7 @@ export const createSessionIssuers = (input: {
     const resolvedRoles = roles.length > 0 ? roles : [scope.role]
 
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
-    const issued = issueSessionToken(
+    const issued = (await issueSessionToken(
       {
         sub: userId,
         org: scope.organizationId,
@@ -58,7 +58,7 @@ export const createSessionIssuers = (input: {
       input.authSecret,
       input.tokenTtlSeconds,
       sessionId,
-    )
+    ))
     // The AuthSession row makes this sid revocable (workstream 1e): upsert,
     // since a refresh rotation reissues the same sid.
     await recordAuthSession(input.prisma, {
@@ -89,7 +89,7 @@ export const createSessionIssuers = (input: {
       select: { tokenVersion: true },
     })
     const pushRegistrationVersion = (await nextPushRegistrationGeneration(input.prisma)).toString()
-    const issued = issueSessionToken(
+    const issued = (await issueSessionToken(
       {
         sub: session.userId,
         org: session.organizationId,
@@ -105,7 +105,7 @@ export const createSessionIssuers = (input: {
       input.authSecret,
       input.tokenTtlSeconds,
       session.sessionId,
-    )
+    ))
     // Same registry write as buildLocalSession — both issuance funnels record
     // the sid they mint so DELETE /sessions and password change can revoke it.
     await recordAuthSession(input.prisma, {

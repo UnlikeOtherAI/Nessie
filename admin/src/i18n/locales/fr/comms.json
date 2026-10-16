@@ -14,12 +14,12 @@
     "crmSettings": "Fiches clients",
     "dashboard": "Tableau de bord",
     "contacts": "Contacts",
+    "people": "Personnes",
+    "unlinked": "Pas encore dans votre CRM",
     "teams": "Équipes",
     "accounts": "Comptes",
-    "contactsAll": "Tous",
     "mergeSuggestions": "Suggestions de fusion",
     "lifecycle": "Cycle de vie",
-    "crmRecords": "Fiches",
     "businessesAll": "Toutes",
     "lists": "Listes"
   },
@@ -268,6 +268,7 @@
     "added": "{{name}} · ajouté",
     "notConfirmed": "{{name}} · ajout non confirmé",
     "openRecords": "Ouvrir les fiches",
+    "findPerson": "Chercher dans Personnes",
     "nameLabel": "Nom",
     "targetLoading": "Chargement des fiches…",
     "targetFailed": "Impossible de charger les fiches.",
@@ -372,12 +373,12 @@
     "openCount_one": "{{count}} conversation ouverte",
     "openCount_other": "{{count}} conversations ouvertes",
     "openCount": "{{count}} conversations ouvertes",
-    "contactCount_one": "{{count}} contact",
-    "contactCount_other": "{{count}} contacts",
-    "contactCount": "{{count}} contacts",
     "suggestionCount_one": "{{count}} suggestion de fusion ouverte",
     "suggestionCount_other": "{{count}} suggestions de fusion ouvertes",
     "suggestionCount": "{{count}} suggestions de fusion ouvertes",
+    "unlinkedCount_one": "{{count}} contact pas encore dans votre CRM",
+    "unlinkedCount_other": "{{count}} contacts pas encore dans votre CRM",
+    "unlinkedCount": "{{count}} contacts pas encore dans votre CRM",
     "stageCount_one": "{{count}} client à cette étape",
     "stageCount_other": "{{count}} clients à cette étape",
     "stageCount": "{{count}} clients à cette étape",
@@ -388,8 +389,8 @@
     "reorderInstructions": "Appuyez sur Espace pour sélectionner une boîte mail, déplacez-la avec les flèches, puis appuyez sur Espace pour la déposer. Échap annule le déplacement.",
     "reorderPosition": "{{label}}, position {{position}} sur {{total}}.",
     "reorderCancelled": "Déplacement de {{label}} annulé.",
-    "expandRecords": "Développer les enregistrements",
-    "collapseRecords": "Réduire les enregistrements",
+    "expandPeople": "Afficher les étapes du cycle de vie",
+    "collapsePeople": "Masquer les étapes du cycle de vie",
     "addContacts": "Ajouter des contacts",
     "newList": "Nouvelle liste",
     "contactsMenu": "Ajouter aux Contacts",
@@ -772,12 +773,12 @@
           "meaning": "les conversations que personne n’a encore prises."
         },
         "contact": {
-          "term": "Contact",
-          "meaning": "une personne qui a écrit à un canal, ou quelqu’un que vous avez ajouté."
+          "term": "Personnes",
+          "meaning": "tout le monde dans votre CRM, avec les e-mails et numéros depuis lesquels ils écrivent."
         },
         "records": {
-          "term": "Fiches",
-          "meaning": "les contacts tenus dans votre CRM, qu’ils aient écrit ou non."
+          "term": "Pas encore dans votre CRM",
+          "meaning": "quelqu’un qui a écrit à un canal mais n’a pas encore de personne dans votre CRM."
         },
         "business": {
           "term": "Entreprise",
@@ -789,7 +790,7 @@
         },
         "lifecycle": {
           "term": "Cycle de vie",
-          "meaning": "l’étape où se trouve un contact, du prospect au client, telle que votre CRM la nomme."
+          "meaning": "l’étape où se trouve une personne, du prospect au client, telle que votre CRM la nomme."
         },
         "mergeSuggestions": {
           "term": "Suggestions de fusion",

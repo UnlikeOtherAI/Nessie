@@ -34,6 +34,7 @@ const section = async (page, name) => {
     await page.getByRole('option', { name, exact: true }).click()
   } else await tab.click()
 }
+// The fields a person fills in first, then the rest behind "More fields (n)".
 const details = async (scope) => {
   await scope.getByLabel(/^Name\s*\*?$/).or(scope.getByRole('group', { name: /^Name\s*\*?$/ })).first().waitFor()
   const more = scope.getByText(/^More fields/)
@@ -60,7 +61,7 @@ const address = async (scope, label, city) => {
 }
 const submit = async (page, title) => {
   const dialog = page.getByRole('dialog')
-  await dialog.getByRole('button', { name: /^(Create business|Create record|Add client|Add affiliation)$/ }).click()
+  await dialog.getByRole('button', { name: /^(Create business|Create record|Add client|Add affiliation|Add location)$/ }).click()
   await dialog.waitFor({ state: 'hidden' })
   await page.getByRole('heading', { name: title, exact: true }).waitFor()
   return decodeURIComponent(new URL(page.url()).pathname.split('/').at(-1))
@@ -170,6 +171,12 @@ const walk = async (browser, provider, width) => {
     await page.goto(recordPath('business', 'second-business'))
     await affiliation(page, 'Group adviser')
     await page.goto(recordPath('person', 'person-1'))
+    // A person's record is the page about them, at the generic address too:
+    // who they are in Clients sits under their CRM fields.
+    await page.getByTestId('person-reach').getByText('Not reached yet', { exact: true }).waitFor()
+    await page.getByRole('heading', { name: 'Emails and numbers', exact: true }).waitFor()
+    assert.equal(await page.getByRole('tab', { name: 'Conversations', exact: true }).count(), 0,
+      'A person nobody has reached showed an empty Conversations tab')
     await section(page, 'Affiliations')
     assert.equal(await page.getByRole('button', { name: 'Add financial observation', exact: true }).count(), 0)
     assert.equal(await page.getByRole('button', { name: 'Add social profile', exact: true }).count(), 0)
@@ -275,6 +282,7 @@ const walk = async (browser, provider, width) => {
     }
     await dialog.waitFor({ state: 'hidden' })
     await page.getByRole('heading', { name: 'Vehicles', exact: true }).waitFor()
+    // The header's Create record; an empty directory offers the same in its table.
     await page.getByRole('button', { name: 'Create record', exact: true }).first().click()
     await page.getByRole('dialog').getByLabel(/^Name\s*\*?$/).fill('Harbour van')
     await submit(page, 'Harbour van')
@@ -282,6 +290,7 @@ const walk = async (browser, provider, width) => {
     await page.getByRole('button', { name: 'Add field', exact: true }).click()
     dialog = page.getByRole('dialog')
     await dialog.getByLabel(/^Name\s*\*?$/).fill('Registration')
+
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await dialog.waitFor({ state: 'hidden' })
     await headerLink(page, 'Record types')

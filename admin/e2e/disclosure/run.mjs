@@ -76,7 +76,7 @@ const api = async (path, token, options = {}) => {
   return { data: await responseData(response, `${options.method ?? 'GET'} ${path}`), response }
 }
 
-const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
+const tokenFor = async (issueSessionToken, user, scope) => (await issueSessionToken({
   org: scope.organizationId,
   proj: scope.projectId,
   providerId: 'local',
@@ -85,7 +85,7 @@ const tokenFor = (issueSessionToken, user, scope) => issueSessionToken({
   sub: user.id,
   team: scope.teamId,
   tv: 0,
-}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId).token
+}, process.env.NESSIE_AUTH_SECRET, 3_600, user.sessionId)).token
 
 const main = async () => {
   process.env.DATABASE_URL ??= 'postgresql://nessie:nessie@127.0.0.1:55432/nessie_disclosure'
@@ -129,9 +129,9 @@ const main = async () => {
   // harness supplies the isolated fixture and terminal-state observation.
   const pipeline = await startMockPipeline({ workers: 1 })
   const fixture = await seedFixture(pipeline, seedScope, groupId)
-  const ownerToken = tokenFor(issueSessionToken, fixture.agentOwner, fixture.scope)
-  const sourceToken = tokenFor(issueSessionToken, fixture.sourceAuthor, fixture.scope)
-  const audienceToken = tokenFor(issueSessionToken, fixture.audience, fixture.scope)
+  const ownerToken = await tokenFor(issueSessionToken, fixture.agentOwner, fixture.scope)
+  const sourceToken = await tokenFor(issueSessionToken, fixture.sourceAuthor, fixture.scope)
+  const audienceToken = await tokenFor(issueSessionToken, fixture.audience, fixture.scope)
   const runIds = []
 
   let apiServer = null

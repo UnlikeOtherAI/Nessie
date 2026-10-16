@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useTranscriptRowRetention } from '../../primitives/transcript-row-state'
+import { useEffect, useRef, useState } from 'react'
 import { Download, File, FileArchive, FileAudio, FileImage, FileText, FileVideo, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointProvider, CommsMessage, CommsMessageAttachment } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
 import { canViewAttachment, type ViewableAttachment } from '../../shared/AttachmentViewer'
-import { downloadAuthedPath, useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { downloadAuthedPath, useAuthedObjectUrlFromPath, useAuthedObjectUrlStateFromPath } from '../../../lib/uploads'
 import { formatBytes } from '../../../lib/upload-xhr'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCommsAttachmentActions } from './comms-attachment-actions'
@@ -75,13 +76,29 @@ const Video = ({ file }: { file: StoredFile }) => {
   const { t } = useTranslation('comms')
   const { token } = useAuthSession()
   const [playing, setPlaying] = useState(false)
+  const [keepAlive, setKeepAlive] = useState(false)
+  const startRequested = useRef(false)
   const poster = useAuthedObjectUrlFromPath(file.thumbnailUrl, token)
-  const source = useAuthedObjectUrlFromPath(playing ? file.downloadUrl : null, token)
+  const sourceState = useAuthedObjectUrlStateFromPath(playing ? file.downloadUrl : null, token)
+  const source = sourceState.url
+  useTranscriptRowRetention(keepAlive)
+  useEffect(() => {
+    if (sourceState.error) { setKeepAlive(false); setPlaying(false) }
+  }, [sourceState.error])
   if (playing && source) {
     return (
       <video
         aria-label={file.name}
         autoPlay
+        onCanPlay={(event) => {
+          if (!startRequested.current) return
+          startRequested.current = false
+          void event.currentTarget.play().catch(() => setKeepAlive(false))
+        }}
+        onPlay={() => setKeepAlive(true)}
+        onPause={() => setKeepAlive(false)}
+        onEnded={() => setKeepAlive(false)}
+        onError={() => { setKeepAlive(false); setPlaying(false) }}
         className="block max-h-80 w-full max-w-[min(320px,100%)] rounded-xl bg-black"
         controls
         data-testid="comms-attachment-video"
@@ -96,7 +113,7 @@ const Video = ({ file }: { file: StoredFile }) => {
       className="relative flex h-40 w-full max-w-[min(320px,100%)] items-center justify-center overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--overlay-weak)]"
       data-testid="comms-attachment-video"
       disabled={playing}
-      onClick={() => setPlaying(true)}
+      onClick={() => { startRequested.current = true; setKeepAlive(true); setPlaying(true) }}
       type="button"
     >
       {poster ? <img alt="" className="absolute inset-0 h-full w-full object-cover" src={poster} /> : null}
