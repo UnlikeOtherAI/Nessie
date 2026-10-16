@@ -17,7 +17,6 @@ import { AgentAccessTab } from './AgentAccessTab'
 import { AgentSkillsTab } from './AgentSkillsTab'
 import { AgentActivityTab } from './AgentActivityTab'
 import { AgentInstructionsTab } from './AgentInstructionsTab'
-import { AgentLeaveGuard } from './AgentLeaveGuard'
 import { AgentPageHeader } from './AgentPageHeader'
 
 import { AgentSettingsTab } from './AgentSettingsTab'
