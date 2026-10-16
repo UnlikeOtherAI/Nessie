@@ -2,7 +2,7 @@ import { safeFetch } from '@nessie/runtime'
 import { type HubSpotSyncGroup } from '@nessie/schemas'
 import { z } from 'zod'
 
-import { HubSpotHttpError, requestHubSpot } from '../comms/hubspot-request.js'
+import { HubSpotHttpError, requestHubSpot } from '@nessie/team-admin'
 import { associationTargets } from './relationships.js'
 import { hubSpotStages, withHubSpotPipeline } from './pipelines.js'
 import {

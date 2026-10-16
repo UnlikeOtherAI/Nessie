@@ -8,8 +8,8 @@ import { Pill } from '../../components/primitives/Pill'
 import { AgentAvatar } from '../../components/shared/AgentAvatar'
 import { Select } from '../../components/shared/FormControls'
 import { SetupStep } from '../../components/shared/SetupStep'
-import { useCommsEndpointAgents, useSetCommsEndpointAgent } from '../../facades/comms/agents'
-import { useWebsiteChatFolderCandidates } from '../../facades/comms/website-chat'
+import { useCommsEndpointAgents } from '../../facades/comms/agents'
+import { useEnableWebsiteChatSupport, useWebsiteChatFolderCandidates } from '../../facades/comms/website-chat'
 import { useAuthSession } from '../../providers/auth-session-context'
 import { ChannelAgentsSection } from './ChannelAgentsSection'
 import { ChannelPeopleSection } from './ChannelPeopleSection'
@@ -93,16 +93,16 @@ export const WebsiteChatAnswersSection = ({ editor, endpoint }: {
   const { t } = useTranslation('websiteChat')
   const { token } = useAuthSession()
   const agents = useCommsEndpointAgents(endpoint.id, endpoint.canManageAgents)
-  const setAgent = useSetCommsEndpointAgent(endpoint.id)
+  const enableSupport = useEnableWebsiteChatSupport(endpoint.id)
   const [supportError, setSupportError] = useState('')
   const responder = agents.data?.agents.find((agent) => agent.mode === 'auto' || agent.mode === 'draft') ?? null
+  // The team's Support agent once one exists; the first press makes it from Nessie's template.
   const support = editor.draft.supportAgent
-  const offerSupport = endpoint.canManageAgents && support !== null && agents.isSuccess && responder === null
+  const offerSupport = endpoint.canManageAgents && agents.isSuccess && responder === null
   const addSupport = async () => {
-    if (!support) return
     setSupportError('')
     try {
-      await setAgent.mutateAsync({ agentId: support.agentId, mode: 'auto' })
+      await enableSupport.mutateAsync()
     } catch {
       setSupportError(t('answers.support.error'))
     }
@@ -114,21 +114,28 @@ export const WebsiteChatAnswersSection = ({ editor, endpoint }: {
       {offerSupport ? (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[color:var(--sep)] p-3"
           data-testid="website-chat-support-offer">
-          <AgentAvatar agentId={support.agentId} size="md" token={token} />
+          {support ? (
+            <AgentAvatar agentId={support.agentId} size="md" token={token} />
+          ) : (
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color:var(--accent-soft)]
+              text-[color:var(--accent)]" aria-hidden="true">
+              <Icon name="bot" size="lg" />
+            </span>
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-[color:var(--tx)]">{support.name}</span>
+              <span className="text-sm font-semibold text-[color:var(--tx)]">{support?.name ?? t('answers.support.name')}</span>
               <Pill size="sm" tone="muted" uppercase={false}>{t('answers.support.providedBy')}</Pill>
             </div>
             <p className="text-sm text-[color:var(--tx3)]">{t('answers.support.body')}</p>
           </div>
           <button
             className="admin-button admin-button-primary admin-button-compact"
-            disabled={setAgent.isPending}
+            disabled={enableSupport.isPending}
             onClick={() => void addSupport()}
             type="button"
           >
-            {setAgent.isPending ? t('answers.support.adding') : t('answers.support.add')}
+            {enableSupport.isPending ? t('answers.support.adding') : t('answers.support.add')}
           </button>
           {supportError ? <p className="w-full text-sm text-[color:var(--danger-text)]" role="alert">{supportError}</p> : null}
         </div>

@@ -111,13 +111,14 @@
       "optional": "Volitelné",
       "required": "Povinné"
     },
-    "emailHelp": "Návštěvník, který uvede e-mail, se stane osobou v Záznamech a konverzace se objeví na jeho časové ose.",
     "consent": "Požádat návštěvníky o souhlas s vašimi podmínkami",
     "consentHelp": "Před odesláním první zprávy zaškrtnou políčko.",
     "consentText": "Věta",
     "consentUrl": "Odkaz na podmínky",
     "consentUrlHelp": "Volitelné. Zobrazí se jako „Přečíst“.",
-    "consentUrlInvalid": "Zadejte úplnou adresu začínající https://."
+    "consentUrlInvalid": "Zadejte úplnou adresu začínající https://.",
+    "emailHelpAs": "Návštěvník, který zadá e-mail, se přidá do Záznamů jménem {{name}} i s konverzací na své časové ose.",
+    "emailHelpNoIdentity": "Jeho e-mail přijde s konverzací do Schránky."
   },
   "answers": {
     "title": "Kdo odpovídá",
