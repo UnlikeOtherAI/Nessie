@@ -40,11 +40,12 @@ const experiment = async serialize => {
 }
 
 const before = await experiment(JSON.stringify)
-const current = await experiment(params => hashKey([params]))
+const current = await experiment(params => hashKey([params]).slice(1, -1))
 const control = await experiment(canonical)
 assert.equal(before.transportReads, 2)
 assert.equal(current.transportReads, 1)
 assert.equal(control.transportReads, 1)
+assert.equal(hashKey([{}]).slice(1, -1), JSON.stringify({}), 'unfiltered directory keys retain their stored format')
 assert.equal(hashKey([{ q: undefined }]), hashKey([{}]), 'absent and undefined filters remain equivalent')
 assert.equal(hashKey([{ at: new Date('2026-10-16T09:00:00Z') }]), hashKey([{ at: '2026-10-16T09:00:00.000Z' }]),
   'Date retains JSON timestamp semantics')

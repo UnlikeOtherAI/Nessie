@@ -182,7 +182,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
 
   // Serialised so the query key and the reset check both compare by value; two
   // objects with the same filters are the same page of the same list.
-  const paramsKey = hashKey([params])
+  const paramsKey = hashKey([params]).slice(1, -1)
   const pageReadKey = paginationKeys.page(queryKey, paramsKey, cursor, direction, limit)
   const active = useLayerRead(pageReadKey, enabled)
 

@@ -152,7 +152,9 @@ The original query-key experiment at that same revision records two reads and
 two cache entries for a constructed filter permutation, against one sorted
 control read (`query-keys/query-key-order.json`, n=1). This is not a claim about
 the frequency of such permutations in product screens. The admitted small fix
-uses existing TanStack `hashKey([params])` within `usePagedList`; it changes
+uses existing TanStack `hashKey([params]).slice(1, -1)` within `usePagedList`; the
+outer array wrapper is removed to preserve the existing object-JSON key segment
+and accepted persisted directory key. The existing read-cache policy is unchanged. It changes
 neither the request URL nor the key factory or cursor protocols. Array order,
 undefined/absent properties and JSON Date semantics retain the existing hash
 behavior. The mounted HTTP regression records the actual hook's two-to-one
