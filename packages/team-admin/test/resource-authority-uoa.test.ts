@@ -61,7 +61,7 @@ const inputOrg = {
   org_id: 'uoa-org', org_role: 'owner', teams: ['uoa-team'], team_roles: { 'uoa-team': 'admin' },
 }
 
-test('local board authority checks the active local organization member instead of caller-supplied role flags', async () => {
+test('local board authority checks active membership rather than caller role flags', async () => {
   const fixture = prisma({ localMember: { role: 'member', deactivatedAt: null }, projectMembers: 0 })
   assert.equal(await canMemberEditProjectBoards(fixture.db, {
     organizationId: 'org', userId: 'admin', projectId: 'project', teamId: 'selected-team',

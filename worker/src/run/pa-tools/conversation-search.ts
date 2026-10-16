@@ -1,9 +1,11 @@
 import { Prisma } from '@prisma/client'
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import { buildPrefixTsQuery } from '@nessie/runtime'
+import { hydrateMessageAuthors } from '@nessie/team-admin'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import {
   buildVisibleChannelWhere,
+  resolveEffectiveUserId,
   resolveRunTeamId,
   resolveAccessibleChannelIds,
 } from './access.js'
@@ -181,12 +183,7 @@ export const runTeamSearchTool = async (
             },
           },
         },
-        user: {
-          select: {
-            displayName: true,
-            id: true,
-          },
-        },
+        user: { select: { id: true } },
         agent: {
           select: {
             name: true,
@@ -197,6 +194,13 @@ export const runTeamSearchTool = async (
       take,
     }),
   ])
+  const authors = await hydrateMessageAuthors(context.prisma, messages, {
+    organizationId: context.channel.organizationId,
+    teamId: resolveRunTeamId(context),
+    userId: resolveEffectiveUserId(context) ?? undefined,
+    ...(context.actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+  })
 
   // Labels, titles and snippets are all content from somewhere. Record every
   // non-public channel this search actually surfaced, so a reply built on it
@@ -228,7 +232,8 @@ export const runTeamSearchTool = async (
   const channelLines = channels.map((channel, index) => {
     const thread = channel.threads[0]
     return [
-      `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id} | visibility=${channel.visibility} | type=${channel.type}`,
+      `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id}`
+      + ` | visibility=${channel.visibility} | type=${channel.type}`,
       thread
         ? `   threadId=${thread.id}${thread.title ? ` | thread="${thread.title}"` : ''}`
         : '   threadId=none',
@@ -245,7 +250,7 @@ export const runTeamSearchTool = async (
   const messageLines = messages.map((message, index) =>
     formatMessageLine({
       author:
-        message.user?.displayName ??
+        authors[index]?.user?.displayName ??
         message.agent?.name ??
         'Unknown',
       channelId: message.thread.channel.id,

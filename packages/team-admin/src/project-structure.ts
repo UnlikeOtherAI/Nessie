@@ -7,7 +7,13 @@ import {
   parseTeamId,
   type ProjectRecord,
   type TeamDirectoryRecord,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
+import {
+  hasLiveTeamEntitlement,
+  isUoaDeploymentConfigured,
+  type ResolveLiveEntitlementsDeps,
+} from '@nessie/runtime'
 
 import { seedDefaultBoard } from './board-structure.js'
 import { organizationTeamsWhere } from './organization-teams.js'
@@ -345,6 +351,8 @@ export const createProjectForUser = async (
     selectedTeamId: string
     teamId: string
     userId: string
+    uoaIdentity?: UoaSessionIdentity
+    entitlementDeps?: ResolveLiveEntitlementsDeps
     visibility?: 'public' | 'protected'
   },
 ): Promise<ProjectRecord> => {
@@ -360,27 +368,53 @@ export const createProjectForUser = async (
   // write itself uses the canonical Project.teamId relation.
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { id: true },
+    select: { id: true, externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) throw new ProjectValidationError('Team not found in this organization')
-  const [teamMember, organizationMember] = await Promise.all([
-    prisma.teamMember.findUnique({
-      where: { teamId_userId: { teamId: team.id, userId: input.userId } },
-      select: { id: true },
-    }),
-    prisma.organizationMember.findUnique({
-      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-      select: { deactivatedAt: true, role: true },
-    }),
-  ])
-  if (
-    !organizationMember
-    || organizationMember.deactivatedAt
-    || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')
-  ) {
+  const externalOrgId = team.project.organization.externalOrgId
+  const isBound = Boolean(externalOrgId || team.externalOrgId || team.externalTeamId)
+  const isValidBound = Boolean(externalOrgId && team.externalOrgId === externalOrgId && team.externalTeamId)
+  if (isBound && !isValidBound) throw new ProjectValidationError('Team authority is unavailable')
+  if (isBound && !await hasLiveTeamEntitlement(prisma, {
+    organizationId: input.organizationId,
+    teamId: team.id,
+    userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+  }, input.entitlementDeps)) {
     throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
+  if (!isBound) {
+    if (input.entitlementDeps?.preparedUoaRead
+      || (input.entitlementDeps?.uoaConfigured ?? isUoaDeploymentConfigured())) {
+      throw new ProjectValidationError('Team authority is unavailable')
+    }
+    const [teamMember, organizationMember] = await Promise.all([
+      prisma.teamMember.findUnique({
+        where: { teamId_userId: { teamId: team.id, userId: input.userId } },
+        select: { id: true },
+      }),
+      prisma.organizationMember.findUnique({
+        where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+        select: { deactivatedAt: true, role: true },
+      }),
+    ])
+    if (!organizationMember || organizationMember.deactivatedAt
+      || (!teamMember && organizationMember.role !== 'owner' && organizationMember.role !== 'admin')) {
+      throw new ProjectValidationError('You are not allowed to create a project in that team')
+    }
+  }
   const project = await prisma.$transaction(async (tx) => {
+    const currentTeam = await tx.team.findFirst({
+      where: { id: team.id, project: { organizationId: input.organizationId } },
+      select: { externalOrgId: true, externalTeamId: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } } },
+    })
+    if (!currentTeam || currentTeam.externalOrgId !== team.externalOrgId
+      || currentTeam.externalTeamId !== team.externalTeamId
+      || currentTeam.project.organization.externalOrgId !== externalOrgId) {
+      throw new ProjectValidationError('Team authority changed; retry the request')
+    }
     const created = await tx.project.create({
       data: {
         name,

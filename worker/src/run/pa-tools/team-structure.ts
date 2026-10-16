@@ -161,6 +161,8 @@ export const runProjectCreateTool = async (
       selectedTeamId: member.teamId,
       teamId,
       userId: member.userId,
+      ...(member.actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: member.actorContext.actionContext.uoaIdentity } : {}),
     })
   } catch (error) {
     // The route turns this into a 400; the message is already written for a
