@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 
 import type { Pool, PoolClient } from 'pg'
 import { SseEventSchema, type SseEvent, type WsScope } from '@nessie/schemas'
+import { createRealtimeDeliveryRouting, parseRealtimeDeliveryRouting } from './realtime-delivery-routing.js'
 
 import {
   buildSseRefEnvelope,
@@ -151,6 +152,7 @@ export const publishWsEvent = async (
   // value is undefined do not exist. Compare retries to exactly that shape so
   // a semantic replay is accepted without weakening different-payload checks.
   const persistedMessage = JSON.parse(JSON.stringify(input.message)) as WsEventMessage
+  const deliveryRouting = createRealtimeDeliveryRouting(input.scopes)
   const organizationId = await resolveWsOrganizationId(pool, input.scopes)
   if (!organizationId) {
     await notifyRealtime(pool, channel, {
@@ -169,11 +171,11 @@ export const publishWsEvent = async (
       `
         INSERT INTO realtime_events (
           organization_id, channel_id, recipient_user_id,
-          event_type, payload, created_at, idempotency_key
+          event_type, payload, created_at, idempotency_key, delivery_routing
         )
-        VALUES ($1, $2, $3, $4, $5::jsonb, now(), $6)
+        VALUES ($1, $2, $3, $4, $5::jsonb, now(), $6, $7::jsonb)
         ON CONFLICT (idempotency_key) DO NOTHING
-        RETURNING id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+        RETURNING id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at, delivery_routing
       `,
       [
         organizationId,
@@ -182,11 +184,12 @@ export const publishWsEvent = async (
         input.message.event,
         JSON.stringify(persistedMessage),
         input.idempotencyKey ?? null,
+        JSON.stringify(deliveryRouting),
       ],
     )
     const inserted = result.rows[0]
     const row = inserted ?? (await client.query<RealtimeEventRow>(
-      `SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at
+      `SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at, delivery_routing
        FROM realtime_events WHERE idempotency_key = $1`,
       [input.idempotencyKey],
     )).rows[0]
@@ -195,10 +198,15 @@ export const publishWsEvent = async (
       !inserted
       && (
         row.organization_id !== organizationId
-        || row.channel_id !== (channelScope?.channelId ?? null)
-        || row.recipient_user_id !== (userScope?.userId ?? null)
+        || (row.delivery_routing == null && (
+          row.channel_id !== (channelScope?.channelId ?? null)
+          || row.recipient_user_id !== (userScope?.userId ?? null)
+        ))
         || row.event_type !== input.message.event
         || !isDeepStrictEqual(row.payload, persistedMessage)
+        // A legacy NULL stays uncertain. Retrying cannot recreate history.
+        || (row.delivery_routing != null
+          && !isDeepStrictEqual(parseRealtimeDeliveryRouting(row.delivery_routing), deliveryRouting))
       )
     ) {
       throw new Error('realtime event idempotency key reused for another audience or event')

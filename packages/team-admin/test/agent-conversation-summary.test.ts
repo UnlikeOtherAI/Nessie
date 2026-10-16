@@ -21,7 +21,8 @@ const fixture = (visible = true) => {
     organizationMember: {
       findFirst: async () => ({ id: id(10) }), findUnique: async () => ({ role: 'member', deactivatedAt: null }),
     },
-    agent: { findFirst: async (args: { where: { systemManaged?: boolean } }) => args.where.systemManaged ? null : ({ id: input.agentId }),
+    agent: { findFirst: async (args: { where: { systemManaged?: boolean } }) =>
+      args.where.systemManaged ? null : ({ id: input.agentId }),
       count: async () => visible ? 1 : 0 },
     thread: { findMany: async (args: { select: { metadata?: boolean }; where: unknown }) => {
       if (args.select.metadata) return [
@@ -39,7 +40,9 @@ const fixture = (visible = true) => {
         { thread_id: id(7), last_message_at: at }, { thread_id: id(8), last_message_at: at },
       ]
       if (query.sql.includes('unread_count')) return [{ thread_id: id(8), unread_count: 3n }]
-      if (query.sql.includes('m.content AS content')) return [{ thread_id: id(8), id: id(24), content: 'Sensitive preview', metadata: null, role: 'assistant' }]
+      if (query.sql.includes('m.content AS content')) return [{
+        thread_id: id(8), id: id(24), content: 'Sensitive preview', metadata: null, role: 'assistant',
+      }]
       if (query.sql.includes('FROM "runs"')) return []
       throw new Error(`Unexpected query: ${query.sql}`)
     },
@@ -69,7 +72,9 @@ test('summary shares full reader ordering, cursor, unread and grouping without r
     assert.equal(summaryFixture.sql.length, 2, 'only activity and unread aggregates')
     assert.equal(fullFixture.sql.length, 5, 'full browser still enriches previews, active runs and outcomes')
     assert.equal(JSON.stringify(summary).includes('Sensitive preview'), false)
-    const next = await listAgentConversationSummariesForUser(summaryFixture.prisma, { ...input, cursor: summary.meta.nextCursor ?? undefined })
+    const next = await listAgentConversationSummariesForUser(summaryFixture.prisma, {
+      ...input, cursor: summary.meta.nextCursor ?? undefined,
+    })
     assert.deepEqual(next?.data.map((row) => row.id), [id(6)])
     assert.equal(next?.meta.hasMore, false)
   } finally {

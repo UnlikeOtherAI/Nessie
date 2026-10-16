@@ -334,6 +334,7 @@ test('a client without admission recovery still surfaces the refusal with its co
 test('the session read names an admission refusal instead of throwing into a retry loop', async () => {
   const codes: AdmissionRefusalCode[] = [
     'UOA_ACCESS_REVOKED',
+    'UOA_SELECTED_TEAM_REQUIRED',
     'ACCOUNT_DEACTIVATED',
     'ORGANIZATION_MEMBERSHIP_REQUIRED',
   ]
@@ -345,6 +346,22 @@ test('the session read names an admission refusal instead of throwing into a ret
       )
     })
   }
+})
+
+test('a selected-team refusal renews once without treating the source identity as revoked', async () => {
+  const host = createHost(async () => sessionPayload('source-A'))
+  assert.equal(await host.recover.refused({ code: 'UOA_SELECTED_TEAM_REQUIRED', token: 'stale-epoch' }), 'source-A')
+  assert.equal(host.refreshCalls(), 1)
+  assert.equal(host.clears(), 0)
+  assert.equal(await host.recover.refused({ code: 'UOA_SELECTED_TEAM_REQUIRED', token: 'source-A' }), null)
+  assert.equal(host.refreshCalls(), 1, 'a rejected unadmitted successor never loops renewal')
+})
+
+test('Me preserves the precise selected-context renewal reason without a normal Me payload', async () => {
+  await withMockFetch(async () => refusal('REFRESH_REAUTH_REQUIRED', 401), async () => {
+    assert.deepEqual(await createAuthSessionApi(API).fetchSession('B'),
+      { kind: 'unauthenticated', code: 'REFRESH_REAUTH_REQUIRED' })
+  })
 })
 
 test('the session read still throws an outage and an unrelated 403, so restoration retries them', async () => {

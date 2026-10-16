@@ -39,6 +39,23 @@ Use `--scenario perf-00-threads-25` to narrow a run. `--viewport desktop`,
 constrained` uses CPU rate 4, 80 ms latency, 200,000 download bytes/sec and
 93,750 upload bytes/sec; `standard` disables throttles.
 
+The lead-owned F41 `perf-00-avatar-pending-sharing` scenario mounts fifty real
+channel message avatars while their one synthetic user-image response is held.
+It records actual authenticated reads before release, verifies all fifty blob
+images decode, keeps the composer usable and asserts no repeat image request
+after input. Run the same scenario on the frozen baseline and candidate at
+both widths, compare counts and inspect the original screenshots. Expected
+candidate work is one pending read per current path/MIME/generation/token;
+never count a legitimate new scope/token as a duplicate. This controlled HTTP
+probe supplies no real UOA throughput or latency evidence. Its execution is
+separate from the mounted unmount/MIME/retirement regressions in the focused
+gate and remains open until the browser evidence is recorded.
+The first baseline probe omitted the canonical embedded `author` identity, so
+the real rows correctly rendered initials and never requested message avatars.
+Its strict decode assertion timed out; that failed fixture/log/screenshot is
+retained. The corrected fixture includes the ordinary `MessageAuthor` projection
+before either side's counts can be accepted.
+
 For transfer/parse comparisons build a production candidate through the normal
 lint-gated build path, set `NAV_E2E_ADMIN_MODE=preview`, and measure its preview.
 `node e2e/interface-performance/bundle.mjs --revision SHA --evidence ABSOLUTE_DIR`

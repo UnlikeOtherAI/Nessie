@@ -4,6 +4,8 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 declare module 'fastify' {
   interface FastifyContextConfig {
     public?: boolean
+    /** Identity/organisation operations cannot carry selected product scope or read receipts. */
+    sessionAuthority?: 'organization' | 'selected-team'
     /** Finite read only: reuse admission's exact UOA response until onResponse. */
     reuseUoaRead?: boolean
     /**

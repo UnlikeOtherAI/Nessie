@@ -14,6 +14,7 @@ import { projectKeys } from '../projects/keys'
 import { refreshProjectAdministrationAfterForbidden } from '../projects/administration'
 import { taskKeys } from '../tasks/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useLayerRead } from '../../navigation/layer-read-activity'
 
 /**
  * A project's boards. One read (`GET /api/projects/:id/boards`) serves the
@@ -33,14 +34,16 @@ export const fetchProjectBoards = (
 
 export const useProjectBoards = (projectId?: string, archived = false) => {
   const apiClient = useApiClient()
+  const queryKey = archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? '')
+  const active = useLayerRead(queryKey, Boolean(projectId))
   return useQuery<BoardRecord[]>({
     // Only this project's own cached boards may render under its route.
     placeholderData: undefined,
-    queryKey: archived ? projectKeys.archivedBoards(projectId ?? '') : projectKeys.boards(projectId ?? ''),
+    queryKey,
     queryFn: () => archived
       ? apiClient.get<BoardRecord[]>(`/api/projects/${projectId}/boards?archived=true`)
       : fetchProjectBoards(apiClient, projectId ?? ''),
-    enabled: Boolean(projectId),
+    enabled: active,
   })
 }
 
@@ -52,12 +55,14 @@ export const fetchBoardTasks = (
 
 export const useBoardTasks = (projectId?: string, boardId?: string) => {
   const apiClient = useApiClient()
+  const queryKey = taskKeys.forBoard(projectId, boardId)
+  const active = useLayerRead(queryKey, Boolean(projectId && boardId))
   return useQuery<BoardTasksResponse>({
     // A sibling board's cards are not placeholders for this board's work.
     placeholderData: undefined,
-    queryKey: taskKeys.forBoard(projectId, boardId),
+    queryKey,
     queryFn: () => fetchBoardTasks(apiClient, projectId ?? '', boardId ?? ''),
-    enabled: Boolean(projectId && boardId),
+    enabled: active,
   })
 }
 

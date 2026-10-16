@@ -15,8 +15,8 @@ const userId = '00000000-0000-4000-8000-000000000003'
 const scopes: WsScope[] = [{ kind: 'user', organizationId, userId }]
 
 const message: WsEventMessage = {
-  data: { callId: '00000000-0000-4000-8000-0000000000ca' },
-  event: 'call.incoming',
+  data: { userId, alertIds: [] },
+  event: 'alert.read',
   ts: new Date(0).toISOString(),
   type: 'event',
 }

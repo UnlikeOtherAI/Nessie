@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from 'react'
+import { LayerReadActivityProvider } from './layer-read-activity'
 
 /**
  * Which navigation-stack layer an overlay was opened from, so it can follow
@@ -30,7 +31,12 @@ export const OverlayLayerProvider = ({
 }: {
   children: ReactNode
   element: LayerElementGetter
-}) => <OverlayLayerContext.Provider value={element}>{children}</OverlayLayerContext.Provider>
+}) => {
+  const covered = useLayerCovered(element)
+  return <OverlayLayerContext.Provider value={element}>
+    <LayerReadActivityProvider covered={covered}>{children}</LayerReadActivityProvider>
+  </OverlayLayerContext.Provider>
+}
 
 const LAYER_SELECTOR = '[data-phone-navigation-route]'
 
