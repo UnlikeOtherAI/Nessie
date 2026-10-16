@@ -32,4 +32,3 @@ export const AttachmentRecordSchema = z.object({
   thumbnailHeight: z.number().int().nonnegative().optional(),
 })
 export type AttachmentRecord = z.infer<typeof AttachmentRecordSchema>
-

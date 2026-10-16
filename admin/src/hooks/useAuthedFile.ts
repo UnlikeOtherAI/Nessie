@@ -147,4 +147,3 @@ export const useAuthedTextFromPath = (
 // Authenticated image/preview by attachment id (chat attachments).
 export const useAuthedObjectUrl = (id: string | null, token: string | null): string | null =>
   useAuthedObjectUrlFromPath(id ? `/api/attachments/${id}` : null, token)
-
