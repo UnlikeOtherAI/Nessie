@@ -185,6 +185,17 @@ Each domain facade owns:
 - mutations
 - optimistic update rules where needed
 
+Conversation lifecycle updates are owned by `facades/threads/message-updates.ts`.
+Known message edits, deletes and disclosure changes read the existing entitled
+single-message doorway and replace loaded rows in place across main history,
+reply history and root detail. The owner preserves page/cursor identity and
+coordinates concurrent reads, local writes, reactions and the current content
+generation. It never inserts an older edit into the newest page. Unknown
+coverage, transport gaps and unsupported writers retain explicit scoped
+reconciliation; history pagination is not a change cursor. Bodies stay in memory.
+The writer coverage and focused evaluations are recorded in
+[incremental message reads](testing/incremental-message-reads.md).
+
 The shape a facade actually takes, in this order:
 
 1. **`hooks.ts` is the facade.** Fifty-odd of the fifty-seven directories under

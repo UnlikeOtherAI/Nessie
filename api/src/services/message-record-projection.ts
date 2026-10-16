@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   partitionByDisclosure, resolveDisclosureViewer,
   resolveGrantedScopeKeysForMessages, resolveRoomSharedMessages, soleReaderOfChannel,
-  viewerSatisfiesBasis, type DisclosureViewer,
+  viewerSatisfiesBasis, type DisclosureViewer, type LiveEntitlements,
 } from '@nessie/runtime'
 import { parseAgentId, parseThreadId, parseUserId, type UoaSessionIdentity } from '@nessie/schemas'
 import { type MessageWithReactions } from '@nessie/team-admin'
@@ -172,6 +172,7 @@ export const mapMessageRecordWithAttachments = async (
     /** The reader's selected team; a basis is judged inside it. */
     teamId?: string | null
     uoaIdentity?: UoaSessionIdentity
+    liveEntitlements?: LiveEntitlements
     userId: string
   },
 ): Promise<ThreadMessageRecord> => {
@@ -199,6 +200,7 @@ export const projectMessageRecords = async (
     teamId?: string | null
     userId?: string
     uoaIdentity?: UoaSessionIdentity
+    liveEntitlements?: LiveEntitlements
     viewer?: DisclosureViewer
     attachmentCounts?: Map<string, number>
     unreadReplies?: Map<string, number>
@@ -214,6 +216,7 @@ export const projectMessageRecords = async (
       requiredScopes: messages.flatMap((message) => message.basisScopes),
       teamId: input.teamId ?? null,
       uoaIdentity: input.uoaIdentity,
+      liveEntitlements: input.liveEntitlements,
     })
     : ({ kind: 'autonomous' } as const))
 

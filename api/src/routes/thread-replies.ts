@@ -1,31 +1,35 @@
 import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 
 import { followReplyThread, unfollowReplyThread } from '@nessie/runtime'
 import { SetMessageThreadFollowBodySchema, ThreadMessageRecordSchema } from '../contracts/messaging.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import {
-  mapMessageRecordWithAttachments,
-  messageInclude,
-} from '../services/message-read-model.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js'
+import { readThreadMessageForViewer } from '../services/message-read-model.js'
 import { findThreadForUser } from '../services/message-read-state.js'
+import { requestUoaReadOf } from '../services/request-uoa-read.js'
+import type { MessageDisclosureReadAuthority } from '../services/message-disclosure-read-model.js'
 import type { RouteDeps } from './types.js'
+
+const MessageParamsSchema = z.object({ threadId: z.string().uuid(), messageId: z.string().uuid() })
 
 // Message-level reply threads (#233): single-message read (with the viewer's
 // follow state) and explicit follow/unfollow of a reply thread.
-export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerThreadReplyRoutes = (
+  app: FastifyInstance, deps: Pick<RouteDeps, 'prisma' | 'requireActorContext'>
+    & Pick<MessageDisclosureReadAuthority, 'uoaEntitlementsDeps'>,
+): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/threads/:threadId/messages/:messageId', async (request, reply) => {
+  app.get('/api/threads/:threadId/messages/:messageId', { config: { reuseUoaRead: true } }, async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) {
       return reply
     }
 
-    const { threadId, messageId } = request.params as {
-      threadId: string
-      messageId: string
-    }
+    const params = parseInput(MessageParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    const { threadId, messageId } = params
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -40,40 +44,19 @@ export const registerThreadReplyRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
 
-    const message = await prisma.message.findFirst({
-      where: { id: messageId, threadId: thread.id, role: { not: 'system' } },
-      include: messageInclude,
+    const result = await readThreadMessageForViewer(prisma, {
+      messageId, threadId: thread.id,
+      uoaReadScope: requestUoaReadOf(actorContext), uoaEntitlementsDeps: deps.uoaEntitlementsDeps,
+      viewer: { channelId: thread.channel.id, organizationId: actorContext.tenant.organizationId,
+        teamId: actorContext.tenant.teamId ?? null, uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId: actorContext.actor.actorId },
     })
-    if (!message) {
+    if (!result) {
       sendApiError(reply, 404, 'MESSAGE_NOT_FOUND', 'Message not found')
       return reply
     }
 
-    // Follows are keyed by the reply-thread root, so for a reply the viewer's
-    // follow state lives under its root message.
-    const followRootId = message.rootMessageId ?? message.id
-    const follow = await prisma.messageThreadFollow.findUnique({
-      where: {
-        rootMessageId_userId: {
-          rootMessageId: followRootId,
-          userId: actorContext.actor.actorId,
-        },
-      },
-      select: { rootMessageId: true },
-    })
-
-    return createApiResponse({
-      message: ThreadMessageRecordSchema.parse(
-        await mapMessageRecordWithAttachments(prisma, message, {
-          channelId: thread.channel.id,
-          organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId ?? null,
-          uoaIdentity: actorContext.actionContext.uoaIdentity,
-          userId: actorContext.actor.actorId,
-        }),
-      ),
-      viewerFollowing: follow !== null,
-    })
+    return createApiResponse({ ...result, message: parseOutput(ThreadMessageRecordSchema, result.message) })
   })
 
   app.put('/api/threads/:threadId/messages/:messageId/follow', async (request, reply) => {

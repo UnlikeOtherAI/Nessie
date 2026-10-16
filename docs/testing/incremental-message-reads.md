@@ -1,0 +1,135 @@
+# Incremental message reads (PERF-08 / F27)
+
+The owning surfaces are existing channel conversations and their reply panels.
+Their existing edit, delete, reaction, disclosure and thread doorways remain the
+entry points. This tranche changes read/cache work behind those surfaces and
+adds no product UI, endpoint, cache authority, pagination or navigation framework.
+Documents deltas remain held until the PERF-07 board pilot is admitted.
+
+## Read contract
+
+`facades/threads/message-updates.ts` coordinates each canonical message query
+inside its current team/account/API-origin generation. A known loaded root needs
+one single-message GET, independent of 1/5/20 loaded pages. A reply needs that
+read plus one root GET when its root is cached. It replaces the row on existing
+main/reply pages and detail only, preserving order, boundaries, empty pages and
+all cursors. It does not reuse the newest-message insertion function for edits.
+
+Concurrent event requests share their pending read. A later event or local
+mutation supersedes an earlier response and obtains the current canonical row
+after the write settles. Reactions supersede pending full-record reads as well.
+The first history read is allowed to finish; cancelling a later history refresh
+preserves accepted optimistic sends rather than reverting its cache snapshot.
+Unknown rows, changed structural placement, uncoordinated newer cache writes,
+system ticket-event rows and transient/output failures retain scoped history
+reconciliation. None creates a record from event fields.
+
+The existing API GET validates UUID parameters and validates server output at
+the HTTP adapter. Its functional service uses the existing thread admission,
+canonical live UOA entitlements and disclosure projection. The admitted opaque
+request receipt is shared, then retired with the response; the next request is
+fresh. The optional root unread count reuses `loadUnreadReplyCounts`, including
+ties, root read markers, own/deleted/system replies and legacy cursors. Reply
+bookkeeping remains the existing source for reply count/latest time/participants.
+
+A canonical withheld row replaces old content and social metadata. Deleted or
+withheld rows retire inbox previews before asking that bounded projection to
+re-read. Message-not-found removes only the named row and its detail/root panel;
+thread/session refusal removes that thread's bodies. Permanent refusals never
+preserve the old body as a successful cache result. Transient failures preserve
+the existing content and retry through the scoped owner. In every branch a
+retired generation is prevented from writing into the replacement context.
+
+All message/history/detail data remains memory-only under the existing
+`read-cache-policy`; this change adds no disk-eligible family. Explicit unsent
+draft behavior is unchanged. Bodies do not enter lifecycle events.
+
+## Writer coverage and retained reconciliation
+
+| Writer | Publication and client behavior |
+| --- | --- |
+| Human edit/delete (`api/src/routes/threads.ts`, `services/message-edit.ts`) | Existing `message.updated` / `message.deleted`; both use targeted reads for loaded rows. |
+| One-message disclosure grant (`services/disclosure-grant-realtime.ts`) | Existing `message.disclosure.changed`; canonical projection decides whether the body is readable. Standing grants retain full scoped reconciliation because they can change more than one row. |
+| Credential redaction (`services/agent-card-secret-placement.ts`, `agent-card-response-announce.ts`) | Existing content-free `message.updated` names the redacted message; the target read uses the current disclosure decision. |
+| Worker `message_edit` / `message_delete` (`run/pa-tools/agent-messages.ts`) | Added publication after the successful edit transaction/delete. Selection keeps agent/principal ownership and adds the canonical selected-team predicate. Events contain committed ids/time only. |
+| Worker `react` add/remove | Added typed `message.reaction` on the target thread SSE lane and canonical target WS scopes. Removal announces exact selected reaction ids; principal identity remains on the committed reaction. |
+| Working marker, orchestrator acknowledgement, completion reaction | Existing typed reaction mutations remain on the existing reaction owner, including initial-read/cancellation/restart coordination. |
+| New message/card/workflow metadata | Existing create transaction and new-message event remain authoritative. New-message insertion/send behavior is unchanged. |
+| Rolling watch completion (`execute/completion-followup.ts`) | Existing `message.updated` permits a loaded old row to refresh. Full completion reconciliation remains because other in-run writers below can be silent. PERF-07 owns completion placement/gap consumers. |
+| DeepSignal digest folds (`packages/team-admin/src/deepsignal-digest.ts`) | A fold changes an existing displayed body/metadata; `control/deepsignal-insight.ts` announces only a new posted row. No complete lifecycle coverage is claimed. Retain completion/focus/gap reconciliation. |
+| Dashboard embed placement (`packages/dashboard/src/services/dashboard-embeds.ts`) | Changes displayed `metadata.dashboardEmbeds` via API or worker tools without a generic message lifecycle event. Retain existing dashboard owners and completion/focus/gap reconciliation. |
+| Approval card status (`packages/team-admin/src/approval-card.ts`) | Changes displayed approval metadata. Existing approval events/queries remain; generic message lifecycle completeness is not claimed. |
+| Ticket work session withdrawal (`control/ticket-work-session-withdraw.ts`) | Physically removes displayed closed-vocabulary system event rows. Single-message GET intentionally excludes system rows, so existing full scoped reconciliation remains. |
+| Mail folder/spam projection (`api/src/services/agent-mail-folders.ts`) | Soft-deletes inbound chat references under the mail owner. Mail change/recovery and scoped reconciliation remain; no universal message-event claim. |
+| Hidden internal/client/ticket/mailbox kickoff rewrites; external correlation/decision metadata | Internal prompts or bookkeeping do not change the rendered message projection. They are not blindly published. Existing recovery remains. |
+
+`message-lifecycle.ts` uses the actual target thread/channel selected from the
+message, never the current run's conversation. It reuses
+`buildRealtimeScopesForChannel` unchanged: ordinary targets retain organization
+and channel routing; delegated system DMs retain channel-only routing. The
+organization lane is a doorway, not permission. Current server delivery checks
+remain responsible for channel and disclosure entitlement, including newly
+acquired membership after stream attachment. The event carries no body,
+source basis or fabricated `restricted` decision.
+
+Publication failure after a successful write still follows the existing tool
+error/retry contract; this tranche adds no transactional outbox. Duplicate
+reaction/event delivery is tolerated by canonical row ids and entitled reads.
+Completion, focus and gap reconciliation must remain available for publication
+failure and the unsupported writers above. The bounded-read acceptance is named
+for known lifecycle events and client mutations, never all `stream.done` events.
+
+## Focused verification
+
+Proposed focused Turbo gate inputs (registration belongs to the integration owner):
+
+- Admin unit: `test/thread-message-updates.test.ts`,
+  `test/thread-message-update-races.test.ts`, existing
+  `test/thread-reaction-updates.test.ts`, `test/thread-message-history.test.ts`,
+  `test/sent-message-cache.test.ts` and query-key invariants.
+- API PostgreSQL/HTTP: `test/thread-message-incremental-read.test.ts`, existing
+  `test/reply-threads.test.ts` and `test/message-read-disclosure.test.ts`.
+- Worker unit: `src/run/pa-tools/message-lifecycle.test.ts` and
+  `src/run/pa-tools/agent-messages.test.ts`.
+- Worker PostgreSQL: `test/db/message-tool-lifecycle.test.ts` and existing
+  `test/db/message-disclosure-grant-revocation.test.ts`.
+
+Package tests must run through Turbo with `DATABASE_URL` exported and zero DB
+skips. Worker DB work precedes API DB work under the repository's existing
+ordering. Rebuild the changed worker before a running embedded API is used.
+Typecheck/lint/build scope is admin, API and worker plus their changed dependencies.
+
+The PostgreSQL test compares the one-message root projection against the real
+history owner before/after read markers and soft deletion, including a denied
+root and missing/foreign ids. It checks empty/missing roots avoid the unread
+aggregate. Signed HTTP uses the real JWT verifier, admission/global hooks,
+request receipt and canonical UOA reader with only the upstream transport
+controlled. It checks positive/restricted reads, two independent teams, retired
+team membership, upstream denial/unavailability and missing/deleted root ids.
+Worker PostgreSQL checks actual target publication after committed edit/delete
+and a same-author foreign-team denial. Unit tests cover failures without publish,
+target scopes, content-free events and exact reaction removal.
+
+Local-only rendered scenarios are discovered by the existing
+`test:e2e:interface-performance -- --ticket PERF-08` harness:
+`perf-08-message-updates-{1,5,20}-pages`. They load 50 actual rendered messages
+per page through the existing channel/composer, edit the oldest loaded row,
+react, deliver a content-free lifecycle event and delete. Each action must cause
+one row GET and zero history GETs. The scenarios verify unchanged loaded row
+counts, a single older-row placement, remaining reachability and no saved bodies.
+Run headless at desktop 1280 and phone 390. These are request/correctness probes,
+not the 5-warm/30-pair latency protocol; they make no elapsed-time claim.
+
+## Evidence status
+
+Source implementation and regression/evaluation modules are prepared. The shared
+heavy lane has not yet been granted: no install, compiler, package test,
+PostgreSQL migration/evaluation, dev server or browser was run for this tranche.
+Minis source checks passed: ESLint on all 19 changed/new TypeScript files
+(zero errors/warnings), Node syntax checks on those files and the local rendered
+scenario, layer/admin-layer checks, test discovery, Markdown structure,
+seven-locale translation lint and `git diff --check`. ESLint used the primary
+checkout's installed lint runtime read-only with this worktree's file scope and
+configuration; no dependency link or installed artifact was copied into this tree.
+Runtime, real database counts, rendered desktop/phone behavior and parent-driven
+acceptance remain open. No performance improvement is claimed from source alone.
