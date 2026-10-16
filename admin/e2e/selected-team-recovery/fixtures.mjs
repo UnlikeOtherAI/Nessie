@@ -81,7 +81,7 @@ export const recoveryFixture = ({ doorways = false } = {}) => {
     if (doorways && path === '/api/workflow-runs' && request.method() === 'GET'
       && url.searchParams.get('status') === 'failed') return json([])
     if (doorways && path === '/api/hosts/address' && request.method() === 'GET'
-      && [ids.team, teamA].includes(url.searchParams.get('teamId'))) return json({ url: null })
+      && [ids.team, teamA, externalA, externalB].includes(url.searchParams.get('teamId'))) return json({ url: null })
     if (doorways && path === '/api/auth/providers') return json([{ providerId: 'uoa', type: 'uoa',
       label: 'UnlikeOtherAI', enabled: true, configured: true }])
     if (doorways && path === '/api/organizations/current') return json({ id: ids.org, name: 'Fixture organisation',
