@@ -91,6 +91,24 @@ dbTest('a preflight is answered by the widget for its own websites, with the two
   assert.equal(admin.headers['access-control-allow-origin'], undefined)
 })
 
+dbTest('the loader beside the family is never taken for a widget key', async (t) => {
+  // The admin's tranche serves the built loader here; the keyed routes and their admission must not shadow it.
+  const f = await websiteChatWorld(t, {
+    beside: (app) => app.get('/api/widget/v1/chat.js', async (_request, reply) =>
+      reply.header('cache-control', 'public, max-age=3600').type('text/javascript').send('/* loader */')),
+  })
+  const loader = await f.app.inject({ method: 'GET', url: '/api/widget/v1/chat.js', headers: { origin: 'https://anywhere.test' } })
+  assert.equal(loader.statusCode, 200)
+  assert.equal(loader.body, '/* loader */')
+  assert.equal(loader.headers['cache-control'], 'public, max-age=3600')
+  const preflight = await f.app.inject({
+    method: 'OPTIONS', url: '/api/widget/v1/chat.js',
+    headers: { origin: PAGE, 'access-control-request-method': 'GET' },
+  })
+  assert.equal(preflight.headers['access-control-allow-methods'], undefined)
+  assert.equal((await f.call('GET', '/config')).statusCode, 200)
+})
+
 dbTest('config tells a stranger the look, the questions and who answers, and nothing private', async (t) => {
   const f = await websiteChatWorld(t, { present: false })
   const read = async () => {
