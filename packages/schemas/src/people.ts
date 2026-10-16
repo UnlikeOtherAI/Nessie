@@ -46,8 +46,8 @@ export type ProviderPerson = TeamMemberRecord & {
 export type LocalPerson = {
   avatarAttachmentId?: string
   avatarUrl?: string
-  displayName: string
-  email: string
+  displayName: string | null
+  email: string | null
   /** Their organisation role: owner, admin, member or viewer. */
   orgRole: string
   status: PeopleStatus

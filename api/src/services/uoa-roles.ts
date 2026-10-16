@@ -285,6 +285,6 @@ export const reconcileUoaAuthority = async (
 
   return {
     leftOrganizationIds,
-    revokedTeamIds: revoked.map(({ team }) => team.id),
+    revokedTeamIds: revoked.map(({ id }) => id),
   }
 }

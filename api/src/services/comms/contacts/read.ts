@@ -95,7 +95,7 @@ export const loadContactRecords = async (
 /** A record link as the wire shows it. */
 export const contactRecordLinkView = (
   linked: LinkedRecord,
-  users: Map<string, string>,
+  users: Map<string, string | null>,
 ): CommsContactRecordLink => {
   const key = contactRecordKey(linked.authority, linked.link.providerRecordId)
   if (linked.read.status === 'restricted') return { status: 'restricted', id: linked.link.id, key }
@@ -111,7 +111,7 @@ export const contactRecordLinkView = (
     linkedAt: linked.link.linkedAt.toISOString(),
     linkedBy: linked.link.linkedByUserId ? {
       userId: linked.link.linkedByUserId,
-      label: users.get(linked.link.linkedByUserId) ?? '',
+      label: users.get(linked.link.linkedByUserId) ?? null,
     } : null,
   }
 }

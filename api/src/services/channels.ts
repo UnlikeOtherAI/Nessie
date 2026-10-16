@@ -3,6 +3,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import { hasLiveTeamEntitlement } from '@nessie/runtime'
 import {
   ChannelDecisionPolicySchema,
+  ChannelDefaultTitleKindSchema,
   isAdminRole,
   type AuthorizedActionContext,
   parseAgentId,
@@ -261,7 +262,7 @@ export const listChannelsForUser = async (
       (channel.agentBindings ?? []).flatMap((binding) =>
         binding.principalUserId ? [binding.principalUserId] : [])),
   )]
-  const principalNames = new Map<string, string>()
+  const principalNames = new Map<string, string | null>()
   if (principalUserIds.length > 0) {
     if (isUoaBound) {
       const livePeople = await listLiveTeamPeopleWithNames(prisma, {
@@ -306,7 +307,7 @@ export const listChannelsForUser = async (
       })
 
     return {
-      defaultTitleKind: channel.defaultTitleKind ?? null,
+      defaultTitleKind: ChannelDefaultTitleKindSchema.nullable().parse(channel.defaultTitleKind ?? null),
       id: parseChannelId(channel.id),
       label: channel.label,
       slug: channel.slug,

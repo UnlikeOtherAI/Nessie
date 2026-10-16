@@ -24,6 +24,7 @@ import {
   renderAgentCardResponseText,
   validateAgentCardSubmission,
   AgentCardValueError,
+  listLiveTeamPeopleWithNames,
   type AgentCardValue,
 } from '@nessie/team-admin'
 
@@ -172,8 +173,9 @@ const resolveServiceIcon = async (
 export const presentAgentCard = async (
   prisma: PrismaClient,
   card: LoadedAgentCard,
-  viewerUserId: string,
+  viewer: { organizationId: string; teamId: string; uoaIdentity?: UoaSessionIdentity; userId: string },
 ): Promise<AgentCardPresenter | null> => {
+  const viewerUserId = viewer.userId
   const parsed = AgentCardSpecSchema.safeParse(card.spec)
   if (!parsed.success) return null
   const spec: AgentCardSpec = card.modelReplacement
@@ -188,15 +190,19 @@ export const presentAgentCard = async (
     card.respondentUserIds.length === 0 || card.respondentUserIds.includes(viewerUserId)
   const action = status === 'open' && isRespondent ? ('respond' as const) : ('none' as const)
 
-  const waitingFor =
-    status === 'open' && card.respondentUserIds.length > 0
-      ? (
-          await prisma.user.findMany({
-            select: { displayName: true, id: true },
-            where: { id: { in: card.respondentUserIds } },
-          })
-        ).map((user) => user.displayName)
-      : []
+  const people = await listLiveTeamPeopleWithNames(prisma, {
+    organizationId: viewer.organizationId,
+    teamId: viewer.teamId,
+    userId: viewerUserId,
+    uoaIdentity: viewer.uoaIdentity,
+  })
+  const names = new Map(people.map((person) => [person.userId, person.displayName]))
+  const waitingFor = status === 'open'
+    ? card.respondentUserIds.flatMap((userId) => {
+      const name = names.get(userId)
+      return name ? [name] : []
+    })
+    : []
 
   const secretLabels: Record<string, string> = {}
   // Where a typed value goes: a credential store, or — for a secure entry —
@@ -252,7 +258,8 @@ export const presentAgentCard = async (
   const secretOutcomes = (card.secretOutcomes ?? {}) as Record<string, unknown>
   // Answered in words rather than by a press: no action, so no resolution.
   const chatAnswer = isAgentCardChatAnswer({ ...card, status })
-    ? { at: (card.resolvedAt ?? new Date()).toISOString(), byName: card.resolvedBy?.displayName ?? null }
+    ? { at: (card.resolvedAt ?? new Date()).toISOString(),
+      byName: card.resolvedBy ? names.get(card.resolvedBy.id) ?? null : null }
     : null
 
   return {
@@ -271,7 +278,8 @@ export const presentAgentCard = async (
         const signIn = readBrowserSignIn(card.browserLogin)
         if (!signIn) return null
         const here = await isPrivateBrowserHome(prisma, {
-          agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId, userId: viewerUserId,
+          agentId: card.agentId, organizationId: card.organizationId, threadId: card.threadId,
+          teamId: viewer.teamId, userId: viewerUserId, uoaIdentity: viewer.uoaIdentity,
         })
         return {
           mode: signIn.mode, service: signIn.service, session: signIn.session,
@@ -297,7 +305,7 @@ export const presentAgentCard = async (
               spec.actions.find((candidate) => candidate.key === card.resolvedActionKey)?.label
               ?? card.resolvedActionKey,
             at: (card.resolvedAt ?? new Date()).toISOString(),
-            byName: card.resolvedBy?.displayName ?? null,
+            byName: card.resolvedBy ? names.get(card.resolvedBy.id) ?? null : null,
             byUserId: card.resolvedBy?.id ?? null,
             ownAnswers,
             secrets: Object.fromEntries(

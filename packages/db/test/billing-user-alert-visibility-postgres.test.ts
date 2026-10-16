@@ -53,7 +53,11 @@ runDatabaseTest('bound billing alerts use current exact-team authority without l
   const externalOrgId = `uoa-billing-org-${suffix}`
   const externalTeamId = `uoa-billing-team-${suffix}`
   const organization = await prisma.organization.create({ data: { externalOrgId, name: null } })
-  const user = await prisma.user.create({ data: { displayName: 'Bound member', email: `billing-bound-${suffix}@example.test` } })
+  const subject = `bound-billing-subject-${suffix}`
+  const user = await prisma.user.create({ data: { uoaSub: subject, displayName: null, email: null } })
+  await prisma.organizationPrincipal.create({ data: {
+    organizationId: organization.id, userId: user.id, uoaSub: subject,
+  } })
   t.after(async () => {
     await prisma.organization.delete({ where: { id: organization.id } }).catch(() => undefined)
     await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined)

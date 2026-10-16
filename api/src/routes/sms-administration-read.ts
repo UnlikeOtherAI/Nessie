@@ -25,7 +25,10 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     select: { id: true, name: true, externalTeamId: true } })
     const result: { id: string; name: string }[] = []
     for (const team of refs) {
-      if (!org.externalOrgId) { result.push({ id: team.id, name: team.name }); continue }
+      if (!org.externalOrgId) {
+        if (team.name) result.push({ id: team.id, name: team.name })
+        continue
+      }
       try {
         const live = await readUoaOrganizationTeam({ externalOrgId: org.externalOrgId,
           externalTeamId: team.externalTeamId! }, withUoaOrgRosterSubjectAssertion(

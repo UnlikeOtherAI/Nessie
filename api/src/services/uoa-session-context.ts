@@ -19,7 +19,7 @@ import type { UoaTeamDirectory } from './uoa-team-directory.js'
 import { syncTeamInviteAlerts } from './team-invite-alerts.js'
 
 type UoaSessionContextPrisma = Pick<PrismaClient,
-  'organization' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>
+  'organization' | 'organizationMember' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>
 
 export type UoaLocalSessionContext = {
   organizationId: string

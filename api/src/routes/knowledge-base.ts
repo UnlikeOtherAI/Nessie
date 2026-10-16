@@ -3,6 +3,7 @@ import { KnowledgePageRevisionConflictError, canWriteSpace, coreDocumentFilename
 import { attributionFromActorContext } from '@nessie/runtime';
 import { MoveKnowledgePageBodySchema, PublishKnowledgePageBodySchema, RestoreKnowledgePageVersionBodySchema, UpdateKnowledgePageBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
+import { sendPreparedLiveTeamPeopleError, sendUoaAuthorityError } from '../lib/uoa-authority-errors.js';
 import { readIfMatchRevision, sendMalformedIfMatch, sendRevisionConflict } from '../lib/if-match.js';
 import { emitAuditEvent } from '../services/audit.js';
 import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy, requireAgentCoreDocumentEditAuthority, requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js';
@@ -28,7 +29,7 @@ export const registerKnowledgeBaseRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
   const access = createKnowledgeAccess(deps)
-  const { provider, buildViewer, accessPageSpace,
+  const { provider, createPublicationProvider, buildViewer, accessPageSpace,
     canReadVersion, requirePageOwnerWrite } = access
   registerKnowledgePageCreationRoutes(app, deps, access)
   registerKnowledgeBodyDisclosureRoutes(app, deps)
@@ -90,7 +91,10 @@ export const registerKnowledgeBaseRoutes = (
     const { version, ...update } = body
     let page: KnowledgePageRecord | null
     try {
-      page = await provider.updatePage(pageId, {
+      const writeProvider = publishOnSave
+        ? await createPublicationProvider(actorContext)
+        : provider
+      page = await writeProvider.updatePage(pageId, {
         ...update,
         ...(version === undefined ? {} : { versionIntent: version ? 'version' as const : 'autosave' as const }),
         ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
@@ -100,6 +104,13 @@ export const registerKnowledgeBaseRoutes = (
         publishOnSave,
       })
     } catch (error) {
+      if (sendPreparedLiveTeamPeopleError(reply, error, {
+        missingCode: 'KNOWLEDGE_TEAM_UNAVAILABLE',
+        missingMessage: 'This team is no longer available',
+        staleCode: 'KNOWLEDGE_TEAM_AUTHORITY_CHANGED',
+        staleMessage: 'Team access changed. Refresh and try again.',
+      })) return reply
+      if (sendUoaAuthorityError(reply, error)) return reply
       if (error instanceof KnowledgePageRevisionConflictError) {
         return sendRevisionConflict(
           reply,
@@ -211,7 +222,8 @@ export const registerKnowledgeBaseRoutes = (
     if (ifMatch.kind === 'malformed') return sendMalformedIfMatch(reply)
     let page: KnowledgePageRecord | null
     try {
-      page = await provider.publishPage({
+      const publicationProvider = await createPublicationProvider(actorContext)
+      page = await publicationProvider.publishPage({
         expectedVersionId: body.expectedVersionId,
         ...(ifMatch.kind === 'revision' ? { expectedRevision: ifMatch.revision } : {}),
         actorUserId: actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : null,
@@ -219,6 +231,13 @@ export const registerKnowledgeBaseRoutes = (
         pageId,
       })
     } catch (error) {
+      if (sendPreparedLiveTeamPeopleError(reply, error, {
+        missingCode: 'KNOWLEDGE_TEAM_UNAVAILABLE',
+        missingMessage: 'This team is no longer available',
+        staleCode: 'KNOWLEDGE_TEAM_AUTHORITY_CHANGED',
+        staleMessage: 'Team access changed. Refresh and try again.',
+      })) return reply
+      if (sendUoaAuthorityError(reply, error)) return reply
       return sendKnowledgeMutationError(request, reply, error, {
         code: 'KNOWLEDGE_PAGE_INVALID',
         message: 'Knowledge page could not be published',

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
-import { canStartOAuthForInstance, mcpRoleFromRoles, resolveCredentialRef } from '@nessie/mcp-manage'
+import { canStartOAuthForInstance, resolveCredentialRef } from '@nessie/mcp-manage'
 import { extractTriggerLaunchOrigin, isJsonRecord, resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -42,7 +42,6 @@ export const getAppConnectionRecoveryState = async (
   }, entitlementDeps)
   if (live.status !== 'allowed') return null
   if (live.entitlements.kind === 'uoa' && !live.entitlements.teamIds.includes(teamId)) return null
-  const liveRole = live.entitlements.kind === 'uoa' ? mcpRoleFromRoles([live.entitlements.organizationRole]) : undefined
   const thread = await prisma.thread.findFirst({ where: { id: request.threadId,
     channel: { organizationId, deletedAt: null, ...channelInTeamWhere(teamId) } }, select: { id: true } })
   if (!thread) return null
@@ -50,7 +49,7 @@ export const getAppConnectionRecoveryState = async (
     where: { id: request.mcpInstanceId, organizationId },
   })
   if (!instance || !await canStartOAuthForInstance(prisma,
-    organizationId, userId, instance, teamId, liveRole)) return null
+    organizationId, userId, instance, teamId, actor.actionContext.uoaIdentity)) return null
   const currentRef = await resolveCredentialRef(prisma, instance.id, { userId, organizationId, teamId,
     expectedInstanceScope: { scopeType: instance.scopeType, scopeId: instance.scopeId } })
   const failure = await prisma.mcpCredentialFailure.findUnique({

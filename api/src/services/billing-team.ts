@@ -18,8 +18,6 @@ export type BillingTeam = {
   sessionIdentity: UoaSessionIdentity & { tokenVersion: number }
   internalOrganizationId: string
   internalTeamId: string
-  organizationName: string
-  teamName: string
   externalOrgId: string
   externalTeamId: string
 }
@@ -81,12 +79,7 @@ export const resolveBillingTeam = async (
       select: {
         externalOrgId: true,
         externalTeamId: true,
-        name: true,
-        project: {
-          select: {
-            organization: { select: { name: true } },
-          },
-        },
+        project: { select: { organization: { select: { externalOrgId: true } } } },
       },
     }),
   ])
@@ -121,8 +114,6 @@ export const resolveBillingTeam = async (
     },
     internalOrganizationId: actorContext.tenant.organizationId,
     internalTeamId,
-    organizationName: team.project.organization.name,
-    teamName: team.name,
     externalOrgId: team.externalOrgId,
     externalTeamId: team.externalTeamId,
   }
