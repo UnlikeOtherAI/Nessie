@@ -474,6 +474,27 @@ const main = async () => {
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    if (process.env.NESSIE_TREE_RETURN_ONLY === '1') {
+      await setNavigationStyle('tree')
+      const title = 'Tree menu return fixture'
+      const conversation = await pipeline.prisma.thread.create({
+        data: {
+          agentId: fixture.agent.id,
+          channelId: fixture.dmRoom.id,
+          startedByUserId: fixture.owner.id,
+          title,
+          messages: { create: { content: title, role: 'user', userId: fixture.owner.id } },
+        },
+      })
+      await pipeline.prisma.channel.update({
+        where: { id: fixture.dmRoom.id }, data: { lastMessageAt: new Date() },
+      })
+      await exerciseTreeMenuReturn({
+        fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
+      })
+      console.log('[agent-conversations e2e] PASS: tree menu return at three widths and latest toggle')
+      return
+    }
     const exerciseCommunications = async () => {
       const seeded = await seedCommunicationHistory(pipeline.prisma, fixture)
       const listed = await apiOk(`/api/agents/${fixture.agent.id}/communications`, ownerToken)
