@@ -9,5 +9,6 @@ const allKey = agentKeys.menu('all')
 
 export const useAgentMenu = (scope: AgentListScope) => {
   const source = useAgents({ scope })
-  return useSavedProductRead(scope === 'all' ? allKey : visibleKey, menuSchema, source)
+  return useSavedProductRead(scope === 'all' ? allKey : visibleKey, menuSchema, source,
+    scope === 'all' ? agentKeys.allScopes : agentKeys.all)
 }

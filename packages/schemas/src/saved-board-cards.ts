@@ -11,7 +11,9 @@ export const SavedTaskCardSchema = TaskRecordSchema.pick({
   ownerUserId: true, labels: true, commentCount: true, attachmentCount: true,
   createdAt: true, updatedAt: true,
 })
-export const SavedBoardCardSchema = SavedTaskCardSchema.merge(BoardTaskRecordSchema.pick({ columnId: true, position: true }))
+export const SavedBoardCardSchema = SavedTaskCardSchema.merge(BoardTaskRecordSchema.pick({
+  columnId: true, position: true,
+}))
 export const SavedBoardCardsSchema = z.object({
   tasks: SavedBoardCardSchema.array(), truncated: z.boolean(), epics: BoardTasksResponseSchema.shape.epics,
 })

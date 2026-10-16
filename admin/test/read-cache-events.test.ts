@@ -147,6 +147,38 @@ test('old versions never revive, and current files are sanitized synchronously',
   } finally { h.cache.stop(); h.client.clear() }
 })
 
+test('a same-team refusal fences in-flight family reads; an explicit fresh retry can recover', async () => {
+  for (const status of [403, 404]) {
+    const h = harness()
+    const agent = { id: product.id, name: 'Old agent', role: 'Assistant', channelIds: [] }
+    let release!: (value: typeof agent[]) => void
+    try {
+      h.client.setQueryData(agentKeys.menu('all'), [agent], { updatedAt: NOW })
+      h.cache.flush()
+      const late = h.client.fetchQuery({ queryKey: agentKeys.allScopes,
+        queryFn: () => new Promise<typeof agent[]>((done) => { release = done }) }).catch(() => undefined)
+      await assert.rejects(h.client.fetchQuery({ queryKey: agentKeys.all,
+        queryFn: () => Promise.reject(Object.assign(new Error('Refused'), { status })) }))
+      release([agent]); await late
+      h.cache.flush()
+      assert.equal(h.client.getQueryData(agentKeys.allScopes), undefined)
+      assert.equal(h.client.getQueryData(agentKeys.menu('all')), undefined)
+      assert(!h.values.get(READ_CACHE_KEY)?.includes('Old agent'))
+      const immediate = new QueryClient()
+      const cache = createReadQueryCache({ queryClient: immediate, storage: () => h.storage,
+        project: projectCachedRead, now: () => NOW })
+      cache.activate('opaque-authority')
+      assert.equal(immediate.getQueryData(agentKeys.menu('all')), undefined)
+      cache.stop(); immediate.clear()
+      const retry = await h.client.fetchQuery({ queryKey: agentKeys.allScopes,
+        queryFn: async () => [{ ...agent, name: 'Freshly authorized agent' }] })
+      h.client.setQueryData(agentKeys.menu('all'), retry, { updatedAt: NOW })
+      h.cache.flush()
+      assert(h.values.get(READ_CACHE_KEY)?.includes('Freshly authorized agent'))
+    } finally { h.cache.stop(); h.client.clear() }
+  }
+})
+
 test('legacy unscoped and every team file are purged without deleting other local state', () => {
   const values = new Map([
     ['nessie.read-cache.v1', 'FORBIDDEN_SENTINEL'],

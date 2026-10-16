@@ -57,9 +57,11 @@ test('menu projections recursively exclude profiles, hierarchy, membership, perm
     projectCachedRead(agentKeys.menu('all'), [agent]),
     projectCachedRead(channelKeys.agentNavigation, [navigation]),
     projectCachedRead(agentKeys.sidebarConversations(id(4), id(5), 15), {
-      pages: [{ data: [summary], meta: { hasMore: false, nextCursor: null, prevCursor: null } }], pageParams: [undefined],
+      pages: [{ data: [summary], meta: { hasMore: false, nextCursor: null, prevCursor: null } }],
+      pageParams: [undefined],
     }),
-    projectCachedRead(projectKeys.all, [{ ...product, owner: profile, memberships: [profile], permissions: [forbidden] }]),
+    projectCachedRead(projectKeys.all, [{ ...product, owner: profile,
+      memberships: [profile], permissions: [forbidden] }]),
   ]
   for (const candidate of candidates) {
     assert.notEqual(candidate, undefined)
@@ -105,11 +107,15 @@ test('board card metadata cannot hydrate a full task or copy body/profile/permis
     ownerName: forbidden, createdByUserId: id(3), labels: [], commentCount: 0, attachmentCount: 0,
     viewerCanEdit: true, createdAt: at, updatedAt: at, columnId: id(13), position: 0 }
   assert(BoardTaskRecordSchema.safeParse(full).success)
-  const projected = projectCachedRead(taskKeys.boardCards(id(1), id(9)), { tasks: [full], truncated: false, epics: [] })
+  const projected = projectCachedRead(taskKeys.boardCards(id(1), id(9)), {
+    tasks: [full], truncated: false, epics: [],
+  })
   assert(projected && typeof projected === 'object' && 'tasks' in projected)
   assert(!JSON.stringify(projected).includes(forbidden))
   assert(!JSON.stringify(projected).includes('viewerCanEdit'))
   const [card] = (projected as { tasks: unknown[] }).tasks
   assert.equal(BoardTaskRecordSchema.safeParse(card).success, false, 'full DTO contract remains strict')
-  assert.equal(projectCachedRead(taskKeys.forBoard(id(1), id(9)), { tasks: [full], truncated: false, epics: [] }), undefined)
+  assert.equal(projectCachedRead(taskKeys.forBoard(id(1), id(9)), {
+    tasks: [full], truncated: false, epics: [],
+  }), undefined)
 })

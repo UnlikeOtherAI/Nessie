@@ -14,7 +14,6 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { BoardCardDisplayRecord } from '@nessie/schemas'
 import type { BoardTicketWorkRecord } from '../../../../facades/ticket-work/hooks'
 import { ColumnStartsWorkBadge } from '../../ticket-work/ColumnStartsWork'
-import type { TaskCardDisplayRecord } from '@nessie/schemas'
 import type { BoardView } from './board-view'
 import { ArchivedTaskCard, KanbanCard } from './KanbanCard'
 import { KanbanColumn } from './KanbanColumn'
@@ -254,11 +253,7 @@ export const KanbanBoard = ({
     groupReady: drag.intent?.kind === 'group' && drag.intent.id === task.id,
     dropEdge: drag.intent?.kind === 'edge' && drag.intent.id === task.id
       ? drag.intent.after ? 'after' as const : 'before' as const : null,
-    onOpen: (openedTask: TaskCardDisplayRecord) => onOpenTask({
-      ...openedTask,
-      columnId: task.columnId,
-      position: task.position,
-    }),
+    onOpen: () => onOpenTask({ id: task.id }),
     onPulseEnd: () => drag.setPulseId((current) => (current === task.id ? null : current)),
     projectName: task.projectId ? projectNameById[task.projectId] ?? null : null,
     pulse: drag.pulseId === task.id,

@@ -2,8 +2,9 @@ import { Sha256 } from '@aws-crypto/sha256-js'
 import { hashKey, type QueryKey } from '@tanstack/react-query'
 import {
   AgentConversationSummarySchema, AgentDmNavigationRecordSchema, AgentMenuRecordSchema,
-  BoardRecordSchema, FavoriteRecordSchema, PaginationMetaSchema, ProjectRecordSchema,
-  SavedBoardCardsSchema, SavedProjectDirectoryEntrySchema, type MeResponse,
+  FavoriteRecordSchema, PaginationMetaSchema,
+  SavedBoardCardsSchema, SavedBoardDefinitionSchema, SavedProjectRecordSchema,
+  SavedProjectDirectoryEntrySchema, type MeResponse,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { agentKeys } from '../facades/agents/keys'
@@ -62,9 +63,9 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
   if (same(key, agentKeys.menu('visible')) || same(key, agentKeys.menu('all'))) schema = AgentMenuRecordSchema.array()
   else if (same(key, channelKeys.agentNavigation)) schema = AgentDmNavigationRecordSchema.array()
   else if (same(key, favoriteKeys.all)) schema = FavoriteRecordSchema.array()
-  else if (same(key, projectKeys.all)) schema = ProjectRecordSchema.array()
+  else if (same(key, projectKeys.all)) schema = SavedProjectRecordSchema.array()
   else if (isDirectoryPage(key)) schema = DirectoryPageSchema
-  else if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) schema = BoardRecordSchema.array()
+  else if (typeof key[1] === 'string' && same(key, projectKeys.boards(key[1]))) schema = SavedBoardDefinitionSchema.array()
   else if (typeof key[1] === 'string' && typeof key[3] === 'string'
     && same(key, taskKeys.boardCards(key[1], key[3]))) schema = SavedBoardCardsSchema
   const result = schema?.safeParse(data)

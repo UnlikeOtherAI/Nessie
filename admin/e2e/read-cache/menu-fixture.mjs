@@ -21,6 +21,8 @@ export const menuSavedReadFixture = () => {
   let release
   let status = 200
   let revision = 0
+  let taskStatus = 200
+  let summariesOnly = false
   let user = null
   const pending = []
   const calls = []
@@ -40,7 +42,9 @@ export const menuSavedReadFixture = () => {
         roleIds: ['owner'], superAdmin: false, preferences: { navigationStyle: 'tree' } },
     } } })
     const auth = path.startsWith('/api/auth/') || path.endsWith('/stream')
-    if (barrier && !auth) { pending.push(path); await barrier }
+    if (barrier && !auth && (!summariesOnly || path.endsWith('/conversation-summaries'))) {
+      pending.push(path); await barrier
+    }
     const json = (data) => route.fulfill({ json: { data } })
     if (path === '/api/projects') return json(projects)
     if (path === '/api/projects/directory') {
@@ -62,6 +66,8 @@ export const menuSavedReadFixture = () => {
       } } })
     }
     if (path.includes('/boards/') && path.endsWith('/tasks')) {
+      if (taskStatus !== 200) return route.fulfill({ status: taskStatus,
+        json: { error: { code: 'READ_FAILED', message: 'Try again' } } })
       return json({ tasks: [currentTask()], truncated: false, epics: [] })
     }
     if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
@@ -72,9 +78,12 @@ export const menuSavedReadFixture = () => {
   }
   return {
     calls, pending, directoryRequests, respond,
-    hold: () => { pending.length = 0; barrier = new Promise((done) => { release = done }) },
+    hold: (onlySummaries = false) => {
+      summariesOnly = onlySummaries; pending.length = 0; barrier = new Promise((done) => { release = done })
+    },
     release: () => { barrier = null; release?.() },
     fail: (code = 503) => { status = code }, recover: () => { status = 200 },
+    failTasks: () => { taskStatus = 503 }, recoverTasks: () => { taskStatus = 200 },
     update: () => { revision++ }, switchUser: () => { user = uuid(999) },
   }
 }

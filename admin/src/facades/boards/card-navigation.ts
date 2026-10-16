@@ -8,5 +8,6 @@ import { useBoardTasks } from './hooks'
 export const useSavedBoardCards = (projectId?: string, boardId?: string) => {
   const source = useBoardTasks(projectId, boardId)
   const key = useMemo(() => taskKeys.boardCards(projectId, boardId), [projectId, boardId])
-  return useSavedProductRead(key, SavedBoardCardsSchema, source)
+  const sourceKey = useMemo(() => taskKeys.forBoard(projectId, boardId), [projectId, boardId])
+  return useSavedProductRead(key, SavedBoardCardsSchema, source, sourceKey)
 }
