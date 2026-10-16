@@ -42,12 +42,14 @@ export const withVoiceCredentialSeed = async (
       tokenHash: `hash-${seeded.sessionId}`, userId: seeded.userId,
     } })
     await run(prisma, seeded)
-    await prisma.refreshToken.deleteMany({ where: { userId: seeded.userId } })
-    await prisma.voiceDeviceCredential.deleteMany({ where: { organizationId: seeded.organizationId } })
-    await prisma.voiceInstallation.deleteMany({ where: { organizationId: seeded.organizationId } })
-    await prisma.organizationMember.deleteMany({ where: { organizationId: seeded.organizationId } })
-    await prisma.organization.delete({ where: { id: seeded.organizationId } })
-    await prisma.user.delete({ where: { id: seeded.userId } })
+    await prisma.$transaction(async (tx) => {
+      await tx.refreshToken.deleteMany({ where: { userId: seeded.userId } })
+      await tx.voiceDeviceCredential.deleteMany({ where: { organizationId: seeded.organizationId } })
+      await tx.voiceInstallation.deleteMany({ where: { organizationId: seeded.organizationId } })
+      await tx.organizationMember.deleteMany({ where: { organizationId: seeded.organizationId } })
+      await tx.organization.delete({ where: { id: seeded.organizationId } })
+      await tx.user.delete({ where: { id: seeded.userId } })
+    })
   } catch (error) {
     console.error('Retained voice credential fixture:', JSON.stringify(seeded))
     throw error
