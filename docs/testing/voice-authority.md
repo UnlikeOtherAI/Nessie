@@ -12,7 +12,7 @@ After a separate runtime allocation, export an exclusive migrated
 [testing](../standards/testing.md), then run:
 
 ```text
-pnpm exec turbo run test:voice-authority --filter=@nessie/runtime --filter=@nessie/team-admin --filter=@nessie/api --concurrency=2
+pnpm exec turbo run test:voice-authority --filter=@nessie/runtime --filter=@nessie/team-admin --filter=@nessie/api --concurrency=1
 ```
 
 The task keeps normal `^build` prerequisites and disables result caching. API
@@ -35,7 +35,8 @@ Credential fixtures allocate unique IDs, retain failed rows and print their
 organisation, project, team, installation, session and user IDs. They disconnect
 even if seeding/assertion/cleanup fails. Retain the raw failed-run log; never
 delete failed fixtures to make a rerun pass. Successful cleanup touches only
-that fixture's rows. The reply fixture asserts original identity and selected
+that fixture's rows in one transaction, so cleanup failure rolls back earlier
+deletions. The reply fixture asserts original identity and selected
 team reach both existing disclosure lanes; it does not reimplement disclosure.
 
 ## Migration prerequisite
