@@ -43,7 +43,10 @@ export const mailPollIntervalMs = (minutes: number | null): number => (minutes ?
 export const mailboxEventEligibility = {
   status: 'active' as const,
   OR: [
-    { ownerUserId: { not: null }, ownerMembership: { deactivatedAt: null } },
+    // This query may only select candidate sockets. `authorizeMailEvents`
+    // re-resolves the owner's current UOA entitlement before claim, renewal,
+    // and every read; a local membership projection is not authority here.
+    { ownerUserId: { not: null } },
     { ownerUserId: null, teamId: { not: null } },
   ],
 }
