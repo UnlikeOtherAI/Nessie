@@ -76,6 +76,21 @@ test('the live UOA context must name the exact requested organisation', async ()
   })
 })
 
+test('only the live explicit team list supplies membership, including an empty list', async () => {
+  await withUoaEnv(async () => {
+    for (const teams of [['team_one'], [], undefined, ['team_one', 7]]) {
+      const context = await readUoaOrganizationRoleContext('org_acme', identity, {
+        fetchImpl: (async () => json({ org: { org_id: 'org_acme', org_role: 'owner',
+          teams, team_roles: { team_other: 'admin' } } })) as PinnedFetch,
+        resolveHost: async () => ['93.184.216.34'],
+      })
+      assert.deepEqual(context.teamIds,
+        teams?.every((team) => typeof team === 'string') ? teams : undefined)
+      assert.deepEqual(context.teamRoles, { team_other: 'admin' })
+    }
+  })
+})
+
 test('a different UOA organisation is a refusal, never a local fallback', async () => {
   await withUoaEnv(async () => {
     await assert.rejects(
