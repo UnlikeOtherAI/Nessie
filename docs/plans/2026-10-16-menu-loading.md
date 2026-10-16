@@ -151,7 +151,8 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 - [ ] Remove recurring legacy repair from normal root latency only after a
   durable retryable migration/creation path provides the same guarantee.
 - [ ] Introduce an explicit metadata-only listing projection shared by tree and
-  Latest consumers, with batched disclosure metadata rather than body hydration.
+  Latest consumers, with batched disclosure metadata rather than full-version
+  hydration. Ordinary entitled rows require no version bodies.
 - [ ] Preserve safe published captions, legacy integrity requirements and
   private-derived disclosure rules; do not expose hidden draft metadata.
 - [ ] Preserve folders, order, shares, children and detail/body opening.
@@ -170,6 +171,12 @@ claimed result. Cache restoration and cold-read speed are separate criteria.
 No fire-and-forget repair, hand-editing of stuck jobs or silent truncation may
 substitute for a durable recovery path. If a migration prerequisite is too broad,
 retain that required criterion open and report the measured remaining cost.
+
+Reviewed caption constraint: existing storage has no persisted safe published
+caption. Restricted rows whose title must come from released content may batch
+read the exact published body to derive the existing caption, then omit that body
+from the summary response. Measure and disclose those selective reads separately;
+do not claim universal zero-body database work or invent substitute titles.
 
 ## MENU-D — Projects and saved-read safety
 
@@ -251,7 +258,8 @@ they do not enter CI. Verify only changed components and their dependencies.
 - [ ] Project directory snapshots match actual paging keys and persist only
   eligible product data; legacy forbidden sentinel values do not survive upgrade.
 - [ ] Document listings preserve all entitled pages, safe published captions,
-  shares, ordering and detail opening without full body/history hydration.
+  shares, ordering and detail opening without full-version/history hydration;
+  selective released-body caption reads are counted and never serialized.
 - [ ] Another account/team, revoked grants, 401/403/404 and late responses cannot
   restore or retain forbidden data; transient failures preserve permitted reads.
 - [ ] Existing create/open/more/filter/back/retry flows in the four affected
@@ -271,5 +279,10 @@ they do not enter CI. Verify only changed components and their dependencies.
 | MENU-B | Pending | Pending | Pending | Pending |
 | MENU-C | Pending | Pending | Pending | Pending |
 | MENU-D | Pending | Pending | Pending | Pending |
+
+MENU-A/B/C dispatched from `9696a7830910b372d79786cd8d9fd00cc6d65f45`.
+The user requested notice to the other process; the lead notified
+"Nessie general optimisations" of ownership and PERF-04/06 overlap on 2026-10-16.
+ChatterBox is unavailable in this session; direct thread notice was authorized.
 
 Final integrated evaluation and final main PR: pending.
