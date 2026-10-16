@@ -255,6 +255,9 @@ test('failed transition callbacks respect refusals, aggregates and transient rea
       })
       const pending = mutation.execute(undefined).catch(() => undefined)
       while (!rejectMutation) await Promise.resolve()
+      // Snapshot ages use the injected clock; force the actual canonical
+      // refetch rather than letting QueryClient treat that future stamp as fresh.
+      await h.client.invalidateQueries({ queryKey: fullKey, exact: true, refetchType: 'none' })
       await assert.rejects(h.client.fetchQuery({ queryKey: fullKey,
         queryFn: async () => { throw Object.assign(new Error('Refused'), { status }) } }))
       rejectMutation(new Error('Transition rejected')); await pending
