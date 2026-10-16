@@ -28,6 +28,7 @@ export const CreateCrmRecordForm = ({
   onPendingChange,
   initialValues,
   draftContext,
+  submitLabel,
 }: {
   schema: CrmObject
   /** What the host asks after the record's own fields and before the buttons: which list a new contact joins. */
@@ -39,6 +40,8 @@ export const CreateCrmRecordForm = ({
   onCancel?: () => void
   onCreated?: (id: string, name: string) => void
   onPendingChange?: (pending: boolean) => void
+  /** The button, in the words of the host that asked for the record: "Create person" for a contact's. */
+  submitLabel?: string | undefined
 }) => {
   const { t } = useTranslation('commsCrm')
   const identity = useCrmIdentity()
@@ -142,7 +145,7 @@ export const CreateCrmRecordForm = ({
           disabled={frozen || Object.keys(changed).length === 0}
           type="submit"
         >
-          {t(
+          {!action.pending && submitLabel ? submitLabel : t(
             action.pending
               ? 'fields.saving'
               : schema.kind === 'contacts'

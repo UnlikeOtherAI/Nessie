@@ -14,12 +14,12 @@
     "crmSettings": "Fichas de clientes",
     "dashboard": "Panel",
     "contacts": "Contactos",
+    "people": "Personas",
+    "unlinked": "Aún no están en tu CRM",
     "teams": "Equipos",
     "accounts": "Cuentas",
-    "contactsAll": "Todos",
     "mergeSuggestions": "Sugerencias de fusión",
     "lifecycle": "Ciclo de vida",
-    "crmRecords": "Fichas",
     "businessesAll": "Todas",
     "lists": "Listas"
   },
@@ -267,6 +267,7 @@
     "added": "{{name}} · añadido",
     "notConfirmed": "{{name}} · no se pudo confirmar que se añadiera",
     "openRecords": "Abrir registros",
+    "findPerson": "Buscar en Personas",
     "nameLabel": "Nombre",
     "targetLoading": "Cargando registros…",
     "targetFailed": "No se pudieron cargar los registros.",
@@ -371,12 +372,12 @@
     "openCount_one": "{{count}} conversación abierta",
     "openCount_other": "{{count}} conversaciones abiertas",
     "openCount": "{{count}} conversaciones abiertas",
-    "contactCount_one": "{{count}} contacto",
-    "contactCount_other": "{{count}} contactos",
-    "contactCount": "{{count}} contactos",
     "suggestionCount_one": "{{count}} sugerencia de fusión abierta",
     "suggestionCount_other": "{{count}} sugerencias de fusión abiertas",
     "suggestionCount": "{{count}} sugerencias de fusión abiertas",
+    "unlinkedCount_one": "{{count}} contacto aún no está en tu CRM",
+    "unlinkedCount_other": "{{count}} contactos aún no están en tu CRM",
+    "unlinkedCount": "{{count}} contactos aún no están en tu CRM",
     "stageCount_one": "{{count}} cliente en esta etapa",
     "stageCount_other": "{{count}} clientes en esta etapa",
     "stageCount": "{{count}} clientes en esta etapa",
@@ -387,8 +388,8 @@
     "reorderInstructions": "Pulsa Espacio para seleccionar un buzón, usa las flechas para moverlo y pulsa Espacio para soltarlo. Pulsa Escape para cancelar.",
     "reorderPosition": "{{label}}, posición {{position}} de {{total}}.",
     "reorderCancelled": "Movimiento de {{label}} cancelado.",
-    "expandRecords": "Expandir registros",
-    "collapseRecords": "Contraer registros",
+    "expandPeople": "Mostrar etapas del ciclo de vida",
+    "collapsePeople": "Ocultar etapas del ciclo de vida",
     "addContacts": "Añadir contactos",
     "newList": "Lista nueva",
     "contactsMenu": "Añadir a Contactos",
@@ -769,12 +770,12 @@
           "meaning": "conversaciones que nadie ha tomado todavía."
         },
         "contact": {
-          "term": "Contacto",
-          "meaning": "una persona que escribió a un canal, o alguien que añadiste."
+          "term": "Personas",
+          "meaning": "todas las personas de tu CRM, con los correos y números desde los que escriben."
         },
         "records": {
-          "term": "Fichas",
-          "meaning": "contactos guardados en tu CRM, hayan escrito o no."
+          "term": "Aún no están en tu CRM",
+          "meaning": "alguien que escribió a un canal pero aún no tiene persona en tu CRM."
         },
         "business": {
           "term": "Empresa",
@@ -786,7 +787,7 @@
         },
         "lifecycle": {
           "term": "Ciclo de vida",
-          "meaning": "la fase en la que está un contacto, de prospecto a cliente, con el nombre que le da tu CRM."
+          "meaning": "la fase en la que está una persona, de prospecto a cliente, con el nombre que le da tu CRM."
         },
         "mergeSuggestions": {
           "term": "Sugerencias de fusión",

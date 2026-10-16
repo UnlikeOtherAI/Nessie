@@ -6,9 +6,12 @@ Add business creates a record in the authenticated current team's selected CRM
 and opens it. A directory filter never silently redirects creation to another
 team, and the creation dialog has no redundant team selector.
 Discovery failures show the shared retry state in creation and field management.
-Each record has Fields; Contacts has the same doorway, and a linked contact's
-Edit record action opens the shared editor. The contact group remains only a
-set of channel identities and handling history.
+Each record has Fields; Contacts has the same doorway. A CRM person's record
+is the one page about that person: its fields beside every email and number
+linked to it, the linked contact's languages, conversations and history, and
+a second linked contact named as a possible duplicate (see
+[the person page](#the-person-page)). The contact group remains only a set of
+channel identities and handling history.
 Addresses and numbers are assigned individually to a CRM person or business;
 business-only assignment is supported before a person's name is known. CRM
 Affiliations express employment or other person-business roles, separately
@@ -146,6 +149,23 @@ read at a new revision, the same reader's read of the same record at the
 previous one stays on screen, and the record form's write results are fenced
 by everything except the revision.
 
+## The person page
+
+`/comms/customers/:provider/:teamId/:recordId` is a CRM person's record and
+who they are in Clients ([People list](../plans/2026-10-16-clients-people-list.md) §2,
+[surfaces](../plans/2026-09-28-comms/contact-identities/surfaces.md) §3a).
+Its title row carries the linked contact's tile (the record key's when none
+is linked); under the rule, "Reached through {n} channels · last active
+{time}" or "Not reached yet"; its tabs are Details · Conversations ·
+Affiliations · Relationships · History, Conversations and History only once a
+contact is linked. Details is the record form, then **Emails and numbers**
+(the addresses `GET /api/comms/contact-assignments` names, with Change and
+Unlink), then **Languages**, then the newsletter block. Creating a person —
+Add contacts, the Contacts plus, or Create a person on a contact not in the
+CRM yet — opens this page. The generic record address of the mapped person
+object draws the same parts. Business and location records keep their
+reverse **Linked emails and numbers** list with View contact.
+
 ## Structure, affiliations, hours and observations
 
 Legal business parent and physical location parent are separate many-to-one
@@ -266,6 +286,10 @@ completed saves advance the authority revision across replicas and invalidate
 CRM, Contacts, lifecycle, conversation and stage-count reads in the browser.
 The normal team schema-administration and revision gates also cover this editor.
 
-Contacts → Records owns its lifecycle children directly, has the shared row's
-right-hand disclosure and starts collapsed. Its expansion choice is retained
-across reloads in the Records cookie. There is no nested Lifecycle subsection.
+Contacts → People owns its lifecycle children directly, has the shared row's
+right-hand disclosure ("Show lifecycle stages") and starts collapsed. Its
+expansion choice is retained across reloads in the cookie Records' fold used,
+so a choice made before People replaced All and Records still holds. There is
+no nested Lifecycle subsection. A stage row opens People in that stage
+(`/comms/customers?view=people&stage=<key>&team=<team>`), as the Dashboard's
+lifecycle tiles do ([one People list](../plans/2026-10-16-clients-people-list.md)).

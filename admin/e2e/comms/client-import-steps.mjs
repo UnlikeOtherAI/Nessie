@@ -28,7 +28,8 @@ export const importedFile = { name: 'clients.txt', mimeType: 'text/plain',
 
 export const openAdd = async (page, adminUrl, copy = words()) => {
   await page.goto(`${adminUrl}/comms/customers`, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('main').getByRole('button', { name: copy.add.title, exact: true }).click()
+  // The header's Add contacts, first on the page; an empty People offers it again in its empty state.
+  await page.getByRole('main').getByRole('button', { name: copy.add.title, exact: true }).first().click()
   const dialog = page.getByRole('dialog', { name: copy.add.title, exact: true })
   await dialog.getByRole('tab', { name: copy.add.ways.hand, exact: true }).waitFor()
   return dialog
