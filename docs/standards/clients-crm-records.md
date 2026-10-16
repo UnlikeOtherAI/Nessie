@@ -279,7 +279,7 @@ Counts are supplementary: stage links appear while those counts are pending.
 Inbox stage counts remain open-conversation counts, not CRM totals. Folded
 Lifecycle and Records branches keep their disclosure doorway but do not start
 hidden stage/count reads. A cold expanded branch uses the shared menu loading
-state; provider failure offers Retry instead of an empty stage list.
+state; a cold provider failure offers Retry instead of an empty stage list.
 
 Definition and counted-summary readers have independent, bounded 60-second
 memory caches with concurrent-request coalescing. Keys include the viewer,
@@ -289,7 +289,12 @@ Inbox list contact/stage enrichment runs beside independent database reads;
 selected-stage filtering still waits for the CRM's visible matching contacts,
 and delivery status still waits for the latest-message read. A normal background
 refresh keeps current rows; a transient refresh failure retains those rows with
-Retry. A provider's typed `unavailable` answer is a failed stage read, so it
+an explicit refresh notice and Retry. Inbox and Contacts place that notice
+outside their scrolling lists so it remains visible on long lists. Cold errors
+still say the list could not be loaded. A provider's typed `unavailable` answer
+is a failed stage read, so it
 does not overwrite the query's last valid definitions. Removed configuration
 or a team-choice requirement replaces old choices. An access refusal hides
-old choices in every consumer, including dropdowns.
+old choices in every consumer, including dropdowns. A metadata 401, 403 or 404
+shows an access-denied note without Retry, while preserving the disclosure
+doorway. Transient stage failures distinguish a failed refresh from a cold read.

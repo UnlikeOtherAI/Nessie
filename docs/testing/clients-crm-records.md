@@ -63,9 +63,12 @@ It holds definition reads to inspect the shared loading state, then holds counts
 while asserting stage links work, reloads a collapsed Lifecycle branch and
 reopens it, holds a background Inbox refresh while checking existing rows, and
 verifies collapsed parents do not fetch their expanded children. It retains
-rows during transient Inbox/Contacts failures, and tests both HTTP 503 and a
+rows during transient Inbox/Contacts failures and checks accurate refresh copy
+remains visible after scrolling long lists. It tests both HTTP 503 and a
 typed provider-unavailable answer after stage labels were ready, then a 403
-that removes those labels and a successful Retry. `COMMS_SHOTS_DIR` chooses its
+that removes those labels and shows an access note without Retry. Restoring
+access and reloading restores the choices. A separate cold failure retains
+load-failure wording and Retry. `COMMS_SHOTS_DIR` chooses its
 screenshot directory. The HTTP fixture boundary is explicit; it makes no live
 CRM requests. The focused `test:clients-lifecycle` Turbo gate includes provider
 metadata/count contracts, caller-scoped cache/revision/denial checks, and the

@@ -219,7 +219,8 @@
     "unread": "{{count}} mensajes sin leer",
     "stageTitle": "Etapa del ciclo de vida: {{stage}}",
     "stageError": "No se pudo leer la etapa de tus registros de clientes. Quita el filtro de etapa o vuelve a intentarlo en un minuto.",
-    "attachmentPreview": "({{label}})"
+    "attachmentPreview": "({{label}})",
+    "refreshFailed": "No se pudieron actualizar las conversaciones. Se muestra la última lista cargada."
   },
   "crmSuggestions": {
     "found": "Encontrado en este mensaje",
@@ -432,7 +433,9 @@
       "unavailable": "Las etapas del ciclo de vida no están disponibles en {{provider}} ahora mismo",
       "retry": "Reintentar",
       "loading": "Cargando las etapas del ciclo de vida…",
-      "error": "No se pudieron cargar las etapas del ciclo de vida."
+      "error": "No se pudieron cargar las etapas del ciclo de vida.",
+      "refreshFailed": "No se pudieron actualizar las etapas.",
+      "denied": "No tienes acceso a estas etapas."
     },
     "inbox": {
       "title": "Bandeja de entrada",

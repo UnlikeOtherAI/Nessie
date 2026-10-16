@@ -19,6 +19,35 @@ const barrier = () => {
   return { promise, release }
 }
 const stagesPath = '/api/comms/overview/stages'
+// Enough real list rows to prove a refresh notice is outside the scrolling list.
+const longListRoute = (route, pathname) => ({ fulfill: (options) => {
+  const response = JSON.parse(options.body)
+  if (pathname === '/api/comms/conversations/stage-counts') {
+    response.data.stages.find((stage) => stage.key === 'customer').count += 18
+  } else if (pathname.endsWith('/counts')) {
+    response.data.all += 18
+    if ('unassigned' in response.data) response.data.unassigned += 18
+  } else {
+    const field = pathname === '/api/comms/contacts' ? 'rows' : 'conversations'
+    const original = response.data[field]
+    response.data[field] = [...original, ...Array.from({ length: 18 }, (_, index) => ({
+      ...original[0], id: `88888888-8888-4888-8888-${String(index + 1).padStart(12, '0')}`,
+      label: `Fixture contact ${index + 1}`, customerLabel: `Fixture sender ${index + 1}`,
+    }))]
+    if (response.data.meta) response.data.meta.total = response.data[field].length
+  }
+  return route.fulfill({ ...options, body: JSON.stringify(response) })
+} })
+const noticeAboveScrolledList = async (page, scroller, notice) => {
+  const scroll = await scroller.evaluate((node) => {
+    node.scrollTop = node.scrollHeight
+    return { top: node.scrollTop, height: node.scrollHeight, client: node.clientHeight }
+  })
+  assert(scroll.top > 0 && scroll.height > scroll.client, 'fixture did not create a scrollable list')
+  const box = await notice.boundingBox()
+  assert(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height,
+    'refresh notice was not visible after scrolling the long list')
+}
 try {
   await warmAdmin(browser, '/comms')
   for (const width of [1280, 390]) {
@@ -58,7 +87,10 @@ try {
         status: 503, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'Fixture temporarily unavailable' } }),
       })
-      return fixture.respond(route, request)
+      return fixture.respond(request.method() === 'GET' && !new URL(request.url()).searchParams.has('stage')
+        && ['/api/comms/contacts', '/api/comms/conversations', '/api/comms/contacts/counts',
+          '/api/comms/conversations/counts', '/api/comms/conversations/stage-counts'].includes(pathname)
+        ? longListRoute(route, pathname) : route, request)
     })
     const shot = async (name) => {
       await page.waitForTimeout(300)
@@ -141,6 +173,10 @@ try {
       const retry = page.getByRole('button', { name: 'Retry', exact: true })
       await retry.waitFor()
       await row.waitFor()
+      const inboxNotice = page.getByText('Couldn’t refresh conversations. Showing the last loaded list.')
+      await inboxNotice.waitFor()
+      assert.equal(await page.getByText('Conversations could not be loaded.', { exact: true }).count(), 0)
+      await noticeAboveScrolledList(page, page.locator('[data-phone-root-scroll]').filter({ has: row }), inboxNotice)
       await shot('inbox-transient-refresh-failed')
       failRefresh = false
       await retry.click()
@@ -157,7 +193,7 @@ try {
         await page.getByRole('button', { name: 'Clients', exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/comms')
       }
-      const stageAlert = menu.getByRole('alert').filter({ hasText: 'Lifecycle stages could not be loaded.' }).first()
+      const stageAlert = menu.getByRole('alert').filter({ hasText: 'Couldn’t refresh stages.' }).first()
       await stageAlert.waitFor()
       await lead.waitFor()
       await shot('stage-http-refresh-failed')
@@ -169,10 +205,14 @@ try {
       stageFailure = 'denied'
       await stageAlert.getByRole('button', { name: 'Retry', exact: true }).click()
       await lead.waitFor({ state: 'detached' })
+      const deniedAlert = menu.getByRole('alert').filter({ hasText: 'You don’t have access to these stages.' }).first()
+      await deniedAlert.waitFor()
+      assert.equal(await menu.locator('a[href*="stage=lead"]').count(), 0)
+      assert.equal(await menu.getByRole('button', { name: 'Retry', exact: true }).count(), 0)
       await shot('stage-access-denied')
       stageFailure = null
-      await stageAlert.getByRole('button', { name: 'Retry', exact: true }).click()
-      await stageAlert.waitFor({ state: 'detached' })
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await deniedAlert.waitFor({ state: 'detached' })
       await lead.waitFor()
       await menu.locator('a[href="/comms/customers?view=all"]').click()
       await page.waitForURL((url) => url.pathname === '/comms/customers')
@@ -180,7 +220,12 @@ try {
       await shot('contacts-settled')
       failContacts = true
       await retry.waitFor()
-      await page.getByRole('link', { name: 'Casey Morgan', exact: true }).waitFor()
+      const contact = page.getByRole('link', { name: 'Casey Morgan', exact: true })
+      await contact.waitFor()
+      const contactsNotice = page.getByText('Couldn’t refresh contacts. Showing the last loaded list.')
+      await contactsNotice.waitFor()
+      assert.equal(await page.getByText('Could not load contacts.', { exact: true }).count(), 0)
+      await noticeAboveScrolledList(page, page.locator('.admin-page-body').filter({ has: contact }), contactsNotice)
       await shot('contacts-transient-refresh-failed')
       failContacts = false
       await retry.click()
