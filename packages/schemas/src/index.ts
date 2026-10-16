@@ -287,3 +287,4 @@ export * from './crm-option-style.js'
 
 export * from './knowledge-body-disclosure.js'
 export * from './autosave-versions.js'
+export * from './workflow-installation.js'

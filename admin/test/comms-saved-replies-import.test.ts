@@ -32,7 +32,7 @@ test('46 selected fictional snippets reconcile by source ID without publication 
   const api = {
     getPage: async (path: string) => {
       assert.match(path, /^\/api\/knowledge-base\/spaces\/team-space\/pages\?includeArchived=true/)
-      return { data: [...pages.values()], meta: { nextCursor: null } }
+      return { data: [...pages.values()], meta: { hasMore: false, nextCursor: null, prevCursor: null } }
     },
     post: async (path: string, body: unknown) => {
       assert.equal(path, '/api/knowledge-base/spaces/team-space/pages')
@@ -81,4 +81,43 @@ test('46 selected fictional snippets reconcile by source ID without publication 
 test('an export refuses duplicate IDs and non-HTTPS source links', () => {
   assert.throws(() => parseSavedReplyExport(JSON.stringify([rows[0], rows[0]])))
   assert.throws(() => parseSavedReplyExport(JSON.stringify([{ ...rows[0], sourceUrl: 'http://example.test' }])))
+})
+
+test('an incomplete existing inventory fails before any import write', async () => {
+  for (const broken of ['missing-meta', 'missing-cursor', 'repeated-cursor']) {
+    let reads = 0
+    let writes = 0
+    const api = {
+      getPage: async () => {
+        reads++
+        return { data: [], ...(broken === 'missing-meta' ? {} : { meta: {
+          hasMore: true, nextCursor: broken === 'missing-cursor' ? null : 'same', prevCursor: null,
+        } }) }
+      },
+      post: async () => { writes++; throw new Error('Must not write') },
+      patch: async () => { writes++; throw new Error('Must not write') },
+    } as unknown as ApiClient
+    await assert.rejects(importSavedReplies(api, 'team-space', rows), /could not be read completely/)
+    assert.equal(writes, 0, broken)
+    assert.equal(reads, broken === 'repeated-cursor' ? 2 : 1, broken)
+  }
+})
+
+test('an empty existing page with a continuation is not the end of the import inventory', async () => {
+  let reads = 0
+  let writes = 0
+  const api = {
+    getPage: async () => {
+      reads++
+      return { data: [], meta: { hasMore: reads === 1, nextCursor: reads === 1 ? 'next' : null, prevCursor: null } }
+    },
+    post: async (_path: string, body: Record<string, unknown>) => {
+      assert.equal(reads, 2, 'all inventory reads finish before the first write')
+      writes++
+      return asPage('created', body)
+    },
+  } as unknown as ApiClient
+  assert.deepEqual(await importSavedReplies(api, 'team-space', []), { created: 0, updated: 0, unchanged: 0 })
+  assert.equal(reads, 2)
+  assert.equal(writes, 0)
 })

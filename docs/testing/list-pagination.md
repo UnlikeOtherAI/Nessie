@@ -17,6 +17,34 @@ The API and hook remain bounded at 100; Skills and their history retain their
 existing maximum of 50. A remembered value outside a surface's supported size
 options is ignored.
 
+`labelMode: 'page'` reports only the current page's row count when a bounded
+candidate page can lose rows to live source checks. This does not change how
+Previous works: Task Sets retain server reverse reads and existing backward
+URLs. Forward-only providers still use `backward: 'trail'`.
+
+Channel Automations pages installations for that channel and takes each displayed
+name from its owning template's live read-time join. Its footer is outside the
+one body scroller in both conversation tabs and Details. Designer test-run
+looks up the saved template's installations live, following bounded pages
+before deciding that another installation is needed. Trigger setup explicitly
+reads a complete option inventory; it never treats the first 100 as complete.
+
+Saved Replies' page and composer share one paged space selector and remembered
+size. Space eligibility is selected-team/readability scoped on the server;
+the client does not drain all spaces or count a locally filtered page. Knowledge
+retains its existing provider limit of 200 and envelope adapter.
+
+Intentional whole-inventory readers (Saved Reply import, workflow setup and
+skill category/bundle reads) require pagination metadata. A missing continuation
+or repeated cursor is an incomplete read, not successful completion. An empty
+page with a valid continuation still advances. Imports finish this read before
+writing any replies. Cursor state belongs to one read, so a refetch begins a
+fresh walk. Provider tokens, message history and collection deltas retain their
+own protocols.
+
+Focused regressions and measurement limitations are recorded in
+[bounded selectors](bounded-selector-pagination.md).
+
 The preference adoption covers Agents, Computers and their sessions, Projects,
 Triggers, Alerts, Policy rules, Task sets and items and document/prerequisite
 pickers, each Workflow column, Pricing, Feedback, Search tasks, Documents,

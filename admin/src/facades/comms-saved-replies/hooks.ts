@@ -1,33 +1,19 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import type { KnowledgePageRecord, KnowledgeSpaceRecord, SavePageInput } from '../knowledge/hooks'
 import { knowledgeKeys } from '../knowledge/keys'
 import { savedReplyKeys } from './keys'
+import { usePagedList } from '../pagination/usePagedList'
 
 export const SAVED_REPLY_LABEL = 'comms-saved-reply'
 
-export const useTeamReplySpaces = (teamId: string, enabled = true) => {
-  const api = useApiClient()
-  return useQuery({
-    queryKey: savedReplyKeys.spaces(teamId),
-    enabled: enabled && Boolean(teamId),
-    queryFn: async (): Promise<KnowledgeSpaceRecord[]> => {
-      const spaces: KnowledgeSpaceRecord[] = []
-      let cursor: string | null = null
-      do {
-        const params = new URLSearchParams({ limit: '200' })
-        if (cursor) params.set('cursor', cursor)
-        const page = await api.getPage(`/api/knowledge-base/spaces?${params}`,
-          KnowledgeSpaceResponseSchema.array())
-        spaces.push(...page.data.filter((space) => space.teamId === teamId))
-        cursor = page.meta?.nextCursor ?? null
-      } while (cursor)
-      return spaces
-    },
-  })
-}
+export const useTeamReplySpaces = (teamId: string, enabled = true) => usePagedList<KnowledgeSpaceRecord>({
+  preferenceKey: 'saved-reply-spaces', paramPrefix: 'reply-spaces-', scope: teamId,
+  queryKey: savedReplyKeys.spaces(teamId), enabled: enabled && Boolean(teamId),
+  path: '/api/knowledge-base/spaces', params: { owningTeamOnly: 'true' }, schema: KnowledgeSpaceResponseSchema.array(),
+})
 
 type SavedReplyHit = { page: KnowledgePageRecord; snippet: string }
 type SavedReplySearchPage = { hits: SavedReplyHit[]; nextCursor: string | null }

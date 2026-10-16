@@ -94,23 +94,7 @@ export type WorkflowTemplateRecord = {
   updatedAt: string
 }
 
-export type WorkflowInstallationRecord = {
-  id: string
-  workflowTemplateId: string
-  workflowTemplateVersion: number
-  organizationId: string
-  channelId?: string | null
-  projectId?: string | null
-  teamId?: string | null
-  status: 'active' | 'paused' | 'draft' | 'disabled'
-  active: boolean
-  resolvedBindings: Record<string, unknown>
-  config: Record<string, unknown>
-  createdByActorType: string
-  createdByActorId: string
-  createdAt: string
-  updatedAt: string
-}
+export type { WorkflowInstallationWireRecord as WorkflowInstallationRecord } from '@nessie/schemas'
 
 export type WorkflowRunRecord = {
   id: string

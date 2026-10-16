@@ -1,17 +1,15 @@
 import {
   AgentIdSchema, ChannelIdSchema, OrganizationIdSchema, RunIdSchema, WorkflowStepBranchSchema,
+  WorkflowInstallationStatusSchema, WorkflowConcurrencySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { NonEmptyStringSchema, TimestampSchema } from './shared.js'
 
-export const WorkflowInstallationStatusSchema = z.enum([
-  'draft',
-  'active',
-  'paused',
-  'disabled',
-])
-export type WorkflowInstallationStatus = z.infer<typeof WorkflowInstallationStatusSchema>
+export {
+  WorkflowInstallationStatusSchema, WorkflowConcurrencySchema, WorkflowInstallationRecordSchema,
+  type WorkflowInstallationStatus, type WorkflowInstallationRecord,
+} from '@nessie/schemas'
 
 export const WorkflowRunStatusSchema = z.enum([
   'pending',
@@ -120,36 +118,6 @@ export const CreateWorkflowTemplateBodySchema = z.object({
 })
 
 export const UpdateWorkflowTemplateBodySchema = CreateWorkflowTemplateBodySchema
-
-// W26: { limit, onOverlap } — parseWorkflowConcurrency in team-admin
-// supplies the defaults at enforcement time, so an empty object is valid.
-export const WorkflowConcurrencySchema = z
-  .object({
-    limit: z.number().int().min(1).max(100).optional(),
-    onOverlap: z.enum(['skip', 'queue', 'parallel']).optional(),
-  })
-  .default({})
-
-export const WorkflowInstallationRecordSchema = z.object({
-  id: z.string().uuid(),
-  workflowTemplateId: z.string().uuid(),
-  workflowTemplateVersion: z.number().int().positive(),
-  organizationId: OrganizationIdSchema,
-  projectId: z.string().uuid().nullish(),
-  teamId: z.string().uuid().nullish(),
-  channelId: ChannelIdSchema.nullish(),
-  status: WorkflowInstallationStatusSchema,
-  active: z.boolean(),
-  resolvedBindings: z.record(z.unknown()).default({}),
-  config: z.record(z.unknown()).default({}),
-  // W26: overlap policy, defaulting to { limit: 1, onOverlap: 'skip' }.
-  concurrency: WorkflowConcurrencySchema,
-  createdByActorType: NonEmptyStringSchema,
-  createdByActorId: NonEmptyStringSchema,
-  createdAt: TimestampSchema,
-  updatedAt: TimestampSchema,
-})
-export type WorkflowInstallationRecord = z.infer<typeof WorkflowInstallationRecordSchema>
 
 export const InstallWorkflowTemplateBodySchema = z.object({
   channelId: ChannelIdSchema.optional(),

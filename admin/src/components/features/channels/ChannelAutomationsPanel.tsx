@@ -4,8 +4,6 @@ import {
   useStartWorkflowRun,
   useUpdateWorkflowInstallation,
   useWorkflowInstallationRuns,
-  useWorkflowInstallations,
-  useWorkflowTemplates,
 } from '../../../facades/workflows/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -16,6 +14,12 @@ import {
   getInstallationTone,
 } from '../workflows/presentation'
 import { formatRelativeTime } from '../../../i18n/formatters'
+import type { WorkflowInstallationRecord } from '../../../lib/api-client'
+import { usePagedList } from '../../../facades/pagination/usePagedList'
+import { workflowKeys } from '../../../facades/workflows/keys'
+import { PaginationFooter } from '../../shared/PaginationFooter'
+import { QueryState } from '../../shared/QueryState'
+import { PageBody, PageFooter } from '../../shared/PageBody'
 
 /**
  * W20 — the channel Automations tab: the doorway from the place a person is
@@ -131,39 +135,35 @@ export const ChannelAutomationsPanel = ({ channelId }: { channelId: string }) =>
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const isWorkflowAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
-  const { data: installations = [], isLoading } = useWorkflowInstallations(true, channelId)
-  const { data: templates = [] } = useWorkflowTemplates()
-  const templateNameById = new Map(templates.map((template) => [template.id, template.name]))
+  const { t: commonT } = useTranslation('common')
+  const installations = usePagedList<WorkflowInstallationRecord>({
+    preferenceKey: 'channel-automations', paramPrefix: 'automations-', scope: channelId,
+    path: '/api/workflow-installations', params: { channelId }, queryKey: workflowKeys.installationsForChannel(channelId),
+  })
 
-  if (isLoading) {
-    return <div className="p-5 text-sm text-[color:var(--tx3)]">{t('child.automation.loading')}</div>
-  }
-
-  if (installations.length === 0) {
-    return (
-      <div className="p-5">
+  return <div className="flex min-h-0 flex-1 flex-col" data-testid="channel-automations-panel">
+    <PageBody>
+      <QueryState query={installations.query} loadingLabel={t('child.automation.loading')}
+        errorLabel={commonT('forms.actionFailed')}>
+        {() => installations.items.length === 0 ?
         <div className="rounded-xl border border-dashed border-[color:var(--sep)] bg-[var(--scrim-weak)] p-8 text-center">
           <div className="text-sm font-semibold text-[var(--tx)]">{t('child.automation.emptyTitle')}</div>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[color:var(--tx3)]">
             {t('child.automation.emptyDescription')}
           </p>
         </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="grid gap-3 p-5" data-testid="channel-automations-panel">
-      {installations.map((installation) => (
+      : <div className="grid gap-3">{installations.items.map((installation) => (
         <InstallationAutomationRow
           key={installation.id}
           installationId={installation.id}
           channelId={channelId}
-          name={templateNameById.get(installation.workflowTemplateId) ?? t('child.automation.workflow')}
+          name={installation.workflowTemplateName ?? t('child.automation.workflow')}
           status={installation.status}
           canPause={isWorkflowAdmin}
         />
-      ))}
-    </div>
-  )
+      ))}</div>}
+      </QueryState>
+    </PageBody>
+    <PageFooter><PaginationFooter {...installations} /></PageFooter>
+  </div>
 }

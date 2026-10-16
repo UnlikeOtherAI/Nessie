@@ -69,7 +69,10 @@ const sendWorkflowSecretWriteError = (
 const installationIdFrom = (request: { params: unknown }): string =>
   (request.params as { installationId: string }).installationId
 
-export const registerWorkflowInstallationRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export const registerWorkflowInstallationRoutes = (
+  app: FastifyInstance,
+  deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'isWorkflowInstallationAccessibleToActor'>,
+): void => {
   const { prisma, requireActorContext, isWorkflowInstallationAccessibleToActor } = deps
 
   app.post('/api/workflows/:workflowTemplateId/install', async (request, reply) => {
