@@ -22,6 +22,10 @@ runDatabaseTest('timeout commits a missed call when its later transition realtim
     { organizationId: org.id, userId: caller.id },
     { organizationId: org.id, userId: invitee.id },
   ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: caller.id, role: 'member' },
+    { teamId: team.id, userId: invitee.id, role: 'member' },
+  ] })
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
@@ -92,6 +96,10 @@ runDatabaseTest('a timeout waiting behind an accepted invite never stomps it to 
   await prisma.organizationMember.createMany({ data: [
     { organizationId: org.id, userId: caller.id },
     { organizationId: org.id, userId: invitee.id },
+  ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: caller.id, role: 'member' },
+    { teamId: team.id, userId: invitee.id, role: 'member' },
   ] })
   const channel = await prisma.channel.create({
     data: {

@@ -93,3 +93,24 @@ organisation.
 
 Background, migration rules, and verification:
 [plans/2026-08-15-uoa-org-tenancy.md](../plans/2026-08-15-uoa-org-tenancy.md).
+
+### Pending UOA membership projection contraction
+
+`20261016150000_remove_uoa_membership_projections` is deploy-incompatible and
+drains both old API and worker replicas. Before draining, `redeploy.sh` runs
+the baseline-compatible read-only
+[`uoa-membership-deploy-preflight.sql`](../../api/scripts/uoa-membership-deploy-preflight.sql).
+Any ambiguity stops the release without changing the database or draining
+services. Once it passes, the normal single `prisma migrate deploy` applies the
+chain after the compatibility drain. The final migration repeats its complete
+checks transactionally and is authoritative if data changes after the
+preflight; it never guesses identity mappings. The expanded-schema
+[`uoa-membership-projection-preflight.sql`](../../api/scripts/uoa-membership-projection-preflight.sql)
+remains available for a read-only detailed report after migration
+`20261016100000`, but it is not a manual step between automatic migration runs.
+The final migration removes only bound membership projections and canonical
+UOA team-anchor grants, preserving unbound local memberships, stable
+attribution anchors, and genuine Nessie project grants. It has not been applied
+to production; do not deploy it while any API or worker still depends on those
+rows. See the [identity-authority migration plan](../plans/2026-10-13-uoa-identity-authority-debt.md)
+for remaining acceptance gates.

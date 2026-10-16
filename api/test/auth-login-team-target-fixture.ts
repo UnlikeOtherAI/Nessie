@@ -11,8 +11,10 @@ import {
 /**
  * Shared fixture for the team-switch recovery login route tests: module
  * stubs (@nessie/db, @nessie/runtime egress), the scripted UOA upstream
- * (token exchange + billing confirm), the real session issuers, and the app
- * builder. The in-memory Prisma fake lives in
+ * (token exchange, live directory, roster, and billing confirm), the real
+ * session token issuers, and the app builder. The cookie callback records
+ * whether issuance was reached; these route tests do not exercise encrypted
+ * refresh-token persistence. The in-memory Prisma fake lives in
  * auth-login-team-target-prisma.ts; its `model.method` call log lets
  * tests prove the recovery path never resolves a principal by email.
  */
@@ -49,13 +51,23 @@ const dbStub = [
   'export const withSweepLock = async (_db, _name, fn) => ({ ran: true, result: await fn() })',
 ].join('\n')
 const dbStubUrl = `data:text/javascript,${encodeURIComponent(dbStub)}`
-// --- @nessie/runtime stub: UOA egress goes through safeFetch, which pins a
-// real socket; tests answer the upstream from a globalThis.fetch stub instead.
-// Passthrough facade over the built runtime: explicit exports override the
-// export-star, so only the two egress helpers are swapped for the fetch stub.
+// --- @nessie/runtime stub: route and team-admin UOA reads use the real org
+// client with its supported pinned-fetch/DNS injection seams. Direct safeFetch
+// callers use the same scripted upstream. No fixture request opens a socket.
+// The passthrough facade keeps the built runtime's authority parsing intact.
 const runtimeDistUrl = new URL('../../packages/runtime/dist/index.js', import.meta.url).href
 const runtimeStub = [
   `export * from ${JSON.stringify(runtimeDistUrl)}`,
+  `import { requestUoaOrganization as realRequestUoaOrganization,
+    readUoaOrgMe as realReadUoaOrgMe } from ${JSON.stringify(runtimeDistUrl)}`,
+  'const testFetch = (url, init) => globalThis.fetch(url, init)',
+  "const testResolveHost = async () => ['8.8.8.8']",
+  'const testDeps = (deps = {}) => ({ ...deps, fetchImpl: deps.fetchImpl ?? testFetch,',
+  '  resolveHost: deps.resolveHost ?? testResolveHost })',
+  'export const requestUoaOrganization = (settings, path, init, deps) =>',
+  '  realRequestUoaOrganization(settings, path, init, testDeps(deps))',
+  'export const readUoaOrgMe = (settings, identity, deps) =>',
+  '  realReadUoaOrgMe(settings, identity, testDeps(deps))',
   'export const safeFetch = async (url, init) => globalThis.fetch(url, init)',
   'export const pinnedFetch = async (url, init) => globalThis.fetch(url, init)',
 ].join('\n')
@@ -78,6 +90,7 @@ export type FakeUser = {
   id: string
   tokenVersion: number
   displayName?: string
+  uoaSub?: string
 }
 
 export type Spy = { calls: string[] }
@@ -87,6 +100,8 @@ export type UpstreamSpy = {
   billingConfirms: number
   localeWrites: string[]
   localeWriteStatus?: number
+  orgReads: number
+  rosterReads: number
 }
 
 // --- UOA upstream environment -------------------------------------------------
@@ -96,11 +111,11 @@ const UOA_CLIENT_SECRET = 'test-uoa-client-secret'
 const CLIENT_HASH = createHash('sha256')
   .update(UOA_DOMAIN + UOA_CLIENT_SECRET)
   .digest('hex')
-const TEST_JWK = (() => {
+const TEST_SIGNING_KEY = (() => {
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
   const jwk = privateKey.export({ format: 'jwk' }) as { kid?: string }
   jwk.kid = 'test-kid'
-  return JSON.stringify(jwk)
+  return { jwk: JSON.stringify(jwk), pem: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString() }
 })()
 
 const SAVED_ENV = [
@@ -123,11 +138,11 @@ beforeEach(() => {
   process.env.UOA_CONFIG_URL = 'https://nessie.example.com/.well-known/uoa-config'
   process.env.UOA_JWKS_URL = 'https://nessie.example.com/.well-known/jwks.json'
   process.env.UOA_REDIRECT_URL = 'nessie://auth/callback'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from('unused-in-tests').toString('base64')
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(TEST_SIGNING_KEY.pem).toString('base64')
   process.env.UOA_CONFIG_JWT_KID = 'test-kid'
   process.env.UOA_CLIENT_SECRET = UOA_CLIENT_SECRET
   process.env.UOA_BILLING_APP_KEY_NESSIE = `uoa_app_${'n'.repeat(32)}`
-  process.env.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE = TEST_JWK
+  process.env.UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE = TEST_SIGNING_KEY.jwk
 })
 
 afterEach(() => {
@@ -151,14 +166,21 @@ const json = (body: unknown, status = 200): Response =>
     headers: { 'content-type': 'application/json' },
   })
 
-/** Script the two UOA calls the exchange makes: token exchange + billing confirm. */
+/** Script the exchange and every live UOA read made by the route. */
 export const stubUoaUpstream = (
   spy: UpstreamSpy,
   token: string,
 ): void => {
+  const claims = JSON.parse(Buffer.from(token.split('.')[1]!, 'base64url').toString()) as {
+    active: { orgId: string; teamId: string }
+    sub: string
+  }
+  const { orgId, teamId } = claims.active
+  const rosterPath = `/org/organisations/${encodeURIComponent(orgId)}`
+    + `/teams/${encodeURIComponent(teamId)}/members`
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === 'string' ? input : input.toString()
-    if (url.startsWith(`${UOA_BASE_URL}/auth/token`)) {
+    const url = new URL(typeof input === 'string' ? input : input.toString())
+    if (url.href.startsWith(`${UOA_BASE_URL}/auth/token`)) {
       return json({
         access_token: token,
         expires_in: 600,
@@ -167,11 +189,11 @@ export const stubUoaUpstream = (
         token_type: 'Bearer',
       })
     }
-    if (url.startsWith(`${UOA_BASE_URL}/billing/v1/`)) {
+    if (url.href.startsWith(`${UOA_BASE_URL}/billing/v1/`)) {
       spy.billingConfirms += 1
       return new Response(null, { status: spy.billingConfirmStatus ?? 204, headers: { 'cache-control': 'no-store' } })
     }
-    if (url.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
+    if (url.href.startsWith(`${UOA_BASE_URL}/settings/me/global?`)) {
       if (init?.method === 'PATCH') {
         const body = JSON.parse(String(init.body)) as { settings: { locale: string } }
         spy.localeWrites.push(body.settings.locale)
@@ -179,7 +201,20 @@ export const stubUoaUpstream = (
       }
       return json({ settings: {} })
     }
-    throw new Error(`unexpected fetch: ${url}`)
+    if (url.origin === UOA_BASE_URL && url.pathname === '/org/me'
+      && (init?.method ?? 'GET') === 'GET') {
+      spy.orgReads += 1
+      return json({ org: { org_id: orgId, org_role: 'owner', teams: [teamId],
+        team_roles: { [teamId]: 'owner' } } })
+    }
+    if (url.origin === UOA_BASE_URL && url.pathname === rosterPath
+      && (init?.method ?? 'GET') === 'GET') {
+      spy.rosterReads += 1
+      return json({ data: [{ subject: claims.sub, status: 'ACTIVE', orgRole: 'owner',
+        teamRole: 'owner', identity: { displayName: ALICE.displayName, email: ALICE.email } }],
+      meta: { hasMore: false, nextCursor: null } })
+    }
+    throw new Error(`unexpected fetch: ${url.href}`)
   }) as typeof globalThis.fetch
 }
 
@@ -193,6 +228,7 @@ export const ALICE: FakeUser = {
   id: randomUUID(),
   tokenVersion: 1,
   displayName: 'Alice Example',
+  uoaSub: 'uoa-subject-alice',
 }
 
 const { default: Fastify } = await import('fastify')
@@ -244,7 +280,12 @@ export const stubAliceExchange = (overrides?: {
   subject?: string
   tv?: number
 }): UpstreamSpy => {
-  const upstream: UpstreamSpy = { billingConfirms: 0, localeWrites: [] }
+  const upstream: UpstreamSpy = {
+    billingConfirms: 0,
+    localeWrites: [],
+    orgReads: 0,
+    rosterReads: 0,
+  }
   stubUoaUpstream(upstream, unsignedJwt({
     active: {
       orgId: overrides?.activeOrgId ?? ORG,
@@ -381,10 +422,12 @@ export const assertUntouched = (
   assert.equal(spy.cookieIssued, false)
   assert.equal(upstream.billingConfirms, 0)
   // The only permitted database traffic is proving the bearer user and exact
-  // session are both still live.
+  // session are both still live. The membership shape is projected by that
+  // user lookup, and bound fixtures must prove the projection stays empty.
   assert.deepEqual(
     spy.calls.filter((call) =>
-      call !== 'user.findUnique:id' && call !== 'refreshToken.findFirst'),
+      call !== 'user.findUnique:id' && call !== 'refreshToken.findFirst'
+      && call !== 'user.include.memberships:0:0:0'),
     [],
   )
 }

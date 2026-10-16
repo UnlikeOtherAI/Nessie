@@ -30,7 +30,7 @@ export type PairingCodeView = {
   executorId?: string
   fingerprint?: string
   machineName?: string
-  organizationName?: string
+  organizationName?: string | null
   teamName?: string | null
   apiBaseUrl?: string
 }

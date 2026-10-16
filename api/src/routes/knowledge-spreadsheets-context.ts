@@ -9,6 +9,7 @@ import {
 } from '@nessie/knowledge'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { SPREADSHEET_LIMITS, type AuditAction, type AuthorizedActionContext } from '@nessie/schemas'
+import { listLiveTeamPeopleWithNames } from '@nessie/team-admin'
 import type { FastifyReply } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
@@ -124,11 +125,18 @@ export const spreadsheetActorFor = async (
         : {}),
     }
   }
-  const user = await deps.prisma.user.findUnique({
-    where: { id: actorId },
-    select: { displayName: true },
-  })
-  return { type: 'user', id: actorId, displayName: user?.displayName ?? 'Someone' }
+  const people = actorContext.tenant.teamId
+    ? await listLiveTeamPeopleWithNames(deps.prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      teamId: actorContext.tenant.teamId,
+      userId: actorId,
+      ...(actorContext.actionContext.uoaIdentity
+        ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+        : {}),
+    })
+    : []
+  const person = people.find((candidate) => candidate.userId === actorId)
+  return { type: 'user', id: actorId, displayName: person?.displayName ?? null }
 }
 
 export const spreadsheetAttribution = attributionFromActorContext

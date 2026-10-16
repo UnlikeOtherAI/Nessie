@@ -4,12 +4,16 @@ import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
 import { agentRealtimeScopes } from '@nessie/db'
+import type { WsEventMessage } from '@nessie/runtime'
 import { parseOrganizationId, type WsScope } from '@nessie/schemas'
 
 import { shouldDeliverWsNotification } from '../src/realtime/notification-delivery.js'
 import { withSessionTeamScope } from '../src/services/realtime-events.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+const message: WsEventMessage = {
+  data: {}, event: 'agent.updated', ts: new Date(0).toISOString(), type: 'event',
+}
 
 /**
  * An agent's `agent.updated` goes to its team's scope, so a connection standing
@@ -39,6 +43,7 @@ dbTest('an agent change reaches its own team’s sessions only', async () => {
       canAccessOrganization: async () => true,
       canAccessTeam: async () => true,
       connectionScopes,
+      message,
       notificationScopes,
     })
     assert.equal(await delivered(session(teamA), scopes), true, 'Team A hears its agent')

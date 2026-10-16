@@ -632,14 +632,23 @@ try {
     const image = comment.getByRole('img', { name: 'render-trace.png' })
     await image.waitFor()
     assert.match(await image.getAttribute('src'), /^blob:/, 'the comment image uses the authenticated thumbnail preview')
+    assert.ok(await comment.locator('button[aria-label="View render-trace.png"]').count(),
+      'comment attachments use the shared MessageAttachments preview renderer')
     const pdfDownload = comment.getByRole('button', { name: /performance-profile\.pdf/ })
     await pdfDownload.waitFor()
     const providerLink = comment.getByRole('link', { name: 'Linear reference.txt ↗' })
     await providerLink.waitFor()
     assert.equal(await providerLink.getAttribute('href'), 'https://linear.app/acme/issue/ENG-142')
     assert.equal(await providerLink.getAttribute('target'), '_blank')
+    assert.match(await providerLink.getAttribute('rel') ?? '', /noopener/, 'external links cannot reach the opener')
+    await comment.evaluate((node) => node.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    for (const target of [image, pdfDownload, providerLink]) {
+      const bounds = await box(target)
+      assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 1100,
+        'the scrolled comment screenshot includes each attachment row')
+    }
     await settled(page)
-    await page.screenshot({ path: shot('14-comment-attachment-renderers.png') })
+    await page.screenshot({ path: shot('14-comment-attachment-renderers-scrolled.png') })
     await assertViewerOwnsBack(page, commentFile, { label: "a comment's file" })
     const downloadReady = page.waitForEvent('download')
     await pdfDownload.click()
@@ -799,7 +808,7 @@ try {
 
   // 08, 09 — the phone: stacked in DOM order, the popover below the field.
   const phone = await browser.newContext({
-    hasTouch: true, isMobile: true, viewport: { height: 812, width: 375 },
+    hasTouch: true, isMobile: true, viewport: { height: 812, width: 390 },
   })
   await routeBytes(phone)
   {
@@ -839,9 +848,9 @@ try {
     await chip.waitFor()
     await chip.scrollIntoViewIfNeeded()
     const chipBox = await box(chip)
-    assert.ok(chipBox.width <= 375 && chipBox.x >= 0, 'the chip fits the phone')
+    assert.ok(chipBox.width <= 390 && chipBox.x >= 0, 'the chip fits the phone')
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
-    assert.ok(scroll <= 375, `nothing scrolls sideways (${scroll})`)
+    assert.ok(scroll <= 390, `nothing scrolls sideways (${scroll})`)
     await settled(page)
     await page.screenshot({ path: shot('18-phone-work.png') })
     await page.close()
@@ -853,6 +862,22 @@ try {
     const row = dialog.getByTestId('task-attachments').locator(`li[data-attachment-id="${IMAGE_ID}"] button`).first()
     await row.scrollIntoViewIfNeeded()
     await assertViewerOwnsBack(page, row, { label: 'phone header Back', screenshot: '15-phone-viewer-over-ticket.png' })
+    const comment = dialog.getByTestId('task-comments').locator('li[data-comment-id]').nth(1)
+    await comment.evaluate((node) => node.scrollIntoView({ block: 'start', behavior: 'instant' }))
+    const image = comment.getByRole('img', { name: 'render-trace.png' })
+    const pdf = comment.getByRole('button', { name: /performance-profile\.pdf/ })
+    const external = comment.getByRole('link', { name: 'Linear reference.txt ↗' })
+    await Promise.all([image.waitFor(), pdf.waitFor(), external.waitFor()])
+    for (const target of [image, pdf, external]) {
+      const bounds = await box(target)
+      assert.ok(bounds.y >= 0 && bounds.y + bounds.height <= 812,
+        'the phone screenshot includes the scrolled image, PDF and external attachment rows')
+    }
+    assert.match(await image.getAttribute('src'), /^blob:/)
+    assert.equal(await external.getAttribute('target'), '_blank')
+    assert.match(await external.getAttribute('rel') ?? '', /noopener/)
+    await settled(page)
+    await page.screenshot({ path: shot('15-phone-comment-attachment-renderers-scrolled.png') })
     await page.close()
   }
   await phone.close()

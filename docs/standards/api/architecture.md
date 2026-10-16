@@ -190,6 +190,12 @@ client's malformed request.
 
 ## Identity, scope and mutation authority
 
+Call records retain stable human references only. HTTP call responses may
+hydrate nullable names from the admitted caller's exact selected-team roster;
+durable `call.incoming` realtime events carry the caller reference with null
+profile fields because the replay log persists their payload. A consumer that
+needs a current name reads it through its admitted call view.
+
 Read the [team model](../team-model.md) and
 [organisation administration](../organization-administration.md)
 before changing these boundaries. UOA owns durable human identity, profiles,
@@ -205,6 +211,21 @@ may be retained when required by the relying-party protocol; it remains session
 material, never a local credential or profile/membership authority.
 Project membership is Nessie-owned: remove UOA-derived projection rows as part
 of the authority migration without deleting genuine product project grants.
+
+Human names and avatars in call records and incoming-call events are nullable
+read-time projections from the current selected-team roster. The canonical
+wire schema is `@nessie/schemas`; API and worker callers provide the current
+actor identity to the shared roster reader. Durable voice transcripts use the
+product speaker label `You`, not a copied UOA profile value. An absent person
+has no current profile projection, and a roster outage remains an authority
+read failure rather than a reason to fall back to a stored profile.
+
+Call starts and both named-team and channel-derived meeting links require live
+entitlement in the exact selected team. Channel-derived links additionally
+require current product `ChannelMember` placement, and the channel's actual
+owning team and organisation must match the requested scope. A run or route
+cannot carry membership in another team of the same organisation across this
+boundary.
 
 The selected team is the data boundary. Inside it, the established resource
 predicate decides what the caller may see; a session's ambient project does not

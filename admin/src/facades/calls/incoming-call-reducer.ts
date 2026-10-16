@@ -98,6 +98,29 @@ export const reduceIncomingCallEvent = (
   return next
 }
 
+/** Applies current profile data only to the still-live, matching call in memory. */
+export const hydrateIncomingCallCaller = (
+  state: IncomingCallState,
+  input: {
+    callId: string
+    caller: CallIncomingEvent['caller']
+    revision: number
+  },
+): IncomingCallState => {
+  const current = state.calls.get(input.callId)
+  const tombstoneRevision = state.tombstones.get(input.callId)
+  if (
+    !current
+    || current.caller.id !== input.caller.id
+    || input.revision < current.revision
+    || (tombstoneRevision !== undefined && input.revision <= tombstoneRevision)
+  ) return state
+
+  const calls = new Map(state.calls)
+  calls.set(input.callId, { ...current, caller: input.caller })
+  return { ...state, calls }
+}
+
 export const liveIncomingCalls = (state: IncomingCallState, now: number): CallIncomingEvent[] =>
   [...state.calls.values()]
     .filter((call) => Date.parse(call.expiresAt) > now)

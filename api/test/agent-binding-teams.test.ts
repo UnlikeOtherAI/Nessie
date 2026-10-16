@@ -52,6 +52,22 @@ const fixture = (input: { ownerTeam?: string; rowTeam?: string; private?: boolea
     },
     agent: { findFirst: async () => ({ ...agent, bindings: writes ? [{ channelId }] : [] }) },
     agentBinding: { createMany: async () => { writes += 1; return { count: 1 } } },
+    team: {
+      findFirst: async ({ where }: { where: { id: string } }) => {
+        assert.equal(where.id, team)
+        return {
+          externalOrgId: null,
+          externalTeamId: null,
+          project: { organization: { externalOrgId: null } },
+        }
+      },
+    },
+    organizationMember: {
+      findMany: async ({ where }: { where: { organizationId: string; userId: { in: string[] } } }) => {
+        assert.deepEqual(where, { organizationId: org, userId: { in: [user] } })
+        return [{ deactivatedAt: null, user: { id: user, displayName: 'Local owner' } }]
+      },
+    },
     $queryRaw: async () => [{
       action: 'bind', actorId: 'admin', actorType: 'role', conditions: null,
       effect: 'allow', id: id(10), priority: 1, resourceType: 'agent', scope: 'organization', scopeId: org,

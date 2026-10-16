@@ -198,7 +198,7 @@ export const CallIncomingEventSchema = z.object({
   channelName: z.string(),
   caller: z.object({
     id: UserIdSchema,
-    displayName: z.string(),
+    displayName: z.string().nullable(),
     avatarUrl: z.string().nullable(),
   }),
   meetingUri: z.string().url(),

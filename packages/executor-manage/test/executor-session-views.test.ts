@@ -78,7 +78,9 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
     const authorize = async (_tx: Parameters<Parameters<typeof changeExecutorSessionShare>[5]>[0], input:
       Parameters<Parameters<typeof changeExecutorSessionShare>[5]>[1]) => {
       const actor = currentPeople.find((person) => person.userId === input.actorUserId)
-      return actor ? { actor, subject: currentPeople.find((person) => person.userId === input.subjectUserId) ?? null } : null
+      return actor
+        ? { actor, subject: currentPeople.find((person) => person.userId === input.subjectUserId) ?? null }
+        : null
     }
     const input = { executorId: world.executorId, sessionId: ids[0]! }
     await assert.rejects(changeExecutorSessionShare(prisma, world.adminContext, input,

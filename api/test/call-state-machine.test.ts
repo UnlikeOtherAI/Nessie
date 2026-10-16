@@ -22,6 +22,10 @@ runDatabaseTest('accept is idempotent and preserves the accepted state on a repe
     { organizationId: org.id, userId: caller.id },
     { organizationId: org.id, userId: invitee.id },
   ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: caller.id, role: 'member' },
+    { teamId: team.id, userId: invitee.id, role: 'member' },
+  ] })
   const channel = await prisma.channel.create({
     data: {
       label: 'calls', slug: 'calls', organizationId: org.id, projectId: project.id, teamId: team.id,
@@ -56,6 +60,10 @@ runDatabaseTest('accept and caller-cancel serialize to one valid terminal-or-act
   await prisma.organizationMember.createMany({ data: [
     { organizationId: org.id, userId: caller.id },
     { organizationId: org.id, userId: invitee.id },
+  ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: caller.id, role: 'member' },
+    { teamId: team.id, userId: invitee.id, role: 'member' },
   ] })
   const channel = await prisma.channel.create({
     data: {
@@ -93,6 +101,11 @@ runDatabaseTest('declining one invite leaves the call ringing for other invitees
     { organizationId: org.id, userId: caller.id },
     { organizationId: org.id, userId: firstInvitee.id },
     { organizationId: org.id, userId: secondInvitee.id },
+  ] })
+  await prisma.teamMember.createMany({ data: [
+    { teamId: team.id, userId: caller.id, role: 'member' },
+    { teamId: team.id, userId: firstInvitee.id, role: 'member' },
+    { teamId: team.id, userId: secondInvitee.id, role: 'member' },
   ] })
   const channel = await prisma.channel.create({
     data: {

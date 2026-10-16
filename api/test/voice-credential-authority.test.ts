@@ -38,7 +38,7 @@ dbTest('the signed-in enrolment route persists its original identity with the se
     } finally {
       await app.close()
     }
-  })
+  }, { bound: true })
 })
 
 dbTest('legacy and malformed bound credentials require fresh provisioning without link backfill', async () => {
@@ -59,7 +59,7 @@ dbTest('legacy and malformed bound credentials require fresh provisioning withou
       { ...seeded, tokenVersion: 0, uoaIdentity: identity })
     assert.equal((await verifyVoiceDeviceCredential(prisma, provisioned.token, authorize)).ok, true)
     assert.equal(calls, 1)
-  })
+  }, { bound: true })
 })
 
 dbTest('rotation retains the original tuple across account-link team and epoch drift', async () => {
@@ -93,7 +93,7 @@ dbTest('rotation retains the original tuple across account-link team and epoch d
     const changedSubject = await verifyVoiceDeviceCredential(prisma, rotated.token, authorize)
     assert.equal(changedSubject.ok === false && changedSubject.code, 'VOICE_CREDENTIAL_REVOKED')
     assert.equal(calls, 1, 'a changed link cannot replace the original approving subject')
-  })
+  }, { bound: true })
 })
 
 dbTest('live UOA roles and selected-team membership control a bound credential', async () => {
@@ -132,7 +132,7 @@ dbTest('live UOA roles and selected-team membership control a bound credential',
     await prisma.team.update({ where: { id: seeded.teamId }, data: { systemManaged: true } })
     const system = await verifyVoiceDeviceCredential(prisma, minted.token, async () => allowed)
     assert.equal(system.ok === false && system.code, 'VOICE_CREDENTIAL_REVOKED')
-  })
+  }, { bound: true })
 })
 
 dbTest('unbound local pairing and rotation do not contact UOA', async () => {
@@ -188,5 +188,5 @@ dbTest('the real voice auth hook returns retryable 503, recovers, and reserves 4
     } finally {
       await app.close()
     }
-  })
+  }, { bound: true })
 })

@@ -33,21 +33,47 @@ export type WorkerMetaFixture = {
   facebookEndpointId: string
   instagramEndpointId: string
   endpointCreatedAt: Date
+  boundUoa?: { externalOrgId: string; externalTeamId: string; memberSubject: string }
 }
 
-export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) => Promise<void>): Promise<void> => {
+export type WorkerMetaFixtureOptions = { boundUoa?: boolean }
+
+export const withWorkerMetaChannel = async (
+  run: (fixture: WorkerMetaFixture) => Promise<void>, options: WorkerMetaFixtureOptions = {},
+): Promise<void> => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
+  const boundUoa = options.boundUoa ? {
+    externalOrgId: `meta-org-${suffix}`, externalTeamId: `meta-team-${suffix}`,
+    memberSubject: `meta-member-${suffix}`,
+  } : undefined
   const member = await prisma.user.create({
-    data: { email: `meta-worker-${suffix}@example.test`, displayName: 'Dana Support' },
+    data: boundUoa
+      ? { uoaSub: boundUoa.memberSubject }
+      : { email: `meta-worker-${suffix}@example.test`, displayName: 'Dana Support' },
   })
-  const organization = await prisma.organization.create({ data: { name: `Meta worker ${suffix}` } })
+  const organization = await prisma.organization.create({ data: boundUoa
+    ? { externalOrgId: boundUoa.externalOrgId, name: null }
+    : { name: `Meta worker ${suffix}` } })
   try {
-    await prisma.organizationMember.create({
-      data: { organizationId: organization.id, userId: member.id, role: 'admin' },
-    })
-    const project = await prisma.project.create({ data: { organizationId: organization.id, name: 'Support' } })
-    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Support' } })
+    if (boundUoa) {
+      await prisma.organizationPrincipal.create({ data: { organizationId: organization.id,
+        userId: member.id, uoaSub: boundUoa.memberSubject } })
+      await prisma.productAccountLink.create({ data: { organizationId: organization.id, userId: member.id,
+        productSlug: 'nessie', status: 'linked', activeOrgId: boundUoa.externalOrgId,
+        activeTeamId: boundUoa.externalTeamId, uoaSub: boundUoa.memberSubject, uoaTokenVersion: 4 } })
+    } else {
+      await prisma.organizationMember.create({
+        data: { organizationId: organization.id, userId: member.id, role: 'admin' },
+      })
+    }
+    const project = await prisma.project.create({ data: { organizationId: organization.id,
+      name: boundUoa ? null : 'Support' } })
+    const team = await prisma.team.create({ data: { projectId: project.id,
+      name: boundUoa ? null : 'Support', ...(boundUoa ? {
+        externalOrgId: boundUoa.externalOrgId, externalTeamId: boundUoa.externalTeamId,
+      } : {}) } })
+    await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
     const pageId = graphId()
     const instagramAccountId = graphId()
     const pageToken = `page-token-${suffix}`
@@ -76,7 +102,7 @@ export const withWorkerMetaChannel = async (run: (fixture: WorkerMetaFixture) =>
     await run({
       prisma, organizationId: organization.id, memberId: member.id, connectionId: connection.id,
       pageId, instagramAccountId, pageToken, facebookEndpointId: facebook.id,
-      instagramEndpointId: instagram.id, endpointCreatedAt,
+      instagramEndpointId: instagram.id, endpointCreatedAt, ...(boundUoa ? { boundUoa } : {}),
     })
   } finally {
     for (const id of await prisma.commsEndpoint.findMany({

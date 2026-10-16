@@ -3,7 +3,7 @@ import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import type { MeResponse } from '@nessie/schemas'
 import {
-  createReadQueryCache, purgeBoundReadCacheKeys, purgeLegacyReadCacheKeys,
+  createReadQueryCache, purgeAllReadCacheKeys, purgeLegacyReadCacheKeys,
   READ_CACHE_KEY, READ_CACHE_MAX_AGE, READ_CACHE_MAX_CHARS,
 } from '../src/lib/read-query-cache.js'
 import { projectCachedRead, readCacheScope, readCacheScopeForSession } from '../src/providers/read-cache-policy.js'
@@ -227,16 +227,16 @@ test('scope follows server, person, tenant and entitlements, but ignores token r
   assert.equal(readCacheScope('https://server-a', { ...me, user: { ...me.user, roleIds: ['owner'] } }), scope)
 })
 
-test('bound activation purges unknown read scopes and preserves only proven local snapshots', () => {
+test('bound activation purges prior sensitive read snapshots and preserves product drafts', () => {
   const bound = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false, displayName: 'First' },
     context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
-    auth: { providerType: 'uoa' }, memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
+    auth: { providerId: 'uoa', providerType: 'uoa' }, memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
   } as unknown as MeResponse
   const local = {
     user: { id: 'local-person', roleIds: ['member'], superAdmin: false },
     context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team' },
-    auth: { providerType: 'local-bootstrap' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap' },
     memberships: [{ organizationId: 'local-org', role: 'member', projects: [] }],
   } as unknown as MeResponse
   const localKey = `nessie.content.v1:local-scope:${READ_CACHE_KEY}`
@@ -273,7 +273,7 @@ test('bound activation purges unknown read scopes and preserves only proven loca
   const queryClient = client()
   const cache = createReadQueryCache({ queryClient, storage: () => storage,
     project: projectCachedRead, purgeLegacy: () => purgeLegacyReadCacheKeys(storage),
-    purgeBound: () => purgeBoundReadCacheKeys(storage), now: () => NOW })
+    purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
   cache.activate(readCacheScopeForSession('https://server-a', bound))
   assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false,
     'a valid v2 snapshot without local-install provenance is removed at bound activation')
@@ -285,10 +285,10 @@ test('bound activation purges unknown read scopes and preserves only proven loca
   assert.equal(values.has('nessie.read-cache.v1'), false)
   assert.equal(values.has(`nessie.content.v1:inactive-a:${READ_CACHE_KEY}`), false,
     'an old v2 snapshot without provenance is not trusted')
-  assert.equal(values.has(localKey), true,
-    'a snapshot whose serialized scope explicitly names local provenance is retained')
+  assert.equal(values.has(localKey), false,
+    'an authority switch removes even an explicitly local snapshot')
   cache.clear()
-  assert.equal(values.has(localKey), true)
+  assert.equal(values.has(localKey), false)
   assert.equal(values.has(READ_CACHE_KEY), false)
   assert.equal(values.has('nessie.content.v1:inactive-a:nessie.draft.v1'), true)
   cache.stop()
@@ -299,14 +299,143 @@ test('local read snapshots remain scoped by the local entitlement grant', () => 
   const me = {
     user: { id: 'person', roleIds: ['member'], superAdmin: false },
     context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
-    auth: { providerType: 'local-bootstrap' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap' },
     memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
   } as unknown as MeResponse
   const scope = readCacheScopeForSession('https://server-a', me)
+  assert.ok(scope.startsWith('["local-install"'), 'canonical local mode gets a persistent read scope')
   assert.notEqual(readCacheScopeForSession('https://server-a', {
     ...me, user: { ...me.user, roleIds: ['owner'] },
   }), scope)
   assert.notEqual(readCacheScopeForSession('https://server-a', {
     ...me, user: { ...me.user, superAdmin: true },
   }), scope)
+})
+
+test('a proven local install restores its selected-team safe read snapshot after reload', () => {
+  const me = {
+    user: { id: 'local-person', roleIds: ['member'], superAdmin: false },
+    context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'local-org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  const scope = readCacheScopeForSession('https://server-a', me)
+  const storage = createStore()
+  const first = client()
+  const writer = createReadQueryCache({ queryClient: first, storage: () => storage,
+    project: projectCachedRead, now: () => NOW })
+  writer.activate(scope)
+  first.setQueryData(projectKeys.all, [project], { updatedAt: NOW })
+  writer.stop()
+
+  const second = client()
+  const reader = createReadQueryCache({ queryClient: second, storage: () => storage,
+    project: projectCachedRead, now: () => NOW })
+  reader.activate(readCacheScopeForSession('https://server-a', me))
+  assert.deepEqual(second.getQueryData(projectKeys.all), [project])
+  reader.stop()
+  first.clear()
+  second.clear()
+})
+
+test('retiring a query state before any authority was admitted keeps saved local reads available', () => {
+  const storage = save()
+  const queryClient = client()
+  const cache = createReadQueryCache({ queryClient, storage: () => storage,
+    project: projectCachedRead, purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
+  cache.clear()
+  assert.ok(storage.getItem(READ_CACHE_KEY), 'an initial empty-context cleanup is not an authority switch')
+  cache.stop()
+  queryClient.clear()
+})
+
+test('only the canonical local-bootstrap provider grants disk persistence', () => {
+  const base = {
+    user: { id: 'person', roleIds: ['member'], superAdmin: false },
+    context: { organizationId: 'org', projectId: 'project', teamId: 'team' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  const supported = ['oidc', 'saml', 'uoa', 'custom'] as const
+  for (const providerType of supported) {
+    assert.equal(readCacheScopeForSession('https://server-a', {
+      ...base, auth: { providerId: providerType, providerType },
+    }), '', `${providerType} must not get a persistent read scope`)
+  }
+  assert.equal(readCacheScopeForSession('https://server-a', {
+    ...base, auth: { providerId: 'custom-local', providerType: 'local-bootstrap' },
+  }), '', 'a noncanonical local provider id is not proof of local mode')
+  assert.equal(readCacheScopeForSession('https://server-a', {
+    ...base, auth: { providerId: 'local', providerType: 'unknown' },
+  } as unknown as MeResponse), '', 'unknown provider provenance fails closed')
+  assert.equal(readCacheScopeForSession('https://server-a', {
+    ...base, auth: undefined,
+  } as unknown as MeResponse), '', 'missing provider provenance fails closed')
+})
+
+test('authority changes immediately purge every prior scoped v1/v2 read snapshot, keeping drafts', () => {
+  const values = new Map<string, string>([
+    ['nessie.read-cache.v1', 'legacy'],
+    ['nessie.content.v1:old-team:nessie.read-cache.v1', 'legacy scoped'],
+    ['nessie.content.v1:old-team:nessie.read-cache.v2', JSON.stringify({ version: 2, scope: 'old', entries: [] })],
+    ['nessie.content.v1:older-team:nessie.read-cache.v2', 'malformed'],
+    ['nessie.content.v1:old-team:nessie.draft.v1', 'person-authored draft'],
+  ])
+  const storage = { get length() { return values.size }, key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) } }
+  const queryClient = client()
+  const cache = createReadQueryCache({ queryClient, storage: () => storage,
+    project: projectCachedRead, purgeAll: () => purgeAllReadCacheKeys(storage), now: () => NOW })
+  cache.activate('prior-local-scope')
+  cache.activate('')
+  assert.deepEqual([...values.keys()], ['nessie.content.v1:old-team:nessie.draft.v1'])
+  cache.stop()
+  queryClient.clear()
+})
+
+test('fresh local admission retains only its selected-team snapshot, then retires it on a scope switch', () => {
+  const me = {
+    user: { id: 'local-person', roleIds: ['member'], superAdmin: false },
+    context: { organizationId: 'local-org', projectId: 'local-project', teamId: 'local-team' },
+    auth: { providerId: 'local', providerType: 'local-bootstrap' },
+    memberships: [{ organizationId: 'local-org', role: 'member', projects: [] }],
+  } as unknown as MeResponse
+  const scope = readCacheScopeForSession('https://server-a', me)
+  const currentKey = 'nessie.content.v1:local-team:nessie.read-cache.v2'
+  const values = new Map<string, string>([
+    ['nessie.content.v1:old-team:nessie.read-cache.v1', 'legacy'],
+    ['nessie.content.v1:old-team:nessie.read-cache.v2', 'prior account'],
+    [currentKey, JSON.stringify({ version: 2, scope, entries: [
+      { key: projectKeys.all, data: [project], updatedAt: NOW },
+    ] })],
+  ])
+  const inventory = {
+    get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value) },
+    removeItem: (key: string) => { values.delete(key) },
+  }
+  const queryClient = client()
+  const cache = createReadQueryCache({
+    queryClient,
+    storage: () => ({
+      getItem: () => values.get(currentKey) ?? null,
+      setItem: (_key, value) => { values.set(currentKey, value) },
+      removeItem: (key) => { if (key === READ_CACHE_KEY) values.delete(currentKey) },
+    }),
+    project: projectCachedRead,
+    purgeAll: (preserveCurrentScope) => purgeAllReadCacheKeys(
+      inventory, preserveCurrentScope ? currentKey : undefined,
+    ),
+    now: () => NOW,
+  })
+  cache.activate(scope)
+  assert.deepEqual([...values.keys()], [currentKey], 'fresh admission removes every other sensitive snapshot')
+  assert.deepEqual(queryClient.getQueryData(projectKeys.all), [project], 'current selected-team snapshot remains usable')
+  cache.activate('another-authority-scope')
+  assert.equal(values.size, 0, 'a later authority switch removes the previously retained local snapshot')
+  cache.stop()
+  queryClient.clear()
 })
