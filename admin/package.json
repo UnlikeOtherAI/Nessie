@@ -228,7 +228,8 @@
     "test:owned-catalog": "node scripts/run-tests.mjs unit test/apps-trust.test.ts test/apps-detail-view.test.ts test/apps-card-presentation.test.ts test/apps-connect-copy.test.ts",
     "test:e2e:ai-email": "node e2e/comms/ai-email.mjs",
     "test:personal-inference": "node --test --import tsx test/agent-model-options.test.ts test/model-funding-options.test.ts test/agent-designer-sections.test.ts",
-    "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs"
+    "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs",
+    "test:e2e:newsletter-signup": "node e2e/newsletter/run-signup.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
