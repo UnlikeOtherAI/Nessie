@@ -105,6 +105,14 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
+- Windows service recovery fixtures use `cargo test --manifest-path
+  executor/service-windows/Cargo.toml` on Windows. Select
+  `recovery_retries_an_offline_connect` as the test-name filter for repeated
+  offline/recovery/shutdown regression runs. The fixture waits for the failed
+  connect child to be observed and its future backoff scheduled before restoring
+  connectivity; Start's initial retry timestamp alone is not that proof.
+  Phase names identify a timed-out wait. These checks do not require an installer.
+
 - Personal ChatGPT source pins, original-reservation receipt settlement and every auxiliary disclosure consumer follow [the control-plane audit](executor-chatgpt-controlplane-audit.md); incomplete rows block activation.
 
 - Executor ChatGPT public SIWC wire and capacity fixtures use `test:chatgpt-backend` through Turbo; see [backend verification](executor-chatgpt-backend.md).
