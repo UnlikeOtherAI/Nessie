@@ -171,7 +171,9 @@ export const processBoardSourceWebhook = async (
 
     // The re-read issue carries its comments and files, applied whatever the
     // item's own outcome was: a `Comment` delivery changes no issue field.
-    for (const taskId of await applyPageActivity(deps, applyContext, tenant, adapter, { items })) {
+    for (const taskId of await applyPageActivity(
+      deps, applyContext, tenant, source.project.teamId, adapter, { items },
+    )) {
       touched.add(taskId)
     }
     await finishActivity(deps, applyContext, adapter, context, touched)
