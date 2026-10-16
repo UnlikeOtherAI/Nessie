@@ -341,6 +341,7 @@
     "saving": "Enregistrement…",
     "saved": "Enregistré",
     "failed": "Impossible d’enregistrer.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "conflict": "Mis à jour par quelqu’un d’autre à l’instant"
   }
 }

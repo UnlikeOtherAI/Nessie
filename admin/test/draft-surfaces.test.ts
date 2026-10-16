@@ -50,11 +50,6 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
     key: "draftKey('trigger', trigger?.id ?? draftId ?? 'new')",
     label: 'the trigger editor',
   },
-  {
-    file: 'pages/project/ProjectDashboardPage.tsx',
-    key: "draftKey('dashboard-layout', dashboardId)",
-    label: 'dashboard edit mode',
-  },
 ]
 
 for (const surface of ADOPTED_SURFACES) {
@@ -144,16 +139,21 @@ test('the composers send one idempotency key per unsent draft', () => {
   assert.match(hooks, /clientMessageId\?: string/)
 })
 
-test('the conditional writes send If-Match and offer the choice in place', () => {
+test('the conditional writes send If-Match and never ask in a blocking dialog', () => {
   const dashboards = read('facades/dashboards/hooks.ts')
   assert.match(dashboards, /'if-match': String\(revision\)/)
   const workflows = read('facades/workflows/hooks.ts')
   assert.match(workflows, /'if-match': String\(expectedVersion\)/)
 
-  // Never a blocking dialog: both surfaces render keep-mine / take-theirs.
+  // A dashboard arrangement saves as it is dragged, so a refusal reloads the
+  // live layout and the status line says why; nothing is left to keep.
+  const arrangement = read('components/features/dashboards/useDashboardLayoutAutosave.ts')
+  assert.match(arrangement, /DASHBOARD_REVISION_CONFLICT/)
+  assert.match(arrangement, /invalidateQueries\(\{ queryKey: dashboardKeys\.detail\(dashboardId\) \}\)/)
   const dashboardPage = read('pages/project/ProjectDashboardPage.tsx')
-  assert.match(dashboardPage, /dashboardDetail\.keepMine/)
-  assert.match(dashboardPage, /dashboardDetail\.takeTheirs/)
+  assert.match(dashboardPage, /common\('autosave\.conflict'\)/)
+  assert.doesNotMatch(dashboardPage, /useDraft|keepMine|takeTheirs/)
+  // The workflow designer still renders keep-mine / take-theirs.
   const designerHeader = read('components/features/workflow-designer/WorkflowDesignerHeader.tsx')
   assert.match(designerHeader, /t\('keepMine'\)/)
   assert.match(designerHeader, /t\('takeTheirs'\)/)

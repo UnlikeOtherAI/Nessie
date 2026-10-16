@@ -16,7 +16,7 @@
  * into `dragConfig`/`resizeConfig`.
  */
 
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import {
   Responsive,
   verticalCompactor,
@@ -44,6 +44,12 @@ type DashboardGridProps = {
   widgetKinds: Map<string, DashboardWidgetKind>
   editable: boolean
   onLayoutChange?: (layout: DashboardLayout) => void
+  /**
+   * The layout a person's drag or resize ended on. `onLayoutChange` also
+   * reports the grid's own compaction on mount, which nobody chose, so a save
+   * listens here instead.
+   */
+  onLayoutCommit?: (layout: DashboardLayout) => void
   children: React.ReactNode
 }
 
@@ -86,10 +92,16 @@ export const DashboardGrid = ({
   widgetKinds,
   editable,
   onLayoutChange,
+  onLayoutCommit,
   children,
 }: DashboardGridProps) => {
   const layouts = useMemo(() => toGridLayouts(layout, widgetKinds), [layout, widgetKinds])
   const { width, containerRef } = useContainerWidth()
+  // A drag or resize reports its final layout synchronously from its stop
+  // handler, so the flag is cleared only after that report has been read.
+  const interacting = useRef(false)
+  const startInteraction = () => { interacting.current = true }
+  const endInteraction = () => { window.setTimeout(() => { interacting.current = false }, 0) }
 
   return (
     <div ref={containerRef}>
@@ -107,10 +119,16 @@ export const DashboardGrid = ({
       }}
       layouts={layouts}
       margin={GRID_MARGIN}
+      onDragStart={startInteraction}
+      onDragStop={endInteraction}
       onLayoutChange={(_current, all) => {
-        if (!editable || !onLayoutChange) return
-        onLayoutChange(fromGridLayouts(all))
+        if (!editable) return
+        const next = fromGridLayouts(all)
+        if (interacting.current && onLayoutCommit) onLayoutCommit(next)
+        else onLayoutChange?.(next)
       }}
+      onResizeStart={startInteraction}
+      onResizeStop={endInteraction}
       resizeConfig={{ enabled: editable, handles: ['se', 'e', 's'] }}
       rowHeight={ROW_HEIGHT}
       width={width}
