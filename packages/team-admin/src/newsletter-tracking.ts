@@ -10,6 +10,7 @@ import {
 } from '@nessie/schemas'
 
 import { newsletterCampaignSendContext, type NewsletterDb } from './newsletter-campaign-view.js'
+import { enqueueNewsletterConsentWrite } from './newsletter-consent.js'
 import { readNewsletterFollowUp } from './newsletter-settings.js'
 import { NEWSLETTER_ALL_LISTS, addNewsletterSuppression } from './newsletter-suppression.js'
 
@@ -239,6 +240,12 @@ export const unsubscribeNewsletterRecipient = async (
     })
   }
   if (!before) await queueFollowUp(tx, campaign, now)
+  // Leaving every newsletter is the person declining marketing, which the CRM holds for every product.
+  if (scope === 'all') {
+    await enqueueNewsletterConsentWrite(tx, {
+      at: now.toISOString(), email: recipient.email, source: 'unsubscribe', state: 'declined', teamId: campaign.teamId,
+    })
+  }
   return publicView(tx, recipient)
 })
 
@@ -251,6 +258,7 @@ export const unsubscribeNewsletterRecipient = async (
 export const resubscribeNewsletterRecipient = async (
   prisma: PrismaClient,
   recipientId: string,
+  now: Date = new Date(),
 ): Promise<NewsletterPublicUnsubscribe | null> => prisma.$transaction(async (tx) => {
   const recipient = await holdRecipient(tx, recipientId)
   if (!recipient) return null
@@ -275,5 +283,9 @@ export const resubscribeNewsletterRecipient = async (
         : { unsubscribedListCount: { decrement: 1 } },
     })
   }
+  // Their own *Subscribe again* is consent given again, in the CRM as here.
+  await enqueueNewsletterConsentWrite(tx, {
+    at: now.toISOString(), email: recipient.email, source: 'resubscribe', state: 'confirmed', teamId: recipient.teamId,
+  })
   return publicView(tx, recipient)
 })

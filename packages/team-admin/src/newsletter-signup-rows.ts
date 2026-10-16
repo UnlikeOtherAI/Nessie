@@ -3,7 +3,6 @@ import {
   NewsletterSignupBlockSchema,
   NewsletterSignupStateSchema,
   type NewsletterSignup,
-  type NewsletterSignupBlock,
   type NewsletterSignupPage,
   type NewsletterSignupQuery,
 } from '@nessie/schemas'
@@ -20,7 +19,7 @@ import { enqueueNewsletterSignupConfirmation } from './newsletter-signup-intake.
 /**
  * The people a form staged (docs/standards/newsletter.md → "Signup forms"):
  * the Signups tab's page of them, a pending person's confirmation email again,
- * a row taken out, and the steps the settle takes on each confirmed one.
+ * and a row taken out.
  */
 
 const signupNotFound = (): NewsletterError => new NewsletterError('NEWSLETTER_SIGNUP_NOT_FOUND', 'Signup not found')
@@ -57,7 +56,11 @@ const valuesOf = (row: SignupRow): Record<string, string> | null =>
 
 type AuthorityRef = { externalTeamId: string | null; id: string; provider: 'deepcrm' | 'hubspot'; teamId: string }
 
-const signupView = (row: SignupRow, nameTags: readonly string[], authority: AuthorityRef | undefined): NewsletterSignup => {
+const signupView = (
+  row: SignupRow,
+  nameTags: readonly string[],
+  authority: AuthorityRef | undefined,
+): NewsletterSignup => {
   const blocked = NewsletterSignupBlockSchema.safeParse(row.blockedCode)
   const values = valuesOf(row)
   return {
@@ -73,7 +76,11 @@ const signupView = (row: SignupRow, nameTags: readonly string[], authority: Auth
     pageOrigin: row.pageOrigin,
     // The address the Contacts pages use for a record (`contactRecordKey`).
     record: authority && row.providerRecordId
-      ? { provider: authority.provider, recordId: row.providerRecordId, teamKey: authority.externalTeamId ?? authority.teamId }
+      ? {
+        provider: authority.provider,
+        recordId: row.providerRecordId,
+        teamKey: authority.externalTeamId ?? authority.teamId,
+      }
       : null,
     source: row.source === 'hosted' ? 'hosted' : 'embed',
     state: NewsletterSignupStateSchema.parse(row.state),
@@ -133,8 +140,11 @@ export const listNewsletterSignups = async (
   const hasMore = page.length > query.limit
   const last = ordered.at(-1)
   return {
-    meta: { hasMore, nextCursor: hasMore && last ? encodeCursor(last) : null, prevCursor: null, total: total?.total ?? 0 },
-    rows: ordered.map((row) => signupView(row, nameTags, row.authorityId ? authorities.get(row.authorityId) : undefined)),
+    meta: {
+      hasMore, nextCursor: hasMore && last ? encodeCursor(last) : null, prevCursor: null, total: total?.total ?? 0,
+    },
+    rows: ordered.map((row) =>
+      signupView(row, nameTags, row.authorityId ? authorities.get(row.authorityId) : undefined)),
   }
 }
 
@@ -155,7 +165,9 @@ export const resendNewsletterSignupConfirmation = async (
 ): Promise<NewsletterSignup> => {
   const form = await loadNewsletterSignupForm(prisma, scope, formId)
   const updated = await prisma.$transaction(async (tx) => {
-    const row = await tx.newsletterSignup.findFirst({ where: signupWhere(scope, form.id, signupId), select: { id: true } })
+    const row = await tx.newsletterSignup.findFirst({
+      where: signupWhere(scope, form.id, signupId), select: { id: true },
+    })
     if (!row) throw signupNotFound()
     const [held] = await tx.$queryRaw<Array<{ confirmationCount: number; state: string }>>(Prisma.sql`
       SELECT state, confirmation_count AS "confirmationCount" FROM newsletter_signups WHERE id = ${row.id}::uuid FOR UPDATE
@@ -181,71 +193,3 @@ export const deleteNewsletterSignup = async (
   const deleted = await prisma.newsletterSignup.deleteMany({ where: signupWhere(scope, formId, signupId) })
   if (deleted.count === 0) throw signupNotFound()
 }
-
-/** A confirmed person the settle holds while it writes their record. */
-export type NewsletterSettleSignup = SignupRow & { form: { fields: Prisma.JsonValue; id: string; listId: string | null } }
-
-/**
- * The oldest confirmed signup of the team (or of one form) that no other
- * settle holds, locked for this transaction; null when none is waiting.
- */
-export const holdConfirmedNewsletterSignup = async (
-  tx: Prisma.TransactionClient,
-  scope: NewsletterTeamScope,
-  formId: string | null,
-): Promise<NewsletterSettleSignup | null> => {
-  const [next] = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`
-    SELECT s.id FROM newsletter_signups s
-     WHERE s.organization_id = ${scope.organizationId}::uuid AND s.team_id = ${scope.teamId}::uuid
-       AND s.state = 'confirmed'
-       ${formId ? Prisma.sql`AND s.form_id = ${formId}::uuid` : Prisma.empty}
-     ORDER BY s.created_at ASC, s.id ASC
-     LIMIT 1
-     FOR UPDATE OF s SKIP LOCKED
-  `)
-  if (!next) return null
-  return tx.newsletterSignup.findUniqueOrThrow({
-    where: { id: next.id },
-    include: { form: { select: { fields: true, id: true, listId: true } } },
-  })
-}
-
-/** The record is written and on the list: from here the record is the person, and what they typed goes. */
-export const markNewsletterSignupAdded = (
-  tx: Prisma.TransactionClient,
-  signupId: string,
-  input: { authorityId: string; providerRecordId: string; userId: string },
-  now: Date = new Date(),
-): Promise<unknown> => tx.newsletterSignup.update({
-  where: { id: signupId },
-  data: {
-    addedAt: now,
-    addedByUserId: input.userId,
-    authorityId: input.authorityId,
-    blockedCode: null,
-    providerRecordId: input.providerRecordId,
-    state: 'added',
-    values: Prisma.DbNull,
-  },
-})
-
-/** The CRM would not take them, or the form's list is gone: listed with why, and not tried again. */
-export const markNewsletterSignupBlocked = (
-  tx: Prisma.TransactionClient,
-  signupId: string,
-  code: NewsletterSignupBlock,
-): Promise<unknown> => tx.newsletterSignup.update({ where: { id: signupId }, data: { blockedCode: code, state: 'blocked' } })
-
-/** Confirmed people still waiting for a person of the team, in the team or in one form. */
-export const countConfirmedNewsletterSignups = (
-  db: NewsletterDb,
-  scope: NewsletterTeamScope,
-  formId: string | null,
-): Promise<number> => db.newsletterSignup.count({
-  where: {
-    organizationId: scope.organizationId,
-    state: 'confirmed',
-    teamId: scope.teamId,
-    ...(formId ? { formId } : {}),
-  },
-})

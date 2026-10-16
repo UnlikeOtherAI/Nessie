@@ -80,6 +80,7 @@ export const deepCrmIdentity: DeepCrmMcpIdentityService = {
   humanToolCallHeaders: async () => ({}),
   agentToolCallHeaders: async () => ({}),
   listCallHeaders: async () => ({}),
+  subjectToolCallHeaders: () => ({}),
 }
 
 /** The public catalog entry `seedPublicConnectors` writes, linked to the product as a fresh seed does. */

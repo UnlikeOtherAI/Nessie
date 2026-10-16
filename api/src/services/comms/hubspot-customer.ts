@@ -1,9 +1,12 @@
 import { safeFetch } from '@nessie/runtime'
 import { HUBSPOT_API_VERSION, requestHubSpot } from './hubspot-request.js'
-import type {
-  CommsCustomerProviderPage as CustomerPage,
-  CommsCustomerSummary as CustomerSummary,
-  CommsLifecycleSummary as LifecycleSummary,
+import {
+  NEWSLETTER_CONSENT_HUBSPOT_DEFINITIONS,
+  NEWSLETTER_CONSENT_HUBSPOT_PROPERTIES as CONSENT,
+  newsletterConsentFrom,
+  type CommsCustomerProviderPage as CustomerPage,
+  type CommsCustomerSummary as CustomerSummary,
+  type CommsLifecycleSummary as LifecycleSummary,
 } from '@nessie/schemas'
 
 import {
@@ -11,6 +14,7 @@ import {
   FIND_BY_IDENTITY_LIMIT,
   MAX_LIFECYCLE_STAGES,
   type CustomerProvider,
+  type CustomerRecord,
 } from './customer-provider.js'
 import { createHubSpotImportProvider } from './hubspot-import.js'
 import { normaliseCrmEmails, normaliseCrmPhones } from './contacts/normalise.js'
@@ -30,8 +34,11 @@ type HubSpotPage = {
 const BASE_URL = `https://api.hubapi.com/crm/objects/${HUBSPOT_API_VERSION}/contacts`
 const LIFECYCLE_PROPERTY_URL =
   `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/contacts/lifecyclestage`
+const CONTACT_PROPERTIES_URL = `https://api.hubapi.com/crm/properties/${HUBSPOT_API_VERSION}/contacts`
+// A property the portal does not have yet is left out of HubSpot's answer, so the consent ones are always asked for.
 const PROPERTIES = [
   'firstname', 'lastname', 'email', 'phone', 'mobilephone', 'company', 'lifecyclestage', 'hubspot_owner_id',
+  CONSENT.state, CONSENT.at, CONSENT.source,
 ]
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -100,7 +107,7 @@ export const createHubSpotCustomerProvider = (input: {
   const fetchImpl = input.fetchImpl ?? safeFetch
   const request = (url: URL, method = 'GET', body?: unknown): Promise<unknown> =>
     requestHubSpot({ accessToken: input.accessToken, url, method, body, fetchImpl })
-  const summary = (raw: unknown): CustomerSummary => {
+  const summary = (raw: unknown): CustomerRecord => {
     const record = parseRecord(raw)
     if (record.archived) {
       throw new CustomerProviderError('INVALID_RESPONSE', 'HubSpot returned an archived contact.')
@@ -117,6 +124,16 @@ export const createHubSpotCustomerProvider = (input: {
       fetchedAt: (input.now ?? (() => new Date()))().toISOString(),
       emails: normaliseCrmEmails([properties.email]),
       phones: normaliseCrmPhones([properties.phone, properties.mobilephone]),
+      marketingConsent: newsletterConsentFrom({
+        at: properties[CONSENT.at], source: properties[CONSENT.source], state: properties[CONSENT.state],
+      }),
+    }
+  }
+  /** Nessie's three consent properties, made the first time they are needed; one that exists is left as it is. */
+  const ensureConsentProperties = async (): Promise<void> => {
+    for (const definition of NEWSLETTER_CONSENT_HUBSPOT_DEFINITIONS) {
+      const existing = await request(new URL(`${CONTACT_PROPERTIES_URL}/${definition.name}`))
+      if (existing === null) await request(new URL(CONTACT_PROPERTIES_URL), 'POST', definition)
     }
   }
   const properties = (): string => PROPERTIES.join(',')
@@ -151,7 +168,7 @@ export const createHubSpotCustomerProvider = (input: {
       const found = readPage(payload)
       return { records: found.records, nextCursor: found.nextCursor }
     },
-    async get(recordId): Promise<CustomerSummary | null> {
+    async get(recordId): Promise<CustomerRecord | null> {
       const url = new URL(`${BASE_URL}/${encodeURIComponent(recordId)}`)
       url.searchParams.set('properties', properties())
       const raw = await request(url)
@@ -222,6 +239,13 @@ export const createHubSpotCustomerProvider = (input: {
     },
     async unmergeRecords() {
       return null
+    },
+    async setConsent({ at, recordId, state }) {
+      await ensureConsentProperties()
+      const written = await request(new URL(`${BASE_URL}/${encodeURIComponent(recordId)}`), 'PATCH', {
+        properties: { [CONSENT.at]: at, [CONSENT.source]: 'manual', [CONSENT.state]: state },
+      })
+      if (written === null) throw new CustomerProviderError('UNAUTHORIZED', 'This HubSpot contact is unavailable.')
     },
     async create({ displayName, email }): Promise<CustomerSummary> {
       const names = displayName.trim().split(/\s+/)
