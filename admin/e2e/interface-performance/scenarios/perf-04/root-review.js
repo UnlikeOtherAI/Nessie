@@ -113,13 +113,17 @@ try {
         await current.locator(`[data-finder-row="${scope.ordinaryId}"]`).first().click()
         const heading = () => current.getByRole('heading', { name: 'Ordinary project note', exact: true })
           .filter({ visible: true }).first()
-        await heading().waitFor()
+        const waitForDocument = async () => {
+          await heading().waitFor()
+          await visible('Opened through the real document reader.').waitFor()
+        }
+        await waitForDocument()
         await shot('finder-reader')
         stage = 'project-docs-reload'
         await go(`/projects/${scope.projectId}/docs/spaces/${scope.spaceId}/items/${scope.folderId}/${scope.ordinaryId}`)
-        await heading().waitFor()
+        await waitForDocument()
         await page.reload({ waitUntil: 'domcontentloaded' })
-        await heading().waitFor()
+        await waitForDocument()
         await shot('project-docs-reload')
         stage = 'project-recent'
         await go(`/projects/${scope.projectId}`)
@@ -130,7 +134,7 @@ try {
         await shot('project-recent')
         stage = 'recent-reader'
         await doorway.click()
-        await heading().waitFor()
+        await waitForDocument()
         await shot('recent-reader')
         assert.deepEqual(errors, [])
         report.cells.push({ role, viewport, errors, http, screenshots: shots })
