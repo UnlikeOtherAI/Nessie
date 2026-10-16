@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks'
 // The caller owns fixture seeding and service/API admission. No DB URL is returned.
 export const createDatabaseMeasurement = (prisma) => {
   let current = null
+  let measuring = false
   const drains = new Map()
   prisma.$on('query', (event) => {
     const marker = [...drains.keys()].find((key) => event.query.includes(key))
@@ -22,23 +23,23 @@ export const createDatabaseMeasurement = (prisma) => {
       timer = setTimeout(() => { drains.delete(marker); reject(new Error('Prisma query-log drain timed out')) }, 10_000)
     })
     try {
-      await prisma.$queryRawUnsafe(`SELECT 1 /* ${marker} */`)
-      await delivered
-    } finally { clearTimeout(timer) }
+      await Promise.all([prisma.$queryRawUnsafe(`SELECT 1 /* ${marker} */`), delivered])
+    } finally { clearTimeout(timer); drains.delete(marker) }
   }
   return {
     async measure(read) {
-      if (current) throw new Error('Database measurements cannot overlap on one client')
-      await drain()
-      const queries = []
-      current = queries
-      const started = performance.now()
+      if (measuring) throw new Error('Database measurements cannot overlap on one client')
+      measuring = true
       try {
+        await drain()
+        const queries = []
+        current = queries
+        const started = performance.now()
         const value = await read()
         await drain()
-        return { value, measurement: { elapsedMs: performance.now() - started,
-          queryCount: queries.length, queryDurationMs: queries.reduce((sum, row) => sum + row.durationMs, 0), queries } }
-      } finally { current = null }
+        return { value, measurement: { elapsedMs: performance.now() - started, queryCount: queries.length,
+          queryDurationMs: queries.reduce((sum, row) => sum + row.durationMs, 0), queries } }
+      } finally { current = null; measuring = false }
     },
   }
 }

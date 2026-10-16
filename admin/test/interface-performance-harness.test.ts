@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { EventEmitter } from 'node:events'
 import { RequestLedger, safeRequestUrl } from '../e2e/interface-performance/harness/request-ledger.mjs'
 import { distribution } from '../e2e/interface-performance/harness/statistics.mjs'
 import { validateScenario } from '../e2e/interface-performance/harness/fixture-contract.mjs'
+import { createDatabaseMeasurement } from '../e2e/interface-performance/harness/database-measurement.mjs'
 
 const request = () => ({ url: () => 'http://localhost/api/threads/activity?limit=25&token=secret',
   method: () => 'GET', resourceType: () => 'fetch', failure: () => ({ errorText: 'net::ERR_ABORTED' }) })
@@ -42,4 +44,62 @@ test('distribution uses all samples and nearest-rank p95', () => {
 test('scenario contract requires an explicit proof boundary and readiness action', () => {
   assert.throws(() => validateScenario({ id: 'perf-01-cold', ticket: 'PERF-01' }), /fixtureMode/)
   assert.throws(() => validateScenario({ id: 'perf-01-cold', ticket: 'PERF-01', fixtureMode: 'mock-http' }), /prepare/)
+})
+
+test('request completion uses the event boundary while byte decoding finishes later', async () => {
+  let now = 0
+  let resolveBody: (value: Buffer) => void
+  const body = new Promise<Buffer>((resolve) => { resolveBody = resolve })
+  const read = { ...request(), response: async () => ({ status: () => 200, body: () => body }),
+    sizes: async () => ({ responseBodySize: 8 }) }
+  const page = new EventEmitter()
+  const ledger = new RequestLedger(() => now)
+  const detach = ledger.attach(page)
+  page.emit('request', read)
+  now = 10
+  page.emit('requestfinished', read)
+  now = 100
+  resolveBody!(Buffer.from('decoded'))
+  await detach()
+  assert.equal(ledger.records[0].endedMs, 10)
+  assert.equal(ledger.summary(5).pending, 1)
+  assert.equal(ledger.summary(20).completed, 1)
+})
+
+test('query-log drain counts delayed relation events and reserves overlap before the first await', async () => {
+  let listener: (event: { query: string; duration: number }) => void
+  const client = {
+    $on: (_name: string, callback: typeof listener) => { listener = callback },
+    $queryRawUnsafe: async (query: string) => {
+      queueMicrotask(() => listener({ query, duration: 0 }))
+      return []
+    },
+  }
+  const measurement = createDatabaseMeasurement(client)
+  const first = measurement.measure(async () => {
+    queueMicrotask(() => listener({ query: 'SELECT relation WHERE id=$1', duration: 2 }))
+    return ['synthetic-row']
+  })
+  await assert.rejects(measurement.measure(async () => []), /cannot overlap/)
+  const result = await first
+  assert.equal(result.measurement.queryCount, 1)
+  assert.equal(result.measurement.queryDurationMs, 2)
+  assert.deepEqual(result.value, ['synthetic-row'])
+  assert.equal(JSON.stringify(result.measurement).includes('SELECT'), false)
+})
+
+test('a rejected marker releases measurement ownership and removes the pending drain', async () => {
+  let rejectOnce = true
+  let listener: (event: { query: string; duration: number }) => void
+  const client = {
+    $on: (_name: string, callback: typeof listener) => { listener = callback },
+    $queryRawUnsafe: async (query: string) => {
+      if (rejectOnce) { rejectOnce = false; throw new Error('marker unavailable') }
+      queueMicrotask(() => listener({ query, duration: 0 }))
+      return []
+    },
+  }
+  const measurement = createDatabaseMeasurement(client)
+  await assert.rejects(measurement.measure(async () => []), /marker unavailable/)
+  assert.equal((await measurement.measure(async () => [])).measurement.queryCount, 0)
 })
