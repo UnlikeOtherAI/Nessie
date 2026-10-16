@@ -64,6 +64,7 @@ const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): b
 export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
   deps: Pick<RouteDeps, 'prisma' | 'requireActorContext' | 'requireUserActor' | 'encryptionKeyRing'
+    | 'parseHeaderValue' | 'allowedCorsOrigins' | 'isJsonContentType'
     | 'sharedModelClient' | 'deepCrmMcpIdentity'> & {
       config: { integrations: { deepCrmMcpUrl: string } }
     },
