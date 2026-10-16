@@ -18,6 +18,7 @@ const databaseName = new URL(process.env.DATABASE_URL).pathname.slice(1)
 assert.equal(databaseName, 'nessie_interface_perf_20261016_00', 'This evaluator only writes its allocated fixture database')
 const measurementUrl = new URL(process.env.DATABASE_URL)
 measurementUrl.searchParams.set('connection_limit', '4')
+measurementUrl.searchParams.set('pool_timeout', '60')
 const prisma = new PrismaClient({ datasources: { db: { url: measurementUrl.href } },
   log: [{ emit: 'event', level: 'query' }] })
 const plans = new pg.Client({ connectionString: process.env.DATABASE_URL })
@@ -37,6 +38,9 @@ const report = { schemaVersion: 1, proof: 'real-postgres-service-read', productR
 report.evaluatorRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 report.fixture.timestamp = fixtureTime.toISOString()
 report.fixture.poolConnections = 4
+report.fixture.poolWaitSeconds = 60
+report.limitations.push('Count profile uses a 60-second pool wait to observe the old N+1 path completely; '
+  + 'the initial four-connection/10-second wait failed at 1,000 pages and is retained as separate evidence.')
 let capturePlan = false
 let pageQuery = null
 prisma.$on('query', (event) => {
