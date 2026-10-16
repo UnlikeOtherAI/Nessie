@@ -288,7 +288,10 @@ when needed, `openaiConfigDigest` and `codingConfigDigest`. Digests are SHA-256
 pins of the normalized protected configuration. It contains no credentials,
 repository folders, endpoint URL or native arguments. Publication and revocation
 share the paired-state mutation lock. Every request rechecks the file and
-configuration; a running request checks every 250 ms and aborts on withdrawal.
+configuration and the paired authority file's owner-only existence; it never
+reads credentials from that file. A running request checks every 250 ms and
+aborts on withdrawal. Desktop Forget revokes all three native grant files
+before deleting that authority, and its existing doorway also handles orphan grants.
 
 The child uses the source protocol's version-1 account/project/review/session
 binding, strict newline-delimited JSON, first `hello`, 1 MiB input frames and

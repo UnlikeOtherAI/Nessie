@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { chmod, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, mkdtemp, readFile, rm, stat, unlink, writeFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -155,6 +155,8 @@ test('owner grants are independent, configuration-pinned and removed when a pair
       await assert.rejects(loadDeepTestInferenceGrant(path), /other users/u)
       await chmod(path, 0o600)
     }
+    await unlink(join(directory, 'executor-state.json'))
+    await assert.rejects(currentInferenceConfig(directory, grant), 'an orphan grant cannot outlive its pairing')
     await clearExecutorState(directory)
     await assert.rejects(loadDeepTestInferenceGrant(path))
   } finally { await rm(directory, { recursive: true, force: true }) }
