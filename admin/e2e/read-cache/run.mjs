@@ -217,7 +217,7 @@ try {
       const failed = page.waitForResponse((response) => new URL(response.url()).pathname === transitionPath)
       fixture.failTransition()
       await failed
-      await page.getByRole('alert').filter({ hasText: 'Transition rejected' }).waitFor()
+      await page.getByRole('dialog').getByRole('alert').filter({ hasText: 'Transition rejected' }).waitFor()
       await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
       await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
       assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
