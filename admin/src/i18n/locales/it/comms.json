@@ -104,7 +104,11 @@
       "mailboxConnect": "Aggiungi indirizzo email",
       "sms": "SMS",
       "smsDescription": "SMS a un numero di cellulare da cui invia il tuo team.",
-      "smsAction": "Numeri di telefono"
+      "smsAction": "Numeri di telefono",
+      "web": "Chat del sito web",
+      "webDescription": "Una bolla di chat sul tuo sito web. I visitatori ti scrivono qui; rispondi dalla posta in arrivo o lascia fare a un agente.",
+      "webAction": "Aggiungi chat del sito web",
+      "webAdminOnly": "I canali li aggiunge un amministratore."
     },
     "channelState": {
       "connected": "Connesso",
@@ -494,9 +498,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Cliente Facebook",
-      "instagram": "Cliente Instagram"
+      "instagram": "Cliente Instagram",
+      "web": "Visitatore del sito web"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Chat del sito web"
   },
   "sort": {
     "label": "Ordina le conversazioni",

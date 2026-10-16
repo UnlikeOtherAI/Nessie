@@ -104,7 +104,11 @@
       "mailboxConnect": "Přidat e-mailovou adresu",
       "sms": "SMS",
       "smsDescription": "SMS na mobilní číslo, ze kterého váš tým odesílá.",
-      "smsAction": "Telefonní čísla"
+      "smsAction": "Telefonní čísla",
+      "web": "Webový chat",
+      "webDescription": "Chatová bublina na vašem vlastním webu. Návštěvníci vám sem píší; vy odpovídáte ze Schránky, nebo to necháte na agentovi.",
+      "webAction": "Přidat webový chat",
+      "webAdminOnly": "Kanály přidává administrátor."
     },
     "channelState": {
       "connected": "Připojeno",
@@ -505,9 +509,11 @@
     "facebook": "Facebook",
     "customer": {
       "facebook": "Zákazník z Facebooku",
-      "instagram": "Zákazník z Instagramu"
+      "instagram": "Zákazník z Instagramu",
+      "web": "Návštěvník webu"
     },
-    "sms": "SMS"
+    "sms": "SMS",
+    "web": "Webový chat"
   },
   "sort": {
     "label": "Řazení konverzací",
