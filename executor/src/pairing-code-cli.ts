@@ -147,7 +147,8 @@ export const runPairingCodeCli = async (
       const operationKeys = pairingOperationKeys(input.operationKeys)
       const workspaceFolders = await requestedFolders(input)
       view = await startPairingCode({
-        apiBaseUrl: approved.origin, operationKeys, replace: input.replace === true, stateDir: directory, workspaceFolders,
+        apiBaseUrl: approved.origin, operationKeys, replace: input.replace === true,
+        stateDir: directory, workspaceFolders,
       })
       if (!json && process.stdin.isTTY) {
         const terminal = createInterface({ input: process.stdin, output: process.stdout })
