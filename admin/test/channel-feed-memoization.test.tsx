@@ -21,7 +21,9 @@ test('100 composer edits keep 20 pages of feed items; messages, language and a n
   const RealDate = Date
   let now = new RealDate('2026-10-16T12:00:00').getTime()
   class TestDate extends RealDate {
-    constructor(value?: string | number | Date) { super(value === undefined ? now : value instanceof RealDate ? value.getTime() : value) }
+    constructor(value?: string | number | Date) {
+      super(value === undefined ? now : value instanceof RealDate ? value.getTime() : value)
+    }
     static now() { return now }
   }
   globalThis.Date = TestDate as DateConstructor

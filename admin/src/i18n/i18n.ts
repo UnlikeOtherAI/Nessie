@@ -95,7 +95,9 @@ export const initializeLocalization = async (): Promise<unknown> => {
     interpolation: { escapeValue: false },
     returnNull: false,
   })
-  const complete = (language: Language) => translationNamespaces.every((namespace) => i18n.hasResourceBundle(language, namespace))
+  const complete = (language: Language) => translationNamespaces.every(
+    (namespace) => i18n.hasResourceBundle(language, namespace),
+  )
   if (complete(initial)) return
   if (complete(DEFAULT_LANGUAGE)) {
     await i18n.changeLanguage(DEFAULT_LANGUAGE)

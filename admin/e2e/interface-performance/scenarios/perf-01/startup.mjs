@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import { gzipSync } from 'node:zlib'
+import { createReadCacheFixtures } from '../../../read-cache/fixtures.mjs'
+import { channels, installBaselineFixture } from '../perf-00/baseline-fixture.mjs'
+
+export const languages = ['en-GB', 'en-US', 'cs', 'de', 'fr', 'it', 'es']
+export const picker = (page) => page.locator('select').filter({ has: page.locator('option[value="en-GB"]') }).first()
+export const go = (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
+
+export const observeScripts = (page, fixture) => {
+  fixture.scripts = new Map()
+  fixture.scriptReads = []
+  page.on('response', (response) => {
+    const request = response.request()
+    if (request.resourceType() !== 'script') return
+    fixture.scriptReads.push(response.body().then((body) => fixture.scripts.set(new URL(response.url()).pathname, body))
+      .catch(() => undefined))
+  })
+  return fixture
+}
+
+export const startupMetrics = async ({ fixture, result }) => {
+  if (!fixture.scripts) return
+  await Promise.all(fixture.scriptReads)
+  const requested = new Set(result.requestRecords.filter((row) => row.category === 'script'
+    && row.startedMs <= result.readyMs).map((row) => row.url))
+  const scripts = [...fixture.scripts].filter(([path]) => requested.has(path))
+  result.startupJavaScript = { count: scripts.length,
+    decodedBytes: scripts.reduce((sum, [, body]) => sum + body.length, 0),
+    gzip9Bytes: scripts.reduce((sum, [, body]) => sum + gzipSync(body, { level: 9 }).length, 0),
+    paths: scripts.map(([path]) => path),
+    method: 'All script requests begun before exact content readiness; response bodies gzip level9 after measurement.' }
+}
+
+export const anonymous = async (context, { language = 'en-GB', interfaceLanguages = [language], native = false } = {}) => {
+  const shell = createReadCacheFixtures()
+  await context.addInitScript(({ language, interfaceLanguages, native }) => {
+    if (language) localStorage.setItem('nessie.language', language)
+    Object.defineProperty(navigator, 'languages', { configurable: true, value: interfaceLanguages })
+    Object.defineProperty(navigator, 'language', { configurable: true, value: interfaceLanguages[0] ?? 'nl-NL' })
+    if (native) {
+      window.__performanceLocaleMessages = []
+      window.ReactNativeWebView = {
+        postMessage: (message) => window.__performanceLocaleMessages.push(JSON.parse(message)),
+      }
+    }
+  }, { language, interfaceLanguages, native })
+  await context.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/auth/providers') return route.fulfill({ json: { data: [] } })
+    if (path.startsWith('/api/auth/')) return route.fulfill({ status: 401,
+      json: { error: { code: 'UNAUTHORIZED', message: 'Synthetic signed-out session' } } })
+    return shell.respond(route)
+  })
+  return { shell, language }
+}
+
+const scenario = (id, description, prepare, run, finalize = startupMetrics) => ({
+  id: `perf-01-${id}`, ticket: 'PERF-01', fixtureMode: 'mock-http', description, prepare, run, finalize,
+})
+
+export const scenarios = [
+  scenario('cold-content', 'Cold channel message and composer, counting every startup script chunk',
+    async ({ context, page }) => observeScripts(page, await installBaselineFixture(context)),
+    async ({ page, baseURL }) => {
+      await go(page, baseURL, `/channels/${channels[0].id}`)
+      await page.getByText('General saved message', { exact: true }).waitFor()
+      await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
+    }),
+  ...languages.map((language) => scenario(`locale-${language.toLowerCase()}`, `Cold sign-in with selected ${language} catalog`,
+    async ({ context, page }) => observeScripts(page, await anonymous(context, { language })),
+    async ({ page, baseURL }) => {
+      await go(page, baseURL, '/login')
+      await picker(page).waitFor()
+      await page.waitForFunction((language) => document.documentElement.lang === language, language)
+      assert.equal(await picker(page).inputValue(), language)
+      assert.doesNotMatch(await page.locator('body').innerText(), /login\.(?:language|title)|messageFeed\.today/)
+    })),
+  scenario('native-language', 'The existing native bridge receives the selected sign-in language',
+    ({ context }) => anonymous(context, { language: 'cs', native: true }),
+    async ({ page, baseURL }) => {
+      await go(page, baseURL, '/login')
+      await picker(page).waitFor()
+      await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
+        (message) => message.type === 'nessie:locale' && message.language === 'cs'))
+      await picker(page).selectOption('fr')
+      await page.waitForFunction(() => window.__performanceLocaleMessages?.some(
+        (message) => message.type === 'nessie:locale' && message.language === 'fr'))
+      assert.equal(await page.locator('html').getAttribute('lang'), 'fr')
+    }, undefined),
+  ...['delayed', 'rejected', 'late-choice'].map((mode) => scenario(`geojs-${mode}`,
+    `Unsupported browser locale with GeoJS ${mode}`,
+    async ({ context }) => {
+      const fixture = await anonymous(context, { language: null, interfaceLanguages: ['nl-NL'] })
+      fixture.countryRequests = 0
+      await context.route('https://get.geojs.io/**', async (route) => {
+        fixture.countryRequests += 1
+        if (mode === 'rejected') return route.abort('failed')
+        await new Promise((resolve) => setTimeout(resolve, mode === 'delayed' ? 1_500 : 2_000))
+        await route.fulfill({ json: { country: 'CZ' } }).catch(() => undefined)
+      })
+      return fixture
+    },
+    async ({ page, baseURL, fixture }) => {
+      await go(page, baseURL, '/login')
+      await picker(page).waitFor()
+      if (mode === 'late-choice') {
+        await picker(page).selectOption('fr')
+        await page.waitForFunction(() => document.documentElement.lang === 'fr')
+        await page.waitForTimeout(600)
+        assert.equal(await picker(page).inputValue(), 'fr')
+      }
+      assert.equal(fixture.countryRequests, 1)
+    }, undefined)),
+]

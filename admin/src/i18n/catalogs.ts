@@ -18,9 +18,10 @@ const pendingCatalogs = new Map<Language, Promise<TranslationCatalog>>()
 export const loadCatalog = (language: Language): Promise<TranslationCatalog> => {
   const pending = pendingCatalogs.get(language)
   if (pending) return pending
-  const loaded = catalogLoaders[language]().then((module) => module.default).catch((error: unknown) => {
+  // The module loader owns already-loaded chunks. This map only joins reads
+  // in flight; clearing it also lets an unavailable chunk be retried.
+  const loaded = catalogLoaders[language]().then((module) => module.default).finally(() => {
     pendingCatalogs.delete(language)
-    throw error
   })
   pendingCatalogs.set(language, loaded)
   return loaded

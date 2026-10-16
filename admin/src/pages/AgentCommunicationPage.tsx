@@ -19,6 +19,7 @@ const noAgents = new Map<string, AgentRecord>()
 export const AgentCommunicationPage = () => {
   const { agentId, communicationId } = useParams<{ agentId: string; communicationId: string }>()
   const { t } = useTranslation('agentConversations')
+  const { t: tShell } = useTranslation('shell')
   const { token, me } = useAuthSession()
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
@@ -37,7 +38,7 @@ export const AgentCommunicationPage = () => {
   }
   return (
     <div className="flex h-full min-w-0 flex-col" data-testid="agent-communication-detail">
-      <ScreenHeader title={detail?.title ?? t('panel.title')} backLabel={t('navigation.parents.backConversations', { ns: 'shell' })} onBack={back} />
+      <ScreenHeader title={detail?.title ?? t('panel.title')} backLabel={tShell('navigation.parents.backConversations')} onBack={back} />
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-2" data-testid="agent-communication-scroll">
         <QueryState
           emptyLabel={t('body.noMessagesYet')}
