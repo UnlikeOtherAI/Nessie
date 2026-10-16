@@ -329,15 +329,16 @@ export const resolveRoomSharedMessages = async (
   const restricted = input.messages.filter((message) => message.basis.length > 0)
   if (restricted.length === 0) return shared
   const now = new Date()
+  const destinationIds = [...new Set(restricted.map((message) => message.destinationChannelId ?? input.channelId))]
   const grants = await prisma.disclosureGrant.findMany({
     where: {
-      audienceId: input.channelId,
+      audienceId: destinationIds.length === 1 ? destinationIds[0] : { in: destinationIds },
       audienceKind: 'channel',
       messageId: { in: restricted.map((message) => message.messageId) },
       organizationId: input.organizationId,
       ...liveGrantFilter(now),
     },
-    select: { grantedByUserId: true, messageId: true },
+    select: { audienceId: true, grantedByUserId: true, messageId: true },
   })
   if (grants.length === 0) return shared
   const [policies, granterViewers] = await Promise.all([
@@ -348,7 +349,8 @@ export const resolveRoomSharedMessages = async (
   for (const message of restricted) {
     const policy = policies.get(message.messageId)
     if (!policy) continue
-    for (const grant of grants.filter((row) => row.messageId === message.messageId)) {
+    for (const grant of grants.filter((row) => row.messageId === message.messageId
+      && row.audienceId === (message.destinationChannelId ?? input.channelId))) {
       const covered = grantedKeysForBasis({
         basis: message.basis,
         granterViewers,
