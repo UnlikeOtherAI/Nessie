@@ -23,6 +23,9 @@ const projectId = '70000000-0000-4000-8000-000000000001'
 const spaceId = '70000000-0000-4000-8000-000000000002'
 const params = new URLSearchParams(location.search)
 let refused = params.get('state') === 'error'
+let releaseEnsure: (() => void) | undefined
+const ensureReady = params.get('state') === 'pending'
+  ? new Promise<void>(resolve => { releaseEnsure = resolve }) : Promise.resolve()
 const space = {
   id: spaceId, name: 'Email decisions', projectId, metadata: { projectDocuments: true },
   canWrite: params.get('state') !== 'readonly', canManageAccess: false,
@@ -68,6 +71,7 @@ const client = {
   post: async (path: string, body: SavePageInput, headers?: Record<string, string>) => {
     writes.push({ path, body })
     if (path === `/api/knowledge-base/projects/${projectId}/documents`) {
+      await ensureReady
       if (refused) { refused = false; throw new ApiClientError('Documents unavailable', 'FAILED', 503) }
       return space
     }
@@ -109,6 +113,7 @@ activateTeamContent({ apiOrigin: location.origin, userId: 'fixture-user', organi
 Object.assign(window, { __projectDocsFixture: {
   writes, reads, pages, spaceId, projectId, settled: whenStackSettled,
   contentAdmitted: readTeamContentContext().key !== null,
+  releaseEnsure: () => releaseEnsure?.(),
 } })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const session = { token: 'isolated-project-docs', me: null } as AuthSessionContextValue

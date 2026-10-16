@@ -470,7 +470,7 @@ export const DocumentsFinder = ({
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
   const agentsDirectoryActive = knowledge.selectedRoot?.kind === 'agents'
-  const activeRead = rootColumnActive || agentsDirectoryActive
+  const activeRead = orgScope && (rootColumnActive || agentsDirectoryActive)
     ? rootQuery : virtualColumnKey ? virtualQuery : pagesQuery
 
   const statusBar = <FinderStatusStrip
