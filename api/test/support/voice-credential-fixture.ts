@@ -80,8 +80,9 @@ export const withVoiceCredentialSeed = async (
       id: seeded.installationId, organizationId: seeded.organizationId, platform: 'ios', userId: seeded.userId,
     } })
     await prisma.refreshToken.create({ data: {
-      expiresAt: new Date(Date.now() + 86_400_000), familyId: randomUUID(), providerId: 'local',
-      providerType: 'password', sessionId: seeded.sessionId,
+      expiresAt: new Date(Date.now() + 86_400_000), familyId: randomUUID(),
+      providerId: bound ? 'uoa' : 'local', providerType: bound ? 'uoa' : 'password',
+      sessionId: seeded.sessionId,
       tokenHash: `hash-${seeded.sessionId}`, userId: seeded.userId,
     } })
     await run(prisma, seeded)
