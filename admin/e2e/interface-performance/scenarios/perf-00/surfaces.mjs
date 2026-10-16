@@ -32,14 +32,14 @@ export const scenarios = [
   } }),
   scenario('warm-navigation', 'Return to General through its link after visiting Planning', async ({ page, viewport }) => {
     if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
-    await page.locator(`a[href="/channels/${channels[0].id}"]`).filter({ visible: true }).first().click()
+    await page.getByText('General', { exact: true }).filter({ visible: true }).first().click()
     await channelReady(page)
   }, { prepare: async ({ context, page, baseURL, viewport }) => {
     const fixture = await installBaselineFixture(context)
     await go(page, baseURL, `/channels/${channels[0].id}`)
     await channelReady(page)
     if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
-    await page.locator(`a[href="/channels/${channels[1].id}"]`).filter({ visible: true }).first().click()
+    await page.getByText('Planning', { exact: true }).filter({ visible: true }).first().click()
     await page.getByText('Planning saved message', { exact: true }).waitFor()
     return fixture
   } }),
