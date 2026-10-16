@@ -85,7 +85,7 @@ const server = createServer(async (request, response) => {
         type: 'event', event: 'call.incoming', data: incoming, ts: startedAt,
       })}\n\n`)
     }
-    return response.end()
+    return
   }
   if (path === `/api/channels/${channelId}/call` && request.method === 'GET') {
     callReads += 1
@@ -105,6 +105,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB',
     reducedMotion: 'reduce', timezoneId: 'UTC' })
   const errors = []
+  let activePage
   try {
     await context.addInitScript(() => {
       const token = 'incoming-call-profile-fixture'
@@ -112,6 +113,7 @@ try {
       localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'imported' }))
     })
     const page = await context.newPage()
+    activePage = page
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(`${ADMIN_URL}/e2e/incoming-call/index.html`, { waitUntil: 'domcontentloaded' })
     await page.getByText('Unknown user started a call', { exact: true }).waitFor()
@@ -126,6 +128,7 @@ try {
     assert.deepEqual(errors, [])
     assert.deepEqual(unexpected, [])
     await page.screenshot({ path: resolve(output, 'current-live-profile.png'), fullPage: true })
+    await page.close()
 
     holdCallRead = true
     sentRing = false
@@ -138,10 +141,12 @@ try {
         localStorage.setItem('nessie.admin.token-mode', JSON.stringify({ token, mode: 'imported' }))
       })
       const switchedPage = await switchedContext.newPage()
+      activePage = switchedPage
       switchedPage.on('pageerror', (error) => errors.push(error.message))
+      const readsBeforeSwitch = callReads
       await switchedPage.goto(`${ADMIN_URL}/e2e/incoming-call/index.html`, { waitUntil: 'domcontentloaded' })
       await switchedPage.getByText('Unknown user started a call', { exact: true }).waitFor()
-      await waitFor(() => callReads === 2, 'the second ring did not request its current call record')
+      await waitFor(() => callReads > readsBeforeSwitch, 'the second ring did not request its current call record')
       await switchedPage.getByRole('button', { name: 'Switch selected team', exact: true }).click()
       await switchedPage.getByLabel('Selected team').getByText('88888888-8888-4888-8888-888888888888', { exact: true }).waitFor()
       await switchedPage.getByRole('dialog').waitFor({ state: 'hidden' })
@@ -162,7 +167,7 @@ try {
   } catch (error) {
     await writeFile(resolve(output, 'failure.json'), JSON.stringify({
       error: String(error), callReads, streamConnections, unexpected, errors,
-      body: await context.pages()[0]?.locator('body').innerText().catch(() => null),
+      body: await activePage?.locator('body').innerText().catch(() => null),
       serverOutput: admin.output(),
     }, null, 2))
     throw error
