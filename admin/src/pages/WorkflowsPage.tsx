@@ -2,12 +2,9 @@ import { useTranslation } from 'react-i18next'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useWorkflowDesignerAvailable } from '../components/features/workflow-designer/designer-availability'
-import type {
-  WorkflowInstallationRecord,
-  WorkflowRunRecord,
-  WorkflowTemplateRecord,
-} from '../lib/api-client'
-import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate } from '../facades/workflows/hooks'
+import type { WorkflowRunRecord, WorkflowTemplateRecord } from '../lib/api-client'
+import { useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate,
+  useWorkflowTemplateInstallations } from '../facades/workflows/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
@@ -16,10 +13,9 @@ import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { ColumnBrowserViewport } from '../components/shared/column-browser/ColumnBrowserViewport'
 import { WorkflowFailedRunsColumn } from '../components/features/workflows/WorkflowFailedRunsColumn'
 import { WorkflowsListColumn } from '../components/features/workflows/WorkflowsListColumn'
-import { WorkflowInstallationDetail } from '../components/features/workflows/WorkflowInstallationDetail'
+import { WorkflowInstallationColumn } from '../components/features/workflows/WorkflowInstallationColumn'
 import { WorkflowRunDetail } from '../components/features/workflows/WorkflowRunDetail'
-import { WorkflowTemplateDetail } from '../components/features/workflows/WorkflowTemplateDetail'
-import { PaginationFooter } from '../components/shared/PaginationFooter'
+import { WorkflowTemplateColumn } from '../components/features/workflows/WorkflowTemplateColumn'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
 
@@ -117,34 +113,16 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   // serve both this pane and the per-row counts; the counts now come from the
   // template record's server-side aggregate, so nothing needs the cross-
   // template set and this asks a question the size of the answer.
-  const installationsList = usePagedList<WorkflowInstallationRecord>({ preferenceKey: 'workflow-installations',
-    enabled: Boolean(selectedTemplateId),
-    params: { workflowTemplateId: selectedTemplateId },
-    paramPrefix: 'installations-',
-    scope: selectedTemplateId,
-    path: '/api/workflow-installations',
-    queryKey: workflowKeys.installationLists,
-  })
+  // Passive canonical observers compose later columns; visible stages own fetching.
+  const installationsList = useWorkflowTemplateInstallations(selectedTemplateId, false)
   const installations = installationsList.items
   const requestedInstallation = useWorkflowInstallation({ installationId: selectedInstallationId,
-    workflowTemplateId: selectedTemplateId }, installationsList.query.isSuccess
-      && !installations.some(installation => installation.id === selectedInstallationId))
+    workflowTemplateId: selectedTemplateId }, false)
 
   const sortedTemplates = useMemo(
     () =>
       [...templates].sort((left, right) => left.name.localeCompare(right.name)),
     [templates],
-  )
-
-  // Newest first, as the detail pane renders them. No grouping by template
-  // any more — the query is already scoped to one.
-  const selectedTemplateInstallations = useMemo(
-    () =>
-      [...installations].sort(
-        (left, right) =>
-          new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime(),
-      ),
-    [installations],
   )
 
   const filteredTemplates = useMemo(() => {
@@ -165,12 +143,6 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     [effectiveTemplateId, requestedTemplate.data, sortedTemplates],
   )
 
-  const installationRuns = usePagedList<WorkflowRunRecord>({ preferenceKey: 'workflow-runs',
-    enabled: Boolean(selectedInstallationId),
-    path: `/api/workflow-installations/${selectedInstallationId ?? ''}/runs`,
-    paramPrefix: 'runs-',
-    queryKey: workflowKeys.installationRuns(selectedInstallationId ?? ''),
-  })
   const selectedInstallation = useMemo(
     () =>
       selectedInstallationId
@@ -246,73 +218,49 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   if (selectedTemplate) {
     addColumn(
       'template',
-      <ColumnBrowserColumn
+      <WorkflowTemplateColumn
         key={`template-${selectedTemplate.id}`}
-        footer={<div data-testid="workflow-template-installation-pagination">
-          <PaginationFooter {...installationsList} />
-        </div>}
         onBack={() => updateParams({ template: null })}
-        showBack
-        title={selectedTemplate.name}
-      >
-        <WorkflowTemplateDetail
-          installations={selectedTemplateInstallations}
-          installationsTotal={installationsList.total}
-          isInstalling={installWorkflowTemplate.isPending}
-          onInstall={() =>
-            installWorkflowTemplate.mutate(
-              { workflowTemplateId: selectedTemplate.id },
-              {
-                onSuccess: (installation) => {
-                  updateParams({ installation: installation.id, run: null })
-                },
+        isInstalling={installWorkflowTemplate.isPending}
+        onInstall={() =>
+          installWorkflowTemplate.mutate(
+            { workflowTemplateId: selectedTemplate.id },
+            {
+              onSuccess: (installation) => {
+                updateParams({ installation: installation.id, run: null })
               },
-            )
-          }
-          canEdit={designerAvailable}
-          onEdit={() =>
-            void navigate(`${WORKFLOW_DESIGNER_PATH}/${selectedTemplate.id}`, {
-              state: {
-                returnTo: workflowsPath(new URLSearchParams({ template: selectedTemplate.id })),
-              },
-            })
-          }
-          onSelectInstallation={(installationId) =>
-            updateParams({
-              installation: installationId === selectedInstallationId ? null : installationId,
-              run: null,
-            })
-          }
-          selectedInstallationId={selectedInstallation?.id}
-          template={selectedTemplate}
-        />
-      </ColumnBrowserColumn>,
+            },
+          )
+        }
+        canEdit={designerAvailable}
+        onEdit={() =>
+          void navigate(`${WORKFLOW_DESIGNER_PATH}/${selectedTemplate.id}`, {
+            state: { returnTo: workflowsPath(new URLSearchParams({ template: selectedTemplate.id })) },
+          })
+        }
+        onSelectInstallation={(installationId) =>
+          updateParams({ installation: installationId === selectedInstallationId ? null : installationId, run: null })
+        }
+        selectedInstallationId={selectedInstallation?.id}
+        template={selectedTemplate}
+      />,
     )
   }
 
-  if (selectedInstallation) {
+  if (selectedInstallationId) {
     addColumn(
       'installation',
-      <ColumnBrowserColumn
-        key={`installation-${selectedInstallation.id}`}
-        footer={<PaginationFooter canNext={installationRuns.canNext} canPrevious={installationRuns.canPrevious}
-          label={installationRuns.label} onPageChange={installationRuns.onPageChange}
-          onPageSizeChange={installationRuns.onPageSizeChange} page={installationRuns.page}
-          pageCount={installationRuns.pageCount} pageSize={installationRuns.pageSize} />}
+      <WorkflowInstallationColumn
+        key={`installation-${selectedInstallationId}`}
+        installationId={selectedInstallationId}
+        workflowTemplateId={selectedTemplateId}
         onBack={() => updateParams({ installation: null, run: null })}
-        showBack
-        title={t('installationTitle', { id: selectedInstallation.id.slice(0, 8) })}
-      >
-        <WorkflowInstallationDetail
-          runsList={installationRuns}
-          installation={selectedInstallation}
-          onSelectRun={setSelectedRunId}
-          selectedRunId={selectedRunId}
-          template={selectedTemplate?.id === selectedInstallation.workflowTemplateId ? selectedTemplate
-            : sortedTemplates.find(template => template.id === selectedInstallation.workflowTemplateId)}
-          templates={sortedTemplates}
-        />
-      </ColumnBrowserColumn>,
+        onSelectRun={setSelectedRunId}
+        selectedRunId={selectedRunId}
+        template={selectedTemplate?.id === selectedTemplateId ? selectedTemplate
+          : sortedTemplates.find(template => template.id === selectedTemplateId)}
+        templates={sortedTemplates}
+      />,
     )
   }
 
@@ -357,7 +305,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     (selectedRunId
       ? columnIndexes.get(selectedInstallation ? 'run' : 'failed-run')
       : undefined)
-    ?? (selectedInstallation ? columnIndexes.get('installation') : undefined)
+    ?? (selectedInstallationId ? columnIndexes.get('installation') : undefined)
     ?? (selectedTemplateId ? columnIndexes.get('template') : undefined)
     ?? columnIndexes.get('failed-runs')
     ?? columnIndexes.get('workflows')

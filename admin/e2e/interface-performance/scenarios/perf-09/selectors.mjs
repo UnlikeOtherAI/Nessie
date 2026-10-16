@@ -65,7 +65,8 @@ export const scenarios = [
       await selected.waitFor()
       assert.equal(await selected.locator('option:not([value=""])').count(), 0,
         'a valid empty continuing page has no actual space options')
-      assert.equal(await selected.locator('option[value=""]').isDisabled(), true)
+      assert.equal(await selected.locator('option[value=""]:disabled').count(), 1,
+        'the existing empty placeholder remains unselectable')
       assert.equal(await next(owner).isEnabled(), true)
       assert.equal(await selected.locator('option:enabled').count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Save draft', exact: true }).count(), 0)

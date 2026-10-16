@@ -84,6 +84,10 @@ The focused files are:
   record active. A status transition refetches only lists; Run now additionally
   refetches its exact history once; lifecycle invalidation still reaches the
   selected record. These are controlled cache-read counts, not HTTP timings.
+- `admin/test/workflow-column-owner-ui.test.tsx`: a delayed first page resolves
+  installation 137 inside its visible owning layer while the covered parent
+  remains a passive canonical observer. The template's visible owner fetches
+  Next once and updates that same canonical page, without a second parent fetch.
 - `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
   inside the existing family but does not include history, trigger or selected
   record keys. It remains a render-free unit check.
@@ -182,6 +186,13 @@ doorway as well as the pager's position in both the tab and Details homes.
 Details uses its existing surface-registry `fillsViewport` declaration for
 the conversation and thread routes. The shared shell bounds its existing inner
 body/footer; no separate phone navigation or scroll mechanism is introduced.
+Template and installation columns own their dependent reads inside the existing
+NestedStage layer. An explicit installation URL composes its loading stage
+immediately; a slower prerequisite page cannot cover and disable the lookup
+that opens it. Parent observers used to compose deeper columns are explicitly
+disabled for fetching and observe the same canonical query keys. No separate
+cache or activity override is introduced. The controlled same-template journey
+delays its prerequisite page by 150 ms to reproduce this ordering deterministically.
 
 F36 retains the intentional protocols. Conversation history continues through
 the existing infinite readers (`admin/src/facades/comms/hooks.ts`), preserving
@@ -228,6 +239,12 @@ completion feed or new poller is introduced.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
 or SQL work. Record conditional decisions from measurements; do not replace
 other cursor families for uniformity.
+The 26-cell capture at `0bef5974de` passed 23 cells. The failed phone deep
+installation exposed the covered-parent dependency above; the other two
+failures came from counting the existing disabled empty placeholder as a space.
+The corrected oracle checks native disabled options rather than Playwright's
+option `isDisabled()` result. Preserve those attempts alongside final capture,
+root personal review and combined integration verification.
 
 The server flag is derived from the admitted selected team and applied before
 both count and page selection, together with the existing readability
