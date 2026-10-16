@@ -143,7 +143,16 @@ dbTest('a named version carries the xlsx, the engine bytes and the text projecti
 
     const history = await listSpreadsheetVersions(service, { organizationId: seed.organizationId, pageId: page.id })
     assert.deepEqual(history.versions[0]?.author, { id: seed.userId, type: 'user', name: null },
-      'a historical human author is a stable reference, not a local profile snapshot')
+      'without a current reader, history does not fall back to a stored profile snapshot')
+    const liveHistory = await listSpreadsheetVersions(service,
+      { organizationId: seed.organizationId, pageId: page.id }, async (input) => {
+        assert.deepEqual(input, { organizationId: seed.organizationId, pageId: page.id,
+          authorUserIds: [seed.userId] })
+        return new Map([[seed.userId, 'Current Sheet Tester']])
+      })
+    assert.deepEqual(liveHistory.versions[0]?.author,
+      { id: seed.userId, type: 'user', name: 'Current Sheet Tester' },
+      'the caller may hydrate the stable author reference from its current selected-team roster')
 
     const saved = await saveSpreadsheetVersion(service, {
       actor: userActor(seed), attribution: attributionFor(seed),

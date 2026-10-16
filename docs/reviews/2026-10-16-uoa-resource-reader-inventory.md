@@ -25,7 +25,12 @@ The changed contracts are caller-facing: APIs must pass the admitted
 `uoaIdentity` to MCP, dashboard, browser-cloud and model-subscription reads;
 workers must pass request identity for user-driven operations and use stored
 identity only for server-owned work. API/admin work owns live profile hydration
-for nullable spreadsheet and project labels. Worker run/browser-cloud callers
+for nullable spreadsheet and project labels. Spreadsheet `sheet_versions`
+accepts a request-scoped `resolveHumanAuthorNames` capability on
+`SheetToolContext`; API and worker compositions must bind it to the current
+actor and exact owning team rather than storing request identity on the shared
+spreadsheet service. Without a live reader, history returns a null name and
+does not fall back to durable profile fields. Worker run/browser-cloud callers
 carry identity and prepared authority through their existing lock boundaries.
 The knowledge-spaces API caller must prepare and pass the immutable member
 validator for bound create/update operations with nonempty `memberUserIds`; the
