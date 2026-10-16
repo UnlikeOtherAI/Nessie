@@ -102,6 +102,11 @@ checks the assertion signature and exact subject/org/team/epoch, then returns
 admission, revocation or outage. The database projection is doubled in that
 HTTP test; PostgreSQL exclusion/query coverage remains in the database gate.
 It proves freshness at the controlled UOA boundary, not production UOA uptime.
+The projection double asserts the canonical selected-team lookup's exact local
+id, external organisation, owning organisation and non-system predicate. Both
+directory and detail must refuse a removed UOA team membership despite a live
+organisation role and stale team-role entry, or a missing local binding, before
+either agent source is read. These refusals use the real admission guard.
 
 The browser scenarios cover the 60-second closed bell, fresh/keyboard open,
 incoming-event/read controls, 1/20-product discovery, 1/100-News shell reads,
@@ -116,11 +121,18 @@ component's default namespace.
 
 ## Acceptance state
 
-Source checkpoint only. Compilation, lint, focused package/database execution,
-headless flows, personal screenshot inspection, paired latency samples, UOA
-positive/revocation API proof, and the conditional channel-race/polling
-disposition remain pending the assigned Maxis verification slot and prerequisite
-adoption. No measured performance gain is claimed by this document.
+The normal backend shell gate plus owner lint/typecheck ran on Maxis at
+`8f82c87ad1`, with the dedicated PERF-08 database exported: 109/110 tasks passed,
+105 cached. The sole failure was the signed agent-directory admission fixture,
+which omitted `team.findFirst` required by the current selected-team guard.
+The fixture now models and asserts that exact lookup, with removed-membership
+and missing-binding refusals. Its normal Turbo rerun is pending; the failed
+log remains `PERF-08/focused-shell-backend-8f82.log`. No production guard was
+changed. This partial run does not pass the entire shell gate.
+
+Full headless shell flows, personal screenshot inspection, the exclusive News
+scale probe, paired latency samples and conditional channel-race/polling
+dispositions remain open. No measured shell performance gain is claimed here.
 
 Durable evidence belongs outside all worktrees at
 `C:\Users\ondre\Projects\Nessie-evidence\performance-20261016\PERF-02`.

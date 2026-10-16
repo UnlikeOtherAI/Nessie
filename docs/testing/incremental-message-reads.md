@@ -386,9 +386,55 @@ the retained `4c07f82dc1` frontend; its separate PERF-01 evaluator strengthening
 was also verified by that owner. The frontend answers HTTP 200 with Vite on
 6065; API 6064 is deliberately stopped. These controlled HTTP captures supply
 no backend, SQL or authority proof. The failed initial preparation above is
-retained, and the six four-action cells, six supported-mutation candidate cells
-and four root-review cells still require completed current-source rendered
-verification. Syntax/scoped lint cannot substitute for it.
+retained. The six four-action cells and six supported-mutation cells then passed
+with evaluator `8f82c87ad1`, clean served product `4c07f82dc1`, and headless
+Chromium `155.0.8059.40` on Maxis: 1/5/20 pages at both 1280 and 390 px.
+
+| Actions in each cell | Detail GETs attempted / completed | Failed / pending / history GETs | Decoded / reported response-body bytes |
+| --- | --- | --- | --- |
+| Edit, reaction, lifecycle update, delete | 4 / 4 | 0 / 0 / 0 | 2,084 / 2,060 |
+| Edit, reaction, delete | 3 / 3 | 0 / 0 / 0 | 1,462 / 1,444 |
+
+Those totals are identical at every page count and width. Every stage physically
+visited all 50/250/1,000 exact bodies in reference order, with only the committed
+deleted body excluded afterward (49/249/999). Oldest/latest reachability,
+returned cursors, zero traversal reads, the tombstone before message 2, draft
+retention, body-free saved storage and zero page/console errors passed. Maximum
+mounted message rows were 23 on desktop and 24 on phone at every scale; logical
+history was preserved independently of that window. All twelve original final
+PNGs were opened and inspected; the tombstone, following messages and unsent
+draft render correctly. The parent's independent four-cell operation review is
+separate and remains pending here.
+
+The arrival receipt separately retains its two completed first-page GETs before
+older-page preparation: 31,224 / 31,354 / 31,356 decoded bytes for 1/5/20-page
+fixtures, respectively, on each width. It does not count those reads as removed
+or replace the ordinary older-page loading cost. These are controlled fixture
+bytes, not production API payload or PostgreSQL cost measurements. The previous
+matched Chromium-151 frozen before/after comparison above remains separate;
+no cross-browser improvement percentage is inferred from these new cells.
+
+Raw results, request records, original PNGs and logs are retained on both hosts
+under `current-8f82-messages-{1,5,20}` and
+`current-8f82-supported-{1,5,20}`. `current-source-summary.json` records all twelve
+receipts, stage hashes, mounted counts and original-file hashes; its SHA256 is
+`95c6edf847d7c7bf1207cde6946c73ab16b8abc968b5242dd747201c18e4a5e4`.
+The failed `current-4c07-messages-1` desktop/phone preparation artifacts and all
+older failures remain untouched. No new browser runs begin while the parent
+uses the retained frontend for independent review.
+
+The parent's subsequent independent Chromium-151 four-cell run overlapped the
+normal shell backend gate in this same Maxis worktree. That gate rewrote
+`packages/schemas/dist` at `2026-10-16T23:04:59.992Z`; Vite logged page reloads
+at 00:05:00 BST (23:05:00 UTC). The parent's five-page desktop external-stage
+traversal missed the middle range between its reaction frame at 23:04:57.507 UTC
+and failure frame at 23:05:10.054 UTC. This capture is contaminated by dependency
+output writes despite unchanged Git product source. Both raw logs and the failed
+browser evidence remain intact. The gate exited at 23:06:24.912 UTC, and no
+further output writer may overlap the retained server's review. An unchanged
+independent rerun after outputs stabilize must resolve that result; it does not
+justify a product or traversal-oracle change.
+
 Traversal work is part of correctness preparation/verification;
 its CPU and elapsed time must not be presented as comparative latency evidence.
 PERF-07 owns its presentation/recovery proof. Document-tree deltas remain held
