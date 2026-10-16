@@ -5,7 +5,22 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
   id: `perf-09-automation-controls-${role}-${sharedTemplate ? 'deep-installation' : 'deep-template'}`,
   ticket: 'PERF-09', fixtureMode: 'mock-http', samples: 1, warmups: 0,
   description: 'Projected latest status avoids history fan-out while Run now, Pause and Open retain their doorways',
-  prepare: ({ context }) => installAutomations(context, { role, sharedTemplate }),
+  prepare: async ({ context }) => {
+    const fixture = await installAutomations(context, { role, sharedTemplate })
+    if (sharedTemplate) {
+      let delayed = false
+      await context.route('**/api/workflow-installations?*', async route => {
+        const params = new URL(route.request().url()).searchParams
+        if (!delayed && params.has('workflowTemplateId') && !params.has('installationId')) {
+          delayed = true
+          // The template stage covers its parent before this dependent page arrives.
+          await new Promise(done => setTimeout(done, 150))
+        }
+        return route.fallback()
+      })
+    }
+    return fixture
+  },
   run: async ({ page, baseURL, fixture }) => {
     await page.goto(`${baseURL}/channels/${channels[0].id}?tab=automations`, { waitUntil: 'domcontentloaded' })
     const owner = page.getByTestId('channel-automations-panel')
@@ -84,7 +99,7 @@ export const scenarios = ['admin', 'member'].flatMap(role => [false, true].map(s
   finalize: ({ result, fixture }) => {
     result.assertions = { role, sharedTemplate, projectedLastRun: true, preInteractionRunHistoryReads: 0,
       runNowRefresh: true, pauseControls: role === 'admin', owningHistoryDoorway: true,
-      owningTemplatePager: role === 'admin' && sharedTemplate,
+      owningTemplatePager: role === 'admin' && sharedTemplate, delayedPrerequisitePage: sharedTemplate,
       postInteractionHistoryRequests: fixture.reads.filter(read => read.path.endsWith('/runs')).length }
   },
 })))
