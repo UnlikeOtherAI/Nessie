@@ -104,8 +104,10 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   [randomUUID(), bound.organizationId, bound.userId, randomUUID(), local.organizationId, local.userId])
   const settingOwnerId = randomUUID()
   const settingOwnerSubject = `setting-owner-${suffix}`
-  await successClient.query(`INSERT INTO users (id, uoa_sub, updated_at) VALUES ($1, $2, now())`,
-    [settingOwnerId, settingOwnerSubject])
+  await successClient.query(`
+    INSERT INTO users (id, email, display_name, uoa_sub, updated_at)
+    VALUES ($1, $2, 'Legacy scoped-setting owner', $3, now())`,
+  [settingOwnerId, `setting-owner-${suffix}@example.test`, settingOwnerSubject])
   await successClient.query(`
     INSERT INTO organization_members (id, organization_id, user_id, role, created_at)
     VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), bound.organizationId, settingOwnerId])
@@ -186,9 +188,11 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   ], 'transaction rollback restores the earlier Agent FK after a later ScopedSetting FK fails')
   assert.equal((await successClient.query('SELECT id FROM agents WHERE id = $1', [agentId])).rows.length, 1)
   assert.equal((await successClient.query('SELECT id FROM scoped_settings WHERE id = $1', [settingId])).rows.length, 1)
+  const settingAnchorId = anchorIds.get(settingOwnerId)
+  assert.ok(settingAnchorId, 'the setting owner has a stable anchor before retrying the cutover')
   await successClient.query(`
-    INSERT INTO organization_principals (organization_id, user_id, uoa_sub)
-    VALUES ($1, $2, $3)`, [bound.organizationId, settingOwnerId, settingOwnerSubject])
+    INSERT INTO organization_principals (id, organization_id, user_id, uoa_sub)
+    VALUES ($1, $2, $3, $4)`, [settingAnchorId, bound.organizationId, settingOwnerId, settingOwnerSubject])
 
   const foreignKeyMigration = migrateDeploy(join(prismaDir, 'schema.prisma'), successSchema)
   assert.equal(foreignKeyMigration.status, 0,
@@ -223,6 +227,18 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   ]])
   assert.equal(foreignKeys.rows.length, 9)
   assert.ok(foreignKeys.rows.every((row) => row.referenced_table === 'organization_principals'))
+
+  await successClient.query(`DELETE FROM organization_members WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
+    [bound.organizationId, [bound.userId, settingOwnerId]])
+  assert.equal((await successClient.query(`
+    SELECT id FROM organization_principals
+    WHERE organization_id = $1 AND user_id = ANY($2::uuid[])`,
+  [bound.organizationId, [bound.userId, settingOwnerId]])).rows.length, 2,
+  'stable anchors survive removal of UOA-derived organization membership')
+  assert.equal((await successClient.query('SELECT id FROM agents WHERE id = $1', [agentId])).rows.length, 1,
+    'Agent attribution survives source membership removal')
+  assert.equal((await successClient.query('SELECT id FROM scoped_settings WHERE id = $1', [settingId])).rows.length, 1,
+    'ScopedSetting attribution survives source membership removal')
 
   await assert.rejects(
     successClient.query(`UPDATE users SET uoa_sub = 'replacement-subject' WHERE id = $1`, [bound.userId]),
