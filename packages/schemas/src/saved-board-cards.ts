@@ -17,7 +17,9 @@ export const SavedBoardCardSchema = SavedTaskCardSchema.merge(BoardTaskRecordSch
 }))
 // The API's epic display title may be a body excerpt. Keep hierarchy/progress,
 // deriving a saved title only from the actual product title of a loaded card.
-const SavedEpicMetadataSchema = EpicSummarySchema.omit({ title: true })
+const SavedEpicMetadataSchema = EpicSummarySchema.pick({
+  id: true, type: true, status: true, archivedAt: true, columnId: true, progress: true,
+})
 export const SavedBoardCardsSchema = z.object({
   tasks: SavedBoardCardSchema.array(), truncated: z.boolean(), epics: SavedEpicMetadataSchema.array().default([]),
 }).transform(({ tasks, epics, truncated }) => ({
