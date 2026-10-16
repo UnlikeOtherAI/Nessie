@@ -198,7 +198,7 @@ export const resolveMcpUserAccess = async (
     select: { role: true, deactivatedAt: true },
   }) : null
   const role = bound
-    ? entitlements?.kind === 'uoa' ? entitlements.organizationRole : null
+    ? entitlements?.kind === 'uoa' ? mcpRoleFromRoles([entitlements.organizationRole]) : null
     : localModeAllowed && membership && !membership.deactivatedAt ? membership.role : null
   if (!organization || role === null) {
     return { role: null, teamIds: [], projectIds: [], channelIds: [],
