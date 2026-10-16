@@ -37,6 +37,12 @@ const sidebarReload = async (browser) => {
     await page.locator('#sidebar-nav-starred').getByText('Jakub Rafaj', { exact: true }).waitFor()
     await page.waitForFunction((last) => [`Saved conversation ${last}`, 'Jakub Rafaj', 'Chief technology officer']
       .every((text) => localStorage.getItem('nessie.read-cache.v2')?.includes(text)), RECENT_CONVERSATIONS)
+      .catch(async (error) => {
+        const storage = await page.evaluate(() => ({
+          keys: Object.keys(localStorage), snapshot: localStorage.getItem('nessie.read-cache.v2'),
+        }))
+        throw new Error(`${error.message}\nread cache storage: ${JSON.stringify(storage)}`)
+      })
     const settled = await sidebarText(page)
     assert.ok(!(await page.evaluate(() => localStorage.getItem('nessie.read-cache.v2') ?? '')).includes('Preview 1'),
       'a conversation preview never reaches the disk')

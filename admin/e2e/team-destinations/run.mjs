@@ -102,6 +102,14 @@ const crm = async (browser, width) => {
     assert.equal(await h.page.getByRole('checkbox').isChecked(), false,
       'Another account inherited the CRM credential confirmation')
     await h.page.getByRole('radio', { name: 'HubSpot' }).check()
+    await h.page.locator('input[type="password"]').waitFor({ timeout: 5_000 }).catch(async (error) => {
+      const state = await h.page.evaluate(() => ({
+        body: document.body.innerText,
+        providers: [...document.querySelectorAll('input[name="crm-provider"]')]
+          .map((radio) => ({ checked: radio.checked, value: radio.value })),
+      }))
+      throw new Error(`${error.message}\nCRM state after account switch: ${JSON.stringify(state)}`)
+    })
     await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
     await connect.click()

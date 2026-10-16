@@ -58,6 +58,7 @@ try {
     page.on('pageerror', (error) => errors.push(String(error)))
     const grants = initialGrants()
     const writes = []
+    const sharingReads = []
     let failRead = false
     let failWrite = false
     let releaseWrite
@@ -66,6 +67,7 @@ try {
       const request = route.request()
       const url = new URL(request.url())
       const id = url.pathname.split('/')[3]
+      sharingReads.push({ id, method: request.method() })
       const grant = grants.get(id)
       if (!grant) {
         await route.fulfill({ status: 403, json: { error: { code: 'EXECUTOR_ACCESS_DENIED', message: 'Denied' } } })
@@ -109,7 +111,8 @@ try {
       if (await target.count() === 0) {
         const seen = await page.locator('[data-testid="computer-access-button"]').evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute('aria-label')))
-        throw new Error(`No visible access control for ${name}; rendered controls: ${JSON.stringify(seen)}`)
+        throw new Error(`No visible access control for ${name}; rendered controls: ${JSON.stringify(seen)}; `
+          + `sharing requests: ${JSON.stringify(sharingReads)}`)
       }
       return (await target.getAttribute('aria-label')).split(': ')[1]
     }
