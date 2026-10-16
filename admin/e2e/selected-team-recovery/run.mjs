@@ -17,6 +17,9 @@ const waitSavedB = (page) => page.waitForFunction((text) => Object.keys(localSto
   key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key)?.includes(text)), label(ids.team))
 const generation = (page) => page.evaluate(() => window.__nessieContentGeneration)
 const resume = (page) => page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+const authReceipts = (fixture) => ({ initialRoute: '/projects/directory',
+  meCalls: fixture.calls.filter((call) => call.path === '/api/auth/me').length,
+  authRequests: fixture.calls.filter((call) => call.path.startsWith('/api/auth/')) })
 const countRefresh = (fixture) => fixture.calls.filter((call) => call.path === '/api/auth/refresh').length
 const table = (page) => page.getByRole('table').filter({ visible: true })
 const row = (page, team) => table(page).getByText(label(team), { exact: true })
@@ -83,7 +86,7 @@ try {
           await verifyTeamDoorways({ page, fixture, name, shot })
           assert.deepEqual(fixture.unexpected, [])
           assert.deepEqual(errors, [])
-          results.push({ viewport: name, scenario, passed: true, unexpected: fixture.unexpected, caughtErrors: errors })
+          results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture), unexpected: fixture.unexpected, caughtErrors: errors })
           continue
         }
         fixture.holdRenewal(scenario === 'unavailable' ? 503 : scenario === 'forbidden' ? 401 : 200)
@@ -158,11 +161,11 @@ try {
         }
         assert.deepEqual(fixture.unexpected, [])
         assert.deepEqual(errors, [])
-        results.push({ viewport: name, scenario, passed: true, refreshCalls: countRefresh(fixture), lateReceipt,
+        results.push({ viewport: name, scenario, passed: true, ...authReceipts(fixture), refreshCalls: countRefresh(fixture), lateReceipt,
           unexpected: fixture.unexpected, caughtErrors: errors })
       } catch (error) {
         await shot('failure').catch(() => undefined)
-        results.push({ viewport: name, scenario, passed: false, error: String(error),
+        results.push({ viewport: name, scenario, passed: false, ...authReceipts(fixture), error: String(error),
           refreshCalls: countRefresh(fixture), unexpected: fixture.unexpected, caughtErrors: errors })
         await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ complete: false, results }, null, 2))
         console.error(JSON.stringify({ viewport: name, scenario, calls: fixture.calls,
