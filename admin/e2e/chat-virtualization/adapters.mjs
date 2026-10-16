@@ -1,6 +1,7 @@
+import { CommsConversationDetailSchema } from '@nessie/schemas'
 import { createElement as h, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider } from '@nessie/client-core'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
@@ -22,6 +23,7 @@ import { VirtualTranscript } from '../../src/components/primitives/VirtualTransc
 import { virtualTranscriptFor } from '../../src/lib/virtual-transcript'
 import '../../src/styles.css'
 
+const callStartedAt = Date.now() - 34_000
 const mode = new URLSearchParams(location.search).get('mode') ?? 'channel'
 const uuid = (index) => `10000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 const noop = () => undefined
@@ -32,14 +34,16 @@ const commsMessage = (entry, index) => ({ id: entry.id, conversationId: uuid(1),
   authorLabel: 'Maren', authorUserId: null, deliveryState: null, replyDisposition: 'needs_reply',
   authorKind: 'customer', attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
 })
-const source = { id: uuid(1), topic: 'Launch questions', state: 'open', endpointId: uuid(3), provider: 'sms',
+const source = CommsConversationDetailSchema.shape.conversation.parse({
+  id: uuid(1), topic: 'Launch questions', state: 'needs_reply', endpointId: uuid(3), provider: 'sms',
   customerLabel: 'Maren', contactId: null, customerSeed: 'maren', pictureUrl: null, latestMessage: null,
   assignedUserId: null, assignedUserLabel: null, latestMessageAt: null, oldestNeedsReplyAt: null,
   resolutionOutcome: null, revision: 1, sendFenceRevision: 1, contact: null,
   streams: [{ id: uuid(2), endpointId: uuid(3), subject: 'Launch questions', customerAddress: '+420123456789',
     identityId: uuid(4), provider: 'sms' }],
-  permissions: { canRead: true, canReply: true, canManage: true, canUpdateState: true, canNote: true },
-}
+  permissions: { canRead: true, canReply: true, canManage: true, canUpdateState: true, canNote: true,
+    canClaim: true, canAssign: true },
+})
 const designerSlots = new WeakMap()
 const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
 let current = initial
@@ -61,6 +65,8 @@ const App = () => {
   const [editing, setEditing] = useState(null)
   const [input, setInput] = useState('')
   const [pending, setPending] = useState([])
+  const [mediaShown, setMediaShown] = useState(true)
+  const [mediaPath, setMediaPath] = useState('/api/virtualization/video')
   const history = { failed: false, hasMore: false, isLoading: false, itemCount: messages.length,
     pageCount: 1, loadMore: async () => {} }
   const scroll = useStickToBottom(scope, true, history)
@@ -76,6 +82,7 @@ const App = () => {
     body: `<p>${entry.content}</p><a href="https://example.test">Read details</a>`, bodyFormat: 'html', attachments: [],
   }))
   window.__adapterFixture = {
+    media: (shown, path) => { setMediaShown(shown); if (path) setMediaPath(path) },
     append: () => setMessages((rows) => [...rows, { id: uuid(rows.length + 100), content: text(rows.length) }]),
     prepend: () => setMessages((rows) => [...Array.from({ length: 50 }, (_, index) =>
       ({ id: uuid(index + 1), content: text(index) })), ...rows]),
@@ -93,24 +100,33 @@ const App = () => {
     pending: () => setPending([{ clientId: 'optimistic', content: 'A reply being sent.', status: 'sending',
       createdAt: '2026-10-01T12:01:00Z' }]),
   }
-  let surface
-  if (mode === 'channel') surface = h('div', { 'data-testid': 'adapter-history', ref: scroll.containerRef,
-    className: 'min-h-0 flex-1 overflow-y-auto' }, h('div', { ref: scroll.contentRef }, h(ChannelMessageFeed, {
-    channelId: 'channel', threadId: scope, feedItems: buildFeedItems(channelMessages), agentMap: new Map(),
+  const feed = (feedItems, overrides = {}) => h(ChannelMessageFeed, {
+    channelId: 'channel', threadId: scope, feedItems, agentMap: new Map(),
     agentById: new Map(), meDisplayName: 'Ondrej', meUserId: 'viewer', meAvatar: {}, token: null,
     optimisticMessages: pending, pendingMessages: [], isPersonalAssistantConversation: false,
     renderContent: (value) => value, editingMessageId: editing, editingContent: input, updatePending: false,
     onStartEdit: (id, content) => { setEditing(id); setInput(content) }, onChangeEditingContent: setInput,
     onCancelEdit: () => setEditing(null), onSubmitEdit: () => setEditing(null), onAddReaction: noop,
     onConfirmDelete: noop, revealMessageId: jump.revealMessageId, onJumpToMessage: jump.jumpToMessage,
-  })))
-  else if (mode === 'designer') surface = h(DesignerChat, { messages: messages.map((entry, index) =>
+    ...overrides,
+  })
+  let surface
+  if (mode === 'channel') surface = h('div', { 'data-testid': 'adapter-history', ref: scroll.containerRef,
+    className: 'min-h-0 flex-1 overflow-y-auto' }, h('div', { ref: scroll.contentRef }, feed(buildFeedItems(channelMessages))))
+  else if (mode === 'preview') surface = h('div', { 'data-testid': 'adapter-history',
+    className: 'min-h-0 flex-1 overflow-y-auto' }, Array.from({ length: 3 }, (_, index) =>
+    h('article', { key: index, className: 'mb-4 border border-[var(--sep)]' },
+      feed(buildFeedItems(channelMessages.slice(index * 4, index * 4 + 1)),
+        { bounded: true, follow: false, initialPosition: 'preserve', scopeKey: `root-${index}`, optimisticMessages: [] }),
+      feed(buildFeedItems(channelMessages.slice(index * 4 + 1, index * 4 + 4)),
+        { bounded: true, follow: false, initialPosition: 'preserve', scopeKey: `replies-${index}`, optimisticMessages: [] }))))
+  else if (mode === 'designer') surface = h('div', { className: 'min-h-0 flex-1' }, h(DesignerChat, { messages: messages.map((entry, index) =>
     designerSlots.get(entry) ?? (() => {
       const slot = { role: index % 2 ? 'assistant' : 'user', content: entry.content }
       designerSlots.set(entry, slot); return slot
     })()), error: null, input, onInputChange: setInput,
     identity: { agent: null, name: 'Designer', placeholder: 'Message', send: 'Send' }, onSend: noop,
-    onStop: noop, status: null, streaming: true, thinking: false })
+    onStop: noop, status: null, streaming: true, thinking: false }))
   else if (mode === 'brief') surface = h(BriefConversation, { brief: { id: scope, status: 'drafting',
     messages: messages.map((entry) => ({ ...entry, author: { kind: 'person', userId: 'viewer' } })),
     planner: { displayName: 'Research planner' }, plannerTurn: { status: 'idle' }, openQuestions: [] },
@@ -121,7 +137,12 @@ const App = () => {
     messages: mail.map((entry) => ({ id: entry.id, from: 'Maren <maren@example.test>', to: ['ondrej@example.test'],
       cc: [], htmlBody: entry.body, textBody: '', receivedAt: entry.occurredAt, attachments: [] })),
     earlierMessagesMayExist: false }, ownAddress: 'ondrej@example.test', onReply: noop })
-  else if (mode === 'clients') surface = h(CommsTimeline, { conversation: source, latestMessages: messages.map(commsMessage) })
+  else if (mode === 'clients' || mode === 'media') surface = h(CommsTimeline, { conversation: source,
+    latestMessages: messages.map((entry, index) => ({ ...commsMessage(entry, index),
+      ...(mode === 'media' && mediaShown && index === messages.length - 1 ? { attachments: [{
+        id: uuid(4000), downloadUrl: mediaPath, contentType: 'video/webm', name: 'fixture.webm', thumbnailUrl: null,
+      }] } : {}),
+    })) })
   else if (mode === 'sender') surface = h(CommsSenderReader, { anchorId: uuid(1), identityId: uuid(4) })
   else if (mode === 'form') surface = h('div', { 'data-testid': 'adapter-history', className: 'min-h-0 flex-1 overflow-y-auto' },
     h(VirtualTranscript, { items: messages, scopeKey: scope, itemKey: (row) => row.id,
@@ -129,7 +150,7 @@ const App = () => {
         entry.id === uuid(1099) ? h(AppSetupOwnAppForm, { agentName: 'Designer', pending: false, onSubmit: noop })
           : h('p', null, entry.content)) }))
   else if (mode === 'voice') surface = h(VoiceCallDialog, { open: true, onClose: noop, onEnd: noop,
-    onRetry: noop, onToggleMute: noop, state: { phase: 'live', startedAt: 1, agentName: 'Maren', muted: false,
+    onRetry: noop, onToggleMute: noop, state: { phase: 'live', startedAt: callStartedAt, agentName: 'Maren', muted: false,
       transcript: messages.map((entry, index) => ({ speaker: index % 2 ? 'user' : 'assistant', text: entry.content,
         atMs: index * 1000 })), liveUserText: '', liveAssistantText: 'A thought arriving now.',
       assistantSpeaking: true, error: null } })
@@ -139,4 +160,4 @@ const App = () => {
 await initializeLocalization()
 createRoot(document.getElementById('root')).render(h(QueryClientProvider, { client },
   h(AuthSessionContext.Provider, { value: session }, h(ApiClientProvider, { client: api },
-    h(BrowserRouter, null, h(ToastProvider, null, h(App)))))))
+    h(RouterProvider, { router: createMemoryRouter([{ path: '*', element: h(ToastProvider, null, h(App)) }]) })))))

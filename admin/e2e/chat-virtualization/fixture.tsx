@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, Profiler, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { VirtualTranscript } from '../../src/components/primitives/VirtualTranscript'
 import { CollapsibleMessageText } from '../../src/components/features/channels/CollapsibleMessageText'
@@ -9,7 +9,9 @@ import '../../src/styles.css'
 type Message = { id: string; content: string }
 const message = (index: number): Message => ({ id: `message-${index}`, content:
   `Message ${index}. ` + 'The conversation keeps its place while new replies arrive. '.repeat(index % 5 + 1) })
-const initial = Array.from({ length: 2000 }, (_, index) => message(index + 100))
+const count = Number(new URLSearchParams(location.search).get('count') ?? 2000)
+const renderDurations: number[] = []
+const initial = Array.from({ length: count }, (_, index) => message(index + 100))
 const baseline = new URLSearchParams(location.search).has('baseline')
 const mail = new URLSearchParams(location.search).has('mail')
 const started = performance.now()
@@ -39,16 +41,19 @@ const App = () => {
     end: () => virtualTranscriptFor(scroller)?.scrollToEnd(),
     reset: () => { setScope('conversation-b'); setMessages(initial.map((row) => ({ ...row }))) },
     mounted: () => document.querySelectorAll('[data-message-id]').length,
-    started,
+    started, renderDurations,
   } })
   return <main style={{ height: '100dvh', display: 'flex', flexDirection: 'column', background: 'var(--main)' }}>
     <header className="border-b border-[var(--sep)] px-5 py-3 font-semibold">Conversation</header>
     <div ref={setScroller} data-testid="history" style={{ overflowY: 'auto', minHeight: 0, flex: 1 }}>
-      {baseline ? messages.map(render) : <VirtualTranscript items={messages} scopeKey={scope} follow={!mail}
-        itemKey={(row) => row.id} renderItem={render} retainKeys={[retained]} />}
+      {baseline ? messages.map((entry, index) => <Fragment key={entry.id}>{render(entry, index)}</Fragment>) : (
+        <VirtualTranscript items={messages} scopeKey={scope} follow={!mail}
+        itemKey={(row) => row.id} renderItem={render} retainKeys={[retained]} />)}
     </div>
     <footer className="border-t border-[var(--sep)] p-3"><textarea aria-label="Message" className="admin-input w-full" /></footer>
   </main>
 }
 await initializeLocalization()
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <Profiler id="transcript" onRender={(_id, _phase, duration) => renderDurations.push(duration)}><App /></Profiler>,
+)

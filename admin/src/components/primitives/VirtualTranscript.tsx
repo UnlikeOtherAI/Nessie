@@ -13,6 +13,8 @@ export type VirtualTranscriptProps<T> = {
   follow?: boolean
   initialPosition?: 'start' | 'end' | 'preserve'
   list?: boolean
+  /** Only for product-defined fixed previews; growing conversations always window. */
+  bounded?: boolean
   retainKeys?: readonly (string | null | undefined)[]
   footer?: ReactNode
   gap?: number | ((item: T, index: number) => number)
@@ -27,8 +29,28 @@ const scrollOwner = (element: HTMLElement): HTMLElement | null => {
   return null
 }
 
+/** Fixed root/recent-reply previews share rows without observer or virtualizer overhead. */
+const BoundedTranscript = <T,>({
+  items, itemKey, renderItem, footer, gap = 0, scopeKey,
+}: VirtualTranscriptProps<T>) => {
+  const [values] = useState(() => new Map<string, unknown>())
+  return <div data-bounded-transcript={scopeKey}>
+    {items.map((item, index) => <div key={itemKey(item, index)}
+      style={{ paddingBottom: typeof gap === 'number' ? gap : gap(item, index) }}>
+      <TranscriptRowMemory.Provider value={{ key: itemKey(item, index), values }}>
+        {renderItem(item, index)}
+      </TranscriptRowMemory.Provider>
+    </div>)}
+    {footer}
+  </div>
+}
+
+/** One rendering contract; fixed previews avoid creating a windowing lifecycle. */
+export const VirtualTranscript = <T,>(props: VirtualTranscriptProps<T>) => props.bounded
+  ? <BoundedTranscript key={props.scopeKey} {...props} /> : <WindowedTranscript {...props} />
+
 /** One measured transcript engine for every growing message surface. */
-export const VirtualTranscript = <T,>({
+const WindowedTranscript = <T,>({
   items, itemKey, renderItem, scopeKey, follow = true, initialPosition = follow ? 'end' : 'start',
   list = false, retainKeys = [], footer, gap = 0,
 }: VirtualTranscriptProps<T>) => {
@@ -90,7 +112,12 @@ export const VirtualTranscript = <T,>({
         }
       }
     }
-    const observer = new MutationObserver(() => releaseRemoved())
+    const observer = new MutationObserver(() => {
+      releaseRemoved()
+      // Disabling/removing a focused native control can silently focus body.
+      // Its old row must not remain retained after the control is gone.
+      if (!root.contains(document.activeElement)) setFocusedKey(null)
+    })
     observer.observe(root, { childList: true, subtree: true })
     return () => { observer.disconnect(); releaseRemoved(true) }
   }, [retainRow, root, scopeKey])
