@@ -29,7 +29,7 @@ export const WorkflowInstallationColumn = ({ installationId, workflowTemplateId,
     enabled: Boolean(installation), path: `/api/workflow-installations/${installationId}/runs`,
     paramPrefix: 'runs-', queryKey: workflowKeys.installationRuns(installationId),
   })
-  const source = inventory.query.isSuccess ? exact : inventory.query
+  const source = visible || !inventory.query.isSuccess ? inventory.query : exact
   return <ColumnBrowserColumn showBack onBack={onBack}
     title={t('installationTitle', { id: installationId.slice(0, 8) })}
     footer={installation ? <PaginationFooter {...runs} /> : undefined}>

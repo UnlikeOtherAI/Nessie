@@ -12,6 +12,7 @@ import { LayerReadActivityProvider } from '../src/navigation/layer-read-activity
 import { WorkflowInstallationColumn } from '../src/components/features/workflows/WorkflowInstallationColumn'
 import { WorkflowTemplateColumn } from '../src/components/features/workflows/WorkflowTemplateColumn'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
+import { workflowKeys } from '../src/facades/workflows/keys'
 
 const at = '2026-10-16T09:00:00.000Z'
 const template: WorkflowTemplateRecord = { id: '70000000-0000-4000-8000-000000000001',
@@ -27,7 +28,7 @@ const rows: WorkflowInstallationRecord[] = Array.from({ length: 137 }, (_, index
 
 const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (view: {
   container: HTMLElement; settle: () => Promise<void>
-}) => Promise<void>) => {
+}) => Promise<void>, cachedExactError = false) => {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'https://fixture.test/' })
   const previous = new Map<string, PropertyDescriptor | undefined>()
   for (const [key, value] of Object.entries({ window: dom.window, document: dom.window.document,
@@ -41,6 +42,10 @@ const withColumn = async (read: ApiClient['getPage'], column: ReactNode, run: (v
   } })
   const container = dom.window.document.getElementById('root')!
   const root = createRoot(container)
+  if (cachedExactError) await client.fetchQuery({
+    queryKey: workflowKeys.installation(rows[136].id, template.id),
+    queryFn: async () => { throw new Error('Earlier exact lookup was refused') },
+  }).catch(() => {})
   const Parent = () => {
     const page = useWorkflowTemplateInstallations(template.id, false)
     const selected = useWorkflowInstallation({ installationId: rows[136].id, workflowTemplateId: template.id }, false)
@@ -124,4 +129,20 @@ test('the visible template owns Next while its passive parent observes the same 
     assert.equal(reads.length, 2, 'one canonical read per page; the covered parent never fetches')
     assert.ok(reads.every(path => new URL(path, 'https://fixture.test').searchParams.get('limit') === '25'))
   })
+})
+
+test('a current entitled page row supersedes an older cached exact-lookup error', async () => {
+  const reads: string[] = []
+  const read = (async (path: string) => {
+    reads.push(path)
+    return { data: path.includes('/runs?') ? [] : [rows[136]], meta: { total: 1, hasMore: false } }
+  }) as ApiClient['getPage']
+  await withColumn(read, <WorkflowInstallationColumn installationId={rows[136].id} workflowTemplateId={template.id}
+    onBack={() => {}} onSelectRun={() => {}} templates={[template]} template={template} />, async view => {
+    for (let attempt = 0; attempt < 100 && !view.container.textContent!.includes('Runs'); attempt++) await view.settle()
+    assert.match(view.container.textContent!, /Runs/)
+    assert.ok(!view.container.textContent!.includes('Workflows could not be loaded'))
+    assert.equal(reads.some(path => path.includes('installationId=')), false,
+      'a row in the current page needs no fallback exact lookup')
+  }, true)
 })
