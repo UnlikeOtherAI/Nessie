@@ -5887,6 +5887,24 @@ select.admin-input.admin-input-compact {
   color: var(--on-accent);
 }
 
+/* The Markdown surface below paints its own text colour, so inside the accent
+   bubble it has to take the bubble's foreground back, or Black & White draws
+   near-black text on a black bubble. */
+.designer-user-message .admin-message-markdown,
+.designer-user-message .admin-message-markdown a,
+.designer-user-message .admin-message-markdown blockquote {
+  color: inherit;
+}
+
+/* A designer conversation is a chat column, not a page: on a wide screen its
+   header, thread and composer share one centred 48rem measure so a reply never
+   sits a screen-width away from the message it answers. The gutter grows
+   instead of the content, so the bars' rules and the thread's scrollbar still
+   run edge to edge; in the narrow side-panel dock it is the plain 1rem edge. */
+.designer-chat-gutter {
+  padding-inline: max(1rem, calc((100% - 48rem) / 2));
+}
+
 /* User and agent posts share one safe GitHub-flavoured Markdown surface. */
 .admin-message-markdown {
   min-width: 0;
