@@ -55,6 +55,10 @@ export const listTaskSetProcessors = async (
       subscriptionSecrets: deps.subscriptionSecrets,
       config: deps.modelConfig, organizationId: actor.tenant.organizationId, userId,
       teamId: actor.tenant.teamId,
+      ...(actor.actor.actorType === 'user' && actor.actor.actorId === userId
+        && actor.actionContext.uoaIdentity
+        ? { uoaIdentity: actor.actionContext.uoaIdentity }
+        : actor.actor.actorType === 'agent' ? { allowStoredIdentity: true } : {}),
       requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
         actorContext: actor, ledgerIdentity: deps.ledgerIdentity,
       }),
@@ -104,6 +108,10 @@ export const resolveTaskSetProcessor = async (
     subscriptionSecrets: deps.subscriptionSecrets,
     ...processor, actingUserId: userId, ownerUserId: userId,
     organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+    ...(actor.actor.actorType === 'user' && actor.actor.actorId === userId
+      && actor.actionContext.uoaIdentity
+      ? { uoaIdentity: actor.actionContext.uoaIdentity }
+      : actor.actor.actorType === 'agent' ? { allowStoredIdentity: true } : {}),
     config: deps.modelConfig,
     requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
       actorContext: actor, ledgerIdentity: deps.ledgerIdentity,

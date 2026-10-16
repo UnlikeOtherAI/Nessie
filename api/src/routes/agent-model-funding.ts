@@ -28,7 +28,22 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
       sendApiError(reply, 404, 'AGENT_NOT_FOUND', 'Agent not found')
       return null
     }
-    const teamId = agent.teamId ?? query.teamId ?? actor.tenant.teamId ?? null
+    const selectedTeamId = actor.tenant.teamId ?? null
+    const uoaIdentity = actor.actionContext.uoaIdentity
+    const organization = await deps.prisma.organization.findUnique({
+      where: { id: actor.tenant.organizationId }, select: { externalOrgId: true },
+    })
+    const uoaBound = Boolean(organization?.externalOrgId)
+    if (uoaBound && (!uoaIdentity || !selectedTeamId)) {
+      sendApiError(reply, 503, 'UOA_AUTHORITY_UNAVAILABLE', 'Your current team could not be verified.')
+      return null
+    }
+    if (uoaBound && ((query.teamId && query.teamId !== selectedTeamId)
+      || (agent.teamId && agent.teamId !== selectedTeamId))) {
+      sendApiError(reply, 404, 'TEAM_NOT_FOUND', 'Team not found')
+      return null
+    }
+    const teamId = uoaBound ? selectedTeamId : agent.teamId ?? query.teamId ?? selectedTeamId
     if (teamId && !await deps.prisma.team.findFirst({ where: {
       id: teamId, project: { organizationId: actor.tenant.organizationId },
     }, select: { id: true } })) {

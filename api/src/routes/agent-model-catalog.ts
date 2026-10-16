@@ -35,7 +35,9 @@ export const registerAgentModelCatalogRoutes = (
         listLocalInferenceModelOptions(prisma, { config: deps.config, privateCreate: true,
           organizationId: actorContext.tenant.organizationId, teamId, userId: actorContext.actor.actorId }),
         listSubscriptionModelOptions(prisma, { cachedOnly: true,
-          organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId }),
+          organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+          ...(actorContext.actionContext.uoaIdentity
+            ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}) }),
       ])
       const available = [...executor, ...subscriptions]
       return createApiResponse(AgentModelOptionSchema.array().parse(available))
@@ -61,6 +63,8 @@ export const registerAgentModelCatalogRoutes = (
         }),
         teamId,
         userId: effectiveUserId,
+        ...(effectiveUserId === actorContext.actor.actorId && actorContext.actionContext.uoaIdentity
+          ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
       }),
       listLocalInferenceModelOptions(prisma, {
         config: deps.config, agentId: query.agentId,
