@@ -30,15 +30,17 @@ export const purgeLegacyReadCacheKeys = (storage: ReadCacheStorageInventory): vo
 }
 
 /** Remove snapshots that may contain bound identity data, including historical scoped copies. */
-export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory): void => {
-  purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY])
+export const purgeAllReadCacheKeys = (storage: ReadCacheStorageInventory, keepKey?: string): void => {
+  purgeReadCacheKeys(storage, [LEGACY_READ_CACHE_KEY, READ_CACHE_KEY], keepKey)
 }
 
-const purgeReadCacheKeys = (storage: ReadCacheStorageInventory, versions: readonly string[]): void => {
+const purgeReadCacheKeys = (
+  storage: ReadCacheStorageInventory, versions: readonly string[], keepKey?: string,
+): void => {
   try {
     for (let index = storage.length - 1; index >= 0; index -= 1) {
       const key = storage.key(index)
-      if (key && isReadCacheKey(key, versions)) storage.removeItem(key)
+      if (key && key !== keepKey && isReadCacheKey(key, versions)) storage.removeItem(key)
     }
   } catch { /* Browser storage is optional; live reads remain authoritative. */ }
 }
@@ -59,7 +61,7 @@ export const createReadQueryCache = ({
   // Legacy storage is global to this browser and may contain inactive account snapshots.
   purgeLegacy?: () => void
   // Any authority or selected-team retirement erases sensitive snapshots in all old scopes.
-  purgeAll?: () => void
+  purgeAll?: (preserveCurrentScope?: boolean) => void
   now?: () => number
 }) => {
   let scope: string | null = null
@@ -132,6 +134,10 @@ export const createReadQueryCache = ({
     try { purgeLegacy() } catch { /* Storage is optional. */ }
     if (!nextScope) {
       try { purgeAll?.() } catch { /* Storage is optional. */ }
+    } else {
+      // On a fresh page, retain only this exact selected-team slot while old
+      // account/team snapshots are removed before any hydration is attempted.
+      try { purgeAll?.(scope === null && !boundSession) } catch { /* Storage is optional. */ }
     }
     // A scope change is an entitlement boundary, not just a new disk label.
     // Pending reads must not refill this client with the old scope's content.
