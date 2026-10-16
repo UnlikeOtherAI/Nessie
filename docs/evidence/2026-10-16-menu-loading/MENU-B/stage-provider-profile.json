@@ -1,0 +1,92 @@
+{
+  "host": "MINIS",
+  "boundary": "Real provider adapters with synthetic transport; no authentication, SQL or real CRM latency",
+  "comparison": "Previous label read used lifecycleSummary; new label read uses lifecycleStages",
+  "transportDelayMs": 5,
+  "results": [
+    {
+      "provider": "hubspot",
+      "operation": "lifecycleSummary",
+      "samples": 10,
+      "stages": 10,
+      "metadataCalls": 10,
+      "recordCountCalls": 100,
+      "timingsMs": [
+        358.35,
+        166.35,
+        221.91,
+        291.09,
+        433.02,
+        313.6,
+        402.2,
+        428.9,
+        326.77,
+        266.52
+      ],
+      "medianMs": 320.185
+    },
+    {
+      "provider": "hubspot",
+      "operation": "lifecycleStages",
+      "samples": 10,
+      "stages": 10,
+      "metadataCalls": 10,
+      "recordCountCalls": 0,
+      "timingsMs": [
+        41.49,
+        14.4,
+        23.77,
+        55.58,
+        22.95,
+        38.49,
+        27.24,
+        43.78,
+        86.28,
+        36.67
+      ],
+      "medianMs": 37.58
+    },
+    {
+      "provider": "deepcrm",
+      "operation": "lifecycleSummary",
+      "samples": 10,
+      "stages": 10,
+      "metadataCalls": 10,
+      "recordCountCalls": 100,
+      "timingsMs": [
+        221.17,
+        293.58,
+        347.58,
+        233.11,
+        181.3,
+        397.79,
+        303.91,
+        175.6,
+        305.13,
+        267.74
+      ],
+      "medianMs": 280.65999999999997
+    },
+    {
+      "provider": "deepcrm",
+      "operation": "lifecycleStages",
+      "samples": 10,
+      "stages": 10,
+      "metadataCalls": 10,
+      "recordCountCalls": 0,
+      "timingsMs": [
+        44.7,
+        24.33,
+        25.35,
+        34.23,
+        32.24,
+        23.6,
+        51.37,
+        24.42,
+        28.92,
+        16.41
+      ],
+      "medianMs": 27.135
+    }
+  ]
+}
