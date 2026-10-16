@@ -4,7 +4,8 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { isAbsolute, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, readableKnowledgePage } from '../../../packages/knowledge/dist/index.js'
+import { createNativeKnowledgeProvider } from '../../../packages/knowledge/dist/index.js'
+import { createKnowledgeAccess } from '../../../api/src/routes/knowledge-base-access.ts'
 import { REPO_ROOT } from '../navigation/lib/config.mjs'
 import { createDatabaseMeasurement } from './harness/database-measurement.mjs'
 
@@ -24,9 +25,9 @@ const body = 'Synthetic document revision. '.repeat(100)
 const report = { schemaVersion: 1, proof: 'real-postgres-service-read', productRevision: values.revision
   ?? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim(),
   fixture: { ids, rows: [], bodyBytesPerRevision: Buffer.byteLength(body) }, samples: [], plans: [],
-  limitations: ['Provider and exact per-page disclosure helper reads, not an authenticated HTTP request.',
+  limitations: ['Native provider and API access-reader services, not an authenticated HTTP request.',
     'One warm-up and one count sample per scale: no server latency acceptance claim.',
-    'The null disclosure viewer isolates the baseline hydration work; live UOA admission is not exercised.',
+    'Local database membership resolves the viewer; live UOA admission is not exercised.',
     'Database transport may use a scoped SSH tunnel; elapsed time is recorded but not compared as API latency.'] }
 report.evaluatorRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim()
 report.fixture.timestamp = fixtureTime.toISOString()
@@ -63,6 +64,11 @@ try {
     }
   }
   const provider = createNativeKnowledgeProvider(prisma)
+  const access = createKnowledgeAccess({ prisma, knowledgeProvider: provider })
+  const actorContext = { actor: { actorType: 'user', actorId: ids.user, roles: ['member'] },
+    tenant: { organizationId: ids.organization, projectId: ids.project, teamId: ids.team },
+    actionContext: { requestId: 'interface-performance-local-fixture' } }
+  const viewer = await access.buildViewer(actorContext)
   for (const pages of [100, 1000]) for (const revisions of [1, 20]) {
     const spaceId = uid(10 + (pages === 1000 ? 2 : 0) + (revisions === 20 ? 1 : 0))
     await prisma.knowledgeSpace.upsert({ where: { id: spaceId }, update: {}, create: {
@@ -91,8 +97,7 @@ try {
     capturePlan = false
     assert.equal(tree.value.length, pages)
     assert.ok(tree.value.every((page) => page.latestVersion?.body === null))
-    const disclosure = await meter.measure(() => Promise.all(tree.value.map((page) =>
-      readableKnowledgePage(provider, page, null))))
+    const disclosure = await meter.measure(() => access.filterReadablePages(viewer, tree.value, true))
     assert.equal(disclosure.value.filter(Boolean).length, pages)
     report.fixture.rows.push({ spaceId, pages, revisionsPerPage: revisions, versions: pages * revisions })
     report.samples.push({ pages, revisionsPerPage: revisions, n: 1,

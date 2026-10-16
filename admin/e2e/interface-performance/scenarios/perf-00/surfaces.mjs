@@ -3,6 +3,8 @@ import { channels, ids, installBaselineFixture, spaceId } from './baseline-fixtu
 
 const go = async (page, baseURL, path) => page.goto(`${baseURL}${path}`, { waitUntil: 'domcontentloaded' })
 const channelReady = (page) => page.getByText('General saved message', { exact: true }).waitFor()
+const channelDoorway = (page, name) => page.getByRole('link', { name, exact: true })
+  .or(page.getByRole('button', { name, exact: true })).filter({ visible: true }).first()
 const prepare = ({ context }) => installBaselineFixture(context)
 const scenario = (id, description, run, options = {}) => ({
   id: `perf-00-${id}`, ticket: 'PERF-00', description, fixtureMode: 'mock-http', prepare, run, ...options,
@@ -14,32 +16,37 @@ export const scenarios = [
     await channelReady(page)
     await page.locator('[contenteditable="true"]').filter({ visible: true }).first().waitFor()
   }),
-  scenario('saved-read-reload', 'Reload after eligible board snapshot is saved', async ({ page }) => {
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
+  scenario('saved-read-reload', 'Saved board paints while its live revalidation is held', async ({ page, fixture }) => {
+    try {
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
+      assert.ok(fixture.pending.some((path) => path.includes('/boards/') && path.endsWith('/tasks')))
+    } finally { fixture.release() }
   }, { prepare: async ({ context, page, baseURL }) => {
     // Reuse the existing cache fixture so its exact saved-read contract stays owned there.
     const { createReadCacheFixtures } = await import('../../../read-cache/fixtures.mjs')
     const fixture = createReadCacheFixtures()
     await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
     await context.route('**/api/**', fixture.respond)
+    await context.route('**/api/announcements/banner', (route) => route.fulfill({ json: { data: null } }))
     await go(page, baseURL, `/projects/${ids.project}/board`)
     await page.getByText('Saved delivery ticket', { exact: true }).waitFor()
     await page.waitForFunction(() => Object.keys(localStorage)
       .filter((key) => key.split(':').at(-1)?.startsWith('nessie.read-cache.'))
       .some((key) => localStorage.getItem(key)?.includes('Saved delivery ticket')))
+    fixture.hold()
     return fixture
   } }),
   scenario('warm-navigation', 'Return to General through its link after visiting Planning', async ({ page, viewport }) => {
     if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
-    await page.getByText('General', { exact: true }).filter({ visible: true }).first().click()
+    await channelDoorway(page, 'General').click()
     await channelReady(page)
   }, { prepare: async ({ context, page, baseURL, viewport }) => {
     const fixture = await installBaselineFixture(context)
     await go(page, baseURL, `/channels/${channels[0].id}`)
     await channelReady(page)
     if (viewport === 'phone') await page.getByRole('button', { name: 'Back to Channels', exact: true }).click()
-    await page.getByText('Planning', { exact: true }).filter({ visible: true }).first().click()
+    await channelDoorway(page, 'Planning').click()
     await page.getByText('Planning saved message', { exact: true }).waitFor()
     return fixture
   } }),
@@ -54,7 +61,7 @@ export const scenarios = [
     }, { prepare: ({ context }) => installBaselineFixture(context, { products, news }) })),
   scenario('bell-open', 'Open the recent Alerts list after the Channels root is usable', async ({ page, baseURL }) => {
     await go(page, baseURL, '/channels')
-    await page.getByText('General', { exact: true }).filter({ visible: true }).first().waitFor()
+    await channelDoorway(page, 'General').waitFor()
     await page.getByRole('button', { name: 'Alerts', exact: true }).filter({ visible: true }).first().click()
     await page.getByText('No alerts yet', { exact: true }).waitFor()
   }),
@@ -74,7 +81,7 @@ export const scenarios = [
     }, { prepare: ({ context }) => installBaselineFixture(context, { threadRows }) })),
   scenario('channel-directory', 'Channels directory and its General doorway', async ({ page, baseURL }) => {
     await go(page, baseURL, '/channels')
-    await page.getByText('General', { exact: true }).filter({ visible: true }).first().waitFor()
+    await channelDoorway(page, 'General').waitFor()
   }),
   ...[50, 500].map((cards) => scenario(`board-${cards}`, `${cards}-card board, first ticket usable`,
     async ({ page, baseURL }) => {

@@ -143,13 +143,14 @@ For relevant SELECTs save `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` with bound
 parameters, indexes, row counts and named access conditions. Browser HTTP timing
 and Prisma client-operation counts cannot replace actual SQL query/work counts.
 
-The local count evaluator `node admin/e2e/interface-performance/database.mjs
+The local count evaluator `node --import tsx admin/e2e/interface-performance/database.mjs
 --revision SHA --evidence ABSOLUTE_DIR` seeds only the allocated database and
-calls the unchanged native provider plus its exact per-page disclosure helper.
-Build the knowledge dependency closure first through Turbo. Its four scale
+calls the unchanged native provider plus the API's own `filterReadablePages`
+access reader with a real locally resolved member viewer. Build the knowledge
+and team-admin dependency closures first through Turbo. Its four scale
 cells are 100/1,000 pages × 1/20 revisions, with actual Prisma query-event counts
 and the page selection's ANALYZE/BUFFERS plan. The report labels this as a
-service read with a null disclosure viewer; it proves hydration work, not live
+service read; it proves hydration work with local membership, not live
 authentication, team authorization, UOA admission or HTTP latency. Domain API
 gates supply those proofs separately. One count sample is not a 30-sample
 latency acceptance result.
