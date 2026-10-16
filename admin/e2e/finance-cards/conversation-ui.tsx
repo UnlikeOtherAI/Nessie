@@ -42,7 +42,7 @@ const secret: AgentCardPresenter = { ...baseCard, cardId: secretCard, messageId:
   title: 'Save a service credential', threadId: parseThreadId(id('4')), blocks: [{ type: 'secret', key: 'api-key', label: 'Service API key',
     delivery: 'store', destinationLabel: 'Your Secrets' }] as AgentCardPresenter['blocks'] }
 const messages = new Map([laundry, secret].map((card) => [card.messageId, {
-  id: card.messageId, threadId: card.threadId, agentId: agent.id, role: 'assistant',
+  id: card.messageId, threadId: parseThreadId(card.threadId), agentId: agent.id, role: 'assistant',
   content: '', createdAt: '2026-10-07T12:00:00Z', reactions: [], attachmentCount: 0,
   metadata: { agentCard: { cardId: card.cardId, schemaVersion: 1 } },
 } as ThreadMessageRecord]))
