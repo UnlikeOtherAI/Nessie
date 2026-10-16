@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { createNativeKnowledgeProvider, KnowledgeConflictError } from '../src/index.js'
+import { createNativeKnowledgeProvider, KnowledgeConflictError, KnowledgeSpaceMemberAuthorityError } from '../src/index.js'
 import { agentA, agentB, deploymentPageTransaction, foreignAgent, now, organizationId,
   projectId, spaceId, spaceRow, type QueryArgs } from './provider-fixture.js'
 
@@ -121,13 +121,15 @@ test('native listSpaces keeps personal spaces discoverable to an agent viewer', 
 })
 
 test('native createSpace rejects unknown/foreign agent ids in memberAgentIds', async () => {
-  const prisma = {
+  const tx = {
     project: { findFirst: async () => ({ id: projectId }) },
     agent: {
       findMany: async () => [{ id: agentA }],
     },
     knowledgeSpace: { create: async () => spaceRow() },
-  } as unknown as PrismaClient
+  }
+  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+    as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(
@@ -145,8 +147,9 @@ test('native createSpace rejects unknown/foreign agent ids in memberAgentIds', a
 
 test('native createSpace writes agent member rows (agentId set, userId null) after validating org membership', async () => {
   const createCalls: Array<Record<string, unknown>> = []
-  const prisma = {
+  const tx = {
     project: { findFirst: async () => ({ id: projectId }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findMany: async () => [{ userId: 'user-1' }] },
     agent: {
       findMany: async () => [{ id: agentA }, { id: agentB }],
@@ -161,7 +164,9 @@ test('native createSpace writes agent member rows (agentId set, userId null) aft
         ])
       },
     },
-  } as unknown as PrismaClient
+  }
+  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+    as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
   const created = await provider.createSpace({
@@ -183,14 +188,16 @@ test('native createSpace writes agent member rows (agentId set, userId null) aft
 })
 
 test('native createSpace rejects a project outside the active organization', async () => {
-  const prisma = {
+  const tx = {
     project: { findFirst: async () => null },
     knowledgeSpace: {
       create: async () => {
         throw new Error('must not create a space in a foreign project')
       },
     },
-  } as unknown as PrismaClient
+  }
+  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+    as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(
@@ -208,15 +215,18 @@ test('native createSpace rejects a project outside the active organization', asy
 
 test('native createSpace rejects user grants outside the active organization', async () => {
   const foreignUser = '00000000-0000-4000-8000-000000000104'
-  const prisma = {
+  const tx = {
     project: { findFirst: async () => ({ id: projectId }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findMany: async () => [] },
     knowledgeSpace: {
       create: async () => {
         throw new Error('must not create a space with a foreign user grant')
       },
     },
-  } as unknown as PrismaClient
+  }
+  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+    as unknown as PrismaClient
   const provider = createNativeKnowledgeProvider(prisma)
 
   await assert.rejects(
@@ -231,10 +241,78 @@ test('native createSpace rejects user grants outside the active organization', a
   )
 })
 
+test('native createSpace requires a prepared exact-team validator for bound human grants', async () => {
+  const teamId = '00000000-0000-4000-8000-000000000106'
+  let created = false
+  const tx = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    project: { findFirst: async () => ({ id: projectId, teamId }) },
+    knowledgeSpace: { create: async () => { created = true; return spaceRow() } },
+  }
+  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+    as unknown as PrismaClient
+  const provider = createNativeKnowledgeProvider(prisma)
+
+  await assert.rejects(provider.createSpace({
+    name: 'Engineering', organizationId, projectId, createdBy: 'user-1', memberUserIds: ['person-1'],
+  }), (error) => error instanceof KnowledgeSpaceMemberAuthorityError && error.code === 'required')
+  assert.equal(created, false)
+})
+
+test('native createSpace consumes the exact-team member validator inside the write transaction', async () => {
+  const teamId = '00000000-0000-4000-8000-000000000107'
+  const userId = '00000000-0000-4000-8000-000000000108'
+  const events: string[] = []
+  const tx = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    project: { findFirst: async () => ({ id: projectId, teamId }) },
+    knowledgeSpace: { create: async () => {
+      events.push('write')
+      return spaceRow([{ userId, agentId: null }])
+    } },
+  }
+  const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+    as unknown as PrismaClient
+  const provider = createNativeKnowledgeProvider(prisma)
+  const created = await provider.createSpace({
+    name: 'Engineering', organizationId, projectId, createdBy: 'actor-1', memberUserIds: [userId],
+  }, Object.freeze({ validateInTransaction: async (client, input) => {
+    assert.equal(client, tx)
+    assert.deepEqual(input, { organizationId, teamId, memberUserIds: [userId] })
+    events.push('validated')
+  } }))
+
+  assert.deepEqual(events, ['validated', 'write'])
+  assert.deepEqual(created.memberUserIds, [userId])
+})
+
+test('native createSpace refuses the local membership path when UOA deployment is configured', async () => {
+  const prior = process.env['UOA_DOMAIN']
+  process.env['UOA_DOMAIN'] = 'auth.example'
+  try {
+    const tx = {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      project: { findFirst: async () => ({ id: projectId, teamId: null }) },
+      organizationMember: { findMany: async () => [{ userId: 'person-1' }] },
+      knowledgeSpace: { create: async () => { throw new Error('must fail closed before writing') } },
+    }
+    const prisma = { ...tx, $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx) }
+      as unknown as PrismaClient
+    const provider = createNativeKnowledgeProvider(prisma)
+    await assert.rejects(provider.createSpace({
+      name: 'Engineering', organizationId, projectId, createdBy: 'actor-1', memberUserIds: ['person-1'],
+    }), (error) => error instanceof KnowledgeSpaceMemberAuthorityError && error.code === 'required')
+  } finally {
+    if (prior === undefined) delete process.env['UOA_DOMAIN']
+    else process.env['UOA_DOMAIN'] = prior
+  }
+})
+
 test('native updateSpace replaces agent members without touching user members when only memberAgentIds is provided', async () => {
   const deleteCalls: Array<Record<string, unknown>> = []
   const createCalls: Array<Record<string, unknown>> = []
   const tx = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     knowledgeSpace: {
       // A members-only patch must not touch space scalars at all.
       update: async () => {
@@ -275,6 +353,7 @@ test('native updateSpace replaces agent members without touching user members wh
 
 test('native updateSpace rejects unknown agent ids before touching membership rows', async () => {
   const tx = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     knowledgeSpace: { findFirst: async () => ({ id: spaceId }) },
     knowledgeSpaceMember: {
       deleteMany: async () => {
@@ -298,6 +377,7 @@ test('native updateSpace rejects foreign users before replacing existing grants'
   const foreignUser = '00000000-0000-4000-8000-000000000105'
   const tx = {
     knowledgeSpace: { findFirst: async () => ({ id: spaceId }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findMany: async () => [] },
     knowledgeSpaceMember: {
       deleteMany: async () => {
@@ -314,4 +394,21 @@ test('native updateSpace rejects foreign users before replacing existing grants'
     provider.updateSpace(organizationId, spaceId, { memberUserIds: [foreignUser] }),
     (error) => error instanceof KnowledgeConflictError && error.message.includes(foreignUser),
   )
+})
+
+test('native updateSpace refuses a bound roster change before deleting existing grants without its validator', async () => {
+  let deleteStarted = false
+  const tx = {
+    organization: { findUnique: async () => ({ externalOrgId: 'uoa-org-1' }) },
+    knowledgeSpace: { findFirst: async () => ({ id: spaceId, projectId, teamId: 'team-a' }) },
+    knowledgeSpaceMember: { deleteMany: async () => { deleteStarted = true } },
+  }
+  const prisma = {
+    $transaction: async <T>(callback: (client: typeof tx) => Promise<T>) => callback(tx),
+  } as unknown as PrismaClient
+  const provider = createNativeKnowledgeProvider(prisma)
+
+  await assert.rejects(provider.updateSpace(organizationId, spaceId, { memberUserIds: ['person-1'] }),
+    (error) => error instanceof KnowledgeSpaceMemberAuthorityError && error.code === 'required')
+  assert.equal(deleteStarted, false)
 })

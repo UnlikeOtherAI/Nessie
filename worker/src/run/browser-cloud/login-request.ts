@@ -1,4 +1,5 @@
 import {
+  hasBrowserCloudTeamAuthority,
   ensureAgentBrowser,
   releaseSessionsForRun,
   type CloudBrowserDeps,
@@ -80,9 +81,13 @@ export const requestBrowserLogin = async (
   if (choice.kind === 'personal' && choice.userId !== requesterId) {
     return { output: 'Only the person whose browser this is can sign it in.', success: false }
   }
-  if (choice.kind === 'team' && await context.prisma.teamMember.count({
-    where: { teamId: choice.teamId, userId: requesterId },
-  }) === 0) {
+  if (choice.kind === 'team' && !(await hasBrowserCloudTeamAuthority(context.prisma, {
+    organizationId: context.channel.organizationId,
+    teamId: choice.teamId,
+    userId: requesterId,
+    ...(context.actorContext.actionContext.uoaIdentity
+      ? { uoaIdentity: context.actorContext.actionContext.uoaIdentity } : {}),
+  }))) {
     return { output: 'Only a member of this team can sign in its team browser.', success: false }
   }
   const sites = await resolveLoginSites(deps, {

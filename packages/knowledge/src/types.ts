@@ -3,6 +3,7 @@ import type {
   KnowledgeInferenceOrigin,
   KnowledgePageTransferState,
 } from '@nessie/schemas'
+import type { Prisma } from '@prisma/client'
 
 import type { SpaceViewer } from './access.js'
 import type {
@@ -335,6 +336,25 @@ export type UpdateSpaceInput = Partial<{
   writeRestricted: boolean
 }>
 
+/**
+ * Per-operation proof for bound-team user grants. The caller prepares the
+ * canonical live roster before opening a transaction; this capability consumes
+ * that one-use proof and rechecks local bindings/principals under the write
+ * transaction. Knowledge never performs network identity reads itself.
+ */
+export type KnowledgeSpaceMemberValidationInput = {
+  organizationId: string
+  teamId: string
+  memberUserIds: readonly string[]
+}
+
+export type KnowledgeSpaceMemberValidator = Readonly<{
+  validateInTransaction: (
+    tx: Prisma.TransactionClient,
+    input: KnowledgeSpaceMemberValidationInput,
+  ) => Promise<void>
+}>
+
 export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosureInput & {
   /** Internal durable-effect identity. Routes never accept a caller-selected page id. */
   id?: string
@@ -487,7 +507,7 @@ export type KnowledgeProvider = {
   createPage: (input: CreatePageInput) => Promise<KnowledgePageRecord>
   migrateAgentCoreDocuments?: (input: AgentCoreMigrationInput) => Promise<AgentCoreMigrationResult>
   updateAgentCoreDocuments?: (input: AgentCoreDocumentUpdateInput) => Promise<AgentCoreDocumentUpdateResult>
-  createSpace: (input: CreateSpaceInput) => Promise<KnowledgeSpaceRecord>
+  createSpace: (input: CreateSpaceInput, validateMembers?: KnowledgeSpaceMemberValidator) => Promise<KnowledgeSpaceRecord>
   getPage: (organizationId: string, pageId: string) => Promise<KnowledgePageRecord | null>
   getSpace: (organizationId: string, spaceId: string) => Promise<KnowledgeSpaceRecord | null>
   listPages: (input: ListPagesInput) => Promise<KnowledgePageTreeNode[]>
@@ -509,5 +529,6 @@ export type KnowledgeProvider = {
     organizationId: string,
     spaceId: string,
     input: UpdateSpaceInput,
+    validateMembers?: KnowledgeSpaceMemberValidator,
   ) => Promise<KnowledgeSpaceRecord | null>
 }

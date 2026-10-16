@@ -67,6 +67,7 @@ export const createCatalogEntry = async (
           prisma,
           actorContext.tenant.organizationId,
           actorContext.actor.actorId,
+          actorContext.actionContext.uoaIdentity,
         ))
       if (!isAdmin) {
         throw new McpCatalogError(

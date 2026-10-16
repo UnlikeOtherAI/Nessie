@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import { test } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import {
@@ -24,6 +25,8 @@ import { ModelSubscriptionError } from '../src/types.js'
 type Row = Record<string, unknown>
 
 const makeFake = (seed: {
+  externalOrgId?: string | null
+  link?: Row | null
   subscription?: Row | null
   membership?: Row | null
   credential?: Row | null
@@ -80,8 +83,17 @@ const makeFake = (seed: {
         return row
       },
     },
+    organization: {
+      findUnique: async () => ({ externalOrgId: seed.externalOrgId ?? null }),
+    },
     organizationMember: {
-      findUnique: async () => state.membership,
+      findFirst: async () => state.membership,
+    },
+    productAccountLink: {
+      findUnique: async () => seed.link ?? null,
+    },
+    team: {
+      findMany: async () => [{ id: 'team-a' }],
     },
   } as unknown as PrismaClient
   return { prisma, state }
@@ -100,8 +112,7 @@ const ACTIVE_SUBSCRIPTION = {
 }
 
 test('a deactivated owner cannot spend their subscription', async () => {
-  // The composite FK proves the membership row EXISTS; deactivated rows are
-  // retained deliberately, so liveness has to be re-derived on every read.
+  // Unbound local mode uses the active local identity authority.
   const { prisma } = makeFake({
     membership: { deactivatedAt: new Date() },
     subscription: ACTIVE_SUBSCRIPTION,
@@ -115,6 +126,30 @@ test('a deactivated owner cannot spend their subscription', async () => {
       error instanceof ModelSubscriptionError
       && error.code === 'MODEL_SUBSCRIPTION_OWNER_INACTIVE',
   )
+})
+
+test('a UOA outage is transient and does not masquerade as a revoked subscription owner', async () => {
+  const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateKeyPem = pair.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString()
+  const { prisma } = makeFake({
+    externalOrgId: 'uoa-org',
+    link: { activeOrgId: 'uoa-org', activeTeamId: 'uoa-team-a', status: 'linked',
+      uoaSub: 'subject-1', uoaTokenVersion: 4 },
+    subscription: ACTIVE_SUBSCRIPTION,
+  })
+  await assert.rejects(loadSpendableSubscription({
+    prisma,
+    secretStore: null,
+    entitlementDeps: {
+      settings: { authBaseUrl: 'https://uoa.example.test', clientSecret: 'secret',
+        configUrl: 'https://nessie.example.test/config', kid: 'kid-1', privateKeyPem,
+        sourceDomain: 'nessie.example.test' },
+      fetchImpl: async () => new Response('{}', { status: 503 }),
+      resolveHost: async () => ['8.8.8.8'] as never,
+    },
+  }, { organizationId: 'org-1', subscriptionId: ACTIVE_SUBSCRIPTION.id, allowStoredIdentity: true }),
+  (error: unknown) => error instanceof ModelSubscriptionError
+    && error.code === 'MODEL_SUBSCRIPTION_AUTHORITY_UNAVAILABLE')
 })
 
 test('a subscription belonging to another person is indistinguishable from absent', async () => {

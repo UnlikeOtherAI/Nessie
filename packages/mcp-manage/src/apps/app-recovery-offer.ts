@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 import { createSystemAuthoredMessage } from '@nessie/team-admin'
-import { extractTriggerLaunchOrigin, isJsonRecord, publishMessageEnvelope, type MessageEnvelopePublisher } from '@nessie/runtime'
+import { extractTriggerLaunchOrigin, isJsonRecord, isUoaDeploymentConfigured, prepareUoaEntitlementRead,
+  publishMessageEnvelope, resolveLiveEntitlements, UoaEntitlementAuthorizationError,
+  type MessageEnvelopePublisher, type PreparedUoaEntitlementRead } from '@nessie/runtime'
 import { AppConnectionRequestConsentSnapshotSchema, parseChannelId } from '@nessie/schemas'
 import { STORE_CATALOG_SELECT, type StoreCatalogRow } from './app-presenter.js'
 import { presentAppSummary } from './app-presenter.js'
@@ -9,6 +12,16 @@ import type { CredentialUse } from '../mcp-credential-health.js'
 
 export type RecoveryDestination = {
   agentId: string; threadId: string; userId: string; originRunId: string
+}
+
+/** Deliberate authority denial skips an offer; outage and unknown failures retry upstream. */
+export const prepareRecoveryAuthorityRead = async <T>(prepare: () => Promise<T>): Promise<T | null> => {
+  try {
+    return await prepare()
+  } catch (error) {
+    if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') return null
+    throw error
+  }
 }
 
 /** Server-authored private card, serialized with failure recording's credential lock. */
@@ -31,6 +44,22 @@ export const offerAppConnectionRecovery = async (
   })
   if (use.current) destinations.push(use.current)
   for (const destination of destinations) {
+    const organizationBefore = await prisma.organization.findUnique({
+      where: { id: use.organizationId }, select: { externalOrgId: true },
+    })
+    if (!organizationBefore) continue
+    const externalOrgIdBefore = organizationBefore.externalOrgId
+    const bound = Boolean(externalOrgIdBefore)
+    if (!bound && isUoaDeploymentConfigured()) throw new UoaEntitlementAuthorizationError('denied')
+    let preparedUoaRead: PreparedUoaEntitlementRead | null = null
+    if (bound) {
+      preparedUoaRead = await prepareRecoveryAuthorityRead(() => prepareUoaEntitlementRead(prisma, {
+          organizationId: use.organizationId, userId: destination.userId, allowStoredIdentity: true,
+        }))
+      // A deliberate denial does not offer a recovery card. A temporary UOA
+      // outage or unexpected failure propagates to the caller's retry boundary.
+      if (!preparedUoaRead) continue
+    }
     const created = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`mcp-recovery:${use.instanceId}:${use.credentialRef}:${destination.userId}:${destination.agentId}:${destination.threadId}`}, 0))`
       const existing = await tx.agentAppConnectionRequest.findFirst({
@@ -44,11 +73,26 @@ export const offerAppConnectionRecovery = async (
       })
       const thread = await tx.thread.findFirst({ where: { id: destination.threadId,
         channel: { organizationId: use.organizationId, members: { some: { userId: destination.userId } },
-          agentBindings: { some: { agentId: destination.agentId } } } } })
-      const member = await tx.organizationMember.findFirst({ where: { organizationId: use.organizationId,
-        userId: destination.userId, deactivatedAt: null } })
+          agentBindings: { some: { agentId: destination.agentId } } } },
+        select: { channelId: true } })
+      const entitlements = preparedUoaRead
+        ? await resolveLiveEntitlements(tx, { organizationId: use.organizationId,
+          userId: destination.userId, allowStoredIdentity: true }, { preparedUoaRead })
+        : await resolveLiveEntitlements(tx, { organizationId: use.organizationId, userId: destination.userId })
+      const organization = await tx.organization.findUnique({ where: { id: use.organizationId },
+        select: { externalOrgId: true } })
       const agent = await tx.agent.findFirst({ where: { id: destination.agentId, organizationId: use.organizationId } })
-      if (!instance || !thread || !member || !agent) return null
+      // A binding change during preparation invalidates this offer. Never
+      // treat a now-unbound tenant as local after preparing a bound read (or
+      // use a local read after the tenant became UOA-bound).
+      if (!organization || organization.externalOrgId !== externalOrgIdBefore) return null
+      const threadTeamId = thread ? await resolveChannelOwningTeamId(tx, {
+        channelId: thread.channelId, organizationId: use.organizationId,
+      }) : null
+      const entitled = entitlements.kind === 'local'
+        ? !organization?.externalOrgId && !bound
+        : entitlements.kind === 'uoa' && Boolean(threadTeamId && entitlements.teamIds.includes(threadTeamId))
+      if (!instance || !thread || !entitled || !agent) return null
       const app = presentAppSummary(instance.catalogEntry as StoreCatalogRow, {
         connectionStatuses: [], locks: [], serverUnreachable: false,
       })

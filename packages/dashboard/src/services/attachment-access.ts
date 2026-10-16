@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { canReadAgentMailbox, canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
-  type LiveEntitlements } from '@nessie/runtime'
+  resolveLiveEntitlements, type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   buildDisclosureReadableThreadWhere,
@@ -268,17 +268,6 @@ export const isRelinkableAttachment = (
   ? Promise.resolve(false)
   : prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }).then((count) => count === 0)
 
-const isOrganizationAdmin = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; userId: string },
-): Promise<boolean> => {
-  const member = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  return Boolean(member && !member.deactivatedAt && isAdminRole(member.role))
-}
-
 export const canAccessAttachment = async (
   prisma: PrismaClient,
   attachment: AttachmentAccessRow,
@@ -296,6 +285,7 @@ export const canAccessAttachment = async (
     /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
     liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
+    allowStoredUoaIdentity?: boolean
     /** The team roles UOA returned at the request's admission; a Clients file needs them when bound. */
     uoaTeamRoles?: Record<string, string>
   },
@@ -388,11 +378,22 @@ export const canAccessAttachment = async (
   // A file on a ticket is readable by exactly whoever can read the ticket —
   // the one predicate the comment and attachment doors ask too.
   if (attachment.taskId) {
+    const entitlements = input.liveEntitlements
+      && liveEntitlementsMatchReader(input.liveEntitlements, input.organizationId, input.userId, input.teamId)
+      ? input.liveEntitlements
+      : await resolveLiveEntitlements(prisma, {
+        organizationId: input.organizationId, userId: input.userId, uoaIdentity: input.uoaIdentity,
+        allowStoredIdentity: input.allowStoredUoaIdentity,
+      })
+    if (entitlements.kind === 'denied'
+      || entitlements.kind === 'uoa' && !entitlements.teamIds.includes(input.teamId)) return false
     return isTaskAccessibleToUser(prisma, {
       organizationId: input.organizationId,
       teamId: input.teamId,
       userId: input.userId,
-      isOrganizationAdmin: input.isOrganizationAdmin ?? await isOrganizationAdmin(prisma, input),
+      isOrganizationAdmin: entitlements.kind === 'uoa'
+        ? isAdminRole(entitlements.organizationRole)
+        : isAdminRole(entitlements.organizationRole),
     }, attachment.taskId)
   }
   // Knowledge-base blobs (drawer attachments or file-node version objects) are

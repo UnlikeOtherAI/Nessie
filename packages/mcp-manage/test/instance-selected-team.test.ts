@@ -36,11 +36,9 @@ test('local OAuth reach uses current membership inside the selected team even fo
     project: { findMany: async () => [{ id: 'project-a' }] },
     channel: { findMany: async () => [{ id: 'channel-a' }] },
   } as unknown as PrismaClient
-  for (const standing of [undefined, null, 'member'] as const) {
-    assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
-      scopeType: 'channel', scopeId: 'channel-a',
-    }, 'team-a', standing), true, 'the current local owner row is the authority in genuine local mode')
-  }
+  assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
+    scopeType: 'channel', scopeId: 'channel-a',
+  }, 'team-a'), true, 'the current local owner row is the authority in genuine local mode')
   assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
     scopeType: 'channel', scopeId: 'channel-b',
   }, 'team-a'), false)
@@ -59,19 +57,19 @@ test('bound OAuth uses the admitted role without reading a local owner or member
     project: { findMany: async () => [{ id: 'project-a' }] },
     channel: { findMany: async () => [{ id: 'channel-a' }] },
   } as unknown as PrismaClient
-  for (const [scopeId, role, expected] of [
-    ['channel-a', 'owner', true], ['channel-b', 'owner', false], ['channel-a', 'member', false],
+  for (const [scopeId, expected] of [
+    ['channel-a', false], ['channel-b', false],
   ] as const) {
     assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
       scopeType: 'channel', scopeId,
-    }, 'team-a', role), expected)
+    }, 'team-a'), expected, 'bound standing without current UOA identity is refused')
   }
   assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
     scopeType: 'user', scopeId: 'person',
-  }, 'team-a', 'member'), true)
+  }, 'team-a'), false)
 })
 
-test('local demotion overrides stale owner, absent and null actor standing', async () => {
+test('local role comes from the current unbound organization membership', async () => {
   let reads = 0
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -79,14 +77,31 @@ test('local demotion overrides stale owner, absent and null actor standing', asy
     teamMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] },
   } as unknown as PrismaClient
-  for (const standing of ['owner', undefined, null] as const) {
-    const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a', standing)
-    assert.equal(access.role, 'member')
-    assert.equal(access.organizationAuthorized, true)
-    assert.equal(canManageInstanceScope(access, 'person', 'organization', 'org'), false)
-    assert.equal(canAccessInstanceScope(access, 'person', 'user', 'person'), true)
+  const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a')
+  assert.equal(access.role, 'member')
+  assert.equal(access.organizationAuthorized, true)
+  assert.equal(canManageInstanceScope(access, 'person', 'organization', 'org'), false)
+  assert.equal(canAccessInstanceScope(access, 'person', 'user', 'person'), true)
+  assert.equal(reads, 1)
+})
+
+test('a configured UOA deployment cannot fall back to an unbound local organization member', async () => {
+  const prior = process.env['UOA_DOMAIN']
+  process.env['UOA_DOMAIN'] = 'auth.example'
+  let localReads = 0
+  try {
+    const prisma = {
+      organization: { findUnique: async () => ({ externalOrgId: null }) },
+      organizationMember: { findUnique: async () => { localReads += 1; return { role: 'owner', deactivatedAt: null } } },
+    } as unknown as PrismaClient
+    const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a')
+    assert.equal(access.organizationAuthorized, false)
+    assert.equal(access.role, null)
+    assert.equal(localReads, 0)
+  } finally {
+    if (prior === undefined) delete process.env['UOA_DOMAIN']
+    else process.env['UOA_DOMAIN'] = prior
   }
-  assert.equal(reads, 3)
 })
 
 test('local missing or deactivated membership removes every scope despite stale owner standing', async () => {
@@ -95,14 +110,12 @@ test('local missing or deactivated membership removes every scope despite stale 
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findUnique: async () => membership },
     } as unknown as PrismaClient
-    for (const standing of ['owner', undefined, null] as const) {
-      const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a', standing)
-      assert.equal(access.organizationAuthorized, false)
-      assert.equal(access.role, null)
-      assert.deepEqual(access.teamIds, [])
-      for (const scopeType of ['user', 'organization', 'system']) {
-        assert.equal(canAccessInstanceScope(access, 'person', scopeType, 'person'), false)
-      }
+    const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a')
+    assert.equal(access.organizationAuthorized, false)
+    assert.equal(access.role, null)
+    assert.deepEqual(access.teamIds, [])
+    for (const scopeType of ['user', 'organization', 'system']) {
+      assert.equal(canAccessInstanceScope(access, 'person', scopeType, 'person'), false)
     }
   }
 })
@@ -112,17 +125,15 @@ test('a bound delegated caller without a live role never consults a local owner 
     organization: { findUnique: async () => ({ externalOrgId: 'org-uoa' }) },
     organizationMember: { findUnique: async () => { assert.fail('UOA-owned role must not come from local rows') } },
   } as unknown as PrismaClient
-  for (const standing of [undefined, null]) {
-    const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a', standing)
-    assert.equal(access.organizationAuthorized, false)
-    assert.equal(access.role, null)
-    assert.deepEqual(access.projectIds, [])
-    assert.deepEqual(await listInstancesVisibleToUser(prisma, 'org', 'person', access), [])
-    for (const scopeType of ['user', 'organization', 'system']) {
-      assert.equal(canAccessInstanceScope(access, 'person', scopeType, 'person'), false)
-      assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
-        scopeType, scopeId: 'person',
-      }, 'team-a', standing), false)
-    }
+  const access = await resolveMcpUserAccess(prisma, 'org', 'person', 'team-a')
+  assert.equal(access.organizationAuthorized, false)
+  assert.equal(access.role, null)
+  assert.deepEqual(access.projectIds, [])
+  assert.deepEqual(await listInstancesVisibleToUser(prisma, 'org', 'person', access), [])
+  for (const scopeType of ['user', 'organization', 'system']) {
+    assert.equal(canAccessInstanceScope(access, 'person', scopeType, 'person'), false)
+    assert.equal(await canStartOAuthForInstance(prisma, 'org', 'person', {
+      scopeType, scopeId: 'person',
+    }, 'team-a'), false)
   }
 })

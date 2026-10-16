@@ -1,4 +1,5 @@
 import type { SubscriptionModelCatalog, SubscriptionModelOption } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import { requireSubscriptionAdapter } from './adapters.js'
 import { loadSpendableSubscription, resolveSubscriptionCredential, type SubscriptionCoordinatorDeps } from './coordinator.js'
 import { ModelSubscriptionError, SUBSCRIPTION_ERROR_CODES } from './types.js'
@@ -13,7 +14,8 @@ const caches = new WeakMap<SubscriptionCoordinatorDeps['prisma'], Map<string, {
 export const resolveSubscriptionModels = async (
   deps: SubscriptionCoordinatorDeps,
   input: { organizationId: string; subscriptionId: string; expectedOwnerUserId: string; 
-    forceRefresh?: boolean; refreshMetadata?: boolean; expectedEpoch?: number; cacheOnly?: boolean },
+    forceRefresh?: boolean; refreshMetadata?: boolean; expectedEpoch?: number; cacheOnly?: boolean;
+    uoaIdentity?: UoaSessionIdentity; allowStoredIdentity?: boolean },
 ): Promise<SubscriptionModelCatalog> => {
   const subscription = await loadSpendableSubscription(deps, input)
   if (input.expectedEpoch !== undefined && subscription.credentialEpoch !== input.expectedEpoch) {
