@@ -112,7 +112,7 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       callProvider: 'jitsi', createdAt: timestamp,
     }])
     if (path === '/api/channels') return json([...channels, ...dmChannels])
-    if (path === '/api/agents') return json([agent])
+    if (path === '/api/agents' || path === '/api/agents/directory') return json([agent])
     if (path === '/api/favorites') return json([{ targetId: sidebar.personId, targetType: 'user', createdAt: timestamp }])
     if (path === `/api/agents/${sidebar.agentId}/conversations`
       || path === `/api/agents/${sidebar.agentId}/conversation-summaries`) {
@@ -128,7 +128,9 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       } })
     }
     if (path.endsWith('/conversation-suggestions')) return json({ questions: [], generatedAt: null })
+    if (path === '/api/news/attention') return json({ newest: null, unreadCount: 0, notificationsMuted: false })
     if (path === '/api/news') return json({ articles: [], unreadCount: 0, notificationsMuted: false })
+    if (path === '/api/integrations/product-surfaces') return json([])
     if (path === `/api/projects/${ids.project}/boards`) return json([board])
     if (path.endsWith('/tasks') && path.includes('/boards/')) {
       if (denied) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access removed' } } })
