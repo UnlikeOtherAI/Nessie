@@ -70,6 +70,9 @@ export const useUploadFileVersion = (pageId?: string, spaceId?: string) => {
           ...(version === undefined ? {} : { version: String(version) }),
         },
       ),
+    // Both callers say a refusal where it happened — the upload dialog's error
+    // line and the Markdown editor's status line — so the app-wide toast stays quiet.
+    onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.versions(pageId) })
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(pageId) })

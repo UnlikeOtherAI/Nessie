@@ -5,11 +5,14 @@ import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
+import { resolveAdminPort, resolveApiPort } from '../../../scripts/dev-ports.mjs'
 
 const root = resolve(import.meta.dirname, '..', '..', '..')
-const apiUrl = 'http://localhost:5454'
-const adminUrl = 'http://localhost:5455'
-const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-markdown', 'canonical-flow.png')
+// This worktree's own pair (AGENTS.md → "Ports"), never a hardcoded one.
+const apiUrl = `http://localhost:${resolveApiPort()}`
+const adminUrl = `http://localhost:${resolveAdminPort()}`
+const screenshots = process.env.KNOWLEDGE_MARKDOWN_SCREENSHOTS ?? resolve(root, 'e2e', 'screenshots', 'knowledge-markdown')
+const screenshot = resolve(screenshots, 'canonical-flow.png')
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 
@@ -98,16 +101,32 @@ const main = async () => {
       await editorPage.getByRole('button', { name: 'Edit' }).click()
       await editorPage.getByRole('textbox', { name: 'Markdown source' }).waitFor()
     }
-    await openMarkdownEditor(page)
-    await page.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nchanged')
-    await page.getByRole('button', { name: 'Save new version' }).click()
-    await page.getByText('changed').waitFor()
-    let saved
-    for (let attempt = 0; attempt < 40; attempt += 1) {
-      saved = await call(`/api/knowledge-base/pages/${node.id}`)
-      if (saved.latestVersion.id !== baseVersion) break
-      await new Promise((done) => setTimeout(done, 250))
+    const latestAfter = async (predicate, label) => {
+      for (let attempt = 0; attempt < 80; attempt += 1) {
+        const current = await call(`/api/knowledge-base/pages/${node.id}`)
+        if (predicate(current)) return current
+        await new Promise((done) => setTimeout(done, 250))
+      }
+      throw new Error(label)
     }
+    const hashOf = (text) => createHash('sha256').update(text).digest('hex')
+    await openMarkdownEditor(page)
+    // The dialog saves as it is typed: no Save new version, no Cancel.
+    assert.equal(await page.getByRole('button', { name: 'Save new version' }).count(), 0)
+    const source = page.getByRole('textbox', { name: 'Markdown source' })
+    await source.fill('# Canonical\n\nchang')
+    await latestAfter((current) => current.latestVersion.sourceContentHash === hashOf('# Canonical\n\nchang'),
+      'a pause in typing autosaves')
+    await source.fill('# Canonical\n\nchanged')
+    await source.blur()
+    let saved = await latestAfter((current) => current.latestVersion.sourceContentHash
+      === hashOf('# Canonical\n\nchanged'), 'leaving the field autosaves')
+    const versions = await call(`/api/knowledge-base/pages/${node.id}/versions`)
+    assert.deepEqual(versions.map((version) => version.versionNumber).sort(), [1, 2],
+      'one sitting\'s autosaves are one version, not one per save')
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByText('changed').waitFor()
+    saved = await call(`/api/knowledge-base/pages/${node.id}`)
     assert.notEqual(saved.latestVersion.id, baseVersion, 'editor save creates a new version')
     const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${node.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.equal(bytes, '# Canonical\n\nchanged')
@@ -128,17 +147,21 @@ const main = async () => {
     await page.getByRole('textbox', { name: 'Markdown source' }).waitFor()
     await openMarkdownEditor(staleEditor)
     await page.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nnewer version')
-    await page.getByRole('button', { name: 'Save new version' }).click()
+    await page.getByRole('button', { name: 'Done', exact: true }).click()
     await page.getByText('newer version').waitFor()
-    await staleEditor.getByRole('textbox', { name: 'Markdown source' }).fill('# Canonical\n\nstale draft')
-    await staleEditor.getByRole('button', { name: 'Save new version' }).click()
-    await staleEditor.getByRole('dialog').getByText('The file changed after this Markdown editor opened').waitFor()
+    await latestAfter((current) => current.latestVersion.body === '<h1>Canonical</h1>\n<p>newer version</p>\n',
+      'the first editor\'s save lands')
+    const stale = staleEditor.getByRole('textbox', { name: 'Markdown source' })
+    await stale.fill('# Canonical\n\nstale draft')
+    await stale.blur()
+    await staleEditor.getByRole('dialog').getByText('Updated by someone else just now').waitFor()
     console.log('knowledge-markdown e2e: stale UI save was rejected')
-    assert.equal(
-      await staleEditor.getByRole('textbox', { name: 'Markdown source' }).inputValue(),
-      '# Canonical\n\nstale draft',
-      'a rejected UI save keeps the draft open for resolution',
-    )
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (await stale.inputValue() === '# Canonical\n\nnewer version') break
+      await new Promise((done) => setTimeout(done, 250))
+    }
+    assert.equal(await stale.inputValue(), '# Canonical\n\nnewer version',
+      'a refused save reloads the newest version into the editor')
     const afterConflict = await call(`/api/knowledge-base/pages/${node.id}`)
     assert.equal(afterConflict.latestVersion.body, '<h1>Canonical</h1>\n<p>newer version</p>\n')
     assert.equal(
@@ -146,7 +169,7 @@ const main = async () => {
       createHash('sha256').update('# Canonical\n\nnewer version').digest('hex'),
       'the stale editor does not overwrite the newer version',
     )
-    await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-markdown'), { recursive: true })
+    await mkdir(screenshots, { recursive: true })
     await staleEditor.screenshot({ path: screenshot, fullPage: true })
     console.log('knowledge-markdown e2e: passed')
   } finally {

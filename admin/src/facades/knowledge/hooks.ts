@@ -331,6 +331,8 @@ export const useAutosaveKnowledgePage = () => {
     mutationFn: ({ pageId, revision, ...body }: AutosavePageInput) =>
       apiClient.patch<KnowledgePageRecord>(`/api/knowledge-base/pages/${pageId}`, body,
         revision === undefined ? undefined : { 'If-Match': String(revision) }),
+    // The editor's status line says a refusal, so the app-wide toast stays quiet.
+    onError: () => undefined,
     onSuccess: (page, input) => {
       const cached = queryClient.getQueryData<KnowledgePageRecord>(knowledgeKeys.page(page.id))
       void queryClient.invalidateQueries({ queryKey: knowledgeKeys.page(page.id) })

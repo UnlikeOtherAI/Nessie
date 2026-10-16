@@ -213,6 +213,8 @@ export const useSaveLayout = (dashboardId: string) => {
         layout,
         revision === undefined ? undefined : { 'if-match': String(revision) },
       ),
+    // Edit mode's status line says a refusal, so the app-wide toast stays quiet.
+    onError: () => undefined,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) })
       queryClient.invalidateQueries({ queryKey: dashboardKeys.versions(dashboardId) })
@@ -226,6 +228,7 @@ export const useSealDashboardLayout = (dashboardId: string) => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: () => client.post<{ sealed: boolean }>(`/api/dashboards/${dashboardId}/versions`, {}),
+    onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.versions(dashboardId) })
     },
