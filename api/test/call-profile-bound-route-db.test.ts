@@ -49,6 +49,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
   const startChannelId = randomUUID()
   const crossTeamChannelId = randomUUID()
   const pair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const privateKeyPem = pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString()
   const environment = {
     UOA_BASE_URL: process.env.UOA_BASE_URL,
     UOA_CLIENT_SECRET: process.env.UOA_CLIENT_SECRET,
@@ -62,7 +63,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
   process.env['UOA_BASE_URL'] = 'https://uoa.example.test'
   process.env['UOA_CLIENT_SECRET'] = 'call-profile-test-secret'
   process.env['UOA_CONFIG_JWT_KID'] = `call-profile-${suffix}`
-  process.env['UOA_CONFIG_JWT_PRIVATE_KEY_B64'] = pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString('base64')
+  process.env['UOA_CONFIG_JWT_PRIVATE_KEY_B64'] = Buffer.from(privateKeyPem).toString('base64')
   process.env['UOA_CONFIG_URL'] = 'https://nessie.example.test/config'
   process.env['UOA_DOMAIN'] = 'nessie.example.test'
   process.env['UOA_JWKS_URL'] = 'https://nessie.example.test/.well-known/jwks.json'
@@ -186,7 +187,7 @@ runDatabaseTest('bound call reads hydrate exact-team UOA names while durable eve
         authBaseUrl: 'https://uoa.example.test',
         clientSecret: 'call-profile-test-secret',
         kid: `call-profile-${suffix}`,
-        privateKeyPem: pair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+        privateKeyPem,
         configUrl: 'https://nessie.example.test/config',
         sourceDomain: 'nessie.example.test',
       },
