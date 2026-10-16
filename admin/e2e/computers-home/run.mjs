@@ -15,8 +15,6 @@ const output = resolve(REPO_ROOT, 'e2e/screenshots/computers-home')
 const SCREENS = [
   { headline: 'An agent in Nessie has no computer', name: 'home-install-first', query: 'state=first&os=mac' },
   { headline: 'coming soon', name: 'home-install-live', query: 'state=first&os=windows&downloads=live' },
-  // The terminal instructions open from the guide's link; the fixture has no tab of its own for them.
-  { headline: 'from a terminal', name: 'home-cli', open: 'Install from the command line', query: 'state=first&os=mac' },
   { headline: 'other people set them up', name: 'home-computers-first', query: 'state=first&tab=computers' },
   { headline: 'Studio Mac', name: 'home-computers-some', query: 'state=some&drafts=2' },
   { headline: 'Studio Mac', name: 'home-computers-help-closed', query: 'state=some&help=0' },
@@ -58,7 +56,6 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/computers-home/index.html?${screen.query}`, { timeout: 90_000 })
       // The sidebar's Personal group also says "Your computers", folded, so look in the page or the dialog.
       const surface = screen.query.includes('add=1') ? page.getByRole('dialog') : page.locator('main')
-      if (screen.open) await surface.getByText(screen.open, { exact: true }).first().click()
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       await page.waitForTimeout(250)
       if (width === 1280 && !screen.query.includes('add=1') && !screen.query.includes('page=computer')

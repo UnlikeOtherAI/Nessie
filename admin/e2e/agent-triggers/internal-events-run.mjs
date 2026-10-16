@@ -40,7 +40,7 @@ export const internalEventForm = async (browser, { name, options }) => {
     `${name}: a new event trigger starts on the catalogue's first event`)
   await what.selectOption(FINANCE)
   assert.match(await dialog.getByTestId('internal-event-description').innerText(), /every research request the finance team sends/)
-  assert.deepEqual(await optionTexts(dialog.locator('#trigger-channel')), ['engineering'],
+  assert.deepEqual(await optionTexts(dialog.locator('#trigger-channel')), ['Nessie / #engineering'],
     `${name}: an event whose threads open in a project channel offers the public one only`)
   await dialog.getByText(/the agent opens a thread here for every request/).waitFor()
   assert.equal(await dialog.getByTestId('trigger-event-advanced').count(), 0, `${name}: no open names for a catalogue event`)

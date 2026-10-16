@@ -55,7 +55,7 @@ export const documentForm = async (browser, { name, options }) => {
   await dialog.getByText('Document change', { exact: true }).click()
   assert.deepEqual(
     (await optionTexts(dialog.locator('#trigger-channel'))).map(([text]) => text),
-    ['engineering'],
+    ['Nessie / #engineering'],
     `${name}: only the public project channel is offered`,
   )
   await dialog.getByText(/the agent reviews each change in a thread here/).waitFor()
