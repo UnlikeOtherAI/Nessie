@@ -63,7 +63,9 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   const saved = phone.waitForResponse((response) => response.request().method() === 'PATCH'
     && new URL(response.url()).pathname === `/api/channels/${fixture.dmRoom.id}/conversation-start`)
   await latest.click()
-  assert.equal((await saved).status(), 200)
+  const savedResponse = await saved
+  console.log('LATEST DEBUG saved', savedResponse.status(), await savedResponse.text())
+  assert.equal(savedResponse.status(), 200)
   await phone.waitForFunction(() => document.querySelector('[role="switch"]')?.getAttribute('aria-checked') === 'true')
   for (const viewport of ['desktop', 'tablet', 'phone']) {
     const page = gallery.pages[viewport]
@@ -73,7 +75,13 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     // On wide layouts Channels restores its active room. Enter from another
     // room: pressing the already-active DM deliberately opens its home so
     // the switch remains reachable even when this preference is on.
+    const channelRead = page.waitForResponse((response) => response.request().method() === 'GET'
+      && new URL(response.url()).pathname === '/api/channels', { timeout: 15_000 }).catch(() => null)
     await goto(page, viewport === 'phone' ? '/channels' : `/channels/${fixture.privateRoom.id}`)
+    const channelsAnswer = await channelRead
+    console.log('LATEST DEBUG channels', viewport, channelsAnswer?.status(),
+      channelsAnswer ? (await channelsAnswer.json()).data?.find((channel) => channel.id === fixture.dmRoom.id)
+        ?.startWithLatestConversation : null)
     const agentRow = page.locator('.sidebar-menu-row[data-menu-expanded] > button[data-menu-part="link"]:visible', {
       hasText: fixture.agent.name,
     }).first()
