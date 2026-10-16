@@ -349,9 +349,14 @@ export const hasLiveTeamEntitlement = async (
 ): Promise<boolean> => {
   const team = await prisma.team.findFirst({
     where: { id: input.teamId, project: { organizationId: input.organizationId } },
-    select: { id: true },
+    select: { id: true, externalOrgId: true, externalTeamId: true,
+      project: { select: { organization: { select: { externalOrgId: true } } } } },
   })
   if (!team) return false
+  const externalOrgId = team.project.organization.externalOrgId
+  const hasTeamBinding = team.externalOrgId !== null || team.externalTeamId !== null
+  if (!externalOrgId && hasTeamBinding) return false
+  if (externalOrgId && (team.externalOrgId !== externalOrgId || !team.externalTeamId)) return false
   const decision = await resolveLiveEntitlementDecision(prisma, {
     allowStoredIdentity: true,
     organizationId: input.organizationId,
@@ -359,6 +364,7 @@ export const hasLiveTeamEntitlement = async (
   }, deps)
   if (decision.status === 'unavailable') throw new UoaEntitlementAuthorizationError('unavailable')
   if (decision.status !== 'allowed') return false
+  if ((decision.entitlements.kind === 'local') !== (!externalOrgId && !hasTeamBinding)) return false
   return decision.entitlements.kind === 'uoa'
     ? decision.entitlements.teamIds.includes(input.teamId)
     : Boolean(await prisma.teamMember.findUnique({

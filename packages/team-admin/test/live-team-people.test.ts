@@ -36,14 +36,17 @@ const withSettings = async (run: () => Promise<void>): Promise<void> => {
   }
 }
 
-const prisma = (subjects: string[] = ['active-subject']): LiveTeamPeoplePrisma => ({
-  organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
+const prisma = (subjects: string[] = ['active-subject'], bindings = {
+  organizationExternalOrgId: 'uoa-org', teamExternalOrgId: 'uoa-org', teamExternalTeamId: 'requested-team',
+}): LiveTeamPeoplePrisma => ({
+  organization: { findUnique: async () => ({ externalOrgId: bindings.organizationExternalOrgId }) },
   productAccountLink: { findUnique: async () => ({
     activeOrgId: 'uoa-org', activeTeamId: 'active-team', status: 'linked',
     uoaSub: 'subject', uoaTokenVersion: 3,
   }) },
-  team: { findFirst: async () => ({ externalTeamId: 'requested-team',
-    project: { organization: { externalOrgId: 'uoa-org' } } }) },
+  team: { findFirst: async () => ({ externalOrgId: bindings.teamExternalOrgId,
+    externalTeamId: bindings.teamExternalTeamId,
+    project: { organization: { externalOrgId: bindings.organizationExternalOrgId } } }) },
   organizationPrincipal: { findMany: async () => subjects.map((uoaSub, index) => ({
     uoaSub, userId: `user-${index + 1}`,
   })) },
@@ -108,4 +111,23 @@ test('a repeated cursor or an upstream outage rejects the roster instead of retu
       organizationId: 'local-org', teamId: 'team', uoaIdentity: identity,
     }, deps(async () => { throw new Error('transport failure') })), UoaRosterUnavailableError)
   })
+})
+
+test('malformed mixed local and UOA bindings fail closed before local profile reads or upstream requests', async () => {
+  for (const bindings of [
+    { organizationExternalOrgId: null, teamExternalOrgId: null, teamExternalTeamId: 'legacy-team' },
+    { organizationExternalOrgId: null, teamExternalOrgId: 'uoa-org', teamExternalTeamId: 'uoa-team' },
+    { organizationExternalOrgId: 'uoa-org', teamExternalOrgId: null, teamExternalTeamId: null },
+    { organizationExternalOrgId: 'uoa-org', teamExternalOrgId: 'other-org', teamExternalTeamId: 'uoa-team' },
+  ]) {
+    let localReads = 0
+    let requests = 0
+    const db = prisma([], bindings)
+    db.teamMember.findMany = async () => { localReads += 1; return [] }
+    await assert.rejects(listLiveTeamPeopleWithNames(db, {
+      organizationId: 'local-org', teamId: 'team', uoaIdentity: identity,
+    }, deps(async () => { requests += 1; return response({ data: [] }) })))
+    assert.equal(localReads, 0)
+    assert.equal(requests, 0)
+  }
 })
