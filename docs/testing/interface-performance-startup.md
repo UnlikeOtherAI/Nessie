@@ -213,6 +213,12 @@ module requests, and screenshot hashes in `screens-manifest.json`. Root's
 independent preview/workspace/retry/resize/save check also passed both sizes;
 its personally viewed screenshots and interactions are in
 `parent-canvas-review/r2`. The production byte comparison remains queued.
+The existing Dashboard Designer journey also passed its desktop and phone
+cases on the same product source (`a23deebe1` evaluator), including live
+updates, Browser/reply Back, draft/Forward/reload, revocation, layout autosave,
+and deletion Cancel/failure/retry. Its screenshots and log are in
+`dashboard-designer-a23`. The older journey's inherited empty banner fixture
+is separate from the null-banner PERF-01 preview fixture.
 
 ## Architecture review
 
