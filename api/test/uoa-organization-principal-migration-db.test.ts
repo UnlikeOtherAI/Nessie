@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 
+import { verifyBaselineDeployPreflightRefusals } from './uoa-deploy-preflight-migration-assertions.js'
 import { verifyHierarchyAndProjectionCutover } from './uoa-hierarchy-and-projection-migration-assertions.js'
 
 import pg from 'pg'
@@ -136,8 +137,20 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     INSERT INTO organization_members (id, organization_id, user_id, role, deactivated_at, created_at)
     VALUES ($1, $2, $3, 'owner', now(), now()), ($4, $5, $6, 'admin', null, now())`,
   [randomUUID(), bound.organizationId, bound.userId, randomUUID(), local.organizationId, local.userId])
+  const legacyProfileBeforePreflight = await successClient.query(
+    'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])
   assert.deepEqual((await successClient.query(deployPreflightQuery)).rows, [],
-    'valid pre-expansion identity and hierarchy data passes the read-only deploy preflight')
+    'copied profile fields on a valid bound member pass; later migrations clear them deterministically')
+  assert.deepEqual(
+    (await successClient.query(
+      'SELECT email, display_name, avatar_url, pronouns, password_hash FROM users WHERE id = $1', [bound.userId])).rows,
+    legacyProfileBeforePreflight.rows,
+    'the baseline preflight leaves copied legacy profile fields untouched before migration')
+  await verifyBaselineDeployPreflightRefusals({
+    client: successClient,
+    organizationId: bound.organizationId,
+    suffix,
+  })
   const settingOwnerId = randomUUID()
   const settingOwnerSubject = `setting-owner-${suffix}`
   await successClient.query(`

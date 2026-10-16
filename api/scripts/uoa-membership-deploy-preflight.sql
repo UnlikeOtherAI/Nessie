@@ -4,15 +4,6 @@
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 
 WITH issues AS (
-  SELECT 'uoa_subject_user_with_copied_profile_or_credential'::text AS issue,
-         jsonb_build_object('userId', person.id) AS detail
-  FROM users AS person
-  WHERE person.uoa_sub IS NOT NULL
-    AND (person.email IS NOT NULL OR person.display_name IS NOT NULL OR person.avatar_url IS NOT NULL
-      OR person.avatar_attachment_id IS NOT NULL OR person.pronouns IS NOT NULL OR person.password_hash IS NOT NULL)
-
-  UNION ALL
-
   SELECT 'bound_member_without_stable_subject'::text AS issue,
          jsonb_build_object('organizationId', member.organization_id, 'userId', member.user_id) AS detail
   FROM organization_members AS member
