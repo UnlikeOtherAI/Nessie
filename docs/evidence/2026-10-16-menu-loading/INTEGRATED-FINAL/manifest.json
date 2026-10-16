@@ -1,0 +1,634 @@
+{
+  "productSource": "03c580731c5288139a9912e6b90b38e1f593bfc8",
+  "host": "Minis direct local session",
+  "ports": {
+    "api": 5944,
+    "admin": 5945
+  },
+  "status": "partial; D and focused/types pending; UOA release blocked",
+  "artifacts": [
+    {
+      "path": "A/desktop-back-to-menu.png",
+      "bytes": 200110,
+      "sha256": "53cee9394071118725cb21dfd1fa986f7d520fc8d8f02eecb93645c71f85a31b",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/desktop-cold-loading.png",
+      "bytes": 173073,
+      "sha256": "0b81fd231f8ed848c7e6b0798ef8e6b776b054fe1facd8f9c5a792df2b6d2f2c",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/desktop-conversation-open.png",
+      "bytes": 191353,
+      "sha256": "731f4af6c2b830cf8c0f523c08aa4580fdd7fa2af2825fbf804089d54bb11d6c",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/desktop-error-retry.png",
+      "bytes": 194557,
+      "sha256": "f14a7fa5a361238d6217b374b5692e408277f78275751ba0feab43b1ccb1dc5f",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/desktop-more.png",
+      "bytes": 202224,
+      "sha256": "23f58b842f61624f5469336ec3e7f5e9c0c4caf647b873b15786fa93524c2645",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/desktop-refresh-held.png",
+      "bytes": 187827,
+      "sha256": "abd225813299c61b988cd18c64617c6f09313c876b8e2323665e1b7cd05de28e",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/desktop-settled.png",
+      "bytes": 187827,
+      "sha256": "abd225813299c61b988cd18c64617c6f09313c876b8e2323665e1b7cd05de28e",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-back-to-menu.png",
+      "bytes": 113884,
+      "sha256": "aac96e38295e16684f1a4348b1f494f2b9922d1148a1ca238cd1e2aeb88314e5",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-cold-loading.png",
+      "bytes": 92524,
+      "sha256": "cd1da67218b12d0128044bdaf57d20979fc895db09c973f1786db6631b426b0e",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-conversation-open.png",
+      "bytes": 56301,
+      "sha256": "57c4c6a918134db39e164077d93a14ae818c387a92a7a899f1524806d974416c",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-error-retry.png",
+      "bytes": 111196,
+      "sha256": "7b2a5de5e531ab38b8cadc262bc6c5b8ec1a34b6d6cd97e3b6db94ea27e83739",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-more.png",
+      "bytes": 117147,
+      "sha256": "20040c74924fc2c7459ccb1c27e4c9f3b67af0d2a738fc1253f4c361ed1af8d5",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-refresh-held.png",
+      "bytes": 107283,
+      "sha256": "c005efa29e2cbcf272724394d8941ca7986ec9bda642cb276a9c8625f1d95851",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/phone-settled.png",
+      "bytes": 107283,
+      "sha256": "c005efa29e2cbcf272724394d8941ca7986ec9bda642cb276a9c8625f1d95851",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "A/results.json",
+      "bytes": 7875,
+      "sha256": "04c67284bf3630fe9b66f9c8fe2868b8a04833eca53a1f1e3b2ae7303e0753f8",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/contacts-settled-1280.png",
+      "bytes": 100690,
+      "sha256": "685a817c7a098df6f0eccbe537b3e46a2c9f90a9746c58c71bbd50d5b7e48660",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/contacts-settled-390.png",
+      "bytes": 58326,
+      "sha256": "f295e6378eb8de3e952f777d133df3993b4235e039aeaaaba9e7c6ec8bca791c",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/contacts-transient-refresh-failed-1280.png",
+      "bytes": 97526,
+      "sha256": "1404a1d5e3d28aaf4360142ec2afb639231cef3e935b1ec7313b71724b16fb07",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/contacts-transient-refresh-failed-390.png",
+      "bytes": 64322,
+      "sha256": "de110e0f51321d8a00834f83822be6e9810247161cbc9a12d2c79f43cbef199a",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/conversation-open-1280.png",
+      "bytes": 173497,
+      "sha256": "a33b0854e3a2a15f7d594625c9009f1c4e5dbc2f7605b960cb535b80d1cd2030",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/conversation-open-390.png",
+      "bytes": 36649,
+      "sha256": "0a0e39fad411195bf62730c2fe893fac168089ccddae74a01a08e5803d81f7fe",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/inbox-refresh-held-1280.png",
+      "bytes": 124693,
+      "sha256": "300c6483718020d6f4b569149ebe0cdf75e3804accdbd2537f68ce1be82f5bca",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/inbox-refresh-held-390.png",
+      "bytes": 77359,
+      "sha256": "9bfaccd0d4001aba9c30ff0aa0ff6e8321394ff50425fd01a81b43dc2f2c5c05",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/inbox-stage-filter-1280.png",
+      "bytes": 55442,
+      "sha256": "341b55575998c8b1a24e89148c9c8381dcead5ef48f4442009ee7d749414b17d",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/inbox-stage-filter-390.png",
+      "bytes": 20743,
+      "sha256": "7eb958bdc3aa2f19ee9ba9c05bd9e1a6560c7868fdb35923639247d910dcedf2",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/inbox-transient-refresh-failed-1280.png",
+      "bytes": 129855,
+      "sha256": "63d9d31c74eb99bdcd8f307d325743ee63de051569f8f8b1eb978d830e07f249",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/inbox-transient-refresh-failed-390.png",
+      "bytes": 81972,
+      "sha256": "cf3270d9bec029c20ac9527237d6ae2ba7b3c40af66a9ccf99250b38127dee71",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/menu-cold-loading-1280.png",
+      "bytes": 125447,
+      "sha256": "9c1aea807eb3a9287e075fa91d3f113c294eaa2bede72c600d10a96614d5d73d",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/menu-cold-loading-390.png",
+      "bytes": 29906,
+      "sha256": "b9325ffff5a52dee327f1522f6f342952bdaa40f795aba8376437d51c2b860f4",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/menu-labels-counts-held-1280.png",
+      "bytes": 124430,
+      "sha256": "1448a05031b9a5e27209b33c93b56c2891def36c93a1d95ee90302a9c2ad9119",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/menu-labels-counts-held-390.png",
+      "bytes": 28959,
+      "sha256": "df9cc63d1e3c094dfb492802c36bb95937744e93f596cc79939ec90aa9357f86",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/records-labels-counts-held-1280.png",
+      "bytes": 123831,
+      "sha256": "18c25ad0a7c857b05acfb21613dd1cab99c2a1490db284c406f864052a33f10b",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/records-labels-counts-held-390.png",
+      "bytes": 28911,
+      "sha256": "d24ce1a0d2eff47aa6575369e556c4aad57669c539f5ce763edaa8a87261246f",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/scenarios.json",
+      "bytes": 3061,
+      "sha256": "778f31c127baec73330ec7e7e712924b4d8a4cc1dfe2508299fd91ac1e0dd2fe",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-access-denied-1280.png",
+      "bytes": 173537,
+      "sha256": "7764ff054f42b8182bc601683a742650f1630bad04930a5ac1679ef3593b45ac",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-access-denied-390.png",
+      "bytes": 31206,
+      "sha256": "903f50c7c12e1f73150ec38a59e546002b7c2518eb1e8c4485fcde413da9926b",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-http-refresh-failed-1280.png",
+      "bytes": 173292,
+      "sha256": "499c006206710c9e7e433674ad0d7f95f60b990d8b11bba2a5e4db9ac5e4e8f4",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-http-refresh-failed-390.png",
+      "bytes": 31459,
+      "sha256": "3d4c20ae3aea9416cffad1a5235670c208f784ffb3b55ed1d40b662dd4edd029",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-provider-refresh-unavailable-1280.png",
+      "bytes": 173316,
+      "sha256": "b0661ae6040b32bf38ab7ab05bb7825b84ed48d2a06b5e8cef3c9c4a44c3a69c",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-provider-refresh-unavailable-390.png",
+      "bytes": 31466,
+      "sha256": "1d14f4fe4c5dfae03a494c282f2b7cdd13eb664c9f44ac84ad067dc958b545aa",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-unavailable-1280.png",
+      "bytes": 68166,
+      "sha256": "d66c172bc93c4de4d78babe583ed4e08823191ce8fac8f8a435cf2884aef0f3a",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "B/stage-unavailable-390.png",
+      "bytes": 30683,
+      "sha256": "bce614454b01e8d563dc0aa19452a9cb3f492ba0b08b5c059a8669450f43af58",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/cold-loading-1280.png",
+      "bytes": 39607,
+      "sha256": "44a6b16d9f1f4070534b1ca302751dbbd9007a7cc16211af79c2f6ac901ac789",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/cold-loading-390.png",
+      "bytes": 11855,
+      "sha256": "81f4c4d3b85a69f4b788ffd8d203d7ac2d72b728994f0665d63fe62ca5a3e4c6",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/destination-loading-1280.png",
+      "bytes": 40004,
+      "sha256": "3fd42e5d81e8a09cc8930843a69d0e620ddb04ad51f2fd18bc7f868c2a37449c",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/destination-loading-390.png",
+      "bytes": 11995,
+      "sha256": "995b160d773e245122d7d45082d6e91171eb48585565c3993f2c028448268ffa",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/destination-ready-1280.png",
+      "bytes": 40151,
+      "sha256": "941e692985d07ff1574113127f4805e915ee9177fa5eec23c198f02462b2a38e",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/destination-ready-390.png",
+      "bytes": 12843,
+      "sha256": "8f35e1e874d99761e0507095da5dadc924c52d3c089c8dacb0204a5832cd85e5",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/document-open-1280.png",
+      "bytes": 107794,
+      "sha256": "589a33146d962ee49cd4aabea3c6cc26066d4238dbe25e79d57f34d0802993a5",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/document-open-390.png",
+      "bytes": 52726,
+      "sha256": "a7726253c1a5876be03bbed1be53de86da92d3080fc1c36761a2f6e253809ac6",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/error-retry-1280.png",
+      "bytes": 41307,
+      "sha256": "d99c23027c5ca151fb79e0b4481ba8e53f6ce82df0440599b3ee155cb7c1ceec",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/error-retry-390.png",
+      "bytes": 12478,
+      "sha256": "62f8b342b565ca558f04343397cce67df7f0fe23048981d377120a1fdf5163a7",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/finder-ready-1280.png",
+      "bytes": 39800,
+      "sha256": "716a95f93e7b6150d0797660cb149149d5afc2024eaebd7151cdeba449532cbf",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/finder-ready-390.png",
+      "bytes": 11928,
+      "sha256": "6d54d4bc3bba8c425e082607cf3210aa1d139ab2ddfa71cca12960b4428408dc",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/journey.json",
+      "bytes": 1546,
+      "sha256": "fffe648003f1cdc0fa9305578c1c42ca566d3798d3116059c27a6154c7c7f797",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/project-docs-detail-1280.png",
+      "bytes": 96856,
+      "sha256": "5eb2441fdc53ce5680016ed953d0a5d05d01e123823ec0377cebaa4601dbf953",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/project-docs-detail-390.png",
+      "bytes": 52800,
+      "sha256": "e97ac271f7dbe761698b9261a0e42b5d98e0e0f502c6a623ea72564efcfc742d",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/retry-ready-1280.png",
+      "bytes": 40258,
+      "sha256": "1635ea8624cb9ffa8c1afb6c4352024752084d3df47e856427cfefca7860a7c5",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/retry-ready-390.png",
+      "bytes": 12154,
+      "sha256": "8292d27e412541fe47a86dc170809eecd33595575268dfba244caea45879bc09",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/successful-empty-1280.png",
+      "bytes": 37063,
+      "sha256": "0439c7ac9927294dcae9eb764bd1f986b68b61bcfc2a49de33b78cc3e173933d",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-reader-fixed/successful-empty-390.png",
+      "bytes": 13517,
+      "sha256": "9b27fdeb6a1e3c648e54c504e3871dfbe2a4b1e08a23e27dd5a2128f6de4e8d4",
+      "source": "e7e182aec",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/editor-columns-1280.png",
+      "bytes": 37554,
+      "sha256": "89fb679c1bb4b392ce02b9eb820d63b8286971f9fa790d1d1ae17082e1daca59",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/editor-columns-390.png",
+      "bytes": 25883,
+      "sha256": "81e735f438ab6fc99ff7639ed44d36cdf301e3f9f449932798a12a3ca37e3c68",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/editor-list-1280.png",
+      "bytes": 37554,
+      "sha256": "89fb679c1bb4b392ce02b9eb820d63b8286971f9fa790d1d1ae17082e1daca59",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/editor-list-390.png",
+      "bytes": 25883,
+      "sha256": "81e735f438ab6fc99ff7639ed44d36cdf301e3f9f449932798a12a3ca37e3c68",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/editor-tree-1280.png",
+      "bytes": 37554,
+      "sha256": "89fb679c1bb4b392ce02b9eb820d63b8286971f9fa790d1d1ae17082e1daca59",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/editor-tree-390.png",
+      "bytes": 25883,
+      "sha256": "81e735f438ab6fc99ff7639ed44d36cdf301e3f9f449932798a12a3ca37e3c68",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/ensure-empty-1280.png",
+      "bytes": 16889,
+      "sha256": "4e1c38352cfebd909a57fda325d4f092dc683caee45b9a50bc19e58ba661f6d5",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/ensure-empty-390.png",
+      "bytes": 9270,
+      "sha256": "11e4c334894f6369b23d64355616047bd547a47c6fdf59f29f348e13f9dea453",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/ensure-pending-1280.png",
+      "bytes": 12188,
+      "sha256": "d6ac9140010b19923f414cc8a220e99d853c34b984136d4dafdc001fb2fb0f80",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/ensure-pending-390.png",
+      "bytes": 4244,
+      "sha256": "fcc4f752eecee5da739d3c7ef6fe8db1f733e8048c3b8645cfd8cbf96dcbf044",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/new-columns-1280.png",
+      "bytes": 26641,
+      "sha256": "94835409f768d567de3a40ec58747724aa0197f3ac52ca0ee3990794e48a7196",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/new-columns-390.png",
+      "bytes": 18512,
+      "sha256": "9a2bfa65c256c2b46287bc2aafafbeac4cc3876f76ee96f50ee6eb191ce3fc51",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/new-list-1280.png",
+      "bytes": 26408,
+      "sha256": "70516d65336bd7cf935b7c0796bd237843e8dea372464aeb7f04e24c3100aada",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/new-list-390.png",
+      "bytes": 18498,
+      "sha256": "64e8f6bea0822660e8000999bf6b7b858b2e2efa0fc7e00513e330058cd4ed0a",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/new-tree-1280.png",
+      "bytes": 22881,
+      "sha256": "c7d6852e2850366bfacc53c6d72ec814a7a6ee23749c082bd9b6d4e57c124716",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/new-tree-390.png",
+      "bytes": 18498,
+      "sha256": "64e8f6bea0822660e8000999bf6b7b858b2e2efa0fc7e00513e330058cd4ed0a",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/readonly-1280.png",
+      "bytes": 13818,
+      "sha256": "58f5185216ca0909554a53ade4c417c41ecfd7b89f9d621fd4a19d0ea55864b4",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/readonly-390.png",
+      "bytes": 8420,
+      "sha256": "441594467922c7ae4a4095c200ed66e0a76a2b2ecb0d658f5c8ff343bd6f2eaf",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/retry-1280.png",
+      "bytes": 13036,
+      "sha256": "84833d442d6558781a6b8b06a315c0f81e69d4866650613dde7c49f202f3cfcf",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/retry-390.png",
+      "bytes": 4819,
+      "sha256": "75e24c2aebc8cc5e2efc1a5f75f41f4031f024fa83284898c6f19997b84d0111",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/saved-columns-1280.png",
+      "bytes": 41215,
+      "sha256": "beac302ce913aa2b3d1e0b6ef8de868ec372512cc6283817fcac302bda891eaf",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/saved-columns-390.png",
+      "bytes": 30242,
+      "sha256": "ac02b5c991f45ae70ae91e27baabd5f79166c2246d990c3eba2cf990147bc9fa",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/saved-list-1280.png",
+      "bytes": 41202,
+      "sha256": "ffc7febe8294201b3382a9abad314c50ef97d03c2b2fff0b50da14c8c684a494",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/saved-list-390.png",
+      "bytes": 30242,
+      "sha256": "ac02b5c991f45ae70ae91e27baabd5f79166c2246d990c3eba2cf990147bc9fa",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/saved-tree-1280.png",
+      "bytes": 48476,
+      "sha256": "f325c789eab7749d1dc5e9a44e8ccd61434f404661bfc9ee0f1864d6162544ac",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/saved-tree-390.png",
+      "bytes": 30242,
+      "sha256": "ac02b5c991f45ae70ae91e27baabd5f79166c2246d990c3eba2cf990147bc9fa",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/writable-empty-1280.png",
+      "bytes": 16889,
+      "sha256": "4e1c38352cfebd909a57fda325d4f092dc683caee45b9a50bc19e58ba661f6d5",
+      "source": "03c580731",
+      "status": "passed"
+    },
+    {
+      "path": "C-project/writable-empty-390.png",
+      "bytes": 9270,
+      "sha256": "11e4c334894f6369b23d64355616047bd547a47c6fdf59f29f348e13f9dea453",
+      "source": "03c580731",
+      "status": "passed"
+    }
+  ]
+}
