@@ -352,6 +352,18 @@ mounted count, oldest/latest IDs, explicit deletion exclusions, tombstone
 placement and traversal read counts. A shrinking mounted window cannot satisfy
 the reference by itself.
 
+Initial preparation also awaits the real arrival acknowledgement and its
+completed first-page unread-projection refresh before loading older cursors.
+The initial GET and that second GET both remain visible in the fixture receipt,
+with completed decoded/reported bytes. This arrival cost is retained for the
+F15/F29 disposition; no body refresh or read-marker behavior is suppressed.
+The first combined-source desktop/phone attempt at `4c07f82dc1` exposed the
+missing receipt: arrival's second GET landed during traversal, failing its
+strict zero-additional-read check before any mutation. Its logs and failure
+screenshots remain in `current-4c07-messages-1`. Preparation now waits for the
+actual responses, using the existing bounded geometry settling afterward;
+the zero-additional-read traversal assertion is unchanged.
+
 `messages.mjs` retains all four controls/events and its four-detail/zero-history
 budget, and now checks its unsent draft after every stage. The supported-mutation
 comparison retains explicit `PERF_08_READ_MODE` validation inside preparation,
@@ -367,12 +379,17 @@ marker preservation, canonical reply/root counter equivalence, replacement and
 retired-generation races. These are cache/API proofs; the browser transport
 does not claim to seed or measure unread reply markers it does not project.
 
-This adaptation is source-reviewed only on the adopted `c4992962a6` base.
-Syntax, scoped lint and diff checks do not establish rendered or current-main
-runtime acceptance. The normal current-main 103-test gate, six four-action
-cells, six supported-mutation candidate cells and four root-review cells remain
-queued for an admitted compiler/browser lane and an explicitly agreed server
-replacement. Traversal work is part of correctness preparation/verification;
+The normal Maxis admin gate at `b558c3f307` passed 103/103 tests with zero
+failures/cancellations/skips, plus lint and typecheck: 32/32 tasks, 29 cached.
+The eight focused test files and complete `admin/src` tree are unchanged at
+the retained `4c07f82dc1` frontend; its separate PERF-01 evaluator strengthening
+was also verified by that owner. The frontend answers HTTP 200 with Vite on
+6065; API 6064 is deliberately stopped. These controlled HTTP captures supply
+no backend, SQL or authority proof. The failed initial preparation above is
+retained, and the six four-action cells, six supported-mutation candidate cells
+and four root-review cells still require completed current-source rendered
+verification. Syntax/scoped lint cannot substitute for it.
+Traversal work is part of correctness preparation/verification;
 its CPU and elapsed time must not be presented as comparative latency evidence.
 PERF-07 owns its presentation/recovery proof. Document-tree deltas remain held
 until its board pilot is admitted and proven.

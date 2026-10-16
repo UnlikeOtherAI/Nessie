@@ -16,6 +16,7 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
   fixture.pageReads = []
   fixture.rows = new Map()
   fixture.updates = []
+  let initialHistoryRequest
   await context.addInitScript(() => {
     window.__perfDateHeadingFormats = 0
     window.__perfClockFormats = 0
@@ -77,6 +78,7 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
     if (messageId) return route.fallback()
     const pageIndex = Number(url.searchParams.get('before')?.replace('history-', '') ?? 0)
     assert.ok(Number.isInteger(pageIndex) && pageIndex >= 0 && pageIndex < historyPages, 'An exact history cursor is required')
+    if (pageIndex === 0) initialHistoryRequest ??= route.request()
     fixture.loadedPages.add(pageIndex)
     fixture.pageReads.push(pageIndex)
     const rows = Array.from({ length: pageSize }, (_, index) => {
@@ -91,8 +93,42 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
     return route.fulfill({ json: { data: rows, meta: { hasMore: pageIndex < historyPages - 1,
       nextCursor: pageIndex < historyPages - 1 ? `history-${pageIndex + 1}` : null, prevCursor: null } } })
   })
-  await go(page, baseURL, `/channels/${channels[0].id}`)
+  // Arrival acknowledges the latest root, then refreshes its unread projections.
+  // Await that real owning read before paging/traversal; do not hide either GET.
+  let arrivalAcknowledged = false
+  const isFirstPage = response => {
+    const url = new URL(response.url())
+    return response.request().method() === 'GET'
+      && url.pathname === `/api/threads/${channels[0].defaultThreadId}/messages`
+      && !url.searchParams.has('before') && !url.searchParams.has('rootMessageId')
+  }
+  const initial = page.waitForResponse(response =>
+    isFirstPage(response) && response.request() === initialHistoryRequest)
+  const acknowledged = page.waitForResponse(response => {
+    if (response.request().method() !== 'POST'
+      || new URL(response.url()).pathname !== `/api/threads/${channels[0].defaultThreadId}/read`) return false
+    arrivalAcknowledged = true
+    return true
+  })
+  const projected = page.waitForResponse(response => arrivalAcknowledged && isFirstPage(response)
+    && response.request() !== initialHistoryRequest)
+  const arrival = Promise.all([initial, acknowledged, projected]).then(async responses => {
+    for (const response of responses) {
+      assert.equal(response.status(), 200, 'The arrival read acknowledgement and history projection succeed')
+      assert.equal(await response.finished(), null, 'Arrival responses finish before history preparation')
+    }
+    const reads = await Promise.all([responses[0], responses[2]].map(async response => {
+      const sizes = await response.request().sizes()
+      return { decodedBytes: (await response.body()).byteLength,
+        responseBodyBytes: sizes.responseBodySize >= 0 ? sizes.responseBodySize : null }
+    }))
+    assert.deepEqual(fixture.pageReads, [0, 0], 'Arrival retains its initial GET and one acknowledged projection GET')
+    fixture.evidence.arrivalRead = { acknowledgementStatus: responses[1].status(), historyReads: reads,
+      method: 'Two actual completed first-page GETs around the arrival acknowledgement; not an eliminated read cost.' }
+  })
+  await Promise.all([go(page, baseURL, `/channels/${channels[0].id}`), arrival])
   await page.getByText(`Performance history message ${historyPages * pageSize}`, { exact: true }).waitFor()
+  await settleTranscript(page)
   const scroller = page.getByTestId('channel-content-scroll')
   for (let pageIndex = 1; pageIndex < historyPages; pageIndex += 1) {
     if (!fixture.loadedPages.has(pageIndex)) {
