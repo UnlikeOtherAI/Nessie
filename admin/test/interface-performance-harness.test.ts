@@ -63,7 +63,7 @@ test('request completion uses the event boundary while byte decoding finishes la
   let resolveBody: (value: Buffer) => void
   const body = new Promise<Buffer>((resolve) => { resolveBody = resolve })
   const read = { ...request(), response: async () => ({ status: () => 200, body: () => body }),
-    sizes: async () => ({ responseBodySize: 8 }) }
+    sizes: async () => ({ responseBodySize: -4 }) }
   const page = new EventEmitter()
   const ledger = new RequestLedger(() => now)
   const detach = ledger.attach(page)
@@ -74,6 +74,7 @@ test('request completion uses the event boundary while byte decoding finishes la
   resolveBody!(Buffer.from('decoded'))
   await detach()
   assert.equal(ledger.records[0].endedMs, 10)
+  assert.equal(ledger.records[0].responseBodyBytes, null)
   assert.equal(ledger.summary(5).pending, 1)
   assert.equal(ledger.summary(20).completed, 1)
 })
