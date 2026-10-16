@@ -62,15 +62,10 @@ This is reconciliation of existing work, not a fresh repository audit. Keep
 issue-level closure separate from merged batch counts; the tracker remains105
 findings,2 closed and103 open.
 
-The next source-only checkpoint is N-41's shutdown barrier, integrated as
-`c8c8e4309210397b0f9b79a7dbb0e0bbdf505365` from owner `9e7ecc595`.
-Reconcile only `api/src/services/maintenance-timers.ts`,
-`api/src/services/api-maintenance.ts`, the shutdown wiring in `api/src/index.ts`
-and `api/test/maintenance-timers.test.ts` against fetched main. Consult the
-existing `workflow-admission-recovery.md` guide only for its corresponding
-acceptance record. The containing checkpoint includes other changes; do not
-extract its whole commit. First establish whether any N-41 source delta remains;
-then record the exact missing bounded-drain/idempotent-recovery proof, if any.
+N-41's source-only reconciliation below found no remaining shutdown-barrier
+implementation to extract. Next inspect the existing N-42 app-recovery tracker
+entry and its recorded source/checkpoint to scope the next comparison. Do not
+reopen completed N-30/N-31/N-37/N-38/N-39/N-41 comparisons or passing checks.
 No runtime allocation or repeated recovery suite follows from this plan.
 
 | Next-stage work | Prerequisite and expected result |
@@ -80,6 +75,33 @@ No runtime allocation or repeated recovery suite follows from this plan.
 | Agent Store moderation display | The product decision is approved; implement and accept the technical purpose, reviewer-entitlement and organisation-policy contract before its consumer. Organisation ownership/operator status is not substitute authority. |
 | Historical N-14/N-16 recovery | Obtain trustworthy evidence of the original actor or a specifically authorized recovery flow; do not manufacture an actor or hand-edit stuck records. |
 | Remaining finding disposition | Review N-56/U-36 counterevidence and reconcile U-05's actual attempt-counter implementation/proof. Preserve the mismatched historical note and keep the finding open meanwhile. |
+
+### Source reconciliation: N-41 shutdown barrier
+
+Recorded integration `c8c8e4309210397b0f9b79a7dbb0e0bbdf505365` (owner
+`9e7ecc595`) was reconciled at canonical
+`8910a3a3ee3fbdc1e39e47e4a424ef9a5a0aed1b` against fetched main
+`38f67cb479a709b99fd1b35eb62aa9159382b82a`, limited to the four recorded paths.
+
+| Path | Identical canonical/main blob |
+| --- | --- |
+| `api/src/services/maintenance-timers.ts` | `34cbc530297ce37f0709df2d59b1293085ed353d` |
+| `api/src/services/api-maintenance.ts` | `b2965823549d61ed8f5543d8d4651d76ba12167b` |
+| `api/test/maintenance-timers.test.ts` | `ae6473dc455eefcf792889ed10d95c4b1ca7bc02` |
+
+The complete maintenance-stop registration and shutdown-handler blocks in
+`api/src/index.ts` also match exactly. Whole-file blobs differ: canonical
+`4da920640b11e075c0e106c7ffb627edec0a30df`, main
+`3a7a600f740141436f5ce7b01ff6a667dbdeb535`. Those differences are main's
+`clientsIdentityOperation` import, return value and embedded-worker argument;
+preserve that newer main contract rather than copying the canonical file.
+
+The existing focused tests cover waiting for an active body, preventing overlap
+and later ticks, and independent expiry while recovery is active. Their historical
+pass remains in [workflow recovery](../testing/workflow-admission-recovery.md).
+This source comparison does not establish fresh whole-process shutdown-deadline
+or idempotent-recovery acceptance. N-41 remains open; no new PR, runtime
+allocation, repeated test or source edit is needed for this reviewed scope.
 
 ### Source reconciliation: N-30 standalone document consumers
 
