@@ -13,6 +13,7 @@ import { CustomerProviderError } from '../customer-provider.js'
 import { CrmRecordError } from '../crm-records/provider.js'
 import { ContactActionError, contactChanged, contactMerged, contactNotFound } from './errors.js'
 import type { ContactServiceDeps } from './deps.js'
+import { assignmentView } from './assignment-views.js'
 import { pruneEvidenceForMovedIdentity } from './suggestion-rekey.js'
 import { contactRecordProvider } from './record-provider.js'
 
