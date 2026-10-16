@@ -19,6 +19,7 @@ import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
 import { areConversationParticipantsSettled } from '../channel-tabs'
 import type { ConversationRenameDoorway } from '../rename-conversation'
+import { useConversationTitleEdit } from '../useConversationTitleEdit'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../agents/conversations/conversation-presentation'
@@ -112,10 +113,9 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         title: conversationDisplayTitle(conversationRecord),
       }
     : null
-  // Renaming the open conversation. The doorway is a header action and the
-  // dialog is a modal over this page, exactly like channel settings — a
-  // rename is an edit of the thing on screen, not a place you navigate to.
-  const [renameConversationOpen, setRenameConversationOpen] = useState(false)
+  // Renaming the open conversation, in its own title: the doorway is a header
+  // action, and a rename is an edit of the thing on screen, not a place.
+  const titleEdit = useConversationTitleEdit(inConversation ? conversationRecord : null)
   // Who may rename, and what pressing it does. The rule itself lives in
   // `rename-conversation.ts` so the header and this page cannot come to
   // disagree about it, and so it can be pinned without a DOM.
@@ -123,7 +123,8 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     inConversation && conversationRecord && activeChannel
       ? {
           conversation: conversationRecord,
-          onRename: () => setRenameConversationOpen(true),
+          editing: titleEdit.editing,
+          onRename: titleEdit.start,
           viewerCanManageChannel: activeChannel.viewerCanManage,
           viewerUserId: me?.user.id ?? null,
         }
@@ -265,7 +266,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     redirect,
     routeTool,
     searchParams,
-    setRenameConversationOpen,
+    cancelConversationRename: titleEdit.cancel,
     setSelectedMessageAgent,
     setSelectedMessageUser,
     threadId,
@@ -444,11 +445,6 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
           mentionEntities={messageSurface.mentionEntities}
           oversizePaste={messageSurface.oversizePaste}
           pendingMessages={messageSurface.pendingMessages}
-          renameConversation={{
-            conversation: conversationRecord,
-            onClose: () => setRenameConversationOpen(false),
-            open: renameConversationOpen,
-          }}
           renderContent={messageSurface.renderContent}
           replyThread={messageSurface.replyThread}
           selectedMessageAgent={selectedMessageAgent}

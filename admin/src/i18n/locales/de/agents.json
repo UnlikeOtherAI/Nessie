@@ -469,11 +469,6 @@
         "nameAndModel": "Geben Sie einen Namen ein und wählen Sie ein Modell, um den Agenten zu erstellen.",
         "name": "Geben Sie einen Namen ein, um den Agenten zu erstellen.",
         "model": "Wählen Sie ein Modell, um den Agenten zu erstellen."
-      },
-      "save": {
-        "nameAndModel": "Geben Sie einen Namen ein und wählen Sie ein Modell, um die Änderungen zu speichern.",
-        "name": "Geben Sie einen Namen ein, um die Änderungen zu speichern.",
-        "model": "Wählen Sie ein Modell, um die Änderungen zu speichern."
       }
     },
     "localOllamaPrefix": "Um diesen Agenten lokal auszuführen, verbinde Ollama auf deinem Computer unter"
@@ -589,7 +584,10 @@
       "saveAsTemplate": "Als Vorlage speichern",
       "todoTitle": "Aufgabentitel",
       "saveTemplate": "Vorlage erstellen",
-      "createTodo": "Aufgabe erstellen"
+      "createTodo": "Aufgabe erstellen",
+      "close": "Schließen",
+      "held": "Noch nicht gespeichert: Die Vorlage braucht einen Namen und jeder Schritt einen Titel und Anweisungen.",
+      "saveFailed": "Die Vorlage konnte nicht gespeichert werden."
     },
     "status": {
       "open": "Offen",
@@ -902,7 +900,6 @@
     "editTitle": "Diese Erinnerung korrigieren",
     "editGuidance": "Deine Korrektur wird als Entwurf gespeichert. Die verwendete Version bleibt in Gebrauch.",
     "editLabel": "Text der Erinnerung",
-    "save": "Entwurf speichern",
     "cancel": "Abbrechen",
     "saved": "Als Entwurf gespeichert.",
     "forgetTitle": "Diese Erinnerung vergessen?",
@@ -957,8 +954,9 @@
     },
     "savedPreferences": "Gespeicherte Vorlieben",
     "localAvailable": "Vorlieben, die dieser Agent auf Ihre Bitte speichert, bleiben auch bei ausgeschaltetem oder getrenntem Lerngedächtnis verfügbar.",
-    "savePreference": "Präferenz speichern",
     "personalEditGuidance": "Ändern Sie, was sich der Agent für Sie merken soll. Die vorherige Version wird nicht mehr verwendet.",
-    "corrected": "Ihre gespeicherte Vorliebe wurde aktualisiert."
+    "corrected": "Ihre gespeicherte Vorliebe wurde aktualisiert.",
+    "proposeCorrection": "Korrektur vorschlagen",
+    "updatePreference": "Präferenz aktualisieren"
   }
 }

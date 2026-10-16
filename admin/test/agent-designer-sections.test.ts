@@ -38,7 +38,7 @@ test('the agent page includes Sub-agents while built-ins and temporary workers s
   assert.match(readSource('../src/components/features/agents/page/AgentActivityTab.tsx'), /\?tab=todos/)
 })
 
-test('Instructions and Settings are one form with one reducer and one save', () => {
+test('Instructions and Settings are one form with one reducer, saved as it changes', () => {
   const page = readSource('../src/components/features/agents/page/AgentPage.tsx')
   const form = readSource('../src/components/features/agents/page/useAgentConfigForm.ts')
   const instructions = readSource('../src/components/features/agents/page/AgentInstructionsTab.tsx')
@@ -53,18 +53,31 @@ test('Instructions and Settings are one form with one reducer and one save', () 
   assert.match(settings, /<AgentNameRoleFields form=\{form\}/)
   assert.match(settings, /<AgentModelFields agentId=\{agent\.id\} form=\{form\}/)
   assert.doesNotMatch(instructions + settings, /useState<AgentFormState>|useAgentDesigner(?:State|Bindings)?\(/)
-  // One save bar, on the two tabs that hold the form, for someone who manages it.
-  assert.equal(page.match(/<AgentSaveBar/g)?.length, 1)
-  assert.match(page, /manages && formTab/)
-  assert.match(page, /modelOnly && tab === 'settings'/)
+  // No Save bar and no leave guard for the form: each tab draws the one save line.
+  assert.doesNotMatch(page, /AgentSaveBar|form\.isDirty/)
+  assert.match(page, /<AgentLeaveGuard active=\{skills\.dirty\}/)
+  assert.match(instructions, /<AgentSaveLine form=\{form\} \/>/)
+  assert.match(settings, /<AgentSaveLine form=\{form\} \/>/)
+  assert.equal(form.match(/useAgentAutosave\(/g)?.length, 1, 'one writer for an existing agent')
 })
 
-test('an edit never re-sends a tool policy the Access tab owns', () => {
+test('an edit sends only the fields that changed, never a tool policy the Access tab owns', () => {
   const form = readSource('../src/components/features/agents/page/useAgentConfigForm.ts')
-  const updateCall = form.slice(form.indexOf('updateAgent.mutateAsync('), form.indexOf('markSaved(state)'))
-  assert.doesNotMatch(updateCall, /toolPolicy/)
+  const autosave = readSource('../src/components/features/agents/page/useAgentAutosave.ts')
+  const updateCall = autosave.slice(autosave.indexOf('await updateAgent({'), autosave.indexOf('stored.current = { ...stored.current, ...changes }'))
+  assert.match(updateCall, /\.\.\.bodyOf\(changes\)/)
+  assert.doesNotMatch(autosave, /toolPolicy|todosEnabled/)
   // A new agent's tools are part of Create.
   assert.match(form, /toolPolicy: Object\.keys\(toolPolicy\)\.length > 0 \? toolPolicy : undefined/)
+})
+
+test('the Design Assistant proposes changes to an existing agent rather than saving them', () => {
+  const assistant = readSource('../src/components/features/agents/page/useAgentDesignAssistant.ts')
+  const autosave = readSource('../src/components/features/agents/page/useAgentAutosave.ts')
+  assert.match(assistant, /useDesignerChat\(form\.state, form\.assistantActions,/)
+  // Its writes only mark the field proposed; Apply is what commits them.
+  assert.match(autosave, /dispatch: \(action\) => \{\n\s+propose\(ACTION_FIELDS\[action\.type\]\)/)
+  assert.match(autosave, /apply: \(\) => \{\n\s+setProposed\(\[\]\)\n\s+commit\(valuesOf\(proposal\)\)/)
 })
 
 test('every assistant change lands on the tab that shows its control', () => {

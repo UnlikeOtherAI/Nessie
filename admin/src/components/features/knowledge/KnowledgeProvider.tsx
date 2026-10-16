@@ -92,7 +92,6 @@ type KnowledgeContextValue = {
   openSpaceSettings: () => void
   closeSpaceSettings: () => void
   updateSpace: (input: Omit<UpdateSpaceInput, 'spaceId'>) => Promise<void>
-  updateSpacePending: boolean
   pages: KnowledgePageRecord[]
   // The selected space's page list fetch — surfaced so the filesystem browser
   // can show a real loading/error+Retry state instead of treating a failed
@@ -379,7 +378,6 @@ export const KnowledgeProvider = ({
     openSpaceSettings: navigation.openSpaceSettings,
     closeSpaceSettings: navigation.closeSpaceSettings,
     updateSpace: mutations.updateSpace,
-    updateSpacePending: mutations.updateSpacePending,
     pages,
     pagesLoading: pagesQuery.isLoading || pagesQuery.isPlaceholderData
       || (Boolean(projectId) && !spaceId && projectDocumentsQuery.isPending),

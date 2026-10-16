@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import i18n from '../../../../i18n/i18n'
-import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../../facades/agents/hooks'
+import { useAgentModelOptions, useCreateAgent } from '../../../../facades/agents/hooks'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
@@ -9,18 +9,17 @@ import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/des
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
-import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
-import { usePrepareLocalInferenceBinding } from '../../../../facades/local-inference/hooks'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import {
-  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor, modelSelectionUpdate,
+  findModelOption, modelOptionKey, modelOptionSource, modelOptionUsesExecutor,
 } from '../designer/model-options'
-import { isSharedDefaultChoice, modelFundingOptions } from '../designer/model-funding-options'
+import { modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
-import { saveBlockedReason } from '../designer/save-readiness'
+import { createBlockedReason } from '../designer/save-readiness'
 import { useAgentDesignerBindings, useAgentDesignerState } from '../designer/useAgentDesigner'
+import { useAgentAutosave } from './useAgentAutosave'
 
 /** The two canonical documents the form edits as its instructions and manner. */
 export type AgentCoreDocument = { markdown: string; role: 'identity' | 'working_rules' }
@@ -36,40 +35,17 @@ type AgentConfigFormInput = {
   initialVisibility?: AgentVisibilityValue
 }
 
-// The fields an edit saves. Tools are not among them: an existing agent's
-// tools have their own writer on the Access tab (it alone may reach the
-// protected grants), so the form never sends a policy it did not change. Nor
-// are to-dos: their switch saves as it is pressed.
-const SAVED_FIELDS = [
-  'effort',
-  'contextStrategy',
-  'localInferenceHostId',
-  'localManifestDigest',
-  'model',
-  'modelSubscriptionId',
-  'name',
-  'provider',
-  'role',
-  'speakingStyle',
-  'systemPrompt',
-  'voiceName',
-] as const satisfies ReadonlyArray<keyof AgentFormState>
-
-const MODEL_FIELDS = [
-  'model', 'provider', 'modelSubscriptionId', 'localInferenceHostId', 'localManifestDigest',
-] as const
-
-const differs = (left: AgentFormState, right: Partial<AgentFormState>): boolean =>
-  SAVED_FIELDS.some((field) => JSON.stringify(left[field]) !== JSON.stringify(right[field]))
-
 /**
  * One agent's configuration as a form: what the Instructions and Settings tabs
- * edit, what the create flow fills in, and the one Save behind both.
+ * edit, and what the create flow fills in before Create.
  *
- * It is the designer's reducer and draft (`useAgentDesigner`) with the page's
- * decisions around it — where the form starts from, which model a new agent
- * leads with, what may be saved and what saving sends. The Design Assistant
- * writes into the same reducer, so a change it makes is a change on this form.
+ * It is the designer's reducer (`useAgentDesigner`) with the page's decisions
+ * around it — where the form starts from, which model a new agent leads with,
+ * and what Create sends. An existing agent saves each field as it changes
+ * (`useAgentAutosave`); tools are not among them — their writer is the Access
+ * tab's, the only one that may reach the protected grants — nor are to-dos,
+ * whose switch saves on its own. The Design Assistant writes into the same
+ * reducer: on New agent that is the draft, on an existing agent a proposal.
  */
 export const useAgentConfigForm = ({
   agent,
@@ -152,17 +128,11 @@ export const useAgentConfigForm = ({
   )
 
   // The assistant writes into the same state, using only the picker's offer.
-  const { actions, clearDraft, markSaved, state } = useAgentDesignerBindings(
+  const { actions, clearDraft, state } = useAgentDesignerBindings(
     designerState, choosableModels, toolCatalog.options,
   )
 
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
-  // The binding the stored agent runs on, while its local model stays selected.
-  // A newly selected local model has none until Save prepares one.
-  const [localBindingId, setLocalBindingId] = useState<string | null>(
-    modelOnly ? funding?.currentLocalBindingId ?? null
-      : agent?.localInferenceBindingId ?? null,
-  )
   const [saveError, setSaveError] = useState<string | null>(null)
 
   // A new agent cannot be saved without a model, and the Design Assistant is
@@ -195,11 +165,6 @@ export const useAgentConfigForm = ({
   }, [dispatch, storedTools])
 
   const createAgent = useCreateAgent()
-  const updateAgent = useUpdateAgent()
-  const assignFunding = useAssignAgentModelFunding(agent?.id ?? '', agent?.teamId ?? undefined)
-  const prepareLocal = usePrepareLocalInferenceBinding()
-  const isSaving = createAgent.isPending || updateAgent.isPending || assignFunding.isPending
-    || prepareLocal.isPending
 
   const selectedModel = findModelOption(
     modelOptions,
@@ -210,17 +175,13 @@ export const useAgentConfigForm = ({
     state.localManifestDigest,
   )
   const localSelection = Boolean(selectedModel && modelOptionUsesExecutor(selectedModel))
+  // What Create still needs, said on its button.
   const blocker = state.provider === 'executor/chatgpt' && state.effort === 'none'
-    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : saveBlockedReason({
-      action: isEdit ? 'save' : 'create',
+    ? i18n.t('config.personalEffortRequired', { ns: 'agentPage' }) : createBlockedReason({
       hasModel: Boolean(selectedModel),
       hasName: Boolean(state.name.trim()),
     }, (key) => i18n.t(key, { ns: 'agents' }))
-  const isDirty = modelOnly
-    ? MODEL_FIELDS.some((field) => state[field] !== initialState?.[field])
-    : isEdit ? differs(state, initialState ?? {}) : true
-  const canSave = blocker === null && !isSaving && isDirty
-    && (!modelOnly || (Boolean(funding) && !selectedModel?.selectionDisabled))
+  const autosave = useAgentAutosave({ actions, agent, funding, modelOnly, selectedModel, state })
   const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
     : modelOptionsQuery.isError
   const modelOptionsError = modelOnly && !funding
@@ -229,77 +190,17 @@ export const useAgentConfigForm = ({
       privateCreate ? privateModelsQuery.error : modelOptionsQuery.error,
     ) : undefined
 
-  const onModelSelect = useCallback((option: AgentModelOption) => {
+  const { edit } = autosave
+  const onModelSelect = (option: AgentModelOption) => {
     if (option.selectionDisabled) return
-    setModelSelection(option)
-    setLocalBindingId(null)
-  }, [setModelSelection])
-
-  /**
-   * The binding a local selection saves with: the one the agent already runs
-   * on, or one prepared now for the model just chosen on the person's own
-   * computer. Save activates it; nothing is asked of the computer.
-   */
-  const localBindingFor = async (agentId: string, option: AgentModelOption): Promise<string> => {
-    if (localBindingId) return localBindingId
-    if (!option.localInferenceHostId || !option.localManifestDigest) {
-      throw new Error(i18n.t('localInference.binding.modelUnavailable', { ns: 'settingsConnections' }))
-    }
-    const prepared = await prepareLocal.mutateAsync({
-      agentId,
-      hostId: option.localInferenceHostId,
-      manifestDigest: option.localManifestDigest,
-      modelName: option.model,
-    })
-    return prepared.bindingId
+    edit.model(option)
   }
 
-  /** Saves the form; resolves to the stored agent, or null when nothing was saved. */
-  const save = async (): Promise<AgentRecord | null> => {
-    if (blocker !== null || !selectedModel) return null
+  /** Creates the agent; resolves to it, or null when nothing was created. */
+  const create = async (): Promise<AgentRecord | null> => {
+    if (agent || blocker !== null || !selectedModel) return null
     setSaveError(null)
     try {
-      if (agent && modelOnly) {
-        if (!funding || selectedModel.selectionDisabled) return null
-        // A built-in also takes a private Ledger or local choice; its shared
-        // model is the way back and clears the choice rather than storing a copy.
-        const boundId = localSelection ? await localBindingFor(agent.id, selectedModel) : null
-        const selection = selectedModel.modelSubscriptionId ? {
-          subscriptionId: selectedModel.modelSubscriptionId,
-          model: selectedModel.model, provider: selectedModel.provider,
-        } : boundId ? {
-          localInferenceBindingId: boundId, model: selectedModel.model, provider: selectedModel.provider,
-        } : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
-          model: selectedModel.model, provider: selectedModel.provider,
-        } : null
-        if (!selection && (!agent.systemManaged || !funding.canRevoke)) return null
-        await assignFunding.mutateAsync({ expectedVersion: funding.version, selection })
-        setLocalBindingId(boundId)
-        markSaved(state)
-        return agent
-      }
-      if (agent) {
-        const boundId = localSelection ? await localBindingFor(agent.id, selectedModel) : null
-        const saved = await updateAgent.mutateAsync({
-          agentId: agent.id,
-          effort: state.effort,
-          contextStrategy: state.contextStrategy,
-          name: state.name.trim(),
-          role: state.role.trim() || 'assistant',
-          // Explicit `null`: an emptied field is a decision, and `undefined`
-          // would carry the stored value forward instead.
-          speakingStyle: state.speakingStyle.trim() || null,
-          voiceName: state.voiceName || null,
-          systemPrompt: state.systemPrompt,
-          // To-dos are not in this body: an existing agent's switch saves on
-          // its own as it is pressed (`AgentTodosSetting`).
-          ...modelSelectionUpdate(selectedModel, boundId, agent.localInferenceBindingId),
-        })
-        // The values just sent are the stored agent now.
-        setLocalBindingId(boundId)
-        markSaved(state)
-        return saved
-      }
       const toolPolicy = buildToolPolicy(toolCatalog.options, state.tools)
       if (localSelection && (!privateCreate || !selectedModel.localInferenceHostId
         || !selectedModel.localManifestDigest)) return null
@@ -326,7 +227,7 @@ export const useAgentConfigForm = ({
       clearDraft()
       return created
     } catch (error) {
-      setSaveError(formErrorMessage(error, i18n.t(isEdit ? 'errors.saveFailed' : 'errors.createFailed', { ns: 'agentPage' })))
+      setSaveError(formErrorMessage(error, i18n.t('errors.createFailed', { ns: 'agentPage' })))
       return null
     }
   }
@@ -340,15 +241,18 @@ export const useAgentConfigForm = ({
 
   return {
     actions,
+    /** What the Design Assistant writes through: the draft on New agent, a proposal on an existing one. */
+    assistantActions: autosave.assistantActions,
     avatarAttachmentId,
     discardDraft,
     blocker,
-    canSave,
     /** Simple setup's level cards: the ladder in force, cut to what may be chosen here. */
     capabilityChoices,
-    isDirty,
+    create,
+    /** A person's edits; on an existing agent each saves when it is finished. */
+    edit,
     isEdit,
-    isSaving,
+    isCreating: createAgent.isPending,
     /** What the Design Assistant is shown: the picker's own offer. */
     choosableModels,
     modelOptions,
@@ -367,8 +271,11 @@ export const useAgentConfigForm = ({
     /** The amount of credits the levels' estimates are stated for; null when none is. */
     referenceCredits: modelOnly ? null : tiersQuery.data?.referenceCredits ?? null,
     onModelSelect,
-    save,
+    /** The Design Assistant's changes to an existing agent, waiting for Apply. */
+    proposal: autosave.proposal,
     saveError,
+    /** The screen's one save line for an existing agent. */
+    saveStatus: autosave.status,
     selectedModel: selectedModel ?? null,
     setAvatarAttachmentId,
     state,

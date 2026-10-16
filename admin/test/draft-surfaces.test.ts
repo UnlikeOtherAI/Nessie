@@ -23,9 +23,10 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/projects/kanban/TaskDialog.tsx',
-    // A new ticket of an epic keeps a draft of its own, never a plain New task's.
-    key: "draftKey('task', task?.id ?? (pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new'))",
-    label: 'the task dialog',
+    // A new ticket of an epic keeps a draft of its own, never a plain New task's;
+    // an open ticket keeps none, because each field saves as it is finished.
+    key: "draftKey('task', pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')",
+    label: 'the new-task dialog',
   },
   {
     file: 'components/features/projects/kanban/TaskCommentComposer.tsx',
@@ -34,8 +35,8 @@ const ADOPTED_SURFACES: { file: string; key: string; label: string }[] = [
   },
   {
     file: 'components/features/agents/designer/useAgentDesigner.ts',
-    key: "draftKey('agent-designer', agentId ?? 'new')",
-    label: 'the agent designer',
+    key: "draftKey('agent-designer', agentId ? null : 'new')",
+    label: 'New agent',
   },
   {
     file: 'components/features/knowledge/PageEditor.tsx',

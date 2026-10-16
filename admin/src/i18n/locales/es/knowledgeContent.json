@@ -211,5 +211,7 @@
     "stale": "Esta revisión ya no está actualizada. Ciérrela y vuelva a revisar el texto publicado.",
     "reviewUnnamed": "Dejar que el proyecto lo lea",
     "titleUnnamed": "¿Dejar que todos en el proyecto lean esta versión?"
-  }
+  },
+  "spaceNameRequired": "Un espacio necesita un nombre. Hasta entonces conserva el anterior.",
+  "folderNameRequired": "Una carpeta necesita un nombre. Hasta entonces conserva el anterior."
 }

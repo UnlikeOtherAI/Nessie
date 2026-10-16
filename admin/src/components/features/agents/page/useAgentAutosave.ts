@@ -1,0 +1,378 @@
+import { useQueryClient } from '@tanstack/react-query'
+import type { AgentContextStrategy, AgentModelFundingSchema } from '@nessie/schemas'
+import { useEffect, useRef, useState } from 'react'
+import type { z } from 'zod'
+import i18n from '../../../../i18n/i18n'
+import { useUpdateAgent } from '../../../../facades/agents/hooks'
+import { agentKeys } from '../../../../facades/agents/keys'
+import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
+import type {
+  AgentDesignerAction, AgentDesignerActions, AgentEffortValue, AgentFormState,
+} from '../../../../facades/designer/types'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import { usePrepareLocalInferenceBinding } from '../../../../facades/local-inference/hooks'
+import { useAutosave } from '../../../../hooks/useAutosave'
+import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
+import { isSharedDefaultChoice } from '../designer/model-funding-options'
+import { modelOptionUsesExecutor, modelSelectionUpdate } from '../designer/model-options'
+
+type Funding = z.infer<typeof AgentModelFundingSchema>
+
+/** One change to an existing agent: the fields a control commits, the model as the option picked. */
+export type AgentFieldPatch = {
+  contextStrategy?: AgentContextStrategy
+  effort?: AgentEffortValue
+  model?: AgentModelOption
+  name?: string
+  role?: string
+  speakingStyle?: string
+  systemPrompt?: string
+  voiceName?: string
+}
+export type AgentField = keyof AgentFieldPatch
+
+const MODEL_STATE = [
+  'model', 'provider', 'modelSubscriptionId', 'localInferenceHostId', 'localManifestDigest',
+] as const
+type ModelKey = (typeof MODEL_STATE)[number]
+type StoredAgent = Pick<AgentFormState, Exclude<AgentField, 'model'> | ModelKey>
+type StoredKey = keyof StoredAgent
+
+const storedFrom = (state: AgentFormState): StoredAgent => ({
+  contextStrategy: state.contextStrategy,
+  effort: state.effort,
+  localInferenceHostId: state.localInferenceHostId,
+  localManifestDigest: state.localManifestDigest,
+  model: state.model,
+  modelSubscriptionId: state.modelSubscriptionId,
+  name: state.name,
+  provider: state.provider,
+  role: state.role,
+  speakingStyle: state.speakingStyle,
+  systemPrompt: state.systemPrompt,
+  voiceName: state.voiceName,
+})
+
+type ModelChoice = Pick<AgentModelOption, 'model' | 'provider'>
+  & Partial<Pick<AgentModelOption, 'localInferenceHostId' | 'localManifestDigest' | 'modelSubscriptionId'>>
+
+const modelState = (option: ModelChoice): Pick<StoredAgent, ModelKey> => ({
+  localInferenceHostId: option.localInferenceHostId ?? '',
+  localManifestDigest: option.localManifestDigest ?? '',
+  model: option.model,
+  modelSubscriptionId: option.modelSubscriptionId ?? '',
+  provider: option.provider,
+})
+
+/** What a patch would store, written the way the server keeps it. */
+const storedValues = (patch: AgentFieldPatch): Partial<StoredAgent> => ({
+  ...(patch.contextStrategy ? { contextStrategy: patch.contextStrategy } : {}),
+  ...(patch.effort ? { effort: patch.effort } : {}),
+  ...(patch.model ? modelState(patch.model) : {}),
+  ...(patch.name === undefined ? {} : { name: patch.name.trim() }),
+  ...(patch.role === undefined ? {} : { role: patch.role.trim() || 'assistant' }),
+  ...(patch.speakingStyle === undefined ? {} : { speakingStyle: patch.speakingStyle.trim() }),
+  ...(patch.systemPrompt === undefined ? {} : { systemPrompt: patch.systemPrompt }),
+  ...(patch.voiceName === undefined ? {} : { voiceName: patch.voiceName }),
+})
+
+const storedKeys = (field: AgentField): readonly StoredKey[] => (field === 'model' ? MODEL_STATE : [field])
+
+const pick = (source: StoredAgent, keys: readonly StoredKey[]): Partial<StoredAgent> =>
+  Object.fromEntries(keys.map((key) => [key, source[key]])) as Partial<StoredAgent>
+
+/** The request body for the fields that changed; an emptied text is an explicit `null`. */
+const bodyOf = (changes: Partial<StoredAgent>) => ({
+  ...(changes.contextStrategy ? { contextStrategy: changes.contextStrategy } : {}),
+  ...(changes.effort ? { effort: changes.effort } : {}),
+  ...(changes.name === undefined ? {} : { name: changes.name }),
+  ...(changes.role === undefined ? {} : { role: changes.role }),
+  ...(changes.speakingStyle === undefined ? {} : { speakingStyle: changes.speakingStyle || null }),
+  ...(changes.systemPrompt === undefined ? {} : { systemPrompt: changes.systemPrompt }),
+  ...(changes.voiceName === undefined ? {} : { voiceName: changes.voiceName || null }),
+})
+
+// The field an assistant write lands in, by the reducer action or the tool call that makes it.
+const ACTION_FIELDS: Partial<Record<AgentDesignerAction['type'], AgentField>> = {
+  append_system_prompt: 'systemPrompt',
+  set_context_strategy: 'contextStrategy',
+  set_effort: 'effort',
+  set_model_selection: 'model',
+  set_name: 'name',
+  set_role: 'role',
+  set_speaking_style: 'speakingStyle',
+  set_system_prompt: 'systemPrompt',
+  set_voice_name: 'voiceName',
+}
+const TOOL_FIELDS: Partial<Record<string, AgentField>> = {
+  set_model: 'model', set_name: 'name', set_role: 'role', set_system_prompt: 'systemPrompt',
+}
+// A long text keeps what was typed when its save is refused: Retry sends it again.
+const KEPT_ON_REFUSAL: readonly AgentField[] = ['systemPrompt', 'speakingStyle']
+
+/**
+ * An existing agent saved as it is changed (docs/standards/design-system.md →
+ * "Settings save as they change"). A choice is sent when it is made, a name
+ * when the person leaves it or presses Enter, the instructions and manner when
+ * typing rests — each through the existing PUT, with only the fields that
+ * changed. A model-only reader's choice goes to the model assignment instead,
+ * guarded by its revision: a refusal reloads the live assignment and says
+ * when somebody else changed it meanwhile.
+ *
+ * A change that would leave the agent invalid — an empty name, a ChatGPT model
+ * with reasoning off — is held, its rule shown on the field, and sent with the
+ * change that makes it hold. The Design Assistant writes into the same form,
+ * but what it writes is a proposal: drawn on the fields and saved only when the
+ * person applies it. A field the person edits is theirs again.
+ */
+export const useAgentAutosave = ({ actions, agent, funding, modelOnly, selectedModel, state }: {
+  actions: AgentDesignerActions
+  /** The agent being edited; absent while one is created, when nothing saves until Create. */
+  agent?: AgentRecord
+  funding?: Funding
+  modelOnly: boolean
+  selectedModel: AgentModelOption | undefined
+  state: AgentFormState
+}) => {
+  const enabled = Boolean(agent)
+  const queryClient = useQueryClient()
+  const { mutateAsync: updateAgent } = useUpdateAgent()
+  const { mutateAsync: assignFunding } = useAssignAgentModelFunding(agent?.id ?? '', agent?.teamId ?? undefined)
+  const { mutateAsync: prepareLocal } = usePrepareLocalInferenceBinding()
+  const { dispatch } = actions
+
+  const latest = useRef({ funding, selectedModel, state })
+  latest.current = { funding, selectedModel, state }
+  // What the server holds, as far as this page knows: the agent as the page
+  // read it, then every save that landed.
+  const stored = useRef<StoredAgent>(storedFrom(state))
+  // The local binding the stored agent runs on, while its local model stays selected.
+  const binding = useRef<string | null>(
+    (modelOnly ? funding?.currentLocalBindingId : agent?.localInferenceBindingId) ?? null,
+  )
+  // The model assignment's revision, sent with each write to it and moved by each that lands.
+  const version = useRef<string | null>(funding?.version ?? null)
+  // A refused assignment write, waiting for the live assignment it reloads.
+  const reload = useRef<{ sentVersion: string | null } | null>(null)
+  const held = useRef<AgentFieldPatch>({})
+  const failedFields = useRef<readonly AgentField[]>([])
+  const [message, setMessage] = useState<string | null>(null)
+  const [conflict, setConflict] = useState(false)
+  const [proposed, setProposed] = useState<readonly AgentField[]>([])
+
+  /** A newly chosen local model runs through a binding prepared for it; nothing is asked of the computer. */
+  const bindingFor = async (agentId: string, option: AgentModelOption): Promise<string> => {
+    if (!option.localInferenceHostId || !option.localManifestDigest) {
+      throw new Error(i18n.t('localInference.binding.modelUnavailable', { ns: 'settingsConnections' }))
+    }
+    const prepared = await prepareLocal({
+      agentId,
+      hostId: option.localInferenceHostId,
+      manifestDigest: option.localManifestDigest,
+      modelName: option.model,
+    })
+    return prepared.bindingId
+  }
+
+  const sendFunding = async (target: AgentRecord, option: AgentModelOption) => {
+    const live = latest.current.funding
+    if (!live || option.selectionDisabled) return
+    // A built-in also takes a private Ledger or local choice; its shared
+    // model is the way back and clears the choice rather than storing a copy.
+    const boundId = modelOptionUsesExecutor(option) ? await bindingFor(target.id, option) : null
+    const selection = option.modelSubscriptionId ? {
+      model: option.model, provider: option.provider, subscriptionId: option.modelSubscriptionId,
+    } : boundId ? {
+      localInferenceBindingId: boundId, model: option.model, provider: option.provider,
+    } : target.systemManaged && !isSharedDefaultChoice(option, live) ? {
+      model: option.model, provider: option.provider,
+    } : null
+    // Another agent's own model is not this person's to clear.
+    if (!selection && (!target.systemManaged || !live.canRevoke)) return
+    const sentVersion = version.current
+    try {
+      const saved = await assignFunding({ expectedVersion: sentVersion, selection })
+      version.current = saved.version
+      reload.current = null
+    } catch (error) {
+      reload.current = { sentVersion }
+      throw error
+    }
+    stored.current = { ...stored.current, ...modelState(option) }
+    binding.current = boundId
+  }
+
+  const send = async (patch: AgentFieldPatch) => {
+    if (!agent) return
+    const changes = Object.fromEntries(Object.entries(storedValues(patch))
+      .filter(([key, value]) => stored.current[key as StoredKey] !== value)) as Partial<StoredAgent>
+    const option = patch.model && MODEL_STATE.some((key) => key in changes) ? patch.model : undefined
+    if (modelOnly) {
+      if (option) await sendFunding(agent, option)
+      return
+    }
+    if (Object.keys(changes).length === 0) return
+    const boundId = option && modelOptionUsesExecutor(option) ? await bindingFor(agent.id, option) : null
+    await updateAgent({
+      agentId: agent.id,
+      ...bodyOf(changes),
+      ...(option ? modelSelectionUpdate(option, boundId, binding.current) : {}),
+    })
+    stored.current = { ...stored.current, ...changes }
+    if (option) binding.current = boundId
+  }
+
+  const autosave = useAutosave<AgentFieldPatch>(send, (patch, error) => {
+    const fields = Object.keys(patch) as AgentField[]
+    failedFields.current = fields
+    const drawnBack = fields.filter((field) => !KEPT_ON_REFUSAL.includes(field)).flatMap(storedKeys)
+    if (drawnBack.length > 0) dispatch({ fields: pick(stored.current, drawnBack), type: 'restore_fields' })
+    setConflict(false)
+    setMessage(formErrorMessage(error, i18n.t('errors.saveFailed', { ns: 'agentPage' })))
+    if (reload.current) void queryClient.invalidateQueries({ queryKey: agentKeys.all })
+  })
+  const { flush, save, saveAfterRest } = autosave
+
+  // The live assignment a refused write asked for: it is what the picker
+  // shows now, and a revision other than the one sent means somebody else
+  // changed it meanwhile.
+  useEffect(() => {
+    const pending = reload.current
+    if (!pending || !funding) return
+    reload.current = null
+    version.current = funding.version
+    binding.current = funding.currentLocalBindingId ?? null
+    const live = funding.current ?? funding.sharedDefault
+    if (live) {
+      stored.current = { ...stored.current, ...modelState(live) }
+      dispatch({ fields: modelState(live), type: 'restore_fields' })
+    }
+    if (funding.version !== pending.sentVersion) setConflict(true)
+  }, [dispatch, funding])
+
+  /** Sends a committed change, holding whatever part of it would leave the agent invalid. */
+  const commit = (patch: AgentFieldPatch) => {
+    if (!enabled) return
+    const merged: AgentFieldPatch = { ...held.current, ...patch }
+    const keep: AgentFieldPatch = {}
+    if (merged.name !== undefined && !merged.name.trim()) {
+      keep.name = merged.name
+      delete merged.name
+    }
+    const provider = merged.model?.provider ?? latest.current.state.provider
+    const effort = merged.effort ?? latest.current.state.effort
+    if (provider === 'executor/chatgpt' && effort === 'none') {
+      if (merged.model) keep.model = merged.model
+      if (merged.effort) keep.effort = merged.effort
+      delete merged.model
+      delete merged.effort
+    }
+    held.current = keep
+    setConflict(false)
+    if (Object.keys(merged).length > 0) save(merged)
+  }
+
+  /** The fields as the form shows them now: what Apply and Retry send. */
+  const valuesOf = (fields: readonly AgentField[]): AgentFieldPatch => {
+    const { selectedModel: option, state: current } = latest.current
+    const patch: Record<string, unknown> = {}
+    for (const field of fields) {
+      if (field !== 'model') patch[field] = current[field]
+      else if (option) patch.model = option
+    }
+    return patch as AgentFieldPatch
+  }
+
+  const unpropose = (field: AgentField) =>
+    setProposed((current) => (current.includes(field) ? current.filter((item) => item !== field) : current))
+  const propose = (field: AgentField | undefined) => {
+    if (!field) return
+    setProposed((current) => (current.includes(field) ? current : [...current, field]))
+  }
+  // Only what the assistant actually moved away from the stored agent is a proposal.
+  const proposal = proposed.filter((field) => storedKeys(field).some((key) => state[key] !== stored.current[key]))
+
+  /** The assistant's hands on the form: everything it writes waits for Apply. */
+  const assistantActions: AgentDesignerActions = !enabled || modelOnly ? actions : {
+    ...actions,
+    applyToolCall: (name, args) => {
+      propose(TOOL_FIELDS[name])
+      actions.applyToolCall(name, args)
+    },
+    dispatch: (action) => {
+      propose(ACTION_FIELDS[action.type])
+      dispatch(action)
+    },
+  }
+
+  /** A person's edits: drawn at once, saved when that kind of change is finished. */
+  const edit = {
+    commitName: () => commit({ name: latest.current.state.name }),
+    commitRole: () => commit({ role: latest.current.state.role }),
+    /** Leaving a typed field, or a preset pick: what is waiting goes now. */
+    commitText: flush,
+    contextStrategy: (contextStrategy: AgentContextStrategy) => {
+      unpropose('contextStrategy')
+      actions.setContextStrategy(contextStrategy)
+      commit({ contextStrategy })
+    },
+    effort: (effort: AgentEffortValue) => {
+      unpropose('effort')
+      actions.setEffort(effort)
+      commit({ effort })
+    },
+    model: (option: AgentModelOption) => {
+      unpropose('model')
+      actions.setModelSelection(option)
+      commit({ model: option })
+    },
+    name: (name: string) => {
+      unpropose('name')
+      actions.setName(name)
+    },
+    role: (role: string) => {
+      unpropose('role')
+      actions.setRole(role)
+    },
+    speakingStyle: (speakingStyle: string) => {
+      unpropose('speakingStyle')
+      actions.setSpeakingStyle(speakingStyle)
+      if (enabled) saveAfterRest({ speakingStyle })
+    },
+    systemPrompt: (systemPrompt: string) => {
+      unpropose('systemPrompt')
+      actions.setSystemPrompt(systemPrompt)
+      if (enabled) saveAfterRest({ systemPrompt })
+    },
+    voiceName: (voiceName: string) => {
+      unpropose('voiceName')
+      actions.setVoiceName(voiceName)
+      commit({ voiceName })
+    },
+  }
+
+  return {
+    assistantActions,
+    edit,
+    /** The assistant's unsaved changes, by field, and the two answers to them. */
+    proposal: {
+      apply: () => {
+        setProposed([])
+        commit(valuesOf(proposal))
+      },
+      discard: () => {
+        setProposed([])
+        dispatch({ fields: pick(stored.current, proposal.flatMap(storedKeys)), type: 'restore_fields' })
+      },
+      fields: proposal,
+    },
+    /** What the screen's one status line says. */
+    status: {
+      error: conflict ? i18n.t('autosave.conflict', { ns: 'common' }) : message,
+      onRetry: conflict ? undefined : () => commit(valuesOf(failedFields.current)),
+      state: autosave.state,
+    },
+  }
+}
+
+export type AgentAutosave = ReturnType<typeof useAgentAutosave>

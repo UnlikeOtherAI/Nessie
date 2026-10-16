@@ -405,11 +405,6 @@
   },
   "child": {
     "rename": {
-      "title": "Renommer la conversation",
-      "help": "Toute personne pouvant voir cette conversation verra son nom.",
-      "name": "Nom",
-      "cancel": "Annuler",
-      "save": "Enregistrer",
       "failed": "Impossible de renommer cette conversation.",
       "offline": "Impossible d’envoyer le renommage. Vérifiez votre connexion et réessayez.",
       "headerAction": "Renommer",
@@ -1060,11 +1055,6 @@
     "alreadyInConversation": "Les personnes déjà dans cette conversation ne sont pas affichées.",
     "noPeopleAvailable": "Aucune personne ne peut être ajoutée.",
     "responsesPermission": "Seuls les membres du canal, le propriétaire ou les administrateurs de l’organisation peuvent modifier les réponses des agents.",
-    "decisionsChanged": "Ces décisions ont changé pendant votre modification. Chargez la dernière version avant d’enregistrer.",
-    "loadLatest": "Charger les dernières décisions",
-    "saved": "Enregistré.",
-    "saving": "Enregistrement…",
-    "save": "Enregistrer",
     "name": "Nom",
     "topic": "Sujet",
     "channelAbout": "De quoi parle ce canal ?",
@@ -1143,15 +1133,16 @@
     "visibility": {
       "public": "Public",
       "publicDescription": "Tout le monde dans l’organisation peut trouver le canal et le rejoindre.",
-      "publicConsequence": "Après l’enregistrement, tout le monde dans l’organisation pourra trouver ce canal et le rejoindre.",
+      "publicConsequence": "Choisir Public s’applique aussitôt : tout le monde dans l’organisation pourra trouver ce canal et le rejoindre.",
       "protected": "Protégé",
       "protectedDescription": "Seuls ses membres peuvent le lire. Toute autre personne doit y être ajoutée.",
-      "protectedConsequence": "Après l’enregistrement, les personnes extérieures ne pourront plus trouver ce canal. Les accès informatiques accordés ici par une automatisation de ticket prendront aussi fin."
+      "protectedConsequence": "Choisir Protégé s’applique aussitôt : les personnes extérieures ne pourront plus trouver ce canal, et les accès informatiques accordés ici par une automatisation de ticket prennent fin."
     },
     "peopleCount": "{{count}} personnes",
     "peopleCount_few": "{{count}} personnes",
     "agentCount": "{{count}} agents",
-    "agentCount_few": "{{count}} agents"
+    "agentCount_few": "{{count}} agents",
+    "nameRequired": "Un canal a besoin d’un nom. D’ici là, il garde l’ancien."
   },
   "reminders": {
     "title": "Rappels de suivi",

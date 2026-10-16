@@ -469,11 +469,6 @@
         "nameAndModel": "Añade un nombre y elige un modelo para crear este agente.",
         "name": "Añade un nombre para crear este agente.",
         "model": "Elige un modelo para crear este agente."
-      },
-      "save": {
-        "nameAndModel": "Añade un nombre y elige un modelo para guardar los cambios.",
-        "name": "Añade un nombre para guardar los cambios.",
-        "model": "Elige un modelo para guardar los cambios."
       }
     },
     "localOllamaPrefix": "Para ejecutar este agente en local, conecta Ollama en tu ordenador en"
@@ -589,7 +584,10 @@
       "saveAsTemplate": "Guardar como plantilla",
       "todoTitle": "Título de la tarea",
       "saveTemplate": "Crear plantilla",
-      "createTodo": "Crear tarea"
+      "createTodo": "Crear tarea",
+      "close": "Cerrar",
+      "held": "Aún no se ha guardado: la plantilla necesita un nombre, y cada paso un título e instrucciones.",
+      "saveFailed": "No se pudo guardar la plantilla."
     },
     "status": {
       "open": "Abierta",
@@ -902,7 +900,6 @@
     "editTitle": "Corregir este recuerdo",
     "editGuidance": "Tu corrección se guarda como borrador. La versión en uso sigue en uso.",
     "editLabel": "Texto del recuerdo",
-    "save": "Guardar borrador",
     "cancel": "Cancelar",
     "saved": "Guardado como borrador.",
     "forgetTitle": "¿Olvidar este recuerdo?",
@@ -957,8 +954,9 @@
     },
     "savedPreferences": "Preferencias guardadas",
     "localAvailable": "Las preferencias que pides guardar a este agente siguen disponibles aunque la memoria aprendida esté desactivada o desconectada.",
-    "savePreference": "Guardar preferencia",
     "personalEditGuidance": "Actualiza lo que el agente debe recordar para ti. La versión anterior dejará de utilizarse.",
-    "corrected": "Tu preferencia guardada se ha actualizado."
+    "corrected": "Tu preferencia guardada se ha actualizado.",
+    "proposeCorrection": "Proponer corrección",
+    "updatePreference": "Actualizar preferencia"
   }
 }

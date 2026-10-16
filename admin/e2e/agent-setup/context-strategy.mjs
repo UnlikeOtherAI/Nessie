@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
-import { SETTLE_MS, agentWrites, fixtureState } from './harness.mjs'
+import { SETTLE_MS, agentWrites, expectEventually, fixtureState } from './harness.mjs'
 
-/** Reuses the real Advanced Settings and canonical save surface over the fixture API. */
+/** Reuses the real Advanced Settings over the fixture API: the choice is the save. */
 export const contextStrategyCases = async (harness) => {
   const page = await harness.open('scenario=settings')
   const moreOptions = page.getByTestId('agent-model-more').locator('summary')
@@ -11,8 +11,8 @@ export const contextStrategyCases = async (harness) => {
   assert.equal(await choice.inputValue(), 'standard')
   assert.equal(await page.getByTestId('agent-run-credit-cap').count(), 0)
   await choice.selectOption('agent_managed')
-  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await page.getByTestId('agent-save-bar').waitFor({ state: 'hidden', timeout: SETTLE_MS })
+  await expectEventually(async () => (await fixtureState(page)).agent.contextStrategy, 'agent_managed',
+    'the choice saves itself')
   assert.equal((await agentWrites(page)).at(-1).body.contextStrategy, 'agent_managed')
   assert.equal((await agentWrites(page)).at(-1).body.defaultRunCreditCap, undefined)
   assert.equal((await fixtureState(page)).agent.contextStrategy, 'agent_managed')
@@ -21,9 +21,8 @@ export const contextStrategyCases = async (harness) => {
   assert.equal(await choice.inputValue(), 'agent_managed', 'canonical saved agent redraw retains its strategy')
   await harness.shoot(page, 'context-agent-managed')
   await choice.selectOption('standard')
-  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await page.getByTestId('agent-save-bar').waitFor({ state: 'hidden', timeout: SETTLE_MS })
-  assert.equal((await fixtureState(page)).agent.contextStrategy, 'standard')
+  await expectEventually(async () => (await fixtureState(page)).agent.contextStrategy, 'standard',
+    'the second choice saves itself too')
   await harness.shoot(page, 'context-standard')
   await harness.close(page)
 
