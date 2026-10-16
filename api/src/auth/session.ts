@@ -4,31 +4,7 @@ import { z } from 'zod'
 import {
   AuthProviderResponseTypeSchema,
   UoaSessionIdentitySchema,
-  type AuthProviderResponseType,
-  type UoaSessionIdentity,
 } from '@nessie/schemas'
-
-export type SessionTokenClaims = {
-  exp: number
-  iat: number
-  org: string
-  proj: string
-  providerId: string
-  providerType: AuthProviderResponseType
-  roles: string[]
-  sid: string
-  sub: string
-  team: string
-  // Server-issued generation for native device registration context changes.
-  pv?: string
-  // `User.tokenVersion` at issue time. A mismatch on verify means this token was
-  // revoked (logout, forced sign-out), so it is rejected before its TTL expires.
-  // Distinct from `uoaIdentity.uoaTokenVersion`, which is UOA's own epoch.
-  tv?: number
-  uoaIdentity?: UoaSessionIdentity
-}
-
-export type SessionTokenInput = Omit<SessionTokenClaims, 'exp' | 'iat' | 'sid'>
 
 type VerificationResult =
   | { ok: true; claims: SessionTokenClaims }
@@ -50,7 +26,7 @@ const getSigningKey = (secret: string): Promise<CryptoKey> => {
   return key
 }
 
-const SessionClaimsSchema = z.object({
+const SessionTokenClaimsSchema = z.object({
   exp: z.number().finite(),
   iat: z.number().finite(),
   org: z.string().min(1),
@@ -61,10 +37,19 @@ const SessionClaimsSchema = z.object({
   sid: z.string().min(1),
   sub: z.string().min(1),
   team: z.string().min(1),
+  // Server-issued generation for native device registration context changes.
   pv: z.string().optional(),
+  // User.tokenVersion revokes access independently of UOA's credential epoch.
+  // Historical tokens without tv are checked as generation zero below.
   tv: z.number().int().nonnegative().safe().optional(),
   uoaIdentity: UoaSessionIdentitySchema.optional(),
-}).passthrough().refine((claims) => claims.uoaIdentity === undefined || claims.providerType === 'uoa')
+})
+
+export type SessionTokenClaims = z.infer<typeof SessionTokenClaimsSchema>
+export type SessionTokenInput = Omit<SessionTokenClaims, 'exp' | 'iat' | 'sid'>
+
+const ValidSessionTokenClaimsSchema = SessionTokenClaimsSchema.passthrough()
+  .refine((claims) => claims.uoaIdentity === undefined || claims.providerType === 'uoa')
 
 export const issueSessionToken = async (
   input: SessionTokenInput,
@@ -131,7 +116,7 @@ const verifySessionTokenValue = async (
       : await jwtVerify(token, key, { algorithms: ['HS256'], requiredClaims: ['exp', 'iat'] })
     if (verified.protectedHeader.alg !== 'HS256' || verified.protectedHeader.typ !== 'JWT'
       || verified.protectedHeader.b64 !== undefined || verified.protectedHeader.crit !== undefined) return invalid
-    const claims = SessionClaimsSchema.safeParse(allowExpired
+    const claims = ValidSessionTokenClaimsSchema.safeParse(allowExpired
       ? JSON.parse(new TextDecoder().decode(verified.payload as Uint8Array)) : verified.payload)
     return claims.success ? { ok: true, claims: claims.data } : invalid
   } catch (error) {
