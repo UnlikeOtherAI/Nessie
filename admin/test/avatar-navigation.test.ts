@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { teamAvatarPath } from '../src/hooks/useTeamAvatarUrl.js'
+import { teamAvatarPath } from '../src/lib/team-avatar.js'
 import { placePopover } from '../src/components/overlays/placePopover.js'
 import { teamSwitchFailureMessage } from '../src/layouts/admin-shell/team-switch-message.js'
 
@@ -71,7 +71,7 @@ test('team pictures prefer the team relay and accept the UOA public fallback', (
   const switcher = readFileSync(`${sourceRoot}/layouts/admin-shell/TeamSwitcher.tsx`, 'utf8')
   // The public UOA URL is passed through unchanged; see team-avatar-shell.test.ts
   // for why a cache-buster on this lane breaks the image outright.
-  assert.match(avatar, /return useDirectoryImage \? imageUrl \?\? relayed : relayed \?\? imageUrl \?\? null/)
+  assert.match(avatar, /return read\.useDirectoryImage \? imageUrl \?\? relayed : relayed \?\? imageUrl \?\? null/)
   assert.match(tile, /const url = useTeamAvatarUrl\(/)
   assert.match(menu, /imageUrl=\{team\.avatarImageUrl\}/)
   assert.ok(

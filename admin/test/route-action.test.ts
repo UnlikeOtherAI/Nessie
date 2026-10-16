@@ -55,3 +55,17 @@ test('the shared dispatcher retains the caller-bound relative-router adapter', (
   assert.deepEqual(h.calls, [], 'the shell router binding must not resolve the caller relative path')
   assert.deepEqual(calls, [['details', { relative: 'route', replace: true, state: { from: 'row' } }]])
 })
+
+test('a multi-write menu adapter shares admission and latest-choice cancellation with ordinary routes', async () => {
+  const h = harness(); h.transition()
+  const menuWrites: string[] = []
+  const pendingMenu = h.open('/channels/thread', { state: { menu: true } }, () => {
+    menuWrites.push('replace menu root', 'push detail')
+  })
+  const latest = h.open('/projects/selected')
+  h.settle(); await Promise.all([pendingMenu, latest])
+  assert.deepEqual(menuWrites, [], 'a newer ordinary choice cancels the whole queued menu action')
+  assert.deepEqual(h.calls, [['/projects/selected', undefined]])
+  await h.open('/channels/thread', {}, () => { menuWrites.push('replace menu root', 'push detail') })
+  assert.deepEqual(menuWrites, ['replace menu root', 'push detail'])
+})

@@ -43,6 +43,8 @@ export type PhoneNavigationApi = {
   // A navigation the person did not ask for: replaces, forwards state, waits
   // for the stack to settle, and is dropped if the location moved on.
   redirect: (to: RedirectTarget, options?: RedirectOptions) => void
+  // Select a contextual menu row while keeping its menu one browser Back away.
+  openFromMenu: (to: string, state: Record<string, unknown>) => void
   history: NavigationHistory
   // Where a section's rail tab goes: the last place visited there this
   // session, else the section root.

@@ -45,6 +45,7 @@ import { exerciseMessageRef } from './message-ref.mjs'
 import { startMockModelServer } from './mock-server.mjs'
 import { exercisePhoneColumn } from './phone-column.mjs'
 import { openGallery, shot } from './viewports.mjs'
+import { exerciseTreeMenuReturn } from './tree-menu-return.mjs'
 
 const SCREENSHOTS = process.env.NESSIE_COMMUNICATION_ARTIFACTS ?? resolve(
   import.meta.dirname, '..', '..', '..', 'e2e', 'screenshots', 'agent-conversations',
@@ -473,6 +474,24 @@ const main = async () => {
     outsiderContext = await openViewportContext(browser, { name: 'desktop', token: outsiderToken })
     outsiderPage = (await outsiderContext.newPage()).page
     const desktop = gallery.pages.desktop
+    if (process.env.NESSIE_TREE_RETURN_ONLY === '1') {
+      await setNavigationStyle('tree')
+      const title = 'Tree menu return fixture'
+      const conversation = await pipeline.prisma.thread.create({
+        data: {
+          agentId: fixture.agent.id,
+          channelId: fixture.dmRoom.id,
+          startedByUserId: fixture.owner.id,
+          title,
+          messages: { create: { content: title, role: 'user', userId: fixture.owner.id } },
+        },
+      })
+      await exerciseTreeMenuReturn({
+        fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: conversation.id, title,
+      })
+      console.log('[agent-conversations e2e] PASS: tree menu return at three widths and latest toggle')
+      return
+    }
     const exerciseCommunications = async () => {
       const seeded = await seedCommunicationHistory(pipeline.prisma, fixture)
       const listed = await apiOk(`/api/agents/${fixture.agent.id}/communications`, ownerToken)
@@ -741,6 +760,10 @@ const main = async () => {
       'the first conversation holds nothing the second was told')
     assert.equal(betaFeed.includes(ALPHA_QUESTION), false,
       'the second conversation holds nothing the first was told')
+
+    await exerciseTreeMenuReturn({
+      fixture, gallery, goto, screenshots: SCREENSHOTS, threadId: betaThreadId, title: BETA_QUESTION,
+    })
 
     await gallery.capture('start-two', async (page, viewport) => {
       await goto(page, `${room}/threads/${betaThreadId}`)

@@ -385,7 +385,7 @@ export const useAdminShell = () => {
     return byChannel;
   }, [agents, personalAssistantAgent, personalAssistantChannel, sidebarAgentDms, sidebarProductAssistants]);
 
-  const navigateToChannel = useAgentDmEntry({ agentIdByDmChannelId, channels, currentChannelId });
+  const navigateToChannel = useAgentDmEntry({ agentIdByDmChannelId, currentChannelId });
 
   const openPersonalAssistant = useCallback(async () => {
     if (personalAssistantChannel) {
