@@ -60,15 +60,12 @@ export const shouldDeliverWsNotification = async (
   const notificationDashboardScopes = notificationScopes.filter(
     (scope): scope is Extract<WsScope, { kind: 'dashboard' }> => scope.kind === 'dashboard',
   )
-  if (notificationUserScopes.length > 0) return true
-
   if (notificationChannelScopes.length > 0) {
     for (const scope of notificationChannelScopes) {
       if (!(await input.canAccessChannel(scope.channelId))) {
         return false
       }
     }
-    return true
   }
 
   if (notificationDashboardScopes.length > 0) {
@@ -77,8 +74,19 @@ export const shouldDeliverWsNotification = async (
         return false
       }
     }
+  }
+
+  // A recipient narrows addressing, not the resource's selected-team boundary.
+  // Preserve user-only/org+user hints, but never let an explicit recipient skip
+  // its original channel, dashboard or team authority.
+  if (notificationUserScopes.length > 0) {
+    for (const scope of notificationScopes) {
+      if (scope.kind === 'team' && (!input.canAccessTeam
+        || !(await input.canAccessTeam(scope.organizationId, scope.teamId)))) return false
+    }
     return true
   }
+  if (notificationChannelScopes.length > 0 || notificationDashboardScopes.length > 0) return true
 
   // Organization and agent scopes were authorized at subscribe time and never
   // again, so a deactivated member kept the org feed and a person who lost

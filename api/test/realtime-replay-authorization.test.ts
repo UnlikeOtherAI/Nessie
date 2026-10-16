@@ -127,7 +127,7 @@ test('an old idless publisher survives hydration and retains no fabricated curso
   assert.equal(f.connection.lastEventId, 0n)
 })
 
-test('executor replay uses the same resource check and bounded gate as live delivery', async () => {
+test('executor replay checks current resource custody on every event just like live delivery', async () => {
   let checks = 0
   const f = fixture({ entitlements: { canAccessExecutorEvent: async () => { checks += 1; return false } } })
   const executorMessage = { type: 'event' as const, event: 'executor.status.changed', ts: new Date().toISOString(),
@@ -138,7 +138,7 @@ test('executor replay uses the same resource check and bounded gate as live deli
   assert.equal(result, 'denied')
   assert.deepEqual(f.frames, [])
   await f.deliverUserReplayEvent(f.connection, { ...row, id: 2n })
-  assert.equal(checks, 1, 'valid executor envelopes must consult the resource authority once in the bounded burst')
+  assert.equal(checks, 2, 'each valid executor envelope must consult current resource authority, even inside the team TTL')
 })
 
 test('thread live checks serialize before watermarks', async () => {
