@@ -86,6 +86,13 @@ tasks. Run `test:ui:retained-domain-performance` in its own local UI process for
 real facade coverage, completion/target-read races, mixed pull refresh and a
 covered-history gap revealed while the authoritative response is held. Retain
 its failing pre-repair body-visibility oracle; source presence is not a pass.
+`test:ui:paged-read-cancellation-performance --filter=@nessie/admin` is a separate
+local-only fresh UI process with normal `^build`. Its actual loopback HTTP
+controls cover last-reader unmount/filter replacement, a surviving same-key
+observer and a covered retained observer. Preserve the unchanged-source RED
+before forwarding the existing query/transport signal; do not treat observer
+disablement as permission to cancel a shared request. It has no DB authority
+coverage and never runs in CI.
 
 The shell tranche uses `test:interface-shell-performance` through Turbo on
 admin, API, schemas and team-admin with its isolated database. It covers compact
