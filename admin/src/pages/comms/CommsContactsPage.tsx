@@ -16,6 +16,7 @@ import { CustomerRecordsView } from '../../components/features/comms/CustomerRec
 import { SuggestionsView } from '../../components/features/comms/contacts/SuggestionsView'
 import { FilterChipList, type FilterChip } from '../../components/features/comms/FilterChipList'
 import { EmptyState } from '../../components/shared/EmptyState'
+import { QueryState } from '../../components/shared/QueryState'
 import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
@@ -29,7 +30,8 @@ import { useContactList } from '../../facades/comms-contacts/hooks'
 import { crmFieldsPath } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
+import { useCommsStages } from '../../facades/comms/overview'
+import { retainCommsReadAfterError } from '../../facades/comms/refresh'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsContactsPath } from '../../layouts/admin-shell/comms-menu'
 import { useTitleRename } from '../../hooks/useTitleRename'
@@ -138,7 +140,7 @@ export const CommsContactsPage = () => {
   const endpointId = view === 'all' && !listId ? (params.get('endpoint') ?? '') : ''
   const q = listId ? '' : params.get('q') ?? ''
   const sort = params.get('sort') === 'name' ? 'name' : 'lastSeen'
-  const lifecycle = useCommsOverviewLifecycle(teamId || activeTeamId, view === 'all')
+  const lifecycle = useCommsStages(teamId || activeTeamId, view === 'all')
   const stages = lifecycle.data?.state === 'ready' ? lifecycle.data : null
   // A stage belongs to one team's CRM: the named team, else the one the read answered for.
   const stageTeam = teamId || stages?.teamId || ''
@@ -147,6 +149,7 @@ export const CommsContactsPage = () => {
     { endpointId, listId, q, sort, stage, teamId: listId ? '' : stage ? stageTeam : teamId },
     view === 'all' && !noAuthority && !listGone && (!stage || Boolean(stageTeam)),
   )
+  const refreshFailed = retainCommsReadAfterError(list.query)
   const [draft, setDraft] = useState(q)
   const [syncedQ, setSyncedQ] = useState(q)
   if (syncedQ !== q) {
@@ -380,30 +383,20 @@ export const CommsContactsPage = () => {
           <PageBody className="gap-4">
             {toolbar}
             <div className="grid gap-0">
-            {list.query.isError && !noAuthority && !listGone ? (
-              <EmptyState
-                action={
-                  <button
-                    className="admin-button admin-button-secondary admin-button-compact"
-                    onClick={() => void list.query.refetch()}
-                    type="button"
-                  >
-                    {t('contacts.retry')}
-                  </button>
-                }
-              >
-                {t('contacts.loadFailed')}
-              </EmptyState>
-            ) : (
-              <ContactsTable
+            <QueryState errorLabel={t('contacts.loadFailed')} loadingLabel={tComms('queue.loading')}
+              query={{ ...list.query, isLoading: false,
+                isError: list.query.isError && !refreshFailed && !noAuthority && !listGone }}>
+              {() => <ContactsTable
                 action={rowAction}
                 empty={empty}
                 loading={!noAuthority && !listGone && (list.query.isLoading
                   || (Boolean(stage) && lifecycle.isLoading) || (Boolean(listId) && lists.isLoading))}
                 rows={noAuthority || listGone ? [] : list.items}
                 teams={teams}
-              />
-            )}
+              />}
+            </QueryState>
+            {refreshFailed ? <QueryState errorLabel={t('contacts.loadFailed')} loadingLabel={tComms('queue.loading')}
+              query={list.query}>{() => null}</QueryState> : null}
             </div>
           </PageBody>
           <PageFooter>

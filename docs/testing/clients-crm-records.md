@@ -57,6 +57,27 @@ uppercase toggle-only sections with chevrons, and the Contacts plus opening
 the shared creation dialog for the current team. `test:e2e:comms` covers the
 full existing Clients workflow, including import recovery in seven locales.
 
+`pnpm --filter @nessie/admin test:e2e:clients-loading` exercises the actual
+Clients menu, Inbox, Contacts and conversation reader at 1280 and 390 pixels.
+It holds definition reads to inspect the shared loading state, then holds counts
+while asserting stage links work, reloads a collapsed Lifecycle branch and
+reopens it, holds a background Inbox refresh while checking existing rows, and
+verifies collapsed parents do not fetch their expanded children. It retains
+rows during transient Inbox/Contacts failures, and tests both HTTP 503 and a
+typed provider-unavailable answer after stage labels were ready, then a 403
+that removes those labels and a successful Retry. `COMMS_SHOTS_DIR` chooses its
+screenshot directory. The HTTP fixture boundary is explicit; it makes no live
+CRM requests. The focused `test:clients-lifecycle` Turbo gate includes provider
+metadata/count contracts, caller-scoped cache/revision/denial checks, and the
+PostgreSQL Inbox and overview route suites. Export `DATABASE_URL` for that gate.
+
+For a repeatable call-count profile, run `node --import tsx
+api/scripts/profile-comms-stage-reads.ts <output.json>` after the focused Turbo
+prerequisites. It compares the previous label operation (`lifecycleSummary`)
+against `lifecycleStages` using the actual HubSpot and DeepCRM adapters, ten
+stages and a synthetic delayed transport. Its timings exclude authentication,
+SQL and actual CRM latency; they are not production latency measurements.
+
 With a dedicated migrated `DATABASE_URL` exported, run the focused API
 prerequisites and suites together:
 
