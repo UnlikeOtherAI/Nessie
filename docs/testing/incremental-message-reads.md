@@ -212,6 +212,8 @@ never product behavior. The explicit contract and role are recorded in the
 fixture and result. A single capture still has the common runner's `candidate`
 label even when the product is the baseline; the explicit role and supplied
 `--product-revision` identify that capture without inferring from its URL.
+An all-PERF-08 candidate invocation therefore sets `PERF_08_READ_MODE=detail`;
+`--scenario` can select the original four-action probe without that input.
 
 Before each mutation, response listeners are armed for every loaded history
 cursor on the baseline or the canonical one-message GET on the candidate. The
@@ -226,8 +228,7 @@ Run these as two independent captures with the same browser and fixtures.
 The frozen baseline is preview mode and the retained candidate is dev mode;
 these captures support API request/response-byte comparison only. Qualifying
 paired latency work must use the same production build mode separately. The
-new three-action comparison is prepared but has not yet run; its results must
-not be inferred from source or combined with the six four-action results below.
+three-action comparison is separate from the six four-action results below.
 An initial twenty-page candidate phone run reached edit/reaction successfully
 but timed out on a hidden Delete toolbar; its failed artifacts remain retained.
 The shared evaluator reopens touch actions through neutral row padding, avoiding
@@ -236,6 +237,8 @@ state check and two assumed toggles could still end closed across the idle timer
 The evaluator now observes and records actual open/fading state after each real
 gesture and paint, bounded to three attempts. It requires a visible strip without
 forcing hidden controls or changing the product's normal idle behavior.
+The final twenty-page phone run passed, with open/non-fading state observed
+after each first gesture. Both prior failures remain retained.
 
 ## Evidence status
 
@@ -249,7 +252,10 @@ marker and populated-root positive control passed. The pure pending-selector
 and manual-staleness repair passed the official admin gate at `4b5fb620b5`:
 102/102 tests with zero failures/cancellations/skips and 32/32 lint/type/test
 tasks. The mark-only/sticky presentation extension and its fifteenth owner
-regression still need runtime verification while PERF-09 owns the compiler lane.
+regression then passed the normal admin gate at `d8ffa98e7f`: 103/103 tests,
+zero failures/cancellations/skips, and 32/32 lint/type/test tasks (29 cached).
+Its log is `focused-admin-103-d8.log`; unchanged API/worker DB evidence was not
+replayed for this admin-only extension.
 
 All six local headless cases passed at `4b5fb620b5` on Maxis, against the owning
 channel surface at fixed 6064/6065 in dev mode: 1/5/20 loaded pages, each at
@@ -280,6 +286,45 @@ the external performance evidence directory on Maxis and Minis.
 
 Failed probes remain retained. Corrected probes await actual canonical reads,
 preserve touch-menu state, deliver real routed socket frames and use the
-existing deletion tombstone. Parent-driven review is still open. Source checks
-use this worktree's configuration and file scope; Minis reads installed lint
-dependencies without copying or linking them into the tree.
+existing deletion tombstone. The parent's independent four-cell review of
+5/20 pages at desktop/phone passed edit, reaction, lifecycle and delete, draft,
+loaded order, storage, errors and viewport checks; all 20 stage originals were
+personally inspected. Source checks use this worktree's configuration and file
+scope. Minis installed its own dependencies offline with zero downloads. Its
+existing schema build outputs were transported only from this worktree's own
+Maxis mirror after matching 392 source/config/lockfile inputs and all 852 output
+hashes; provenance is retained and no fresh build is claimed.
+
+The supported-mutation comparison completed all twelve cells on Minis using
+Chromium `151.0.7922.34`: frozen preview `95fa0a3860` versus dev `4b5fb620b5`.
+The same edit, reaction and delete controls produced these actual totals at
+both desktop 1280 and phone 390:
+
+| Loaded pages | Before history GETs | After detail GETs | Before decoded bytes | After decoded bytes |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | 3 | 47,236 | 1,462 |
+| 5 | 15 | 3 | 235,213 | 1,462 |
+| 20 | 60 | 3 | 940,711 | 1,462 |
+
+Before had zero detail GETs; after had zero history GETs. Decoded bytes are the
+completed `response.body()` buffers. Chromium's separate reported response-body
+sizes were 47,218 / 235,123 / 940,351 before and 1,444 after, with both raw fields
+retained. Every passing cell checked saved content/reaction/tombstone, complete
+loaded order, the unsent draft, body-free saved storage, viewport width and zero
+page/console errors. These are controlled HTTP request/byte results, not real
+PostgreSQL query counts or qualified latency/CPU improvements.
+
+Baseline and five candidate cells used evaluator `d8ffa98e7f`; the final phone
+cell used `7966aa6e84` with the bounded touch observer. Successful artifacts are
+`supported-before-{1,5,20}`, `supported-after-{1,5}`, `supported-after-20`
+(desktop), and `supported-after-20-phone-observed`. The two failed phone
+attempts remain in `supported-after-20` and `supported-after-20-phone-repaired`.
+`supported-comparison-summary.json` enumerates the twelve successful source,
+mode, role and browser receipts; `supported-comparison-inputs.json` records the
+server and artifact provenance. The originals and logs remain outside worktrees.
+
+These assertions describe the isolated source above, where all loaded rows were
+mounted. Current main's `VirtualTranscript` needs separate combined-source
+verification with the adapted owning fixture: preserve all logical history and
+oldest-row reachability/order without requiring 1,000 mounted DOM rows. The
+parent owns that final integration and PERF-07's presentation/recovery proof.
