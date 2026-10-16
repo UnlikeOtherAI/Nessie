@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { agents, ids, menuSavedReadFixture, privateBody, profileName } from './menu-fixture.mjs'
+import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } from './menu-fixture.mjs'
 
 const output = process.env.MENU_SAVED_READ_EVIDENCE_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/read-cache')
 const results = []
@@ -12,6 +12,18 @@ const saved = (page) => page.evaluate(() => Object.keys(localStorage)
   .filter((key) => key.endsWith(':nessie.read-cache.v2')).map((key) => localStorage.getItem(key)).join(''))
 const waitSaved = (page, text) => page.waitForFunction((value) => Object.keys(localStorage)
   .some((key) => key.endsWith(':nessie.read-cache.v2') && localStorage.getItem(key)?.includes(value)), text)
+const waitNoSaved = (page, text) => page.waitForFunction((value) => Object.keys(localStorage)
+  .every((key) => !key.endsWith(':nessie.read-cache.v2') || !localStorage.getItem(key)?.includes(value)), text)
+const waitSavedDirectory = (page) => page.waitForFunction(() => {
+  const search = new URLSearchParams(location.search)
+  return Object.keys(localStorage).some((key) => {
+    if (!key.endsWith(':nessie.read-cache.v2')) return false
+    const snapshot = JSON.parse(localStorage.getItem(key))
+    return snapshot.entries.some((entry) => entry.key[0] === 'projects' && entry.key[1] === 'directory'
+      && entry.key[2] === '{}' && entry.key[3] === search.get('cursor')
+      && entry.key[4] === (search.get('direction') ?? 'forward') && entry.key[5] === 25)
+  })
+})
 const visible = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true })
 const current = (page) => page.locator('[data-phone-navigation-layer="current"]')
 const directory = (page) => page.getByRole('table').filter({ visible: true })
@@ -37,7 +49,9 @@ try {
         localStorage.setItem('menu-migration-seeded', '1')
       }
     }, agents.map((agent) => agent.id))
+    let activitySocket
     await page.routeWebSocket('**/api/activity*', (ws) => {
+      activitySocket = ws
       ws.onMessage((raw) => {
         const message = JSON.parse(String(raw))
         if (message.type === 'set_subscriptions') ws.send(JSON.stringify({
@@ -103,7 +117,7 @@ try {
       await navigate('/projects/directory')
       await project(page, 'Project 25').waitFor()
       await member(page).first().waitFor()
-      await waitSaved(page, 'Project 25')
+      await waitSavedDirectory(page)
       const directorySnapshot = await saved(page)
       assert(!directorySnapshot.includes(profileName), 'directory members remain live')
       assert(directorySnapshot.includes('"directory","{}",null,"forward",25'))
@@ -120,7 +134,7 @@ try {
       await project(page, 'Project 31').waitFor()
       assert(fixture.directoryRequests.some((request) => request.cursor === '25'
         && request.direction === 'forward' && request.limit === '25'))
-      await waitSaved(page, 'Project 31')
+      await waitSavedDirectory(page)
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await project(page, 'Project 31').waitFor()
@@ -178,6 +192,46 @@ try {
       await shot('board-cards-settled')
       await shot('board-back')
 
+      // Drive the real transition hook through Cancel task. A late mutation
+      // failure must not roll its old board/card snapshots back over a refusal.
+      await waitSaved(page, 'Updated delivery ticket')
+      await visible(page, 'Updated delivery ticket').click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
+      fixture.holdTransition()
+      const transitionPath = `/api/tasks/${task.id}/transition`
+      const started = page.waitForRequest((request) => new URL(request.url()).pathname === transitionPath)
+      await page.getByRole('dialog', { name: 'Cancel “Updated delivery ticket”?', exact: true })
+        .getByRole('button', { name: 'Cancel task', exact: true }).click()
+      await started
+      fixture.failTasks(403)
+      const refused = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith('/tasks')
+        && response.status() === 403)
+      assert(activitySocket)
+      activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
+        data: { taskId: task.id, status: 'inbox' } }))
+      await refused
+      await waitNoSaved(page, 'Updated delivery ticket')
+      assert(!(await saved(page)).includes('Updated delivery ticket'))
+      await shot('rollback-refusal-mutation-held')
+      fixture.failTasks(503)
+      const failed = page.waitForResponse((response) => new URL(response.url()).pathname === transitionPath)
+      fixture.failTransition()
+      await failed
+      await page.getByRole('alert').filter({ hasText: 'Transition rejected' }).waitFor()
+      await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click()
+      await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
+      assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
+      assert(!(await saved(page)).includes('Updated delivery ticket'))
+      await shot('rollback-failed-no-revival')
+      fixture.hold()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.locator('[data-skeleton="board"]').waitFor()
+      assert.equal(await visible(page, 'Updated delivery ticket').count(), 0)
+      await shot('rollback-refusal-immediate-reload')
+      fixture.recoverTasks()
+      fixture.release()
+      await visible(page, 'Updated delivery ticket').waitFor()
+
       fixture.hold()
       await go(`/projects/${ids.project}/board?assignee=unassigned`)
       await page.locator('[data-skeleton="board"]').waitFor()
@@ -194,7 +248,7 @@ try {
 
       await navigate('/projects/directory')
       await project(page, 'Project 25').waitFor()
-      await waitSaved(page, 'Project 25')
+      await waitSavedDirectory(page)
       fixture.switchUser()
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
@@ -203,7 +257,7 @@ try {
       await shot('other-person-held')
       fixture.release()
       await project(page, 'Project 25').waitFor()
-      await waitSaved(page, 'Project 25')
+      await waitSavedDirectory(page)
       fixture.fail(403)
       await page.reload({ waitUntil: 'domcontentloaded' })
       await current(page).getByRole('button', { name: 'Retry', exact: true }).waitFor()
@@ -224,7 +278,7 @@ try {
       await shot('failure')
       console.error({ errors, pending: fixture.pending, recent: fixture.calls.slice(-20), saved: await saved(page) })
       throw error
-    } finally { fixture.release(); await context.close() }
+    } finally { fixture.release(); fixture.failTransition(); await context.close() }
   }
   await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ results }, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }
