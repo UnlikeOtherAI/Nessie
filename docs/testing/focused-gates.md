@@ -26,8 +26,10 @@ The admin gate includes locale loading, feed derivation, eager import boundaries
 native locale publication and thread cache/read invalidation. API/runtime legs
 include bounded inbox reads versus an exhaustive disclosure oracle, real signed
 request admission, body-free summaries and SQL/JavaScript predicate equivalence.
-Run the UI memoization/provider-lifetime files with the existing local `test:ui`
-runner, outside this non-UI gate. A DB leg with skips is not accepted coverage.
+Run `test:ui:startup-performance --filter=@nessie/admin` through Turbo locally
+for the memoized feed, locale-loading lifetime and presence-lookup regressions.
+It uses the existing UI runner and normal `^build` prerequisites in a fresh
+process, outside the non-UI gate and CI. A DB leg with skips is not accepted coverage.
 The admin unit gate also covers pending blob-read sharing. Run
 `pnpm --filter @nessie/admin test:ui:blob-read-sharing` locally for simultaneous
 mounted readers, surviving observers, MIME pinning and retired-response fences.

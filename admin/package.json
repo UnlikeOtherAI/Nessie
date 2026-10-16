@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:ui:startup-performance": "node scripts/run-tests.mjs ui test/channel-feed-memoization.test.tsx test/localization-loading-lifetime.test.tsx test/presence-lookup-stability.test.tsx",
     "test:ui:paged-read-cancellation-performance": "node scripts/run-tests.mjs ui test/paged-list-cancellation-ui.test.tsx",
     "test:realtime-performance": "node scripts/run-tests.mjs unit test/shared-event-stream.test.ts test/event-stream-rotation.test.ts test/incoming-call-recovery.test.ts test/incoming-call-reader.test.ts test/caller-call-dialog.test.ts test/layer-read-activity.test.ts test/pull-to-refresh.test.ts test/pull-to-refresh-gesture.test.ts test/realtime-gap-bootstrap.test.ts test/thread-gap-recovery.test.ts test/task-realtime.test.ts",
     "test:ui:realtime-layer-performance": "node scripts/run-tests.mjs ui test/layer-read-activity-ui.test.tsx",
