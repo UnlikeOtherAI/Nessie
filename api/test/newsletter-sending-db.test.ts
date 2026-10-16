@@ -65,7 +65,7 @@ dbTest('the audience is read from the CRM a slice a request, and everyone left o
     ['resolving', 3, 11], ['resolving', 6, 11], ['resolving', 9, 11], ['resolving', 11, 11], ['ready', 11, 11],
   ])
   assert.deepEqual(answers.map((answer) => answer.recipients), [2, 2, 3, 4, 4])
-  const expected = { bounced: 1, duplicate: 1, noEmail: 1, unreadable: 2, unsubscribed: 2 }
+  const expected = { bounced: 1, declined: 0, duplicate: 1, noEmail: 1, unreadable: 2, unsubscribed: 2 }
   assert.deepEqual(answers.at(-1), { looked: 11, recipients: 4, skipped: expected, state: 'ready', total: 11 })
 
   const rows = await f.prisma.newsletterRecipient.findMany({ where: { campaignId: draft.id }, orderBy: { email: 'asc' } })
@@ -467,7 +467,7 @@ dbTest('a resend goes to the people the original missed: who did not open it, wh
   assert.deepEqual(answers.slice(1).map((answer) => answer.recipients), [1, 2, 2, 2])
   assert.deepEqual(answers.at(-1), {
     looked: 5, recipients: 2, state: 'ready', total: 5,
-    skipped: { bounced: 0, duplicate: 1, noEmail: 1, unreadable: 0, unsubscribed: 1 },
+    skipped: { bounced: 0, declined: 0, duplicate: 1, noEmail: 1, unreadable: 0, unsubscribed: 1 },
   })
   const recipients = async (campaignId: string) => (await f.prisma.newsletterRecipient.findMany({
     where: { campaignId }, orderBy: { email: 'asc' },

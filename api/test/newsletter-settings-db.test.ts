@@ -25,7 +25,7 @@ const settings = async (f: NewsletterWorld) =>
 
 dbTest('settings are the team’s: the footer’s address and who follows up, by default and by list', async (t) => {
   const f = await newsletterWorld(t)
-  const blank = { followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '' }
+  const blank = { challenge: null, followUp: { byList: {}, defaultAgentId: null }, picturesFolder: null, postalAddress: '' }
   assert.deepEqual(await settings(f), blank)
 
   const juno = await f.agent('Juno'); const mira = await f.agent('Mira')
@@ -178,7 +178,13 @@ dbTest('a record’s standing is its last campaigns and why newsletters skip its
     assert.equal(response.statusCode, 200, response.body)
     return NewsletterRecordStandingSchema.parse(response.json().data)
   }
-  assert.deepEqual(await standing('r1'), { recent: [], skipped: [] })
+  /** What the newsletters themselves know; consent is the CRM's, and has its own suite. */
+  const history = async (recordId: string) => {
+    const { recent, skipped } = await standing(recordId)
+    return { recent, skipped }
+  }
+  assert.deepEqual((await standing('r1')).consent, { at: null, source: null, state: 'not_confirmed' })
+  assert.deepEqual(await history('r1'), { recent: [], skipped: [] })
 
   const older = await sentCampaign(f, ['r1', 'r2'], { sentAt: new Date(Date.now() - 48 * 3_600_000) })
   const newer = await sentCampaign(f, ['r1'], { sentAt: new Date(Date.now() - 3_600_000) })
@@ -211,11 +217,11 @@ dbTest('a record’s standing is its last campaigns and why newsletters skip its
   // Somebody else's record is somebody else's standing.
   assert.deepEqual((await standing('r2')).recent.map((row) => row.campaignId), [older.id])
   assert.deepEqual((await standing('r2')).skipped, [])
-  assert.deepEqual(await standing('never-sent-anything'), { recent: [], skipped: [] })
+  assert.deepEqual(await history('never-sent-anything'), { recent: [], skipped: [] })
 
   // Another team's CRM has its own records: the same id there is not this person.
   f.as(f.seed.outsider.id)
-  assert.deepEqual(await standing('r1'), { recent: [], skipped: [] })
+  assert.deepEqual(await history('r1'), { recent: [], skipped: [] })
   const foreign = await f.send('DELETE', `${ROOT}/suppressions/${bounce.id}`, { delete: true })
   assert.equal(foreign.statusCode, 404); assert.equal(foreign.json().error.code, 'NOT_FOUND')
 
@@ -236,5 +242,5 @@ dbTest('a record’s standing is its last campaigns and why newsletters skip its
 
   // A team with no CRM has nobody to stand anywhere: an empty answer, not a refusal.
   await f.prisma.commsCrmAuthority.delete({ where: { id: f.authority.id } })
-  assert.deepEqual(await standing('r1'), { recent: [], skipped: [] })
+  assert.deepEqual(await history('r1'), { recent: [], skipped: [] })
 })
