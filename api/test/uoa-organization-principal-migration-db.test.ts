@@ -659,7 +659,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
   'a refused populated-tenant conversion leaves its binding unchanged')
   const conversionOrganizationId = randomUUID()
   const conversionProjectId = randomUUID()
-  await successClient.query(`INSERT INTO organizations (id, name, updated_at) VALUES ($1, 'Converted Tenant', now())`,
+  await successClient.query(`INSERT INTO organizations (id, name, updated_at) VALUES ($1, NULL, now())`,
     [conversionOrganizationId])
   await successClient.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
     VALUES ($1, 'Genuine Nessie grant', $2, now(), now())`, [conversionProjectId, conversionOrganizationId])
