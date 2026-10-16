@@ -152,15 +152,25 @@ export const loadPushBadgeCount = async (
 ): Promise<number> => {
   const audience = await currentBadgeAudience(prisma, input, readEntitlements)
   if (!audience) return 0
+  if (audience.localTeamIds.length === 0) return 0
+  const alertAudience = audience.currentAuthority
+    ? visibleUserAlertWhere({
+      ...input,
+      currentAuthority: audience.currentAuthority,
+      teamProductScopes: audience.teamProductScopes,
+    })
+    : {
+      OR: audience.localTeamIds.map((teamId) => visibleUserAlertWhere({
+        ...input,
+        teamId,
+        teamProductScopes: audience.teamProductScopes,
+      })),
+    }
   const [messages, attention] = await Promise.all([
     unreadMessageCount(prisma, { ...input, localTeamIds: audience.localTeamIds }),
     prisma.userAlert.count({
       where: {
-        ...visibleUserAlertWhere({
-          ...input,
-          currentAuthority: audience.currentAuthority,
-          teamProductScopes: audience.teamProductScopes,
-        }),
+        ...alertAudience,
         kind: { in: ['task_assigned', 'knowledge_published'] },
         readAt: null,
       },
