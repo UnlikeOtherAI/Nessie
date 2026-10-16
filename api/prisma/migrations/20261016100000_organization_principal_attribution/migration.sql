@@ -1,3 +1,5 @@
+BEGIN;
+
 -- A product attribution anchor keeps organization-scoped Nessie records tied
 -- to the same stable person after UOA membership is removed. It carries no
 -- role, activation, profile, or membership state and never grants access.
@@ -180,3 +182,5 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER users_preserve_uoa_subject
 BEFORE UPDATE OF uoa_sub ON users
 FOR EACH ROW EXECUTE FUNCTION preserve_user_uoa_subject();
+
+COMMIT;

@@ -1,3 +1,5 @@
+BEGIN;
+
 -- Product-owned records retain their principal attribution after an upstream
 -- organization removes the person. These foreign keys prove tenant attribution
 -- only; every authorization decision still uses current UOA state.
@@ -57,16 +59,11 @@ ALTER TABLE "mailbox_connections"
     REFERENCES "organization_principals"("organization_id", "user_id")
     ON DELETE NO ACTION ON UPDATE NO ACTION;
 
-ALTER TABLE "browser_personal_access_grants"
-  DROP CONSTRAINT "browser_personal_access_grants_member_fkey",
-  ADD CONSTRAINT "browser_personal_access_grants_member_fkey"
-    FOREIGN KEY ("organization_id", "user_id")
-    REFERENCES "organization_principals"("organization_id", "user_id")
-    ON DELETE CASCADE ON UPDATE NO ACTION;
-
 ALTER TABLE "local_inference_hosts"
   DROP CONSTRAINT "local_inference_hosts_custodian_fkey",
   ADD CONSTRAINT "local_inference_hosts_custodian_fkey"
     FOREIGN KEY ("organization_id", "custodian_user_id")
     REFERENCES "organization_principals"("organization_id", "user_id")
     ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+COMMIT;
