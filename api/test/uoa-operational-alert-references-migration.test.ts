@@ -61,6 +61,7 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   const boundProject = randomUUID()
   const boundTeam = randomUUID()
   const localProject = randomUUID()
+  const boundProductProject = randomUUID()
   const ruleId = randomUUID()
   const domainId = randomUUID()
   const localTeamId = randomUUID()
@@ -74,12 +75,14 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   ])
   await client.query(`
     INSERT INTO projects (id, name, organization_id, updated_at)
-    VALUES ($1, NULL, $2, now()), ($3, 'Nessie project', $4, now())`, [
-    boundProject, boundOrg, localProject, localOrg,
+    VALUES ($1, NULL, $2, now()), ($3, 'Nessie project', $4, now()),
+           ($5, 'Bound-team product project', $2, now())`, [
+    boundProject, boundOrg, localProject, localOrg, boundProductProject,
   ])
   await client.query(`
     INSERT INTO teams (id, name, project_id, external_org_id, external_team_id, updated_at)
     VALUES ($1, NULL, $2, 'uoa-org-1', 'uoa-team-1', now())`, [boundTeam, boundProject])
+  await client.query('UPDATE projects SET team_id = $1 WHERE id = $2', [boundTeam, boundProductProject])
   await client.query(`
     INSERT INTO automatic_membership_domains
       (id, organization_id, domain, status, challenge, challenge_issued_at, challenge_expires_at)
@@ -134,6 +137,8 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
       scopeLabel: 'Copied UOA team', scopeName: 'Copied UOA team', reason: 'Copied UOA team exceeded budget' },
     { scopeType: 'project', scopeId: boundProject, organizationId: boundOrg,
       scopeLabel: 'Copied UOA anchor', scopeName: 'Copied UOA anchor', reason: 'Copied UOA anchor exceeded budget' },
+    { scopeType: 'project', scopeId: boundProductProject, organizationId: boundOrg,
+      scopeLabel: 'Bound-team product project', scopeName: 'Bound-team product project', reason: 'Project budget exceeded' },
     { scopeType: 'project', scopeId: localProject, organizationId: boundOrg,
       scopeLabel: 'Project Nessie project', scopeName: 'Nessie project', reason: 'Project budget exceeded' },
     { scopeType: 'organization', scopeId: localOrg, organizationId: localOrg,
@@ -147,6 +152,12 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
       id, 'budget.alert-dispatch', JSON.stringify(payload),
     ])
   }
+  const orphanTeamJobId = randomUUID()
+  const orphanTeamJob = { scopeType: 'team', scopeId: randomUUID(), organizationId: boundOrg,
+    scopeLabel: 'Old UOA team', scopeName: 'Old UOA team', reason: 'Old UOA team exceeded budget' }
+  await client.query('INSERT INTO queue_jobs (id, topic, payload) VALUES ($1, $2, $3::jsonb)', [
+    orphanTeamJobId, 'budget.alert-dispatch', JSON.stringify(orphanTeamJob),
+  ])
 
   await client.query(migrationSql)
   const alert = await client.query(
@@ -167,7 +178,7 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
 
   const jobs = await client.query('SELECT id, payload FROM queue_jobs WHERE id = ANY($1::uuid[]) ORDER BY id', [queueIds])
   const byId = new Map(jobs.rows.map((row) => [row.id, row.payload as Record<string, unknown>]))
-  const [orgId, teamId, anchorProjectId, projectId, localId] = queueIds
+  const [orgId, teamId, anchorProjectId, boundProductProjectId, projectId, localId] = queueIds
   assert.deepEqual(byId.get(orgId!), {
     scopeType: 'organization', scopeId: boundOrg, organizationId: boundOrg,
     scopeLabel: 'Organisation budget', reason: 'A budget alert needs review.',
@@ -180,8 +191,15 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
     scopeType: 'project', scopeId: boundProject, organizationId: boundOrg,
     scopeLabel: 'Project budget', reason: 'A budget alert needs review.',
   })
-  assert.deepEqual(byId.get(projectId!), queueRows[3])
-  assert.deepEqual(byId.get(localId!), queueRows[4])
+  assert.deepEqual(byId.get(boundProductProjectId!), queueRows[3])
+  assert.deepEqual(byId.get(projectId!), queueRows[4])
+  assert.deepEqual(byId.get(localId!), queueRows[5])
+  const orphanTeamBeforeMigration = await client.query('SELECT payload FROM queue_jobs WHERE id = $1', [orphanTeamJobId])
+  const expectedOrphanTeam = { ...orphanTeamJob }
+  delete expectedOrphanTeam.scopeName
+  expectedOrphanTeam.scopeLabel = 'Team budget'
+  expectedOrphanTeam.reason = 'A budget alert needs review.'
+  assert.deepEqual(orphanTeamBeforeMigration.rows[0].payload, expectedOrphanTeam)
 
   await client.query(`
     INSERT INTO user_alerts (id, organization_id, user_id, kind, metadata, event_key)

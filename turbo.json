@@ -364,6 +364,12 @@
       "outputs": [],
       "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]
     },
+    "@nessie/api#test:uoa-operational-alert-references": {
+      "dependsOn": [],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]
+    },
     "test:billing-statement": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL"],
