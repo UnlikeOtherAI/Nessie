@@ -56,6 +56,17 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    const sharingResponses = []
+    page.on('response', (response) => {
+      if (new URL(response.url()).pathname.endsWith('/sharing')) {
+        sharingResponses.push({ status: response.status(), url: response.url() })
+      }
+    })
+    page.on('requestfailed', (request) => {
+      if (new URL(request.url()).pathname.endsWith('/sharing')) {
+        sharingResponses.push({ failure: request.failure()?.errorText, url: request.url() })
+      }
+    })
     const grants = initialGrants()
     const writes = []
     const sharingReads = []
@@ -115,7 +126,7 @@ try {
         await page.screenshot({ animations: 'disabled', path: resolve(output, `${scenario.name}-missing-access.png`) })
         throw new Error(`No visible access control for ${name}; rendered controls: ${JSON.stringify(seen)}; `
           + `rows: ${JSON.stringify(rows)}; sharing requests: ${JSON.stringify(sharingReads)}; `
-          + `page errors: ${JSON.stringify(errors)}`)
+          + `sharing responses: ${JSON.stringify(sharingResponses)}; page errors: ${JSON.stringify(errors)}`)
       }
       return (await target.getAttribute('aria-label')).split(': ')[1]
     }
