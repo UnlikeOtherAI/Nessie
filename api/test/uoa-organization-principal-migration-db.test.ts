@@ -73,6 +73,22 @@ const createSchema = async (name: string): Promise<pg.Client> => {
   return client
 }
 
+const assertPristineMigrationDatabase = async (): Promise<void> => {
+  const client = new pg.Client({ connectionString: DATABASE_URL })
+  await client.connect()
+  try {
+    const extensions = await client.query(`
+      SELECT extension.extname, namespace.nspname AS schema
+      FROM pg_extension AS extension
+      JOIN pg_namespace AS namespace ON namespace.oid = extension.extnamespace
+      WHERE extension.extname = 'vector'`)
+    assert.deepEqual(extensions.rows, [],
+      'NESSIE_TEST_EMPTY_DATABASE_URL must be a pristine disposable database; pgvector is installed by history')
+  } finally {
+    await client.end()
+  }
+}
+
 const connectSchema = async (schema: string): Promise<pg.Client> => {
   const client = new pg.Client({ connectionString: DATABASE_URL })
   await client.connect()
@@ -101,6 +117,7 @@ const insertOrgAndUser = async (
 }
 
 emptyDbTest('backfills bound identity anchors, preserves local principals, and fails on ambiguous bound humans', async (t) => {
+  await assertPristineMigrationDatabase()
   const suffix = randomUUID().replaceAll('-', '')
   const successSchema = `uoa_anchor_ok_${suffix}`
   const successClient = await createSchema(successSchema)

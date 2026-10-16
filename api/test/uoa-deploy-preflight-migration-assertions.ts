@@ -21,8 +21,9 @@ export const verifyBaselineDeployPreflightRefusals = async (input: {
 }): Promise<void> => {
   const { client, organizationId, suffix } = input
   const missingSubjectUserId = randomUUID()
-  await client.query(`INSERT INTO users (id, email, updated_at)
-    VALUES ($1, $2, now())`, [missingSubjectUserId, `unmapped-${suffix}@example.test`])
+  await client.query(`INSERT INTO users (id, email, display_name, updated_at)
+    VALUES ($1, $2, 'Unmapped legacy member', now())`,
+  [missingSubjectUserId, `unmapped-${suffix}@example.test`])
   await client.query(`INSERT INTO organization_members
     (id, organization_id, user_id, role, created_at)
     VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), organizationId, missingSubjectUserId])

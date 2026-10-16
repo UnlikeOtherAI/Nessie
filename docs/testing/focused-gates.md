@@ -139,7 +139,11 @@ and pending acceptance. This gate does not repeat the fairness sweep.
 UOA identity attribution backfill and the product-FK cutover use
 `NESSIE_TEST_EMPTY_DATABASE_URL=… pnpm exec turbo run
 test:uoa-organization-principal-migration --filter=@nessie/api`. Point it at a
-dedicated scratch database: one isolated schema covers a successful Prisma
+new, dedicated scratch database with no preinstalled extensions; the historical
+replay installs pgvector in the schema being migrated, and the test rejects a
+reused database whose database-wide extension is already installed elsewhere.
+Ordinary API test discovery leaves this gate skipped unless the explicit
+`NESSIE_TEST_EMPTY_DATABASE_URL` is supplied. One isolated schema covers a successful Prisma
 upgrade through the pending membership contraction, an ambiguous-subject
 preflight refusal, and a deliberately orphaned attribution that must roll back
 the multi-statement FK cutover. It verifies bound profile
