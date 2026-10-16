@@ -7,6 +7,8 @@ import { decodeClientsReplyToken } from '@nessie/team-admin'
 import { liveApproverOrNull } from './approver.js'
 import { subtractImpliedScopes, type BasisScope } from './disclosure-basis.js'
 import type { RunContext } from './types.js'
+import { loadWebsiteChatAnswerSpaces } from './website-chat-answer-spaces.js'
+import { knowledgeSpaceReadScope } from '../pa-tools/knowledge-basis.js'
 
 /** Send policy depends on customer/run provenance, not the rest of execution setup. */
 export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'commsConversationId'> & {
@@ -31,7 +33,9 @@ export type ClientsSendGateContext = Pick<RunContext, 'consumedSources' | 'comms
  *  2. the run is a customer's wake (`clients.reply`) of the very conversation
  *     the reply token names;
  *  3. the run consumed nothing beyond what its activity room implies — the
- *     organisation, project, team and channel of the room, and its agents;
+ *     organisation, project, team and channel of the room, and its agents,
+ *     and on a website chat the folders its page names to answer visitors
+ *     from (what a page in them was built from still counts on its own);
  *  4. the conversation is under both reply limits.
  *
  * The limits are enforced inside the send's claim for every agent-written
@@ -49,7 +53,9 @@ export type ClientsSendGateDecision = {
 }
 
 const HOUR_MS = 60 * 60 * 1000
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  facebook: 'Facebook', instagram: 'Instagram', web: 'Website chat',
+}
 
 /** Why the person is being asked, in their words. Never the customer's name or the draft. */
 export const clientsGateReason = (decision: ClientsSendGateDecision): string => {
@@ -107,18 +113,40 @@ const loadTarget = async (
     : null
 }
 
+/**
+ * A website chat's folders, as a read of each records it. A channel manager
+ * chose them as what visitors are answered from, so reading them discloses
+ * nothing the channel has not already published.
+ */
+const websiteChatFolderScopes = async (prisma: PrismaClient, endpointId: string): Promise<BasisScope[]> => {
+  const folders = await loadWebsiteChatAnswerSpaces(prisma, endpointId)
+  if (folders.length === 0) return []
+  const spaces = await prisma.knowledgeSpace.findMany({
+    where: { id: { in: folders.map((folder) => folder.id) } },
+    select: {
+      organizationId: true, ownerAgentId: true, projectId: true, teamId: true, channelId: true, userId: true,
+      visibility: true,
+    },
+  })
+  return spaces.map(knowledgeSpaceReadScope)
+}
+
 /** What the activity room already implies: its organisation, project, team, channel and agents. */
 const roomImpliedScopes = async (
   prisma: PrismaClient,
   endpoint: ClientsSendTarget['endpoint'],
 ): Promise<BasisScope[]> => {
-  const room = endpoint.roomChannelId
-    ? await prisma.channel.findUnique({
-      where: { id: endpoint.roomChannelId },
-      select: { id: true, projectId: true, teamId: true, agentBindings: { select: { agentId: true } } },
-    })
-    : null
+  const [room, folders] = await Promise.all([
+    endpoint.roomChannelId
+      ? prisma.channel.findUnique({
+        where: { id: endpoint.roomChannelId },
+        select: { id: true, projectId: true, teamId: true, agentBindings: { select: { agentId: true } } },
+      })
+      : null,
+    endpoint.provider === 'web' ? websiteChatFolderScopes(prisma, endpoint.id) : [],
+  ])
   return [
+    ...folders,
     { scopeId: endpoint.organizationId, scopeType: 'organization' },
     { scopeId: endpoint.teamId, scopeType: 'team' },
     ...(room ? [

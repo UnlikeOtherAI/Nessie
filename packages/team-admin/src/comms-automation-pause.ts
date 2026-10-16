@@ -48,8 +48,11 @@ export const lockCommsConversation = async (
  * and under its locks: the pause, its reason and detail, the revision and send
  * fence advanced, `automation_paused` recorded with the agent as its actor
  * (nobody else caused it), and one attention alert queued, keyed by the
- * revision the pause wrote so a retry queues nothing. Null, with nothing
- * written, when a person already owns the conversation or it is already paused.
+ * revision the pause wrote so a retry queues nothing. A cause many
+ * conversations share — a website chat's automatic replies for the day — names
+ * its own `alertKey`, so the people told hear it once, not once per
+ * conversation. Null, with nothing written, when a person already owns the
+ * conversation or it is already paused.
  */
 export const pauseCommsConversationForAgent = async (
   tx: Tx,
@@ -61,6 +64,8 @@ export const pauseCommsConversationForAgent = async (
     reason: CommsAgentPauseReason
     detail?: string | null
     now?: Date
+    /** The alert's dedupe key, when the cause is wider than this conversation. */
+    alertKey?: string
   },
 ): Promise<{ revision: number } | null> => {
   const paused = await tx.commsConversation.updateMany({
@@ -99,7 +104,7 @@ export const pauseCommsConversationForAgent = async (
   await enqueueQueueJob(tx, {
     topic: COMMS_ATTENTION_ALERT_TOPIC,
     payload,
-    idempotencyKey: `clients-attention:conversation:${input.conversationId}:${revision}`,
+    idempotencyKey: input.alertKey ?? `clients-attention:conversation:${input.conversationId}:${revision}`,
   })
   return { revision }
 }

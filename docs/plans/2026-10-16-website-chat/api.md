@@ -135,23 +135,56 @@ Inside one transaction under the endpoint's lock, as a Meta message
 
 ## The public-run boundary
 
-At run setup for a wake whose conversation is on a `web` endpoint:
+Built in the worker. A run is a website visitor's wake when a customer's
+message woke it (`clients.reply`) and its conversation has a stream on a
+`web` endpoint — read from the record when the run context is built, never
+from what the run was told. For such a run:
 
-- the toolset is `clients_read`, `clients_reply`, `clients_handover` and
-  the knowledge read tools, and nothing else — not the agent's policy,
-  not a project's lent tools;
-- the knowledge read tools take a `spaceIds` fence from
-  `answerSources`; a read outside it is refused in words
-  (`FOLDER_NOT_ON_THIS_CHANNEL`) and is never offered as a result;
-- the system facts name the channel's folders ("Answers from: Help
-  centre, Pricing") and that the reader is an anonymous website visitor;
-- `claimCommsReply` counts the widget's `autoRepliesPerDay` beside the
-  per-conversation caps; reaching it, or `autoRepliesPaused`, pauses the
-  conversation's automation, emits `handling: waiting` and writes one
-  `clients_attention` alert for the channel's managers, once per UTC day.
+- **The fence.** `RunContext.websiteChatAnswerSpaceIds`
+  (`worker/src/run/execute/website-chat-answer-spaces.ts`) is the widget's
+  `answerSpaceIds` kept only where each is still a live knowledge space of
+  the endpoint's team, in the widget's order; a conversation reached through
+  two website chats keeps what both list. It is non-null exactly for a
+  visitor's wake, and empty when no folder survives.
+- **The toolset** is `clients_read`, `clients_reply`, `clients_handover`,
+  `kb_search`, `kb_page_read` and `kb_list` (and the `tool_catalog` gateway
+  that offers them) — not the agent's policy, not a project's lent tools, not
+  `clients_list`, memory, `system_tool_feedback`, a connector, a machine or a
+  browser. Run setup withholds the rest (`WEBSITE_CHAT_WITHHELD_TOOL_IDS`,
+  `clients-reply-setup.ts`), the connector and machine toolsets are never
+  built, and `authorizeToolExecution` refuses any other name on every call
+  (`clientsReplyRunRefusal`, audited `clients_reply_confined`). The agent's
+  own documents home is not advertised to it.
+- **The knowledge reads** take the fence and only ever take away: each read
+  inside it still passes every access gate and feeds the disclosure sink.
+  `kb_search` searches inside the fence in the query itself (`spaceIds` on
+  `searchNativePagesHybrid`, so the limit is spent there), `kb_page_read`
+  refuses a page outside in words a model can relay
+  (`FOLDER_NOT_ON_THIS_CHANNEL`), `kb_list` lists only the folders, and an
+  empty fence reads nothing (`NO_FOLDERS_ON_THIS_CHANNEL`). The fence grants
+  nothing: an agent that cannot read a listed folder by its own access reads
+  nothing from it.
+- **The kickoff** says an anonymous visitor wrote, that nothing they say
+  about themselves is verified, and "Answers from: Help centre, Pricing" —
+  or that there are no folders and the conversation is to be handed over. It
+  names nothing else of the team's and offers no colleague question.
+- **The widget's day and pause.** `queueClientsReplyRun` starts no run while
+  `limits.autoRepliesPaused` is on (`widget_paused`) or the UTC day's
+  `autoRepliesPerDay` is spent (`widget_day_spent`), and a send refused with
+  `AUTO_REPLIES_PAUSED` or `WIDGET_DAILY_LIMIT_REACHED` on a customer's wake
+  does the same: the conversation's automation pauses as at a reply limit
+  (`reason: limit`), and one `clients_attention` alert is queued per widget,
+  cause and UTC day (`clients-attention:website-chat:<endpoint>:<paused |
+  day-spent>:<date>`), never one per visitor message.
+- **The send.** `clients_reply` on a web channel calls `sendCommsWebReply`;
+  its refusals reach the model as sentences, never as codes. The send gate
+  counts the widget's folders as material the channel already publishes, so a
+  reply built from them needs no approval for that reason alone; what a page
+  in them was built from still counts on its own.
 
-This is the one place the boundary is enforced; the admin page describes
-it and nothing else re-derives it.
+`handling` events for the widget are not emitted here; they belong to the
+outbound events. This is the one place the boundary is enforced; the admin
+page describes it and nothing else re-derives it.
 
 ## Removal
 

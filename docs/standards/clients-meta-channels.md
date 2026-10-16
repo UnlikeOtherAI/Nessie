@@ -323,6 +323,13 @@ spending the session.
   the Clients tools and knowledge reads. It is skipped while a person owns the
   conversation, its automation is paused, the channel cannot send, the
   conversation needs routing, or the reply limits are reached.
+- **A website visitor's wake** is narrower still: it holds `clients_read`,
+  `clients_reply`, `clients_handover` and the three knowledge reads, fenced to
+  the folders the website chat lists (`RunContext.websiteChatAnswerSpaceIds`),
+  whatever the agent's policy grants; it is also skipped, and the conversation
+  paused with one alert per widget and UTC day, while the widget's automatic
+  replies are paused or the day's are spent
+  ([website chat → The public-run boundary](../plans/2026-10-16-website-chat/api.md#the-public-run-boundary)).
 - **Every agent send passes the gate**: the conversation's revision and send
   fence as the agent read them, nobody having taken it over, the role's
   grantor still managing the channel, the reply window, and the limits — 8
