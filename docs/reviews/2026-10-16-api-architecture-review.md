@@ -380,21 +380,28 @@ and preflight evidence belong in the authority review.
 | A05 | Converted route families and services use narrower dependency contracts; access-check and accounts harness fixtures use `satisfies`. | Whole converted-caller typecheck and success/refusal verification remain open. The current API-wide typecheck did not complete. |
 | A06 | Contact assignment views and suggestion evidence have leaf owners; the reviewed value cycle is removed. | Earlier per-area run passed 27 database tests plus lint and typecheck. The final integrated contact gate remains pending. |
 | A07 | Voice limits have a configuration owner and the reviewed value cycle is removed. | Source and lint checks passed in the scoped run; voice-authority/runtime verification remains pending. |
-| A08 | App construction uses reverse-order cleanup, an early Fastify close hook, and retained Prisma leases. Worker starts retain their own leases, including embedded starts; worker stop drains resources before releasing its lease. Resource-owner and worker-lifecycle tests are present. | At this SHA, API lint and changed-file ESLint passed. Prisma generation and migration deployment passed (624 migrations) against the isolated verification database. The worker Turbo build stopped before worker at `@nessie/browser-cloud#build` after 15/19 tasks; three TypeScript errors in `agent-browser-access.ts` and `private-browser-home.ts` remain assigned to the authority dependency work. Consequently `test:app-lifecycle` did not run. The signal-during-drain bug identified at this SHA has a follow-up fix and repeated/mixed-signal regression tests on `codex/api-lifecycle-sol-verification` (`e3843d9b4f`, `031acd8838`). That branch also adds pending PostgreSQL-listener cancellation coverage (`64e42a6879`) and a lifecycle Turbo gate (`e7d1a9ba33`). The complete focused lifecycle gate has not yet reported a final result, so A08 verification remains open. |
+| A08 | App construction uses reverse-order cleanup, an early Fastify close hook, and retained Prisma leases. Worker starts retain their own leases, including embedded starts; worker stop drains resources before releasing its lease. Resource-owner and worker-lifecycle tests are present. | At source SHA `5373a219f6a1`, API lint and changed-file ESLint passed. Prisma generation and migration deployment passed (624 migrations) against the isolated verification database. The worker Turbo build stopped before worker at `@nessie/browser-cloud#build` after 15/19 tasks, so the lifecycle gate did not run at that revision. Subsequent integration updates below report that blocker fixed and the signal/nack changes integrated; the final lifecycle gate result is still pending. |
 | A09 | The pure agent-todo service shim is removed and the route imports its package owner. | Source-only evidence; the focused todo route/service gate remains pending. |
 | A10 | The compiler-backed architecture checker and its regression fixtures are integrated. | Checker tests passed 7/7 with zero skips; the check reported zero service-to-route/root edges and zero value-import cycles, including its inline-import regression. Mark this area complete. |
 | A11 | Gmail undo-window parsing has one configuration owner and send paths receive the resolved policy. | Earlier scoped run passed 17 Gmail-send and 22 mail-database focused tests, plus lint and typecheck. The final broader API gate remains pending. |
 
-The A08 build was run on Maxis from the dedicated verification checkout at the
-same source SHA, with `DATABASE_URL` pointed through its own SSH tunnel to the
-isolated database `nessie_api_architecture_lifecycle_01a1452f`. The exact
-`@nessie/browser-cloud` diagnostics are recorded in the run log at
-`%TEMP%/nessie-a08-5373a219f6/worker-build.log`. No API lifecycle test result
-is claimed from that blocked run. The separate lifecycle branch reported
-runtime compilation passing while its closure work was still running; no final
-test count or skip count was available when this status was written. Root owns
-integration and any decision to rerun the gate after the browser-cloud build
-prerequisite is repaired.
+The A08 build at `5373a219f6a1` ran on Maxis from the dedicated verification
+checkout, with `DATABASE_URL` pointed through its own SSH tunnel to the
+isolated database `nessie_api_architecture_lifecycle_01a1452f`. Its original
+`@nessie/browser-cloud` diagnostics are recorded in
+`%TEMP%/nessie-a08-5373a219f6/worker-build.log`. No lifecycle test result is
+claimed from that blocked run.
+
+The latest integration update identifies root revision
+`be0acaead881e503d0d5040b9218093f80e1fe8a`. It reports the worker signal and
+bounded-nack changes integrated through `e7323ae244`; the browser-cloud helper
+dependency fix (`c72`) passed its focused 4/4 check on Maxis, and the required
+spreadsheet reader change (`fbb`) is integrated. The complete lifecycle gate
+has not yet reported a final result. API transport callers (`3d756`) and
+nullable-contract changes (`f6`) are next to integrate, with domain API callers
+still pending. Keep the full compile and lifecycle gate open until those callers
+land, then use the integration worktree's current source rather than rerunning
+the stale `5373a219f6a1` selection.
 
 ## Naming and inheritance decisions
 

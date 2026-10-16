@@ -249,8 +249,8 @@ when the last app or worker lease is released. The standalone worker entry
 point owns OS signal policy, while the worker stop operation is reusable by
 the API and other callers. Signal handlers must remain installed until the
 memoized drain completes so another signal joins the same shutdown. This
-signal-during-drain behaviour remains under verification; do not treat it as
-complete until the focused worker lifecycle gate passes.
+keeps a second signal from bypassing the in-flight shutdown. The focused worker
+lifecycle gate covers repeated and mixed signals during drain.
 No new module-scope mutable authority or uncoordinated periodic job is allowed;
 follow [horizontal scaling](../horizontal-scaling/overview.md).
 Read environment/configuration at the owning adapter boundary; business
