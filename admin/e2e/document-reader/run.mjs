@@ -74,7 +74,7 @@ try {
       await page.screenshot({ path: resolve(artifacts, `markdown-${width}.png`), fullPage: true })
       await page.getByRole('button', { name: 'Edit document', exact: true }).click()
       assert.equal(await page.getByRole('textbox', { name: 'Markdown source' }).inputValue(), markdown)
-      await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await page.getByRole('button', { name: 'Back from page editor', exact: true }).click()
       await page.goto(`${ADMIN_URL}${path}/${htmlId}?view=tree`)
       await current.getByRole('heading', { name: 'Rich text section' }).waitFor()
       assert.equal(await current.getByTestId('research-report-reader').count(), 0)
