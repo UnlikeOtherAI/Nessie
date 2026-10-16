@@ -77,7 +77,7 @@ export type AutomaticGrantRule = {
   id: string
   teamId: string
   /** For the health alert's message; never used for authorization. */
-  teamName: string
+  teamName: string | null
   externalOrgId: string
   externalTeamId: string
   authorizedByUoaSub: string

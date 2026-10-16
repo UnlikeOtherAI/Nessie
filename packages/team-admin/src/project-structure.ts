@@ -6,6 +6,7 @@ import {
   parseProjectId,
   parseTeamId,
   type ProjectRecord,
+  type TeamRecord,
   type TeamDirectoryRecord,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
@@ -54,7 +55,7 @@ export const projectCountsInclude = {
 
 type ProjectWithCounts = {
   id: string
-  name: string
+  name: string | null
   avatarEmoji: string | null
   avatarAttachmentId: string | null
   description?: string | null
@@ -288,10 +289,12 @@ export const listTeamsForOrganization = async (
       || team.externalOrgId !== null || team.externalTeamId !== null
     const validBound = Boolean(organizationExternalOrgId && team.externalOrgId === organizationExternalOrgId
       && team.externalTeamId)
+    const membership = input.currentUoaMembership
     const currentTeamMembership = validBound
-      && input.currentUoaMembership?.userId === input.viewerUserId
-      && input.currentUoaMembership.externalOrgId === organizationExternalOrgId
-      && Boolean(team.externalTeamId && input.currentUoaMembership.externalTeamIds.has(team.externalTeamId))
+      && membership !== undefined
+      && membership.userId === input.viewerUserId
+      && membership.externalOrgId === organizationExternalOrgId
+      && Boolean(team.externalTeamId && membership.externalTeamIds.has(team.externalTeamId))
     if (!genuinelyLocal && (!validBound || !currentTeamMembership)) return []
     const projectIds = team.id === input.selectedTeamId
       ? [...new Set([team.projectId, ...team.projects.map((project) => project.id)])]

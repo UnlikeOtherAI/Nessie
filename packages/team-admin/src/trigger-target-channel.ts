@@ -16,7 +16,7 @@ export type TriggerTargetChannel = {
   archivedAt: Date | null
   id: string
   label: string
-  project: { name: string }
+  project: { name: string | null }
   projectId: string
   visibility: string
 }

@@ -130,7 +130,8 @@ export const autoMatchIdentitiesByEmail = async (
     },
     select: { userId: true, user: { select: { email: true } } },
   })
-  const userByEmail = new Map(members.map((member) => [member.user.email.toLowerCase(), member.userId]))
+  const userByEmail = new Map(members.flatMap((member) => member.user.email
+    ? [[member.user.email.toLowerCase(), member.userId] as const] : []))
 
   const matched: IdentityLinkProjection[] = []
   for (const candidate of open) {

@@ -178,7 +178,7 @@ const deepCrmTeamOf = (row: ConnectorEntryRow): string | null => {
 
 const toConnectorEntry = (
   row: ConnectorEntryRow,
-  teamNames: ReadonlyMap<string, string>,
+  teamNames: ReadonlyMap<string, string | null>,
 ): AgentToolCatalogEntry => {
   const deepCrmTeam = deepCrmTeamOf(row)
   const toolClass = deepCrmTeam ? deepCrmToolClassFromMetadata(row.metadata) : null

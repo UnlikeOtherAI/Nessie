@@ -14,7 +14,7 @@ import { recordTriggerHealthFailureInTransaction } from './trigger-health-transi
  * (`pauseInternalEventTriggersForScope`) — nothing cascades.
  */
 
-export type ScopeResolution = { ok: true; label: string } | { ok: false; reason: string }
+export type ScopeResolution = { ok: true; label: string | null } | { ok: false; reason: string }
 
 type ScopeResolver = (
   tx: Prisma.TransactionClient,

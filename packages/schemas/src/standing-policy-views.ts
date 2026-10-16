@@ -64,7 +64,7 @@ export const TriggerMachineAccessViewSchema = z
     triggerId: uuid,
     state: TriggerMachineAccessStateSchema,
     /** The trigger's author: the only person who can set it up. */
-    author: z.object({ userId: uuid, name: z.string().min(1) }).strict().nullable(),
+    author: z.object({ userId: uuid, name: z.string().min(1).nullable() }).strict().nullable(),
     viewerIsAuthor: z.boolean(),
     /** The policy this section speaks for: the binding one, else the card still out, else the last ended. */
     policy: z
@@ -202,6 +202,6 @@ export type EndStandingPolicyResponse = z.infer<typeof EndStandingPolicyResponse
  */
 export const AgentTriggerMachineAccessEffectSchema = z.union([
   z.object({ kind: z.literal('limits_lowered') }).strict(),
-  z.object({ kind: z.literal('suspended'), authorName: z.string().min(1), fields: z.array(z.string().min(1)) }).strict(),
+  z.object({ kind: z.literal('suspended'), authorName: z.string().min(1).nullable(), fields: z.array(z.string().min(1)) }).strict(),
 ])
 export type AgentTriggerMachineAccessEffect = z.infer<typeof AgentTriggerMachineAccessEffectSchema>
