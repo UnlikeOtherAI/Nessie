@@ -1,5 +1,6 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useTranslation } from 'react-i18next'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faMicrophone,
@@ -63,7 +64,6 @@ const VoiceCallDialog = ({
 }: VoiceCallDialogProps) => {
   const { t } = useTranslation('channels')
   const [now, setNow] = useState(() => Date.now())
-  const transcriptRef = useRef<HTMLDivElement | null>(null)
 
   // One timer for the call clock, running only while a call is up.
   useEffect(() => {
@@ -71,12 +71,6 @@ const VoiceCallDialog = ({
     const timer = setInterval(() => setNow(Date.now()), 1_000)
     return () => clearInterval(timer)
   }, [state.phase])
-
-  // Follow the conversation as it arrives, the way a chat feed does.
-  useEffect(() => {
-    const node = transcriptRef.current
-    if (node) node.scrollTop = node.scrollHeight
-  }, [state.transcript.length, state.liveUserText, state.liveAssistantText])
 
   const live = state.phase === 'live' || state.phase === 'connecting' || state.phase === 'held'
   const agentName = state.agentName ?? t('child.voice.personalAssistant')
@@ -100,7 +94,6 @@ const VoiceCallDialog = ({
           aria-label={t('child.voice.transcript')}
           aria-live="polite"
           className="grid gap-3 overflow-y-auto"
-          ref={transcriptRef}
           style={{ maxHeight: '18rem', minHeight: '6rem' }}
         >
           {/* The prompt to speak belongs to a call that is actually up; on a
@@ -116,7 +109,8 @@ const VoiceCallDialog = ({
             </p>
           ) : null}
 
-          {state.transcript.map((line, index) => (
+          <VirtualTranscript items={state.transcript} scopeKey={`voice:${state.startedAt}`} gap={12}
+            itemKey={(line, index) => `${line.atMs}:${index}`} renderItem={(line, index) => (
             <div className="grid gap-1" key={`${line.atMs}-${index}`}>
               <span className="text-xs uppercase tracking-wide" style={{ color: 'var(--tx3)' }}>
                 {line.speaker === 'user' ? t('child.voice.you') : agentName}
@@ -125,8 +119,7 @@ const VoiceCallDialog = ({
                 {line.text}
               </span>
             </div>
-          ))}
-
+          )} footer={<>
           {/* In-flight speech, shown dimmed so it reads as not-yet-final. */}
           {state.liveUserText ? (
             <div className="grid gap-1">
@@ -148,6 +141,7 @@ const VoiceCallDialog = ({
               </span>
             </div>
           ) : null}
+          </>} />
         </div>
 
         <div className="flex items-center justify-end gap-2">

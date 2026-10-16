@@ -70,6 +70,7 @@ const DeletedBubble = () => {
 
 interface ChannelMessageFeedProps {
   follow?: boolean
+  initialPosition?: 'start' | 'end' | 'preserve' 
   scopeKey?: string
   /** A projected exchange can be copied, but has no message mutations. */
   readOnly?: boolean
@@ -162,6 +163,7 @@ interface ChannelMessageFeedProps {
 
 export const ChannelMessageFeed = ({
   follow = true,
+  initialPosition,
   scopeKey,
   readOnly = false,
   revealMessageId,
@@ -359,7 +361,7 @@ export const ChannelMessageFeed = ({
             )
           ) : null}
 
-          <VirtualTranscript items={visibleFeedItems} follow={follow} scopeKey={scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`}
+          <VirtualTranscript items={visibleFeedItems} follow={follow} initialPosition={initialPosition} scopeKey={scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`}
             itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
             retainKeys={[editingMessageId, activeActionMessageId, revealMessageId]}
             renderItem={(item, index) => {

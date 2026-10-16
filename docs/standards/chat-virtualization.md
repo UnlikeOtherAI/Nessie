@@ -10,7 +10,7 @@ prior bottom pin, including soft-keyboard changes that leave scrollTop unchanged
 
 The existing scroll element remains the owner. The transcript finds that owner,
 accounts for content before it, and renders only the visible range plus six rows
-of overscan. Focused, edited, selected-action and reveal-target rows remain
+of overscan. Focused, text-selected, edited, selected-action and reveal-target rows remain
 mounted. Tab follows logical message order across an unmounted boundary.
 `useMessageJump` asks the owning transcript to mount a loaded target before
 applying the existing highlight and navigation behavior. Multiple bounded
@@ -40,8 +40,9 @@ conversation clears that memory and uses separate measurement keys.
 Clients grouping remains presentation metadata. `buildVirtualTimeline` makes one
 row per message, including an arbitrarily long same-author run; prepending a
 message does not change existing message keys. The designer's local transcript
-has no server message id: its unfiltered append-only ordinal identifies a slot
-through streaming updates. It does not send a new field to the server.
+has no server message id: the local view allocates an opaque key for each append-only slot, retains it
+through streaming updates, and resets it when a different draft replaces the
+sequence. It does not send a new field to the server.
 `AgentMessagePreview` is a compact, bounded content preview rather than a full
 transcript. Thought-process timelines are execution logs, outside chat scope.
 
@@ -63,3 +64,17 @@ count. `CHAT_VIRTUALIZATION_SCREENSHOT_DIRECTORY` preserves screenshots and
 measurements outside the worktree. The fixture uses synthetic content and the
 production shared engine; adapter-specific server permissions remain covered by
 their existing suites.
+
+## Text search and copying
+
+The product's channel search and message links use message ids and can reveal
+loaded rows outside the viewport, fetching older pages through the existing
+arrival hook where needed. A message's Copy action reads its full message
+content, independent of which other rows are mounted. Rows containing an active
+native text selection stay mounted until that selection clears.
+
+The browser's own Find command searches mounted DOM text, so it cannot search
+all loaded history in a virtual transcript. Native Select all likewise covers
+the mounted portion. Product message search and per-message Copy remain the
+supported complete-history and complete-message paths; this change adds no new
+controls or search UI.

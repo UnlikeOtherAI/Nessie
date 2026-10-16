@@ -1,12 +1,12 @@
 import type { KeyboardEvent } from 'react'
 
-const selector = 'a[href],summary,[contenteditable]:not([contenteditable="false"]),button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])'
+const selector = 'a[href],summary,iframe,audio[controls],video[controls],[contenteditable]:not([contenteditable="false"]),button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])'
 const controls = (element: ParentNode) => [...element.querySelectorAll<HTMLElement>(selector)]
   .filter((node) => (node.tabIndex >= 0 || node.isContentEditable && node.getAttribute('tabindex') !== '-1')
     && !node.matches(':disabled') && node.getClientRects().length > 0 && !node.closest('[inert]'))
 
 /** Tab walks logical rows even when the next row has not mounted yet. */
-export const transcriptKeyDown = (event: KeyboardEvent<HTMLDivElement>, input: {
+export const transcriptKeyDown = (event: KeyboardEvent<HTMLElement>, input: {
   count: number
   keyAt: (index: number) => string
   reveal: (index: number) => void

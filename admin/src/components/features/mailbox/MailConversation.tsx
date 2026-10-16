@@ -26,13 +26,11 @@ export const MailConversation = ({ messages, thread, messageActions, token = nul
     data-testid="mailbox-reading-pane"
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}
-    <ol>
-      <VirtualTranscript items={messages} scopeKey={messages[0]?.id ?? 'mail'} follow={false} gap={16}
+      <VirtualTranscript list items={messages} scopeKey={messages[0]?.id ?? 'mail'} follow={false} gap={16}
         itemKey={(message) => message.id} renderItem={(message) => (
         <MailMessage actions={messageActions?.(message)} key={message.id} message={message}
           onOpenAttachment={openAttachment} token={token} />
       )} />
-    </ol>
     {attachmentViewer}
   </section>
   )
@@ -47,7 +45,7 @@ export const MailMessage = ({ message, actions, onOpenAttachment = () => {}, tok
   const { t, i18n } = useTranslation('mailConnections')
   const locale = i18n.resolvedLanguage ?? i18n.language
   return (
-  <li className="border-b border-[var(--sep)] pb-4 last:border-b-0" id={`mail-message-${message.id}`}>
+  <article className="border-b border-[var(--sep)] pb-4 last:border-b-0" id={`mail-message-${message.id}`}>
     <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
       <span className="max-w-full break-words font-medium text-[color:var(--tx)]">
         {message.direction === 'inbound'
@@ -71,7 +69,7 @@ export const MailMessage = ({ message, actions, onOpenAttachment = () => {}, tok
       <EmailMessageAttachments onOpen={onOpenAttachment} token={token}
         attachments={message.attachments.map((file) => ({ ...file, sizeBytes: Number(file.sizeBytes) }))} />
     ) : null}
-  </li>
+  </article>
   )
 }
 

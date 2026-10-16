@@ -107,7 +107,8 @@ try {
   }
   for (const query of ['?baseline', '']) {
     const { page, errors } = await open(1280, query)
-    measurements.push(await page.evaluate((mode) => ({ mode, firstRenderMs: performance.now() - window.__virtualFixture.started,
+    measurements.push(await page.evaluate((mode) => ({ mode,
+      firstRenderMs: performance.now() - window.__virtualFixture.started,
       mounted: document.querySelectorAll('[data-message-id]').length }), query ? 'baseline' : 'virtual'))
     assert.deepEqual(errors, [])
     await page.close()
