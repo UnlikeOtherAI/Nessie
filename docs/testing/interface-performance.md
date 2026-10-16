@@ -102,6 +102,12 @@ saved on that run: generated IDs, row counts, role, selected team and identity
 proof kind. It must contain no credentials or document/message bodies.
 
 The shared fixture contract names the scale and authorization matrix. PERF-00's
+frozen and candidate HTTP adapters preserve the same agents, products and News
+state across legacy and compact read routes. The compact agent alias must not
+silently remove the CTO workload; the dashboard fixture retains its own agent.
+News attention uses its exact object shape and product surfaces project the
+same catalogue. These are fixture compatibility changes, not measured gains.
+PERF-00's
 initial surface scenarios reuse the existing read-cache boundary and synthetic
 records; their UOA-shaped `/me` response is a browser proof, not a live UOA
 admission test. Domain owners supply history/revision, restricted-source,

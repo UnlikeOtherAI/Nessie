@@ -1,3 +1,6 @@
+import type { WorkflowRunStatus } from '@nessie/schemas'
+export type { WorkflowRunStatus } from '@nessie/schemas'
+
 export type AgentTriggerRecord = {
   scopeProjectId?: string
   id: string
@@ -43,13 +46,6 @@ export type AgentTriggerActivityRecord = {
   lastOutcome: 'completed' | 'failed' | 'cancelled' | null
   lastFinishedAt: string | null
 }
-
-export type WorkflowRunStatus =
-  | 'pending'
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
 
 export type WorkflowStepRunStatus =
   | 'pending'

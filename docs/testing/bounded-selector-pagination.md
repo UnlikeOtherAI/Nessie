@@ -9,7 +9,8 @@ and is exported through the existing package root. API contracts re-export it;
 client-core derives its plain wire type. Display names are optional for older
 responses and read live from the owning template on new installation pages.
 No display-name copy is persisted. Template deletion retains its existing
-cascade behavior.
+cascade behavior. The changed installation-list read validates output through
+`parseOutput`; a malformed server summary is a server fault, not an input 400.
 
 The focused files are:
 
@@ -25,6 +26,19 @@ The focused files are:
   refusals, correct live names, bounded database take, ties, reverse reads and
   deleted cursor boundaries. Its actor is supplied at route admission; it is
   not a signed authentication or live UOA proof.
+- `api/test/workflow-installation-summary-db.test.ts`: 25 displayed
+  installations with 1,000-row histories, tied newest keys and a never-run
+  installation. It compares the explicit former 25-history-read pattern with
+  one status/time-only summary statement, captures an actual PostgreSQL plan
+  and checks the limit executes inside each lateral lookup without scanning
+  the full histories. It also checks member/admin, two teams, private channels,
+  channelless installations, nonhuman omission, status changes and newer-run
+  insertion/deletion. Exact-ID selection also checks an installation beyond
+  its template's first page, the owning-template intersection, missing/invalid
+  IDs, revoked channel membership and selected-team refusals before count/page.
+  Deliberately conflicting service authority fragments must also intersect,
+  rather than overwrite, organisation, primary-key, template and channel filters.
+  Actor admission is supplied here, not signed or live UOA.
 - `packages/team-admin/test/task-set-pagination.test.ts`: real PostgreSQL,
   live local membership/source disclosure, empty candidate continuation and
   matching status traversal without an unfiltered total.
@@ -43,10 +57,19 @@ The focused files are:
 - `admin/test/pagination-list-ui.test.tsx`: local-only mounted hook/footer
   behavior, page-local labels, server Previous, Back, remount, page-size reset,
   deleted boundaries and a retired team's late response.
+- `admin/test/workflow-summary-ui.test.tsx`: local-only mounted mutation and
+  observed run-status invalidation. Real QueryClient observers keep two list
+  queries, owning/unrelated histories, an unrelated trigger read and selected
+  record active. A status transition refetches only lists; Run now additionally
+  refetches its exact history once; lifecycle invalidation still reaches the
+  selected record. These are controlled cache-read counts, not HTTP timings.
+- `admin/test/query-key-invariants.test.ts`: the installation list prefix nests
+  inside the existing family but does not include history, trigger or selected
+  record keys. It remains a render-free unit check.
 
 Run non-rendering files through the parent's `test:pagination-performance`
 Turbo task with only the affected package filters and the allocated
-`DATABASE_URL` exported. The UI file runs through the existing local-only
+`DATABASE_URL` exported. The UI files run through the existing local-only
 `admin/scripts/run-tests.mjs ui` runner, outside CI. Browser scenarios live in
 `admin/e2e/interface-performance/scenarios/perf-09/`; use the shared harness
 and record the product and evaluator revisions separately.
@@ -58,6 +81,25 @@ rows/options. They inherit the common 5-warmup/30-sample protocol. The separate
 one-sample acceptance cases, not latency evidence. The save-draft case keeps
 Next reachable through read-only pages and reaches the only writable space at
 237. Existing translated labels and the existing mutation are preserved.
+
+`automation-controls.mjs` adds member/admin Run now, pause/resume and Open
+journeys on desktop and phone through the shared harness. Initial render and
+page traversal require zero per-row run-history requests. Unknown, never-run
+and projected status/time states remain distinct. Open targets template 137,
+which is absent from the first catalogue page, and reaches its installation's
+owning history. Only an admin reads the single missing template record; members
+use the installation's canonical display name. A second fixture gives one
+template 137 installations and opens installation 137 with one exact, template-
+bound `limit=1` read rather than a drain. Both selections survive a reload,
+and neither changes the displayed list page or its count.
+
+The API summary test records route/service counts, payload bytes and a real SQL
+plan; its explicit former-reader loop is not a browser latency comparison.
+The common initial-load browser control records the exact product revision,
+visible count and history request count on each side. The original frozen
+baseline may mount 100 rows; use the pre-summary paged revision separately when
+claiming the specific 25-row fan-out reduction. Never label mock response timing
+as a database saving. No new index is admitted without the scheduled plan result.
 
 Two explicit standalone drivers are intentionally `.js`, so scenario discovery
 cannot load their Node/backend dependencies. With the allocated database URL
@@ -90,6 +132,10 @@ The source checkpoint has not passed runtime acceptance. The canonical Knowledge
 focused gates, signed spaces-route proof on the accepted central admission
 predecessor, rendered desktop/phone journeys, Contacts depth/mutation
 measurements and query-key order experiment remain required before completion.
+Latest-run SQL/entitlement/mutation gates and headless member/admin controls
+are also prepared but have not run at this source checkpoint. The existing
+five-minute/no-window-focus query policy is retained; no unobserved background
+completion feed or new poller is introduced.
 Controlled HTTP fixtures prove request budgets/rendering, not backend latency
 or SQL work. Record conditional decisions from measurements; do not replace
 other cursor families for uniformity.

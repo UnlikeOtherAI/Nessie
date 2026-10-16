@@ -6,6 +6,7 @@ import {
   parseRunId,
   type PaginationDirection,
   type PaginationMeta,
+  type WorkflowRunSummary,
 } from '@nessie/schemas'
 
 import type {
@@ -51,6 +52,7 @@ type WorkflowInstallationRow = {
   createdByActorId: string
   createdByActorType: string
   id: string
+  latestRun?: WorkflowRunSummary | null
   organizationId: string
   projectId: string | null
   resolvedBindings: unknown
@@ -149,7 +151,9 @@ export const mapWorkflowInstallation = (
 ): WorkflowInstallationRecord => ({
   id: installation.id,
   workflowTemplateId: installation.workflowTemplateId,
-  ...(installation.workflowTemplateName === undefined ? {} : { workflowTemplateName: installation.workflowTemplateName }),
+  ...(installation.workflowTemplateName === undefined ? {}
+    : { workflowTemplateName: installation.workflowTemplateName }),
+  ...(installation.latestRun === undefined ? {} : { latestRun: installation.latestRun }),
   workflowTemplateVersion: installation.workflowTemplateVersion,
   organizationId: parseOrganizationId(installation.organizationId),
   projectId: installation.projectId ?? undefined,

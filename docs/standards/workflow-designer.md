@@ -241,3 +241,38 @@ Channel Automations reads only its current installation page; current template
 names join that entitled read rather than requiring the full authoring catalogue.
 The installation record schema is shared by API and clients in
 `packages/schemas/src/workflow-installation.ts`.
+
+That page also projects only the latest run's status and creation time, using
+the shared run-status vocabulary. One PostgreSQL statement looks up the newest
+`createdAt DESC, id DESC` row for each displayed installation, after the page's
+sentinel is removed. Inputs, outputs and history remain at the owning run surface.
+The server enables this projection only when the installation-list actor and
+scope also satisfy its canonical history-read policy. Legacy non-admin
+agent/service metadata reads omit it. An absent summary is unknown, including
+older servers; `null` means the entitled read found no run. The panel never
+mounts a per-row history reader to fill an omitted summary.
+
+Installation lists have a nested `workflowKeys.installationLists` prefix inside
+the existing installation query family. Run now refreshes that list prefix and
+its exact installation history. An observed status change in the owning
+run-detail reader refreshes only the list prefix, without refetching unrelated
+histories, triggers or selected records. Existing pause/resume, cancel and retry
+retain their broader family invalidation, including selected detail reads.
+Both the former row queries and the bounded list inherit the application's
+five-minute stale time and disabled window-focus
+refetch. There is no new polling or completion event for unobserved background
+runs; those retain the existing freshness limit.
+
+Open carries the owning template and installation IDs through Automations'
+existing URL selection. An admin explicitly opening a template absent from
+the current catalogue page reads that one canonical record, without adding it
+to the paged catalogue or changing its count. Members keep the installation's
+read-time template label and do not fetch the authoring record.
+If the explicit installation is outside its template's current page, one
+`installationId` + `workflowTemplateId` lookup on the existing installation
+list uses `limit=1`. The shared selector schema validates both identifiers;
+the same selected-team/channel entitlement intersects the primary-key and
+owning-template predicates with `AND` before count and page reads; an authority
+fragment cannot replace an explicit filter or organisation scope. Missing,
+revoked or mismatched selections remain missing. The selected record is never appended
+to the ordinary list page, so its pager and count retain their meaning.

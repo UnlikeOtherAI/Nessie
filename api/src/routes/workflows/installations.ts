@@ -11,10 +11,11 @@ import {
   InstallWorkflowTemplateBodySchema,
   UpdateWorkflowInstallationBodySchema,
   WorkflowInstallationRecordSchema,
+  WorkflowInstallationListQuerySchema,
   WorkflowListQuerySchema,
   WorkflowRunRecordSchema,
 } from '../../contracts/workflows.js'
-import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { createApiResponse, parseInput, parseOutput, sendApiError } from '../../lib/api.js'
 import { createWorkflowTrigger, listWorkflowInstallationTriggers } from '../../services/triggers.js'
 import {
   WORKFLOW_REFERENCE_ERROR_CODES,
@@ -155,7 +156,7 @@ export const registerWorkflowInstallationRoutes = (
       return reply
     }
 
-    const query = parseInput(WorkflowListQuerySchema, request.query ?? {}, reply)
+    const query = parseInput(WorkflowInstallationListQuerySchema, request.query ?? {}, reply)
     if (!query) {
       return reply
     }
@@ -169,10 +170,13 @@ export const registerWorkflowInstallationRoutes = (
       actorContext.tenant.organizationId,
       {
         ...query,
+        // Non-admin agent/service list access is legacy metadata access; its
+        // canonical history gate refuses it, so it must not gain run summaries.
+        includeLatestRun: isWorkflowAdmin(actorContext) || actorContext.actor.actorType === 'user',
         ...(entitlementWhere ? { entitlementWhere } : {}),
       },
     )
-    return createApiResponse(WorkflowInstallationRecordSchema.array().parse(page.data), page.meta)
+    return createApiResponse(parseOutput(WorkflowInstallationRecordSchema.array(), page.data), page.meta)
   })
 
   // W8: pause / resume / disable / re-target. Status was write-once at

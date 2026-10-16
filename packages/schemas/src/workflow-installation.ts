@@ -1,9 +1,17 @@
 import { z } from 'zod'
 import { ChannelIdSchema, OrganizationIdSchema } from './ids.js'
 import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+import { WorkflowRunSummarySchema } from './workflow-run.js'
 
 export const WorkflowInstallationStatusSchema = z.enum(['draft', 'active', 'paused', 'disabled'])
 export type WorkflowInstallationStatus = z.infer<typeof WorkflowInstallationStatusSchema>
+
+/** Exact owning-detail lookup; identifiers narrow the admitted list, never grant access. */
+export const WorkflowInstallationSelectorSchema = z.object({
+  installationId: z.string().uuid(),
+  workflowTemplateId: z.string().uuid(),
+})
+export type WorkflowInstallationSelector = z.infer<typeof WorkflowInstallationSelectorSchema>
 
 // Enforcement supplies limit/onOverlap defaults; an empty object remains valid.
 export const WorkflowConcurrencySchema = z.object({
@@ -16,6 +24,8 @@ export const WorkflowInstallationRecordSchema = z.object({
   workflowTemplateId: z.string().uuid(),
   /** Current name from the entitled installation's owning template, never a stored copy. */
   workflowTemplateName: z.string().optional(),
+  /** Absent: not projected/older server. Null: projected and this installation has never run. */
+  latestRun: WorkflowRunSummarySchema.nullable().optional(),
   workflowTemplateVersion: z.number().int().positive(),
   organizationId: OrganizationIdSchema,
   projectId: z.string().uuid().nullish(),

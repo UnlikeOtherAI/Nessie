@@ -1,4 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { WorkflowInstallationRecordSchema, WorkflowInstallationSelectorSchema,
+  type WorkflowInstallationSelector } from '@nessie/schemas'
 import { useMutation } from '../../providers/useContentMutation'
 import type {
   AgentTriggerRecord,
@@ -37,6 +40,23 @@ export const useWorkflowTemplate = (
     queryKey: workflowKeys.template(workflowTemplateId),
     queryFn: () => apiClient.get(`/api/workflows/${workflowTemplateId}`),
     enabled: enabled && Boolean(workflowTemplateId),
+  })
+}
+
+/** Resolve an explicit URL selection outside the current page, without enlarging that page. */
+export const useWorkflowInstallation = (selection: Partial<WorkflowInstallationSelector>, enabled = true) => {
+  const apiClient = useApiClient()
+  return useQuery<WorkflowInstallationRecord | null>({
+    queryKey: workflowKeys.installation(selection.installationId, selection.workflowTemplateId),
+    queryFn: async () => {
+      const selector = WorkflowInstallationSelectorSchema.parse(selection)
+      const params = new URLSearchParams({ ...selector, limit: '1' })
+      const page = await apiClient.getPage<WorkflowInstallationRecord[]>(`/api/workflow-installations?${params}`,
+        WorkflowInstallationRecordSchema.array())
+      return page.data.find(row => row.id === selector.installationId
+        && row.workflowTemplateId === selector.workflowTemplateId) ?? null
+    },
+    enabled: enabled && Boolean(selection.installationId && selection.workflowTemplateId),
   })
 }
 
@@ -252,8 +272,8 @@ export const useWorkflowRun = (
   pollWhileActive = false,
 ) => {
   const apiClient = useApiClient()
-
-  return useQuery<WorkflowRunDetail>({
+  const queryClient = useQueryClient()
+  const query = useQuery<WorkflowRunDetail>({
     placeholderData: keepPreviousData,
     queryKey: workflowKeys.run(workflowRunId),
     queryFn: () => apiClient.get(`/api/workflow-runs/${workflowRunId}`),
@@ -265,6 +285,14 @@ export const useWorkflowRun = (
         }
       : undefined,
   })
+  const runId = query.data?.run.id
+  const status = query.data?.run.status
+  useEffect(() => {
+    // The existing owning run read/poll observed a transition. Re-read list
+    // summaries through their current entitlement rather than copying a full run.
+    if (runId && status) void queryClient.invalidateQueries({ queryKey: workflowKeys.installationLists })
+  }, [queryClient, runId, status])
+  return query
 }
 
 export const useStartWorkflowRun = () => {
@@ -281,6 +309,7 @@ export const useStartWorkflowRun = () => {
         { input: input.input },
       ),
     onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({ queryKey: workflowKeys.installationLists })
       void queryClient.invalidateQueries({
         queryKey: workflowKeys.installationRuns(variables.installationId),
       })

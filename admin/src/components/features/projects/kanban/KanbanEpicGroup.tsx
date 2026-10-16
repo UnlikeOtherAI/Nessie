@@ -3,20 +3,20 @@ import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import type { EpicSummary } from '@nessie/schemas'
+import type { BoardEpicDisplayRecord } from '@nessie/schemas'
 import { TaskTypeMark } from '../../../shared/TaskTypeMark'
 import { Icon } from '../../../primitives/icons'
-import { EpicProgressCount } from './board-epics'
+import { EpicProgressCount, useEpicTitle } from './board-epics'
 import { useTicketLink } from './useTicketLink'
 import { KanbanDragGrip, KanbanDragHandle } from './KanbanDragHandle'
 
 const HEADER_CLASS = 'flex min-h-9 min-w-0 flex-1 items-center gap-2 text-left text-sm font-semibold text-[color:var(--tx)]'
 
-const EpicHeading = ({ epic }: { epic: EpicSummary }) => {
-  const { t } = useTranslation('projects')
+const EpicHeading = ({ epic }: { epic: BoardEpicDisplayRecord }) => {
+  const title = useEpicTitle()(epic)
   return <>
     <TaskTypeMark type={epic.type} />
-    <span className="min-w-0 flex-1 truncate">{epic.title ?? t('task.untitled')}</span>
+    <span className="min-w-0 flex-1 truncate">{title}</span>
     <EpicProgressCount progress={epic.progress} />
   </>
 }
@@ -41,7 +41,7 @@ const EpicContents = ({ header, toggle, grip, count, open, children }: {
 
 /** A moving epic keeps its header and visible children, without sortable registrations. */
 export const KanbanEpicPreview = ({ epic, count, open, children, headerAsButton }: {
-  epic: EpicSummary; count: number; open: boolean; children: ReactNode; headerAsButton: boolean
+  epic: BoardEpicDisplayRecord; count: number; open: boolean; children: ReactNode; headerAsButton: boolean
 }) => (
   <div aria-hidden inert className="admin-card relative grid gap-1 p-2 shadow-lg" data-kanban-drag-preview={epic.id}>
     <EpicContents count={count} open={open}
@@ -60,7 +60,7 @@ export const KanbanEpicPreview = ({ epic, count, open, children, headerAsButton 
 export const KanbanEpicGroup = ({
   instanceId, epic, projectId, ids, children, disabled, ready, expanded, onToggle, pulse, onOpen, onPulseEnd, dropEdge,
 }: {
-  instanceId: string; epic: EpicSummary; projectId: string | null; ids: string[]; children: ReactNode
+  instanceId: string; epic: BoardEpicDisplayRecord; projectId: string | null; ids: string[]; children: ReactNode
   onOpen?: () => void
   onPulseEnd?: () => void
   dropEdge?: 'before' | 'after' | null
@@ -70,7 +70,7 @@ export const KanbanEpicGroup = ({
   const link = useTicketLink(projectId)
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } =
     useSortable({ id: instanceId, disabled })
-  const title = epic.title ?? t('task.untitled')
+  const title = useEpicTitle()(epic)
   const open = expanded || ready
   const header = <EpicHeading epic={epic} />
   return (

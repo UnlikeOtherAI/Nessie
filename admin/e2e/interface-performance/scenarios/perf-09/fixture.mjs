@@ -72,25 +72,56 @@ export const installSpaces = async (context, { composer = false, writableLast = 
       selectedTeamId: teamId, fixtureMode: 'mock-http', identityPath: composer ? 'local-shaped' : 'uoa-shaped' } }
 }
 
-export const installAutomations = async context => {
-  const shell = await installBaselineFixture(context, { uoa: true })
+export const installAutomations = async (context, { role = 'admin', sharedTemplate = false } = {}) => {
+  const shell = await installBaselineFixture(context, { uoa: true, role })
   const reads = []
   const rows = Array.from({ length: 137 }, (_, index) => ({ id: uid(110_000 + index),
-    workflowTemplateId: uid(120_000 + index), workflowTemplateName: `Automation ${String(index + 1).padStart(3, '0')}`,
+    workflowTemplateId: uid(sharedTemplate ? 120_000 : 120_000 + index),
+    workflowTemplateName: sharedTemplate ? 'Shared workflow' : `Automation ${String(index + 1).padStart(3, '0')}`,
     workflowTemplateVersion: 1, organizationId: ids.org, projectId: ids.project, teamId: ids.team,
     channelId: channels[0].id, status: 'active', active: true, resolvedBindings: {}, config: {}, concurrency: {},
+    ...(index === 2 ? {} : { latestRun: index === 1 ? null : { status: 'completed', createdAt: at } }),
     createdByActorType: 'user', createdByActorId: ids.user, createdAt: at, updatedAt: at }))
+  const runRecord = (row, index = 0) => ({ id: uid(160_000 + rows.indexOf(row) * 100 + index),
+    installationId: row.id, organizationId: ids.org, status: row.latestRun?.status ?? 'completed',
+    createdAt: row.latestRun?.createdAt ?? at, updatedAt: row.latestRun?.createdAt ?? at,
+    input: {}, output: {}, startedByActorType: 'user', startedByActorId: ids.user })
+  const templateRecord = row => ({ id: row.workflowTemplateId, organizationId: ids.org, name: row.workflowTemplateName,
+    graph: { steps: [] }, version: 1, bindingSchema: {}, variableSchema: {}, triggers: [],
+    requiredEnvironmentTemplateIds: [], createdAt: at, updatedAt: at, createdByActorType: 'user', createdByActorId: ids.user })
   await context.route(/\/api\/workflow[^?]*(?:\?.*)?$/, (route, request) => {
     const url = new URL(request.url())
-    reads.push({ path: url.pathname, limit: Number(url.searchParams.get('limit')) })
-    if (url.pathname === '/api/workflow-installations') return route.fulfill({ json: pageRows(rows, url.searchParams) })
-    if (url.pathname === '/api/workflows') return route.fulfill({ json: pageRows(rows.map(row => ({
-      id: row.workflowTemplateId, name: row.workflowTemplateName, graph: { steps: [] }, version: 1,
-    })), url.searchParams) })
-    if (url.pathname.endsWith('/runs')) return route.fulfill({ json: { data: [],
-      meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 } } })
+    reads.push({ path: url.pathname, limit: Number(url.searchParams.get('limit')),
+      installationId: url.searchParams.get('installationId'), workflowTemplateId: url.searchParams.get('workflowTemplateId') })
+    if (url.pathname === '/api/workflow-installations') {
+      const selected = rows.filter(row => (!url.searchParams.has('workflowTemplateId')
+        || row.workflowTemplateId === url.searchParams.get('workflowTemplateId'))
+        && (!url.searchParams.has('installationId') || row.id === url.searchParams.get('installationId')))
+      return route.fulfill({ json: pageRows(selected, url.searchParams) })
+    }
+    if (url.pathname === '/api/workflows') return route.fulfill({ json:
+      pageRows((sharedTemplate ? rows.slice(0, 1) : rows).map(templateRecord), url.searchParams) })
+    const templateOwner = rows.find(row => url.pathname === `/api/workflows/${row.workflowTemplateId}`)
+    if (templateOwner) return route.fulfill({ json: { data: templateRecord(templateOwner) } })
+    const row = rows.find(entry => url.pathname.startsWith(`/api/workflow-installations/${entry.id}`))
+    if (row && url.pathname.endsWith('/run')) {
+      row.latestRun = { status: 'pending', createdAt: '2026-10-16T09:00:01.000Z' }
+      return route.fulfill({ status: 202, json: { data: runRecord(row) } })
+    }
+    if (row && request.method() === 'PATCH') {
+      row.status = request.postDataJSON().status
+      row.active = row.status === 'active'
+      return route.fulfill({ json: { data: row } })
+    }
+    if (row && url.pathname.endsWith('/runs')) return route.fulfill({ json:
+      pageRows(row.latestRun === null ? [] : Array.from({ length: 25 }, (_, index) => runRecord(row, index)),
+        url.searchParams) })
+    if (url.pathname.endsWith('/triggers') || url.pathname === '/api/workflow-runs') return route.fulfill({ json: {
+      data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null, total: 0 },
+    } })
     return route.fallback()
   })
-  return { shell, rows, reads, evidence: { rowCounts: { automations: 137 }, selectedTeamId: ids.team,
+  return { shell, rows, reads, role, sharedTemplate,
+    evidence: { rowCounts: { automations: 137 }, selectedTeamId: ids.team,
     fixtureMode: 'mock-http', identityPath: 'uoa-shaped' } }
 }

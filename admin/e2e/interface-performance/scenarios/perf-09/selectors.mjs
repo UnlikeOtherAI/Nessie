@@ -94,6 +94,7 @@ export const scenarios = [
       assert.equal(await owner.getByTestId('channel-automation-row').count(), 25)
       assert.equal(fixture.reads.filter(read => read.path === '/api/workflow-installations').length, 1)
       assert.equal(fixture.reads.filter(read => read.path === '/api/workflows').length, 0)
+      assert.equal(fixture.reads.filter(read => read.path.endsWith('/runs')).length, 0)
       const reached = []
       for (let pageNumber = 0; pageNumber < 6; pageNumber++) {
         const first = pageNumber * 25 + 1
@@ -111,7 +112,8 @@ export const scenarios = [
       await screenshotOverflow(page)
     },
     finalize: ({ result, fixture }) => {
-      result.assertions = { reachableAutomations: 137, firstPageRows: 25, templateCatalogueReads: 0,
+      assert.equal(fixture.reads.filter(read => read.path.endsWith('/runs')).length, 0)
+      result.assertions = { reachableAutomations: 137, firstPageRows: 25, templateCatalogueReads: 0, runHistoryReads: 0,
         installationRequests: fixture.reads.filter(read => read.path === '/api/workflow-installations').length }
     },
   })),
