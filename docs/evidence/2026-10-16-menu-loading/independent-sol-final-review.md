@@ -510,3 +510,45 @@ types, translations and desktop/phone journeys against the integrated product;
 final truthful ledger reconciliation; then the authorized single final PR and
 green required CI. No final PR, production promotion or release acceptance is
 inferred from the worker passes or this independent source review.
+
+## Integrated rendered evidence — A/B/C provisional reconciliation
+
+Reviewed the successful combined runs against product
+`03c580731c5288139a9912e6b90b38e1f593bfc8` on the integrator's local Minis
+5944/5945 server. Independently opened **all 86 current PNGs**: A 14, B 26,
+C-reader-fixed 18 and C-project 28. Also read A/results.json,
+B/scenarios.json, C-reader-fixed/journey.json and the corresponding success
+logs, including all six Project Docs view/width journeys. No new rendered
+product defect was found in this inventory.
+
+A's cold branches visibly say Loading rather than appearing successfully empty;
+settled/held rows retain unread/group labels, More reaches conversation 20,
+and detail/Back renders the changed title. B's labels appear while counted
+reads are held; refreshed scrolled Inbox/Contacts retain their rows with Retry
+above the actual content, and stage access refusal removes choices and Retry.
+Phone detail remains usable. These are browser-fixture observations, not fresh
+production authorization or end-to-end UOA policy verification.
+
+C's two destination-loading frames omit the prior space's rows, and failed
+reads show errors/Retry rather than zero items. Successful-empty is a separate
+state. Project Docs pending/error footers retain that distinction; writable
+empty names the visible New control while read-only empty stays neutral and
+omits New. Creation/editor/saved-document frames in Columns, Tree and List
+are coherent at both widths. The narrow Project Docs fixture is a component
+surface proof; full application doorways are additionally shown in reader
+Project Docs detail frames. No extra product surface is inferred or requested.
+
+The corrected C-reader harness `e7e182aec4f56249df4e3af40aa9fff2c913e5aa`
+changes only the phone empty-copy oracle to the already accepted New-only
+sentence. It does not weaken loading/error/old-content exclusion checks.
+The earlier C-reader directory/log is a failed stale-copy diagnostic and is
+excluded from this acceptance. The other suites use the integrated source.
+
+At durable partial evidence commit `669805e01`, independently checked all
+**89 listed artifact byte lengths and SHA-256 hashes: zero mismatches**.
+The source PNGs reviewed above correspond to this accepted A/B/C inventory.
+Reconciliation remains provisional until the final durable manifest includes
+D and logs/results consistently. D ALL is still active; no complete combined
+browser or final typecheck claim is made here. Intentional HTTP failures and
+held responses are test scenarios, not latency samples. UOA authority scope,
+CI and whole-release acceptance remain blocked/pending as stated above.
