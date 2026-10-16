@@ -111,7 +111,7 @@
     "consentHelp": "Sie setzen ein Häkchen, bevor ihre erste Nachricht abgeht.",
     "consentText": "Der Satz",
     "consentUrl": "Link zu den Bedingungen",
-    "consentUrlHelp": "Optional. Wird als „Nachlesen“ angezeigt.",
+    "consentUrlHelp": "Optional. Wird als „Lesen“ angezeigt.",
     "consentUrlInvalid": "Geben Sie eine vollständige Adresse ein, die mit https:// beginnt."
   },
   "answers": {
