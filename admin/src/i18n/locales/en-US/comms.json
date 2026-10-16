@@ -770,12 +770,12 @@
           "meaning": "conversations nobody has taken yet."
         },
         "contact": {
-          "term": "Contact",
-          "meaning": "a person who wrote to a channel, or someone you added."
+          "term": "People",
+          "meaning": "everyone in your CRM, with the emails and numbers they write from."
         },
         "records": {
-          "term": "Records",
-          "meaning": "contacts kept in your CRM, whether or not they have written in."
+          "term": "Not in your CRM yet",
+          "meaning": "someone who wrote to a channel but has no person in your CRM yet."
         },
         "business": {
           "term": "Business",
@@ -787,7 +787,7 @@
         },
         "lifecycle": {
           "term": "Lifecycle",
-          "meaning": "the stage a contact is at, from prospect to client, as your CRM names it."
+          "meaning": "the stage a person is at, from prospect to client, as your CRM names it."
         },
         "mergeSuggestions": {
           "term": "Merge suggestions",

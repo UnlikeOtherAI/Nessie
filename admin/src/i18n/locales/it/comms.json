@@ -770,12 +770,12 @@
           "meaning": "conversazioni che nessuno ha ancora preso."
         },
         "contact": {
-          "term": "Contatto",
-          "meaning": "una persona che ha scritto a un canale, o qualcuno che hai aggiunto."
+          "term": "Persone",
+          "meaning": "tutte le persone nel tuo CRM, con le email e i numeri da cui scrivono."
         },
         "records": {
-          "term": "Schede",
-          "meaning": "contatti tenuti nel tuo CRM, che abbiano scritto o no."
+          "term": "Non ancora nel tuo CRM",
+          "meaning": "qualcuno che ha scritto a un canale ma non ha ancora una persona nel tuo CRM."
         },
         "business": {
           "term": "Azienda",
@@ -787,7 +787,7 @@
         },
         "lifecycle": {
           "term": "Ciclo di vita",
-          "meaning": "la fase in cui si trova un contatto, da potenziale cliente a cliente, come la chiama il tuo CRM."
+          "meaning": "la fase in cui si trova una persona, da potenziale cliente a cliente, come la chiama il tuo CRM."
         },
         "mergeSuggestions": {
           "term": "Suggerimenti di unione",
