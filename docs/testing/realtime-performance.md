@@ -13,11 +13,17 @@ source, `getPage` does not expose/forward the optional signal that `get` already
 supports. `admin/test/paged-list-cancellation-ui.test.tsx` prepares four local-only
 rendered evaluations using real authenticated loopback HTTP and held response
 bodies: one same-key observer survives, a covered mounted observer is preserved,
-last-reader unmount, and filter switch. The last two are expected RED against
-unchanged production. The fixture records actual request/finish/abort facts,
-not mocked fetch calls or elapsed-time savings. Syntax inspection passed;
-execution and any small warranted forwarding change remain pending. It leaves
-PERF09's params hash, cursor/trail behavior, labels and layer admission intact.
+last-reader unmount, and filter switch. Immutable `8e99b19b1c` produced the actual
+RED on Maxis: two shared/covered controls passed; both abandoned-read assertions
+failed with the server recording `aborted:false, completed:false`. All four ran
+with zero skips/cancellations and nine normal cached `^build` prerequisites.
+The current small correction adds optional `getPage` signal forwarding and
+passes TanStack's signal from the existing query function. The identical GREEN
+is pending. The fixture records actual request/finish/abort facts, not mocked
+fetch calls or elapsed-time savings; it does not prove cancellation of backend
+SQL/work after HTTP abandonment. It leaves PERF09's params hash, cursor/trail
+behavior, labels and layer admission intact. The separate essential current-call
+GET lifetime already consumes its existing optional signal.
 
 The [browser evidence recipe](realtime-performance-browser.md) lists the
 controlled 50/500-card event cells and the separate real owning-surface

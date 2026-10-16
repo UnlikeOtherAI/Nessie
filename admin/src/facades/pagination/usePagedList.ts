@@ -189,7 +189,8 @@ export const usePagedList = <TItem, TData = TItem[]>({
   const query = useQuery<PagedResponse<TData>>({
     enabled: active,
     ...(gcTime === undefined ? {} : { gcTime }),
-    queryFn: () => api.getPage<TData>(`${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema),
+    queryFn: ({ signal }) => api.getPage<TData>(
+      `${path}${buildSearch({ ...params, direction }, cursor, limit)}`, schema, { signal }),
     queryKey: pageReadKey,
     ...(refetchInterval ? { refetchInterval } : {}),
     ...(structuralSharing ? { structuralSharing: (previous: unknown, next: unknown) =>
