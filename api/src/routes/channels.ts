@@ -437,6 +437,7 @@ export const registerChannelRoutes = (app: FastifyInstance, deps: RouteDeps): vo
         agentIds,
         organizationId: actorContext.tenant.organizationId,
         teamId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
         userId: actorContext.actor.actorId,
         userIds,
       })

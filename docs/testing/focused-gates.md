@@ -78,8 +78,8 @@ API `/me`, live user directories, refresh-bound roster consumption, and project
 grants against exact UOA team membership use `test:identity-readers-delivery`
 through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
-selected-team DM recipients, and live author hydration for thread reads and
-activity.
+selected-team DM recipients, private-agent owner admission, and live author
+hydration for thread reads and activity.
 Knowledge page-share recipients are checked against the exact selected-team
 roster in that gate via `knowledge-shares.test.ts`; a same-organization person
 outside the selected team is refused.
@@ -230,9 +230,9 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache).
 
-- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Human attribution labels come only from the selected team's current live roster; local membership remains install-owned.
 
-- Live assignee lists and task assignment use the selected team's current UOA roster; `test:ticket-source-work` through Turbo covers the local attribution anchor and provider-worker lifecycle with `DATABASE_URL` exported.
+- Live assignee lists and task assignment use the selected team's current UOA roster; `test:ticket-source-work` through Turbo covers the local attribution anchor and provider-worker lifecycle with `DATABASE_URL` exported. Knowledge-page sharing maps known roster refusal and outage separately, with unknown reader defects left as server errors; `test:identity-readers-delivery` covers that route contract.
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 

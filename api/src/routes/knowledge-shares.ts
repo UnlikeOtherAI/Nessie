@@ -26,6 +26,7 @@ import {
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { sendExecutorError } from './executor-route-errors.js'
 import {
   canManageKnowledgeSpaceAccess,
   createKnowledgeAccess,
@@ -306,12 +307,18 @@ export const registerKnowledgeShareRoutes = (
       return reply
     }
     const { organizationId } = actorContext.tenant
-    const currentTeamPeople = await readTeamPeople(prisma, {
-      organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant),
-      userId: actorContext.actor.actorId,
-      uoaIdentity: actorContext.actionContext.uoaIdentity,
-    })
+    let currentTeamPeople: Awaited<ReturnType<ShareTeamPeopleReader>>
+    try {
+      currentTeamPeople = await readTeamPeople(prisma, {
+        organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      })
+    } catch (error) {
+      if (sendExecutorError(reply, error)) return reply
+      throw error
+    }
     if (!currentTeamPeople.some((person) => person.userId === body.granteeUserId)) {
       sendApiError(reply, 404, 'USER_NOT_FOUND', 'That person is not a member of this team')
       return reply

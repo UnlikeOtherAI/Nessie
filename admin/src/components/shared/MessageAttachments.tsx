@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { AttachmentRecord } from '@nessie/schemas'
 import {
   attachmentPath,
   attachmentThumbnailPath,
   downloadAuthedPath,
   useAuthedObjectUrlFromPath,
-  type AttachmentRecord,
 } from '../../lib/uploads'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'

@@ -614,6 +614,7 @@
     "sources": "Fuentes",
     "loadError": "No se ha podido cargar la configuración del proyecto.",
     "unavailable": "Este proyecto no está disponible.",
+    "projectNameUnavailable": "Nombre del proyecto no disponible",
     "loading": "Cargando la configuración del proyecto…",
     "boardsDescription": "Los tableros organizan el trabajo del proyecto en vistas separadas.",
     "computers": {

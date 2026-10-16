@@ -614,6 +614,7 @@
     "sources": "Sources",
     "loadError": "Could not load project settings.",
     "unavailable": "This project is unavailable.",
+    "projectNameUnavailable": "Project name unavailable",
     "loading": "Loading project settings…",
     "boardsDescription": "Boards organise this project’s work into separate views.",
     "computers": {

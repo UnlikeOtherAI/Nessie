@@ -44,7 +44,7 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   const { t } = useTranslation('projects')
   const { mutateAsync: updateProject } = useUpdateProject()
   const savedVisibility: ProjectVisibility = project.visibility ?? 'public'
-  const [name, setName] = useState(project.name)
+  const [name, setName] = useState(project.name ?? '')
   const [description, setDescription] = useState(project.description ?? '')
   const [picture, setPicture] = useState<ProjectPicture>({
     avatarAttachmentId: project.avatarAttachmentId,

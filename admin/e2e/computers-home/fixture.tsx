@@ -67,7 +67,7 @@ const sharedWithYou: ComputerSummary[] = [
 const team: ComputerSummary[] = [
   { access: { kind: 'team' }, id: 'build-server', lastSeenAt: minutesAgo(0),
     name: 'Build server', os: 'linux', presence: 'online', running: 3 },
-  { access: { kind: 'project', name: 'Website relaunch' }, id: 'render-box', lastSeenAt: minutesAgo(60 * 30),
+  { access: { kind: 'project', name: 'Website relaunch', nameRedacted: false }, id: 'render-box', lastSeenAt: minutesAgo(60 * 30),
     name: 'Render box', os: 'windows', presence: 'paused', running: 0 },
 ]
 
@@ -116,12 +116,12 @@ const studioMac: ComputerDetail = {
   sharing: {
     candidates: {
       people: USERS.slice(1).map((user) => ({ id: user.id, name: user.displayName })),
-      projects: [{ id: 'project-mobile', name: 'Mobile app' }],
+      projects: [{ id: 'project-mobile', name: 'Mobile app', nameRedacted: false }],
     },
     everyoneInTeam: false,
     owner: 'Ondrej Rafaj',
     people: [{ id: USERS[0]!.id, name: 'Marek Novák', role: 'use' }],
-    projects: [{ id: 'project-website', name: 'Website relaunch' }],
+    projects: [{ id: 'project-website', name: 'Website relaunch', nameRedacted: false }],
   },
 }
 

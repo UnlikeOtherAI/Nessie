@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
 
 import { useAppConnectFlow } from '../../../facades/apps/connect-hooks'
@@ -49,6 +50,7 @@ export const AppConnectDialog = ({
   open,
   reconnectConnection = null,
 }: AppConnectDialogProps) => {
+  const { t } = useTranslation()
   const connect = useAppConnectFlow({ slug: app.slug ?? app.id })
   const confirmRef = useRef<HTMLButtonElement>(null)
   const [secretConnectionId, setSecretConnectionId] = useState<string | null>(null)
@@ -208,7 +210,9 @@ export const AppConnectDialog = ({
                         <span data-testid="app-connect-scope-copy" id="app-connect-scope-copy">
                           {appConnectScopeCopy(
                             scopeChoice,
-                            scopeChoice === 'channel' ? selectedChannel?.label : selectedProject?.name,
+                            scopeChoice === 'channel'
+                              ? selectedChannel?.label
+                              : selectedProject?.name ?? t('projectSettings.projectNameUnavailable', { ns: 'projects' }),
                           )}
                         </span>
                       </span>

@@ -30,6 +30,7 @@ type CallProviderSelectProps = {
 /** One team's configured call-link provider, including deployment availability. */
 export const CallProviderSelect = ({ disabled, onChange, team }: CallProviderSelectProps) => {
   const { t } = useTranslation('settings')
+  const teamName = team.name ?? t('team.teamNameUnavailable')
   const hasConfiguredProvider = CALL_PROVIDERS.some(
     (provider) => team.callProviderAvailability[provider],
   )
@@ -40,7 +41,7 @@ export const CallProviderSelect = ({ disabled, onChange, team }: CallProviderSel
   return (
     <div className="grid max-w-sm gap-1">
       <select
-        aria-label={t('organization.callProviderFor', { team: team.name })}
+        aria-label={t('organization.callProviderFor', { team: teamName })}
         className="admin-input"
         disabled={disabled || !hasConfiguredProvider}
         onChange={(event) => onChange(event.target.value as CallProvider)}

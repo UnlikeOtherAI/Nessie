@@ -123,7 +123,7 @@ export const ComputerSharingTab = ({ actions, computer, pending, teamName, users
                 value={project}>
                 <option value="">{t('projects.placeholder')}</option>
                 {sharing.candidates.projects.map((entry) => (
-                  <option key={entry.id} value={entry.id}>{entry.name}</option>
+                  <option key={entry.id} value={entry.id}>{entry.name ?? t('computersHome:access.projectUnavailable')}</option>
                 ))}
               </select>
             </label>

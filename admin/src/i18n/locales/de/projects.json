@@ -614,6 +614,7 @@
     "sources": "Quellen",
     "loadError": "Projekteinstellungen konnten nicht geladen werden.",
     "unavailable": "Dieses Projekt ist nicht verfügbar.",
+    "projectNameUnavailable": "Projektname nicht verfügbar",
     "loading": "Projekteinstellungen werden geladen…",
     "boardsDescription": "Boards teilen die Arbeit dieses Projekts in separate Ansichten auf.",
     "computers": {

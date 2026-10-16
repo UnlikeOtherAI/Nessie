@@ -614,6 +614,7 @@
     "sources": "Sources",
     "loadError": "Impossible de charger les paramètres du projet.",
     "unavailable": "Ce projet est indisponible.",
+    "projectNameUnavailable": "Nom du projet indisponible",
     "loading": "Chargement des paramètres du projet…",
     "boardsDescription": "Les tableaux répartissent le travail du projet dans des vues distinctes.",
     "computers": {
