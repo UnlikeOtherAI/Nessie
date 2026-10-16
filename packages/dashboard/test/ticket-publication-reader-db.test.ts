@@ -76,3 +76,27 @@ dbTest('account browser images inherit the exact run disclosure boundary and can
   assert.equal(await isRelinkableAttachment(s.prisma, attachment), false,
     'deleting the run never turns its screenshot into a publishable upload')
 })
+
+dbTest('ticket attachments retain local organization-admin reach inside the selected team', async t => {
+  const s = await seedTicketPublication()
+  t.after(s.cleanup)
+  await s.prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: s.org.id, userId: s.user.id } }, data: { role: 'owner' } })
+  const privateProject = await s.prisma.project.create({ data: {
+    organizationId: s.org.id, teamId: s.team.id, name: 'Unshared project in selected team',
+  } })
+  const privateTask = await s.prisma.task.create({ data: {
+    organizationId: s.org.id, projectId: privateProject.id, title: 'Admin-visible task', purpose: 'Fixture',
+  } })
+  const attachment = {
+    id: randomUUID(), organizationId: s.org.id, messageId: null, knowledgePageId: null,
+    emailMessageId: null, commsMessageId: null, taskId: privateTask.id,
+    executorCommandId: null, uploaderId: null,
+  }
+  assert.equal(await canAccessAttachment(s.prisma, attachment, {
+    organizationId: s.org.id, teamId: s.team.id, userId: s.user.id,
+  }), true, 'an active local owner retains the existing selected-team admin grant')
+  assert.equal(await canAccessAttachment(s.prisma, attachment, {
+    organizationId: s.org.id, teamId: randomUUID(), userId: s.user.id,
+  }), false, 'local organization administration cannot cross the selected-team boundary')
+})
