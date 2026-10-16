@@ -32,21 +32,10 @@ databaseTest('successful Gmail Send route passes its resolved hold to the send a
         contentFingerprint: 'fingerprint', connectionId, ownerUserId: actorContext.actor.actorId, sendAfter },
     }
   }
-  const deps: GmailDraftRouteDeps = {
-    allowedCorsOrigins: new Set(), config: { mode: 'hosted' }, encryptionKeyRing: 'test-key',
-    fileService: createFileService({ maxUploadBytes: 1024,
-      prisma, storage: getStorage({ localPath: `/tmp/gmail-undo-${randomUUID()}`, provider: 'filesystem' }) }),
-    gmailUndoWindowMs: resolveGmailUndoWindowMs({}), isJsonContentType: () => true,
-    parseHeaderValue: (value) => typeof value === 'string' ? value : null,
-    prisma, requireActorContext: () => actorContext, requireUserActor: () => true, sendGmailDraft,
-  }
-  const app = Fastify()
   t.after(async () => {
-    await app.close()
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.$disconnect()
   })
-  registerGmailDraftRoutes(app, deps)
 
   for (const [configured, body, expected] of [
     [resolveGmailUndoWindowMs({}), {}, 15_000],
@@ -54,11 +43,24 @@ databaseTest('successful Gmail Send route passes its resolved hold to the send a
     [resolveGmailUndoWindowMs({ NESSIE_GMAIL_UNDO_WINDOW_MS: '0' }), {}, 0],
     [resolveGmailUndoWindowMs({ NESSIE_GMAIL_UNDO_WINDOW_MS: '23000' }), { immediate: true }, undefined],
   ] as const) {
-    deps.gmailUndoWindowMs = configured
-    const response = await app.inject({ method: 'POST', url: `/api/gmail/drafts/${draftId}/send`, payload: body })
-    assert.equal(response.statusCode, 200, response.body)
-    assert.equal(response.json().data.status, 'sending')
-    assert.equal(observed.at(-1), expected)
+    const app = Fastify()
+    const deps: GmailDraftRouteDeps = {
+      allowedCorsOrigins: new Set(), config: { mode: 'hosted' }, encryptionKeyRing: 'test-key',
+      fileService: createFileService({ maxUploadBytes: 1024,
+        prisma, storage: getStorage({ localPath: `/tmp/gmail-undo-${randomUUID()}`, provider: 'filesystem' }) }),
+      gmailUndoWindowMs: configured, isJsonContentType: () => true,
+      parseHeaderValue: (value) => typeof value === 'string' ? value : null,
+      prisma, requireActorContext: () => actorContext, requireUserActor: () => true, sendGmailDraft,
+    }
+    registerGmailDraftRoutes(app, deps)
+    try {
+      const response = await app.inject({ method: 'POST', url: `/api/gmail/drafts/${draftId}/send`, payload: body })
+      assert.equal(response.statusCode, 200, response.body)
+      assert.equal(response.json().data.status, 'sending')
+      assert.equal(observed.at(-1), expected)
+    } finally {
+      await app.close()
+    }
   }
   assert.deepEqual(observed, [15_000, 23_000, 0, undefined])
 })
