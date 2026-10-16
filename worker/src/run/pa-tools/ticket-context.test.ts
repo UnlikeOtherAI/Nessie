@@ -46,25 +46,38 @@ test('a shared ticket agent rechecks its binding before every project operation'
   await projectFor(contextWithBinding(1), member, '55555555-5555-4555-8555-555555555555')
 })
 
-const checklistContext = (visibleAgents: Set<string>) => {
+const checklistContext = (visibleAgents: Set<string>, options: {
+  projectVisibility?: string
+  teamPeople?: Array<{ role: string; userId: string }>
+  visibilityByCall?: boolean[]
+} = {}) => {
   const consumedSources = createConsumedSourceSink()
+  let visibilityCall = 0
   return {
     consumedSources,
+    visibilityCalls: () => visibilityCall,
     context: {
       ...contextWithBinding(1),
       consumedSources,
       prisma: {
         agent: {
           findUnique: async () => ({ visibility: 'shared' }),
-          count: async ({ where }: { where: { id: string } }) => Number(visibleAgents.has(where.id)),
+          count: async ({ where }: { where: { id: string } }) => {
+            const answer = options.visibilityByCall?.[visibilityCall++]
+            return Number(answer ?? visibleAgents.has(where.id))
+          },
         },
         organization: { findUnique: async () => ({ externalOrgId: null }) },
         team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null }) },
-        teamMember: { findMany: async () => [{
-          role: 'member', userId: member.userId,
-          user: { email: 'member@example.test', organizationMembers: [{ role: 'member' }] },
-        }] },
+        teamMember: { findMany: async () => (options.teamPeople ?? [{ role: 'member', userId: member.userId }]).map(({ role, userId }) => ({
+          role, userId,
+          user: { email: `${userId}@example.test`, organizationMembers: [{ role: 'member' }] },
+        })) },
         organizationPrincipal: { findMany: async () => [] },
+        project: {
+          count: async () => 1,
+          findFirst: async () => ({ visibility: options.projectVisibility ?? 'protected' }),
+        },
         organizationMember: {
           findFirst: async () => ({ id: 'membership-1' }),
           findMany: async () => [{ role: 'member', userId: member.userId }],
@@ -75,6 +88,27 @@ const checklistContext = (visibleAgents: Set<string>) => {
     } as unknown as BuiltinToolRuntimeContext,
   }
 }
+
+test('public project private-agent disclosure accounts for all current team readers', async () => {
+  const readers = [
+    { role: 'member', userId: member.userId },
+    { role: 'member', userId: '77777777-7777-4777-8777-777777777777' },
+  ]
+  const destination = checklistContext(new Set(), {
+    projectVisibility: 'public',
+    teamPeople: readers,
+    visibilityByCall: [true, false],
+  })
+  destination.consumedSources.add({ scopeId: 'private-agent', scopeType: 'agent' })
+  await assert.rejects(
+    assertProjectWriteDestination(destination.context, {
+      organizationId: member.organizationId,
+      projectId: '55555555-5555-4555-8555-555555555555',
+    }),
+    /restricted research into this shared project/,
+  )
+  assert.equal(destination.visibilityCalls(), 2, 'the non-project-member public-team reader is checked')
+})
 
 test('project writes permit a source every project reader can see and reject a private one', async () => {
   const shared = checklistContext(new Set(['public-agent']))

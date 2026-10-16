@@ -26,6 +26,7 @@ type State = {
     createdByActorType: string
   } | null
   orgMembers: Array<{ deactivatedAt: Date | null; userId: string }>
+  projectFree?: boolean
 }
 
 const makeFakePrisma = (state: State): WorkflowFailureDispatchPrisma =>
@@ -52,7 +53,9 @@ const makeFakePrisma = (state: State): WorkflowFailureDispatchPrisma =>
         email: `${userId}@example.test`, organizationMembers: [{ role: 'member' }],
       } })) },
     organizationPrincipal: { findMany: async () => [] },
-    channel: { findFirst: async () => ({ project: { teamId: 'team-a' } }) },
+    channel: { findFirst: async () => ({
+      teamId: 'team-a', project: state.projectFree ? null : { teamId: 'team-a' },
+    }) },
     channelMember: {
       findMany: async ({ where }: { where: { channelId: string; role: string } }) =>
         state.channelMembers.filter(
@@ -83,6 +86,24 @@ test('W23: creator + channel owners are the recipients', async () => {
 
   const recipients = await resolveWorkflowFailureRecipientIds(prisma, PAYLOAD, localRecipientDeps)
   assert.deepEqual([...recipients].sort(), ['creator', 'manager-1'])
+})
+
+
+test('project-free channel installations use the channel room team', async () => {
+  const prisma = makeFakePrisma({
+    channelMembers: [{ channelId: 'chan', role: 'owner', userId: 'manager-1' }],
+    teamPeople: ['creator', 'manager-1'],
+    installation: { channelId: 'chan', createdByActorId: 'creator', createdByActorType: 'user' },
+    orgMembers: [
+      { deactivatedAt: null, userId: 'creator' },
+      { deactivatedAt: null, userId: 'manager-1' },
+    ],
+    projectFree: true,
+  })
+  assert.deepEqual(
+    await resolveWorkflowFailureRecipientIds(prisma, PAYLOAD, localRecipientDeps),
+    ['creator', 'manager-1'],
+  )
 })
 
 test('W23: a deactivated creator and non-owner channel members drop out', async () => {

@@ -6,10 +6,13 @@ import {
   insertMessageBasis,
   insertMessageDisclosureSources,
   QueueRetryAfterError,
+  PreparedUoaReadExpired,
   prepareUoaEntitlementRead,
   resolveLiveEntitlementDecision,
   UoaEntitlementAuthorizationError,
   type PreparedUoaEntitlementRead,
+  type ResolveLiveEntitlementsDeps,
+  type UoaDelegatedIdentitySettings,
   type DeepWaterBriefRun,
 } from '@nessie/runtime'
 import {
@@ -38,10 +41,13 @@ export type DeepWaterWakeAuthorization =
   | { kind: 'unreachable' }
   | { kind: 'retry' }
 
+const preparedSettings = new WeakMap<DeepWaterWakeAuthorization, UoaDelegatedIdentitySettings | null>()
+
 /** Prepare UOA outside the caller's run lock; the transaction consumes this one-use read. */
 export const prepareDeepWaterWakeAuthorization = async (
   prisma: PrismaClient,
   run: DeepWaterBriefRun,
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<DeepWaterWakeAuthorization> => {
   if (!run.requestedByUserId || !run.uoaIdentity) return { kind: 'unreachable' }
   try {
@@ -49,8 +55,10 @@ export const prepareDeepWaterWakeAuthorization = async (
       organizationId: run.organizationId,
       userId: run.requestedByUserId,
       uoaIdentity: run.uoaIdentity,
-    })
-    return { kind: 'ready', read }
+    }, deps)
+    const authorization: DeepWaterWakeAuthorization = { kind: 'ready', read }
+    if (deps.settings !== undefined) preparedSettings.set(authorization, deps.settings)
+    return authorization
   } catch (error) {
     if (error instanceof UoaEntitlementAuthorizationError && error.kind === 'denied') {
       return { kind: 'unreachable' }
@@ -98,11 +106,22 @@ export const wakeDeepWaterAgent = async (
     throw new QueueRetryAfterError('DeepWater requester authority is temporarily unavailable.', 20_000)
   }
   if (authorization.kind === 'unreachable') return unreachable('requester is no longer entitled')
-  const authority = await resolveLiveEntitlementDecision(tx, {
-    organizationId: run.organizationId,
-    userId: run.requestedByUserId,
-    uoaIdentity: run.uoaIdentity,
-  }, { preparedUoaRead: authorization.read })
+  let authority: Awaited<ReturnType<typeof resolveLiveEntitlementDecision>>
+  try {
+    authority = await resolveLiveEntitlementDecision(tx, {
+      organizationId: run.organizationId,
+      userId: run.requestedByUserId,
+      uoaIdentity: run.uoaIdentity,
+    }, {
+      preparedUoaRead: authorization.read,
+      ...(preparedSettings.has(authorization) ? { settings: preparedSettings.get(authorization) } : {}),
+    })
+  } catch (error) {
+    if (error instanceof PreparedUoaReadExpired) {
+      throw new QueueRetryAfterError('DeepWater requester authority receipt expired.', 20_000, { cause: error })
+    }
+    throw error
+  }
   if (authority.status === 'unavailable') {
     throw new QueueRetryAfterError('DeepWater requester authority is temporarily unavailable.', 20_000)
   }
@@ -141,8 +160,8 @@ export const wakeDeepWaterAgent = async (
   if (!thread) return unreachable('origin thread gone')
   if (!agent) return unreachable('agent gone')
   // The same two gates a trigger fire applies (`trigger-run.ts`): a shared
-  // agent answers only where it is still bound — the Personal Assistant is its
-  // owner's delegate, placed by presence, which the run itself re-checks — and
+  // agent answers only where it is still bound â€” the Personal Assistant is its
+  // owner's delegate, placed by presence, which the run itself re-checks â€” and
   // a wake acts as the requester, so it reaches a private room only while they
   // still belong to it.
   if (agent.agentKind !== 'personal_assistant' && !binding) return unreachable('agent unbound')

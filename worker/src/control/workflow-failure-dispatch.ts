@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import type { WorkflowRunFailureDispatchJobPayload } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import {
@@ -74,9 +75,9 @@ export const resolveWorkflowFailureRecipientIds = async (
   if (installation.channelId) {
     const channel = await prisma.channel.findFirst({
       where: { id: installation.channelId, organizationId: payload.organizationId },
-      select: { project: { select: { teamId: true } } },
+      select: { teamId: true, project: { select: { teamId: true } } },
     })
-    const teamId = channel?.project?.teamId
+    const teamId = channel ? channelRoomTeamId(channel) : null
     if (!teamId) return []
     const managers = await prisma.channelMember.findMany({
       where: { channelId: installation.channelId, role: 'owner' },

@@ -1,3 +1,5 @@
+import { projectInTeamWhere } from '@nessie/db'
+
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import type { ProjectTaskRecord } from '@nessie/team-admin'
 import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
@@ -263,9 +265,20 @@ export const assertProjectWriteDestination = async (
       organizationId: input.organizationId, teamId,
     })
     : []
+  if (!teamId) throw new Error('I cannot copy restricted research into this shared project.')
+  const project = await context.prisma.project.findFirst({
+    where: {
+      id: input.projectId,
+      organizationId: input.organizationId,
+      deletedAt: null,
+      AND: [projectInTeamWhere(teamId)],
+    },
+    select: { visibility: true },
+  })
+  if (!project) throw new Error('I cannot copy restricted research into this shared project.')
   const localReaders = new Set([...projectMemberIds, ...taskUserIds])
   const readers = teamPeople.filter(({ orgRole, userId }) => (
-    isAdminRole(orgRole) || localReaders.has(userId)
+    isAdminRole(orgRole) || project.visibility === 'public' || localReaders.has(userId)
   ))
   const inTeam = actorContextInTeam(context.actorContext, teamId)
   const audienceCanSeeAgent = async (agentId: string): Promise<boolean> => {

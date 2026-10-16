@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import type { DeepWaterBriefRun } from '@nessie/runtime'
+import { QueueRetryAfterError, type DeepWaterBriefRun, type UoaDelegatedIdentitySettings } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { TestContext } from 'node:test'
 
 import { drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import {
@@ -23,14 +24,14 @@ import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
  * behind someone else's.
  */
 
-const withFixture = (name: string, body: (fixture: WatchFixture) => Promise<void>): void => {
+const withFixture = (name: string, body: (fixture: WatchFixture, t: TestContext) => Promise<void>): void => {
   runDatabaseTest(name, async (t) => {
     const probe = new PrismaClient()
     await assertGlobalQueuesQuiet(probe)
     await probe.$disconnect()
     const fixture = await seedWatchFixture()
     t.after(() => fixture.cleanup())
-    await body(fixture)
+    await body(fixture, t)
   })
 }
 
@@ -51,6 +52,132 @@ const jobOf = async (fixture: WatchFixture, key: string) => {
   return job?.payload
 }
 
+withFixture('bound DeepWater wakes use exact live UOA teams and retry without writes on expired or unavailable reads', async (fixture, t) => {
+  const { prisma, ids, identity } = fixture
+  const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const exported = privateKey.export({ type: 'pkcs8', format: 'pem' })
+  const settings: UoaDelegatedIdentitySettings = {
+    authBaseUrl: 'https://auth.example.test',
+    clientSecret: 'test-secret',
+    configUrl: 'https://auth.example.test/config',
+    kid: 'test-key',
+    privateKeyPem: Buffer.isBuffer(exported) ? exported.toString('utf8') : exported,
+    sourceDomain: 'nessie-test.example.test',
+  }
+  await prisma.$transaction(async (tx) => {
+    await tx.organization.update({
+      where: { id: ids.organization },
+      data: { name: null, externalOrgId: identity.organizationId },
+    })
+    await tx.project.update({ where: { id: ids.project }, data: { name: null } })
+    await tx.team.update({
+      where: { id: ids.team },
+      data: { name: null, externalOrgId: identity.organizationId, externalTeamId: identity.teamId },
+    })
+    await tx.user.update({
+      where: { id: ids.requester },
+      data: { displayName: null, email: null, uoaSub: identity.subject },
+    })
+    await tx.teamMember.deleteMany({ where: { teamId: ids.team, userId: ids.requester } })
+    await tx.organizationMember.deleteMany({ where: { organizationId: ids.organization, userId: ids.requester } })
+    await tx.organizationPrincipal.create({
+      data: { organizationId: ids.organization, userId: ids.requester, uoaSub: identity.subject },
+    })
+    await tx.productAccountLink.create({
+      data: {
+        organizationId: ids.organization,
+        userId: ids.requester,
+        productSlug: 'nessie',
+        status: 'linked',
+        uoaSub: identity.subject,
+        uoaTokenVersion: identity.tokenVersion,
+        activeOrgId: 'other-last-seen-org',
+        activeTeamId: 'other-last-seen-team',
+      },
+    })
+  })
+  const teamBProject = await prisma.project.create({ data: { name: null, organizationId: ids.organization } })
+  const teamB = await prisma.team.create({
+    data: {
+      name: null,
+      projectId: teamBProject.id,
+      externalOrgId: identity.organizationId,
+      externalTeamId: `uoa-team-b-${randomUUID()}`,
+    },
+  })
+  const brief = await attachedAgentBrief(fixture)
+  const wakeInput = { agentId: ids.agent, kind: 'turn' as const, turnId: randomUUID(), content: 'Answered.' }
+  let responseStatus = 200
+  let responseTeamIds = [identity.teamId]
+  const deps = {
+    settings,
+    fetchImpl: async () => new Response(JSON.stringify({
+      org: {
+        org_id: identity.organizationId,
+        org_role: 'member',
+        teams: responseTeamIds,
+        team_roles: { [identity.teamId]: 'member' },
+      },
+    }), { status: responseStatus, headers: { 'content-type': 'application/json' } }),
+    resolveHost: async () => ['203.0.113.1'],
+  }
+  const snapshot = async () => ({
+    messages: await prisma.message.count({ where: { threadId: ids.thread } }),
+    runs: await prisma.run.count({ where: { agentId: ids.agent } }),
+    jobs: await prisma.$queryRawUnsafe<Array<{ count: number }>>(
+      "SELECT count(*)::int AS count FROM queue_jobs WHERE payload->>'organizationId' = $1",
+      ids.organization,
+    ),
+  })
+
+  const allowed = await prepareDeepWaterWakeAuthorization(prisma, brief, deps)
+  assert.equal(allowed.kind, 'ready', 'same subject, status and epoch survive last-seen metadata movement')
+  if (allowed.kind !== 'ready') return
+  const claimed = await prisma.$transaction((tx) => wakeDeepWaterAgent(tx, brief, wakeInput, allowed))
+  assert.equal(claimed.kind, 'claimed', 'the live UOA team member is admitted without local memberships')
+
+  const afterClaim = await snapshot()
+  const otherTeam = await prisma.$transaction((tx) => wakeDeepWaterAgent(
+    tx, { ...brief, teamId: teamB.id }, { ...wakeInput, turnId: randomUUID() }, allowed,
+  ))
+  assert.equal(otherTeam.kind, 'unreachable', 'UOA membership in team A does not authorize team B')
+  assert.deepEqual(await snapshot(), afterClaim)
+
+  responseTeamIds = []
+  const revoked = await prepareDeepWaterWakeAuthorization(prisma, brief, deps)
+  assert.equal(revoked.kind, 'ready')
+  if (revoked.kind === 'ready') {
+    const beforeRevokedWake = await snapshot()
+    assert.equal((await prisma.$transaction((tx) => wakeDeepWaterAgent(
+      tx, brief, { ...wakeInput, turnId: randomUUID() }, revoked,
+    ))).kind, 'unreachable')
+    assert.deepEqual(await snapshot(), beforeRevokedWake)
+  }
+
+  responseStatus = 503
+  const unavailable = await prepareDeepWaterWakeAuthorization(prisma, brief, deps)
+  assert.equal(unavailable.kind, 'retry')
+  const beforeUnavailableWake = await snapshot()
+  await assert.rejects(prisma.$transaction((tx) => wakeDeepWaterAgent(
+    tx, brief, { ...wakeInput, turnId: randomUUID() }, unavailable,
+  )), QueueRetryAfterError)
+  assert.deepEqual(await snapshot(), beforeUnavailableWake, 'outage cannot claim or write a kickoff/job')
+
+  responseStatus = 200
+  responseTeamIds = [identity.teamId]
+  const expired = await prepareDeepWaterWakeAuthorization(prisma, brief, deps)
+  assert.equal(expired.kind, 'ready')
+  if (expired.kind === 'ready') {
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+    t.mock.timers.tick(1_001)
+    const beforeExpiredWake = await snapshot()
+    await assert.rejects(prisma.$transaction((tx) => wakeDeepWaterAgent(
+      tx, brief, { ...wakeInput, turnId: randomUUID() }, expired,
+    )), QueueRetryAfterError)
+    assert.deepEqual(await snapshot(), beforeExpiredWake)
+  }
+})
+
 withFixture('a wake an idle agent starts at once is its run\'s trigger, so a replay is a duplicate', async (fixture) => {
   const { prisma, ids } = fixture
   const brief = await attachedAgentBrief(fixture)
@@ -69,7 +196,7 @@ withFixture('a wake an idle agent starts at once is its run\'s trigger, so a rep
   assert.equal(started.length, 1, 'the direct path records the kickoff as the run\'s trigger')
   assert.equal(started[0]?.principalUserId, null)
 
-  // The same wake again — a replayed job, or the watch and a retry racing —
+  // The same wake again â€” a replayed job, or the watch and a retry racing â€”
   // finds the run it started, even after that run finished.
   assert.equal((await wake()).kind, 'duplicate')
   await prisma.run.update({ where: { id: started[0]?.id ?? '' }, data: { status: 'completed' } })
