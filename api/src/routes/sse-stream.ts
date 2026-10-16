@@ -7,6 +7,10 @@ export const createSseEventStream = (
   corsHeaders: Record<string, string>,
 ): ChatEventStream => ({
   open: () => {
+    // This adapter owns the raw response from this point. Without hijacking,
+    // Fastify tries to send the handler's returned reply after `close()` has
+    // already ended the raw stream, which raises ERR_HTTP_HEADERS_SENT.
+    reply.hijack()
     reply.raw.writeHead(200, {
       ...corsHeaders,
       'Cache-Control': 'no-cache',
