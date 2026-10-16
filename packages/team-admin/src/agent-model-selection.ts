@@ -9,6 +9,7 @@ import {
   looksLikeSubscriptionProviderColumn,
 } from '@nessie/model-subscriptions'
 import { isHostingRegionAllowed, ExecutorInferenceSourceSchema } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import {
   isModelPairDisabled,
   loadAllowedHostingRegions,
@@ -66,6 +67,8 @@ export type AgentModelSelectionInput = {
   previousSelection?: { model: string | null | undefined; provider: string | null | undefined }
   /** Team policy further narrows its organisation's allowed Ledger pairs. */
   teamId?: string | null | undefined
+  uoaIdentity?: UoaSessionIdentity
+  allowStoredIdentity?: boolean
 }
 
 export type AgentModelSelectionResult = {
@@ -241,7 +244,8 @@ export const assertAgentModelSelection = async (
 
   const subscriptions = await listUserSubscriptions(
     { prisma, secretStore: null },
-    { organizationId: input.organizationId, userId: ownerUserId },
+    { organizationId: input.organizationId, userId: ownerUserId, uoaIdentity: input.uoaIdentity,
+      allowStoredIdentity: input.allowStoredIdentity },
   )
   const forProvider = subscriptions.filter((row) => row.provider === providerKey)
   if (forProvider.length === 0) {
@@ -256,6 +260,7 @@ export const assertAgentModelSelection = async (
     try {
       catalog = await resolveSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
         subscriptionId, organizationId: input.organizationId, expectedOwnerUserId: ownerUserId,
+        uoaIdentity: input.uoaIdentity, allowStoredIdentity: input.allowStoredIdentity,
       })
     } catch {
       throw new AgentModelSelectionError(AGENT_MODEL_SELECTION_ERROR_CODES.UNKNOWN_MODEL,

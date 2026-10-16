@@ -1,4 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import type { PreparedUoaEntitlementRead, ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 
 import { isPrivateBrowserHome, type PrivateBrowserHomeDatabase } from './private-browser-home.js'
 import { browserTeamForChannel } from './session-team.js'
@@ -41,19 +43,15 @@ export const BROWSER_SESSION_KINDS: readonly BrowserSessionKind[] = ['personal',
 export const isBrowserSessionKind = (value: unknown): value is BrowserSessionKind =>
   value === 'team' || value === 'personal' || value === 'private'
 
-type SessionChoiceDatabase = PrivateBrowserHomeDatabase & Pick<PrismaClient, 'teamMember'>
+type SessionChoiceDatabase = PrivateBrowserHomeDatabase
 
 /** Whether this agent, here, may open this person's personal session in this team. */
 export const personalSessionAllowed = async (
   prisma: SessionChoiceDatabase | Prisma.TransactionClient,
-  input: { agentId: string; organizationId: string; teamId: string; threadId: string; userId: string },
-): Promise<boolean> => {
-  const [home, member] = await Promise.all([
-    isPrivateBrowserHome(prisma, input),
-    prisma.teamMember.count({ where: { teamId: input.teamId, userId: input.userId } }),
-  ])
-  return home && member > 0
-}
+  input: { agentId: string; organizationId: string; teamId: string; threadId: string; userId: string;
+    uoaIdentity?: UoaSessionIdentity; preparedUoaRead?: PreparedUoaEntitlementRead | null;
+    entitlementDeps?: ResolveLiveEntitlementsDeps },
+): Promise<boolean> => isPrivateBrowserHome(prisma, input)
 
 export const chooseBrowserSession = async (
   prisma: SessionChoiceDatabase & Pick<PrismaClient, 'channel'>,
@@ -66,6 +64,9 @@ export const chooseBrowserSession = async (
     personUserId: string | null
     /** What the call asked for; absent takes the default for this conversation. */
     requested?: BrowserSessionKind | null
+    uoaIdentity?: UoaSessionIdentity
+    preparedUoaRead?: PreparedUoaEntitlementRead | null
+    entitlementDeps?: ResolveLiveEntitlementsDeps
   },
 ): Promise<BrowserSessionChoice | BrowserSessionRefusal> => {
   if (input.requested === 'private') return { kind: 'private' }
@@ -78,6 +79,9 @@ export const chooseBrowserSession = async (
     teamId,
     threadId: input.threadId,
     userId: input.personUserId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.preparedUoaRead ? { preparedUoaRead: input.preparedUoaRead } : {}),
+    ...(input.entitlementDeps ? { entitlementDeps: input.entitlementDeps } : {}),
   })
   if (personal && input.personUserId) return { kind: 'personal', teamId, userId: input.personUserId }
   if (input.requested === 'personal') return { refused: 'personal_not_here' }

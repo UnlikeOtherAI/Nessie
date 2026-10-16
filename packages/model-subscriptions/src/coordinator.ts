@@ -6,6 +6,9 @@ import type {
   PrismaClient,
 } from '@prisma/client'
 import { requireSubscriptionAdapter } from './adapters.js'
+import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { SubscriptionSecretStore } from './secret-store.js'
 import {
   ModelSubscriptionError,
@@ -57,6 +60,8 @@ export type SubscriptionCoordinatorDeps = {
   prisma: PrismaClient
   secretStore: SubscriptionSecretStore | null
   now?: () => Date
+  /** Narrow authority transport seam for deterministic current-entitlement tests. */
+  entitlementDeps?: ResolveLiveEntitlementsDeps
 }
 
 const requireStore = (deps: SubscriptionCoordinatorDeps): SubscriptionSecretStore => {
@@ -89,7 +94,8 @@ export const subscriptionSecretName = (subscriptionId: string): string =>
  */
 export const loadSpendableSubscription = async (
   deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
+  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string;
+    uoaIdentity?: UoaSessionIdentity; allowStoredIdentity?: boolean },
 ): Promise<ModelSubscription> => {
   const subscription = await deps.prisma.modelSubscription.findFirst({
     where: { id: input.subscriptionId, organizationId: input.organizationId },
@@ -118,16 +124,19 @@ export const loadSpendableSubscription = async (
         : 'That personal subscription is not active.',
     )
   }
-  const membership = await deps.prisma.organizationMember.findUnique({
-    select: { deactivatedAt: true },
-    where: {
-      organizationId_userId: {
-        organizationId: subscription.organizationId,
-        userId: subscription.userId,
-      },
-    },
-  })
-  if (!membership || membership.deactivatedAt !== null) {
+  const decision = await resolveLiveEntitlementDecision(deps.prisma, {
+    organizationId: subscription.organizationId, userId: subscription.userId,
+    ...(input.uoaIdentity && input.expectedOwnerUserId === subscription.userId
+      ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+  }, deps.entitlementDeps)
+  if (decision.status === 'unavailable') {
+    throw new ModelSubscriptionError(
+      SUBSCRIPTION_ERROR_CODES.AUTHORITY_UNAVAILABLE,
+      'UnlikeOtherAI could not confirm this subscription owner. Try again shortly.',
+    )
+  }
+  if (decision.status === 'denied') {
     throw new ModelSubscriptionError(
       SUBSCRIPTION_ERROR_CODES.OWNER_INACTIVE,
       'The person who owns this subscription is no longer active in this team.',
@@ -234,7 +243,8 @@ const performRefresh = async (
  */
 export const resolveSubscriptionCredential = async (
   deps: SubscriptionCoordinatorDeps,
-  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string },
+  input: { subscriptionId: string; organizationId: string; expectedOwnerUserId?: string;
+    uoaIdentity?: UoaSessionIdentity; allowStoredIdentity?: boolean },
 ): Promise<ResolvedSubscriptionCredential> => {
   const subscription = await loadSpendableSubscription(deps, input)
   const store = requireStore(deps)
@@ -554,18 +564,21 @@ export const sweepSubscriptionVaultTombstones = async (
  */
 export const listUserSubscriptions = async (
   deps: SubscriptionCoordinatorDeps,
-  input: { organizationId: string; userId: string; activeOnly?: boolean },
+  input: { organizationId: string; userId: string; activeOnly?: boolean; uoaIdentity?: UoaSessionIdentity;
+    allowStoredIdentity?: boolean },
 ): Promise<ModelSubscription[]> => {
-  const membership = await deps.prisma.organizationMember.findUnique({
-    select: { deactivatedAt: true },
-    where: {
-      organizationId_userId: {
-        organizationId: input.organizationId,
-        userId: input.userId,
-      },
-    },
-  })
-  if (!membership || membership.deactivatedAt !== null) return []
+  const decision = await resolveLiveEntitlementDecision(deps.prisma, {
+    organizationId: input.organizationId, userId: input.userId,
+    ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : {}),
+    ...(input.allowStoredIdentity ? { allowStoredIdentity: true } : {}),
+  }, deps.entitlementDeps)
+  if (decision.status === 'unavailable') {
+    throw new ModelSubscriptionError(
+      SUBSCRIPTION_ERROR_CODES.AUTHORITY_UNAVAILABLE,
+      'UnlikeOtherAI could not confirm this subscription owner. Try again shortly.',
+    )
+  }
+  if (decision.status === 'denied') return []
   return deps.prisma.modelSubscription.findMany({
     orderBy: [{ provider: 'asc' }, { createdAt: 'asc' }],
     where: {

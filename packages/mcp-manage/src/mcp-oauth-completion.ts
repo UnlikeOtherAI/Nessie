@@ -2,7 +2,7 @@ import { listXeroConnections, type XeroHttpOptions } from '@nessie/xero-connect'
 import { firstPartyProviderOf } from './first-party-providers.js'
 import { writeFirstPartyTenant } from './first-party-tenant.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { McpOAuth2AuthConfig } from '@nessie/schemas'
+import type { McpOAuth2AuthConfig, UoaSessionIdentity } from '@nessie/schemas'
 
 import {
   ensureAuthConfigMatchesMethod,
@@ -482,8 +482,8 @@ export const canStartOAuthForInstance = async (
   userId: string,
   instance: { scopeType: string; scopeId: string },
   selectedTeamId: string,
-  liveRole?: McpUserAccess['role'],
+  uoaIdentity?: UoaSessionIdentity,
 ): Promise<boolean> => {
-  const access = await resolveMcpUserAccess(prisma, organizationId, userId, selectedTeamId, liveRole)
+  const access = await resolveMcpUserAccess(prisma, organizationId, userId, selectedTeamId, uoaIdentity)
   return canAccessInstanceScope(access, userId, instance.scopeType, instance.scopeId)
 }

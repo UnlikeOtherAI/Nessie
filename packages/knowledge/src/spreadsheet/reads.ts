@@ -34,20 +34,13 @@ export type BootstrapInput = {
   viewer: { canWrite: boolean; actor: SpreadsheetWriteActor }
 }
 
-const displayNamesFor = async (
+const agentNamesFor = async (
   deps: SpreadsheetServiceDeps,
   rows: SpreadsheetBatchRow[],
 ): Promise<Map<string, string>> => {
-  const userIds = [...new Set(rows.filter((row) => row.actorType === 'user').map((row) => row.actorId))]
-  const agentIds = [...new Set(rows.map((row) => row.agentId).filter((id): id is string => Boolean(id)))]
+  const agentIds = [...new Set(rows.filter((row) => row.actorType === 'agent')
+    .map((row) => row.agentId ?? row.actorId))]
   const names = new Map<string, string>()
-  if (userIds.length > 0) {
-    const users = await deps.prisma.user.findMany({
-      where: { id: { in: userIds } },
-      select: { id: true, displayName: true },
-    })
-    for (const user of users) names.set(user.id, user.displayName ?? 'Someone')
-  }
   if (agentIds.length > 0) {
     const agents = await deps.prisma.agent.findMany({
       where: { id: { in: agentIds } },
@@ -75,7 +68,7 @@ export const bootstrapSpreadsheet = async (
     where: { pageId: input.pageId, seq: { gt: head.hotSnapshotSeq } },
     orderBy: { seq: 'asc' },
   })) as unknown as SpreadsheetBatchRow[]
-  const names = await displayNamesFor(deps, rows)
+  const names = await agentNamesFor(deps, rows)
 
   return {
     pageId: page.id,
@@ -87,13 +80,8 @@ export const bootstrapSpreadsheet = async (
       seq: Number(head.hotSnapshotSeq),
       bytes: Buffer.from(head.hotSnapshot).toString('base64'),
     },
-    batches: rows.map((row) =>
-      toAppliedBatch(row, {
-        ...(names.get(row.agentId ?? row.actorId)
-          ? { displayName: names.get(row.agentId ?? row.actorId) as string }
-          : {}),
-      }),
-    ),
+    batches: rows.map((row) => toAppliedBatch(row, { displayName: row.actorType === 'agent'
+      ? names.get(row.agentId ?? row.actorId) ?? null : null })),
     sheets: head.sheetNames.map((name, index) => ({
       index,
       name,
@@ -134,18 +122,13 @@ export const listSpreadsheetBatches = async (
     take: limit + 1,
   })) as unknown as SpreadsheetBatchRow[]
   const page = rows.slice(0, limit)
-  const names = await displayNamesFor(deps, page)
+  const names = await agentNamesFor(deps, page)
   return {
     // Always inline here: this is HTTP, not a NOTIFY payload, and a client
     // reaching the catch-up route is precisely one that could not be sent the
     // bytes on the lane.
-    batches: page.map((row) =>
-      toAppliedBatch(row, {
-        ...(names.get(row.agentId ?? row.actorId)
-          ? { displayName: names.get(row.agentId ?? row.actorId) as string }
-          : {}),
-      }),
-    ),
+    batches: page.map((row) => toAppliedBatch(row, { displayName: row.actorType === 'agent'
+      ? names.get(row.agentId ?? row.actorId) ?? null : null })),
     headSeq: Number(head.headSeq),
     hasMore: rows.length > limit,
   }

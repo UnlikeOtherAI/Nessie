@@ -1,4 +1,6 @@
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
+import type { UoaSessionIdentity } from '@nessie/schemas'
+import { resolveLiveEntitlements } from '@nessie/runtime'
 import { isSelectedTeam, mcpInstanceReachWhere } from '@nessie/db'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 
@@ -180,24 +182,29 @@ export const resolveMcpUserAccess = async (
   organizationId: string,
   userId: string,
   selectedTeamId?: string | null,
-  liveRole?: McpUserAccess['role'],
+  uoaIdentity?: UoaSessionIdentity,
 ): Promise<McpUserAccess> => {
   const organization = await prisma.organization.findUnique({
     where: { id: organizationId }, select: { externalOrgId: true },
   })
   const bound = Boolean(organization && organization.externalOrgId !== null)
+  const entitlements = bound && uoaIdentity
+    ? await resolveLiveEntitlements(prisma, { organizationId, userId, uoaIdentity })
+    : null
   // Local mode owns its current membership; a bound organisation owns no local role mirror.
   const membership = organization && !bound ? await prisma.organizationMember.findUnique({
     where: { organizationId_userId: { organizationId, userId } },
     select: { role: true, deactivatedAt: true },
   }) : null
-  const role = bound ? liveRole ?? null : membership && !membership.deactivatedAt ? membership.role : null
+  const role = bound
+    ? entitlements?.kind === 'uoa' ? entitlements.organizationRole : null
+    : membership && !membership.deactivatedAt ? membership.role : null
   if (!organization || role === null) {
     return { role: null, teamIds: [], projectIds: [], channelIds: [],
       selectedTeamId: selectedTeamId ?? null, organizationAuthorized: false }
   }
   const [teams, channels, projects] = await Promise.all([
-    prisma.teamMember.findMany({
+    bound ? Promise.resolve([]) : prisma.teamMember.findMany({
       where: { userId, teamId: selectedTeamId || { in: [] },
         team: { project: { organizationId } } },
       select: { teamId: true },
@@ -228,9 +235,13 @@ export const resolveMcpUserAccess = async (
     return { role, selectedTeamId, organizationAuthorized: true, teamIds: ownedTeams.map((row) => row.id),
       projectIds: ownedProjects.map((row) => row.id), channelIds: ownedChannels.map((row) => row.id) }
   }
+  const teamIds = bound
+    ? entitlements?.kind === 'uoa' && selectedTeamId && entitlements.teamIds.includes(selectedTeamId)
+      ? [selectedTeamId] : []
+    : teams.map((t) => t.teamId)
   return {
     role,
-    teamIds: teams.map((t) => t.teamId),
+    teamIds,
     channelIds: channels.map((c) => c.channelId),
     projectIds: projects.map((p) => p.projectId),
     selectedTeamId: selectedTeamId ?? null,
@@ -342,7 +353,7 @@ const assertScopeIdInOrganization = async (
       return
     }
     case 'user': {
-      const row = await prisma.organizationMember.findUnique({
+      const row = await prisma.organizationPrincipal.findUnique({
         where: { organizationId_userId: { organizationId, userId: scopeId } },
         select: { id: true },
       })
