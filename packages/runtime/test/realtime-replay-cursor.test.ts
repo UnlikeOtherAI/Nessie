@@ -61,19 +61,26 @@ databaseTest('empty, pruned, expired, foreign and future resume points require e
   assert.deepEqual(await fixture.read(1n), reset, 'an empty retained log cannot prove a resumed client is current')
   const cursor = await fixture.insert()
   const next = await fixture.insert()
+  const assertColdRecovery = async (after: bigint, expected: bigint[]) => {
+    const result = await fixture.read(after)
+    assert.equal(result.cursorReset, 'replay_cursor_unavailable')
+    assert.equal(result.truncated, false)
+    assert.deepEqual(result.events.map((event) => event.id), expected,
+      'refused cursors return bounded retained candidates for fresh delivery authorization')
+  }
   const valid = await fixture.read(cursor)
   assert.deepEqual(valid.events.map((event) => event.id), [next])
   assert.equal(valid.cursorReset, undefined)
   assert.equal((await fixture.read(next)).cursorReset, undefined, 'valid empty catch-up is not a gap')
-  assert.deepEqual(await fixture.read(next + 100_000n), reset)
+  await assertColdRecovery(next + 100_000n, [cursor, next])
   await fixture.pool.query('DELETE FROM realtime_events WHERE id = $1', [cursor])
-  assert.deepEqual(await fixture.read(cursor), reset, 'a pruned resume cannot silently return a partial replay')
+  await assertColdRecovery(cursor, [next])
   const expired = await fixture.insert({ expired: true })
-  assert.deepEqual(await fixture.read(expired), reset, 'expiry is enforced even before the next retention sweep')
+  await assertColdRecovery(expired, [next])
   const foreign = await fixture.insert({ organizationId: fixture.foreignOrganizationId })
-  assert.deepEqual(await fixture.read(foreign), reset)
+  await assertColdRecovery(foreign, [next])
   const otherRecipient = await fixture.insert({ recipientUserId: randomUUID() })
-  assert.deepEqual(await fixture.read(otherRecipient), reset)
+  await assertColdRecovery(otherRecipient, [next])
   await fixture.pool.query('DELETE FROM realtime_events WHERE organization_id = $1', [fixture.organizationId])
   assert.deepEqual(await fixture.read(next), reset, 'pruning the entire retained history still signals recovery')
 })
@@ -102,9 +109,10 @@ databaseTest('replay preserves bigint precision and rejects out-of-range SQL inp
   await fixture.insert({ id: high + 1n })
   assert.deepEqual((await fixture.read(high)).events.map((event) => event.id), [high + 1n])
   for (const invalid of [-1n, 9_223_372_036_854_775_808n]) {
-    assert.deepEqual(await fixture.read(invalid), {
-      events: [], truncated: false, cursorReset: 'replay_cursor_invalid',
-    })
+    const result = await fixture.read(invalid)
+    assert.equal(result.cursorReset, 'replay_cursor_invalid')
+    assert.equal(result.truncated, false)
+    assert.deepEqual(result.events.map((event) => event.id), [high, high + 1n])
   }
 })
 
@@ -127,8 +135,8 @@ databaseTest('a retention commit cannot split cursor validation from the replay 
     assert.equal(held.cursorReset, undefined)
     assert.deepEqual(held.events.map((event) => event.id), [next])
     await reader.query('COMMIT')
-    assert.deepEqual(await fixture.read(cursor), {
-      events: [], truncated: false, cursorReset: 'replay_cursor_unavailable',
-    })
+    const fresh = await fixture.read(cursor)
+    assert.equal(fresh.cursorReset, 'replay_cursor_unavailable')
+    assert.deepEqual(fresh.events.map((event) => event.id), [next])
   } finally { await reader.query('ROLLBACK'); reader.release() }
 })

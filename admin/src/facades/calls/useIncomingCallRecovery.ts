@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CurrentIncomingCallsSchema } from '@nessie/schemas'
+import type { CallIncomingEvent } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { isCurrentTeamContent } from '../../lib/team-content-context'
@@ -8,7 +8,9 @@ import { useEventStream } from '../realtime/event-stream'
 import type { EventStreamConnection } from '../realtime/event-stream-fanout'
 import { isRealtimeGapFrame } from '../realtime/realtime-gap'
 import { createIncomingCallRecovery } from './incoming-call-recovery'
-import { initialIncomingCallState, reconcileIncomingCallSnapshot, reduceIncomingCallEvent } from './incoming-call-reducer'
+import { createIncomingCallReader } from './incoming-call-reader'
+import { initialIncomingCallState, reconcileIncomingCallSnapshot,
+  reduceIncomingCallEvent } from './incoming-call-reducer'
 import { parseIncomingCallEvent, resolveRingIntent } from './incoming-call-stream'
 
 /** The shell's single calls reader and reducer. A notification alone never reveals a dialog. */
@@ -17,8 +19,9 @@ export const useIncomingCallRecovery = (userId: string | null, enabled: boolean)
   const context = useTeamContentContext()
   const stateRef = useRef(initialIncomingCallState())
   const [state, setState] = useState(stateRef.current)
-  const verifiedRef = useRef(new Map<string, number>())
-  const [verifiedRevisions, setVerifiedRevisions] = useState(verifiedRef.current)
+  const verifiedRef = useRef(new Map<string, CallIncomingEvent>())
+  const [verifiedCalls, setVerifiedCalls] = useState(verifiedRef.current)
+  const [retirement, setRetirement] = useState(0)
   const scopeRef = useRef<string | null>(null)
   const recoveryRef = useRef<ReturnType<typeof createIncomingCallRecovery> | null>(null)
   const scope = userId && context.key ? `${context.generation}:${userId}` : null
@@ -28,34 +31,35 @@ export const useIncomingCallRecovery = (userId: string | null, enabled: boolean)
     verifiedRef.current = new Map()
     scopeRef.current = scope
     setState(stateRef.current)
-    setVerifiedRevisions(verifiedRef.current)
+    setVerifiedCalls(verifiedRef.current)
     if (!enabled || !userId || !scope) return
     const clear = () => {
       stateRef.current = initialIncomingCallState()
       verifiedRef.current = new Map()
       setState(stateRef.current)
-      setVerifiedRevisions(verifiedRef.current)
+      setVerifiedCalls(verifiedRef.current)
     }
     const recovery = createIncomingCallRecovery({
       isCurrent: () => isCurrentTeamContent(context) && scopeRef.current === scope,
       version: () => stateRef.current.version,
-      load: (signal) => apiClient.get('/api/calls/incoming', CurrentIncomingCallsSchema, { signal }),
-      retire: clear,
-      apply: (calls, startedVersion) => {
+      load: createIncomingCallReader({ api: apiClient, userId,
+        announcements: () => [...stateRef.current.calls.values()] }),
+      retire: () => { clear(); setRetirement((value) => value + 1) },
+      apply: ({ calls, checkedCallIds }, startedVersion) => {
         stateRef.current = reconcileIncomingCallSnapshot(stateRef.current, {
-          calls, startedVersion, currentUserId: userId, now: Date.now(),
+          calls, checkedCallIds, startedVersion, currentUserId: userId, now: Date.now(),
         })
-        const verified = new Map([...verifiedRef.current].filter(([id, revision]) => {
+        const verified = new Map([...verifiedRef.current].filter(([id, proof]) => {
           const current = stateRef.current.calls.get(id)
-          return current && current.revision <= revision
+          return current && current.revision <= proof.revision
         }))
         for (const call of calls) {
           const current = stateRef.current.calls.get(call.callId)
-          if (current && current.revision <= call.revision) verified.set(call.callId, call.revision)
+          if (current && current.revision <= call.revision) verified.set(call.callId, call)
         }
         verifiedRef.current = verified
         setState(stateRef.current)
-        setVerifiedRevisions(verified)
+        setVerifiedCalls(verified)
       },
     })
     recoveryRef.current = recovery
@@ -93,10 +97,11 @@ export const useIncomingCallRecovery = (userId: string | null, enabled: boolean)
   useEventStream({ enabled: enabled && Boolean(userId), onConnected, onFrame })
 
   // A new account/team renders no old dialog while the reset effect is pending.
+  const presented = new Map([...verifiedCalls].filter(([id, proof]) => {
+    const call = state.calls.get(id)
+    return call && call.revision <= proof.revision
+  }))
   return enabled && scope !== null && scopeRef.current === scope && isCurrentTeamContent(context)
-    ? { state, verifiedCallIds: new Set([...verifiedRevisions].filter(([id, revision]) => {
-      const call = state.calls.get(id)
-      return call && call.revision <= revision
-    }).map(([id]) => id)) }
-    : { state: initialIncomingCallState(), verifiedCallIds: new Set<string>() }
+    ? { state: { ...state, calls: presented }, verifiedCallIds: new Set(presented.keys()), retirement }
+    : { state: initialIncomingCallState(), verifiedCallIds: new Set<string>(), retirement }
 }

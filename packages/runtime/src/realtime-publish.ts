@@ -268,8 +268,9 @@ export type RealtimeReplayEvent = {
   payload: unknown
   createdAt: Date
   recipientUserId: string | null
-  /** Internal original publication scopes; absent/NULL means replay is uncertain. */
+  /** Internal original publication scopes; absent/NULL needs an audited domain proof or a gap. */
   deliveryRouting?: RealtimeDeliveryRouting | null
+  deliveryRoutingState?: 'known' | 'legacy' | 'invalid'
 }
 
 /**
@@ -287,7 +288,7 @@ export type RealtimeReplayEvent = {
 export type RealtimeReplayPage = {
   events: RealtimeReplayEvent[]
   truncated: boolean
-  /** No history is trustworthy from this resume point; clear it before live handoff. */
+  /** Refuse the supplied position before bounded, freshly authorized cold replay/live handoff. */
   cursorReset?: Extract<RealtimeGapData['reason'], 'replay_cursor_unavailable' | 'replay_cursor_invalid'>
 }
 
@@ -313,15 +314,19 @@ export const mapThreadStreamEvent = (row: ThreadStreamEventRow): ThreadStreamEve
   ts: row.created_at.toISOString(),
 })
 
-export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent => ({
-  id: BigInt(row.id),
-  channelId: row.channel_id,
-  eventType: row.event_type,
-  payload: row.payload,
-  createdAt: row.created_at,
-  recipientUserId: row.recipient_user_id,
-  deliveryRouting: parseRealtimeDeliveryRouting(row.delivery_routing),
-})
+export const mapRealtimeEventRow = (row: RealtimeEventRow): RealtimeReplayEvent => {
+  const routing = parseRealtimeDeliveryRouting(row.delivery_routing)
+  return {
+    id: BigInt(row.id),
+    channelId: row.channel_id,
+    eventType: row.event_type,
+    payload: row.payload,
+    createdAt: row.created_at,
+    recipientUserId: row.recipient_user_id,
+    deliveryRouting: routing,
+    deliveryRoutingState: row.delivery_routing == null ? 'legacy' : routing ? 'known' : 'invalid',
+  }
+}
 
 /**
  * Announce a publication that has **no durable row**: an ephemeral thread

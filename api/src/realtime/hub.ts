@@ -23,6 +23,7 @@ import {
   type WsConnection,
 } from './notification-delivery.js'
 import type { RealtimeFanOutLogger } from './watermark.js'
+import { createCurrentCallReplay } from '../services/current-call-replay.js'
 
 // The delivery-time authorization and the connection registries live in
 // `./notification-delivery.js`; re-exported here because the hub is this
@@ -67,7 +68,7 @@ export const createRealtimeHub = async (input: {
   const transport = new PgRealtimeTransport(pool, input.databaseUrl)
   const {
     deliverNotification,
-    deliverUserReplayEvent,
+    createUserReplaySession,
     finishUserHydration,
     threadConnectionStillEntitled,
     documentConnections,
@@ -76,6 +77,7 @@ export const createRealtimeHub = async (input: {
     wsConnections,
   } = createWsNotificationDelivery({
     ...input,
+    createLegacyCallReplay: (connection) => createCurrentCallReplay(input.prisma, connection),
     entitlements: {
       ...createRealtimeDeliveryEntitlements(input.prisma),
       // Lives here rather than in `delivery-entitlements.ts` because it needs
@@ -89,7 +91,7 @@ export const createRealtimeHub = async (input: {
   const { hydrateThreadConnection, hydrateUserConnection, resyncRegisteredConnections } =
     createConnectionHydration({
       logger: input.logger,
-      deliverUserReplayEvent,
+      createUserReplaySession,
       finishUserHydration,
       threadConnectionStillEntitled,
       threadSseConnections,

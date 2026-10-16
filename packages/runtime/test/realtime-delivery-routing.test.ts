@@ -6,6 +6,7 @@ import { parseChannelId, parseOrganizationId, parseUserId, type WsScope } from '
 import { createRealtimeDeliveryRouting, parseRealtimeDeliveryRouting } from '../src/realtime-delivery-routing.js'
 import { publishWsEvent } from '../src/realtime-durable-publish.js'
 import { listRealtimeEventsAfterCursor } from '../src/realtime-replay.js'
+import { mapRealtimeEventRow } from '../src/realtime-publish.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const organizationId = parseOrganizationId(randomUUID())
@@ -22,6 +23,20 @@ test('original routing is a normalized full set and rejects dropped or unknown a
     { ...descriptor, extra: true }, { version: 1, scopes: [{ ...scopes[0], teamId: randomUUID() }] },
     { version: 1, scopes: [{ kind: 'unknown' }] }, { version: 1, scopes: 'invalid' }]) {
     assert.equal(parseRealtimeDeliveryRouting(value), null)
+  }
+})
+
+test('only a genuinely absent routing column is eligible for an audited legacy-domain proof', () => {
+  const row = { id: '1', organization_id: organizationId, channel_id: channelId,
+    recipient_user_id: null, event_type: 'call.updated', payload: {}, created_at: new Date() }
+  assert.equal(mapRealtimeEventRow(row).deliveryRoutingState, 'legacy')
+  assert.equal(mapRealtimeEventRow({ ...row, delivery_routing: null }).deliveryRoutingState, 'legacy')
+  assert.equal(mapRealtimeEventRow({ ...row, delivery_routing: createRealtimeDeliveryRouting(scopes) })
+    .deliveryRoutingState, 'known')
+  for (const descriptor of [{ version: 2, scopes }, {}, { version: 1, scopes: 'invalid' }]) {
+    const event = mapRealtimeEventRow({ ...row, delivery_routing: descriptor })
+    assert.equal(event.deliveryRouting, null)
+    assert.equal(event.deliveryRoutingState, 'invalid', 'malformed new metadata must never become legacy authority')
   }
 })
 

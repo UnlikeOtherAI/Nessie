@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseChannelId, parseUserId, type CurrentIncomingCalls } from '@nessie/schemas'
 import { buildMemberChannelWhere } from '@nessie/runtime'
-import { enqueueCallRingCancellation } from '@nessie/team-admin'
+import { enqueueCallRingCancellation, mapIncomingCallEvent } from '@nessie/team-admin'
 import type { CallRecord } from '../contracts/team.js'
 type DbClient = PrismaClient | Prisma.TransactionClient
 
@@ -103,16 +103,11 @@ export const getCurrentIncomingCalls = async (prisma: Pick<PrismaClient, 'call'>
       channel: buildMemberChannelWhere(input),
     },
     select: { id: true, channelId: true, ringExpiresAt: true, meetingUri: true, revision: true,
-      channel: { select: { label: true } },
+      channel: { select: { id: true, label: true } },
       startedBy: { select: { id: true, displayName: true, avatarUrl: true } } },
     orderBy: [{ ringExpiresAt: 'asc' }, { id: 'asc' }],
   })
-  return calls.flatMap((call) => !call.ringExpiresAt || !call.meetingUri ? [] : [{
-    callId: call.id, channelId: parseChannelId(call.channelId), channelName: call.channel.label,
-    caller: { id: parseUserId(call.startedBy.id), displayName: call.startedBy.displayName,
-      avatarUrl: call.startedBy.avatarUrl },
-    expiresAt: call.ringExpiresAt.toISOString(), meetingUri: call.meetingUri, revision: call.revision,
-  }])
+  return calls.flatMap((call) => { const incoming = mapIncomingCallEvent(call); return incoming ? [incoming] : [] })
 }
 
 export type CallTransition = { call: CallRecord; changed: boolean }

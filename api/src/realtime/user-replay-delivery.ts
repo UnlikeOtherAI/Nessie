@@ -11,12 +11,17 @@ export const formatLiveUserSseEvent = (message: WsEventMessage) =>
   `event: ${message.event}\ndata: ${JSON.stringify(message)}\n\n`
 
 export type UserReplayVerdict = 'delivered' | 'denied' | 'uncertain'
+export type LegacyCallReplay = {
+  prepare: (events: RealtimeReplayEvent[]) => Promise<void>
+  authorize: (event: RealtimeReplayEvent) => Promise<WsScope[] | null>
+}
 type LiveEvent = { message: WsEventMessage; scopes: WsScope[] }
 
 /** The user lane's ordered write owner, shared by replay, queued and live delivery. */
 export const createUserReplayDelivery = (input: {
   connections: Set<UserSseConnection>
   logger: RealtimeFanOutLogger
+  createLegacyCallReplay?: (connection: UserSseConnection) => LegacyCallReplay
   shouldDeliverEvent: (connection: UserSseConnection, message: WsEventMessage, scopes: WsScope[]) => Promise<boolean>
 }) => {
   const queues = new WeakMap<UserSseConnection, Promise<void>>()
@@ -32,14 +37,16 @@ export const createUserReplayDelivery = (input: {
   }
 
   const deliverReplayEvent = async (
-    connection: UserSseConnection, event: RealtimeReplayEvent, fromLive = false,
+    connection: UserSseConnection, event: RealtimeReplayEvent, fromLive = false, legacyCall?: LegacyCallReplay,
   ): Promise<UserReplayVerdict> => {
     if (!alive(connection) || event.id <= connection.lastEventId) return 'denied'
     const message = messageOf(event)
     const routing = event.deliveryRouting
     // Never reconstruct a full scope set from the first-channel/recipient columns.
-    if (!routing || !message) return 'uncertain'
-    const allowed = await input.shouldDeliverEvent(connection, message, routing.scopes)
+    if (!message) return 'uncertain'
+    const scopes = routing?.scopes ?? await legacyCall?.authorize(event)
+    if (!scopes) return 'uncertain'
+    const allowed = await input.shouldDeliverEvent(connection, message, scopes)
     if (!alive(connection) || event.id <= connection.lastEventId || !allowed) return 'denied'
     if (fromLive && connection.hydrating) {
       connection.pending.push(event)
@@ -57,7 +64,9 @@ export const createUserReplayDelivery = (input: {
     else connection.response.write(formatLiveUserSseEvent(event.message))
   }
 
-  const finishUserHydration = async (connection: UserSseConnection): Promise<boolean> => {
+  const finishUserHydration = async (
+    connection: UserSseConnection, legacyCall?: LegacyCallReplay,
+  ): Promise<boolean> => {
     let uncertain = false
     while (alive(connection) && (connection.pending.length || connection.pendingLive?.length)) {
       const batch = connection.pending
@@ -66,7 +75,7 @@ export const createUserReplayDelivery = (input: {
       connection.pendingLive = []
       batch.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
       for (const event of batch) {
-        uncertain = await deliverReplayEvent(connection, event) === 'uncertain' || uncertain
+        uncertain = await deliverReplayEvent(connection, event, false, legacyCall) === 'uncertain' || uncertain
         connection.scannedEventId = event.id > (connection.scannedEventId ?? 0n)
           ? event.id : connection.scannedEventId
       }
@@ -110,8 +119,16 @@ export const createUserReplayDelivery = (input: {
   const eventFromLive = (event: LiveEvent, id: bigint): RealtimeReplayEvent => ({
     id, channelId: null, recipientUserId: null, eventType: event.message.event,
     createdAt: new Date(event.message.ts), payload: event.message,
-    deliveryRouting: createRealtimeDeliveryRouting(event.scopes),
+    deliveryRouting: createRealtimeDeliveryRouting(event.scopes), deliveryRoutingState: 'known',
   })
 
-  return { deliverReplayEvent, eventFromLive, finishUserHydration, queueLiveEvent }
+  const createUserReplaySession = (connection: UserSseConnection) => {
+    const legacy = input.createLegacyCallReplay?.(connection)
+    return {
+      prepare: async (events: RealtimeReplayEvent[]) => { await legacy?.prepare(events) },
+      deliver: (event: RealtimeReplayEvent) => deliverReplayEvent(connection, event, false, legacy),
+      finish: () => finishUserHydration(connection, legacy),
+    }
+  }
+  return { createUserReplaySession, deliverReplayEvent, eventFromLive, finishUserHydration, queueLiveEvent }
 }

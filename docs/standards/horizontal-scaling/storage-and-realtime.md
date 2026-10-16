@@ -301,8 +301,13 @@ still means cold start. The gap contract has one schema owner in
 The hub queues initial live arrivals from zero while it validates the supplied
 resume, rather than installing an untrusted header as its duplicate watermark.
 Only a validated prior position can discard pending duplicates. A refused
-position resets server bookkeeping, signals REST recovery and opens live
-delivery normally; it cannot permanently suppress legitimate lower ids. The
+position resets server bookkeeping and signals REST recovery before a bounded
+cold page of retained candidates, each freshly authorized, then opens live
+delivery normally; it cannot permanently suppress legitimate lower ids. Page
+reads enforce the retention window even before the next pruning sweep. A legacy
+call can use only its audited single-audience publisher and current calls-domain
+proof; unknown legacy authority is withheld with one gap. No current snapshot
+is assigned a historical event id. The
 admin clears the matching current generation's resume position only when the
 typed reason refuses that cursor. Truncation and transient replay failure retain
 the highest delivered id, so a reconnect can progress beyond the cap instead of

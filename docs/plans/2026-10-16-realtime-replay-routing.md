@@ -101,13 +101,36 @@ edit to the committed one. Migration
 and a 5-second lock timeout. It has not been executed. Lock cost,
 catalog-only behavior and old/new writer tests require real PostgreSQL proof.
 
-Mixed-version release is an explicit blocker, not an implicit fallback. Old
-servers still replay payloads without the new authorization seam. An old client
-on a new API lacks the current-invites bootstrap, while a new client on an old
-API receives 404 from that read and retires calls. Deploying the endpoint and
-column before their consumers, establishing the client/API capability floor and
-disposing of old readers/clients need root release review. No rolling privacy or
-active-call compatibility claim is made from these source changes.
+Mixed-version functionality has two narrow compatibility paths in source:
+
+- A new client recognizes only the old API's exact route-missing protocol receipt
+  (`404`, `NOT_FOUND`, `Route GET:/api/calls/incoming not found`). It then verifies
+  received call announcements through the existing channel and current-call
+  routes. Full channel membership, including an explicit joined roster row for
+  Clients rooms, and a current unexpired ringing invite are required. Resource
+  404, 401 and 403 remain terminal. Partial reads reconcile only their checked
+  call ids and present the fresh proof's body. This discovers no unknown call on
+  an old API; the old server's gap-only discovery limitation remains.
+- A new API accepts genuinely NULL-routing legacy call events only through
+  `services/current-call-replay.ts`. The sole historical production publisher,
+  `team-admin/call-realtime.ts`, proves separate singleton channel updates and
+  singleton recipient incoming/invite updates. One current joined-channel read
+  batches the typed call ids for each bounded hydration, requiring the selected
+  team and the actual invite/caller. Original incoming facts must equal the
+  current projection; terminal invite/call states must match current state and
+  stable facts, with no future revision. The proof expires within the existing
+  five-second bound. Original payloads and real ids are emitted only after the
+  canonical delivery decision. Malformed/unknown-version descriptors never
+  qualify as legacy, and no snapshot is written under a historical event id.
+
+A refused cursor now sends its reset gap before bounded retained cold candidates,
+freshly authorized by the same owner. This preserves the old name-only client's
+current, unexpired call announcement after pruning. The 5,000-event cap remains;
+an old client cannot discover an unknown active invitation beyond that cap by
+REST, a preexisting limitation the new current-invites reader removes. The new
+reader cannot change an old server's replay authorization. Old-server privacy,
+central UOA admission, migration ordering and mixed-version runtime checks remain
+explicit release dispositions. None is claimed passed from source inspection.
 
 ## Common delivery seam and verification obligations
 

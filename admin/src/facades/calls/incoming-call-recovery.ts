@@ -1,12 +1,12 @@
 import { ApiClientError } from '@nessie/client-core'
-import type { CurrentIncomingCalls } from '@nessie/schemas'
 import type { EventStreamConnection } from '../realtime/event-stream-fanout'
+import type { IncomingCallRead } from './incoming-call-reader'
 
 /** One global calls reader. Attaching it never waits for or blocks live frames. */
 export const createIncomingCallRecovery = (input: {
-  apply: (calls: CurrentIncomingCalls, startedVersion: number) => void
+  apply: (read: IncomingCallRead, startedVersion: number) => void
   isCurrent: () => boolean
-  load: (signal: AbortSignal) => Promise<CurrentIncomingCalls>
+  load: (signal: AbortSignal) => Promise<IncomingCallRead>
   retire: () => void
   version: () => number
 }) => {

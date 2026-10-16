@@ -54,7 +54,11 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
  * bound, which is a worse outcome than the gap the re-read was closing.
  */
 export const createConnectionHydration = (input: {
-  deliverUserReplayEvent: (connection: UserSseConnection, event: RealtimeReplayEvent) => Promise<UserReplayVerdict>
+  createUserReplaySession: (connection: UserSseConnection) => {
+    prepare: (events: RealtimeReplayEvent[]) => Promise<void>
+    deliver: (event: RealtimeReplayEvent) => Promise<UserReplayVerdict>
+    finish: () => Promise<boolean>
+  }
   finishUserHydration: (connection: UserSseConnection) => Promise<boolean>
   logger?: RealtimeFanOutLogger
   threadConnectionStillEntitled: (connection: ThreadSseConnection) => Promise<boolean>
@@ -120,6 +124,8 @@ export const createConnectionHydration = (input: {
   }
 
   const hydrateUserConnection = async (connection: UserSseConnection): Promise<void> => {
+    const session = input.createUserReplaySession(connection)
+    const replay: RealtimeReplayEvent[] = []
     const recoveringWithoutPosition = connection.resumeCursor === undefined && connection.lastEventId === 0n
     let gapReason: RealtimeGapData['reason'] | undefined
     let gapSent = false
@@ -128,14 +134,13 @@ export const createConnectionHydration = (input: {
       const scanned = connection.scannedEventId ?? 0n
       const afterEventId = resume ? resume.kind === 'resume' ? resume.eventId : 0n
         : scanned > connection.lastEventId ? scanned : connection.lastEventId
-      const backlog: RealtimeReplayPage = resume?.kind === 'invalid'
-        ? { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
-        : await input.transport.listRealtimeEventsAfter({
+      const backlog: RealtimeReplayPage = await input.transport.listRealtimeEventsAfter({
           afterEventId,
           channelIds: [...connection.channelIds],
           organizationId: connection.organizationId,
           userId: connection.userId,
         })
+      if (resume?.kind === 'invalid') backlog.cursorReset = 'replay_cursor_invalid'
       if (!userAlive(connection)) return
       // Live events were queued from zero, not judged against an untrusted
       // header. Only a validated prior position may now discard duplicates.
@@ -149,19 +154,21 @@ export const createConnectionHydration = (input: {
       }
       for (const event of backlog.events) {
         if (event.id <= connection.lastEventId) continue
-
-        if (await input.deliverUserReplayEvent(connection, event) === 'uncertain') {
-          gapReason ??= 'replay_scope_missing'
-        }
+        replay.push(event)
         connection.scannedEventId = event.id
       }
       if (backlog.truncated) gapReason ??= 'replay_truncated'
     })
+    replay.sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)
+    await session.prepare(replay)
+    for (const event of replay) {
+      if (await session.deliver(event) === 'uncertain') gapReason ??= 'replay_scope_missing'
+    }
     const stillUncertain = recoveryRequested.delete(connection)
     if (recoveringWithoutPosition || stillUncertain || recovered && connection.lastEventId === 0n) {
       gapReason ??= 'replay_unavailable'
     }
-    if (userAlive(connection) && await input.finishUserHydration(connection)) gapReason ??= 'replay_scope_missing'
+    if (userAlive(connection) && await session.finish()) gapReason ??= 'replay_scope_missing'
     if (gapReason && !gapSent && userAlive(connection)) {
       connection.response.write(formatRealtimeGapEvent(gapReason))
     }

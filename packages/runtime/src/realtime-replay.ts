@@ -38,15 +38,15 @@ export type RealtimeReplayInput = {
 /**
  * Cursor validation and MAX+1 replay share one MVCC statement. A prune cannot
  * delete the resume row between an existence probe and the history read.
- * Unknown authority/position requests REST recovery, even with an empty log.
+ * A refused position requests REST recovery plus bounded retained candidates
+ * from zero; the API must authorize each candidate before emitting its real id.
  */
 export const listRealtimeEventsAfterCursor = async (
   pool: Pick<Pool, 'query'>,
   input: RealtimeReplayInput,
 ): Promise<RealtimeReplayPage> => {
-  if (input.afterEventId < 0n || input.afterEventId > MAX_EVENT_ID) {
-    return { events: [], truncated: false, cursorReset: 'replay_cursor_invalid' }
-  }
+  const invalid = input.afterEventId < 0n || input.afterEventId > MAX_EVENT_ID
+  const safeCursor = invalid ? 0n : input.afterEventId
   type ReplayRow = Omit<RealtimeEventRow, 'id'> & { cursor_valid: boolean; id: string | null }
   // Candidate routing is a superset, never authorization. Secondary original
   // recipients/channels must be resumable too; the old first-scope columns
@@ -70,18 +70,18 @@ export const listRealtimeEventsAfterCursor = async (
     ), page AS (
       SELECT id, organization_id, channel_id, recipient_user_id, event_type, payload, created_at, delivery_routing
       FROM realtime_events, cursor_state
-      WHERE cursor_state.valid AND organization_id = $1 AND id > $2
+      WHERE organization_id = $1 AND id > CASE WHEN cursor_state.valid THEN $2 ELSE 0 END
+        AND created_at >= statement_timestamp() - make_interval(secs => $6)
         AND ${audience}
       ORDER BY id ASC LIMIT $5
     )
     SELECT cursor_state.valid AS cursor_valid, page.*
     FROM cursor_state LEFT JOIN page ON TRUE ORDER BY page.id ASC
-  `, [input.organizationId, input.afterEventId, input.channelIds, input.userId,
+  `, [input.organizationId, safeCursor, input.channelIds, input.userId,
     MAX_REPLAY_EVENTS + 1, REALTIME_EVENT_RETENTION_MS / 1000])
-  if (!result.rows[0]?.cursor_valid) {
-    return { events: [], truncated: false, cursorReset: 'replay_cursor_unavailable' }
-  }
   const rows = result.rows.flatMap((row) => row.id === null ? [] : [{ ...row, id: row.id }])
   return { events: rows.slice(0, MAX_REPLAY_EVENTS).map(mapRealtimeEventRow),
-    truncated: rows.length > MAX_REPLAY_EVENTS }
+    truncated: rows.length > MAX_REPLAY_EVENTS,
+    ...(invalid ? { cursorReset: 'replay_cursor_invalid' as const }
+      : !result.rows[0]?.cursor_valid ? { cursorReset: 'replay_cursor_unavailable' as const } : {}) }
 }

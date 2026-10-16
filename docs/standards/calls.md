@@ -49,11 +49,36 @@ older read requests a serialized catch-up. Live frames keep draining meanwhile.
 Per-call revisions and terminal tombstones protect a snapshot from newer live
 updates; an absent snapshot row only removes a call untouched since the read
 started. Account/team/connection retirement aborts and discards late reads.
-Transient errors retain state, while 401/403/404 retire it. Old-publisher idless
+Transient errors retain state, while authority/resource 401/403/404 retire it. Old-publisher idless
 frames use call revisions without inventing SSE ids. Neither a cold nor a
 resumed notification proves that a call is still ringing: current invitation
 verification precedes the dialog and sound. The existing dialog and channel
 entry points remain the owning surface and doorways.
+
+The functionality-required old API path recognizes only its exact unsupported
+incoming-route receipt. It verifies announced calls through the existing channel
+and current-call reads, requiring explicit joined membership (the Clients roster
+when its membership flag is inherited) and the current unexpired invite. It
+never treats a resource 404 as missing capability, discovers no unknown call,
+and reconciles absence only for checked calls. The presented URI/profile comes
+from the verified current resource. New clients still require a new server's
+current-invites capability to discover calls lost beyond an old server's replay
+window or cap.
+
+Push intents reuse that exact joined-channel/invite resource proof before any
+dialog or Accept request. An explicit Accept may resume the same person's
+already accepted live call; it does not turn accepted history into a passive
+ring. Intent reads abort on team/account retirement, and late action responses
+cannot restore an old scope's dialog. Definitive current-reader refusal also
+retires existing intent/action presentations through their existing scope fence.
+
+The legacy replay exception is owned by the same calls domain: the sole historical
+publisher proves each call event's complete single audience. Batch current
+selected-team joined-channel and invite/caller checks before replaying original
+incoming or terminal invite/call payloads under their real event ids. Unknown
+authority, stale presentation facts, a future revision, or malformed routing
+metadata produces one reconciliation gap. No generic first-channel reconstruction
+or snapshot publication on read is permitted.
 
 This read reuses the existing call publisher's profile projection. It creates
 no durable identity/profile copy; the inherited provider-profile mirror remains

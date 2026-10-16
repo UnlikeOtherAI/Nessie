@@ -118,7 +118,7 @@ const installTransportStubs = (): Harness => {
     userReads += 1
     // Capture what the SQL snapshot saw before the promise is held: events
     // committed while LISTEN is down cannot appear magically in this result.
-    const events = cursorReset ? [] : userEvents.filter((event) => event.id > input.afterEventId)
+    const events = userEvents.filter((event) => event.id > (cursorReset ? 0n : input.afterEventId))
     await userRead
     return {
       events,
@@ -349,6 +349,7 @@ test('a forged future resume never suppresses queued or subsequent live events',
   const harness = installTransportStubs()
   const release = harness.holdUserReplay()
   harness.resetNextUserReplay('replay_cursor_unavailable')
+  harness.pushUserEvent(userEvent(10n))
   try {
     const hub = await buildHub()
     try {
@@ -367,12 +368,12 @@ test('a forged future resume never suppresses queued or subsequent live events',
       release()
       const connection = await opening
       assert.deepEqual(recorder.frames().map((frame) => frame.split('\n')[0]), [
-        'event: realtime.gap', 'id: 11', 'id: 12',
+        'event: realtime.gap', 'id: 10', 'id: 11', 'id: 12',
       ])
       assert.ok(recorder.frames()[0]!.includes('replay_cursor_unavailable'))
       await emit('13')
       await emit('13')
-      assert.equal(recorder.frames().length, 4, 'subsequent live delivery works and duplicates stay suppressed')
+      assert.equal(recorder.frames().length, 5, 'subsequent live delivery works and duplicates stay suppressed')
       assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 13n)
     } finally { await hub.close() }
   } finally { release(); harness.restore() }
@@ -380,16 +381,21 @@ test('a forged future resume never suppresses queued or subsequent live events',
 
 test('a malformed resume signals a gap without a database bigint conversion', async () => {
   const harness = installTransportStubs()
+  harness.pushUserEvent(userEvent(9n))
   try {
     const hub = await buildHub()
     try {
       const recorder = createRecorder()
       const connection = await hub.addSseConnection({ kind: 'user', channelIds: [],
-        organizationId: randomUUID(), scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }], userId: randomUUID() }, recorder.sink, '9'.repeat(100_000))
-      assert.equal(recorder.frames().length, 1)
+        organizationId: fixtureOrganizationId,
+        scopes: [{ kind: 'user', organizationId: fixtureOrganizationId, userId: fixtureUserId }],
+        userId: fixtureUserId }, recorder.sink, '9'.repeat(100_000))
+      assert.equal(recorder.frames().length, 2)
       assert.ok(recorder.frames()[0]!.includes('replay_cursor_invalid'))
       assert.equal(recorder.frames()[0]!.includes('id:'), false)
-      assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 0n)
+      assert.ok(recorder.frames()[1]!.startsWith('id: 9\n'), 'bounded authorized cold replay follows the refusal')
+      assert.equal(harness.userReplayCount(), 1)
+      assert.equal(connection.kind === 'user' ? connection.lastEventId : -1n, 9n)
     } finally { await hub.close() }
   } finally { harness.restore() }
 })

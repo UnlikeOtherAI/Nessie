@@ -53,6 +53,26 @@ Those still require the dedicated real API/DB/browser lane. Cold streams replay
 history too: every ring must pass current selected-team/member/invite verification
 before either dialog/body presentation or sound. No verification pass is claimed.
 
+Mixed-version source regressions add admin `incoming-call-reader.test.ts` and API
+`current-call-replay.test.ts`. The former distinguishes the exact unsupported
+endpoint receipt from terminal authority/resource refusals, proves current
+channel/invite verification before presentation and checks partial absence. The
+database test stores payloads from the actual historical single-audience calls
+publisher with NULL routing, prunes a real cursor, and feeds authorized replay
+into an unchanged reducer frozen from `95fa0a3860ed4042a13acb3bb8db8541eb920fee`.
+It covers an unexpired ring and accepted/ended outage transitions, original
+payloads/ids, current selected-team/membership/invite denials, mismatched facts,
+unknown routing and the five-second proof bound. A 5,000 same-call fixture checks
+one calls query with fixed relation loads using a fixed semantic clock; it is
+not a latency sample or a distinct-scope cost result. All are unexecuted.
+
+Refused cursors now return bounded retained cold candidates after an id-less
+reset gap. Unknown legacy remains withheld; only the audited calls exception
+may prove its historical audience through current domain state. Neither a new
+client against an old API nor an old client beyond the 5,000 cap gains a new
+unknown-call discovery capability. Old-server privacy and the canonical UOA
+selected-team authority disposition remain explicit release boundaries.
+
 | Finding | Existing owner | Audit result and verification boundary |
 | --- | --- | --- |
 | F21 covered refresh | `navigation/overlay-layer.tsx`, `PhoneNavigationLayer.tsx`, `NestedStage.tsx` | `useLayerCovered` already detects hidden/inert retained layers. Page observers remain mounted; activity must extend this owner. Implementation waits for accepted MENU-D cache/lifetime source. |
@@ -100,7 +120,8 @@ to preceding work:
   the query or use an invented numeric sentinel.
 - Queue live events while validating the initial resume. An untrusted header
   must never suppress pending/live delivery. Adopt only a validated position;
-  otherwise reset bookkeeping and send the existing id-less gap frame.
+  otherwise reset bookkeeping and send the existing id-less gap before a bounded
+  retained cold page. Delivery still authorizes every candidate; no id is invented.
 - Clear the current client's resume position only for a typed refused-cursor
   reason. Truncation/transient failures retain actual delivered progress, with
   a repeated 5,000-event-cap reconnect regression. Existing clients already
@@ -109,10 +130,12 @@ to preceding work:
 - Preserve the 5,000-event bound and explicit overflow recovery. Reauthorize
   historical data through its existing authority owner or omit uncertain
   payloads and request a fresh entitled snapshot. This authorization extension
-  is admitted separately but remains open at this checkpoint.
+  is implemented separately, with its execution still open at this checkpoint.
 
-Cursor validation uses the same existing channel/user columns as durable
-publication and replay. Every durable live user-lane id originates from a
+Cursor candidate validation uses the existing channel/user columns plus the
+versioned original routing descriptor's secondary recipients/channels. It is a
+superset followed by the canonical delivery decision, never an authority. Every
+durable live user-lane id originates from a
 channel or recipient scope; organization-, team- and dashboard-only publishes
 are rowless and cannot establish a cursor. Known channel and recipient resume
 origins have explicit no-gap regressions. Losing a cursor's channel is a
@@ -171,7 +194,7 @@ duplicate/out-of-order frames, bootstrap/live races, team switch and mixed
 clients must converge to fresh entitled reads without exposing revoked data.
 The root must independently drive and inspect the final desktop/phone flows.
 
-Expiry/reset source and its regressions are prepared. Their focused execution,
-the additional replay authorization repair, all retained-screen/consumer changes,
+Expiry/reset and replay authorization source and their regressions are prepared.
+Their focused execution, all retained-screen/consumer changes,
 measurements and rendered acceptance criteria remain open. No source inspection
 or unexecuted test is reported as a runtime pass.

@@ -126,11 +126,13 @@ export const reduceIncomingCallEvent = (
 /** Only a complete successful same-scope current read may reconcile absence. */
 export const reconcileIncomingCallSnapshot = (state: IncomingCallState, input: {
   calls: CallIncomingEvent[]; startedVersion: number; currentUserId: string; now: number
+  checkedCallIds?: ReadonlySet<string>
 }): IncomingCallState => {
   let next = { ...state, calls: new Map(state.calls), tombstones: new Map(state.tombstones) }
   const currentIds = new Set(input.calls.map((call) => call.callId))
   for (const [id, call] of next.calls) {
-    if (!currentIds.has(id) && (next.touches.get(id) ?? 0) <= input.startedVersion) {
+    if (!currentIds.has(id) && (!input.checkedCallIds || input.checkedCallIds.has(id))
+      && (next.touches.get(id) ?? 0) <= input.startedVersion) {
       next.calls.delete(id)
       next.tombstones.set(id, Math.max(next.tombstones.get(id) ?? 0, call.revision))
     }

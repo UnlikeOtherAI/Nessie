@@ -6,14 +6,16 @@ import {
 } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useConsumedIntents } from '../navigation/intent'
-import { parseChannelId, parseUserId, type CallIncomingEvent } from '@nessie/schemas'
+import type { CallIncomingEvent } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
 import { IncomingCallDialog, type IncomingCallPresentation } from '../components/shared/IncomingCallDialog'
 import { mapAcceptResponse, isWithinCallQuietHours } from '../facades/calls/call-presentation'
+import { readInvitedIncomingCall } from '../facades/calls/incoming-call-reader'
 import { liveIncomingCalls } from '../facades/calls/incoming-call-reducer'
 import { useIncomingCallRecovery } from '../facades/calls/useIncomingCallRecovery'
 import type { CallRecord } from '../lib/api-client'
 import { parseChannelIdFromPath } from '../lib/channel-route'
+import { isCurrentTeamContent } from '../lib/team-content-context'
 import { isDesktopApp } from '../lib/desktop'
 import { haptic, stopHaptic } from '../lib/haptics'
 import { isReactNativeWebView } from '../lib/native-shell'
@@ -31,28 +33,6 @@ type PresentedCall = {
 type CallAcceptResponse = CallRecord & {
   code?: 'CALL_ALREADY_ACCEPTED'
 }
-
-const asIncomingCall = (call: CallRecord): CallIncomingEvent | null => {
-  if (!call.meetingUri || !call.ringExpiresAt) return null
-  return {
-    callId: call.id,
-    caller: {
-      avatarUrl: null,
-      displayName: call.startedByDisplayName,
-      id: parseUserId(call.startedById),
-    },
-    channelId: parseChannelId(call.channelId),
-    channelName: call.channelName,
-    expiresAt: call.ringExpiresAt,
-    meetingUri: call.meetingUri,
-    revision: call.revision,
-  }
-}
-
-const isLiveInviteFor = (call: CallRecord, userId: string, now: number): boolean =>
-  (call.status === 'ringing' || call.status === 'active')
-  && Boolean(call.ringExpiresAt && Date.parse(call.ringExpiresAt) > now)
-  && call.invites.some((invite) => invite.userId === userId && invite.state === 'ringing')
 
 const useRingtone = (enabled: boolean): void => {
   const contextRef = useRef<AudioContext | null>(null)
@@ -117,9 +97,9 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const location = useLocation()
   const currentUserId = me?.user.id ?? null
   const content = useTeamContentContext()
-  const presentationIdentity = `${content.generation}:${currentUserId ?? ''}`
+  const { state, verifiedCallIds, retirement } = useIncomingCallRecovery(currentUserId, Boolean(token))
+  const presentationIdentity = `${content.generation}:${currentUserId ?? ''}:${retirement}`
   const presentationScope = useRef(presentationIdentity)
-  const { state, verifiedCallIds } = useIncomingCallRecovery(currentUserId, Boolean(token))
   const [now, setNow] = useState(Date.now())
   const [deepLinkedCall, setDeepLinkedCall] = useState<CallIncomingEvent | null>(null)
   const [presentedCall, setPresentedCall] = useState<PresentedCall | null>(null)
@@ -136,11 +116,13 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     setDeepLinkedCall(null)
     setPresentedCall(null)
     setDismissedCallIds(new Set())
+    setPending(false)
   }, [presentationIdentity])
 
   const incomingCalls = liveIncomingCalls(state, now).filter((call) => verifiedCallIds.has(call.callId))
   const currentIncomingCall = incomingCalls.find((call) => !dismissedCallIds.has(call.callId)) ?? null
-  const displayedCall = currentUserId && content.key !== null && presentationScope.current === presentationIdentity
+  const displayedCall = currentUserId && content.key !== null && isCurrentTeamContent(content)
+    && presentationScope.current === presentationIdentity
     ? presentedCall?.call ?? deepLinkedCall ?? currentIncomingCall : null
   const presentation: IncomingCallPresentation = presentedCall?.presentation ?? 'ringing'
   const quietHours = me?.user.preferences?.pushQuietHours
@@ -149,7 +131,7 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
   const ringtoneEnabled = Boolean(
     displayedCall
     && presentation === 'ringing'
-    && verifiedCallIds.has(displayedCall.callId)
+    && (verifiedCallIds.has(displayedCall.callId) || displayedCall === deepLinkedCall)
     && !attentionMuted,
   )
   useRingtone(ringtoneEnabled)
@@ -160,36 +142,37 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     }
     setDeepLinkedCall(null)
     setPresentedCall(null)
-    setVerifiedSoundCallId(null)
   }
 
   const acceptCall = () => {
     if (!displayedCall || pending) return
     const target = displayedCall
+    const isCurrent = () => isCurrentTeamContent(content) && presentationScope.current === presentationIdentity
     if (isDesktopApp() || isReactNativeWebView()) {
       void openExternalUrl(target.meetingUri)
     }
     setPending(true)
     void apiClient.post<CallAcceptResponse>(`/api/calls/${target.callId}/accept`, {}).then(
-      (result) => setPresentedCall({ call: target, presentation: mapAcceptResponse(result.code) }),
-      (error: unknown) => setPresentedCall({
+      (result) => { if (isCurrent()) setPresentedCall({ call: target, presentation: mapAcceptResponse(result.code) }) },
+      (error: unknown) => { if (isCurrent()) setPresentedCall({
         call: target,
         presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
-      }),
-    ).finally(() => setPending(false))
+      }) },
+    ).finally(() => { if (isCurrent()) setPending(false) })
   }
 
   const declineCall = () => {
     if (!displayedCall || pending) return
     const target = displayedCall
+    const isCurrent = () => isCurrentTeamContent(content) && presentationScope.current === presentationIdentity
     setPending(true)
     void apiClient.post<CallRecord>(`/api/calls/${target.callId}/decline`, {}).then(
-      () => closeDialog(),
-      (error: unknown) => setPresentedCall({
+      () => { if (isCurrent()) closeDialog() },
+      (error: unknown) => { if (isCurrent()) setPresentedCall({
         call: target,
         presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
-      }),
-    ).finally(() => setPending(false))
+      }) },
+    ).finally(() => { if (isCurrent()) setPending(false) })
   }
 
   const joinExternally = () => {
@@ -210,23 +193,26 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
     const requestedCallId = acceptCallId ?? incomingCallId
     if (!requestedCallId || !channelId || !currentUserId) return
 
-    let cancelled = false
+    const controller = new AbortController()
+    const abort = () => controller.abort()
+    content.signal.addEventListener('abort', abort, { once: true })
+    const isCurrent = () => !controller.signal.aborted && isCurrentTeamContent(content)
     const consumeUrlIntent = async () => {
-      const call = await apiClient.get<CallRecord | null>(`/api/channels/${channelId}/call`)
-      if (cancelled || !call || call.id !== requestedCallId) return
-      const incoming = asIncomingCall(call)
-      if (!incoming) return
+      if (!isCurrent()) return
+      const incoming = await readInvitedIncomingCall({ api: apiClient, userId: currentUserId,
+        callId: requestedCallId, channelId, allowAccepted: Boolean(acceptCallId) }, controller.signal)
+      if (!isCurrent() || !incoming) return
       if (acceptCallId) {
         try {
-          const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${call.id}/accept`, {})
-          if (!cancelled) setPresentedCall({ call: incoming, presentation: mapAcceptResponse(result.code) })
+          const result = await apiClient.post<CallAcceptResponse>(`/api/calls/${incoming.callId}/accept`, {})
+          if (isCurrent()) setPresentedCall({ call: incoming, presentation: mapAcceptResponse(result.code) })
         } catch (error) {
-          if (!cancelled) setPresentedCall({
+          if (isCurrent()) setPresentedCall({
             call: incoming,
             presentation: mapAcceptResponse(error instanceof ApiClientError ? error.code : undefined),
           })
         }
-      } else if (isLiveInviteFor(call, currentUserId, Date.now()) && !cancelled) {
+      } else if (isCurrent()) {
         setDeepLinkedCall(incoming)
       }
     }
@@ -234,10 +220,11 @@ export const IncomingCallProvider = ({ children }: PropsWithChildren) => {
       // The call lookup failed; the strip already happened and nothing rings.
     })
     return () => {
-      cancelled = true
+      content.signal.removeEventListener('abort', abort)
+      controller.abort()
     }
     // `callIntent.serial` re-runs this for a second link to the same call.
-  }, [acceptCallId, apiClient, callIntent.serial, channelId, currentUserId, incomingCallId])
+  }, [acceptCallId, apiClient, callIntent.serial, channelId, content, currentUserId, incomingCallId])
 
   return (
     <>
