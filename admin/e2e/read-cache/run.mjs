@@ -19,7 +19,8 @@ const readCacheKey = (page, userId = ids.user) => page.evaluate(({ userId, orgId
     } catch { return false }
   }) ?? null
 }, { userId, orgId: ids.org, teamId: ids.team })
-const waitForSnapshot = (page, expected, userId = ids.user) => page.waitForFunction(({ userId, orgId, teamId, expected }) => {
+const waitForSnapshot = (page, expected, userId = ids.user) =>
+  page.waitForFunction(({ userId, orgId, teamId, expected }) => {
   const prefix = 'nessie.content.v1:'
   const suffix = ':nessie.read-cache.v2'
   const key = Object.keys(localStorage).find((candidate) => {
@@ -31,7 +32,7 @@ const waitForSnapshot = (page, expected, userId = ids.user) => page.waitForFunct
     } catch { return false }
   })
   return Boolean(key && localStorage.getItem(key)?.includes(expected))
-}, { userId, orgId: ids.org, teamId: ids.team, expected })
+  }, { userId, orgId: ids.org, teamId: ids.team, expected })
 const snapshotText = async (page, userId = ids.user) =>
   page.evaluate((key) => localStorage.getItem(key) ?? '', await readCacheKey(page, userId))
 const savedKeys = async (page) => page.evaluate((key) => {
