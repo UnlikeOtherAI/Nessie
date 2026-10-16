@@ -3,6 +3,7 @@ import { useMutation } from '../../providers/useContentMutation'
 import {
   CommsContactAssignResultSchema,
   CommsContactAssignmentsResponseSchema,
+  CommsContactDetailSchema,
   CrmDirectorySchema,
   type CommsContactAssignInput,
   type CommsContactAssignmentKey,
@@ -70,24 +71,64 @@ export const useRecordAssignments = (key: AssignmentTarget & { teamId: string },
   })
 }
 
+const assignmentPath = (contactId: string, identityId: string) =>
+  `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`
+
+/** An assignment moves contacts, CRM reads and Inbox rows together. */
+const useRefreshAssigned = () => {
+  const client = useQueryClient()
+  return async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: commsContactKeys.all }),
+      client.invalidateQueries({ queryKey: commsCrmKeys.all }),
+      client.invalidateQueries({ queryKey: customerCommsKeys.all }),
+    ])
+  }
+}
+
 /** Assign exactly one channel identity. A fresh read supplies both guards. */
 export const useAssignContactIdentity = (contactId: string, identityId: string) => {
   const api = useApiClient()
-  const client = useQueryClient()
+  const refresh = useRefreshAssigned()
   return useMutation({
     mutationFn: async (input: CommsContactAssignInput) => CommsContactAssignResultSchema.parse(
-      await api.put(
-        `/api/comms/contacts/${encodeURIComponent(contactId)}/identities/${encodeURIComponent(identityId)}/assignment`,
-        input,
-      ),
+      await api.put(assignmentPath(contactId, identityId), input),
     ),
     onError: () => undefined,
-    onSettled: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: commsContactKeys.all }),
-        client.invalidateQueries({ queryKey: commsCrmKeys.all }),
-        client.invalidateQueries({ queryKey: customerCommsKeys.all }),
-      ])
+    onSettled: refresh,
+  })
+}
+
+/**
+ * Every unassigned email and number of one contact assigned to one CRM person:
+ * what Create person does with the person it has just made for a contact on
+ * People (docs/plans/2026-10-16-clients-people-list.md §1). One write at a
+ * time, each guarded by a fresh read of the contact. With several addresses
+ * the first moves to a new contact linked to the person, each next one joins
+ * it there, and the last leaves the old contact merged into it; an address
+ * already given to a business or a place keeps it. Resolves to the contact
+ * now linked to the person.
+ */
+export const useAssignContactToPerson = () => {
+  const api = useApiClient()
+  const refresh = useRefreshAssigned()
+  return useMutation({
+    mutationFn: async ({ contactId, target }: { contactId: string; target: AssignmentTarget }) => {
+      let linked: string | null = null
+      // Each address is one write; the bound is only against a contact that keeps changing under us.
+      for (let step = 0; step < 50; step += 1) {
+        const detail = CommsContactDetailSchema.parse(await api.get(`/api/comms/contacts/${encodeURIComponent(contactId)}`))
+        if (detail.status === 'merged') return linked ?? detail.survivorId
+        const next = detail.contact.identities.find((identity) => identity.assignment === null)
+        if (!next) return linked ?? detail.contact.id
+        const result = CommsContactAssignResultSchema.parse(await api.put(assignmentPath(contactId, next.id), {
+          requestId: crypto.randomUUID(), expectedRevision: detail.contact.revision, expectedTarget: null, target,
+        } satisfies CommsContactAssignInput))
+        linked = result.contactId
+      }
+      throw new Error('The contact kept changing while its addresses were linked')
     },
+    onError: () => undefined,
+    onSettled: refresh,
   })
 }

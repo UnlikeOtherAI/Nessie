@@ -107,10 +107,11 @@
     "alsoOn": "También en {{channels}}"
   },
   "contacts": {
-    "title": "Contactos",
-    "tableLabel": "Contactos",
-    "search": "Buscar contactos",
+    "title": "Personas",
+    "tableLabel": "Personas",
+    "search": "Buscar personas",
     "searchPlaceholder": "Nombres, direcciones y números",
+    "searchPlaceholderCrm": "Nombres, correos y teléfonos",
     "team": "Equipo",
     "allTeams": "Todos los equipos",
     "sort": {
@@ -127,14 +128,7 @@
       "lifecycle": "Etapa del ciclo de vida",
       "email": "Correo",
       "phone": "Teléfono",
-      "crm": "CRM",
       "open": "Abiertas"
-    },
-    "crm": {
-      "linked": "Vinculado",
-      "notLinked": "Sin vincular",
-      "suggested": "Sugerido",
-      "recordOnly": "Solo ficha"
     },
     "unavailable": "No disponible",
     "noChannels": "Sin canales",
@@ -147,9 +141,11 @@
       "endpoint": "Llegó por {{name}}",
       "unknownAccount": "una cuenta que no puedes ver"
     },
-    "empty": "Todavía no hay contactos. Un contacto es cualquiera que escriba a un canal conectado, o alguien que añadas.",
+    "empty": "Aún no hay nadie. Añade personas a mano o importa una lista.",
+    "emptyNoCrm": "Todavía no hay contactos. Un contacto es cualquiera que escriba a un canal conectado. Las fichas de clientes guardan sus datos.",
     "connectChannel": "Conectar un canal",
     "noMatch": "Ningún contacto coincide. La búsqueda incluye los nombres de los canales, las direcciones y los números.",
+    "noMatchCrm": "Nadie en tu CRM coincide. La búsqueda incluye nombres, correos y teléfonos.",
     "loadFailed": "No se pudieron cargar los contactos.",
     "retry": "Reintentar"
   },
@@ -339,13 +335,6 @@
       "businesses": "Una empresa a la que vendes: un prospecto o un cliente. Sus personas y lugares se vinculan a ella.",
       "location": "Un lugar de una empresa: una tienda, una oficina, una sede."
     }
-  },
-  "records": {
-    "title": "Fichas",
-    "empty": "Todavía no hay fichas. Añade un contacto o importa una lista.",
-    "loadFailed": "No se pudieron cargar las fichas.",
-    "unavailable": "Las fichas no están disponibles para: {{teams}}.",
-    "chooseTeamToContinue": "Elige un equipo para ver más páginas de sus fichas."
   },
   "businesses": {
     "title": "Empresas",
@@ -966,8 +955,8 @@
       "forbidden": "Solo el propietario o un administrador del equipo puede importar desde HubSpot.",
       "which": "Qué contactos",
       "all": "Todos los contactos",
-      "sameCrm": "Tus contactos de HubSpot ya están en Nessie, en Fichas. No hay nada que importar.",
-      "openRecords": "Abrir Fichas"
+      "sameCrm": "Tus contactos de HubSpot ya están en Nessie, en Personas. No hay nada que importar.",
+      "openPeople": "Abrir Personas"
     },
     "paste": {
       "label": "Texto con personas",
@@ -1095,7 +1084,18 @@
     },
     "empty": "Todavía no hay nadie en esta lista.",
     "gone": "Esta lista ya no existe.",
-    "openAll": "Abrir todos los contactos",
+    "openAll": "Abrir Personas",
     "addTo": "Añadir personas a {{list}}"
+  },
+  "unlinked": {
+    "title": "Aún no están en tu CRM",
+    "description": "Te han escrito, pero aún no tienen una persona en tu CRM. Vincula cada uno con la persona correcta o crea una.",
+    "link": "Vincular",
+    "create": "Crear persona",
+    "showAll": "Ver todos ({{count}})",
+    "maybe": "Puede ser <strong>{{name}}</strong> en {{provider}}",
+    "search": "Buscar contactos",
+    "empty": "Todos los que te han escrito están en tu CRM.",
+    "linkFailed": "Se ha añadido a tu CRM, pero no se pudo vincular a {{contact}}. Elígela aquí para terminar."
   }
 }
