@@ -54,7 +54,7 @@ const createSchema = async (name: string): Promise<pg.Client> => {
 
 const insertOrgAndUser = async (
   client: pg.Client,
-  input: { bound: boolean; subject: string | null; suffix: string },
+  input: { bound: boolean; organizationName?: string | null; subject: string | null; suffix: string },
 ) => {
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -62,7 +62,8 @@ const insertOrgAndUser = async (
   await client.query(`
     INSERT INTO organizations (id, name, external_org_id, updated_at)
     VALUES ($1, $2, $3, now())`,
-  [organizationId, `Org ${input.suffix}`, input.bound ? `uoa-org-${input.suffix}` : null])
+  [organizationId, input.organizationName === undefined ? `Org ${input.suffix}` : input.organizationName,
+    input.bound ? `uoa-org-${input.suffix}` : null])
   await client.query(`
     INSERT INTO users
       (id, email, display_name, uoa_sub, avatar_url, pronouns, password_hash, updated_at)
@@ -354,6 +355,7 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
 
   const ambiguous = await insertOrgAndUser(successClient, {
     bound: true,
+    organizationName: null,
     subject: null,
     suffix: `ambiguous-${suffix}`,
   })
