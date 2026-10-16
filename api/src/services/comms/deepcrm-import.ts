@@ -4,7 +4,7 @@ import { CommsCustomerImportPropertySchema, type CommsCustomerImportProperty } f
 import { projectCustomerFields } from './customer-fields.js'
 import { CustomerProviderError } from './customer-provider.js'
 import { deepCrmObject as object, deepCrmString as string, deepCrmToolPayload as payload } from './deepcrm-data.js'
-import { CustomerImportWriteError } from './customer-import/write-errors.js'
+import { CustomerImportWriteError, type CustomerImportRefusal } from './customer-import/write-errors.js'
 import type { CustomerImportProvider, CustomerImportProperties } from './customer-import/provider.js'
 
 const supported = new Set(['text', 'personal_name', 'email', 'phone', 'number', 'date', 'datetime', 'boolean'])
@@ -12,6 +12,13 @@ const definiteRefusals = new Set(['POLICY_DENIED', 'APPROVAL_REQUIRED', 'UNKNOWN
   'ATTRIBUTE_ARCHIVED', 'ATTRIBUTE_READ_ONLY', 'VALIDATION_FAILED', 'VERSION_CONFLICT', 'DUPLICATE_FOUND',
   'SCHEMA_CONFLICT', 'TENANT_MISMATCH', 'ORIGIN_REJECTED', 'VISIBILITY_REJECTED', 'LIMIT_EXCEEDED'])
 const denied = new Set(['POLICY_DENIED', 'FORBIDDEN', 'PERMISSION_DENIED', 'UNAUTHORIZED', 'TIER_DENIED', 'ACCESS_DENIED', 'EXPLICIT_ACCESS_REQUIRED'])
+/** What each definite refusal of a record says about it; a conflict or a limit says nothing about the person. */
+const refusals: Record<string, CustomerImportRefusal> = {
+  APPROVAL_REQUIRED: 'approval',
+  POLICY_DENIED: 'denied', TENANT_MISMATCH: 'denied', ORIGIN_REJECTED: 'denied', VISIBILITY_REJECTED: 'denied',
+  UNKNOWN_OBJECT_TYPE: 'invalid', UNKNOWN_ATTRIBUTE: 'invalid', ATTRIBUTE_ARCHIVED: 'invalid',
+  ATTRIBUTE_READ_ONLY: 'invalid', VALIDATION_FAILED: 'invalid',
+}
 
 /** Parse live metadata. Derived/system attributes can be displayed but never mapped. */
 export const deepCrmImportProperties = (raw: unknown, input: {
@@ -95,11 +102,13 @@ export const createDeepCrmImportProvider = (input: {
         idempotency_key: idempotencyKey,
       })
     } catch { throw new CustomerImportWriteError(false, 'WRITE_UNCERTAIN') }
-    if (result.resultType === 'input_required') throw new CustomerImportWriteError(true, 'CRM_INPUT_REQUIRED')
+    if (result.resultType === 'input_required') throw new CustomerImportWriteError(true, 'CRM_INPUT_REQUIRED', 'approval')
     if (result.isError) {
       const code = object(result.structuredContent)?.code
       const definite = typeof code === 'string' && definiteRefusals.has(code)
-      throw new CustomerImportWriteError(definite, definite ? code === 'DUPLICATE_FOUND' ? 'CRM_DUPLICATE' : 'CRM_CREATE_REFUSED' : 'WRITE_UNCERTAIN')
+      throw new CustomerImportWriteError(definite,
+        definite ? code === 'DUPLICATE_FOUND' ? 'CRM_DUPLICATE' : 'CRM_CREATE_REFUSED' : 'WRITE_UNCERTAIN',
+        definite ? refusals[code] ?? null : null)
     }
     const recordId = string(object(payload(result).record)?.id)
     if (!recordId) throw new CustomerImportWriteError(false, 'WRITE_UNCERTAIN')

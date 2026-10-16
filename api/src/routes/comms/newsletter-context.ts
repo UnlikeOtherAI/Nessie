@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { sendApiError } from '../../lib/api.js'
 import { PublicOriginConfigError, resolvePublicOrigin } from '../../lib/public-origin.js'
 import { createContactServiceDeps, type ContactServiceDeps } from '../../services/comms/contacts/deps.js'
+import { CustomerImportError } from '../../services/comms/customer-import/errors.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import type { resolveCustomerProvider } from '../../services/comms/customer-provider-resolution.js'
 import type { NewsletterAudienceLimits } from '../../services/comms/newsletter/audience.js'
@@ -100,6 +101,8 @@ export const createNewsletterRouteContext = (
         return sendApiError(reply, error.status, error.code, error.message, undefined, error.details)
       }
       if (sendCustomerProviderError(reply, error) || sendFileServiceError(reply, error)) return reply
+      // The import's own gate, which a signup form's record is written under, answers as the import does.
+      if (error instanceof CustomerImportError) return sendApiError(reply, error.status, error.code, error.message)
       if (error instanceof UoaAvatarUnavailableError) {
         return sendApiError(reply, 502, 'UOA_AVATAR_UNAVAILABLE', 'The team logo could not be read; try again')
       }
