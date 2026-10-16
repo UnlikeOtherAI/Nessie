@@ -165,7 +165,6 @@ export const prepareDeepCrmRun = async (
     const people = await listLiveTeamPeopleWithNames(prisma, {
       organizationId: input.organizationId,
       teamId: heldTeam.teamId,
-      userId: readerUserId,
       ...(actorContext.actionContext.uoaIdentity
         ? { uoaIdentity: actorContext.actionContext.uoaIdentity } : {}),
     })

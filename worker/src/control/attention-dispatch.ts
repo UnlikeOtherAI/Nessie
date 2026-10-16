@@ -71,6 +71,7 @@ const currentTeamPersonNames = async (
   input: { organizationId: string; teamId: string; readerUserId: string; personUserIds: Array<string | null> },
 ): Promise<Map<string, string | null>> => {
   const people = await listLiveTeamPeopleWithNames(prisma, {
+    allowStoredIdentity: true,
     organizationId: input.organizationId,
     teamId: input.teamId,
     userId: input.readerUserId,

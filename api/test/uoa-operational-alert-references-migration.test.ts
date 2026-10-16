@@ -85,27 +85,28 @@ emptyDbTest('scrubs bound alert/job labels by structural references and preserve
   await client.query('UPDATE projects SET team_id = $1 WHERE id = $2', [boundTeam, boundProductProject])
   await client.query(`
     INSERT INTO automatic_membership_domains
-      (id, organization_id, domain, status, challenge, challenge_issued_at, challenge_expires_at)
-    VALUES ($1, $2, 'example.test', 'active', 'challenge', now(), now() + interval '1 day')`, [domainId, boundOrg])
+      (id, organization_id, domain, status, challenge, challenge_issued_at, challenge_expires_at, updated_at)
+    VALUES ($1, $2, 'example.test', 'active', 'challenge', now(),
+      now() + interval '1 day', now())`, [domainId, boundOrg])
   await client.query(`
     INSERT INTO automatic_membership_rules
       (id, domain_id, team_id, created_scope, authorized_by_uoa_sub, authorized_token_version,
-       authorized_team_id, authorized_at)
-    VALUES ($1, $2, $3, 'organization', 'uoa-admin', 1, 'uoa-team-1', now())`, [ruleId, domainId, boundTeam])
+       authorized_team_id, authorized_at, updated_at)
+    VALUES ($1, $2, $3, 'organization', 'uoa-admin', 1, 'uoa-team-1', now(), now())`, [ruleId, domainId, boundTeam])
   await client.query(`
     INSERT INTO teams (id, name, project_id, updated_at)
     VALUES ($1, 'Local team', $2, now())`, [localTeamId, localProject])
   await client.query(`
     INSERT INTO automatic_membership_domains
-      (id, organization_id, domain, status, challenge, challenge_issued_at, challenge_expires_at)
-    VALUES ($1, $2, 'local.example.test', 'active', 'local-challenge', now(), now() + interval '1 day')`, [
+      (id, organization_id, domain, status, challenge, challenge_issued_at, challenge_expires_at, updated_at)
+    VALUES ($1, $2, 'local.example.test', 'active', 'local-challenge', now(), now() + interval '1 day', now())`, [
     localDomainId, localOrg,
   ])
   await client.query(`
     INSERT INTO automatic_membership_rules
       (id, domain_id, team_id, created_scope, authorized_by_uoa_sub, authorized_token_version,
-       authorized_team_id, authorized_at)
-    VALUES ($1, $2, $3, 'organization', 'uoa-admin', 1, 'uoa-team-1', now())`, [
+       authorized_team_id, authorized_at, updated_at)
+    VALUES ($1, $2, $3, 'organization', 'uoa-admin', 1, 'uoa-team-1', now(), now())`, [
     localRuleId, localDomainId, localTeamId,
   ])
 

@@ -22,7 +22,14 @@ export type LiveTeamPeoplePrisma = Pick<PrismaClient,
 /** Current exact-team roster and display names, never a durable profile projection. */
 export const listLiveTeamPeopleWithNames = async (
   prisma: LiveTeamPeoplePrisma,
-  input: { organizationId: string; teamId: string; userId?: string; uoaIdentity?: UoaSessionIdentity },
+  input: {
+    /** Explicit opt-in for server-owned background work; a userId alone never enables this mode. */
+    allowStoredIdentity?: boolean
+    organizationId: string
+    teamId: string
+    userId?: string
+    uoaIdentity?: UoaSessionIdentity
+  },
   deps: UoaRosterDeps = {},
 ): Promise<LiveTeamPersonWithName[]> => {
   const team = await prisma.team.findFirst({
@@ -68,7 +75,7 @@ export const listLiveTeamPeopleWithNames = async (
     throw new UoaRosterIdentityError('The selected team has no complete UnlikeOtherAI binding.')
   }
   const rosterTeam = { externalOrgId, externalTeamId: team.externalTeamId }
-  const uoaIdentity = input.uoaIdentity ?? (input.userId
+  const uoaIdentity = input.uoaIdentity ?? (input.allowStoredIdentity && input.userId
     ? await resolveStoredUoaSessionIdentity(prisma, {
       organizationId: input.organizationId,
       userId: input.userId,
