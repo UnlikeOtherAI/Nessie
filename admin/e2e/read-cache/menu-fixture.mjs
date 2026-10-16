@@ -106,6 +106,9 @@ export const menuSavedReadFixture = () => {
     }
     if (path === `/api/tasks/${task.id}`) return json({ ...currentTask(),
       boardPlacement: { boardId: board.id, columnId: board.columns[0].id, position: 0 }, parent: null, progress: null })
+    if (path === `/api/tasks/${task.id}/work`) return json({
+      records: [], lastSkip: null, history: [], viewerCanEditBoard: true,
+    })
     if (path === `/api/projects/${ids.project}/members`) return json([])
     if (path === '/api/tasks/assignees') return json([])
     return source.respond(route)

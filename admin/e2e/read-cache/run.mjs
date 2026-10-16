@@ -234,34 +234,6 @@ try {
       await page.waitForURL((url) => url.searchParams.get('task') === task.id)
       await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
       await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
-      await page.evaluate(() => {
-        window.menuDialogChanges = []
-        const observer = new MutationObserver((records) => {
-          for (const record of records) {
-            if (record.type !== 'childList') continue
-            const buttons = [...record.removedNodes].flatMap((node) => node instanceof Element
-              ? [node, ...node.querySelectorAll('button')] : [])
-              .filter((node) => node.textContent === 'Cancel task')
-            if (buttons.length) window.menuDialogChanges.push({
-              time: performance.now(), url: location.href, parent: record.target.outerHTML?.slice(0, 500),
-              removed: buttons.length, stack: new Error().stack,
-              owners: buttons.map((button) => {
-                let fiber = button[Object.keys(button).find((key) => key.startsWith('__reactFiber'))]
-                const owners = []
-                while (fiber) {
-                  if (typeof fiber.type === 'function') owners.push({
-                    name: fiber.type.name, open: fiber.memoizedProps?.open,
-                    task: fiber.memoizedProps?.task?.id,
-                  })
-                  fiber = fiber.return
-                }
-                return owners
-              }),
-            })
-          }
-        })
-        observer.observe(document.body, { childList: true, subtree: true })
-      })
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
       fixture.holdTransition()
       const transitionPath = `/api/tasks/${task.id}/transition`
@@ -344,7 +316,7 @@ try {
       console.log(`read-cache: ${name} menu, project directory, safe cards, detail and account isolation passed`)
     } catch (error) {
       console.error('dialog lifecycle', JSON.stringify(await page.evaluate(() => ({
-        url: location.href, changes: window.menuDialogChanges,
+        url: location.href,
         dialogs: [...document.querySelectorAll('[role="dialog"]')].map((node) => node.outerHTML.slice(-2500)),
       })), null, 2))
       await shot('failure')
