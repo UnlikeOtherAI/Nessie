@@ -27,12 +27,19 @@ installed Chromium when Playwright's usual browser path is unavailable.
 `admin/e2e/comms/client-import.mjs` proves:
 
 - **A file whose columns need a hand.** The source is prepared once, unasked;
-  a model failure opens the importer's column step with nothing faked; a
-  retried suggestion, a blank and a duplicate heading, Ignore and a new
-  property's label; sample text never runs as markup.
+  a model failure opens the columns step with nothing faked and Continue held
+  until a column holds the name; **Try again** in its sentence, the worksheet
+  link and Back to it, a field chosen twice named in plain words, a blank and a
+  duplicate heading, and a new detail named in its cell; sample text never runs
+  as markup.
+- **The columns at 1280 and 390 pixels.** The same step stacks below `sm`,
+  never scrolls sideways and stays inside the viewport, then leads to the
+  review at that width.
 - **The review.** Everyone found with a tick, the row that cannot be added
-  disabled with its reason, the empty-row and columns lines, unticking, and
-  nothing written while the people are only being checked.
+  disabled with its reason, the counts line with **Show them**, the columns
+  line with the left-out headings in its tooltip, **Change** and Back landing
+  on the same people, unticking, and nothing written while the people are only
+  being checked.
 - **Adding into a new list.** The list is made, the choice is exactly the
   ticked people who can be added, pages are serialized under the hash
   confirmation returned, and Done says how many are in, how many were already
@@ -60,8 +67,8 @@ installed Chromium when Playwright's usual browser path is unavailable.
 `admin/e2e/comms/client-import-edges.mjs` proves the edges: a saved document
 pinned to its exact version, a disclosure refusal that stages nothing, each
 named property-preparation state with zero rows written, an imported record
-opening with its values, receipts beyond the 200-row API bound, an authority
-that changes after one page with an explicit resume and no second
+opening with its values, receipts beyond the 200-row API bound, a CRM that is
+unavailable after one page with an explicit resume and no second
 preparation, expired staging with no replay, and a right lost while receipts
 are open clearing them even as an admitted replay returns.
 
@@ -81,7 +88,9 @@ The pure regression cases live in `admin/test/add-contacts-model.test.ts`
 (which ways and sources are offered, who is ticked, search, the columns line,
 where an import stands, an outcome's three numbers) and
 `admin/test/customer-import-mapping.test.ts` (original column positions, a
-name joined from two columns, required/default/read-only destinations,
+name joined from two columns, what the columns step says is missing — the
+name, a needed field, a field chosen twice, an unnamed detail, an unfillable
+field — required/default/read-only destinations,
 cross-language property keys, blocked lifecycle recovery, safe errors and the
 request contracts). Run package tests through Turbo with `DATABASE_URL`
 supplied as required by [the testing standard](../standards/testing.md).
