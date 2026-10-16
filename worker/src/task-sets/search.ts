@@ -69,7 +69,11 @@ export const buildTaskSetSearchTools = async (
     // `ollama-search` for public-web research through its owner's account,
     // and every result travels under the set's own classified disclosure.
     hostOutput: null,
-    organizationId: claim.set.organizationId, runId: claim.attempt.runId,
+    organizationId: claim.set.organizationId,
+    authorizationSubject: {
+      mode: 'stored', organizationId: claim.set.organizationId, userId: claim.set.ownerUserId,
+    },
+    runId: claim.attempt.runId,
   })
   if (!toolset.handledNames.has(executorToolName('mcp.tools')) || !toolset.handledNames.has(executorToolName('mcp.call'))) {
     throw new TaskSetBlocked('processor_search_setup_required')

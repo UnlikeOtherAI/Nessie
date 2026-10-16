@@ -1,6 +1,10 @@
 import type { Prisma } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
-import { suspendStandingPolicyInTransaction, type ExecutorAccessChange } from '@nessie/executor-manage'
+import {
+  suspendStandingPolicyInTransaction,
+  type ExecutorAccessChange,
+  type ExecutorAuthorizationRead,
+} from '@nessie/executor-manage'
 import { ExecutorCapabilityDescriptorSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { applyExecutorAgentPolicyChange } from './executor-agent-tool-policy.js'
@@ -60,6 +64,7 @@ const suspendForDescriptorReview = async (
 
 export const applyExecutorAccessChangeEffects = async (
   tx: Prisma.TransactionClient,
+  authorizationRead: ExecutorAuthorizationRead,
   input: {
     actorContext: AuthorizedActionContext
     change: ExecutorAccessChange
@@ -70,7 +75,7 @@ export const applyExecutorAccessChangeEffects = async (
   const { actorContext, change, executorId } = input
   if (change.kind === 'standing_policy') {
     await confirmStandingPolicyInTransaction(tx, {
-      actorContext, change, ledgerSigningConfigured: input.ledgerSigningConfigured,
+      actorContext, change, ledgerSigningConfigured: input.ledgerSigningConfigured, authorizationRead,
     })
     return
   }
