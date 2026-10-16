@@ -115,7 +115,7 @@ older diagnostic compares algorithms under the current authority functions;
 it is not an execution of the entire historical product or an authenticated HTTP
 baseline. N1 count diagnostics make no latency improvement claim.
 
-The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.mjs`
+The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.js`
 investigation uses the allocated `nessie_interface_perf_20261016_04` database.
 Run it with `node --import tsx` and an absolute `--evidence` directory after the
 Maxis build/database slot is granted. It seeds 10,000 target-organisation pages

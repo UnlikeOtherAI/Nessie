@@ -10,7 +10,7 @@ import { PrismaClient } from '@prisma/client'
 import pg from 'pg'
 import { listNativeLatestPages } from '../../../../../packages/knowledge/src/native-latest-pages.ts'
 import { createDatabaseMeasurement } from '../../harness/database-measurement.mjs'
-import { seedLatestIndexFixture } from './latest-index-fixture.mjs'
+import { seedLatestIndexFixture } from './latest-index-fixture.js'
 
 const repoRoot = fileURLToPath(new URL('../../../../../', import.meta.url))
 const json = value => JSON.stringify(value, (_key, item) => typeof item === 'bigint' ? item.toString() : item, 2)
