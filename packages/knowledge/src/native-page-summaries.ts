@@ -74,9 +74,28 @@ export const listNativePageSummaries = async (
   // Published-only captions must come from exact published text, never a hidden
   // draft title. Storage has no persisted caption: fetch only that exceptional
   // subset, in one batch. Ordinary rows do not hydrate bodies at all.
-  const captionIds = input.publishedProjection === false ? [] : pages.filter(page =>
-    restricted.has(page.id) && page.kind === 'document' && page.publishedVersionId,
-  ).map(page => page.publishedVersionId as string)
+  const captionPages = input.publishedProjection === false ? [] : pages.filter(page =>
+    restricted.has(page.id) && page.kind === 'document' && page.publishedVersion,
+  )
+  const viewer = input.disclosureViewer
+  const projectIds = viewer && viewer.kind !== 'autonomous' && viewer.kind !== 'denied'
+    ? viewer.scopes.filter(scope => scope.scopeType === 'project').map(scope => scope.scopeId) : []
+  const releaseCandidates = captionPages.filter(page => viewer && page.publishedVersion
+    && !canReadKnowledgePageVersion(page.publishedVersion, viewer))
+  const teamId = viewer && 'teamId' in viewer ? viewer.teamId : null
+  // This is only a candidate prefilter. Exact grant pins and the publisher's
+  // current source authority are still checked by releasedPublishedPage below.
+  const grants = releaseCandidates.length === 0 || projectIds.length === 0 || !teamId ? []
+    : await prisma.disclosureGrant.findMany({ where: {
+      organizationId: input.organizationId, audienceKind: 'project', audienceId: { in: projectIds },
+      knowledgeVersionId: { in: releaseCandidates.map(page => page.publishedVersionId as string) },
+      teamId,
+      revokedAt: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+    }, select: { knowledgeVersionId: true } })
+  const releasedCandidates = new Set(grants.map(grant => grant.knowledgeVersionId))
+  const captionIds = captionPages.filter(page => viewer && page.publishedVersion
+    && (canReadKnowledgePageVersion(page.publishedVersion, viewer)
+      || releasedCandidates.has(page.publishedVersionId))).map(page => page.publishedVersionId as string)
   const captions = captionIds.length === 0 ? [] : await prisma.knowledgePageVersion.findMany({
     where: { id: { in: captionIds }, page: { organizationId: input.organizationId } },
     include: { basisScopes: true, disclosureSources: true },
