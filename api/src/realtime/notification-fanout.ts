@@ -4,7 +4,7 @@ import {
   type RealtimeReplayEvent,
   type WsEventMessage,
 } from '@nessie/runtime'
-import { ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import { ExecutorStatusChangedSchema, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
@@ -16,10 +16,7 @@ import {
 } from './notification-delivery.js'
 import {
   formatLiveUserSseEvent,
-  formatSseEvent,
   formatUserSseEvent,
-  type AddThreadSseConnectionInput,
-  type AddUserSseConnectionInput,
   type ThreadSseConnection,
   type UserSseConnection,
   type WsConnection,
