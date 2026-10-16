@@ -23,6 +23,7 @@ import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { SectionLabel } from '../../components/primitives/SectionLabel'
 import { SaveStatus } from '../../components/shared/SaveStatus'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import {
@@ -155,12 +156,14 @@ export const CommsContactsPage = () => {
       teamId: listId ? '' : stage ? stageTeam : teamId, view: view === 'unlinked' ? 'unlinked' : 'people' },
     view !== 'suggestions' && !noAuthority && !listGone && (!stage || Boolean(stageTeam)),
   )
-  // Who still needs a decision comes first, on People itself, where the team in view keeps a CRM.
+  // Who still needs a decision comes first, on People itself, where the team in view keeps a CRM —
+  // answering the same search, and absent from a stage, which nobody outside the CRM is in.
   const viewTeamHasCrm = Boolean(authorities.data?.authorities.some((row) => row.teamId === (teamId || activeTeamId)))
-  const sectionWanted = view === 'people' && !listId && !stage && !q && !endpointId && viewTeamHasCrm
-  const preview = useUnlinkedContactsPreview(teamId, sectionWanted)
-  const previewContacts = sectionWanted
-    ? (preview.data?.rows ?? []).flatMap((row) => contactOf(row) ?? []) : []
+  const sectionWanted = view === 'people' && !listId && !stage && viewTeamHasCrm
+  const preview = useUnlinkedContactsPreview({ endpointId, q, teamId }, sectionWanted)
+  // A refused refetch keeps React Query's last answer; the section shows none of it.
+  const previewContacts = sectionWanted && preview.isSuccess
+    ? preview.data.rows.flatMap((row) => contactOf(row) ?? []) : []
   const suggested = useOpenLinkSuggestions(
     view === 'unlinked' ? list.items.flatMap((row) => contactOf(row) ?? []) : previewContacts, teamId)
   const [draft, setDraft] = useState(q)
@@ -350,11 +353,16 @@ export const CommsContactsPage = () => {
             {previewContacts.length > 0 ? (
               <UnlinkedContactsSection
                 contacts={previewContacts}
-                moreHref={commsContactsPath({ view: 'unlinked', ...(teamId ? { team: teamId } : {}) })}
+                moreHref={`/comms/customers?${new URLSearchParams({ view: 'unlinked', ...(teamId ? { team: teamId } : {}),
+                  ...(q ? { q } : {}), ...(endpointId ? { endpoint: endpointId } : {}) }).toString()}`}
                 onCreate={createFor}
                 suggested={suggested}
                 total={preview.data?.meta.total ?? previewContacts.length}
               />
+            ) : null}
+            {/* Beside the contacts still to decide, the people below are named for where they are. */}
+            {previewContacts.length > 0 ? (
+              <SectionLabel as="h2" className="admin-section-heading -mb-1 mt-2" size="sm">{t('unlinked.inCrm')}</SectionLabel>
             ) : null}
             {toolbar}
             <div className="grid gap-0">
@@ -378,6 +386,7 @@ export const CommsContactsPage = () => {
                 empty={<PeopleEmpty canAddChannel={canAddChannel} canConfigureCrm={canConfigureCrm}
                   onAdd={() => setAdding(true)} peopleHref={commsContactsPath({ view: 'people' })} reason={emptyReason} />}
                 label={view === 'unlinked' ? t('unlinked.title') : listId ? title : t('contacts.tableLabel')}
+                lifecycleColumn={view !== 'unlinked'}
                 loading={!noAuthority && !listGone && (list.query.isLoading
                   || (Boolean(stage) && lifecycle.isLoading) || (Boolean(listId) && lists.isLoading))}
                 note={view === 'unlinked'

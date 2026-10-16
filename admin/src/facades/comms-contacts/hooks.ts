@@ -99,17 +99,23 @@ export const useContactList = (filters: ContactListFilters, enabled = true) => u
 /** How many People's "Not in your CRM yet" shows before it offers the whole list. */
 export const UNLINKED_PREVIEW_LIMIT = 5
 
-/** The newest contacts with no person record yet, for the top of People. */
-export const useUnlinkedContactsPreview = (teamId: string, enabled: boolean) => {
+export type UnlinkedPreviewFilters = { endpointId: string; q: string; teamId: string }
+
+/**
+ * The newest contacts with no person record yet, for the top of People,
+ * narrowed by the same search and account as the people below them.
+ */
+export const useUnlinkedContactsPreview = ({ endpointId, q, teamId }: UnlinkedPreviewFilters, enabled: boolean) => {
   const api = useApiClient()
   return useQuery<CommsContactListResponse>({
     enabled,
-    queryKey: commsContactKeys.unlinkedPreview(teamId),
+    queryKey: commsContactKeys.unlinkedPreview(teamId, q, endpointId),
     placeholderData: keepPreviousData,
     refetchInterval: LIST_POLL_MS,
     queryFn: async () => CommsContactListResponseSchema.parse(await api.get(
       `/api/comms/contacts?${new URLSearchParams({
         view: 'unlinked', limit: String(UNLINKED_PREVIEW_LIMIT), ...(teamId ? { teamId } : {}),
+        ...(q ? { q } : {}), ...(endpointId ? { endpointId } : {}),
       }).toString()}`,
     )),
   })

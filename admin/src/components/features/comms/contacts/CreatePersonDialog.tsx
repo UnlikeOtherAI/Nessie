@@ -28,7 +28,15 @@ export const CreatePersonDialog = ({ contact, onClose }: { contact: CreatePerson
   const assign = useAssignContactToPerson()
   return (
     <CreateCrmRecordDialog
+      // A draft belongs to the contact it is for, so another contact's dialog never opens on it.
+      context={{ key: `contact:${contact.contactId}`, label: contact.label }}
+      heading={{
+        description: t('unlinked.createLead', { name: contact.label }),
+        submit: t('unlinked.create'),
+        title: t('unlinked.create'),
+      }}
       initialName={contact.label}
+      initialValues={{}}
       kind="contacts"
       onClose={onClose}
       onCreated={(recordId, schema, name) => {
