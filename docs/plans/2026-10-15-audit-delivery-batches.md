@@ -76,7 +76,7 @@ N-40's bounded source comparison is complete as recorded below. The existing
 Identity owner's source/test checkpoint is reviewed and frozen at f7683117b9,
 with the same revision pushed on the parent delivery branch. Migration-ledger
 and generated-client compatibility remain unverified; no runtime or migration
-execution is allocated. Next is a separately scoped read-only preflight.
+execution is allocated. Read-only prerequisites now identify the exact database gap.
 
 | Next-stage work | Prerequisite and expected result |
 | --- | --- |
@@ -167,6 +167,16 @@ comparison against the exact freeze. Any later deploy/generation must be explici
 scoped after that result; no database mutation, new database, migration,
 generation, compiler or test is authorized by this record. Actual gate/lint/
 compiler/runtime acceptance remains unrun; evidence, failed rows and UOA holds remain.
+
+Read-only preflights confirmed the owned client lacks the voice field and the
+existing isolated DB is missing12 of source617 migrations, including that column.
+All605 existing checksums match; no extras, unfinished records or foreign sessions.
+Parent verified all14 artifacts and accepted releases02:51:16/31 and02:56:05/19;
+all Nessie runtime is released and no rows/schema changed. The proposed next step
+is one new empty isolated verification DB, preserving605/606/611 and failed rows.
+The explicit no-new-DB/migrations restriction requires a human exception before
+creation/migration. Full scope is in [the reviewable proposal](../testing/voice-authority.md#proposed-isolated-verification-awaiting-the-requested-exception).
+No approval, generation, migration, gate or PR is inferred from this record.
 
 ### Source reconciliation: N-42 app recovery and selected-team probes
 
