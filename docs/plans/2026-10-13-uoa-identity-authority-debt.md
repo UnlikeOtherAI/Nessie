@@ -82,8 +82,9 @@ remaining local read cache excludes profile and hierarchy-label DTOs. The local
 cache grants persistence only to the canonical `local-bootstrap` provenance
 pair and retires prior scoped v1/v2 snapshots when authority or team scope
 changes. Its focused Admin suite passed 64/64 with 0 skips at
-`017a96889af287b0da91db1838fa96a2267eb72a`; the headless read-cache journey
-also passed at that source SHA.
+`017a96889af287b0da91db1838fa96a2267eb72a`; the merged headless read-cache
+journey also passed desktop and phone at
+`e2b35418700df2cb8ee7ada798fe617b129cf7fd`.
 
 The API reader cutover now has an explicit proof inventory. `/api/auth/me` and
 the user directory resolve bound profiles from UOA; project member grants use
