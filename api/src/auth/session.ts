@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomUUID, type webcrypto } from 'node:crypto'
 import { compactVerify, errors, jwtVerify, SignJWT } from 'jose'
 import { z } from 'zod'
 import {
@@ -13,8 +13,8 @@ type VerificationResult =
 // Keep UTF-8 secret bytes compatible with existing HMAC tokens. Import once per
 // configured secret, including concurrent first requests; never fetch a key.
 // eslint-disable-next-line no-restricted-syntax -- Bounded derived key material, never session or identity authority.
-const signingKeys = new Map<string, Promise<CryptoKey>>()
-const getSigningKey = (secret: string): Promise<CryptoKey> => {
+const signingKeys = new Map<string, Promise<webcrypto.CryptoKey>>()
+const getSigningKey = (secret: string): Promise<webcrypto.CryptoKey> => {
   let key = signingKeys.get(secret)
   if (!key) {
     key = crypto.subtle.importKey('raw', new TextEncoder().encode(secret),
