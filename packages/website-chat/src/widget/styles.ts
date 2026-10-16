@@ -28,6 +28,7 @@ export const WIDGET_STYLES = `
 }
 .nc *, .nc *::before, .nc *::after { box-sizing: border-box; }
 .nc button { font: inherit; }
+.nc [hidden] { display: none; }
 
 .bubble {
   position: absolute; bottom: var(--offset); right: var(--offset); pointer-events: auto;
@@ -59,7 +60,7 @@ export const WIDGET_STYLES = `
   height: min(600px, calc(100% - var(--bubble) - 2 * var(--offset) - 12px));
   pointer-events: auto; display: flex; flex-direction: column; overflow: hidden;
   background: var(--panel); color: var(--text); border-radius: 16px;
-  box-shadow: 0 24px 64px rgba(11, 23, 42, 0.24); transform-origin: bottom right;
+  box-shadow: 0 0 0 1px var(--line), 0 24px 64px rgba(11, 23, 42, 0.24); transform-origin: bottom right;
   opacity: 0; transform: scale(0.96); visibility: hidden;
   transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
 }
@@ -85,8 +86,9 @@ export const WIDGET_STYLES = `
 
 .body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 16px; display: flex; flex-direction: column;
   gap: 12px; }
-.run { display: flex; gap: 8px; align-items: flex-end; max-width: 85%; }
+.run { display: flex; flex-direction: column; max-width: 85%; }
 .run.visitor { align-self: flex-end; }
+.row { display: flex; gap: 8px; align-items: flex-end; }
 .pic { position: relative; width: 24px; height: 24px; flex: none; border-radius: 50%; overflow: hidden; display: grid;
   place-items: center; font-size: 11px; font-weight: 600; color: var(--text); }
 .msgs { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -94,8 +96,8 @@ export const WIDGET_STYLES = `
 .msg { padding: 10px 14px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .team .msg { background: var(--team); color: var(--text); border-bottom-left-radius: 6px; }
 .visitor .msg { background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 6px; }
-.when { font-size: 11px; color: var(--muted); margin: 2px 4px 0; }
-.visitor .when { text-align: right; }
+.when { font-size: 11px; color: var(--muted); margin: 2px 4px 0 36px; }
+.visitor .when { text-align: right; margin-left: 4px; }
 .sys { align-self: center; font-size: 12px; color: var(--muted); text-align: center; }
 .typing .msg { display: inline-flex; gap: 4px; padding: 15px 16px; }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.5;
