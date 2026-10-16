@@ -40,6 +40,7 @@ import { useCollapsedFeedDates } from './useCollapsedFeedDates'
 
 import { FeedConversationContext } from './feed-conversation'
 import { buildFeedMessageRefs, FeedMessageRefsContext } from './feed-message-refs'
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { Skeleton } from '../../primitives/Skeleton'
 import { QueryState } from '../../shared/QueryState'
 import { TicketWorkEventRow, ticketWorkEventOf } from '../ticket-work/TicketWorkEventRow'
@@ -68,6 +69,8 @@ const DeletedBubble = () => {
 }
 
 interface ChannelMessageFeedProps {
+  follow?: boolean
+  scopeKey?: string
   /** A projected exchange can be copied, but has no message mutations. */
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
@@ -158,6 +161,8 @@ interface ChannelMessageFeedProps {
 }
 
 export const ChannelMessageFeed = ({
+  follow = true,
+  scopeKey,
   readOnly = false,
   revealMessageId,
   authorIdentities,
@@ -354,7 +359,10 @@ export const ChannelMessageFeed = ({
             )
           ) : null}
 
-          {visibleFeedItems.map((item, index) => {
+          <VirtualTranscript items={visibleFeedItems} follow={follow} scopeKey={scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`}
+            itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
+            retainKeys={[editingMessageId, activeActionMessageId, revealMessageId]}
+            renderItem={(item, index) => {
             if (item.kind === 'date') {
               const collapsed = collapsedDateKeys.has(item.key)
               return (
@@ -448,8 +456,7 @@ export const ChannelMessageFeed = ({
                 {anchoredThinking.map((entry) => renderThinkingBubble(entry))}
               </Fragment>
             )
-          })}
-
+          }} footer={<>
           {optimisticMessages.map((entry) => (
             <OptimisticMessageRow
               entry={entry}
@@ -472,19 +479,15 @@ export const ChannelMessageFeed = ({
             thinkingSurface={thinkingSurface}
             token={token}
           />
-          {/*
-            The ambient line, last so it sits directly under the newest row. It is
-            anonymous by design — no avatar, no agent name — because no run exists
-            yet and the engagement decision may still decline.
-          */}
+          {/* No run exists yet; the anonymous line carries no agent identity. */}
           {showLivenessHint ? <AgentLivenessHint /> : null}
 
           {documentChips}
-
+          <div className="h-3" />
+          </>} />
           {attachmentViewer}
           {documentDialog}
           {thoughtProcessDialog}
-          <div className="h-3" />
         </div>
       </FeedMessageRefsContext.Provider>
     </FeedConversationContext.Provider>

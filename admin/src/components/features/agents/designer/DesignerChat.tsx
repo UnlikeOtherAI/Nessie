@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../../primitives/VirtualTranscript'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatMessage, DesignerChatError } from '../../../../facades/designer/hooks'
@@ -99,12 +100,6 @@ export const DesignerChat = ({
   const [voiceState, setVoiceState] = useState<VoiceDictationState>('idle')
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [messages, thinking])
 
   useEffect(() => {
     if (!streaming) {
@@ -212,9 +207,9 @@ export const DesignerChat = ({
                     ].join('\n\n')}
             </div>
           </div>
-          {messages
-            .filter((msg) => msg.content.trim() !== '')
-            .map((msg, i, arr) => (
+          <VirtualTranscript items={messages} scopeKey={designer?.id ?? designerName} gap={12}
+            itemKey={(_, index) => `designer:${index}`}
+            renderItem={(msg, i) => msg.content.trim() ? (
               <div
                 className={[
                   'max-w-[90%] rounded-xl px-3 py-2 text-sm',
@@ -229,16 +224,16 @@ export const DesignerChat = ({
               >
                 <div>
                   <MessageMarkdown allowRemoteImages={false} renderInlineText={(text) => text}
-                    streaming={streaming && i === arr.length - 1 && msg.role === 'assistant'}>
+                    streaming={streaming && i === messages.length - 1 && msg.role === 'assistant'}>
                     {msg.content}
                   </MessageMarkdown>
                   {streaming &&
-                    i === arr.length - 1 &&
+                    i === messages.length - 1 &&
                     msg.role === 'assistant' && <span className="streaming-dot" />}
                 </div>
               </div>
-            ))}
-          {thinking && <ThinkingIndicator status={status} />}
+            ) : null}
+            footer={thinking ? <ThinkingIndicator status={status} /> : undefined} />
         </div>
 
         {error?.code === 'CREDITS_EXHAUSTED' ? (

@@ -159,3 +159,11 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+
+## Chat transcripts
+
+`@nessie/admin` uses `test:chat-virtualization` through Turbo for stable row and
+scroll ownership contracts. Run the local-only `test:ui:chat-virtualization` and
+headless `test:e2e:chat-virtualization` for measured scrolling, focus, streaming,
+reset, long histories and first-message mail arrival; see
+[chat virtualization](../standards/chat-virtualization.md).

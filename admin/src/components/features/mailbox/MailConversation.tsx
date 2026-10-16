@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import type { EmailMessageRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
@@ -25,11 +26,12 @@ export const MailConversation = ({ messages, thread, messageActions, token = nul
     data-testid="mailbox-reading-pane"
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}
-    <ol className="flex flex-col gap-4">
-      {messages.map((message) => (
+    <ol>
+      <VirtualTranscript items={messages} scopeKey={messages[0]?.id ?? 'mail'} follow={false} gap={16}
+        itemKey={(message) => message.id} renderItem={(message) => (
         <MailMessage actions={messageActions?.(message)} key={message.id} message={message}
           onOpenAttachment={openAttachment} token={token} />
-      ))}
+      )} />
     </ol>
     {attachmentViewer}
   </section>

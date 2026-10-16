@@ -1,3 +1,4 @@
+import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { useTranslation } from 'react-i18next'
 import { mailReplyRecipients, type ConnectedMailConversation, type ConnectedMailMessage, type MailReplyMode } from '@nessie/schemas'
 
@@ -30,8 +31,9 @@ export const ConnectedMailConversationView = ({
     {conversation.earlierMessagesMayExist ? (
       <p className="mb-3 text-xs text-[color:var(--tx3)]">{t('compose.earlier')}</p>
     ) : null}
-    <ol className="flex flex-col gap-4">
-      {conversation.messages.map((message) => {
+    <ol>
+      <VirtualTranscript items={conversation.messages} scopeKey={conversation.messages[0]?.id ?? 'connected-mail'}
+        follow={false} gap={16} itemKey={(message) => message.id} renderItem={(message) => {
         const sender = message.from ? splitMailSender(message.from) : null
         const all = ownAddress ? mailReplyRecipients(message, ownAddress, 'all') : null
         const single = ownAddress ? mailReplyRecipients(message, ownAddress) : null
@@ -68,7 +70,7 @@ export const ConnectedMailConversationView = ({
           </div>
         </li>
         )
-      })}
+      }} />
     </ol>
     {attachmentViewer}
   </section>
