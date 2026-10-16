@@ -27,7 +27,7 @@ export type PrivateBrowserHome = {
   entitlementDeps?: ResolveLiveEntitlementsDeps
 }
 
-type BrowserTeamAuthorityInput = {
+export type BrowserTeamAuthorityInput = {
   organizationId: string
   teamId: string
   userId: string
