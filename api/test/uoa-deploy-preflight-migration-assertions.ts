@@ -20,6 +20,19 @@ export const verifyBaselineDeployPreflightRefusals = async (input: {
   suffix: string
 }): Promise<void> => {
   const { client, organizationId, suffix } = input
+  const missingSubjectUserId = randomUUID()
+  await client.query(`INSERT INTO users (id, email, updated_at)
+    VALUES ($1, $2, now())`, [missingSubjectUserId, `unmapped-${suffix}@example.test`])
+  await client.query(`INSERT INTO organization_members
+    (id, organization_id, user_id, role, created_at)
+    VALUES ($1, $2, $3, 'member', now())`, [randomUUID(), organizationId, missingSubjectUserId])
+  const missingSubject = await client.query(issueQuery)
+  assert.ok(missingSubject.rows.some((row) => row.issue === 'bound_member_without_stable_subject'),
+    'baseline preflight refuses a bound human without a stable subject')
+  await client.query('DELETE FROM organization_members WHERE user_id = $1 AND organization_id = $2',
+    [missingSubjectUserId, organizationId])
+  await client.query('DELETE FROM users WHERE id = $1', [missingSubjectUserId])
+
   const mismatchedProjectId = randomUUID()
   const mismatchedTeamId = randomUUID()
   await client.query(`INSERT INTO projects (id, name, organization_id, created_at, updated_at)
