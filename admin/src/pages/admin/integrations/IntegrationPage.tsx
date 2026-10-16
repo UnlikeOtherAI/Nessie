@@ -1,4 +1,5 @@
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Link, useParams } from 'react-router-dom'
 
 import { AccountsList } from '../../../components/features/accounts/AccountsList'
 import { EmptyState } from '../../../components/shared/EmptyState'
@@ -65,7 +66,7 @@ const HAS_ACCOUNTS = (integration: Integration): boolean =>
   integration.slug !== 'deep-water' && integration.slug !== 'local-ai' && integration.slug !== 'memory'
 
 export const IntegrationPage = () => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('settingsConnections')
   const { slug } = useParams<{ slug?: string }>()
   const integration = integrationFor(slug)

@@ -161,3 +161,17 @@ Agent/dashboard route responsibilities and the retained Documents owner follow [
 - App catalogue edits stay in the app detail's superuser dialog; exact-content checks and registry preservation follow [MCP connectors](../standards/mcp-connectors.md) and the focused `test:app-curation` Turbo gate.
 
 Callback URL redaction, public signed intake, bounded ZIP previews and Ledger acknowledgements use `test:boundary-protocol` on API/Admin/worker through Turbo; see [protocol delivery](boundary-protocol-delivery.md).
+
+## Admin architecture boundaries
+
+Run `test:admin-architecture` through Turbo for `@nessie/admin`, with
+`DATABASE_URL` exported and concurrency 1. It covers wire response rejection,
+identity-snapshot migration, route dispatch, key families and registry totality.
+Local-only `test:ui:admin-architecture` covers scoped Knowledge selection,
+policy command refusal/invalidation, cache retirement and avatar presentation.
+The unit-only ordinary admin test command remains unchanged.
+`pnpm lint:navigation-surfaces` includes parser/composition, route-action import
+and database-prerequisite checks. Browser journeys use `test:e2e:navigation`
+with selected phone, split, cold-link, retained-layer and Knowledge cases;
+blocked exit 2 is never a pass. The state contract is
+[Knowledge selection](../standards/admin/knowledge-selection.md).

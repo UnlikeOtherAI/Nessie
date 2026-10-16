@@ -6,7 +6,7 @@ import type { UoaPendingTeamInvite } from '@nessie/schemas'
 
 import type { PopoverPlacement } from '../../components/overlays/placePopover'
 import { Popover } from '../../components/overlays/Popover'
-import { TeamAvatar } from '../../components/primitives/TeamAvatar'
+import { TeamAvatar } from '../../components/shared/TeamAvatar'
 import { ThemeLogo } from '../../components/primitives/ThemeLogo'
 import { useTheme } from '../../providers/ThemeProvider'
 import { OrganizationWideMarker } from '../../components/shared/OrganizationWideMarker'

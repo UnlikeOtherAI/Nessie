@@ -4,7 +4,7 @@ import {
   type ClampedPopoverPlacement,
   type PopoverPlacement,
   type PopoverRect,
-} from './popover-placement'
+} from '../lib/popover-placement'
 
 // The measured half of D11 (docs/plans/2026-08-13-responsive-coherence.md):
 // popovers used to clamp against `window.innerWidth` read once at open, which

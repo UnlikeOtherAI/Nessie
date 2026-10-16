@@ -1,3 +1,4 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import type { ReactNode } from 'react'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { DEFAULT_PAGE_LIMIT, buildPageLabel, type CommsContactSuggestion } from '@nessie/schemas'
@@ -5,7 +6,7 @@ import { usePageSizePreference } from '../../../../facades/pagination/usePageSiz
 import { validPageSize } from '../../../../facades/pagination/page-size-preference'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 import {
   useAnswerSuggestion,
@@ -31,7 +32,7 @@ const STATUSES = ['open', 'dismissed'] as const
  */
 export const SuggestionsView = ({ teamId, toolbar }: { teamId: string; toolbar?: ReactNode }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const [params, setParams] = useSearchParams()
   const [status, setStatus] = useTabParam('status', STATUSES, 'open', { clears: ['page', 'review'] })
   const page = Math.max(0, Number(params.get('page') ?? '0') || 0)

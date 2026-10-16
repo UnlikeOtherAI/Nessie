@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   NATIVE_PUSH_TOKEN_EVENT,
   NATIVE_PUSH_UNREGISTER_EVENT,
@@ -49,7 +50,7 @@ const dataUriToFile = (dataUri: string, filename: string): File | null => {
 // its route back so the native tab bar can sync its selected tab. Mounted only
 // inside the native shell; renders nothing.
 export const NativeShellBridge = () => {
-  const navigate = useNavigate();
+  const navigate = useOpenRoute();
   const location = useLocation();
   const apiClient = useApiClient();
   const { sessionMode } = useAuthSession();

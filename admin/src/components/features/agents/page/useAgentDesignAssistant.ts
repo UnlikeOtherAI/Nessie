@@ -1,7 +1,8 @@
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback } from 'react'
 import { useDesignerChatDraft } from './useDesignerChatDraft'
 import i18n from '../../../../i18n/i18n'
-import { useNavigate } from 'react-router-dom'
+
 import { useContinueDesignInChat } from '../../../../facades/designer/agent-designer-identity'
 import { useDesignerChat } from '../../../../facades/designer/hooks'
 import type { DesignerPageContext } from '../../../../facades/designer/types'
@@ -47,7 +48,7 @@ export const useAgentDesignAssistant = ({
   pageContext,
   showTab,
 }: AgentDesignAssistantInput) => {
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const panel = useDesignerAssistantPanel()
 
   const onToolCallStart = useCallback((name: string) => {

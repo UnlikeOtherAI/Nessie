@@ -286,3 +286,7 @@ export * from './crm-option-style.js'
 
 export * from './knowledge-body-disclosure.js'
 export * from './autosave-versions.js'
+
+export * from './team-directory.js'
+export * from './attachments.js'
+export * from './ops-health.js'

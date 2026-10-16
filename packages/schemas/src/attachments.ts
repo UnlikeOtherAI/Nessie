@@ -1,0 +1,35 @@
+import { z } from 'zod'
+import { OrganizationIdSchema } from './ids.js'
+import { NonEmptyStringSchema, TimestampSchema } from './schema-primitives.js'
+
+export const AttachmentRecordSchema = z.object({
+  id: z.string().uuid(),
+  organizationId: OrganizationIdSchema,
+  uploaderId: z.string().uuid().optional(),
+  messageId: z.string().uuid().optional(),
+  knowledgePageId: z.string().uuid().optional(),
+  emailMessageId: z.string().uuid().optional(),
+  kind: NonEmptyStringSchema,
+  mime: NonEmptyStringSchema,
+  filename: NonEmptyStringSchema,
+  sizeBytes: z.union([z.bigint(), z.number(), z.string()]).transform((value) => value.toString()),
+  width: z.number().int().nonnegative().optional(),
+  height: z.number().int().nonnegative().optional(),
+  createdAt: TimestampSchema,
+  // Cheap preview served from GET /api/attachments/:id/thumbnail. Present only
+  // once one exists; clients fall back to the original (or a download chip)
+  // when it is absent — including for every attachment stored before this
+  // existed, which is never backfilled. `thumbnailSizeBytes` is a BigInt
+  // column, serialized as a decimal string like `sizeBytes`.
+  hasThumbnail: z.boolean(),
+  thumbnailStatus: z.enum(['pending', 'ready', 'unavailable']).optional(),
+  thumbnailMime: NonEmptyStringSchema.optional(),
+  thumbnailSizeBytes: z
+    .union([z.bigint(), z.number(), z.string()])
+    .transform((value) => value.toString())
+    .optional(),
+  thumbnailWidth: z.number().int().nonnegative().optional(),
+  thumbnailHeight: z.number().int().nonnegative().optional(),
+})
+export type AttachmentRecord = z.infer<typeof AttachmentRecordSchema>
+

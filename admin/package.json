@@ -228,7 +228,9 @@
     "test:owned-catalog": "node scripts/run-tests.mjs unit test/apps-trust.test.ts test/apps-detail-view.test.ts test/apps-card-presentation.test.ts test/apps-connect-copy.test.ts",
     "test:e2e:ai-email": "node e2e/comms/ai-email.mjs",
     "test:personal-inference": "node --test --import tsx test/agent-model-options.test.ts test/model-funding-options.test.ts test/agent-designer-sections.test.ts",
-    "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs"
+    "test:e2e:personal-automation": "node e2e/agent-triggers/personal-permission-run.mjs",
+    "test:admin-architecture": "node scripts/run-tests.mjs unit test/read-query-cache.test.ts test/read-cache-identity.test.ts test/admin-wire-contracts.test.ts test/route-action.test.ts test/navigation-surfaces-total.test.ts test/route-code-splitting.test.ts test/query-key-invariants.test.ts test/phone-navigation-ledger.test.ts test/route-back-labels.test.ts test/phone-back-doorway.test.ts test/project-avatar.test.ts test/team-avatar-shell.test.ts test/team-avatar-revision.test.ts test/admin-facade-query-policy.test.ts",
+    "test:ui:admin-architecture": "node scripts/run-tests.mjs ui test/team-query-provider-lifecycle.test.ts test/knowledge-selection.test.ts test/admin-facade-operations.test.ts test/call-provider-settings.test.ts test/identity-avatar-consistency.test.ts test/project-avatar.test.ts test/team-avatar-shell.test.ts test/team-avatar-revision.test.ts test/user-avatar-precedence.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -283,7 +285,9 @@
     "recharts": "^3.10.1",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "^4.2.2",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "ajv": "^8.18.0",
+    "ajv-formats": "^3.0.1"
   },
   "devDependencies": {
     "@nessie/mock-llm": "workspace:*",

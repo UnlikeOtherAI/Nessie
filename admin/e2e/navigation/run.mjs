@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The navigation transition suite (docs/navigation/overview.md → "Verification";
-// §4.19 of docs/done/2026-09-01-navigation-motion-system.md).
+// The navigation transition suite (docs/navigation/overview.md â†’ "Verification";
+// Â§4.19 of docs/done/2026-09-01-navigation-motion-system.md).
 //
 //   pnpm --filter @nessie/admin test:e2e:navigation
 //
@@ -11,11 +11,9 @@
 // asserts positions and scrollLeft numerically, and saves the frames under
 // e2e/screenshots/navigation/<case>/.
 //
-// With no reachable database it skips and exits 0: everything it asserts
-// needs a running product, and a red suite that only means "no Postgres
-// here" teaches people to ignore it.
+// Missing prerequisites or empty selection exit 2 (BLOCKED), never a successful run.
 import { mkdir, rm } from 'node:fs/promises'
-import { connect } from 'node:net'
+import { navigationPrerequisite } from '../../../scripts/navigation-prerequisites.mjs'
 import { CASES } from './cases/index.mjs'
 import { CaseFailure } from './lib/expect.mjs'
 import { SCREENSHOT_ROOT, databaseUrl, keepServers } from './lib/config.mjs'
@@ -33,41 +31,19 @@ const parseArgs = (argv) => {
   return options
 }
 
-const skip = (reason) => {
-  console.log(`navigation e2e: SKIPPED — ${reason}`)
-  process.exit(0)
+const blocked = (reason) => {
+  console.log(`navigation e2e: SKIPPED â€” ${reason}`)
+  process.exit(2)
 }
-
-// A TCP probe rather than a Postgres client: `pg` is a dependency of the API,
-// not of the admin, and the only question here is whether a database is there
-// at all. Anything past "something is listening" is the API's to report.
-const reachable = (url) => new Promise((resolve) => {
-  let target
-  try {
-    target = new URL(url)
-  } catch {
-    resolve({ ok: false, reason: `DATABASE_URL is not a URL: ${url}` })
-    return
-  }
-  const socket = connect({
-    host: target.hostname || '127.0.0.1',
-    port: Number(target.port || 5432),
-  })
-  const finish = (result) => { socket.destroy(); resolve(result) }
-  socket.setTimeout(3_000)
-  socket.once('connect', () => finish({ ok: true }))
-  socket.once('timeout', () => finish({ ok: false, reason: 'connection timed out' }))
-  socket.once('error', (error) => finish({ ok: false, reason: error.message }))
-})
 
 const printCase = (name, result) => {
   const passed = result.checks?.filter((check) => check.passed).length ?? 0
   const total = result.checks?.length ?? 0
-  console.log(`  ✓ ${name} — ${passed}/${total} checks, ${result.frames.length} frame(s)`)
+  console.log(`  âœ“ ${name} â€” ${passed}/${total} checks, ${result.frames.length} frame(s)`)
 }
 
 const printFailure = (name, error) => {
-  console.log(`  ✗ ${name} — ${error.message}`)
+  console.log(`  âœ— ${name} â€” ${error.message}`)
   for (const failure of error.failures ?? []) {
     console.log(`      ${failure.label}: ${failure.detail}`)
   }
@@ -77,15 +53,14 @@ const printFailure = (name, error) => {
 const main = async () => {
   const options = parseArgs(process.argv.slice(2))
   const database = databaseUrl()
-  if (!database) skip('DATABASE_URL is not set')
-  const connection = await reachable(database)
-  if (!connection.ok) skip(`the database at DATABASE_URL is unreachable (${connection.reason})`)
+  const prerequisite = await navigationPrerequisite(database)
+  if (prerequisite.status === 'blocked') blocked(prerequisite.reason)
 
   const selected = CASES.filter((entry) => (
     (!options.cases || options.cases.includes(entry.name))
     && (!options.viewports || options.viewports.includes(entry.viewport))
   ))
-  if (selected.length === 0) skip('no case matched the --case/--viewport filters')
+  if (selected.length === 0) blocked('no case matched the --case/--viewport filters')
 
   await rm(SCREENSHOT_ROOT, { force: true, recursive: true })
   await mkdir(SCREENSHOT_ROOT, { recursive: true })
@@ -143,7 +118,7 @@ const main = async () => {
 
   console.log(`navigation e2e: frames in ${SCREENSHOT_ROOT}`)
   if (failures.length > 0) {
-    console.error(`navigation e2e: FAILED — ${failures.join(', ')}`)
+    console.error(`navigation e2e: FAILED â€” ${failures.join(', ')}`)
     process.exit(1)
   }
   console.log(`navigation e2e: ${selected.length} case(s) passed`)

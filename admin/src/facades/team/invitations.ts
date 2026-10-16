@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { UoaPendingTeamInvite } from '@nessie/schemas'
-import { useTeamSwitchNavigation } from './navigation'
+import { useTeamSwitchNavigation } from '../../providers/useTeamSwitchNavigation'
 import { alertKeys } from '../alerts/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'

@@ -26,17 +26,16 @@ it, and the local-avatar callback returns it. The avatar change is signature
 propagation only and establishes no avatar acceptance or new authority.
 
 read-query-cache activation cancels and clears a previously active client
-before relabeling its scope. readCacheScope includes the already-public
-organizationWide boolean beside each team ID; missing and false are equivalent.
+before relabeling its scope. Version-2 readCacheScope contains stable references only. Membership/role changes
+retire the content generation through live /me admission; they are not durable scope metadata.
 TeamQueryProvider effect cleanup stops writers and cancels reads without
 discarding restored product data during StrictMode replay. Actual entitlement
 retirement still clears both its memory and snapshot through the existing
 abort listener.
 
-Main's projectCachedRead projector and team-query-state are preserved. No
-sanitizeReadSnapshot/sanitizeStoredReadSnapshots implementation, legacy
-identity projection test/import, directory/profile disk retirement or held
-U3/membership backend/avatar work is copied. Existing retireTeamContent,
+The admin architecture implementation additionally deletes version-1 snapshots
+and excludes identity-bearing directory projections. It preserves product state
+and the existing admission owners. Existing retireTeamContent,
 createSessionQueryBoundary, me-response-identity and the current team query
 state remain the direct dependencies. No alternate boundary logic is added.
 

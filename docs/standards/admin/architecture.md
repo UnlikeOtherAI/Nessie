@@ -232,3 +232,40 @@ Before delivery, check that every reused view still has one implementation,
 every capability has a reachable doorway, and each reported test establishes
 what the claim says it establishes. Do not treat a green import gate as proof
 that the UI has one semantic owner.
+
+## Architecture audit implementation
+
+The team directory uses `TeamDirectoryRecordSchema`, including deployment call
+availability and explicit external management. Attachment fetch, progress
+upload and JSON reads use the shared `AttachmentRecordSchema`; multipart
+transport keeps its specialized progress/abort lifecycle.
+
+Read snapshots use version 2 and stable account/organisation/team references
+only. User, organisation, team, channel and identity-bearing agent/project
+directory reads stay in memory. Board snapshots remove resolved human names;
+product-owned project/board facts, conversation titles, favorites, drafts and
+preferences retain their existing owners. On authenticated cache creation,
+all version-1 snapshot keys across account/team slots are deleted. Live `/me`
+admission still owns entitlement retirement.
+
+`PhoneNavigationContext` owns the consumer contract; shell composition owns the
+provider and native bridge. `useOpenRoute` dispatches person actions through
+the controller (or the unauthenticated router adapter), preserves caller state
+and replacement/relative semantics, and waits through an active transition.
+Queued actions cannot outlive their location/team, and the latest choice wins.
+Automatic redirects retain `useRedirect` and its existing contract. The only
+raw-router owners are navigation modules and the named shell controller adapter;
+declarative links remain supported. Domain-aware DM/team-switch orchestration
+lives in provider hooks, with domain reads still in their facades.
+
+Ops health, access-policy commands, billing documents and system tool feedback
+have facade-owned queries/commands, keys, response contracts and invalidation.
+Data-aware ProjectAvatar and TeamAvatar live in shared UI and render the
+existing IdentityTile; authenticated file and avatar React lifecycles live in
+hooks. The reused local-inference sections have one feature owner. Connection
+tabs and scope entitlements belong to their facade domains.
+
+Knowledge's explicit state-owner matrix is in
+[Knowledge selection](knowledge-selection.md). The route inventory follows
+actual router composition against its explicit module manifest and rejects
+unsupported declarations rather than omitting them.

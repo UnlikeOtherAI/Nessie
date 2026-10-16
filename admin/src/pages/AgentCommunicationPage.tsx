@@ -1,5 +1,6 @@
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useMemo } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { ChannelMessageFeed } from '../components/features/channels/ChannelMessageFeed'
@@ -7,7 +8,7 @@ import { buildFeedItems } from '../components/features/channels/channel-feed'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { communicationHistoryPath, useAgentCommunication } from '../facades/agents/communications'
-import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
+import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import type { AgentRecord, ThreadMessageRecord } from '../lib/api-client'
 
@@ -20,7 +21,7 @@ export const AgentCommunicationPage = () => {
   const { agentId, communicationId } = useParams<{ agentId: string; communicationId: string }>()
   const { t, i18n } = useTranslation('agentConversations')
   const { token, me } = useAuthSession()
-  const navigate = useNavigate()
+  const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const query = useAgentCommunication(agentId, communicationId)
   const detail = query.isError ? undefined : query.data

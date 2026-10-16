@@ -1,5 +1,5 @@
 import type { CustomThemeLogo } from '@nessie/schemas'
-import { useAuthedObjectUrlFromPath } from './uploads'
+import { useAuthedObjectUrlFromPath } from './useAuthedFile'
 
 export const TEAM_AVATAR_PATH = '/api/team/avatar'
 export const teamAvatarPath = (teamId?: string | null): string | null => {
