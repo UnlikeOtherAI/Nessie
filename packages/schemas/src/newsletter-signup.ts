@@ -131,7 +131,11 @@ export const emptyNewsletterSignupCounts = (): NewsletterSignupCounts =>
 export const NewsletterSignupInstallationSchema = z.object({
   firstSeenAt: z.string().datetime(),
   lastSeenAt: z.string().datetime(),
-  /** Every origin the snippet has run on, newest first; the first is the one the channel is named after. */
+  /**
+   * Every origin the snippet has run on, in the order first seen. The first is
+   * the one the channel is named after: an `Origin` header can be forged
+   * outside a browser, so a later caller cannot rename the channel.
+   */
   origins: z.array(z.string().url()).min(1).max(20),
 }).strict()
 export type NewsletterSignupInstallation = z.infer<typeof NewsletterSignupInstallationSchema>
