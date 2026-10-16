@@ -40,6 +40,8 @@ import { useCollapsedFeedDates } from './useCollapsedFeedDates'
 
 import { FeedConversationContext } from './feed-conversation'
 import { buildFeedMessageRefs, FeedMessageRefsContext } from './feed-message-refs'
+import { useFeedDateFocus } from './useFeedDateFocus'
+import { FeedDateDivider } from './FeedDateDivider'
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
 import { Skeleton } from '../../primitives/Skeleton'
 import { QueryState } from '../../shared/QueryState'
@@ -309,10 +311,14 @@ export const ChannelMessageFeed = ({
     meUserId,
     personalAssistantPresenceByIdentity,
   })
+  const conversationScope = scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`
+  const { dateFocusRef, focusedDateKey, onDateFocusCapture } = useFeedDateFocus(conversationScope)
   const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
+  const firstDate = visibleFeedItems[0]?.kind === 'date' ? visibleFeedItems[0] : null
+  const transcriptItems = firstDate ? visibleFeedItems.slice(1) : visibleFeedItems
   // Index of the last actual message; a deleted message only leaves a tombstone
   // bubble when something follows it (otherwise it just disappears).
-  const lastMessageIndex = visibleFeedItems.reduce(
+  const lastMessageIndex = transcriptItems.reduce(
     (acc, entry, index) => (entry.kind === 'message' ? index : acc),
     -1,
   )
@@ -320,7 +326,7 @@ export const ChannelMessageFeed = ({
   return (
     <FeedConversationContext.Provider value={conversation}>
       <FeedMessageRefsContext.Provider value={messageRefs}>
-        <div className="admin-chat-feed" data-message-feed>
+        <div ref={dateFocusRef} className="admin-chat-feed" data-message-feed onFocusCapture={onDateFocusCapture}>
           {historyStatus?.isLoadingOlder ? (
             <div
               aria-live="polite"
@@ -363,37 +369,16 @@ export const ChannelMessageFeed = ({
             )
           ) : null}
 
-          <VirtualTranscript bounded={bounded} items={visibleFeedItems} follow={follow} initialPosition={initialPosition} scopeKey={scopeKey ?? `${channelId}:${threadId}:${thinkingSurface}`}
+          {firstDate ? <FeedDateDivider key={firstDate.key} item={firstDate}
+            collapsed={collapsedDateKeys.has(firstDate.key)}
+            onToggle={toggleDateKey} /> : null}
+          <VirtualTranscript bounded={bounded} items={transcriptItems} follow={follow}
+            initialPosition={initialPosition} scopeKey={conversationScope}
             itemKey={(item) => item.kind === 'date' ? `date:${item.key}` : item.message.id}
-            retainKeys={[editingMessageId, activeActionMessageId, revealMessageId]}
+            retainKeys={[editingMessageId, activeActionMessageId, revealMessageId, focusedDateKey]}
             renderItem={(item, index) => {
-            if (item.kind === 'date') {
-              const collapsed = collapsedDateKeys.has(item.key)
-              return (
-                <div key={`date:${item.key}`} className="admin-date-sep">
-                  <button
-                    aria-expanded={!collapsed}
-                    className="admin-date-pill admin-date-pill-button"
-                    onClick={() => toggleDateKey(item.key)}
-                    type="button"
-                  >
-                    {item.label}
-                    <svg
-                      className={[
-                        'h-3 w-3 flex-shrink-0 transition-transform',
-                        collapsed ? '-rotate-90' : '',
-                      ].join(' ')}
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      viewBox="0 0 24 24"
-                    >
-                      <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                </div>
-              )
-            }
+            if (item.kind === 'date') return <FeedDateDivider item={item}
+              collapsed={collapsedDateKeys.has(item.key)} onToggle={toggleDateKey} />
 
             if (item.message.deletedAt) {
               return index < lastMessageIndex ? <DeletedBubble key={item.message.id} /> : null
