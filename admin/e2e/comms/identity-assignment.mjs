@@ -40,6 +40,15 @@ const createFixture = () => {
     ? { kind: 'business', provider: 'hubspot', recordId: 'record-1', objectId: '0-2',
       status: statusOverride, label: null }
     : assignments.get(row.id) ?? null }))
+  // As the service does: an address linked to a person gives its contact that person record link.
+  const recordLink = () => {
+    const person = identities().find((row) => row.assignment?.kind === 'person' && row.assignment.status === 'ready')
+    if (!person) return null
+    const key = { provider: 'hubspot', orgId: 'org-1', teamId: 'external-team', recordId: person.assignment.recordId }
+    return { status: 'ready', id: '99999999-9999-4999-8999-999999999990', key, source: 'manual',
+      record: { key, displayName: person.assignment.label, fetchedAt: now, emails: [], phones: [] },
+      linkedAt: now, linkedBy: null }
+  }
   return {
     ...crm, writes,
     conflictOnce: () => { conflictNext = true },
@@ -61,7 +70,7 @@ const createFixture = () => {
           id: crm.ids.contact, teamId: crm.ids.team, label: 'Casey Morgan', seed: crm.ids.contact,
           pictureUrl: null, providers: ['email', 'sms'], channels: identities().map((row) => ({
             provider: row.provider, senderKey: row.senderKey, handle: null, endpoints: row.endpoints,
-          })), identityCount: 2, recordLink: null, lifecycle: null, email: 'casey@acme.example',
+          })), identityCount: 2, recordLink: recordLink(), lifecycle: null, email: 'casey@acme.example',
           phone: '+447700900123', openConversations: 1, hasOpenSuggestion: false,
           lastSeenAt: now, revision, canAct, suggestions: [], merges: [], identities: identities(),
         } })
@@ -146,6 +155,11 @@ const connectActivity = async (page) => {
 }
 
 const identityRow = (page, key) => page.getByRole('listitem').filter({ hasText: key }).first()
+const personPage = (fixture, recordId) => `/comms/customers/hubspot/${fixture.ids.team}/${recordId}`
+const onPersonPage = async (page, fixture, recordId) => {
+  await page.waitForURL((url) => url.pathname === personPage(fixture, recordId))
+  await page.getByTestId('person-reach').waitFor()
+}
 const linkDialog = (page, address) => page.getByRole('dialog', { name: `Link ${address} to…` })
 const search = (dialog) => dialog.getByRole('combobox', { name: 'Search people and businesses' })
 const unlink = async (page, key) => {
@@ -176,6 +190,12 @@ const run = async () => {
       await emailRow.getByRole('button', { name: 'Link', exact: true }).waitFor()
       await page.getByRole('heading', { name: 'Emails and numbers' }).waitFor()
       await emailRow.getByText('Not linked').waitFor()
+      // Not in the CRM yet: the decision the contact's page is for, at its top.
+      await page.getByText('Not in your CRM yet.', { exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Link to a person', exact: true }).waitFor()
+      await page.getByRole('button', { name: 'Create a person', exact: true }).waitFor()
+      assert.equal(await page.getByRole('heading', { name: 'CRM record' }).count(), 0,
+        'The contact page still draws a CRM record section')
       await capture(page, '01-contact-not-linked-desktop')
       await emailRow.getByRole('button', { name: 'Link', exact: true }).click()
       let dialog = linkDialog(page, 'casey@acme.example')
@@ -203,6 +223,8 @@ const run = async () => {
       const panelLine = page.locator('p').filter({ hasText: 'casey@acme.example' })
         .filter({ hasText: 'Harbour Workshop' })
       await panelLine.getByRole('button', { name: 'Change' }).waitFor()
+      assert.equal(await page.getByRole('link', { name: 'Open person', exact: true }).getAttribute('href'),
+        `/comms/customers/${fixture.ids.contact}`, 'An unlinked customer opens the contact page')
       await capture(page, '06-conversation-doorway-desktop')
       await page.goto(`${adminUrl}/comms/businesses/hubspot/${fixture.ids.team}/record-1`)
       await page.getByText('Linked emails and numbers').waitFor()
@@ -247,11 +269,20 @@ const run = async () => {
       await capture(page, '11-conflict-desktop')
       await dialog.getByRole('option', { name: /Casey Morgan/ }).click()
       await dialog.waitFor({ state: 'hidden' })
-      await phoneRow.getByText('Linked to Casey Morgan').waitFor()
-      await emailRow.getByText('Linked to New Workshop').waitFor()
+      // Linked to a person, the contact is seen on the person's page.
+      await onPersonPage(page, fixture, 'record-1')
+      await page.getByRole('heading', { name: 'Casey Morgan', exact: true }).waitFor()
+      const personRows = page.getByRole('list', { name: 'Emails and numbers' })
+      await personRows.getByText('+447700900123', { exact: true }).waitFor()
+      assert.equal(await personRows.getByText('casey@acme.example').count(), 0,
+        'The person page lists an address linked to a business')
       await capture(page, '12-person-linked-desktop')
+      await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`)
+      await page.getByRole('button', { name: 'Customer details' }).click()
+      // A linked customer opens the person page.
+      await page.locator(`a[href="${personPage(fixture, 'record-1')}"]`, { hasText: 'Open person' }).waitFor()
       fixture.setStatus('restricted')
-      await page.reload()
+      await page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
       await page.getByText('Linked record is unavailable to you').waitFor()
       await capture(page, '13-restricted-desktop')
       fixture.setStatus('unavailable')
@@ -261,6 +292,7 @@ const run = async () => {
       fixture.setStatus(null)
       fixture.setStanding(false)
       await page.reload()
+      await onPersonPage(page, fixture, 'record-1')
       await phoneRow.getByRole('button', { name: 'Change', exact: true }).waitFor()
       assert(await phoneRow.getByRole('button', { name: 'Change', exact: true }).isDisabled())
       assert.match(await phoneRow.getByRole('button', { name: 'Change', exact: true }).getAttribute('title'),
@@ -273,8 +305,9 @@ const run = async () => {
       try {
         const mobilePhone = identityRow(mobile.page, '+447700900123')
         await mobile.page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
-        await mobilePhone.getByText('Linked to Casey Morgan').waitFor()
-        await capture(mobile.page, '16-contact-mobile')
+        await onPersonPage(mobile.page, fixture, 'record-1')
+        await mobilePhone.getByRole('button', { name: 'Change', exact: true }).waitFor()
+        await capture(mobile.page, '16-person-mobile')
         await mobilePhone.getByRole('button', { name: 'Change', exact: true }).click()
         const mobileDialog = linkDialog(mobile.page, '+447700900123')
         await search(mobileDialog).waitFor()
@@ -291,9 +324,14 @@ const run = async () => {
         await capture(mobile.page, '20-conflict-mobile')
         await mobileDialog.getByRole('option', { name: /New Workshop.*Business/ }).click()
         await mobileDialog.waitFor({ state: 'hidden' })
+        // Its last address linked elsewhere, the person is one nobody has reached.
+        await mobile.page.getByText('No emails or numbers are linked to this person yet.').waitFor()
+        await mobile.page.getByTestId('person-reach').getByText('Not reached yet').waitFor()
+        await capture(mobile.page, '21-person-not-reached-mobile')
+        await mobile.page.goto(`${adminUrl}/comms/customers/${fixture.ids.contact}`)
         await mobilePhone.getByText('Linked to New Workshop').waitFor()
         assert.equal(fixture.writes.at(-1).id, smsId)
-        await capture(mobile.page, '21-business-linked-mobile')
+        await capture(mobile.page, '21-business-linked-contact-mobile')
         await unlink(mobile.page, '+447700900123')
         await mobilePhone.getByText('Not linked').waitFor()
         await capture(mobile.page, '22-unlinked-mobile')
@@ -344,6 +382,31 @@ const run = async () => {
           'Closing is the way back')
       } finally { await choosing.context.close() }
 
+      // Create a person: the CRM form named after the contact, then every address linked to it.
+      const creating = createFixture()
+      const creator = await createCommsPage(browser, creating, 1280, 900)
+      try {
+        await creator.page.goto(`${adminUrl}/comms/customers/${creating.ids.contact}`)
+        await creator.page.getByRole('button', { name: 'Create a person', exact: true }).click()
+        const create = creator.page.getByRole('dialog', { name: 'Create a person' })
+        await create.getByText("This contact's emails and numbers are linked to the new person.").waitFor()
+        assert.equal(await create.getByLabel(/^Name\s*\*?$/).inputValue(), 'Casey Morgan',
+          'The new person is named after the contact')
+        await capture(creator.page, '36-create-person-desktop')
+        await create.getByRole('button', { name: 'Add contact', exact: true }).click()
+        await onPersonPage(creator.page, creating, 'created-business')
+        assert.deepEqual(creating.writes.map((write) =>
+          [write.id, write.body.target?.kind, write.body.target?.recordId]),
+          [[creating.ids.identity, 'person', 'created-business'], [smsId, 'person', 'created-business']],
+          'Each of the contact\'s addresses is linked to the new person once')
+        const created = creator.page.getByRole('list', { name: 'Emails and numbers' })
+        await created.getByText('casey@acme.example', { exact: true }).waitFor()
+        await created.getByText('+447700900123', { exact: true }).waitFor()
+        await capture(creator.page, '37-created-person-desktop')
+        await creator.page.setViewportSize({ width: 390, height: 844 })
+        await capture(creator.page, '38-created-person-mobile')
+      } finally { await creator.context.close() }
+
       const shared = createFixture()
       const viewer = await createCommsPage(browser, shared, 1280, 900, false, true)
       const editor = await createCommsPage(browser, shared, 1280, 900, false, true)
@@ -371,8 +434,12 @@ const run = async () => {
         await viewerDialog.waitFor({ state: 'hidden' })
         assert.equal(shared.writes.at(-1).body.expectedTarget.kind, 'business',
           'The second press is judged against the link the other viewer made')
+        await onPersonPage(viewer.page, shared, 'record-1')
         editorSocket.notify()
-        await identityRow(editor.page, 'casey@acme.example').getByText('Linked to Casey Morgan').waitFor()
+        // A live update that links the contact to a person carries the open page to them too.
+        await onPersonPage(editor.page, shared, 'record-1')
+        await identityRow(editor.page, 'casey@acme.example').getByRole('button', { name: 'Change', exact: true })
+          .waitFor()
         await capture(editor.page, '30-live-change-while-viewing-desktop')
       } finally { await viewer.context.close(); await editor.context.close() }
 
