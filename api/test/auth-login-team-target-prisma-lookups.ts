@@ -17,7 +17,7 @@ export const makeLoginLookupHelpers = (input: {
   const { spy, orgs, projects, teams, users, organizationMembers, projectMembers, teamMembers, channelMembers } = input
   const orgRecord = (orgId: unknown, index: number): Row => {
     const org = orgs.find((candidate) => candidate.id === orgId) ?? { id: orgId }
-    return { name: `Organization ${index + 1}`, ...org }
+    return { name: typeof org.externalOrgId === 'string' ? null : `Organization ${index + 1}`, ...org }
   }
   const projectRecord = (projectId: unknown, index: number): Row | undefined => {
     const project = projects.find((candidate) => candidate.id === projectId)
@@ -38,7 +38,8 @@ export const makeLoginLookupHelpers = (input: {
   /**
    * A team's project as the *caller's* select asked for it.
    *
-   * Two production reads walk this nesting and neither optional-chains past the
+   * The roster also selects `organization.externalOrgId` from this nesting.
+   * Other production reads walk it and neither optional-chains past the
    * first level: `resolveUoaSessionContext` reads
    * `team.project.organization.members[0].role`, and
    * `deriveUoaTeamDirectoryFromTeams` reads
@@ -58,7 +59,11 @@ export const makeLoginLookupHelpers = (input: {
     const orgSelect = (projectSelect.organization as Row).select as Row | undefined
     const org = orgs.find((candidate) => candidate.id === project.organizationId)
     const organization: Row = {}
-    if (orgSelect?.name) organization.name = org?.name ?? 'Organization'
+    if (orgSelect?.id) organization.id = org?.id
+    if (orgSelect?.externalOrgId) organization.externalOrgId = org?.externalOrgId ?? null
+    if (orgSelect?.name) {
+      organization.name = org?.name ?? (typeof org?.externalOrgId === 'string' ? null : 'Organization')
+    }
     if (orgSelect?.members) {
       // The production select filters to the acting user and takes 1; role is
       // the only field read, and the seeds carry it on the membership rows.

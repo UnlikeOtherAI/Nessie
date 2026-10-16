@@ -73,12 +73,6 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
   const agentBindings: Row[] = []
   const productAccountLinks = [...(input.productAccountLinkRows ?? [])]
 
-  // Included-relation lookups for the membership findMany below. Production
-  // `loadUserMemberships` (services/auth.ts) reads `organization.name`,
-  // `project.organizationId`, `team.project`, and `team.projects`, so the fake
-  // must project those objects from the seeded orgs/projects/teams rather than returning
-  // bare flat membership rows. Orgs/projects/teams seeded without a name get
-  // a stable synthesized one.
   const { orgRecord, projectRecord, teamRecord, selectedProject, record, findUser,
     userInclude, findMembership, genericModel } = makeLoginLookupHelpers({
     spy, orgs, projects, teams, users, organizationMembers, projectMembers, teamMembers, channelMembers,
@@ -118,12 +112,15 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         record('organizationPrincipal.count')
         return organizationPrincipals.filter((row) => row.organizationId === where.organizationId).length
       },
-      upsert: async ({ where, create }: { where: Row; create: Row }) => {
+      upsert: async ({ where, create, update }: { where: Row; create: Row; update: Row }) => {
         record('organizationPrincipal.upsert')
         const key = where.organizationId_userId as Row
         const existing = organizationPrincipals.find((row) =>
           row.organizationId === key.organizationId && row.userId === key.userId)
-        if (existing) return existing
+        if (existing) {
+          Object.assign(existing, update)
+          return existing
+        }
         const created = { id: randomUUID(), ...create }
         organizationPrincipals.push(created)
         return created
@@ -132,14 +129,19 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
         record('organizationPrincipal.findMany')
         const userId = where.userId as string | { in: string[] } | undefined
         const subjects = (where.uoaSub as { in?: string[] } | undefined)?.in
+        const externalOrgId = (where.organization as Row | undefined)?.externalOrgId
         const rows = organizationPrincipals.filter((row) => {
           const organization = orgs.find((org) => org.id === row.organizationId)
           const matchesUser = typeof userId === 'string' ? row.userId === userId
             : userId === undefined || userId.in.includes(String(row.userId))
+          const matchesOrganization = externalOrgId === undefined
+            || typeof externalOrgId === 'string' && organization?.externalOrgId === externalOrgId
+            || typeof externalOrgId === 'object' && externalOrgId !== null
+              && (externalOrgId as Row).not === null && typeof organization?.externalOrgId === 'string'
           return (where.organizationId === undefined || row.organizationId === where.organizationId)
             && matchesUser
             && (subjects === undefined || subjects.includes(String(row.uoaSub)))
-            && (where.organization === undefined || typeof organization?.externalOrgId === 'string')
+            && matchesOrganization
         })
         return rows.map((row) => select?.organization
           ? { ...row, organization: orgs.find((org) => org.id === row.organizationId) }
