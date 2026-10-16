@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { AttachmentRecord } from '@nessie/schemas'
 import {
   attachmentPath,
   downloadAuthedPath,
   useAuthedObjectUrlStateFromPath,
-  type AttachmentRecord,
 } from '../../lib/uploads'
 import { OverlayPortal } from '../overlays/OverlayPortal'
 import { useOverlay } from '../overlays/useOverlay'

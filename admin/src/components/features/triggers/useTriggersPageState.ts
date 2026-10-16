@@ -192,7 +192,10 @@ export const useTriggersPageState = (): TriggersPageState => {
     params, enabled: isOrganizationAdmin, scope: JSON.stringify(params),
   })
   const agentOptions = directory.agents.map((agent) => ({ value: agent.id, label: agent.name }))
-  const projectOptions = projects.map((project) => ({ value: project.id, label: project.name }))
+  const projectOptions = projects.map((project) => ({
+    value: project.id,
+    label: project.name ?? triggerText('filters.projectNameUnavailable'),
+  }))
 
   // A list narrowed to one agent creates for that agent; otherwise a new
   // trigger starts unscoped. An agent's own Schedule tab opens the editor in

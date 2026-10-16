@@ -37,7 +37,7 @@ type ChannelTargetRow = ChannelReferenceSource & {
   label: string
   slug: string | null
   team: {
-    name: string
+    name: string | null
   } | null
 }
 

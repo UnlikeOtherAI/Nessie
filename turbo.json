@@ -95,6 +95,12 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
       "cache": false
     },
+    "test:app-lifecycle": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:app-recovery-sweep": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:source-provenance": {
       "dependsOn": ["^build"], "cache": false,
@@ -355,6 +361,12 @@
       "cache": false
     },
     "@nessie/api#test:uoa-organization-principal-migration": {
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]
+    },
+    "@nessie/api#test:uoa-operational-alert-references": {
+      "dependsOn": [],
       "cache": false,
       "outputs": [],
       "env": ["DATABASE_URL", "NESSIE_TEST_EMPTY_DATABASE_URL"]

@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { isAdminActor, type AuthorizedActionContext, type BoardRecord, type BoardSourceRecord } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
 import { projectManagedSourceRecords } from '@nessie/team-admin'
-import { organizationPersonNames } from './organization-person-names.js'
+import { teamPersonNames } from './team-person-names.js'
 
 export const boardSourceRecordsForViewer = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, records: readonly BoardSourceRecord[], board?: BoardRecord,
@@ -11,6 +11,7 @@ export const boardSourceRecordsForViewer = async (
   return projectManagedSourceRecords(prisma, records, {
     organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
     userId: actor.actor.actorId, isOrganizationAdmin: isAdminActor(actor),
-  }, organizationPersonNames(prisma, { organizationId: actor.tenant.organizationId,
+  }, teamPersonNames(prisma, { organizationId: actor.tenant.organizationId,
+    teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId,
     uoaIdentity: actor.actionContext.uoaIdentity }), board)
 }

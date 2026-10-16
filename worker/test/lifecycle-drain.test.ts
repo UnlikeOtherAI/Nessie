@@ -1,5 +1,6 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { QueueSubscription } from '@nessie/runtime'
 import {
@@ -7,6 +8,7 @@ import {
   DEFAULT_WORKER_DRAIN_TIMEOUT_MS,
   drainQueueSubscriptions,
   memoiseShutdown,
+  registerStandaloneShutdownSignals,
   resolveDrainTimeoutMs,
   startDeadQueueJobSweep,
   WORKER_DRAIN_TIMEOUT_REASON,
@@ -25,7 +27,11 @@ type FakeSubscription = QueueSubscription & {
 // `done` does not resolve just because `abandon()` returned; a drain that treats
 // the nack as the end closes the pool on a handler mid-write.
 const fakeSubscription = (
-  options: { handlerMs: number | 'never'; settleMs?: number | 'never' },
+  options: {
+    abandonMs?: number | 'never'
+    handlerMs: number | 'never'
+    settleMs?: number | 'never'
+  },
 ): FakeSubscription => {
   const abandonedWith: string[] = []
   let stopped = false
@@ -55,6 +61,11 @@ const fakeSubscription = (
 
       inFlight = false
       abandonedWith.push(reason)
+      if (options.abandonMs === 'never') {
+        await new Promise<void>(() => undefined)
+      } else if (options.abandonMs) {
+        await delay(options.abandonMs)
+      }
       const settleMs = options.settleMs ?? 0
       if (settleMs === 'never') {
         return
@@ -115,6 +126,7 @@ describe('drainQueueSubscriptions', () => {
 
   test('an empty subscription list drains immediately', async () => {
     assert.deepEqual(await drainQueueSubscriptions([], { timeoutMs: 10 }), {
+      abandonTimedOut: false,
       settleTimedOut: false,
       timedOut: false,
     })
@@ -133,7 +145,7 @@ describe('drainQueueSubscriptions', () => {
     })
     const elapsed = Date.now() - started
 
-    assert.deepEqual(result, { settleTimedOut: false, timedOut: true })
+    assert.deepEqual(result, { abandonTimedOut: false, settleTimedOut: false, timedOut: true })
     assert.deepEqual(subscription.abandonedWith, [WORKER_DRAIN_TIMEOUT_REASON])
     assert.ok(elapsed >= 240, `drain returned after ${elapsed}ms, before the handler settled`)
   })
@@ -150,8 +162,37 @@ describe('drainQueueSubscriptions', () => {
 
     // The one outcome the drain cannot prevent, so it is reported rather than
     // swallowed: the caller closes the pool under a handler that never fell out.
-    assert.deepEqual(result, { settleTimedOut: true, timedOut: true })
+    assert.deepEqual(result, { abandonTimedOut: false, settleTimedOut: true, timedOut: true })
     assert.ok(elapsed >= 150, `drain gave up after ${elapsed}ms, before the settle window closed`)
+  })
+
+  test('bounds a stalled nack and reports that job release is unconfirmed', async () => {
+    const subscription = fakeSubscription({ abandonMs: 'never', handlerMs: 'never' })
+    const started = Date.now()
+    const result = await drainQueueSubscriptions([subscription], {
+      settleMs: 120,
+      timeoutMs: 60,
+    })
+    const elapsed = Date.now() - started
+
+    assert.deepEqual(result, { abandonTimedOut: true, settleTimedOut: true, timedOut: true })
+    assert.deepEqual(subscription.abandonedWith, [WORKER_DRAIN_TIMEOUT_REASON])
+    assert.ok(elapsed >= 150, `drain gave up after ${elapsed}ms, before the shared window ended`)
+    assert.ok(elapsed < 1_000, `stalled nack held the drain for ${elapsed}ms`)
+  })
+
+  test('shares the post-drain window between slow nacks and handler settlement', async () => {
+    const subscription = fakeSubscription({ abandonMs: 200, handlerMs: 'never', settleMs: 'never' })
+    const started = Date.now()
+    const result = await drainQueueSubscriptions([subscription], {
+      settleMs: 400,
+      timeoutMs: 60,
+    })
+    const elapsed = Date.now() - started
+
+    assert.deepEqual(result, { abandonTimedOut: false, settleTimedOut: true, timedOut: true })
+    assert.ok(elapsed >= 400, `drain ended after ${elapsed}ms, before the shared window ended`)
+    assert.ok(elapsed < 600, `nack and handler each consumed a full settle window: ${elapsed}ms`)
   })
 })
 
@@ -224,26 +265,25 @@ describe('startDeadQueueJobSweep', () => {
 })
 
 describe('closeTransportsWithDeadline', () => {
-  test('returns within its deadline even when a client is never released', async () => {
+  test('attempts the Prisma release when an earlier transport exceeds the deadline', async () => {
     const warnings: string[] = []
     const originalWarn = console.warn
     console.warn = (...args: unknown[]): void => {
       warnings.push(String(args[0]))
     }
-    let prismaClosed = false
+    let prismaReleases = 0
+    let finishPoolClose = (): void => undefined
+    const poolClose = new Promise<void>((resolve) => { finishPoolClose = resolve })
 
     try {
       const started = Date.now()
       const result = await closeTransportsWithDeadline(
         [
           { close: async () => undefined, label: 'realtime transport' },
-          // `pool.end()` resolves only when every checked-out client is back. A
-          // handler already written off at the settle window — parked on a row
-          // lock its successor now holds — never returns its one, so an
-          // unbounded await here is where SIGTERM used to stop until the
-          // platform SIGKILLed the process.
-          { close: () => new Promise<void>(() => undefined), label: 'postgres pool' },
-          { close: async () => { prismaClosed = true }, label: 'prisma client' },
+          // A checked-out client can keep pool.end() pending after the deadline.
+          // The worker must still release its Prisma lease in an embedded API.
+          { close: () => poolClose, label: 'postgres pool' },
+          { close: async () => { prismaReleases += 1 }, label: 'prisma client lease' },
         ],
         { timeoutMs: 120 },
       )
@@ -251,9 +291,9 @@ describe('closeTransportsWithDeadline', () => {
 
       assert.deepEqual(result, {
         timedOut: true,
-        unfinished: ['postgres pool', 'prisma client'],
+        unfinished: ['postgres pool', 'prisma client lease'],
       })
-      assert.equal(prismaClosed, false, 'the sequence ran past the transport that hung')
+      assert.equal(prismaReleases, 1, 'the hung pool prevented the worker lease from being released')
       assert.ok(elapsed >= 100, `teardown gave up after ${elapsed}ms, before its deadline`)
       // Without the deadline this never returns at all; the bound is the fix.
       assert.ok(elapsed < 5_000, `teardown took ${elapsed}ms — the deadline did not hold`)
@@ -263,7 +303,11 @@ describe('closeTransportsWithDeadline', () => {
           && line.includes('postgres pool')),
         `the deadline was not logged plainly; saw ${JSON.stringify(warnings)}`,
       )
+      finishPoolClose()
+      await delay(0)
+      assert.equal(prismaReleases, 1, 'the ordered close replayed a lease release after the timeout')
     } finally {
+      finishPoolClose()
       console.warn = originalWarn
     }
   })
@@ -354,4 +398,41 @@ describe('memoiseShutdown', () => {
 
     assert.equal(runs, 1, 'a late signal replayed a shutdown that had already finished')
   })
+})
+
+test('same and mixed signals join a pending standalone shutdown', async () => {
+  const emitter = new EventEmitter()
+  let finish = (): void => undefined
+  const pending = new Promise<void>((resolve) => { finish = resolve })
+  let drains = 0
+  let exits = 0
+  const stop = memoiseShutdown(async () => {
+    drains += 1
+    await pending
+  })
+  const remove = registerStandaloneShutdownSignals(stop, {
+    on: (signal, listener) => { emitter.on(signal, listener) },
+    off: (signal, listener) => { emitter.off(signal, listener) },
+    exit: () => { exits += 1 },
+  })
+
+  try {
+    emitter.emit('SIGTERM')
+    emitter.emit('SIGTERM')
+    emitter.emit('SIGINT')
+    assert.equal(emitter.listenerCount('SIGTERM'), 1)
+    assert.equal(emitter.listenerCount('SIGINT'), 1)
+    assert.equal(drains, 1)
+    assert.equal(exits, 0, 'a second signal exited while the drain was pending')
+    finish()
+    await stop()
+    await delay(0)
+    assert.equal(exits, 3)
+    assert.equal(drains, 1)
+  } finally {
+    finish()
+    remove()
+  }
+  assert.equal(emitter.listenerCount('SIGTERM'), 0)
+  assert.equal(emitter.listenerCount('SIGINT'), 0)
 })

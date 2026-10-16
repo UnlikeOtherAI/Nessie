@@ -24,6 +24,18 @@ framing adapter, local password refusal, and live UOA request-admission and
 access-check HTTP contracts use `test:api-transport-contracts` on API through
 Turbo with `DATABASE_URL` exported.
 
+API app construction rollback, reverse-order shutdown ownership, import purity,
+Fastify close-hook ordering, shared Prisma leases, readiness/drain behaviour,
+maintenance shutdown and PostgreSQL listener cancellation use `test:app-lifecycle`
+through Turbo on `@nessie/api`, `@nessie/runtime` and `@nessie/worker` with an
+exclusive migrated `DATABASE_URL` exported. The worker cases also cover repeated
+same/mixed shutdown signals and bounded nacks and handler settlement.
+The app-construction cases use an unopened Prisma
+client, real `pg.Pool` objects and a passive realtime transport; worker
+ownership cases start the real worker against the isolated migrated database,
+including standalone signal handling, repeated stop and rollback after later
+startup resources have been acquired.
+
 ## Runs, budgets and recovery
 
 Request validation, safe server response-schema failures, project/team member
@@ -78,8 +90,8 @@ API `/me`, live user directories, refresh-bound roster consumption, and project
 grants against exact UOA team membership use `test:identity-readers-delivery`
 through Turbo on API. That gate also verifies stable-principal name hydration,
 exact-team channel-member admission, UOA-role lookup by external team id,
-selected-team DM recipients, and live author hydration for thread reads and
-activity.
+selected-team DM recipients, private-agent owner admission, and live author
+hydration for thread reads and activity.
 Knowledge page-share recipients are checked against the exact selected-team
 roster in that gate via `knowledge-shares.test.ts`; a same-organization person
 outside the selected team is refused.
@@ -130,7 +142,7 @@ Assistant tools that act for a person use current UOA organisation and selected-
 
 Live selected-team recipient resolution for task assignment, messages, calls, announcements and worker deliveries uses `test:uoa-live-recipient-delivery` through Turbo on worker with `DATABASE_URL` exported; it includes the Clients attention recipient, dashboard source authority and board-source exact-team audience regressions. The shared UOA team roster's active-status filtering, current message-author profiles, stored background identity, pagination/error contract, malformed binding refusal, read-only backend notification audiences, local organization-wide projection boundaries, API/worker project-creation authority and prepared exact-team roster receipts use `test:live-team-people` through Turbo on team-admin; stored UOA entitlement reads use `test:uoa-live-entitlements` through Turbo on runtime.
 
-The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts, including roster-outage retry behavior and the private-trigger owner's live entitlement check.
+The worker recipient gate also covers UOA-backed organization-admin audiences for trigger, budget, and automatic-membership health alerts. Team/project scopes intersect the live organization-admin roster with the owning team's active roster; private trigger owners are checked against that exact team. It proves roster-outage retry behavior, omission of bound hierarchy labels from budget jobs and automatic-membership alert metadata, and product/local label preservation. The API migration proof is `test:uoa-operational-alert-references` with `NESSIE_TEST_EMPTY_DATABASE_URL` set to a dedicated scratch database; it verifies structural scrubbing and redaction of legacy worker writes.
 
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](../standards/debug-login.md). Run focused server checks through
@@ -232,9 +244,9 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 
 Agent/dashboard route responsibilities and the retained Documents owner follow [route size boundaries](../standards/route-size-boundaries.md); the focused `test:route-size-boundaries` Turbo gate and `lint:size-boundaries` static checks preserve normal prerequisites. DB build metadata stays with its cached outputs; see [incremental build cache](../standards/build-and-release.md#database-incremental-build-cache).
 
-- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
+- Private ticket-worker attribution in REST/MCP follows [ticket-work](../standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported. Human attribution labels come only from the selected team's current live roster; local membership remains install-owned.
 
-- Live assignee lists and task assignment use the selected team's current UOA roster; `test:ticket-source-work` through Turbo covers the local attribution anchor and provider-worker lifecycle with `DATABASE_URL` exported.
+- Live assignee lists and task assignment use the selected team's current UOA roster; `test:ticket-source-work` through Turbo covers the local attribution anchor and provider-worker lifecycle with `DATABASE_URL` exported. Knowledge-page sharing maps known roster refusal and outage separately, with unknown reader defects left as server errors; `test:identity-readers-delivery` covers that route contract.
 
 - Managed Linear setup and exact-state move controls use the local `test:e2e:linear-managed` journey and `test:linear-managed` gate in [managed boards UI verification](linear-managed-boards-ui.md).
 

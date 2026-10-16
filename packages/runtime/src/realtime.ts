@@ -148,6 +148,7 @@ export type RealtimeListenOptions = {
 
 export class PgRealtimeTransport {
   private listenerClient: Client | null = null
+  private pendingListenerClient: Client | null = null
   private listenerClosed = false
   private listenerConnectPromise: Promise<void> | null = null
   /**
@@ -208,6 +209,13 @@ export class PgRealtimeTransport {
       clearTimeout(this.reconnectTimer)
       this.reconnectTimer = null
     }
+    const pending = this.pendingListenerClient
+    if (pending) {
+      // Interrupt a connect or LISTEN that is still waiting on the server.
+      // Waiting for it without closing the socket can hold app shutdown open.
+      pending.connection.stream.destroy()
+    }
+    if (pending) await this.listenerConnectPromise?.catch(() => undefined)
     if (!this.listenerClient) {
       return
     }
@@ -318,6 +326,7 @@ export class PgRealtimeTransport {
 
     this.listenerConnectPromise = (async () => {
       const client = new Client(this.connectionConfig)
+      this.pendingListenerClient = client
       const handleDisconnect = () => {
         this.resetListener(client)
         this.scheduleReconnect()
@@ -370,8 +379,11 @@ export class PgRealtimeTransport {
 
       try {
         await client.connect()
+        if (this.listenerClosed) return
         await client.query(`LISTEN ${this.channel}`)
+        if (this.listenerClosed) return
         this.listenerClient = client
+        this.pendingListenerClient = null
         const recovered = this.hasListened
         this.hasListened = true
         if (recovered) {
@@ -388,8 +400,10 @@ export class PgRealtimeTransport {
         }
       } catch (error) {
         client.removeAllListeners()
-        await client.end().catch(() => undefined)
+        if (!this.listenerClosed) await client.end().catch(() => undefined)
         throw error
+      } finally {
+        if (this.pendingListenerClient === client) this.pendingListenerClient = null
       }
     })()
 

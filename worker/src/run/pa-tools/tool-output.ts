@@ -20,13 +20,15 @@ export const clampLimit = (value: unknown, fallback: number): number => {
 
 export type ChannelScopeSource = ChannelReferenceSource & {
   team: {
-    name: string
+    name: string | null
   } | null
 }
 
 export const formatChannelScope = (channel: ChannelScopeSource): string => {
-  const projectName = channel.project?.channelRoot ? 'Standalone channels' : channel.project?.name ?? 'No project'
-  const teamName = channel.team?.name ?? 'Unknown team'
+  const projectName = channel.project?.channelRoot
+    ? 'Standalone channels'
+    : channel.project?.name ?? 'Team workspace'
+  const teamName = channel.team?.name ?? 'Team'
   return `${projectName} / ${teamName}`
 }
 
@@ -56,8 +58,8 @@ export const formatQualifiedChannelMarkdownLink = (channel: ChannelReferenceSour
 export const formatAgentMarkdownLink = (agent: { id: string; name: string }): string =>
   `[${markdownLinkText(agent.name)}](/admin/agents/${agent.id})`
 
-export const formatProjectMarkdownLink = (project: { id: string; name: string }): string =>
-  `[${markdownLinkText(project.name)}](/projects/${project.id})`
+export const formatProjectMarkdownLink = (project: { id: string; name: string | null }): string =>
+  `[${markdownLinkText(project.name ?? 'Team workspace')}](/projects/${project.id})`
 
 // A board opens on its project's board tab; the default board needs no
 // `?board=`, but naming it always is still the same page.

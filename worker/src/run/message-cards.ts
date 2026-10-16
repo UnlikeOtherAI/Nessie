@@ -5,7 +5,9 @@ import {
   PreparedCardActionsSchema,
   PreparedCardExecutionSchema,
 } from '@nessie/schemas'
-import { buildAgentCardStateNote, isAgentCardChatAnswer, type AgentCardValue } from '@nessie/team-admin'
+import { buildAgentCardStateNote, isAgentCardChatAnswer, listLiveTeamPeopleWithNames,
+  type AgentCardValue } from '@nessie/team-admin'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import { secureEntryNotes } from './browser-cloud/secure-entry-note.js'
 
@@ -20,9 +22,10 @@ import { secureEntryNotes } from './browser-cloud/secure-entry-note.js'
  * and is computed at render time so nothing ever has to rewrite a message.
  */
 export const loadMessageCardNotes = async (
-  prisma: Pick<PrismaClient, 'agentCard'>,
+  prisma: Pick<PrismaClient, 'agentCard' | 'organization' | 'organizationPrincipal' | 'productAccountLink' | 'team' | 'teamMember'>,
   organizationId: string,
   messageIds: string[],
+  audience?: { teamId: string | null; userId: string | null; uoaIdentity?: UoaSessionIdentity },
 ): Promise<Map<string, string>> => {
   if (messageIds.length === 0) return new Map()
 
@@ -36,7 +39,7 @@ export const loadMessageCardNotes = async (
       resolutionValues: true,
       resolvedActionKey: true,
       resolvedAt: true,
-      resolvedBy: { select: { displayName: true } },
+      resolvedBy: { select: { id: true } },
       respondentUserIds: true,
       responseMessageId: true,
       secretOutcomes: true,
@@ -53,13 +56,19 @@ export const loadMessageCardNotes = async (
   const waitingUserIds = [
     ...new Set(cards.flatMap((card) => (card.status === 'open' ? card.respondentUserIds : []))),
   ]
-  const names = new Map<string, string>()
-  if (waitingUserIds.length > 0) {
-    const users = await (prisma as unknown as PrismaClient).user.findMany({
-      select: { displayName: true, id: true },
-      where: { id: { in: waitingUserIds } },
+  const names = new Map<string, string | null>()
+  const personIds = [...new Set([
+    ...waitingUserIds,
+    ...cards.flatMap((card) => card.resolvedBy ? [card.resolvedBy.id] : []),
+  ])]
+  if (personIds.length > 0 && audience?.teamId && audience.userId) {
+    const people = await listLiveTeamPeopleWithNames(prisma, {
+      organizationId, teamId: audience.teamId, userId: audience.userId,
+      ...(audience.uoaIdentity ? { uoaIdentity: audience.uoaIdentity } : {}),
     })
-    for (const user of users) names.set(user.id, user.displayName)
+    for (const person of people) {
+      if (personIds.includes(person.userId)) names.set(person.userId, person.displayName)
+    }
   }
 
   const notes = new Map<string, string>()
@@ -84,7 +93,7 @@ export const loadMessageCardNotes = async (
         resolutionValues: values,
         resolvedActionKey: card.resolvedActionKey,
         resolvedAtLabel: card.resolvedAt?.toISOString() ?? null,
-        resolvedByName: card.resolvedBy?.displayName ?? null,
+        resolvedByName: card.resolvedBy ? names.get(card.resolvedBy.id) ?? null : null,
         secretKeys: Object.keys(secretOutcomes),
         secretNotes: secureEntryNotes(secretOutcomes),
         spec: spec.data,

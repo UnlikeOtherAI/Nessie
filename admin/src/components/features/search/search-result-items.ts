@@ -152,7 +152,9 @@ export const buildSearchResultItems = (
         ? { href: `/projects/${project.id}` }
         : {}),
       id: `project:${project.id}`,
-      primary: project.name,
+      primary: project.name ?? (i18n.isInitialized
+        ? i18n.t('projectSettings.projectNameUnavailable', { ns: 'projects' })
+        : 'Project name unavailable'),
       secondary: excerpt(project.description, query)
         ?? (entry.access === 'limited' && project.visibility === 'protected'
           ? searchText('protectedAskMember', 'Protected · Ask a member to add you')

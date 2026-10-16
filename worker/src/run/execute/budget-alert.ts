@@ -37,29 +37,39 @@ const periodWord: Record<BudgetAlertSnapshot['period'], string> = {
 const resolveScopeLabel = async (
   prisma: ExecutionDependencies['prisma'],
   alert: BudgetAlertSnapshot,
-): Promise<{ label: string; name: string }> => {
+): Promise<{ label: string; name?: string }> => {
   if (alert.scopeType === 'team') {
     const team = await prisma.team.findUnique({
       where: { id: alert.scopeId },
-      select: { name: true },
+      select: { name: true, externalOrgId: true, externalTeamId: true,
+        project: { select: { organization: { select: { externalOrgId: true } } } } },
     })
-    const name = team?.name ?? ''
-    return { label: name ? `Team ${name}` : 'Team budget', name }
+    const local = Boolean(team && !team.externalOrgId && !team.externalTeamId
+      && !team.project.organization.externalOrgId)
+    const name = local ? team?.name ?? '' : ''
+    return { label: name ? `Team ${name}` : 'Team budget', ...(local ? { name } : {}) }
   }
   if (alert.scopeType === 'project') {
     const project = await prisma.project.findUnique({
       where: { id: alert.scopeId },
-      select: { name: true },
+      select: {
+        name: true,
+        organization: { select: { externalOrgId: true } },
+        teams: { select: { externalOrgId: true, externalTeamId: true } },
+      },
     })
-    const name = project?.name ?? ''
+    const boundAnchor = Boolean(project?.teams?.some((team) =>
+      project.organization?.externalOrgId || team.externalOrgId || team.externalTeamId))
+    const name = boundAnchor ? '' : project?.name ?? ''
     return { label: name ? `Project ${name}` : 'Project budget', name }
   }
   const organization = await prisma.organization.findUnique({
     where: { id: alert.scopeId },
-    select: { name: true },
+    select: { name: true, externalOrgId: true },
   })
-  const name = organization?.name ?? ''
-  return { label: name || 'Organisation budget', name }
+  const local = Boolean(organization && !organization.externalOrgId)
+  const name = local ? organization?.name ?? '' : ''
+  return { label: name || 'Organisation budget', ...(local ? { name } : {}) }
 }
 
 // Local spend is an estimate at the active prices, never a charge, so the
@@ -79,7 +89,7 @@ const emitAlert = async (
   alert: BudgetAlertSnapshot,
   kind: AlertKind,
   scopeLabel: string,
-  scopeName: string,
+  scopeName: string | undefined,
   reason: string,
 ): Promise<void> => {
   // Durable once-per-period dedupe: only the first inserter proceeds.
@@ -135,7 +145,7 @@ const emitAlert = async (
     // without it the same scope + kind would claim the same key every period.
     periodStart: alert.periodStart.toISOString(),
     scopeLabel,
-    scopeName,
+    ...(scopeName ? { scopeName } : {}),
     percentUsed: alert.percentUsed,
     reason,
     spentUsd: alert.spentUsd,
@@ -173,7 +183,7 @@ export const maybeEmitBudgetAlerts = async (
   try {
     const scope = await resolveScopeLabel(deps.prisma, alert)
     if (wantsThreshold) {
-      await emitAlert(deps, context, alert, 'threshold', scope.label, scope.name, thresholdReason(alert, scope.label))
+    await emitAlert(deps, context, alert, 'threshold', scope.label, scope.name, thresholdReason(alert, scope.label))
     }
     if (wantsBlocked) {
       const reason =

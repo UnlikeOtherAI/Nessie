@@ -16,7 +16,9 @@ export const cancelMailComposeCard = async (
   deps: {
     prisma: PrismaClient
     realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> }
-    buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[]
+    buildChannelRealtimeScopes: (input: {
+      channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string
+    }) => WsScope[]
   },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,

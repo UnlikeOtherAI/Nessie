@@ -93,7 +93,7 @@ export const executeAutomaticMembershipProvisionJob = async (
           organizationId: payload.organizationId,
           reason: result.reason ?? 'UnlikeOtherAI refused the authorizing administrator.',
           ruleId: rule.id,
-          teamName: rule.teamName,
+          teamId: rule.teamId,
         })
       }
       await writeAutomaticMembershipAudit(prisma, {

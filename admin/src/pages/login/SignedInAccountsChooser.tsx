@@ -38,7 +38,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
       await switchAccount(account.slot)
       void navigate('/channels', { replace: true })
     } catch {
-      setFailedEmail(account.user.email)
+      setFailedEmail(account.user.email ?? t('accounts.emailUnavailable'))
       void accounts.refetch()
     } finally {
       setBusyUserId(null)
@@ -53,7 +53,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
           <li key={account.user.id}>
             <button
               aria-busy={busyUserId === account.user.id}
-              aria-label={t('accounts.continueAs', { email: account.user.email })}
+              aria-label={t('accounts.continueAs', { email: account.user.email ?? t('accounts.emailUnavailable') })}
               className={[
                 'flex w-full items-center gap-3 rounded-xl border border-[color:var(--sep)]',
                 'px-3 py-2.5 text-left transition-colors',
@@ -77,7 +77,7 @@ export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
                   {account.user.displayName}
                 </span>
                 <span className="block truncate text-xs text-[color:var(--tx3)]">
-                  {account.user.email}
+                  {account.user.email ?? t('accounts.emailUnavailable')}
                 </span>
               </span>
               <span className="text-xs font-semibold text-[color:var(--accent)]">

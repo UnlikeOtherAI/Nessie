@@ -13,7 +13,9 @@ import type { PrismaClient } from "@prisma/client";
 import type { WsScope } from "@nessie/schemas";
 
 type ReviewCardDeps = {
-  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[];
+  buildChannelRealtimeScopes: (input: {
+    channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string
+  }) => WsScope[];
   prisma: PrismaClient;
   realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> };
 };
@@ -96,7 +98,10 @@ export const pressExecutorReviewCard = async (
   await emitAuditEvent(prisma, {
     action: "agent_card.responded",
     actorContext: input.actorContext,
-    metadata: { actionKey: "review", executorReview: "accessChangeId" in review ? "access_change" : "workspace_promotion" },
+    metadata: {
+      actionKey: "review",
+      executorReview: "accessChangeId" in review ? "access_change" : "workspace_promotion",
+    },
     outcome: "success",
     resourceId: card.id,
     resourceType: "agent_card",

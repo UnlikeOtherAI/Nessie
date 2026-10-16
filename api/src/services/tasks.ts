@@ -35,7 +35,7 @@ import {
 } from '@nessie/team-admin'
 
 import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read.js'
-import { organizationPersonNames } from './organization-person-names.js'
+import { teamPersonNames } from './team-person-names.js'
 
 // These route-facing names keep their established API while the work itself is
 // shared with the personal assistant in @nessie/team-admin.
@@ -87,7 +87,7 @@ export const projectTaskForViewer = async <T extends ProjectTaskRecord>(
   const readable = projected[0] ?? task
   return (await projectTicketActors(prisma, [readable], {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer),
+    personNames: teamPersonNames(prisma, viewer),
   }))[0]!
 }
 
@@ -108,7 +108,8 @@ export const listTasks = async (
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
-    personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) })
+    personNames: teamPersonNames(prisma, { organizationId,
+      teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, userId, uoaIdentity }) })
 }
 
 /**
@@ -154,7 +155,7 @@ export const listBoardTasksForUser = async (
   const epics = groups.flatMap(group => group.epics)
   return { tasks: await projectTicketActors(prisma, cards, {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
-    personNames: organizationPersonNames(prisma, viewer),
+    personNames: teamPersonNames(prisma, viewer),
   }), truncated, epics }
 }
 
@@ -279,7 +280,7 @@ export const searchTasksForUser = async (
       && taskReadableBy(prisma, { organizationId, teamId: NO_SELECTED_TEAM_ID, uoaIdentity, userId })(ticket),
   })
   return { ...page, data: await projectTicketActors(prisma, data, { organizationId, teamId, viewerUserId: userId,
-    personNames: organizationPersonNames(prisma, { organizationId, uoaIdentity }) }) }
+    personNames: teamPersonNames(prisma, { organizationId, teamId, userId, uoaIdentity }) }) }
 }
 export const listAssignableUsers = listAssignableProjectTaskUsers
 export const isValidTransition = isProjectTaskTransitionValid

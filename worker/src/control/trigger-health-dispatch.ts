@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { TriggerHealthAlertJobPayload } from '@nessie/schemas'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { hasLiveTeamEntitlement } from '@nessie/runtime'
 import { installHooksFor, listNotificationOrganizationAdmins,
   type NotificationRecipientDeps } from '@nessie/team-admin'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
@@ -40,6 +40,7 @@ export type TriggerHealthDispatchDeps = {
   now?: () => Date
   retryDelayMs?: (completedAttempt: number) => number
   notificationRoster?: NotificationRecipientDeps
+  hasTeamEntitlement?: typeof hasLiveTeamEntitlement
 }
 
 type TriggerContext = {
@@ -50,6 +51,7 @@ type TriggerContext = {
   name: string
   organizationId: string
   ownerUserId: string | null
+  teamId: string | null
 }
 
 /** Who is told, which Clients channel the alert names, and where it leads. */
@@ -75,14 +77,16 @@ const loadTriggerContext = async (
           organizationId: true,
           ownerUserId: true,
           visibility: true,
+          teamId: true,
         },
       },
       config: true,
       eventName: true,
       name: true,
       scopeRef: true,
-      targetChannel: { select: { organizationId: true } },
-      workflowInstallation: { select: { organizationId: true } },
+      scopeProject: { select: { organizationId: true, teamId: true } },
+      targetChannel: { select: { organizationId: true, teamId: true } },
+      workflowInstallation: { select: { organizationId: true, teamId: true } },
     },
   })
   if (!trigger) return null
@@ -91,6 +95,7 @@ const loadTriggerContext = async (
     trigger.agent?.organizationId
     ?? trigger.targetChannel?.organizationId
     ?? trigger.workflowInstallation?.organizationId
+    ?? trigger.scopeProject?.organizationId
   if (!organizationId) return null
 
   const config = trigger.config
@@ -112,6 +117,11 @@ const loadTriggerContext = async (
     name: trigger.name ?? 'Scheduled task',
     organizationId,
     ownerUserId: typeof ownerUserId === 'string' ? ownerUserId : null,
+    teamId: trigger.agent?.teamId
+      ?? trigger.targetChannel?.teamId
+      ?? trigger.workflowInstallation?.teamId
+      ?? trigger.scopeProject?.teamId
+      ?? null,
   }
 }
 
@@ -130,20 +140,22 @@ const resolveRecipientUserIds = async (
   prisma: TriggerHealthDispatchPrisma,
   context: TriggerContext,
   notificationRoster: NotificationRecipientDeps,
+  teamEntitlement: typeof hasLiveTeamEntitlement = hasLiveTeamEntitlement,
 ): Promise<string[]> => {
   if (context.agentVisibility === 'private') {
     const ownerUserId = context.agentOwnerUserId ?? context.ownerUserId
-    if (!ownerUserId) return []
-    const owner = await resolveLiveEntitlementDecision(prisma, {
-      allowStoredIdentity: true,
+    if (!ownerUserId || !context.teamId) return []
+    return await teamEntitlement(prisma, {
       organizationId: context.organizationId,
+      teamId: context.teamId,
       userId: ownerUserId,
-    })
-    if (owner.status === 'unavailable') throw new Error('UOA unavailable for private trigger owner')
-    return owner.status === 'allowed' ? [ownerUserId] : []
+    }) ? [ownerUserId] : []
   }
 
-  return listNotificationOrganizationAdmins(prisma, { organizationId: context.organizationId }, notificationRoster)
+  return listNotificationOrganizationAdmins(prisma, {
+    organizationId: context.organizationId,
+    ...(context.teamId ? { teamId: context.teamId } : {}),
+  }, notificationRoster)
 }
 
 /**
@@ -159,6 +171,7 @@ const resolveRecipients = async (
   triggerId: string,
   context: TriggerContext,
   notificationRoster: NotificationRecipientDeps,
+  teamEntitlement: typeof hasLiveTeamEntitlement,
 ): Promise<Recipients> => {
   const hook = context.internalEvent ? installHooksFor(context.internalEvent.eventName).healthRecipients : undefined
   if (hook && context.internalEvent) {
@@ -168,7 +181,7 @@ const resolveRecipients = async (
       id: triggerId, organizationId: context.organizationId, scopeRef: context.internalEvent.scopeRef,
     })
   }
-  return { userIds: await resolveRecipientUserIds(prisma, context, notificationRoster),
+  return { userIds: await resolveRecipientUserIds(prisma, context, notificationRoster, teamEntitlement),
     commsEndpointId: null, path: TRIGGERS_PATH }
 }
 
@@ -206,7 +219,8 @@ export const handleTriggerHealthAlert = async (
     return summary
   }
 
-  const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context, deps.notificationRoster ?? {})
+  const recipients = await resolveRecipients(deps.prisma, payload.triggerId, context,
+    deps.notificationRoster ?? {}, deps.hasTeamEntitlement ?? hasLiveTeamEntitlement)
   const recipientIds = [...new Set(recipients.userIds)]
   if (recipientIds.length === 0) {
     return summary

@@ -130,7 +130,8 @@ const resolveAttention = async (
 
   if (alert.kind === 'task_assigned') {
     if (!alert.task || !alert.task.projectId || alert.task.assigneeUserId !== alert.userId
-      || alert.task.archivedAt || TERMINAL_TASK_STATUSES.has(alert.task.status)) return null
+      || !alert.task.project || alert.task.archivedAt
+      || TERMINAL_TASK_STATUSES.has(alert.task.status)) return null
     const teamId = alert.task.project.teamId
     if (!teamId || !await hasCurrentTeamEntitlement(prisma, alert.organizationId, teamId, alert.userId)) return null
     const projectMembership = await prisma.projectMember.findFirst({
@@ -138,12 +139,12 @@ const resolveAttention = async (
       select: { id: true },
     })
     if (!projectMembership) return null
-    const names = await currentTeamPersonNames(prisma, {
+    const names = teamId ? await currentTeamPersonNames(prisma, {
       organizationId: alert.organizationId,
       teamId,
       readerUserId: alert.userId,
       personUserIds: [alert.actorUser?.id ?? null],
-    })
+    }) : new Map<string, string | null>()
     const assigner = (alert.actorUser?.id ? names.get(alert.actorUser.id) : null) ?? 'Someone'
     const copyValues: Record<string, string | number> = { actor: assigner }
     if (alert.task.title) copyValues.title = alert.task.title

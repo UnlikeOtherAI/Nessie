@@ -12,7 +12,7 @@ type TaskDestinationFieldsProps = {
   onBoardChange: (boardId: string) => void
   onProjectChange: (projectId: string) => void
   projectId: string | null
-  projects: readonly { id: string; name: string }[]
+  projects: readonly { id: string; name: string | null }[]
 }
 
 /**
@@ -48,7 +48,7 @@ export const TaskDestinationFields = ({
         >
           {projects.map((project) => (
             <option key={project.id} value={project.id}>
-              {project.name}
+              {project.name ?? t('projectSettings.projectNameUnavailable')}
             </option>
           ))}
         </Select>

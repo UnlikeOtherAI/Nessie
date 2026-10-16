@@ -13,7 +13,11 @@ import type { createThoughtService } from './thoughts.js'
  * failed write leaves the install intact and the origin reports what landed.
  */
 export const seedAgentStoreMemories = async (
-  deps: { prisma: PrismaClient; thoughtService: ReturnType<typeof createThoughtService> | null; messageMemoryCaptureConfig: CaptureConfig | null },
+  deps: {
+    prisma: PrismaClient
+    thoughtService: ReturnType<typeof createThoughtService> | null
+    messageMemoryCaptureConfig: CaptureConfig | null
+  },
   actor: AuthorizedActionContext,
   agentId: string,
 ): Promise<void> => {

@@ -6,8 +6,9 @@ import { createServerContext } from '../src/lib/server-context.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('the common API management guard admits owners/admins and refuses members/viewers', () => {
+dbTest('the common API management guard admits owners/admins and refuses members/viewers', async (t) => {
   const context = createServerContext()
+  t.after(() => context.disconnectPrismaClient())
   for (const role of ['owner', 'admin', 'member', 'viewer']) {
     let status: number | undefined
     let response: unknown
@@ -70,7 +71,10 @@ dbTest('live admins can transfer shared agents and enable to-dos, with private a
       where: { organizationId_userId: { organizationId: orgId, userId } },
       data: { role: 'admin', deactivatedAt: new Date() },
     })
-    await assert.rejects(assertAgentFieldAuthority(prisma, actor, agent, { todosEnabled: true }), AgentEditAuthorityError)
+    await assert.rejects(
+      assertAgentFieldAuthority(prisma, actor, agent, { todosEnabled: true }),
+      AgentEditAuthorityError,
+    )
   } finally {
     await cleanup()
     await prisma.$disconnect()

@@ -351,6 +351,7 @@
     "teams": "Týmy",
     "name": "Název",
     "teamName": "Název týmu",
+    "teamNameUnavailable": "Název týmu není dostupný",
     "renameHelp": "Tento název patří vašemu týmu v UnlikeOtherAI. Změnou zde jej přejmenujete i tam a změna se projeví i v ostatních produktech UnlikeOtherAI.",
     "renameInactiveHelp": "Tento název patří vašemu týmu v UnlikeOtherAI a změnit jej můžete pouze přímo v tomto týmu. Přepněte na něj a přejmenujte ho.",
     "addressHelp": "Toto je adresa vašeho týmu. Změníte-li ji, změní se webová adresa týmu a stará přestane fungovat — {{slug}}.{{domain}}.",

@@ -153,7 +153,9 @@ runDatabaseTest(
         // The abort is a warning, not a verdict: a handler that finishes anyway
         // is still acked, and the drain still reports a clean exit.
         release.resolve()
-        assert.deepEqual(await draining, { settleTimedOut: false, timedOut: false })
+        assert.deepEqual(await draining, {
+          abandonTimedOut: false, settleTimedOut: false, timedOut: false,
+        })
         const row = await readJob(pool, jobId)
         assert.equal(row.status, 'done')
         assert.equal(row.locked_until, null)

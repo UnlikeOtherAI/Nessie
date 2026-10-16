@@ -52,7 +52,9 @@ export const ProjectBoardTab = ({ board, onAddToEpic, onOpenTask, projectId }: P
   const activeIteration = iterations.find((iteration) => iteration.status === 'active')
 
   const projectNameById = useMemo(
-    () => Object.fromEntries(projects.map((project) => [project.id, project.name])),
+      () => Object.fromEntries(projects.flatMap((project) => project.name
+        ? [[project.id, project.name] as const]
+        : [])),
     [projects],
   )
 
