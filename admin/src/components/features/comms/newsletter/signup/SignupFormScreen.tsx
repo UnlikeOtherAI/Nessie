@@ -26,6 +26,7 @@ import { DeleteSignupFormDialog } from './SignupFormDialogs'
 import { SignupEmbedTab } from './SignupEmbedTab'
 import { SignupFormSetup } from './SignupFormSetup'
 import { FormStatusPill } from './SignupFormsTable'
+import { FormInstallation } from './WebsiteChannels'
 import { SignupsTab } from './SignupsTab'
 import { signupOrigins } from './signup-model'
 
@@ -77,6 +78,8 @@ const FormBody = ({ form, onDeleted, onOpenRecord }: {
               added: form.counts.added, pending: form.counts.pending,
             })}
           </span>
+          <span aria-hidden="true">·</span>
+          <FormInstallation form={form} />
           <SaveStatus error={title.autosave.error ? refusal(title.autosave.error, t('forms.rename.failed')) : null}
             onRetry={title.autosave.retry} state={title.autosave.state} />
         </div>

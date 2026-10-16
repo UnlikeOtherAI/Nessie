@@ -142,6 +142,9 @@ test('a managed challenge draws the provider widget above the button and loads i
   assert.ok(code.includes('<div class="nessie-challenge h-captcha" data-sitekey="key"></div>'))
   assert.ok(code.indexOf('https://js.hcaptcha.com/1/api.js') < code.indexOf('/api/newsletter/embed.js'))
   assert.ok(!renderNewsletterSignupMarkup(form(), ORIGINS).includes('class="nessie-challenge'))
+  const preview = renderNewsletterSignupPreviewDocument(form({ challenge: { provider: 'turnstile', siteKey: 'key' } }), ORIGINS)
+  assert.ok(preview.includes('.cf-turnstile:empty::after{content:"Cloudflare Turnstile"}'))
+  assert.ok(!preview.includes('<script'))
 })
 
 test('every language renders a complete form with no placeholder left', () => {

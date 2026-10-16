@@ -186,8 +186,7 @@ export const NewsletterSettingsTab = () => {
             </SettingsGroup>
             <SettingsGroup description={t('settings.challenge.help')} title={t('settings.challenge.title')}>
               <SettingsRow layout="stacked" title={t('settings.challenge.row')}>
-                <ChallengeSettings key={`${stored.challenge?.provider ?? ''}:${stored.challenge?.siteKey ?? ''}`}
-                  stored={stored.challenge} />
+                <ChallengeSettings stored={stored.challenge} />
               </SettingsRow>
             </SettingsGroup>
             <SettingsGroup description={t('settings.sending.help')} title={t('settings.sending.title')}>
