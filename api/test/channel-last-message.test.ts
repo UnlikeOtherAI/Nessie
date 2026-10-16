@@ -90,7 +90,7 @@ test('the channel list carries lastMessageAt, null for a channel with no message
           { thread_id: quietThreadId, unread_count: 0n },
         ],
         // A message-less thread produces no aggregate row at all.
-        lastMessage: [{ thread_id: threadId, last_message_at: lastMessageAt }],
+        lastMessage: [{ channel_id: channelId, last_message_at: lastMessageAt }],
       }),
   } as unknown as PrismaClient
 
@@ -130,10 +130,7 @@ test('a room is as recent as its newest message in any thread, conversations inc
     $queryRaw: async (query: { sql: string }) =>
       answerRawQuery(query, {
         unread: [],
-        lastMessage: [
-          { thread_id: olderConversationId, last_message_at: new Date('2026-08-01T09:00:00.000Z') },
-          { thread_id: conversationId, last_message_at: lastMessageAt },
-        ],
+        lastMessage: [{ channel_id: channelId, last_message_at: lastMessageAt }],
       }),
   } as unknown as PrismaClient
 
@@ -170,7 +167,7 @@ test('a single channel record carries lastMessageAt too, so a mutation response 
     $queryRaw: async (query: { sql: string }) =>
       answerRawQuery(query, {
         unread: [{ thread_id: threadId, unread_count: 0n }],
-        lastMessage: [{ thread_id: threadId, last_message_at: lastMessageAt }],
+        lastMessage: [{ channel_id: channelId, last_message_at: lastMessageAt }],
       }),
   } as unknown as PrismaClient
 

@@ -15,6 +15,7 @@ import {
   listProjectTasks,
   loadEpicBoard,
   projectReadableParents,
+  readTicketPermissions,
   projectTicketActors,
   searchProjectTasks,
   searchProjectTasksHybrid,
@@ -34,7 +35,7 @@ import {
   type TicketSearchFilters,
 } from '@nessie/team-admin'
 
-import { canUserReadRunDerivedRecord, runIsSearchSafe } from './run-derived-read.js'
+import { canUserReadRunDerivedRecord, createRunDerivedRecordReader, runIsSearchSafe } from './run-derived-read.js'
 import { organizationPersonNames } from './organization-person-names.js'
 
 // These route-facing names keep their established API while the work itself is
@@ -65,13 +66,11 @@ export const taskViewerOf = (actorContext: AuthorizedActionContext): TaskViewer 
  * progress, and a child's link to it, never reveal a ticket this viewer could
  * not open (docs/standards/ticket-types-and-epics.md → "Reads").
  */
-export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable =>
-  (ticket) => canUserReadRunDerivedRecord(prisma, {
-    organizationId: viewer.organizationId,
-    runId: ticket.runId,
-    uoaIdentity: viewer.uoaIdentity,
-    userId: viewer.userId,
-  })
+export const taskReadableBy = (prisma: PrismaClient, viewer: TaskViewer): TicketReadable => {
+  const reader = createRunDerivedRecordReader(prisma, viewer)
+  const many: NonNullable<TicketReadable['many']> = (tickets) => reader.readMany(tickets.map((ticket) => ticket.runId))
+  return Object.assign(async (ticket: Parameters<TicketReadable>[0]) => (await many([ticket]))[0]!, { many })
+}
 
 /**
  * A task record as this viewer may read it: its `parentTaskId` only when it
@@ -104,7 +103,7 @@ export const listTasks = async (
   const isReadable = taskReadableBy(prisma, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, uoaIdentity, userId,
   })
-  const readable = await Promise.all(tasks.map(isReadable))
+  const readable = await readTicketPermissions(tasks, isReadable)
   const visible = await projectReadableParents(prisma, tasks.filter((_, index) => readable[index]), { isReadable })
   return projectTicketActors(prisma, visible, {
     organizationId, teamId: visibility?.teamId ?? NO_SELECTED_TEAM_ID, viewerUserId: userId,
@@ -138,7 +137,7 @@ export const listBoardTasksForUser = async (
     if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
   }
   const isReadable = taskReadableBy(prisma, viewer)
-  const readable = await Promise.all(tasks.map(isReadable))
+  const readable = await readTicketPermissions(tasks, isReadable)
   const visible = tasks.filter((_, index) => readable[index])
   const homes = new Map<string, typeof visible>()
   for (const task of visible) {

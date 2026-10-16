@@ -26,7 +26,7 @@ import {
   toTimestamp,
 } from './agent-read-primitives.js'
 import { ACTIVE_RUN_STATUSES } from './run-access.js'
-import { canUserReadRunDerivedRecord } from './run-derived-read.js'
+import { createRunDerivedRecordReader } from './run-derived-read.js'
 import { loadToolCallAttachments } from './tool-call-attachments.js'
 
 type ToolCallRow = {
@@ -39,6 +39,20 @@ type ToolCallRow = {
   startedAt: Date
   success: boolean | null
   toolName: string
+}
+
+/** Child progress retains the same run provenance as a board card. */
+const readableChildren = async <T extends { tasks: Array<{ id: string; purpose: string | null; runId: string | null }> }>(
+  prisma: PrismaClient,
+  children: readonly T[],
+  visibility: DisclosureAgentVisibilityScope | undefined,
+) => {
+  if (!visibility) return []
+  const candidates = children.flatMap((childAgent) => childAgent.tasks[0]
+    ? [{ childAgent, childTask: childAgent.tasks[0] }] : [])
+  const readable = await createRunDerivedRecordReader(prisma, visibility)
+    .readMany(candidates.map(({ childTask }) => childTask.runId))
+  return candidates.filter((_, index) => readable[index])
 }
 
 /**
@@ -148,16 +162,7 @@ export const loadAgentStatus = async (
     message,
     readable: await canReadAgentMessage(prisma, message, options?.visibility),
   })))).filter(({ readable }) => readable).map(({ message }) => message)
-  const readableActiveSubAgents = await Promise.all(agent.childAgents.map(async (childAgent) => {
-    const childTask = childAgent.tasks[0]
-    if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId,
-      runId: childTask.runId,
-      uoaIdentity: options.visibility.uoaIdentity,
-      userId: options.visibility.userId,
-    }))) return null
-    return { childAgent, childTask }
-  }))
+  const readableActiveSubAgents = await readableChildren(prisma, agent.childAgents, options?.visibility)
   const latestMessage = readableMessages[0]
   const isActiveRun =
     latestRun !== undefined
@@ -254,16 +259,7 @@ export const loadAgentActivity = async (
   const currentRun = readableRuns.find(
     (run) => run.status === 'running' || run.status === 'pending',
   )
-  const readableChildTasks = await Promise.all(agent.childAgents.map(async (childAgent) => {
-    const childTask = childAgent.tasks[0]
-    if (!childTask || !options?.visibility || !(await canUserReadRunDerivedRecord(prisma, {
-      organizationId: options.visibility.organizationId,
-      runId: childTask.runId,
-      uoaIdentity: options.visibility.uoaIdentity,
-      userId: options.visibility.userId,
-    }))) return null
-    return { childAgent, childTask }
-  }))
+  const readableChildTasks = await readableChildren(prisma, agent.childAgents, options?.visibility)
   const recentToolCalls = readableRuns
     .flatMap((run) => run.toolCalls)
     .sort(

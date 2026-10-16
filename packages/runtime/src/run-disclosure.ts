@@ -4,6 +4,8 @@ import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import { canReadAgentMailbox } from './agent-mailbox-access.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
+export { createRunDerivedRecordReader } from './run-derived-record-access.js'
+
 import {
   canUserReadDisclosureBasis,
   type DisclosureAccessPrisma,
