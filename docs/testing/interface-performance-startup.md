@@ -44,7 +44,11 @@ uses React's default shallow `memo`, with no ignored props or custom comparator.
 Existing owners stabilize the presence lookup, avatar fields, mention inputs,
 draft-clear dependency and action callbacks. Immutable message/reaction updates,
 context changes and changed handlers continue through the boundary. No
-virtualizer, client cache, identity store or navigation framework is introduced.
+client cache, identity store or navigation framework is introduced by this work.
+Current main independently shipped the shared `VirtualTranscript` and async
+JOSE in `389fb540ea`, before integration at `cd935c9322`. Those upstream changes
+are part of final combined measurements; this run does not claim to implement
+their windowing or attribute its whole performance delta to row memoization.
 
 The same boundary receives editor text, pending-save state and action-menu state
 only for the row that owns them. The shared message-action hook reads its live
@@ -53,8 +57,20 @@ does not change on each keystroke. Default shallow comparison still observes
 every real row prop and context change; there is no custom comparator.
 
 The local `perf-01-row-local-edit-state` browser scenario records clock work for
-twenty edits to the oldest of fifty actual rows. It also cancels and reopens the
-retained draft, then checks the exact latest PATCH content and rendered result.
+twenty edits to the oldest of fifty logical rows. Physical scroll traversal
+proves each exact message ID and text renders from the loaded client pages,
+then returns to the old editor. The input interval starts after placement
+settles. A mutation/resize observer rejects transient changes to the mounted
+window, its actual DOM nodes or physical viewport during those twenty inputs;
+newly mounted rows are never removed from the counters after measurement.
+Set `PERF01_ROW_STATE_ASSERT_CANDIDATE_URL` to the exact candidate origin to
+require zero unrelated clock work there. Other origins record baseline work.
+The same explicit candidate origin enables zero unchanged-row/date-group work
+in the composer evaluators, while frozen-baseline comparisons record their
+known nonzero work and retain the same interaction correctness assertions.
+Both modes require actual edited-row work, preserve that editor node while
+scrolling away, cancel/reopen its exact draft, and save the exact latest PATCH
+body with HTTP 200 and exact rendered text. The adjacent message stays intact.
 Root's pre-fix two-width run on `4b5fb620b5` passed its original cancel oracle
 and measured 1,960 desktop / 2,058 phone clock calls across all 49 unrelated
 rows. Raw JSON, original PNGs and the unsuccessful earlier contenteditable
@@ -120,18 +136,32 @@ console filter. The public empty-account response follows the actual API.
 Signed-out readiness includes the actual startup cookie-restoration response;
 the visible language picker alone can precede that request's completion.
 
-The production-only missing-chunk check covers language, ticket, editor and canvas
-imports with a first missing asset and a persistently missing asset:
+The production-only missing-chunk check discovers all six selected-language
+assets through actual requests; embedded en-GB requests no catalog chunk.
+Each selected locale, ticket, editor and canvas import is tested with a first
+missing asset and a persistently missing asset: eighteen cases in total.
+Persistent locale failure retains the complete English fallback. Each case
+requires exactly one document reload through the existing global recovery.
+The native bridge case also selects and verifies all seven supported languages.
+Production drivers require the saved normal-build `bundle.json`, verify actual
+served entry asset SHA256 values before and after, and retain that provenance:
 
 ```powershell
-node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
+node admin/e2e/interface-performance/scenarios/perf-01/chunk-recovery.js --base-url http://127.0.0.1:5975 --product-revision BUILT_SHA --build-manifest ABSOLUTE_BUILD_DIRECTORY/bundle.json --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/chunk-recovery
 ```
 
 Warm typing profiling loads each 1/5/20-page history once per baseline/candidate
 context, then reuses those contexts for five warmups and thirty alternating
 input/scroll cycles. Each cycle performs four real input events and returns
 the draft to empty; thirty measured cycles contain 120 input events per
-context. CDP boundaries exclude history preparation. This is a warm interaction
+context. Preparation physically traverses history and validates every saved
+message ID and exact text without another page read; returned fixture pages
+alone never establish client coverage. Reports separate logical coverage from
+the currently mounted window and retain the oldest/latest doorway proof.
+Preparation returns to the latest edge and stable measured placement before
+resetting counters. CDP boundaries exclude that history preparation.
+Whole-cycle CPU includes intentional scroll and window mounts; typing-only
+formatting counters are captured before scrolling. This is a warm interaction
 profile and must not be reported as cold latency:
 
 The frame observer attaches after preparation, so traffic totals do not include
@@ -141,7 +171,7 @@ that crosses the capture boundary is counted. Failed preparation and measured
 cycles remain in the report.
 
 ```powershell
-node admin/e2e/interface-performance/scenarios/perf-01/warm-typing.js --baseline-url http://127.0.0.1:5965 --candidate-url http://127.0.0.1:5975 --candidate-revision BUILT_SHA --viewport desktop --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/warm-typing
+node admin/e2e/interface-performance/scenarios/perf-01/warm-typing.js --baseline-url http://127.0.0.1:5965 --candidate-url http://127.0.0.1:5975 --candidate-revision BUILT_SHA --baseline-manifest ABSOLUTE_FROZEN_DIRECTORY/bundle.json --candidate-manifest ABSOLUTE_BUILD_DIRECTORY/bundle.json --viewport desktop --evidence C:/Users/ondre/Projects/Nessie-evidence/performance-20261016/PERF-01/warm-typing
 ```
 
 Run the row/feed/lifetime component regressions locally through `test:ui`;
@@ -199,7 +229,10 @@ The real browser row regression passes in desktop and phone dev layouts:
 100 composer inputs cause zero row clock/date formats; exact message editing
 and a reaction refresh still reach the shared rows. It retains all formats
 caused by message-list and author-name-basis changes rather than pretending
-every server update changes only one row. Production verification is pending.
+every server update changes only one row. At `d9bf4fc3d`, Maxis passed the next
+normal production build/module audit (30.91 seconds), lint/typecheck, and 36
+focused units with no skips. Production browser verification of those later
+changes remains pending.
 Final acceptance remains open for the corrected
 negative console scenarios, missing-chunk checks, 1/5/20-page warm comparisons,
 and five-warmup/thirty-sample alternating cold latency on an idle host. The
@@ -222,4 +255,53 @@ resolved all six widgets, measured a 1,596 px unscaled canvas into the existing
 drag with `If-Match: 1` before Done sealed revision 2. The desktop keyboard
 resize and both overflow/error checks passed. Those captures load the new
 source modules, not the older preserved production output. A fresh clean
-revision capture and normal production byte comparison follow the experiment.
+revision capture in `dev-dashboard-canvas-303-clean` records
+`303beefe1e5d075e35688485e976eaf128ce44cd`, a clean evaluator, both actual canvas
+module requests, and screenshot hashes in `screens-manifest.json`. Root's
+independent preview/workspace/retry/resize/save check also passed both sizes;
+its personally viewed screenshots and interactions are in
+`parent-canvas-review/r2`. The production byte comparison remains queued.
+The historical d9-to-303 three-product-file comparison is separate from the
+current-main comparison. For attributable current Canvas bytes, commit an eager
+control that restores only the two consumer imports and removes the thin lazy
+wrapper on the resolved integrated source, build and preserve its source/tree
+and inventory, then restore the lazy boundary in another pushed commit. Both
+builds use the same lockfile, public environment, normal gates and module audit.
+Frozen-to-final startup transfer remains a total outcome comparison; shared
+VirtualTranscript, async JOSE and other integrated changes cannot be charged to
+Canvas. No matched control build or final paired latency run has executed yet.
+The existing Dashboard Designer journey also passed its desktop and phone
+cases on the same product source (`a23deebe1` evaluator), including live
+updates, Browser/reply Back, draft/Forward/reload, revocation, layout autosave,
+and deletion Cancel/failure/retry. Its screenshots and log are in
+`dashboard-designer-a23`. The older journey's inherited empty banner fixture
+is separate from the null-banner PERF-01 preview fixture.
+
+## Architecture review
+
+- **Owners:** i18next, LocalizationProvider, team-content admission, the shared
+  TaskDialog/MarkdownEditor, DashboardCanvas and existing query/message owners
+  retain their responsibilities. Every doorway renders the existing surface.
+- **New boundaries:** locale loaders join only concurrent imports and retain
+  complete catalog types; React.lazy wrappers defer existing components with
+  their existing props and skeletons. `useFeedItems` owns only derived feed/day
+  values. No new query, provider, navigation or durable cache contract exists.
+- **Import direction:** feature wrappers import their existing feature surface;
+  lower layers do not import the new wrappers. The runtime entry cannot reach
+  ticket editing or DashboardCanvas through a static source import. Type-only
+  imports retain their erased role.
+- **Authority and lifetime:** the selected-team subtree still retires on scope
+  change. Delayed locale application uses its existing generation and mounted
+  lifetime, including pre-login selection. UOA remains the preference/identity
+  authority; no profile or membership data is persisted here.
+- **Duplication removed:** repeated message-array flattening, per-message date
+  headings/formatter construction and unstable row props no longer repeat for
+  unchanged composer input. React's full shallow comparison preserves changed
+  callbacks, identities, presence, locale, reactions, edits and disclosure.
+- **Reviewed deviations:** en-GB is deliberately embedded for reliable fallback;
+  the existing 1,500 ms country suggestion remains; deeper namespace/schema
+  splitting remains conditionally deferred with the historical module costs
+  above, pending the final current-main module audit. Virtualization is now an
+  independently shipped upstream owner, not an unimplemented PERF-01 experiment.
+  Final paired typing still must measure that actual combined UI. No timing or final
+  production acceptance is inferred from dev captures or one-sample profiles.

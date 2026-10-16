@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict'
 import { channels, ids, installBaselineFixture, uid } from '../perf-00/baseline-fixture.mjs'
 import { go } from './startup.mjs'
+import { revealHistoryEdge, scrollTranscriptEdge, settleTranscript, transcriptSnapshot,
+  verifyHistoryTraversal } from './transcript-probe.js'
 
 const pages = 20
 const pageSize = 50
 
 export const prepareTypingFixture = async ({ page, context, baseURL }, historyPages = pages) => {
   const fixture = await installBaselineFixture(context)
+  const assertionUrl = process.env.PERF01_ROW_STATE_ASSERT_CANDIDATE_URL
+  fixture.assertRowBudget = Boolean(assertionUrl && new URL(baseURL).href === new URL(assertionUrl).href)
   fixture.historyPages = historyPages
   fixture.loadedPages = new Set()
+  fixture.pageReads = []
   fixture.rows = new Map()
   fixture.updates = []
   await context.addInitScript(() => {
@@ -53,6 +58,9 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
     const messageId = parts[5]
     if (messageId && fixture.rows.has(messageId)) {
       const previous = fixture.rows.get(messageId)
+      if (parts.length === 6 && route.request().method() === 'GET') {
+        return route.fulfill({ json: { data: { message: previous, viewerFollowing: false } } })
+      }
       if (route.request().method() === 'PATCH') {
         const update = route.request().postDataJSON()
         fixture.updates.push(update)
@@ -66,8 +74,11 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
         return route.fulfill({ json: { data: { ok: true } } })
       }
     }
+    if (messageId) return route.fallback()
     const pageIndex = Number(url.searchParams.get('before')?.replace('history-', '') ?? 0)
+    assert.ok(Number.isInteger(pageIndex) && pageIndex >= 0 && pageIndex < historyPages, 'An exact history cursor is required')
     fixture.loadedPages.add(pageIndex)
+    fixture.pageReads.push(pageIndex)
     const rows = Array.from({ length: pageSize }, (_, index) => {
       const ordinal = (historyPages - pageIndex - 1) * pageSize + index + 1
       const row = { id: uid(10_000 + ordinal), threadId: channels[0].defaultThreadId, userId: ids.user,
@@ -84,19 +95,39 @@ export const prepareTypingFixture = async ({ page, context, baseURL }, historyPa
   await page.getByText(`Performance history message ${historyPages * pageSize}`, { exact: true }).waitFor()
   const scroller = page.getByTestId('channel-content-scroll')
   for (let pageIndex = 1; pageIndex < historyPages; pageIndex += 1) {
-    await scroller.evaluate((element) => {
-      element.scrollTop = 0
-      element.dispatchEvent(new Event('scroll'))
-    })
-    await page.getByText(`Performance history message ${(historyPages - pageIndex - 1) * pageSize + 1}`,
-      { exact: true }).waitFor({ state: 'attached' })
+    if (!fixture.loadedPages.has(pageIndex)) {
+      const response = page.waitForResponse(response => {
+        const url = new URL(response.url())
+        return url.pathname === `/api/threads/${channels[0].defaultThreadId}/messages`
+          && url.searchParams.get('before') === `history-${pageIndex}`
+      })
+      await scroller.evaluate((element) => {
+        element.scrollTop = 0
+        element.dispatchEvent(new Event('scroll'))
+      })
+      assert.equal((await response).status(), 200)
+      await (await response).finished()
+    }
     await page.getByRole('status').filter({ hasText: 'Loading earlier messages…' }).waitFor({ state: 'hidden' })
+    await settleTranscript(page)
   }
-  assert.equal(fixture.loadedPages.size, historyPages)
-  assert.equal(await page.locator('[data-message-id]').count(), historyPages * pageSize)
-  await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
+  assert.deepEqual([...fixture.loadedPages].sort((left, right) => left - right),
+    Array.from({ length: historyPages }, (_, index) => index), 'Every exact cursor page was returned')
+  assert.equal(fixture.rows.size, historyPages * pageSize)
+  const readsBeforeTraversal = fixture.pageReads.length
+  fixture.historyCoverage = await verifyHistoryTraversal(page, fixture)
+  await revealHistoryEdge(page, uid(10_001), 'start')
+  await revealHistoryEdge(page, uid(10_000 + historyPages * pageSize), 'end')
+  fixture.preparedTranscript = await scrollTranscriptEdge(page, 'end')
+  assert.equal(fixture.pageReads.length, readsBeforeTraversal, 'Rendered history traversal uses already-loaded client pages')
+  fixture.historyCoverage.returnedPageCursors = [...fixture.loadedPages].sort((left, right) => left - right)
+  fixture.historyCoverage.additionalReadsDuringTraversal = fixture.pageReads.length - readsBeforeTraversal
+  if (fixture.preparedTranscript.windowed === 'true') {
+    assert.ok(fixture.preparedTranscript.mountedIds.length < fixture.rows.size, 'The long transcript has a bounded mounted window')
+  } else assert.equal(fixture.preparedTranscript.mountedIds.length, fixture.rows.size, 'Legacy full-DOM history is complete')
   fixture.composer = page.locator('[contenteditable="true"]').filter({ visible: true }).first()
   await fixture.composer.click()
+  await settleTranscript(page)
   await page.evaluate(() => {
     window.__perfDateHeadingFormats = 0; window.__perfClockFormats = 0; window.__perfClockRows = {}
   })
@@ -116,10 +147,15 @@ export const scenarios = [{
     }
     assert.equal((await fixture.composer.innerText()).replaceAll('\n', '').length, 100)
     assert.equal(fixture.loadedPages.size, pages)
+    if (fixture.assertRowBudget) assert.equal(await page.evaluate(() => window.__perfDateHeadingFormats), 0,
+      'Candidate composer input does not regroup the loaded history')
+    fixture.completedTranscript = await transcriptSnapshot(page)
   },
   finalize: async ({ page, fixture, result }) => {
     const latencies = fixture.inputLatencies.sort((left, right) => left - right)
     result.typing = { loadedPages: pages, messages: pages * pageSize, edits: 100,
+      historyCoverage: fixture.historyCoverage, preparedTranscript: fixture.preparedTranscript,
+      completedTranscript: fixture.completedTranscript,
       dateHeadingFormattingCalls: await page.evaluate(() => window.__perfDateHeadingFormats),
       clockFormattingCalls: await page.evaluate(() => window.__perfClockFormats),
       inputFrameMedianMs: latencies[49], inputFrameP95Ms: latencies[94], inputLatenciesMs: latencies,
