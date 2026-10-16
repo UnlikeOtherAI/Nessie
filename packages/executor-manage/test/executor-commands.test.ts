@@ -29,7 +29,9 @@ const digest = (value: unknown): string =>
 test('command payload and terminal result are encrypted at rest and receipt transitions are ordered', async () => {
   const state: Record<string, unknown> = {
     binding: {
+      candidateHandleDigest: 'sha256:binding-provenance',
       capabilityRevision: { revision: 1 },
+      executor: { organizationId },
       fence: BigInt(7),
       operationKey: 'sandbox.stop',
     },

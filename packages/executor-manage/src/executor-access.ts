@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   hasLiveTeamEntitlement, prepareUoaEntitlementRead, resolveLiveEntitlements,
-  type LiveEntitlements, type PreparedUoaEntitlementRead,
+  type LiveEntitlements, type PreparedUoaEntitlementRead, type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
 
 export type ExecutorHumanAccess = {
@@ -54,11 +54,12 @@ export const prepareExecutorAuthorizationReadForSubject = async (
   prisma: PrismaClient,
   subject: ExecutorAuthorizationSubject,
   allowStoredIdentity = false,
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<ExecutorAuthorizationRead> => retainExecutorAuthorizationRead(
   await prepareUoaEntitlementRead(prisma, {
     ...subject,
     ...(allowStoredIdentity ? { allowStoredIdentity: true } : {}),
-  }),
+  }, deps),
   allowStoredIdentity,
 )
 
@@ -80,7 +81,8 @@ export const prepareExecutorAuthorizationRead = async (
 export const prepareStoredExecutorAuthorizationRead = async (
   prisma: PrismaClient,
   subject: Pick<ExecutorAuthorizationSubject, 'organizationId' | 'userId'>,
-): Promise<ExecutorAuthorizationRead> => prepareExecutorAuthorizationReadForSubject(prisma, subject, true)
+  deps?: ResolveLiveEntitlementsDeps,
+): Promise<ExecutorAuthorizationRead> => prepareExecutorAuthorizationReadForSubject(prisma, subject, true, deps)
 
 export const resolveExecutorActorEntitlements = async (
   prisma: PrismaClient | Prisma.TransactionClient,
