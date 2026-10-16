@@ -22,11 +22,11 @@ step that works for a person and for an AI assistant editing the site.
 
 | File | Concern |
 |---|---|
-| [overview.md](overview.md) | What this is, the decisions, who sees what, what is built here and what the server side still needs |
+| [overview.md](overview.md) | What this is, the decisions, who sees what, what is built, and going live on nessie.works |
 | [admin.md](admin.md) | The Add channel card and the widget's page: every step, control, word and state |
 | [widget.md](widget.md) | The embeddable widget: its API, look, states, accessibility, words and the wire it speaks |
-| [api.md](api.md) | The server side for the next implementer: data, admin and public routes, intake, the public-run boundary |
-| [support-agent.md](support-agent.md) | The built-in Support agent blueprint, its boundaries and its instructions |
+| [api.md](api.md) | The server side: data, admin and public routes, intake, replies, the public-run boundary and the CRM capture |
+| [support-agent.md](support-agent.md) | The built-in Support agent template, its boundaries and its instructions |
 
 ## The shape in one paragraph
 
@@ -157,6 +157,31 @@ Read [api.md](api.md) for the routes and rules and
 8. Follow-ups: a team's own picture as the bubble's mark (the third
    choice in the same row, through `POST /api/uploads`); email transcript
    to the visitor on resolve; office hours; a DeepCRM consent object.
+
+## Going live on nessie.works
+
+Nessie's own website chat is the first one, and its conversations belong to
+the UnlikeOtherAI team. The widget is made through the product, never written
+into the production database by hand, and the landing page carries its key
+as a build value because the web image is static.
+
+1. Sign in to app.nessie.works and switch to the UnlikeOtherAI team.
+2. Admin › Clients › Channels › Add channel › **Website chat**: name
+   `nessie.works`, website `nessie.works`, Create.
+3. Make it yours as the landing page draws it: colour `#0b172a`, With text,
+   button text "Ask us anything", panel heading "Nessie support".
+4. Before they write: Email required, Name optional, agreement on with the
+   link `https://nessie.works/terms`.
+5. Who answers: **Let Support answer automatically**, then add the folders
+   Support may answer from (public product documentation only).
+6. Keep it safe: allowed websites `nessie.works` and `www.nessie.works`.
+7. Copy the key (Put it on your website › Advanced › Key) and commit it as
+   `VITE_NESSIE_CHAT_KEY=<key>` in `web/.env.production`; Vite reads that file
+   for the production build, so no workflow or Dockerfile carries it. The key
+   is public: it is in the page source of every site that embeds a widget.
+8. When that commit is deployed, nessie.works shows the bubble, the widget's
+   page says **Live on nessie.works**, and the channel joins the Clients menu
+   under Inbox › Accounts.
 
 ## Verification built here
 
