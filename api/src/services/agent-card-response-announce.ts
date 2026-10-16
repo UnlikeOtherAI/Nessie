@@ -11,7 +11,9 @@ import type { CaptureConfig } from "@nessie/memory";
 import type { WsScope } from "@nessie/schemas";
 
 type AnnounceDeps = {
-  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[];
+  buildChannelRealtimeScopes: (input: {
+    channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string
+  }) => WsScope[];
   messageMemoryCaptureConfig: CaptureConfig | null;
   prisma: PrismaClient;
   realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> };

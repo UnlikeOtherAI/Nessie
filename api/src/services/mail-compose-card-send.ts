@@ -31,7 +31,9 @@ export type MailComposeCardSendDeps = {
   prisma: PrismaClient
   encryptionKeyRing: EncryptionKeyRingInput
   realtimeHub: { publishWs: (scopes: WsScope[], input: { data: unknown; event: string }) => Promise<unknown> }
-  buildChannelRealtimeScopes: (input: { channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string }) => WsScope[]
+  buildChannelRealtimeScopes: (input: {
+    channelId: string; organizationId: string; systemChannelType?: string | null; visibility?: string
+  }) => WsScope[]
   gmailUndoWindowMs: number
   sendGmailDraft: typeof sendDraftForUser
   authSecret?: string
@@ -58,7 +60,9 @@ export const sendMailComposeCard = async (
     teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }
   const accounts = await listConnectedMailAccounts(deps.prisma, actor)
   if (!accounts.some((account) => account.id === record.data.accountId
-    && account.source === record.data.source && account.canSend)) throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
+    && account.source === record.data.source && account.canSend)) {
+    throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
+  }
   const parsed = ConnectedMailComposeInputSchema.safeParse({
     to: recipients(values.to), cc: recipients(values.cc), bcc: recipients(values.bcc),
     subject: values.subject, body: values.body,
@@ -143,4 +147,6 @@ export const sendMailComposeCard = async (
 
 export const mailComposeSendFailure = (error: unknown): MailComposeCardSendError | null =>
   error instanceof MailComposeCardSendError ? error
-    : error instanceof ConnectedMailError || error instanceof GmailDraftError || error instanceof ImapError ? new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE') : null
+    : error instanceof ConnectedMailError || error instanceof GmailDraftError || error instanceof ImapError
+      ? new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
+      : null

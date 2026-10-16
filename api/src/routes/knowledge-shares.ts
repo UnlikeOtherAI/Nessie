@@ -26,7 +26,7 @@ import {
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { sendExecutorError } from './executor-route-errors.js'
+import { sendUoaAuthorityError } from '../lib/uoa-authority-errors.js'
 import {
   canManageKnowledgeSpaceAccess,
   createKnowledgeAccess,
@@ -316,7 +316,7 @@ export const registerKnowledgeShareRoutes = (
         uoaIdentity: actorContext.actionContext.uoaIdentity,
       })
     } catch (error) {
-      if (sendExecutorError(reply, error)) return reply
+      if (sendUoaAuthorityError(reply, error)) return reply
       throw error
     }
     if (!currentTeamPeople.some((person) => person.userId === body.granteeUserId)) {

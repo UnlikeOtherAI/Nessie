@@ -15,6 +15,7 @@ import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
+  const { t: tCommon } = useTranslation('common')
   const navigate = useNavigate()
   const { me, token } = useAuthSession()
   const { toggleUnreadOnly, unreadOnly } = useThreadInboxUnreadOnly()
@@ -54,7 +55,7 @@ export const ThreadsPage = () => {
                 activity={item}
                 agents={agents}
                 channels={channels}
-                currentUser={{ ...me.user, displayName: me.user.displayName ?? t('agents:ownership.unnamedMember') }}
+                currentUser={{ ...me.user, displayName: me.user.displayName ?? tCommon('unknownUser') }}
                 key={item.rootMessageId}
                 token={token}
                 users={users}
