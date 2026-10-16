@@ -218,6 +218,8 @@ try {
       await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
       await shot('ticket-detail')
       await page.goBack()
+      await page.waitForURL((url) => !url.searchParams.has('task'))
+      await page.getByRole('dialog').waitFor({ state: 'detached' })
       await visible(page, 'Updated delivery ticket').waitFor()
       await shot('board-cards-settled')
       await shot('board-back')
@@ -226,6 +228,9 @@ try {
       // failure must not roll its old board/card snapshots back over a refusal.
       await waitSavedBoard(page, 'Updated delivery ticket')
       await visible(page, 'Updated delivery ticket').click()
+      await page.waitForURL((url) => url.searchParams.get('task') === task.id)
+      await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
+      await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
       fixture.holdTransition()
       const transitionPath = `/api/tasks/${task.id}/transition`
