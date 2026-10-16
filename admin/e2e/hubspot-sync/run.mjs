@@ -78,7 +78,7 @@ const run = async () => {
         ordinary = await open(browser, ordinaryFixture)
       try {
         await visit(ordinary.page, '/comms/crm-settings')
-        await ordinary.page.getByRole('heading', { name: 'Customer CRM', exact: true }).waitFor()
+        await ordinary.page.getByRole('heading', { name: 'Customer records', exact: true }).waitFor()
         assert.equal(
           await ordinary.page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).count(),
           0,
@@ -115,7 +115,7 @@ const run = async () => {
       ordinary = await open(browser, ordinaryFixture)
     try {
       await visit(ordinary.page, '/comms/crm-settings')
-      await ordinary.page.getByRole('heading', { name: 'Customer CRM', exact: true }).waitFor()
+      await ordinary.page.getByRole('heading', { name: 'Customer records', exact: true }).waitFor()
       assert.equal(
         await ordinary.page.getByRole('link', { name: 'Configure HubSpot ↔ DeepCRM sync', exact: true }).count(),
         0,

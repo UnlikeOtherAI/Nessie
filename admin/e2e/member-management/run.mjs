@@ -266,7 +266,8 @@ try {
     await member().click()
     const roleBefore = await page.getByLabel('Role', { exact: true }).inputValue()
     await page.getByLabel('Role', { exact: true }).selectOption('admin')
-    await page.getByText('Your permission to change this role has changed. Reload members and try again.').waitFor()
+    // The refusal is said on the dialog's status line, in the shared words for a 403.
+    await page.getByRole('dialog').getByRole('alert').filter({ hasText: 'You do not have permission to do that.' }).waitFor()
     await page.screenshot({ path: resolve(output, `${width}-role-refused.png`) })
     // Refused, the choice draws back to the role the member has.
     assert.equal(await page.getByLabel('Role', { exact: true }).inputValue(), roleBefore)
