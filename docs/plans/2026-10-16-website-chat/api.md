@@ -115,6 +115,47 @@ Inside one transaction under the endpoint's lock, as a Meta message
    link to be made from Customer details, as every channel does; the job
    retries an outage, never a refusal.
 
+### Whom the CRM capture acts as (decided before it was built)
+
+The capture acts for exactly one person, the widget's `crmIdentityUserId`,
+and for nobody else: no system identity, no anonymous call, no other person
+when that one cannot be signed as, and no new kind of credential.
+
+- **Standing, re-read on every run.** `resolveLiveEntitlementDecision`
+  (`@nessie/runtime`) with the stored identity — the person's
+  `ProductAccountLink` for `nessie`, `linked`, the admission every unattended
+  grant recheck already uses (`smsAgentGrantAuthorized`) — reads UOA's
+  `/org/me` for that person: the widget's team must be among their live
+  teams (in an organisation with no UOA binding: an active organisation
+  member who is in the team, or an organisation owner or admin). Denied is a
+  refusal, recorded and never retried; UOA unreachable is an outage and is
+  retried.
+- **DeepCRM signing.** The signer the tool-sync sweep signs with —
+  `DeepCrmMcpIdentityService` from `@nessie/runtime`, over the worker's one
+  DeepCRM transport (`deepCrmCallTransport`): Nessie's app key, a
+  five-minute UOA delegation exchanged from a Nessie-signed subject assertion
+  for the person's stored subject and token version in the CRM authority's
+  UOA team (UOA re-reads their live membership and credential epoch at every
+  mint, so a person who left stops minting at once), and Nessie's context
+  bound to the tool and the hash of its arguments. As the sweep's reads do,
+  the context attests the person (`actor: "human"`) and names no agent, so
+  DeepCRM applies that person's own role, policy and visibility — never more.
+  UOA refusing the person is a refusal; DeepCRM or UOA not answering is an
+  outage.
+- **HubSpot** acts through the team's own HubSpot connection, exactly as
+  Clients reads it; the person's standing is still checked first, because
+  the capture runs on their configuration.
+- **Why this widens nothing.** Every call carries the same three proofs a
+  person's own Clients read carries, for the same person, in the same UOA
+  team; UOA, not Nessie, decides at every mint whether they may still act
+  there. Nothing is stored for the job: the subject and epoch are the ones
+  the stored-identity admission already reads. The one imprecision is the
+  attestation — DeepCRM knows only `human` (a person in the app's own
+  screens) and an agent with its run; an unattended write configured by a
+  person is a third kind. DeepCRM recording it as that person's own write is
+  the same reading the sweep's unattended list already gets; a DeepCRM actor
+  kind for configured automation would make it exact.
+
 ## Replies and events
 
 - A person's reply through the Inbox composer and an agent's
