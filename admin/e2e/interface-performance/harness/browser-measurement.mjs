@@ -1,4 +1,4 @@
-import { cpus, freemem, hostname, loadavg, platform, totalmem } from 'node:os'
+import { cpus, freemem, hostname, loadavg, platform, release, totalmem } from 'node:os'
 import { RequestLedger } from './request-ledger.mjs'
 
 export const profiles = {
@@ -8,12 +8,15 @@ export const profiles = {
 
 let previousCpu = null
 export const hostSnapshot = () => {
-  const current = cpus().reduce((sum, cpu) => ({ idle: sum.idle + cpu.times.idle,
+  const processors = cpus()
+  const current = processors.reduce((sum, cpu) => ({ idle: sum.idle + cpu.times.idle,
     total: sum.total + Object.values(cpu.times).reduce((total, value) => total + value, 0) }), { idle: 0, total: 0 })
   const intervalMs = current.total - (previousCpu?.total ?? current.total)
   const cpuPercent = intervalMs > 0 ? 100 * (1 - (current.idle - previousCpu.idle) / intervalMs) : null
   previousCpu = current
-  return { hostname: hostname(), platform: platform(), freeMemoryBytes: freemem(), totalMemoryBytes: totalmem(),
+  return { hostname: hostname(), platform: platform(), release: release(),
+    cpuModel: processors[0]?.model ?? null, logicalCores: processors.length,
+    freeMemoryBytes: freemem(), totalMemoryBytes: totalmem(),
     loadAverage: platform() === 'win32' ? null : loadavg(), cpuPercent,
     cpuMethod: 'Host CPU counter delta since previous snapshot; includes preceding browser work.',
     loadNote: platform() === 'win32' ? 'Load averages unavailable; retain the Windows CPU/process probe too.' : null }

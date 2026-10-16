@@ -117,6 +117,7 @@ try {
         page.setDefaultNavigationTimeout(120_000)
         const run = { scenario: scenario.id, ticket: scenario.ticket, fixtureMode: scenario.fixtureMode,
           description: scenario.description, viewport, profile: values.profile, target: target.label,
+          viewportSettings: { ...VIEWPORTS[viewport], deviceScaleFactor: 2, locale: 'en-GB' },
           productRevision: target.label === 'baseline' ? values['baseline-revision'] : revision,
           sample: index, warmup: index < 0, status: 'running', host: hostSnapshot() }
         try {
