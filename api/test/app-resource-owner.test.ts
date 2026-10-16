@@ -291,6 +291,60 @@ test('Fastify constructor failure releases the app lease and leaves the borrowed
   })
 })
 
+test('Fastify constructor failure releases the internally owned context', async () => {
+  await withLocalApiEnvironment(async () => {
+    const prisma = getPrismaClient()
+    await assert.rejects(() => buildApp({
+      fastifyFactory: () => { throw new Error('fastify constructor failed') },
+    }), /fastify constructor failed/u)
+    assert.notEqual(getPrismaClient(), prisma)
+    await disconnectPrismaClient()
+  })
+})
+
+test('the real embedded worker stop leaves its API-owned Prisma client usable', {
+  skip: !process.env.DATABASE_URL,
+}, async () => {
+  const keys = ['NESSIE_MODE', 'NESSIE_AUTH_SECRET', 'NESSIE_DB_URL', 'NESSIE_STORAGE_PROVIDER']
+  const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]))
+  process.env.NESSIE_MODE = 'local'
+  process.env.NESSIE_AUTH_SECRET = 'embedded-worker-lifecycle-test-secret'
+  process.env.NESSIE_DB_URL = process.env.DATABASE_URL
+  process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+  const context = createServerContext()
+  let stop: (() => Promise<void>) | undefined
+  let restoreDisconnect: (() => void) | undefined
+  try {
+    const worker = await import('@nessie/worker')
+    const prisma = context.prisma
+    const disconnect = prisma.$disconnect.bind(prisma)
+    let disconnectCalls = 0
+    prisma.$disconnect = async () => {
+      disconnectCalls += 1
+      await disconnect()
+    }
+    restoreDisconnect = () => { prisma.$disconnect = disconnect }
+    await prisma.$queryRaw`SELECT 1`
+    const embedded = await worker.startWorker({
+      localInferenceFrames: { watch: () => () => undefined },
+    })
+    stop = embedded.stop
+    await embedded.stop()
+    assert.equal(disconnectCalls, 0)
+    await prisma.$queryRaw`SELECT 1`
+    assert.equal(context.prisma, prisma)
+  } finally {
+    if (stop) await stop()
+    restoreDisconnect?.()
+    await context.disconnectPrismaClient()
+    for (const key of keys) {
+      const value = previous[key]
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+})
+
 test('worker stop is owned before the shared Prisma lease is released', async () => {
   const events: string[] = []
   const app = Fastify()
