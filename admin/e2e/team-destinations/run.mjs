@@ -94,7 +94,7 @@ const crm = async (browser, width) => {
     assert.equal(await h.page.getByRole('combobox', { name: 'Team', exact: true }).count(), 0)
     assert.equal(await h.page.getByRole('radio', { name: 'HubSpot' }).isChecked(), true,
       'CRM rendered the first entitled team rather than the authenticated team')
-    await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
+    await h.page.getByLabel('HubSpot private app token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
     switchedAccount = true
     await reconcileAccount(h.page)
@@ -110,7 +110,7 @@ const crm = async (browser, width) => {
       }))
       throw new Error(`${error.message}\nCRM state after account switch: ${JSON.stringify(state)}`)
     })
-    await h.page.getByLabel('HubSpot service token').fill('fixture-only-token')
+    await h.page.getByLabel('HubSpot private app token').fill('fixture-only-token')
     await h.page.getByRole('checkbox').check()
     await connect.click()
     await h.page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
