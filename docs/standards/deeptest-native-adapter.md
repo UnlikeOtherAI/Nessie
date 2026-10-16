@@ -328,6 +328,14 @@ as strict JSON data, validated against the supplied names, and returned to
 DeepTest for its own authorization/execution. They are never executed by the
 coding CLI. CLI usage is returned when reported and otherwise remains null.
 
+Claude's config, debug, caches and temporary files are redirected into that
+disposable directory. Its native `CLAUDE_SECURESTORAGE_CONFIG_DIR` points only to
+the existing credential authority (or its empty default selector), preserving
+the existing credential file/keychain identity without copying credentials.
+An isolated local auth-status check must succeed before any prompt is sent;
+older CLIs that cannot keep these stores separate are unavailable. Codex pins
+its log and SQLite directories there and disables history and telemetry.
+
 The existing coding-agent process guard handles parent death and process-tree
 teardown. Stdin/output closure, SIGINT/SIGTERM and local grant withdrawal stop
 active inference. CLI stderr is drained without retention, and the temporary

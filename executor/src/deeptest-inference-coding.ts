@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -26,6 +26,39 @@ const text = (value: unknown): string => {
 }
 const projector: Projector = { text, line: text, toolInput: () => '', toolResult: () => '', denials: () => [],
   redact: () => undefined, redactSecrets: () => undefined }
+
+/** Keep the native credential authority, while every assessment-bearing Claude sink is disposable. */
+export const codingInferenceEnvironment = (
+  engine: 'codex' | 'claude', original: NodeJS.ProcessEnv, folder: string,
+): NodeJS.ProcessEnv => {
+  const env = { ...original }
+  const set = (name: string, value: string) => {
+    for (const key of Object.keys(env)) if (key.toUpperCase() === name) delete env[key]
+    env[name] = value
+  }
+  for (const key of Object.keys(env)) {
+    if (/^(?:CLAUDE|ANTHROPIC)_.*(?:LOG|TRACE|RECORD|DIAGNOSTIC)/iu.test(key)
+      || ['CLAUDE_CODE_FORCE_SESSION_PERSISTENCE', 'ENABLE_BETA_TRACING_DETAILED',
+        'BETA_TRACING_ENDPOINT', 'OTEL_LOG_RAW_API_BODIES'].includes(key.toUpperCase())) delete env[key]
+  }
+  set('CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC', '1')
+  set('DISABLE_TELEMETRY', '1'); set('DISABLE_ERROR_REPORTING', '1'); set('RUST_LOG', 'off')
+  if (engine === 'claude') {
+    // Native Claude uses this independently for .credentials.json and the macOS keychain service name.
+    // Empty means its existing default account; no credential is copied into the disposable config.
+    set('CLAUDE_SECURESTORAGE_CONFIG_DIR',
+      original.CLAUDE_SECURESTORAGE_CONFIG_DIR ?? original.CLAUDE_CONFIG_DIR ?? '')
+    for (const [name, suffix] of [
+      ['CLAUDE_CONFIG_DIR', 'claude'], ['CLAUDE_CODE_DEBUG_LOGS_DIR', 'claude-debug.log'],
+      ['CLAUDE_CODE_PLUGIN_CACHE_DIR', 'plugins'], ['CLAUDE_CODE_FEDERATION_CACHE_DIR', 'federation'],
+      ['XDG_CACHE_HOME', 'cache'], ['CLAUDE_CODE_TMPDIR', 'tmp'], ['CLAUDE_TMPDIR', 'tmp'],
+      ['TMPDIR', 'tmp'], ['TMP', 'tmp'], ['TEMP', 'tmp'],
+    ]) set(name!, join(folder, suffix!))
+    set('CLAUDE_CODE_DISABLE_HOME_SETTINGS_SEED', '1')
+    set('CLAUDE_CODE_SKIP_PROMPT_HISTORY', '1')
+  }
+  return env
+}
 
 /** A tool proposal is data for DeepTest to authorize, never a native CLI tool. */
 export const codingInferencePrompt = (request: DeepTestInferenceChat): string => [
@@ -116,7 +149,7 @@ export const createDeepTestCodingBackends = async (
       const nativeModel = agent.model ?? 'default'
       return { agent, env, program, nativeModel, help: help.stdout, digest: inferenceConfigDigest({
         engine, nativeModel, program, version: version.stdout.trim(), grant: grant.codingConfigDigest,
-        protocol: 'deeptest-inference-cli-v1',
+        protocol: 'deeptest-inference-cli-v2',
       }) }
     }
     backends[engine] = {
@@ -148,11 +181,19 @@ export const createDeepTestCodingBackends = async (
           stopWork = (async () => { if (!await control.killChildTree(child!)) child!.kill('SIGKILL') })()
         }
         try {
+          await mkdir(join(folder, 'tmp'), { mode: 0o700 })
+          const env = codingInferenceEnvironment(engine, selected.env, folder)
+          if (engine === 'claude') {
+            // This also refuses older CLIs that cannot read the original account separately from configHome.
+            const auth = await (dependencies.run ?? runCommand)(selected.program,
+              ['--safe-mode', 'auth', 'status', '--json'], { cwd: folder, env })
+            let status: unknown
+            try { status = JSON.parse(auth.stdout) as unknown } catch { throw new Error('INFERENCE_UNAVAILABLE') }
+            if (auth.code !== 0 || !record(status) || status.loggedIn !== true) throw new Error('INFERENCE_UNAVAILABLE')
+          }
+          if (signal.aborted) throw new Error('CANCELLED')
           const args = codingInferenceArguments(engine, folder, selected.agent.model, request.reasoning_effort)
-          child = control.spawnAgent(selected.program, args, {
-            cwd: folder, env: { ...selected.env, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1',
-              DISABLE_TELEMETRY: '1', DISABLE_ERROR_REPORTING: '1', RUST_LOG: 'off' },
-          })
+          child = control.spawnAgent(selected.program, args, { cwd: folder, env })
           signal.addEventListener('abort', stop, { once: true })
           if (signal.aborted) stop()
           const codex = createCodexTurnState(projector)

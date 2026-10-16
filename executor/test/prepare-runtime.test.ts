@@ -50,6 +50,9 @@ test('the shared preparation writes the exact runtime layout both supervisors ve
     const host = packaged(['coding-session-host'])
     assert.equal(host.status, 1)
     assert.match(host.stderr, /Usage: nessie-executor coding-session-host/u)
+    const inference = packaged(['deeptest-inference'])
+    assert.equal(inference.status, 1)
+    assert.match(inference.stderr, /--inference-grant-file/u)
 
     // The producer and the verifier agree by construction, not by two
     // constants happening to match: ownership is a packaged-install rule, so

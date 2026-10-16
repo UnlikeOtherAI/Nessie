@@ -7,7 +7,8 @@ import test from 'node:test'
 
 import { createDeepTestInferenceAdapter } from '../src/deeptest-inference-adapter.js'
 import { createDeepTestLocalBackend } from '../src/deeptest-inference-backend.js'
-import { codingInferenceArguments, codingInferencePrompt, codingInferenceResult, createDeepTestCodingBackends } from '../src/deeptest-inference-coding.js'
+import { codingInferenceArguments, codingInferenceEnvironment, codingInferencePrompt, codingInferenceResult,
+  createDeepTestCodingBackends } from '../src/deeptest-inference-coding.js'
 import { createCodingProcessControl } from '../src/coding-session/process-control.js'
 import { DEEPTEST_INFERENCE_GRANT_FILE, currentInferenceConfig, loadDeepTestInferenceGrant,
   parseDeepTestInferenceGrant, publishDeepTestInferenceGrant, revokeDeepTestInferenceGrant, inferenceConfigDigest,
@@ -173,6 +174,19 @@ test('coding engines expose only typed application proposals and fixed ephemeral
     'publish-deeptest-inference-grant')
 })
 
+test('Claude isolates all writable content state without duplicating its native credential authority', () => {
+  const original = { CLAUDE_CONFIG_DIR: '/existing/account', CLAUDE_CODE_DEBUG_LOGS_DIR: '/durable/debug',
+    CLAUDE_CODE_DIAGNOSTICS_FILE: '/durable/diagnostics', CLAUDE_CODE_FORCE_SESSION_PERSISTENCE: '1' }
+  const env = codingInferenceEnvironment('claude', original, '/private/ephemeral')
+  assert.equal(env.CLAUDE_SECURESTORAGE_CONFIG_DIR, '/existing/account')
+  assert.equal(env.CLAUDE_CONFIG_DIR, join('/private/ephemeral', 'claude'))
+  assert.equal(env.CLAUDE_CODE_DEBUG_LOGS_DIR, join('/private/ephemeral', 'claude-debug.log'))
+  assert.equal(env.CLAUDE_CODE_DIAGNOSTICS_FILE, undefined)
+  assert.equal(env.CLAUDE_CODE_FORCE_SESSION_PERSISTENCE, undefined)
+  assert.equal(codingInferenceEnvironment('claude', {}, '/private/ephemeral').CLAUDE_SECURESTORAGE_CONFIG_DIR, '')
+  assert.equal(original.CLAUDE_CODE_DEBUG_LOGS_DIR, '/durable/debug')
+})
+
 test('both coding engines use a disposable empty cwd and preserve structured tools through a hermetic native child', { skip: WINDOWS_STATE_HELPER_SKIP }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-inference-cli-'))
   try {
@@ -202,6 +216,10 @@ test('both coding engines use a disposable empty cwd and preserve structured too
           invoked = { folder: options.cwd, args }
           assert.notEqual(options.cwd, directory)
           assert.equal(args.some((argument) => argument.includes(directory)), false)
+          if (engine === 'claude') {
+            assert.equal(options.env.CLAUDE_CONFIG_DIR, join(options.cwd, 'claude'))
+            assert.equal(options.env.CLAUDE_CODE_DEBUG_LOGS_DIR, join(options.cwd, 'claude-debug.log'))
+          }
           return spawn(process.execPath, ['-e', fixture], { ...options, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
         } },
       })
