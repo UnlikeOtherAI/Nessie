@@ -104,3 +104,39 @@ test('assigned-work attention with no current project membership is not delivere
 
   assert.deepEqual(result, { failed: 0, pruned: 0, sent: 0 })
 })
+
+test('published knowledge outside a team stops before any viewer or roster read', async () => {
+  let spaceRead = false
+  let viewerRead = false
+  const prisma = {
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: { findFirst: async () => ({ id: 'member-1' }) },
+    knowledgeSpace: { findFirst: async () => { spaceRead = true; return null } },
+    projectMember: { findFirst: async () => { viewerRead = true; return { id: 'project-member' } } },
+    userAlert: { findFirst: async () => ({
+      actorUser: { id: ACTOR_ID },
+      id: ALERT_ID,
+      kind: 'knowledge_published',
+      organizationId: ORGANIZATION_ID,
+      projectId: PROJECT_ID,
+      user: { preferences: {} },
+      userId: USER_ID,
+      knowledgePage: {
+        deletedAt: null,
+        organizationId: ORGANIZATION_ID,
+        projectId: PROJECT_ID,
+        spaceId: 'missing-space',
+        status: 'published',
+      },
+    }) },
+  }
+
+  const result = await handleAttentionDispatch({
+    encryptionKeyRing: ENCRYPTION_KEY_RING,
+    prisma: prisma as never,
+  }, { alertId: ALERT_ID })
+
+  assert.deepEqual(result, { failed: 0, pruned: 0, sent: 0 })
+  assert.equal(spaceRead, true)
+  assert.equal(viewerRead, false)
+})

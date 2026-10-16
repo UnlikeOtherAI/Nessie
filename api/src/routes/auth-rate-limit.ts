@@ -7,6 +7,7 @@ import type { RateLimiter, RateLimitRule } from '../services/rate-limit.js'
 
 export { RATE_LIMIT_BUCKETS, rateLimitFor, rateLimitForRules } from '../services/rate-limit-policy.js'
 export type { RateLimitBucketName } from '../services/rate-limit-policy.js'
+import type { RateLimitBucketName } from '../services/rate-limit-policy.js'
 import { RATE_LIMIT_BUCKETS, rateLimitFor } from '../services/rate-limit-policy.js'
 
 /**

@@ -8,7 +8,7 @@ import {
   ensureAuthConfigMatchesMethod,
   getCatalogEntry,
 } from './mcp-catalog.js'
-import { canAccessInstanceScope, getInstance, resolveMcpUserAccess, type McpUserAccess } from './mcp-instances.js'
+import { canAccessInstanceScope, getInstance, resolveMcpUserAccess } from './mcp-instances.js'
 import { MCP_INSTANCE_ERROR_CODES, McpInstanceError } from './mcp-instance-errors.js'
 import { resolveInstanceTransport, type ManagerFactory } from './mcp-instance-probe.js'
 import { testInstance } from './mcp-instance-testing.js'
