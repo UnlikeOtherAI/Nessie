@@ -354,6 +354,7 @@ export const buildMeResponse = async (
         const people = await readTeamPeople(prisma, {
           organizationId: claims.org,
           teamId: claims.team,
+          userId: user.id,
           uoaIdentity: identity,
         })
         const person = people.find((entry) => entry.userId === user.id)

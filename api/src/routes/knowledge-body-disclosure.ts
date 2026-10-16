@@ -6,6 +6,7 @@ import { DisclosureGrantError, PreparedUoaReadExpired, UoaEntitlementAuthorizati
 import { ShareKnowledgeBodyDisclosureSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { liveBoundProjectLabel } from '../services/uoa-project-label.js'
 import { requireKnowledgePolicy, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 
 const humanPublisher = (actor: AuthorizedActionContext, reply: FastifyReply): boolean => {
@@ -48,7 +49,18 @@ export const registerKnowledgeBodyDisclosureRoutes = (app: FastifyInstance, deps
         const input = { pageId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
           userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity }
         try {
-          if (method === 'GET') return createApiResponse(await reviewProjectBodyDisclosure(deps.prisma, input))
+          if (method === 'GET') {
+            const review = await reviewProjectBodyDisclosure(deps.prisma, input)
+            const projectName = review.projectName ?? await liveBoundProjectLabel(deps.prisma, {
+              organizationId: actor.tenant.organizationId,
+              projectId: review.projectId,
+              userId: actor.actor.actorId,
+              selectedTeamId: actor.tenant.teamId ?? null,
+              verifiedTeamIds: request.uoaTeamIds,
+              uoaIdentity: actor.actionContext.uoaIdentity,
+            })
+            return createApiResponse({ ...review, projectName })
+          }
           const body = parseInput(ShareKnowledgeBodyDisclosureSchema, request.body, reply)
           if (!body) return reply
           const grant = await shareProjectBodyDisclosure(deps.prisma, { ...input, ...body })

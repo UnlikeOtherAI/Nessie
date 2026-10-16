@@ -172,7 +172,11 @@ const runDesignerChat = async (
   input: DesignerChatInput,
   responses: Response[] = [fakeDoneResponse()],
   prismaOverrides: { failExecutors?: boolean; withExecutors?: boolean } = {},
-): Promise<{ calls: number; systemPromptSent: string; messagesSent: Array<{ content: string | null; role: string }> }> => {
+): Promise<{
+  calls: number
+  systemPromptSent: string
+  messagesSent: Array<{ content: string | null; role: string }>
+}> => {
   let capturedMessages: Array<{ content: string | null; role: string }> = []
   let calls = 0
   const modelClient = {

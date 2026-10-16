@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import { selectedTeamIdOf } from '@nessie/db'
+import type { AgentRecord, AuthorizedActionContext } from '@nessie/schemas'
 import { readPortableAgentSkillPolicy } from '@nessie/knowledge'
 import {
   AGENT_EDIT_AUTHORITY_ERROR_CODES,
@@ -10,6 +12,7 @@ import {
   canEditAgent,
   createAgentRecord,
   isSystemManagedAgent,
+  hydrateAgentOwnerRecord,
   listAgentsForUser,
   readAgentRecordForActor,
   readAgentRunLimits,
@@ -40,6 +43,19 @@ export {
   validateAgentCreateInput,
 }
 export type { AgentEditActor }
+
+/** Hydrate a write result's owner only after its transaction has committed. */
+export const hydrateAgentOwnerForActor = (
+  prisma: PrismaClient,
+  record: AgentRecord,
+  actorContext: AuthorizedActionContext,
+): Promise<AgentRecord> => hydrateAgentOwnerRecord(prisma, record, {
+  organizationId: actorContext.tenant.organizationId,
+  teamId: selectedTeamIdOf(actorContext.tenant),
+  ...(actorContext.actionContext.uoaIdentity
+    ? { uoaIdentity: actorContext.actionContext.uoaIdentity }
+    : {}),
+})
 
 /**
  * A clone belongs to whoever cloned it, not to the source's steward: the copy

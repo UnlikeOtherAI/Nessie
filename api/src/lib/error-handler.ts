@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 
 import { ApiResponseContractError, sendApiError } from './api.js'
+import { sendUoaAuthorityError } from './uoa-authority-errors.js'
 import { InvitationAlertDisplayError } from '../services/invitation-alert-display.js'
 import { redactRequestLogUrl } from './request-log-url.js'
 
@@ -39,6 +40,7 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
         error.statusCode === 403 ? 'UOA_DIRECTORY_ACCESS_REVOKED' : 'UOA_DIRECTORY_UNAVAILABLE', error.message)
       return
     }
+    if (sendUoaAuthorityError(reply, error)) return
     if (error instanceof ApiResponseContractError) {
       request.log.error({
         issueCount: error.validationError.issues.length,

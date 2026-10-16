@@ -45,6 +45,7 @@ export const registerAgentsPinnedRoutes = (
         includeUnbound: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,
         teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
         userId: actorContext.actor.actorId,
       },
       { model: query.model, provider: query.provider, ...(query.teamId ? { teamId: query.teamId } : {}) },

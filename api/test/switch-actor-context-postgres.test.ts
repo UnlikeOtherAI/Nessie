@@ -272,7 +272,9 @@ dbTest('a UOA session opens the team its credential was issued for', async () =>
       data: { role: 'owner' },
     })
     await prisma.teamMember.delete({ where: { teamId_userId: { teamId: fixture.teamId, userId: fixture.userId } } })
-    await prisma.projectMember.delete({ where: { projectId_userId: { projectId: fixture.projectId, userId: fixture.userId } } })
+    await prisma.projectMember.delete({ where: { projectId_userId: {
+      projectId: fixture.projectId, userId: fixture.userId,
+    } } })
 
     // The positive case, so the two refusals above cannot both be satisfied by
     // a check that simply never lets a UOA session through.
