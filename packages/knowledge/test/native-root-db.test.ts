@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { KnowledgeRootSchema } from '@nessie/schemas'
 import type { SpaceViewer } from '../src/access.js'
 import { buildKnowledgeRoot } from '../src/native-root.js'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
@@ -57,7 +58,7 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
   })
   const [apollo, sales, anchor, deleted] = await Promise.all([
     prisma.project.create({ data: { name: `Apollo-${suffix.slice(0, 6)}`, organizationId: organization.id } }),
-    prisma.project.create({ data: { name: `Sales-${suffix.slice(0, 6)}`, organizationId: organization.id } }),
+    prisma.project.create({ data: { name: null, organizationId: organization.id } }),
     prisma.project.create({
       data: { channelRoot: true, name: `Anchor-${suffix.slice(0, 6)}`, organizationId: organization.id },
     }),
@@ -119,6 +120,8 @@ dbTest('the root provisions every accessible project’s folder, once, and mirro
   )
   const salesRow = owners.root.projects.find((project) => project.projectId === sales.id)
   assert.ok(salesRow?.space.spaceId, 'an owner’s non-member project still has its folder')
+  assert.equal(salesRow.projectName, null, 'a cleared upstream-owned name stays unavailable')
+  assert.doesNotThrow(() => KnowledgeRootSchema.parse(owners.root))
   assert.equal(owners.root.projects.some((project) => project.projectId === anchor.id), false)
   assert.equal(owners.root.projects.some((project) => project.projectId === deleted.id), false)
 })

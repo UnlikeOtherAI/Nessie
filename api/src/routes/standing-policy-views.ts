@@ -81,6 +81,7 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     }
     const machines = await listStandingPolicyMachineOptions(prisma, {
       authorUserId: actor.actor.actorId, organizationId: actor.tenant.organizationId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
     })
     return createApiResponse(StandingPolicyMachineOptionsResponseSchema.parse({ machines }))
   })

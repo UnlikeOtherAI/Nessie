@@ -258,7 +258,7 @@ const accessSummaryFor = async (
     return {
       mode: 'project',
       projectId: space.projectId,
-      projectName: project?.name ?? 'Project',
+      projectName: project?.name ?? null,
       memberCount: project?._count.members ?? 0,
     }
   }

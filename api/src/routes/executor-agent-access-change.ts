@@ -24,8 +24,8 @@ export const applyExecutorAgentAccessChange = async (
   actor: AuthorizedActionContext,
   input: { agentId: string; executorId: string; state: 'allowed' | 'denied' },
 ): Promise<void> => {
-  const changed = await setExecutorAgentAccess(deps.prisma, actor, input, (tx) =>
-    applyExecutorAccessChangeEffects(tx, {
+  const changed = await setExecutorAgentAccess(deps.prisma, actor, input, (tx, authorizationRead) =>
+    applyExecutorAccessChangeEffects(tx, authorizationRead, {
       actorContext: actor,
       change: { agentId: input.agentId, kind: 'agent_executor_access', state: input.state },
       executorId: input.executorId,

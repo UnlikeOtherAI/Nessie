@@ -83,6 +83,13 @@ const isFlagged = (metadata: unknown, flag: string): boolean =>
 const byName = (left: { name: string }, right: { name: string }): number =>
   left.name.localeCompare(right.name)
 
+const byProjectName = (
+  left: { projectName: string | null },
+  right: { projectName: string | null },
+): number => left.projectName === null
+  ? right.projectName === null ? 0 : 1
+  : right.projectName === null ? -1 : left.projectName.localeCompare(right.projectName)
+
 export const buildKnowledgeRoot = async (
   prisma: PrismaClient,
   input: BuildKnowledgeRootInput,
@@ -202,7 +209,7 @@ export const buildKnowledgeRoot = async (
         space: toRootSpace(space, project.name),
       }
     })
-    .sort((left, right) => left.projectName.localeCompare(right.projectName))
+    .sort(byProjectName)
 
   const agentHomes = agentPage.data
     .sort(byName)

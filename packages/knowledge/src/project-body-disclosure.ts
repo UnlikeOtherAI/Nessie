@@ -98,7 +98,7 @@ const assertAuthority = async (
 }
 
 export type ProjectBodyDisclosureReview = {
-  pageId: string; versionId: string; versionNumber: number; projectId: string; projectName: string
+  pageId: string; versionId: string; versionNumber: number; projectId: string; projectName: string | null
   body: string; contentHash: string; basisHash: string; grantId: string | null
 }
 
