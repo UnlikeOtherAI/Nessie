@@ -175,6 +175,15 @@ candidate chooses an own-page publication id before a newest-version id, then
 computes `octet_length` only for that selected row. A missing publication row
 cannot be persisted under the existing foreign key. This is a physical-work
 proposal; no production rewrite is implied until reviewed.
+At `8060ba55c6`, the actual warm scalar-size query returned 1,000 rows with
+56 shared buffer hits at one revision and 533 at twenty. Its sort processed
+1,000 versus 20,000 joined version rows. The proposed scalar subqueries returned
+identical values but used 9,056 and 6,533 hits, so that rewrite was rejected.
+The canonical batch scan remains. This measured residual database work is
+explicitly deferred; application text materialization stays zero. The warm
+plans do not prove zero TOAST/disk work or a latency regression. The existing
+foreign key prevents a persisted missing publication row; NULL and foreign
+pointer fallback cases passed against real PostgreSQL.
 
 The local-only `admin/e2e/interface-performance/scenarios/perf-04/latest-indexes.js`
 investigation uses the allocated `nessie_interface_perf_20261016_04` database.
@@ -256,7 +265,13 @@ archive/delete/folder predicate crossings change membership, across all tenants.
 Prisma's schema records it as a SQL-only partial index, not an inaccurate full
 index declaration. The standalone `latest-migration.js` upgrades only the
 allocated database, checks the deployed valid/ready definition, ordered results
-and all three predicate crossings. Execution results remain pending.
+and all three predicate crossings.
+At `8060ba55c6`, dedicated-database `migrate deploy` and this verifier passed:
+the permanent index was valid/ready with the exact definition, fifty ordered ids
+matched before/after, and archive/delete/folder transitions excluded and restored
+the owned row. Fixtures and clients were cleaned. This verifies an upgrade from
+the immediately prior schema; it does not replace CI's supported-window restore
+smoke.
 
 Run the focused `test:menu-loading` Turbo task with `--filter=@nessie/knowledge`
 and a migrated `DATABASE_URL`; the root and listing tests create isolated rows
@@ -292,3 +307,52 @@ from the separate service tests. Capture cold loading, settled Finder, opened
 body, destination loading, Project Docs reload, error and retry at 1280 and
 390 px. The existing document-reader and project-docs journeys cover further
 navigation and creation regressions. Browser tests run locally, never in CI.
+
+The standalone PERF04 `browser.js` instead uses real authenticated API reads and
+an isolated local-install fixture, with no HTTP interception. Export the fixed
+6014/6015 ports and private allocated database URL; run it through `node --import
+tsx` with an absolute durable `--evidence`. Build a missing `@nessie/client-core`
+runtime export through `pnpm exec turbo run build --filter=@nessie/client-core
+--concurrency=1` first; an API-only dependency build does not include this browser
+prerequisite. No admin production bundle is needed. It provisions the canonical project
+Documents space and policies, checks ordinary/source-entitled/released captions,
+older-history denial, exact private-document sharing and independent-team
+negative responses, then drives the shared Finder, document reader, Project
+Docs reload and dashboard Recent doorway as member/admin at desktop/phone widths.
+The member phone owning interactions use 4x CPU throttling, 80 ms latency and
+200 kB/s download after unthrottled source boot. Its
+`--manual-review` option retains its exact servers and owned fixture until the
+reviewer's nonsecret `review-complete` marker is written. The manifest contains
+only scope ids and URLs; bearer material stays in memory. Root personal review
+and screenshot inspection remain separate from worker automation.
+
+The real journey passed all four cells on Maxis at clean `79b08b791c`, with zero
+page errors or document overflow. Its real HTTP assertions preserved the
+reviewed published caption and null text fields, excluded older restricted
+history, admitted only the exact private shared document, and returned 404 for
+another team's space/project to both member and administrator. The retained
+manual-review fixture belongs to that revision. Initial failures are preserved:
+the first fixture expected 403 instead of the canonical foreign-team 404, and
+the second source browser lacked the unbuilt client-core runtime export. Both
+attempts cleaned their owned fixture, servers and database client. Only the
+assertion and local browser prerequisite changed; product authorization did not.
+Subsequent harness capture improvements scroll the published-caption and Recent
+rows into view before screenshots; they do not change the exercised flow.
+The initial retained report's aggregate request totals include thousands of
+Vite modules fetched across full navigations and reloads. They are source-loop
+reachability context, not an API call budget or production transfer comparison.
+Subsequent harness output separately retains the shared ledger's safe API/stream
+records; credentials, request bodies and response contents are never persisted.
+
+Post-migration verification at `f06a430a81` passed the same uncached 57 tests
+across API/knowledge/worker, plus all 36 normal API/knowledge Turbo lint tasks.
+Normal owner typechecks passed all 36 tasks at `660a337abe`; later owned server
+product edits were only the additive SQL index and its Prisma comment. Migration lint retained
+618 existing immutable migrations and admitted one new migration without warnings.
+No N1 duration in those logs is a latency acceptance result. If a latency
+comparison is required, reserve a separate quiet host/database window, record
+load and exact baseline/candidate graph provenance, run five warm-ups followed
+by thirty alternating pairs on the same unchanged fixture/cache profile, and
+report median/p95 with counts. Extend to 100 pairs for a threshold-sensitive
+tail. That timing window and the external UOA predecessor remain open; these
+structural/rendered proofs do not close them.
