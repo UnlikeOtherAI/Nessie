@@ -60,7 +60,13 @@ const capture = async (failure?: Error) => {
     return reply
   })
   try {
-    return await app.inject({ method: 'POST', url: '/stream' })
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    const response = await fetch(`${origin}/stream`, { method: 'POST' })
+    return {
+      body: await response.text(),
+      headers: Object.fromEntries(response.headers.entries()),
+      statusCode: response.status,
+    }
   } finally {
     await app.close()
     await prisma.$disconnect()
