@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, KnowledgeConflictError } from '../src/index.js'
+import type { SpaceViewer } from '../src/index.js'
 import { agentA, agentB, deploymentPageTransaction, foreignAgent, now, organizationId,
   projectId, spaceId, spaceRow, type QueryArgs } from './provider-fixture.js'
 
@@ -118,6 +119,53 @@ test('native listSpaces keeps personal spaces discoverable to an agent viewer', 
   assert.deepEqual(listCalls[0]?.where?.['AND'], [
     { organizationId, deletedAt: null },
   ])
+})
+
+test('team-owned selection intersects existing scopes before both queries and preserves the 200 cap', async () => {
+  const teamId = '00000000-0000-4000-8000-000000000123'
+  const viewer: SpaceViewer = { team: { teamId, projectIds: new Set([projectId]), agentIds: new Set() },
+    baseEntitled: true, bypass: true, organizationRole: null, uoaMembershipVerified: false,
+    userId: 'user-1', projectIds: new Set(), visibleAgentIds: new Set() }
+  for (const direction of ['forward', 'backward'] as const) {
+    const selected: QueryArgs[] = [], counted: QueryArgs[] = []
+    const prisma = { knowledgeSpace: {
+      findMany: async (args: QueryArgs & { take: number }) => {
+        assert.equal(args.take, 201)
+        selected.push(args)
+        return [spaceRow()]
+      },
+      count: async (args: QueryArgs) => { counted.push(args); return 1 },
+    } } as unknown as PrismaClient
+    await createNativeKnowledgeProvider(prisma).listSpaces({ organizationId, projectId, viewer, direction,
+      limit: 999, teamOwnedOnly: true, excludeAgentOwned: true,
+      cursor: '2026-06-01T00:00:00.000Z|space-boundary' })
+    const expected = [{ organizationId, deletedAt: null }, { projectId }, { teamId }, { ownerAgentId: null },
+      { OR: [{ userId: null }, { userId: { not: viewer.userId } }] }]
+    assert.deepEqual(counted[0]?.where?.['AND'], expected)
+    assert.deepEqual((selected[0]?.where?.['AND'] as unknown[]).slice(0, -1), expected)
+  }
+})
+
+test('team-owned selection without an admitted team fails closed even for a bypass viewer', async () => {
+  const viewer: SpaceViewer = { team: null, baseEntitled: true, bypass: true, organizationRole: null,
+    uoaMembershipVerified: false, userId: null, projectIds: new Set(), visibleAgentIds: new Set() }
+  for (const suppliedViewer of [undefined, viewer]) {
+    let reads = 0
+    const assertScope = (args: QueryArgs) => {
+      assert.deepEqual(args.where?.['AND'], [{ organizationId, deletedAt: null }, { id: { in: [] } }])
+      reads++
+    }
+    const prisma = { knowledgeSpace: {
+      findMany: async (args: QueryArgs) => { assertScope(args); return [] },
+      count: async (args: QueryArgs) => { assertScope(args); return 0 },
+    } } as unknown as PrismaClient
+    const page = await createNativeKnowledgeProvider(prisma).listSpaces({
+      organizationId, teamOwnedOnly: true, viewer: suppliedViewer,
+    })
+    assert.equal(reads, 2)
+    assert.deepEqual(page.data, [])
+    assert.deepEqual(page.meta, { cursor: null, hasMore: false, previousCursor: null, total: 0 })
+  }
 })
 
 test('native createSpace rejects unknown/foreign agent ids in memberAgentIds', async () => {

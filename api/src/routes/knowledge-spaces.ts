@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import { type KnowledgeSpaceRecord } from '@nessie/knowledge';
-import { CreateKnowledgeSpaceBodySchema, KnowledgeListQuerySchema, UpdateKnowledgeSpaceBodySchema } from '../contracts/knowledge-base.js';
+import {
+  CreateKnowledgeSpaceBodySchema, KnowledgeSpaceListQuerySchema, UpdateKnowledgeSpaceBodySchema,
+} from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js';
 import { emitAuditEvent } from '../services/audit.js';
 import { attachSpaceEnvelope, canViewerReachProject, canManageKnowledgeSpaceAccess, createKnowledgeAccess, requireKnowledgePolicy, requireProjectId, requestIds, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
@@ -16,7 +18,7 @@ export const registerKnowledgeSpaceRoutes = (
   app.get('/api/knowledge-base/spaces', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
-    const query = parseInput(KnowledgeListQuerySchema, request.query, reply, 'query')
+    const query = parseInput(KnowledgeSpaceListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const decision = await requireKnowledgePolicy(
       deps,
@@ -43,6 +45,7 @@ export const registerKnowledgeSpaceRoutes = (
       cursor: query.cursor,
       direction: query.direction,
       includePersonal: query.includePersonal === 'true',
+      teamOwnedOnly: query.teamOwnedOnly === 'true',
       limit: query.limit,
       viewer,
     })

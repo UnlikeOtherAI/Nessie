@@ -34,6 +34,17 @@ size. Space eligibility is selected-team/readability scoped on the server;
 the client does not drain all spaces or count a locally filtered page. Knowledge
 retains its existing provider limit of 200 and envelope adapter.
 
+`GET /api/knowledge-base/spaces?teamOwnedOnly=true` is the selector's explicit
+ownership filter. Its spaces-specific query schema accepts only `true` or
+`false`; it is optional and false preserves ordinary discovery. The provider
+intersects the readable-space predicate with `KnowledgeSpace.teamId` equal to
+the admitted viewer's selected team, before count and either cursor direction.
+A readable project, personal or agent home with another owning scope is not
+silently made a team-owned reply source. A viewer without a selected team gets
+no matches. The flag accepts no arbitrary team UUID and cannot widen a grant.
+Existing `projectId`, `includePersonal`, internal agent filters, opaque cursor
+format, backward traversal and the 200-row provider ceiling remain intact.
+
 Intentional whole-inventory readers (Saved Reply import, workflow setup and
 skill category/bundle reads) require pagination metadata. A missing continuation
 or repeated cursor is an incomplete read, not successful completion. An empty
