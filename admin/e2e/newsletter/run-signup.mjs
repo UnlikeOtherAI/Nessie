@@ -1,0 +1,162 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+/**
+ * Pictures of Clients › Newsletter › Signup forms over the newsletter
+ * fixture's mocked API at 1280 and 390 px — the forms tab in each state, a
+ * form's three tabs, the hosted page and its three landings, every dialog —
+ * then the journeys a person makes: a first form made with a new list, a
+ * field added and the preview following it, the look changed, the embed code
+ * copied, the signups searched and one sent the confirmation again. Each screen must
+ * render its headline without a page error; the mocked API throws one for any
+ * request the contract would refuse.
+ */
+const output = resolve(process.env.NEWSLETTER_SHOTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots/newsletter-signup'))
+const FIXTURE = `${ADMIN_URL}/e2e/newsletter/index.html`
+const page = (path, query = '') => `path=${encodeURIComponent(path)}${query ? `&${query}` : ''}`
+
+const FORMS = '/comms/newsletter?tab=forms'
+const form = (serial) => `/comms/newsletter/forms/80000000-0000-4000-8000-${String(serial).padStart(12, '0')}`
+const WEBSITE = form(1)
+const WORKSHOP = form(2)
+const BLOCKED = form(3)
+const HOSTED = '/newsletter/subscribe/80000000-0000-4000-8000-000000000001'
+
+const SCREENS = [
+  { headline: 'Let people sign up themselves', name: 'forms-first-time', query: page(FORMS, 'state=empty') },
+  { headline: 'Website footer', name: 'forms-list', query: page(FORMS) },
+  { headline: 'Website footer', name: 'forms-list-no-help', query: page(FORMS, 'help=0') },
+  { headline: 'The signup forms could not be loaded', name: 'forms-failed', query: page(FORMS, 'state=failing') },
+  { dialog: 'New signup form', name: 'dialog-new-form', open: 'New signup form', query: page(FORMS) },
+  { headline: 'Who joins where', name: 'form-setup', query: page(WEBSITE) },
+  { headline: 'Who joins where', name: 'form-setup-horizontal', query: page(WORKSHOP) },
+  { headline: 'No mailbox can send its confirmation email', name: 'form-setup-blocked', query: page(BLOCKED) },
+  { headline: 'Embed code', name: 'form-embed', query: page(`${WEBSITE}?tab=embed`) },
+  { headline: 'Embed code', name: 'form-embed-blocked', query: page(`${BLOCKED}?tab=embed`) },
+  { headline: 'Confirmation email sent', name: 'form-signups', query: page(`${WEBSITE}?tab=signups`) },
+  { headline: 'being added', name: 'form-signups-confirmed', query: page(`${WEBSITE}?tab=signups&show=confirmed`) },
+  { headline: 'The CRM asks for an approval', name: 'form-signups-blocked', query: page(`${WEBSITE}?tab=signups&show=blocked`) },
+  { headline: 'Nobody has signed up yet', name: 'form-signups-nobody', query: page(`${BLOCKED}?tab=signups`) },
+  { headline: 'Loading the form', name: 'form-loading', query: page(WEBSITE, 'state=loading') },
+  { headline: 'does not exist any more', name: 'form-gone', query: page(form(999)) },
+  { dialog: 'Delete Website footer?', name: 'dialog-delete-form', open: 'Delete', query: page(WEBSITE) },
+  { headline: 'Get the Acme Coffee letter', name: 'public-form', query: page(HOSTED) },
+  { headline: 'Almost finished', name: 'public-sent', query: page(`${HOSTED}/sent?email=jana%40example.cz`) },
+  { headline: 'Subscription confirmed', name: 'public-confirmed', query: page(`${HOSTED}/confirmed?email=jana%40example.cz`) },
+  { headline: 'Link no longer valid', name: 'public-invalid', query: page(`${HOSTED}/invalid`) },
+  { headline: 'not taking signups', name: 'public-not-accepting', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000003') },
+  { headline: 'This link is not valid', name: 'public-missing', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000999') },
+]
+
+const only = process.env.NEWSLETTER_ONLY?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
+const screens = only.length > 0 ? SCREENS.filter((screen) => only.includes(screen.name)) : SCREENS
+const flow = process.env.NEWSLETTER_FLOW !== '0'
+const widths = (process.env.NEWSLETTER_WIDTHS ?? '1280,390').split(',').map(Number)
+await assertFreshServersAvailable()
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+let shots = 0
+/** The preview is a frame of its own that takes its height once laid out; a picture taken earlier is an empty card. */
+const settle = async (tab) => {
+  await tab.waitForFunction(() => [...document.querySelectorAll('iframe[srcdoc]')]
+    .every((frame) => frame.contentDocument?.readyState === 'complete' && frame.offsetHeight > 1), null, { timeout: 60_000 })
+  await tab.waitForTimeout(500)
+}
+const shoot = async (tab, name, options = {}) => {
+  await settle(tab)
+  await tab.screenshot({ animations: 'disabled', path: resolve(output, name), ...options })
+  shots += 1
+}
+const press = async (tab, name) => {
+  const button = tab.locator('main').getByRole('button', { exact: true, name }).first()
+  if (await button.count() > 0) return button.click()
+  await tab.locator('main').getByRole('button', { name: 'More' }).first().click()
+  return tab.getByRole('menuitem', { exact: true, name }).click()
+}
+const see = (tab, text, timeout = 60_000) =>
+  tab.locator('main').getByText(text, { exact: false }).locator('visible=true').first().waitFor({ timeout })
+const inDialog = (tab, text) =>
+  tab.getByRole('dialog').getByText(text, { exact: false }).first().waitFor({ timeout: 60_000 })
+const open = (tab, path, query = '') => tab.goto(`${FIXTURE}?${page(path, query)}`, { timeout: 120_000 })
+
+try {
+  await mkdir(output, { recursive: true })
+  for (const width of widths) {
+    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
+    const tab = await context.newPage()
+    const errors = []
+    tab.on('pageerror', (error) => { errors.push(String(error)); console.error(`page error at ${width}px: ${String(error)}`) })
+    for (const screen of screens) {
+      await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 300_000 })
+      if (screen.open) {
+        await tab.locator('main').getByRole('heading', { level: 1 }).first().waitFor({ timeout: 120_000 })
+        await tab.locator('main').getByRole('button').filter({ hasText: /\S/ }).first().waitFor({ timeout: 120_000 })
+        await tab.waitForTimeout(600)
+        await press(tab, screen.open)
+        await inDialog(tab, screen.dialog)
+      } else {
+        await see(tab, screen.headline, 120_000)
+      }
+      await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open })
+    }
+
+    if (flow) {
+      // A first form, into a list named here; it opens on its own page with the preview drawn.
+      await open(tab, FORMS, 'state=empty')
+      await see(tab, 'Let people sign up themselves')
+      await tab.locator('main').getByRole('button', { name: 'New signup form' }).click()
+      const dialog = tab.getByRole('dialog')
+      await dialog.getByRole('textbox', { name: /^Name/ }).fill('Spring fair')
+      await dialog.getByRole('combobox', { name: /^People join/ }).selectOption({ label: 'A new list…' })
+      await dialog.getByRole('textbox', { name: /^Name of the new list/ }).fill('Spring fair visitors')
+      await dialog.getByRole('button', { name: 'Create form' }).click()
+      await see(tab, 'Who joins where')
+      await shoot(tab, `flow-created-${width}.png`, { fullPage: true })
+
+      // A field added and the preview following it; the look changed to horizontal.
+      await open(tab, WEBSITE)
+      await see(tab, 'Who joins where')
+      await tab.getByRole('combobox', { name: 'Add a field…' }).selectOption({ label: 'Company' })
+      await tab.getByRole('textbox', { name: 'Label' }).nth(3).waitFor({ timeout: 60_000 })
+      await tab.locator('iframe').first().contentFrame().getByText('Company', { exact: true }).waitFor({ timeout: 60_000 })
+      await tab.getByText('Horizontal', { exact: true }).click()
+      await tab.locator('iframe').first().contentFrame().locator('.nessie-signup--horizontal').waitFor({ timeout: 60_000 })
+      await shoot(tab, `flow-field-added-${width}.png`, { fullPage: true })
+
+      // The embed code copied, and the brief for an assistant read.
+      await open(tab, `${WEBSITE}?tab=embed`)
+      await see(tab, 'Embed code')
+      await tab.locator('main').getByRole('button', { name: 'Copy code' }).click()
+      await tab.locator('main').getByRole('button', { name: 'Copied' }).first().waitFor({ timeout: 60_000 })
+      await tab.getByText('Read the brief').click()
+      await see(tab, 'Option C')
+      await shoot(tab, `flow-embed-brief-${width}.png`, { fullPage: true })
+
+      // Signups: a search, and a confirmation sent again.
+      await open(tab, `${WEBSITE}?tab=signups`)
+      await see(tab, 'Confirmation email sent')
+      await tab.getByRole('textbox', { name: 'Search signups' }).fill('nova')
+      await tab.locator('main').getByText(/Showing|signups?$/).first().waitFor({ timeout: 60_000 })
+      await tab.getByRole('button', { name: /^Actions for / }).first().click()
+      await tab.getByRole('menuitem', { name: 'Send the confirmation again' }).click()
+      await see(tab, 'is on its way again')
+      await shoot(tab, `flow-resent-${width}.png`)
+
+      // The list's own door: a form for this list, with the list already chosen.
+      await open(tab, FORMS, 'newForm=1&list=50000000-0000-4000-8000-000000000002')
+      await inDialog(tab, 'New signup form')
+      const chosen = await tab.getByRole('dialog').getByRole('combobox', { name: /^People join/ }).inputValue()
+      assert.equal(chosen, '50000000-0000-4000-8000-000000000002', 'the list arrives chosen')
+    }
+    assert.deepEqual(errors, [], `page errors at ${width}px`)
+    await context.close()
+  }
+  console.log(`newsletter-signup: ${shots} screenshots in ${output}`)
+} finally {
+  await browser.close()
+  await stopProcess(admin)
+}

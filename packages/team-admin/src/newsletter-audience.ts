@@ -315,6 +315,7 @@ const samePosition = (left: NewsletterAudiencePosition, right: NewsletterAudienc
 
 const add = (skipped: NewsletterSkipped, more: NewsletterSkipped): NewsletterSkipped => ({
   bounced: skipped.bounced + more.bounced,
+  declined: skipped.declined + more.declined,
   duplicate: skipped.duplicate + more.duplicate,
   noEmail: skipped.noEmail + more.noEmail,
   unreadable: skipped.unreadable + more.unreadable,
@@ -373,6 +374,8 @@ export const commitNewsletterAudienceStep = async (
     looked,
     skipped: add(progress.skipped, {
       bounced: kinds.filter((kind) => kind === 'bounced').length,
+      // Counted once the audience reads consent from the record (plan → "Revision 2").
+      declined: 0,
       duplicate: repeated + admitted.length - inserted,
       noEmail: outcome.noEmail + unaddressed,
       unreadable: outcome.unreadable,

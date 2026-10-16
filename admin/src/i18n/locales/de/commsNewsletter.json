@@ -56,7 +56,8 @@
     "noMatch": "Keine Kampagne passt.",
     "titles": {
       "performance": "Newsletter-Leistung",
-      "settings": "Newsletter-Einstellungen"
+      "settings": "Newsletter-Einstellungen",
+      "forms": "Anmeldeformulare"
     },
     "loading": "Kampagnen werden geladen…",
     "loadFailed": "Die Kampagnen konnten nicht geladen werden."
@@ -861,7 +862,15 @@
     "NEWSLETTER_PICTURE_UNAVAILABLE": "Ein Bild in der E-Mail ist nicht mehr im Bilderordner, daher kann die E-Mail nicht gesendet werden. Öffnen Sie sie im Editor; dort sehen Sie, welches Bild es ist.",
     "CRM_UNAVAILABLE": "Das CRM konnte gerade nicht gelesen werden, deshalb ist noch nicht bekannt, wer die E-Mail bekommt.",
     "CRM_UPSTREAM_ERROR": "Das CRM konnte gerade nicht gelesen werden, deshalb ist noch nicht bekannt, wer die E-Mail bekommt.",
-    "CRM_UNAUTHORIZED": "Das CRM erlaubt Ihnen nicht, die Personen auf dieser Liste zu lesen. Prüfen Sie Ihren Zugriff auf das CRM."
+    "CRM_UNAUTHORIZED": "Das CRM erlaubt Ihnen nicht, die Personen auf dieser Liste zu lesen. Prüfen Sie Ihren Zugriff auf das CRM.",
+    "NEWSLETTER_FORM_FIELD_INVALID": "A field names something the CRM cannot take. Check the fields' Written to choices.",
+    "NEWSLETTER_FORM_LIMIT": "The team already has as many signup forms as it can. Delete one first.",
+    "NEWSLETTER_FORM_NOT_FOUND": "This form does not exist any more.",
+    "NEWSLETTER_FORM_NOT_ACCEPTING": "This form is not taking signups right now.",
+    "NEWSLETTER_SIGNUP_LINK_INVALID": "This link is not valid.",
+    "NEWSLETTER_SIGNUP_NOT_FOUND": "This signup does not exist any more.",
+    "NEWSLETTER_SIGNUP_NOT_PENDING": "Only somebody still to confirm can be sent the confirmation again.",
+    "NEWSLETTER_SIGNUP_TOO_MANY": "Too many attempts for now. Try again in a few minutes."
   },
   "audience": {
     "starting": "Es wird ermittelt, wer die E-Mail bekommt…",
@@ -892,7 +901,10 @@
     "unreadable_other": "{{count, number}}, die Sie im CRM nicht sehen dürfen",
     "duplicate": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
     "duplicate_one": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
-    "duplicate_other": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat"
+    "duplicate_other": "{{count, number}} mit einer Adresse, die auch jemand anders auf der Liste hat",
+    "declined": "{{count, number}} who declined marketing",
+    "declined_one": "{{count, number}} who declined marketing",
+    "declined_other": "{{count, number}} who declined marketing"
   },
   "record": {
     "title": "Newsletter",
@@ -917,7 +929,8 @@
     "recent": "Die letzten Newsletter, die diese Person erhalten hat"
   },
   "door": {
-    "sendToList": "Newsletter an diese Liste senden"
+    "sendToList": "Newsletter an diese Liste senden",
+    "signupForm": "Anmeldeformular für diese Liste"
   },
   "layouts": {
     "names": {
@@ -945,5 +958,308 @@
   "rename": {
     "label": "Kampagne umbenennen",
     "failed": "Der Name konnte nicht geändert werden."
+  },
+  "forms": {
+    "newForm": "New signup form",
+    "openPage": "Open the form",
+    "loading": "Loading signup forms…",
+    "loadFailed": "The signup forms could not be loaded.",
+    "loadingOne": "Loading the form…",
+    "loadFailedOne": "The form could not be loaded.",
+    "notFound": "This form does not exist any more.",
+    "firstTime": {
+      "title": "Let people sign up themselves",
+      "body": "Put a form on your website, or share a link. Whoever fills it in gets one confirmation email and joins the list you choose the moment they press the link in it."
+    },
+    "standing": "{{added, number}} people joined · {{pending, number}} still to confirm",
+    "tabsLabel": "Form sections",
+    "tabs": {
+      "form": "Form",
+      "embed": "Add to your site",
+      "signups": "Signups"
+    },
+    "status": {
+      "open": "Taking signups",
+      "blocked": "Not taking signups"
+    },
+    "blocked": {
+      "noList": "The form names no list, so nobody can join through it. Choose a list on the Form tab.",
+      "noSender": "No mailbox can send its confirmation email. Choose one on the Form tab."
+    },
+    "rename": {
+      "label": "Rename the form",
+      "failed": "The form could not be renamed."
+    },
+    "table": {
+      "label": "Signup forms",
+      "form": "Form",
+      "list": "People join",
+      "noList": "No list",
+      "signups": "Signups",
+      "status": "Status",
+      "created": "Created",
+      "inList": "{{count, number}} in the list",
+      "inList_one": "{{count, number}} in the list",
+      "inList_other": "{{count, number}} in the list",
+      "toAdd": "{{count, number}} confirmed, being added",
+      "toAdd_one": "{{count, number}} confirmed, being added",
+      "toAdd_other": "{{count, number}} confirmed, being added",
+      "pending": "{{count, number}} still to confirm",
+      "pending_one": "{{count, number}} still to confirm",
+      "pending_other": "{{count, number}} still to confirm",
+      "blocked": "{{count, number}} could not be added",
+      "blocked_one": "{{count, number}} could not be added",
+      "blocked_other": "{{count, number}} could not be added"
+    },
+    "new": {
+      "title": "New signup form",
+      "lead": "Who joins where. You shape the form itself on the next screen, where you can see it.",
+      "name": "Name",
+      "nameHelp": "For your team only. Visitors see the title, which you write next.",
+      "list": "People join",
+      "listHelp": "The contact list a confirmed signup is added to.",
+      "newList": "A new list…",
+      "newListName": "Name of the new list",
+      "language": "Language",
+      "languageHelp": "The language of the form's fixed words, its confirmation email and its pages.",
+      "create": "Create form",
+      "failed": "The form could not be created. Try again."
+    },
+    "delete": {
+      "title": "Delete {{name}}?",
+      "body": "The form stops working on your site and its link goes dead. People already in the list stay there.",
+      "failed": "The form could not be deleted. Try again."
+    },
+    "remove": {
+      "title": "Remove {{email}}?",
+      "body": "The signup is removed. If they fill in the form again, they get a new confirmation email.",
+      "bodyAdded": "The signup is removed from this list of signups. They stay on the contact list.",
+      "confirm": "Remove",
+      "failed": "The signup could not be removed. Try again."
+    },
+    "setup": {
+      "loading": "Loading the lists, mailboxes and fields…",
+      "loadFailed": "The lists, mailboxes and fields could not be loaded.",
+      "where": {
+        "title": "Who joins where",
+        "help": "A confirmed signup becomes a contact on the list. The confirmation email comes from one of your team's mailboxes."
+      },
+      "list": {
+        "title": "People join",
+        "help": "Lists are made under Contacts.",
+        "none": "Choose a list"
+      },
+      "sender": {
+        "title": "Confirmation email from",
+        "help": "The address the confirmation email is sent from, and where replies to it arrive.",
+        "choose": "Choose an address",
+        "none": "No mailbox is connected yet. Connect one here.",
+        "connect": "Connect a mailbox."
+      },
+      "language": {
+        "title": "Language",
+        "help": "The language of the form's fixed words, its confirmation email and its pages."
+      },
+      "words": {
+        "title": "What the form says",
+        "help": "Visitors read these. A blank setting falls back to the words shown in grey.",
+        "form": "Words",
+        "heading": "Title",
+        "description": "A line under the title",
+        "descriptionHelp": "What they get and how often. Leave it empty for none.",
+        "button": "Button",
+        "success": "After signing up",
+        "successHelp": "Shown in place of the fields once the form is sent. The confirmation email goes regardless."
+      },
+      "fields": {
+        "title": "Fields",
+        "help": "What the form asks for. Each answer is written to a field of the contact when the person is added. Email is always asked and always required.",
+        "row": "The fields, in order"
+      },
+      "look": {
+        "title": "Look",
+        "help": "How the form is drawn on your site. The hosted page always uses the classic look.",
+        "style": "Style",
+        "styles": {
+          "classic": {
+            "label": "Classic",
+            "help": "A card with its own styles: one column, a title, the fields and the button."
+          },
+          "horizontal": {
+            "label": "Horizontal",
+            "help": "The fields and the button on one row, for a footer or a banner."
+          },
+          "unstyled": {
+            "label": "Unstyled",
+            "help": "No styles at all; your site's own CSS dresses it."
+          }
+        }
+      },
+      "after": {
+        "title": "After confirming",
+        "help": "Where the confirmation link in the email lands.",
+        "where": "The link lands on",
+        "page": "Nessie's confirmation page",
+        "redirect": "A page on your site",
+        "url": "Web address",
+        "urlHelp": "Starts with https://. The person is sent there the moment they confirm."
+      }
+    },
+    "fields": {
+      "label": "Label",
+      "property": "Written to",
+      "emailFixed": "always asked",
+      "required": "Required",
+      "requiredFor": "{{label}} is required",
+      "moveUp": "Move {{label}} up",
+      "moveDown": "Move {{label}} down",
+      "remove": "Remove {{label}}",
+      "add": "Add a field…"
+    },
+    "preview": {
+      "title": "Preview",
+      "frame": "The form as a visitor sees it",
+      "note": "This is the form itself, drawn the way the embed code and the hosted page draw it. Nothing here can be submitted."
+    },
+    "embed": {
+      "copied": "Copied",
+      "copyCode": "Copy code",
+      "blocked": "The form is not taking signups yet: {{reason}}",
+      "blockedLink": "Fix it on the Form tab.",
+      "code": {
+        "title": "Embed code",
+        "help": "Paste it into your website where the form should appear. It checks the fields, sends without leaving the page and shows the answer in place.",
+        "styled": "The styles come with it. Choose Unstyled under Look to use your site's own.",
+        "unstyled": "No styles come with it; your site's CSS dresses the form. Style it under #nessie_embed_signup."
+      },
+      "link": {
+        "title": "Link to the form",
+        "help": "For an app, a message, a social post or a QR code: a page that does everything the embedded form does.",
+        "label": "Address",
+        "open": "Open"
+      },
+      "assistant": {
+        "title": "For a coding assistant",
+        "help": "A brief a coding assistant can follow to add this form to any site or app: the snippet, the link, the endpoint, the fields and their answers, and the rules.",
+        "copy": "Copy the brief",
+        "show": "Read the brief"
+      },
+      "flow": {
+        "title": "What happens when somebody signs up",
+        "help": "Every signup is confirmed by email before it counts; there is no way around it.",
+        "step1": "They fill in the form and see a message saying to check their inbox.",
+        "step2": "They get one email from {{sender}} with a button to confirm. Nothing else is sent before they press it.",
+        "step3": "Once they confirm they are added to {{list}} as a contact who confirmed, and the newsletters start arriving.",
+        "noSender": "your chosen mailbox",
+        "theList": "the list"
+      }
+    },
+    "signups": {
+      "label": "Signups",
+      "person": "Person",
+      "standing": "Where they stand",
+      "signedUp": "Signed up",
+      "from": "From",
+      "search": "Search signups",
+      "filterLabel": "Show",
+      "filters": {
+        "all": "All",
+        "pending": "To confirm",
+        "confirmed": "To add",
+        "added": "In the list",
+        "blocked": "Could not add"
+      },
+      "states": {
+        "pending": "Confirming",
+        "confirmed": "Confirmed",
+        "added": "In the list",
+        "blocked": "Could not add",
+        "expired": "Did not confirm"
+      },
+      "detail": {
+        "pending": "Confirmation email sent {{when}}",
+        "pendingUnsent": "Confirmation email on its way",
+        "confirmed": "Confirmed {{when}}; being added to the list",
+        "added": "Added {{when}}",
+        "expired": "Did not press the link within 30 days"
+      },
+      "blocked": {
+        "approvalRequired": "The CRM asks for an approval before this contact can be made.",
+        "denied": "The CRM refused to make this contact.",
+        "invalid": "The CRM would not accept what they typed.",
+        "noList": "The form had no list when they confirmed.",
+        "duplicate": "Two contacts already carry this address; merge them first.",
+        "unavailable": "The CRM did not answer for a day. Remove the signup and ask them to sign up again, or add them by hand."
+      },
+      "source": {
+        "embed": "Your website",
+        "embedAt": "Your website ({{origin}})",
+        "hosted": "The shared link"
+      },
+      "count": "{{count, number}} signups",
+      "count_one": "{{count, number}} signup",
+      "count_other": "{{count, number}} signups",
+      "showing": "Showing {{shown, number}} of {{total, number}} — search to find anyone",
+      "loading": "Loading signups…",
+      "loadFailed": "The signups could not be loaded.",
+      "empty": "Nobody matches.",
+      "nobodyYet": "Nobody has signed up yet. Put the form on your site or share its link under Add to your site.",
+      "resend": "Send the confirmation again",
+      "resent": "The confirmation email to {{email}} is on its way again.",
+      "resendFailed": "The confirmation email could not be sent again.",
+      "openRecord": "Open the contact",
+      "openRecordNamed": "Open {{name}}"
+    },
+    "public": {
+      "missing": "This form does not exist any more. Ask the sender for a new link."
+    },
+    "help": {
+      "what": {
+        "title": "What this is",
+        "body": "A signup form lets people put themselves on one of your contact lists: a snippet you paste into your website, or a link you share from anywhere. Nessie draws the form, checks it, sends the confirmation email and keeps the signups here."
+      },
+      "flow": {
+        "title": "Confirmation, always",
+        "body": "Whoever signs up gets one email and joins the list only after pressing the link in it. That is what makes the address theirs, and what the law asks before you write to it. There is no switch to skip it."
+      },
+      "who": {
+        "title": "Who decides what",
+        "body": "Anyone in the team can make a form and change it. A confirmed signup becomes a contact in the CRM at once, marked as having confirmed; an unsubscribe marks the contact as having declined. Mailboxes are connected under Admin › Email addresses."
+      },
+      "terms": {
+        "form": {
+          "term": "Form",
+          "meaning": "what visitors fill in; one form puts people on one list."
+        },
+        "embed": {
+          "term": "Embed code",
+          "meaning": "the snippet you paste into a website to show the form there."
+        },
+        "hostedLink": {
+          "term": "Link to the form",
+          "meaning": "a page Nessie hosts with the same form, for apps, messages and QR codes."
+        },
+        "confirmation": {
+          "term": "Confirmation email",
+          "meaning": "the one email a signup gets, with the link that makes it count."
+        },
+        "pending": {
+          "term": "Confirming",
+          "meaning": "the email went; the link is not pressed yet. The contact exists in the CRM as not confirmed. After 30 days the signup is dropped."
+        },
+        "confirmed": {
+          "term": "Confirmed",
+          "meaning": "the link was pressed; the person is being added to the list and marked in the CRM as having confirmed."
+        },
+        "added": {
+          "term": "In the list",
+          "meaning": "a contact in the CRM and a member of the list; the newsletters reach them."
+        },
+        "blocked": {
+          "term": "Could not add",
+          "meaning": "the CRM would not make the contact; the row says why."
+        }
+      }
+    }
   }
 }
