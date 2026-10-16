@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
 
-import { readUoaOrgMe } from '../src/uoa-org-me.js'
+import { createUoaOrgMeRequestScope, readUoaOrgMe, retireUoaOrgMeRequestScope,
+  UoaOrgMeRequestScopeError } from '../src/uoa-org-me.js'
 import { UoaOrgRequestRejectedError } from '../src/uoa-org-request.js'
 
 const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
@@ -111,4 +112,56 @@ test('a refusal reaches every read that joined it and is not remembered', async 
   status = 200
   assert.deepEqual(await readUoaOrgMe(settings, identity, transport), answer)
   assert.equal(calls, 2)
+})
+
+test('one request scope reuses settled authority and the next request observes revocation', async () => {
+  let calls = 0
+  let status = 200
+  const transport = deps(async () => {
+    calls += 1
+    return new Response(JSON.stringify(answer), { status })
+  })
+  const scope = createUoaOrgMeRequestScope()
+  await readUoaOrgMe(settings, identity, transport, scope)
+  await readUoaOrgMe(settings, identity, transport, scope)
+  assert.equal(calls, 1)
+  retireUoaOrgMeRequestScope(scope)
+  assert.throws(() => readUoaOrgMe(settings, identity, transport, scope), UoaOrgMeRequestScopeError)
+  assert.equal(calls, 1, 'an escaped callback cannot turn a retired proof into a new read')
+  status = 403
+  const next = createUoaOrgMeRequestScope()
+  await assert.rejects(readUoaOrgMe(settings, identity, transport, next), UoaOrgRequestRejectedError)
+  retireUoaOrgMeRequestScope(next)
+  assert.equal(calls, 2)
+})
+
+test('a request proof refuses changed subject, organisation, team, epoch and transport', async () => {
+  const transport = deps(async () => new Response(JSON.stringify(answer)))
+  const scope = createUoaOrgMeRequestScope()
+  await readUoaOrgMe(settings, identity, transport, scope)
+  for (const changed of [
+    { ...identity, subject: 'other' }, { ...identity, organizationId: 'other' },
+    { ...identity, teamId: 'other' }, { ...identity, tokenVersion: 5 },
+  ]) assert.throws(() => readUoaOrgMe(settings, changed, transport, scope), UoaOrgMeRequestScopeError)
+  assert.throws(() => readUoaOrgMe(settings, identity, {}, scope), UoaOrgMeRequestScopeError)
+  retireUoaOrgMeRequestScope(scope)
+})
+
+test('a refused scoped read never becomes allowed and is not carried into a new scope', async () => {
+  let status = 403
+  let calls = 0
+  const transport = deps(async () => {
+    calls += 1
+    return new Response(JSON.stringify(answer), { status })
+  })
+  const scope = createUoaOrgMeRequestScope()
+  await assert.rejects(readUoaOrgMe(settings, identity, transport, scope), UoaOrgRequestRejectedError)
+  status = 200
+  await assert.rejects(readUoaOrgMe(settings, identity, transport, scope), UoaOrgRequestRejectedError)
+  assert.equal(calls, 1)
+  retireUoaOrgMeRequestScope(scope)
+  const recovered = createUoaOrgMeRequestScope()
+  assert.deepEqual(await readUoaOrgMe(settings, identity, transport, recovered), answer)
+  assert.equal(calls, 2)
+  retireUoaOrgMeRequestScope(recovered)
 })

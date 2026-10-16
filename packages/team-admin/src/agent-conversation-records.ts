@@ -1,27 +1,19 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   canUserReadRunBasis, resolveDisclosureViewer, viewerSatisfiesBasis, type BasisScopeRow,
-  commsActivityChannelWhere, resolveCommsActivityRoomAccess,
+  commsActivityChannelWhere, resolveCommsActivityRoomAccess, type LiveEntitlements,
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
   agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
-  parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
+  parseRunId, parseUserId,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
 import { buildViewerThreadWhere } from './agent-conversation-access.js'
-
-/**
- * What an *unnamed* conversation is called when it is read.
- *
- * A projection, never a stored value: `threads.title IS NULL` is the one
- * marker of "nobody has named this yet", so a person who deliberately types
- * "New conversation" owns that name and the first-message rule leaves it
- * alone. Writing the sentinel would make the two indistinguishable, which is
- * exactly the bug this constant used to carry.
- */
-export const DEFAULT_CONVERSATION_TITLE = 'New conversation'
+import { conversationThreadSelect, projectConversationSummary, resolveGeneralThreadAgentId,
+  type ConversationThreadRow } from './agent-conversation-projection.js'
+export { DEFAULT_CONVERSATION_TITLE, conversationThreadSelect, type ConversationThreadRow } from './agent-conversation-projection.js'
 
 const ACTIVE_RUN_STATUSES = [
   'pending',
@@ -35,30 +27,6 @@ const TERMINAL_RUN_STATUSES = [
   'failed',
   'cancelled',
 ] as const satisfies readonly RunOutcome[]
-
-/** The fields both the single read and the paginated list hydrate. */
-export const conversationThreadSelect = {
-  id: true,
-  agentId: true,
-  title: true,
-  startedByUserId: true,
-  createdAt: true,
-  channel: {
-    select: {
-      id: true,
-      label: true,
-      type: true,
-      systemChannelType: true,
-      team: { select: { project: { select: { channelRoot: true, name: true } } } },
-      agentBindings: {
-        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        select: { agentId: true, principalUserId: true },
-      },
-    },
-  },
-} satisfies Prisma.ThreadSelect
-
-export type ConversationThreadRow = Prisma.ThreadGetPayload<{ select: typeof conversationThreadSelect }>
 
 /**
  * The newest thought-log line of a running run, or nothing.
@@ -74,6 +42,7 @@ export const loadRunProgressLine = async (
     organizationId: string
     runId: string
     /** The request's live UOA assertion; explicit undefined on a no-IdP read. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -92,22 +61,6 @@ export const loadRunProgressLine = async (
   const line = chunk.content.replace(/\s+/g, ' ').trim()
   return line ? line.slice(0, CONVERSATION_PROGRESS_LINE_MAX_CHARS) : null
 }
-
-/**
- * The agent a General thread is listed under when nobody asked for one.
- *
- * A conversation names its agent; a General row borrows one from the room's
- * bindings, oldest first so the answer is the same on every read. A presence
- * binding placed by somebody else is not this viewer's. Inside an agent's own
- * list the requested agent wins over this — see `buildConversationRecords`.
- */
-const resolveGeneralThreadAgentId = (
-  row: ConversationThreadRow,
-  userId: string,
-): string | null =>
-  row.channel.agentBindings.find(
-    (binding) => binding.principalUserId === null || binding.principalUserId === userId,
-  )?.agentId ?? null
 
 const uuidList = (ids: string[]): Prisma.Sql =>
   Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`))
@@ -159,6 +112,7 @@ const loadLastMessagePreviews = async (
     organizationId: string
     teamId: string | null
     threadIds: string[]
+    liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -194,6 +148,7 @@ const loadLastMessagePreviews = async (
   // Resolved once for the whole page, never once per row.
   const viewer = basisRows.length > 0
     ? await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
+      liveEntitlements: input.liveEntitlements,
       requiredScopes: basisRows,
       teamId: input.teamId,
       uoaIdentity: input.uoaIdentity,
@@ -228,6 +183,7 @@ const loadActiveRuns = async (
     scopes: ConversationScope[]
     /** The reader's selected team, for a run's progress line. */
     teamId: string | null
+    liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -258,6 +214,7 @@ const loadActiveRuns = async (
         row.status === 'running'
           ? await loadRunProgressLine(prisma, {
             organizationId: input.organizationId,
+            liveEntitlements: input.liveEntitlements,
             runId: row.id,
             uoaIdentity: input.uoaIdentity,
             userId: input.userId,
@@ -311,6 +268,7 @@ export const buildConversationRecords = async (
     organizationId: string
     rows: ConversationThreadRow[]
     teamId: string | null
+    liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
@@ -335,13 +293,15 @@ export const buildConversationRecords = async (
       : loadLastMessageAtByThread(prisma, threadIds),
     loadUnreadCountsByThread(prisma, threadIds, input.userId),
     loadLastMessagePreviews(prisma, {
-    uoaIdentity: input.uoaIdentity,
+      liveEntitlements: input.liveEntitlements,
+      uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
       teamId: input.teamId,
       threadIds,
       userId: input.userId,
     }),
     loadActiveRuns(prisma, {
+      liveEntitlements: input.liveEntitlements,
       uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
       scopes,
@@ -353,33 +313,14 @@ export const buildConversationRecords = async (
 
   const records: AgentConversationRecord[] = []
   for (const { agentId, row } of scoped) {
-    const isGeneral = row.agentId === null
-    const project = row.channel.team.project
     records.push({
-      id: parseThreadId(row.id),
-      agentId: parseAgentId(agentId),
-      // Never empty: a General row is named by its room, and a conversation
-      // opened with neither a title nor an opening line falls back in words.
-      title: isGeneral
-        ? row.channel.label
-        : row.title?.trim() || DEFAULT_CONVERSATION_TITLE,
-      titleIsDefault: !isGeneral && !row.title?.trim(),
-      isGeneral,
-      channel: {
-        id: parseChannelId(row.channel.id),
-        label: row.channel.label,
-        type: row.channel.type,
-        systemChannelType: row.channel.systemChannelType ?? null,
-        projectName: row.channel.type === 'dm' || project.channelRoot ? null : project.name,
-      },
+      ...projectConversationSummary({ agentId, row,
+        lastActivityAt: lastActivity.get(row.id) ?? null, unreadCount: unread.get(row.id) ?? 0 }),
       startedByUserId: row.startedByUserId ? parseUserId(row.startedByUserId) : null,
-      lastActivityAt: lastActivity.get(row.id) ?? null,
       lastMessagePreview: previews.get(row.id)?.content ?? null,
       ...(previews.get(row.id)?.notice ? { lastMessageNotice: previews.get(row.id)!.notice } : {}),
-      unreadCount: unread.get(row.id) ?? 0,
       activeRun: activeRuns.get(row.id) ?? null,
       lastRunOutcome: outcomes.get(row.id) ?? null,
-      createdAt: row.createdAt.toISOString(),
     })
   }
   return records

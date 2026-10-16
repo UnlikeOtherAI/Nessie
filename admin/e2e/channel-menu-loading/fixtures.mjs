@@ -1,0 +1,72 @@
+import { channels, createReadCacheFixtures, ids } from '../read-cache/fixtures.mjs'
+
+const uuid = (n) => `77777777-7777-4777-8777-${String(n).padStart(12, '0')}`
+const at = new Date(Date.now() - 60_000).toISOString()
+export const agents = Array.from({ length: 5 }, (_, i) => ({
+  id: uuid(i + 1), name: i === 0 ? 'CTO' : `Colleague ${i + 1}`, role: 'Assistant',
+  status: 'idle', visibility: 'team', lastActivityAt: at, todosEnabled: false,
+  createdAt: at, updatedAt: at, channelIds: [uuid(i + 11)],
+}))
+const rooms = agents.map((agent) => ({
+  ...channels[0], id: agent.channelIds[0], defaultThreadId: uuid(agents.indexOf(agent) + 21),
+  label: agent.name, slug: null, type: 'dm', visibility: 'private', scope: undefined, lastMessageAt: at,
+}))
+export const conversation = (agent, index) => ({
+  id: uuid(100 + agents.indexOf(agent) * 100 + index), agentId: agent.id,
+  title: `${agent.name} conversation ${index + 1}`, titleIsDefault: false, isGeneral: false,
+  channel: { id: agent.channelIds[0], label: agent.name, type: 'dm', systemChannelType: null, projectName: null },
+  lastActivityAt: new Date(Date.parse(at) - (index < 4 ? index * 1000 : (index + 3) * 86_400_000)).toISOString(),
+  unreadCount: index === 0 ? 2 : 0,
+  ticket: index === 1 ? { taskId: uuid(801) } : null,
+  document: index === 2 ? { pageId: uuid(802) } : null, createdAt: at,
+})
+
+/** Real app and HTTP adapters; all data is synthetic and all delays are controlled here. */
+export const channelMenuFixture = () => {
+  const base = createReadCacheFixtures()
+  let release
+  let held = new Promise((done) => { release = done })
+  let failed = false
+  let revision = 0
+  const requests = []
+  const respond = async (route) => {
+    const url = new URL(route.request().url())
+    const path = url.pathname
+    const json = (data) => route.fulfill({ json: { data } })
+    if (path === '/api/agents' || path === '/api/agents/all') return json(agents)
+    if (path === '/api/channels') return json([...channels, ...rooms])
+    if (path === '/api/favorites') return json([])
+    const summary = /^\/api\/agents\/([^/]+)\/conversation-summaries$/u.exec(path)
+    if (summary) {
+      const record = { agentId: summary[1], cursor: url.searchParams.get('cursor'), settled: false }
+      requests.push(record)
+      if (held) await held
+      record.settled = true
+      if (failed) return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Try again' } } })
+      const agent = agents.find((row) => row.id === summary[1])
+      const offset = Number(url.searchParams.get('cursor') ?? 0)
+      const limit = Number(url.searchParams.get('limit') ?? 25)
+      const data = !agent ? [] : Array.from({ length: 20 }, (_, i) => ({
+        ...conversation(agent, i), ...(revision && i === 0 ? { title: `${agent.name} updated conversation` } : {}),
+      })).slice(offset, offset + limit)
+      const hasMore = offset + limit < 20
+      return route.fulfill({ json: { data, meta: {
+        hasMore, nextCursor: hasMore ? String(offset + limit) : null, prevCursor: null,
+      } } })
+    }
+    const standing = /^\/api\/threads\/([^/]+)\/conversation$/u.exec(path)
+    if (standing) {
+      const row = agents.flatMap((agent) => Array.from({ length: 20 }, (_, i) => conversation(agent, i)))
+        .find((item) => item.id === standing[1])
+      if (row) return json({ ...row, startedByUserId: ids.user, lastMessagePreview: null,
+        activeRun: null, lastRunOutcome: null })
+    }
+    return base.respond(route)
+  }
+  return {
+    requests, respond,
+    release: () => { const open = release; held = null; open?.() },
+    fail: () => { failed = true }, recover: () => { failed = false },
+    refresh: () => { revision += 1; held = new Promise((done) => { release = done }) },
+  }
+}
