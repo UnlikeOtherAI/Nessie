@@ -145,7 +145,11 @@ provenance with their distribution commit. They never become agent instructions.
 The checked digest binds that retained metadata along with the complete bundle.
 Category aliases preserve old name-based links through renames and moves.
 Retired names remain reserved, so an old link cannot silently select a different category.
-Superusers may approve the current complete draft from its Details dialog.
+Superusers may approve the current complete draft from its Details dialog,
+whose fields save as they change — name and description when left, the
+category when chosen, the approval when its switch is pressed — over the
+revision last read, with Close and no Save; a new skill keeps **Write
+instructions**. Category names save the same way in Manage categories.
 Approval stores the exact content digest privately and is shown only while that
 digest still matches. Changes to instructions, paths or covered metadata remove
 the approval from the new draft; prior published releases retain their own

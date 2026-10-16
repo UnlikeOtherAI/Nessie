@@ -673,23 +673,26 @@ built-ins use, fed by the provider's `themes` list (§7.6).
 ### 7.1 Frame
 
 `OrganizationAppearancePage` renders
-`<SettingsPanel eyebrow="Organization" title="Appearance" actions={…}>` with the
+`<SettingsPanel eyebrow="Organization" title="Appearance">` with the
 handed-down `tabs`, then a body at `--page-gutter` (that is what `SettingsPanel`
 already does), full width.
 
-Header actions (`PageHeaderAction[]`, roles per `docs/standards/design-system.md`):
+There is no Save. The palette saves as it is picked
+([design system → "Settings save as they change"](../standards/design-system.md)):
+every change sends the whole theme through the one `useAutosave` queue once
+it has rested 800 ms, so a colour dragged across the picker is one write; a
+palette that fails a blocking check is held — nothing is sent — with the rule
+said under the fields, and is sent once it passes. Nothing is written until
+something is changed: on a first visit the first change makes the theme.
 
-- **Save theme** — `primary: true`. The commit is the one thing this screen
-  exists for. Disabled while the draft is invalid, while saving, or while
-  nothing has changed and a palette already exists. Label `Saving…` while
-  pending.
-- **Remove theme** — secondary, `tone: 'danger'`, present only when a palette
-  is saved. Opens `ConfirmDialog` (`destructive`, title "Remove the
+- **Remove theme** — secondary, danger, below the fields, present only when a
+  palette is saved. Opens `ConfirmDialog` (`destructive`, title "Remove the
   organisation theme?", body "Everyone who hasn't chosen a theme goes back to
   Sandstone. People who chose {org name} will see Sandstone until a theme is
-  saved again.", confirm "Remove theme").
+  saved again.", confirm "Remove theme"). The removal goes through the same
+  queue, so whichever was asked for last is what the organisation keeps.
 
-One primary per header. No Refresh, no Close.
+No header actions: no Refresh, no Close.
 
 ### 7.2 Layout
 
@@ -727,14 +730,9 @@ FormField  Sidebar
   ColourField  (disabled and showing the derived value while the box is on)
   help: The navigation column. Derived from your accent unless you set it.
 
-FormError / FormSuccess line
-  success after save:   Theme saved. It's now the default for everyone in
-                        {org name} who hasn't chosen one.
-  success after remove: Theme removed.
-  error:                the API message, or "Could not save the theme."
-
-small text link, right-aligned, shown only while dirty:  Reset to saved
-  (restores the saved seeds, or the starting palette when none is saved)
+FormError line         the blocking check's rule, while a palette is held
+SaveStatus line         Saving… · Saved · "Could not save the theme." / the API message, with Retry
+                        (a refused write draws the fields back to the saved palette)
 ```
 
 `ColourField` is a new shared control at

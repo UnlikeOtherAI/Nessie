@@ -1,12 +1,13 @@
 import { LifecycleStageSelect } from '../../components/features/comms/crm-records/LifecycleStageSelect'
 import { useCrmRecordSchema } from '../../facades/comms-crm/records'
+import { ApiClientError } from '@nessie/client-core'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { AddContactsDialog } from '../../components/features/comms/add-contacts/AddContactsDialog'
 import {
-  AddToListDialog, DeleteListDialog, ListNameDialog,
+  AddToListDialog, DeleteListDialog,
 } from '../../components/features/comms/contacts/ContactListDialogs'
 import {
   contactRowRecordId, ContactsTable, type ContactRowAction,
@@ -19,8 +20,11 @@ import { Select } from '../../components/shared/FormControls'
 import { ListToolbar } from '../../components/shared/ListToolbar'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
+import { SaveStatus } from '../../components/shared/SaveStatus'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
-import { useContactLists, useRemoveContactListMembers } from '../../facades/comms-contact-lists/hooks'
+import {
+  useContactLists, useRemoveContactListMembers, useRenameContactList,
+} from '../../facades/comms-contact-lists/hooks'
 import { useContactList } from '../../facades/comms-contacts/hooks'
 import { crmFieldsPath } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
@@ -28,6 +32,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { commsContactsPath } from '../../layouts/admin-shell/comms-menu'
+import { useTitleRename } from '../../hooks/useTitleRename'
 import { useConsumedIntent } from '../../navigation/intent'
 import { useToasts } from '../../providers/ToastProvider'
 
@@ -89,7 +94,6 @@ export const CommsContactsPage = () => {
   useEffect(() => {
     if (addArrival > 0) setAdding(true)
   }, [addArrival])
-  const [renaming, setRenaming] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [listing, setListing] = useState<{ name: string; recordId: string } | null>(null)
   const writeImportId = useCallback((id: string | null) =>
@@ -118,6 +122,18 @@ export const CommsContactsPage = () => {
   const listId = view === 'all' ? (params.get('list') ?? '') : ''
   const openList = listId ? lists.data?.find((row) => row.id === listId) ?? null : null
   const listGone = Boolean(listId) && lists.isSuccess && !openList
+  // The list on screen is renamed by pressing its name; a name the team already uses is refused there.
+  const renameList = useRenameContactList()
+  const listTitle = useTitleRename(openList?.name ?? '', (name) => renameList.mutateAsync({ id: listId, name }))
+  const nameTaken = listTitle.autosave.error instanceof ApiClientError
+    && listTitle.autosave.error.code === 'CONTACT_LIST_NAME_TAKEN'
+  const listStatus = openList ? (
+    <SaveStatus
+      error={nameTaken ? t('lists.new.taken', { name: listTitle.refused ?? '' }) : t('lists.rename.failed')}
+      {...(nameTaken ? {} : { onRetry: listTitle.autosave.retry })}
+      state={listTitle.autosave.state}
+    />
+  ) : null
   const stage = view === 'all' && !listId ? (params.get('stage') ?? '') : ''
   const endpointId = view === 'all' && !listId ? (params.get('endpoint') ?? '') : ''
   const q = listId ? '' : params.get('q') ?? ''
@@ -255,7 +271,11 @@ export const CommsContactsPage = () => {
     <>
       {listId ? (
         // A list is read whole: it has a size, and nothing to narrow it by.
-        list.total ? <ListToolbar count={t('contacts.count', { count: list.total })} /> : null
+        list.total || listTitle.autosave.state !== 'idle' ? (
+          <ListToolbar count={list.total ? t('contacts.count', { count: list.total }) : undefined}>
+            {listStatus}
+          </ListToolbar>
+        ) : null
       ) : teams.length > 1 || view !== 'suggestions' ? (
         <ListToolbar
           count={
@@ -327,25 +347,26 @@ export const CommsContactsPage = () => {
               primary: true,
               priority: 100,
             }] : []),
-            // The list on screen is renamed and deleted here as well as from its sidebar row,
-            // which a phone does not show beside the list.
+            // The list on screen is deleted here as well as from its sidebar row, which a phone
+            // does not show beside the list; its name is renamed by pressing it.
             ...(openList ? [
               // A list is who a newsletter goes to: the door opens New campaign with this list chosen.
               {
                 href: `/comms/newsletter?new=1&list=${encodeURIComponent(openList.id)}`, id: 'newsletter-to-list',
                 kind: 'link' as const, label: tNewsletter('door.sendToList'), priority: 60,
               },
-              { id: 'rename-list', label: t('lists.rename.title'), onSelect: () => setRenaming(true), priority: 20 },
+
               { id: 'delete-list', label: t('lists.delete.action'), onSelect: () => setDeleting(true), priority: 10 },
             ] : []),
           ]
         }
+        {...(openList ? { rename: { label: t('lists.rename.label'), maxLength: 120, onRename: listTitle.rename } } : {})}
         title={
           view === 'suggestions'
             ? t('suggestions.title')
             : view === 'records'
               ? t('records.title')
-              : listId ? openList?.name ?? t('lists.title') : t('contacts.title')
+              : listId ? (openList ? listTitle.name : t('lists.title')) : t('contacts.title')
         }
       />
 
@@ -410,9 +431,7 @@ export const CommsContactsPage = () => {
         onReset={resetImport}
         open={adding}
       />
-      {renaming && openList ? (
-        <ListNameDialog list={openList} lists={lists.data ?? []} onClose={() => setRenaming(false)} />
-      ) : null}
+
       {deleting && openList ? (
         <DeleteListDialog list={openList} onClose={() => setDeleting(false)}
           onDeleted={() => update({ list: null })} />

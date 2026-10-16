@@ -8,7 +8,6 @@
   "defaultCategory": "Product guidance",
   "cancel": "Cancel",
   "saving": "Saving…",
-  "saveDetails": "Save details",
   "writeInstructions": "Write instructions",
   "saveError": "Could not save the skill.",
   "loadError": "Could not load skills.",
@@ -25,7 +24,6 @@
   "publish": "Publish skill",
   "unpublish": "Unpublish skill",
   "conflict": "This skill changed. Refresh before saving; your edit is kept.",
-  "detailsSaved": "Details saved. Publish the skill when ready.",
   "versionSaved": "Version saved. Publish the skill when ready.",
   "publishedNotice": "Skill published. Agents can load this guidance.",
   "withdrawWarning": "Agents will lose access to this skill, including earlier published versions. You can publish it again later.",
@@ -117,5 +115,8 @@
   "readAtStart": "Read it at the start of every task",
   "readAtStartSkill": "Read it at the start of every task: {{skill}}",
   "addedByNessie": "Added by Nessie",
-  "agentConflict": "Someone else changed these skills. The switches now show what is saved."
+  "agentConflict": "Someone else changed these skills. The switches now show what is saved.",
+  "reloadLatest": "Reload latest",
+  "creating": "Creating…",
+  "detailRequired": "A skill needs a name and a description."
 }

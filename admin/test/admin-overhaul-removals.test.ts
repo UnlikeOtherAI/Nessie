@@ -44,13 +44,16 @@ test('Feedback wears no eyebrow for a group that does not exist', () => {
 
 test('Status hides the response agent and contact rules, and a save leaves them alone', () => {
   // Nothing routes an inbound message by them (plan §9, §12.7): hidden, not
-  // deleted. The update sends only what the screen edits; the service keeps
-  // every field it is not sent (api/src/services/user-statuses.ts).
+  // deleted. Each write sends only the part that changed — the words, the
+  // picture or the automatic end; the service keeps every field it is not sent
+  // (api/src/services/user-statuses.ts).
   assert.equal(existsSync(path('../src/pages/settings/statuses/StatusRuleForm.tsx')), false)
   const detail = readSource('../src/pages/settings/StatusDetailPage.tsx')
   assert.doesNotMatch(detail, /agentEnabled|agentInstructions|Enable response agent|StatusRuleForm/)
-  assert.match(detail, /updateStatus\.mutateAsync\(\{\n\s+clearAfterMinutes,\n\s+emoji:/)
-  assert.match(detail, /label: label\.trim\(\),\n\s+statusId: status\.id,\n\s+\}\)/)
+  assert.match(detail,
+    /type StatusPatch = \{ clearAfterMinutes\?: number \| null; emoji\?: string \| null; label\?: string \}/)
+  assert.match(detail, /updateStatus\.mutateAsync\(\{ \.\.\.patch, statusId: statusId \?\? '' \}\)/)
+  assert.doesNotMatch(detail, /statuses\.saveStatus/)
   const table = readSource('../src/pages/settings/statuses/StatusesTable.tsx')
   assert.doesNotMatch(table, />Contact rules<|Response agent answers/)
   assert.doesNotMatch(readSource('../src/facades/statuses/hooks.ts'), /useCreateStatusRule|useDeleteStatusRule/)

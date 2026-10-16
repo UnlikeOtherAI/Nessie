@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCurrentOrganization, useUpdateOrganization } from '../../../facades/organization/hooks'
-import { FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
+import { SaveStatus } from '../../../components/shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { LogoPanel } from './LogoPanel'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
@@ -24,12 +25,13 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
   const updateOrganization = useUpdateOrganization()
 
   const [name, setName] = useState('')
+  // A refusal about the name itself, said under the field; any other is the status line's.
   const [nameError, setNameError] = useState<string | undefined>(undefined)
-  const [saved, setSaved] = useState(false)
+  const [refusal, setRefusal] = useState<string | null>(null)
 
   // Seed the input from the loaded org once per org id. Keying on id (not the
   // whole object) avoids a background refetch — e.g. after a logo save, which
-  // shares this query — clobbering an unsaved name edit.
+  // shares this query — clobbering a name being typed.
   const organizationId = organization?.id
   useEffect(() => {
     if (organization) {
@@ -39,28 +41,36 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organizationId])
 
-  const saveName = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setNameError(undefined)
-    setSaved(false)
-    try {
-      await updateOrganization.mutateAsync({ name: name.trim() })
-      setSaved(true)
-    } catch (error) {
+  // The name saves when it is left or on Enter — once per commit, never per
+  // key, because a managed name is relayed to UnlikeOtherAI.
+  const autosave = useAutosave<{ name: string }>(
+    (patch) => updateOrganization.mutateAsync(patch),
+    (_patch, error) => {
       const { fieldErrors, formError } = toFormErrors(error)
-      setNameError(fieldErrors.name ?? formError ?? t('organization.nameSaveFailed'))
+      setNameError(fieldErrors.name)
+      setRefusal(fieldErrors.name ? null : formError ?? t('organization.nameSaveFailed'))
+    },
+  )
+  const commit = () => {
+    if (!organization) return
+    const next = name.trim()
+    // An organisation always has a name: an emptied field goes back to the one it has.
+    if (!next || next === organization.name) {
+      if (!next) setName(organization.name)
+      return
     }
+    setName(next)
+    setNameError(undefined)
+    setRefusal(null)
+    autosave.save({ name: next })
   }
-
-  const dirty = organization ? name.trim() !== organization.name : false
-  const canSave = dirty && name.trim().length > 0 && !updateOrganization.isPending
 
   return (
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
         <SettingsGroup title={t('organization.name')}>
           <SettingsRow title={t('organization.organisationName')}>
-            <form className="grid w-full max-w-2xl gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start" onSubmit={saveName}>
+            <div className="grid w-full max-w-2xl gap-1">
               <FormField
                 className="min-w-0 [&>label]:sr-only"
                 error={nameError}
@@ -68,26 +78,21 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
                 label={t('organization.organisationName')}
               >
                 <Input
-                  disabled={isLoading || updateOrganization.isPending}
+                  disabled={isLoading}
+                  onBlur={commit}
                   onChange={(event) => {
                     setName(event.target.value)
-                    setSaved(false)
+                    setNameError(undefined)
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') commit()
                   }}
                   placeholder={t('organization.organisationName')}
                   value={name}
                 />
               </FormField>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  className="admin-button admin-button-primary disabled:cursor-not-allowed disabled:opacity-60"
-                  disabled={!canSave}
-                  type="submit"
-                >
-                  {updateOrganization.isPending ? t('common.saving') : t('organization.saveName')}
-                </button>
-                <FormSuccess>{saved ? t('organization.nameSaved') : undefined}</FormSuccess>
-              </div>
-            </form>
+              <SaveStatus error={refusal} onRetry={nameError ? undefined : autosave.retry} state={autosave.state} />
+            </div>
           </SettingsRow>
         </SettingsGroup>
 

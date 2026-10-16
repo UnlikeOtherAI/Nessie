@@ -146,9 +146,14 @@ action can start newly authorized owed work while retaining the earlier failure.
   byte limits; their editor changes only `storageLimitBytes`, preserving any
   private operational budget fields on the same legacy row.
   Customer controls offer only enforced caps, inheritance and uncapped scope
-  settings. Existing warning-only policies do not alert or block, and existing
-  fallback policies stop paid work at the cap; the editor offers an explicit
-  replacement with an enforced cap. The held-run recovery list includes only
+  settings. A budget saves as it changes in its own row — its rule when one is
+  chosen, its cap when the field is left — each write carrying the version last
+  read, so one changed meanwhile is refused, read again and said on the
+  section's status line; a new budget keeps **Add budget**, a deletion its
+  confirmation. A storage limit saves when its field is left. Existing
+  warning-only policies do not alert or block, and existing fallback policies
+  stop paid work at the cap; the row says so and choosing a rule replaces it.
+  The held-run recovery list includes only
   runs whose surviving conversation the caller can already read, with that
   conversation's title and link so a retry can be tied to the work.
   A finite project cap first registers the selected team's immutable local

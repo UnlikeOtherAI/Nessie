@@ -126,14 +126,18 @@ const PlatformSkillsWorkspace = () => {
   const operate = (input: Parameters<typeof run>[0], success?: () => void) => {
     void run(input).then(success).catch(() => undefined)
   }
-  const saveDetails = async (input: SkillDetailsInput) => {
-    const result = await run({ method: skill ? 'patch' : 'post', result: 'skill',
+  // A skill's details save as they change, in their dialog, over the revision it last read; a new
+  // skill is made once and opens on its instructions. The dialog says how each write went.
+  const saveDetails = async (input: SkillDetailsInput, revision?: number) => {
+    const result = await mutation.mutateAsync({ method: skill ? 'patch' : 'post', result: 'skill',
       path: skill ? skillPath(skill.id) : '/api/platform-skills',
-      body: skill ? { ...input, revision: skill.revision } : { ...input, slug: `skill-${crypto.randomUUID()}` },
+      body: skill ? { ...input, revision: revision ?? skill.revision } : { ...input, slug: `skill-${crypto.randomUUID()}` },
     }) as PlatformSkill
-    setDetailsOpen(false)
-    if (!skill) navigate(`${PLATFORM_SKILLS_HOME}/${result.id}?edit=new&title=SKILL.md`)
-    else setNotice(t('detailsSaved'))
+    if (!skill) {
+      setDetailsOpen(false)
+      navigate(`${PLATFORM_SKILLS_HOME}/${result.id}?edit=new&title=SKILL.md`)
+    }
+    return result
   }
   const editorDraftIdentity = `platform-skill:${skillId}:${pageId ?? folder?.id ?? 'new'}`
   const saveDocument = async (input: SavePageInput, _publish?: boolean, attempt?: PageSaveAttempt) => {

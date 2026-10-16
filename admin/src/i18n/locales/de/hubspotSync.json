@@ -32,9 +32,7 @@
     "off": "Aus",
     "to_hubspot": "Zu HubSpot",
     "from_hubspot": "Von HubSpot",
-    "both": "Beide Richtungen",
-    "save": "Richtungen speichern",
-    "saved": "Richtungen und Feldzuordnungen gespeichert."
+    "both": "Beide Richtungen"
   },
   "groups": {
     "companies": "Unternehmen",

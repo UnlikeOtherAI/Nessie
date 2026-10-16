@@ -5,7 +5,6 @@
     "duplicate": "Duplicar",
     "more": "Más",
     "preview": "Vista previa",
-    "rename": "Cambiar nombre",
     "resend": "Reenviar…",
     "viewEmail": "Ver correo",
     "retry": "Intentar de nuevo"
@@ -246,11 +245,6 @@
     "defaultName": "{{name}} (copia)",
     "confirm": "Crear borrador",
     "failed": "No se pudo hacer la copia. Inténtalo de nuevo."
-  },
-  "rename": {
-    "title": "Cambiar el nombre de la campaña",
-    "confirm": "Cambiar nombre",
-    "failed": "No se pudo cambiar el nombre. Inténtalo de nuevo."
   },
   "template": {
     "title": "Guardar como plantilla",
@@ -947,5 +941,9 @@
     "lead": "Un diseño base, una plantilla, una de tus plantillas guardadas o una campaña anterior. Luego puedes cambiarlo todo en el editor.",
     "open": "Abrir el editor",
     "failed": "No se pudo empezar el correo. Inténtalo de nuevo."
+  },
+  "rename": {
+    "label": "Cambiar el nombre de la campaña",
+    "failed": "No se pudo cambiar el nombre."
   }
 }

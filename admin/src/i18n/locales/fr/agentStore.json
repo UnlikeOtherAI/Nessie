@@ -428,9 +428,6 @@
     "noChanges": "Rien n’a été modifié.",
     "edit": "Modifier",
     "editLabel": "Texte à publier",
-    "save": "Enregistrer",
-    "saving": "Enregistrement…",
-    "cancel": "Annuler",
     "saveError": "Impossible d’enregistrer.",
     "shapeError": "Gardez le nom sur la première ligne, après « # », et chaque étape sous « ## ».",
     "leaveOut": "Exclure",
@@ -468,7 +465,9 @@
     "openListing": "Ouvrir la fiche",
     "takeBack": "Annuler l’envoi",
     "takeBackError": "Impossible d’annuler l’envoi.",
-    "doneTitle": "Publié"
+    "doneTitle": "Publié",
+    "close": "Fermer",
+    "doneEditing": "Terminé"
   },
   "finding": {
     "link_external": "Un lien ou une adresse qui pointe hors de Nessie.",

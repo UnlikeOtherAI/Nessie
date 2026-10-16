@@ -8,14 +8,23 @@ import {
 } from '@nessie/schemas'
 
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
-import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
+import { FormActions, FormError } from '../../shared/FormActions'
 import { Section } from '../../shared/PageBody'
+import { SaveStatus } from '../../shared/SaveStatus'
+import { useAutosave } from '../../../hooks/useAutosave'
 import { syncFailureKey } from '../../../facades/hubspot-sync/errors'
 import { syncErrorCode, useHubSpotSyncCommand } from '../../../facades/hubspot-sync/hooks'
 import { SyncConnection, type SyncTeam } from './SyncConnection'
 import { SyncFieldMapping } from './SyncFieldMapping'
 import { SyncRun } from './SyncRun'
 
+/**
+ * Which way each kind of customer data goes, and its field mappings. They save
+ * as they change (docs/standards/design-system.md → "Settings save as they
+ * change"): a direction at once, a mapping once it has rested — the whole
+ * configuration each time, as the route takes it, and only when it is a whole
+ * configuration. Preview reads what is saved, so it waits for the last change.
+ */
 const SyncDirections = ({
   team,
   viewer,
@@ -27,31 +36,38 @@ const SyncDirections = ({
   const [config, setConfig] = useState(team.connection.config)
   const [expanded, setExpanded] = useState<Partial<Record<HubSpotSyncGroup, boolean>>>({})
   const [error, setError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
   const command = useHubSpotSyncCommand(viewer, team.id)
   const active = team.run && !['completed', 'stopped', 'failed'].includes(team.run.state)
-  const disabled = !team.canConfigure || command.isPending || Boolean(active)
+  const disabled = !team.canConfigure || Boolean(active)
   const parsed = HubSpotSyncConfigSchema.safeParse(config)
   const dirty = !parsed.success || JSON.stringify(parsed.data) !== JSON.stringify(team.connection.config)
   const usable = team.deepCrmAvailable && team.linkedToUoa
+  const autosave = useAutosave<{ config: HubSpotSyncConfig }>(
+    (next) => command.mutateAsync({ kind: 'config', body: next.config }),
+    (_next, cause) => {
+      setError(syncErrorCode(cause))
+      // Refused: the directions go back to what the team has saved.
+      setConfig(team.connection.config)
+    },
+  )
+  const { flush, saveAfterRest } = autosave
   const patch = (
     group: HubSpotSyncGroup,
     value: Partial<NonNullable<HubSpotSyncConfig['groups'][HubSpotSyncGroup]>>,
+    now: boolean,
   ) => {
-    setConfig((current) => ({
-      groups: { ...current.groups, [group]: { ...current.groups[group]!, ...value } },
-    }))
-    setSaved(false)
-  }
-  const perform = async (preview: boolean) => {
+    const next = { groups: { ...config.groups, [group]: { ...config.groups[group]!, ...value } } }
+    setConfig(next)
     setError(null)
-    setSaved(false)
+    const whole = HubSpotSyncConfigSchema.safeParse(next)
+    if (!whole.success || !usable) return
+    saveAfterRest({ config: whole.data })
+    if (now) flush()
+  }
+  const preview = async () => {
+    setError(null)
     try {
-      await command.mutateAsync(preview ? { kind: 'preview' } : { kind: 'config', body: config })
-      if (!preview) {
-        setConfig(HubSpotSyncConfigSchema.parse(config))
-        setSaved(true)
-      }
+      await command.mutateAsync({ kind: 'preview' })
     } catch (cause) {
       setError(syncErrorCode(cause))
     }
@@ -71,7 +87,7 @@ const SyncDirections = ({
                 className="min-w-0"
                 label={t('directions.label', { group: t(`groups.${group}`) })}
                 labelHidden
-                onChange={(direction) => patch(group, { direction })}
+                onChange={(direction) => patch(group, { direction }, true)}
                 options={(['off', 'to_hubspot', 'from_hubspot', 'both'] as const).map((value) => ({
                   value,
                   label: t(`directions.${value}`),
@@ -96,7 +112,7 @@ const SyncDirections = ({
                     disabled={disabled}
                     enabled={usable}
                     group={group}
-                    onChange={(fields) => patch(group, { fields })}
+                    onChange={(fields) => patch(group, { fields }, false)}
                     team={team.id}
                     viewer={viewer}
                   />
@@ -106,45 +122,31 @@ const SyncDirections = ({
           </div>
         ))}
         {team.canConfigure ? (
+          <SaveStatus
+            error={autosave.state === 'failed' && error ? t(syncFailureKey(error)) : null}
+            onRetry={autosave.retry}
+            state={autosave.state}
+          />
+        ) : null}
+        {team.canConfigure ? (
           <FormActions>
-            {dirty ? (
-              <button
-                className="admin-button admin-button-secondary"
-                disabled={command.isPending || Boolean(active)}
-                onClick={() => {
-                  setConfig(team.connection.config)
-                  setSaved(false)
-                }}
-                type="button"
-              >
-                {t('cancel')}
-              </button>
-            ) : null}
-            <button
-              className="admin-button admin-button-secondary"
-              disabled={disabled || !dirty || !usable}
-              onClick={() => void perform(false)}
-              type="button"
-            >
-              {t('directions.save')}
-            </button>
             <button
               className="admin-button"
               disabled={
                 disabled ||
+                command.isPending ||
                 dirty ||
                 !usable ||
                 HUBSPOT_SYNC_GROUPS.every((group) => config.groups[group]!.direction === 'off')
               }
-              onClick={() => void perform(true)}
+              onClick={() => void preview()}
               type="button"
             >
               {t('run.preview')}
             </button>
           </FormActions>
         ) : null}
-        {error ? <FormError>{t(syncFailureKey(error))}</FormError> : null}
-        {saved ? <FormSuccess>{t('directions.saved')}</FormSuccess> : null}
+        {error && autosave.state !== 'failed' ? <FormError>{t(syncFailureKey(error))}</FormError> : null}
       </Section>
       {team.run ? (
         <SyncRun

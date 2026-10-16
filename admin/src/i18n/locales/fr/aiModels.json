@@ -188,8 +188,7 @@
     "offerOnlyOff": "Laisser les gens choisir n’importe quel modèle",
     "needsOne": "Choisissez un modèle pour au moins un choix pour ne montrer que ceux-ci.",
     "lock": "Chaque équipe utilise ces choix",
-    "lockDetail": "Sinon, un propriétaire ou un admin peut donner à une équipe les siens.",
-    "discard": "Abandonner les modifications"
+    "lockDetail": "Sinon, un propriétaire ou un admin peut donner à une équipe les siens."
   },
   "profiles": {
     "title": "Profils de modèles",
@@ -233,7 +232,9 @@
       "offerDetail": "Désactivé : enregistré, mais personne ne peut le choisir.",
       "offerOn": "Proposer ce profil",
       "offerOff": "Ne plus proposer ce profil",
-      "create": "Créer le profil"
+      "create": "Créer le profil",
+      "nameRequired": "Un profil doit avoir un nom.",
+      "creating": "Création…"
     },
     "starters": {
       "discovery": "Exploration rapide",
@@ -247,7 +248,6 @@
       "review": "Relecture et vérification",
       "reviewGuidance": "Vérifier les résultats par rapport au brief et aux preuves."
     },
-    "saved": "Profil enregistré.",
     "saveFailed": "Le profil n’a pas pu être enregistré.",
     "loading": "Chargement des profils…",
     "loadFailed": "Les profils n’ont pas pu être chargés.",

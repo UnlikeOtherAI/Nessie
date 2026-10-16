@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { newsletterMissingSteps, type NewsletterCampaign } from '@nessie/schemas'
+import { NEWSLETTER_LIMITS, newsletterMissingSteps, type NewsletterCampaign } from '@nessie/schemas'
 
 import { useContactLists } from '../../../../facades/comms-contact-lists/hooks'
 import {
@@ -11,13 +11,16 @@ import {
   useNewsletterSettings,
   useSendNewsletterTest,
   useUnscheduleNewsletterCampaign,
+  useUpdateNewsletterCampaign,
 } from '../../../../facades/comms-newsletter/hooks'
+import { useTitleRename } from '../../../../hooks/useTitleRename'
 import { Notice } from '../../../primitives/Notice'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
+import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { DeleteCampaignDialog, DuplicateCampaignDialog, RenameCampaignDialog } from './CampaignDialogs'
+import { DeleteCampaignDialog, DuplicateCampaignDialog } from './CampaignDialogs'
 import { StatusPill } from './CampaignsTable'
 import { DraftPictures } from './DraftPictures'
 import { EmailPreviewDialog } from './email/EmailPreviewDialog'
@@ -28,7 +31,7 @@ import { SetupRows } from './SetupRows'
 import { StartEmailDialog } from './StartEmailDialog'
 import { useSendLanguage } from './useSendLanguage'
 
-type Open = 'delete' | 'duplicate' | 'preview' | 'rename' | 'schedule' | 'send' | 'start' | null
+type Open = 'delete' | 'duplicate' | 'preview' | 'schedule' | 'send' | 'start' | null
 
 /**
  * A campaign that has not gone yet: the five things it needs, each a row a
@@ -56,6 +59,9 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
   const campaigns = useNewsletterCampaigns()
   const unschedule = useUnscheduleNewsletterCampaign()
   const test = useSendNewsletterTest()
+  const update = useUpdateNewsletterCampaign()
+  // The team's name for the campaign is renamed by pressing it; the subject is a row below.
+  const title = useTitleRename(campaign.name, (name) => update.mutateAsync({ id: campaign.id, patch: { name } }))
   const [dialog, setDialog] = useState<Open>(null)
   // What the footer's buttons last answered: a test that went, or a refusal, said above them.
   const [notice, setNotice] = useState<{ text: string; tone: 'danger' | 'success' } | null>(null)
@@ -99,7 +105,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
     { icon: 'eye', id: 'preview', label: t('actions.preview'), onSelect: () => setDialog('preview'), priority: 50 },
     {
       id: 'more', items: [
-        { id: 'rename', label: t('actions.rename'), onSelect: () => setDialog('rename') },
+
         { id: 'duplicate', label: t('actions.duplicate'), onSelect: () => setDialog('duplicate') },
         // A scheduled campaign is unscheduled before it is thrown away, so nothing agreed vanishes in one press.
         ...(scheduled ? [] : [
@@ -118,11 +124,15 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
     <DraftPictures content={campaign.content}>
       {(pictureUrl) => (
         <>
-          <ScreenHeader actions={actions} onBack={() => undefined} title={campaign.name} />
+          <ScreenHeader actions={actions} onBack={() => undefined}
+            rename={{ label: t('rename.label'), maxLength: NEWSLETTER_LIMITS.nameCharacters, onRename: title.rename }}
+            title={title.name} />
           <PageBody className="gap-5">
             <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
               <StatusPill status={campaign.status} />
               {scheduled && campaign.scheduledFor ? <span>{formatMoment(campaign.scheduledFor, locale)}</span> : null}
+              <SaveStatus error={title.autosave.error ? refusal(title.autosave.error, t('rename.failed')) : null}
+                onRetry={title.autosave.retry} state={title.autosave.state} />
             </div>
             {scheduled ? (
               <Notice role="status" tone="info">
@@ -208,7 +218,7 @@ export const CampaignSetup = ({ campaign, now, onDeleted, onDuplicated, onEditCo
               pastCampaigns={(campaigns.data ?? []).filter((row) => row.hasContent && row.id !== campaign.id)}
             />
           ) : null}
-          <RenameCampaignDialog campaign={campaign} onClose={() => setDialog(null)} open={dialog === 'rename'} />
+
           <DuplicateCampaignDialog campaign={dialog === 'duplicate' ? campaign : null} onClose={() => setDialog(null)}
             onDuplicated={(id) => { setDialog(null); onDuplicated(id) }} />
           <DeleteCampaignDialog campaign={dialog === 'delete' ? campaign : null} onClose={() => setDialog(null)}

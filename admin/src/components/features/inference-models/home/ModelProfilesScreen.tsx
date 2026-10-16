@@ -1,21 +1,16 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { AgentModelOption } from '../../../../lib/api-client'
 import { Pill, type PillTone } from '../../../primitives/Pill'
-import { Switch } from '../../../primitives/Switch'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
-import { Dialog } from '../../../shared/Dialog'
-import { FormField } from '../../../shared/FormField'
-import { Input, Textarea } from '../../../shared/FormControls'
 import {
   HelpButton, HelpRail, HelpRailGuideLink, HelpRailLayout, HelpRailSection, HelpRailTerms, useHelpRail,
 } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { ModelCombobox } from '../../agents/designer/ModelCombobox'
 import { PageIcon } from './ModelsHome'
 import { MODELS_GUIDE_HREF } from './ModelsHelpRail'
+import { ProfileEditorDialog, type ProfileEditorTarget } from './ProfileEditorDialog'
 
 /** Offered: people can pick it. Hidden: saved, but nobody can. Retired: kept for the work that used it. */
 export type ProfileStatus = 'hidden' | 'offered' | 'retired'
@@ -57,16 +52,11 @@ export type ModelProfilesScreenProps = {
   initialEditor?: { kind: 'new' } | { kind: 'profile'; id: string }
   initialHelpOpen?: boolean
   models: ProfileModelOption[]
-  /** What the last save said. */
-  notice?: ReactNode
   onBack: () => void
-  /** Resolves once the save landed, so the editor closes; a refusal keeps it open with the notice. */
-  onSave: (draft: ProfileEdit, id?: string) => Promise<boolean>
+  /** Writes a profile, or creates one without an id; rejects with the server's refusal. */
+  onSave: (draft: ProfileEdit, id?: string) => Promise<unknown>
   profiles: ProfileRow[]
-  saving?: boolean
 }
-
-type Editor = { draft: ProfileEdit; id?: string; multiStage: boolean }
 
 const emptyDraft = (starter?: { guidance: string; name: string }): ProfileEdit => ({
   dataHandling: '', enabled: true, guidance: starter?.guidance ?? '', intendedUses: '', latencyExpectation: '',
@@ -78,8 +68,6 @@ const draftOf = (row: ProfileRow): ProfileEdit => ({
   latencyExpectation: row.latencyExpectation, limitations: row.limitations, model: row.model, name: row.name,
   provider: row.provider,
 })
-
-const asOption = (option: ProfileModelOption): AgentModelOption => ({ ...option, source: 'ledger' })
 
 const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('aiModels')
@@ -109,20 +97,16 @@ const PILLS: Record<ProfileStatus, PillTone> = { hidden: 'muted', offered: 'succ
  * starting points while there is room for them. A row opens its editor.
  */
 export const ModelProfilesScreen = ({
-  initialEditor, initialHelpOpen, models, notice, onBack, onSave, profiles, saving = false,
+  initialEditor, initialHelpOpen, models, onBack, onSave, profiles,
 }: ModelProfilesScreenProps) => {
   const { t } = useTranslation('aiModels')
-  const { t: commonT } = useTranslation('common')
   const help = useHelpRail('admin-models-profiles', initialHelpOpen)
-  const [editor, setEditor] = useState<Editor | null>(() => {
+  const [editor, setEditor] = useState<ProfileEditorTarget | null>(() => {
     if (!initialEditor) return null
     if (initialEditor.kind === 'new') return { draft: emptyDraft(), multiStage: false }
     const row = profiles.find((profile) => profile.id === initialEditor.id)
     return row ? { draft: draftOf(row), id: row.id, multiStage: row.multiStage } : null
   })
-  const update = (next: Partial<ProfileEdit>) =>
-    setEditor((current) => current ? { ...current, draft: { ...current.draft, ...next } } : current)
-
   const actions: PageHeaderAction[] = [
     {
       icon: 'plus', id: 'new', label: t('profiles.new'), primary: true, priority: 100,
@@ -176,15 +160,6 @@ export const ModelProfilesScreen = ({
     },
   ]
 
-  const options = models.map(asOption)
-  const selected = editor && editor.draft.model
-    ? options.find((option) => option.provider === editor.draft.provider && option.model === editor.draft.model)
-      ?? asOption({
-        displayName: editor.draft.model, model: editor.draft.model, provider: editor.draft.provider,
-        providerDisplayName: editor.draft.provider,
-      })
-    : null
-
   return (
     <HelpRailLayout
       onClose={() => help.setOpen(false)}
@@ -208,7 +183,6 @@ export const ModelProfilesScreen = ({
           </div>
         </div>
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-          {notice}
           {starters.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
               <span>{t(profiles.length === 0 ? 'profiles.startFirst' : 'profiles.startMore')}</span>
@@ -242,91 +216,16 @@ export const ModelProfilesScreen = ({
         </div>
       </div>
 
-      <Dialog
-        onClose={() => setEditor(null)}
-        open={editor !== null}
-        size="lg"
-        title={t(editor?.id ? 'profiles.editor.editTitle' : 'profiles.editor.newTitle')}
-      >
-        {editor ? (
-          <form
-            className="grid gap-4 p-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              void onSave(editor.draft, editor.id).then((saved) => {
-                if (saved) setEditor(null)
-              })
-            }}
-          >
-            <FormField label={t('profiles.editor.name')} required>
-              <Input maxLength={100} onChange={(event) => update({ name: event.target.value })} required
-                value={editor.draft.name} />
-            </FormField>
-            <FormField
-              help={editor.multiStage ? t('profiles.editor.multiStage') : t('profiles.editor.modelHelp')}
-              // Pinned to the combobox's own id, so the label names the control.
-              id="profile-model"
-              label={t('profiles.editor.model')}
-              required
-            >
-              <ModelCombobox
-                disabled={editor.multiStage}
-                emptyLabel={t('profiles.editor.noModelMatches')}
-                id="profile-model"
-                onSelect={(option) => update({ model: option.model, provider: option.provider })}
-                options={options}
-                placeholder={t('profiles.editor.chooseModel')}
-                value={selected}
-              />
-            </FormField>
-            <FormField help={t('profiles.editor.whenHelp')} label={t('profiles.editor.when')}>
-              <Textarea onChange={(event) => update({ guidance: event.target.value })} rows={3}
-                value={editor.draft.guidance} />
-            </FormField>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField label={t('profiles.editor.goodFor')}>
-                <Input onChange={(event) => update({ intendedUses: event.target.value })}
-                  value={editor.draft.intendedUses} />
-              </FormField>
-              <FormField label={t('profiles.editor.notFor')}>
-                <Input onChange={(event) => update({ limitations: event.target.value })}
-                  value={editor.draft.limitations} />
-              </FormField>
-              <FormField label={t('profiles.editor.speed')}>
-                <Input onChange={(event) => update({ latencyExpectation: event.target.value })}
-                  placeholder={t('profiles.editor.speedPlaceholder')} value={editor.draft.latencyExpectation} />
-              </FormField>
-              <FormField label={t('profiles.editor.data')}>
-                <Input onChange={(event) => update({ dataHandling: event.target.value })}
-                  placeholder={t('profiles.editor.dataPlaceholder')} value={editor.draft.dataHandling} />
-              </FormField>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-sm font-medium text-[color:var(--tx)]">{t('profiles.editor.offer')}</p>
-                <p className="mt-0.5 text-xs text-[color:var(--tx3)]">{t('profiles.editor.offerDetail')}</p>
-              </div>
-              <Switch
-                checked={editor.draft.enabled}
-                label={t(editor.draft.enabled ? 'profiles.editor.offerOff' : 'profiles.editor.offerOn')}
-                onChange={(enabled) => update({ enabled })}
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <button className="admin-button admin-button-secondary" onClick={() => setEditor(null)} type="button">
-                {commonT('cancel')}
-              </button>
-              <button
-                className="admin-button admin-button-primary"
-                disabled={saving || !editor.draft.name.trim() || !editor.draft.model}
-                type="submit"
-              >
-                {saving ? commonT('saving') : editor.id ? commonT('save') : t('profiles.editor.create')}
-              </button>
-            </div>
-          </form>
-        ) : null}
-      </Dialog>
+      {editor ? (
+        <ProfileEditorDialog
+          editor={editor}
+          // One editor per opening, so a second profile never inherits the first one's queue.
+          key={editor.id ?? 'new'}
+          models={models}
+          onClose={() => setEditor(null)}
+          onSave={onSave}
+        />
+      ) : null}
     </HelpRailLayout>
   )
 }

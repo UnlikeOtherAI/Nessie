@@ -61,9 +61,6 @@
     "hubSpotDescription": "Keep using your HubSpot. Paste a service token for a portal dedicated to this team.",
     "serviceToken": "HubSpot private app token",
     "dedicatedScope": "I confirm this token belongs to a dedicated portal for this team.",
-    "save": "Save",
-    "saved": "Saved.",
-    "deepCrmReady": "Nessie records are ready for this team.",
     "saveFailed": "The choice could not be saved.",
     "loadFailed": "Customer records settings could not be loaded.",
     "noTeams": "The current team is not available. Switch teams and try again.",
@@ -85,12 +82,11 @@
     },
     "phoneAttribute": "Phone attribute (optional)",
     "phoneAttributeHelp": "The attribute that holds a customer's phone number. Without it, WhatsApp numbers are not matched to DeepCRM records.",
-    "deepCrmReadyAgents": "Agents use it as the person they act for — choose which tools on each agent's Access tab.",
-    "openAgents": "Open agents",
     "hubSpotSync": "Configure HubSpot ↔ DeepCRM sync",
     "advanced": "Record field names",
     "advancedHelp": "Only for a DeepCRM set up with its own record types. The standard set-up needs no change here.",
-    "serviceTokenHelp": "From HubSpot: Settings › Integrations › Private apps. The app needs the contacts and companies scopes."
+    "serviceTokenHelp": "From HubSpot: Settings › Integrations › Private apps. The app needs the contacts and companies scopes.",
+    "connectHubSpot": "Connect HubSpot"
   },
   "detail": {
     "title": "Customer",
@@ -1073,10 +1069,8 @@
       "taken": "Your team already has a list called {{name}}."
     },
     "rename": {
-      "title": "Rename list",
-      "submit": "Rename",
-      "pending": "Renaming…",
-      "failed": "The list could not be renamed. Try again."
+      "failed": "The list could not be renamed. Try again.",
+      "label": "Rename list"
     },
     "delete": {
       "action": "Delete list",

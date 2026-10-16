@@ -38,7 +38,7 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
     onCreateContact: () => undefined,
     onCreateList: () => undefined,
     onDeleteList: () => undefined,
-    onRenameList: () => undefined,
+
     pathname: '/comms/inbox',
     search: '?view=mine',
     t: {
@@ -127,7 +127,8 @@ test('the team’s lists stand under Records with their counts, each with its ow
   assert.equal(first.count?.text, '48')
   assert.equal(first.selection, 'current')
   assert.equal(rowsOf(rows).filter((row) => row.selection === 'current').length, 1)
-  assert.deepEqual(first.menu?.items.map((item) => item.label), ['Rename', 'Delete list'])
+  // A list is renamed by pressing its name on its own page; its row offers only what that page cannot.
+  assert.deepEqual(first.menu?.items.map((item) => item.label), ['Delete list'])
   const second = rows[heading + 2]
   assert.ok(second && second.kind === 'row')
   assert.equal(second.count, undefined, 'an empty list draws no count')
