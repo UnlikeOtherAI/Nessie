@@ -42,7 +42,13 @@ Prisma event stream through a marker query. The API gate includes
 `knowledge-base-routes.test.ts`, which checks the space gate and typed summary
 route without full-history calls. `knowledge-root-agent-repair.test.ts` verifies
 the one-query completed path, exact selected-team/private-agent boundaries,
-first-use interruption, successful retry and no restaging after completion.
+first-use interruption, successful retry, a one-agent budget after complete
+markers are filtered, and no restaging after completion or partial-marker repair.
+
+The project dashboard's bounded five-row `recent-pages` consumer is unchanged.
+It still uses its full page/history access path and integrity contract; moving
+its metadata authority read onto this projection is an adjacent follow-up with
+no latency improvement claimed by this tranche.
 
 Run local headless `node admin/e2e/document-menu-loading/run.mjs` with this
 worktree's fixed `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` and

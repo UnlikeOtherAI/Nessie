@@ -80,7 +80,7 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   const provider = createNativeKnowledgeProvider(prisma, {
     readMarkdownAttachment: async id => Readable.from([texts.get(id) ?? '']),
   })
-  const run = () => provisionVisibleAgentCoreDocuments(prisma, provider, files, { actorContext, limit: 200 })
+  const run = () => provisionVisibleAgentCoreDocuments(prisma, provider, files, { actorContext, limit: 1 })
   await drain()
   statements = []
   const beforeStart = performance.now()
@@ -104,6 +104,7 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
     before: { ms: beforeMs, queries: beforeQueries }, after: { ms: afterMs, queries: statements.length } }))
 
   const incomplete = await prisma.agent.create({ data: { ...common, name: 'Repair me',
+    visibility: 'private', ownerUserId: userId,
     systemPrompt: 'Help with documents.', speakingStyle: 'Clear and brief.' } })
   const failed = await run()
   assert.deepEqual(failed.map(failure => failure.agentId), [incomplete.id])
@@ -117,4 +118,9 @@ dbTest('root repair has one cheap complete-marker read and retries only entitled
   assert.equal(stores, 3)
   assert.deepEqual(await run(), [])
   assert.equal(stores, 3, 'a completed retry never stages files again')
+  await prisma.agentCoreDocumentMigration.update({ where: { agentId: incomplete.id }, data: { documentCount: 1 } })
+  assert.deepEqual(await run(), [], 'an incomplete count is repaired through the same idempotent path')
+  const repairedPartial = await prisma.agentCoreDocumentMigration.findUnique({ where: { agentId: incomplete.id } })
+  assert.equal(repairedPartial?.documentCount, 2)
+  assert.equal(stores, 3, 'existing canonical files are retained when repairing a partial marker')
 })
