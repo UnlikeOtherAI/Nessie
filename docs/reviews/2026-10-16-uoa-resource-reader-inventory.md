@@ -26,8 +26,8 @@ The changed contracts are caller-facing: APIs must pass the admitted
 workers must pass request identity for user-driven operations and use stored
 identity only for server-owned work. API/admin work owns live profile hydration
 for nullable spreadsheet and project labels. Spreadsheet `sheet_versions`
-accepts a request-scoped `resolveHumanAuthorNames` capability on
-`SheetToolContext`; API and worker compositions must bind it to the current
+requires a request-scoped `resolveHumanAuthorNames` capability on
+`SheetToolContext`; API and worker compositions bind it to the current
 actor and exact owning team rather than storing request identity on the shared
 spreadsheet service. Without a live reader, history returns a null name and
 does not fall back to durable profile fields. Worker run/browser-cloud callers

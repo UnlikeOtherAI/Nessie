@@ -42,7 +42,7 @@ const VERSION_PAGE = 50
 export const listSpreadsheetVersions = async (
   deps: SpreadsheetServiceDeps,
   input: SpreadsheetRef & { limit?: number },
-  readHumanAuthorNames?: SpreadsheetHumanAuthorNameReader,
+  readHumanAuthorNames: SpreadsheetHumanAuthorNameReader,
 ): Promise<{ versions: SpreadsheetVersionSummary[] }> => {
   const rows = await deps.prisma.knowledgePageVersion.findMany({
     where: { pageId: input.pageId, page: { organizationId: input.organizationId } },
@@ -67,7 +67,7 @@ export const listSpreadsheetVersions = async (
     : []
   const names = new Map<string, string>(agents.map((agent) => [agent.id, agent.name] as const))
   const humanAuthorIds = [...new Set(rows.filter((row) => row.authorType === 'user').map((row) => row.authorId))]
-  const humanNames = humanAuthorIds.length && readHumanAuthorNames
+  const humanNames = humanAuthorIds.length
     ? await readHumanAuthorNames({ organizationId: input.organizationId, pageId: input.pageId,
       authorUserIds: humanAuthorIds })
     : new Map<string, string | null>()
