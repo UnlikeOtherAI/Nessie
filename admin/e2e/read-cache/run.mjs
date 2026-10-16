@@ -26,7 +26,8 @@ const waitForSnapshot = (page, expected, userId = ids.user) => page.waitForFunct
     if (!candidate.startsWith(prefix) || !candidate.endsWith(suffix)) return false
     try {
       const scope = JSON.parse(decodeURIComponent(candidate.slice(prefix.length, -suffix.length)))
-      return Array.isArray(scope) && scope[1] === userId && scope[2] === orgId && scope[3] === teamId
+      return Array.isArray(scope) && scope[1] === userId
+        && scope[2] === orgId && scope[3] === teamId
     } catch { return false }
   })
   return Boolean(key && localStorage.getItem(key)?.includes(expected))
