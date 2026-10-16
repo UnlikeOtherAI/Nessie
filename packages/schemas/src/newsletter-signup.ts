@@ -2,7 +2,12 @@ import { z } from 'zod'
 
 import { PaginationMetaSchema } from './api.js'
 import { UiLanguageSchema } from './identity.js'
-import { NewsletterRecordRefSchema, NewsletterSenderSchema } from './newsletter.js'
+import {
+  NewsletterConsentSourceSchema,
+  NewsletterConsentStateSchema,
+  NewsletterRecordRefSchema,
+  NewsletterSenderSchema,
+} from './newsletter.js'
 
 /**
  * Clients › Newsletter › Signup forms: the contract between the admin, the
@@ -216,10 +221,9 @@ export const newsletterSignupFieldKindFor = (
 
 /**
  * Where one signup stands. `pending`: the confirmation email went, the link
- * is not pressed. `confirmed`: pressed, waiting for a person of the team to
- * write the CRM record. `added`: written and on the list. `blocked`: the CRM
- * refused the write; `blockedCode` says why. `expired`: never confirmed in
- * time.
+ * is not pressed. `confirmed`: pressed; the worker is writing the CRM record
+ * and the list. `added`: written and on the list. `blocked`: the CRM refused
+ * the write; `blockedCode` says why. `expired`: never confirmed in time.
  */
 export const NEWSLETTER_SIGNUP_STATES = ['pending', 'confirmed', 'added', 'blocked', 'expired'] as const
 export const NewsletterSignupStateSchema = z.enum(NEWSLETTER_SIGNUP_STATES)
@@ -230,11 +234,14 @@ export const NewsletterSignupSourceSchema = z.enum(['embed', 'hosted'])
 export type NewsletterSignupSource = z.infer<typeof NewsletterSignupSourceSchema>
 
 /**
- * Why the CRM did not take a confirmed signup. `approvalRequired` and
- * `denied` are the CRM's own answers to the person adding; `invalid` is a
- * value the CRM would not accept; `noList` means the form's list is gone.
+ * Why the CRM did not take a signup. `approvalRequired` and `denied` are the
+ * CRM's own refusals; `invalid` is a value the CRM would not accept;
+ * `duplicate` means two records already carry the address; `noList` means the
+ * form's list is gone; `unavailable` means the CRM would not answer for a day.
  */
-export const NEWSLETTER_SIGNUP_BLOCKS = ['approvalRequired', 'denied', 'invalid', 'noList'] as const
+export const NEWSLETTER_SIGNUP_BLOCKS = [
+  'approvalRequired', 'denied', 'duplicate', 'invalid', 'noList', 'unavailable',
+] as const
 export const NewsletterSignupBlockSchema = z.enum(NEWSLETTER_SIGNUP_BLOCKS)
 export type NewsletterSignupBlock = z.infer<typeof NewsletterSignupBlockSchema>
 
@@ -282,26 +289,6 @@ export const NewsletterSignupPageSchema = z.object({
   rows: z.array(NewsletterSignupSchema),
 }).strict()
 export type NewsletterSignupPage = z.infer<typeof NewsletterSignupPageSchema>
-
-/**
- * Writing confirmed signups into the CRM, as the person asking. One request
- * takes a batch; the caller asks again while `remaining` is above zero. A CRM
- * that cannot be reached answers `CRM_UNAVAILABLE` and leaves the rest
- * confirmed.
- */
-export const NewsletterSignupSettleRequestSchema = z.object({
-  /** One form's signups, or every form of the team when absent. */
-  formId: z.string().uuid().optional(),
-}).strict()
-export type NewsletterSignupSettleRequest = z.infer<typeof NewsletterSignupSettleRequestSchema>
-
-export const NewsletterSignupSettleResultSchema = z.object({
-  added: z.number().int().nonnegative(),
-  blocked: z.number().int().nonnegative(),
-  /** Confirmed signups still waiting after this batch. */
-  remaining: z.number().int().nonnegative(),
-}).strict()
-export type NewsletterSignupSettleResult = z.infer<typeof NewsletterSignupSettleResultSchema>
 
 /**
  * The form as the world sees it: what the embed snippet, the hosted page and
@@ -380,3 +367,24 @@ export const NewsletterSignupConfirmationJobSchema = z.object({
   signupId: z.string().uuid(),
 }).strict()
 export type NewsletterSignupConfirmationJob = z.infer<typeof NewsletterSignupConfirmationJobSchema>
+
+/**
+ * The worker job that writes a person's marketing consent into the team's
+ * CRM on the person's own act (a signup, its confirmation, an unsubscribe, a
+ * resubscribe), and for a signup also the record and the list membership.
+ * `at` is the moment of the act, so a late job never overwrites a later one.
+ */
+export const NEWSLETTER_CONSENT_WRITE_TOPIC = 'newsletter.consent-write'
+export const NewsletterConsentWriteJobSchema = z.object({
+  at: z.string().datetime(),
+  /** Lowercased. */
+  email: z.string().min(3).max(320),
+  /** The form the signup came through, for the record's source and the list. */
+  formId: z.string().uuid().optional(),
+  /** The signup row to settle: its record reference, then its list membership and state. */
+  signupId: z.string().uuid().optional(),
+  source: NewsletterConsentSourceSchema,
+  state: NewsletterConsentStateSchema,
+  teamId: z.string().uuid(),
+}).strict()
+export type NewsletterConsentWriteJob = z.infer<typeof NewsletterConsentWriteJobSchema>

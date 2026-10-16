@@ -10,6 +10,8 @@ import {
 import { campaignRoutes } from './mock-campaign-routes'
 import { AGENTS, DOCUMENTS, NOW_ISO, PICTURES, PICTURE_ART } from './mock-data'
 import { Refusal, created, deleted, json, parse, problem, route, type MockRoute } from './mock-http'
+import { signupRoutes } from './mock-signup-routes'
+import { createSignupState } from './mock-signup-state'
 import { RECORD_ID, createState, nextId, type MockState, type Scenario } from './mock-state'
 
 /**
@@ -139,8 +141,10 @@ const never = new Promise<Response>(() => undefined)
 /** Replaces `fetch` for `/api/…` with the mocked API over one state; everything else goes to the network. */
 export const installNewsletterApi = (scenario: ReadonlySet<Scenario>): void => {
   const state = createState(scenario)
+  const signups = createSignupState(scenario)
   const routes = [
     ...campaignRoutes(state, scenario), ...settingsRoutes(state), ...publicRoutes(state), ...documentsRoutes(),
+    ...signupRoutes(signups, state),
   ]
   const network = window.fetch.bind(window)
   window.fetch = async (input, init) => {
