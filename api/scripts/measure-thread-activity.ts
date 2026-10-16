@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { hostname, loadavg, totalmem, freemem } from 'node:os'
+import { hostname, loadavg, totalmem, freemem, platform } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { PrismaClient } from '@prisma/client'
@@ -17,7 +17,9 @@ const directory = resolve(values.evidence)
 assert.ok(!directory.replaceAll('\\', '/').includes('/.worktrees/'))
 const samples = Number(values.samples)
 assert.ok(Number.isInteger(samples) && samples >= 30)
-assert.ok(process.env.DATABASE_URL?.includes('interface_perf_20261016_03'), 'Use the dedicated PERF-03 database')
+assert.ok(process.env.DATABASE_URL, 'Export the dedicated PERF-03 database privately')
+const database = new URL(process.env.DATABASE_URL)
+assert.equal(database.pathname.slice(1), 'nessie_interface_perf_20261016_03', 'Use the dedicated PERF-03 database')
 await mkdir(directory, { recursive: true })
 const raw = new PrismaClient({ log: [{ emit: 'event', level: 'query' }] })
 const measurement = createDatabaseMeasurement(raw)
@@ -46,8 +48,12 @@ const report = {
   tree: execFileSync('git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8', windowsHide: true }).trim(),
   referenceRevision: '95fa0a3860ed4042a13acb3bb8db8541eb920fee',
   method: 'Frozen exhaustive activity service and candidate service, real PostgreSQL, same process/runtime/fixture; not HTTP latency',
-  host: { hostname: hostname(), load: loadavg(), totalMemory: totalmem(), freeMemory: freemem() },
+  host: { hostname: hostname(), platform: platform(), load: platform() === 'win32' ? null : loadavg(),
+    totalMemory: totalmem(), freeMemory: freemem(),
+    loadNote: platform() === 'win32' ? 'Windows CPU/process probe must accompany these samples.' : null },
+  databaseTransport: database.port === '52294' ? 'Scoped SSH reverse forward to the existing PostgreSQL server' : 'Direct',
   warmups: 5, samplesPerVariant: samples, results: [] as unknown[],
+  restrictedWork: null as unknown,
 }
 try {
   for (const rows of [1, 25]) {
@@ -83,6 +89,31 @@ try {
       plans.clear()
     } finally { await fixture.cleanup() }
   }
+  const restricted = await seedThreadActivityPerformance(prisma, { roots: 25, replies: 240 })
+  try {
+    const input = { ...restricted.input, limit: 25 }
+    const runs = []
+    let expected: string | undefined
+    for (const [variant, read] of [
+      ['exhaustive', () => exhaustiveThreadActivity(prisma, input)],
+      ['candidate', () => listThreadActivity(prisma, input)],
+    ] as const) {
+      materialized = { bodies: 0, bodyBytes: 0 }
+      const result = await measurement.measure(read)
+      const comparable = JSON.stringify({ unreadTotal: result.value.data.unreadTotal,
+        rows: result.value.data.items.map((row) => [row.rootMessageId, row.latestReply.id, row.replyCount, row.unread]) })
+      if (expected) assert.equal(comparable, expected)
+      else expected = comparable
+      runs.push({ variant, queryCount: result.measurement.queryCount, ...materialized,
+        rows: result.value.data.items.length })
+    }
+    report.restrictedWork = { fixture: restricted.counts, runs, samplesPerVariant: 1,
+      method: 'Structural query/materialization comparison only; not a latency sample' }
+    for (const [name, statement] of plans) {
+      const plan = await raw.$queryRawUnsafe(`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${statement.query}`, ...statement.params)
+      await writeFile(resolve(directory, `grant-bearing-${name}-plan.json`), JSON.stringify(plan, null, 2))
+    }
+  } finally { await restricted.cleanup() }
   await writeFile(resolve(directory, 'database-measurements.json'), JSON.stringify(report, null, 2))
   console.log(`Saved real database measurements to ${directory}`)
 } finally { await raw.$disconnect() }

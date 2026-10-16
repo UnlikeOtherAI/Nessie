@@ -1,6 +1,9 @@
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
-import type { ThreadActivitySummary, ThreadActivityWireRecord, ThreadActivityWireResponse } from '@nessie/schemas'
+import {
+  ThreadActivityResponseSchema, ThreadActivitySummarySchema,
+  type ThreadActivitySummary, type ThreadActivityWireRecord, type ThreadActivityWireResponse,
+} from '@nessie/schemas'
 import { threadKeys } from './keys'
 import { useEventStream } from '../realtime/event-stream'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -16,7 +19,7 @@ export const useThreadActivitySummary = () => {
   const apiClient = useApiClient()
   return useQuery<ThreadActivitySummary>({
     queryKey: threadKeys.activitySummary,
-    queryFn: () => apiClient.get('/api/threads/activity/summary'),
+    queryFn: () => apiClient.get('/api/threads/activity/summary', ThreadActivitySummarySchema),
     refetchInterval: 15_000,
   })
 }
@@ -25,6 +28,7 @@ export const useThreadActivitySummary = () => {
 export const useThreadActivityPage = (unreadOnly: boolean) => usePagedList<ThreadActivity, ThreadActivityResponse>({
   preferenceKey: 'inbox-threads', backward: 'trail', path: '/api/threads/activity',
   queryKey: threadKeys.activity(unreadOnly), items: (data) => data.items,
+  schema: ThreadActivityResponseSchema,
   params: { unread: unreadOnly ? 'true' : undefined }, scope: String(unreadOnly), refetchInterval: 15_000,
 })
 
@@ -95,7 +99,7 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
       if (cursor) query.set('cursor', cursor)
       if (unreadOnly) query.set('unread', 'true')
       const suffix = query.size > 0 ? `?${query.toString()}` : ''
-      return apiClient.get(`/api/threads/activity${suffix}`)
+      return apiClient.get(`/api/threads/activity${suffix}`, ThreadActivityResponseSchema)
     },
     getNextPageParam: (lastPage) => lastPage.hasMore ? lastPage.nextCursor : undefined,
     // SSE provides immediacy; the modest refresh also reconciles a channel
