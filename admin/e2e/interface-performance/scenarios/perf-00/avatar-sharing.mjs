@@ -26,6 +26,7 @@ export const scenarios = [{ id: 'perf-00-avatar-pending-sharing', ticket: 'PERF-
     await context.route(`**/api/threads/${channels[0].defaultThreadId}/messages`, (route) => route.fulfill({ json: {
       data: Array.from({ length: rows }, (_, index) => ({
         id: uid(60_000 + index), threadId: channels[0].defaultThreadId, userId: ids.user,
+        author: { id: ids.user, displayName: 'Performance reader', avatarUrl: null, avatarAttachmentId: null },
         role: 'user', agentId: null, rootMessageId: null, reactions: [], attachmentCount: 0,
         content: `Avatar sharing message ${index + 1}`,
         createdAt: new Date(Date.UTC(2026, 0, 4, 0, index)).toISOString(),
