@@ -50,6 +50,7 @@ try {
     const { page, errors } = await context.newPage()
     page.on('console', (message) => {
       if (message.type() === 'error') console.error('browser console error', message.text())
+      if (message.type() === 'error' && message.text().includes('React Router caught')) errors.push(message.text())
     })
     await page.addInitScript((agentIds) => {
       localStorage.setItem('nessie.sidebar.agent-conversations-expanded',
