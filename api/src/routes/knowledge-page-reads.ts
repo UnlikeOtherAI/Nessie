@@ -6,7 +6,8 @@ import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../con
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
 import { getQueryEmbedding } from '../services/search-query-embedding.js';
 import { attachPageEnvelope, createKnowledgeAccess, policyTrace, requireKnowledgePolicy, toKnowledgePaginationMeta, type KnowledgeRouteDeps } from './knowledge-base-access.js';
-import { listSharedRootSubtree, readSharedRootPageId } from './knowledge-shares.js';
+import { readSharedRootPageId } from './knowledge-shares.js';
+import { listSharedRootSubtree } from '../services/knowledge-shared-subtree.js';
 
 export const registerKnowledgePageReadRoutes = (
   app: FastifyInstance, deps: KnowledgeRouteDeps,
@@ -60,7 +61,8 @@ export const registerKnowledgePageReadRoutes = (
     const pages = summaries ? await provider.listPageSummaries(input) : await provider.listPages(input)
     const readablePages = summaries ? pages : await filterReadablePages(viewer, pages, true)
     return createApiResponse(readablePages.map((page) => summaries
-      ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision)) : attachPageEnvelope(page, decision)))
+      ? parseOutput(KnowledgePageSummarySchema, attachPageEnvelope(page, decision))
+      : attachPageEnvelope(page, decision)))
   }
   app.get('/api/knowledge-base/spaces/:spaceId/pages', listSpacePages(false))
   app.get('/api/knowledge-base/spaces/:spaceId/page-summaries',

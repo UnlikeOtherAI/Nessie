@@ -363,7 +363,8 @@ export const resolveRoomSharedMessages = async (
   })
   if (grants.length === 0) return shared
   const [policies, granterViewers] = await Promise.all([
-    resolveGrantPolicies(prisma, input.organizationId, restricted.map((message) => ({ ...message, key: message.messageId }))),
+    resolveGrantPolicies(prisma, input.organizationId,
+      restricted.map((message) => ({ ...message, key: message.messageId }))),
     resolveGranterViewers(prisma, input.organizationId, input.channelId,
       grants.map((grant) => grant.grantedByUserId), restricted.flatMap((message) => message.basis)),
   ])
