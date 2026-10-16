@@ -12,6 +12,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import { issuePublicFormChallenge } from '../services/comms/newsletter/form-challenge.js'
 import type { ManagedChallengeFetch } from '../services/comms/newsletter/managed-challenge.js'
 import {
   subscribeToNewsletterForm,
@@ -102,6 +103,21 @@ export const registerNewsletterSignupPublicRoutes = (
         reply.header('cache-control', 'no-store')
         if (!form) return sendApiError(reply, 404, 'NEWSLETTER_FORM_NOT_FOUND', 'Signup form not found')
         return createApiResponse(NewsletterSignupFormPublicSchema.parse(newsletterSignupFormPublicView(form)))
+      },
+    )
+
+    // The proof of work a script solves before it posts: a page with the form fetches one, so any site may.
+    scope.get<{ Params: { id: string } }>(
+      '/api/newsletter/forms/:id/challenge',
+      { config: { cors: ANY_SITE, public: true } },
+      async (request, reply) => {
+        const params = FormParams.safeParse(request.params)
+        const form = params.success
+          ? await prisma.newsletterSignupForm.findUnique({ where: { id: params.data.id }, select: { id: true } })
+          : null
+        reply.header('cache-control', 'no-store')
+        if (!form) return sendApiError(reply, 404, 'NEWSLETTER_FORM_NOT_FOUND', 'Signup form not found')
+        return issuePublicFormChallenge(authSecret, form.id)
       },
     )
 
