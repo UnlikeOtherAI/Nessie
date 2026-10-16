@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { createCrmFixture } from './fixtures.mjs'
+import { strictClientsFixture, observeClientsPage, assertClientsProof } from '../comms/clients-proof.mjs'
 import { createCommsPage } from '../comms/browser-context.mjs'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
 
@@ -30,7 +31,8 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 try {
   await warmAdmin(browser, '/comms/customers')
   for (const provider of ['deepcrm', 'hubspot']) for (const width of [1280, 390]) {
-    const fixture = createCrmFixture(provider)
+    const proof = strictClientsFixture(createCrmFixture(provider))
+    const { fixture } = proof
     const fieldKey = provider === 'deepcrm' ? 'lifecycle_stage' : 'lifecyclestage'
     fixture.fields.contacts.push({ key: fieldKey, label: 'Lifecycle', description: '', type: 'select', multiple: false,
       required: false, readOnly: false, custom: false, archivable: false, hasDefault: false,
@@ -48,8 +50,7 @@ try {
       return originalRespond(route, request)
     }
     const { context, page } = await createCommsPage(browser, fixture, width, 900)
-    const errors = []
-    page.on('pageerror', (error) => errors.push(String(error)))
+    const errors = observeClientsPage(page)
     try {
       await page.goto(`${adminUrl}/comms/customers?view=people`, { waitUntil: 'domcontentloaded' })
       const select = page.getByRole('combobox', { name: 'Lifecycle stage', exact: true })
@@ -149,7 +150,7 @@ try {
       await page.screenshot({ path: join(shots, `${provider}-${width}-saved.png`), fullPage: true })
       await editor.getByRole('button', { name: 'Close', exact: true }).click()
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'horizontal overflow')
-      assert.deepEqual(errors, [])
+      assertClientsProof(proof, errors)
       console.log(`${provider} ${width}px: stage selection, rename, icons, colour, add/remove, autosave, a held invalid list and persistence passed`)
     } finally { await context.close() }
   }
