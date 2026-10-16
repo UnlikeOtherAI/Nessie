@@ -221,12 +221,26 @@ try {
         await waitSavedBoard(page, 'Saved delivery ticket')
       }
       if (phase === 'review') {
+        await page.evaluate(async () => {
+          window.menuCreateEvents = []
+          const { router } = await import('/src/router.tsx')
+          router.subscribe(({ location }) => window.menuCreateEvents.push({ kind: 'navigation',
+            pathname: location.pathname, search: location.search, key: location.key }))
+          let previousCount = 0
+          new MutationObserver(() => {
+            const count = document.querySelectorAll('[role="dialog"]').length
+            if (count !== previousCount) window.menuCreateEvents.push({ kind: 'dialogs', count })
+            previousCount = count
+          }).observe(document.body, { childList: true, subtree: true })
+        })
         await page.getByRole('button', { name: 'New task', exact: true }).click()
+        await page.getByRole('dialog', { name: 'New task', exact: true }).waitFor()
         const createTitle = page.getByRole('dialog').getByRole('textbox', { name: 'Title' })
         await createTitle.fill('Retained new-ticket draft')
         await page.getByRole('dialog').locator('button[aria-label="Close"]').click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
         await page.getByRole('button', { name: 'New task', exact: true }).click()
+        await page.getByRole('dialog', { name: 'New task', exact: true }).waitFor()
         assert.equal(await createTitle.inputValue(), 'Retained new-ticket draft')
         await shot('create-draft-reopened')
         await createTitle.fill('')
@@ -280,24 +294,32 @@ try {
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
         assert.equal(await titleInput.inputValue(), 'Same task local title', 'same-id refresh keeps the active edit')
         const localField = await titleInput.elementHandle()
+        const transitionsBefore = fixture.calls.filter((path) => path.endsWith('/transition')).length
+        fixture.holdPatch()
+        const patchStarted = page.waitForRequest((request) => request.method() === 'PATCH'
+          && new URL(request.url()).pathname === `/api/tasks/${task.id}`)
         await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
         const freshConfirmation = page.getByRole('dialog', { name: 'Cancel “Refreshed server title”?', exact: true })
         await freshConfirmation.waitFor()
+        await patchStarted
         assert.deepEqual(await localField.evaluate((node) => ({ connected: node.isConnected, value: node.value })),
           { connected: true, value: 'Same task local title' })
         await shot('same-task-canonical-refresh')
         await freshConfirmation.getByTestId('confirm-dialog-cancel').click()
         await freshConfirmation.waitFor({ state: 'detached' })
         assert.equal(await titleInput.inputValue(), 'Same task local title')
-        fixture.refreshDetail('Updated delivery ticket')
-        const restoredTitle = page.waitForResponse((response) =>
-          new URL(response.url()).pathname === `/api/tasks/${task.id}`)
-        activitySocket.send(JSON.stringify({ type: 'event', event: 'task.updated', ts: new Date().toISOString(),
-          data: { taskId: task.id, status: 'inbox' } }))
-        assert.equal((await (await restoredTitle).json()).data.title, 'Updated delivery ticket')
-
+        assert.equal(fixture.calls.filter((path) => path.endsWith('/transition')).length, transitionsBefore)
+        const savedLocalTitle = page.waitForResponse(async (response) => response.request().method() === 'GET'
+          && new URL(response.url()).pathname === `/api/tasks/${task.id}`
+          && (await response.json()).data?.title === 'Same task local title')
+        fixture.releasePatch()
+        await savedLocalTitle
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+        const restoredTitle = page.waitForResponse((response) => response.request().method() === 'GET'
+          && new URL(response.url()).pathname === `/api/tasks/${task.id}`)
         await titleInput.fill('Updated delivery ticket')
         await titleInput.press('Tab')
+        assert.equal((await (await restoredTitle).json()).data.title, 'Updated delivery ticket')
       }
       await shot('ticket-detail')
       await page.goBack()
@@ -393,17 +415,19 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unexpected, [], 'every synthetic API response needs an explicit contract')
       results.push({ viewport: name,
-        scenario: 'exact project paging, Retry, safe cards/detail, account isolation and refusal reload', passed: true })
+        scenario: phase === 'board'
+          ? 'safe cards/detail, transition refusal rollback, filters, account and directory-refusal reload'
+          : 'project paging/Retry, safe cards/detail, account isolation and refusal reload', passed: true })
       console.log(`read-cache: ${name} menu, project directory, safe cards, detail and account isolation passed`)
     } catch (error) {
       console.error('dialog lifecycle', JSON.stringify(await page.evaluate(() => ({
-        url: location.href,
+        url: location.href, createEvents: window.menuCreateEvents,
         dialogs: [...document.querySelectorAll('[role="dialog"]')].map((node) => node.outerHTML.slice(-2500)),
       })), null, 2))
       await shot('failure')
       console.error({ errors, pending: fixture.pending, recent: fixture.calls.slice(-20), saved: await saved(page) })
       throw error
-    } finally { fixture.release(); fixture.failTransition(); await context.close() }
+    } finally { fixture.release(); fixture.releasePatch(); fixture.failTransition(); await context.close() }
   }
   await writeFile(resolve(output, 'browser-results.json'), JSON.stringify({ phase, results }, null, 2))
 } finally { await browser.close(); await stopProcess(admin) }
