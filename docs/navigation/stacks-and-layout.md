@@ -147,9 +147,10 @@ authenticated shell; the name follows in a later rename). It owns:
 - **History controls are not Back.** The top bar and the iPad toolbar walk
   the ledger across sections, which Back never does; they consult the
   registry first so they never pop a route under an open owner. A contextual
-  menu selection carries `returnToMenu` in router state. For that entry these
-  controls and route Back use the menu root; the phone stack seeds that root
-  beneath the selection, so a swipe reveals the same destination. A route
+  menu selection uses `openFromMenu()` to put its menu root immediately behind
+  the destination in browser history and carries `returnToMenu` in router state.
+  For that entry these controls and route Back use the menu root; the phone stack
+  seeds that root beneath the selection, so a swipe reveals the same destination. A route
   opened from its room without this state retains the registry parent.
 - **`back({ returnTo, returnToState, fallback })`** is the shared smart Back:
   an explicit return address wins, else a real previous entry pops, else the

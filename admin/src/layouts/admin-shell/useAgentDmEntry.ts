@@ -1,9 +1,9 @@
 import { useCallback, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useLatestAgentConversation } from '../../facades/agents/hooks'
 import type { ChannelRecord } from '../../lib/api-client'
 import { conversationPath } from '../../components/features/agents/conversations/AgentConversationList'
 import { menuReturnState } from '../../navigation/menu-return'
+import { usePhoneNavigation } from './PhoneNavigationProvider'
 
 /**
  * Where pressing a channel's sidebar entry lands, on every layout — the
@@ -26,7 +26,7 @@ export const useAgentDmEntry = (input: {
   channels: readonly ChannelRecord[]
   currentChannelId: string | undefined
 }) => {
-  const navigate = useNavigate()
+  const navigation = usePhoneNavigation()
   const latestConversation = useLatestAgentConversation()
   const pressRef = useRef(0)
   const { agentIdByDmChannelId, channels, currentChannelId } = input
@@ -39,16 +39,16 @@ export const useAgentDmEntry = (input: {
     const startsWithLatest = channels
       .find((channel) => channel.id === channelId)?.startWithLatestConversation === true
     if (!agentId || !startsWithLatest || channelId === currentChannelId) {
-      void navigate(home, { state: menuReturnState() })
+      navigation?.openFromMenu(home, menuReturnState())
       return
     }
     const land = (to: string) => {
-      if (pressRef.current === press) void navigate(to, { state: menuReturnState() })
+      if (pressRef.current === press) navigation?.openFromMenu(to, menuReturnState())
     }
     latestConversation({ agentId, channelId }).then(
       (latest) => land(latest ? conversationPath(latest) : home),
       // The list could not be read: the home is still the DM.
       () => land(home),
     )
-  }, [agentIdByDmChannelId, channels, currentChannelId, latestConversation, navigate])
+  }, [agentIdByDmChannelId, channels, currentChannelId, latestConversation, navigation])
 }

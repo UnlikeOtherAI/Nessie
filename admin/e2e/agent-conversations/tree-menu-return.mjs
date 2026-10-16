@@ -41,7 +41,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
   await openAgentTree(phone, fixture.agent.id)
   await phone.getByTestId('agent-session-sidebar-row').filter({ hasText: title }).last().click()
   await phone.waitForURL((url) => url.pathname === thread)
-  await phone.getByRole('button', { name: 'Back to Channels' }).last().click()
+  await phone.goBack()
   await phone.waitForURL((url) => url.pathname === '/channels')
   await shot(phone, screenshots, 'tree-menu-return', 'phone-from-drawer-back')
 
