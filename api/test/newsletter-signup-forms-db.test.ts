@@ -163,7 +163,8 @@ dbTest('another team’s form is nobody’s: missing to read, change or delete',
 dbTest('a team keeps fifty forms; a delete is a person’s, from a permitted origin', async (t) => {
   const f = await signupWorld(t)
   const list = await f.list()
-  await f.prisma.newsletterSignupForm.createMany({ data: Array.from({ length: NEWSLETTER_SIGNUP_LIMITS.formsPerTeam - 1 },
+  const kept = NEWSLETTER_SIGNUP_LIMITS.formsPerTeam - 1
+  await f.prisma.newsletterSignupForm.createMany({ data: Array.from({ length: kept },
     (_, index) => ({
       fields: [], listId: list.id, name: `Form ${index}`, organizationId: f.seed.organizationId, teamId: f.seed.teamA,
     })) })

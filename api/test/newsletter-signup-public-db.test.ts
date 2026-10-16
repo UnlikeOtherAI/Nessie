@@ -40,7 +40,9 @@ dbTest('the form as the world reads it: no CRM, no cache, any site', async (t) =
   assert.deepEqual(seen.fields.map((field) => field.tag), ['EMAIL', 'FNAME', 'LNAME', 'TOPIC'])
 
   const closed = await f.form()
-  const blocked = NewsletterSignupFormPublicSchema.parse((await f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.form(closed.id))).json().data)
+  const blocked = NewsletterSignupFormPublicSchema.parse(
+    (await f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.form(closed.id))).json().data,
+  )
   assert.equal(blocked.accepting, false)
   const missing = await f.get(NEWSLETTER_SIGNUP_PUBLIC_PATHS.form('00000000-0000-4000-8000-000000000000'))
   assert.equal(missing.statusCode, 404)
@@ -319,7 +321,7 @@ dbTest('any site may post to a form; every other route keeps the API’s allow-l
 
 dbTest('twenty submits a minute from one place, six hundred an hour to one form', async (t) => {
   const f = await signupWorld(t, { rules: {
-    newsletterSubscribeForm: { max: 3, windowMs: 3_600_000 }, newsletterSubscribeIp: { max: 2, windowMs: 60_000 },
+    newsletterSubscribeForm: { max: 3, windowMs: 3_600_000 }, newsletterSubscribePlainIp: { max: 2, windowMs: 60_000 },
   } })
   const tooMany = NEWSLETTER_SIGNUP_WORDS['en-GB'].errors.tooMany
   const form = await f.openForm()

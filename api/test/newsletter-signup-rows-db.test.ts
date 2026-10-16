@@ -29,7 +29,9 @@ const seedRows = async (f: SignupWorld, formId: string) => {
       state: person.state, teamId: f.seed.teamA,
       ...(person.state === 'added'
         ? { authorityId: f.authority.id, providerRecordId: 'crm-cleo', values: undefined }
-        : { values: { EMAIL: person.email, FNAME: person.name[0]!, ...(person.name[1] ? { LNAME: person.name[1] } : {}) } }),
+        : {
+          values: { EMAIL: person.email, FNAME: person.name[0]!, ...(person.name[1] ? { LNAME: person.name[1] } : {}) },
+        }),
       ...(person.state === 'blocked' ? { blockedCode: 'duplicate' } : {}),
     } })
   }

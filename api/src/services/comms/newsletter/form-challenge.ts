@@ -28,12 +28,21 @@ const keys = (authSecret: string) => ({
   hmacSignatureSecret: createHmac('sha256', authSecret).update('nessie.public-form.challenge.v1').digest('hex'),
 })
 
-/** A challenge for one form, with the moment it was issued signed into it. */
-export const issuePublicFormChallenge = (authSecret: string, formId: string, now: number = Date.now()): Promise<Challenge> =>
+/**
+ * A challenge for one form, with the moment it was issued signed into it.
+ * `work` is for tests, which make a quick one; the signature covers it, so no
+ * client can make a challenge easier than it was issued.
+ */
+export const issuePublicFormChallenge = (
+  authSecret: string,
+  formId: string,
+  now: number = Date.now(),
+  work: { cost: number; counter: number } = { cost: COST, counter: randomInt(10_000, 5_000) },
+): Promise<Challenge> =>
   createChallenge({
     algorithm: ALGORITHM,
-    cost: COST,
-    counter: randomInt(10_000, 5_000),
+    cost: work.cost,
+    counter: work.counter,
     data: { form: formId, issuedAt: now },
     deriveKey,
     expiresAt: new Date(now + LIFETIME_MS),

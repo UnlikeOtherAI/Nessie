@@ -318,6 +318,7 @@ expire, because an unsubscribe link that stops working makes people press
 | `GET` / `POST /api/newsletter/unsubscribe/:token` | What the page shows; unsubscribes (JSON `{ scope, reason }`, or a mail app's one-click form); `…/resubscribe` undoes it |
 | `GET /api/newsletter/assets/:token` | A picture's bytes, with an image type pinned |
 | `GET /api/newsletter/forms/:id/public` | A signup form as the world sees it: no CRM, `cache-control: no-store`, any site |
+| `GET /api/newsletter/forms/:id/challenge` | The proof-of-work challenge the script solves before it posts; any site, `no-store` |
 | `POST /api/newsletter/subscribe/post-json?f=` | A script's submit, JSON or form body; any site, with its preflight |
 | `GET /api/newsletter/subscribe/post-json?f=&c=` | The same submit as JSONP |
 | `POST /api/newsletter/subscribe/post?f=` | A plain form's submit, answered `303` to the hosted pages |
@@ -628,7 +629,9 @@ form read. A submit meets, in order:
 1. the form exists and is not `blocked` (`words.errors.notAccepting`);
 2. the honeypot (`newsletterSignupHoneypotName`) is empty — a filled one is
    answered as a success and nothing is kept;
-3. the limits below (`words.errors.tooMany`);
+3. the limits below (`words.errors.tooMany`), then the proof of work and the
+   team's managed challenge ([keeping the forms clean](#keeping-the-forms-clean),
+   `words.errors.challenge`);
 4. `EMAIL` is one bare address a mail server takes (`normalizeOutboundAddress`;
    `words.errors.email`, `field: 'EMAIL'`);
 5. every required field has a value, none is longer than
@@ -715,22 +718,72 @@ than a `429`:
 
 | Bucket | Key | Default |
 | --- | --- | --- |
-| `newsletterSubscribeIp` | the place a submit comes from | 20 a minute |
+| `newsletterSubscribeIp` | the place a submit with a solved challenge comes from | 20 a minute |
+| `newsletterSubscribePlainIp` | the place a plain submit comes from | 5 a minute |
 | `newsletterSubscribeForm` | the form | 600 an hour |
 | `newsletterSignupAddress` | the address, when an email would go | 1 in five minutes |
+| `newsletterSignupAddressDay` | the address, when an email would go | 5 a day |
 
 A place over its limit does not spend the form's. The public routes still
 count against the `publicRouteIp` floor every public route has.
 
 ### Any site may read and post
 
-The form read and `post-json` (with its preflight) answer
+The form read, the challenge and `post-json` (with its preflight) answer
 `Access-Control-Allow-Origin: *`, without credentials, allowing the one
 `content-type` header the script sends. They say so in their own route
 `config.cors`, which the API's single `@fastify/cors` registration
 (`createApiCorsOptions`) reads over its allow-list; every other route answers
 that allow-list exactly as before. The answers carry nothing of anybody's
 session.
+
+### Keeping the forms clean
+
+Every public form is protected by layers that run on Nessie's own servers and
+send nothing to anybody; a team that wants a managed challenge as well brings
+its own Turnstile or hCaptcha keys. A challenge proves work, not a person, so
+passing one never lifts a limit, and every refusal is the one generic
+`words.errors.challenge` or `words.errors.tooMany`: a bot learns nothing from
+`msg`. The rules, in the order a submit meets them:
+
+| Layer | Rule |
+| --- | --- |
+| Honeypot | `b_<id>` not empty → answered as a success, nothing kept |
+| Limits | per place 20 a minute with a solved challenge, 5 without (`newsletterSubscribeIp`, `newsletterSubscribePlainIp`); per form 600 an hour |
+| Proof of work | `GET /api/newsletter/forms/:id/challenge` answers an ALTCHA challenge (`altcha-lib`, `PBKDF2/SHA-256`, cost 5000, counter 5000–10000, ten minutes, signed with keys derived from `NESSIE_AUTH_SECRET`, naming the form and the moment it was issued). The script posts the solution as `altcha`; the routes verify it, refuse one that is forged, expired, for another form or handed in under three seconds after issue, and spend it once in `public_form_challenges` (by its signature; the sweep forgets expired rows, `sweepPublicFormChallenges`) |
+| Plain post | a post with no `altcha` is the no-script path: allowed under the tighter limit, and refused by a form that asks for a managed challenge |
+| Managed challenge | a form with `challenge` on and a team provider: the token in `cf-turnstile-response` or `h-captcha-response` is checked at the provider's siteverify through `safeFetch`, five seconds, no answer is a refusal; `success` is required, and for Turnstile the answer's `hostname` must be the posting page's host |
+| Confirmation emails | per address one in five minutes and five a day (`newsletterSignupAddress`, `newsletterSignupAddressDay`), counted only when an email would go |
+| Flags | never a refusal; the Signups tab shows them: `disposable` (the registrable domain is on `disposable-email-domains-js`), `fast` (solved within three to five seconds), `repeated` (the address came to one of the team's forms in the last day) |
+
+A team's provider, site key and secret are Newsletter › Settings
+(`NewsletterSettingsSchema.challenge`). The secret is sealed in the secret
+store the moment it is written and only its reference is kept
+(`challengeSecretRef`); settings answer `secretSet`, never the secret. A new
+site key keeps the secret, another provider drops it, and removing the
+provider drops both and turns the challenge off on every form of the team. A
+form may ask for the challenge only while the team holds a provider's key and
+secret (`NEWSLETTER_CHALLENGE_NOT_CONFIGURED`); the public form says which
+widget to draw (`challenge: { provider, siteKey }`).
+
+### Where a form is live
+
+A form is installed when its snippet runs on a real page: the script asks for
+its challenge as the page loads, and a post counts too. The challenge and post
+routes take the page's origin from `Origin`, else the `Referer`'s origin, and
+note it on the form (`installation`: first and last seen, twenty origins
+newest first) in one conditional statement, at most once an hour for an origin
+already known (`recordNewsletterSignupFormSeen`). Nessie's own hosted page and
+the admin's preview never count, nor does a page with an opaque origin; in
+production neither does a developer's `localhost`. Recording is a by-product
+of answering the page: its failure never fails the request. An installed form
+is listed under Clients › Channels only when the team turns `channel` on — a
+signup does not ask to be contacted — and is recorded either way.
+
+A new form created with no list (`listId: null`) gets a contact list of its
+own, named after the form (with " (2)", " (3)"… when the team has that name),
+in the same transaction, so the form is that list's one source; it counts
+against the team's 200 lists like any other.
 
 ### Routes
 
@@ -868,6 +921,10 @@ element is there is in
   function, and once over real SMTP framing to a local socket; they drive the
   sweeps, which look at every campaign in the database, so they need a
   database of their own.
+- Signup forms and consent: `api/test/newsletter-signup-*-db.test.ts` and
+  `newsletter-consent-db.test.ts` (forms, the public routes, the layers that
+  keep forms clean, where a form is live, the signups page, consent) and the
+  team-admin `newsletter-signup-fields.test.ts`, in the same gate.
 - The agent tools: `packages/runtime` `builtin-newsletter-tools.test.ts` (the
   nine, their category, the designer's form, and no tool that sends) and
   `worker/test/db/newsletter-tools.test.ts` (a draft prepared as a person,
