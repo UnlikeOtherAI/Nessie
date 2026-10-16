@@ -49,7 +49,9 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
     prisma.knowledgePageVersion.create({ data: {
       pageId, versionNumber, body: text, authorType: 'user', authorId: 'fixture',
       changeComment: 'A comment must never enter a listing',
-      ...(privateSource ? { basisScopes: { create: { scopeId: privateScope, scopeType: 'channel' } } } : {}),
+      ...(privateSource ? { basisScopes: { create: {
+        organizationId: organization.id, scopeId: privateScope, scopeType: 'channel',
+      } } } : {}),
     } })
   const folder = await create('Folder', null, 'folder')
   for (let index = 0; index < 24; index += 1) {
