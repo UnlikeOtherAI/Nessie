@@ -118,6 +118,7 @@ test('a Windows desktop executor persists its own backend and supervisor', async
 })
 
 const actorContext = {
+  actionContext: { uoaIdentity: undefined },
   actor: { actorId: userId, actorType: 'user' },
   tenant: { organizationId },
 } as unknown as AuthorizedActionContext

@@ -12,6 +12,7 @@ import {
   TriggerMachineAccessViewSchema,
 } from '@nessie/schemas'
 import {
+  listLiveTeamPeopleWithNames,
   listStandingPolicyMachineOptions,
   loadExecutorHoldingTicket,
   loadTriggerMachineAccess,
@@ -96,14 +97,23 @@ export const registerStandingPolicyViewRoutes = (app: FastifyInstance, deps: Rou
     const policies = await listExecutorStandingPolicies(prisma, {
       executorId, organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
     })
+    const people = actor.tenant.teamId ? await listLiveTeamPeopleWithNames(prisma, {
+      organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId,
+      userId: actor.actor.actorId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+    }) : []
+    const peopleById = new Map(people.map((person) => [person.userId, person]))
     // Which ticket holds the machine, on the row of the policy it holds it under.
     const holder = await loadExecutorHoldingTicket(prisma, {
       executorId, isOrganizationAdmin: isAdminActor(actor), organizationId: actor.tenant.organizationId,
       viewerUserId: actor.actor.actorId,
     })
     return createApiResponse(ExecutorStandingPolicyListResponseSchema.parse({
-      policies: policies.map((policy) => ({
-        ...policy, holdingTicket: holder && holder.policyId === policy.id ? holder.ticket : null,
+      policies: policies.map(({ authorUserId, ...policy }) => ({
+        ...policy,
+        authorName: peopleById.get(authorUserId)?.displayName ?? null,
+        holdingTicket: holder && holder.policyId === policy.id ? holder.ticket : null,
       })),
     }))
   })

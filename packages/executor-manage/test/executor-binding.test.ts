@@ -15,6 +15,9 @@ const agentId = '00000000-0000-4000-8000-000000000003'
 const executorId = '00000000-0000-4000-8000-000000000004'
 const capabilityRevisionId = '00000000-0000-4000-8000-000000000005'
 const runId = '00000000-0000-4000-8000-000000000006'
+const roomProjectId = '00000000-0000-4000-8000-000000000008'
+const roomTeamId = '00000000-0000-4000-8000-000000000009'
+const hiddenSystemTeamId = '00000000-0000-4000-8000-000000000010'
 const handle = 'a'.repeat(43)
 
 const descriptor = {
@@ -59,7 +62,7 @@ const candidate = {
   runId,
 }
 
-const bindingPrisma = (state: { authorizationRevision?: number; consumed?: number }) => {
+const bindingPrisma = (state: { authorizationRevision?: number; consumed?: number; requestedTeamId?: string }) => {
   let created = false
   const client = {
     $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(client),
@@ -110,12 +113,23 @@ const bindingPrisma = (state: { authorizationRevision?: number; consumed?: numbe
       findUnique: async () => ({ descriptor, id: capabilityRevisionId, reviewStatus: 'active' }),
     },
     executorTeamAccess: { findUnique: async () => null },
-  organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organizationMember: {
+      findFirst: async () => ({ id: 'local-membership' }),
+      findUnique: async () => ({ deactivatedAt: null }),
+    },
+    team: { findFirst: async ({ where }: { where: { id: string } }) => {
+      state.requestedTeamId = where.id
+      return { id: where.id, externalOrgId: null, externalTeamId: null,
+        project: { organization: { externalOrgId: null } } }
+    } },
+    teamMember: { findUnique: async () => ({ userId: actorUserId }) },
     projectMember: { findFirst: async () => null },
     run: {
       findUnique: async () => ({
         agentId,
-        thread: { channel: { organizationId, projectId: null } },
+        thread: { channel: { organizationId, projectId: roomProjectId, teamId: hiddenSystemTeamId,
+          project: { teamId: roomTeamId } } },
         triggerMessage: { userId: actorUserId },
       }),
     },
@@ -140,6 +154,7 @@ test('candidate binding pins a run operation and advances a distinct fence', asy
   assert.equal(result.executorId, executorId)
   assert.equal(result.fence, '41')
   assert.equal(state.consumed, 1)
+  assert.equal(state.requestedTeamId, roomTeamId, 'the room uses its project team, never the hidden home team')
 })
 
 test('binding rejects a candidate after its authorization revision changes', async () => {

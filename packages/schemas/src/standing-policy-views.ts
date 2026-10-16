@@ -158,7 +158,7 @@ export const ExecutorStandingPolicyRowSchema = z
     suspendedReason: ExecutorStandingPolicySuspendedReasonSchema.nullable(),
     trigger: z.object({ id: uuid, name: z.string().min(1) }).strict().nullable(),
     agentName: z.string().min(1).nullable(),
-    authorName: z.string().min(1),
+    authorName: z.string().min(1).nullable(),
     confirmedAt: timestamp.nullable(),
     createdAt: timestamp,
     /** Tickets working on this machine under it now. */

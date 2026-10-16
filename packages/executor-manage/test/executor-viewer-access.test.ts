@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { listExecutorIndex, listVisibleExecutors, updateExecutorSharing } from '../src/index.js'
-import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
+import { leaseTestPrisma, seedLeaseWorld, localPeopleForTeam } from './lease-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -16,16 +16,16 @@ dbTest('each listed computer says how its reader reaches it, naming only what th
       { teamId: team.id, userId: world.holderId, role: 'admin' },
       { teamId: team.id, userId: world.memberId, role: 'member' },
     ] })
+    const people = () => localPeopleForTeam(prisma, world.organizationId, team.id)
     const access = async (userId: string) => (await listExecutorIndex(prisma, world.contextFor(userId), {}))
       .data.find((executor) => executor.id === world.executorId)?.viewerAccess
     const change = (value: Parameters<typeof updateExecutorSharing>[2]['change']) => updateExecutorSharing(
       prisma, world.adminContext, { executorId: world.executorId, teamId: team.id, change: value },
+      people(),
     )
-    const owner = await prisma.user.findUniqueOrThrow({ where: { id: world.adminId } })
-
     assert.deepEqual(await access(world.adminId), { kind: 'owner' })
     assert.deepEqual(await access(world.holderId), {
-      kind: 'person', owner: { userId: world.adminId, name: owner.displayName },
+      kind: 'person', owner: { userId: world.adminId, name: null },
     }, 'a person the owner named learns who shared it')
     assert.equal(await access(world.memberId), undefined, 'an unshared machine is not listed at all')
 

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import {
   ExecutorCapabilityDescriptorSchema,
   ExecutorCandidateHandleSchema,
@@ -12,6 +13,7 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { ensureExecutorLogicalTools } from './executor-logical-tools.js'
 import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
+import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
 
 export type ExecutorBindingInput = {
   actorUserId: string
@@ -221,7 +223,7 @@ export const bindExecutorCandidateInTransaction = async (
   await lockExecutor(tx, candidate.executorId)
   // The executor lock makes all below reads coherent with management changes,
   // descriptor review, daemon fencing, and other bindings for this machine.
-  const [executor, capabilityRevision, run, membership, logicalTools] = await Promise.all([
+  const [executor, capabilityRevision, run, entitlements, logicalTools] = await Promise.all([
     tx.executor.findUnique({
       where: { id: candidate.executorId },
       include: {
@@ -244,17 +246,13 @@ export const bindExecutorCandidateInTransaction = async (
       select: {
         agentId: true,
         triggerMessage: { select: { id: true, role: true, userId: true } },
-        thread: { select: { channel: { select: { organizationId: true, projectId: true } } } },
+        thread: { select: { channel: { select: {
+          organizationId: true, projectId: true, teamId: true, project: { select: { teamId: true } },
+        } } } },
       },
     }),
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: candidate.executor.organizationId,
-          userId: candidate.actorUserId,
-        },
-      },
-      select: { deactivatedAt: true },
+    resolveExecutorActorEntitlements(tx, {
+      organizationId: candidate.executor.organizationId, userId: candidate.actorUserId,
     }),
     ensureExecutorLogicalTools(tx, candidate.executor.organizationId),
   ])
@@ -266,8 +264,11 @@ export const bindExecutorCandidateInTransaction = async (
         && run.triggerMessage.role === 'system' && run.triggerMessage.userId === null
       : run.triggerMessage?.userId === input.actorUserId)
     || run.thread.channel.organizationId !== candidate.executor.organizationId
-    || !membership
-    || membership.deactivatedAt
+    || !(await executorHasLiveTeamEntitlement(tx, {
+      organizationId: candidate.executor.organizationId,
+      teamId: channelRoomTeamId(run.thread.channel),
+      userId: candidate.actorUserId,
+    }, entitlements))
     || !executor
     || !capabilityRevision
   ) {

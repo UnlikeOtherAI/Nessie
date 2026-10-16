@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { channelRoomTeamId } from '@nessie/db'
 import { ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import type { ExecutorCodingSessionOwner } from './executor-coding-session-owner.js'
 import { isExecutorLeaseLive } from './executor-conversation-lease.js'
@@ -11,6 +12,7 @@ import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
 import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
 import { resolveChatReminderMachines } from './executor-chat-reminder-binding.js'
+import { executorHasLiveTeamEntitlement, resolveExecutorActorEntitlements } from './executor-access.js'
 
 const CODING_SESSION_OPERATION_KEYS = new Set([
   'coding.launch',
@@ -199,7 +201,7 @@ export const assertExecutorCommandBindingCurrent = async (
       'Executor binding is no longer authorized for new work.',
     )
   }
-  const [capabilityRevision, run, membership, agent, logicalTools] = await Promise.all([
+  const [capabilityRevision, run, entitlements, agent, logicalTools] = await Promise.all([
     tx.executorCapabilityRevision.findUnique({
       where: { id: binding.capabilityRevisionId },
       select: { descriptor: true, reviewStatus: true },
@@ -209,17 +211,13 @@ export const assertExecutorCommandBindingCurrent = async (
       select: {
         agentId: true,
         triggerMessage: { select: { userId: true } },
-        thread: { select: { channel: { select: { organizationId: true, projectId: true } } } },
+        thread: { select: { channel: { select: {
+          organizationId: true, projectId: true, teamId: true, project: { select: { teamId: true } },
+        } } } },
       },
     }),
-    tx.organizationMember.findUnique({
-      where: {
-        organizationId_userId: {
-          organizationId: executor.organizationId,
-          userId: candidate.actorUserId,
-        },
-      },
-      select: { deactivatedAt: true },
+    resolveExecutorActorEntitlements(tx, {
+      organizationId: executor.organizationId, userId: candidate.actorUserId,
     }),
     tx.agent.findFirst({
       where: { id: candidate.agentId, organizationId: executor.organizationId },
@@ -281,8 +279,11 @@ export const assertExecutorCommandBindingCurrent = async (
     || run.agentId !== candidate.agentId
     || (!standing && !reminderAuthorized && run.triggerMessage?.userId !== candidate.actorUserId)
     || run.thread.channel.organizationId !== executor.organizationId
-    || !membership
-    || membership.deactivatedAt !== null
+    || !(await executorHasLiveTeamEntitlement(tx, {
+      organizationId: executor.organizationId,
+      teamId: run ? channelRoomTeamId(run.thread.channel) : '',
+      userId: candidate.actorUserId,
+    }, entitlements))
     || !decision.available
   ) {
     throw new ExecutorError(

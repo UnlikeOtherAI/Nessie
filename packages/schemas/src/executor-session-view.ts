@@ -53,5 +53,5 @@ export const ExecutorHostSessionListSchema = z.array(HostSessionSummarySchema.ex
 }).strict()).max(200)
 
 export const ExecutorSessionSharesSchema = z.array(z.object({
-  userId: z.string().uuid(), displayName: z.string().nullable(), email: z.string(),
+  userId: z.string().uuid(), displayName: z.string().nullable(), email: z.string().nullable(),
 }).strict())

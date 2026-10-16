@@ -16,7 +16,8 @@ import { isProjectAccessibleToUser, projectOwningTeamId, ticketWorkThreadTitle }
 
 export type TicketSessionOwner = {
   agentId: string
-  ticketWork: NonNullable<ExecutorCodingSessionRecord['ticketWork']>
+  authorUserId: string
+  ticketWork: Omit<NonNullable<ExecutorCodingSessionRecord['ticketWork']>, 'authorName'>
 }
 
 export const loadTicketSessionOwners = async (
@@ -41,7 +42,7 @@ export const loadTicketSessionOwners = async (
     take: 100,
     select: {
       agentId: true, policyId: true, projectId: true, sessionIds: true, taskId: true,
-      policy: { select: { authorUserId: true, author: { select: { displayName: true } } } },
+      policy: { select: { authorUserId: true } },
       task: { select: { externalLink: { select: { externalKey: true } }, title: true } },
     },
   })
@@ -72,8 +73,8 @@ export const loadTicketSessionOwners = async (
     if (ownerKey !== session.ownerKey) continue
     owners.set(session.sessionId, {
       agentId: record.agentId,
+      authorUserId: record.policy.authorUserId,
       ticketWork: {
-        authorName: record.policy.author.displayName,
         ticket: await canRead(record.projectId)
           ? { projectId: record.projectId, taskId: record.taskId, title: ticketWorkThreadTitle(record.task) }
           : null,

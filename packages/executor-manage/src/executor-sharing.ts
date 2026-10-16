@@ -11,17 +11,26 @@ import { closeExecutorCodingSessionsInTransaction } from './executor-coding-sess
 
 type Client = PrismaClient | Prisma.TransactionClient
 
+export type ExecutorTeamPerson = {
+  userId: string
+  displayName: string | null
+  email: string | null
+  orgRole: string | null
+  teamRole: string | null
+}
+
 const refused = () => new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED, 'This team access is unavailable.')
 
 const requireSharingTeam = async (
   prisma: Client, actor: AuthorizedActionContext, executorId: string, teamId: string,
+  people: readonly ExecutorTeamPerson[],
 ) => {
   await requireManagedExecutor(prisma, actor, executorId)
-  if (teamId !== selectedTeamIdOf(actor.tenant)) throw refused()
+  if (teamId !== selectedTeamIdOf(actor.tenant)
+    || !people.some((person) => person.userId === actor.actor.actorId)) throw refused()
   const [team, executor] = await Promise.all([
     prisma.team.findFirst({ where: {
       id: teamId, systemManaged: false, project: { organizationId: actor.tenant.organizationId },
-      members: { some: { userId: actor.actor.actorId } },
     }, select: { id: true, externalTeamId: true } }),
     prisma.executor.findUniqueOrThrow({ where: { id: executorId }, include: { teamAccess: true } }),
   ])
@@ -35,28 +44,28 @@ const requireSharingTeam = async (
 
 export const getExecutorSharing = async (
   prisma: Client, actor: AuthorizedActionContext, executorId: string, teamId: string,
+  people: readonly ExecutorTeamPerson[],
 ): Promise<ExecutorSharingView> => {
-  const executor = await requireSharingTeam(prisma, actor, executorId, teamId)
-  const [people, projects, members, candidates] = await Promise.all([
+  const executor = await requireSharingTeam(prisma, actor, executorId, teamId, people)
+  const [assignments, projects, candidates] = await Promise.all([
     prisma.executorPrivateAssignment.findMany({ where: { executorId, principalKind: 'user' },
-      include: { user: { select: { displayName: true } } }, orderBy: { createdAt: 'asc' } }),
+      select: { role: true, userId: true }, orderBy: { createdAt: 'asc' } }),
     prisma.executorProjectAccess.findMany({ where: { executorId }, select: { projectId: true } }),
-    prisma.teamMember.findMany({ where: { teamId, user: {
-      organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } },
-    } }, include: { user: { select: { displayName: true } } } }),
     prisma.project.findMany({ where: { teamId, organizationId: actor.tenant.organizationId, channelRoot: false,
       OR: [{ visibility: 'public' }, { members: { some: { userId: actor.actor.actorId } } }],
     }, select: { id: true, name: true } }),
   ])
   return {
     executorId, teamId, ownerUserId: executor.pairingOwnerUserId, everyone: executor.teamAccess?.everyone ?? false,
-    people: people.flatMap((entry) => entry.userId && entry.user ? [{
-      userId: entry.userId, name: entry.user.displayName, role: entry.role,
-    }] : []),
+    people: assignments.flatMap((entry) => {
+      if (!entry.userId) return []
+      const person = people.find((candidate) => candidate.userId === entry.userId)
+      return person ? [{ userId: entry.userId, name: person.displayName, role: entry.role }] : []
+    }),
     projects: projects.map((entry) => ({
       projectId: entry.projectId, name: candidates.find((p) => p.id === entry.projectId)?.name ?? 'Private project',
     })),
-    availablePeople: members.map((entry) => ({ userId: entry.userId, name: entry.user.displayName })),
+    availablePeople: people.map((entry) => ({ userId: entry.userId, name: entry.displayName })),
     availableProjects: candidates.map((entry) => ({ projectId: entry.id, name: entry.name })),
   }
 }
@@ -65,19 +74,17 @@ export const getExecutorSharing = async (
 export const updateExecutorSharing = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
   input: { executorId: string; teamId: string; change: ExecutorSharingChange },
+  people: readonly ExecutorTeamPerson[],
 ) => prisma.$transaction(async (tx) => {
   const { executorId, teamId, change } = input
   await lockExecutorMutation(tx, executorId)
-  const executor = await requireSharingTeam(tx, actor, executorId, teamId)
+  const executor = await requireSharingTeam(tx, actor, executorId, teamId, people)
   const leases = await listLiveExecutorLeaseRefs(tx, executorId)
   await tx.executorTeamAccess.upsert({ where: { executorId }, create: { executorId, teamId }, update: {} })
   if (change.kind === 'person') {
     if (change.userId === executor.pairingOwnerUserId && change.role !== 'admin') throw refused()
     if (change.role) {
-      const member = await tx.teamMember.findFirst({ where: { teamId, userId: change.userId,
-        user: { organizationMembers: { some: { organizationId: actor.tenant.organizationId, deactivatedAt: null } } },
-      } })
-      if (!member) throw refused()
+      if (!people.some((person) => person.userId === change.userId)) throw refused()
       await setPrivateAssignmentInTransaction(tx, actor, {
         executorId, assignment: { principalKind: 'user', userId: change.userId, role: change.role },
       })

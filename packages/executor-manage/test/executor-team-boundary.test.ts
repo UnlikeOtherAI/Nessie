@@ -69,7 +69,7 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
     assert.equal(await getExecutorForManagement(prisma, world.adminContext, siblingId), null)
     await assert.rejects(updateExecutorSharing(prisma, world.adminContext, {
       executorId: siblingId, teamId: teamB.id, change: { kind: 'team', enabled: true },
-    }), { code: 'EXECUTOR_NOT_FOUND' })
+    }, []), { code: 'EXECUTOR_NOT_FOUND' })
     assert.equal(await canReadExecutorStatus(prisma, { executorId: siblingId,
       organizationId: world.organizationId, userId: world.adminId, teamId: teamA }), false)
     assert.equal(await canReadExecutorStatus(prisma, { executorId: siblingId,
