@@ -39,6 +39,15 @@ an immutable version/hash receipt and the exact disclosure grant id. Previously
 consumed raw sources remain in the additive run sink; a release cannot authorize
 such a separate read.
 
+Finder and Project Docs use the required provider `listPageSummaries` read.
+It batches every version's source/basis facts and uses this same projection
+for a reader restricted to a published body. Only the exact published text
+needed for its caption is hydrated; body, storage reference and version comment
+are removed before the summary response. Full page/history and worker
+`listPages` reads retain their original body and integrity receipt contracts.
+See [Documents menu loading](../testing/document-menu-loading.md) for query and
+rendered-flow verification.
+
 A confined private email watch may use that body only inside its explicitly
 reviewed project. Before SMTP/Gmail dispatch the existing current-owner and
 permission checks additionally revalidate each admitted body receipt and its
