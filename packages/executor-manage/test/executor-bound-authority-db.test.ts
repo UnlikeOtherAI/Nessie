@@ -14,16 +14,11 @@ import { leaseTestPrisma } from './lease-fixture.js'
 
 const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 })
 const privateKeyPem = pair.privateKey.export({ format: 'pem', type: 'pkcs1' }).toString()
-const settings = {
-  authBaseUrl: 'https://uoa.example.test', clientSecret: 'test-only',
-  configUrl: 'https://nessie.example.test/config', kid: 'executor-bound-db-test',
-  privateKeyPem, sourceDomain: 'nessie.example.test',
-}
+const privateKeyB64 = Buffer.from(privateKeyPem).toString('base64')
 
 const responseDeps = (org: Record<string, unknown>): ResolveLiveEntitlementsDeps => ({
   fetchImpl: async () => new Response(JSON.stringify({ org }), { status: 200 }) as never,
   resolveHost: async () => ['93.184.216.34'] as never,
-  settings,
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -45,6 +40,13 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
   const identity: UoaSessionIdentity = {
     organizationId: externalOrgId, teamId: externalTeamA, subject, tokenVersion: 11,
   }
+  const previousEnvironment = { ...process.env }
+  process.env.UOA_DOMAIN = 'nessie.example.test'
+  process.env.UOA_CONFIG_URL = 'https://nessie.example.test/config'
+  process.env.UOA_CONFIG_JWT_KID = 'executor-bound-db-test'
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = privateKeyB64
+  process.env.UOA_CLIENT_SECRET = 'test-only'
+  process.env.UOA_BASE_URL = 'https://uoa.example.test'
 
   try {
     await prisma.user.create({ data: { id: userId, uoaSub: subject } })
@@ -143,6 +145,8 @@ dbTest('bound executor access follows live UOA team authority and refuses stale 
       await prisma.user.deleteMany({ where: { id: userId } })
     } finally {
       await prisma.$disconnect()
+      for (const key of Object.keys(process.env)) if (!(key in previousEnvironment)) delete process.env[key]
+      Object.assign(process.env, previousEnvironment)
     }
   }
 })
