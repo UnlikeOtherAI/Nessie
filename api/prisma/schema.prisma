@@ -12564,7 +12564,9 @@ model CommsWebsiteChatVisitor {
   id                String    @id @default(uuid()) @db.Uuid
   endpointId        String    @map("endpoint_id") @db.Uuid
   visitorId         String    @map("visitor_id")
-  tokenHash         String    @map("token_hash")
+  /// sha256 hex of the bearer the visitor's browser holds, replaced each time
+  /// it starts a conversation. Unique: a token names one visitor, found by index.
+  tokenHash         String    @unique @map("token_hash")
   name              String?
   email             String?
   consentAcceptedAt DateTime? @map("consent_accepted_at")
