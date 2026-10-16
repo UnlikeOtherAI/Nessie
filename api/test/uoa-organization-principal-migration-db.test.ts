@@ -217,11 +217,9 @@ emptyDbTest('backfills bound identity anchors, preserves local principals, and f
     VALUES ($1, 'UOA Team Label', $2, $3, $4, now(), now()),
            ($5, 'Local Team Name', $6, NULL, NULL, now(), now())`,
   [boundTeamId, boundProjectId, `uoa-org-bound-${suffix}`, `uoa-team-${suffix}`, localTeamId, localProjectId])
-  await successClient.query(`
-    UPDATE projects SET team_id = $2 WHERE id = $1;
-    UPDATE projects SET team_id = $2 WHERE id = $3;
-    UPDATE projects SET team_id = $4 WHERE id = $5`,
-  [boundProjectId, boundTeamId, productProjectId, localTeamId, localProjectId])
+  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [boundProjectId, boundTeamId])
+  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [productProjectId, boundTeamId])
+  await successClient.query('UPDATE projects SET team_id = $2 WHERE id = $1', [localProjectId, localTeamId])
   await successClient.query(`UPDATE projects SET team_id = $2 WHERE id = $1`, [boundProjectId, localTeamId])
   await assert.rejects(
     successClient.query(hierarchyMigrationSql),
