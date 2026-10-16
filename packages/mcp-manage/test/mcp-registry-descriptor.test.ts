@@ -92,12 +92,23 @@ test('every descriptor authority change invalidates an old allowed grant', () =>
   }
 })
 
-test('historic malformed metadata and absent output preserve empty-annotation consent', () => {
-  const expected = fingerprintMcpToolDescriptor({ annotations: {}, description: descriptor.description,
-    inputSchema: descriptor.inputSchema, name: 'records:read', outputSchema: null })
-  for (const metadata of [null, undefined, [], false, 'invalid', {},
-    { mcpToolDescriptorAnnotations: null }, { mcpToolDescriptorAnnotations: [] },
-    { mcpToolDescriptorAnnotations: 'invalid' }]) {
-    assert.equal(fingerprint({ ...descriptor, metadata, outputSchema: undefined }), expected)
+test('historic malformed metadata retains distinct absent and explicit-null output consent', () => {
+  const outputs = [
+    { outputSchema: undefined,
+      expected: 'sha256:83151c443cf2362c87bd7a37c8b9ce68a155744c4900cade95b0219fed9ecab7' },
+    { outputSchema: null,
+      expected: 'sha256:0ab96fec136c42e7b061cc6c27cfef84e3ec0b27ca73bdfbe62f2bfe385d045c' },
+  ]
+  assert.notEqual(fingerprint({ ...descriptor, metadata: null, outputSchema: undefined }),
+    fingerprint({ ...descriptor, metadata: null, outputSchema: null }))
+  for (const { outputSchema, expected } of outputs) {
+    const legacy = fingerprintMcpToolDescriptor({ annotations: {}, description: descriptor.description,
+      inputSchema: descriptor.inputSchema, name: 'records:read', outputSchema })
+    assert.equal(legacy, expected, 'each fixed digest pins its own pre-refactor output-schema behavior')
+    for (const metadata of [null, undefined, [], false, 'invalid', {},
+      { mcpToolDescriptorAnnotations: null }, { mcpToolDescriptorAnnotations: [] },
+      { mcpToolDescriptorAnnotations: 'invalid' }]) {
+      assert.equal(fingerprint({ ...descriptor, metadata, outputSchema }), expected)
+    }
   }
 })
