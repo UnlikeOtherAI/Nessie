@@ -161,7 +161,9 @@ try {
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
       await current(page).getByRole('button', { name: 'Open Delivery', exact: true }).click()
-      await page.waitForURL(`**/projects/${ids.project}/board*`)
+      await page.waitForURL((url) => url.pathname === `/projects/${ids.project}`
+        || url.pathname === `/projects/${ids.project}/board`)
+      await shot('restored-project-doorway-held')
       fixture.release()
       await visible(page, 'Saved delivery ticket').waitFor()
       await waitSaved(page, 'Saved delivery ticket')
