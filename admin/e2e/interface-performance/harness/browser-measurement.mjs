@@ -1,0 +1,66 @@
+import { freemem, hostname, loadavg, platform, totalmem } from 'node:os'
+import { RequestLedger } from './request-ledger.mjs'
+
+export const profiles = {
+  standard: { cpuRate: 1, latency: 0, downloadThroughput: -1, uploadThroughput: -1 },
+  constrained: { cpuRate: 4, latency: 80, downloadThroughput: 200_000, uploadThroughput: 93_750 },
+}
+
+export const hostSnapshot = () => ({ hostname: hostname(), platform: platform(),
+  freeMemoryBytes: freemem(), totalMemoryBytes: totalmem(),
+  loadAverage: platform() === 'win32' ? null : loadavg(),
+  loadNote: platform() === 'win32' ? 'Use the separately captured Windows CPU/process probe.' : null })
+
+export const installLongTaskObserver = async (context) => context.addInitScript(() => {
+  window.__interfacePerformanceLongTasks = []
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      window.__interfacePerformanceLongTasks.push({ startTime: entry.startTime, duration: entry.duration })
+    }
+  }).observe({ type: 'longtask', buffered: true })
+})
+
+export const measureScenario = async ({ page, context, scenario, fixture, baseURL, profile, viewport }) => {
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Performance.enable')
+  await cdp.send('Network.enable')
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: profiles[profile].cpuRate })
+  const { latency, downloadThroughput, uploadThroughput } = profiles[profile]
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency, downloadThroughput, uploadThroughput })
+  const metric = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics
+    .map(({ name, value }) => [name, value]))
+  const before = await metric()
+  const ledger = new RequestLedger()
+  const detach = ledger.attach(page)
+  let readyMs
+  let idleStartMs
+  const frames = { websocketSent: 0, websocketReceived: 0, websocketBytes: 0, eventSourceMessages: 0 }
+  page.on('websocket', (socket) => {
+    socket.on('framesent', ({ payload }) => { frames.websocketSent += 1; frames.websocketBytes += payload.length })
+    socket.on('framereceived', ({ payload }) => { frames.websocketReceived += 1; frames.websocketBytes += payload.length })
+  })
+  cdp.on('Network.eventSourceMessageReceived', () => { frames.eventSourceMessages += 1 })
+  try {
+    await scenario.run({ page, context, baseURL, fixture, profile, viewport })
+    readyMs = ledger.clock() - ledger.startedAt
+    // Explicit observation window; readiness is the scenario's content assertion.
+    await page.waitForTimeout(scenario.settleMs ?? 300)
+    if (scenario.idleMs) {
+      idleStartMs = ledger.clock() - ledger.startedAt
+      await page.waitForTimeout(scenario.idleMs)
+    }
+  } finally { await detach() }
+  const after = await metric()
+  const longTasks = await page.evaluate(() => window.__interfacePerformanceLongTasks ?? [])
+  const result = {
+    readyMs, requests: ledger.summary(), readyRequests: ledger.summary(readyMs),
+    requestRecords: ledger.records, traffic: frames,
+    idle: idleStartMs === undefined ? null : { durationMs: scenario.idleMs,
+      requests: ledger.records.filter((row) => row.startedMs >= idleStartMs) },
+    cpu: { taskDurationMs: 1000 * (after.TaskDuration - before.TaskDuration),
+      scriptDurationMs: 1000 * (after.ScriptDuration - before.ScriptDuration), longTasks },
+  }
+  await scenario.finalize?.({ page, fixture, result })
+  await cdp.detach()
+  return result
+}

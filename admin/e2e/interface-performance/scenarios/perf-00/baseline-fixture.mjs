@@ -1,0 +1,88 @@
+import { createReadCacheFixtures, ids, channels } from '../../../read-cache/fixtures.mjs'
+
+export { ids, channels }
+export const uid = (number) => `a0000000-0000-4000-8000-${String(number).padStart(12, '0')}`
+const at = '2026-10-16T09:00:00.000Z'
+const meta = (total) => ({ total, hasMore: false, nextCursor: null, prevCursor: null })
+export const spaceId = uid(1)
+
+export const installBaselineFixture = async (context, { threadRows = 1, cards = 50, pages = 100,
+  role = 'admin', team = 'primary', uoa = false } = {}) => {
+  const shell = createReadCacheFixtures({ navigationStyle: 'tree' })
+  const teamId = team === 'primary' ? ids.team : uid(2)
+  const roots = Array.from({ length: threadRows }, (_, index) => ({
+    id: uid(100 + index), threadId: channels[0].defaultThreadId,
+    role: 'user', userId: ids.user, content: `Performance question ${index + 1}`,
+    createdAt: at, reactions: [], agentId: null, rootMessageId: null,
+  }))
+  const replies = roots.map((root, index) => ({ ...root, id: uid(200 + index),
+    rootMessageId: root.id, content: `Performance answer ${index + 1}` }))
+  const tasks = Array.from({ length: cards }, (_, index) => ({
+    id: uid(300 + index), organizationId: ids.org, projectId: ids.project, boardId: ids.board,
+    columnId: '11111111-1111-4111-8111-000000000006', position: index,
+    iterationId: null, storyPoints: null, fieldValues: {}, externalLink: null,
+    agentId: null, parentTaskId: null, type: null, runId: null, status: 'inbox', priority: 'medium',
+    dueDate: null, archivedAt: null, title: `Performance ticket ${index + 1}`, purpose: null, detail: null,
+    assigneeUserId: null, assigneeAgentId: null, assigneeName: null, ownerUserId: ids.user,
+    ownerName: 'Reader', createdByUserId: ids.user, labels: [], commentCount: 0, attachmentCount: 0,
+    viewerCanEdit: role === 'admin', createdAt: at, updatedAt: at,
+  }))
+  const documents = Array.from({ length: pages }, (_, index) => ({
+    id: uid(1000 + index), spaceId, title: `Performance document ${index + 1}`, kind: 'document',
+    parentPageId: null, metadata: {}, position: index, status: index % 2 ? 'published' : 'draft',
+    labels: [], summary: null, createdAt: at, updatedAt: at, publishedVersionId: null,
+    latestVersion: { id: uid(3000 + index), body: `Draft ${index + 1}: ${'Synthetic document text. '.repeat(30)}`,
+      createdAt: at, authorType: 'user' }, publishedVersion: null,
+    sourceRef: `knowledge:${uid(1000 + index)}`, visibilityReason: 'owner', policyChainTrace: [],
+  }))
+  const space = { id: spaceId, spaceId, name: 'Performance documents', canRead: true,
+    canWrite: role === 'admin', canManageAccess: role === 'admin', visibility: 'private',
+    writeRestricted: false, ownerAgentId: null, ownerUserId: ids.user, projectId: ids.project,
+    projectName: 'Delivery', organizationId: ids.org, teamId, metadata: { personal: true },
+    createdAt: at, updatedAt: at, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [] }
+  await context.addInitScript(() => localStorage.setItem('nessie.admin.token', 'interface-performance-synthetic'))
+  await context.route('**/api/**', async (route, request) => {
+    const url = new URL(request.url())
+    const path = url.pathname
+    const json = (data, paging) => route.fulfill({ json: { data, ...(paging ? { meta: paging } : {}) } })
+    if (path === '/api/auth/me') {
+      return json({ auth: { autoRedirectToSso: false, providerId: uoa ? 'uoa' : 'local', providerType: uoa ? 'uoa' : 'local' },
+        context: { bootstrapMode: false, organizationId: ids.org, projectId: ids.project, teamId },
+        session: { issuedAt: at, sessionId: uid(9) },
+        user: { id: ids.user, displayName: 'Performance reader', email: 'performance@example.test',
+          roleIds: [role], superAdmin: false, preferences: { navigationStyle: 'tree', language: 'en-GB' } } })
+    }
+    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: false, canManageTeam: false })
+    if (path === '/api/threads/activity') return json({ hasMore: false, unreadTotal: roots.length,
+      items: roots.map((root, index) => ({ rootMessageId: root.id, threadId: root.threadId,
+        threadTitle: null, threadAgentId: null, channelId: channels[0].id, channelLabel: 'General',
+        root, latestReply: replies[index], replyCount: 1, unread: true })) })
+    const root = roots.find((item) => path === `/api/threads/${item.threadId}/messages/${item.id}`)
+    if (root) return json({ message: root })
+    if (path === `/api/threads/${channels[0].defaultThreadId}/messages` && url.searchParams.has('rootMessageId')) {
+      return json(replies.filter((item) => item.rootMessageId === url.searchParams.get('rootMessageId')), meta(1))
+    }
+    if (path.includes('/boards/') && path.endsWith('/tasks')) return json({ tasks, truncated: false, epics: [] })
+    if (path === '/api/knowledge-base/root') return json({ myDocuments: space, projects: [], shared: [],
+      agentHomes: [], agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0 })
+    if (path === '/api/knowledge-base/my-docs') return json({ spaceId })
+    if (path === '/api/knowledge-base/spaces') return json([space], meta(1))
+    if (path === `/api/knowledge-base/spaces/${spaceId}`) return json(space)
+    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(documents)
+    if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '0', limitBytes: null })
+    if (path === '/api/statuses') return json([])
+    if (path === '/api/channels/directory') return json(channels, meta(channels.length))
+    if (path === '/api/agents' && url.searchParams.has('listTab')) return json([{
+      id: uid(10), name: 'Performance agent', role: 'assistant', status: 'idle', visibility: 'team',
+      agentKind: 'shared', channelIds: [], createdAt: at, updatedAt: at, lastActivityAt: at,
+      systemManaged: false, ownerUserId: null, owner: null, todosEnabled: false, provider: 'test',
+      systemPrompt: 'Synthetic instructions. '.repeat(1000),
+    }], meta(1))
+    if (path.includes(uid(9999))) return route.fulfill({ status: 403,
+      json: { error: { code: 'FORBIDDEN', message: 'Restricted synthetic content' } } })
+    return shell.respond(route, request)
+  })
+  return { shell, ids, channels, spaceId, rowCounts: { threadRows, cards, pages },
+    proof: 'mock-http', role, team, uoa, restrictedId: uid(9999) }
+}
