@@ -36,4 +36,3 @@ export const teamAvatarRead = ({ revision = 0, imageUrl, directoryImageFirst = f
     useDirectoryImage,
   }
 }
-

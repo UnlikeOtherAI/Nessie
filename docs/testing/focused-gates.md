@@ -203,7 +203,10 @@ unrelated news, security and backlog flows. Billing-cycle/invoice and routed
 tool-feedback journeys cover the other moved facades. The composer-send-recovery
 journey verifies uploaded attachment persistence/retry; the connected-mail
 journey accepts `--attachments-only` to cover Gmail/mailbox upload, removal,
-reload and send without unrelated mail workflows.
+reload and send without unrelated mail workflows. Contextual menu history uses
+`NESSIE_TREE_RETURN_ONLY=1 node --import tsx admin/e2e/agent-conversations/run.mjs`
+with a real migrated test database. The current-team relay and generated-image
+fallback use `node admin/e2e/team-avatar-switcher/run.mjs`.
 
 ## Chat transcripts
 
