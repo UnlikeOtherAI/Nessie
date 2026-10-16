@@ -141,7 +141,7 @@ deadlines; signing still requires the existing Azure OIDC identity and profile.
 This avoids WinGet source refresh and MSI installation blocking the serialized
 edge release queue. See [Microsoft's signing setup](https://learn.microsoft.com/en-us/azure/artifact-signing/how-to-signing-integrations).
 
-That variable is the Windows analogue of macOS's
+`NESSIE_DESKTOP_WINDOWS_SIGNER_EKU` is the Windows analogue of macOS's
 `NESSIE_DESKTOP_SIGNING_TEAM_ID`: the profile-specific
 `1.3.6.1.4.1.311.97.*` EKU that Azure keeps stable across that profile's daily
 leaf-certificate renewals. At runtime the companion verifies its own executable
