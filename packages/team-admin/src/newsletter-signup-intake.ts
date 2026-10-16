@@ -1,9 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueQueueJob } from '@nessie/db'
 import {
+  NewsletterChallengeProviderSchema,
   NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
   NewsletterSignupConfirmationJobSchema,
   type NewsletterSignupConfirmationJob,
+  type NewsletterSignupFlag,
   type NewsletterSignupFormPublic,
   type NewsletterSignupSource,
 } from '@nessie/schemas'
@@ -41,7 +43,31 @@ export const enqueueNewsletterSignupConfirmation = (
   topic: NEWSLETTER_SIGNUP_CONFIRMATION_TOPIC,
 })
 
-export type NewsletterSignupPublicForm = NewsletterSignupFormRow & { team: { name: string } }
+const publicFormInclude = {
+  ...newsletterSignupFormInclude,
+  team: {
+    select: {
+      name: true,
+      newsletterSettings: { select: { challengeProvider: true, challengeSecretRef: true, challengeSiteKey: true } },
+    },
+  },
+} satisfies Prisma.NewsletterSignupFormInclude
+
+export type NewsletterSignupPublicForm = Prisma.NewsletterSignupFormGetPayload<{ include: typeof publicFormInclude }>
+
+/**
+ * The managed challenge the form asks, under the team's own site key: only
+ * while the form says so and the team holds a provider's key and secret.
+ */
+export const newsletterSignupFormManagedChallenge = (
+  row: NewsletterSignupPublicForm,
+): { provider: 'hcaptcha' | 'turnstile'; secretRef: string; siteKey: string } | null => {
+  const settings = row.team.newsletterSettings
+  const provider = NewsletterChallengeProviderSchema.safeParse(settings?.challengeProvider)
+  return row.challenge && provider.success && settings?.challengeSiteKey && settings.challengeSecretRef
+    ? { provider: provider.data, secretRef: settings.challengeSecretRef, siteKey: settings.challengeSiteKey }
+    : null
+}
 
 /** The form by its id alone, as a public address names it; null when it is not there. */
 export const loadNewsletterSignupPublicForm = (
@@ -49,26 +75,32 @@ export const loadNewsletterSignupPublicForm = (
   formId: string,
 ): Promise<NewsletterSignupPublicForm | null> => db.newsletterSignupForm.findUnique({
   where: { id: formId },
-  include: { ...newsletterSignupFormInclude, team: { select: { name: true } } },
+  include: publicFormInclude,
 })
 
 /** The form as the embed, the hosted page and the confirmation pages draw it: nothing of the team's CRM. */
-export const newsletterSignupFormPublicView = (row: NewsletterSignupPublicForm): NewsletterSignupFormPublic => ({
-  accepting: newsletterSignupFormBlock(row) === null,
-  buttonLabel: row.buttonLabel,
-  description: row.description,
-  fields: newsletterSignupFormFields(row).map(({ propertyKey: _hidden, ...field }) => field),
-  id: row.id,
-  language: newsletterSignupFormLanguage(row),
-  style: row.style === 'horizontal' || row.style === 'unstyled' ? row.style : 'classic',
-  successMessage: row.successMessage,
-  teamName: row.team.name,
-  title: row.title,
-})
+export const newsletterSignupFormPublicView = (row: NewsletterSignupPublicForm): NewsletterSignupFormPublic => {
+  const managed = newsletterSignupFormManagedChallenge(row)
+  return {
+    accepting: newsletterSignupFormBlock(row) === null,
+    buttonLabel: row.buttonLabel,
+    challenge: managed ? { provider: managed.provider, siteKey: managed.siteKey } : null,
+    description: row.description,
+    fields: newsletterSignupFormFields(row).map(({ propertyKey: _hidden, ...field }) => field),
+    id: row.id,
+    language: newsletterSignupFormLanguage(row),
+    style: row.style === 'horizontal' || row.style === 'unstyled' ? row.style : 'classic',
+    successMessage: row.successMessage,
+    teamName: row.team.name,
+    title: row.title,
+  }
+}
 
 /** What a submit that passed the form's own rules carries. */
 export type NewsletterSignupIntake = {
   email: string
+  /** What the request itself showed: a throwaway address, a very quick fill. `repeated` is added here. */
+  flags: NewsletterSignupFlag[]
   /** The page's host, when the browser said where it was. */
   pageOrigin: string | null
   source: NewsletterSignupSource
@@ -84,6 +116,7 @@ export type NewsletterSignupIntake = {
 export type NewsletterSignupRecorded = 'already' | 'bounced' | 'sent' | 'tooMany'
 
 const DONE = new Set(['added', 'blocked', 'confirmed'])
+const REPEATED_MS = 24 * 60 * 60_000
 
 /** A signup's own act: they gave the address, and have not pressed the link yet. */
 const notConfirmed = (form: Pick<NewsletterSignupFormRow, 'id' | 'teamId'>, signupId: string, email: string) => ({
@@ -125,6 +158,11 @@ export const recordNewsletterSignup = async (
   if (existing && DONE.has(existing.state)) return 'already'
   if (!await allowEmail()) return 'tooMany'
   const values = intake.values as Prisma.InputJsonValue
+  // An address that came to any of the team's forms in the last day, this one included, is worth a look.
+  const seen = await prisma.newsletterSignup.count({
+    where: { email: intake.email, teamId: form.teamId, updatedAt: { gte: new Date(Date.now() - REPEATED_MS) } },
+  })
+  const flags = [...new Set<NewsletterSignupFlag>([...intake.flags, ...(seen > 0 ? ['repeated' as const] : [])])]
   if (!existing) {
     try {
       return await prisma.$transaction(async (tx): Promise<NewsletterSignupRecorded> => {
@@ -132,6 +170,7 @@ export const recordNewsletterSignup = async (
           data: {
             confirmationCount: 1,
             email: intake.email,
+            flags,
             formId: form.id,
             organizationId: form.organizationId,
             pageOrigin: intake.pageOrigin,
@@ -163,6 +202,7 @@ export const recordNewsletterSignup = async (
       where: { id: row.id },
       data: {
         confirmationCount: count,
+        flags,
         pageOrigin: intake.pageOrigin,
         source: intake.source,
         state: 'pending',

@@ -1,4 +1,5 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
+import { createMcpSecretResolver } from '@nessie/mcp-manage'
 import { NEWSLETTER_SIGNUP_PUBLIC_PATHS, NewsletterSignupFormPublicSchema } from '@nessie/schemas'
 import {
   confirmNewsletterSignup,
@@ -11,6 +12,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 
 import { createApiResponse, sendApiError } from '../lib/api.js'
+import type { ManagedChallengeFetch } from '../services/comms/newsletter/managed-challenge.js'
 import {
   subscribeToNewsletterForm,
   type NewsletterSubscribeAnswer,
@@ -53,10 +55,25 @@ const CALLBACK = /^[A-Za-z_$][\w$]{0,63}$/
 const fieldsOf = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
-export const registerNewsletterSignupPublicRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
+export type NewsletterSignupPublicOptions = {
+  /** Tests answer for Turnstile and hCaptcha here. */
+  challengeFetch?: ManagedChallengeFetch
+}
+
+export const registerNewsletterSignupPublicRoutes = (
+  app: FastifyInstance,
+  deps: RouteDeps,
+  options: NewsletterSignupPublicOptions = {},
+): void => {
   const { authSecret, prisma } = deps
+  const secrets = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const subscribe = (request: FastifyRequest, formId: string | null, body: unknown) => subscribeToNewsletterForm({
-    prisma, rateLimiter: deps.rateLimiter, rules: deps.config.api.rateLimit,
+    authSecret,
+    prisma,
+    rateLimiter: deps.rateLimiter,
+    resolveSecret: async (ref) => (await secrets.resolve(ref)) ?? null,
+    rules: deps.config.api.rateLimit,
+    ...(options.challengeFetch ? { fetchImpl: options.challengeFetch } : {}),
   }, {
     adminOrigin: commsAdminBaseUrl(deps.config),
     body,

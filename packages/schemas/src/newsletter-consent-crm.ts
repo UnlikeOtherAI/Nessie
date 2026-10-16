@@ -34,6 +34,7 @@ const STATE_LABELS: Record<(typeof NEWSLETTER_CONSENT_STATES)[number], string> =
 }
 
 const SOURCE_LABELS: Record<(typeof NEWSLETTER_CONSENT_SOURCES)[number], string> = {
+  contact_form: 'Contact form',
   import: 'Import',
   manual: 'Recorded by a colleague',
   resubscribe: 'Subscribed again',
