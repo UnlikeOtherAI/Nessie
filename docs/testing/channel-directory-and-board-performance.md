@@ -58,9 +58,14 @@ No performance gain or index admission is claimed until those measurements run.
 The local-only evaluators under
 `admin/e2e/interface-performance/scenarios/perf-05/` run with
 `node --import tsx <path> --evidence <absolute directory>`:
-`database.js` compares exact channel SQL and scalar/batched run reads, probes
-pool acquisition with four connections, and temporarily compares three task
-indexes in the dedicated database. `browser.js` starts this worktree's real
+`database.js` executes the frozen `95fa` channel and run metadata algorithms
+from verified Git blobs, keeping canonical authority imports current. Historical
+query-shape evidence, current scalar-versus-batch counts and HTTP timing are
+distinct proofs; this driver makes no historical HTTP timing claim. It probes
+pool acquisition with four connections and temporarily compares three task
+indexes against 500 owning cards and 20,000 independent-team background tasks,
+including storage size, timestamp-update WAL/buffer work and concurrent-write
+availability during an observed index-build lock. `browser.js` starts this worktree's real
 API/admin on 6024/6025, validates health and Vite HMR, then uses admitted local
 sessions to open Channels, a channel, the board List view and an epic's dialog
 at 1280 and 390 px, including one constrained CPU/network case. It rejects an
